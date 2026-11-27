@@ -14,8 +14,10 @@ pnpm test:e2e:mobile  # o integration_test do app contra a stack efêmera, sai c
 **Depende de:** [plano 02](../02-mobile-approval/README.md) (o `Device`, a aprovação só pelo
 navegador, a revogação com `4401`, o pendente que expira, o push sem conteúdo — tudo continua
 valendo, e cada garantia tem cenário de regressão aqui); [plano 06](../06-workbench/README.md)
-(navegação global, tela de Configurações com a seção Dispositivos, screen frame com gaveta de
-ajuda, command palette, registro de atalhos e centro de notificações). O
+(navegação global com a entrada `/devices`, screen frame com gaveta de ajuda, command palette,
+registro de atalhos e centro de notificações — concluído); [plano 12](../12-integrated-terminal/README.md)
+(a reautenticação recente que aprovar passa a exigir, [D-12](decisions.md#d-12--reautenticar-para-aprovar)
+— concluído). O
 [plano 14](../14-audit-explained/README.md) é opcional: com ele, o histórico do aparelho abre a
 invocação na trilha explicada; sem ele, abre `/audit` filtrado pela sessão. Os endpoints novos
 entram nos limites do [plano 05](../05-hardening-operations/README.md).
@@ -72,6 +74,7 @@ magra.
 | Último acesso, "conectado agora", estado do push (token, permissão do SO, última entrega) | F1 |
 | Renomear, recusar pendente, revogar em lote, push de teste, histórico do aparelho, aparelho inativo | F1 |
 | O app informa modelo, versão do SO e permissão de notificação, mostra o código de verificação e recebe o push de teste | F1 |
+| Aprovar exige reautenticação recente — só aprovar, com janela própria ([D-12](decisions.md#d-12--reautenticar-para-aprovar)) | F1, F2 |
 | A tela: lista densa com filtros, busca e ordenação, painel de detalhe, aprovar com segundo passo, lote, atualização viva, aviso global de pendente | F2 |
 | Usabilidade e ajuda da tela: gaveta de ajuda, tooltips, estados vazios que ensinam, atalhos, palette, axe | F2 |
 | Aprovado no navegador, o celular fica sabendo: o push `deviceApproved` e a atualização viva | F3 |
@@ -86,9 +89,8 @@ magra.
 - **Encerrar a sessão do usuário no provedor ao revogar.** O backend é Resource Server e nunca vê o
   refresh token do app ([02 · D-18](../02-mobile-approval/decisions.md#d-18--o-que-a-revogação-consegue-prometer));
   a tela **diz** isso na ajuda, em vez de prometer.
-- **Reautenticação recente (step-up) para aprovar.** O mecanismo é do [plano 05](../05-hardening-operations/README.md)
-  e do [plano 12](../12-integrated-terminal/README.md); aqui fica a
-  [D-12](decisions.md#d-12--reautenticar-para-aprovar), com a recomendação de não bloquear.
+- **Reautenticação recente para revogar, recusar, renomear ou testar.** Só aprovar dá poder; tirar
+  poder não pode ficar mais difícil ([D-12](decisions.md#d-12--reautenticar-para-aprovar)).
 - **Localização, IP ou endereço de rede do aparelho.** O último acesso guarda só o instante
   ([D-02](decisions.md#d-02--último-acesso)).
 - **Revisão da trilha como tela.** A linha do tempo explicada é do
@@ -108,7 +110,7 @@ verde.
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
 | F0 | [Contrato](F0-contract.md) | normativos atualizados, contrato HTTP e do app, códigos de erro | B-01…B-04 | 🔲 |
-| F1 | [Backend de dispositivos](F1-devices-backend.md) | guarda no banco, estado do push, renomear, lote, teste, histórico, inativo, e o app informando | B-05…B-15 | 🔲 |
+| F1 | [Backend de dispositivos](F1-devices-backend.md) | guarda no banco, estado do push, renomear, lote, teste, histórico, inativo, aprovar com reautenticação, e o app informando | B-05…B-15, B-33 | 🔲 |
 | F2 | [Tela de dispositivos](F2-devices-screen.md) | a tela completa, com ajuda, atalhos e aviso global de pendente | B-16…B-23 | 🔲 |
 | F3 | [O celular fica sabendo que foi aprovado](F3-approval-push.md) | o push `deviceApproved` e o app que se atualiza ao ser aprovado — antes da F0, pela D-13 | B-29…B-31 | ✅ |
 | F4 | [E2E](F4-e2e.md) | os fluxos pela porta do usuário, no web e no app, e as regressões do plano 02 — sempre a última fase | B-24…B-28, B-32 | 🔲 |
@@ -146,6 +148,7 @@ Requisito → tarefa → documento normativo → cenários. **Nenhuma linha sem 
 | Ajuda de verdade, tooltips, atalhos, teclado e axe | B-23 | [02-i18n](../../architecture/shared/02-i18n.md), [web/03-ui-system](../../architecture/web/03-ui-system.md#acessibilidade--não-é-opcional) | S-106…S-110 |
 | Os fluxos pela porta do usuário, e as garantias do plano 02 como regressão | B-24…B-28 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-111…S-118 |
 | Aprovado no navegador, o celular fica sabendo: push e atualização viva | B-29…B-32 | [mobile/03-state-and-data](../../architecture/mobile/03-state-and-data.md#push-notification--o-canal-que-torna-o-app-útil) | S-119…S-132 |
+| Aprovar exige login recente; revogar nunca exige | B-33, B-19, B-24 | [08-authentication](../../architecture/shared/08-authentication.md#device-e-o-canal-mobile), [04-errors-and-http](../../architecture/shared/04-errors-and-http.md#catálogo-de-erros-de-domínio) | S-133…S-141 |
 
 Detalhe de cada `S-nn` em [scenarios.md](scenarios.md).
 
@@ -202,7 +205,7 @@ mobile/integration_test/                           device_management_test.dart
 | R-04 | O código de verificação ser lido como senha, ou como prova | **aberto** — ele **não** autentica nada; a ajuda e o segundo passo dizem que é para reconhecer o aparelho, não para provar ([D-04](decisions.md#d-04--código-de-verificação)) |
 | R-05 | Revogar em lote o aparelho errado — revogar é terminal | **aberto** — confirmação que nomeia cada aparelho e diz que é irreversível, foco na saída, resultado por item (S-94…S-96) |
 | R-06 | App antigo recebendo o push `test`, que não traz `sessionId`/`requestId` | **aberto** — o Dart de hoje descarta payload sem esses campos (`arrivalFrom` devolve `null`); o lado Android precisa ser conferido em B-15, e o teste só vai para `appVersion` que o suporte (S-76) |
-| R-07 | O plano 06 não entregar a seção Dispositivos, o screen frame ou o centro de notificações a tempo | **aberto** — o 17 depende do 06 declaradamente; sem ele, a F2 não começa ([D-01](decisions.md#d-01--onde-a-tela-mora)) |
+| R-07 | O plano 06 não entregar a seção Dispositivos, o screen frame ou o centro de notificações a tempo | **fechado** — o 06 está concluído, com a tela em `/devices` ([D-01](decisions.md#d-01--onde-a-tela-mora)) |
 | R-08 | Histórico por aparelho sem as respostas antigas | **aceito** — entradas anteriores à coluna ficam como "aparelho não registrado nesta versão", nunca atribuídas a um aparelho por palpite (S-63) |
 
 ---
@@ -212,8 +215,8 @@ mobile/integration_test/                           device_management_test.dart
 Sob o [protocolo de validação](../../architecture/shared/11-validation-protocol.md):
 
 1. **Estágio 0** — revise a [matriz de cenários](scenarios.md) antes de começar.
-2. Feche as [decisões](decisions.md) que bloqueiam a fase antes de abri-la — D-01…D-07 bloqueiam
-   a F0.
+2. Feche as [decisões](decisions.md) que bloqueiam a fase antes de abri-la — todas fechadas em
+   2026-11-27.
 3. Uma fase por vez, em ordem. Ao fim de cada uma: `pnpm verify`.
 4. Vermelho → corrige e **reinicia do primeiro portão**. Registre o ciclo em [progress.md](progress.md).
 5. Três ciclos sem progresso no mesmo portão → **pare e escale**.

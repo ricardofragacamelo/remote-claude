@@ -21,13 +21,13 @@ recomendação abaixo foi escrita para caber dentro delas.
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-01 | Onde a tela mora: seção das Configurações do plano 06, rota própria dentro delas, ou entrada própria na navegação global | o desenho final da navegação global e das Configurações do 06, escrito em paralelo | B-02, B-16 | — | 🔲 |
-| D-02 | O que é "último acesso": registro do app (hoje), handshake WS, toda requisição — com que granularidade, e o que **não** se guarda | custo de escrita por handshake numa conexão que cai e volta; o que o usuário consideraria rastreamento | B-02, B-07 | — | 🔲 |
-| D-03 | Renomear é do dono ou do aparelho, e quem pode pedir | se o nome que o app manda deve continuar vencendo, e se o celular pode renomear a si mesmo | B-02, B-10 | — | 🔲 |
-| D-04 | Mostrar um código de verificação no app e no segundo passo da aprovação | se um código derivado do `installId` ajuda a reconhecer sem virar falsa prova; alfabeto e tamanho legíveis | B-02, B-06, B-15, B-19 | — | 🔲 |
-| D-05 | O que o estado do push guarda: desfecho da última entrega, permissão do SO informada pelo app | se o app pode informar a permissão sem tela nova; custo de gravar o desfecho de cada entrega | B-03, B-08, B-15 | — | 🔲 |
-| D-06 | Push de teste: é auditado? para quem? com que limite? e para app antigo? | se o app antigo mostra ou descarta um kind que não conhece (o Dart descarta; o Android nativo não foi conferido) | B-02, B-12, B-15 | — | 🔲 |
-| D-07 | Revogar em lote: atômico ou por item, e com que teto | quantos aparelhos um usuário revoga de uma vez na prática — o mesmo gap da D-11 do 02 | B-02, B-11 | — | 🔲 |
+| D-01 | Onde a tela mora: seção das Configurações do plano 06, rota própria dentro delas, ou entrada própria na navegação global | o desenho final da navegação global e das Configurações do 06, escrito em paralelo | B-02, B-16 | **2026-11-27 — `/devices`, entrada própria da navegação global**, decisão do usuário. A recomendação (`/settings/devices`) foi escrita antes do plano 06 fechar; a [B-29 do 06](../06-workbench/F5-screens.md#b-29--dispositivos-como-tela-própria-) já pôs a tela em `/devices`, fora das Configurações ("aprovar um aparelho é uma decisão de segurança, e mora ao lado das outras"), e o usuário a manteve. A tela completa cresce em `/devices`, com estado na URL; palette e badge de pendente levam para lá. Mudou B-16, S-77 e S-80 | ✅ |
+| D-02 | O que é "último acesso": registro do app (hoje), handshake WS, toda requisição — com que granularidade, e o que **não** se guarda | custo de escrita por handshake numa conexão que cai e volta; o que o usuário consideraria rastreamento | B-02, B-07 | **2026-11-27 — registro e handshake WS, janela de 5 min**, decisão do usuário com a recomendação: `UPDATE` condicional, uma escrita por janela por aparelho, nunca para trás; "conectado agora" do registro de connections em memória; guarda **só o instante** — nem IP, nem user agent, nem local | ✅ |
+| D-03 | Renomear é do dono ou do aparelho, e quem pode pedir | se o nome que o app manda deve continuar vencendo, e se o celular pode renomear a si mesmo | B-02, B-10 | **2026-11-27 — rótulo do dono, separado do `name`**, decisão do usuário com a recomendação: só pelo navegador (aparelho pedindo → `403 FORBIDDEN`), auditado como `device.renamed`; limpar volta ao nome informado, que segue visível no detalhe | ✅ |
+| D-04 | Mostrar um código de verificação no app e no segundo passo da aprovação | se um código derivado do `installId` ajuda a reconhecer sem virar falsa prova; alfabeto e tamanho legíveis | B-02, B-06, B-15, B-19 | **2026-11-27 — código curto derivado**, decisão do usuário com a recomendação: 6 caracteres sem ambíguos, em dois grupos de 3, calculado pelo backend e devolvido no `201` do registro. Não é segredo e não autentica — serve para reconhecer; pareamento com prova de posse fica para uma ADR | ✅ |
+| D-05 | O que o estado do push guarda: desfecho da última entrega, permissão do SO informada pelo app | se o app pode informar a permissão sem tela nova; custo de gravar o desfecho de cada entrega | B-03, B-08, B-15 | **2026-11-27 — token, desfecho da última entrega e permissão do SO**, decisão do usuário com a recomendação: desfecho e instante por aparelho (nunca conteúdo); permissão num campo opcional do registro, sem tela nova no app | ✅ |
+| D-06 | Push de teste: é auditado? para quem? com que limite? e para app antigo? | se o app antigo mostra ou descarta um kind que não conhece (o Dart descarta; o Android nativo não foi conferido) | B-02, B-12, B-15 | **2026-11-27 — o pacote recomendado**, decisão do usuário: auditado como `device.pushTested`; só aparelho aprovado com token; uma tentativa aguardada; 1 a cada 30 s por aparelho (`429`, `Retry-After`); tag própria; `409 DEVICE_NOT_REACHABLE` (`appTooOld`) abaixo da versão mínima fixada em B-15 | ✅ |
+| D-07 | Revogar em lote: atômico ou por item, e com que teto | quantos aparelhos um usuário revoga de uma vez na prática — o mesmo gap da D-11 do 02 | B-02, B-11 | **2026-11-27 — por item, teto de 50**, decisão do usuário com a recomendação: sobre o `RevokeDeviceUseCase`, resultado `revoked` \| `unchanged` \| `notFound` \| `failed` por id, repetidos contados uma vez; o que foi revogado fica revogado | ✅ |
 
 ### D-01 — Onde a tela mora
 
@@ -153,9 +153,9 @@ terminal: um lote que revogou três e falhou no quarto **deve** deixar os três 
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-08 | Histórico do aparelho: como saber qual aparelho respondeu, e como ler — duas listas ou a linha do tempo única do plano 14 | se o plano 14 entrega endpoint de linha do tempo com filtro por aparelho antes desta fase; custo da coluna nova em `audit_entries` | B-13 | — | 🔲 |
-| D-09 | Aparelho aprovado e inativo: expira sozinho, é só sinalizado, ou nada | por quanto tempo um celular de uso raro fica parado e ainda precisa funcionar (férias, aparelho reserva) | B-14 | — | 🔲 |
-| D-10 | Revogados: ficam na lista para sempre, somem depois de um prazo, ou podem ser apagados | se apagar a linha deixaria o mesmo `installId` voltar como pendente — deixaria | B-09, B-17 | — | 🔲 |
+| D-08 | Histórico do aparelho: como saber qual aparelho respondeu, e como ler — duas listas ou a linha do tempo única do plano 14 | se o plano 14 entrega endpoint de linha do tempo com filtro por aparelho antes desta fase; custo da coluna nova em `audit_entries` | B-13 | **2026-11-27 — coluna `resolved_by_device_id` e duas listas**, decisão do usuário com a recomendação: `GET /devices/:id/history` pela porta de leitura da trilha; entradas antigas sem atribuição. Se o 14 entregar antes a linha do tempo com filtro por aparelho, a B-13 a consome | ✅ |
+| D-09 | Aparelho aprovado e inativo: expira sozinho, é só sinalizado, ou nada | por quanto tempo um celular de uso raro fica parado e ainda precisa funcionar (férias, aparelho reserva) | B-14 | **2026-11-27 — sinalizar com 30 dias, revogação automática desligada por padrão**, decisão do usuário com a recomendação: filtro "Inativos"; `RC_DEVICE_INACTIVE_REVOKE_DAYS` ligada revoga pelo mesmo use case com `reason: inactive`, e abaixo de 7 dias impede o boot | ✅ |
+| D-10 | Revogados: ficam na lista para sempre, somem depois de um prazo, ou podem ser apagados | se apagar a linha deixaria o mesmo `installId` voltar como pendente — deixaria | B-09, B-17 | **2026-11-27 — ficam, e o filtro padrão os esconde**, decisão do usuário com a recomendação: sem apagar e sem prazo; a tela abre em "Ativos" (pendentes e aprovados), "Revogados" a um clique | ✅ |
 
 ### D-08 — Histórico do aparelho
 
@@ -214,8 +214,8 @@ que a linha dá.
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-11 | Como a lista e o aviso de pendente se atualizam: polling, evento WS, ou só ao abrir | se algum plano (07/08) cria um stream por **usuário** no WS — o envelope exige `seq` e hoje ele é por sessão | B-22 | — | 🔲 |
-| D-12 | Aprovar exige reautenticação recente (step-up) | se o mecanismo de step-up do plano 05/12 existirá antes desta fase, e quanto atrito ele põe no primeiro aparelho | B-19 | — | 🔲 |
+| D-11 | Como a lista e o aviso de pendente se atualizam: polling, evento WS, ou só ao abrir | se algum plano (07/08) cria um stream por **usuário** no WS — o envelope exige `seq` e hoje ele é por sessão | B-22 | **2026-11-27 — polling pelo TanStack Query**, decisão do usuário com a recomendação: 10 s com a tela visível e a aba em foco, parado com a aba escondida; 60 s para o badge global; contrato WS intacto. Reabrir se um plano criar stream por usuário | ✅ |
+| D-12 | Aprovar exige reautenticação recente (step-up) | se o mecanismo de step-up do plano 05/12 existirá antes desta fase, e quanto atrito ele põe no primeiro aparelho | B-19 | **2026-11-27 — aprovar exige reautenticação recente**, decisão do usuário, **contra** a recomendação. O mecanismo que a recomendação esperava já existe — o [plano 12](../12-integrated-terminal/decisions.md) o entregou (`auth_time`, `max_age`, `401 STEP_UP_REQUIRED`) —, então não bloqueia nada. Só **aprovar** exige (revogar, recusar, lote, renomear e teste não: tirar poder não pode ficar mais difícil); a janela é própria, `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS` (padrão 5 min, entre 1 e 15 min, como a do terminal); o cálculo e o erro sobem de `domain/terminal` para `domain/auth`, compartilhados. Trouxe a B-33 (F1), mudou a B-19 e a B-24, e os S-133…S-141 | ✅ |
 
 ### D-11 — Atualização viva
 
@@ -273,7 +273,7 @@ Nasceram em 2026-10-04, quando o usuário aprovou o celular no navegador e o cel
 2. Atualize o documento normativo correspondente — ou abra uma
    [ADR](../../architecture/shared/00-decisions.md), quando a decisão muda uma escolha de
    arquitetura. Decisão registrada só aqui é decisão que o resto do repositório não conhece.
-3. Rode `pnpm plan progress 16`: o contador desta tabela sai daqui, no
+3. Rode `pnpm plan progress 17`: o contador desta tabela sai daqui, no
    [progresso do plano](progress.md) e no [progresso geral](../progress.md).
 4. Decisão que **bloqueia** fase sai da tabela de bloqueios do
    [progresso geral](../progress.md) no mesmo momento.

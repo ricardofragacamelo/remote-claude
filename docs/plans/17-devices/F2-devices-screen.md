@@ -21,10 +21,9 @@ estados de tela e tokens semânticos ([web/03](../../architecture/web/03-ui-syst
 
 ### B-16 — Rota e lugar da tela 🔲
 
-Conforme [D-01](decisions.md#d-01--onde-a-tela-mora): rota própria `/settings/devices`, dentro da
-tela de Configurações do plano 06 — a seção "Dispositivos" de lá passa a ser um resumo (quantos
-aprovados, quantos esperando, o próximo pendente a expirar) com o link para cá. O `DeviceList` que
-o 06 moveu para Configurações sai.
+Conforme [D-01](decisions.md#d-01--onde-a-tela-mora): a tela fica em `/devices`, a entrada
+própria da navegação global que a [B-29 do plano 06](../06-workbench/F5-screens.md) criou — não
+nas Configurações. A gestão completa substitui, nessa mesma rota, a lista mínima que o 06 entregou.
 
 O estado da tela vive na search da URL — `status`, `q`, `sort`, `device` (o painel aberto) —, para
 o link reproduzir a tela e o botão voltar funcionar. Parâmetro inválido cai no padrão, sem erro;
@@ -85,6 +84,13 @@ aprova. Duplo clique faz uma chamada só. Pendente que expirou com o diálogo ab
 `404 NOT_FOUND` e vira mensagem traduzida ("este pedido expirou — abra o app de novo no celular"),
 com a lista atualizada.
 
+**Reautenticação recente** ([D-12](decisions.md#d-12--reautenticar-para-aprovar), B-33): confirmar
+com o login fora da janela volta `401 STEP_UP_REQUIRED`. A tela explica por que pede o login de
+novo e oferece "Entrar de novo", que vai ao provedor com o `max_age` de `params.maxAgeSeconds` e
+volta para `/devices?device=<id>` com o diálogo de aprovar **reaberto** — e não aprova sozinho:
+aprovar é sempre o clique de uma pessoa, como abrir um terminal no 12 (S-151 de lá). O `useStepUp`
+sobe de `features/terminal` para `features/auth`, para as duas telas usarem o mesmo.
+
 ### B-20 — Revogar, recusar, e em lote 🔲
 
 - **Revogar** (aprovado) e **recusar** (pendente) no detalhe, na linha e no menu de contexto.
@@ -118,7 +124,7 @@ visível e ao voltar o foco para a aba; para com a aba escondida. Linha nova nã
 o cursor — entra com um aviso "1 aparelho novo", como o hook de hoje já evita reordenar enquanto se
 clica. Resposta do polling chegando durante uma ação não desfaz o estado da ação.
 
-Fora da tela: **badge** de pendentes na entrada de Configurações da navegação global e na
+Fora da tela: **badge** de pendentes na entrada Dispositivos da navegação global e na
 barra de status, e uma entrada no centro de notificações do 06 ("Pixel 8 está esperando
 aprovação — expira em 6 dias") que leva ao diálogo de aprovar. Some quando não há mais pendente.
 
@@ -150,7 +156,7 @@ A task explícita de usabilidade e ajuda da tela, com cenários próprios:
 
 ## Cenários cobertos
 
-S-77…S-110.
+S-77…S-110, S-140.
 
 ---
 

@@ -34,7 +34,8 @@ Atualizar, na mesma entrega:
   rótulo do dono × nome informado ([D-03](decisions.md#d-03--quem-renomeia)), código de
   verificação e o que ele **não** é ([D-04](decisions.md#d-04--código-de-verificação)), último
   acesso e o que não se guarda ([D-02](decisions.md#d-02--último-acesso)), recusar pendente,
-  revogar em lote, aparelho inativo ([D-09](decisions.md#d-09--aparelho-inativo)).
+  revogar em lote, aparelho inativo ([D-09](decisions.md#d-09--aparelho-inativo)), e que aprovar
+  exige reautenticação recente — só aprovar ([D-12](decisions.md#d-12--reautenticar-para-aprovar)).
 - [backend/03 · auth](../../architecture/backend/03-modules.md#auth): **corrigir** "revogar
   invalida seus refresh tokens" para a promessa da
   [02 · D-18](../02-mobile-approval/decisions.md#d-18--o-que-a-revogação-consegue-prometer), e
@@ -54,13 +55,13 @@ Atualizar, na mesma entrega:
 ### B-02 — Contrato HTTP de `devices` 🔲
 
 Escrito em [backend/03 · auth](../../architecture/backend/03-modules.md#auth), com status de cada
-caso. O desenho, a confirmar pelas decisões:
+caso. O desenho, com as decisões fechadas em 2026-11-27:
 
 | Rota | O que faz | Status |
 |---|---|---|
 | `GET /devices` | a lista enriquecida: `displayName`, `label`, `reportedName`, `model`, `osVersion`, `platform`, `appVersion`, `locale`, `status`, `verificationCode`, `connected`, `lastSeenAt`, `registeredAt`, `approvedAt`, `revokedAt`, `pendingExpiresAt`, `inactive`, `push { tokenPresent, osPermission, lastDelivery { at, outcome } \| null }`; e, no nível da lista, `pushConfigured` | `200` |
 | `GET /devices/:id` | um aparelho, mesmo formato | `200`, `404 NOT_FOUND` (inexistente **ou** de outro) |
-| `PATCH /devices/:id` | `{ label: string \| null }` — só o rótulo | `200`, `400 INVALID_INPUT`, `403 FORBIDDEN` (chamador é aparelho, se [D-03](decisions.md#d-03--quem-renomeia) confirmar), `404` |
+| `PATCH /devices/:id` | `{ label: string \| null }` — só o rótulo | `200`, `400 INVALID_INPUT`, `403 FORBIDDEN` (chamador é aparelho — [D-03](decisions.md#d-03--quem-renomeia)), `404` |
 | `POST /devices/revocations` | `{ deviceIds: string[] }` (1…50) — revoga ou recusa cada um | `200 { results: [{ deviceId, outcome: revoked \| unchanged \| notFound \| failed, error? }] }`, `400 INVALID_INPUT` |
 | `POST /devices/:id/test-push` | manda o push de teste e espera a primeira tentativa | `200 { outcome: 'delivered', at }`, `409 DEVICE_NOT_REACHABLE`, `502 PUSH_PROVIDER_FAILED`, `503 SERVICE_UNAVAILABLE`, `429 RATE_LIMITED`, `404` |
 | `GET /devices/:id/history` | fatos do aparelho (da trilha) e respostas de permissão dadas por ele, paginadas | `200 { events, answers, nextCursor }`, `400 INVALID_INPUT`, `404` |
@@ -71,7 +72,9 @@ Regras que o contrato carrega, e que viram cenário:
   verificação é derivado, e não é prefixo nem sufixo do `installId` (S-14, S-30).
 - **`POST`/`DELETE /devices/:id/approval` continuam como estão** — o `x-install-id` presente
   continua recusando a aprovação com `403 FORBIDDEN`
-  ([02 · D-02](../02-mobile-approval/decisions.md#d-02--quem-aprova)).
+  ([02 · D-02](../02-mobile-approval/decisions.md#d-02--quem-aprova)). A única mudança: o `POST`
+  (aprovar) com login fora da janela responde `401 STEP_UP_REQUIRED`, `params.maxAgeSeconds`
+  ([D-12](decisions.md#d-12--reautenticar-para-aprovar), B-33). O `DELETE` não exige.
 - Um `200` com desfecho de falha no corpo **não** existe: falha do provedor é `502`, token recusado
   é `409` — [04-errors-and-http](../../architecture/shared/04-errors-and-http.md). O lote é a
   exceção declarada: o pedido deu certo, e cada item diz o que aconteceu com ele
@@ -104,7 +107,8 @@ No [catálogo](../../architecture/shared/04-errors-and-http.md#catálogo-de-erro
 | `RATE_LIMITED` | 429 | existente | teste repetido dentro da janela — `params.scope: 'testPush'` |
 | `INVALID_INPUT` | 400 | existente | rótulo inválido, lote vazio ou acima do teto, cursor malformado |
 | `NOT_FOUND` | 404 | existente | aparelho inexistente ou de outra pessoa — a mesma resposta |
-| `FORBIDDEN` | 403 | existente | aparelho aprovando aparelho; aparelho renomeando (se D-03 confirmar) |
+| `FORBIDDEN` | 403 | existente | aparelho aprovando aparelho; aparelho renomeando (D-03) |
+| `STEP_UP_REQUIRED` | 401 | existente (plano 12) | aprovar com login fora da janela (D-12) — a linha do catálogo deixa de ser só do terminal; `messageKey` nova `devices.error.stepUpRequired` |
 
 Chaves `devices.error.*` en/pt-BR no web e `push.test.*` no catálogo do backend, que existe **só**
 para push ([02-i18n](../../architecture/shared/02-i18n.md)). Escreva primeiro em `en`.

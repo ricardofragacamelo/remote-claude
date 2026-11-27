@@ -26,7 +26,9 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 Playwright contra a stack efêmera, com um aparelho registrado pelo cenário: a tela mostra o
 pendente no topo, o segundo passo mostra o **mesmo** código que o registro devolveu ao app, aprovar
 muda o estado e o aparelho passa a poder decidir. Renomear, filtrar e buscar, com a URL
-reproduzindo a tela depois da recarga.
+reproduzindo a tela depois da recarga. E, com a janela de reautenticação no piso, aprovar depois
+dela pede o login de novo, volta ao diálogo reaberto, e só o clique seguinte aprova
+([D-12](decisions.md#d-12--reautenticar-para-aprovar)) — como o `terminal.spec.ts` já faz.
 
 ### B-25 — Revogar em lote fecha o socket 🔲
 
@@ -70,7 +72,7 @@ e, sem ele, pela volta ao primeiro plano ([F3](F3-approval-push.md), S-132).
 
 ## Cenários cobertos
 
-S-111…S-118, S-132.
+S-111…S-118, S-132, S-141.
 
 ---
 

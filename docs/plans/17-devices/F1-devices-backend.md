@@ -3,7 +3,7 @@
 Plano: [17 — Dispositivos](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
 
 **Depende de:** [F0](F0-contract.md). Decisões [D-08…D-10](decisions.md#f1--backend-de-dispositivos)
-fechadas.
+e [D-12](decisions.md#d-12--reautenticar-para-aprovar) fechadas.
 **Entrega:** o backend responde tudo o que a tela vai perguntar — e a revogação deixa de poder ser
 desfeita por corrida.
 
@@ -188,11 +188,34 @@ A única mudança no app, e nenhuma tela nova:
 
 Testes de widget e unit no Dart; o caminho real fica para a F4 (`pnpm test:e2e:mobile`).
 
+### B-33 — Aprovar exige reautenticação recente 🔲
+
+Conforme [D-12](decisions.md#d-12--reautenticar-para-aprovar), decidida em 2026-11-27 contra a
+recomendação: `POST /devices/:id/approval` só aprova com `auth_time` dentro da janela; fora dela,
+ou sem o claim, `401 STEP_UP_REQUIRED` com `params.maxAgeSeconds` — o aparelho continua pendente.
+É o mesmo mecanismo que o [plano 12](../12-integrated-terminal/README.md) construiu para o terminal,
+reaproveitado, não copiado:
+
+- `isRecentlyAuthenticated` já está em `domain/auth/services/step-up.service.ts`; o
+  `StepUpRequiredError` sobe de `domain/terminal` para `domain/auth`, com o mesmo `code`. A
+  `messageKey` é por porta (`terminal.error.stepUpRequired`, `devices.error.stepUpRequired`), porque
+  a frase diz o que se ia fazer. O terminal não muda de comportamento (S-139).
+- Janela própria: `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS`, padrão 300000, entre 60000 e 900000 —
+  os mesmos limites da do terminal; fora deles, o boot para. Comentário no `.env.example` e
+  `pnpm env:docs` na mesma entrega (regra 13 do AGENTS).
+- **Só aprovar.** Revogar, recusar, o lote, renomear e o push de teste aceitam um token antigo:
+  tirar poder não pode ficar mais difícil do que dá-lo, e um aparelho perdido tem de ser revogado
+  na hora.
+- A recusa entra no log `debug` da borda, sem o token; não entra na trilha — nada foi decidido.
+
+O web reage na B-19; o app não muda — aprovar continua só pelo navegador
+([02 · D-02](../02-mobile-approval/decisions.md#d-02--quem-aprova)).
+
 ---
 
 ## Cenários cobertos
 
-S-06…S-76.
+S-06…S-76, S-133…S-139.
 
 ---
 

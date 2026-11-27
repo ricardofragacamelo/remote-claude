@@ -155,10 +155,10 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-77 | `/settings/devices?status=pending&q=pixel&device=<id>` reproduz filtro, busca e painel aberto | eq | integração | — | B-16 | ⬜ |
+| S-77 | `/devices?status=pending&q=pixel&device=<id>` reproduz filtro, busca e painel aberto | eq | integração | — | B-16 | ⬜ |
 | S-78 | parâmetro desconhecido ou inválido na URL cai no padrão, sem erro | fron | integração | — | B-16 | ⬜ |
 | S-79 | `device` na URL que não existe mais → painel "aparelho não encontrado" com a volta | err | integração | `NOT_FOUND` | B-16 | ⬜ |
-| S-80 | a seção Dispositivos das Configurações mostra o resumo e leva à tela | eq | integração | — | B-16 | ⬜ |
+| S-80 | a entrada Dispositivos da navegação global e o comando da palette levam a `/devices`, e a tela completa substitui a lista mínima do plano 06 na mesma rota | eq | integração | — | B-16 | ⬜ |
 
 ## Lista — B-17
 
@@ -249,7 +249,7 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 | S-122 | aprovar de verdade publica o fato uma vez; aprovar de novo (já aprovado) não publica | idem | unit | — | B-29 | ✅ |
 | S-123 | aparelho aprovado sem token: nada é enviado, e o log diz por quê | fron | unit | — | B-29 | ✅ |
 | S-124 | token recusado pelo provedor é esquecido; falha do provedor só é logada; nenhuma das duas desfaz a aprovação nem muda a resposta `200` | err | integração | — | B-29 | ✅ |
-| S-125 | `POST /devices/:id/approve` pelo navegador manda o push ao aparelho aprovado, e só a ele | eq | integração | — | B-29 | ✅ |
+| S-125 | `POST /devices/:id/approval` pelo navegador manda o push ao aparelho aprovado, e só a ele | eq | integração | — | B-29 | ✅ |
 | S-126 | Android: `deviceApproved` com `deviceId` é aceito; sem `deviceId`, descartado; os kinds de permissão continuam exigindo os seus três campos | err | unit | — | B-30 | ✅ |
 | S-127 | Dart: a chegada `deviceApproved` vira `DeviceApprovedArrival`; um kind desconhecido continua descartado | eq | unit | — | B-30 | ✅ |
 | S-128 | a chegada chama o `recheck`, e a faixa do aparelho troca de "esperando aprovação" para aprovado | est | integração | — | B-30 | ✅ |
@@ -257,6 +257,22 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 | S-130 | pendente e de volta ao primeiro plano, o app confere o estado; aprovado, voltar não pergunta nada | est | unit | — | B-30 | ✅ |
 | S-131 | duas chegadas seguidas (push e volta ao primeiro plano juntos) dão o mesmo estado, sem piscar a faixa | conc | unit | — | B-30 | ✅ |
 | S-132 | e2e: pendente, o navegador aprova, e a faixa do app troca sem reiniciar | est | e2e | — | B-32 | ⬜ |
+
+## Aprovar exige reautenticação recente — B-33, B-19, B-24
+
+Nasceram em 2026-11-27, com a [D-12](decisions.md#d-12--reautenticar-para-aprovar) decidida contra a recomendação.
+
+| ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
+|---|---|---|---|---|---|---|
+| S-133 | aprovar com `auth_time` dentro da janela: `200`, aprovado, como hoje | eq | integração | — | B-33 | ⬜ |
+| S-134 | aprovar com `auth_time` fora da janela: `401` com `params.maxAgeSeconds`; o aparelho continua pendente e nada entra na trilha | err | integração | `STEP_UP_REQUIRED` | B-33 | ⬜ |
+| S-135 | token sem o claim `auth_time`: recusado como fora da janela — falha fechada | err | integração | `STEP_UP_REQUIRED` | B-33 | ⬜ |
+| S-136 | `auth_time` exatamente no limite da janela aprova; um segundo além, não; no futuro além da tolerância de 60 s, não | fron | unit | `STEP_UP_REQUIRED` | B-33 | ⬜ |
+| S-137 | `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS` abaixo de 60000 ou acima de 900000 impede o boot; ausente vale 300000 | fron | unit | — | B-33 | ⬜ |
+| S-138 | com o login fora da janela, revogar, recusar, o lote, renomear e o push de teste continuam funcionando | eq | integração | — | B-33 | ⬜ |
+| S-139 | mudar a janela dos aparelhos não muda a do terminal, e o terminal continua recusando com a sua `messageKey` *(regressão 12)* | eq | unit | `STEP_UP_REQUIRED` | B-33 | ⬜ |
+| S-140 | confirmar com o login vencido: a tela explica e oferece "Entrar de novo"; na volta, o diálogo de aprovar está reaberto para o mesmo aparelho e **não** aprova sozinho | est | integração | `STEP_UP_REQUIRED` | B-19 | ⬜ |
+| S-141 | e2e: com a janela no piso, aprovar depois dela pede o login, volta ao diálogo, e só o clique seguinte aprova | est | e2e | `STEP_UP_REQUIRED` | B-24 | ⬜ |
 
 ---
 
@@ -276,6 +292,7 @@ O protocolo exige justificar dimensão vazia, não omiti-la.
 | Rota (B-16) | `est`, `conc`, `idem` | a rota é derivação da URL; aplicar a mesma URL duas vezes é a mesma tela por construção do roteador |
 | Lista (B-17) | `est`, `conc`, `idem` | a lista é projeção dos dados; mudança viva é B-22 |
 | Detalhe (B-18) | `fron`, `err`, `est`, `conc`, `idem` | o painel só apresenta; os erros de carregar o aparelho e o histórico são S-79 e S-81, e as ações que ele dispara têm cenário nas próprias tasks (B-19…B-21) |
+| Reautenticação recente (B-33) | `conc`, `idem` | é uma checagem pura do token de cada pedido — não há estado compartilhado para disputar; aprovar de novo um já aprovado é o S-122, e a corrida aprovar × revogar é do banco (S-09) |
 | Aprovar (B-19) | `conc` | a corrida aprovar × revogar é do banco (S-09); na tela, o que conta é o duplo clique (S-93) |
 | Revogar (B-20) | `fron`, `conc`, `idem` | o teto do lote e a repetição são do servidor (S-42, S-43, S-46); a tela mostra o resultado que ele devolve |
 | Teste e renomear (B-21) | `conc`, `idem` | cooldown e repetição do teste são do servidor (S-55, S-56); renomear igual é S-37 |
