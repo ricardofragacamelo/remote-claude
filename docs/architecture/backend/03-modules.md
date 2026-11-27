@@ -149,11 +149,58 @@ O backend é **Resource Server** OIDC: valida token, nunca emite. Não existe se
   - `email_verified: false` não entra
   - device precisa de **aprovação explícita** antes do primeiro uso; token prova *quem*,
     registro de device prova *de onde*
-  - revogar device fecha as connections WS dele **na hora** e invalida seus refresh tokens
+  - revogar device fecha as connections WS dele **na hora**, recusa o próximo handshake daquele
+    `installId` e faz toda ação que decide responder `DEVICE_REVOKED`. **Não** encerra a sessão do
+    usuário no provedor nem invalida refresh token nenhum: o backend é Resource Server e nunca vê o
+    refresh token do app — quem renova é o app, direto contra o provedor —, e o access token daquele
+    aparelho continua válido **para o provedor** até expirar, sem abrir nada aqui. Encerrar no provedor
+    é o logout ([02 · D-18](../../plans/02-mobile-approval/decisions.md#d-18--o-que-a-revogação-consegue-prometer))
+  - revogado é terminal **no banco**: aprovar e revogar são `UPDATE` condicional, e as escritas que
+    não são transição (reabrir o app, esquecer token, último acesso, desfecho do push, rótulo) nunca
+    tocam `status` ([05-persistence](05-persistence.md#o-device-do-celular))
+  - aprovar exige **login recente** (`auth_time` dentro de `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS`);
+    revogar, recusar, o lote, renomear e o push de teste, não
+    ([17 · D-12](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar))
   - autorização é **nossa**, local — não usamos role vinda do provedor
-- **Erros:** `UNAUTHENTICATED`, `TOKEN_EXPIRED`, `DEVICE_NOT_REGISTERED`, `DEVICE_REVOKED`,
-  `INSUFFICIENT_SCOPE`
+- **Erros:** `UNAUTHENTICATED`, `TOKEN_EXPIRED`, `STEP_UP_REQUIRED`, `DEVICE_NOT_REGISTERED`,
+  `DEVICE_REVOKED`, `INSUFFICIENT_SCOPE`, `FORBIDDEN`, `NOT_FOUND`, `INVALID_INPUT` — e, no push de
+  teste, `DEVICE_NOT_REACHABLE` e `PUSH_PROVIDER_FAILED`, que são do `notification`
 - **Nota:** `Device.locale` é o que decide o idioma do push. Ver [i18n](../shared/02-i18n.md).
+
+#### As rotas HTTP de `devices`
+
+Todas com Bearer; o cabeçalho `x-install-id` diz **qual** aparelho do usuário pede — não é
+autenticação, e a ausência dele é o que diz que quem pede é um navegador. Aparelho de outra pessoa
+responde **igual** ao inexistente (`404 NOT_FOUND`): dizer que um id existe já é dizer que ele existe.
+Nenhuma resposta traz o push token nem o `installId` inteiro. Os schemas ficam em
+`packages/contracts/schema/http/` (`device`, `device-list`) e o corpo do registro em
+`commands/device-register`; o formato enriquecido de cada rota entra no schema na mesma entrega que a
+implementa ([plano 17 · F1](../../plans/17-devices/F1-devices-backend.md)).
+
+| Rota | O que faz | Status |
+|---|---|---|
+| `POST /devices` | o app dizendo qual instalação é, a cada abertura e renovação de token — idempotente por `(userId, installId)`. Corpo: `installId`, `name`, `platform`, `appVersion`, e opcionais `pushToken`, `locale`, `model` (≤ 100), `osVersion` (≤ 50) e `notificationPermission` (`granted` · `denied` · `notAsked` · `unavailable`) — o app sem os três últimos continua registrando | `201` com o aparelho e o `verificationCode` — também na segunda chamada, que atualiza a linha; nunca muda o `status` (um revogado continua revogado). `400 INVALID_INPUT` |
+| `GET /devices` | os aparelhos do chamador, **pendentes primeiro**, depois por último acesso; revogados incluídos (o filtro padrão é da tela); pendente vencido nunca, mesmo antes da varredura | `200` `{ devices[], pushConfigured }` |
+| `GET /devices/:id` | um aparelho, no mesmo formato de um item da lista | `200`, `404 NOT_FOUND` |
+| `PATCH /devices/:id` | `{ label: string \| null }` — só o rótulo do dono: 1 a 60 caracteres depois de `trim`, sem caractere de controle; `null` limpa e volta ao nome informado. O mesmo rótulo de novo não grava nem audita | `200` com o aparelho, `400 INVALID_INPUT`, `403 FORBIDDEN` (o chamador é um aparelho), `404` |
+| `POST /devices/:id/approval` | aprovar — só pelo navegador, com login recente | `200` com o aparelho (aprovar de novo é no-op), `401 STEP_UP_REQUIRED` (`params.maxAgeSeconds`; o aparelho continua pendente), `403 FORBIDDEN` (o chamador é um aparelho — `auth.error.deviceApprovalForbidden`), `403 DEVICE_REVOKED` (revogado é terminal), `404` (inexistente, de outro, ou pendente vencido) |
+| `DELETE /devices/:id/approval` | revogar o aprovado, ou **recusar** o pendente — é a mesma revogação. Não exige login recente. A linha fica | `200` com o aparelho (revogar de novo é no-op, e fecha os sockets assim mesmo), `404` |
+| `POST /devices/revocations` | `{ deviceIds: string[] }`, de 1 a 50 — revoga ou recusa cada um, **por item** sobre a mesma revogação: ids repetidos contam uma vez, e o que foi revogado fica revogado mesmo que um item adiante falhe | `200` `{ results[{ deviceId, outcome }] }` quando todo item é `revoked` ou `unchanged`; **`207`** quando algum é `notFound` (de outro ou inexistente, sem distinguir) ou `failed` (a trilha não gravou — `INTERNAL_ERROR`), com o `error` (`code`, `messageKey`, `params`) naquele item, como o upload do `files`. `400 INVALID_INPUT` (vazio, acima de 50, id que não é texto) — recusado inteiro, antes de revogar qualquer um |
+| `POST /devices/:id/test-push` | manda **uma** notificação de teste e espera a primeira tentativa — sem as novas tentativas do push de permissão; só aparelho aprovado, com token, em versão do app que reconhece o kind `test`. Auditado como `device.pushTested` | `200` `{ outcome: 'delivered', at }`, `409 DEVICE_NOT_REACHABLE` (`params.reason`: `notApproved` · `noPushToken` · `tokenRejected` · `appTooOld`), `502 PUSH_PROVIDER_FAILED` (`params.delivery`: `failed` · `rejected`), `503 SERVICE_UNAVAILABLE` (credencial de push ausente — `devices.error.pushNotConfigured`, com `Retry-After`), `429 RATE_LIMITED` (1 a cada 30 s por aparelho, `params.scope: 'testPush'`, com `Retry-After`), `404` |
+| `GET /devices/:id/history?cursor=&limit=` | os fatos daquele aparelho na trilha (registrado, aprovado, renomeado, teste, revogado — completos, são poucos) e as respostas de permissão dadas **por ele**, paginadas por cursor keyset sobre `seq` (`limit` de 1 a 100, default 50); resposta anterior à coluna que atribui o aparelho não é atribuída a ninguém | `200` `{ events[], answers[], nextCursor }`, `400 INVALID_INPUT` (cursor ou `limit` fora do formato), `404` (também o pendente vencido, cuja linha sumiu — os fatos dele continuam na trilha) |
+
+O aparelho da lista e do detalhe carrega: `id`, `displayName` (o rótulo, senão o nome informado),
+`label`, `reportedName`, `model`, `osVersion`, `platform`, `appVersion`, `locale`, `status`,
+`verificationCode`, `connected` (da memória, nunca persistido), `lastSeenAt`, `registeredAt`,
+`approvedAt`, `revokedAt`, `pendingExpiresAt` (registro + 7 dias, só no pendente), `inactive` e
+`push { tokenPresent, osPermission, lastDelivery { at, outcome } | null }` — o desfecho é um enum
+(`delivered` · `tokenRejected` · `rejected` · `failed`) e um instante, **nunca** título, corpo nem
+pedido.
+
+**Não existe `200` com falha no corpo.** Provedor que falhou é `502`, token recusado é `409`
+([04-errors-and-http](../shared/04-errors-and-http.md)). O lote é a única resposta com desfecho por
+item, e segue a regra do `207` do catálogo: o pedido foi processado, e cada item diz o que aconteceu
+com ele.
 - **O adapter do provedor** (discovery, cache de JWKS, validação) mora em
   `adapter/outbound/identity/`. É o único lugar do backend que conhece OIDC — e nem ele
   conhece "Auth0". Ver [autenticação](../shared/08-authentication.md).
@@ -1121,6 +1168,23 @@ módulo (duas buscas simultâneas por usuário).
   com a frase no idioma do aparelho, tag `device:<id>` e o canal `device_status` do Android. **Uma**
   tentativa, só para o aparelho aprovado, e só numa aprovação de verdade; token recusado é esquecido.
   A falha nunca desfaz nem atrasa a aprovação.
+- **O push de teste** ([17 · D-06](../../plans/17-devices/decisions.md#d-06--push-de-teste)) é o kind
+  `test`, mandado pelo `SendTestPushUseCase` a pedido do dono (`POST /devices/:id/test-push`, na
+  seção [`auth`](#as-rotas-http-de-devices)). O payload leva `kind`, `deviceId` e a frase já traduzida
+  no idioma do aparelho — e **nada** de sessão, pedido, comando, arquivo ou output. Só para aparelho
+  aprovado, com token, em versão do app que reconhece o kind (abaixo dela, `409 DEVICE_NOT_REACHABLE`
+  com `appTooOld`); **uma** tentativa, aguardada — a pessoa está olhando para o celular —, sem as novas
+  tentativas do push de permissão; 1 a cada 30 s por aparelho (`429 RATE_LIMITED`, `Retry-After`);
+  credencial ausente é `503` antes de qualquer coisa. Tag própria, diferente da de qualquer pedido: a
+  retirada de uma permissão nunca apaga o teste, e o teste nunca substitui um pedido na bandeja.
+  Auditado como `device.pushTested`, com o desfecho em `details`.
+- **O desfecho de cada entrega volta para o aparelho** ([17 · D-05](../../plans/17-devices/decisions.md#d-05--o-estado-do-push)):
+  o `PushDispatcher` devolve, por aparelho, `delivered`, `tokenRejected`, `rejected` ou `failed`, por
+  uma porta de `application/notification/ports/` implementada por um use case do `auth`, que grava
+  `last_push_at` e `last_push_outcome` — um `UPDATE` dos dois campos, nunca do `status`. **Só o enum e o
+  instante**: nunca título, corpo, pedido nem conteúdo. Desfecho que chega depois de o aparelho ser
+  revogado ou apagado não falha nem o ressuscita. A seta é a que já existe: o `notification` pergunta
+  ao `auth` por use case, nunca pela tabela.
 - **Vai para todos os aparelhos aprovados** do usuário, não só para o último ativo: notificar só
   o mais recente falha exatamente quando o aparelho ficou para trás, e permissão que ninguém vê
   é sessão parada até o timeout negar sozinho.

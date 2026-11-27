@@ -34,7 +34,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 14-audit-explained            ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 15-rules-management           ███████████████████░  97%   ⛔ bloqueado
 16-usage-and-cost             ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
-17-devices                    ██░░░░░░░░░░░░░░░░░░   9%   🔄 em andamento
+17-devices                    ████░░░░░░░░░░░░░░░░  21%   🔄 em andamento
 18-logs-and-diagnostics       ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 19-distribution               ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 20-dev-public                 █████████████████░░░  86%   🔄 em andamento
@@ -73,7 +73,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [14 — Auditoria explicada](14-audit-explained/README.md) | 0/5 | 0/38 | 0/152 | 1/15 | 🔲 |
 | [15 — Gestão de regras](15-rules-management/README.md) | 4/5 | 35/36 | 143/226 | 20/20 | ⛔ |
 | [16 — Uso e custo](16-usage-and-cost/README.md) | 0/5 | 0/33 | 0/123 | 1/16 | 🔲 |
-| [17 — Dispositivos](17-devices/README.md) | 1/5 | 3/33 | 13/141 | 16/16 | 🔄 |
+| [17 — Dispositivos](17-devices/README.md) | 2/5 | 7/33 | 18/141 | 16/16 | 🔄 |
 | [18 — Logs e diagnóstico](18-logs-and-diagnostics/README.md) | 0/5 | 0/34 | 0/116 | 3/17 | 🔲 |
 | [19 — Distribuição](19-distribution/README.md) | 0/4 | 0/19 | 0/38 | 4/9 | 🔲 |
 | [20 — Dev public](20-dev-public/README.md) | 0/1 | 6/7 | 38/41 | 8/8 | 🔄 |
@@ -85,7 +85,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [26 — Paridade da conversa no app](26-mobile-conversation-parity/README.md) | 8/8 | 26/26 | 78/78 | 35/35 | ✅ |
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | 9/9 | 31/31 | 119/124 | 15/15 | ✅ |
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
-| **Total** | **153/178** | **825/981** | **3280/3995** | **552/603** | ⛔ |
+| **Total** | **154/178** | **829/981** | **3285/3995** | **552/603** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

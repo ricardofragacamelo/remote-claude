@@ -25,3 +25,13 @@ export type {
   NotificationProblem,
 } from './services/notification-catalogue';
 export { NotificationRejectedError } from './errors/notification-rejected.error';
+export {
+  DEVICE_UNREACHABLE_REASONS,
+  DeviceNotReachableError,
+} from './errors/device-not-reachable.error';
+export type { DeviceUnreachableReason } from './errors/device-not-reachable.error';
+export {
+  PUSH_PROVIDER_FAILURES,
+  PushProviderFailedError,
+} from './errors/push-provider-failed.error';
+export type { PushProviderFailure } from './errors/push-provider-failed.error';

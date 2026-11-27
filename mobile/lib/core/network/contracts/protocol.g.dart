@@ -3637,6 +3637,9 @@ class DeviceRegisterPayload {
     required this.appVersion,
     this.pushToken,
     this.locale,
+    this.model,
+    this.osVersion,
+    this.notificationPermission,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -3647,6 +3650,9 @@ class DeviceRegisterPayload {
         appVersion: json['appVersion']! as String,
         pushToken: json['pushToken'] as String?,
         locale: json['locale'] as String?,
+        model: json['model'] as String?,
+        osVersion: json['osVersion'] as String?,
+        notificationPermission: json['notificationPermission'] as String?,
       );
 
   /// Identity of the installation, minted by the app on first run and kept in the operating system's secure storage. Never an identifier of the device itself: that one survives an uninstall, which is a privacy problem, and this one does not (D-01).
@@ -3667,6 +3673,15 @@ class DeviceRegisterPayload {
   /// Language the push goes out in — the one exception to the rule that the backend never translates. Absent falls back to `en`.
   final String? locale;
 
+  /// What the device is, as its maker names it — "Pixel 8" — so two phones with the same name can be told apart in the list (plan 17, B-03). Optional: an app built before plan 17 does not send it and still registers (D-05). At most 100 characters; longer is refused with `INVALID_INPUT`.
+  final String? model;
+
+  /// The operating system and its version — "Android 15" — shown beside the model (plan 17, B-03). Optional for the same reason as `model`. At most 50 characters.
+  final String? osVersion;
+
+  /// Whether the operating system lets the app show a notification, as the app already works it out: granted, denied, not asked yet, or unavailable on this device. Re-sent whenever it changes, so the list can tell "notification switched off on the phone" apart from a token problem (plan 17, D-05). Optional: absent means the app did not say, never `denied`.
+  final String? notificationPermission;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -3684,8 +3699,33 @@ class DeviceRegisterPayload {
       json['locale'] = locale;
     }
 
+    if (model != null) {
+      json['model'] = model;
+    }
+
+    if (osVersion != null) {
+      json['osVersion'] = osVersion;
+    }
+
+    if (notificationPermission != null) {
+      json['notificationPermission'] = notificationPermission;
+    }
+
     return json;
   }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DeviceRegisterPayload].
+bool deviceRegisterPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['model'] is String && (json['model']! as String).length > 100) {
+    return false;
+  }
+
+  if (json['osVersion'] is String && (json['osVersion']! as String).length > 50) {
+    return false;
+  }
+
+  return true;
 }
 
 /// Diagnostics of the gateway: it crosses every layer without touching the engine's own library, and is the only smoke test that needs no engine subprocess. It lives outside the session namespace on purpose — `diag` says it is diagnostics, which is what keeps the slice from becoming a public API with no owner. Omitting `sessionId` opens a session; sending one pings that session.

@@ -26,7 +26,7 @@ refresh tokens"): planejar a tela em cima de um documento errado é construir a 
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — Normativos: o que o aparelho mostra e o que se faz com ele 🔲
+### B-01 — Normativos: o que o aparelho mostra e o que se faz com ele ✅
 
 Atualizar, na mesma entrega:
 
@@ -52,7 +52,7 @@ Atualizar, na mesma entrega:
 **Por quê:** decidir sem atualizar o normativo é decisão que o resto do repositório não conhece
 ([README dos planos](../README.md)). Critério: `pnpm docs:check`.
 
-### B-02 — Contrato HTTP de `devices` 🔲
+### B-02 — Contrato HTTP de `devices` ✅
 
 Escrito em [backend/03 · auth](../../architecture/backend/03-modules.md#auth), com status de cada
 caso. O desenho, com as decisões fechadas em 2026-11-27:
@@ -62,7 +62,7 @@ caso. O desenho, com as decisões fechadas em 2026-11-27:
 | `GET /devices` | a lista enriquecida: `displayName`, `label`, `reportedName`, `model`, `osVersion`, `platform`, `appVersion`, `locale`, `status`, `verificationCode`, `connected`, `lastSeenAt`, `registeredAt`, `approvedAt`, `revokedAt`, `pendingExpiresAt`, `inactive`, `push { tokenPresent, osPermission, lastDelivery { at, outcome } \| null }`; e, no nível da lista, `pushConfigured` | `200` |
 | `GET /devices/:id` | um aparelho, mesmo formato | `200`, `404 NOT_FOUND` (inexistente **ou** de outro) |
 | `PATCH /devices/:id` | `{ label: string \| null }` — só o rótulo | `200`, `400 INVALID_INPUT`, `403 FORBIDDEN` (chamador é aparelho — [D-03](decisions.md#d-03--quem-renomeia)), `404` |
-| `POST /devices/revocations` | `{ deviceIds: string[] }` (1…50) — revoga ou recusa cada um | `200 { results: [{ deviceId, outcome: revoked \| unchanged \| notFound \| failed, error? }] }`, `400 INVALID_INPUT` |
+| `POST /devices/revocations` | `{ deviceIds: string[] }` (1…50) — revoga ou recusa cada um | `200 { results: [{ deviceId, outcome: revoked \| unchanged \| notFound \| failed, error? }] }` quando todo item é `revoked`/`unchanged`; **`207`** quando algum é `notFound`/`failed` (decidido na execução da F0 — a regra do `207` de [04-errors-and-http](../../architecture/shared/04-errors-and-http.md#sucesso), ver [progresso](progress.md#decisões-tomadas-durante-a-execução)); `400 INVALID_INPUT` |
 | `POST /devices/:id/test-push` | manda o push de teste e espera a primeira tentativa | `200 { outcome: 'delivered', at }`, `409 DEVICE_NOT_REACHABLE`, `502 PUSH_PROVIDER_FAILED`, `503 SERVICE_UNAVAILABLE`, `429 RATE_LIMITED`, `404` |
 | `GET /devices/:id/history` | fatos do aparelho (da trilha) e respostas de permissão dadas por ele, paginadas | `200 { events, answers, nextCursor }`, `400 INVALID_INPUT`, `404` |
 
@@ -80,7 +80,7 @@ Regras que o contrato carrega, e que viram cenário:
   exceção declarada: o pedido deu certo, e cada item diz o que aconteceu com ele
   ([D-07](decisions.md#d-07--revogar-em-lote)).
 
-### B-03 — Contrato compartilhado com o app 🔲
+### B-03 — Contrato compartilhado com o app ✅
 
 `packages/contracts/schema/commands/device-register.schema.json` ganha três campos **opcionais**:
 `model` (texto curto, ex.: "Pixel 8"), `osVersion` (ex.: "Android 15") e `notificationPermission`
@@ -94,7 +94,7 @@ arquivo ([02 · B-12](../02-mobile-approval/F1-push.md)).
 
 TypeScript e Dart regerados na mesma entrega (`pnpm contracts:generate`, `pnpm contracts:check`).
 
-### B-04 — Códigos de erro e chaves de tradução 🔲
+### B-04 — Códigos de erro e chaves de tradução ✅
 
 No [catálogo](../../architecture/shared/04-errors-and-http.md#catálogo-de-erros-de-domínio)
 **antes** do código, e em `error-catalogue.ts`:

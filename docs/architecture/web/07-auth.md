@@ -110,11 +110,20 @@ novo algo que não tem mais nada a limpar aqui ([plano 05 · S-73](../../plans/0
 ## Registro de device
 
 O web não é um device que aprova permissão por push, mas é de onde os **devices móveis
-pendentes são aprovados**. A tela de gerenciamento mostra os aparelhos, o estado de cada um
-e permite revogar.
+pendentes são aprovados**. A tela de gerenciamento, em `/devices`, mostra os aparelhos, o estado de
+cada um e permite aprovar, recusar, renomear, testar a notificação e revogar — um ou vários. O que
+ela mostra e como cada ação se comporta está em
+[03-ui-system § Dispositivos](03-ui-system.md#dispositivos--onde-um-celular-ganha-e-perde-o-poder-de-decidir).
 
-Revogar é ação destrutiva: exige confirmação, e o botão **não** recebe foco inicial. Ver
-[03-ui-system.md](03-ui-system.md#acessibilidade--não-é-opcional).
+Dois pontos são de autenticação, e por isso ficam aqui também:
+
+- **Aprovar exige login recente** ([17 · D-12](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar)).
+  A recusa `401 STEP_UP_REQUIRED` **não** é um `401` de token vencido: o cliente decide pelo `code`, não
+  renova por refresh (o mesmo refresh devolve o mesmo `auth_time`) e leva a pessoa ao provedor com
+  `max_age`, pelo mesmo caminho do terminal. Na volta, o diálogo de aprovar reabre — e não aprova
+  sozinho. Revogar, recusar, renomear e testar não pedem.
+- Revogar é ação destrutiva: exige confirmação, e o botão **não** recebe foco inicial. Ver
+  [03-ui-system.md](03-ui-system.md#acessibilidade--não-é-opcional).
 
 ---
 

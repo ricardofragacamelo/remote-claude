@@ -925,6 +925,10 @@
       "what": "A phone with the app signs in and appears here, waiting. Once you approve it, it gets a push when {{agent}} asks for permission, and can answer — allow or refuse — from wherever you are. A phone never approves itself: only a browser where you are already signed in can.",
       "states": "Waiting for approval: signed in, not allowed to answer yet. Approved: it receives the questions and may answer them. Revoked: it stopped answering at once, and its connections were closed; to use it again, sign in on it again. “No push token” means the phone only hears a question while the app is open.",
       "notRecorded": "Approving and revoking are recorded in the audit, with who did it and when. The screen does not show what a phone answered — that is in the audit trail, entry by entry."
+    },
+    "error": {
+      "notReachable": "This phone cannot receive a test notification right now. The device details say why, and what to do next.",
+      "pushProviderFailed": "The notification service did not deliver the test notification. Nothing is wrong with this phone's approval — try again in a moment."
     }
   },
   "rules": {

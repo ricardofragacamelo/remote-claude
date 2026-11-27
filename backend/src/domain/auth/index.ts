@@ -12,12 +12,18 @@ export {
 } from './value-objects/device-locale.value-object';
 export type { DeviceLocaleValue } from './value-objects/device-locale.value-object';
 export {
+  DEVICE_NOTIFICATION_PERMISSIONS,
   DEVICE_PLATFORMS,
   DEVICE_STATUSES,
+  isDeviceNotificationPermission,
   isDevicePlatform,
   isDeviceStatus,
 } from './value-objects/device-status.value-object';
-export type { DevicePlatform, DeviceStatus } from './value-objects/device-status.value-object';
+export type {
+  DeviceNotificationPermission,
+  DevicePlatform,
+  DeviceStatus,
+} from './value-objects/device-status.value-object';
 export { DeviceApprovalForbiddenError } from './errors/device-approval-forbidden.error';
 export { DeviceNotFoundError } from './errors/device-not-found.error';
 export { DeviceNotRegisteredError } from './errors/device-not-registered.error';

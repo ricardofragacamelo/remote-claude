@@ -19,11 +19,11 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | registro **sem** `model`, `osVersion` e `notificationPermission` (app antigo) continua `201`, pendente, igual a hoje | eq | integração | — | B-03 | ⬜ |
-| S-02 | `notificationPermission` fora das quatro palavras, ou `model` acima de 100 caracteres | err | integração | `INVALID_INPUT` | B-03 | ⬜ |
-| S-03 | os tipos TS e Dart regerados batem com o schema do `device-register` | eq | unit | — | B-03 | ⬜ |
-| S-04 | código ou `messageKey` novo sem tradução en e pt-BR → `i18n:check` reprova | err | unit | `DEVICE_NOT_REACHABLE` (novo), `PUSH_PROVIDER_FAILED` (novo) | B-04 | ⬜ |
-| S-05 | `DEVICE_NOT_REACHABLE` responde `409` e `PUSH_PROVIDER_FAILED` responde `502` pelo catálogo, nunca `500` | eq | unit | `DEVICE_NOT_REACHABLE`, `PUSH_PROVIDER_FAILED` | B-04 | ⬜ |
+| S-01 | registro **sem** `model`, `osVersion` e `notificationPermission` (app antigo) continua `201`, pendente, igual a hoje | eq | integração | — | B-03 | ✅ |
+| S-02 | `notificationPermission` fora das quatro palavras, ou `model` acima de 100 caracteres | err | integração | `INVALID_INPUT` | B-03 | ✅ |
+| S-03 | os tipos TS e Dart regerados batem com o schema do `device-register` | eq | unit | — | B-03 | ✅ |
+| S-04 | código ou `messageKey` novo sem tradução en e pt-BR → `i18n:check` reprova | err | unit | `DEVICE_NOT_REACHABLE` (novo), `PUSH_PROVIDER_FAILED` (novo) | B-04 | ✅ |
+| S-05 | `DEVICE_NOT_REACHABLE` responde `409` e `PUSH_PROVIDER_FAILED` responde `502` pelo catálogo, nunca `500` | eq | unit | `DEVICE_NOT_REACHABLE`, `PUSH_PROVIDER_FAILED` | B-04 | ✅ |
 
 ## Guarda no banco — B-05
 

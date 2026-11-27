@@ -21,6 +21,12 @@ import {
 } from '@domain/session';
 import { OpenFoldersLimitReachedError, WorkspaceDirectoryUnreadableError } from '@domain/workspace';
 import {
+  DEVICE_UNREACHABLE_REASONS,
+  DeviceNotReachableError,
+  PUSH_PROVIDER_FAILURES,
+  PushProviderFailedError,
+} from '@domain/notification';
+import {
   DirectoryNotEmptyError,
   FileAccessDeniedError,
   FileChangedError,
@@ -91,6 +97,64 @@ describe('httpStatusFor', () => {
 
   it('treats an uncatalogued code as our own bug, not the caller’s', () => {
     expect(httpStatusFor('SOMETHING_WE_FORGOT')).toBe(500);
+  });
+});
+
+// Plan 17, B-04 — S-05: the two codes of the test notification have a status of their own, and
+// neither of them is a 500: one is the device's state, the other a dependency upstream.
+describe('the test-notification refusals — plan 17, S-05', () => {
+  it('maps DEVICE_NOT_REACHABLE to 409 and PUSH_PROVIDER_FAILED to 502', () => {
+    expect(httpStatusFor('DEVICE_NOT_REACHABLE')).toBe(409);
+    expect(httpStatusFor('PUSH_PROVIDER_FAILED')).toBe(502);
+  });
+
+  it.each(DEVICE_UNREACHABLE_REASONS)(
+    'answers a device unreachable for %s as 409, with the reason',
+    (reason) => {
+      const envelope = toErrorEnvelope(new DeviceNotReachableError(reason), 'trace-1');
+
+      expect(envelope.error).toEqual({
+        code: 'DEVICE_NOT_REACHABLE',
+        messageKey: 'devices.error.notReachable',
+        params: { reason },
+        traceId: 'trace-1',
+        httpEquivalent: 409,
+      });
+    },
+  );
+
+  it.each(PUSH_PROVIDER_FAILURES)(
+    'answers a provider that %s the message as 502, never 500',
+    (delivery) => {
+      const envelope = toErrorEnvelope(new PushProviderFailedError(delivery), 'trace-1');
+
+      expect(envelope.error).toEqual({
+        code: 'PUSH_PROVIDER_FAILED',
+        messageKey: 'devices.error.pushProviderFailed',
+        params: { delivery },
+        traceId: 'trace-1',
+        httpEquivalent: 502,
+      });
+    },
+  );
+
+  it('carries both with the status doc 04 declares, written before the code', () => {
+    const documented = documentedStatuses();
+
+    expect(documented.get('DEVICE_NOT_REACHABLE')).toBe(httpStatusFor('DEVICE_NOT_REACHABLE'));
+    expect(documented.get('PUSH_PROVIDER_FAILED')).toBe(httpStatusFor('PUSH_PROVIDER_FAILED'));
+    expect(documented.get('STEP_UP_REQUIRED')).toBe(httpStatusFor('STEP_UP_REQUIRED'));
+  });
+
+  it('promises no Retry-After for either: waiting does not change the device nor the provider', () => {
+    for (const error of [
+      new DeviceNotReachableError('noPushToken'),
+      new PushProviderFailedError('failed'),
+    ]) {
+      const envelope = toErrorEnvelope(error, 'trace-1');
+
+      expect(retryAfterFor(envelope.error.httpEquivalent, envelope)).toBeNull();
+    }
   });
 });
 

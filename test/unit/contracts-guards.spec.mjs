@@ -9,6 +9,8 @@ import {
   isWorkspaceWatchStoppedPayload,
   isWorkspaceWatchingPayload,
   isConnectionAuthenticateFrame,
+  isDeviceRegisterPayload,
+  DEVICE_REGISTER_PAYLOAD_LIMITS,
   isConnectionReadyFrame,
   isEnvelope,
   isErrorPayload,
@@ -1035,5 +1037,40 @@ describe('isTerminalResizePayload and isTerminalInputPayload — plan 12, B-04',
   it('accepts terminal input as plain UTF-8 text, never structured content', () => {
     expect(isTerminalInputPayload({ terminalId: 't1', data: 'ls\n' })).toBe(true);
     expect(isTerminalInputPayload({ terminalId: 't1' })).toBe(false);
+  });
+});
+
+describe('isDeviceRegisterPayload — plan 17, B-03', () => {
+  const older = {
+    installId: 'install-1',
+    name: 'Pixel 8',
+    platform: 'android',
+    appVersion: '1.0.0',
+  };
+
+  // S-01, at the contract: the three new fields are optional, so an app built before them passes.
+  it('accepts a registration with none of the three new fields — S-01', () => {
+    expect(isDeviceRegisterPayload(older)).toBe(true);
+  });
+
+  // S-03: the generated guard and limits carry what the schema declares.
+  it('accepts the model, the system version and the permission within their bounds — S-03', () => {
+    expect(DEVICE_REGISTER_PAYLOAD_LIMITS).toEqual({
+      model: { maxLength: 100 },
+      osVersion: { maxLength: 50 },
+    });
+    expect(
+      isDeviceRegisterPayload({
+        ...older,
+        model: 'm'.repeat(100),
+        osVersion: 'v'.repeat(50),
+        notificationPermission: 'notAsked',
+      }),
+    ).toBe(true);
+  });
+
+  it('refuses a model or a system version past its bound — S-03', () => {
+    expect(isDeviceRegisterPayload({ ...older, model: 'm'.repeat(101) })).toBe(false);
+    expect(isDeviceRegisterPayload({ ...older, osVersion: 'v'.repeat(51) })).toBe(false);
   });
 });

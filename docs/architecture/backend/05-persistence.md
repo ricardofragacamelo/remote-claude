@@ -198,6 +198,39 @@ aprovação seria herdada em silêncio. O índice nasce composto na migration qu
 depois seria migração em tabela com dado. Ver
 [08-authentication](../shared/08-authentication.md#device-e-o-canal-mobile).
 
+**Transição de estado é `UPDATE` condicional; o resto nunca toca o `status`**
+([17 · B-05](../../plans/17-devices/F1-devices-backend.md#b-05--transição-de-estado-com-guarda-no-banco-)).
+Um `save()` que regrava a linha inteira grava o `status` que o use case **leu** — e uma revogação que
+entrou entre a leitura e a escrita é desfeita: o app reabrindo, ou o token recusado sendo esquecido,
+devolveria `approved` a um aparelho revogado. A entidade prova que revogado é terminal em memória;
+quem prova no banco é a instrução:
+
+- **aprovar** é `UPDATE … SET status = 'approved' WHERE status = 'pending'`, e **revogar** é
+  `UPDATE … SET status = 'revoked' WHERE status <> 'revoked'` — o número de linhas diz se houve
+  transição, e é o banco que garante o terminal;
+- **escrita que não é transição** — reabrir o app (`refresh`), esquecer token, último acesso, desfecho
+  do push, rótulo — é um `UPDATE` só **dos seus** campos;
+- **esquecer token recusado** é *compare-and-clear*: só apaga se o token gravado ainda é o recusado,
+  senão a rotação que chegou no meio perde o token novo;
+- **último acesso** só anda para a frente e uma vez por janela de 5 minutos:
+  `SET last_seen_at = greatest(last_seen_at, $at) WHERE last_seen_at < $at - janela`;
+- o registro novo continua sendo o `INSERT` com a chave `(user_id, install_id)`.
+
+**As colunas do plano 17**, numa migration nova, todas **anuláveis** — as linhas de hoje não têm nada
+disso, e nenhum aparelho muda de estado ao migrar ([17 · B-06](../../plans/17-devices/F1-devices-backend.md#b-06--migration-e-entidade-o-aparelho-se-reconhece-)):
+
+| Coluna | O que é |
+|---|---|
+| `label` | o rótulo do dono; `null` exibe o nome informado. O `name` de sempre passa a ser lido como **nome informado** pelo app, e o registro nunca escreve o rótulo |
+| `model`, `os_version` | o que o app informa (≤ 100 e ≤ 50 caracteres, como o contrato) |
+| `notification_permission` | `text` + `CHECK` (`granted`, `denied`, `notAsked`, `unavailable`); `null` é "o app não disse", nunca `denied` |
+| `last_push_at`, `last_push_outcome` | o instante e o desfecho da última entrega (`CHECK`: `delivered`, `tokenRejected`, `rejected`, `failed`) — nunca conteúdo |
+
+O **código de verificação** não é coluna: é recalculado do `installId` por função pura do domínio,
+e não guardar é o que garante que ele nunca diverge do aparelho. "Conectado agora" também não: vem do
+registro de connections em memória. E o último acesso guarda **só o instante** — nem IP, nem user
+agent, nem localização ([17 · D-02](../../plans/17-devices/decisions.md#d-02--último-acesso)).
+
 ### Os fatos de conta
 
 `audit_events` é irmã de `audit_entries`, não um alargamento dela. A trilha de invocação é moldada

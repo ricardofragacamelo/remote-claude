@@ -8,6 +8,7 @@ import * as authService from '@/features/auth/services/auth.service';
 import { api } from '@/shared/api/api';
 import { mountApp } from '../../support/app';
 import { translator } from '../../support/render';
+import { listedEngines } from '../../support/engines';
 import { aViewport } from '../../support/viewport';
 
 const t = translator('en');
@@ -17,6 +18,16 @@ const session = {
   expiresAt: Date.now() + 900_000,
   idToken: null,
 };
+
+/**
+ * What the workbench around the rules screen reads on its own — the engines and the open folders.
+ * Answered in their own shape, never with the list of rules: a wrong shape there turns into an
+ * error alert that takes the focus, and under load it lands after the click a test is asserting on.
+ */
+function workbenchShell(path: string): Record<string, unknown> | undefined {
+  if (path === '/workspaces/open-folders') return { folders: [] };
+  return listedEngines(path);
+}
 
 const EMPTY_SUMMARY = {
   byStatus: { active: 0, expired: 0, revoked: 0, disabled: 0 },
@@ -35,6 +46,8 @@ function mockRules(
 ): void {
   vi.spyOn(api, 'get').mockImplementation((path: unknown) => {
     const p = String(path);
+    const shell = workbenchShell(p);
+    if (shell) return Promise.resolve(shell);
     if (p.includes('/permission-rules/summary')) {
       return Promise.resolve(options.summary ?? EMPTY_SUMMARY);
     }
@@ -142,6 +155,8 @@ describe('the rules route', () => {
   function mockOneRule(rules: readonly Readonly<Record<string, unknown>>[] = [oneRule]): void {
     vi.spyOn(api, 'get').mockImplementation((path: unknown) => {
       const p = String(path);
+      const shell = workbenchShell(p);
+      if (shell) return Promise.resolve(shell);
       if (p.includes('/permission-rules/summary')) return Promise.resolve(EMPTY_SUMMARY);
       if (p.includes('/invocations')) {
         return Promise.resolve({
@@ -633,6 +648,8 @@ describe('the help of the rules screen — plan 15, B-26', () => {
     };
     vi.spyOn(api, 'get').mockImplementation((path: unknown) => {
       const p = String(path);
+      const shell = workbenchShell(p);
+      if (shell) return Promise.resolve(shell);
       if (p.includes('/permission-rules/summary')) return Promise.resolve(EMPTY_SUMMARY);
       if (p.includes('/invocations')) return Promise.resolve({ invocations: [], nextCursor: null });
       if (p.includes('/history')) return Promise.resolve({ events: [] });

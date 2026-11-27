@@ -218,6 +218,72 @@ describe('the device HTTP surface', () => {
     });
   });
 
+  // Plan 17, B-03: the registration grows three optional fields. The app already published sends
+  // none of them, and has to keep registering exactly as before.
+  describe('POST /devices — what the phone says about itself (plan 17)', () => {
+    const reported = {
+      ...registration,
+      model: 'Pixel 8',
+      osVersion: 'Android 15',
+      notificationPermission: 'denied',
+    };
+
+    // Plan 17 · S-01
+    it('still registers an app that sends none of the new fields, as pending — plan 17 · S-01', async () => {
+      const older = await register(token);
+      const newer = await register(token, { ...reported, installId: 'install-2' });
+
+      expect(older.status).toBe(201);
+      expect(older.body).toMatchObject({ status: 'pending', name: 'Pixel 8' });
+      expect(newer.status).toBe(201);
+      expect(newer.body).toMatchObject({ status: 'pending', name: 'Pixel 8' });
+      // Same shape either way: what the phone reports changes nothing of what the response says.
+      expect(Object.keys(newer.body).sort()).toEqual(Object.keys(older.body).sort());
+    });
+
+    it('accepts a model of 100 characters and a system version of 50', async () => {
+      const response = await register(token, {
+        ...reported,
+        model: 'm'.repeat(100),
+        osVersion: 'v'.repeat(50),
+      });
+
+      expect(response.status).toBe(201);
+    });
+
+    it.each(['granted', 'denied', 'notAsked', 'unavailable'])(
+      'accepts %s as the notification permission',
+      async (notificationPermission) => {
+        const response = await register(token, { ...reported, notificationPermission });
+
+        expect(response.status).toBe(201);
+      },
+    );
+
+    // Plan 17 · S-02
+    it.each([
+      [
+        'a permission outside the four words',
+        { notificationPermission: 'blocked' },
+        'notificationPermission',
+      ],
+      ['a model of 101 characters', { model: 'm'.repeat(101) }, 'model'],
+      ['a system version of 51 characters', { osVersion: 'v'.repeat(51) }, 'osVersion'],
+    ])(
+      'answers 400 INVALID_INPUT for %s, and records nothing — plan 17 · S-02',
+      async (_, extra, field) => {
+        const response = await register(token, { ...reported, ...extra });
+
+        expect(response.status).toBe(400);
+        expect(response.body.error.code).toBe('INVALID_INPUT');
+        expect(response.body.error.details).toEqual(
+          expect.arrayContaining([expect.objectContaining({ field })]),
+        );
+        expect((await list(token)).body.devices).toEqual([]);
+      },
+    );
+  });
+
   // The header names which of this user's devices is asking. It is not authentication — it says
   // nothing a caller did not already have as that user — and it is the absence of it that makes
   // the approval endpoint know it is talking to a browser (D-19).

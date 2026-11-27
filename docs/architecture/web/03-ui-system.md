@@ -321,6 +321,77 @@ Responde a uma pergunta só: **"o que foi executado na minha máquina sem me per
 - A regra aberta da trilha mora em `/rules/$ruleId`, em qualquer estado: ativa, com o botão de
   revogar; revogada, dizendo quando — nunca uma página vazia.
 
+### Dispositivos — onde um celular ganha e perde o poder de decidir
+
+Aprovar um aparelho é autorizar, de antemão, quem segura aquele telefone a mandar executar comando na
+máquina. A tela onde isso se decide é a mais clara do produto, não a mais magra
+([plano 17](../../plans/17-devices/README.md)). A regra que ela opera é a do
+[08-authentication](../shared/08-authentication.md#device-e-o-canal-mobile): o login prova *quem*, a
+aprovação prova *de onde*, e só o navegador aprova.
+
+**O lugar e a moldura.** Rota própria, `/devices`, a entrada da navegação global — não uma seção das
+Configurações: é uma decisão de segurança, e mora ao lado das outras
+([17 · D-01](../../plans/17-devices/decisions.md#d-01--onde-a-tela-mora)). O estado da tela vive na
+**search** (`status`, `q`, `sort`, `device` — o painel aberto): o link reproduz o que se vê e o
+voltar funciona; parâmetro inválido cai no padrão, sem erro. A moldura é a do plano 06 — título,
+propósito numa linha, gaveta de ajuda —, e a palette e o badge de pendente levam para cá.
+
+**A lista.** Tabela densa a partir de `md`, cartões abaixo, sem scroll horizontal. Por aparelho: nome
+de exibição (o rótulo do dono, senão o nome que o app informou) com modelo e SO embaixo; estado em chip
+(aguardando com a contagem regressiva, aprovado, revogado, inativo há N dias); último acesso relativo,
+absoluto no tooltip, e o ponto de "conectado agora"; o diagnóstico da notificação; versão do app,
+idioma e aprovado em. Filtros em chips — **Ativos** (padrão: pendentes e aprovados), Aguardando,
+Aprovados, Inativos, Revogados, Todos —, busca e ordenação; pendentes fixos no topo da ordenação
+padrão. Filtro sem resultado diz "nenhum aparelho com esses filtros" e oferece limpar, nunca o vazio
+genérico. Os quatro estados de tela, como sempre.
+
+**O detalhe** é um painel lateral (gaveta em tela pequena) com o aparelho inteiro: identidade (com
+renomear inline e o nome informado sempre visível), **o que este aparelho pode fazer** — em frases, por
+estado —, a notificação com a causa e **o passo seguinte** de cada caso, e o histórico do que ele fez,
+que leva à trilha. A tela desenha pelo que o servidor manda: o diagnóstico vem de
+`push { tokenPresent, osPermission, lastDelivery }`, nunca de um palpite do cliente.
+
+**Aprovar é um segundo passo** ([17 · D-04](../../plans/17-devices/decisions.md#d-04--código-de-verificação),
+[D-12](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar)):
+
+- o diálogo mostra o **código de verificação**, grande, com a instrução de conferir que é o mesmo do
+  celular — e diz, com essas palavras, que o código serve para **reconhecer**, não é senha nem prova;
+- diz o que o aparelho **poderá fazer**, e que a aprovação vale até ser revogada;
+- o foco inicial vai para o título, não para o botão que aprova: um Enter distraído não aprova; duplo
+  clique faz uma chamada só;
+- com login antigo, a aprovação volta `401 STEP_UP_REQUIRED`: a tela explica por que pede o login de
+  novo e oferece entrar de novo, com o `max_age` de `params.maxAgeSeconds`, voltando para
+  `/devices?device=<id>` com o diálogo **reaberto** — e **não aprova sozinha** na volta. O mecanismo é
+  o mesmo do terminal, compartilhado por `features/auth`.
+
+**Revogar e recusar são os destrutivos da tela** — e, ao contrário das regras, não têm desfazer:
+revogado é terminal, e a tela não finge o contrário. Recusar um pendente **é** revogá-lo. A confirmação
+é o único diálogo destrutivo da tela e diz tudo: os aparelhos **por nome**, que as conexões abertas
+fecham na hora, que eles param de decidir, que **não** encerra o login no provedor, e que reinstalar o
+app volta como aparelho novo, pendente. Foco inicial na saída; o botão destrutivo não é o padrão
+([acessibilidade](#acessibilidade--não-é-opcional)). Nenhum dos destrutivos pede login recente: tirar
+poder não pode ficar mais difícil do que dá-lo.
+
+**Em lote.** Seleção com caixa por linha, Shift para faixa, Ctrl/Cmd+A na tabela, e a barra de ações
+com "Revogar selecionados". O resultado é **por item** — quantos revogados, quais não e por quê —, sem
+esconder os que passaram atrás de um erro: o servidor responde `207` quando algum item falhou, e o que
+foi revogado continua revogado.
+
+**Renomear e testar a notificação** são reversíveis ou inofensivos, e por isso não confirmam:
+renomear salva com Enter e oferece **desfazer** no aviso; o push de teste diz o que fazer em cada
+desfecho (entregue, cada motivo do `409`, `502`, `503`), e o botão mostra quanto falta para poder de
+novo, pelo `Retry-After` de um `429`.
+
+**Atualização viva por polling** ([17 · D-11](../../plans/17-devices/decisions.md#d-11--atualização-viva)):
+10 s com a tela visível e a aba em foco, parado com a aba escondida; 60 s para o badge global. Linha
+nova não reordena nada sob o cursor, e a resposta do polling não desfaz o estado de uma ação em curso.
+
+**A ajuda** é escrita para quem nunca viu o produto: o que é um aparelho e por que precisa ser
+aprovado; por que só pelo navegador; o que o código é e não é; o que aprovar deixa fazer; o que revogar
+faz e o que não faz; por que o pendente some em 7 dias; aparelho inativo; por que a notificação pode
+não chegar; e o que é registrado e o que **não** é — conteúdo do push, saída de comando, localização,
+IP. Tooltip em todo controle de ícone, atalhos no registro do 06, axe sem violação.
+
 ### Stream de mensagens
 
 - Auto-scroll só quando o usuário já está no fim. Rolou para cima, respeite — é leitura.

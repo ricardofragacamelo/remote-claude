@@ -925,6 +925,10 @@
       "what": "Um celular com o app entra na sua conta e aparece aqui, esperando. Depois que você o aprova, ele recebe um push quando o {{agent}} pede permissão, e pode responder — permitir ou recusar — de onde você estiver. Um celular nunca aprova a si mesmo: só um navegador em que você já entrou pode.",
       "states": "Esperando aprovação: entrou na conta, ainda não pode responder. Aprovado: recebe as perguntas e pode respondê-las. Revogado: parou de responder na hora, e as conexões dele foram fechadas; para usá-lo de novo, entre nele de novo. “Sem token de push” quer dizer que o celular só ouve uma pergunta com o app aberto.",
       "notRecorded": "Aprovar e revogar ficam registrados na auditoria, com quem fez e quando. A tela não mostra o que um celular respondeu — isso está na trilha de auditoria, entrada por entrada."
+    },
+    "error": {
+      "notReachable": "Este celular não pode receber uma notificação de teste agora. Os detalhes do aparelho dizem por quê, e o que fazer.",
+      "pushProviderFailed": "O serviço de notificações não entregou a notificação de teste. A aprovação deste celular continua valendo — tente de novo daqui a pouco."
     }
   },
   "rules": {

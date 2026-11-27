@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import {
   BRACE,
@@ -20,6 +22,7 @@ import {
   usageInLiterals,
   usageInTypeScript,
 } from '../../../scripts/lib/i18n.mjs';
+import { repoRoot } from '../../../scripts/lib/paths.mjs';
 
 /**
  * @param {string} locale
@@ -237,6 +240,51 @@ describe('the keys the backend sends — plan 06, S-01', () => {
       'a.b.c',
       'b.c.d',
     ]);
+  });
+});
+
+// Plan 17, B-04 — S-04: the two codes of the test notification, read from the real sources and
+// the real catalogues. A key the backend sends and either language lacks is a failure of the check.
+describe('the test-notification codes — plan 17, S-04', () => {
+  const read = (/** @type {string} */ file) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
+  const sent = [
+    'backend/src/domain/notification/errors/device-not-reachable.error.ts',
+    'backend/src/domain/notification/errors/push-provider-failed.error.ts',
+  ].flatMap((file) => [...emittedMessageKeys(read(file))]);
+  const web = (/** @type {string} */ locale) => ({
+    locale,
+    entries: flatten(JSON.parse(read(`web/src/shared/i18n/locales/${locale}.json`))),
+  });
+
+  it('sees the key each of the two errors sends', () => {
+    expect(sent).toEqual(['devices.error.notReachable', 'devices.error.pushProviderFailed']);
+  });
+
+  it('finds both translated in en and in pt-BR', () => {
+    for (const locale of ['en', 'pt-BR']) {
+      expect(findUntranslated(web(locale).entries, sent)).toEqual([]);
+    }
+  });
+
+  it('fails when the source catalogue loses one of them', () => {
+    const en = web('en');
+    en.entries.delete('devices.error.pushProviderFailed');
+
+    expect(findUntranslated(en.entries, sent).map((problem) => problem.key)).toEqual([
+      'devices.error.pushProviderFailed',
+    ]);
+  });
+
+  it('fails when pt-BR lacks one that en has', () => {
+    const en = web('en');
+    const pt = web('pt-BR');
+    pt.entries.delete('devices.error.notReachable');
+
+    expect(
+      compareCatalogues([en, pt], MUSTACHE).filter(
+        (problem) => problem.key === 'devices.error.notReachable',
+      ),
+    ).toHaveLength(1);
   });
 });
 

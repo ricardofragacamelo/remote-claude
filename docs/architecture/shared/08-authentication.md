@@ -211,9 +211,58 @@ Reabrir isso é **ADR**, não decisão de plano.
 pendentes é como se aprova por cansaço o aparelho errado, meses depois. Não há teto de aparelhos
 por usuário — o número não é o problema, a idade é.
 
+**Aprovar exige login recente — e só aprovar** ([17 · D-12](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar)).
+Aprovar é autorizar de antemão quem segura aquele telefone a decidir comando na máquina; um
+navegador esquecido aberto aprovaria qualquer pendente. Por isso `POST /devices/:id/approval` usa a
+mesma [reautenticação recente](#reautenticação-recente-step-up) do terminal: `auth_time` fora da
+janela, ou ausente, responde `401 STEP_UP_REQUIRED` com `params.maxAgeSeconds`, e o aparelho continua
+pendente. A janela é própria, `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS`. **Revogar, recusar, o lote,
+renomear e o push de teste não exigem**: tirar poder não pode ficar mais difícil do que dá-lo, e um
+aparelho perdido tem de ser revogado na hora, com o token que se tem.
+
+**O que o aparelho mostra de si, e de quem é cada coisa** ([plano 17](../../plans/17-devices/README.md)):
+
+- **Nome informado × rótulo do dono** ([17 · D-03](../../plans/17-devices/decisions.md#d-03--quem-renomeia)).
+  O `name` é o que o app declara, e cada abertura do app o reescreve. O **rótulo** é do dono, separado
+  dele: só o navegador o muda (aparelho pedindo → `403 FORBIDDEN`, pela mesma razão que só o navegador
+  aprova — a lista onde se reconhece um aparelho não pode ser editável por ele). O nome de exibição é
+  o rótulo quando há, senão o nome informado; limpar o rótulo volta ao informado, que continua visível
+  no detalhe. Renomear é auditado (`device.renamed`, com o anterior e o novo).
+- **Modelo, versão do SO e permissão de notificação** vêm do app, em campos **opcionais** do registro:
+  o app publicado antes deles continua registrando.
+- **O código de verificação** ([17 · D-04](../../plans/17-devices/decisions.md#d-04--código-de-verificação))
+  — 6 caracteres de um alfabeto sem ambíguos (sem `0/O`, `1/I/L`), em dois grupos de 3 — é derivado
+  do `installId` pelo backend, devolvido no `201` do registro e mostrado no app pendente e no segundo
+  passo da aprovação. Serve para **reconhecer** ("este pendente é o celular na minha mão?"). **Não é
+  segredo, não autentica e não prova posse**: quem tem a conta vê o mesmo código nos dois lados. Não é
+  guardado — é recalculado —, e não é prefixo, sufixo nem trecho do `installId`. Pareamento com prova
+  de posse é alternativa registrada, para uma ADR.
+- **Último acesso** ([17 · D-02](../../plans/17-devices/decisions.md#d-02--último-acesso)) é o
+  registro do app **e** o handshake WS de um aparelho, com janela de 5 minutos por aparelho (uma
+  escrita por janela, nunca para trás). "Conectado agora" vem do registro de connections em memória
+  e não é persistido. **Guarda-se só o instante**: nem IP, nem user agent, nem localização.
+
+**Recusar um pendente é revogá-lo.** A linha revogada é o que impede o mesmo `installId` de voltar
+como pendente ao reabrir o app (o registro de um revogado nunca muda o estado); reinstalar o app gera
+outro `installId`, que volta como aparelho novo. Por isso revogados **ficam** na lista, escondidos pelo
+filtro padrão — nunca apagados ([17 · D-10](../../plans/17-devices/decisions.md#d-10--revogados-na-lista)).
+
+**Revogar em lote é revogar um por um** ([17 · D-07](../../plans/17-devices/decisions.md#d-07--revogar-em-lote)):
+cada aparelho tem a sua revogação completa — linha, sockets, trilha —, com resultado por item e teto
+de 50 por pedido. Não é atômico, de propósito: revogar é terminal, e um lote que revogou três e falhou
+no quarto **deixa** os três revogados.
+
+**Aparelho inativo é sinalizado, não revogado** ([17 · D-09](../../plans/17-devices/decisions.md#d-09--aparelho-inativo)):
+aprovado sem acesso há mais de 30 dias aparece como inativo. A revogação automática existe como
+configuração **desligada por padrão** (`RC_DEVICE_INACTIVE_REVOKE_DAYS`); ligada, revoga pelo mesmo
+caminho da revogação manual (socket fechado, trilha com `reason: inactive`), e valor abaixo de 7 dias
+impede o boot. Revogar sozinho o celular reserva é exatamente o que falharia nas férias.
+
 **Revogar um device faz a credencial dele parar de valer aqui, na hora** — as connections abertas
 fecham com `4401`, um novo handshake daquele `installId` é recusado, e toda ação que decide
-responde `DEVICE_REVOKED`. É registrado em `audit`.
+responde `DEVICE_REVOKED`. É registrado em `audit`. **Revogado é terminal no banco, não só na
+entidade**: toda transição de estado é um `UPDATE` condicional, e escrita que não é transição nunca
+toca o estado — nenhuma corrida desfaz uma revogação ([backend/05](../backend/05-persistence.md#o-device-do-celular)).
 
 O que a revogação **não** faz, e precisa estar dito: encerrar a sessão do usuário no provedor. O
 backend é Resource Server e nunca vê o refresh token do app — quem renova é o próprio app, direto
@@ -278,8 +327,10 @@ Dois pontos que só existem por causa do WS:
 
 ## Reautenticação recente (step-up)
 
-O terminal integrado ([plano 12](../../plans/12-integrated-terminal/README.md)) precisa de uma
-prova que o access token sozinho não dá: que um humano **digitou uma credencial há pouco** —
+O terminal integrado ([plano 12](../../plans/12-integrated-terminal/README.md)) — e, desde o
+[plano 17](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar), **aprovar um
+aparelho** — precisa de uma prova que o access token sozinho não dá: que um humano **digitou uma
+credencial há pouco** —
 ([ADR-017](00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas),
 [12 · D-02](../../plans/12-integrated-terminal/decisions.md#d-02--como-provar-reautenticação-recente)).
 Um access token renovado por refresh (acima) prova exatamente o contrário: que ninguém precisou
@@ -314,6 +365,14 @@ digitar nada.
 - A janela é configuração que move a fronteira de segurança — `RC_TERMINAL_STEP_UP_WINDOW_MS`, com
   piso e teto no código (60 s a 15 min, a vida do access token); valor fora disso derruba o boot
   ([07-repository-layout](07-repository-layout.md#configuração-que-carrega-decisão-de-segurança-falha-fechada)).
+- **Uma janela por porta, um mecanismo só.** Aprovar aparelho tem a sua, `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS`
+  (padrão 5 min, os mesmos 60 s a 15 min), independente da do terminal. A regra pura e o erro são do
+  domínio `auth`, compartilhados; o `code` é o mesmo `STEP_UP_REQUIRED`, e a `messageKey` diz o que se
+  ia fazer (`terminal.error.stepUpRequired`, `devices.error.stepUpRequired`). Só **aprovar** exige —
+  revogar, recusar, renomear e testar o push aceitam um login antigo
+  ([17 · D-12](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar)). O cliente que
+  recebe a recusa leva a pessoa ao provedor com `max_age` e volta ao diálogo de aprovar **reaberto**:
+  aprovar continua sendo o clique de uma pessoa, nunca um efeito da volta do login.
 
 ---
 
@@ -363,6 +422,7 @@ Nenhuma URL de endpoint em variável: vem do discovery.
 | `DEVICE_NOT_REGISTERED` | 403 | token válido, device não aprovado |
 | `DEVICE_REVOKED` | 403 | device revogado |
 | `INSUFFICIENT_SCOPE` | 403 | autenticado, sem o escopo necessário |
+| `STEP_UP_REQUIRED` | 401 | login antigo demais para o que se pede — abrir ou reanexar um terminal, **aprovar um aparelho**; `params.maxAgeSeconds`, e renovar por refresh **não** resolve |
 
 Distinguir `401` de `403` importa: `401` diz "renove e tente de novo"; `403` diz "não adianta
 insistir". Cliente que trata os dois igual entra em laço de renovação.
@@ -378,7 +438,11 @@ Ver [03-logging.md](03-logging.md). Específico daqui:
 - **Nunca** logue o token, nem truncado. Logue `sub`, `jti`, `kid` e `exp`.
 - Toda falha de validação é `warn` com o motivo **exato** no log (mesmo que a resposta HTTP
   seja genérica).
-- Login, logout, registro de device e revogação são `info` **e** entram em `audit`.
+- Login, logout, registro de device e revogação são `info` **e** entram em `audit` — e, desde o
+  [plano 17](../../plans/17-devices/README.md), também aprovar, recusar, renomear o aparelho
+  (`device.renamed`) e o push de teste (`device.pushTested`, com o desfecho e nunca o conteúdo). A
+  aprovação recusada por login antigo vai para o log `debug` da borda, sem o token, e **não** para a
+  trilha: nada foi decidido.
 
 ---
 

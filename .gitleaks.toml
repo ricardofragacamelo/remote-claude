@@ -13,4 +13,8 @@ regexes = [
   # round-tripped through `POST /engines/claude/mcp-servers` to prove it never appears in the
   # response, the trail or the screen; S-188).
   '''e2e-b42-s3cret-5f3a9c''',
+  # backend/test/integration/adapter/inbound/ws/terminal-trail.gateway.spec.ts — plan 12, S-105
+  # (what the human types at a hidden prompt, asserted to reach nothing but the shell — never the
+  # trail nor the log). A marker, not a credential of anything.
+  '''pw-marker-7f3c91d2''',
 ]

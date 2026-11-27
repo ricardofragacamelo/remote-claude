@@ -109,4 +109,43 @@ void main() {
     );
     expect(sessionStartPayloadConditionalsHold(<String, Object?>{'workspacePath': '/w'}), isTrue);
   });
+
+  group('the registration of a device — plan 17, B-03', () {
+    const Map<String, Object?> older = <String, Object?>{
+      'installId': 'install-1',
+      'name': 'Pixel 8',
+      'platform': 'android',
+      'appVersion': '1.0.0',
+    };
+
+    test('plan 17 · S-01 · an app that sends none of the new fields reads and holds', () {
+      final DeviceRegisterPayload payload = DeviceRegisterPayload.fromJson(older);
+
+      expect(payload.model, isNull);
+      expect(payload.osVersion, isNull);
+      expect(payload.notificationPermission, isNull);
+      expect(payload.toJson(), older);
+      expect(deviceRegisterPayloadLimitsHold(older), isTrue);
+    });
+
+    test('plan 17 · S-03 · the three fields round-trip, and their bounds are the schema\'s', () {
+      final Map<String, Object?> reported = <String, Object?>{
+        ...older,
+        'model': 'm' * 100,
+        'osVersion': 'v' * 50,
+        'notificationPermission': 'notAsked',
+      };
+
+      expect(DeviceRegisterPayload.fromJson(reported).toJson(), reported);
+      expect(deviceRegisterPayloadLimitsHold(reported), isTrue);
+      expect(
+        deviceRegisterPayloadLimitsHold(<String, Object?>{...older, 'model': 'm' * 101}),
+        isFalse,
+      );
+      expect(
+        deviceRegisterPayloadLimitsHold(<String, Object?>{...older, 'osVersion': 'v' * 51}),
+        isFalse,
+      );
+    });
+  });
 }

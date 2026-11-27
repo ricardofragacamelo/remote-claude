@@ -783,6 +783,12 @@ export interface DeviceRegisterPayload {
   readonly pushToken?: string;
   /** Language the push goes out in — the one exception to the rule that the backend never translates. Absent falls back to `en`. */
   readonly locale?: 'en' | 'pt-BR';
+  /** What the device is, as its maker names it — "Pixel 8" — so two phones with the same name can be told apart in the list (plan 17, B-03). Optional: an app built before plan 17 does not send it and still registers (D-05). At most 100 characters; longer is refused with `INVALID_INPUT`. */
+  readonly model?: string;
+  /** The operating system and its version — "Android 15" — shown beside the model (plan 17, B-03). Optional for the same reason as `model`. At most 50 characters. */
+  readonly osVersion?: string;
+  /** Whether the operating system lets the app show a notification, as the app already works it out: granted, denied, not asked yet, or unavailable on this device. Re-sent whenever it changes, so the list can tell "notification switched off on the phone" apart from a token problem (plan 17, D-05). Optional: absent means the app did not say, never `denied`. */
+  readonly notificationPermission?: 'granted' | 'denied' | 'notAsked' | 'unavailable';
 }
 
 /** Diagnostics of the gateway: it crosses every layer without touching the engine's own library, and is the only smoke test that needs no engine subprocess. It lives outside the session namespace on purpose — `diag` says it is diagnostics, which is what keeps the slice from becoming a public API with no owner. Omitting `sessionId` opens a session; sending one pings that session. */
@@ -2829,6 +2835,12 @@ export const TOOL_SUBJECT_LIMITS = {
   paths: { maxItems: 256 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link DeviceRegisterPayload}. */
+export const DEVICE_REGISTER_PAYLOAD_LIMITS = {
+  model: { maxLength: 100 },
+  osVersion: { maxLength: 50 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link SessionPromptPayloadAttachmentsItemRange}. */
 export const SESSION_PROMPT_PAYLOAD_ATTACHMENTS_ITEM_RANGE_LIMITS = {
   startLine: { minimum: 1 },
@@ -4370,6 +4382,8 @@ export function isDeviceRegisterPayload(value: unknown): value is DeviceRegister
     typeof record['name'] === 'string',
     typeof record['platform'] === 'string',
     typeof record['appVersion'] === 'string',
+    withinMaxLength(record['model'], 100),
+    withinMaxLength(record['osVersion'], 50),
   ].every(Boolean);
 }
 
