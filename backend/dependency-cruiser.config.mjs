@@ -219,6 +219,31 @@ export default {
       to: { dependencyTypes: ['core'], path: '^(node:)?child_process$' },
     },
     {
+      name: 'node-pty-is-isolated',
+      comment:
+        '`node-pty` opens a real pseudo-terminal — a shell outside `canUseTool`, the allowlist ' +
+        'and the per-command trail (ADR-017, plan 12). One adapter owns that boundary so the ' +
+        'rest of the backend never touches a PTY file descriptor directly, and so the native ' +
+        'module is loaded dynamically, only when the terminal is enabled for somebody (D-04) — ' +
+        'see docs/architecture/backend/03-modules.md#terminal.',
+      severity: 'error',
+      from: { pathNot: '^src/adapter/outbound/terminal/' },
+      to: { dependencyTypes: ['npm'], path: 'node_modules/node-pty/' },
+    },
+    {
+      name: 'xterm-headless-is-isolated',
+      comment:
+        '`@xterm/headless` reconstructs the screen a reattach needs (D-07, plan 12) — one ' +
+        'adapter owns it, the same reasoning as `node-pty-is-isolated`: the rest of the backend ' +
+        'reaches it through `TerminalMirrorPort`, never the library directly.',
+      severity: 'error',
+      from: { pathNot: '^src/adapter/outbound/terminal/' },
+      to: {
+        dependencyTypes: ['npm'],
+        path: 'node_modules/@xterm/(headless|addon-serialize)/',
+      },
+    },
+    {
       name: 'no-test-in-src',
       comment: 'Tests mirror the source from test/; they never sit beside it.',
       severity: 'error',

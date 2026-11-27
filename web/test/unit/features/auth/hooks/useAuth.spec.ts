@@ -131,6 +131,23 @@ describe('useAuth', () => {
     expect(assign).toHaveBeenCalledWith('https://provider.test/authorize');
   });
 
+  it('signs in again with a ceiling on the age of the sign-in — the terminal’s step-up (plan 12, D-02)', async () => {
+    vi.spyOn(authService, 'renewSession').mockRejectedValue(new AppError('X', 'k', 't'));
+    const begin = vi
+      .spyOn(authService, 'beginLogin')
+      .mockResolvedValue('https://provider.test/authorize?max_age=300');
+    const assign = vi.spyOn(navigation, 'assign').mockImplementation(() => undefined);
+
+    const { result } = renderHook(() => useAuth());
+    await waitFor(() => expect(result.current.isResolving).toBe(false));
+    await act(async () => {
+      await result.current.reauthenticate('/workbench?folder=%2Fa', 300);
+    });
+
+    expect(begin).toHaveBeenCalledWith('/workbench?folder=%2Fa', sessionStorage, fetch, 300);
+    expect(assign).toHaveBeenCalledWith('https://provider.test/authorize?max_age=300');
+  });
+
   it('drops the cookie and the session on sign-out', async () => {
     vi.spyOn(authService, 'renewSession').mockResolvedValue(session);
     vi.spyOn(authService, 'providerLogoutUrl').mockResolvedValue(null);

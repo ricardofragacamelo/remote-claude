@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/terminal-exited.json",
+  "title": "TerminalExited",
+  "description": "The shell is gone — the process exited, it was closed, or one of the guards that keep a terminal from outliving its owner ended it. `terminalId` stops existing for `GET /terminals` and for `terminal.attach` from here on.",
+  "x-kind": "event",
+  "x-type": "terminal.exited",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["terminalId", "code", "reason"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "code": {
+      "type": "integer",
+      "x-nullable": true,
+      "description": "The process's own exit code — `null` when a signal ended it instead."
+    },
+    "signal": {
+      "type": "string",
+      "description": "The signal that ended the process, when one did. Absent for a plain exit."
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "processExited",
+        "closedByUser",
+        "idleTimeout",
+        "viewerGone",
+        "disabled",
+        "shutdown"
+      ],
+      "description": "`processExited` — the program ended on its own; `closedByUser` — `terminal.close`; `idleTimeout` — no human input for the configured TTL; `viewerGone` — no connection attached through the detach grace period; `disabled` — an allowlist reload removed this user; `shutdown` — the backend is stopping."
+    }
+  }
+}

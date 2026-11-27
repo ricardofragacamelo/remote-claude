@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/terminal-attach.json",
+  "title": "TerminalAttach",
+  "description": "Reattaches to a terminal already running — a reload within the detach grace period, or a second window taking it over. Requires the same recent credential opening does (plan 12, D-02). Only one connection watches a terminal at a time: reattaching from another sends that one `terminal.detached` and its `terminal.input` is refused with `TERMINAL_LOCKED` from then on. Answered with `terminal.attached`, carrying the scrollback.",
+  "x-kind": "command",
+  "x-type": "terminal.attach",
+  "type": "object",
+  "required": ["terminalId"],
+  "properties": {
+    "terminalId": { "type": "string", "description": "The terminal to reattach to." }
+  }
+}

@@ -21,6 +21,20 @@ export const PROCESS_MARKER = {
 /** The value of the owner variable. A variable merely named the same is not enough. */
 export const OWNER_VALUE = 'remote-claude-backend';
 
+/** One kind of mark the orphan sweep (B-03, plan 12 B-11) looks for, by its two variable names. */
+export interface ProcessMarkerSet {
+  readonly ownerKey: string;
+  readonly ownerValue: string;
+  readonly parentPidKey: string;
+}
+
+/** The agent subprocess's own mark, as a {@link ProcessMarkerSet} — the sweep's original target. */
+export const AGENT_MARKER_SET: ProcessMarkerSet = {
+  ownerKey: PROCESS_MARKER.owner,
+  ownerValue: OWNER_VALUE,
+  parentPidKey: PROCESS_MARKER.parentPid,
+};
+
 /**
  * The environment a CLI subprocess is started with: the one it is given, plus the mark.
  *

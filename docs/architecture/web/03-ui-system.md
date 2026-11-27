@@ -759,7 +759,8 @@ e como aparece. Entrada não registrada **não aparece** — nem link, nem item,
 | abas de editor por tipo | o que abre (arquivo, diff, prévia), como restaura | 07 (arquivo, diff); 08 e 09 abrem a aba de diff |
 | fontes de lado de diff | `diffSources`: o id da fonte e `read(folder, key)` — um lado `provided` da aba de diff que o editor lê sem saber de quem é; não sobrevive à recarga | 08 (`session`: o antes e o depois de uma tool, o antes da sessão) |
 | área de editor | o componente que preenche a área de editor da aba (`editorAreas`); sem entrada, o placeholder | 07 |
-| o que fechar a aba perderia | os arquivos com alteração não salva de uma pasta (`folderTabKeepers`), listados na confirmação de fechar a aba de pasta | 07 (editor) |
+| o que fechar a aba perderia | os arquivos com alteração não salva de uma pasta (`folderTabKeepers`), listados na confirmação de fechar a aba de pasta — e, opcional, um `notice` (chave + params) que a confirmação diz | 07 (editor); 12 (os terminais encerram na carência) |
+| ações do menu do editor | `editorContextActions`: id, rótulo por chave e `run(folder)` — entra no menu de contexto do editor, com seleção | 12 ("Executar seleção no terminal") |
 | alvos de arraste para o Claude | `claudeContextTargets`: aceita `application/x-remote-claude-files+json` e o "Adicionar ao contexto do Claude" — o `add(payload)` põe na conversa na tela do painel da mesma aba de pasta (rascunho ou sessão; um rascunho novo quando a tela é uma conversa só de leitura) | 08 (`session.panel`) — a fonte é o 07 (árvore, abas e seleção do editor) |
 | provedores do `@` | `mentionProviders`: a palavra depois do `@`, rótulo e descrição traduzidos, e `items(folder)` — o que acrescentaria agora ao contexto, ou `null` sem nada a dar (aí não aparece) | 08 (`@selection`, a seleção do editor ativo); 10 (`@terminal`) |
 

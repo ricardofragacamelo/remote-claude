@@ -8,6 +8,9 @@ export interface Authentication {
 
   /** The client the token was issued to (`azp`), `null` when it names none. */
   readonly clientId: string | null;
+
+  /** The `auth_time` claim, `null` when the token carries none (plan 12, D-02). */
+  readonly authTime: Date | null;
 }
 
 /**
@@ -26,6 +29,7 @@ export class AuthenticateUseCase {
       userId: UserId.create(verified.subject),
       expiresAt: verified.expiresAt,
       clientId: verified.clientId,
+      authTime: verified.authTime,
     };
   }
 }

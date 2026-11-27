@@ -94,6 +94,7 @@ import {
   limitsEnvironment,
   realPushEnvironment,
   serviceUrls,
+  writeE2eAllowlist,
 } from './lib/stack.mjs';
 import { bold, cyan, dim, fail, fatal, hint, info, line, ok, title, warn } from './lib/ui.mjs';
 import { waitForHttp } from './lib/wait.mjs';
@@ -117,6 +118,10 @@ const dotEnvPath = path.join(repoRoot, 'e2e', '.env');
  * says of its own HTTP edges — the status a refusal is logged with (`http-contract`).
  */
 const backendLogPath = BACKEND_LOG_FILE;
+
+/** The allowlist this run wrote, once it did — removed by the teardown like everything else. */
+/** @type {string | null} */
+let allowlistPath = null;
 
 /**
  * Whether this run really notifies — the app's suite, with the push settings of the `.env` in place
@@ -236,6 +241,10 @@ const teardown = cleanupOnce(async () => {
   fs.rmSync(backendLogPath, { force: true });
   if (limitsWebDir !== null) {
     fs.rmSync(limitsWebDir, { recursive: true, force: true });
+  }
+  // The run's own allowlist (plan 12, B-23): generated in the temporary directory, one per run.
+  if (allowlistPath !== null) {
+    fs.rmSync(allowlistPath, { force: true });
   }
 
   ok(
@@ -676,6 +685,8 @@ async function main() {
   // to be there before it comes up — a run that fails for a missing /tmp directory looks nothing
   // like its cause.
   ensureDeclaredRoots();
+  allowlistPath = env.RC_WORKSPACE_ALLOWLIST_FILE;
+  writeE2eAllowlist(allowlistPath);
 
   compose = composeRunner(composeCli, project, { cwd: repoRoot, env });
   info(`project: ${bold(project)}`);

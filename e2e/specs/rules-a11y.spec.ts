@@ -18,6 +18,7 @@ import {
   pickRadioThenNext,
   pickValidityToday,
   typeSubjectPrefix,
+  todayDateInput,
 } from '../fixtures/wizard';
 import { scenario } from '../scenarios';
 
@@ -44,10 +45,6 @@ const deepLink = scenario('rules-deep-link');
 const context = workspaceFor(a11y.user);
 
 revokingEveryRuleAfterEach(() => context().user);
-
-function todayDateInput(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 /**
  * Dismisses the notification toast, tolerating none at all.

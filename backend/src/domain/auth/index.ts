@@ -1,5 +1,8 @@
 /** Public surface of the `auth` domain. */
 export { UserId } from './value-objects/user-id.value-object';
+export type { Principal } from './value-objects/principal.value-object';
+export { isRecentlyAuthenticated, STEP_UP_CLOCK_TOLERANCE_MS } from './services/step-up.service';
+export { isWebOrigin } from './services/origin.service';
 export { Device, PENDING_DEVICE_TTL_MS } from './entities/device.entity';
 export type { DeviceRefresh, DeviceRegistration, DeviceSnapshot } from './entities/device.entity';
 export {

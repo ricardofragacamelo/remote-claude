@@ -108,6 +108,16 @@ describe('beginLogin', () => {
     expect(url.searchParams.get('state')).toBe(storage.getItem('rc.pkce.state'));
   });
 
+  it('asks for a fresh sign-in with max_age, only when told to — plan 12, D-02', async () => {
+    const plain = new URL(await beginLogin('/', storage, http as unknown as typeof fetch));
+    const stepUp = new URL(await beginLogin('/', storage, http as unknown as typeof fetch, 300));
+    const negative = new URL(await beginLogin('/', storage, http as unknown as typeof fetch, -5));
+
+    expect(plain.searchParams.has('max_age')).toBe(false);
+    expect(stepUp.searchParams.get('max_age')).toBe('300');
+    expect(negative.searchParams.get('max_age')).toBe('0');
+  });
+
   it('draws a fresh state every time', async () => {
     const first = new URL(await beginLogin('/', storage, http as unknown as typeof fetch));
     const second = new URL(await beginLogin('/', storage, http as unknown as typeof fetch));

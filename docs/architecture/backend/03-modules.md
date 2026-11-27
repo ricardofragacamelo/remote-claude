@@ -24,6 +24,7 @@ Voltar para o [índice do backend](README.md).
 | `diag` | O ping de ponta a ponta (`diag.ping`) e as versões da instalação para a tela "Sobre" | Saúde para o balanceador (é `GET /health`, sem autenticação) |
 | `agent-settings` | Os padrões da sessão por motor (modelo, modo, esforço, thinking, reserva) e a capacidade `mcp` (servidores com segredo cifrado, aprovação do `.mcp.json`) — o que toda sessão usa, qualquer que seja o motor ([plano 13](../../plans/13-claude-settings/README.md), [plano 28 · F6](../../plans/28-agent-neutral-core/F6-engine-extensions.md)) | Sessão viva (é `session`, que pergunta por porta) · regra de permissão (é `permission`, que revoga por porta) · o que é de **um** motor só — conta, instalação, teste de modelo, plugins, skills, output style, `.claude/` do projeto (é a extensão `engines/<motor>/`, hoje só `engines/claude/`; ver [12-engines](../shared/12-engines.md)) |
 | `audit` | Trilha imutável de **toda** invocação de tool, via hook `PreToolUse`, e dos fatos de conta do mesmo peso (registro, aprovação e revogação de device) | Autorizar |
+| `terminal` | O shell de verdade na pasta aberta — PTY, ambiente sem segredo do backend, perfis, reconexão com scrollback, nenhum shell sem dono. Fora do `canUseTool`, da allowlist e da trilha por comando, por decisão ([ADR-017](../shared/00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas), [plano 12](../../plans/12-integrated-terminal/README.md)) | Decidir **onde** um shell nasce (pergunta ao `workspace`) · tool do Claude (é `session`, sob `canUseTool`) · registrar o que foi digitado (a trilha deste módulo é só abrir/reanexar/fechar) |
 
 ### Por que `permission` é módulo separado de `session`
 
@@ -104,6 +105,13 @@ Uma quarta aresta — `permission → RuleDialect`, implementado pelo adapter de
 traduzir a regra canônica — já existe desde a F5 do [plano 28](../../plans/28-agent-neutral-core/F5-permission-dialect.md);
 este plano só a usa, não a cria.
 
+`terminal` ([plano 12](../../plans/12-integrated-terminal/README.md)) ganha três arestas, nenhuma
+fechando ciclo: **`terminal → auth`** (o principal — `azp`, `installId`, `auth_time` — para a
+`TerminalPolicy`); **`terminal → workspace`** (`ResolveWorkspaceUseCase`, a mesma porta que `session`
+e `files` já usam, para o shell nascer na pasta aberta e só nela); **`terminal → audit` (escrita)** —
+abrir, reanexar, fechar, nunca as teclas (D-03). Ele não fala com `session`: a aba Saída do painel lê
+`tool.progress` pelo `kind: 'shell'` do contrato canônico, do lado do cliente, não por import.
+
 Regras:
 
 1. **Comunicação entre módulos é por porta**, declarada em `application/<consumidor>/ports/`,
@@ -163,6 +171,14 @@ O backend é **Resource Server** OIDC: valida token, nunca emite. Não existe se
   - **Cada raiz declara quem a usa** (o `sub` do OIDC). Com multiusuário, allowlist global
     significaria que qualquer pessoa autenticada alcança toda raiz — o escopo existiria na
     trilha e na permissão, mas não no acesso, que é onde importa.
+  - **A seção `terminal: { users: [<sub>…] }`, no mesmo arquivo, é o interruptor do terminal
+    integrado** ([plano 12](../../plans/12-integrated-terminal/README.md), ADR-017). Ausente, ou
+    `users: []`, é desligado para todos — o padrão de toda instalação que nunca editou esta seção;
+    presente e fora do schema derruba o boot, como uma raiz malformada. Ao contrário de uma raiz,
+    **não limita nenhum caminho**: ligar o terminal para um `sub` é a conta inteira do sistema que
+    roda o backend, não uma raiz ([12 · D-08](../../plans/12-integrated-terminal/decisions.md#d-08--onde-mora-o-interruptor)).
+    A recarga explícita que tira alguém desta lista encerra os terminais dessa pessoa na hora —
+    diferente de uma raiz removida, cujas sessões abertas a recarga **não** toca.
   - Raiz que **existe e não é do usuário** responde `FORBIDDEN` (403): o requisitante é quem diz
     ser, e ainda assim não pode. `404` fica para o caminho que **não existe**
     ([01 · D-17](../../plans/01-live-session/decisions.md#d-17--usar-o-código-http-que-cada-coisa-é)).
@@ -1247,6 +1263,38 @@ As `/claude/{account,installation,diagnostics/model-check}` responderam, como `v
 plano 28 fechar a janela ([28 · B-47](../../plans/28-agent-neutral-core/F7-e2e.md)): a rota dupla saiu
 de `ClaudeController`, que hoje responde só em `/engines/claude/…`.
 
+### `terminal`
+
+O shell de verdade na pasta aberta ([plano 12](../../plans/12-integrated-terminal/README.md),
+[ADR-017](../shared/00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas)).
+Fora do `canUseTool`, da allowlist (além do `cwd`) e da trilha por comando — e diz isso.
+
+- **Quem abre:** `TerminalPolicy` compõe o interruptor do arquivo da allowlist, a origem web (`azp`,
+  sem `installId`) e o step-up (`auth_time` dentro da janela), nessa ordem. O step-up guarda abrir e
+  reanexar, não a vida de um shell aberto.
+- **Ordem do `terminal.open`:** guardas → dimensões → reserva da vaga (síncrona) → pasta
+  (`ResolveWorkspaceUseCase`) → perfil (`ResolveTerminalProfileUseCase`) → `terminal.opened` na trilha →
+  spawn. Spawn que falha fecha a trilha com `spawnFailed` e não deixa entrada no registro.
+- **Perfis** (B-14, D-13): o shell da conta, os de `/etc/shells` que existem e são executáveis (um por
+  executável real) e os personalizados do usuário em `terminal_settings` — validados ao salvar e de
+  novo ao abrir. Sem `profile`, o padrão do usuário; padrão que sumiu cai no shell da conta, e o
+  `terminal.opened` diz qual valeu. `GET|PUT /terminals/profiles` (Bearer); `PUT` inválido é
+  `INVALID_INPUT` (`terminal.error.profileInvalid`) com cada campo em `details[]`. Sem variáveis de
+  ambiente por perfil.
+- **Shell integration** (B-15, D-12): bash por `--init-file`, zsh por `ZDOTDIR`, fish por
+  `XDG_DATA_DIRS`, com scripts nossos em `adapter/outbound/terminal/shell-integration/` que leem os do
+  usuário primeiro; desligável por usuário; outro shell abre sem ela. O backend nunca lê nem loga as
+  sequências OSC 633: seguem no `terminal.output` como qualquer byte, e servem só à tela.
+- **Ambiente:** `terminalEnvironment` (lista de permissão) monta o `env` de todo spawn — o único lugar,
+  verificado pela regra `pty-env-must-be-filtered`. O shell é de login e relê o perfil do usuário.
+- **Fluxo:** saída coalescida por janela, com teto por frame; acima da marca alta do `bufferedAmount`
+  do socket o PTY pausa **e** o coalescedor segura o que já leu, até a marca baixa.
+- **Trilha:** abrir, reanexar (de outra connection) e fechar, com o endereço do socket e contagens de
+  bytes — nunca o que foi digitado nem a saída (D-03). Recusa vai para o log em `warn`, não para a
+  trilha.
+- **Vida:** carência sem quem veja, TTL sem entrada humana, recarga que tira o usuário, shutdown e
+  varredura de órfãos pela marca do terminal (B-11) — nenhum shell sem dono.
+
 ### `audit`
 
 - **Duas tabelas, não uma.** `audit_entries` é moldada em torno de **uma invocação** — uma sessão,
@@ -1257,7 +1305,10 @@ de `ClaudeController`, que hoje responde só em `/engines/claude/…`.
   `permission.ruleRevoked`), que é autorização antecipada do mesmo peso — e retomar uma conversa
   (`session.resumed`, `session.forked`), desfazer arquivos (`session.filesRewound`) e a escrita da
   pessoa nos arquivos (`file.created`, `file.written`, `file.moved`, `file.copied`, `file.deleted`,
-  `file.failed` — [ADR-015](../shared/00-decisions.md#adr-015--o-humano-escreve-no-disco-pela-web)) —, tabela irmã com a mesma disciplina: `seq` que ordena enquanto `at` filtra, ULID
+  `file.failed` — [ADR-015](../shared/00-decisions.md#adr-015--o-humano-escreve-no-disco-pela-web)) e
+  abrir, reanexar e fechar um terminal (`terminal.opened`, `terminal.attached`, `terminal.closed` —
+  [plano 12 · D-03](../../plans/12-integrated-terminal/decisions.md#d-03--o-que-a-trilha-grava), nunca
+  uma tecla) —, tabela irmã com a mesma disciplina: `seq` que ordena enquanto `at` filtra, ULID
   cunhado pelo domínio, e trigger que recusa `UPDATE` sempre e `DELETE` dentro do piso de 90 dias.
   Alargar a primeira com colunas anuláveis transformaria cada `NOT NULL` dela em talvez, justo na
   tabela cuja razão de existir é poder ser confiada.

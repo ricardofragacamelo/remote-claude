@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/terminal-input.json",
+  "title": "TerminalInput",
+  "description": "Keystrokes (or pasted text) for a terminal, as UTF-8 text — never logged, never kept past the shell that reads it (plan 12, D-05, D-03). `TERMINAL_LOCKED` from a connection a reattach elsewhere displaced; `TERMINAL_NOT_FOUND` for an id that is not this caller's or no longer exists.",
+  "x-kind": "command",
+  "x-type": "terminal.input",
+  "type": "object",
+  "required": ["terminalId", "data"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "data": {
+      "type": "string",
+      "description": "UTF-8 text. A split multi-byte character is never sent across two frames — the client buffers until it has whole characters."
+    }
+  }
+}

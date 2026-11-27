@@ -94,6 +94,7 @@ export class OidcTokenVerifier implements AccessTokenVerifier {
       subject: payload.sub,
       expiresAt: new Date(payload.exp * 1_000),
       clientId: typeof payload['azp'] === 'string' && payload['azp'] !== '' ? payload['azp'] : null,
+      authTime: authTimeOf(payload),
     };
   }
 
@@ -108,6 +109,17 @@ export class OidcTokenVerifier implements AccessTokenVerifier {
 
     return new UnauthenticatedError(error instanceof Error ? error.message : 'verification failed');
   }
+}
+
+/**
+ * The `auth_time` claim, turned into a date — `null` when the token carries none (plan 12, D-02).
+ *
+ * Not required like `email`: most tokens never needed it before the terminal's step-up, and a
+ * token without it is handled by {@link import('@domain/auth').isRecentlyAuthenticated} failing
+ * closed, not by refusing the token outright here.
+ */
+function authTimeOf(payload: JWTPayload): Date | null {
+  return typeof payload['auth_time'] === 'number' ? new Date(payload['auth_time'] * 1_000) : null;
 }
 
 /**

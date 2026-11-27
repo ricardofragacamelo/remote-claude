@@ -89,7 +89,10 @@ function DesktopShell({ folder, agent, agentName }: FolderShellProps): React.JSX
         )}
 
         <ResizablePanel id="center" minSize={String(EDITOR_MIN)}>
-          {tab.panelOpen ? (
+          {tab.panelOpen && tab.panelMaximized ? (
+            // Maximized, the panel takes the editor's height; restoring gives it back (plan 12, B-18).
+            <BottomPanel folder={folder} />
+          ) : tab.panelOpen ? (
             <ResizablePanelGroup
               orientation="vertical"
               defaultLayout={rowsOf(layout)}

@@ -71,7 +71,7 @@ describe('the app’s Settings — plan 06, B-31', () => {
   });
 
   it('lands a section it does not have on the first one, without an error — S-142', async () => {
-    const mounted = mountApp('/settings/terminal');
+    const mounted = mountApp('/settings/printing');
 
     expect(await heading('settings.section.appearance')).toBeVisible();
     expect(mounted.path()).toBe('/settings/appearance');

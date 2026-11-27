@@ -13,7 +13,7 @@ import {
   runScriptedTurn,
   trailOf,
 } from '../fixtures/rules';
-import { createRuleThroughWizard } from '../fixtures/wizard';
+import { createRuleThroughWizard, todayDateInput } from '../fixtures/wizard';
 import { scenario } from '../scenarios';
 
 /**
@@ -34,17 +34,6 @@ const network = scenario('rules-authoring-network');
 const context = workspaceFor(authoring.user);
 
 revokingEveryRuleAfterEach(() => context().user);
-
-/**
- * Today's own date, for the validity step's free-date field — the stack's own
- * `RC_PERMISSION_RULE_MAX_LIFETIME_MS` (`scripts/lib/stack.mjs`) is a single day, shorter than
- * every fixed shortcut the screen offers (7 days, the shortest); today's date always resolves to
- * the **end** of today (`dateInputToExpiresAt`), which is still ahead of "now" whatever the clock
- * says, and never past the ceiling.
- */
-function todayDateInput(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 test(`${authoring.id} — ${authoring.title}`, async ({ page }) => {
   const expected = authoring.expect as {

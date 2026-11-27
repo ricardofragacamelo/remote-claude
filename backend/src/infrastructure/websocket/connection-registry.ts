@@ -31,6 +31,27 @@ export interface Connection {
    */
   installId: string | null;
 
+  /**
+   * The address of the peer of this socket, as the TCP connection itself says — never a header a
+   * client or a proxy can write (`X-Forwarded-For`). What the terminal's trail records for who opened
+   * and who took over a shell (plan 12, D-03). `null` when the transport did not say.
+   */
+  readonly remoteAddress: string | null;
+
+  /**
+   * The client the current token was issued to — the `azp` claim, `null` when it carries none.
+   * Kept here, not just at handshake time, for the terminal's "only from the web" rule (plan 12,
+   * D-09), which a command issued over an already-open socket needs to read as well.
+   */
+  clientId: string | null;
+
+  /**
+   * When the human last typed a credential, by the current token's `auth_time` claim — `null` when
+   * it carries none. Renewed on every `connection.reauthenticate`, since a stale value here would
+   * make step-up (plan 12, D-02) trust a presence proof the socket no longer holds.
+   */
+  authTime: Date | null;
+
   expiresAt: Date | null;
   readonly attached: Set<string>;
 }
@@ -46,13 +67,16 @@ export class ConnectionRegistry {
   private readonly removed = new Set<ConnectionRemoved>();
 
   /** Registers a socket that has not authenticated yet. */
-  register(id: string, socket: Sendable): Connection {
+  register(id: string, socket: Sendable, remoteAddress: string | null = null): Connection {
     const connection: Connection = {
       id,
       socket,
       userId: null,
       locale: 'en',
       installId: null,
+      remoteAddress,
+      clientId: null,
+      authTime: null,
       expiresAt: null,
       attached: new Set<string>(),
     };

@@ -12,6 +12,7 @@ const verifier: AccessTokenVerifier = {
       subject: 'auth|42',
       expiresAt: new Date('2026-09-13T12:15:00.000Z'),
       clientId: null,
+      authTime: null,
     }),
 };
 

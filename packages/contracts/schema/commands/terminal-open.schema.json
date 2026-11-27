@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/terminal-open.json",
+  "title": "TerminalOpen",
+  "description": "Opens a shell in the open folder — outside `canUseTool`, the allowlist and the per-command trail (ADR-017, plan 12). Refused with `TERMINAL_DISABLED` when the terminal is off for this user, `FORBIDDEN` (`terminal.error.webOnly`) from the app, `STEP_UP_REQUIRED` without a recent credential, `TERMINAL_LIMIT_REACHED` past a ceiling, and the refusals of the folder itself. Answered with `terminal.opened`.",
+  "x-kind": "command",
+  "x-type": "terminal.open",
+  "type": "object",
+  "required": ["folder", "cols", "rows"],
+  "properties": {
+    "folder": {
+      "type": "string",
+      "description": "Absolute path of the open folder the shell is born in — the allowlist decides only this, nothing the shell does afterwards."
+    },
+    "cols": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "Ceiling of 500 enforced by the terminal's own policy (plan 12, D-06) — the generator's subset has no `maximum` keyword."
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Ceiling of 200, for the same reason as `cols`."
+    },
+    "profile": {
+      "type": "string",
+      "description": "Name of a detected or custom shell profile. Absent uses the caller's default; one that does not exist is `INVALID_INPUT` (`terminal.error.unknownProfile`)."
+    }
+  }
+}

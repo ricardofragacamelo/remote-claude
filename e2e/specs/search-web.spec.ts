@@ -91,6 +91,8 @@ test.describe(`${web.id} — ${web.title}`, () => {
 
     await openQuickOpen(page);
     await paletteOf(page).getByRole('combobox').fill('go-to-line.txt:3');
+    // The file among the results first, as the test above waits for — Enter before it picks nothing.
+    await expect(paletteOf(page).getByRole('option', { name: /go-to-line\.txt/ })).toBeVisible();
     await page.keyboard.press('Enter');
 
     await monacoShows(page, 'go-to-line.txt', 'line 3');

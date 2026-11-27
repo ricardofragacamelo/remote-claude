@@ -16,9 +16,11 @@ export {
   workspaceRootSchema,
   workspaceMarketplaceSchema,
   workspaceMarketplaceSourceSchema,
+  workspaceTerminalSchema,
 } from './workspace-allowlist';
 export type {
   RawWorkspaceAllowlist,
   RawWorkspaceRoot,
   RawWorkspaceMarketplace,
+  RawWorkspaceTerminal,
 } from './workspace-allowlist';

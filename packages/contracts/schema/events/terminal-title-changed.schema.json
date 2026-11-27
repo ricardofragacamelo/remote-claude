@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/terminal-title-changed.json",
+  "title": "TerminalTitleChanged",
+  "description": "The foreground program changed, as `node-pty` reports it — what names the tab until the person renames it, and what the close confirmation names when a program is still running.",
+  "x-kind": "event",
+  "x-type": "terminal.titleChanged",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["terminalId", "title", "process"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "title": { "type": "string", "description": "What the shell or program set as its own title." },
+    "process": {
+      "type": "string",
+      "description": "Name of the foreground process, for the close confirmation."
+    }
+  }
+}

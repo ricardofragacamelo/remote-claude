@@ -20,6 +20,7 @@ import {
   WORKSPACE_USAGE_REPOSITORY,
 } from '@application/workspace';
 import { MARKETPLACE_ALLOWLIST_SOURCE } from '@application/workspace';
+import { TERMINAL_ALLOWLIST_SOURCE } from '@application/terminal';
 import type {
   WorkspaceAllowlistSource,
   WorkspaceDirectoryLister,
@@ -69,6 +70,9 @@ const RELOADABLE_ALLOWLIST = Symbol('ReloadableWorkspaceAllowlist');
     // The same singleton: a second instance would never hear the `SIGHUP` the one below reloads,
     // and a declared marketplace would never stop being found after it left the file (S-213).
     { provide: MARKETPLACE_ALLOWLIST_SOURCE, useExisting: RELOADABLE_ALLOWLIST },
+    // Same reasoning again: the `terminal:` section of the very same file (plan 12, D-08), read
+    // live, so a reload that removes a user reaches the very next `terminal.open` of theirs.
+    { provide: TERMINAL_ALLOWLIST_SOURCE, useExisting: RELOADABLE_ALLOWLIST },
     {
       // The reload is announced on the internal bus, and `workspace` never learns who listens —
       // the watched folders of `files` do (plan 07, S-143).
@@ -174,6 +178,7 @@ const RELOADABLE_ALLOWLIST = Symbol('ReloadableWorkspaceAllowlist');
     ResolveWorkspaceUseCase,
     WORKSPACE_ALLOWLIST_SOURCE,
     MARKETPLACE_ALLOWLIST_SOURCE,
+    TERMINAL_ALLOWLIST_SOURCE,
   ],
 })
 export class WorkspaceModule {}

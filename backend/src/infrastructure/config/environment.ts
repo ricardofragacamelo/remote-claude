@@ -126,6 +126,94 @@ export const ATTACHMENT_BYTES_CEILING = 5 * 1024 * 1024;
 /** What a `/files` request carries beside a file's contents — the folder, the path, the flags. */
 const REQUEST_ENVELOPE_BYTES = 64 * 1024;
 
+/**
+ * The shortest window an installation may require a human to have authenticated within, to open
+ * or reattach a terminal (plan 12, D-02).
+ *
+ * A minute: short enough that the window is never mistaken for "stays logged in", long enough that
+ * opening a second terminal right after the first does not force a second login.
+ */
+export const TERMINAL_STEP_UP_WINDOW_FLOOR_MS = 60_000;
+
+/**
+ * The longest that window may be — the access token's own lifetime (D-02): past it, "recently
+ * authenticated" would outlive the credential that proved it, which defeats the point of asking.
+ */
+export const TERMINAL_STEP_UP_WINDOW_CEILING_MS = 15 * 60 * 1_000;
+
+const terminalStepUpWindow = z.coerce
+  .number()
+  .int()
+  .min(TERMINAL_STEP_UP_WINDOW_FLOOR_MS)
+  .max(TERMINAL_STEP_UP_WINDOW_CEILING_MS);
+
+/**
+ * The most terminals any one user may have open at once.
+ *
+ * Floor of 1: a terminal enabled for nobody to use is the `terminal:` section of the allowlist
+ * being empty, not this number being zero. Ceiling of 20 is a sanity bound, not a measurement — the
+ * proposed default of 5 (D-06) is confirmed against the headless terminal's own memory cost before
+ * B-11 closes; this ceiling only stops an installation from being configured with a number nobody
+ * could reach on purpose.
+ */
+export const TERMINAL_MAX_PER_USER_CEILING = 20;
+
+/** Installation-wide ceiling on the same number, for the same reason. */
+export const TERMINAL_MAX_CONCURRENT_CEILING = 200;
+
+const terminalMaxPerUser = z.coerce.number().int().min(1).max(TERMINAL_MAX_PER_USER_CEILING);
+const terminalMaxConcurrent = z.coerce.number().int().min(1).max(TERMINAL_MAX_CONCURRENT_CEILING);
+
+/** Floor of `RC_TERMINAL_SCROLLBACK_LINES` — below it a reattach is barely a reconnect at all. */
+export const TERMINAL_SCROLLBACK_LINES_FLOOR = 100;
+
+/**
+ * Ceiling of `RC_TERMINAL_SCROLLBACK_LINES` (D-07) — past it the headless mirror of every open
+ * terminal is a memory line item worth its own conversation with whoever runs the installation.
+ */
+export const TERMINAL_SCROLLBACK_LINES_CEILING = 10_000;
+
+const terminalScrollbackLines = z.coerce
+  .number()
+  .int()
+  .min(TERMINAL_SCROLLBACK_LINES_FLOOR)
+  .max(TERMINAL_SCROLLBACK_LINES_CEILING);
+
+/**
+ * Floor of `RC_TERMINAL_IDLE_TTL_MS` (D-06) — a minute. Short enough to exercise in a test without
+ * waiting for it; an installation that wants something shorter in practice is choosing to reap a
+ * terminal somebody is plausibly still reading, which this floor does not forbid outright but does
+ * not need to make easy either.
+ */
+export const TERMINAL_IDLE_TTL_FLOOR_MS = 60_000;
+
+/**
+ * Ceiling of `RC_TERMINAL_IDLE_TTL_MS` (D-06) — 8 hours, a full workday. The TTL itself is never
+ * disableable: a forgotten tab on somebody else's machine is exactly what it exists to end (D-01).
+ */
+export const TERMINAL_IDLE_TTL_CEILING_MS = 8 * 60 * 60 * 1_000;
+
+const terminalIdleTtl = z.coerce
+  .number()
+  .int()
+  .min(TERMINAL_IDLE_TTL_FLOOR_MS)
+  .max(TERMINAL_IDLE_TTL_CEILING_MS);
+
+/**
+ * Floor of `RC_TERMINAL_DETACH_GRACE_MS` (D-06) — reloading the page has to fit inside it, and a
+ * window shorter than this would make an ordinary reload race its own reconnect.
+ */
+export const TERMINAL_DETACH_GRACE_FLOOR_MS = 10_000;
+
+/** Ceiling of `RC_TERMINAL_DETACH_GRACE_MS` (D-06) — past 10 minutes it is not a grace period any more. */
+export const TERMINAL_DETACH_GRACE_CEILING_MS = 10 * 60 * 1_000;
+
+const terminalDetachGrace = z.coerce
+  .number()
+  .int()
+  .min(TERMINAL_DETACH_GRACE_FLOOR_MS)
+  .max(TERMINAL_DETACH_GRACE_CEILING_MS);
+
 export const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']),
@@ -140,6 +228,12 @@ export const environmentSchema = z.object({
   OIDC_SCOPES: z.string().min(1),
   RC_WORKSPACE_ALLOWLIST_FILE: z.string().min(1),
   RC_PID_FILE: pidFile,
+  RC_TERMINAL_STEP_UP_WINDOW_MS: terminalStepUpWindow,
+  RC_TERMINAL_MAX_PER_USER: terminalMaxPerUser,
+  RC_TERMINAL_MAX_CONCURRENT: terminalMaxConcurrent,
+  RC_TERMINAL_SCROLLBACK_LINES: terminalScrollbackLines,
+  RC_TERMINAL_IDLE_TTL_MS: terminalIdleTtl,
+  RC_TERMINAL_DETACH_GRACE_MS: terminalDetachGrace,
   RC_SESSION_MAX_CONCURRENT: z.coerce.number().int().min(1).max(100),
   RC_SESSION_MIN_CONCURRENT: z.coerce.number().int().min(1).max(100),
   RC_SESSION_MEMORY_FRACTION: z.coerce.number().positive().max(1),
@@ -577,6 +671,43 @@ export interface AppConfig {
     readonly mobileClientId: string;
     readonly scopes: string;
   };
+
+  /** What the integrated terminal is configured with (plan 12). */
+  readonly terminal: {
+    /**
+     * How long ago `auth_time` may be for a caller to open or reattach a terminal (D-02). Between
+     * {@link TERMINAL_STEP_UP_WINDOW_FLOOR_MS} and {@link TERMINAL_STEP_UP_WINDOW_CEILING_MS},
+     * enforced at boot.
+     */
+    readonly stepUpWindowMs: number;
+
+    /** The per-user and installation-wide ceilings a terminal may open against (D-06). */
+    readonly limits: {
+      readonly maxPerUser: number;
+      readonly maxConcurrent: number;
+    };
+
+    /**
+     * Lines of scrollback the headless mirror of a terminal keeps, for a reattach to replay
+     * (D-07). Between {@link TERMINAL_SCROLLBACK_LINES_FLOOR} and
+     * {@link TERMINAL_SCROLLBACK_LINES_CEILING}, enforced at boot.
+     */
+    readonly scrollbackLines: number;
+
+    /**
+     * How long a terminal may sit with no **human input** before it ends with `idleTimeout` (D-06,
+     * B-11) — output alone never counts. Between {@link TERMINAL_IDLE_TTL_FLOOR_MS} and
+     * {@link TERMINAL_IDLE_TTL_CEILING_MS}, enforced at boot; never `null` — this TTL has no "off".
+     */
+    readonly idleTtlMs: number;
+
+    /**
+     * How long a terminal may sit with nobody watching before it ends with `viewerGone` (D-06,
+     * B-11). Between {@link TERMINAL_DETACH_GRACE_FLOOR_MS} and
+     * {@link TERMINAL_DETACH_GRACE_CEILING_MS}, enforced at boot.
+     */
+    readonly detachGraceMs: number;
+  };
 }
 
 /**
@@ -762,6 +893,16 @@ export function loadConfig(
       webClientId: env.OIDC_CLIENT_ID_WEB,
       mobileClientId: env.OIDC_CLIENT_ID_MOBILE,
       scopes: env.OIDC_SCOPES,
+    },
+    terminal: {
+      stepUpWindowMs: env.RC_TERMINAL_STEP_UP_WINDOW_MS,
+      limits: {
+        maxPerUser: env.RC_TERMINAL_MAX_PER_USER,
+        maxConcurrent: env.RC_TERMINAL_MAX_CONCURRENT,
+      },
+      scrollbackLines: env.RC_TERMINAL_SCROLLBACK_LINES,
+      idleTtlMs: env.RC_TERMINAL_IDLE_TTL_MS,
+      detachGraceMs: env.RC_TERMINAL_DETACH_GRACE_MS,
     },
   };
 }

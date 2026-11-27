@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 
+import { registerTerminal, unregisterTerminal } from '@/features/terminal/register';
 import { panelTabs, statusBarItems, workbenchViews } from '@/features/workbench';
 import type { FolderViewProps, StatusItemProps } from '@/features/workbench';
 import { wsClient } from '@/shared/api/ws';
@@ -17,6 +18,16 @@ import { aTab, aTabServer, projects } from '../../../support/workspace-api';
 const t = translator('en');
 const A = `${projects.path}/a`;
 const B = `${projects.path}/b`;
+
+// The shell, as plan 06 leaves it: the panel's tabs are the later plans' to register, and these
+// specs register their own — the terminal of plan 12 is out while they run.
+beforeAll(() => {
+  unregisterTerminal();
+});
+
+afterAll(() => {
+  registerTerminal();
+});
 
 afterEach(() => {
   vi.restoreAllMocks();

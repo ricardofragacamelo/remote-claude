@@ -17,6 +17,12 @@ export interface Auth {
   readonly isResolving: boolean;
   readonly accessToken: string | null;
   login(returnTo: string): Promise<void>;
+
+  /**
+   * Signs in **again**, typing the credential — what opening a terminal asks for (plan 12, D-02).
+   * The provider is told the most the last sign-in may be old; the browser leaves for it.
+   */
+  reauthenticate(returnTo: string, maxAgeSeconds: number): Promise<void>;
   logout(): Promise<void>;
 }
 
@@ -79,6 +85,10 @@ export function useAuth(): Auth {
     navigation.assign(await beginLogin(returnTo));
   }, []);
 
+  const reauthenticate = useCallback(async (returnTo: string, maxAgeSeconds: number) => {
+    navigation.assign(await beginLogin(returnTo, sessionStorage, fetch, maxAgeSeconds));
+  }, []);
+
   /**
    * Signs out, in the order that leaves nothing behind (docs/architecture/web/07-auth.md#logout):
    * the cookie and the state here first — they are what protects this machine, and they go even
@@ -110,6 +120,7 @@ export function useAuth(): Auth {
     isResolving: status === 'unknown',
     accessToken: session?.accessToken ?? null,
     login,
+    reauthenticate,
     logout,
   };
 }

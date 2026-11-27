@@ -3,18 +3,40 @@ import { describe, expect, it } from 'vitest';
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
 import type { ExecutionContext } from '@nestjs/common';
 
-import { BearerAuthGuard, CurrentUser } from '@adapter/inbound/http/auth/bearer.guard';
+import {
+  BearerAuthGuard,
+  CurrentAuthTime,
+  CurrentUser,
+} from '@adapter/inbound/http/auth/bearer.guard';
 import type { AuthenticateUseCase } from '@application/auth';
 import { UnauthenticatedError, UserId } from '@domain/auth';
 
 const caller = UserId.create('auth|42');
+const AUTH_TIME = new Date('2026-11-20T12:00:00.000Z');
 
 /** The use case, accepting one token and refusing every other. */
 const authenticate = {
-  execute: (token: string) =>
-    token === 'good'
-      ? Promise.resolve({ userId: caller, expiresAt: new Date(), clientId: 'remote-claude-web' })
-      : Promise.reject(new UnauthenticatedError('bad token')),
+  execute: (token: string) => {
+    if (token === 'good') {
+      return Promise.resolve({
+        userId: caller,
+        expiresAt: new Date(),
+        clientId: 'remote-claude-web',
+        authTime: AUTH_TIME,
+      });
+    }
+
+    if (token === 'no-auth-time') {
+      return Promise.resolve({
+        userId: caller,
+        expiresAt: new Date(),
+        clientId: 'remote-claude-web',
+        authTime: null,
+      });
+    }
+
+    return Promise.reject(new UnauthenticatedError('bad token'));
+  },
 } as unknown as AuthenticateUseCase;
 
 /** A context around one request, which the test can look at afterwards. */
@@ -56,6 +78,22 @@ describe('BearerAuthGuard', () => {
 
     await expect(new BearerAuthGuard(authenticate).canActivate(context)).resolves.toBe(true);
     expect(resolve(CurrentUser, context)).toBe(caller);
+  });
+
+  it("resolves the token's auth_time for a route that reports it", async () => {
+    const { context } = contextFor('Bearer good');
+
+    await new BearerAuthGuard(authenticate).canActivate(context);
+
+    expect(resolve(CurrentAuthTime, context)).toBe(AUTH_TIME);
+  });
+
+  it('resolves null when the token carries no auth_time', async () => {
+    const { context } = contextFor('Bearer no-auth-time');
+
+    await new BearerAuthGuard(authenticate).canActivate(context);
+
+    expect(resolve(CurrentAuthTime, context)).toBeNull();
   });
 
   it.each([undefined, '', 'Bearer', 'Bearer ', 'Basic good'])(

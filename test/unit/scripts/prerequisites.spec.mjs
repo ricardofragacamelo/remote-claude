@@ -25,6 +25,8 @@ function probesWith(overrides = {}) {
     flutter: { found: true, code: 0, stdout: 'Flutter 3.44.4 • channel stable\n', stderr: '' },
     gitleaks: { found: true, code: 0, stdout: 'v8.18.4\n', stderr: '' },
     'osv-scanner': { found: true, code: 0, stdout: 'osv-scanner version: 2.6.0\n', stderr: '' },
+    zsh: { found: true, code: 0, stdout: 'zsh 5.8.1 (x86_64-ubuntu-linux-gnu)\n', stderr: '' },
+    fish: { found: true, code: 0, stdout: 'fish, version 3.3.1\n', stderr: '' },
     ...overrides,
   };
 
@@ -140,6 +142,34 @@ describe('inspectEnvironment', () => {
     expect(check(results, 'flutter')?.status).toBe('warn');
     expect(check(results, 'gitleaks')?.status).toBe('warn');
     expect(exitCodeFor(results)).toBe(0);
+  });
+
+  it('only warns about a missing zsh or fish, saying their tests are skipped — plan 12, S-117', async () => {
+    const probes = probesWith({
+      zsh: { found: false, code: 127, stdout: '', stderr: '' },
+      fish: { found: true, code: 1, stdout: '', stderr: 'broken' },
+    });
+
+    const results = await inspectEnvironment(probes);
+
+    expect(check(results, 'zsh')).toMatchObject({
+      status: 'warn',
+      detail: expect.stringContaining('shell-integration tests (plan 12, S-117) are skipped'),
+      fix: expect.stringContaining('apt install zsh'),
+    });
+    expect(check(results, 'fish')?.status).toBe('warn');
+    expect(exitCodeFor(results)).toBe(0);
+    expect(exitCodeFor(results, { strict: true })).not.toBe(0);
+  });
+
+  it('names the version of a zsh and a fish that are there', async () => {
+    const results = await inspectEnvironment(probesWith());
+
+    expect(check(results, 'zsh')).toMatchObject({
+      status: 'ok',
+      detail: 'zsh 5.8.1 (x86_64-ubuntu-linux-gnu)',
+    });
+    expect(check(results, 'fish')).toMatchObject({ status: 'ok', detail: 'fish, version 3.3.1' });
   });
 
   it('warns about a taken port and names the variable that moves it', async () => {

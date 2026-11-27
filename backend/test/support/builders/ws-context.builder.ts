@@ -14,6 +14,13 @@ export interface WsContextOptions {
 
   /** The installation behind the socket. Absent is a browser, which is the common case. */
   readonly installId?: string | null;
+  readonly remoteAddress?: string | null;
+
+  /** The token's `azp` claim. Defaults to the web client, which is the common case. */
+  readonly clientId?: string | null;
+
+  /** The token's `auth_time` claim. Defaults to now, which counts as freshly authenticated. */
+  readonly authTime?: Date | null;
 
   /** Locales the handler set on this connection, in order. */
   readonly locales?: string[];
@@ -29,6 +36,11 @@ export interface WsContextOptions {
 
   readonly replay?: (sessionId: string, resumeFromSeq: number | null) => Replay;
   readonly publish?: (sessionId: string, event: EventDraft) => void;
+}
+
+/** `undefined` means "default"; an explicit `null` is a value the test chose, kept as `null`. */
+function orDefault<T>(value: T | null | undefined, fallback: T): T | null {
+  return value === undefined ? fallback : value;
 }
 
 /**
@@ -47,6 +59,9 @@ export function aWsContext(options: WsContextOptions): WsCommandContext {
     connectionId: options.connectionId ?? 'c1',
     userId: options.userId ?? UserId.create('auth|owner'),
     installId: options.installId ?? null,
+    remoteAddress: orDefault(options.remoteAddress, '127.0.0.1'),
+    clientId: orDefault(options.clientId, 'remote-claude-web'),
+    authTime: orDefault(options.authTime, new Date()),
     locale: options.locale ?? 'en',
     setLocale: (locale) => locales.push(locale),
     frame: options.frame,

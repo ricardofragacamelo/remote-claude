@@ -126,3 +126,23 @@ describe('the state of a folder tab', () => {
     expect(folderTabStore(B).getState().sessionId).toBeNull();
   });
 });
+
+describe('the bottom panel of a tab, for the terminal — plan 12, B-18', () => {
+  it('shows the panel on a tab of it, picks another, and maximizes and restores it — S-142', () => {
+    const tab = folderTabStore('/srv/panel');
+
+    tab.getState().showPanel('terminal');
+    expect(tab.getState()).toMatchObject({
+      panelOpen: true,
+      mobileView: 'panel',
+      panelTab: 'terminal',
+    });
+    tab.getState().pickPanelTab('output');
+    tab.getState().showPanel();
+    expect(tab.getState().panelTab).toBe('output');
+    tab.getState().setPanelMaximized(true);
+    expect(tab.getState().panelMaximized).toBe(true);
+    tab.getState().setPanelMaximized(false);
+    expect(tab.getState().panelMaximized).toBe(false);
+  });
+});

@@ -148,8 +148,8 @@ describe('the settings, one section at a time — plan 06, S-142', () => {
     expect(landed.params).toEqual({ section: 'editor' });
   });
 
-  // `/settings/terminal` is plan 12's, not installed yet; `/settings/editor` is plan 07's, and is.
-  it.each(['/settings', '/settings/terminal', '/settings/claude'])(
+  // `/settings/printing` is nobody's; `/settings/editor` is plan 07's, and is.
+  it.each(['/settings', '/settings/printing', '/settings/claude'])(
     'sends %s, which names no section here, to the first one — without an error',
     async (href) => {
       const landed = await land(href);

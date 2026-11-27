@@ -91,6 +91,27 @@ const container = await new PostgreSqlContainer('postgres:18-alpine').start()
 Exige Docker no dev e no CI. É o custo aceito para não descobrir em produção que o
 comportamento do Postgres difere do banco de mentira.
 
+### Shells de verdade — zsh e fish, pré-requisitos só de teste
+
+A shell integration do terminal ([plano 12](../../plans/12-integrated-terminal/README.md), B-15) é
+provada contra shells reais em
+`test/integration/adapter/outbound/terminal/shell-integration.spec.ts`: bash e dash (presentes em
+qualquer Linux), **zsh e fish** (não). Instale os dois para rodar a suíte inteira:
+
+```bash
+sudo apt install zsh fish      # Debian/Ubuntu
+brew install zsh fish          # macOS
+pnpm doctor                    # diz se estão no PATH, e o que fica de fora sem eles
+```
+
+Sem eles, os blocos de zsh e de fish são **pulados**, nunca reprovados — e cada um deixa um aviso
+`RC_TEST_SHELL_MISSING` na saída do teste dizendo o que foi pulado e como instalar; o `pnpm doctor`
+mostra o mesmo como aviso (e o `--strict` do CI o reprova). É a **única** exceção à regra de que teste
+não se pula ([AGENTS.md](../../../AGENTS.md)), decidida pelo usuário em 2026-11-27: o que decide é o
+ambiente ter o programa, nunca o teste estar vermelho — com o shell presente, o teste roda e reprova
+como qualquer outro. Não use este padrão para nada além de um programa da máquina que o produto não
+exige.
+
 ---
 
 ## O fake do Agent SDK

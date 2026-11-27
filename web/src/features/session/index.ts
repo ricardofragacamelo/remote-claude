@@ -2,7 +2,11 @@
 export { ConversationReader } from './components/ConversationReader';
 export { registerSessionsView, SESSIONS_VIEW } from './components/sessions/registration';
 export { registerAgentChanges } from './register-changes';
-export { registerAgentContext } from './register-context';
+export { addTextToAgentContext, registerAgentContext } from './register-context';
+export { mentionProviders } from './lib/mention-providers';
+export type { MentionProvider } from './lib/mention-providers';
+export type { ContextItem } from './types/context';
+export { AnsiText } from './components/conversation/AnsiText';
 export { ChangesView } from './components/changes/ChangesView';
 export { AgentPanel } from './components/panel/AgentPanel';
 export { PanelCommands } from './components/panel/PanelCommands';

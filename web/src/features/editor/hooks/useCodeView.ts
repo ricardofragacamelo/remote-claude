@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { commandRegistry, executeCommand } from '@/features/commands';
 import { useRegistry } from '@/shared/hooks/useRegistry';
 import { agentContextTargets } from '@/shared/lib/files-drag';
+import { editorContextActions } from '../store/context-actions';
 import { editorStoreOf, updateDoc } from '../store/editor.store';
 import { useEditorPreferences } from '../store/preferences.store';
 import type { CodeEditorEngine, CodeView, ViewOptions } from '../types/code-editor';
@@ -68,6 +69,7 @@ export function useCodeView({
   const { t } = useTranslation();
   const ready = useDocument(folder, path)?.status === 'ready';
   const targets = useRegistry(agentContextTargets);
+  const actions = useRegistry(editorContextActions);
   const make = useCallback(
     (host: HTMLDivElement, initial: ViewOptions) => engine.createView(host, initial),
     [engine],
@@ -136,6 +138,29 @@ export function useCodeView({
       },
     });
   }, [view, targets, folder, path, t]);
+
+  useEffect(() => {
+    if (view === null) {
+      return;
+    }
+
+    // What other features put in the editor's menu — "Run selection in terminal" (plan 12, B-19).
+    const undo = actions.map((action) =>
+      view.addContextAction({
+        id: action.id,
+        label: t(action.labelKey),
+        run: () => {
+          action.run(folder);
+        },
+      }),
+    );
+
+    return () => {
+      for (const each of undo) {
+        each();
+      }
+    };
+  }, [view, actions, folder, t]);
 
   return ref;
 }

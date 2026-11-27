@@ -15,7 +15,9 @@ import { RecordingLogger } from '../../../../support/fakes/recording-logger';
 class FakeChildProcess extends EventEmitter {
   readonly stdout = new EventEmitter();
   readonly stdinCalls: (string | undefined)[] = [];
-  readonly stdin = { end: (data?: string): void => void this.stdinCalls.push(data) };
+  readonly stdin = Object.assign(new EventEmitter(), {
+    end: (data?: string): void => void this.stdinCalls.push(data),
+  });
   readonly killSignals: string[] = [];
   exitCode: number | null = null;
   signalCode: string | null = null;
@@ -129,6 +131,19 @@ describe('NodeChildProcessRunner — ADR-016', () => {
     child.close(0);
 
     expect(child.stdinCalls).toEqual(['hello']);
+  });
+
+  it('does not crash when the stdin pipe is already gone by the time the write lands (EPIPE)', async () => {
+    const { runner, child } = harness();
+    const { outcome } = runner.run(commandOf({ stdin: 'hello' }));
+
+    expect(() => {
+      child.stdin.emit('error', Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }));
+    }).not.toThrow();
+
+    child.close(0);
+
+    await expect(outcome).resolves.toMatchObject({ exitCode: 0 });
   });
 
   it('delivers stdout line by line, reassembling a line split across chunks — S-16', async () => {

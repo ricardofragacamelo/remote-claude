@@ -91,6 +91,7 @@ A documentação é fragmentada de propósito, com índices que roteiam por situ
 | pnpm | ≥ 9 |
 | Docker | rodando, com Compose v2 — serve tanto o plugin `docker compose` quanto o binário `docker-compose` |
 | Flutter | 3.44+ — o módulo `mobile/` faz parte dos portões, não é opcional |
+| zsh e fish | opcionais — só a suíte de integração do backend os usa, para provar a shell integration do terminal ([backend/07](docs/architecture/backend/07-testing.md#shells-de-verdade--zsh-e-fish-pré-requisitos-só-de-teste)); sem eles, esses testes são pulados com aviso |
 
 ```bash
 pnpm doctor            # verifica tudo acima e as portas fixas — RODE ISTO PRIMEIRO
@@ -100,7 +101,7 @@ pnpm doctor --strict   # aviso também reprova; é o que o CI usa
 Diz o que falta **e** como resolver. É o que evita depurar erro de ambiente como se fosse erro
 de código.
 
-Node, pnpm e Docker **reprovam**. Flutter, `gitleaks`, `osv-scanner` e porta ocupada só **avisam**: nenhum
+Node, pnpm e Docker **reprovam**. Flutter, `gitleaks`, `osv-scanner`, zsh, fish e porta ocupada só **avisam**: nenhum
 deles impede o repositório de funcionar, e cada aviso diz o que afeta — porta ocupada, por
 exemplo, diz qual variável a move.
 

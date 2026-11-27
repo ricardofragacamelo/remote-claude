@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useRegistry } from '@/shared/hooks/useRegistry';
+import { useFolderTab } from '../hooks/useFolderTab';
 import { panelTabs } from '../store/registries';
 import { ViewPlaceholder } from './ViewPlaceholder';
 
@@ -17,21 +18,28 @@ export interface BottomPanelProps {
 export function BottomPanel({ folder }: BottomPanelProps): React.JSX.Element {
   const { t } = useTranslation();
   const tabs = useRegistry(panelTabs);
+  const { panelTab, pickPanelTab } = useFolderTab(folder);
   const [first] = tabs;
+  // The tab picked, while it is still registered — the first one otherwise.
+  const shown = tabs.find((tab) => tab.id === panelTab) ?? first;
 
   return (
     <section
       aria-label={t('workbench.panel.label')}
       className="flex h-full min-h-0 flex-col bg-background"
     >
-      {first === undefined ? (
+      {shown === undefined ? (
         <ViewPlaceholder
           icon={PanelBottom}
           title={t('workbench.panel.placeholderTitle')}
           description={t('workbench.panel.placeholderDescription')}
         />
       ) : (
-        <Tabs defaultValue={first.id} className="flex min-h-0 flex-1 flex-col">
+        <Tabs
+          value={shown.id}
+          onValueChange={pickPanelTab}
+          className="flex min-h-0 flex-1 flex-col"
+        >
           <TabsList className="px-2">
             {tabs.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id}>
@@ -40,7 +48,8 @@ export function BottomPanel({ folder }: BottomPanelProps): React.JSX.Element {
             ))}
           </TabsList>
           {tabs.map((tab) => (
-            <TabsContent key={tab.id} value={tab.id} className="overflow-y-auto">
+            // Each tab owns its scrolling: a terminal sizes itself to the space it is given.
+            <TabsContent key={tab.id} value={tab.id} className="flex flex-col overflow-hidden">
               <tab.component folder={folder} />
             </TabsContent>
           ))}

@@ -19,6 +19,20 @@ import {
   workspaceUnwatchHandler,
 } from '@adapter/inbound/ws/files/workspace-watch.gateway-handler';
 import { FollowTranscriptUseCase, TranscriptStoreRegistry } from '@application/transcript';
+import {
+  AttachTerminalUseCase,
+  CloseTerminalUseCase,
+  DetachTerminalUseCase,
+  ResizeTerminalUseCase,
+  TerminalRegistry,
+  WriteTerminalInputUseCase,
+} from '@application/terminal';
+import { TerminalAttachHandler } from '@adapter/inbound/ws/terminal/terminal-attach.gateway-handler';
+import { terminalCloseHandler } from '@adapter/inbound/ws/terminal/terminal-close.gateway-handler';
+import { terminalDetachHandler } from '@adapter/inbound/ws/terminal/terminal-detach.gateway-handler';
+import { terminalInputHandler } from '@adapter/inbound/ws/terminal/terminal-input.gateway-handler';
+import { TerminalOpenHandler } from '@adapter/inbound/ws/terminal/terminal-open.gateway-handler';
+import { terminalResizeHandler } from '@adapter/inbound/ws/terminal/terminal-resize.gateway-handler';
 import { ConnectionFollowRelease } from '@adapter/inbound/ws/transcript/connection-follow.release';
 import { SocketFollowSinks } from '@adapter/inbound/ws/transcript/socket-follow.sinks';
 import {
@@ -32,11 +46,13 @@ import { AppGateway } from '../websocket/app.gateway';
 import { ConnectionRegistry } from '../websocket/connection-registry';
 import { FrameBuilder } from '../websocket/frame-builder';
 import { SessionHub } from '../websocket/session-hub';
+import { TerminalHub } from '../websocket/terminal-hub';
 import { AuthModule } from './auth.module';
 import { DiagModule } from './diag.module';
 import { FilesModule } from './files.module';
 import { PermissionModule } from './permission.module';
 import { SessionModule } from './session.module';
+import { TerminalModule } from './terminal.module';
 import { TranscriptModule } from './transcript.module';
 import { WebsocketModule } from './websocket.module';
 
@@ -45,6 +61,12 @@ const FILES_UNWATCH_HANDLER = Symbol('workspace.unwatch handler');
 
 /** DI token of `transcript.unfollow`, a plain contract command. */
 const TRANSCRIPT_UNFOLLOW_HANDLER = Symbol('transcript.unfollow handler');
+
+/** DI tokens of the four `terminal.*` commands plain enough for `ContractCommandHandler`. */
+const TERMINAL_INPUT_HANDLER = Symbol('terminal.input handler');
+const TERMINAL_RESIZE_HANDLER = Symbol('terminal.resize handler');
+const TERMINAL_CLOSE_HANDLER = Symbol('terminal.close handler');
+const TERMINAL_DETACH_HANDLER = Symbol('terminal.detach handler');
 
 /**
  * The gateway, and the table of commands it routes over.
@@ -61,6 +83,12 @@ const HANDLERS = [
   FILES_UNWATCH_HANDLER,
   TranscriptFollowHandler,
   TRANSCRIPT_UNFOLLOW_HANDLER,
+  TerminalOpenHandler,
+  TerminalAttachHandler,
+  TERMINAL_INPUT_HANDLER,
+  TERMINAL_RESIZE_HANDLER,
+  TERMINAL_CLOSE_HANDLER,
+  TERMINAL_DETACH_HANDLER,
 ];
 
 @Module({
@@ -70,10 +98,42 @@ const HANDLERS = [
     FilesModule,
     PermissionModule,
     SessionModule,
+    TerminalModule,
     TranscriptModule,
     WebsocketModule,
   ],
   providers: [
+    TerminalOpenHandler,
+    {
+      provide: TerminalAttachHandler,
+      inject: [AttachTerminalUseCase, TerminalHub],
+      useFactory: (attachTerminal: AttachTerminalUseCase, hub: TerminalHub) =>
+        new TerminalAttachHandler(attachTerminal, hub),
+    },
+    {
+      provide: TERMINAL_INPUT_HANDLER,
+      inject: [WriteTerminalInputUseCase, TerminalRegistry, TerminalHub],
+      useFactory: (
+        writeInput: WriteTerminalInputUseCase,
+        registry: TerminalRegistry,
+        hub: TerminalHub,
+      ) => terminalInputHandler(writeInput, registry, hub),
+    },
+    {
+      provide: TERMINAL_RESIZE_HANDLER,
+      inject: [ResizeTerminalUseCase],
+      useFactory: (resize: ResizeTerminalUseCase) => terminalResizeHandler(resize),
+    },
+    {
+      provide: TERMINAL_CLOSE_HANDLER,
+      inject: [CloseTerminalUseCase],
+      useFactory: (close: CloseTerminalUseCase) => terminalCloseHandler(close),
+    },
+    {
+      provide: TERMINAL_DETACH_HANDLER,
+      inject: [DetachTerminalUseCase],
+      useFactory: (detach: DetachTerminalUseCase) => terminalDetachHandler(detach),
+    },
     {
       // Composed here, where both kinds of session are already in scope: `session.attach` asks
       // whether this user owns this stream, and a live session and the diagnostic round trip are

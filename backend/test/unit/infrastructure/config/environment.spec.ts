@@ -10,6 +10,14 @@ import {
   RULE_LIFETIME_CEILING_MS,
   RULE_RESTORE_WINDOW_CEILING_MS,
   SESSION_IDLE_TTL_FLOOR_MS,
+  TERMINAL_DETACH_GRACE_CEILING_MS,
+  TERMINAL_DETACH_GRACE_FLOOR_MS,
+  TERMINAL_IDLE_TTL_CEILING_MS,
+  TERMINAL_IDLE_TTL_FLOOR_MS,
+  TERMINAL_SCROLLBACK_LINES_CEILING,
+  TERMINAL_SCROLLBACK_LINES_FLOOR,
+  TERMINAL_STEP_UP_WINDOW_CEILING_MS,
+  TERMINAL_STEP_UP_WINDOW_FLOOR_MS,
   loadConfig,
   loadDatabaseConfig,
 } from '@infra/config/environment';
@@ -30,6 +38,12 @@ const complete: RawEnvironment = {
   OIDC_SCOPES: 'openid profile email offline_access',
   RC_WORKSPACE_ALLOWLIST_FILE: '/etc/remote-claude/workspaces.yaml',
   RC_PID_FILE: 'off',
+  RC_TERMINAL_STEP_UP_WINDOW_MS: '300000',
+  RC_TERMINAL_MAX_PER_USER: '5',
+  RC_TERMINAL_MAX_CONCURRENT: '20',
+  RC_TERMINAL_SCROLLBACK_LINES: '1000',
+  RC_TERMINAL_IDLE_TTL_MS: '1800000',
+  RC_TERMINAL_DETACH_GRACE_MS: '60000',
   RC_SESSION_MAX_CONCURRENT: '10',
   RC_SESSION_MIN_CONCURRENT: '1',
   RC_SESSION_MEMORY_FRACTION: '0.5',
@@ -242,6 +256,13 @@ describe('loadConfig', () => {
         mobileClientId: 'remote-claude-mobile',
         scopes: 'openid profile email offline_access',
       },
+      terminal: {
+        stepUpWindowMs: 300_000,
+        limits: { maxPerUser: 5, maxConcurrent: 20 },
+        scrollbackLines: 1_000,
+        idleTtlMs: 1_800_000,
+        detachGraceMs: 60_000,
+      },
     });
   });
 
@@ -259,6 +280,12 @@ describe('loadConfig', () => {
     'OIDC_SCOPES',
     'RC_WORKSPACE_ALLOWLIST_FILE',
     'RC_PID_FILE',
+    'RC_TERMINAL_STEP_UP_WINDOW_MS',
+    'RC_TERMINAL_MAX_PER_USER',
+    'RC_TERMINAL_MAX_CONCURRENT',
+    'RC_TERMINAL_SCROLLBACK_LINES',
+    'RC_TERMINAL_IDLE_TTL_MS',
+    'RC_TERMINAL_DETACH_GRACE_MS',
     'RC_SESSION_MAX_CONCURRENT',
     'RC_SESSION_MIN_CONCURRENT',
     'RC_SESSION_MEMORY_FRACTION',
@@ -597,6 +624,183 @@ describe('loadConfig', () => {
 
       expect(session.capacity.memoryFraction).toBe(1);
       expect(session.idleTtlMs).toBe(1_000);
+    });
+  });
+
+  describe('the terminal step-up window — plan 12, D-02', () => {
+    it('refuses a window below the floor — S-22', () => {
+      const underFloor = String(TERMINAL_STEP_UP_WINDOW_FLOOR_MS - 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_STEP_UP_WINDOW_MS: underFloor }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a window exactly at the floor', () => {
+      const atFloor = String(TERMINAL_STEP_UP_WINDOW_FLOOR_MS);
+
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_STEP_UP_WINDOW_MS: atFloor })).terminal.stepUpWindowMs,
+      ).toBe(TERMINAL_STEP_UP_WINDOW_FLOOR_MS);
+    });
+
+    it('refuses a window above the ceiling — S-22', () => {
+      const overCeiling = String(TERMINAL_STEP_UP_WINDOW_CEILING_MS + 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_STEP_UP_WINDOW_MS: overCeiling }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a window exactly at the ceiling', () => {
+      const atCeiling = String(TERMINAL_STEP_UP_WINDOW_CEILING_MS);
+
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_STEP_UP_WINDOW_MS: atCeiling })).terminal
+          .stepUpWindowMs,
+      ).toBe(TERMINAL_STEP_UP_WINDOW_CEILING_MS);
+    });
+  });
+
+  describe('the terminal limits — plan 12, D-06', () => {
+    it.each(['RC_TERMINAL_MAX_PER_USER', 'RC_TERMINAL_MAX_CONCURRENT'] as const)(
+      'refuses %s below the floor of 1',
+      (variable) => {
+        expect(() => loadConfig(withChange({ [variable]: '0' }))).toThrow(ConfigurationError);
+      },
+    );
+
+    it('refuses a per-user limit above its ceiling', () => {
+      expect(() => loadConfig(withChange({ RC_TERMINAL_MAX_PER_USER: '21' }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a per-user limit exactly at its ceiling', () => {
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_MAX_PER_USER: '20' })).terminal.limits.maxPerUser,
+      ).toBe(20);
+    });
+
+    it('refuses an installation-wide limit above its ceiling', () => {
+      expect(() => loadConfig(withChange({ RC_TERMINAL_MAX_CONCURRENT: '201' }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts an installation-wide limit exactly at its ceiling', () => {
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_MAX_CONCURRENT: '200' })).terminal.limits.maxConcurrent,
+      ).toBe(200);
+    });
+  });
+
+  describe('the scrollback of the headless mirror — plan 12, D-07', () => {
+    it('refuses a value below the floor', () => {
+      const underFloor = String(TERMINAL_SCROLLBACK_LINES_FLOOR - 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_SCROLLBACK_LINES: underFloor }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a value exactly at the floor', () => {
+      const atFloor = String(TERMINAL_SCROLLBACK_LINES_FLOOR);
+
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_SCROLLBACK_LINES: atFloor })).terminal.scrollbackLines,
+      ).toBe(TERMINAL_SCROLLBACK_LINES_FLOOR);
+    });
+
+    it('refuses a value above the ceiling', () => {
+      const overCeiling = String(TERMINAL_SCROLLBACK_LINES_CEILING + 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_SCROLLBACK_LINES: overCeiling }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a value exactly at the ceiling', () => {
+      const atCeiling = String(TERMINAL_SCROLLBACK_LINES_CEILING);
+
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_SCROLLBACK_LINES: atCeiling })).terminal
+          .scrollbackLines,
+      ).toBe(TERMINAL_SCROLLBACK_LINES_CEILING);
+    });
+  });
+
+  describe('the terminal idle TTL — plan 12, D-06, S-93', () => {
+    it('refuses a value below the floor', () => {
+      const underFloor = String(TERMINAL_IDLE_TTL_FLOOR_MS - 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_IDLE_TTL_MS: underFloor }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a value exactly at the floor', () => {
+      const atFloor = String(TERMINAL_IDLE_TTL_FLOOR_MS);
+
+      expect(loadConfig(withChange({ RC_TERMINAL_IDLE_TTL_MS: atFloor })).terminal.idleTtlMs).toBe(
+        TERMINAL_IDLE_TTL_FLOOR_MS,
+      );
+    });
+
+    it('refuses a value above the ceiling', () => {
+      const overCeiling = String(TERMINAL_IDLE_TTL_CEILING_MS + 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_IDLE_TTL_MS: overCeiling }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a value exactly at the ceiling', () => {
+      const atCeiling = String(TERMINAL_IDLE_TTL_CEILING_MS);
+
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_IDLE_TTL_MS: atCeiling })).terminal.idleTtlMs,
+      ).toBe(TERMINAL_IDLE_TTL_CEILING_MS);
+    });
+
+    it('refuses the empty string — this TTL has no "off" (D-06)', () => {
+      expect(() => loadConfig(withChange({ RC_TERMINAL_IDLE_TTL_MS: '' }))).toThrow(
+        ConfigurationError,
+      );
+    });
+  });
+
+  describe('the terminal detach grace — plan 12, D-06, S-93', () => {
+    it('refuses a value below the floor', () => {
+      const underFloor = String(TERMINAL_DETACH_GRACE_FLOOR_MS - 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_DETACH_GRACE_MS: underFloor }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a value exactly at the floor', () => {
+      const atFloor = String(TERMINAL_DETACH_GRACE_FLOOR_MS);
+
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_DETACH_GRACE_MS: atFloor })).terminal.detachGraceMs,
+      ).toBe(TERMINAL_DETACH_GRACE_FLOOR_MS);
+    });
+
+    it('refuses a value above the ceiling', () => {
+      const overCeiling = String(TERMINAL_DETACH_GRACE_CEILING_MS + 1);
+
+      expect(() => loadConfig(withChange({ RC_TERMINAL_DETACH_GRACE_MS: overCeiling }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    it('accepts a value exactly at the ceiling', () => {
+      const atCeiling = String(TERMINAL_DETACH_GRACE_CEILING_MS);
+
+      expect(
+        loadConfig(withChange({ RC_TERMINAL_DETACH_GRACE_MS: atCeiling })).terminal.detachGraceMs,
+      ).toBe(TERMINAL_DETACH_GRACE_CEILING_MS);
     });
   });
 

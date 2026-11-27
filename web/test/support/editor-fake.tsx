@@ -6,6 +6,7 @@ import { canPreview } from '@/features/editor/lib/preview-kinds';
 import { formatBytes } from '@/features/editor/lib/text';
 import { diffSources } from '@/features/editor/store/diff-sources';
 import { fileChrome } from '@/features/editor/store/file-chrome';
+import { editorContextActions } from '@/features/editor/store/context-actions';
 
 /**
  * The editor's barrel, faked for the Explorer's tests — the two features are built side by side,
@@ -24,6 +25,9 @@ export const editorFake = {
   formatBytes,
   diffSources,
   fileChrome,
+  // Where the terminal puts "Run selection in terminal" (plan 12, B-19).
+  editorContextActions,
+  activeSelectionText: vi.fn(() => null),
   activeFile: vi.fn(() => active),
   useActiveFile: vi.fn(() => active),
   // What the `@` of the composer asks, through the search feature's locator (plan 11, B-25).

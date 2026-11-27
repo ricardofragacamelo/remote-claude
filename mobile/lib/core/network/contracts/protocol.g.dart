@@ -11,6 +11,8 @@ const List<String> frameTypes = <String>[
   'command.accepted',
   'connection.ready',
   'session.attached',
+  'terminal.attached',
+  'terminal.opened',
   'transcript.following',
   'workspace.watching',
   'connection.authenticate',
@@ -33,6 +35,12 @@ const List<String> frameTypes = <String>[
   'session.setPermissionMode',
   'session.start',
   'session.toggleMcpServer',
+  'terminal.attach',
+  'terminal.close',
+  'terminal.detach',
+  'terminal.input',
+  'terminal.open',
+  'terminal.resize',
   'transcript.follow',
   'transcript.unfollow',
   'workspace.unwatch',
@@ -55,6 +63,10 @@ const List<String> frameTypes = <String>[
   'session.started',
   'session.statusChanged',
   'session.tasksChanged',
+  'terminal.detached',
+  'terminal.exited',
+  'terminal.output',
+  'terminal.titleChanged',
   'tool.completed',
   'tool.progress',
   'tool.started',
@@ -79,6 +91,10 @@ const List<String> silentEventTypes = <String>[
   'session.started',
   'session.statusChanged',
   'session.tasksChanged',
+  'terminal.detached',
+  'terminal.exited',
+  'terminal.output',
+  'terminal.titleChanged',
   'transcript.appended',
   'transcript.reset',
   'workspace.filesChanged',
@@ -102,6 +118,18 @@ const String sessionAttachedKind = 'ack';
 
 /// `type` of a session.attached frame.
 const String sessionAttachedType = 'session.attached';
+
+/// `kind` of a terminal.attached frame.
+const String terminalAttachedKind = 'ack';
+
+/// `type` of a terminal.attached frame.
+const String terminalAttachedType = 'terminal.attached';
+
+/// `kind` of a terminal.opened frame.
+const String terminalOpenedKind = 'ack';
+
+/// `type` of a terminal.opened frame.
+const String terminalOpenedType = 'terminal.opened';
 
 /// `kind` of a transcript.following frame.
 const String transcriptFollowingKind = 'ack';
@@ -235,6 +263,42 @@ const String sessionToggleMcpServerKind = 'command';
 /// `type` of a session.toggleMcpServer frame.
 const String sessionToggleMcpServerType = 'session.toggleMcpServer';
 
+/// `kind` of a terminal.attach frame.
+const String terminalAttachKind = 'command';
+
+/// `type` of a terminal.attach frame.
+const String terminalAttachType = 'terminal.attach';
+
+/// `kind` of a terminal.close frame.
+const String terminalCloseKind = 'command';
+
+/// `type` of a terminal.close frame.
+const String terminalCloseType = 'terminal.close';
+
+/// `kind` of a terminal.detach frame.
+const String terminalDetachKind = 'command';
+
+/// `type` of a terminal.detach frame.
+const String terminalDetachType = 'terminal.detach';
+
+/// `kind` of a terminal.input frame.
+const String terminalInputKind = 'command';
+
+/// `type` of a terminal.input frame.
+const String terminalInputType = 'terminal.input';
+
+/// `kind` of a terminal.open frame.
+const String terminalOpenKind = 'command';
+
+/// `type` of a terminal.open frame.
+const String terminalOpenType = 'terminal.open';
+
+/// `kind` of a terminal.resize frame.
+const String terminalResizeKind = 'command';
+
+/// `type` of a terminal.resize frame.
+const String terminalResizeType = 'terminal.resize';
+
 /// `kind` of a transcript.follow frame.
 const String transcriptFollowKind = 'command';
 
@@ -366,6 +430,30 @@ const String sessionTasksChangedKind = 'event';
 
 /// `type` of a session.tasksChanged frame.
 const String sessionTasksChangedType = 'session.tasksChanged';
+
+/// `kind` of a terminal.detached frame.
+const String terminalDetachedKind = 'event';
+
+/// `type` of a terminal.detached frame.
+const String terminalDetachedType = 'terminal.detached';
+
+/// `kind` of a terminal.exited frame.
+const String terminalExitedKind = 'event';
+
+/// `type` of a terminal.exited frame.
+const String terminalExitedType = 'terminal.exited';
+
+/// `kind` of a terminal.output frame.
+const String terminalOutputKind = 'event';
+
+/// `type` of a terminal.output frame.
+const String terminalOutputType = 'terminal.output';
+
+/// `kind` of a terminal.titleChanged frame.
+const String terminalTitleChangedKind = 'event';
+
+/// `type` of a terminal.titleChanged frame.
+const String terminalTitleChangedType = 'terminal.titleChanged';
 
 /// `kind` of a tool.completed frame.
 const String toolCompletedKind = 'event';
@@ -3275,6 +3363,108 @@ class SessionAttachedPayload {
   }
 }
 
+/// Answer to `terminal.attach`: the serialized scrollback — screen, cursor and mode — and the `seq` the live `terminal.output` stream continues from. There is no replay buffer here, unlike a session: the headless terminal **is** the state, not a log of it.
+class TerminalAttachedPayload {
+  const TerminalAttachedPayload({
+    required this.terminalId,
+    required this.cols,
+    required this.rows,
+    required this.snapshot,
+    required this.seq,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalAttachedPayload.fromJson(Map<String, Object?> json) => TerminalAttachedPayload(
+        terminalId: json['terminalId']! as String,
+        cols: json['cols']! as int,
+        rows: json['rows']! as int,
+        snapshot: json['snapshot']! as String,
+        seq: json['seq']! as int,
+      );
+
+  final String terminalId;
+
+  final int cols;
+
+  final int rows;
+
+  /// The serialized screen (`@xterm/addon-serialize`) to render before any live output arrives. Never logged.
+  final String snapshot;
+
+  /// The `terminal.output` stream of this `terminalId` continues from here — not the attach count, the output stream's own counter.
+  final int seq;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'cols': cols,
+      'rows': rows,
+      'snapshot': snapshot,
+      'seq': seq,
+    };
+
+    return json;
+  }
+}
+
+/// Answer to `terminal.open`: the shell exists, and its output arrives from now on as `terminal.output` with this `terminalId`.
+class TerminalOpenedPayload {
+  const TerminalOpenedPayload({
+    required this.terminalId,
+    required this.folder,
+    required this.profile,
+    required this.shell,
+    required this.cols,
+    required this.rows,
+    required this.startedAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalOpenedPayload.fromJson(Map<String, Object?> json) => TerminalOpenedPayload(
+        terminalId: json['terminalId']! as String,
+        folder: json['folder']! as String,
+        profile: json['profile']! as String,
+        shell: json['shell']! as String,
+        cols: json['cols']! as int,
+        rows: json['rows']! as int,
+        startedAt: json['startedAt']! as String,
+      );
+
+  final String terminalId;
+
+  /// Real path of the folder the shell was born in.
+  final String folder;
+
+  /// The shell profile that was used — the caller's default when none was named, or the account's own shell when the default vanished from disk.
+  final String profile;
+
+  /// Absolute path of the shell executable.
+  final String shell;
+
+  final int cols;
+
+  final int rows;
+
+  /// ISO 8601 instant in UTC.
+  final String startedAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'folder': folder,
+      'profile': profile,
+      'shell': shell,
+      'cols': cols,
+      'rows': rows,
+      'startedAt': startedAt,
+    };
+
+    return json;
+  }
+}
+
 /// Answer to `transcript.follow`: the subscription exists, and what the conversation gains will arrive as `transcript.appended` with this `followId`. Nothing of the subscription arrives before this ack.
 class TranscriptFollowingPayload {
   const TranscriptFollowingPayload({
@@ -4312,6 +4502,209 @@ class SessionToggleMcpServerPayload {
 /// Whether [json] keeps within the bounds the schema gives [SessionToggleMcpServerPayload].
 bool sessionToggleMcpServerPayloadLimitsHold(Map<String, Object?> json) {
   if (json['name'] is String && (json['name']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Reattaches to a terminal already running — a reload within the detach grace period, or a second window taking it over. Requires the same recent credential opening does (plan 12, D-02). Only one connection watches a terminal at a time: reattaching from another sends that one `terminal.detached` and its `terminal.input` is refused with `TERMINAL_LOCKED` from then on. Answered with `terminal.attached`, carrying the scrollback.
+class TerminalAttachPayload {
+  const TerminalAttachPayload({
+    required this.terminalId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalAttachPayload.fromJson(Map<String, Object?> json) => TerminalAttachPayload(
+        terminalId: json['terminalId']! as String,
+      );
+
+  /// The terminal to reattach to.
+  final String terminalId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+    };
+
+    return json;
+  }
+}
+
+/// Ends a terminal the caller owns — `SIGHUP` to its process group, `SIGKILL` after a deadline; what the user detached on their own (`nohup`, `setsid`) survives, like any terminal. Idempotent: closing one already gone is still `command.accepted`, with no second line in the trail. Answered with `command.accepted`.
+class TerminalClosePayload {
+  const TerminalClosePayload({
+    required this.terminalId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalClosePayload.fromJson(Map<String, Object?> json) => TerminalClosePayload(
+        terminalId: json['terminalId']! as String,
+      );
+
+  final String terminalId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+    };
+
+    return json;
+  }
+}
+
+/// This connection stops watching a terminal the caller owns, without ending it — what closing a folder tab sends for its terminals while the page stays open. The terminal is then watched by nobody, and the detach grace (`RC_TERMINAL_DETACH_GRACE_MS`) ends it with `viewerGone` unless some connection reattaches first, the same as when the whole connection goes. Idempotent, and never takes a terminal from another window: detaching one this connection does not watch changes nothing. Somebody else's or an unknown id is `TERMINAL_NOT_FOUND`. Answered with `command.accepted`.
+class TerminalDetachPayload {
+  const TerminalDetachPayload({
+    required this.terminalId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalDetachPayload.fromJson(Map<String, Object?> json) => TerminalDetachPayload(
+        terminalId: json['terminalId']! as String,
+      );
+
+  final String terminalId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+    };
+
+    return json;
+  }
+}
+
+/// Keystrokes (or pasted text) for a terminal, as UTF-8 text — never logged, never kept past the shell that reads it (plan 12, D-05, D-03). `TERMINAL_LOCKED` from a connection a reattach elsewhere displaced; `TERMINAL_NOT_FOUND` for an id that is not this caller's or no longer exists.
+class TerminalInputPayload {
+  const TerminalInputPayload({
+    required this.terminalId,
+    required this.data,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalInputPayload.fromJson(Map<String, Object?> json) => TerminalInputPayload(
+        terminalId: json['terminalId']! as String,
+        data: json['data']! as String,
+      );
+
+  final String terminalId;
+
+  /// UTF-8 text. A split multi-byte character is never sent across two frames — the client buffers until it has whole characters.
+  final String data;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'data': data,
+    };
+
+    return json;
+  }
+}
+
+/// Opens a shell in the open folder — outside `canUseTool`, the allowlist and the per-command trail (ADR-017, plan 12). Refused with `TERMINAL_DISABLED` when the terminal is off for this user, `FORBIDDEN` (`terminal.error.webOnly`) from the app, `STEP_UP_REQUIRED` without a recent credential, `TERMINAL_LIMIT_REACHED` past a ceiling, and the refusals of the folder itself. Answered with `terminal.opened`.
+class TerminalOpenPayload {
+  const TerminalOpenPayload({
+    required this.folder,
+    required this.cols,
+    required this.rows,
+    this.profile,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalOpenPayload.fromJson(Map<String, Object?> json) => TerminalOpenPayload(
+        folder: json['folder']! as String,
+        cols: json['cols']! as int,
+        rows: json['rows']! as int,
+        profile: json['profile'] as String?,
+      );
+
+  /// Absolute path of the open folder the shell is born in — the allowlist decides only this, nothing the shell does afterwards.
+  final String folder;
+
+  /// Ceiling of 500 enforced by the terminal's own policy (plan 12, D-06) — the generator's subset has no `maximum` keyword.
+  final int cols;
+
+  /// Ceiling of 200, for the same reason as `cols`.
+  final int rows;
+
+  /// Name of a detected or custom shell profile. Absent uses the caller's default; one that does not exist is `INVALID_INPUT` (`terminal.error.unknownProfile`).
+  final String? profile;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'folder': folder,
+      'cols': cols,
+      'rows': rows,
+    };
+
+    if (profile != null) {
+      json['profile'] = profile;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [TerminalOpenPayload].
+bool terminalOpenPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['cols'] is int && (json['cols']! as int) < 2) {
+    return false;
+  }
+
+  if (json['rows'] is int && (json['rows']! as int) < 1) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Changes the size of the PTY, following the panel's own resize. Resizing to the size it already is never sends `SIGWINCH` again. Answered with `command.accepted`.
+class TerminalResizePayload {
+  const TerminalResizePayload({
+    required this.terminalId,
+    required this.cols,
+    required this.rows,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalResizePayload.fromJson(Map<String, Object?> json) => TerminalResizePayload(
+        terminalId: json['terminalId']! as String,
+        cols: json['cols']! as int,
+        rows: json['rows']! as int,
+      );
+
+  final String terminalId;
+
+  final int cols;
+
+  final int rows;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'cols': cols,
+      'rows': rows,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [TerminalResizePayload].
+bool terminalResizePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['cols'] is int && (json['cols']! as int) < 2) {
+    return false;
+  }
+
+  if (json['rows'] is int && (json['rows']! as int) < 1) {
     return false;
   }
 
@@ -5976,6 +6369,141 @@ bool sessionTasksChangedPayloadLimitsHold(Map<String, Object?> json) {
   }
 
   return true;
+}
+
+/// This connection no longer watches the terminal — a reattach from elsewhere took it. The client says "opened in another window" and offers to bring it back here; its own `terminal.input` is refused with `TERMINAL_LOCKED` from this point on.
+class TerminalDetachedPayload {
+  const TerminalDetachedPayload({
+    required this.terminalId,
+    required this.reason,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalDetachedPayload.fromJson(Map<String, Object?> json) => TerminalDetachedPayload(
+        terminalId: json['terminalId']! as String,
+        reason: json['reason']! as String,
+      );
+
+  final String terminalId;
+
+  final String reason;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'reason': reason,
+    };
+
+    return json;
+  }
+}
+
+/// The shell is gone — the process exited, it was closed, or one of the guards that keep a terminal from outliving its owner ended it. `terminalId` stops existing for `GET /terminals` and for `terminal.attach` from here on.
+class TerminalExitedPayload {
+  const TerminalExitedPayload({
+    required this.terminalId,
+    required this.code,
+    this.signal,
+    required this.reason,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalExitedPayload.fromJson(Map<String, Object?> json) => TerminalExitedPayload(
+        terminalId: json['terminalId']! as String,
+        code: json['code'] as int?,
+        signal: json['signal'] as String?,
+        reason: json['reason']! as String,
+      );
+
+  final String terminalId;
+
+  /// The process's own exit code — `null` when a signal ended it instead.
+  final int? code;
+
+  /// The signal that ended the process, when one did. Absent for a plain exit.
+  final String? signal;
+
+  /// `processExited` — the program ended on its own; `closedByUser` — `terminal.close`; `idleTimeout` — no human input for the configured TTL; `viewerGone` — no connection attached through the detach grace period; `disabled` — an allowlist reload removed this user; `shutdown` — the backend is stopping.
+  final String reason;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'code': code,
+      'reason': reason,
+    };
+
+    if (signal != null) {
+      json['signal'] = signal;
+    }
+
+    return json;
+  }
+}
+
+/// Bytes the shell produced, decoded as UTF-8 text and coalesced over a short window — never logged beyond a byte count (plan 12, D-05). `seq` is monotonic per `terminalId`, a stream of its own, never a session's.
+class TerminalOutputPayload {
+  const TerminalOutputPayload({
+    required this.terminalId,
+    required this.data,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalOutputPayload.fromJson(Map<String, Object?> json) => TerminalOutputPayload(
+        terminalId: json['terminalId']! as String,
+        data: json['data']! as String,
+      );
+
+  final String terminalId;
+
+  final String data;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'data': data,
+    };
+
+    return json;
+  }
+}
+
+/// The foreground program changed, as `node-pty` reports it — what names the tab until the person renames it, and what the close confirmation names when a program is still running.
+class TerminalTitleChangedPayload {
+  const TerminalTitleChangedPayload({
+    required this.terminalId,
+    required this.title,
+    required this.process,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalTitleChangedPayload.fromJson(Map<String, Object?> json) => TerminalTitleChangedPayload(
+        terminalId: json['terminalId']! as String,
+        title: json['title']! as String,
+        process: json['process']! as String,
+      );
+
+  final String terminalId;
+
+  /// What the shell or program set as its own title.
+  final String title;
+
+  /// Name of the foreground process, for the close confirmation.
+  final String process;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'title': title,
+      'process': process,
+    };
+
+    return json;
+  }
 }
 
 /// On an `AskUserQuestion` of the **history** (`transcript.appended`, the follower): the questions, normalised, and how they ended — joined by `toolUseId` with what the backend recorded. Live, a screen already has the `permission.requested` and `permission.resolved`, and this is absent.
@@ -11330,6 +11858,250 @@ class SubagentPagePayload {
 
     return json;
   }
+}
+
+class TerminalListPayloadTerminalsItem {
+  const TerminalListPayloadTerminalsItem({
+    required this.terminalId,
+    required this.folder,
+    required this.profile,
+    required this.shell,
+    required this.cols,
+    required this.rows,
+    required this.startedAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalListPayloadTerminalsItem.fromJson(Map<String, Object?> json) => TerminalListPayloadTerminalsItem(
+        terminalId: json['terminalId']! as String,
+        folder: json['folder']! as String,
+        profile: json['profile']! as String,
+        shell: json['shell']! as String,
+        cols: json['cols']! as int,
+        rows: json['rows']! as int,
+        startedAt: json['startedAt']! as String,
+      );
+
+  final String terminalId;
+
+  final String folder;
+
+  final String profile;
+
+  final String shell;
+
+  final int cols;
+
+  final int rows;
+
+  /// ISO 8601 instant in UTC.
+  final String startedAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminalId': terminalId,
+      'folder': folder,
+      'profile': profile,
+      'shell': shell,
+      'cols': cols,
+      'rows': rows,
+      'startedAt': startedAt,
+    };
+
+    return json;
+  }
+}
+
+class TerminalListPayloadStepUp {
+  const TerminalListPayloadStepUp({
+    required this.satisfiedUntil,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalListPayloadStepUp.fromJson(Map<String, Object?> json) => TerminalListPayloadStepUp(
+        satisfiedUntil: json['satisfiedUntil'] as String?,
+      );
+
+  /// ISO 8601 instant until which this request's own token still counts as recently authenticated — `null` when the token carries no `auth_time` at all, which never satisfies step-up (D-02).
+  final String? satisfiedUntil;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'satisfiedUntil': satisfiedUntil,
+    };
+
+    return json;
+  }
+}
+
+class TerminalListPayloadLimits {
+  const TerminalListPayloadLimits({
+    required this.maxPerUser,
+    required this.maxConcurrent,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalListPayloadLimits.fromJson(Map<String, Object?> json) => TerminalListPayloadLimits(
+        maxPerUser: json['maxPerUser']! as int,
+        maxConcurrent: json['maxConcurrent']! as int,
+      );
+
+  final int maxPerUser;
+
+  final int maxConcurrent;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'maxPerUser': maxPerUser,
+      'maxConcurrent': maxConcurrent,
+    };
+
+    return json;
+  }
+}
+
+/// `GET /terminals?folder=`: the caller's own live terminals in that folder, whether the terminal is on for them, the step-up window of this request's own token, and the installation's ceilings — what the panel asks before trying `terminal.attach`, or before showing a reauthentication prompt (plan 12, D-01, D-02, D-06).
+class TerminalListPayload {
+  const TerminalListPayload({
+    required this.terminals,
+    required this.enabled,
+    required this.stepUp,
+    required this.limits,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalListPayload.fromJson(Map<String, Object?> json) => TerminalListPayload(
+        terminals: (json['terminals']! as List<Object?>).map((item) => TerminalListPayloadTerminalsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        enabled: json['enabled']! as bool,
+        stepUp: TerminalListPayloadStepUp.fromJson(json['stepUp']! as Map<String, Object?>),
+        limits: TerminalListPayloadLimits.fromJson(json['limits']! as Map<String, Object?>),
+      );
+
+  final List<TerminalListPayloadTerminalsItem> terminals;
+
+  /// Whether the terminal is on for this user at all (D-01, the allowlist's `terminal:` section).
+  final bool enabled;
+
+  final TerminalListPayloadStepUp stepUp;
+
+  final TerminalListPayloadLimits limits;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'terminals': terminals.map((item) => item.toJson()).toList(growable: false),
+      'enabled': enabled,
+      'stepUp': stepUp.toJson(),
+      'limits': limits.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [TerminalListPayload].
+bool terminalListPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['terminals'] is List<Object?> && (json['terminals']! as List<Object?>).length > 256) {
+    return false;
+  }
+
+  return true;
+}
+
+class TerminalProfilesPayloadProfilesItem {
+  const TerminalProfilesPayloadProfilesItem({
+    required this.name,
+    required this.path,
+    required this.args,
+    required this.source,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalProfilesPayloadProfilesItem.fromJson(Map<String, Object?> json) => TerminalProfilesPayloadProfilesItem(
+        name: json['name']! as String,
+        path: json['path']! as String,
+        args: (json['args']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        source: json['source']! as String,
+      );
+
+  final String name;
+
+  /// Absolute path of the shell executable.
+  final String path;
+
+  final List<String> args;
+
+  /// `account` is the OS account's own shell; `detected` comes from `/etc/shells`; `custom` is the caller's own, the only kind a `PUT` writes.
+  final String source;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'name': name,
+      'path': path,
+      'args': args,
+      'source': source,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [TerminalProfilesPayloadProfilesItem].
+bool terminalProfilesPayloadProfilesItemLimitsHold(Map<String, Object?> json) {
+  if (json['args'] is List<Object?> && (json['args']! as List<Object?>).length > 32) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /terminals/profiles` and `PUT /terminals/profiles`: the caller's shell profiles — the account's own shell, the ones detected from `/etc/shells`, and the caller's custom ones — with the default `terminal.open` uses when it names none, and whether shell integration is injected at spawn (plan 12, B-14, B-15, D-12, D-13). The `PUT` body is `{ custom: [{ name, path, args }], defaultProfile, shellIntegration }`; a custom profile whose path is not absolute, does not exist or is not executable, a name that repeats, or a default that names no profile is `INVALID_INPUT` (`terminal.error.profileInvalid`), each offending field in `details[]`. No environment variables per profile: they would be the way back for what the terminal's environment filter takes out.
+class TerminalProfilesPayload {
+  const TerminalProfilesPayload({
+    required this.profiles,
+    required this.defaultProfile,
+    required this.shellIntegration,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory TerminalProfilesPayload.fromJson(Map<String, Object?> json) => TerminalProfilesPayload(
+        profiles: (json['profiles']! as List<Object?>).map((item) => TerminalProfilesPayloadProfilesItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        defaultProfile: json['defaultProfile'] as String?,
+        shellIntegration: json['shellIntegration']! as bool,
+      );
+
+  /// Every profile the caller can open, in this order: the account's shell, the detected ones, then the custom ones. Names are unique across the list.
+  final List<TerminalProfilesPayloadProfilesItem> profiles;
+
+  /// Name of the profile `terminal.open` uses without `profile` — `null` means the account's shell. A default that vanished from disk falls back to the account's shell at open, and `terminal.opened` says which profile it was.
+  final String? defaultProfile;
+
+  /// Whether bash, zsh and fish are born with the OSC 633 command marks (D-12). Cooperative: the marks serve the screen only, never the trail.
+  final bool shellIntegration;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'profiles': profiles.map((item) => item.toJson()).toList(growable: false),
+      'defaultProfile': defaultProfile,
+      'shellIntegration': shellIntegration,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [TerminalProfilesPayload].
+bool terminalProfilesPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['profiles'] is List<Object?> && (json['profiles']! as List<Object?>).length > 64) {
+    return false;
+  }
+
+  return true;
 }
 
 /// What is known of the file before the call.

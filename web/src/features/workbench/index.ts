@@ -19,6 +19,7 @@ export type {
   FolderTab,
   FolderTabBadgeEntry,
   FolderTabKeeper,
+  FolderTabNotice,
   FolderViewProps,
   MobileView,
   PanelTabEntry,

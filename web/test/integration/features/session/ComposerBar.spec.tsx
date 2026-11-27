@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { EngineCapabilities } from '@remote-claude/contracts';
 
+import { registerTerminal, unregisterTerminal } from '@/features/terminal/register';
 import { forgetLiveSessions, SessionScreen } from '@/features/session';
 import { useEditAndResend } from '@/features/session/hooks/useEditAndResend';
 import { UNCHECKED } from '@/features/session/lib/context-set';
@@ -426,6 +427,8 @@ describe('/ and + in the bar — plan 09, B-12', () => {
         { id: 'r1', kind: 'range', path: 'src/a.ts', startLine: 1, endLine: 2, ...UNCHECKED },
       ],
     });
+    // The terminal's own `@terminal` is out: this one stands in for "a provider with nothing".
+    unregisterTerminal();
     const nothing = mentionProviders.register({
       id: 'test.nothing',
       position: 2,
@@ -464,6 +467,7 @@ describe('/ and + in the bar — plan 09, B-12', () => {
     } finally {
       selection();
       nothing();
+      registerTerminal();
     }
   });
 

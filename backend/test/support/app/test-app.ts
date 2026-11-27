@@ -48,11 +48,14 @@ export interface TestMarketplace {
  * @param subjects OIDC subjects the roots are declared for
  * @param marketplaces plugin marketplaces to declare alongside the root (plan 13, B-47) — absent
  *   is the ordinary case, the same "off unless declared" the feature itself has
+ * @param terminalUsers subjects the `terminal:` section of the file names (plan 12, D-08) —
+ *   absent or empty is the ordinary case, the terminal off for everyone
  * @returns the file's path and the root it declares
  */
 export function writeTestAllowlist(
   subjects: readonly string[] = [SUBJECT],
   marketplaces: readonly TestMarketplace[] = [],
+  terminalUsers: readonly string[] = [],
 ): TestAllowlist {
   const directory = mkdtempSync(path.join(tmpdir(), 'rc-allowlist-'));
   const root = path.join(directory, 'workspace');
@@ -68,11 +71,15 @@ export function writeTestAllowlist(
               `  - name: ${marketplace.name}\n    source: { type: git, url: ${marketplace.url} }\n`,
           )
           .join('')}`;
+  const terminalSection =
+    terminalUsers.length === 0
+      ? ''
+      : `terminal:\n  users:\n${terminalUsers.map((subject) => `    - ${subject}`).join('\n')}\n`;
   writeFileSync(
     file,
     `roots:\n  - path: ${root}\n    label: Suite\n    users:\n${subjects
       .map((subject) => `      - ${subject}`)
-      .join('\n')}\n${marketplacesSection}`,
+      .join('\n')}\n${marketplacesSection}${terminalSection}`,
     'utf8',
   );
 
@@ -133,6 +140,14 @@ export function testEnvironment(
   process.env['RC_WORKSPACE_ALLOWLIST_FILE'] = allowlistFile;
   // Off: a suite never writes a pid where `pnpm allowlist` would find it and signal the suite.
   process.env['RC_PID_FILE'] = 'off';
+  // The floor (plan 12, D-02): a suite proving an expired window never waits minutes for it.
+  process.env['RC_TERMINAL_STEP_UP_WINDOW_MS'] = '60000';
+  process.env['RC_TERMINAL_MAX_PER_USER'] = '5';
+  process.env['RC_TERMINAL_MAX_CONCURRENT'] = '20';
+  process.env['RC_TERMINAL_SCROLLBACK_LINES'] = '1000';
+  // Floors (plan 12, D-06), same reasoning as the step-up window above.
+  process.env['RC_TERMINAL_IDLE_TTL_MS'] = '60000';
+  process.env['RC_TERMINAL_DETACH_GRACE_MS'] = '10000';
   process.env['RC_SESSION_MAX_CONCURRENT'] = '10';
   process.env['RC_SESSION_MIN_CONCURRENT'] = '1';
   process.env['RC_SESSION_MEMORY_FRACTION'] = '0.5';

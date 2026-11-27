@@ -33,6 +33,28 @@ export function addToPanelContext(payload: FilesDragPayload): void {
   panel.getState().setNotice(key, addToSet(panel, key, itemsOfPayload(payload)));
 }
 
+/**
+ * Text a provider of the client holds, put in the context of the conversation on screen in the panel
+ * of the **same** folder tab — the terminal's "send selection to the agent" (plan 12, B-19). It goes
+ * as a `text` item, labelled by where it came from, never as if the person had typed it.
+ */
+export function addTextToAgentContext(
+  folder: string,
+  text: { readonly label: string; readonly content: string },
+): void {
+  const panel = agentPanelStore(folder);
+  const key = receivingTab(folder);
+  const item: ContextItem = {
+    id: itemId(),
+    kind: 'text',
+    source: 'terminal',
+    label: text.label,
+    content: text.content,
+  };
+
+  panel.getState().setNotice(key, addToSet(panel, key, [item]));
+}
+
 /** `@selection`: what is selected in the active editor of the tab — one range per cursor. */
 function selectionItems(folder: string): readonly ContextItem[] | null {
   const selected = activeSelections(folder);

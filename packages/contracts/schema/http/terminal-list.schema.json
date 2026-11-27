@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/terminal-list.json",
+  "title": "TerminalList",
+  "description": "`GET /terminals?folder=`: the caller's own live terminals in that folder, whether the terminal is on for them, the step-up window of this request's own token, and the installation's ceilings — what the panel asks before trying `terminal.attach`, or before showing a reauthentication prompt (plan 12, D-01, D-02, D-06).",
+  "x-kind": "http",
+  "x-type": "terminals.list",
+  "x-route": [{ "method": "GET", "path": "/terminals" }],
+  "type": "object",
+  "required": ["terminals", "enabled", "stepUp", "limits"],
+  "properties": {
+    "terminals": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": ["terminalId", "folder", "profile", "shell", "cols", "rows", "startedAt"],
+        "properties": {
+          "terminalId": { "type": "string" },
+          "folder": { "type": "string" },
+          "profile": { "type": "string" },
+          "shell": { "type": "string" },
+          "cols": { "type": "integer" },
+          "rows": { "type": "integer" },
+          "startedAt": { "type": "string", "description": "ISO 8601 instant in UTC." }
+        }
+      }
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "Whether the terminal is on for this user at all (D-01, the allowlist's `terminal:` section)."
+    },
+    "stepUp": {
+      "type": "object",
+      "required": ["satisfiedUntil"],
+      "properties": {
+        "satisfiedUntil": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "ISO 8601 instant until which this request's own token still counts as recently authenticated — `null` when the token carries no `auth_time` at all, which never satisfies step-up (D-02)."
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["maxPerUser", "maxConcurrent"],
+      "properties": {
+        "maxPerUser": { "type": "integer" },
+        "maxConcurrent": { "type": "integer" }
+      }
+    }
+  }
+}

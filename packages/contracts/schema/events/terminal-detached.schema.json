@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/terminal-detached.json",
+  "title": "TerminalDetached",
+  "description": "This connection no longer watches the terminal — a reattach from elsewhere took it. The client says \"opened in another window\" and offers to bring it back here; its own `terminal.input` is refused with `TERMINAL_LOCKED` from this point on.",
+  "x-kind": "event",
+  "x-type": "terminal.detached",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["terminalId", "reason"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "reason": { "type": "string", "enum": ["attachedElsewhere"] }
+  }
+}

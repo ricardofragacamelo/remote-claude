@@ -896,6 +896,85 @@ assinantes, e nenhum `fs.watch` — é do [backend/03 §transcript](../backend/0
 
 ---
 
+## O terminal integrado — `terminal.*`
+
+Um shell de verdade na pasta aberta, fora do `canUseTool`, da allowlist e da trilha por comando —
+a exceção que a [ADR-017](00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas)
+assina. O contrato é do [plano 12](../../plans/12-integrated-terminal/README.md); o que o shell faz
+depois de nascer é dele, não deste documento.
+
+```
+→ command  terminal.open      { folder: "/srv/projects/app", cols: 80, rows: 24 }
+← ack      terminal.opened    { terminalId: "tm_01J…", folder, profile: "zsh", shell: "/bin/zsh", cols, rows, startedAt }
+← event    terminal.output    seq 1  { terminalId, data: "$ " }
+→ command  terminal.input     { terminalId, data: "ls\n" }
+← event    terminal.output    seq 2  { terminalId, data: "ls\nREADME.md\n$ " }
+→ command  terminal.resize    { terminalId, cols: 120, rows: 30 }
+← ack      command.accepted   { command: "terminal.resize" }
+→ command  terminal.close     { terminalId }
+← ack      command.accepted   { command: "terminal.close" }
+← event    terminal.exited    seq 3  { terminalId, code: null, reason: "closedByUser" }
+```
+
+- **`seq` é do `terminalId`**, começa em 1 e não tem relação com sessão nenhuma — o terminal reusa a
+  mesma regra de stream da pasta assistida e do transcript acompanhado (acima). O frame não leva
+  `sessionId`.
+- **O `ack` vem antes de tudo**, como em toda assinatura: nada de `terminal.output` chega antes de
+  `terminal.opened`.
+- **Abrir e reanexar exigem reautenticação recente** (`auth_time` dentro de
+  `RC_TERMINAL_STEP_UP_WINDOW_MS`) — recusados com `STEP_UP_REQUIRED` e `params.maxAgeSeconds`;
+  nunca a vida de um shell já aberto ([08 · Reautenticação recente](08-authentication.md#reautenticação-recente-step-up)).
+  Recusado também quando o terminal está desligado para o usuário (`TERMINAL_DISABLED`) ou quando o
+  pedido não vem do web (`FORBIDDEN`, `terminal.error.webOnly`).
+- **`terminal.input`/`terminal.output` são texto UTF-8**, nunca bytes crus — um decodificador com
+  estado no servidor junta um caractere partido entre dois chunks, e um byte inválido vira U+FFFD.
+  Nenhum dos dois é logado além do tamanho ([03-logging](03-logging.md#redação-o-que-nunca-vai-para-o-log)).
+- **Uma connection vê um terminal de cada vez.** Reanexar de outra connection (`terminal.attach`)
+  **toma** o terminal: a anterior recebe `terminal.detached { reason: 'attachedElsewhere' }`, e o seu
+  `terminal.input` passa a ser recusado com `TERMINAL_LOCKED` até ela mesma reanexar.
+- **`terminal.detach { terminalId }`** — esta connection deixa de ver um terminal que continua
+  rodando: é o que a aba de pasta manda ao fechar com a página aberta. Sem ninguém vendo, a carência
+  (`RC_TERMINAL_DETACH_GRACE_MS`) o encerra com `viewerGone`, como quando a connection inteira cai.
+  Idempotente e nunca toma o terminal de outra janela; terminal alheio ou desconhecido é
+  `TERMINAL_NOT_FOUND`. Responde `command.accepted`.
+- **Reconexão não é replay — é reanexar com scrollback.** Não há ring buffer de eventos aqui: o
+  servidor mantém um terminal "headless" (`@xterm/headless`) com o mesmo histórico do PTY, e
+  `terminal.attached` devolve o estado serializado (`@xterm/addon-serialize`, teto
+  `RC_TERMINAL_SCROLLBACK_LINES`) e o `seq` a partir do qual a saída viva continua. Sem o terminal
+  nem o processo: `TERMINAL_NOT_FOUND`.
+- **Controle de fluxo é do PTY, não só da connection.** Uma enxurrada (`yes`, `cat` de um arquivo
+  grande) é coalescida numa janela curta antes de sair como `terminal.output`; acima da marca alta
+  do `bufferedAmount` do socket o PTY é **pausado**, e retomado abaixo da baixa — o objetivo é que a
+  sessão do Claude na mesma connection nunca seja derrubada por causa do terminal
+  ([backend/06 · Fan-out](../backend/06-realtime.md#fan-out)).
+- **`terminal.exited.reason`**: `processExited` (o programa terminou sozinho) · `closedByUser`
+  (`terminal.close`) · `idleTimeout` (sem entrada humana pelo TTL configurado — saída sozinha não
+  conta) · `viewerGone` (nenhuma connection reanexou dentro da carência) · `disabled` (uma recarga da
+  allowlist tirou o usuário) · `shutdown`.
+- **Tetos.** Terminais por usuário e da instalação (`RC_TERMINAL_MAX_PER_USER`,
+  `RC_TERMINAL_MAX_CONCURRENT`) — passar de um é `TERMINAL_LIMIT_REACHED` com `params.limit`.
+  Frames de terminal contam no `maxFramesPerSecond` da connection como qualquer frame, e **não** em
+  `maxAttachedSessions` — um terminal não é uma sessão.
+- **Cliente que nunca pede, ignora** — o app Flutter ganha só os tipos gerados; não abre terminal
+  nenhum, e um frame `terminal.*` nunca toca o ponto de retomada de uma sessão.
+- **`GET /terminals?folder=`** (Bearer) lista os terminais vivos do chamador naquela pasta, com
+  `enabled`, a janela de step-up (`satisfiedUntil`, calculado do token da requisição) e os limites —
+  o que o painel pergunta ao reabrir uma aba, sem precisar de um `terminal.attach` por tentativa.
+
+- **`GET|PUT /terminals/profiles`** (Bearer) — os perfis de shell do chamador (o da conta, os
+  detectados, os personalizados), o padrão e se a shell integration está ligada. `terminal.open` sem
+  `profile` usa o padrão; com um nome que não é de nenhum perfil, `INVALID_INPUT`
+  (`terminal.error.unknownProfile`).
+- **Shell integration**: com ela ligada, bash, zsh e fish emitem sequências OSC 633 (`A`, `B`, `C`,
+  `D;<código>`, `E;<linha>`, `P;Cwd=<pasta>`) **dentro** do `terminal.output`, como qualquer byte. O
+  backend não as interpreta; o cliente as lê para marcas de comando e para resolver caminhos
+  relativos. São cooperativas — nunca trilha, nunca decisão.
+
+O que acontece dentro do shell — o ambiente, os perfis, a trilha de abrir/reanexar/fechar — é do
+módulo `terminal` ([backend/03](../backend/03-modules.md#terminal)); este é o contrato.
+
+---
+
 ## Reconexão e replay
 
 O backend mantém um **ring buffer dos últimos 1000 eventos por sessão**.

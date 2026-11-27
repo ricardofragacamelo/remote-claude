@@ -276,6 +276,47 @@ Dois pontos que só existem por causa do WS:
 
 ---
 
+## Reautenticação recente (step-up)
+
+O terminal integrado ([plano 12](../../plans/12-integrated-terminal/README.md)) precisa de uma
+prova que o access token sozinho não dá: que um humano **digitou uma credencial há pouco** —
+([ADR-017](00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas),
+[12 · D-02](../../plans/12-integrated-terminal/decisions.md#d-02--como-provar-reautenticação-recente)).
+Um access token renovado por refresh (acima) prova exatamente o contrário: que ninguém precisou
+digitar nada.
+
+- **A prova é o claim `auth_time`** do access token — quando o provedor o emite, "há quanto tempo"
+  é `agora − auth_time`, com a mesma tolerância de relógio de 60 s que `exp`/`nbf` já usam. Sem o
+  claim, a regra pura `isRecentlyAuthenticated` (domínio `auth`) responde `false` — **falha
+  fechada**, nunca "sem claim, deixa passar".
+- **Medido contra o realm deste repositório (2026-11-20): o claim não é automático.** O escopo
+  `basic` embutido do Keycloak só põe `auth_time` no **ID token**; o access token precisa de um
+  mapper próprio (`oidc-usersessionmodel-note-mapper`, lendo a nota de sessão `AUTH_TIME`),
+  acrescentado em cada client de `infra/keycloak/realm-remote-claude.json`. **E o grant direto não
+  o preenche** — só o fluxo de autorização (redirecionamento + formulário de login) passa pelo
+  authenticator que grava `AUTH_TIME` na sessão; um teste que precise do claim precisa logar pelo
+  navegador, nunca pelo atalho de senha direta que o client `remote-claude-e2e` só usa para o
+  resto da suíte. O provedor do primeiro deploy real precisa do mesmo mapper — configuração dele,
+  anotada para o [plano 05](../../plans/05-hardening-operations/README.md).
+- **`max_age` força a reautenticação.** O pedido de abrir ou reanexar um terminal manda o usuário
+  ao provedor com `max_age=<janela em segundos>` na URL de autorização; o Keycloak honra isso
+  nativamente — com uma sessão de navegador mais velha que a janela, ele reapresenta o formulário
+  de login em vez de reaproveitar a sessão silenciosamente (confirmado contra este realm: sem
+  `max_age` o provedor responde com um `302` direto; com `max_age=0`, com `200` e o formulário).
+- **A recusa é `STEP_UP_REQUIRED` (401)**, na semântica do RFC 9470 (Step-Up Authentication
+  Challenge), com `params.maxAgeSeconds` — a janela que o cliente manda ao provedor. O cliente
+  decide pelo `code`, nunca pelo status: não há interceptador de `401` dentro de um frame
+  WebSocket, e renovar por refresh **não satisfaz** a exigência nem pode entrar em laço de
+  renovação — o mesmo refresh devolve o mesmo `auth_time` de sempre.
+- **Reanexar exige o mesmo tanto que abrir** — um terminal já vivo é o mesmo poder que abri-lo.
+  Redirecionar para o provedor recarrega a SPA; um terminal aberto sobrevive se a volta couber na
+  carência de desconexão do plano 12 (D-06), e a tela avisa disso antes do redirect.
+- A janela é configuração que move a fronteira de segurança — `RC_TERMINAL_STEP_UP_WINDOW_MS`, com
+  piso e teto no código (60 s a 15 min, a vida do access token); valor fora disso derruba o boot
+  ([07-repository-layout](07-repository-layout.md#configuração-que-carrega-decisão-de-segurança-falha-fechada)).
+
+---
+
 ## Configuração
 
 ```bash

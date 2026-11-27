@@ -234,6 +234,18 @@ ou estender a validade), `permission.rulesExported` (`details`: `count`, os filt
 um `permission.ruleGranted` novo, com `restoredFrom` apontando para a que foi desfeita. Nunca input de
 tool, conteúdo de arquivo, nem padrão ou pasta de outra pessoa.
 
+**O terminal integrado** ([plano 12](../../plans/12-integrated-terminal/README.md), B-12, D-03)
+acrescenta três kinds pela `0031_terminal`: `terminal.opened` — gravado **antes** do spawn; `details`:
+pasta, perfil, shell, tamanho, `connectionId`, `clientKind` (`web`/`app`) e o endereço **do socket**,
+nunca de um cabeçalho —, `terminal.attached` (outra connection tomou o terminal; `details`: a connection
+nova e o endereço) e `terminal.closed` (`details`: `durationMs`, `code`, `signal`, `reason` — os
+motivos de `terminal.exited` mais `spawnFailed` — e `bytesIn`/`bytesOut`, **contagens**). Nenhum kind
+leva uma tecla ou a saída: a senha digitada no `sudo` seria uma. Sem trilha, não abre nem reanexa;
+indisponível no fechamento, o shell morre assim mesmo e o `error` vai para o log. A mesma migration cria
+`terminal_settings` (uma linha por usuário: `custom_profiles` jsonb — nome, caminho, argumentos, nunca
+variáveis de ambiente —, `default_profile` e `shell_integration`), que segue o usuário, não o navegador
+([06 · D-13](../../plans/06-workbench/decisions.md)); quem nunca salvou não tem linha e lê os padrões.
+
 **A configuração do Claude** ([plano 13](../../plans/13-claude-settings/README.md)) acrescenta os kinds
 `claude.defaultsChanged`, `claude.mcpServerAdded`, `claude.mcpServerChanged`, `claude.mcpServerRemoved`,
 `claude.mcpServerToggled`, `claude.mcpServerTested`, `claude.mcpProjectServerApproved`,

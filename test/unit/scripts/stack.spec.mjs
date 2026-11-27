@@ -20,7 +20,11 @@ import {
   e2eDotEnv,
   e2eProjectName,
   projectOwner,
+  E2E_TERMINAL_USERS,
+  e2eAllowlistFile,
+  e2eAllowlistText,
   ephemeralEnvironment,
+  writeE2eAllowlist,
   limitsEnvironment,
   loadDotEnv,
   projectName,
@@ -613,10 +617,32 @@ describe('the ephemeral stack of an e2e run', () => {
     const env = ephemeralEnvironment(ports);
 
     // A run never reads the local copy `pnpm allowlist` writes, and never leaves a pid for it to
-    // signal: what a developer freed on their machine cannot change a test.
-    expect(env.RC_WORKSPACE_ALLOWLIST_FILE).toBe(ALLOWLIST_FILE);
+    // signal: what a developer freed on their machine cannot change a test. Its file is the shipped
+    // one with the terminal section after it (plan 12, B-23), written per run.
+    expect(env.RC_WORKSPACE_ALLOWLIST_FILE).toBe(e2eAllowlistFile(ports));
     expect(env.RC_WORKSPACE_ALLOWLIST_FILE).not.toContain('.local.');
     expect(env.RC_PID_FILE).toBe('off');
+  });
+
+  it('turns the terminal on for dev and not for approver, after the shipped roots — plan 12, B-23', () => {
+    const shipped = fs.readFileSync(ALLOWLIST_FILE, 'utf8');
+    const text = e2eAllowlistText(shipped);
+
+    expect(text.startsWith(shipped.trimEnd())).toBe(true);
+    expect(text).toMatch(/\nterminal:\n {2}users:\n {4}- 00000000-0000-4000-8000-000000000001\n$/);
+    expect(text.split('terminal:')[1]).not.toContain('00000000-0000-4000-8000-000000000002');
+    expect(E2E_TERMINAL_USERS).toEqual(['00000000-0000-4000-8000-000000000001']);
+  });
+
+  it('writes the run allowlist from the shipped file, one file for both stacks of a run', () => {
+    const file = e2eAllowlistFile(ports);
+    writeE2eAllowlist(file);
+
+    expect(fs.readFileSync(file, 'utf8')).toBe(
+      e2eAllowlistText(fs.readFileSync(ALLOWLIST_FILE, 'utf8')),
+    );
+    expect(e2eAllowlistFile({ ...ports, backend: 1 })).toBe(file);
+    fs.rmSync(file);
   });
 
   it('declares every variable the backend refuses to start without', () => {

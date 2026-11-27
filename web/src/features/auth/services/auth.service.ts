@@ -63,11 +63,15 @@ export async function discover(
  * Starts the login and answers the URL to send the browser to.
  *
  * @param returnTo the route to come back to afterwards, so a deep link survives the round trip
+ * @param maxAgeSeconds a **fresh** sign-in is wanted: the provider asks for the credential again
+ *   when its own session is older than this — the step-up of the terminal (plan 12, D-02,
+ *   docs/architecture/shared/08-authentication.md#reautenticação-recente-step-up)
  */
 export async function beginLogin(
   returnTo: string,
   storage: Storage = sessionStorage,
   http: typeof fetch = fetch,
+  maxAgeSeconds?: number,
 ): Promise<string> {
   const { authorizationEndpoint } = await discover(config.oidc.issuer, http);
   const { verifier, challenge } = await createPkcePair();
@@ -85,9 +89,13 @@ export async function beginLogin(
     state,
     code_challenge: challenge,
     code_challenge_method: 'S256',
+    ...(maxAgeSeconds === undefined ? {} : { max_age: String(Math.max(0, maxAgeSeconds)) }),
   });
 
-  logger.info({ op: 'auth.login' }, 'starting the authorization code flow');
+  logger.info(
+    { op: 'auth.login', stepUp: maxAgeSeconds !== undefined },
+    'starting the authorization code flow',
+  );
   return `${authorizationEndpoint}?${query.toString()}`;
 }
 

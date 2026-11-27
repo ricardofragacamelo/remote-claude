@@ -231,6 +231,51 @@ roots:
     });
   });
 
+  describe('the `terminal` section — plan 12, D-08', () => {
+    it('is off for everyone when the file declares no `terminal` section at all — S-01', () => {
+      expect(loadWorkspaceAllowlist(FILE, fakeFs(VALID), parseYaml).terminalUsers.size).toBe(0);
+    });
+
+    it('is open only to the subjects it names — S-02', () => {
+      const text = `${VALID}\nterminal:\n  users:\n    - auth|owner\n`;
+
+      const { terminalUsers } = loadWorkspaceAllowlist(FILE, fakeFs(text), parseYaml);
+
+      expect(terminalUsers.has('auth|owner')).toBe(true);
+      expect(terminalUsers.has('auth|someone-else')).toBe(false);
+    });
+
+    it('treats `users: []` as valid and equivalent to off — S-05', () => {
+      const text = `${VALID}\nterminal:\n  users: []\n`;
+
+      expect(loadWorkspaceAllowlist(FILE, fakeFs(text), parseYaml).terminalUsers.size).toBe(0);
+    });
+
+    it('refuses a `terminal` section whose `users` is not a list — S-04', () => {
+      const text = `${VALID}\nterminal:\n  users: auth|owner\n`;
+
+      expect(problemsOf(() => loadWorkspaceAllowlist(FILE, fakeFs(text), parseYaml))[0]).toContain(
+        'terminal.users',
+      );
+    });
+
+    it('refuses a `terminal` section with an empty subject — S-04', () => {
+      const text = `${VALID}\nterminal:\n  users:\n    - ''\n`;
+
+      expect(problemsOf(() => loadWorkspaceAllowlist(FILE, fakeFs(text), parseYaml))[0]).toContain(
+        'terminal.users',
+      );
+    });
+
+    it('refuses a `terminal` section with an unknown key — S-04', () => {
+      const text = `${VALID}\nterminal:\n  users: []\n  enabled: true\n`;
+
+      expect(problemsOf(() => loadWorkspaceAllowlist(FILE, fakeFs(text), parseYaml))[0]).toContain(
+        'terminal',
+      );
+    });
+  });
+
   it('stores the resolved root, so a root that is itself a symlink still contains things', () => {
     // Resolving only the candidate and not the root would make such a root contain nothing: every
     // comparison would be a resolved path against an unresolved one.

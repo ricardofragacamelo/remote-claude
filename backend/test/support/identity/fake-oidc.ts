@@ -27,6 +27,13 @@ export interface TokenOverrides {
    * but the device rule of the folder speaks as (plan 25, B-32); `null` leaves the claim out.
    */
   readonly clientId?: string | null;
+
+  /**
+   * The `auth_time` — when the human last typed a credential (plan 12, D-02). Left out of the
+   * token by default, like a real provider that nobody configured for step-up yet; `null` leaves
+   * the claim out explicitly, the same as the default.
+   */
+  readonly authTime?: Date | null;
 }
 
 /** The web's client, as the test application is configured with it. */
@@ -168,10 +175,14 @@ function claims(overrides: TokenOverrides): Record<string, unknown> {
   const email = overrides.email === undefined ? EMAIL : overrides.email;
   const verified = overrides.emailVerified === undefined ? true : overrides.emailVerified;
   const client = overrides.clientId === undefined ? WEB_CLIENT_ID : overrides.clientId;
+  const authTime = overrides.authTime;
 
   return {
     ...(email === null ? {} : { email }),
     ...(verified === null ? {} : { email_verified: verified }),
     ...(client === null ? {} : { azp: client }),
+    ...(authTime === undefined || authTime === null
+      ? {}
+      : { auth_time: Math.floor(authTime.getTime() / 1_000) }),
   };
 }

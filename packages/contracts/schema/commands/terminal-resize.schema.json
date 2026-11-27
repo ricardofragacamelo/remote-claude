@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/terminal-resize.json",
+  "title": "TerminalResize",
+  "description": "Changes the size of the PTY, following the panel's own resize. Resizing to the size it already is never sends `SIGWINCH` again. Answered with `command.accepted`.",
+  "x-kind": "command",
+  "x-type": "terminal.resize",
+  "type": "object",
+  "required": ["terminalId", "cols", "rows"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "cols": { "type": "integer", "minimum": 2 },
+    "rows": { "type": "integer", "minimum": 1 }
+  }
+}

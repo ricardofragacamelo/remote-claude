@@ -15,5 +15,6 @@ export { persistedNotices } from './persisted-notices.schema';
 export { permissionRules } from './permission-rules.schema';
 export { sessionFileStates, turnFileCheckpoints } from './session-files.schema';
 export { sessionOrigins } from './session-origins.schema';
+export { terminalSettings } from './terminal-settings.schema';
 export { workspaces } from './workspace.schema';
 export { workspaceFolders } from './workspace-folders.schema';

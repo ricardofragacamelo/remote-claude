@@ -15,4 +15,8 @@ export const WORKSPACE_ALLOWLIST_RELOADED = 'workspace.allowlistReloaded';
 export interface WorkspaceAllowlistReloaded {
   readonly added: readonly string[];
   readonly removed: readonly string[];
+  /** OIDC subjects the terminal opened to since the previous load (plan 12, D-08, B-11). */
+  readonly terminalUsersAdded: readonly string[];
+  /** OIDC subjects the terminal closed to — whoever held one is ended (plan 12, B-11). */
+  readonly terminalUsersRemoved: readonly string[];
 }

@@ -132,6 +132,12 @@ export const E2E_POSTGRES = {
  * @property {string} LOG_LEVEL
  * @property {string} RC_WORKSPACE_ALLOWLIST_FILE
  * @property {string} RC_PID_FILE
+ * @property {string} RC_TERMINAL_STEP_UP_WINDOW_MS
+ * @property {string} RC_TERMINAL_MAX_PER_USER
+ * @property {string} RC_TERMINAL_MAX_CONCURRENT
+ * @property {string} RC_TERMINAL_SCROLLBACK_LINES
+ * @property {string} RC_TERMINAL_IDLE_TTL_MS
+ * @property {string} RC_TERMINAL_DETACH_GRACE_MS
  * @property {string} RC_SESSION_MAX_CONCURRENT
  * @property {string} RC_SESSION_MIN_CONCURRENT
  * @property {string} RC_SESSION_MEMORY_FRACTION
@@ -268,11 +274,26 @@ export function ephemeralEnvironment(ports, options = {}) {
 
     // Absolute, because the backend is started with its own package as the working directory and
     // a relative path would resolve against that instead of against the repository.
-    RC_WORKSPACE_ALLOWLIST_FILE: ALLOWLIST_FILE,
+    // The shipped allowlist plus a `terminal:` section for `dev` and not `approver` (plan 12, B-23):
+    // generated per run by `writeE2eAllowlist`, never the local copy `pnpm allowlist` writes.
+    RC_WORKSPACE_ALLOWLIST_FILE: e2eAllowlistFile(ports),
     // Off: `pnpm allowlist` signals the backend of `pnpm dev` by its pid file, and a test stack
     // never writes one it could find — what a developer frees on their machine never reaches a
     // run (plan 06, S-59).
     RC_PID_FILE: 'off',
+
+    // The floor (plan 12, D-02): short enough that a spec proving an expired window does not wait
+    // minutes for it — the floor exists for exactly this, a test that needs less is a test whose
+    // assumption is wrong, never a reason to go under it.
+    RC_TERMINAL_STEP_UP_WINDOW_MS: '60000',
+    // The ceiling (plan 12, D-06): the terminal spec opens a dozen shells in a minute, each living
+    // out its grace after its page goes — the limit itself is proven in integration (S-38, S-76).
+    RC_TERMINAL_MAX_PER_USER: '20',
+    RC_TERMINAL_MAX_CONCURRENT: '20',
+    RC_TERMINAL_SCROLLBACK_LINES: '1000',
+    // Floors (plan 12, D-06), same reasoning as the step-up window above.
+    RC_TERMINAL_IDLE_TTL_MS: '60000',
+    RC_TERMINAL_DETACH_GRACE_MS: '10000',
 
     RC_SESSION_MAX_CONCURRENT: '10',
     RC_SESSION_MIN_CONCURRENT: '1',
@@ -963,6 +984,45 @@ export function boardRows(ports, options = {}) {
     },
     { name: 'Web', port: ports.web, address: urls.web, details: webDetails, workspace: 'web' },
   ];
+}
+
+/**
+ * Who the terminal is on for in a run (plan 12, B-23): `dev` of
+ * infra/keycloak/realm-remote-claude.json, and **not** `approver` — both halves of the refusal on the
+ * same stack, without restarting it. The shipped allowlist itself keeps the terminal off (D-01).
+ */
+export const E2E_TERMINAL_USERS = ['00000000-0000-4000-8000-000000000001'];
+
+/**
+ * Where a run's allowlist lives. Keyed by the database port, which the main and the limits stack
+ * share — so both backends read the one file.
+ *
+ * @param {StackPorts} ports
+ * @returns {string}
+ */
+export function e2eAllowlistFile(ports) {
+  return path.join(os.tmpdir(), `remote-claude-e2e-allowlist-${String(ports.postgres)}.yaml`);
+}
+
+/**
+ * A run's allowlist: the shipped file as it is, and the terminal section after it.
+ *
+ * @param {string} shipped the text of infra/workspace-allowlist.yaml
+ * @param {readonly string[]} [users]
+ * @returns {string}
+ */
+export function e2eAllowlistText(shipped, users = E2E_TERMINAL_USERS) {
+  return `${shipped.trimEnd()}\n\n# Generated for one e2e run (plan 12, B-23) — the terminal on for \`dev\` only.\nterminal:\n  users:\n${users.map((user) => `    - ${user}`).join('\n')}\n`;
+}
+
+/**
+ * Writes a run's allowlist before the backend comes up.
+ *
+ * @param {string} file where {@link e2eAllowlistFile} says
+ * @param {string} [shippedFile]
+ */
+export function writeE2eAllowlist(file, shippedFile = ALLOWLIST_FILE) {
+  fs.writeFileSync(file, e2eAllowlistText(fs.readFileSync(shippedFile, 'utf8')));
 }
 
 /** File settings of the `.env` that are written relative to the repository root. */

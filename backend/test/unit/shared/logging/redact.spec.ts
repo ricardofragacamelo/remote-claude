@@ -149,4 +149,48 @@ describe('framePayloadForLog — plan 08, S-204', () => {
     expect(framePayloadForLog('session.prompt', { text: 'a' })).toEqual({ text: 'a' });
     expect(framePayloadForLog('session.prompt', null)).toBeNull();
   });
+
+  it('logs terminalId and a byte count, never the keystrokes — plan 12, S-33', () => {
+    expect(
+      framePayloadForLog('terminal.input', { terminalId: 't1', data: 'sudo rm -rf /\n' }),
+    ).toEqual({ terminalId: 't1', bytes: Buffer.byteLength('sudo rm -rf /\n', 'utf8') });
+  });
+
+  it('logs terminal output and the scrollback snapshot as a byte count only — plan 12, S-34', () => {
+    expect(framePayloadForLog('terminal.output', { terminalId: 't1', data: 'ok\n' })).toEqual({
+      terminalId: 't1',
+      bytes: 3,
+    });
+
+    expect(
+      framePayloadForLog('terminal.attached', {
+        terminalId: 't1',
+        cols: 80,
+        rows: 24,
+        snapshot: '\u001b[2J\u001b[Hhello',
+        seq: 5,
+      }),
+    ).toEqual({
+      terminalId: 't1',
+      cols: 80,
+      rows: 24,
+      seq: 5,
+      bytes: Buffer.byteLength('\u001b[2J\u001b[Hhello', 'utf8'),
+    });
+  });
+
+  it('never leaves a multi-byte character splitting the reported size', () => {
+    // A canary password-marker standing in for a non-ASCII paste — proves the count is bytes, not
+    // `.length` (UTF-16 code units), which would silently lie for anything outside ASCII.
+    expect(
+      (framePayloadForLog('terminal.input', { terminalId: 't1', data: 'é' }) as { bytes: number })
+        .bytes,
+    ).toBe(2);
+  });
+
+  it('redacts even a payload the per-command schema will go on to refuse — plan 12, S-35', () => {
+    // `framePayloadForLog` runs at decode time, before any per-command validation — a frame
+    // missing `terminalId` (refused downstream as `INVALID_INPUT`) is logged exactly the same way.
+    expect(framePayloadForLog('terminal.input', { data: 'password123' })).toEqual({ bytes: 11 });
+  });
 });

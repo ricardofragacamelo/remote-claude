@@ -57,6 +57,20 @@ describe('OidcTokenVerifier', () => {
     },
   );
 
+  it('reads `auth_time` into a date, when the provider emits it — plan 12, D-02', async () => {
+    const authTime = new Date('2026-11-20T11:58:00.000Z');
+
+    const verified = await verifier.verify(await provider.accessToken({ authTime }));
+
+    expect(verified.authTime).toEqual(authTime);
+  });
+
+  it('carries no `authTime` when the token has no `auth_time` claim', async () => {
+    const verified = await verifier.verify(await provider.accessToken());
+
+    expect(verified.authTime).toBeNull();
+  });
+
   it('refuses a token signed by a key the issuer never published', async () => {
     await expect(verifier.verify(await provider.forgedToken())).rejects.toThrow(
       UnauthenticatedError,

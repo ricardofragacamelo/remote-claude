@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/terminal-output.json",
+  "title": "TerminalOutput",
+  "description": "Bytes the shell produced, decoded as UTF-8 text and coalesced over a short window — never logged beyond a byte count (plan 12, D-05). `seq` is monotonic per `terminalId`, a stream of its own, never a session's.",
+  "x-kind": "event",
+  "x-type": "terminal.output",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["terminalId", "data"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "data": { "type": "string" }
+  }
+}

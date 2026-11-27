@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/acks/terminal-opened.json",
+  "title": "TerminalOpened",
+  "description": "Answer to `terminal.open`: the shell exists, and its output arrives from now on as `terminal.output` with this `terminalId`.",
+  "x-kind": "ack",
+  "x-type": "terminal.opened",
+  "type": "object",
+  "required": ["terminalId", "folder", "profile", "shell", "cols", "rows", "startedAt"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "folder": { "type": "string", "description": "Real path of the folder the shell was born in." },
+    "profile": {
+      "type": "string",
+      "description": "The shell profile that was used — the caller's default when none was named, or the account's own shell when the default vanished from disk."
+    },
+    "shell": { "type": "string", "description": "Absolute path of the shell executable." },
+    "cols": { "type": "integer" },
+    "rows": { "type": "integer" },
+    "startedAt": { "type": "string", "description": "ISO 8601 instant in UTC." }
+  }
+}

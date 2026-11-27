@@ -27,7 +27,7 @@ porque ele é o que o web e o app compilam contra.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — A decisão: o terminal existe, e a ADR-017 🔲
+### B-01 — A decisão: o terminal existe, e a ADR-017 ✅
 
 A [D-01](decisions.md#d-01--o-terminal-existe) foi decidida pelo usuário em 2026-09-26 — **existe,
 com as travas** —, e a **ADR-017** foi aberta no mesmo dia em
@@ -55,7 +55,7 @@ Configurações não será preenchida.
 
 Critério: `pnpm docs:check` verde com a ADR e os links do plano apontando para ela.
 
-### B-02 — O interruptor em arquivo e a prova de origem 🔲
+### B-02 — O interruptor em arquivo e a prova de origem ✅
 
 Fecha a [D-08](decisions.md#d-08--onde-mora-o-interruptor) e a
 [D-09](decisions.md#d-09--o-que-prova-que-o-pedido-vem-do-web).
@@ -75,7 +75,7 @@ Fecha a [D-08](decisions.md#d-08--onde-mora-o-interruptor) e a
 Testes: unit do schema e da leitura; integração do boot recusado, da recarga e da regra de origem
 com tokens do provedor fake dos dois clients.
 
-### B-03 — Reautenticação recente (step-up) 🔲
+### B-03 — Reautenticação recente (step-up) ✅
 
 Fecha a [D-02](decisions.md#d-02--como-provar-reautenticação-recente).
 
@@ -92,7 +92,7 @@ Fecha a [D-02](decisions.md#d-02--como-provar-reautenticação-recente).
   [08-authentication](../../architecture/shared/08-authentication.md), com o porquê (token renovado
   por refresh não prova presença), o `STEP_UP_REQUIRED` e o `max_age` que o web manda.
 
-### B-04 — O contrato do terminal nas três pontas 🔲
+### B-04 — O contrato do terminal nas três pontas ✅
 
 Fecha a [D-05](decisions.md#d-05--os-bytes-no-websocket) e a
 [D-07](decisions.md#d-07--reconexão-scrollback-e-quem-vê). É mudança de contrato: backend, web e
@@ -129,7 +129,7 @@ mobile na mesma entrega ([05](../../architecture/shared/05-websocket-protocol.md
   fluxo, reconexão, quem vê) e em [backend/06-realtime](../../architecture/backend/06-realtime.md)
   (o stream do terminal, o controle de fluxo e o passo novo do shutdown).
 
-### B-05 — Códigos de erro, chaves de tradução e a redação dos bytes 🔲
+### B-05 — Códigos de erro, chaves de tradução e a redação dos bytes ✅
 
 - Códigos novos no [catálogo](../../architecture/shared/04-errors-and-http.md#catálogo-de-erros-de-domínio)
   e no `error-catalogue.ts`: `TERMINAL_DISABLED` (403), `STEP_UP_REQUIRED` (401,

@@ -231,6 +231,293 @@
       "placeholder": "Digite para filtrar as pastas recentes"
     }
   },
+  "terminal": {
+    "error": {
+      "disabled": "O terminal integrado está desligado para você nesta máquina. Quem administra pode ligá-lo no arquivo da allowlist.",
+      "stepUpRequired": "Abrir um terminal exige um login recente. Entre de novo e tente uma vez mais — ele não abre sozinho quando você voltar.",
+      "notFound": "Esse terminal não existe mais.",
+      "limitReached": "Você já tem {{limit}} terminais abertos, o máximo que esta instalação permite. Feche um primeiro.",
+      "locked": "Esse terminal está aberto em outra janela. Traga-o para cá, ou feche-o lá primeiro.",
+      "webOnly": "O terminal só abre pelo navegador, nunca pelo aplicativo.",
+      "unknownProfile": "Esse não é um dos seus perfis de shell.",
+      "profileInvalid": "Esse perfil de shell não é válido — confira o caminho e os argumentos.",
+      "spawnFailed": "Não foi possível iniciar o shell. Tente de novo em instantes.",
+      "invalidTerminalId": "Esse terminal não existe mais.",
+      "invalidTransition": "Algo deu errado com este terminal. Feche-o e abra um novo.",
+      "dimensionsInvalid": "Esse tamanho é grande demais para um terminal."
+    },
+    "panel": {
+      "label": "Terminal"
+    },
+    "pane": {
+      "label": "Terminal {{name}}"
+    },
+    "screen": {
+      "title": "Terminal",
+      "purpose": "Um shell de verdade na pasta aberta, como a conta que roda esta instalação."
+    },
+    "action": {
+      "dismiss": "Dispensar"
+    },
+    "state": {
+      "loading": "Carregando os terminais…",
+      "connecting": "Conectando ao shell…",
+      "reconnected": "Reconectado"
+    },
+    "empty": {
+      "title": "Nenhum terminal aberto nesta pasta",
+      "description": "Abra um terminal para rodar comandos nesta pasta. Ele continua rodando enquanto você trabalha em outras abas, e recarregar a página o traz de volta.",
+      "action": "Abrir um terminal"
+    },
+    "disabled": {
+      "title": "O terminal está desligado para você",
+      "description": "Quem roda esta instalação o liga para você no arquivo de allowlist de workspaces daquela máquina (na seção do terminal). Ninguém consegue ligá-lo pelo navegador — de propósito."
+    },
+    "toolbar": {
+      "label": "Ações do terminal",
+      "new": "Novo terminal",
+      "newWithProfile": "Novo terminal com um perfil",
+      "profiles": "Perfis de shell",
+      "profileDefault": "{{name}} (padrão)",
+      "split": "Dividir terminal",
+      "find": "Buscar no terminal",
+      "clear": "Limpar o terminal",
+      "selectAll": "Selecionar tudo",
+      "sendToAgent": "Enviar seleção ao {{agent}}",
+      "previousCommand": "Ir ao comando anterior",
+      "nextCommand": "Ir ao próximo comando",
+      "selectCommand": "Selecionar a saída do comando",
+      "copyCommand": "Copiar o comando",
+      "accessibleView": "Mostrar o terminal como texto",
+      "kill": "Matar o terminal",
+      "maximize": "Maximizar o painel",
+      "restore": "Restaurar o tamanho do painel",
+      "help": "Ajuda do terminal"
+    },
+    "tabs": {
+      "label": "Terminais"
+    },
+    "tab": {
+      "untitled": "Terminal",
+      "actions": "Ações de {{name}}",
+      "rename": "Renomear",
+      "renameField": "Nome do terminal",
+      "icon": "Ícone",
+      "color": "Cor",
+      "exited": "encerrado",
+      "detached": "em outra janela"
+    },
+    "icon": {
+      "terminal": "Terminal",
+      "server": "Servidor",
+      "code": "Código",
+      "bug": "Bug",
+      "rocket": "Foguete",
+      "database": "Banco de dados"
+    },
+    "color": {
+      "default": "Padrão",
+      "primary": "Destaque",
+      "success": "Verde",
+      "warning": "Amarelo",
+      "destructive": "Vermelho"
+    },
+    "exited": {
+      "title": "Este terminal encerrou",
+      "code": "Código de saída {{code}}",
+      "signal": "Encerrado pelo sinal {{signal}}",
+      "unknown": "O servidor não o tem mais.",
+      "newTerminal": "Novo terminal",
+      "close": "Fechar"
+    },
+    "detached": {
+      "title": "Aberto em outra janela",
+      "description": "Outra janela tomou este terminal. O que você digitar aqui não é enviado.",
+      "bringBack": "Trazer para cá"
+    },
+    "stepUp": {
+      "title": "Entre de novo para abrir um terminal",
+      "description": "Um terminal é um shell com tudo o que a conta que roda esta instalação pode fazer, por isso ele pede uma entrada digitada nos últimos {{minutes}} minutos — uma sessão renovada em segundo plano não conta.",
+      "noAutoOpen": "Na volta, aperte o botão de novo: o terminal nunca abre sozinho.",
+      "signIn": "Entrar de novo",
+      "cancel": "Agora não",
+      "grace": "Entrar sai desta página. Os terminais já abertos aqui ({{count}}) só sobrevivem se você voltar dentro da carência deles."
+    },
+    "paste": {
+      "description": "O shell executa cada linha assim que ela chega, como se você tivesse apertado Enter depois dela. Confira o texto antes de colar.",
+      "preview": "O texto que seria colado",
+      "confirm": "Colar",
+      "cancel": "Cancelar",
+      "title": "Colar {{count}} linha(s)?"
+    },
+    "close": {
+      "title": "Fechar {{name}}?",
+      "description": "{{process}} ainda está rodando nele. Fechar o terminal o encerra.",
+      "confirm": "Fechar terminal",
+      "keep": "Manter aberto"
+    },
+    "closeFolder": {
+      "notice": "Os terminais desta pasta ({{count}}) continuam rodando pela carência quando nada mais os acompanha, e então encerram."
+    },
+    "clipboard": {
+      "refused": "O navegador não liberou a área de transferência. Use o copiar e colar do próprio navegador (o menu do botão direito ou as teclas dele), ou permita o acesso à área de transferência para este site."
+    },
+    "find": {
+      "label": "Buscar no terminal",
+      "field": "Buscar",
+      "regex": "Usar expressão regular",
+      "caseSensitive": "Diferenciar maiúsculas",
+      "wholeWord": "Palavra inteira",
+      "next": "Próximo resultado",
+      "previous": "Resultado anterior",
+      "close": "Fechar a busca",
+      "count": "{{index}} de {{count}}",
+      "none": "Nenhum resultado",
+      "invalid": "Essa expressão regular não é válida — corrija-a para buscar."
+    },
+    "accessible": {
+      "title": "O terminal como texto",
+      "description": "Tudo o que está no scrollback, para ler linha a linha com um leitor de tela.",
+      "field": "Texto do terminal",
+      "close": "Fechar"
+    },
+    "mention": {
+      "label": "Terminal",
+      "description": "A seleção do terminal ativo, ou as últimas linhas dele"
+    },
+    "output": {
+      "label": "Saída",
+      "toolbar": "Ações da saída",
+      "follow": "Acompanhar a saída nova",
+      "copy": "Copiar toda a saída",
+      "clear": "Limpar a saída",
+      "list": "Comandos de shell do agente",
+      "running": "rodando há {{elapsed}}",
+      "helpButton": "Ajuda da saída",
+      "noSessionsTitle": "Ainda não há sessão nesta pasta",
+      "noSessionsDescription": "A saída dos comandos de shell do agente aparece aqui quando uma conversa do painel desta pasta roda um. Comece uma conversa no painel ao lado do editor.",
+      "emptyTitle": "Nenhum comando de shell ainda",
+      "emptyDescription": "As sessões desta pasta ainda não rodaram comando de shell. Quando o agente rodar um, a saída aparece aqui.",
+      "screenTitle": "Saída",
+      "screenPurpose": "O que os comandos de shell do agente imprimiram, nas sessões desta pasta."
+    },
+    "help": {
+      "what": "O terminal é um shell de verdade nesta pasta, rodando como a conta que roda esta instalação. Você pode abrir vários, dividi-los lado a lado, renomeá-los, buscar no scrollback e seguir os links que eles imprimem. Ele continua rodando enquanto você trabalha em outras abas, e recarregar a página o traz de volta.",
+      "states": "Carregando lê quais terminais desta pasta estão vivos. Vazio quer dizer que nenhum está aberto. Desligado quer dizer que o terminal não foi ligado para você nesta máquina. Conectando espera o shell; Reconectado quer dizer que a conexão voltou e a tela foi restaurada; Aberto em outra janela quer dizer que outra janela o tomou; Encerrado diz o código de saída e o porquê.",
+      "notRecorded": "A trilha de auditoria registra quando um terminal é aberto, reanexado e fechado — nunca as teclas que você digita nem o que o shell imprime, porque uma senha digitada no sudo iria junto. Por isso a trilha não consegue dizer o que foi feito num terminal.",
+      "protectsHeading": "O que o terminal não protege",
+      "protects": "Nada do que é digitado no terminal passa pelas perguntas de permissão do agente nem pela allowlist de workspaces: o shell pode sair desta pasta, ler seus outros arquivos e rodar qualquer coisa que a conta possa. Ele fica desligado a menos que o dono da máquina o ligue para você, pede uma entrada recente e só abre pelo navegador.",
+      "keysHeading": "Teclas",
+      "reserved": "Com o foco no terminal, toda outra tecla vai ao shell, exceto estas, que o workbench reserva: {{keys}}.",
+      "marksHeading": "Marcas de comando",
+      "marks": "Com a shell integration ligada (Configurações › Terminal), bash, zsh e fish marcam cada comando: uma marca verde ou vermelha na margem diz como ele terminou, e dá para ir a um comando, selecioná-lo ou copiá-lo. Sem ela, esses controles não aparecem.",
+      "linksHeading": "Links",
+      "links": "Só endereços http e https viram link, e abrem numa aba nova. Um caminho como src/app.ts:12:3 dentro desta pasta abre no editor naquela linha; um caminho fora da pasta é texto comum."
+    },
+    "settings": {
+      "on": "Ligado",
+      "off": "Desligado",
+      "saving": "Salvando…",
+      "pixels": "{{value}} px",
+      "lines": "{{count}} linhas",
+      "font": "Fonte",
+      "fontDescription": "A fonte do terminal.",
+      "fontCode": "Fonte de código",
+      "fontSystem": "Monoespaçada do sistema",
+      "fontSize": "Tamanho da fonte",
+      "fontSizeDescription": "Vale para todos os terminais abertos na hora.",
+      "cursor": "Cursor",
+      "cursorDescription": "Como o cursor do terminal é desenhado.",
+      "cursorBlock": "Bloco",
+      "cursorBar": "Barra",
+      "cursorUnderline": "Sublinhado",
+      "cursorBlink": "Cursor piscando",
+      "cursorBlinkDescription": "Se o cursor pisca.",
+      "scrollback": "Scrollback no navegador",
+      "scrollbackDescription": "Quantas linhas de cada terminal este navegador guarda. O servidor guarda a própria cópia para recarregar.",
+      "copyOnSelect": "Copiar ao selecionar",
+      "copyOnSelectDescription": "Selecionar texto no terminal o copia para a área de transferência.",
+      "pasteWarning": "Avisar antes de colar várias linhas",
+      "pasteWarningDescription": "Pergunta antes de colar várias linhas, que o shell executaria uma depois da outra.",
+      "shellIntegration": "Shell integration",
+      "shellIntegrationDescription": "Marca cada comando de bash, zsh e fish para o terminal mostrar como ele terminou e navegar entre comandos. Fica guardada no servidor e vale para os terminais abertos daqui em diante."
+    },
+    "menu": {
+      "label": "Menu do terminal",
+      "copy": "Copiar",
+      "paste": "Colar",
+      "selectAll": "Selecionar tudo",
+      "clear": "Limpar",
+      "find": "Buscar"
+    },
+    "settingsServer": {
+      "title": "Decidido pelo servidor",
+      "why": "Isto vem da máquina que roda esta instalação e não pode ser mudado aqui: ligar um shell é decisão de quem é dono daquela máquina.",
+      "noFolder": "Abra uma pasta para ver o que o servidor diz do seu terminal.",
+      "enabled": "Terminal para você",
+      "enabledYes": "Ligado",
+      "enabledNo": "Desligado — o arquivo de allowlist da máquina precisa listar você",
+      "stepUp": "Entrada recente",
+      "stepUpUntil": "Abrir um terminal funciona sem entrar de novo até {{time}}.",
+      "stepUpNeeded": "Abrir um terminal vai pedir que você entre de novo.",
+      "limits": "Tetos",
+      "limitsValue": "{{perUser}} terminais para você, {{total}} nesta instalação"
+    },
+    "profileSource": {
+      "account": "o shell da sua conta",
+      "detected": "encontrado em /etc/shells",
+      "custom": "seu"
+    },
+    "settingsProfiles": {
+      "title": "Perfis de shell",
+      "description": "Qual shell um terminal novo roda. Os seus perfis ficam guardados no servidor e seguem você em qualquer navegador.",
+      "builtIn": "Perfis encontrados na máquina",
+      "none": "Você não tem perfis próprios.",
+      "custom": "Perfil {{index}}",
+      "name": "Nome",
+      "path": "Caminho do shell",
+      "args": "Argumentos",
+      "remove": "Remover o perfil {{name}}",
+      "add": "Adicionar um perfil",
+      "default": "Perfil padrão",
+      "defaultAccount": "O shell da sua conta",
+      "save": "Salvar perfis",
+      "saved": "Salvo."
+    },
+    "profileRule": {
+      "required": "Preencha isto.",
+      "duplicate": "Outro perfil já tem esse nome.",
+      "tooLong": "Isto é longo demais.",
+      "tooMany": "Há itens demais.",
+      "notAbsolute": "Use um caminho absoluto, começando com /.",
+      "missing": "Não existe arquivo nesse caminho na máquina.",
+      "notExecutable": "O arquivo nesse caminho não pode ser executado.",
+      "unknown": "Escolha um dos perfis acima."
+    },
+    "exitReason": {
+      "processExited": "O programa terminou sozinho.",
+      "closedByUser": "Ele foi fechado.",
+      "idleTimeout": "Ninguém digitou nele por tempo demais, e ele foi encerrado.",
+      "viewerGone": "Nenhuma janela voltou a ele a tempo depois que a conexão caiu.",
+      "disabled": "O terminal foi desligado para você nesta máquina.",
+      "shutdown": "O servidor estava parando."
+    },
+    "outputStatus": {
+      "running": "rodando",
+      "succeeded": "concluído",
+      "failed": "falhou",
+      "denied": "negado"
+    },
+    "helpKey": {
+      "copy": "copia a seleção (Ctrl/Cmd+C também, enquanto há algo selecionado)",
+      "paste": "cola, perguntando antes quando o texto tem várias linhas",
+      "find": "busca no scrollback",
+      "previousCommand": "vai ao comando anterior (com shell integration)",
+      "nextCommand": "vai ao próximo comando (com shell integration)",
+      "accessibleView": "mostra o terminal como texto, para um leitor de tela",
+      "leave": "tira o foco do terminal"
+    }
+  },
   "files": {
     "error": {
       "invalidPath": "Esse não é um caminho válido dentro da pasta aberta.",
@@ -1256,6 +1543,22 @@
       "cycleMode": "{{agent}}: trocar o modo da conversa",
       "goToRequest": "{{agent}}: Ir para a pergunta que espera você ({{count}})",
       "goToRequestNone": "{{agent}}: Ir para a pergunta que espera você — nada espera"
+    },
+    "terminal": {
+      "togglePanel": "Alternar terminal",
+      "new": "Novo terminal",
+      "split": "Dividir terminal",
+      "find": "Buscar no terminal",
+      "previousCommand": "Ir ao comando anterior no terminal",
+      "nextCommand": "Ir ao próximo comando no terminal",
+      "accessibleView": "Mostrar o terminal como texto",
+      "clear": "Limpar terminal",
+      "selectAll": "Selecionar tudo no terminal",
+      "kill": "Matar terminal",
+      "toggleMaximized": "Maximizar ou restaurar o painel",
+      "sendToAgent": "Enviar a seleção do terminal ao {{agent}}",
+      "runSelection": "Executar seleção no terminal",
+      "showOutput": "Mostrar a saída"
     }
   },
   "palette": {
@@ -1365,7 +1668,8 @@
       "appearance": "Aparência",
       "workspaces": "Workspaces",
       "editor": "Editor",
-      "search": "Busca"
+      "search": "Busca",
+      "terminal": "Terminal"
     },
     "sections": {
       "label": "Seções"
@@ -3474,6 +3778,13 @@
       "notRecorded": "Nada escolhido aqui chega sozinho à auditoria — abrir um arquivo pelo Quick Open é o mesmo que abri-lo de qualquer outro jeito.",
       "openSideHeading": "Abrir sem fechar",
       "openSide": "A seta para a direita abre o arquivo selecionado sem fechar o Quick Open, para uma espiada rápida em vários seguidos; Ctrl/Cmd+Enter abre ao lado e fecha o Quick Open."
+    }
+  },
+  "terminalOutput": {
+    "help": {
+      "what": "A aba Saída mostra os comandos de shell que o agente rodou nas sessões do painel desta pasta, com o fim do que cada um imprimiu, em cores. Não é o seu terminal: o que você digita na aba Terminal nunca aparece aqui.",
+      "states": "Sem sessão nesta pasta, ela diz de onde a saída virá; com sessões e nenhum comando de shell, diz isso; um comando rodando mostra há quanto tempo roda; um concluído mostra a saída.",
+      "notRecorded": "Limpar só esconde os comandos desta aba; as sessões os guardam. A saída inteira de um comando está na conversa, não aqui."
     }
   }
 }

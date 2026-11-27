@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/terminal-profiles.json",
+  "title": "TerminalProfiles",
+  "description": "`GET /terminals/profiles` and `PUT /terminals/profiles`: the caller's shell profiles — the account's own shell, the ones detected from `/etc/shells`, and the caller's custom ones — with the default `terminal.open` uses when it names none, and whether shell integration is injected at spawn (plan 12, B-14, B-15, D-12, D-13). The `PUT` body is `{ custom: [{ name, path, args }], defaultProfile, shellIntegration }`; a custom profile whose path is not absolute, does not exist or is not executable, a name that repeats, or a default that names no profile is `INVALID_INPUT` (`terminal.error.profileInvalid`), each offending field in `details[]`. No environment variables per profile: they would be the way back for what the terminal's environment filter takes out.",
+  "x-kind": "http",
+  "x-type": "terminals.profiles",
+  "x-route": [
+    { "method": "GET", "path": "/terminals/profiles" },
+    { "method": "PUT", "path": "/terminals/profiles" }
+  ],
+  "type": "object",
+  "required": ["profiles", "defaultProfile", "shellIntegration"],
+  "properties": {
+    "profiles": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "Every profile the caller can open, in this order: the account's shell, the detected ones, then the custom ones. Names are unique across the list.",
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "args", "source"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string", "description": "Absolute path of the shell executable." },
+          "args": {
+            "type": "array",
+            "maxItems": 32,
+            "items": { "type": "string" }
+          },
+          "source": {
+            "type": "string",
+            "enum": ["account", "detected", "custom"],
+            "description": "`account` is the OS account's own shell; `detected` comes from `/etc/shells`; `custom` is the caller's own, the only kind a `PUT` writes."
+          }
+        }
+      }
+    },
+    "defaultProfile": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "Name of the profile `terminal.open` uses without `profile` — `null` means the account's shell. A default that vanished from disk falls back to the account's shell at open, and `terminal.opened` says which profile it was."
+    },
+    "shellIntegration": {
+      "type": "boolean",
+      "description": "Whether bash, zsh and fish are born with the OSC 633 command marks (D-12). Cooperative: the marks serve the screen only, never the trail."
+    }
+  }
+}

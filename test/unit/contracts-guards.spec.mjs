@@ -34,6 +34,9 @@ import {
   isToolCompletedPayloadAttachmentsItem,
   isToolStartedPayload,
   isTurnCompletedPayload,
+  isTerminalOpenPayload,
+  isTerminalResizePayload,
+  isTerminalInputPayload,
   isTranscriptAppendedPayload,
   isTranscriptFollowPayload,
   isTranscriptFollowingPayload,
@@ -44,6 +47,7 @@ import {
   SESSION_NOTICE_PAYLOAD_LIMITS,
   SESSION_PROMPT_PAYLOAD_ATTACHMENTS_ITEM_LIMITS,
   SESSION_PROMPT_PAYLOAD_LIMITS,
+  TERMINAL_OPEN_PAYLOAD_LIMITS,
 } from '../../packages/contracts/src/index.js';
 
 /**
@@ -148,6 +152,18 @@ describe('the generated protocol surface', () => {
       'session.statusChanged',
       'session.tasksChanged',
       'session.toggleMcpServer',
+      'terminal.attach',
+      'terminal.attached',
+      'terminal.close',
+      'terminal.detach',
+      'terminal.detached',
+      'terminal.exited',
+      'terminal.input',
+      'terminal.open',
+      'terminal.opened',
+      'terminal.output',
+      'terminal.resize',
+      'terminal.titleChanged',
       'tool.completed',
       'tool.progress',
       'tool.started',
@@ -414,6 +430,18 @@ describe('the envelope requires seq on an event, and only on an event', () => {
 
     expect(isEnvelope(JSON.parse(JSON.stringify(changed)))).toBe(true);
     expect(isEnvelope(without(JSON.parse(JSON.stringify(changed)), 'seq'))).toBe(false);
+  });
+
+  it('rejects terminal.output with no seq, like every event — plan 12, S-27', () => {
+    const output = eventFrame({
+      type: 'terminal.output',
+      sessionId: undefined,
+      seq: 1,
+      payload: { terminalId: 't1', data: 'ok' },
+    });
+
+    expect(isEnvelope(JSON.parse(JSON.stringify(output)))).toBe(true);
+    expect(isEnvelope(without(JSON.parse(JSON.stringify(output)), 'seq'))).toBe(false);
   });
 
   it('asks for no seq on an ack', () => {
@@ -963,5 +991,49 @@ describe('the fields B-06 added to existing events', () => {
 
   it('accepts a compaction with a stable id, carried live and in the history alike', () => {
     expect(isSessionCompactedPayload({ trigger: 'manual', compactionId: 'c-1' })).toBe(true);
+  });
+});
+
+describe('isTerminalOpenPayload — plan 12, B-04', () => {
+  const valid = { folder: '/srv/projects/app', cols: 80, rows: 24 };
+
+  it('accepts a well-formed open, with or without a profile', () => {
+    expect(isTerminalOpenPayload(valid)).toBe(true);
+    expect(isTerminalOpenPayload({ ...valid, profile: 'zsh' })).toBe(true);
+  });
+
+  /** S-25 */
+  it('rejects an open with no cols', () => {
+    expect(isTerminalOpenPayload(without(valid, 'cols'))).toBe(false);
+  });
+
+  it('rejects a folder that is not a string', () => {
+    expect(isTerminalOpenPayload({ ...valid, folder: 42 })).toBe(false);
+  });
+
+  /** S-26 */
+  it('accepts cols at its floor of 2, refuses one below it', () => {
+    expect(TERMINAL_OPEN_PAYLOAD_LIMITS.cols.minimum).toBe(2);
+    expect(isTerminalOpenPayload({ ...valid, cols: 2 })).toBe(true);
+    expect(isTerminalOpenPayload({ ...valid, cols: 1 })).toBe(false);
+  });
+
+  /** S-26 */
+  it('accepts rows at its floor of 1, refuses one below it (zero)', () => {
+    expect(TERMINAL_OPEN_PAYLOAD_LIMITS.rows.minimum).toBe(1);
+    expect(isTerminalOpenPayload({ ...valid, rows: 1 })).toBe(true);
+    expect(isTerminalOpenPayload({ ...valid, rows: 0 })).toBe(false);
+  });
+});
+
+describe('isTerminalResizePayload and isTerminalInputPayload — plan 12, B-04', () => {
+  it('accepts a resize within the same floor as opening', () => {
+    expect(isTerminalResizePayload({ terminalId: 't1', cols: 120, rows: 30 })).toBe(true);
+    expect(isTerminalResizePayload({ terminalId: 't1', cols: 1, rows: 30 })).toBe(false);
+  });
+
+  it('accepts terminal input as plain UTF-8 text, never structured content', () => {
+    expect(isTerminalInputPayload({ terminalId: 't1', data: 'ls\n' })).toBe(true);
+    expect(isTerminalInputPayload({ terminalId: 't1' })).toBe(false);
   });
 });

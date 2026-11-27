@@ -118,6 +118,32 @@ function checkScanner(probes, scanner) {
 }
 
 /**
+ * A shell only the backend's integration suite needs (plan 12, B-15): the terminal's shell integration
+ * is proven against a real zsh and a real fish when they are installed, and those tests are skipped —
+ * with a warning in the test output — when they are not. Never a failure: nothing but those tests
+ * needs them. Under `--strict`, as CI runs it, the warning fails like anything else.
+ *
+ * @param {Probes} probes
+ * @param {string} shell
+ * @returns {CheckResult}
+ */
+function checkTestShell(probes, shell) {
+  const found = checkTool(probes, {
+    name: shell,
+    command: shell,
+    install: `install ${shell} (apt install ${shell} · brew install ${shell}) to run its shell-integration tests`,
+  });
+
+  return found.status === 'ok'
+    ? found
+    : {
+        ...found,
+        status: 'warn',
+        detail: `not installed — the terminal's ${shell} shell-integration tests (plan 12, S-117) are skipped`,
+      };
+}
+
+/**
  * Runs every prerequisite check.
  *
  * @param {Probes} probes
@@ -215,6 +241,8 @@ export async function inspectEnvironment(probes) {
       without: 'the dependency scan',
     }),
   );
+
+  results.push(checkTestShell(probes, 'zsh'), checkTestShell(probes, 'fish'));
 
   for (const { port, service, variable } of FIXED_PORTS) {
     const free = await probes.isPortFree(port);

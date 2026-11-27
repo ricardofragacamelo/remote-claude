@@ -65,6 +65,25 @@ describe('closing folder tabs with unsaved changes — plan 07, S-262', () => {
     ).toEqual(['/srv/a/src/x.ts', '/srv/b/y.ts']);
   });
 
+  it('says what else closing does — the terminals that end once their grace is over (plan 12, S-141)', () => {
+    stops.push(
+      folderTabKeepers.register({
+        id: 'terminals',
+        position: 2,
+        unsaved: () => [],
+        notice: (folder) =>
+          folder === '/srv/a'
+            ? { messageKey: 'terminal.closeFolder.notice', params: { count: 2 } }
+            : null,
+      }),
+    );
+
+    render(<CloseFoldersDialog control={aControl(['/srv/a', '/srv/b'])} />);
+
+    expect(screen.getByText(t('terminal.closeFolder.notice', { count: 2 }))).toBeVisible();
+    expect(screen.queryByText(t('workbench.close.unsaved'))).toBeNull();
+  });
+
   it('says nothing of unsaved changes when there are none', () => {
     render(<CloseFoldersDialog control={aControl(['/srv/a'])} />);
 

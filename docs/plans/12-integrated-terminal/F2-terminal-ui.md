@@ -16,7 +16,7 @@ e a ajuda de tudo isso.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-16 — A feature `terminal` no web: service, hooks e estado por aba de pasta 🔲
+### B-16 — A feature `terminal` no web: service, hooks e estado por aba de pasta ✅
 
 `web/src/features/terminal/`, na cadeia `Component → Hook → Service → api.ts`
 ([web/01](../../architecture/web/01-architecture.md#onde-o-websocket-entra-na-cadeia)): o service
@@ -31,7 +31,7 @@ fala os comandos `terminal.*` pelo cliente WS e o `GET /terminals` pelo `api.ts`
 - Reconexão do socket nunca reenvia `terminal.open`: lista e reanexa. Resposta atrasada da lista
   não apaga um terminal aberto depois dela.
 
-### B-17 — O componente de terminal 🔲
+### B-17 — O componente de terminal ✅
 
 Fecha a [D-11](decisions.md#d-11--xtermjs-renderizador-carregamento-e-teste). xterm.js atrás de uma
 porta (`TerminalView`), carregado sob demanda, com a medição do bundle registrada.
@@ -49,7 +49,7 @@ porta (`TerminalView`), carregado sob demanda, com a medição do bundle registr
   modo leitor de tela do xterm, um atalho documentado para o foco **sair** do terminal (sem
   armadilha de teclado) e a visão acessível do buffer como texto, como a do VS Code.
 
-### B-18 — O painel inferior: vários terminais, divisão e a aba Saída 🔲
+### B-18 — O painel inferior: vários terminais, divisão e a aba Saída ✅
 
 - Abas de terminal: novo (com escolha de perfil), alternar, fechar, renomear, ícone e cor; o título
   segue o `terminal.titleChanged` até ser renomeado. Fechar um terminal com programa em primeiro
@@ -69,7 +69,7 @@ porta (`TerminalView`), carregado sob demanda, com a medição do bundle registr
 - Abaixo de `md`, o painel vira uma view da barra de abas do 06, sem scroll horizontal
   ([responsividade](../../architecture/web/03-ui-system.md#responsividade)).
 
-### B-19 — Busca, links e marcas de comando 🔲
+### B-19 — Busca, links e marcas de comando ✅
 
 Tudo sobre o buffer local do xterm; o backend não participa.
 
@@ -89,7 +89,7 @@ Tudo sobre o buffer local do xterm; o backend não participa.
 - **"Executar seleção no terminal"** no menu do editor do 08: manda o texto ao terminal ativo; sem
   terminal, abre um — sujeito ao step-up.
 
-### B-20 — Recusas, reautenticação e reconexão na tela 🔲
+### B-20 — Recusas, reautenticação e reconexão na tela ✅
 
 Os quatro estados de tela ([padrões de UI](../../architecture/web/03-ui-system.md#estados-de-tela--os-quatro-sempre))
 e cada recusa com texto que diz o que fazer:
@@ -102,7 +102,7 @@ e cada recusa com texto que diz o que fazer:
 - reconectado → rótulo discreto, sem saída duplicada; encerrado → código, motivo traduzido e "novo
   terminal"; `terminal.detached` → "aberto em outra janela" e "trazer para cá".
 
-### B-21 — Configurações › Terminal 🔲
+### B-21 — Configurações › Terminal ✅
 
 A seção que o [plano 06](../06-workbench/README.md) reservou:
 
@@ -114,7 +114,7 @@ A seção que o [plano 06](../06-workbench/README.md) reservou:
   aviso de colagem, shell integration ligada) onde a D-13 do 06 mandar; com armazenamento bloqueado,
   a tela funciona com os padrões. Mudança aplica aos terminais abertos, sem reabrir.
 
-### B-22 — Usabilidade e ajuda do terminal 🔲
+### B-22 — Usabilidade e ajuda do terminal ✅
 
 Sobre a moldura de tela do plano 06 (propósito e gaveta de ajuda), para o painel, a aba Saída e a
 seção de Configurações, em `en` e `pt-BR`, escrita para quem nunca viu o produto:
@@ -129,6 +129,41 @@ seção de Configurações, em `en` e `pt-BR`, escrita para quem nunca viu o pro
 - axe sem violação no painel, na busca e nas Configurações, nos dois temas.
 
 ---
+
+## Execução (2026-11-26)
+
+`web/src/features/terminal/` inteira, na cadeia Component → Hook → Service → api; o xterm.js só em
+`lib/xterm-view.ts`, atrás da porta `TerminalView`, num chunk próprio carregado sob demanda.
+Validado no escopo do web: `typecheck`, `eslint`, `prettier`, `lint:arch`, cobertura por arquivo
+(512 arquivos, 5232 testes; nenhum arquivo abaixo de 90 %), `i18n:check`, `neutral:check`, `jscpd`.
+
+- **D-11, a medição:** o chunk `xterm-view-*.js` tem 366,55 kB (93,68 kB gzip) e 3,93 kB de CSS
+  (1,01 kB gzip), fora do `index-*.js`. Renderizador DOM, modo leitor de tela ligado. Carrega com o
+  primeiro terminal da página — o que inclui reanexar um listado ao montar a aba de pasta.
+- **Onde mora cada coisa:** preferências de exibição (fonte, tamanho, cursor, piscar, scrollback do
+  cliente, copiar ao selecionar, aviso de colagem) por visitante, num helper compartilhado com o
+  editor (`shared/lib/visitor-preferences.ts`), com os padrões quando o armazenamento recusa; perfis,
+  padrão e shell integration no servidor (`PUT /terminals/profiles`).
+- **Links:** provedor próprio — só `http`/`https`, conferido de novo no clique, `noopener,noreferrer`;
+  `arquivo:linha:coluna` resolvido pelo `Cwd` da OSC 633 (a pasta, sem integração), só dentro da
+  pasta aberta. **A coluna se perde:** o `openFile` do editor recebe só a linha.
+- **Teclas:** o workbench tira do shell só ``Ctrl+` `` (alternar), `Mod+Alt+T` (novo), `Mod+Shift+5`
+  (dividir) e as da paleta; no terminal, `Mod+Shift+C/V`, `Mod+C` só com seleção, `Mod+F`,
+  `Mod+↑/↓`, `Alt+F2` (visão acessível), `Shift+Esc` (sair do foco). ``Ctrl+Shift+` `` foi descartado:
+  o navegador dá uma tecla dependente do layout.
+- **Ritmo:** metade do `maxFramesPerSecond` por terminal; cada frame abaixo de `maxFrameBytes` − 1024,
+  medido como texto JSON escapado; sem limites anunciados, 64 KiB e 20/s.
+- **Aba Saída:** lê as sessões do painel da aba de pasta pelo `kind: 'shell'`; o fim da saída vem do
+  `tool.completed.summary`, porque o `tool.progress` só carrega o tempo decorrido.
+- **Contexto ao agente:** teto de 16 384 caracteres (fica o fim), ou as últimas 50 linhas não vazias
+  sem seleção.
+- **S-141 pedia um comando que o contrato não tinha.** Fechar a aba de pasta com a página aberta
+  deixava os terminais anexados à connection viva — só a página indo embora abria a carência. Entrou
+  `terminal.detach { terminalId }` (contrato, backend, web; o app ganha só o tipo): a connection deixa
+  de ver o terminal, que continua rodando e morre na carência se ninguém reanexar. Provado no backend
+  pelo gateway real com o relógio falso, e no web pelo `dispose` do controller da pasta.
+- **S-142**: maximizar e restaurar provados em integração; "sem scroll horizontal abaixo de `md`"
+  provado no Playwright (F3, `e2e/specs/terminal.spec.ts`).
 
 ## Cenários cobertos
 

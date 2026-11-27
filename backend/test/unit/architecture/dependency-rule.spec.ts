@@ -314,6 +314,18 @@ describe('the Dependency Rule, as the build enforces it', () => {
     ).toBe(false);
   });
 
+  it('refuses `node-pty` outside its adapter — plan 12, B-08', async () => {
+    expect(
+      broke(await violations(), 'node-pty-is-isolated', 'application/terminal/talks-to-pty.ts'),
+    ).toBe(true);
+  });
+
+  it('allows `node-pty` inside its one adapter — plan 12, B-08', async () => {
+    expect(
+      broke(await violations(), 'node-pty-is-isolated', 'adapter/outbound/terminal/allowed.ts'),
+    ).toBe(false);
+  });
+
   it('carries a comment on every rule, so a failure says why the rule exists', () => {
     for (const rule of configuration.forbidden ?? []) {
       expect(rule.comment, rule.name).toBeTruthy();

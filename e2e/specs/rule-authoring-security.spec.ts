@@ -14,6 +14,7 @@ import {
   pickRadioThenNext,
   pickValidityToday,
   skipSubjectStep,
+  todayDateInput,
 } from '../fixtures/wizard';
 import { scenario } from '../scenarios';
 
@@ -36,12 +37,6 @@ const readOnly = scenario('rules-authoring-security-readonly');
 const context = workspaceFor(broad.user);
 
 revokingEveryRuleAfterEach(() => context().user);
-
-/** Today's own date — same reasoning as every other F4 spec's own `todayDateInput`: the stack's
- * own validity ceiling is a single day, shorter than every fixed shortcut the screen offers. */
-function todayDateInput(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 test(`${broad.id} — ${broad.title}`, async ({ page }) => {
   const expected = broad.expect as { kind: string; blockedPattern: string };

@@ -3,17 +3,19 @@ import type { OnApplicationBootstrap } from '@nestjs/common';
 
 import { SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
-import { OWNER_VALUE, PROCESS_MARKER } from '@shared/process/process-marker';
+import { AGENT_MARKER_SET } from '@shared/process/process-marker';
+import type { ProcessMarkerSet } from '@shared/process/process-marker';
+import { TERMINAL_MARKER_SET } from '@shared/process/terminal-environment';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import type { ProcessEntry, ProcessTable } from './process-table';
 
 /**
- * The processes that are ours and whose backend is gone.
+ * The processes that carry one mark and whose backend is gone.
  *
  * Three conditions, all of them required, because the cost of a false positive is killing
- * something on the user's machine that was not ours to kill (S-07):
+ * something on the user's machine that was not ours to kill (S-07, plan 12 S-96):
  *
- * - **the mark, with our value** — a process merely named after the engine's own binary is not
+ * - **the mark, with its value** — a process merely named after the engine's own binary is not
  *   enough, and neither is a variable that happens to share the name;
  * - **not this process** — the backend does not sweep itself;
  * - **its backend is dead** — a mark naming a live backend is a sibling installation's session (a
@@ -21,18 +23,24 @@ import type { ProcessEntry, ProcessTable } from './process-table';
  *
  * A pid that was reused by an unrelated process after the backend died reads as alive, and the
  * orphan is left — the safe direction to be wrong in.
+ *
+ * `marker` defaults to the agent subprocess's own (B-03); the sweep asks again with
+ * {@link import('@shared/process/terminal-environment').TERMINAL_MARKER_SET} for a terminal's
+ * shell (plan 12, B-11) — two independent marks, never conflated, which is also how an orphaned
+ * shell is told apart from an orphaned agent subprocess.
  */
 export function orphansIn(
   entries: readonly ProcessEntry[],
   selfPid: number,
   isAlive: (pid: number) => boolean,
+  marker: ProcessMarkerSet = AGENT_MARKER_SET,
 ): ProcessEntry[] {
   return entries.filter((entry) => {
-    if (entry.pid === selfPid || entry.environment.get(PROCESS_MARKER.owner) !== OWNER_VALUE) {
+    if (entry.pid === selfPid || entry.environment.get(marker.ownerKey) !== marker.ownerValue) {
       return false;
     }
 
-    const parent = Number(entry.environment.get(PROCESS_MARKER.parentPid));
+    const parent = Number(entry.environment.get(marker.parentPidKey));
 
     return Number.isInteger(parent) && parent > 0 && parent !== selfPid && !isAlive(parent);
   });
@@ -79,7 +87,11 @@ export class OrphanSweep implements OnApplicationBootstrap {
         return null;
       }
 
-      const orphans = orphansIn(entries, this.selfPid, (pid) => this.table.isAlive(pid));
+      const isAlive = (pid: number): boolean => this.table.isAlive(pid);
+      const orphans = [
+        ...orphansIn(entries, this.selfPid, isAlive),
+        ...orphansIn(entries, this.selfPid, isAlive, TERMINAL_MARKER_SET),
+      ];
       await Promise.all(orphans.map((orphan) => this.end(orphan.pid)));
 
       const line = { ...context, ended: orphans.length, pids: orphans.map(({ pid }) => pid) };

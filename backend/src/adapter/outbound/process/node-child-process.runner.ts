@@ -132,7 +132,10 @@ export class NodeChildProcessRunner implements ProcessRunner {
     command.signal?.addEventListener('abort', onAbort, { once: true });
 
     // Closed whether or not there is anything to send — a child that reads stdin never hangs
-    // waiting for input it was never going to receive (S-14).
+    // waiting for input it was never going to receive (S-14). A child that exits before the
+    // pipe is drained (fast `rg` runs included) turns that close into an EPIPE on the stream,
+    // not on `child` itself — unhandled there, it would crash the process outright.
+    child.stdin.on('error', () => undefined);
     child.stdin.end(command.stdin ?? '');
 
     let carry = Buffer.alloc(0);

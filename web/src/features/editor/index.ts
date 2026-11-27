@@ -32,6 +32,8 @@ export { canPreview } from './lib/preview-kinds';
 export { formatBytes, offsetAt, withEol } from './lib/text';
 export { fileIsDirty, useActiveFile, useFileDirty } from './hooks/useEditor';
 export { diffSources } from './store/diff-sources';
+export { editorContextActions } from './store/context-actions';
+export type { EditorContextActionEntry } from './store/context-actions';
 export { fileChrome } from './store/file-chrome';
 export type {
   DiffSide,

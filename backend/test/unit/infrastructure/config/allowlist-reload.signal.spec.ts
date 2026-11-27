@@ -44,7 +44,9 @@ describe('AllowlistReloadSignal — plan 06, B-11', () => {
 
     signal.reload();
 
-    expect(announced).toEqual([{ added: [], removed: ['/srv/other'] }]);
+    expect(announced).toEqual([
+      { added: [], removed: ['/srv/other'], terminalUsersAdded: [], terminalUsersRemoved: [] },
+    ]);
   });
 
   it('listens to SIGHUP once the application is up, and reloads on it — S-62', () => {

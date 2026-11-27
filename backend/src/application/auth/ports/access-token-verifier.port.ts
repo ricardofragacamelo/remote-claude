@@ -12,6 +12,15 @@ export interface VerifiedAccessToken {
    * ([25 · D-12](../../../../../docs/plans/25-mobile-file-browser/decisions.md#f1--normas-e-a-sessão-encoberta)).
    */
   readonly clientId: string | null;
+
+  /**
+   * The `auth_time` claim, turned into a date — `null` when the token carries none.
+   *
+   * What proves a human typed a credential recently, as opposed to a token merely renewed by
+   * refresh behind the scenes: the terminal's step-up ([plan 12 · D-02](../../../../../docs/plans/12-integrated-terminal/decisions.md#d-02--como-provar-reautenticação-recente))
+   * is the first thing to read it, and fails closed when it is absent.
+   */
+  readonly authTime: Date | null;
 }
 
 /**

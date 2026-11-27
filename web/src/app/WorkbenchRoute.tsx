@@ -5,6 +5,7 @@ import { EditorLocation } from '@/features/editor';
 import { QuickOpenFolder, SearchLocation } from '@/features/search';
 import type { SearchLocationValue } from '@/features/search';
 import { PanelCommands, useActiveAgentName } from '@/features/session';
+import { TerminalCommands } from '@/features/terminal';
 import { FolderShell, Workbench } from '@/features/workbench';
 import { FolderGate } from '@/features/workspace';
 import { AgentSideBar } from './AgentSideBar';
@@ -124,6 +125,7 @@ export function WorkbenchRoute(): React.JSX.Element {
               }}
             />
             <PanelCommands folder={folder.path} />
+            <TerminalCommands folder={folder.path} />
             <QuickOpenFolder folder={folder.path} />
             <FolderWorkbenchShell folder={folder.path} />
           </>

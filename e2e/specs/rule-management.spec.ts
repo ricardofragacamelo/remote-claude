@@ -19,6 +19,7 @@ import {
   writeTurn,
 } from '../fixtures/rules';
 import type { Answer, ListedRule } from '../fixtures/rules';
+import { todayDateInput } from '../fixtures/wizard';
 import { scenario } from '../scenarios';
 
 /**
@@ -54,14 +55,6 @@ test.beforeEach(async () => {
 /** "Don't ask again anywhere" — the answer that leaves an `always` rule standing. */
 const ALLOW_ALWAYS: Answer = { decision: 'allow', scope: 'always' };
 
-/** Today's own date — same reasoning as `rule-authoring.spec.ts`'s own `todayDateInput`: the
- * stack's own `RC_PERMISSION_RULE_MAX_LIFETIME_MS` ceiling is a single day, shorter than every
- * fixed shortcut the screen offers, so the free-date field is the only value every case here can
- * safely pick, whatever the wall clock says when the suite runs. */
-function todayDateInput(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 /** Grants a rule directly, the door every spec but the wizard's own uses for one it does not need
  * to prove the wizard itself created (`trail-isolation.spec.ts`'s own precedent). */
 async function grant(
@@ -86,13 +79,14 @@ async function selectRow(page: Page, pattern: string): Promise<void> {
 test(`${expiry.id} — ${expiry.title}`, async ({ page }) => {
   const now = Date.now();
 
-  // Room to shorten: granted close to the ceiling (24h), so "today" (the free date's own, always
-  // end-of-day) reads as sooner than this, whatever the wall clock says when the suite runs.
+  // Room to shorten: granted a minute short of the ceiling (24h), so "today" (the free date's own,
+  // always end-of-day) reads as sooner than this at any hour but the first minute after midnight.
+  // At 23 hours it did not, between midnight and one in the morning: now + 23h ended before today.
   const shortenMe = await grant(context().user, {
     pattern: 'shell(echo e2e-shorten-test)',
     decision: 'allow',
     scope: expiry.expect['scope'] as string,
-    expiresAt: new Date(now + 23 * 3_600_000).toISOString(),
+    expiresAt: new Date(now + 24 * 3_600_000 - 60_000).toISOString(),
   });
 
   // Room to extend: granted a few minutes out, so "today" reads as later than this.

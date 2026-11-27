@@ -9,6 +9,7 @@ import { EventBuffer } from '../websocket/event-buffer';
 import { FrameBuilder } from '../websocket/frame-builder';
 import { WS_SETTINGS, wsSettingsFrom } from '../websocket/limits';
 import { SessionHub } from '../websocket/session-hub';
+import { TerminalHub } from '../websocket/terminal-hub';
 
 /**
  * The transport pieces, without the gateway.
@@ -27,12 +28,13 @@ import { SessionHub } from '../websocket/session-hub';
       useFactory: (clock: Clock, ids: IdGenerator) => new FrameBuilder(clock, ids),
     },
     SessionHub,
+    TerminalHub,
     {
       provide: WS_SETTINGS,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) => wsSettingsFrom(config),
     },
   ],
-  exports: [ConnectionRegistry, EventBuffer, FrameBuilder, SessionHub, WS_SETTINGS],
+  exports: [ConnectionRegistry, EventBuffer, FrameBuilder, SessionHub, TerminalHub, WS_SETTINGS],
 })
 export class WebsocketModule {}

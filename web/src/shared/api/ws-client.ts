@@ -58,6 +58,34 @@ const SUBSCRIPTION_ANSWERS: ReadonlySet<string> = new Set([
   'transcript.following',
 ]);
 
+/**
+ * Whether a frame is for whoever observes rather than for a session: the answer to a subscription,
+ * or any frame of a terminal — a stream of its own, numbered by terminal and never a session's,
+ * which never touches a session or its notices (plan 12, B-04).
+ */
+function forObservers(frame: Envelope): boolean {
+  return SUBSCRIPTION_ANSWERS.has(frame.type) || frame.type.startsWith('terminal.');
+}
+
+/** What the server said it accepts, as `connection.ready` announced it (plan 12, B-17). */
+export interface ConnectionLimits {
+  /** Largest frame accepted, in bytes. */
+  readonly maxFrameBytes: number;
+
+  /** Frames this connection may send per second, every kind together. */
+  readonly maxFramesPerSecond: number;
+}
+
+function limitsOf(frame: Envelope): ConnectionLimits | null {
+  const limits = (frame.payload as { limits?: Partial<ConnectionLimits> } | undefined)?.limits;
+  const bytes = limits?.maxFrameBytes;
+  const rate = limits?.maxFramesPerSecond;
+
+  return typeof bytes === 'number' && typeof rate === 'number' && bytes > 0 && rate > 0
+    ? { maxFrameBytes: bytes, maxFramesPerSecond: rate }
+    : null;
+}
+
 /** Backoff bounds. Never a tight loop, and never longer than half a minute. */
 export const BACKOFF_MIN_MS = 1_000;
 export const BACKOFF_MAX_MS = 30_000;
@@ -118,6 +146,9 @@ export class WsClient {
 
   /** Until when the server asked this client to hold off, from its last `RATE_LIMITED`. */
   private holdUntilMs = 0;
+
+  /** What the last `connection.ready` said this server accepts — `null` before one said it. */
+  private announced: ConnectionLimits | null = null;
 
   constructor(private readonly options: WsClientOptions) {
     this.schedule = options.schedule ?? defaultSchedule;
@@ -182,6 +213,14 @@ export class WsClient {
   /** Renews the credential on an open socket, without dropping it. */
   reauthenticate(token: string): void {
     this.command('connection.reauthenticate', { token });
+  }
+
+  /**
+   * What the server accepts, as the last `connection.ready` said — `null` before any did, or when it
+   * said nothing readable. The terminal paces its keystrokes below it (plan 12, B-17).
+   */
+  limits(): ConnectionLimits | null {
+    return this.announced;
   }
 
   /** Watches the connection status. Answers the unsubscribe. */
@@ -390,6 +429,7 @@ export class WsClient {
     );
 
     if (parsed.type === 'connection.ready') {
+      this.announced = limitsOf(parsed);
       this.ready();
       return;
     }
@@ -399,9 +439,10 @@ export class WsClient {
       return;
     }
 
-    // The answer to a `workspace.watch` or a `transcript.follow` names the subscription, and only the
-    // one who sent the command can tell it is theirs — by `correlationId`, like a refusal.
-    if (SUBSCRIPTION_ANSWERS.has(parsed.type)) {
+    // The answer to a `workspace.watch`, a `transcript.follow` or a `terminal.open` names the
+    // subscription, and only the one who sent the command can tell it is theirs — by
+    // `correlationId`, like a refusal. A terminal's output is heard the same way.
+    if (forObservers(parsed)) {
       this.notify(parsed);
       return;
     }

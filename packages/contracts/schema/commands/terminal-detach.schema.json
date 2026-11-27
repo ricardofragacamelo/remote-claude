@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/terminal-detach.json",
+  "title": "TerminalDetach",
+  "description": "This connection stops watching a terminal the caller owns, without ending it — what closing a folder tab sends for its terminals while the page stays open. The terminal is then watched by nobody, and the detach grace (`RC_TERMINAL_DETACH_GRACE_MS`) ends it with `viewerGone` unless some connection reattaches first, the same as when the whole connection goes. Idempotent, and never takes a terminal from another window: detaching one this connection does not watch changes nothing. Somebody else's or an unknown id is `TERMINAL_NOT_FOUND`. Answered with `command.accepted`.",
+  "x-kind": "command",
+  "x-type": "terminal.detach",
+  "type": "object",
+  "required": ["terminalId"],
+  "properties": {
+    "terminalId": { "type": "string" }
+  }
+}

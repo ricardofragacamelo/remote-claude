@@ -66,6 +66,18 @@ describe('the chain, as the build enforces it', () => {
     },
   );
 
+  it.each([
+    "import { fetchTerminals } from '../services/terminal.service';\nexport const a = fetchTerminals;\n",
+    "import { terminalChannel } from '../services/terminal-socket';\nexport const a = terminalChannel;\n",
+  ])(
+    'refuses a terminal component talking to its service or its socket — plan 12, S-126: %s',
+    async (code) => {
+      const fired = await rulesFiredOn('web/src/features/terminal/components/Probe.tsx', code);
+
+      expect(fired).toContain('no-restricted-imports');
+    },
+  );
+
   it('allows a component importing a hook, which is the whole point of the chain', async () => {
     const fired = await rulesFiredOn(
       COMPONENT,

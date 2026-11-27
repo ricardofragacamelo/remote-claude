@@ -3,6 +3,7 @@ import { useRouterState } from '@tanstack/react-router';
 
 import { KeepPermissionsAttached } from '@/features/permission';
 import { KeepSessionAttached, Notifiers, usePanelSessions } from '@/features/session';
+import { KeepTerminalsAttached } from '@/features/terminal';
 import { folderTabStore } from '@/features/workbench';
 import { useOpenFolders } from '@/features/workspace';
 import { useOpenFolder } from './navigation';
@@ -55,6 +56,8 @@ function KeepTab({ folder }: { readonly folder: string }): React.JSX.Element {
       {sessions.map((sessionId) => (
         <KeepSession key={sessionId} sessionId={sessionId} />
       ))}
+      {/* Its terminals too: a reload reattaches them, and a tab not on screen keeps them (plan 12, B-16). */}
+      <KeepTerminalsAttached folder={folder} />
     </>
   );
 }

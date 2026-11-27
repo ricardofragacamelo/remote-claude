@@ -97,6 +97,9 @@ Específico do browser:
 - Nunca logue o `input` completo de uma tool em `info`: pode conter caminho e conteúdo sensível.
   Em `debug`, truncado.
 - Payload acima de 8 KB é truncado com `truncated: true`, nunca omitido em silêncio.
+- **Bytes de terminal nunca** — nem as teclas (a senha do `sudo` iria junto), nem a saída, nem o
+  snapshot de um reanexo: o canal do terminal loga tipo, `terminalId` e tamanho, e mais nada
+  ([plano 12](../../plans/12-integrated-terminal/README.md), S-36).
 
 ---
 

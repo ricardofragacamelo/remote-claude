@@ -12,6 +12,7 @@ import { ProcfsProcessTable } from '../lifecycle/process-table';
 import { FilesModule } from './files.module';
 import { GatewayModule } from './gateway.module';
 import { SessionModule } from './session.module';
+import { TerminalModule } from './terminal.module';
 
 /**
  * The ends of the process's life that cross modules: the boot sweep for subprocesses a dead
@@ -19,7 +20,7 @@ import { SessionModule } from './session.module';
  * development stack finds the process by (plan 06, B-11).
  */
 @Module({
-  imports: [FilesModule, GatewayModule, SessionModule],
+  imports: [FilesModule, GatewayModule, SessionModule, TerminalModule],
   providers: [
     {
       provide: OrphanSweep,

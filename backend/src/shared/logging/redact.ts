@@ -90,8 +90,50 @@ const FRAME_CONTENT: Readonly<Record<string, { readonly list: string; readonly f
   'transcript.appended': { list: 'events', field: 'payload' },
 };
 
-/** The payload of a frame of `type`, with what {@link FRAME_CONTENT} keeps out of the log replaced. */
+/**
+ * What a frame of a given type carries at the **top level** that never reaches a log, as a byte
+ * count instead — the terminal's bytes, in either direction, and the scrollback a reattach hands
+ * over (plan 12, D-03, D-05). A keystroke carries whatever a person typed, including a password a
+ * `sudo` prompt never echoed, and the trail that proves "open, reattach, close" would be worthless
+ * if its own log line were the leak — so the field itself never appears, only its size.
+ * `terminal.input`/`terminal.output`/`terminal.attached` have no array to walk the way
+ * {@link FRAME_CONTENT} does — the field sits directly on the payload.
+ */
+const FRAME_BYTE_FIELDS: Readonly<Record<string, string>> = {
+  'terminal.input': 'data',
+  'terminal.output': 'data',
+  'terminal.attached': 'snapshot',
+};
+
+/** `value`'s length in UTF-8 bytes, or `0` for anything that is not a string. */
+function byteSize(value: unknown): number {
+  return typeof value === 'string' ? Buffer.byteLength(value, 'utf8') : 0;
+}
+
+/**
+ * A copy of `payload` with `field` replaced by `bytes: <its length>` — the field itself never
+ * survives, only its size.
+ */
+function withByteCount(payload: unknown, field: string): unknown {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    return payload;
+  }
+
+  const { [field]: omitted, ...rest } = payload as Record<string, unknown>;
+  return { ...rest, bytes: byteSize(omitted) };
+}
+
+/**
+ * The payload of a frame of `type`, with what {@link FRAME_CONTENT} or {@link FRAME_BYTE_FIELDS}
+ * keeps out of the log replaced.
+ */
 export function framePayloadForLog(type: string, payload: unknown): unknown {
+  const byteField = FRAME_BYTE_FIELDS[type];
+
+  if (byteField !== undefined) {
+    return withByteCount(payload, byteField);
+  }
+
   const rule = FRAME_CONTENT[type];
 
   if (rule === undefined || typeof payload !== 'object' || payload === null) {

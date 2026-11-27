@@ -58,6 +58,11 @@ interface RawSocket extends Sendable {
   readyState: number;
 }
 
+/** The HTTP upgrade request `ws` hands over beside the socket — only its peer address is read. */
+interface PeerRequest {
+  readonly socket?: { readonly remoteAddress?: string };
+}
+
 /** Timers a connection owns, cleared together when it goes away. */
 interface Timers {
   handshake: NodeJS.Timeout | null;
@@ -103,7 +108,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
-  handleConnection(socket: RawSocket): void {
+  handleConnection(socket: RawSocket, request?: PeerRequest): void {
     if (!this.accepting) {
       // Step 1 of the shutdown: a socket that arrives now would only be closed a moment later,
       // after having been handed state that is about to go.
@@ -111,7 +116,11 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return;
     }
 
-    const connection = this.registry.register(this.ids.next(), socket);
+    const connection = this.registry.register(
+      this.ids.next(),
+      socket,
+      request?.socket?.remoteAddress ?? null,
+    );
     this.sockets.set(connection.id, socket);
     this.limiters.set(
       connection.id,
@@ -262,6 +271,9 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       connectionId: connection.id,
       userId,
       installId: connection.installId,
+      remoteAddress: connection.remoteAddress,
+      clientId: connection.clientId,
+      authTime: connection.authTime,
       locale: connection.locale,
       setLocale: (locale) => {
         connection.locale = locale;
@@ -327,6 +339,8 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     connection.userId = authentication.userId;
     connection.locale = parsed.data.locale;
     connection.installId = installId;
+    connection.clientId = authentication.clientId;
+    connection.authTime = authentication.authTime;
     connection.expiresAt = authentication.expiresAt;
 
     this.clearTimer(connection.id, 'handshake');
@@ -402,6 +416,8 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return;
     }
 
+    connection.clientId = authentication.clientId;
+    connection.authTime = authentication.authTime;
     connection.expiresAt = authentication.expiresAt;
     this.scheduleCredentialExpiry(connection, authentication.expiresAt);
 

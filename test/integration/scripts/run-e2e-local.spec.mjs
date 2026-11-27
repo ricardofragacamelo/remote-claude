@@ -186,11 +186,15 @@ describe('run-e2e-local.mjs, against real docker', () => {
     }
   });
 
-  it('S-58 — leaves no container, no volume, no e2e/.env and no backend log behind', () => {
+  it('S-58 — leaves no container, no volume, no e2e/.env, no backend log and no allowlist behind', () => {
     expect(e2eContainers()).toEqual([]);
     expect(e2eVolumes()).toEqual([]);
     expect(fs.existsSync(path.join(repoRoot, 'e2e/.env'))).toBe(false);
     expect(fs.existsSync(path.join(repoRoot, 'e2e/.backend.log'))).toBe(false);
+    // Nor the run's own allowlist (plan 12, B-23), written to the temporary directory.
+    expect(
+      fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith('remote-claude-e2e-allowlist-')),
+    ).toEqual([]);
   });
 
   it('S-59 — purges the orphan volume of a project no `compose ls` can see', () => {

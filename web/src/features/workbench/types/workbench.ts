@@ -102,4 +102,17 @@ export interface EditorAreaEntry extends RegistryEntry {
 export interface FolderTabKeeper extends RegistryEntry {
   /** What closing the folder's tab would lose: its files with unsaved changes, relative to it. */
   unsaved(folder: string): readonly string[];
+
+  /**
+   * Something else closing the tab does, said in the question — the terminals of the folder, which
+   * end once their grace period is over (plan 12, S-141). Translated by the dialog; `null` when there
+   * is nothing to say.
+   */
+  notice?(folder: string): FolderTabNotice | null;
+}
+
+/** A sentence of the question to close a folder tab, as a key and its values. */
+export interface FolderTabNotice {
+  readonly messageKey: string;
+  readonly params: Readonly<Record<string, string | number>>;
 }

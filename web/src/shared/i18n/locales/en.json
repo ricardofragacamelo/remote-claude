@@ -231,6 +231,293 @@
       "placeholder": "Type to narrow the recent folders"
     }
   },
+  "terminal": {
+    "error": {
+      "disabled": "The integrated terminal is off for you on this machine. Whoever runs it can turn it on in the workspace allowlist file.",
+      "stepUpRequired": "Opening a terminal needs a fresh sign-in. Sign in again, then try once more — it will not open on its own when you come back.",
+      "notFound": "That terminal is not there any more.",
+      "limitReached": "You already have {{limit}} terminals open, which is as many as this installation allows. Close one first.",
+      "locked": "This terminal is open in another window. Bring it back here, or close it there first.",
+      "webOnly": "The terminal only opens from the browser, never from the app.",
+      "unknownProfile": "That is not one of your shell profiles.",
+      "profileInvalid": "That shell profile is not valid — check its path and its arguments.",
+      "spawnFailed": "The shell could not be started. Try again in a moment.",
+      "invalidTerminalId": "That terminal is not there any more.",
+      "invalidTransition": "Something went wrong with this terminal. Close it and open a new one.",
+      "dimensionsInvalid": "That size is too large for a terminal."
+    },
+    "panel": {
+      "label": "Terminal"
+    },
+    "pane": {
+      "label": "Terminal {{name}}"
+    },
+    "screen": {
+      "title": "Terminal",
+      "purpose": "A real shell in the open folder, as the account that runs this installation."
+    },
+    "action": {
+      "dismiss": "Dismiss"
+    },
+    "state": {
+      "loading": "Loading the terminals…",
+      "connecting": "Connecting to the shell…",
+      "reconnected": "Reconnected"
+    },
+    "empty": {
+      "title": "No terminal open in this folder",
+      "description": "Open a terminal to run commands in this folder. It keeps running while you work in other tabs, and a reload brings it back.",
+      "action": "Open a terminal"
+    },
+    "disabled": {
+      "title": "The terminal is off for you",
+      "description": "Whoever runs this installation turns it on for you in the workspace allowlist file on that machine (its terminal section). Nobody can turn it on from the browser — that is on purpose."
+    },
+    "toolbar": {
+      "label": "Terminal actions",
+      "new": "New terminal",
+      "newWithProfile": "New terminal with a profile",
+      "profiles": "Shell profiles",
+      "profileDefault": "{{name}} (default)",
+      "split": "Split terminal",
+      "find": "Find in the terminal",
+      "clear": "Clear the terminal",
+      "selectAll": "Select everything",
+      "sendToAgent": "Send selection to {{agent}}",
+      "previousCommand": "Go to the previous command",
+      "nextCommand": "Go to the next command",
+      "selectCommand": "Select the output of the command",
+      "copyCommand": "Copy the command",
+      "accessibleView": "Show the terminal as text",
+      "kill": "Kill the terminal",
+      "maximize": "Maximize the panel",
+      "restore": "Restore the panel size",
+      "help": "Terminal help"
+    },
+    "tabs": {
+      "label": "Terminals"
+    },
+    "tab": {
+      "untitled": "Terminal",
+      "actions": "Actions of {{name}}",
+      "rename": "Rename",
+      "renameField": "Name of the terminal",
+      "icon": "Icon",
+      "color": "Color",
+      "exited": "ended",
+      "detached": "in another window"
+    },
+    "icon": {
+      "terminal": "Terminal",
+      "server": "Server",
+      "code": "Code",
+      "bug": "Bug",
+      "rocket": "Rocket",
+      "database": "Database"
+    },
+    "color": {
+      "default": "Default",
+      "primary": "Accent",
+      "success": "Green",
+      "warning": "Yellow",
+      "destructive": "Red"
+    },
+    "exited": {
+      "title": "This terminal ended",
+      "code": "Exit code {{code}}",
+      "signal": "Ended by the signal {{signal}}",
+      "unknown": "The server no longer has it.",
+      "newTerminal": "New terminal",
+      "close": "Close"
+    },
+    "detached": {
+      "title": "Open in another window",
+      "description": "Another window took this terminal. What you type here is not sent.",
+      "bringBack": "Bring it here"
+    },
+    "stepUp": {
+      "title": "Sign in again to open a terminal",
+      "description": "A terminal is a shell with everything the account running this installation can do, so it needs a sign-in typed in the last {{minutes}} minutes — a session renewed in the background does not count.",
+      "noAutoOpen": "When you come back, press the button again: the terminal never opens by itself.",
+      "signIn": "Sign in again",
+      "cancel": "Not now",
+      "grace": "Signing in leaves this page. Terminals already open here ({{count}}) survive only if you come back within their grace period."
+    },
+    "paste": {
+      "description": "The shell runs each line as it arrives, as if you had pressed Enter after it. Check the text before you paste it.",
+      "preview": "The text that would be pasted",
+      "confirm": "Paste",
+      "cancel": "Cancel",
+      "title": "Paste {{count}} line(s)?"
+    },
+    "close": {
+      "title": "Close {{name}}?",
+      "description": "{{process}} is still running in it. Closing the terminal ends it.",
+      "confirm": "Close terminal",
+      "keep": "Keep it open"
+    },
+    "closeFolder": {
+      "notice": "Terminals of this folder ({{count}}) keep running for their grace period once nothing watches them, then they end."
+    },
+    "clipboard": {
+      "refused": "The browser did not allow the clipboard. Use your browser's own copy and paste (the right-click menu or its keys), or allow clipboard access for this site."
+    },
+    "find": {
+      "label": "Find in the terminal",
+      "field": "Find",
+      "regex": "Use regular expression",
+      "caseSensitive": "Match case",
+      "wholeWord": "Match whole word",
+      "next": "Next match",
+      "previous": "Previous match",
+      "close": "Close find",
+      "count": "{{index}} of {{count}}",
+      "none": "No results",
+      "invalid": "That regular expression is not valid — fix it to search."
+    },
+    "accessible": {
+      "title": "The terminal as text",
+      "description": "Everything in the scrollback, to read line by line with a screen reader.",
+      "field": "Terminal text",
+      "close": "Close"
+    },
+    "mention": {
+      "label": "Terminal",
+      "description": "The selection of the active terminal, or its last lines"
+    },
+    "output": {
+      "label": "Output",
+      "toolbar": "Output actions",
+      "follow": "Follow new output",
+      "copy": "Copy all output",
+      "clear": "Clear the output",
+      "list": "Shell commands of the agent",
+      "running": "running {{elapsed}}",
+      "helpButton": "Output help",
+      "noSessionsTitle": "No session in this folder yet",
+      "noSessionsDescription": "The output of the agent's shell commands appears here once a conversation in this folder's panel runs one. Start a conversation in the panel beside the editor.",
+      "emptyTitle": "No shell command yet",
+      "emptyDescription": "The sessions of this folder have not run a shell command. When the agent runs one, its output shows here.",
+      "screenTitle": "Output",
+      "screenPurpose": "What the agent's shell commands printed, in this folder's sessions."
+    },
+    "help": {
+      "what": "The terminal is a real shell in this folder, running as the account that runs this installation. You can open several, split them side by side, rename them, find in their scrollback and follow the links they print. It keeps running while you work in other tabs, and a reload brings it back.",
+      "states": "Loading reads which terminals of this folder are alive. Empty means none is open. Off means the terminal is not turned on for you on this machine. Connecting waits for the shell; Reconnected means the connection came back and the screen was restored; Open in another window means another window took it; Ended says the exit code and why.",
+      "notRecorded": "The audit log records when a terminal is opened, reattached and closed — never the keys you type nor what the shell prints, because a password typed into sudo would go with them. So the log cannot say what was done in a terminal.",
+      "protectsHeading": "What the terminal does not protect",
+      "protects": "Nothing typed in the terminal goes through the agent's permission questions or the workspace allowlist: the shell can leave this folder, read your other files and run anything the account can. It is off unless the machine's owner turns it on for you, it asks for a recent sign-in, and it only opens from the browser.",
+      "keysHeading": "Keys",
+      "reserved": "With the focus in the terminal every other key goes to the shell, except these, which the workbench keeps: {{keys}}.",
+      "marksHeading": "Command marks",
+      "marks": "With shell integration on (Settings › Terminal), bash, zsh and fish mark each command: a green or red mark in the margin says how it ended, and you can go to, select or copy a command. Without it, those controls do not appear.",
+      "linksHeading": "Links",
+      "links": "Only http and https addresses become links, and they open in a new tab. A path like src/app.ts:12:3 inside this folder opens in the editor at that line; a path outside the folder is plain text."
+    },
+    "settings": {
+      "on": "On",
+      "off": "Off",
+      "saving": "Saving…",
+      "pixels": "{{value}} px",
+      "lines": "{{count}} lines",
+      "font": "Font",
+      "fontDescription": "The typeface of the terminal.",
+      "fontCode": "Code font",
+      "fontSystem": "System monospace",
+      "fontSize": "Font size",
+      "fontSizeDescription": "Applies to every open terminal at once.",
+      "cursor": "Cursor",
+      "cursorDescription": "How the cursor of the terminal is drawn.",
+      "cursorBlock": "Block",
+      "cursorBar": "Bar",
+      "cursorUnderline": "Underline",
+      "cursorBlink": "Blinking cursor",
+      "cursorBlinkDescription": "Whether the cursor blinks.",
+      "scrollback": "Scrollback in the browser",
+      "scrollbackDescription": "How many lines this browser keeps of each terminal. The server keeps its own copy for reloads.",
+      "copyOnSelect": "Copy on select",
+      "copyOnSelectDescription": "Selecting text in the terminal copies it to the clipboard.",
+      "pasteWarning": "Warn before a multi-line paste",
+      "pasteWarningDescription": "Asks before pasting several lines, which the shell would run one after the other.",
+      "shellIntegration": "Shell integration",
+      "shellIntegrationDescription": "Marks each command of bash, zsh and fish so the terminal can show how it ended and move between commands. It is kept on the server and applies to terminals opened from now on."
+    },
+    "menu": {
+      "label": "Terminal menu",
+      "copy": "Copy",
+      "paste": "Paste",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "find": "Find"
+    },
+    "settingsServer": {
+      "title": "Decided by the server",
+      "why": "These come from the machine that runs this installation and cannot be changed here: turning a shell on is a decision for whoever owns that machine.",
+      "noFolder": "Open a folder to see what the server says about your terminal.",
+      "enabled": "Terminal for you",
+      "enabledYes": "On",
+      "enabledNo": "Off — the machine's allowlist file has to list you",
+      "stepUp": "Recent sign-in",
+      "stepUpUntil": "Opening a terminal works without signing in again until {{time}}.",
+      "stepUpNeeded": "Opening a terminal will ask you to sign in again.",
+      "limits": "Ceilings",
+      "limitsValue": "{{perUser}} terminals for you, {{total}} in this installation"
+    },
+    "profileSource": {
+      "account": "your account's shell",
+      "detected": "found in /etc/shells",
+      "custom": "yours"
+    },
+    "settingsProfiles": {
+      "title": "Shell profiles",
+      "description": "Which shell a new terminal runs. Your own profiles are kept on the server and follow you to any browser.",
+      "builtIn": "Profiles found on the machine",
+      "none": "You have no profiles of your own.",
+      "custom": "Profile {{index}}",
+      "name": "Name",
+      "path": "Shell path",
+      "args": "Arguments",
+      "remove": "Remove the profile {{name}}",
+      "add": "Add a profile",
+      "default": "Default profile",
+      "defaultAccount": "Your account's shell",
+      "save": "Save profiles",
+      "saved": "Saved."
+    },
+    "profileRule": {
+      "required": "Fill this in.",
+      "duplicate": "Another profile already has this name.",
+      "tooLong": "This is too long.",
+      "tooMany": "There are too many of these.",
+      "notAbsolute": "Use an absolute path, starting with /.",
+      "missing": "No file exists at this path on the machine.",
+      "notExecutable": "The file at this path cannot be run.",
+      "unknown": "Pick one of the profiles above."
+    },
+    "exitReason": {
+      "processExited": "The program ended on its own.",
+      "closedByUser": "It was closed.",
+      "idleTimeout": "Nobody typed in it for too long, so it was ended.",
+      "viewerGone": "No window came back to it in time after the connection went.",
+      "disabled": "The terminal was turned off for you on this machine.",
+      "shutdown": "The server was stopping."
+    },
+    "outputStatus": {
+      "running": "running",
+      "succeeded": "done",
+      "failed": "failed",
+      "denied": "denied"
+    },
+    "helpKey": {
+      "copy": "copies the selection (Ctrl/Cmd+C does too, while something is selected)",
+      "paste": "pastes, asking first when the text has several lines",
+      "find": "finds in the scrollback",
+      "previousCommand": "goes to the previous command (with shell integration)",
+      "nextCommand": "goes to the next command (with shell integration)",
+      "accessibleView": "shows the terminal as text, for a screen reader",
+      "leave": "moves the focus out of the terminal"
+    }
+  },
   "files": {
     "error": {
       "invalidPath": "That is not a usable path inside the open folder.",
@@ -1256,6 +1543,22 @@
       "cycleMode": "{{agent}}: switch the mode of the conversation",
       "goToRequest": "{{agent}}: Go to the question waiting for you ({{count}})",
       "goToRequestNone": "{{agent}}: Go to the question waiting for you — nothing is waiting"
+    },
+    "terminal": {
+      "togglePanel": "Toggle terminal",
+      "new": "New terminal",
+      "split": "Split terminal",
+      "find": "Find in terminal",
+      "previousCommand": "Go to previous command in terminal",
+      "nextCommand": "Go to next command in terminal",
+      "accessibleView": "Show terminal as text",
+      "clear": "Clear terminal",
+      "selectAll": "Select all in terminal",
+      "kill": "Kill terminal",
+      "toggleMaximized": "Maximize or restore the panel",
+      "sendToAgent": "Send terminal selection to {{agent}}",
+      "runSelection": "Run selection in terminal",
+      "showOutput": "Show output"
     }
   },
   "palette": {
@@ -1365,7 +1668,8 @@
       "appearance": "Appearance",
       "workspaces": "Workspaces",
       "editor": "Editor",
-      "search": "Search"
+      "search": "Search",
+      "terminal": "Terminal"
     },
     "sections": {
       "label": "Sections"
@@ -3474,6 +3778,13 @@
       "notRecorded": "Nothing chosen here reaches the audit log on its own — opening a file through Quick Open is the same as opening it any other way.",
       "openSideHeading": "Opening without closing",
       "openSide": "The right arrow opens the selected file without closing Quick Open, for a quick look at several in a row; Ctrl/Cmd+Enter opens it to the side and closes Quick Open."
+    }
+  },
+  "terminalOutput": {
+    "help": {
+      "what": "The Output tab shows the shell commands the agent ran in the sessions of this folder's panel, with the end of what each printed, in color. It is not your terminal: what you type in the Terminal tab never shows here.",
+      "states": "Without a session in this folder it says where output will come from; with sessions but no shell command yet it says so; a command running shows how long it has run; a finished one shows its output.",
+      "notRecorded": "Clearing only hides the commands from this tab; the sessions keep them. The whole output of a command is in the conversation, not here."
     }
   }
 }

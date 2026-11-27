@@ -127,6 +127,14 @@ configurada no logger, não deixada a critério de quem escreve o log:
   imagem de um prompt logam id, contagem, tamanho e `truncated`, nunca o conteúdo; e o frame de saída
   `transcript.appended` sai do log do gateway com o `payload` de cada evento substituído, ficando o
   `type` e a contagem ([22 · S-27, S-33, S-72](../../plans/22-live-history/scenarios.md))
+- **As teclas e a tela do terminal integrado** — `ws.inbound` de `terminal.input` e `ws.outbound` de
+  `terminal.output`/`terminal.attached` substituem o campo pelo seu tamanho em bytes
+  (`{ terminalId, bytes }`), nunca `data` nem `snapshot` — o mesmo vale para o frame que falha na
+  validação do schema de cada comando, porque a redação roda **antes** dessa validação, no decode
+  ([plano 12 · D-03, D-05](../../plans/12-integrated-terminal/decisions.md#d-03--o-que-a-trilha-grava),
+  S-33…S-35). O logger do web nunca recebe o conteúdo do terminal, e por isso o envio de log do
+  cliente para o backend também não — a feature não chama `logger.debug` com um campo `data`/
+  `snapshot`, do mesmo jeito que nenhuma outra feature loga o corpo de um prompt em `info` (S-36).
 
 Substitua por `"[REDACTED]"`. Payload grande é truncado em **8 KB** com
 `"truncated": true` — nunca omitido em silêncio.

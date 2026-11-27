@@ -32,6 +32,10 @@ export const nodeAllowlistFileSystem: AllowlistFileSystem = {
 export interface AllowlistChange {
   readonly added: readonly string[];
   readonly removed: readonly string[];
+  /** OIDC subjects the terminal opened to since the previous load (plan 12, D-08, B-11). */
+  readonly terminalUsersAdded: readonly string[];
+  /** OIDC subjects the terminal closed to — whoever held one is ended (B-11). */
+  readonly terminalUsersRemoved: readonly string[];
 }
 
 /**
@@ -54,6 +58,7 @@ export class ReloadableWorkspaceAllowlist
   private workspaces: readonly Workspace[];
   private allowlist: WorkspaceAllowlist;
   private marketplaces: readonly DeclaredMarketplace[];
+  private terminalUsers: ReadonlySet<string>;
 
   /**
    * @param file absolute path of the allowlist file
@@ -67,6 +72,7 @@ export class ReloadableWorkspaceAllowlist
     const loaded = this.read();
     this.workspaces = loaded.workspaces;
     this.marketplaces = loaded.marketplaces;
+    this.terminalUsers = loaded.terminalUsers;
     this.allowlist = new WorkspaceAllowlist(this.workspaces);
   }
 
@@ -113,6 +119,16 @@ export class ReloadableWorkspaceAllowlist
     return this.marketplaces.find((marketplace) => marketplace.name === name) ?? null;
   }
 
+  /** Whether the terminal is open to this OIDC subject (plan 12, D-08). */
+  allowsTerminal(userId: string): boolean {
+    return this.terminalUsers.has(userId);
+  }
+
+  /** Whether the terminal is open to anybody at all (plan 12, D-04). */
+  anyTerminalUsers(): boolean {
+    return this.terminalUsers.size > 0;
+  }
+
   /**
    * Re-reads the file.
    *
@@ -126,16 +142,20 @@ export class ReloadableWorkspaceAllowlist
    */
   reload(): AllowlistChange {
     const before = new Set(this.roots());
+    const terminalBefore = this.terminalUsers;
     const next = this.read();
     const after = new Set(next.workspaces.map((workspace) => workspace.root.value));
 
     this.workspaces = next.workspaces;
     this.marketplaces = next.marketplaces;
+    this.terminalUsers = next.terminalUsers;
     this.allowlist = new WorkspaceAllowlist(next.workspaces);
 
     return {
       added: [...after].filter((root) => !before.has(root)),
       removed: [...before].filter((root) => !after.has(root)),
+      terminalUsersAdded: [...next.terminalUsers].filter((user) => !terminalBefore.has(user)),
+      terminalUsersRemoved: [...terminalBefore].filter((user) => !next.terminalUsers.has(user)),
     };
   }
 

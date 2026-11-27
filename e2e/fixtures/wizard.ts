@@ -49,6 +49,16 @@ export async function pickRadioThenNext(
   await page.getByRole('button', { name: 'Next' }).click();
 }
 
+/**
+ * Today's date as the browser's date field reads it — the **local** day, never `toISOString()`'s UTC
+ * one. The two differ for three hours every evening in São Paulo, and in those hours the UTC date is
+ * tomorrow: its end lies past every F4 stack's one-day validity ceiling, and the rule is refused.
+ */
+export function todayDateInput(now: Date = new Date()): string {
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 /** Step 5 — the free-date field, never a fixed shortcut: every F4 stack's own validity ceiling is
  * shorter than the shortest one the screen offers (see each spec's own `todayDateInput`). */
 export async function pickValidityToday(page: Page, dateInput: string): Promise<void> {

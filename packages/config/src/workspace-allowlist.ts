@@ -49,6 +49,21 @@ export const workspaceMarketplaceSchema = z
   })
   .strict();
 
+/**
+ * Who may open the integrated terminal (plan 12, D-08). Absent, or `users: []`, is "disabled for
+ * everyone" — the one section of this file where an empty list is not a typo, because it is the
+ * default every installation starts from: a shell outside `canUseTool`, the allowlist and the
+ * per-command trail is an exception the owner of the machine opts into, never a feature a root's
+ * mere presence turns on. `.strict()` so a renamed or misspelled key fails the boot instead of being
+ * silently ignored, the one way this section could look enabled while doing nothing.
+ */
+export const workspaceTerminalSchema = z
+  .object({
+    /** OIDC subjects the terminal is open to. Unlike a root's `users`, empty is valid. */
+    users: z.array(z.string().min(1)),
+  })
+  .strict();
+
 export const workspaceAllowlistSchema = z.object({
   roots: z.array(workspaceRootSchema).min(1),
   /**
@@ -58,6 +73,7 @@ export const workspaceAllowlistSchema = z.object({
    * same as a malformed root.
    */
   marketplaces: z.array(workspaceMarketplaceSchema).optional(),
+  terminal: workspaceTerminalSchema.optional(),
 });
 
 /** The file, as it is written. */
@@ -68,3 +84,6 @@ export type RawWorkspaceRoot = z.infer<typeof workspaceRootSchema>;
 
 /** One declared marketplace, as it is written. */
 export type RawWorkspaceMarketplace = z.infer<typeof workspaceMarketplaceSchema>;
+
+/** The `terminal` section, as it is written. */
+export type RawWorkspaceTerminal = z.infer<typeof workspaceTerminalSchema>;

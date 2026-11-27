@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { OWNER_VALUE, PROCESS_MARKER } from '@shared/process/process-marker';
+import {
+  TERMINAL_MARKER,
+  TERMINAL_MARKER_SET,
+  TERMINAL_OWNER_VALUE,
+} from '@shared/process/terminal-environment';
 import { ORPHAN_GRACE_MS, OrphanSweep, orphansIn } from '@infra/lifecycle/orphan-sweep';
 import type { ProcessEntry, ProcessTable } from '@infra/lifecycle/process-table';
 import { RecordingLogger } from '../../../support/fakes/recording-logger';
@@ -53,6 +58,36 @@ describe('orphansIn — B-03', () => {
 
   it.each(['', 'nope', '0', '-3', '1.5'])('leaves a mark whose parent is %j', (parent) => {
     expect(orphansIn([ours(15, parent)], SELF, alive)).toEqual([]);
+  });
+
+  describe('a second mark, asked with its own set — plan 12, B-11', () => {
+    const aTerminalShell = (pid: number, parent: number): ProcessEntry =>
+      aProcess(pid, {
+        [TERMINAL_MARKER.owner]: TERMINAL_OWNER_VALUE,
+        [TERMINAL_MARKER.parentPid]: String(parent),
+      });
+
+    it('finds a terminal shell whose backend is dead — S-95', () => {
+      expect(
+        orphansIn([aTerminalShell(20, DEAD_BACKEND)], SELF, alive, TERMINAL_MARKER_SET).map(
+          ({ pid }) => pid,
+        ),
+      ).toEqual([20]);
+    });
+
+    it("leaves the user's own terminal on the machine — no mark at all — S-96", () => {
+      expect(
+        orphansIn([aProcess(21, { PATH: '/usr/bin' })], SELF, alive, TERMINAL_MARKER_SET),
+      ).toEqual([]);
+    });
+
+    it('never confuses the two marks — an agent orphan is not found asking for the terminal set', () => {
+      expect(orphansIn([ours(22, DEAD_BACKEND)], SELF, alive, TERMINAL_MARKER_SET)).toEqual([]);
+    });
+
+    it('never confuses the two marks the other way — a terminal orphan is not an agent one', () => {
+      expect(orphansIn([aTerminalShell(23, DEAD_BACKEND)], SELF, alive)).toEqual([]);
+    });
   });
 });
 
@@ -120,6 +155,20 @@ describe('OrphanSweep — B-03', () => {
     },
     ORPHAN_GRACE_MS * 3,
   );
+
+  it('ends a terminal shell orphan alongside an agent one, in the same pass — plan 12, S-95', async () => {
+    const terminalShell: ProcessEntry = {
+      pid: 30,
+      environment: new Map([
+        [TERMINAL_MARKER.owner, TERMINAL_OWNER_VALUE],
+        [TERMINAL_MARKER.parentPid, String(DEAD_BACKEND)],
+      ]),
+    };
+    const table = new FakeTable([ours(10, DEAD_BACKEND), terminalShell], [10, 30]);
+
+    expect(await sweep(table).sweep()).toBe(2);
+    expect(table.signals.map(({ pid }) => pid).sort()).toEqual([10, 30]);
+  });
 
   it('says quietly that there was nothing to end', async () => {
     expect(await sweep(new FakeTable([])).sweep()).toBe(0);

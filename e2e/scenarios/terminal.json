@@ -1,0 +1,14 @@
+{
+  "id": "12·S-164",
+  "title": "the integrated terminal through the user's door: open, type, resize, reload, two folders, split, find, link, close, refusals and the trail",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "outsider": { "username": "approver", "password": "approver" },
+    "stepUpWindowMs": 60000,
+    "graceMs": 10000,
+    "disabledTitle": "The terminal is off for you",
+    "stepUpTitle": "Sign in again to open a terminal",
+    "themes": ["light", "dark"],
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+  }
+}

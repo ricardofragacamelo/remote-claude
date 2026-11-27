@@ -1,7 +1,7 @@
 import { isAbsolute } from 'node:path';
 
 import { ConfigurationError, workspaceAllowlistSchema } from '@remote-claude/config';
-import type { RawWorkspaceMarketplace } from '@remote-claude/config';
+import type { RawWorkspaceMarketplace, RawWorkspaceRoot } from '@remote-claude/config';
 import { Workspace, WorkspacePath } from '@domain/workspace';
 
 /*
@@ -36,10 +36,12 @@ export type AllowlistParser = (text: string) => unknown;
 /** A plugin marketplace the file declares (plan 13, B-47) — the schema's own shape, unchanged. */
 export type DeclaredMarketplace = RawWorkspaceMarketplace;
 
-/** What a parse of the file produces: the roots, and the marketplaces it may declare. */
+/** What a parse of the file produces: the roots, the marketplaces, and who may open a terminal. */
 export interface LoadedAllowlist {
   readonly workspaces: readonly Workspace[];
   readonly marketplaces: readonly DeclaredMarketplace[];
+  /** OIDC subjects the terminal is open to (plan 12, D-08). Empty is "nobody". */
+  readonly terminalUsers: ReadonlySet<string>;
 }
 
 /**
@@ -50,7 +52,11 @@ export interface LoadedAllowlist {
  * with an allowlist it could not fully validate is worse than a backend that is down — down is
  * visible, and a root that silently vanished is not. The same discipline covers `marketplaces`: an
  * absent section is the feature switched off, never an error; a present, malformed one fails the
- * boot exactly like a malformed root — collected into the same list of problems, reported once.
+ * boot exactly like a malformed root — collected into the same list of problems, reported once. The
+ * `terminal` section follows the same rule, with one difference: `users: []` is a **valid**, fully
+ * disabled state, not the empty-is-off shorthand `marketplaces` uses — a root's `users` may never be
+ * empty, but the terminal's default, for every installation that never edits this section, is
+ * exactly that (plan 12, D-08).
  *
  * @param file absolute path of the allowlist file
  * @param fs how the file and the roots are read
@@ -71,10 +77,40 @@ export function loadWorkspaceAllowlist(
     );
   }
 
+  const roots = resolveRoots(file, fs, parsed.data.roots);
+  const marketplaceProblems = duplicateMarketplaceProblems(file, parsed.data.marketplaces ?? []);
+  const problems = [...roots.problems, ...marketplaceProblems];
+
+  if (problems.length > 0) {
+    throw new ConfigurationError(problems);
+  }
+
+  return {
+    workspaces: roots.workspaces,
+    marketplaces: parsed.data.marketplaces ?? [],
+    terminalUsers: new Set(parsed.data.terminal?.users ?? []),
+  };
+}
+
+/** What resolving every declared root produced: the usable ones, and every problem found. */
+interface ResolvedRoots {
+  readonly workspaces: Workspace[];
+  readonly problems: string[];
+}
+
+/**
+ * Resolves every declared root against the filesystem — absolute, existing, and turned into the
+ * **resolved** path a symlinked root would otherwise never contain anything under.
+ */
+function resolveRoots(
+  file: string,
+  fs: AllowlistFileSystem,
+  roots: readonly RawWorkspaceRoot[],
+): ResolvedRoots {
   const problems: string[] = [];
   const workspaces: Workspace[] = [];
 
-  for (const [index, root] of parsed.data.roots.entries()) {
+  for (const [index, root] of roots.entries()) {
     const where = `${file}: roots[${String(index)}]`;
 
     // Checked on the raw value: `WorkspacePath.create` would refuse it too, but here the message
@@ -102,22 +138,28 @@ export function loadWorkspaceAllowlist(
     );
   }
 
-  const seenMarketplaceNames = new Set<string>();
-  for (const [index, marketplace] of (parsed.data.marketplaces ?? []).entries()) {
-    const where = `${file}: marketplaces[${String(index)}]`;
+  return { workspaces, problems };
+}
 
-    if (seenMarketplaceNames.has(marketplace.name)) {
-      problems.push(`${where}.name: "${marketplace.name}" is declared more than once`);
+/** Every marketplace name declared more than once, each as one problem naming its entry. */
+function duplicateMarketplaceProblems(
+  file: string,
+  marketplaces: readonly RawWorkspaceMarketplace[],
+): string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+
+  for (const [index, marketplace] of marketplaces.entries()) {
+    if (seen.has(marketplace.name)) {
+      problems.push(
+        `${file}: marketplaces[${String(index)}].name: "${marketplace.name}" is declared more than once`,
+      );
       continue;
     }
-    seenMarketplaceNames.add(marketplace.name);
+    seen.add(marketplace.name);
   }
 
-  if (problems.length > 0) {
-    throw new ConfigurationError(problems);
-  }
-
-  return { workspaces, marketplaces: parsed.data.marketplaces ?? [] };
+  return problems;
 }
 
 /** The parsed file, or a `ConfigurationError` saying which of the two steps failed. */

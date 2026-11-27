@@ -73,6 +73,21 @@ export interface WsCommandContext {
    */
   readonly installId: string | null;
 
+  /** The socket's peer address, from the TCP connection itself — never a forwarded header. */
+  readonly remoteAddress: string | null;
+
+  /**
+   * The token's `azp` claim, `null` when it carries none — what "only from the web" (plan 12,
+   * D-09) reads.
+   */
+  readonly clientId: string | null;
+
+  /**
+   * The token's `auth_time` claim, turned into a date, `null` when it carries none — what step-up
+   * (plan 12, D-02) reads. Renewed on `connection.reauthenticate`, same as the connection itself.
+   */
+  readonly authTime: Date | null;
+
   readonly locale: string;
 
   /**

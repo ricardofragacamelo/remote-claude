@@ -9,6 +9,8 @@ export const FRAME_TYPES = [
   'command.accepted',
   'connection.ready',
   'session.attached',
+  'terminal.attached',
+  'terminal.opened',
   'transcript.following',
   'workspace.watching',
   'connection.authenticate',
@@ -31,6 +33,12 @@ export const FRAME_TYPES = [
   'session.setPermissionMode',
   'session.start',
   'session.toggleMcpServer',
+  'terminal.attach',
+  'terminal.close',
+  'terminal.detach',
+  'terminal.input',
+  'terminal.open',
+  'terminal.resize',
   'transcript.follow',
   'transcript.unfollow',
   'workspace.unwatch',
@@ -53,6 +61,10 @@ export const FRAME_TYPES = [
   'session.started',
   'session.statusChanged',
   'session.tasksChanged',
+  'terminal.detached',
+  'terminal.exited',
+  'terminal.output',
+  'terminal.titleChanged',
   'tool.completed',
   'tool.progress',
   'tool.started',
@@ -689,6 +701,32 @@ export interface SessionAttachedPayload {
   readonly resumedFrom?: ConversationRef;
 }
 
+/** Answer to `terminal.attach`: the serialized scrollback — screen, cursor and mode — and the `seq` the live `terminal.output` stream continues from. There is no replay buffer here, unlike a session: the headless terminal **is** the state, not a log of it. */
+export interface TerminalAttachedPayload {
+  readonly terminalId: string;
+  readonly cols: number;
+  readonly rows: number;
+  /** The serialized screen (`@xterm/addon-serialize`) to render before any live output arrives. Never logged. */
+  readonly snapshot: string;
+  /** The `terminal.output` stream of this `terminalId` continues from here — not the attach count, the output stream's own counter. */
+  readonly seq: number;
+}
+
+/** Answer to `terminal.open`: the shell exists, and its output arrives from now on as `terminal.output` with this `terminalId`. */
+export interface TerminalOpenedPayload {
+  readonly terminalId: string;
+  /** Real path of the folder the shell was born in. */
+  readonly folder: string;
+  /** The shell profile that was used — the caller's default when none was named, or the account's own shell when the default vanished from disk. */
+  readonly profile: string;
+  /** Absolute path of the shell executable. */
+  readonly shell: string;
+  readonly cols: number;
+  readonly rows: number;
+  /** ISO 8601 instant in UTC. */
+  readonly startedAt: string;
+}
+
 /** Answer to `transcript.follow`: the subscription exists, and what the conversation gains will arrive as `transcript.appended` with this `followId`. Nothing of the subscription arrives before this ack. */
 export interface TranscriptFollowingPayload {
   /** The subscription. Its events carry it, and `seq` is monotonic per `followId`, from 1. */
@@ -909,6 +947,48 @@ export interface SessionToggleMcpServerPayload {
   /** The server's name, as `session.mcpStatusChanged` gave it. */
   readonly name: string;
   readonly enabled: boolean;
+}
+
+/** Reattaches to a terminal already running — a reload within the detach grace period, or a second window taking it over. Requires the same recent credential opening does (plan 12, D-02). Only one connection watches a terminal at a time: reattaching from another sends that one `terminal.detached` and its `terminal.input` is refused with `TERMINAL_LOCKED` from then on. Answered with `terminal.attached`, carrying the scrollback. */
+export interface TerminalAttachPayload {
+  /** The terminal to reattach to. */
+  readonly terminalId: string;
+}
+
+/** Ends a terminal the caller owns — `SIGHUP` to its process group, `SIGKILL` after a deadline; what the user detached on their own (`nohup`, `setsid`) survives, like any terminal. Idempotent: closing one already gone is still `command.accepted`, with no second line in the trail. Answered with `command.accepted`. */
+export interface TerminalClosePayload {
+  readonly terminalId: string;
+}
+
+/** This connection stops watching a terminal the caller owns, without ending it — what closing a folder tab sends for its terminals while the page stays open. The terminal is then watched by nobody, and the detach grace (`RC_TERMINAL_DETACH_GRACE_MS`) ends it with `viewerGone` unless some connection reattaches first, the same as when the whole connection goes. Idempotent, and never takes a terminal from another window: detaching one this connection does not watch changes nothing. Somebody else's or an unknown id is `TERMINAL_NOT_FOUND`. Answered with `command.accepted`. */
+export interface TerminalDetachPayload {
+  readonly terminalId: string;
+}
+
+/** Keystrokes (or pasted text) for a terminal, as UTF-8 text — never logged, never kept past the shell that reads it (plan 12, D-05, D-03). `TERMINAL_LOCKED` from a connection a reattach elsewhere displaced; `TERMINAL_NOT_FOUND` for an id that is not this caller's or no longer exists. */
+export interface TerminalInputPayload {
+  readonly terminalId: string;
+  /** UTF-8 text. A split multi-byte character is never sent across two frames — the client buffers until it has whole characters. */
+  readonly data: string;
+}
+
+/** Opens a shell in the open folder — outside `canUseTool`, the allowlist and the per-command trail (ADR-017, plan 12). Refused with `TERMINAL_DISABLED` when the terminal is off for this user, `FORBIDDEN` (`terminal.error.webOnly`) from the app, `STEP_UP_REQUIRED` without a recent credential, `TERMINAL_LIMIT_REACHED` past a ceiling, and the refusals of the folder itself. Answered with `terminal.opened`. */
+export interface TerminalOpenPayload {
+  /** Absolute path of the open folder the shell is born in — the allowlist decides only this, nothing the shell does afterwards. */
+  readonly folder: string;
+  /** Ceiling of 500 enforced by the terminal's own policy (plan 12, D-06) — the generator's subset has no `maximum` keyword. */
+  readonly cols: number;
+  /** Ceiling of 200, for the same reason as `cols`. */
+  readonly rows: number;
+  /** Name of a detected or custom shell profile. Absent uses the caller's default; one that does not exist is `INVALID_INPUT` (`terminal.error.unknownProfile`). */
+  readonly profile?: string;
+}
+
+/** Changes the size of the PTY, following the panel's own resize. Resizing to the size it already is never sends `SIGWINCH` again. Answered with `command.accepted`. */
+export interface TerminalResizePayload {
+  readonly terminalId: string;
+  readonly cols: number;
+  readonly rows: number;
 }
 
 /** Starts following a conversation of the history that this backend does not run — begun in the editor or the terminal, and maybe still being written there. Answered with `transcript.following`, which names the subscription; what the transcript gains then arrives as `transcript.appended`, with a `seq` of its own that starts at 1. The first `transcript.appended` carries **everything** after `afterMessageId`, even what was written between the page the client read and this command, so there is no hole between the two. There is **no replay**: after a reconnect the client follows again with the last `lastMessageId` it has. Refused with `INVALID_INPUT` (every invalid field in `details[]`), `NOT_FOUND` for a conversation that does not exist **or** that the caller does not read — the same answer on purpose —, `TRANSCRIPT_FOLLOW_LIVE_HERE` for a conversation a live session of the caller holds (`session.attach` shows it), and `TRANSCRIPT_FOLLOW_LIMIT` past the ceiling of the connection or of the server. */
@@ -1289,6 +1369,38 @@ export interface SessionTasksChangedPayload {
   readonly tasks: readonly SessionTasksChangedPayloadTasksItem[];
   /** When the call that changed the list was written, ISO 8601 — on the history only, like the `at` of the `tool.completed` it follows. Absent live, where the frame's `ts` is the clock. */
   readonly at?: string;
+}
+
+/** This connection no longer watches the terminal — a reattach from elsewhere took it. The client says "opened in another window" and offers to bring it back here; its own `terminal.input` is refused with `TERMINAL_LOCKED` from this point on. */
+export interface TerminalDetachedPayload {
+  readonly terminalId: string;
+  readonly reason: 'attachedElsewhere';
+}
+
+/** The shell is gone — the process exited, it was closed, or one of the guards that keep a terminal from outliving its owner ended it. `terminalId` stops existing for `GET /terminals` and for `terminal.attach` from here on. */
+export interface TerminalExitedPayload {
+  readonly terminalId: string;
+  /** The process's own exit code — `null` when a signal ended it instead. */
+  readonly code: number | null;
+  /** The signal that ended the process, when one did. Absent for a plain exit. */
+  readonly signal?: string;
+  /** `processExited` — the program ended on its own; `closedByUser` — `terminal.close`; `idleTimeout` — no human input for the configured TTL; `viewerGone` — no connection attached through the detach grace period; `disabled` — an allowlist reload removed this user; `shutdown` — the backend is stopping. */
+  readonly reason: 'processExited' | 'closedByUser' | 'idleTimeout' | 'viewerGone' | 'disabled' | 'shutdown';
+}
+
+/** Bytes the shell produced, decoded as UTF-8 text and coalesced over a short window — never logged beyond a byte count (plan 12, D-05). `seq` is monotonic per `terminalId`, a stream of its own, never a session's. */
+export interface TerminalOutputPayload {
+  readonly terminalId: string;
+  readonly data: string;
+}
+
+/** The foreground program changed, as `node-pty` reports it — what names the tab until the person renames it, and what the close confirmation names when a program is still running. */
+export interface TerminalTitleChangedPayload {
+  readonly terminalId: string;
+  /** What the shell or program set as its own title. */
+  readonly title: string;
+  /** Name of the foreground process, for the close confirmation. */
+  readonly process: string;
 }
 
 /** On an `AskUserQuestion` of the **history** (`transcript.appended`, the follower): the questions, normalised, and how they ended — joined by `toolUseId` with what the backend recorded. Live, a screen already has the `permission.requested` and `permission.resolved`, and this is absent. */
@@ -2377,6 +2489,55 @@ export interface SubagentPagePayload {
   readonly nextCursor: string | null;
 }
 
+export interface TerminalListPayloadTerminalsItem {
+  readonly terminalId: string;
+  readonly folder: string;
+  readonly profile: string;
+  readonly shell: string;
+  readonly cols: number;
+  readonly rows: number;
+  /** ISO 8601 instant in UTC. */
+  readonly startedAt: string;
+}
+
+export interface TerminalListPayloadStepUp {
+  /** ISO 8601 instant until which this request's own token still counts as recently authenticated — `null` when the token carries no `auth_time` at all, which never satisfies step-up (D-02). */
+  readonly satisfiedUntil: string | null;
+}
+
+export interface TerminalListPayloadLimits {
+  readonly maxPerUser: number;
+  readonly maxConcurrent: number;
+}
+
+/** `GET /terminals?folder=`: the caller's own live terminals in that folder, whether the terminal is on for them, the step-up window of this request's own token, and the installation's ceilings — what the panel asks before trying `terminal.attach`, or before showing a reauthentication prompt (plan 12, D-01, D-02, D-06). */
+export interface TerminalListPayload {
+  readonly terminals: readonly TerminalListPayloadTerminalsItem[];
+  /** Whether the terminal is on for this user at all (D-01, the allowlist's `terminal:` section). */
+  readonly enabled: boolean;
+  readonly stepUp: TerminalListPayloadStepUp;
+  readonly limits: TerminalListPayloadLimits;
+}
+
+export interface TerminalProfilesPayloadProfilesItem {
+  readonly name: string;
+  /** Absolute path of the shell executable. */
+  readonly path: string;
+  readonly args: readonly string[];
+  /** `account` is the OS account's own shell; `detected` comes from `/etc/shells`; `custom` is the caller's own, the only kind a `PUT` writes. */
+  readonly source: 'account' | 'detected' | 'custom';
+}
+
+/** `GET /terminals/profiles` and `PUT /terminals/profiles`: the caller's shell profiles — the account's own shell, the ones detected from `/etc/shells`, and the caller's custom ones — with the default `terminal.open` uses when it names none, and whether shell integration is injected at spawn (plan 12, B-14, B-15, D-12, D-13). The `PUT` body is `{ custom: [{ name, path, args }], defaultProfile, shellIntegration }`; a custom profile whose path is not absolute, does not exist or is not executable, a name that repeats, or a default that names no profile is `INVALID_INPUT` (`terminal.error.profileInvalid`), each offending field in `details[]`. No environment variables per profile: they would be the way back for what the terminal's environment filter takes out. */
+export interface TerminalProfilesPayload {
+  /** Every profile the caller can open, in this order: the account's shell, the detected ones, then the custom ones. Names are unique across the list. */
+  readonly profiles: readonly TerminalProfilesPayloadProfilesItem[];
+  /** Name of the profile `terminal.open` uses without `profile` — `null` means the account's shell. A default that vanished from disk falls back to the account's shell at open, and `terminal.opened` says which profile it was. */
+  readonly defaultProfile: string | null;
+  /** Whether bash, zsh and fish are born with the OSC 633 command marks (D-12). Cooperative: the marks serve the screen only, never the trail. */
+  readonly shellIntegration: boolean;
+}
+
 /** What is known of the file before the call. */
 export interface ToolDiffPayloadBefore {
   readonly state: 'content' | 'absent' | 'unavailable' | 'notRestorable';
@@ -2698,6 +2859,18 @@ export const SESSION_START_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link SessionToggleMcpServerPayload}. */
 export const SESSION_TOGGLE_MCP_SERVER_PAYLOAD_LIMITS = {
   name: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link TerminalOpenPayload}. */
+export const TERMINAL_OPEN_PAYLOAD_LIMITS = {
+  cols: { minimum: 2 },
+  rows: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link TerminalResizePayload}. */
+export const TERMINAL_RESIZE_PAYLOAD_LIMITS = {
+  cols: { minimum: 2 },
+  rows: { minimum: 1 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link PermissionRequestedPayload}. */
@@ -3023,6 +3196,21 @@ export const SEARCH_REPLACE_PREVIEW_FRAME_PAYLOAD_LIMITS = {
 export const SEARCH_TEXT_FRAME_PAYLOAD_LIMITS = {
   matches: { maxItems: 20000 },
   contextLines: { maxItems: 4096 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link TerminalListPayload}. */
+export const TERMINAL_LIST_PAYLOAD_LIMITS = {
+  terminals: { maxItems: 256 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link TerminalProfilesPayloadProfilesItem}. */
+export const TERMINAL_PROFILES_PAYLOAD_PROFILES_ITEM_LIMITS = {
+  args: { maxItems: 32 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link TerminalProfilesPayload}. */
+export const TERMINAL_PROFILES_PAYLOAD_LIMITS = {
+  profiles: { maxItems: 64 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link ToolDiffPayloadAfter}. */
@@ -4047,6 +4235,46 @@ export function isSessionAttachedPayload(value: unknown): value is SessionAttach
 }
 
 /**
+ * Whether `value` carries every required field of {@link TerminalAttachedPayload}. Unknown fields are accepted.
+ */
+export function isTerminalAttachedPayload(value: unknown): value is TerminalAttachedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['cols'] === 'number',
+    typeof record['rows'] === 'number',
+    typeof record['snapshot'] === 'string',
+    typeof record['seq'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalOpenedPayload}. Unknown fields are accepted.
+ */
+export function isTerminalOpenedPayload(value: unknown): value is TerminalOpenedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['folder'] === 'string',
+    typeof record['profile'] === 'string',
+    typeof record['shell'] === 'string',
+    typeof record['cols'] === 'number',
+    typeof record['rows'] === 'number',
+    typeof record['startedAt'] === 'string',
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link TranscriptFollowingPayload}. Unknown fields are accepted.
  */
 export function isTranscriptFollowingPayload(value: unknown): value is TranscriptFollowingPayload {
@@ -4486,6 +4714,105 @@ export function isSessionToggleMcpServerPayload(value: unknown): value is Sessio
     typeof record['name'] === 'string',
     typeof record['enabled'] === 'boolean',
     withinMaxLength(record['name'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalAttachPayload}. Unknown fields are accepted.
+ */
+export function isTerminalAttachPayload(value: unknown): value is TerminalAttachPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalClosePayload}. Unknown fields are accepted.
+ */
+export function isTerminalClosePayload(value: unknown): value is TerminalClosePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalDetachPayload}. Unknown fields are accepted.
+ */
+export function isTerminalDetachPayload(value: unknown): value is TerminalDetachPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalInputPayload}. Unknown fields are accepted.
+ */
+export function isTerminalInputPayload(value: unknown): value is TerminalInputPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['data'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalOpenPayload}. Unknown fields are accepted.
+ */
+export function isTerminalOpenPayload(value: unknown): value is TerminalOpenPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['folder'] === 'string',
+    typeof record['cols'] === 'number',
+    typeof record['rows'] === 'number',
+    atLeast(record['cols'], 2),
+    atLeast(record['rows'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalResizePayload}. Unknown fields are accepted.
+ */
+export function isTerminalResizePayload(value: unknown): value is TerminalResizePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['cols'] === 'number',
+    typeof record['rows'] === 'number',
+    atLeast(record['cols'], 2),
+    atLeast(record['rows'], 1),
   ].every(Boolean);
 }
 
@@ -5070,6 +5397,72 @@ export function isSessionTasksChangedPayload(value: unknown): value is SessionTa
   return [
     Array.isArray(record['tasks']),
     withinMaxItems(record['tasks'], 500),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalDetachedPayload}. Unknown fields are accepted.
+ */
+export function isTerminalDetachedPayload(value: unknown): value is TerminalDetachedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['reason'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalExitedPayload}. Unknown fields are accepted.
+ */
+export function isTerminalExitedPayload(value: unknown): value is TerminalExitedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    nullOr(record['code'], typeof record['code'] === 'number'),
+    typeof record['reason'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalOutputPayload}. Unknown fields are accepted.
+ */
+export function isTerminalOutputPayload(value: unknown): value is TerminalOutputPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['data'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalTitleChangedPayload}. Unknown fields are accepted.
+ */
+export function isTerminalTitleChangedPayload(value: unknown): value is TerminalTitleChangedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['title'] === 'string',
+    typeof record['process'] === 'string',
   ].every(Boolean);
 }
 
@@ -7233,6 +7626,114 @@ export function isSubagentPagePayload(value: unknown): value is SubagentPagePayl
 }
 
 /**
+ * Whether `value` carries every required field of {@link TerminalListPayloadTerminalsItem}. Unknown fields are accepted.
+ */
+export function isTerminalListPayloadTerminalsItem(value: unknown): value is TerminalListPayloadTerminalsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['terminalId'] === 'string',
+    typeof record['folder'] === 'string',
+    typeof record['profile'] === 'string',
+    typeof record['shell'] === 'string',
+    typeof record['cols'] === 'number',
+    typeof record['rows'] === 'number',
+    typeof record['startedAt'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalListPayloadStepUp}. Unknown fields are accepted.
+ */
+export function isTerminalListPayloadStepUp(value: unknown): value is TerminalListPayloadStepUp {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['satisfiedUntil'], typeof record['satisfiedUntil'] === 'string'),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalListPayloadLimits}. Unknown fields are accepted.
+ */
+export function isTerminalListPayloadLimits(value: unknown): value is TerminalListPayloadLimits {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['maxPerUser'] === 'number',
+    typeof record['maxConcurrent'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalListPayload}. Unknown fields are accepted.
+ */
+export function isTerminalListPayload(value: unknown): value is TerminalListPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['terminals']),
+    typeof record['enabled'] === 'boolean',
+    isTerminalListPayloadStepUp(record['stepUp']),
+    isTerminalListPayloadLimits(record['limits']),
+    withinMaxItems(record['terminals'], 256),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalProfilesPayloadProfilesItem}. Unknown fields are accepted.
+ */
+export function isTerminalProfilesPayloadProfilesItem(value: unknown): value is TerminalProfilesPayloadProfilesItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['name'] === 'string',
+    typeof record['path'] === 'string',
+    Array.isArray(record['args']),
+    typeof record['source'] === 'string',
+    withinMaxItems(record['args'], 32),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link TerminalProfilesPayload}. Unknown fields are accepted.
+ */
+export function isTerminalProfilesPayload(value: unknown): value is TerminalProfilesPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['profiles']),
+    nullOr(record['defaultProfile'], typeof record['defaultProfile'] === 'string'),
+    typeof record['shellIntegration'] === 'boolean',
+    withinMaxItems(record['profiles'], 64),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link ToolDiffPayloadBefore}. Unknown fields are accepted.
  */
 export function isToolDiffPayloadBefore(value: unknown): value is ToolDiffPayloadBefore {
@@ -7653,6 +8154,46 @@ export function isSessionAttachedFrame(value: unknown): value is SessionAttached
     value.kind === 'ack' &&
     value.type === 'session.attached' &&
     isSessionAttachedPayload(value.payload)
+  );
+}
+
+/** Answer to `terminal.attach`: the serialized scrollback — screen, cursor and mode — and the `seq` the live `terminal.output` stream continues from. There is no replay buffer here, unlike a session: the headless terminal **is** the state, not a log of it. */
+export interface TerminalAttachedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'ack';
+  readonly type: 'terminal.attached';
+  readonly payload: TerminalAttachedPayload;
+}
+
+/** Whether `value` is a {@link TerminalAttachedFrame}. */
+export function isTerminalAttachedFrame(value: unknown): value is TerminalAttachedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'ack' &&
+    value.type === 'terminal.attached' &&
+    isTerminalAttachedPayload(value.payload)
+  );
+}
+
+/** Answer to `terminal.open`: the shell exists, and its output arrives from now on as `terminal.output` with this `terminalId`. */
+export interface TerminalOpenedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'ack';
+  readonly type: 'terminal.opened';
+  readonly payload: TerminalOpenedPayload;
+}
+
+/** Whether `value` is a {@link TerminalOpenedFrame}. */
+export function isTerminalOpenedFrame(value: unknown): value is TerminalOpenedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'ack' &&
+    value.type === 'terminal.opened' &&
+    isTerminalOpenedPayload(value.payload)
   );
 }
 
@@ -8096,6 +8637,126 @@ export function isSessionToggleMcpServerFrame(value: unknown): value is SessionT
   );
 }
 
+/** Reattaches to a terminal already running — a reload within the detach grace period, or a second window taking it over. Requires the same recent credential opening does (plan 12, D-02). Only one connection watches a terminal at a time: reattaching from another sends that one `terminal.detached` and its `terminal.input` is refused with `TERMINAL_LOCKED` from then on. Answered with `terminal.attached`, carrying the scrollback. */
+export interface TerminalAttachFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'terminal.attach';
+  readonly payload: TerminalAttachPayload;
+}
+
+/** Whether `value` is a {@link TerminalAttachFrame}. */
+export function isTerminalAttachFrame(value: unknown): value is TerminalAttachFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'terminal.attach' &&
+    isTerminalAttachPayload(value.payload)
+  );
+}
+
+/** Ends a terminal the caller owns — `SIGHUP` to its process group, `SIGKILL` after a deadline; what the user detached on their own (`nohup`, `setsid`) survives, like any terminal. Idempotent: closing one already gone is still `command.accepted`, with no second line in the trail. Answered with `command.accepted`. */
+export interface TerminalCloseFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'terminal.close';
+  readonly payload: TerminalClosePayload;
+}
+
+/** Whether `value` is a {@link TerminalCloseFrame}. */
+export function isTerminalCloseFrame(value: unknown): value is TerminalCloseFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'terminal.close' &&
+    isTerminalClosePayload(value.payload)
+  );
+}
+
+/** This connection stops watching a terminal the caller owns, without ending it — what closing a folder tab sends for its terminals while the page stays open. The terminal is then watched by nobody, and the detach grace (`RC_TERMINAL_DETACH_GRACE_MS`) ends it with `viewerGone` unless some connection reattaches first, the same as when the whole connection goes. Idempotent, and never takes a terminal from another window: detaching one this connection does not watch changes nothing. Somebody else's or an unknown id is `TERMINAL_NOT_FOUND`. Answered with `command.accepted`. */
+export interface TerminalDetachFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'terminal.detach';
+  readonly payload: TerminalDetachPayload;
+}
+
+/** Whether `value` is a {@link TerminalDetachFrame}. */
+export function isTerminalDetachFrame(value: unknown): value is TerminalDetachFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'terminal.detach' &&
+    isTerminalDetachPayload(value.payload)
+  );
+}
+
+/** Keystrokes (or pasted text) for a terminal, as UTF-8 text — never logged, never kept past the shell that reads it (plan 12, D-05, D-03). `TERMINAL_LOCKED` from a connection a reattach elsewhere displaced; `TERMINAL_NOT_FOUND` for an id that is not this caller's or no longer exists. */
+export interface TerminalInputFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'terminal.input';
+  readonly payload: TerminalInputPayload;
+}
+
+/** Whether `value` is a {@link TerminalInputFrame}. */
+export function isTerminalInputFrame(value: unknown): value is TerminalInputFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'terminal.input' &&
+    isTerminalInputPayload(value.payload)
+  );
+}
+
+/** Opens a shell in the open folder — outside `canUseTool`, the allowlist and the per-command trail (ADR-017, plan 12). Refused with `TERMINAL_DISABLED` when the terminal is off for this user, `FORBIDDEN` (`terminal.error.webOnly`) from the app, `STEP_UP_REQUIRED` without a recent credential, `TERMINAL_LIMIT_REACHED` past a ceiling, and the refusals of the folder itself. Answered with `terminal.opened`. */
+export interface TerminalOpenFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'terminal.open';
+  readonly payload: TerminalOpenPayload;
+}
+
+/** Whether `value` is a {@link TerminalOpenFrame}. */
+export function isTerminalOpenFrame(value: unknown): value is TerminalOpenFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'terminal.open' &&
+    isTerminalOpenPayload(value.payload)
+  );
+}
+
+/** Changes the size of the PTY, following the panel's own resize. Resizing to the size it already is never sends `SIGWINCH` again. Answered with `command.accepted`. */
+export interface TerminalResizeFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'terminal.resize';
+  readonly payload: TerminalResizePayload;
+}
+
+/** Whether `value` is a {@link TerminalResizeFrame}. */
+export function isTerminalResizeFrame(value: unknown): value is TerminalResizeFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'terminal.resize' &&
+    isTerminalResizePayload(value.payload)
+  );
+}
+
 /** Starts following a conversation of the history that this backend does not run — begun in the editor or the terminal, and maybe still being written there. Answered with `transcript.following`, which names the subscription; what the transcript gains then arrives as `transcript.appended`, with a `seq` of its own that starts at 1. The first `transcript.appended` carries **everything** after `afterMessageId`, even what was written between the page the client read and this command, so there is no hole between the two. There is **no replay**: after a reconnect the client follows again with the last `lastMessageId` it has. Refused with `INVALID_INPUT` (every invalid field in `details[]`), `NOT_FOUND` for a conversation that does not exist **or** that the caller does not read — the same answer on purpose —, `TRANSCRIPT_FOLLOW_LIVE_HERE` for a conversation a live session of the caller holds (`session.attach` shows it), and `TRANSCRIPT_FOLLOW_LIMIT` past the ceiling of the connection or of the server. */
 export interface TranscriptFollowFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'command';
@@ -8536,6 +9197,86 @@ export function isSessionTasksChangedFrame(value: unknown): value is SessionTask
   );
 }
 
+/** This connection no longer watches the terminal — a reattach from elsewhere took it. The client says "opened in another window" and offers to bring it back here; its own `terminal.input` is refused with `TERMINAL_LOCKED` from this point on. */
+export interface TerminalDetachedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'terminal.detached';
+  readonly payload: TerminalDetachedPayload;
+}
+
+/** Whether `value` is a {@link TerminalDetachedFrame}. */
+export function isTerminalDetachedFrame(value: unknown): value is TerminalDetachedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'terminal.detached' &&
+    isTerminalDetachedPayload(value.payload)
+  );
+}
+
+/** The shell is gone — the process exited, it was closed, or one of the guards that keep a terminal from outliving its owner ended it. `terminalId` stops existing for `GET /terminals` and for `terminal.attach` from here on. */
+export interface TerminalExitedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'terminal.exited';
+  readonly payload: TerminalExitedPayload;
+}
+
+/** Whether `value` is a {@link TerminalExitedFrame}. */
+export function isTerminalExitedFrame(value: unknown): value is TerminalExitedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'terminal.exited' &&
+    isTerminalExitedPayload(value.payload)
+  );
+}
+
+/** Bytes the shell produced, decoded as UTF-8 text and coalesced over a short window — never logged beyond a byte count (plan 12, D-05). `seq` is monotonic per `terminalId`, a stream of its own, never a session's. */
+export interface TerminalOutputFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'terminal.output';
+  readonly payload: TerminalOutputPayload;
+}
+
+/** Whether `value` is a {@link TerminalOutputFrame}. */
+export function isTerminalOutputFrame(value: unknown): value is TerminalOutputFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'terminal.output' &&
+    isTerminalOutputPayload(value.payload)
+  );
+}
+
+/** The foreground program changed, as `node-pty` reports it — what names the tab until the person renames it, and what the close confirmation names when a program is still running. */
+export interface TerminalTitleChangedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'terminal.titleChanged';
+  readonly payload: TerminalTitleChangedPayload;
+}
+
+/** Whether `value` is a {@link TerminalTitleChangedFrame}. */
+export function isTerminalTitleChangedFrame(value: unknown): value is TerminalTitleChangedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'terminal.titleChanged' &&
+    isTerminalTitleChangedPayload(value.payload)
+  );
+}
+
 /** A tool invocation ended, from the result the engine reported. It carries no `kind` nor `label`: the `tool.started` of the same `toolUseId` always came first, live and in the history, and the client has them from it (plan 28, D-28). */
 export interface ToolCompletedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'event';
@@ -8734,6 +9475,10 @@ export interface EventPayloads {
   'session.started': SessionStartedPayload;
   'session.statusChanged': SessionStatusChangedPayload;
   'session.tasksChanged': SessionTasksChangedPayload;
+  'terminal.detached': TerminalDetachedPayload;
+  'terminal.exited': TerminalExitedPayload;
+  'terminal.output': TerminalOutputPayload;
+  'terminal.titleChanged': TerminalTitleChangedPayload;
   'tool.completed': ToolCompletedPayload;
   'tool.progress': ToolProgressPayload;
   'tool.started': ToolStartedPayload;
@@ -8757,6 +9502,10 @@ export const SILENT_EVENT_TYPES = [
   'session.started',
   'session.statusChanged',
   'session.tasksChanged',
+  'terminal.detached',
+  'terminal.exited',
+  'terminal.output',
+  'terminal.titleChanged',
   'transcript.appended',
   'transcript.reset',
   'workspace.filesChanged',

@@ -158,6 +158,23 @@ recusado com `TERMINAL_LOCKED`.
 espelha, **a** com corte em fronteira segura e um reset de terminal no início do replay. Uma
 connection vê; reanexar toma.
 
+**Medição (B-10, 2026-11-20):** um `bash -c 'yes <frase>'` sob o adapter real (B-08, com o mesmo
+coalescer de 10 ms/64 KiB que o produto usa) jogou ~700 MB por 30 s dentro do processo. Comparar
+"mirror ligado" contra "subprocesso sozinho" direto mediu errado — RSS subiu de ~2 MB (o
+subprocesso) para 100–200 MB mesmo **sem nenhum consumidor** dos dados (só o adapter e o coalescer
+recebendo a enxurrada), por como o V8 retém memória sob pressão de GC, não por reter scrollback. A
+medição que importa é marginal: três fases dentro do **mesmo** processo, cada uma 15 s da mesma
+enxurrada — (1) nenhum consumidor, (2) um ring de bytes crus com teto de 256 KiB (o candidato de
+**a**), (3) o terminal headless com 1000 linhas (o candidato de **b**). RSS: 144,9 MB → 202,1 MB →
+204,1 MB — **o headless custou ~2 MB a mais que o ring**, dentro do ruído da medição. O estado que
+cada opção de fato retém é pequeno nos dois casos: o `serialize()` de 1000 linhas dessa mesma
+enxurrada deu 57 KB. **Confirma a recomendação b** — nenhuma penalidade de memória contra o ring,
+e **b** reconstrói a tela corretamente onde **a** perderia um `vim` em tela alternativa. Script da
+medição não entrou no repo (experimento, não produto); os números acima são o registro. O custo
+compartilhado de ~57 MB por 15 s de enxurrada plena por terminal (de qualquer das duas opções, e
+que não volta com GC — arena do V8, não vazamento) é uma nota para quem revisitar o orçamento de
+memória da instalação, não um motivo para trocar a opção.
+
 ### D-08 — onde mora o interruptor
 
 | | Onde | Contra |

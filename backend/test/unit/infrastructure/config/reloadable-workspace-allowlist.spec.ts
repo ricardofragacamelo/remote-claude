@@ -91,10 +91,20 @@ describe('ReloadableWorkspaceAllowlist, as plan 06 reloads it', () => {
     const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
 
     file.set(two);
-    expect(allowlist.reload()).toEqual({ added: ['/srv/other'], removed: [] });
+    expect(allowlist.reload()).toEqual({
+      added: ['/srv/other'],
+      removed: [],
+      terminalUsersAdded: [],
+      terminalUsersRemoved: [],
+    });
 
     file.set(one);
-    expect(allowlist.reload()).toEqual({ added: [], removed: ['/srv/other'] });
+    expect(allowlist.reload()).toEqual({
+      added: [],
+      removed: ['/srv/other'],
+      terminalUsersAdded: [],
+      terminalUsersRemoved: [],
+    });
   });
 
   it('keeps the file it reads, for the log to name', () => {
@@ -158,5 +168,104 @@ describe('ReloadableWorkspaceAllowlist — declared marketplaces (plan 13, B-47)
     expect(
       () => new ReloadableWorkspaceAllowlist(FILE, mutableFs(malformed).fs, parseYaml),
     ).toThrow(ConfigurationError);
+  });
+});
+
+const withTerminal = `${one}terminal:\n  users:\n    - auth|owner\n`;
+
+describe('ReloadableWorkspaceAllowlist — the terminal interruptor (plan 12, D-08)', () => {
+  it('is closed to everyone when the file declares no `terminal` section — S-01', () => {
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, mutableFs(one).fs, parseYaml);
+
+    expect(allowlist.allowsTerminal('auth|owner')).toBe(false);
+  });
+
+  it('is open only to the subjects the section names — S-02', () => {
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, mutableFs(withTerminal).fs, parseYaml);
+
+    expect(allowlist.allowsTerminal('auth|owner')).toBe(true);
+    expect(allowlist.allowsTerminal('auth|someone-else')).toBe(false);
+  });
+
+  it('picks up who the terminal opens and closes to on reload, named in the change', () => {
+    const file = mutableFs(one);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+
+    file.set(withTerminal);
+    expect(allowlist.reload()).toEqual({
+      added: [],
+      removed: [],
+      terminalUsersAdded: ['auth|owner'],
+      terminalUsersRemoved: [],
+    });
+    expect(allowlist.allowsTerminal('auth|owner')).toBe(true);
+
+    file.set(one);
+    expect(allowlist.reload()).toEqual({
+      added: [],
+      removed: [],
+      terminalUsersAdded: [],
+      terminalUsersRemoved: ['auth|owner'],
+    });
+    expect(allowlist.allowsTerminal('auth|owner')).toBe(false);
+  });
+
+  it('reloading the same file twice is a no-op — same state, nothing added or removed — S-12', () => {
+    const file = mutableFs(withTerminal);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+
+    expect(allowlist.reload()).toEqual({
+      added: [],
+      removed: [],
+      terminalUsersAdded: [],
+      terminalUsersRemoved: [],
+    });
+    expect(allowlist.allowsTerminal('auth|owner')).toBe(true);
+  });
+
+  it('keeps the previous terminal users when a reload fails — S-08', () => {
+    const file = mutableFs(withTerminal);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+
+    file.set('roots: []');
+
+    expect(() => {
+      allowlist.reload();
+    }).toThrow(ConfigurationError);
+    expect(allowlist.allowsTerminal('auth|owner')).toBe(true);
+  });
+
+  it('refuses to be constructed from a `terminal` section that fails the schema', () => {
+    const malformed = `${one}terminal:\n  users: auth|owner\n`;
+
+    expect(
+      () => new ReloadableWorkspaceAllowlist(FILE, mutableFs(malformed).fs, parseYaml),
+    ).toThrow(ConfigurationError);
+  });
+
+  it('anyTerminalUsers is false with no `terminal` section — D-04', () => {
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, mutableFs(one).fs, parseYaml);
+
+    expect(allowlist.anyTerminalUsers()).toBe(false);
+  });
+
+  it('anyTerminalUsers is true with at least one subject named — D-04', () => {
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, mutableFs(withTerminal).fs, parseYaml);
+
+    expect(allowlist.anyTerminalUsers()).toBe(true);
+  });
+
+  it('anyTerminalUsers follows a reload, both ways', () => {
+    const file = mutableFs(one);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+    expect(allowlist.anyTerminalUsers()).toBe(false);
+
+    file.set(withTerminal);
+    allowlist.reload();
+    expect(allowlist.anyTerminalUsers()).toBe(true);
+
+    file.set(one);
+    allowlist.reload();
+    expect(allowlist.anyTerminalUsers()).toBe(false);
   });
 });

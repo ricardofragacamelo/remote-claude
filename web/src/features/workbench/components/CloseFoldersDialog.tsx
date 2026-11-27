@@ -43,6 +43,12 @@ export function CloseFoldersDialog({ control }: CloseFoldersDialogProps): React.
       keeper.unsaved(folder).map((path) => (closing.length > 1 ? `${folder}/${path}` : path)),
     ),
   );
+  const notices = closing.flatMap((folder) =>
+    keepers.flatMap((keeper) => {
+      const notice = keeper.notice?.(folder) ?? null;
+      return notice === null ? [] : [{ id: `${keeper.id}:${folder}`, notice }];
+    }),
+  );
 
   return (
     <Dialog
@@ -76,6 +82,12 @@ export function CloseFoldersDialog({ control }: CloseFoldersDialogProps): React.
             <PathList label={t('workbench.close.unsavedLabel')} paths={unsaved} />
           </div>
         )}
+
+        {notices.map(({ id, notice }) => (
+          <p key={id} className="text-ui">
+            {t(notice.messageKey, notice.params)}
+          </p>
+        ))}
 
         {control.failure !== null && <ErrorState error={control.failure} />}
 

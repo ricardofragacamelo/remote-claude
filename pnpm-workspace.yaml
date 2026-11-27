@@ -15,3 +15,7 @@ packages:
 # Every other package stays blocked from running install scripts.
 onlyBuiltDependencies:
   - esbuild
+  # The native pseudo-terminal binding the integrated terminal opens a shell through (plan 12,
+  # D-04). Loaded dynamically, and only when the terminal is enabled for somebody — a backend with
+  # it switched off for everyone never requires this module at all.
+  - node-pty

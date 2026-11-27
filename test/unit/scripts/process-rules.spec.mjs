@@ -61,3 +61,50 @@ describe('the shell-is-forbidden rule — ADR-016', () => {
     expect(findings.map((finding) => finding.file)).toEqual(['a.ts', 'c.ts']);
   });
 });
+
+describe('the PTY environment rule — plan 12, B-07, S-46', () => {
+  it('finds pty.spawn() whose env was not built by terminalEnvironment()', () => {
+    const findings = inspectSource(
+      'pty.adapter.ts',
+      'pty.spawn(shell, [], { cwd, env: hostEnvironment(process.env) });',
+    );
+
+    expect(findings).toMatchObject([
+      { rule: 'pty-env-must-be-filtered', file: 'pty.adapter.ts', line: 1 },
+    ]);
+  });
+
+  it('finds pty.spawn() with no env at all', () => {
+    const findings = inspectSource('pty.adapter.ts', 'pty.spawn(shell, [], { cwd });');
+
+    expect(findings).toMatchObject([{ rule: 'pty-env-must-be-filtered' }]);
+  });
+
+  it('allows pty.spawn() whose env comes from terminalEnvironment()', () => {
+    const source =
+      'pty.spawn(shell, [], { cwd, env: terminalEnvironment(process.env, { accountHome, parentPid }) });';
+
+    expect(inspectSource('pty.adapter.ts', source)).toEqual([]);
+  });
+
+  it('does not flag an unrelated spawn named pty.spawn in a comment', () => {
+    expect(
+      inspectSource('a.ts', '// pty.spawn(shell) builds the env from terminalEnvironment'),
+    ).toEqual([]);
+  });
+
+  it('does not confuse a plain spawn() with pty.spawn()', () => {
+    // The generic spawn() rule (argv vs single string) applies there instead.
+    expect(inspectSource('a.ts', "spawn('rg', ['x']);")).toEqual([]);
+  });
+
+  it('matches `this.pty.spawn(` — the instance-field call the real adapter uses', () => {
+    const findings = inspectSource('a.ts', 'this.pty.spawn(shell, [], { cwd });');
+
+    expect(findings).toMatchObject([{ rule: 'pty-env-must-be-filtered' }]);
+  });
+
+  it('does not match an unrelated identifier that merely ends in "pty"', () => {
+    expect(inspectSource('a.ts', 'nodepty.spawn(shell, [], { cwd });')).toEqual([]);
+  });
+});

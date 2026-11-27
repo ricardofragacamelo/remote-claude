@@ -20,6 +20,15 @@ export interface FolderTabUiState {
   readonly sideBarOpen: boolean;
   readonly panelOpen: boolean;
 
+  /**
+   * Whether the bottom panel takes the whole height of the editor area — the terminal's "maximize"
+   * (plan 12, B-18). Not kept across a reload: a panel left maximized would hide the editor.
+   */
+  readonly panelMaximized: boolean;
+
+  /** The tab of the bottom panel on screen — `null` for its first one. */
+  readonly panelTab: string | null;
+
   /** Whether the chat with the agent is on screen beside the editor (plan 08, B-32). */
   readonly secondaryOpen: boolean;
 
@@ -55,6 +64,18 @@ export interface FolderTabUiState {
   showView(view: string): void;
   toggleSideBar(): void;
   togglePanel(): void;
+
+  /**
+   * Puts the bottom panel on screen — beside the editor, or as the one view under `md` — on the tab
+   * named, when one is (plan 12, B-18).
+   */
+  showPanel(tab?: string): void;
+
+  /** Picks the tab of the bottom panel on screen. */
+  pickPanelTab(tab: string): void;
+
+  /** The panel takes the editor's height, or gives it back. */
+  setPanelMaximized(maximized: boolean): void;
   toggleSecondary(): void;
 
   /** Puts the chat with the agent on screen — beside the editor, or as the one view under `md`. */
@@ -80,6 +101,8 @@ function createFolderTabStore(): FolderTabStore {
     view: FIRST_VIEW,
     sideBarOpen: true,
     panelOpen: false,
+    panelMaximized: false,
+    panelTab: null,
     secondaryOpen: true,
     mobileView: 'agent',
     sizes: INITIAL_LAYOUT,
@@ -103,6 +126,19 @@ function createFolderTabStore(): FolderTabStore {
     },
     togglePanel: () => {
       set((state) => ({ panelOpen: !state.panelOpen }));
+    },
+    showPanel: (tab) => {
+      set((state) => ({
+        panelOpen: true,
+        mobileView: 'panel',
+        panelTab: tab ?? state.panelTab,
+      }));
+    },
+    pickPanelTab: (panelTab) => {
+      set({ panelTab });
+    },
+    setPanelMaximized: (panelMaximized) => {
+      set({ panelMaximized });
     },
     toggleSecondary: () => {
       set((state) => ({ secondaryOpen: !state.secondaryOpen }));

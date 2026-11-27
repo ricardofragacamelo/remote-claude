@@ -10,9 +10,14 @@ import type { UserId } from '@domain/auth';
 /** Where the guard leaves who it found, for the parameter decorator to pick up. */
 const CALLER = Symbol('caller');
 
+/** What the guard keeps of the token, beyond `FolderReader` — `authTime` for routes that report step-up (plan 12). */
+interface Caller extends FolderReader {
+  readonly authTime: Date | null;
+}
+
 /** A request the guard has already been through. */
 interface AuthenticatedRequest extends Request {
-  [CALLER]?: FolderReader;
+  [CALLER]?: Caller;
 }
 
 /**
@@ -38,8 +43,8 @@ export class BearerAuthGuard implements CanActivate {
       throw new UnauthenticatedError('no bearer credential on the request');
     }
 
-    const { userId, clientId } = await this.authenticate.execute(token);
-    request[CALLER] = { userId, clientId };
+    const { userId, clientId, authTime } = await this.authenticate.execute(token);
+    request[CALLER] = { userId, clientId, authTime };
 
     return true;
   }
@@ -57,12 +62,24 @@ export const CurrentUser = createParamDecorator(
 );
 
 /**
+ * The `auth_time` of the token this request carried — `null` when it carries none (plan 12, D-02).
+ *
+ * A route that reports step-up freshness (`GET /terminals`) reads this; one that enforces it reads
+ * the same value through a `Principal` built at the WebSocket handshake instead — HTTP has no
+ * live connection to cache it on, so it is read fresh from the guard every time.
+ */
+export const CurrentAuthTime = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): Date | null =>
+    callerOf(context.switchToHttp().getRequest<Request>()).authTime,
+);
+
+/**
  * Who the guard found on [request], and the client their token was issued to — for a guard that
  * runs after this one (plan 25, B-32).
  *
  * @throws {UnauthenticatedError} on a request this guard did not go through
  */
-export function callerOf(request: Request): FolderReader {
+export function callerOf(request: Request): Caller {
   const caller = (request as AuthenticatedRequest)[CALLER];
 
   if (caller === undefined) {

@@ -96,6 +96,35 @@ FolderWatches (application/files) — janela fechada, mudanças dobradas e rotul
 - **A saída da connection solta as assinaturas.** O `ConnectionRegistry.onRemoved` avisa, uma vez,
   qualquer que tenha sido a saída — e o `files` libera; o gateway não sabe que pastas existem.
 
+### O stream do terminal — `terminal.*`
+
+Mesmo molde de assinatura que `workspace.*` — `seq` do `terminalId`, sem `EventBuffer`, reanexar
+é o replay — com uma diferença que o justifica: a saída de um shell **não pode ser recarregada do
+disco** como uma árvore de arquivos pode. Por isso o controle de fluxo age em dois pontos, não só
+um ([plano 12 · D-05](../../plans/12-integrated-terminal/decisions.md#d-05--os-bytes-no-websocket)):
+
+```
+node-pty (adapter/outbound/terminal)
+        │  decodificador UTF-8 com estado
+        ▼  coalescido numa janela curta (8–16 ms), teto por frame
+   terminal.output  seq do terminalId
+        │
+        ├─► bufferedAmount do socket acima da marca alta → PAUSA o PTY (não só descarta/funde)
+        └─► abaixo da marca baixa → retoma
+```
+
+- **O PTY pausa, a assinatura de `workspace.*` só funde.** Uma enxurrada de texto é algo que o
+  usuário está vendo acontecer; perder um trecho dela (como o `overflow` de `workspace.*` faz) seria
+  visível e estranho de um jeito que "a árvore mudou mais do que o evento diz" não é. Pausar o PTY
+  é o que mantém a saída **íntegra e em ordem**, ao custo de deixar o programa escrevendo bloqueado
+  por um instante — o mesmo preço que um terminal local paga quando a tela não acompanha.
+- **O terminal nunca derruba a connection com `1013`.** É exatamente o que o controle de fluxo acima
+  existe para evitar — uma enxurrada no terminal não pode custar a sessão do Claude que a mesma
+  connection observa.
+- **Scrollback não é o ring buffer.** Em vez de 1000 eventos, um terminal "headless"
+  (`@xterm/headless`) no servidor espelha a mesma saída e serializa o estado para quem reanexa — ver
+  [05 · O terminal integrado](../shared/05-websocket-protocol.md#o-terminal-integrado--terminal).
+
 ---
 
 ## Ring buffer e replay

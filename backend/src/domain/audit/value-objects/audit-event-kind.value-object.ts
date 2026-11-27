@@ -36,6 +36,11 @@
  * No kind names an engine (plan 28, D-10): the core's follow their module — `agentSettings.*`,
  * `mcp.*` — and what only one engine's extension does is `engine.*`, with the engine in `details`.
  *
+ * And so is a terminal (plan 12, D-03): opening one hands a shell to whoever asked, outside every
+ * question this product asks before an agent acts, so who opened it, from where, when it was taken
+ * over by another window and when it ended — with how many bytes went each way, never which — is
+ * recorded. Never a keystroke: the password typed into `sudo` would be one.
+ *
  * They do not fit `audit_entries`, which is shaped around one invocation — a session, a tool, an
  * input — so they get their own table in the same module rather than three nullable columns in
  * that one.
@@ -75,6 +80,9 @@ export const AUDIT_EVENT_KINDS = [
   'engine.pluginRemoved',
   'engine.skillSourceToggled',
   'engine.diagnosticsProbed',
+  'terminal.opened',
+  'terminal.attached',
+  'terminal.closed',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

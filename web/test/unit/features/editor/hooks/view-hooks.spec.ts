@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
+import { editorContextActions } from '@/features/editor/store/context-actions';
 import { useCodeEditorEngine } from '@/features/editor/hooks/useCodeEditorEngine';
 import { useCodeView } from '@/features/editor/hooks/useCodeView';
 import { useDiffContent } from '@/features/editor/hooks/useDiffContent';
@@ -180,6 +181,14 @@ describe('what an editor of a file is wired to', () => {
     };
     const add = vi.fn();
     const stop = agentContextTargets.register({ id: 'chat', position: 1, add });
+    // What another feature puts in the editor's menu — the terminal's (plan 12, B-19).
+    const runSelection = vi.fn();
+    const stopAction = editorContextActions.register({
+      id: 'runSelection',
+      position: 1,
+      labelKey: 'command.terminal.runSelection',
+      run: runSelection,
+    });
     const keys = renderHook(
       () => {
         useCommands([
@@ -211,6 +220,8 @@ describe('what an editor of a file is wired to', () => {
 
     expect(bound.length).toBeGreaterThan(0);
     expect(add).toHaveBeenCalledWith({ folder: FOLDER, entries: [{ path: 'a.ts', kind: 'file' }] });
+    expect(runSelection).toHaveBeenCalledWith(FOLDER);
+    stopAction();
     expect(disk.saves()).toEqual([]);
     stop();
     keys.unmount();

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/acks/terminal-attached.json",
+  "title": "TerminalAttached",
+  "description": "Answer to `terminal.attach`: the serialized scrollback — screen, cursor and mode — and the `seq` the live `terminal.output` stream continues from. There is no replay buffer here, unlike a session: the headless terminal **is** the state, not a log of it.",
+  "x-kind": "ack",
+  "x-type": "terminal.attached",
+  "type": "object",
+  "required": ["terminalId", "cols", "rows", "snapshot", "seq"],
+  "properties": {
+    "terminalId": { "type": "string" },
+    "cols": { "type": "integer" },
+    "rows": { "type": "integer" },
+    "snapshot": {
+      "type": "string",
+      "description": "The serialized screen (`@xterm/addon-serialize`) to render before any live output arrives. Never logged."
+    },
+    "seq": {
+      "type": "integer",
+      "description": "The `terminal.output` stream of this `terminalId` continues from here — not the attach count, the output stream's own counter."
+    }
+  }
+}

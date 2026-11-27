@@ -154,6 +154,20 @@ describe('the document', () => {
 
     expect(removeRoot(odd, '/x').changed).toBe(false);
   });
+
+  it('preserves the `terminal` section as it is, and never creates it — plan 12, S-14', () => {
+    const withTerminal = `${DEFAULT}terminal:\n  users:\n    - dev-user\n`;
+
+    const added = addRoot(withTerminal, { path: '/srv/app', label: 'app', users: ['u'] });
+    expect(parseYaml(added.text).terminal).toEqual({ users: ['dev-user'] });
+
+    const removed = removeRoot(added.text, '/srv/app');
+    expect(parseYaml(removed.text).terminal).toEqual({ users: ['dev-user'] });
+
+    // Adding a root to a file with no `terminal` section at all never introduces one.
+    const fromDefault = addRoot(DEFAULT, { path: '/srv/app', label: 'app', users: ['u'] });
+    expect(parseYaml(fromDefault.text).terminal).toBeUndefined();
+  });
 });
 
 describe('validate — plan 06, S-58', () => {

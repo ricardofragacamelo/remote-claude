@@ -7,7 +7,8 @@ import { InvalidUserIdError, TokenExpiredError } from '@domain/auth';
 const expiresAt = new Date('2026-09-13T12:15:00.000Z');
 
 const verifier = (subject: string): AccessTokenVerifier => ({
-  verify: () => Promise.resolve({ subject, expiresAt, clientId: 'remote-claude-mobile' }),
+  verify: () =>
+    Promise.resolve({ subject, expiresAt, clientId: 'remote-claude-mobile', authTime: null }),
 });
 
 describe('AuthenticateUseCase', () => {

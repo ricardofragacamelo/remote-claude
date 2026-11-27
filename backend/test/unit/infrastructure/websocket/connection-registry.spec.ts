@@ -19,7 +19,12 @@ describe('ConnectionRegistry', () => {
     expect(connection.userId).toBeNull();
     expect(connection.locale).toBe('en');
     expect(connection.installId).toBeNull();
+    expect(connection.remoteAddress).toBeNull();
     expect(connection.attached.size).toBe(0);
+  });
+
+  it("keeps the socket's peer address it was registered with — plan 12, D-03", () => {
+    expect(registry.register('c1', socket(), '10.0.0.7').remoteAddress).toBe('10.0.0.7');
   });
 
   it('tells who listens that a connection left — once, however often it is removed', () => {

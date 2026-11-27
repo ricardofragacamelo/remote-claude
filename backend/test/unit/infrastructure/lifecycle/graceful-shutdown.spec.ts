@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ShutdownSessionsUseCase } from '@application/session';
+import type { ShutdownTerminalsUseCase } from '@application/terminal';
 import { GracefulShutdown } from '@infra/lifecycle/graceful-shutdown';
 import type { AppGateway } from '@infra/websocket/app.gateway';
 import { RecordingLogger } from '../../../support/fakes/recording-logger';
@@ -10,6 +11,7 @@ function halves(failed = 0): {
   steps: string[];
   gateway: AppGateway;
   sessions: ShutdownSessionsUseCase;
+  terminals: ShutdownTerminalsUseCase;
   watches: { closeAll(): Promise<number> };
 } {
   const steps: string[] = [];
@@ -31,7 +33,7 @@ function halves(failed = 0): {
 
   const sessions = {
     announce: () => {
-      steps.push('announce');
+      steps.push('announce sessions');
       return 2;
     },
     release: () => {
@@ -40,60 +42,82 @@ function halves(failed = 0): {
     },
   } as unknown as ShutdownSessionsUseCase;
 
-  return { steps, gateway, sessions, watches };
+  const terminals = {
+    announce: () => {
+      steps.push('announce terminals');
+      return 5;
+    },
+    release: () => {
+      steps.push('close PTYs');
+      return 5;
+    },
+  } as unknown as ShutdownTerminalsUseCase;
+
+  return { steps, gateway, sessions, terminals, watches };
 }
 
-describe('GracefulShutdown — B-04', () => {
+describe('GracefulShutdown — B-04, plan 12 · B-11', () => {
   it('keeps the order of the architecture: accept, announce, sockets and watchers, subprocesses — S-146', async () => {
-    const { steps, gateway, sessions, watches } = halves();
+    const { steps, gateway, sessions, terminals, watches } = halves();
 
     await new GracefulShutdown(
       gateway,
       sessions,
+      terminals,
       new RecordingLogger().logger,
       watches,
     ).onModuleDestroy();
 
     expect(steps).toEqual([
       'stop accepting',
-      'announce',
+      'announce sessions',
+      'announce terminals',
       'close sockets',
       'close watchers',
       'close subprocesses',
+      'close PTYs',
     ]);
   });
 
-  it('runs once, however many times it is asked — S-14', async () => {
-    const { steps, gateway, sessions, watches } = halves();
-    const shutdown = new GracefulShutdown(gateway, sessions, new RecordingLogger().logger, watches);
+  it('runs once, however many times it is asked — S-14, plan 12 S-98', async () => {
+    const { steps, gateway, sessions, terminals, watches } = halves();
+    const shutdown = new GracefulShutdown(
+      gateway,
+      sessions,
+      terminals,
+      new RecordingLogger().logger,
+      watches,
+    );
 
     await Promise.all([shutdown.shutdown(), shutdown.shutdown()]);
     await shutdown.onModuleDestroy();
 
-    expect(steps).toHaveLength(5);
+    expect(steps).toHaveLength(7);
   });
 
-  it('says what it closed', async () => {
-    const { gateway, sessions, watches } = halves();
+  it('says what it closed, sessions and terminals both', async () => {
+    const { gateway, sessions, terminals, watches } = halves();
     const log = new RecordingLogger();
 
-    await new GracefulShutdown(gateway, sessions, log.logger, watches).shutdown();
+    await new GracefulShutdown(gateway, sessions, terminals, log.logger, watches).shutdown();
 
     expect(log.withOp('server.shutdown').at(-1)).toMatchObject({
       level: 'info',
       announced: 2,
+      terminalsAnnounced: 5,
       sockets: 3,
       watchers: 4,
       closed: 2,
       failed: 0,
+      terminalsReleased: 5,
     });
   });
 
   it('warns when a subprocess did not close cleanly', async () => {
-    const { gateway, sessions, watches } = halves(1);
+    const { gateway, sessions, terminals, watches } = halves(1);
     const log = new RecordingLogger();
 
-    await new GracefulShutdown(gateway, sessions, log.logger, watches).shutdown();
+    await new GracefulShutdown(gateway, sessions, terminals, log.logger, watches).shutdown();
 
     expect(log.withOp('server.shutdown').at(-1)).toMatchObject({ level: 'warn', failed: 1 });
   });
