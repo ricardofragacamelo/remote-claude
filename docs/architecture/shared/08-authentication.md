@@ -216,7 +216,10 @@ Aprovar é autorizar de antemão quem segura aquele telefone a decidir comando n
 navegador esquecido aberto aprovaria qualquer pendente. Por isso `POST /devices/:id/approval` usa a
 mesma [reautenticação recente](#reautenticação-recente-step-up) do terminal: `auth_time` fora da
 janela, ou ausente, responde `401 STEP_UP_REQUIRED` com `params.maxAgeSeconds`, e o aparelho continua
-pendente. A janela é própria, `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS`. **Revogar, recusar, o lote,
+pendente, sem nada na trilha. A janela é própria, `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS`. A checagem
+é a **última** antes da escrita: chamador que é aparelho (`403`), aparelho inexistente (`404`),
+revogado (`403 DEVICE_REVOKED`) e já aprovado (no-op) respondem antes, e ninguém é mandado ao provedor
+para descobrir que não havia o que aprovar. **Revogar, recusar, o lote,
 renomear e o push de teste não exigem**: tirar poder não pode ficar mais difícil do que dá-lo, e um
 aparelho perdido tem de ser revogado na hora, com o token que se tem.
 
@@ -253,10 +256,12 @@ de 50 por pedido. Não é atômico, de propósito: revogar é terminal, e um lot
 no quarto **deixa** os três revogados.
 
 **Aparelho inativo é sinalizado, não revogado** ([17 · D-09](../../plans/17-devices/decisions.md#d-09--aparelho-inativo)):
-aprovado sem acesso há mais de 30 dias aparece como inativo. A revogação automática existe como
+aprovado sem acesso há mais de 30 dias aparece como inativo (`RC_DEVICE_INACTIVE_AFTER_DAYS` muda o
+limiar). A revogação automática existe como
 configuração **desligada por padrão** (`RC_DEVICE_INACTIVE_REVOKE_DAYS`); ligada, revoga pelo mesmo
-caminho da revogação manual (socket fechado, trilha com `reason: inactive`), e valor abaixo de 7 dias
-impede o boot. Revogar sozinho o celular reserva é exatamente o que falharia nas férias.
+caminho da revogação manual (socket fechado, trilha com `details: { by: 'job', reason: 'inactive' }`),
+na mesma varredura de hora em hora que tira os pendentes vencidos, e valor abaixo de 7 dias impede o
+boot. Revogar sozinho o celular reserva é exatamente o que falharia nas férias.
 
 **Revogar um device faz a credencial dele parar de valer aqui, na hora** — as connections abertas
 fecham com `4401`, um novo handshake daquele `installId` é recusado, e toda ação que decide

@@ -47,6 +47,9 @@ export const auditEntries = pgTable(
     scope: text('scope'),
     resolvedBy: text('resolved_by'),
     resolvedFrom: text('resolved_from'),
+    // The device the answer came from — part of the verdict, null on the browser's, on nobody's and
+    // on every `recorded` entry (plan 17, D-08). No foreign key: the trail outlives the device row.
+    resolvedByDeviceId: text('resolved_by_device_id'),
     ...trailColumns,
   },
   (table) => [
@@ -66,6 +69,11 @@ export const auditEntries = pgTable(
     index('audit_entries_user_id_rule_id_seq_idx')
       .on(table.userId, table.ruleId, desc(table.seq))
       .where(sql`${table.ruleId} IS NOT NULL`),
+    // A device's history walks the answers given from it, newest first (plan 17, B-13) — only the
+    // entries that name a device need it.
+    index('audit_entries_resolved_by_device_id_seq_idx')
+      .on(table.resolvedByDeviceId, desc(table.seq))
+      .where(sql`${table.resolvedByDeviceId} IS NOT NULL`),
     // One record per invocation **per fact**. A redelivered tool call writes `recorded` again and
     // collides with the entry it repeats, so the trail never claims a command ran twice; a
     // permission decision about the same invocation is a different fact and gets its own row.
@@ -83,7 +91,7 @@ export const auditEntries = pgTable(
     // The hook fires before anybody has voted, so its entry carries no verdict.
     check(
       'audit_entries_recorded_has_no_verdict',
-      sql`${table.decision} <> 'recorded' OR (${table.requestId} IS NULL AND ${table.auto} IS NULL AND ${table.ruleId} IS NULL AND ${table.scope} IS NULL AND ${table.resolvedBy} IS NULL AND ${table.resolvedFrom} IS NULL)`,
+      sql`${table.decision} <> 'recorded' OR (${table.requestId} IS NULL AND ${table.auto} IS NULL AND ${table.ruleId} IS NULL AND ${table.scope} IS NULL AND ${table.resolvedBy} IS NULL AND ${table.resolvedFrom} IS NULL AND ${table.resolvedByDeviceId} IS NULL)`,
     ),
     // A rule is what answers when nobody does.
     check('audit_entries_rule_is_automatic', sql`${table.ruleId} IS NULL OR ${table.auto} IS TRUE`),

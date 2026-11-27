@@ -2,12 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/device-list.json",
   "title": "DeviceList",
-  "description": "`GET /devices`: this caller's devices, most recently seen first. Only theirs (plan 02).",
+  "description": "`GET /devices`: this caller's devices — pending first, then by last access; revoked included, a pending one past its deadline never (plan 17, B-09). Only theirs (plan 02).",
   "x-kind": "http",
   "x-type": "devices.list",
-  "x-route": [{ "method": "GET", "path": "/devices" }],
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/devices"
+    }
+  ],
   "type": "object",
-  "required": ["devices"],
+  "required": ["devices", "pushConfigured"],
   "properties": {
     "devices": {
       "type": "array",
@@ -15,6 +20,10 @@
       "items": {
         "$ref": "../definitions/device.schema.json"
       }
+    },
+    "pushConfigured": {
+      "type": "boolean",
+      "description": "Whether this server can send a push at all — the configured credential exists and reads (plan 17, D-05). It names no provider."
     }
   }
 }

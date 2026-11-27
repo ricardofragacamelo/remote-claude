@@ -213,6 +213,7 @@ describe('the consumers of permission.resolved', () => {
       scope: 'once',
       resolvedBy: null,
       resolvedFrom: null,
+      resolvedByDeviceId: null,
     });
   });
 
@@ -233,6 +234,51 @@ describe('the consumers of permission.resolved', () => {
       scope: 'once',
       resolvedBy: PERMISSION_OWNER,
       resolvedFrom: 'web',
+      resolvedByDeviceId: null,
+    });
+  });
+
+  // Plan 17, S-59: an answer from a phone names it, for that phone's history.
+  it('writes which device answered, when a phone did — plan 17, S-59', async () => {
+    const written: AuditEntry[] = [];
+    const record = new RecordToolInvocationUseCase(
+      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      new SequentialIds(),
+    );
+    const event = aResolvedEvent();
+    const request = PermissionRequest.open({
+      id: 'request-3',
+      sessionId: PERMISSION_SESSION,
+      userId: PERMISSION_OWNER,
+      projectPath: null,
+      toolUseId: 'toolu-3',
+      toolName: 'Bash',
+      input: { command: 'ls' },
+      tool: claudeTool('Bash', { command: 'ls' }),
+      riskHint: 'read',
+      requestedAt: PERMISSION_NOW,
+      expiresAt: PERMISSION_NOW,
+    });
+    request.resolve({
+      decision: 'allow',
+      reason: null,
+      scope: 'once',
+      resolvedBy: PERMISSION_OWNER,
+      resolvedFrom: 'mobile',
+      resolvedByDeviceId: 'dev_1',
+      auto: false,
+      at: PERMISSION_NOW,
+    });
+
+    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle({
+      ...event,
+      request,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(written[0]?.verdict).toMatchObject({
+      resolvedFrom: 'mobile',
+      resolvedByDeviceId: 'dev_1',
     });
   });
 

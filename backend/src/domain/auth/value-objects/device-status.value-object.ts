@@ -32,6 +32,19 @@ export const DEVICE_NOTIFICATION_PERMISSIONS = [
 
 export type DeviceNotificationPermission = (typeof DEVICE_NOTIFICATION_PERMISSIONS)[number];
 
+/**
+ * What the last push to a device came to, as the provider answered it (plan 17, D-05).
+ *
+ * The same four words the dispatcher already tells apart: `delivered` (the provider took it — not
+ * that anybody saw it), `tokenRejected` (the token is gone; it is erased and the device stays
+ * approved), `rejected` (the provider refused the message itself) and `failed` (it could not be
+ * reached). Only the word and its instant are kept about a device — never a title, a body or the
+ * request it was about.
+ */
+export const DEVICE_PUSH_OUTCOMES = ['delivered', 'tokenRejected', 'rejected', 'failed'] as const;
+
+export type DevicePushOutcome = (typeof DEVICE_PUSH_OUTCOMES)[number];
+
 /** Whether `value` is a status this build knows. Used where a row is read back. */
 export function isDeviceStatus(value: string): value is DeviceStatus {
   return (DEVICE_STATUSES as readonly string[]).includes(value);
@@ -47,4 +60,9 @@ export function isDeviceNotificationPermission(
   value: string,
 ): value is DeviceNotificationPermission {
   return (DEVICE_NOTIFICATION_PERMISSIONS as readonly string[]).includes(value);
+}
+
+/** Whether `value` is a push outcome this build knows. Used where a row is read back. */
+export function isDevicePushOutcome(value: string): value is DevicePushOutcome {
+  return (DEVICE_PUSH_OUTCOMES as readonly string[]).includes(value);
 }

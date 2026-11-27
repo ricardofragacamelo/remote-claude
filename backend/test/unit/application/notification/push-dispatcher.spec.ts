@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { PUSH_RETRY, PushDispatcher, retryDelayMs } from '@application/notification';
 import type { Dispatch, PushExhaustion } from '@application/notification';
 import { PushMessage } from '@domain/notification';
-import { anApprovedDevice } from '../../../support/builders/device.builder';
+import { anApprovedDevice, deviceOwner } from '../../../support/builders/device.builder';
 import { FixedClock } from '../../../support/fakes/fixed-clock';
 import { ManualScheduler } from '../../../support/fakes/manual-scheduler';
-import { RecordingPushSender } from '../../../support/fakes/recording-push';
+import { RecordingPushOutcomes, RecordingPushSender } from '../../../support/fakes/recording-push';
 
 const phone = anApprovedDevice({ pushToken: 'token-one' });
 const message = PushMessage.permissionRequested(
@@ -45,9 +45,11 @@ describe('PushDispatcher', () => {
   let exhausted: PushExhaustion[];
   let failures: { error: unknown; requestId: string }[];
   let dispatcher: PushDispatcher;
+  let outcomes: RecordingPushOutcomes;
 
   beforeEach(() => {
     sender = new RecordingPushSender();
+    outcomes = new RecordingPushOutcomes();
     scheduler = new ManualScheduler();
     clock = new FixedClock(new Date('2026-09-18T10:00:00.000Z'));
     exhausted = [];
@@ -60,6 +62,7 @@ describe('PushDispatcher', () => {
         exhausted: (exhaustion) => exhausted.push(exhaustion),
         failed: (error, requestId) => failures.push({ error, requestId }),
       },
+      outcomes,
       PUSH_RETRY,
       () => 0.5,
     );
@@ -68,6 +71,7 @@ describe('PushDispatcher', () => {
   const dispatch = (overrides: Partial<Dispatch> = {}): Dispatch => ({
     key: 'req-1:announce',
     requestId: 'req-1',
+    userId: deviceOwner,
     message,
     deadline: null,
     onTokenRejected: () => Promise.resolve(),
@@ -75,6 +79,22 @@ describe('PushDispatcher', () => {
   });
 
   const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+  // Plan 17, S-21, S-26: every attempt's outcome goes back to that device — the word, and nothing
+  // of the message: no title, no body, no request.
+  it('hands every attempt back to the device, as the word alone', async () => {
+    sender.answer = (_message, attempt) => (attempt === 1 ? 'failed' : 'delivered');
+
+    await dispatcher.dispatch(dispatch());
+    scheduler.fire();
+    await settle();
+
+    expect(outcomes.recorded).toEqual([
+      { userId: deviceOwner, deviceId: phone.id, delivery: 'failed' },
+      { userId: deviceOwner, deviceId: phone.id, delivery: 'delivered' },
+    ]);
+    expect(JSON.stringify(outcomes.recorded)).not.toMatch(/req-1|Bash|ses-1|token-one/);
+  });
 
   it('answers what the first attempt said', async () => {
     sender.answer = () => 'failed';

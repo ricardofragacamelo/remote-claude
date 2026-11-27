@@ -79,6 +79,7 @@ export class NotifyPermissionUseCase {
         this.dispatcher.dispatch({
           key: announcementOf(command.requestId),
           requestId: command.requestId,
+          userId: command.userId,
           message: this.render(target, command),
           // A retry that would land after the question is over is not made.
           deadline: command.expiresAt,
@@ -112,6 +113,7 @@ export class NotifyPermissionUseCase {
         this.dispatcher.dispatch({
           key: withdrawalOf(reference.requestId),
           requestId: reference.requestId,
+          userId,
           message: PushMessage.permissionResolved(target, reference),
           // The withdrawal has no deadline of its own: the question is already over, and a card
           // left standing is exactly what it exists to take down. The attempts bound it.
@@ -127,18 +129,12 @@ export class NotifyPermissionUseCase {
   /**
    * Erases a token the provider refused, keeping the device approved.
    *
-   * The device is looked up again rather than carried along, because the token registry writes an
-   * entity and the target is only what the provider needed. A device that has gone in the
-   * meantime is simply not there any more, and that is not a failure either.
+   * The token **as it was sent** goes with it, and the registry erases it only if it is still the
+   * device's: a rotation that arrived in the meantime keeps its new token (plan 17, S-07), and a
+   * device that has gone in the meantime matches nothing — which is not a failure either.
    */
   private async forget(userId: UserId, target: PushTarget): Promise<void> {
-    const device = (await this.audience.approvedDevices(userId)).find(
-      (candidate) => candidate.id === target.deviceId,
-    );
-
-    if (device !== undefined) {
-      await this.tokens.forget(device);
-    }
+    await this.tokens.forget({ userId, deviceId: target.deviceId, token: target.token });
   }
 }
 

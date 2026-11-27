@@ -41,6 +41,12 @@
  * over by another window and when it ended — with how many bytes went each way, never which — is
  * recorded. Never a keystroke: the password typed into `sudo` would be one.
  *
+ * And so is the owner renaming a device (plan 17, D-03): the label is what a person reads to tell
+ * which phone they are approving or revoking, so "who called it that, and what was it called
+ * before" has an answer — `device.renamed`, with the label before and after in `details`. And so
+ * is a test notification sent to it on the owner's request (plan 17, D-06): "why did my phone ring
+ * at 3 a.m.?" — `device.pushTested`, with only the outcome in `details`.
+ *
  * They do not fit `audit_entries`, which is shaped around one invocation — a session, a tool, an
  * input — so they get their own table in the same module rather than three nullable columns in
  * that one.
@@ -50,6 +56,8 @@ export const AUDIT_EVENT_KINDS = [
   'device.approved',
   'device.revoked',
   'device.expired',
+  'device.renamed',
+  'device.pushTested',
   'permission.ruleGranted',
   'permission.ruleRevoked',
   'permission.ruleExpiryChanged',

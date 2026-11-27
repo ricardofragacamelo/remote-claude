@@ -114,6 +114,29 @@ void main() {
     });
   });
 
+  // Plan 17, B-15 · S-74: the test names the device, and is never read as a request.
+  group('reading a test notification', () {
+    test('names the device of a test', () {
+      expect(testPushFrom(<Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'}), 'dev_1');
+    });
+
+    test('is nothing without a device, with an empty one, or for another kind', () {
+      for (final Map<Object?, Object?> data in <Map<Object?, Object?>>[
+        <Object?, Object?>{'kind': 'test'},
+        <Object?, Object?>{'kind': 'test', 'deviceId': ''},
+        <Object?, Object?>{'kind': 'test', 'deviceId': 7},
+        <Object?, Object?>{'kind': 'deviceApproved', 'deviceId': 'dev_1'},
+      ]) {
+        expect(testPushFrom(data), isNull, reason: '$data');
+      }
+    });
+
+    test('S-74 · is never read as an arrival or a tap — its tap opens the app, no card', () {
+      expect(arrivalFrom(<Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'}), isNull);
+      expect(deviceApprovalFrom(<Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'}), isNull);
+    });
+  });
+
   group('talking to the platform', () {
     test('asks for the permission and the token, and passes the tag on a withdrawal', () async {
       final List<MethodCall> calls = install(
@@ -216,6 +239,7 @@ void main() {
       final Future<PushArrival> arrival = gateway.arrivals.first;
       final Future<PushArrival> opening = gateway.openings.first;
       final Future<String> approval = gateway.deviceApprovals.first;
+      final Future<String> tested = gateway.testPushes.first;
 
       await emit(name, <Object?>[
         <Object?, Object?>{
@@ -236,6 +260,15 @@ void main() {
           'data': <Object?, Object?>{'kind': 'deviceApproved', 'deviceId': 'dev_1'},
         },
         <Object?, Object?>{
+          'kind': 'arrival',
+          'data': <Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'},
+        },
+        // A tap on the test notification comes first, and is not the opening that goes anywhere.
+        <Object?, Object?>{
+          'kind': 'opening',
+          'data': <Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'},
+        },
+        <Object?, Object?>{
           'kind': 'opening',
           'data': <Object?, Object?>{
             'kind': 'permissionRequested',
@@ -250,6 +283,7 @@ void main() {
       expect((await arrival).requestId, 'r1');
       expect((await opening).sessionId, 's2');
       expect(await approval, 'dev_1');
+      expect(await tested, 'dev_1');
     });
   });
 }

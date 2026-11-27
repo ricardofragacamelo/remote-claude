@@ -35,7 +35,7 @@ final class PushControllerProvider extends $AsyncNotifierProvider<PushController
   PushController create() => PushController();
 }
 
-String _$pushControllerHash() => r'88356c2ac800a670f9e721fc90b0ecca90c1476c';
+String _$pushControllerHash() => r'b0bee4c0e9f765a828a63f8a23162e1f4cbbafa9';
 
 /// The notification side of this installation.
 

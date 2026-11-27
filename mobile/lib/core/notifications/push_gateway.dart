@@ -95,6 +95,11 @@ abstract interface class PushGateway {
   /// browser, while the phone waited (plan 17, F3). It carries nothing else.
   Stream<String> get deviceApprovals;
 
+  /// The id of this installation's device, each time a **test** notification reaches it — sent from
+  /// the devices screen to answer "does it work?" (plan 17, B-15). It carries nothing else: the
+  /// words were the notification's, and its tap only opens the app.
+  Stream<String> get testPushes;
+
   /// Takes down whatever is showing for [requestId].
   Future<void> withdraw(String requestId);
 

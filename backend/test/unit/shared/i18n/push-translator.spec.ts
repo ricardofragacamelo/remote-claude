@@ -80,3 +80,23 @@ describe('the approval of a device — plan 17, F3', () => {
     }
   });
 });
+
+// Plan 17, B-12 · S-48: the test notification, in the device's language.
+describe('the test notification', () => {
+  const translator = new PushTranslator();
+
+  it('answers in the language of the device, falls back to en, and names no engine — S-48', () => {
+    const english = translator.test('en');
+    const portuguese = translator.test('pt-BR');
+
+    expect(english).toEqual({
+      title: 'Test notification',
+      body: 'Notifications reach this phone.',
+    });
+    expect(portuguese.title).toBe('Notificação de teste');
+    expect(translator.test('fr')).toEqual(english);
+    for (const text of [english, portuguese]) {
+      expect(`${text.title} ${text.body}`).not.toMatch(/claude/i);
+    }
+  });
+});

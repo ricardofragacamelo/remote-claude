@@ -122,7 +122,12 @@ continua sendo verificada pelo `typecheck`, sem transpilação no caminho.
 ## Configuração e segredo
 
 - Config por **variável de ambiente**, validada no boot com schema. Variável ausente ou
-  inválida **impede o processo de subir** — nunca caia em default silencioso.
+  inválida **impede o processo de subir** — nunca caia em default silencioso. **A exceção é declarada
+  variável por variável**, no schema e no `.env.example`, quando o plano decidiu o que a ausência quer
+  dizer: as três dos aparelhos (`RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS` ausente vale 5 min,
+  `RC_DEVICE_INACTIVE_AFTER_DAYS` vale 30, `RC_DEVICE_INACTIVE_REVOKE_DAYS` é "nunca" —
+  [17 · D-09, D-12](../../plans/17-devices/decisions.md)), para uma instalação anterior a elas subir com
+  o que o plano decidiu. Ausente é o padrão documentado; **inválido** continua derrubando o boot.
 - **Exceção: a allowlist de raízes de workspace mora em arquivo de configuração**, não em
   variável. Ela é a primeira linha de defesa do produto e cresce com comentário e com o dono de
   cada raiz — ver [workspace](../backend/03-modules.md#workspace). Vale o mesmo regime: arquivo
@@ -167,6 +172,8 @@ silencioso para o limite.
 | Intervalo do job de purga, e o seu desligamento (`RC_AUDIT_PURGE_INTERVAL_MS`) | ≥ 1 minuto; desligar é o valor literal `off` — `0`, vazio ou ausente derrubam o boot —, e desligado o boot loga em `warn` | promessa de retenção não pode morrer em silêncio, nem por um número digitado errado ([03 · D-22](../../plans/03-rules-and-audit/decisions.md#d-22--o-job-o-botão-de-desligar-e-o-que-o-comando-lê)) |
 | TTL da sessão ociosa, e o seu desligamento (`RC_SESSION_IDLE_TTL_MS`) | ≥ 1 segundo; desligar é o valor literal `off` — `0`, vazio ou ausente derrubam o boot —, e desligado o boot loga em `warn` | mesmo regime do intervalo de purga acima: desligar o reclamo do subprocesso é escolha de configuração, nunca de um número digitado errado ([05 · D-02](../../plans/05-hardening-operations/decisions.md#d-02--o-que-é-ociosidade)) |
 | Janela de step-up do terminal (`RC_TERMINAL_STEP_UP_WINDOW_MS`) | piso 60 s, teto 15 min (a vida do access token) **no código**; fora disso derruba o boot | janela maior que o access token faria "recém-autenticado" sobreviver à própria credencial que provou isso; janela não pode ser desligada — o terminal é a exceção à premissa de permissão, e não há "sem step-up" ([12 · D-02](../../plans/12-integrated-terminal/decisions.md#d-02--como-provar-reautenticação-recente)) |
+| Janela de step-up de aprovar aparelho (`RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS`) | os mesmos piso 60 s e teto 15 min do terminal, **no código**; fora disso derruba o boot; ausente vale 5 min | a mesma razão do terminal, com janela própria: mudar uma não muda a outra ([17 · D-12](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar)) |
+| Revogação automática do aparelho inativo (`RC_DEVICE_INACTIVE_REVOKE_DAYS`) | **≥ 7 dias** no código; abaixo derruba o boot; ausente ou vazio é "nunca", o padrão | revogar sozinho o celular reserva é exatamente o que falharia nas férias; piso que se baixa por variável não é piso ([17 · D-09](../../plans/17-devices/decisions.md#d-09--aparelho-inativo)) |
 | Terminais por usuário e da instalação (`RC_TERMINAL_MAX_PER_USER`, `RC_TERMINAL_MAX_CONCURRENT`) | piso 1 em ambas; teto de sanidade **no código** (20 e 200) — não a medição final, que a B-11 confirma | um teto que o operador pudesse digitar sem limite nenhum não é teto; os valores da D-06 (5 e 20) são a recomendação em `.env.example`, não o piso/teto ([12 · D-06](../../plans/12-integrated-terminal/decisions.md#d-06--limites-e-ttl)) |
 
 ---

@@ -2,7 +2,11 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { NotifyDeviceApprovedUseCase, NotifyPermissionUseCase } from '@application/notification';
-import { ForgetPushTokenUseCase, ListApprovedDevicesUseCase } from '@application/auth';
+import {
+  ForgetPushTokenUseCase,
+  ListApprovedDevicesUseCase,
+  RecordPushDeliveryUseCase,
+} from '@application/auth';
 import type { DeviceContext } from '@application/auth';
 import { RecordAuditEventUseCase } from '@application/audit';
 import { EngineRegistry } from '@application/session';
@@ -20,6 +24,7 @@ import {
 } from '@adapter/outbound/notification/permission-notification.listeners';
 import { RegistryPushAudience } from '@adapter/outbound/notification/registry-push.audience';
 import { RepositoryPushTokenRegistry } from '@adapter/outbound/notification/repository-push-token.registry';
+import { RepositoryPushOutcomes } from '@adapter/outbound/notification/repository-push.outcomes';
 import { StubEngine } from '../../../../support/fakes/stub-engine';
 import { ConnectionRegistry } from '@infra/websocket/connection-registry';
 import type { Sendable } from '@infra/websocket/connection-registry';
@@ -133,7 +138,7 @@ describe('forgetting a token the provider refused', () => {
     await new RepositoryPushTokenRegistry(
       new ForgetPushTokenUseCase(context()),
       logger.logger,
-    ).forget(device);
+    ).forget({ userId: deviceOwner, deviceId: device.id, token: 'push-token-abcdef' });
 
     const stored = await devices.findById(deviceOwner, 'dev_1');
     expect(stored?.pushToken).toBeNull();
@@ -147,9 +152,58 @@ describe('forgetting a token the provider refused', () => {
     await new RepositoryPushTokenRegistry(
       new ForgetPushTokenUseCase(context()),
       logger.logger,
-    ).forget(device);
+    ).forget({ userId: deviceOwner, deviceId: device.id, token: 'push-token-abcdef' });
 
-    expect(logger.withOp('push.send')).toMatchObject([{ level: 'info', deviceId: 'dev_1' }]);
+    expect(logger.withOp('push.send')).toMatchObject([
+      { level: 'info', deviceId: 'dev_1', erased: true },
+    ]);
+  });
+});
+
+// Plan 17, B-08: the outcome of a push, back on the device — the word and the instant.
+describe('handing a push outcome back to the device', () => {
+  const outcomes = (): RepositoryPushOutcomes =>
+    new RepositoryPushOutcomes(new RecordPushDeliveryUseCase(context()), logger.logger);
+
+  // S-21, S-26
+  it('records the word on that device, and logs only the device and the word — S-26', async () => {
+    devices.seed(anApprovedDevice());
+
+    await outcomes().record({ userId: deviceOwner, deviceId: 'dev_1', delivery: 'rejected' });
+
+    expect((await devices.findById(deviceOwner, 'dev_1'))?.snapshot().lastPush).toMatchObject({
+      outcome: 'rejected',
+    });
+    expect(logger.withOp('push.outcome')).toMatchObject([
+      { level: 'debug', deviceId: 'dev_1', delivery: 'rejected', recorded: true },
+    ]);
+    expect(JSON.stringify(logger.withOp('push.outcome'))).not.toContain('push-token');
+  });
+
+  // S-25: a device gone is not a failure.
+  it('says nothing went wrong for a device that is gone', async () => {
+    await outcomes().record({ userId: deviceOwner, deviceId: 'dev_gone', delivery: 'failed' });
+
+    expect(logger.withOp('push.outcome')).toMatchObject([{ level: 'debug', recorded: false }]);
+  });
+
+  // It never throws: a stale word on the screen beats a push that failed for it.
+  it('turns a database that cannot take it into a warn, and never throws', async () => {
+    const broken = new RecordPushDeliveryUseCase({
+      ...context(),
+      devices: Object.assign(Object.create(devices) as InMemoryDeviceRepository, {
+        recordPushDelivery: () => Promise.reject(new Error('database down')),
+      }),
+    });
+
+    await expect(
+      new RepositoryPushOutcomes(broken, logger.logger).record({
+        userId: deviceOwner,
+        deviceId: 'dev_1',
+        delivery: 'delivered',
+      }),
+    ).resolves.toBeUndefined();
+    expect(logger.withOp('push.outcome')).toMatchObject([{ level: 'warn', deviceId: 'dev_1' }]);
   });
 });
 

@@ -110,7 +110,7 @@ verde.
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
 | F0 | [Contrato](F0-contract.md) | normativos atualizados, contrato HTTP e do app, códigos de erro | B-01…B-04 | ✅ |
-| F1 | [Backend de dispositivos](F1-devices-backend.md) | guarda no banco, estado do push, renomear, lote, teste, histórico, inativo, aprovar com reautenticação, e o app informando | B-05…B-15, B-33 | 🔲 |
+| F1 | [Backend de dispositivos](F1-devices-backend.md) | guarda no banco, estado do push, renomear, lote, teste, histórico, inativo, aprovar com reautenticação, e o app informando | B-05…B-15, B-33 | ✅ |
 | F2 | [Tela de dispositivos](F2-devices-screen.md) | a tela completa, com ajuda, atalhos e aviso global de pendente | B-16…B-23 | 🔲 |
 | F3 | [O celular fica sabendo que foi aprovado](F3-approval-push.md) | o push `deviceApproved` e o app que se atualiza ao ser aprovado — antes da F0, pela D-13 | B-29…B-31 | ✅ |
 | F4 | [E2E](F4-e2e.md) | os fluxos pela porta do usuário, no web e no app, e as regressões do plano 02 — sempre a última fase | B-24…B-28, B-32 | 🔲 |
@@ -199,12 +199,12 @@ mobile/integration_test/                           device_management_test.dart
 
 | # | Assunto | Estado |
 |---|---|---|
-| R-01 | **A revogação pode ser desfeita por corrida hoje.** `save()` reescreve `status`; um `refresh` ou um token recusado lido antes da revogação grava `approved` depois dela | **aberto** — B-05 é a primeira task da F1: transição de estado por `UPDATE` condicional, e escrita que não é transição nunca toca `status` (S-06…S-10). Nenhuma task nova da F1 escreve no aparelho antes dela |
+| R-01 | **A revogação pode ser desfeita por corrida hoje.** `save()` reescreve `status`; um `refresh` ou um token recusado lido antes da revogação grava `approved` depois dela | **fechado** (B-05, 2026-11-27) — transição de estado por `UPDATE` condicional, e escrita que não é transição nunca toca `status` (S-06…S-10). Nenhuma task nova da F1 escreve no aparelho antes dela |
 | R-02 | Último acesso é dado de rastreamento de uma pessoa | **aberto** — [D-02](decisions.md#d-02--último-acesso): só o instante, com janela de minutos, sem IP nem local; o que não é guardado está na ajuda |
-| R-03 | Push de teste vira spam no celular, ou custo no provedor | **aberto** — limite por aparelho, auditado ([D-06](decisions.md#d-06--push-de-teste)), só para aprovado com token (S-50…S-56) |
+| R-03 | Push de teste vira spam no celular, ou custo no provedor | **mitigado** (B-12, 2026-11-27) — 1 a cada 30 s por aparelho, vaga tomada num passo síncrono (dois pedidos juntos mandam um), auditado como `device.pushTested` ([D-06](decisions.md#d-06--push-de-teste)), só para aprovado com token e app que reconhece o kind (S-50…S-56, S-76) |
 | R-04 | O código de verificação ser lido como senha, ou como prova | **aberto** — ele **não** autentica nada; a ajuda e o segundo passo dizem que é para reconhecer o aparelho, não para provar ([D-04](decisions.md#d-04--código-de-verificação)) |
 | R-05 | Revogar em lote o aparelho errado — revogar é terminal | **aberto** — confirmação que nomeia cada aparelho e diz que é irreversível, foco na saída, resultado por item (S-94…S-96) |
-| R-06 | App antigo recebendo o push `test`, que não traz `sessionId`/`requestId` | **aberto** — o Dart de hoje descarta payload sem esses campos (`arrivalFrom` devolve `null`); o lado Android precisa ser conferido em B-15, e o teste só vai para `appVersion` que o suporte (S-76) |
+| R-06 | App antigo recebendo o push `test`, que não traz `sessionId`/`requestId` | **mitigado** (B-15 + B-12, 2026-11-27) — o Android do app anterior foi conferido na B-15 (descarta em primeiro plano, mostra só em segundo); o backend nunca manda o `test` a `appVersion` cujo núcleo semver é anterior a `0.0.2` — `409 DEVICE_NOT_REACHABLE` com `appTooOld` (S-76) |
 | R-07 | O plano 06 não entregar a seção Dispositivos, o screen frame ou o centro de notificações a tempo | **fechado** — o 06 está concluído, com a tela em `/devices` ([D-01](decisions.md#d-01--onde-a-tela-mora)) |
 | R-08 | Histórico por aparelho sem as respostas antigas | **aceito** — entradas anteriores à coluna ficam como "aparelho não registrado nesta versão", nunca atribuídas a um aparelho por palpite (S-63) |
 

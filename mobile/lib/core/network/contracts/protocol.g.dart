@@ -973,40 +973,139 @@ bool conversationRefLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// One installation of the app, as the client sees it (plan 02). The push token never crosses: not truncated, not hashed — a value that is in a response is a value that is in a browser's network tab.
+/// The instant and the outcome of the last push to this device; `null` before the first.
+class DevicePushLastDelivery {
+  const DevicePushLastDelivery({
+    required this.at,
+    required this.outcome,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DevicePushLastDelivery.fromJson(Map<String, Object?> json) => DevicePushLastDelivery(
+        at: json['at']! as String,
+        outcome: json['outcome']! as String,
+      );
+
+  final String at;
+
+  final String outcome;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'at': at,
+      'outcome': outcome,
+    };
+
+    return json;
+  }
+}
+
+/// Why a notification would or would not arrive (plan 17, D-05) — never anything a push carried.
+class DevicePush {
+  const DevicePush({
+    required this.tokenPresent,
+    required this.osPermission,
+    required this.lastDelivery,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DevicePush.fromJson(Map<String, Object?> json) => DevicePush(
+        tokenPresent: json['tokenPresent']! as bool,
+        osPermission: json['osPermission'] as String?,
+        lastDelivery: json['lastDelivery'] == null ? null : DevicePushLastDelivery.fromJson(json['lastDelivery']! as Map<String, Object?>),
+      );
+
+  final bool tokenPresent;
+
+  /// Whether the phone's system lets the app notify, as the app reports it. `null` — the app did not say; never read as `denied`.
+  final String? osPermission;
+
+  /// The instant and the outcome of the last push to this device; `null` before the first.
+  final DevicePushLastDelivery? lastDelivery;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'tokenPresent': tokenPresent,
+      'osPermission': osPermission,
+      'lastDelivery': lastDelivery?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// One installation of the app, as the client sees it (plan 02; enriched by plan 17, B-09). The push token never crosses: not truncated, not hashed — a value that is in a response is a value that is in a browser's network tab. Neither does the installation id whole: the verification code is derived from it and is none of it.
 class Device {
   const Device({
     required this.id,
     required this.name,
+    required this.displayName,
+    required this.label,
+    required this.reportedName,
+    required this.model,
+    required this.osVersion,
     required this.platform,
     required this.appVersion,
     required this.locale,
     required this.status,
+    required this.verificationCode,
+    required this.connected,
     required this.pushEnabled,
     required this.registeredAt,
     required this.lastSeenAt,
     required this.approvedAt,
     required this.revokedAt,
+    required this.pendingExpiresAt,
+    required this.inactive,
+    required this.push,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory Device.fromJson(Map<String, Object?> json) => Device(
         id: json['id']! as String,
         name: json['name']! as String,
+        displayName: json['displayName']! as String,
+        label: json['label'] as String?,
+        reportedName: json['reportedName']! as String,
+        model: json['model'] as String?,
+        osVersion: json['osVersion'] as String?,
         platform: json['platform']! as String,
         appVersion: json['appVersion']! as String,
         locale: json['locale']! as String,
         status: json['status']! as String,
+        verificationCode: json['verificationCode']! as String,
+        connected: json['connected']! as bool,
         pushEnabled: json['pushEnabled']! as bool,
         registeredAt: json['registeredAt']! as String,
         lastSeenAt: json['lastSeenAt']! as String,
         approvedAt: json['approvedAt'] as String?,
         revokedAt: json['revokedAt'] as String?,
+        pendingExpiresAt: json['pendingExpiresAt'] as String?,
+        inactive: json['inactive']! as bool,
+        push: DevicePush.fromJson(json['push']! as Map<String, Object?>),
       );
 
   final String id;
 
+  /// The name the app reports — the same value as `reportedName`. Kept because the app already published reads it as required (plan 17, B-09).
   final String name;
+
+  /// What the device is shown as: the owner's `label` when there is one, else the `reportedName`.
+  final String displayName;
+
+  /// The owner's label (plan 17, D-03) — 1 to 60 characters; `null` shows the reported name. Only the browser gives it.
+  final String? label;
+
+  /// The name the app reports, rewritten on every launch — never the owner's label.
+  final String reportedName;
+
+  /// What the phone is, as the app reports it. `null` — an app that did not say.
+  final String? model;
+
+  /// What the phone runs, as the app reports it. `null` — an app that did not say.
+  final String? osVersion;
 
   final String platform;
 
@@ -1016,31 +1115,57 @@ class Device {
 
   final String status;
 
-  /// Whether this device has a push token at all — which is what the screen can act on.
+  /// Six characters of an alphabet without look-alikes, in two groups of three (`K7M-2QX`), derived from the installation id — the same on the phone (plan 17, D-04). It recognises a device; it is not a secret and authenticates nothing.
+  final String verificationCode;
+
+  /// Whether a socket of this device is open right now — from memory, never persisted (plan 17, D-02).
+  final bool connected;
+
+  /// Whether this device has a push token at all — the same value as `push.tokenPresent`. Kept because the app already published reads it as required (plan 17, B-09).
   final bool pushEnabled;
 
   final String registeredAt;
 
+  /// The last registration or socket handshake of the device, at most once per five minutes (plan 17, D-02). Only the instant is kept.
   final String lastSeenAt;
 
   final String? approvedAt;
 
   final String? revokedAt;
 
+  /// When a pending registration stops being approvable — registration plus seven days. `null` for any other status.
+  final String? pendingExpiresAt;
+
+  /// Approved, and unseen for more than thirty days (plan 17, D-09). Only a flag.
+  final bool inactive;
+
+  /// Why a notification would or would not arrive (plan 17, D-05) — never anything a push carried.
+  final DevicePush push;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'id': id,
       'name': name,
+      'displayName': displayName,
+      'label': label,
+      'reportedName': reportedName,
+      'model': model,
+      'osVersion': osVersion,
       'platform': platform,
       'appVersion': appVersion,
       'locale': locale,
       'status': status,
+      'verificationCode': verificationCode,
+      'connected': connected,
       'pushEnabled': pushEnabled,
       'registeredAt': registeredAt,
       'lastSeenAt': lastSeenAt,
       'approvedAt': approvedAt,
       'revokedAt': revokedAt,
+      'pendingExpiresAt': pendingExpiresAt,
+      'inactive': inactive,
+      'push': push.toJson(),
     };
 
     return json;
@@ -7801,23 +7926,127 @@ class DefaultsViewPayload {
   }
 }
 
-/// `GET /devices`: this caller's devices, most recently seen first. Only theirs (plan 02).
+class DeviceHistoryPayloadAnswersItem {
+  const DeviceHistoryPayloadAnswersItem({
+    required this.id,
+    required this.sessionId,
+    required this.toolName,
+    required this.kind,
+    required this.decision,
+    required this.at,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DeviceHistoryPayloadAnswersItem.fromJson(Map<String, Object?> json) => DeviceHistoryPayloadAnswersItem(
+        id: json['id']! as String,
+        sessionId: json['sessionId']! as String,
+        toolName: json['toolName']! as String,
+        kind: json['kind']! as String,
+        decision: json['decision']! as String,
+        at: json['at']! as String,
+      );
+
+  final String id;
+
+  final String sessionId;
+
+  /// The engine's name of the tool, as the trail keeps it — shown, never branched on.
+  final String toolName;
+
+  /// The canonical kind of the call (`shell`, `file.edit`) — what a client draws by.
+  final String kind;
+
+  final String decision;
+
+  final String at;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'sessionId': sessionId,
+      'toolName': toolName,
+      'kind': kind,
+      'decision': decision,
+      'at': at,
+    };
+
+    return json;
+  }
+}
+
+/// `GET /devices/:deviceId/history`: what the trail knows about one device of the caller (plan 17, B-13, D-08) — the facts about it (registered, approved, renamed, tested, revoked), all of them, oldest first; and the answers to permission requests given **from** it, one page at a time, newest first. An answer from before the trail recorded the device is attributed to none.
+class DeviceHistoryPayload {
+  const DeviceHistoryPayload({
+    required this.events,
+    required this.answers,
+    required this.nextCursor,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DeviceHistoryPayload.fromJson(Map<String, Object?> json) => DeviceHistoryPayload(
+        events: (json['events']! as List<Object?>).map((item) => AuditEventFact.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        answers: (json['answers']! as List<Object?>).map((item) => DeviceHistoryPayloadAnswersItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        nextCursor: json['nextCursor'] as String?,
+      );
+
+  /// The facts about the device, oldest first — complete, because they are few; past a thousand only the newest thousand are kept in the answer. The same page on every page of `answers`.
+  final List<AuditEventFact> events;
+
+  /// The decisions given from this device, newest first.
+  final List<DeviceHistoryPayloadAnswersItem> answers;
+
+  /// Opaque to the client: send it back as `cursor` for the next page of `answers`. `null` on the last page.
+  final String? nextCursor;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'events': events.map((item) => item.toJson()).toList(growable: false),
+      'answers': answers.map((item) => item.toJson()).toList(growable: false),
+      'nextCursor': nextCursor,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DeviceHistoryPayload].
+bool deviceHistoryPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['events'] is List<Object?> && (json['events']! as List<Object?>).length > 1000) {
+    return false;
+  }
+
+  if (json['answers'] is List<Object?> && (json['answers']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /devices`: this caller's devices — pending first, then by last access; revoked included, a pending one past its deadline never (plan 17, B-09). Only theirs (plan 02).
 class DeviceListPayload {
   const DeviceListPayload({
     required this.devices,
+    required this.pushConfigured,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory DeviceListPayload.fromJson(Map<String, Object?> json) => DeviceListPayload(
         devices: (json['devices']! as List<Object?>).map((item) => Device.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        pushConfigured: json['pushConfigured']! as bool,
       );
 
   final List<Device> devices;
+
+  /// Whether this server can send a push at all — the configured credential exists and reads (plan 17, D-05). It names no provider.
+  final bool pushConfigured;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'devices': devices.map((item) => item.toJson()).toList(growable: false),
+      'pushConfigured': pushConfigured,
     };
 
     return json;
@@ -7831,6 +8060,143 @@ bool deviceListPayloadLimitsHold(Map<String, Object?> json) {
   }
 
   return true;
+}
+
+/// Present exactly when `outcome` is `notFound` or `failed`. The envelope of an error, without the parts that belong to a whole response.
+class DeviceRevocationsPayloadResultsItemError {
+  const DeviceRevocationsPayloadResultsItemError({
+    required this.code,
+    required this.messageKey,
+    this.params,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DeviceRevocationsPayloadResultsItemError.fromJson(Map<String, Object?> json) => DeviceRevocationsPayloadResultsItemError(
+        code: json['code']! as String,
+        messageKey: json['messageKey']! as String,
+        params: json['params'] as Map<String, Object?>?,
+      );
+
+  final String code;
+
+  final String messageKey;
+
+  /// Open: the parameters of the message, by key.
+  final Map<String, Object?>? params;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'code': code,
+      'messageKey': messageKey,
+    };
+
+    if (params != null) {
+      json['params'] = params;
+    }
+
+    return json;
+  }
+}
+
+class DeviceRevocationsPayloadResultsItem {
+  const DeviceRevocationsPayloadResultsItem({
+    required this.deviceId,
+    required this.outcome,
+    this.error,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DeviceRevocationsPayloadResultsItem.fromJson(Map<String, Object?> json) => DeviceRevocationsPayloadResultsItem(
+        deviceId: json['deviceId']! as String,
+        outcome: json['outcome']! as String,
+        error: json['error'] == null ? null : DeviceRevocationsPayloadResultsItemError.fromJson(json['error']! as Map<String, Object?>),
+      );
+
+  final String deviceId;
+
+  /// `revoked` — this call took it out; `unchanged` — it was revoked already (its sockets closed anyway, nothing new in the trail); `notFound` — no device of the caller has that id, whether somebody else's exists or not; `failed` — the revocation did not complete (the trail could not take it — `INTERNAL_ERROR`).
+  final String outcome;
+
+  /// Present exactly when `outcome` is `notFound` or `failed`. The envelope of an error, without the parts that belong to a whole response.
+  final DeviceRevocationsPayloadResultsItemError? error;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'deviceId': deviceId,
+      'outcome': outcome,
+    };
+
+    if (error != null) {
+      json['error'] = error?.toJson();
+    }
+
+    return json;
+  }
+}
+
+/// `POST /devices/revocations`: revoking — or refusing — several devices of the caller, **per item** over the single revocation (plan 17, B-11, D-07). `200` when every item is `revoked` or `unchanged`; `207` when any is `notFound` or `failed`, with the error envelope in that item. What was revoked stays revoked even when an item after it failed.
+class DeviceRevocationsPayload {
+  const DeviceRevocationsPayload({
+    required this.results,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DeviceRevocationsPayload.fromJson(Map<String, Object?> json) => DeviceRevocationsPayload(
+        results: (json['results']! as List<Object?>).map((item) => DeviceRevocationsPayloadResultsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// One entry per distinct id asked for, in the order first asked — an id given twice is revoked and answered once.
+  final List<DeviceRevocationsPayloadResultsItem> results;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'results': results.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DeviceRevocationsPayload].
+bool deviceRevocationsPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['results'] is List<Object?> && (json['results']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `POST /devices/:deviceId/test-push`: one test notification, sent and waited for (plan 17, B-12, D-06). Only a delivery answers `200`; every other outcome is an error status — `409 DEVICE_NOT_REACHABLE`, `502 PUSH_PROVIDER_FAILED`, `503 SERVICE_UNAVAILABLE`, `429 RATE_LIMITED` — never a `200` with a failure in it.
+class DeviceTestPushPayload {
+  const DeviceTestPushPayload({
+    required this.outcome,
+    required this.at,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DeviceTestPushPayload.fromJson(Map<String, Object?> json) => DeviceTestPushPayload(
+        outcome: json['outcome']! as String,
+        at: json['at']! as String,
+      );
+
+  /// The provider took the message. It does not say anybody saw it.
+  final String outcome;
+
+  /// When it was sent. The device's `push.lastDelivery` reads the same outcome, stamped when it was recorded.
+  final String at;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'outcome': outcome,
+      'at': at,
+    };
+
+    return json;
+  }
 }
 
 class DirectoryListingPayloadEntriesItem {
@@ -12929,7 +13295,7 @@ bool permissionResolvePayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// `POST /devices`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48).
+/// `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10).
 typedef DevicePayload = Device;
 
 /// `POST /engines/claude/diagnostics/model-check`: one turn with a fixed minimal prompt, no tools, one turn, a spending ceiling — the only thing this plan does that spends quota, and only on a click (plan 13, B-12, D-08). The same shape `GET /engines/claude/installation`'s `lastModelCheck` carries, named again rather than declared twice (plan 28, B-48).

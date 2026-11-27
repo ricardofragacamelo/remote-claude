@@ -7,8 +7,8 @@ package com.remoteclaude.remote_claude.push
  * else the supplier adds to a message (its own bookkeeping keys) is dropped here rather than
  * handed to Dart: the Dart side reads defensively, but it should not have to (S-19, S-20).
  *
- * One message is not about a request: [DEVICE_APPROVED], which carries the device and nothing else
- * (plan 17, F3). What a payload must carry depends on its kind.
+ * Two messages are not about a request: [DEVICE_APPROVED] (plan 17, F3) and [TEST] (plan 17, B-15),
+ * which carry the device and nothing else. What a payload must carry depends on its kind.
  */
 object PushPayload {
     const val KIND = "kind"
@@ -23,6 +23,9 @@ object PushPayload {
     /** What the payload calls the phone's own approval — `deviceApprovedKind` on the Dart side. */
     const val DEVICE_APPROVED = "deviceApproved"
 
+    /** What the payload calls the devices screen's test notification — `testPushKind` on the Dart side. */
+    const val TEST = "test"
+
     /** The event kinds the Dart side filters on — `PushEventKind`. */
     const val EVENT_TOKEN = "token"
     const val EVENT_ARRIVAL = "arrival"
@@ -31,6 +34,9 @@ object PushPayload {
     private val KEYS = listOf(KIND, SESSION_ID, REQUEST_ID, EXPIRES_AT)
     private val REQUIRED = listOf(SESSION_ID, REQUEST_ID, EXPIRES_AT)
     private val DEVICE_KEYS = listOf(KIND, DEVICE_ID)
+
+    /** The kinds about the phone itself, rather than about a request. */
+    private val DEVICE_KINDS = setOf(DEVICE_APPROVED, TEST)
 
     /** How much of a token may reach a log line: the last six characters, never the whole. */
     private const val TOKEN_TAIL = 6
@@ -42,7 +48,7 @@ object PushPayload {
      * as a tap on a notification.
      */
     fun of(source: Map<String, String?>): Map<String, String>? {
-        val (keys, required) = if (source[KIND] == DEVICE_APPROVED) {
+        val (keys, required) = if (source[KIND] in DEVICE_KINDS) {
             DEVICE_KEYS to listOf(DEVICE_ID)
         } else {
             KEYS to REQUIRED
@@ -55,18 +61,25 @@ object PushPayload {
         return keys.mapNotNull { key -> source[key]?.let { key to it } }.toMap()
     }
 
-    /** Whether this message tells the phone it was approved, rather than asking it anything. */
-    fun isDeviceApproved(payload: Map<String, String>): Boolean = payload[KIND] == DEVICE_APPROVED
+    /**
+     * Whether this message is about the phone itself — its approval or a test — and so goes on the
+     * device channel, apart from the requests.
+     */
+    fun isAboutDevice(payload: Map<String, String>): Boolean = payload[KIND] in DEVICE_KINDS
 
     /** Whether this message exists to take a notification down rather than show one. */
     fun isWithdrawal(payload: Map<String, String>): Boolean = payload[KIND] == WITHDRAWAL
 
     /**
      * The notification tag: the request, so a second delivery replaces the first (D-15) — or, for
-     * the approval, the device, the same tag the backend gives it.
+     * the approval and the test, the device, the same tags the backend gives them. The test's own
+     * tag is what keeps a withdrawal from taking it down, and it from replacing a request.
      */
-    fun tagOf(payload: Map<String, String>): String =
-        if (isDeviceApproved(payload)) "device:${payload.getValue(DEVICE_ID)}" else payload.getValue(REQUEST_ID)
+    fun tagOf(payload: Map<String, String>): String = when (payload[KIND]) {
+        DEVICE_APPROVED -> "device:${payload.getValue(DEVICE_ID)}"
+        TEST -> "test:${payload.getValue(DEVICE_ID)}"
+        else -> payload.getValue(REQUEST_ID)
+    }
 
     /** One event on the stream, in the shape `PlatformPushGateway` reads. */
     fun event(kind: String, data: Map<String, String>): Map<String, Any> =

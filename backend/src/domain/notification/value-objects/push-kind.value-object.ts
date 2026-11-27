@@ -7,7 +7,14 @@
  * fastest way to teach somebody to ignore this app's notifications.
  *
  * The third is about the phone itself: it was approved, and may decide from now on (plan 17, F3).
+ * The fourth too: its owner asked, from the devices screen, whether notifications reach it at all
+ * (plan 17, D-06) — sent only on that request, and only to an app that knows the kind.
  */
-export const PUSH_KINDS = ['permissionRequested', 'permissionResolved', 'deviceApproved'] as const;
+export const PUSH_KINDS = [
+  'permissionRequested',
+  'permissionResolved',
+  'deviceApproved',
+  'test',
+] as const;
 
 export type PushKind = (typeof PUSH_KINDS)[number];

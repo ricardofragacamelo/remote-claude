@@ -12,6 +12,7 @@ import {
   DrizzleAuditRetentionStore,
 } from '@adapter/outbound/persistence/audit/drizzle-audit-retention.store';
 import { DrizzleAuditRepository } from '@adapter/outbound/persistence/audit/drizzle-audit.repository';
+import { SLOW_QUERY_MS } from '@adapter/outbound/persistence/query-logging';
 import { AuditEntry } from '@domain/audit';
 import type { AuditTrail } from '@domain/audit';
 import { UserId } from '@domain/auth';
@@ -25,6 +26,7 @@ import { waitFor } from '../../../../../support/app/wait-for';
 import { FixedClock } from '../../../../../support/fakes/fixed-clock';
 import { aPersistenceContext } from '../../../../../support/fakes/persistence-context';
 import { RecordingLogger } from '../../../../../support/fakes/recording-logger';
+import type { LogLine } from '../../../../../support/fakes/recording-logger';
 import { SequentialIds } from '../../../../../support/fakes/sequential-ids';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -51,6 +53,12 @@ const GATE_KEY = 770_001;
  * advisory lock the job and the command share, and the row locks a write to the trail must not wait
  * on. No in-memory stand-in has any of them.
  */
+/** A query line at `debug`, or the slow-query `warn` that only a query past `SLOW_QUERY_MS` earns. */
+function isDebugOrSlowWarn(line: LogLine): boolean {
+  if (line.level === 'debug') return true;
+  return line.level === 'warn' && Number(line['durationMs']) > SLOW_QUERY_MS;
+}
+
 describe('the retention purge', () => {
   let database: DisposablePostgres;
   let connection: DatabaseConnection;
@@ -592,7 +600,9 @@ describe('the retention purge', () => {
         'audit.purge.events',
         'audit.purge.unlock',
       ]);
-      expect(log.withOp('db.query').every((line) => line.level === 'debug')).toBe(true);
+      // `debug`, unless the query took longer than the slow-query line — then `runLogged` warns on
+      // purpose, and under the load of a full run a purge can cross it. Nothing else is accepted.
+      expect(log.withOp('db.query').every(isDebugOrSlowWarn)).toBe(true);
     });
   });
 });

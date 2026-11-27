@@ -47,4 +47,8 @@ export class RegistryDeviceConnections implements DeviceConnections {
 
     return connections.length;
   }
+
+  countForDevice(userId: UserId, installId: string): number {
+    return this.registry.forDevice(userId, installId).length;
+  }
 }

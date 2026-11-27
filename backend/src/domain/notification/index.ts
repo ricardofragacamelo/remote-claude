@@ -35,3 +35,6 @@ export {
   PushProviderFailedError,
 } from './errors/push-provider-failed.error';
 export type { PushProviderFailure } from './errors/push-provider-failed.error';
+export { PushNotConfiguredError } from './errors/push-not-configured.error';
+export { TestPushRateLimitedError } from './errors/test-push-rate-limited.error';
+export { recognisesTestPush, TEST_PUSH_MIN_APP_VERSION } from './services/test-push-version';

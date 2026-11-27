@@ -67,8 +67,11 @@ class DeviceController extends _$DeviceController {
       return;
     }
 
+    // The verification code survives an answer that leaves it out: it is derived from the
+    // installation and never changes, and the pending banner keeps showing it (plan 17, B-15).
     state = await AsyncValue.guard<RegisteredDevice?>(
-      () async => ref.read(checkDeviceProvider)(known.id),
+      () async =>
+          (await ref.read(checkDeviceProvider)(known.id)).keepingCode(known.verificationCode),
     );
   }
 

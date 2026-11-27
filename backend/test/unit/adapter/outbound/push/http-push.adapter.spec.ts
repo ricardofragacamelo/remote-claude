@@ -249,6 +249,40 @@ describe('telling a phone it was approved — plan 17, F3', () => {
   });
 });
 
+// Plan 17, B-12: the owner's test notification.
+describe('a test notification — plan 17, D-06', () => {
+  const testMessage = (): PushMessage => PushMessage.test(target);
+
+  // S-48, S-49: the sentence in the device's language, and only the kind and the device in `data`.
+  it('carries the two sentences in the device language, and only the kind and the device — S-49', async () => {
+    await sender().send(testMessage());
+
+    const notification = provider.message['notification'] as Record<string, string>;
+    expect(notification).toEqual(new PushTranslator().test('pt-BR'));
+    expect(notification['title']).toBe('Notificação de teste');
+    expect(provider.message['data']).toEqual({ kind: 'test', deviceId: 'dev_1' });
+  });
+
+  // S-57: its own tag, on the device status channel — the one the app uses in the foreground.
+  it('goes on the channel of the device status, under a tag of its own — S-57', async () => {
+    await sender().send(testMessage());
+
+    const android = provider.message['android'] as Record<string, Record<string, string>>;
+    expect(android['notification']).toEqual({
+      tag: 'test:dev_1',
+      channel_id: DEVICE_STATUS_CHANNEL,
+    });
+  });
+
+  it('logs the kind and the device, and never the token', async () => {
+    await sender().send(testMessage());
+
+    const line = logger.withOp('push.send')[0];
+    expect(line).toMatchObject({ kind: 'test', deviceId: 'dev_1', requestId: null });
+    expect(JSON.stringify(line)).not.toContain(target.token);
+  });
+});
+
 describe('when it does not work', () => {
   const question = (): PushMessage =>
     PushMessage.permissionRequested(target, reference, { toolName: 'Bash' });

@@ -24,6 +24,23 @@ export const pageQuery = {
 };
 
 /**
+ * Where a page starts and how long it is, as the readers take it: the cursor back to the `seq` it
+ * was made of — `null` for the top — and the size the client asked for, or the default.
+ */
+export function pageOf(query: {
+  readonly cursor?: string | undefined;
+  readonly limit?: number | undefined;
+}): {
+  readonly before: number | null;
+  readonly limit: number;
+} {
+  return {
+    before: query.cursor === undefined ? null : Number(query.cursor),
+    limit: query.limit ?? DEFAULT_PAGE_SIZE,
+  };
+}
+
+/**
  * What `GET /audit-entries` may be asked. Every filter is optional; the owner never is, and it is
  * not a parameter — it is the caller.
  *

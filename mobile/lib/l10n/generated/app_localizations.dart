@@ -327,6 +327,12 @@ abstract class AppLocalizations {
   /// **'You can watch sessions from here. Approving a tool needs this device approved first, and that is done from the browser on your machine.'**
   String get deviceStatusPendingBody;
 
+  /// Second paragraph of the pending banner: the code the backend computed for this device, shown in the browser too
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code: {code}. The browser shows the same code beside this device — check that they match before approving it. The code only helps you recognise this phone; it is not a password.'**
+  String deviceStatusPendingCode(String code);
+
   /// Title of the banner shown when the device has been revoked
   ///
   /// In en, this message translates to:

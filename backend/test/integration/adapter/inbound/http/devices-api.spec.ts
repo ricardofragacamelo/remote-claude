@@ -70,10 +70,22 @@ describe('the device HTTP surface', () => {
     return installId === undefined ? call : call.set('x-install-id', installId);
   };
 
-  const approve = (as: string, deviceId: string, installId?: string): request.Test => {
+  /**
+   * Approves as whoever `as` is — with a token minted now, because approving asks for a recent login
+   * (plan 17, D-12). The refusal of an old one is the step-up suite's subject, not this one's.
+   */
+  const approve = async (
+    as: string,
+    deviceId: string,
+    installId?: string,
+  ): Promise<request.Response> => {
+    const recent = await identity.accessToken({
+      subject: as === otherToken ? OTHER : SUBJECT,
+      authTime: new Date(),
+    });
     const call = http()
       .post(`/devices/${deviceId}/approval`)
-      .set('authorization', `Bearer ${as}`)
+      .set('authorization', `Bearer ${recent}`)
       .send({});
 
     return installId === undefined ? call : call.set('x-install-id', installId);

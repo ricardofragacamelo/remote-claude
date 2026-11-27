@@ -8,6 +8,7 @@ import 'package:remote_claude/core/logging/log_operations.dart';
 import 'package:remote_claude/core/network/trace.dart';
 import 'package:remote_claude/core/storage/credential_store.dart';
 import 'package:remote_claude/features/device/data/datasources/device_api_data_source.dart';
+import 'package:remote_claude/features/device/data/datasources/device_report_data_source.dart';
 import 'package:remote_claude/features/device/data/repositories/device_repository_impl.dart';
 import 'package:remote_claude/features/device/domain/entities/registered_device.dart';
 
@@ -45,21 +46,47 @@ class _FakeApi implements DeviceApiDataSource {
   Future<Object?> list() async => listed;
 }
 
-Map<String, Object?> answerWith({String status = 'pending', bool pushEnabled = false}) =>
-    <String, Object?>{
-      'id': 'dev_1',
-      'name': 'android 14',
-      'status': status,
-      'pushEnabled': pushEnabled,
-    };
+/// The phone describing itself — what the test set, read again on every registration.
+class _FakeReport implements DeviceReportDataSource {
+  _FakeReport(this.report);
+
+  DeviceReport report;
+  int reads = 0;
+
+  @override
+  Future<DeviceReport> read() async {
+    reads += 1;
+    return report;
+  }
+}
+
+const DeviceReport described = DeviceReport(
+  model: 'Pixel 8',
+  osVersion: 'Android 15',
+  notificationPermission: 'granted',
+);
+
+Map<String, Object?> answerWith({
+  String status = 'pending',
+  bool pushEnabled = false,
+  String? verificationCode,
+}) => <String, Object?>{
+  'id': 'dev_1',
+  'name': 'android 14',
+  'status': status,
+  'pushEnabled': pushEnabled,
+  'verificationCode': ?verificationCode,
+};
 
 void main() {
   late FakeCredentialStore store;
   late DeviceIdentity identity;
   late RecordingWriter recorder;
   late AppLogger logger;
+  late _FakeReport report;
 
   setUp(() {
+    report = _FakeReport(described);
     store = FakeCredentialStore();
     identity = DeviceIdentity(store);
     recorder = RecordingWriter();
@@ -73,6 +100,7 @@ void main() {
 
   DeviceRepositoryImpl build(_FakeApi api, {String platform = 'android'}) => DeviceRepositoryImpl(
     api: api,
+    report: report,
     identity: identity,
     config: config,
     credentials: FakeCredentials(locale: 'pt-BR'),
@@ -83,6 +111,7 @@ void main() {
 
   test('sends the installation id, the platform, the version and the language', () async {
     final _FakeApi api = _FakeApi(answerWith());
+    report.report = const DeviceReport();
 
     await build(api).register(name: 'android 14');
 
@@ -93,6 +122,100 @@ void main() {
       'appVersion': '1.2.3',
       'locale': 'pt-BR',
     });
+  });
+
+  // Plan 17, B-15 · S-72: what the devices screen shows comes from here.
+  group('S-72 · what the phone says about itself', () {
+    test('sends the model, the system version and the notification permission', () async {
+      final _FakeApi api = _FakeApi(answerWith());
+
+      await build(api).register(name: 'android 14');
+
+      expect(api.bodies.single, containsPair('model', 'Pixel 8'));
+      expect(api.bodies.single, containsPair('osVersion', 'Android 15'));
+      expect(api.bodies.single, containsPair('notificationPermission', 'granted'));
+    });
+
+    test('reads them again on every renewal, so a changed permission is what goes', () async {
+      final _FakeApi api = _FakeApi(answerWith(pushEnabled: true));
+      final DeviceRepositoryImpl repository = build(api);
+
+      await repository.register(name: 'android 14', pushToken: 'token-1');
+      report.report = const DeviceReport(
+        model: 'Pixel 8',
+        osVersion: 'Android 15',
+        notificationPermission: 'denied',
+      );
+      await repository.register(name: 'android 14');
+
+      expect(report.reads, 2);
+      expect(api.bodies.first['notificationPermission'], 'granted');
+      expect(api.bodies.last['notificationPermission'], 'denied');
+      expect(api.bodies.last['model'], 'Pixel 8');
+    });
+
+    test('a fact the phone could not read is left out, never sent empty', () async {
+      final _FakeApi api = _FakeApi(answerWith());
+      report.report = const DeviceReport(notificationPermission: 'unavailable');
+
+      await build(api).register(name: 'android 14');
+
+      expect(api.bodies.single.containsKey('model'), isFalse);
+      expect(api.bodies.single.containsKey('osVersion'), isFalse);
+      expect(api.bodies.single['notificationPermission'], 'unavailable');
+    });
+
+    test('a description past the contract’s limit goes, and the registration does not', () async {
+      final _FakeApi api = _FakeApi(answerWith());
+      report.report = DeviceReport(
+        model: 'm' * 101,
+        osVersion: 'Android 15',
+        notificationPermission: 'granted',
+      );
+
+      final RegisteredDevice device = await build(api).register(name: 'android 14');
+
+      expect(device.id, 'dev_1');
+      expect(api.bodies.single.containsKey('model'), isFalse);
+      expect(api.bodies.single.containsKey('osVersion'), isFalse);
+      expect(api.bodies.single['notificationPermission'], 'granted');
+      expect(recorder.levels, contains('warn'));
+    });
+
+    test('a description exactly at the limit is sent whole', () async {
+      final _FakeApi api = _FakeApi(answerWith());
+      report.report = DeviceReport(model: 'm' * 100, osVersion: 'o' * 50);
+
+      await build(api).register(name: 'android 14');
+
+      expect(api.bodies.single['model'], 'm' * 100);
+      expect(api.bodies.single['osVersion'], 'o' * 50);
+    });
+
+    test('the registration log says the permission it reported', () async {
+      final _FakeApi api = _FakeApi(answerWith());
+
+      await build(api).register(name: 'android 14');
+
+      expect(recorder.withOp(LogOp.deviceRegistered).single['notificationPermission'], 'granted');
+    });
+  });
+
+  // Plan 17, B-15 · S-73: the code comes from the `201`; the app never computes it.
+  test('S-73 · answers the verification code the registration carried', () async {
+    final _FakeApi api = _FakeApi(answerWith(verificationCode: 'K7Q-4MZ'));
+
+    final RegisteredDevice device = await build(api).register(name: 'android 14');
+
+    expect(device.verificationCode, 'K7Q-4MZ');
+  });
+
+  test('S-73 · a backend from before the code registers just the same, with none', () async {
+    final _FakeApi api = _FakeApi(answerWith());
+
+    final RegisteredDevice device = await build(api).register(name: 'android 14');
+
+    expect(device.verificationCode, isNull);
   });
 
   test('mints the installation id on the first registration', () async {

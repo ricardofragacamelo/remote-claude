@@ -65,6 +65,19 @@ export class PushTranslator {
     };
   }
 
+  /**
+   * Does a notification reach this phone? (plan 17, D-06) — words of ours, in its language, with the
+   * same fallback; nothing about any session, request or command.
+   */
+  test(locale: string): PushText {
+    const language = languageOf(locale);
+
+    return {
+      title: this.instance.t('push.test.title', { lng: language }),
+      body: this.instance.t('push.test.body', { lng: language }),
+    };
+  }
+
   /** The phone may decide now (plan 17, F3) — in its language, with the same fallback. */
   deviceApproved(locale: string): PushText {
     const language = languageOf(locale);

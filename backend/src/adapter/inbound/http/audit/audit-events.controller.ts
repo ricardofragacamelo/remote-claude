@@ -6,7 +6,7 @@ import { QueryAuditEventsUseCase } from '@application/audit';
 import type { UserId } from '@domain/auth';
 import { ZodPipe } from '@shared/validation/zod.pipe';
 import { BearerAuthGuard, CurrentUser } from '../auth/bearer.guard';
-import { DEFAULT_PAGE_SIZE } from './audit.dto';
+import { pageOf } from './audit.dto';
 import { auditEventsQuerySchema, toAuditEventPageDto } from './audit-events.dto';
 import type { AuditEventsQuery } from './audit-events.dto';
 
@@ -33,8 +33,7 @@ export class AuditEventsController {
       await this.query.execute({
         userId,
         kindPrefix: query.kind ?? null,
-        before: query.cursor === undefined ? null : Number(query.cursor),
-        limit: query.limit ?? DEFAULT_PAGE_SIZE,
+        ...pageOf(query),
       }),
     );
   }

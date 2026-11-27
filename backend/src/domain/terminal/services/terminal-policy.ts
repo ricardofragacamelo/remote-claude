@@ -1,10 +1,15 @@
 import type { Principal } from '@domain/auth';
-import { isRecentlyAuthenticated, isWebOrigin } from '@domain/auth';
-import { StepUpRequiredError } from '../errors/step-up-required.error';
+import { assertRecentlyAuthenticated, isWebOrigin } from '@domain/auth';
 import { TerminalDimensionsInvalidError } from '../errors/terminal-dimensions-invalid.error';
 import { TerminalDisabledError } from '../errors/terminal-disabled.error';
 import { TerminalLimitReachedError } from '../errors/terminal-limit-reached.error';
 import { TerminalWebOnlyError } from '../errors/terminal-web-only.error';
+
+/**
+ * The sentence a terminal's step-up refusal carries — what the person was about to do. The code is
+ * the shared `STEP_UP_REQUIRED` (plan 17, B-33); the words are the terminal's.
+ */
+export const TERMINAL_STEP_UP_MESSAGE_KEY = 'terminal.error.stepUpRequired';
 
 /** Ceiling of `cols` the wire schema cannot itself express (plan 12, D-06). */
 export const TERMINAL_COLS_CEILING = 500;
@@ -35,7 +40,8 @@ export interface TerminalOpenCounts {
  *
  * @throws {TerminalDisabledError} the terminal is off for this user
  * @throws {TerminalWebOnlyError} the request did not come from the web
- * @throws {StepUpRequiredError} no recent-enough credential
+ * @throws {import('@domain/auth').StepUpRequiredError} no recent-enough credential, with
+ *   {@link TERMINAL_STEP_UP_MESSAGE_KEY}
  */
 export function assertTerminalCanOpen(
   enabledForUser: boolean,
@@ -52,9 +58,7 @@ export function assertTerminalCanOpen(
     throw new TerminalWebOnlyError();
   }
 
-  if (!isRecentlyAuthenticated(principal, now, stepUpWindowMs)) {
-    throw new StepUpRequiredError(Math.floor(stepUpWindowMs / 1_000));
-  }
+  assertRecentlyAuthenticated(principal, now, stepUpWindowMs, TERMINAL_STEP_UP_MESSAGE_KEY);
 }
 
 /**

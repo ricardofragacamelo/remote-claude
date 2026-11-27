@@ -3,7 +3,7 @@ description: >-
   Flutter client of remote-claude: it watches Claude sessions and, above all, approves tool
   permissions from away from the desk.
 publish_to: 'none'
-version: 0.0.1+1
+version: 0.0.2+2
 
 environment:
   sdk: ^3.12.2

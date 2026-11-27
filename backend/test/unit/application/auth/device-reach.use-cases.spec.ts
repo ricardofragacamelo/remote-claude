@@ -62,12 +62,16 @@ describe('ListApprovedDevicesUseCase', () => {
 });
 
 describe('ForgetPushTokenUseCase', () => {
+  /** Forgets the token every builder device carries — the one the provider refused. */
+  const forget = (userId: typeof deviceOwner, deviceId: string): Promise<boolean> =>
+    new ForgetPushTokenUseCase(context()).execute(userId, deviceId, 'push-token-abcdef');
+
   // S-61 and D-13: revoking would charge a fresh approval through the browser every time the
   // operating system rotates a token.
   it('erases the token and leaves the device approved — S-61', async () => {
     devices.seed(anApprovedDevice());
 
-    expect(await new ForgetPushTokenUseCase(context()).execute(deviceOwner, 'dev_1')).toBe(true);
+    expect(await forget(deviceOwner, 'dev_1')).toBe(true);
 
     const stored = await devices.findById(deviceOwner, 'dev_1');
     expect(stored?.pushToken).toBeNull();
@@ -77,22 +81,20 @@ describe('ForgetPushTokenUseCase', () => {
   it('is a no-op on a device that has no token left', async () => {
     devices.seed(anApprovedDevice({ pushToken: null }));
 
-    expect(await new ForgetPushTokenUseCase(context()).execute(deviceOwner, 'dev_1')).toBe(true);
+    expect(await forget(deviceOwner, 'dev_1')).toBe(false);
     expect((await devices.findById(deviceOwner, 'dev_1'))?.pushToken).toBeNull();
   });
 
   // A device that has gone in the meantime is not there any more, and that is not a failure:
   // there is no token left to erase.
   it('answers false for a device that is not there', async () => {
-    expect(await new ForgetPushTokenUseCase(context()).execute(deviceOwner, 'dev_nobody')).toBe(
-      false,
-    );
+    expect(await forget(deviceOwner, 'dev_nobody')).toBe(false);
   });
 
   it('never touches the device of another user', async () => {
     devices.seed(anApprovedDevice({ userId: other }));
 
-    expect(await new ForgetPushTokenUseCase(context()).execute(deviceOwner, 'dev_1')).toBe(false);
+    expect(await forget(deviceOwner, 'dev_1')).toBe(false);
     expect((await devices.findById(other, 'dev_1'))?.pushToken).not.toBeNull();
   });
 });

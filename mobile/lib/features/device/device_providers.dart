@@ -11,7 +11,9 @@ import 'package:remote_claude/core/logging/logger_provider.dart';
 import 'package:remote_claude/core/network/api_client_provider.dart';
 import 'package:remote_claude/core/network/credentials_provider.dart';
 import 'package:remote_claude/core/network/trace_provider.dart';
+import 'package:remote_claude/core/notifications/push_providers.dart';
 import 'package:remote_claude/features/device/data/datasources/device_api_data_source.dart';
+import 'package:remote_claude/features/device/data/datasources/device_report_data_source.dart';
 import 'package:remote_claude/features/device/data/repositories/device_repository_impl.dart';
 import 'package:remote_claude/features/device/domain/repositories/device_repository.dart';
 import 'package:remote_claude/features/device/domain/usecases/check_device.dart';
@@ -41,10 +43,16 @@ String deviceName(Ref ref) => '${Platform.operatingSystem} ${Platform.operatingS
 DeviceApiDataSource deviceApiDataSource(Ref ref) =>
     HttpDeviceApiDataSource(ref.watch(apiClientProvider));
 
+/// What the phone says about itself on every registration: model, system version, permission.
+@Riverpod(keepAlive: true)
+DeviceReportDataSource deviceReportDataSource(Ref ref) =>
+    PlatformDeviceReportDataSource(push: ref.watch(pushGatewayProvider));
+
 /// The device repository.
 @Riverpod(keepAlive: true)
 DeviceRepository deviceRepository(Ref ref) => DeviceRepositoryImpl(
   api: ref.watch(deviceApiDataSourceProvider),
+  report: ref.watch(deviceReportDataSourceProvider),
   identity: ref.watch(deviceIdentityProvider),
   config: ref.watch(appConfigProvider),
   credentials: ref.watch(credentialsProvider),

@@ -44,6 +44,7 @@ function verdictOf(row: AuditRow): AuditVerdict | null {
     scope: row.scope as PermissionScope,
     resolvedBy: row.resolvedBy === null ? null : UserId.create(row.resolvedBy),
     resolvedFrom: row.resolvedFrom as PermissionOrigin | null,
+    resolvedByDeviceId: row.resolvedByDeviceId,
   };
 }
 
@@ -80,7 +81,7 @@ export function toRow(entry: AuditEntry, traceId: string | null): AuditInsert {
 /** The columns only a decision entry fills. */
 type VerdictColumns = Pick<
   AuditInsert,
-  'requestId' | 'auto' | 'ruleId' | 'scope' | 'resolvedBy' | 'resolvedFrom'
+  'requestId' | 'auto' | 'ruleId' | 'scope' | 'resolvedBy' | 'resolvedFrom' | 'resolvedByDeviceId'
 >;
 
 /** An entry without a verdict — every `recorded` one: its verdict columns are written empty. */
@@ -91,6 +92,7 @@ const NO_VERDICT: VerdictColumns = {
   scope: null,
   resolvedBy: null,
   resolvedFrom: null,
+  resolvedByDeviceId: null,
 };
 
 /** The verdict's columns, the way {@link verdictOf} reads them back — or {@link NO_VERDICT}. */
@@ -100,5 +102,13 @@ function verdictColumns(verdict: AuditVerdict | null): VerdictColumns {
   }
 
   const { requestId, auto, ruleId, scope, resolvedBy, resolvedFrom } = verdict;
-  return { requestId, auto, ruleId, scope, resolvedBy: resolvedBy?.value ?? null, resolvedFrom };
+  return {
+    requestId,
+    auto,
+    ruleId,
+    scope,
+    resolvedBy: resolvedBy?.value ?? null,
+    resolvedFrom,
+    resolvedByDeviceId: verdict.resolvedByDeviceId ?? null,
+  };
 }

@@ -32,6 +32,7 @@ class RegisteredDevice extends Equatable {
     required this.name,
     required this.status,
     required this.pushEnabled,
+    this.verificationCode,
   });
 
   /// The backend's id for this device, which the devices screen acts on.
@@ -45,6 +46,28 @@ class RegisteredDevice extends Equatable {
   /// Whether the backend holds a push token for this installation.
   final bool pushEnabled;
 
+  /// The short code the browser shows beside this device while it waits for approval, so the
+  /// person can tell it is the phone in their hand (plan 17, D-04).
+  ///
+  /// Computed by the backend and only shown here — the app never derives it. `null` when the
+  /// backend predates it, and then the pending state simply does not show one. It recognises; it
+  /// is not a secret and proves nothing.
+  final String? verificationCode;
+
+  /// This device, carrying [code] when it has none of its own.
+  ///
+  /// The code is derived from the installation, so it never changes: an answer that left it out
+  /// (a backend that sends it on the registration only) has not taken it away.
+  RegisteredDevice keepingCode(String? code) => verificationCode != null || code == null
+      ? this
+      : RegisteredDevice(
+          id: id,
+          name: name,
+          status: status,
+          pushEnabled: pushEnabled,
+          verificationCode: code,
+        );
+
   /// Whether this device may answer a permission request.
   ///
   /// The asymmetry this expresses is the point of the whole phase: a device that cannot decide can
@@ -54,5 +77,5 @@ class RegisteredDevice extends Equatable {
   bool get canDecide => status == DeviceStatus.approved;
 
   @override
-  List<Object?> get props => <Object?>[id, name, status, pushEnabled];
+  List<Object?> get props => <Object?>[id, name, status, pushEnabled, verificationCode];
 }

@@ -5,11 +5,14 @@ import {
   AUDIT_TRAIL_READER,
   QueryAuditEventsUseCase,
   QueryAuditTrailUseCase,
+  QueryDeviceHistoryUseCase,
 } from '@application/audit';
 import type { AuditEventReader, AuditTrailReader } from '@application/audit';
+import { GetDeviceUseCase } from '@application/auth';
 import { ToolClassifiers } from '@application/engine';
 import { AuditController } from '@adapter/inbound/http/audit/audit.controller';
 import { AuditEventsController } from '@adapter/inbound/http/audit/audit-events.controller';
+import { DeviceHistoryController } from '@adapter/inbound/http/devices/device-history.controller';
 import { DrizzleAuditEventReader } from '@adapter/outbound/persistence/audit/drizzle-audit-event.reader';
 import { DrizzleAuditTrailReader } from '@adapter/outbound/persistence/audit/drizzle-audit-trail.reader';
 import { AuthModule } from './auth.module';
@@ -30,7 +33,7 @@ import { engineToolClassifierProviders } from './engines';
  */
 @Module({
   imports: [AuthModule],
-  controllers: [AuditController, AuditEventsController],
+  controllers: [AuditController, AuditEventsController, DeviceHistoryController],
   providers: [
     { provide: AUDIT_TRAIL_READER, useClass: DrizzleAuditTrailReader },
     { provide: AUDIT_EVENT_READER, useClass: DrizzleAuditEventReader },
@@ -45,6 +48,22 @@ import { engineToolClassifierProviders } from './engines';
       inject: [AUDIT_TRAIL_READER, ToolClassifiers],
       useFactory: (reader: AuditTrailReader, classifiers: ToolClassifiers) =>
         new QueryAuditTrailUseCase(reader, classifiers),
+    },
+    {
+      // A device's history (plan 17, B-13): `auth` answers whether the device is the caller's, the
+      // two read ports answer what the trail knows about it.
+      provide: QueryDeviceHistoryUseCase,
+      inject: [GetDeviceUseCase, AUDIT_EVENT_READER, QueryAuditTrailUseCase],
+      useFactory: (
+        devices: GetDeviceUseCase,
+        events: AuditEventReader,
+        trail: QueryAuditTrailUseCase,
+      ) =>
+        new QueryDeviceHistoryUseCase(
+          async (userId, deviceId) => (await devices.execute(userId, deviceId)).device,
+          events,
+          trail,
+        ),
     },
   ],
 })

@@ -182,20 +182,57 @@ export interface ConversationRef {
   readonly id: string;
 }
 
-/** One installation of the app, as the client sees it (plan 02). The push token never crosses: not truncated, not hashed — a value that is in a response is a value that is in a browser's network tab. */
+/** The instant and the outcome of the last push to this device; `null` before the first. */
+export interface DevicePushLastDelivery {
+  readonly at: string;
+  readonly outcome: 'delivered' | 'tokenRejected' | 'rejected' | 'failed';
+}
+
+/** Why a notification would or would not arrive (plan 17, D-05) — never anything a push carried. */
+export interface DevicePush {
+  readonly tokenPresent: boolean;
+  /** Whether the phone's system lets the app notify, as the app reports it. `null` — the app did not say; never read as `denied`. */
+  readonly osPermission: 'granted' | 'denied' | 'notAsked' | 'unavailable' | null;
+  /** The instant and the outcome of the last push to this device; `null` before the first. */
+  readonly lastDelivery: DevicePushLastDelivery | null;
+}
+
+/** One installation of the app, as the client sees it (plan 02; enriched by plan 17, B-09). The push token never crosses: not truncated, not hashed — a value that is in a response is a value that is in a browser's network tab. Neither does the installation id whole: the verification code is derived from it and is none of it. */
 export interface Device {
   readonly id: string;
+  /** The name the app reports — the same value as `reportedName`. Kept because the app already published reads it as required (plan 17, B-09). */
   readonly name: string;
+  /** What the device is shown as: the owner's `label` when there is one, else the `reportedName`. */
+  readonly displayName: string;
+  /** The owner's label (plan 17, D-03) — 1 to 60 characters; `null` shows the reported name. Only the browser gives it. */
+  readonly label: string | null;
+  /** The name the app reports, rewritten on every launch — never the owner's label. */
+  readonly reportedName: string;
+  /** What the phone is, as the app reports it. `null` — an app that did not say. */
+  readonly model: string | null;
+  /** What the phone runs, as the app reports it. `null` — an app that did not say. */
+  readonly osVersion: string | null;
   readonly platform: 'android' | 'ios';
   readonly appVersion: string;
   readonly locale: 'en' | 'pt-BR';
   readonly status: 'pending' | 'approved' | 'revoked';
-  /** Whether this device has a push token at all — which is what the screen can act on. */
+  /** Six characters of an alphabet without look-alikes, in two groups of three (`K7M-2QX`), derived from the installation id — the same on the phone (plan 17, D-04). It recognises a device; it is not a secret and authenticates nothing. */
+  readonly verificationCode: string;
+  /** Whether a socket of this device is open right now — from memory, never persisted (plan 17, D-02). */
+  readonly connected: boolean;
+  /** Whether this device has a push token at all — the same value as `push.tokenPresent`. Kept because the app already published reads it as required (plan 17, B-09). */
   readonly pushEnabled: boolean;
   readonly registeredAt: string;
+  /** The last registration or socket handshake of the device, at most once per five minutes (plan 17, D-02). Only the instant is kept. */
   readonly lastSeenAt: string;
   readonly approvedAt: string | null;
   readonly revokedAt: string | null;
+  /** When a pending registration stops being approvable — registration plus seven days. `null` for any other status. */
+  readonly pendingExpiresAt: string | null;
+  /** Approved, and unseen for more than thirty days (plan 17, D-09). Only a flag. */
+  readonly inactive: boolean;
+  /** Why a notification would or would not arrive (plan 17, D-05) — never anything a push carried. */
+  readonly push: DevicePush;
 }
 
 /** What the engine of a session can do, declared and never supposed (ADR-025). The client hides the controls of what the engine does not have, rather than disabling them: the engine will never have it. Per session, since the version of the binary or the model can change what holds; `GET /engines` gives the engine's before a session exists. */
@@ -1670,9 +1707,62 @@ export interface DefaultsViewPayload {
   readonly folder: DefaultsViewPayloadFolder | null;
 }
 
-/** `GET /devices`: this caller's devices, most recently seen first. Only theirs (plan 02). */
+export interface DeviceHistoryPayloadAnswersItem {
+  readonly id: string;
+  readonly sessionId: string;
+  /** The engine's name of the tool, as the trail keeps it — shown, never branched on. */
+  readonly toolName: string;
+  /** The canonical kind of the call (`shell`, `file.edit`) — what a client draws by. */
+  readonly kind: string;
+  readonly decision: 'allowed' | 'denied';
+  readonly at: string;
+}
+
+/** `GET /devices/:deviceId/history`: what the trail knows about one device of the caller (plan 17, B-13, D-08) — the facts about it (registered, approved, renamed, tested, revoked), all of them, oldest first; and the answers to permission requests given **from** it, one page at a time, newest first. An answer from before the trail recorded the device is attributed to none. */
+export interface DeviceHistoryPayload {
+  /** The facts about the device, oldest first — complete, because they are few; past a thousand only the newest thousand are kept in the answer. The same page on every page of `answers`. */
+  readonly events: readonly AuditEventFact[];
+  /** The decisions given from this device, newest first. */
+  readonly answers: readonly DeviceHistoryPayloadAnswersItem[];
+  /** Opaque to the client: send it back as `cursor` for the next page of `answers`. `null` on the last page. */
+  readonly nextCursor: string | null;
+}
+
+/** `GET /devices`: this caller's devices — pending first, then by last access; revoked included, a pending one past its deadline never (plan 17, B-09). Only theirs (plan 02). */
 export interface DeviceListPayload {
   readonly devices: readonly Device[];
+  /** Whether this server can send a push at all — the configured credential exists and reads (plan 17, D-05). It names no provider. */
+  readonly pushConfigured: boolean;
+}
+
+/** Present exactly when `outcome` is `notFound` or `failed`. The envelope of an error, without the parts that belong to a whole response. */
+export interface DeviceRevocationsPayloadResultsItemError {
+  readonly code: string;
+  readonly messageKey: string;
+  /** Open: the parameters of the message, by key. */
+  readonly params?: Readonly<Record<string, unknown>>;
+}
+
+export interface DeviceRevocationsPayloadResultsItem {
+  readonly deviceId: string;
+  /** `revoked` — this call took it out; `unchanged` — it was revoked already (its sockets closed anyway, nothing new in the trail); `notFound` — no device of the caller has that id, whether somebody else's exists or not; `failed` — the revocation did not complete (the trail could not take it — `INTERNAL_ERROR`). */
+  readonly outcome: 'revoked' | 'unchanged' | 'notFound' | 'failed';
+  /** Present exactly when `outcome` is `notFound` or `failed`. The envelope of an error, without the parts that belong to a whole response. */
+  readonly error?: DeviceRevocationsPayloadResultsItemError;
+}
+
+/** `POST /devices/revocations`: revoking — or refusing — several devices of the caller, **per item** over the single revocation (plan 17, B-11, D-07). `200` when every item is `revoked` or `unchanged`; `207` when any is `notFound` or `failed`, with the error envelope in that item. What was revoked stays revoked even when an item after it failed. */
+export interface DeviceRevocationsPayload {
+  /** One entry per distinct id asked for, in the order first asked — an id given twice is revoked and answered once. */
+  readonly results: readonly DeviceRevocationsPayloadResultsItem[];
+}
+
+/** `POST /devices/:deviceId/test-push`: one test notification, sent and waited for (plan 17, B-12, D-06). Only a delivery answers `200`; every other outcome is an error status — `409 DEVICE_NOT_REACHABLE`, `502 PUSH_PROVIDER_FAILED`, `503 SERVICE_UNAVAILABLE`, `429 RATE_LIMITED` — never a `200` with a failure in it. */
+export interface DeviceTestPushPayload {
+  /** The provider took the message. It does not say anybody saw it. */
+  readonly outcome: 'delivered';
+  /** When it was sent. The device's `push.lastDelivery` reads the same outcome, stamped when it was recorded. */
+  readonly at: string;
 }
 
 export interface DirectoryListingPayloadEntriesItem {
@@ -2995,9 +3085,20 @@ export const CONTEXT_USE_PAYLOAD_LIMITS = {
   categories: { maxItems: 64 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link DeviceHistoryPayload}. */
+export const DEVICE_HISTORY_PAYLOAD_LIMITS = {
+  events: { maxItems: 1000 },
+  answers: { maxItems: 100 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link DeviceListPayload}. */
 export const DEVICE_LIST_PAYLOAD_LIMITS = {
   devices: { maxItems: 256 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DeviceRevocationsPayload}. */
+export const DEVICE_REVOCATIONS_PAYLOAD_LIMITS = {
+  results: { maxItems: 50 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DirectoryListingPayload}. */
@@ -3457,6 +3558,39 @@ export function isConversationRef(value: unknown): value is ConversationRef {
 }
 
 /**
+ * Whether `value` carries every required field of {@link DevicePushLastDelivery}. Unknown fields are accepted.
+ */
+export function isDevicePushLastDelivery(value: unknown): value is DevicePushLastDelivery {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['at'] === 'string',
+    typeof record['outcome'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DevicePush}. Unknown fields are accepted.
+ */
+export function isDevicePush(value: unknown): value is DevicePush {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['tokenPresent'] === 'boolean',
+    nullOr(record['osPermission'], typeof record['osPermission'] === 'string'),
+    nullOr(record['lastDelivery'], isDevicePushLastDelivery(record['lastDelivery'])),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link Device}. Unknown fields are accepted.
  */
 export function isDevice(value: unknown): value is Device {
@@ -3469,15 +3603,25 @@ export function isDevice(value: unknown): value is Device {
   return [
     typeof record['id'] === 'string',
     typeof record['name'] === 'string',
+    typeof record['displayName'] === 'string',
+    nullOr(record['label'], typeof record['label'] === 'string'),
+    typeof record['reportedName'] === 'string',
+    nullOr(record['model'], typeof record['model'] === 'string'),
+    nullOr(record['osVersion'], typeof record['osVersion'] === 'string'),
     typeof record['platform'] === 'string',
     typeof record['appVersion'] === 'string',
     typeof record['locale'] === 'string',
     typeof record['status'] === 'string',
+    typeof record['verificationCode'] === 'string',
+    typeof record['connected'] === 'boolean',
     typeof record['pushEnabled'] === 'boolean',
     typeof record['registeredAt'] === 'string',
     typeof record['lastSeenAt'] === 'string',
     nullOr(record['approvedAt'], typeof record['approvedAt'] === 'string'),
     nullOr(record['revokedAt'], typeof record['revokedAt'] === 'string'),
+    nullOr(record['pendingExpiresAt'], typeof record['pendingExpiresAt'] === 'string'),
+    typeof record['inactive'] === 'boolean',
+    isDevicePush(record['push']),
   ].every(Boolean);
 }
 
@@ -5913,6 +6057,45 @@ export function isDefaultsViewPayload(value: unknown): value is DefaultsViewPayl
 }
 
 /**
+ * Whether `value` carries every required field of {@link DeviceHistoryPayloadAnswersItem}. Unknown fields are accepted.
+ */
+export function isDeviceHistoryPayloadAnswersItem(value: unknown): value is DeviceHistoryPayloadAnswersItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['sessionId'] === 'string',
+    typeof record['toolName'] === 'string',
+    typeof record['kind'] === 'string',
+    typeof record['decision'] === 'string',
+    typeof record['at'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DeviceHistoryPayload}. Unknown fields are accepted.
+ */
+export function isDeviceHistoryPayload(value: unknown): value is DeviceHistoryPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['events']),
+    Array.isArray(record['answers']),
+    nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
+    withinMaxItems(record['events'], 1000),
+    withinMaxItems(record['answers'], 100),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link DeviceListPayload}. Unknown fields are accepted.
  */
 export function isDeviceListPayload(value: unknown): value is DeviceListPayload {
@@ -5924,7 +6107,72 @@ export function isDeviceListPayload(value: unknown): value is DeviceListPayload 
 
   return [
     Array.isArray(record['devices']),
+    typeof record['pushConfigured'] === 'boolean',
     withinMaxItems(record['devices'], 256),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DeviceRevocationsPayloadResultsItemError}. Unknown fields are accepted.
+ */
+export function isDeviceRevocationsPayloadResultsItemError(value: unknown): value is DeviceRevocationsPayloadResultsItemError {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['code'] === 'string',
+    typeof record['messageKey'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DeviceRevocationsPayloadResultsItem}. Unknown fields are accepted.
+ */
+export function isDeviceRevocationsPayloadResultsItem(value: unknown): value is DeviceRevocationsPayloadResultsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['deviceId'] === 'string',
+    typeof record['outcome'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DeviceRevocationsPayload}. Unknown fields are accepted.
+ */
+export function isDeviceRevocationsPayload(value: unknown): value is DeviceRevocationsPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['results']),
+    withinMaxItems(record['results'], 50),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DeviceTestPushPayload}. Unknown fields are accepted.
+ */
+export function isDeviceTestPushPayload(value: unknown): value is DeviceTestPushPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['outcome'] === 'string',
+    typeof record['at'] === 'string',
   ].every(Boolean);
 }
 
@@ -8057,7 +8305,7 @@ export function isPermissionResolvePayload(value: unknown): value is PermissionR
   ].every(Boolean);
 }
 
-/** `POST /devices`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48). */
+/** `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10). */
 export type DevicePayload = Device;
 
 /** Whether `value` is a {@link DevicePayload}. */

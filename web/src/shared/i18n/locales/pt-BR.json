@@ -928,7 +928,9 @@
     },
     "error": {
       "notReachable": "Este celular não pode receber uma notificação de teste agora. Os detalhes do aparelho dizem por quê, e o que fazer.",
-      "pushProviderFailed": "O serviço de notificações não entregou a notificação de teste. A aprovação deste celular continua valendo — tente de novo daqui a pouco."
+      "pushProviderFailed": "O serviço de notificações não entregou a notificação de teste. A aprovação deste celular continua valendo — tente de novo daqui a pouco.",
+      "pushNotConfigured": "As notificações não estão configuradas neste servidor, então nenhuma notificação de teste pode ser enviada. Quem administra o servidor precisa configurar a credencial de push.",
+      "stepUpRequired": "Aprovar um aparelho exige um login recente. Entre de novo e aprove — o aparelho continua pendente até lá."
     }
   },
   "rules": {

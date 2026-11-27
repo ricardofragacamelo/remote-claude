@@ -158,6 +158,16 @@ How a permission request reaches somebody who is not at the browser. Three value
 | `RC_PUSH_SCOPE` | `https://push.invalid/auth/messaging` | What that exchange asks for. |
 | `RC_MCP_SECRET_KEY_FILE` | `./.secrets/mcp-secret.key` | The key an MCP server's env and header values are encrypted with (AES-256-GCM, plan 13, D-02), as a FILE — the same discipline as RC_PUSH_CREDENTIALS_FILE above, and never committed. Base64 of exactly 32 bytes; a missing or unusable file does not stop the boot, but a server WITH a secret is not stored until there is one. |
 
+## Devices (plan 17)
+
+The phones that answer permission requests. Approving one authorises in advance whoever holds it, so it asks for a recent login; an approved phone nobody opens is flagged, and only revoked on its own when an operator asks for it here. The three may be left out: absent, each takes the value the plan decided (D-09, D-12), the one shown below.
+
+| Variable | Default | Description |
+|---|---|---|
+| `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS` | `300000` | How long ago a human must have typed a credential (the `auth_time` claim) to APPROVE a device, in ms (plan 17, D-12) — revoking, refusing, renaming and the test notification never ask. Its own window, apart from the terminal's: changing one does not change the other. Floor 60000 (a minute), ceiling 900000 (15 minutes, the access token's own lifetime); a value outside stops the boot; absent or empty is 300000. |
+| `RC_DEVICE_INACTIVE_AFTER_DAYS` | `30` | After how many days without access an approved device is flagged as inactive on the devices screen — only a flag, nothing is revoked by it (plan 17, D-09). 1 to 365; absent or empty is 30. |
+| `RC_DEVICE_INACTIVE_REVOKE_DAYS` | *(empty)* | After how many days without access an approved device is REVOKED by the hourly sweep that also removes forgotten pending registrations — through the same revocation as a click: its sockets closed, `device.revoked` in the trail with `reason: inactive` (plan 17, D-09). Empty (or absent) is never, the default: revoking on its own takes out the spare phone exactly when it is needed. Below 7 stops the boot. |
+
 ## Undo snapshots
 
 Before a turn writes to a file, its previous contents are kept so the undo of a later plan can restore them. The SDK's own `rewindFiles()` cannot do this job: it overwrites edits the user made by hand, in silence, and it takes no file filter — so the store is ours (docs/architecture/backend/04-claude-integration.md#desfazer-arquivos--o-store-é-nosso). The database keeps the metadata; the contents go here, on disk. A row that pointed at a blob inside PostgreSQL would be a database that grows with somebody's repository.

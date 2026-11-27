@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/device-test-push.json",
+  "title": "DeviceTestPush",
+  "description": "`POST /devices/:deviceId/test-push`: one test notification, sent and waited for (plan 17, B-12, D-06). Only a delivery answers `200`; every other outcome is an error status — `409 DEVICE_NOT_REACHABLE`, `502 PUSH_PROVIDER_FAILED`, `503 SERVICE_UNAVAILABLE`, `429 RATE_LIMITED` — never a `200` with a failure in it.",
+  "x-kind": "http",
+  "x-type": "devices.testPush",
+  "x-route": [{ "method": "POST", "path": "/devices/:deviceId/test-push" }],
+  "type": "object",
+  "required": ["outcome", "at"],
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": ["delivered"],
+      "description": "The provider took the message. It does not say anybody saw it."
+    },
+    "at": {
+      "type": "string",
+      "description": "When it was sent. The device's `push.lastDelivery` reads the same outcome, stamped when it was recorded."
+    }
+  }
+}

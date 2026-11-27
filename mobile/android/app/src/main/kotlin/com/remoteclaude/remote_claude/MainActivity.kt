@@ -2,6 +2,7 @@ package com.remoteclaude.remote_claude
 
 import android.content.Intent
 import android.os.Bundle
+import com.remoteclaude.remote_claude.device.DeviceChannel
 import com.remoteclaude.remote_claude.push.PushChannel
 import com.remoteclaude.remote_claude.push.PushEvents
 import com.remoteclaude.remote_claude.push.PushNotifications
@@ -36,6 +37,9 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(messenger, "remote_claude/push").setMethodCallHandler(channel)
         EventChannel(messenger, "remote_claude/push/events").setStreamHandler(PushEvents)
         push = channel
+
+        // What the phone says about itself on every registration (plan 17, B-15).
+        MethodChannel(messenger, "remote_claude/device").setMethodCallHandler(DeviceChannel())
 
         // The system's "save as" of a download (plan 25, B-26).
         val saver = SaveChannel(this)

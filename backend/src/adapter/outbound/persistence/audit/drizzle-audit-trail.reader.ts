@@ -191,6 +191,9 @@ function conditionsOf(request: AuditTrailPageRequest): SQL[] {
     whenPresent(request.to, (to) => lt(auditEntries.at, to)),
     whenPresent(request.before, (before) => lt(auditEntries.seq, before)),
     whenPresent(request.ruleId, (ruleId) => eq(auditEntries.ruleId, ruleId)),
+    whenPresent(request.resolvedByDeviceId, (deviceId) =>
+      eq(auditEntries.resolvedByDeviceId, deviceId),
+    ),
   ];
 
   return conditions.filter((condition): condition is SQL => condition !== null);

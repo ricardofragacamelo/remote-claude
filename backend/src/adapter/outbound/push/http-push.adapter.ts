@@ -25,8 +25,8 @@ const TRANSIENT_CLIENT_ERRORS = new Set([401, 408, 429]);
 const TOKEN_TAIL = 6;
 
 /**
- * The Android channel of the messages about the phone itself, apart from the permission requests'
- * — muting one is not muting the other. The app creates it; an app too old to have created it
+ * The Android channel of the messages about the phone itself — the approval and the test — apart
+ * from the permission requests' — muting one is not muting the other. The app creates it; an app too old to have created it
  * falls back to the default channel, and still shows the sentence (plan 17, D-14).
  */
 export const DEVICE_STATUS_CHANNEL = 'device_status';
@@ -107,8 +107,11 @@ export class HttpPushSender implements PushSender {
     const reference = message.reference;
 
     if (reference === null) {
-      // About the phone itself: the device it is going to, and nothing else crosses.
-      const text = this.text.deviceApproved(message.target.locale.value);
+      // About the phone itself — approved, or tested by its owner (plan 17, D-06): the device it is
+      // going to, and nothing else crosses. Each kind with its own tag.
+      const locale = message.target.locale.value;
+      const text =
+        message.kind === 'test' ? this.text.test(locale) : this.text.deviceApproved(locale);
 
       return {
         token: message.target.token,

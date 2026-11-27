@@ -1,8 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import { ForgetPushTokenUseCase } from '@application/auth';
-import type { PushTokenRegistry } from '@application/notification';
-import type { Device } from '@domain/auth';
+import type { PushTokenRegistry, RefusedPushToken } from '@application/notification';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 
 /**
@@ -14,7 +13,8 @@ import { LOGGER, type Logger } from '@shared/logging/logger';
  * ([D-13](../../../../../docs/plans/02-mobile-approval/decisions.md#d-13--o-token-que-morre-calado)).
  *
  * It is `info` and not `warn`: this is the ordinary end of a token's life, and the device starts
- * receiving again the next time the app opens and re-sends.
+ * receiving again the next time the app opens and re-sends. `erased: false` is a token rotated or a
+ * device gone in the meantime — compare-and-clear left the row alone (plan 17, B-05).
  */
 @Injectable()
 export class RepositoryPushTokenRegistry implements PushTokenRegistry {
@@ -23,15 +23,16 @@ export class RepositoryPushTokenRegistry implements PushTokenRegistry {
     @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
-  async forget(device: Device): Promise<void> {
-    await this.forgetToken.execute(device.userId, device.id);
+  async forget(refused: RefusedPushToken): Promise<void> {
+    const erased = await this.forgetToken.execute(refused.userId, refused.deviceId, refused.token);
 
     this.logger.info(
       {
         op: 'push.send',
         layer: 'adapter',
         module: 'notification',
-        deviceId: device.id,
+        deviceId: refused.deviceId,
+        erased,
       },
       'the provider refused this push token; it is erased and the device stays approved',
     );

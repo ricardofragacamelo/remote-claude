@@ -109,6 +109,17 @@ void main() {
       expect(reach.isReachable, isFalse);
     });
 
+    // Plan 17, B-15 · S-72: the registration that went out said "not asked"; the answer is news.
+    test('S-72 · a refusal at the prompt is reported again, without a token', () async {
+      final ProviderContainer container = build();
+      gateway.answersRequest = PushPermission.denied;
+
+      await container.read(pushControllerProvider.future);
+
+      expect(devices.registrations, hasLength(1));
+      expect(devices.registrations.single.pushToken, isNull);
+    });
+
     test('granted with no token registers nothing rather than registering null', () async {
       final ProviderContainer container = build();
       gateway.currentToken = null;
@@ -216,6 +227,24 @@ void main() {
       expect(container.read(deepLinkControllerProvider), isNull);
     });
 
+    // Plan 17, B-15 · S-74: the test notification is shown by the platform; here it is only
+    // logged, and it opens no card.
+    test('S-74 · a test notification is logged, and asks nothing', () async {
+      final ProviderContainer container = build();
+      await container.read(pushControllerProvider.future);
+      final int registered = devices.registrations.length;
+
+      gateway.test('dev_1');
+      await settle();
+
+      final Map<String, Object?> logged = written.withOp('push.received').single;
+      expect(logged['kind'], 'test');
+      expect(logged['deviceId'], 'dev_1');
+      expect(devices.checks, 0);
+      expect(devices.registrations, hasLength(registered));
+      expect(container.read(deepLinkControllerProvider), isNull);
+    });
+
     test('nothing is listened to while nobody is signed in', () async {
       final ProviderContainer container = build(
         device: const AsyncValue<RegisteredDevice?>.data(null),
@@ -256,6 +285,20 @@ void main() {
       expect(devices.registrations, isEmpty);
     });
 
+    // Plan 17, B-15 · S-75: switched off in the settings, the recheck tells the backend.
+    test('S-75 · a recheck that finds it switched off reports it, without a token', () async {
+      final ProviderContainer container = build();
+      gateway.current = PushPermission.granted;
+      await container.read(pushControllerProvider.future);
+
+      gateway.current = PushPermission.denied;
+      await container.read(pushControllerProvider.notifier).recheck();
+
+      expect(container.read(pushControllerProvider).value?.permission, PushPermission.denied);
+      expect(devices.registrations, hasLength(2));
+      expect(devices.registrations.last.pushToken, isNull);
+    });
+
     test('opens the system settings when asked', () async {
       final ProviderContainer container = build();
       await container.read(pushControllerProvider.future);
@@ -263,6 +306,98 @@ void main() {
       await container.read(pushControllerProvider.notifier).openSettings();
 
       expect(gateway.settingsOpened, 1);
+    });
+  });
+
+  // Plan 17, B-15 · S-75: back on screen, a permission changed in the settings is reported.
+  group('coming back to the foreground', () {
+    test('S-75 · granted, then switched off while away: reported, without a token', () async {
+      final ProviderContainer container = build();
+      gateway.current = PushPermission.granted;
+      await container.read(pushControllerProvider.future);
+
+      gateway.current = PushPermission.denied;
+      await container.read(pushControllerProvider.notifier).recheckIfChanged();
+
+      expect(container.read(pushControllerProvider).value?.permission, PushPermission.denied);
+      expect(devices.registrations, hasLength(2));
+      expect(devices.registrations.last.pushToken, isNull);
+    });
+
+    test('S-75 · switched on while away: registers the token', () async {
+      final ProviderContainer container = build();
+      gateway.current = PushPermission.denied;
+      await container.read(pushControllerProvider.future);
+
+      gateway.current = PushPermission.granted;
+      await container.read(pushControllerProvider.notifier).recheckIfChanged();
+
+      expect(devices.registrations.single.pushToken, 'token-abcdef');
+      expect(container.read(pushControllerProvider).value?.isReachable, isTrue);
+    });
+
+    test('S-75 · nothing changed: nothing is sent', () async {
+      final ProviderContainer container = build();
+      gateway.current = PushPermission.denied;
+      await container.read(pushControllerProvider.future);
+
+      await container.read(pushControllerProvider.notifier).recheckIfChanged();
+
+      expect(devices.registrations, isEmpty);
+    });
+
+    test('S-75 · two returns at once report the change, and end in the same state', () async {
+      final ProviderContainer container = build();
+      gateway.current = PushPermission.granted;
+      await container.read(pushControllerProvider.future);
+      final PushController controller = container.read(pushControllerProvider.notifier);
+
+      gateway.current = PushPermission.denied;
+      await Future.wait(<Future<void>>[
+        controller.recheckIfChanged(),
+        controller.recheckIfChanged(),
+      ]);
+
+      expect(container.read(pushControllerProvider).value?.permission, PushPermission.denied);
+      expect(devices.registrations.last.pushToken, isNull);
+    });
+
+    test('with nobody signed in, nothing is registered', () async {
+      final ProviderContainer container = build(
+        device: const AsyncValue<RegisteredDevice?>.data(null),
+      );
+      await container.read(pushControllerProvider.future);
+
+      gateway.current = PushPermission.granted;
+      await container.read(pushControllerProvider.notifier).recheckIfChanged();
+
+      expect(devices.registrations, isEmpty);
+      expect(gateway.requests, 0);
+    });
+
+    test('before the first answer there is nothing to correct', () async {
+      final ProviderContainer container = build(device: const AsyncLoading<RegisteredDevice?>());
+      container.listen(pushControllerProvider, (_, _) {});
+
+      gateway.current = PushPermission.denied;
+      await container.read(pushControllerProvider.notifier).recheckIfChanged();
+
+      expect(devices.registrations, isEmpty);
+    });
+
+    test('a change that cannot be reported is a warning, and the app carries on', () async {
+      final ProviderContainer container = build();
+      gateway.current = PushPermission.granted;
+      await container.read(pushControllerProvider.future);
+
+      devices.failure = const NetworkFailure(traceId: 'trace-1');
+      gateway.current = PushPermission.denied;
+      await container.read(pushControllerProvider.notifier).recheckIfChanged();
+
+      expect(container.read(pushControllerProvider).value?.permission, PushPermission.denied);
+      final Map<String, Object?> logged = written.withOp('push.token').last;
+      expect(logged['permission'], 'denied');
+      expect(written.levels, contains('warn'));
     });
   });
 }

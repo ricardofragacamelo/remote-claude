@@ -11,23 +11,31 @@ import {
   NotifyPermissionUseCase,
   PurgeNotificationsUseCase,
   PUSH_AUDIENCE,
+  PUSH_OUTCOMES,
   PUSH_SENDER,
   PUSH_TOKEN_REGISTRY,
   PushDispatcher,
   RecordNotificationUseCase,
+  SendTestPushUseCase,
+  TestPushThrottle,
 } from '@application/notification';
 import type {
   DefaultEngineName,
   NotificationHistoryRepository,
   PushAudience,
+  PushOutcomes,
   PushSender,
   PushTokenRegistry,
 } from '@application/notification';
+import { RecordAuditEventUseCase } from '@application/audit';
+import { GetDeviceUseCase, PUSH_READINESS } from '@application/auth';
+import type { PushReadiness } from '@application/auth';
 import { CLOCK, ID_GENERATOR, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
 import { PushMessage } from '@domain/notification';
 import type { PushTarget } from '@domain/notification';
 import type { Clock, IdGenerator } from '@domain/shared';
+import { DeviceTestPushController } from '@adapter/inbound/http/devices/device-test-push.controller';
 import { NotificationController } from '@adapter/inbound/http/notification/notification.controller';
 import { DrizzleNotificationHistoryRepository } from '@adapter/outbound/persistence/notification/drizzle-notification-history.repository';
 import {
@@ -38,6 +46,7 @@ import { NotifyOnDeviceApproved } from '@adapter/outbound/notification/device-no
 import { RegistryDefaultEngineName } from '@adapter/outbound/notification/registry-default-engine.name';
 import { RegistryPushAudience } from '@adapter/outbound/notification/registry-push.audience';
 import { RepositoryPushTokenRegistry } from '@adapter/outbound/notification/repository-push-token.registry';
+import { RepositoryPushOutcomes } from '@adapter/outbound/notification/repository-push.outcomes';
 import { HttpPushSender } from '@adapter/outbound/push/http-push.adapter';
 import { PushAccessTokenCache } from '@adapter/outbound/push/push-access-token.cache';
 import { PUSH_ACCESS_TOKENS, PUSH_TEXT } from '@adapter/outbound/push/push.tokens';
@@ -47,6 +56,7 @@ import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
 import { NotificationRetentionJob } from '../jobs/notification-retention.job';
+import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
 import { SessionModule } from './session.module';
 import { WebsocketModule } from './websocket.module';
@@ -65,11 +75,12 @@ import { WebsocketModule } from './websocket.module';
  *
  * Nothing here exports anything. Every other module reaches this one through the bus, and a
  * module that exported its use case would be inviting the direct call the bus exists to prevent.
- * The history is reached by its own routes, by the client, and by nothing else.
+ * The history is reached by its own routes, by the client, and by nothing else — and so is the
+ * device's test notification (plan 17, B-12), whose route sits under `/devices` but is served here.
  */
 @Module({
-  imports: [AuthModule, SessionModule, WebsocketModule],
-  controllers: [NotificationController],
+  imports: [AuditModule, AuthModule, SessionModule, WebsocketModule],
+  controllers: [NotificationController, DeviceTestPushController],
   providers: [
     { provide: DEFAULT_ENGINE_NAME, useClass: RegistryDefaultEngineName },
     { provide: NOTIFICATION_HISTORY_REPOSITORY, useClass: DrizzleNotificationHistoryRepository },
@@ -110,6 +121,8 @@ import { WebsocketModule } from './websocket.module';
     },
     { provide: PUSH_AUDIENCE, useClass: RegistryPushAudience },
     { provide: PUSH_TOKEN_REGISTRY, useClass: RepositoryPushTokenRegistry },
+    // Every push's outcome, back on the device it was for (plan 17, D-05).
+    { provide: PUSH_OUTCOMES, useClass: RepositoryPushOutcomes },
     { provide: PUSH_TEXT, useFactory: () => new PushTranslator() },
     {
       provide: PUSH_ACCESS_TOKENS,
@@ -123,9 +136,14 @@ import { WebsocketModule } from './websocket.module';
       // One per process, like the registry: `stop` has to find the retries of a request whoever
       // armed them.
       provide: PushDispatcher,
-      inject: [PUSH_SENDER, SCHEDULER, CLOCK, LOGGER],
-      useFactory: (sender: PushSender, scheduler: Scheduler, clock: Clock, logger: Logger) =>
-        new PushDispatcher(sender, scheduler, clock, loggingRetryReporter(logger)),
+      inject: [PUSH_SENDER, SCHEDULER, CLOCK, LOGGER, PUSH_OUTCOMES],
+      useFactory: (
+        sender: PushSender,
+        scheduler: Scheduler,
+        clock: Clock,
+        logger: Logger,
+        outcomes: PushOutcomes,
+      ) => new PushDispatcher(sender, scheduler, clock, loggingRetryReporter(logger), outcomes),
     },
     {
       provide: NotifyPermissionUseCase,
@@ -162,9 +180,45 @@ import { WebsocketModule } from './websocket.module';
     },
     {
       provide: NotifyDeviceApprovedUseCase,
-      inject: [PUSH_SENDER, PUSH_TOKEN_REGISTRY],
-      useFactory: (sender: PushSender, tokens: PushTokenRegistry) =>
-        new NotifyDeviceApprovedUseCase(sender, tokens),
+      inject: [PUSH_SENDER, PUSH_TOKEN_REGISTRY, PUSH_OUTCOMES],
+      useFactory: (sender: PushSender, tokens: PushTokenRegistry, outcomes: PushOutcomes) =>
+        new NotifyDeviceApprovedUseCase(sender, tokens, outcomes),
+    },
+    // One per process: the limit is per device, and two instances would each let a test through.
+    { provide: TestPushThrottle, useFactory: () => new TestPushThrottle() },
+    {
+      // "Does a notification reach this phone?" (plan 17, B-12) — one attempt, awaited, audited.
+      provide: SendTestPushUseCase,
+      inject: [
+        PUSH_READINESS,
+        GetDeviceUseCase,
+        TestPushThrottle,
+        PUSH_SENDER,
+        PUSH_OUTCOMES,
+        PUSH_TOKEN_REGISTRY,
+        RecordAuditEventUseCase,
+        CLOCK,
+      ],
+      useFactory: (
+        readiness: PushReadiness,
+        devices: GetDeviceUseCase,
+        throttle: TestPushThrottle,
+        sender: PushSender,
+        outcomes: PushOutcomes,
+        tokens: PushTokenRegistry,
+        trail: RecordAuditEventUseCase,
+        clock: Clock,
+      ) =>
+        new SendTestPushUseCase(
+          readiness,
+          devices,
+          throttle,
+          sender,
+          outcomes,
+          tokens,
+          trail,
+          clock,
+        ),
     },
     NotifyOnPermissionRequested,
     CancelOnPermissionResolved,

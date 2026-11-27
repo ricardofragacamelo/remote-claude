@@ -10,6 +10,15 @@ export { AUDIT_EVENT_REPOSITORY } from './ports/audit-event.repository';
 export { QueryAuditTrailUseCase } from './query-audit-trail.use-case';
 export type { DisclosedAuditPage, DisclosedAuditRecord } from './query-audit-trail.use-case';
 export { QueryAuditEventsUseCase } from './query-audit-events.use-case';
+export {
+  DEVICE_HISTORY_EVENT_LIMIT,
+  QueryDeviceHistoryUseCase,
+} from './query-device-history.use-case';
+export type {
+  DeviceHistory,
+  DeviceHistoryRequest,
+  FindOwnDevice,
+} from './query-device-history.use-case';
 export type {
   AuditEventPage,
   AuditEventPageRequest,

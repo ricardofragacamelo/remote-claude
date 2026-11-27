@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/device-history.json",
+  "title": "DeviceHistory",
+  "description": "`GET /devices/:deviceId/history`: what the trail knows about one device of the caller (plan 17, B-13, D-08) — the facts about it (registered, approved, renamed, tested, revoked), all of them, oldest first; and the answers to permission requests given **from** it, one page at a time, newest first. An answer from before the trail recorded the device is attributed to none.",
+  "x-kind": "http",
+  "x-type": "devices.history",
+  "x-route": [{ "method": "GET", "path": "/devices/:deviceId/history" }],
+  "type": "object",
+  "required": ["events", "answers", "nextCursor"],
+  "properties": {
+    "events": {
+      "type": "array",
+      "maxItems": 1000,
+      "description": "The facts about the device, oldest first — complete, because they are few; past a thousand only the newest thousand are kept in the answer. The same page on every page of `answers`.",
+      "items": {
+        "$ref": "../definitions/audit-event-fact.schema.json"
+      }
+    },
+    "answers": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "The decisions given from this device, newest first.",
+      "items": {
+        "type": "object",
+        "required": ["id", "sessionId", "toolName", "kind", "decision", "at"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "toolName": {
+            "type": "string",
+            "description": "The engine's name of the tool, as the trail keeps it — shown, never branched on."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The canonical kind of the call (`shell`, `file.edit`) — what a client draws by."
+          },
+          "decision": {
+            "type": "string",
+            "enum": ["allowed", "denied"]
+          },
+          "at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nextCursor": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "Opaque to the client: send it back as `cursor` for the next page of `answers`. `null` on the last page."
+    }
+  }
+}

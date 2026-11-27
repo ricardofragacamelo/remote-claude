@@ -89,6 +89,8 @@ export class RecordDecisionOnResolved {
           scope: resolution.scope,
           resolvedBy: resolution.resolvedBy,
           resolvedFrom: resolution.resolvedFrom,
+          // Which phone answered, when one did (plan 17, D-08) — for the device's history.
+          resolvedByDeviceId: resolution.resolvedByDeviceId ?? null,
         },
       })
       .then((outcome) => {

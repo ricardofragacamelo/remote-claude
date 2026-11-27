@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ExpirePendingDevicesUseCase } from '@application/auth';
+import { ExpirePendingDevicesUseCase, RevokeInactiveDevicesUseCase } from '@application/auth';
 import { SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
 import { LOGGER, type Logger } from '@shared/logging/logger';
@@ -16,7 +16,9 @@ import { SweepJob } from './sweep-job';
 export const DEVICE_SWEEP_INTERVAL_MS = 60 * 60 * 1000;
 
 /**
- * The periodic sweep of pending devices nobody approved.
+ * The periodic sweep of the devices: pending registrations nobody approved, and — only when an
+ * operator switched it on — approved devices nobody has opened for too long (plan 17, D-09), in the
+ * same pass and under the same cadence.
  *
  * The first sweep waits the whole interval: nothing is lost by a registration outliving its
  * deadline by an hour, because approving it is refused either way.
@@ -25,6 +27,7 @@ export const DEVICE_SWEEP_INTERVAL_MS = 60 * 60 * 1000;
 export class DeviceExpiryJob extends SweepJob {
   constructor(
     @Inject(ExpirePendingDevicesUseCase) private readonly expire: ExpirePendingDevicesUseCase,
+    @Inject(RevokeInactiveDevicesUseCase) private readonly inactive: RevokeInactiveDevicesUseCase,
     @Inject(SCHEDULER) scheduler: Scheduler,
     @Inject(LOGGER) logger: Logger,
     intervalMs: number = DEVICE_SWEEP_INTERVAL_MS,
@@ -32,12 +35,16 @@ export class DeviceExpiryJob extends SweepJob {
     super(scheduler, logger, intervalMs, {
       op: 'device.expire',
       module: 'auth',
-      removed: 'removed pending device registrations past the deadline',
-      failed: 'the sweep of pending devices failed',
+      removed: 'swept devices: pending registrations past the deadline, inactive ones revoked',
+      failed: 'the sweep of devices failed',
     });
   }
 
-  protected removeDue(): Promise<number> {
-    return this.expire.execute();
+  /** Both halves, in order: the forgotten registrations first, then the inactive devices. */
+  protected async removeDue(): Promise<number> {
+    const expired = await this.expire.execute();
+    const revoked = await this.inactive.execute();
+
+    return expired + revoked;
   }
 }

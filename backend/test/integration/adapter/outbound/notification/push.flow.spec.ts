@@ -74,6 +74,8 @@ describe('a question reaching a phone', () => {
   });
 
   afterEach(async () => {
+    const closing = started.map(({ sessionId }) => sessionId);
+
     for (const { socket, sessionId } of started.splice(0)) {
       if (!socket.isOpen) {
         continue;
@@ -93,9 +95,9 @@ describe('a question reaching a phone', () => {
       socket.close();
     }
 
+    await settlePushesOfThisTest(closing);
+
     provider.sent.length = 0;
-    provider.answer = () => 'delivered';
-    provider.held = null;
     await context().db.execute('DELETE FROM devices');
     await context().db.execute('DELETE FROM permission_requests');
   });
@@ -106,6 +108,50 @@ describe('a question reaching a phone', () => {
     await database.stop();
   });
 
+  /**
+   * Waits until nothing this test set off can still reach the provider — the isolation the shared
+   * provider and the shared dispatcher need, because both are one object for the whole suite.
+   *
+   * Two things outlive a test without it, both measured (plan 17, F1 — S-50 failed 1 run in 3):
+   *
+   * - **the withdrawal of a session closed above.** Closing settles its question, and the
+   *   withdrawal goes out on the internal bus after `session.closed` has already been read — so it
+   *   landed in the next test's `provider.sent`;
+   * - **a retry armed by a provider told to fail.** A withdrawal is never stopped (it is the last
+   *   word), so when S-23's provider fails everything and this hook is slower than the first retry
+   *   delay — the outcome written per attempt since plan 17, B-08, made each attempt longer — the
+   *   next retry stays armed for seconds, and `PushDispatcher.pending`, which counts every request,
+   *   read it as S-50's.
+   *
+   * So: every question announced in this test is waited until its withdrawal was handed over, the
+   * provider goes back to delivering, and every armed retry is waited out — which, delivering, ends
+   * at its next attempt.
+   */
+  async function settlePushesOfThisTest(sessionIds: readonly string[]): Promise<void> {
+    const unwithdrawn = (): string[] =>
+      sessionIds.filter((sessionId) => {
+        const kinds = sentFor(sessionId).map((message) => message.kind);
+        return kinds.includes('permissionRequested') && !kinds.includes('permissionResolved');
+      });
+
+    await waitFor(
+      'every announced question of this test to be withdrawn',
+      () => Promise.resolve(unwithdrawn()),
+      (left) => left.length === 0,
+      5_000,
+    );
+
+    provider.answer = () => 'delivered';
+    provider.held = null;
+
+    await waitFor(
+      'every retry this test armed to be spent',
+      () => Promise.resolve(harness.app.get(PushDispatcher).pending),
+      (pending) => pending === 0,
+      8_000,
+    );
+  }
+
   const http = (): request.Agent => request(harness.app.getHttpServer());
 
   const context = (): PersistenceContext =>
@@ -113,7 +159,8 @@ describe('a question reaching a phone', () => {
 
   /** An approved device with a push token, registered over HTTP exactly as the app does. */
   async function approvedDevice(installId: string, pushToken: string | null): Promise<string> {
-    const token = await identity.accessToken({ subject: SUBJECT });
+    // A login of now: approving asks for a recent one (plan 17, D-12).
+    const token = await identity.accessToken({ subject: SUBJECT, authTime: new Date() });
     const registered = await http()
       .post('/devices')
       .set('authorization', `Bearer ${token}`)
@@ -500,7 +547,7 @@ describe('a question reaching a phone', () => {
       );
       expect(told.map((message) => message.target.token)).toEqual(['token-approved']);
 
-      const token = await identity.accessToken({ subject: SUBJECT });
+      const token = await identity.accessToken({ subject: SUBJECT, authTime: new Date() });
       const again = await http()
         .post(`/devices/${deviceId}/approval`)
         .set('authorization', `Bearer ${token}`)
@@ -531,6 +578,76 @@ describe('a question reaching a phone', () => {
       } finally {
         provider.answer = () => 'delivered';
       }
+    });
+  });
+
+  // Plan 17, B-08: every push's outcome goes back to the device it was for — the word and the
+  // instant, nothing it carried.
+  describe('the outcome on the device (plan 17)', () => {
+    /** The device's last push, as its row holds it. */
+    const lastPush = async (
+      deviceId: string,
+    ): Promise<{ outcome: string | null; at: unknown; token: string | null; status: string }> => {
+      const rows = await context().db.execute(
+        `SELECT last_push_outcome, last_push_at, push_token, status FROM devices WHERE id = '${deviceId}'`,
+      );
+      const found = rows.rows[0] ?? {};
+
+      return {
+        outcome: (found['last_push_outcome'] as string | null | undefined) ?? null,
+        at: found['last_push_at'] ?? null,
+        token: (found['push_token'] as string | null | undefined) ?? null,
+        status: String(found['status']),
+      };
+    };
+
+    /** Forgets what the approval's own push left, so a test sees only the push it is about. */
+    const forgetLastPush = async (): Promise<void> => {
+      await context().db.execute(
+        'UPDATE devices SET last_push_at = NULL, last_push_outcome = NULL',
+      );
+    };
+
+    // S-21
+    it('records a delivered push on the device it reached, and on no other — S-21', async () => {
+      const reached = await approvedDevice('install-1', 'token-one');
+      const unreachable = await approvedDevice('install-2', null);
+      await forgetLastPush();
+
+      await askedWithNobodyWatching();
+
+      const recorded = await waitFor(
+        'the outcome to reach the device',
+        () => lastPush(reached),
+        (found) => found.outcome !== null,
+      );
+      expect(recorded.outcome).toBe('delivered');
+      expect(recorded.at).not.toBeNull();
+      expect((await lastPush(unreachable)).outcome).toBeNull();
+    });
+
+    // S-22
+    it('reads as "token refused" after the provider refuses it: no token, still approved — S-22', async () => {
+      const deviceId = await approvedDevice('install-1', 'token-one');
+      provider.answer = () => 'tokenRejected';
+
+      await askedWithNobodyWatching();
+
+      await waitFor(
+        'the refused token to be erased',
+        () => lastPush(deviceId),
+        (found) => found.token === null && found.outcome === 'tokenRejected',
+      );
+
+      const token = await identity.accessToken({ subject: SUBJECT });
+      const device = await http()
+        .get(`/devices/${deviceId}`)
+        .set('authorization', `Bearer ${token}`);
+
+      expect(device.body).toMatchObject({
+        status: 'approved',
+        push: { tokenPresent: false, lastDelivery: { outcome: 'tokenRejected' } },
+      });
     });
   });
 });

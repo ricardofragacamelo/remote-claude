@@ -11,6 +11,7 @@ class FakePushGateway implements PushGateway {
   final StreamController<PushArrival> _arrivals = StreamController<PushArrival>.broadcast();
   final StreamController<PushArrival> _openings = StreamController<PushArrival>.broadcast();
   final StreamController<String> _approvals = StreamController<String>.broadcast();
+  final StreamController<String> _tests = StreamController<String>.broadcast();
 
   /// What [permission] answers.
   PushPermission current = PushPermission.notAsked;
@@ -59,6 +60,9 @@ class FakePushGateway implements PushGateway {
   Stream<String> get deviceApprovals => _approvals.stream;
 
   @override
+  Stream<String> get testPushes => _tests.stream;
+
+  @override
   Future<void> withdraw(String requestId) async => withdrawn.add(requestId);
 
   @override
@@ -79,12 +83,16 @@ class FakePushGateway implements PushGateway {
   /// A push saying [deviceId] was just approved.
   void approve(String deviceId) => _approvals.add(deviceId);
 
+  /// A test notification from the devices screen, for [deviceId].
+  void test(String deviceId) => _tests.add(deviceId);
+
   /// Closes every stream.
   Future<void> dispose() async {
     await _tokens.close();
     await _arrivals.close();
     await _openings.close();
     await _approvals.close();
+    await _tests.close();
   }
 }
 

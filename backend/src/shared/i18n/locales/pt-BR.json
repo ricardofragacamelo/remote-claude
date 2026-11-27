@@ -13,6 +13,10 @@
         "title": "Este celular foi liberado",
         "body": "Agora você pode responder aos pedidos por aqui."
       }
+    },
+    "test": {
+      "title": "Notificação de teste",
+      "body": "As notificações chegam a este celular."
     }
   }
 }

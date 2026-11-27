@@ -5,8 +5,11 @@ import {
   DEVICE_UNREACHABLE_REASONS,
   DeviceNotReachableError,
   PUSH_PROVIDER_FAILURES,
+  PushNotConfiguredError,
   PushProviderFailedError,
+  TestPushRateLimitedError,
 } from '@domain/notification';
+import { httpStatusFor } from '@shared/errors/error-catalogue';
 
 /** Plan 17, B-04: the two refusals of a test notification, before the use case that raises them. */
 describe('the refusals of a test notification', () => {
@@ -53,5 +56,28 @@ describe('the refusals of a test notification', () => {
   it('carries only the enum, never a token or a message body', () => {
     expect(Object.keys(new DeviceNotReachableError('tokenRejected').params)).toEqual(['reason']);
     expect(Object.keys(new PushProviderFailedError('rejected').params)).toEqual(['delivery']);
+  });
+});
+
+/** Plan 17, B-12: the two refusals that come before the provider is reached. */
+describe('the refusals before a test notification goes out', () => {
+  // S-54
+  it('answers SERVICE_UNAVAILABLE — 503 — with the devices screen key when no push can go out — S-54', () => {
+    const error = new PushNotConfiguredError();
+
+    expect(error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(error.messageKey).toBe('devices.error.pushNotConfigured');
+    expect(error.params).toEqual({});
+    expect(httpStatusFor(error.code)).toBe(503);
+  });
+
+  // S-55
+  it('answers RATE_LIMITED — 429 — with the scope and the seconds left — S-55', () => {
+    const error = new TestPushRateLimitedError(12);
+
+    expect(error.code).toBe('RATE_LIMITED');
+    expect(error.messageKey).toBe('common.error.rateLimited');
+    expect(error.params).toEqual({ scope: 'testPush', limit: 1, retryAfterSeconds: 12 });
+    expect(httpStatusFor(error.code)).toBe(429);
   });
 });

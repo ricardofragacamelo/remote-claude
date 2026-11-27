@@ -143,6 +143,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Você pode acompanhar as sessões daqui. Aprovar uma tool exige este aparelho aprovado antes, e isso é feito pelo navegador na sua máquina.';
 
   @override
+  String deviceStatusPendingCode(String code) {
+    return 'Código de verificação: $code. O navegador mostra o mesmo código ao lado deste aparelho — confira se são iguais antes de aprová-lo. O código só ajuda a reconhecer este celular; não é uma senha.';
+  }
+
+  @override
   String get deviceStatusRevokedTitle => 'Este aparelho foi revogado';
 
   @override

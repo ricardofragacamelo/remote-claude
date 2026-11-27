@@ -928,7 +928,9 @@
     },
     "error": {
       "notReachable": "This phone cannot receive a test notification right now. The device details say why, and what to do next.",
-      "pushProviderFailed": "The notification service did not deliver the test notification. Nothing is wrong with this phone's approval — try again in a moment."
+      "pushProviderFailed": "The notification service did not deliver the test notification. Nothing is wrong with this phone's approval — try again in a moment.",
+      "pushNotConfigured": "Notifications are not set up on this server, so no test notification can be sent. Whoever runs the server has to configure the push credential.",
+      "stepUpRequired": "Approving a device needs a fresh sign-in. Sign in again, then approve it — the device stays pending until you do."
     }
   },
   "rules": {

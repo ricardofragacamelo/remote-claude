@@ -29,127 +29,127 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-06 | o app reabre (`refresh` lido antes) enquanto o aparelho é revogado: termina **revogado** | conc | integração | — | B-05 | ⬜ |
-| S-07 | token recusado sendo esquecido enquanto a rotação grava o token novo: o token novo sobrevive | conc | integração | — | B-05 | ⬜ |
-| S-08 | token recusado sendo esquecido enquanto o aparelho é revogado: termina revogado, sem token | conc | integração | — | B-05 | ⬜ |
-| S-09 | aprovar e revogar concorrentes terminam num estado determinístico **no banco** *(regressão 02 · S-10)* | conc | integração | — | B-05 | ⬜ |
-| S-10 | aprovar um revogado é recusado pelo `UPDATE` condicional, não só pela entidade | est | integração | `DEVICE_REVOKED` | B-05 | ⬜ |
+| S-06 | o app reabre (`refresh` lido antes) enquanto o aparelho é revogado: termina **revogado** | conc | integração | — | B-05 | ✅ |
+| S-07 | token recusado sendo esquecido enquanto a rotação grava o token novo: o token novo sobrevive | conc | integração | — | B-05 | ✅ |
+| S-08 | token recusado sendo esquecido enquanto o aparelho é revogado: termina revogado, sem token | conc | integração | — | B-05 | ✅ |
+| S-09 | aprovar e revogar concorrentes terminam num estado determinístico **no banco** *(regressão 02 · S-10)* | conc | integração | — | B-05 | ✅ |
+| S-10 | aprovar um revogado é recusado pelo `UPDATE` condicional, não só pela entidade | est | integração | `DEVICE_REVOKED` | B-05 | ✅ |
 
 ## O aparelho se reconhece — B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-11 | nome de exibição é o rótulo quando há, senão o nome informado pelo app | eq | unit | — | B-06 | ⬜ |
-| S-12 | o código de verificação é o mesmo para o mesmo `installId` e difere entre dois `installId` do mesmo usuário | eq | unit | — | B-06 | ⬜ |
-| S-13 | a migration sobre linhas existentes deixa as colunas novas nulas e nenhum aparelho muda de estado | est | integração | — | B-06 | ⬜ |
-| S-14 | o código não é prefixo, sufixo nem trecho do `installId`, e só usa o alfabeto sem ambíguos | fron | unit | — | B-06 | ⬜ |
+| S-11 | nome de exibição é o rótulo quando há, senão o nome informado pelo app | eq | unit | — | B-06 | ✅ |
+| S-12 | o código de verificação é o mesmo para o mesmo `installId` e difere entre dois `installId` do mesmo usuário | eq | unit | — | B-06 | ✅ |
+| S-13 | a migration sobre linhas existentes deixa as colunas novas nulas e nenhum aparelho muda de estado | est | integração | — | B-06 | ✅ |
+| S-14 | o código não é prefixo, sufixo nem trecho do `installId`, e só usa o alfabeto sem ambíguos | fron | unit | — | B-06 | ✅ |
 
 ## Último acesso — B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-15 | handshake de aparelho aprovado atualiza o último acesso | eq | integração | — | B-07 | ⬜ |
-| S-16 | dois handshakes dentro da janela de 5 min fazem **uma** escrita; o primeiro depois dela, outra | fron | integração | — | B-07 | ⬜ |
-| S-17 | handshake de aparelho revogado fecha `4401` e não toca o último acesso *(regressão 02)* | err | integração | `DEVICE_REVOKED` | B-07 | ⬜ |
-| S-18 | dois toques fora de ordem não fazem o último acesso andar para trás | conc | integração | — | B-07 | ⬜ |
-| S-19 | "conectado agora" é verdadeiro com o socket aberto e falso depois que a revogação o fecha | est | integração | — | B-07 | ⬜ |
-| S-20 | o navegador (sem `installId`) nunca toca aparelho nenhum, e nenhum IP é gravado | eq | integração | — | B-07 | ⬜ |
+| S-15 | handshake de aparelho aprovado atualiza o último acesso | eq | integração | — | B-07 | ✅ |
+| S-16 | dois handshakes dentro da janela de 5 min fazem **uma** escrita; o primeiro depois dela, outra | fron | integração | — | B-07 | ✅ |
+| S-17 | handshake de aparelho revogado fecha `4401` e não toca o último acesso *(regressão 02)* | err | integração | `DEVICE_REVOKED` | B-07 | ✅ |
+| S-18 | dois toques fora de ordem não fazem o último acesso andar para trás | conc | integração | — | B-07 | ✅ |
+| S-19 | "conectado agora" é verdadeiro com o socket aberto e falso depois que a revogação o fecha | est | integração | — | B-07 | ✅ |
+| S-20 | o navegador (sem `installId`) nunca toca aparelho nenhum, e nenhum IP é gravado | eq | integração | — | B-07 | ✅ |
 
 ## Estado do push — B-08
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-21 | entrega `delivered` de um pedido grava instante e desfecho **naquele** aparelho, e só nele | eq | integração | — | B-08 | ⬜ |
-| S-22 | `tokenRejected` apaga o token, mantém aprovado e o estado vira "token recusado" *(regressão 02 · D-13)* | est | integração | — | B-08 | ⬜ |
-| S-23 | o app informa `denied` → o estado é "notificação desligada no celular", mesmo com token | eq | integração | — | B-08 | ⬜ |
-| S-24 | credencial de push ausente → `pushConfigured: false` na lista, e o boot continua *(regressão 02 · D-20)* | fron | integração | — | B-08 | ⬜ |
-| S-25 | desfecho que chega depois de o aparelho ser revogado ou apagado não falha nem o ressuscita | conc | unit | — | B-08 | ⬜ |
-| S-26 | o desfecho gravado é só enum e instante — nenhum campo da mensagem chega ao aparelho nem ao log | eq | unit | — | B-08 | ⬜ |
+| S-21 | entrega `delivered` de um pedido grava instante e desfecho **naquele** aparelho, e só nele | eq | integração | — | B-08 | ✅ |
+| S-22 | `tokenRejected` apaga o token, mantém aprovado e o estado vira "token recusado" *(regressão 02 · D-13)* | est | integração | — | B-08 | ✅ |
+| S-23 | o app informa `denied` → o estado é "notificação desligada no celular", mesmo com token | eq | integração | — | B-08 | ✅ |
+| S-24 | credencial de push ausente → `pushConfigured: false` na lista, e o boot continua *(regressão 02 · D-20)* | fron | integração | — | B-08 | ✅ |
+| S-25 | desfecho que chega depois de o aparelho ser revogado ou apagado não falha nem o ressuscita | conc | unit | — | B-08 | ✅ |
+| S-26 | o desfecho gravado é só enum e instante — nenhum campo da mensagem chega ao aparelho nem ao log | eq | unit | — | B-08 | ✅ |
 
 ## Leitura — B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-27 | a lista traz pendentes primeiro, depois por último acesso | eq | integração | — | B-09 | ⬜ |
-| S-28 | o pendente traz `pendingExpiresAt` = registro + 7 dias | fron | unit | — | B-09 | ⬜ |
-| S-29 | pendente no 8º dia não aparece, mesmo antes da varredura; no 6º aparece *(regressão 02 · S-60)* | fron | integração | — | B-09 | ⬜ |
-| S-30 | nenhuma resposta traz o push token nem o `installId` inteiro *(regressão 02)* | eq | integração | — | B-09 | ⬜ |
-| S-31 | `GET /devices/:id` de aparelho de outra pessoa responde igual ao inexistente | err | integração | `NOT_FOUND` | B-09 | ⬜ |
-| S-32 | aparelho de outra pessoa não aparece na lista, nem com o mesmo `installId` *(regressão 02 · D-10)* | eq | integração | — | B-09 | ⬜ |
+| S-27 | a lista traz pendentes primeiro, depois por último acesso | eq | integração | — | B-09 | ✅ |
+| S-28 | o pendente traz `pendingExpiresAt` = registro + 7 dias | fron | unit | — | B-09 | ✅ |
+| S-29 | pendente no 8º dia não aparece, mesmo antes da varredura; no 6º aparece *(regressão 02 · S-60)* | fron | integração | — | B-09 | ✅ |
+| S-30 | nenhuma resposta traz o push token nem o `installId` inteiro *(regressão 02)* | eq | integração | — | B-09 | ✅ |
+| S-31 | `GET /devices/:id` de aparelho de outra pessoa responde igual ao inexistente | err | integração | `NOT_FOUND` | B-09 | ✅ |
+| S-32 | aparelho de outra pessoa não aparece na lista, nem com o mesmo `installId` *(regressão 02 · D-10)* | eq | integração | — | B-09 | ✅ |
 
 ## Renomear — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-33 | renomear grava o rótulo e entra na trilha como `device.renamed`, com o anterior e o novo | eq | integração | — | B-10 | ⬜ |
-| S-34 | rótulo vazio, só espaços, com 61 caracteres ou com caractere de controle; 60 passa | fron | integração | `INVALID_INPUT` | B-10 | ⬜ |
-| S-35 | `label: null` volta ao nome informado pelo app | est | integração | — | B-10 | ⬜ |
-| S-36 | o app reabrindo com outro nome não sobrescreve o rótulo | est | integração | — | B-10 | ⬜ |
-| S-37 | o mesmo rótulo de novo não grava nem audita | idem | integração | — | B-10 | ⬜ |
-| S-38 | renomear pedido por um aparelho (`x-install-id`) | err | integração | `FORBIDDEN` | B-10 | ⬜ |
-| S-39 | renomear aparelho de outra pessoa | err | integração | `NOT_FOUND` | B-10 | ⬜ |
+| S-33 | renomear grava o rótulo e entra na trilha como `device.renamed`, com o anterior e o novo | eq | integração | — | B-10 | ✅ |
+| S-34 | rótulo vazio, só espaços, com 61 caracteres ou com caractere de controle; 60 passa | fron | integração | `INVALID_INPUT` | B-10 | ✅ |
+| S-35 | `label: null` volta ao nome informado pelo app | est | integração | — | B-10 | ✅ |
+| S-36 | o app reabrindo com outro nome não sobrescreve o rótulo | est | integração | — | B-10 | ✅ |
+| S-37 | o mesmo rótulo de novo não grava nem audita | idem | integração | — | B-10 | ✅ |
+| S-38 | renomear pedido por um aparelho (`x-install-id`) | err | integração | `FORBIDDEN` | B-10 | ✅ |
+| S-39 | renomear aparelho de outra pessoa | err | integração | `NOT_FOUND` | B-10 | ✅ |
 
 ## Revogar em lote e recusar — B-11
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-40 | revogar três de uma vez: três revogados, três sockets fechados com `4401`, três linhas na trilha *(regressão 02 · B-04)* | eq | integração | — | B-11 | ⬜ |
-| S-41 | lote com id de outra pessoa: aquele item `notFound`, os demais revogados | err | integração | `NOT_FOUND` | B-11 | ⬜ |
-| S-42 | lote vazio, ou com 51 ids; 50 passa | fron | integração | `INVALID_INPUT` | B-11 | ⬜ |
-| S-43 | lote com um já revogado: item `unchanged`, sem linha nova na trilha, socket fechado assim mesmo *(regressão 02 · S-09)* | idem | integração | — | B-11 | ⬜ |
-| S-44 | recusar pendente: vira revogado, e o app reabrindo com o mesmo `installId` não volta a pendente | est | integração | — | B-11 | ⬜ |
-| S-45 | dois lotes concorrentes com o mesmo aparelho: uma linha de trilha só | conc | integração | — | B-11 | ⬜ |
-| S-46 | ids repetidos no mesmo lote são tratados uma vez | idem | unit | — | B-11 | ⬜ |
-| S-47 | trilha indisponível no meio do lote: aquele item `failed`, os anteriores revogados e relatados | err | integração | `INTERNAL_ERROR` | B-11 | ⬜ |
+| S-40 | revogar três de uma vez: três revogados, três sockets fechados com `4401`, três linhas na trilha *(regressão 02 · B-04)* | eq | integração | — | B-11 | ✅ |
+| S-41 | lote com id de outra pessoa: aquele item `notFound`, os demais revogados | err | integração | `NOT_FOUND` | B-11 | ✅ |
+| S-42 | lote vazio, ou com 51 ids; 50 passa | fron | integração | `INVALID_INPUT` | B-11 | ✅ |
+| S-43 | lote com um já revogado: item `unchanged`, sem linha nova na trilha, socket fechado assim mesmo *(regressão 02 · S-09)* | idem | integração | — | B-11 | ✅ |
+| S-44 | recusar pendente: vira revogado, e o app reabrindo com o mesmo `installId` não volta a pendente | est | integração | — | B-11 | ✅ |
+| S-45 | dois lotes concorrentes com o mesmo aparelho: uma linha de trilha só | conc | integração | — | B-11 | ✅ |
+| S-46 | ids repetidos no mesmo lote são tratados uma vez | idem | unit | — | B-11 | ✅ |
+| S-47 | trilha indisponível no meio do lote: aquele item `failed`, os anteriores revogados e relatados | err | integração | `INTERNAL_ERROR` | B-11 | ✅ |
 
 ## Push de teste — B-12
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-48 | teste para aprovado com token: `200 delivered`, texto no idioma do aparelho, trilha `device.pushTested` | eq | integração | — | B-12 | ⬜ |
-| S-49 | o payload do teste não carrega sessão, pedido, comando, arquivo nem output *(regressão 02 · S-19, S-20)* | eq | unit | — | B-12 | ⬜ |
-| S-50 | teste para pendente ou revogado | err | integração | `DEVICE_NOT_REACHABLE` (novo, `notApproved`) | B-12 | ⬜ |
-| S-51 | teste para aparelho sem token | err | integração | `DEVICE_NOT_REACHABLE` (novo, `noPushToken`) | B-12 | ⬜ |
-| S-52 | provedor recusa o token: token apagado, aparelho segue aprovado | err | integração | `DEVICE_NOT_REACHABLE` (novo, `tokenRejected`) | B-12 | ⬜ |
-| S-53 | provedor falha ou recusa a mensagem: desfecho gravado | err | integração | `PUSH_PROVIDER_FAILED` (novo) | B-12 | ⬜ |
-| S-54 | credencial de push ausente | err | integração | `SERVICE_UNAVAILABLE` | B-12 | ⬜ |
-| S-55 | segundo teste do mesmo aparelho dentro de 30 s, com `Retry-After`; aos 30 s passa | fron | integração | `RATE_LIMITED` | B-12 | ⬜ |
-| S-56 | dois testes simultâneos do mesmo aparelho: um envio só | conc | integração | `RATE_LIMITED` | B-12 | ⬜ |
-| S-57 | o teste usa tag própria: a retirada de um pedido não o apaga, e ele não substitui um pedido na bandeja | conc | unit | — | B-12 | ⬜ |
-| S-58 | nome do fornecedor no código novo → `scan:security` reprova *(regressão 02 · S-26)* | err | unit | — | B-12 | ⬜ |
+| S-48 | teste para aprovado com token: `200 delivered`, texto no idioma do aparelho, trilha `device.pushTested` | eq | integração | — | B-12 | ✅ |
+| S-49 | o payload do teste não carrega sessão, pedido, comando, arquivo nem output *(regressão 02 · S-19, S-20)* | eq | unit | — | B-12 | ✅ |
+| S-50 | teste para pendente ou revogado | err | integração | `DEVICE_NOT_REACHABLE` (novo, `notApproved`) | B-12 | ✅ |
+| S-51 | teste para aparelho sem token | err | integração | `DEVICE_NOT_REACHABLE` (novo, `noPushToken`) | B-12 | ✅ |
+| S-52 | provedor recusa o token: token apagado, aparelho segue aprovado | err | integração | `DEVICE_NOT_REACHABLE` (novo, `tokenRejected`) | B-12 | ✅ |
+| S-53 | provedor falha ou recusa a mensagem: desfecho gravado | err | integração | `PUSH_PROVIDER_FAILED` (novo) | B-12 | ✅ |
+| S-54 | credencial de push ausente | err | integração | `SERVICE_UNAVAILABLE` | B-12 | ✅ |
+| S-55 | segundo teste do mesmo aparelho dentro de 30 s, com `Retry-After`; aos 30 s passa | fron | integração | `RATE_LIMITED` | B-12 | ✅ |
+| S-56 | dois testes simultâneos do mesmo aparelho: um envio só | conc | integração | `RATE_LIMITED` | B-12 | ✅ |
+| S-57 | o teste usa tag própria: a retirada de um pedido não o apaga, e ele não substitui um pedido na bandeja | conc | unit | — | B-12 | ✅ |
+| S-58 | nome do fornecedor no código novo → `scan:security` reprova *(regressão 02 · S-26)* | err | unit | — | B-12 | ✅ |
 
 ## Histórico do aparelho — B-13
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-59 | resposta a um pedido pelo celular grava o id daquele aparelho na entrada da trilha | eq | integração | — | B-13 | ⬜ |
-| S-60 | resposta pelo navegador grava aparelho nulo; entrada `recorded` nunca tem aparelho | eq | integração | — | B-13 | ⬜ |
-| S-61 | o histórico lista registrado → aprovado → renomeado → teste → revogado, em ordem | eq | integração | — | B-13 | ⬜ |
-| S-62 | respostas paginadas por cursor não pulam nem duplicam sob escrita nova | conc | integração | — | B-13 | ⬜ |
-| S-63 | entradas anteriores à coluna não são atribuídas a aparelho nenhum | fron | integração | — | B-13 | ⬜ |
-| S-64 | histórico de aparelho de outra pessoa | err | integração | `NOT_FOUND` | B-13 | ⬜ |
-| S-65 | cursor malformado, ou `limit` 0 ou 101 | err | integração | `INVALID_INPUT` | B-13 | ⬜ |
-| S-66 | pendente que venceu (linha apagada) responde inexistente; os fatos dele continuam na trilha | est | integração | `NOT_FOUND` | B-13 | ⬜ |
-| S-67 | com a coluna nova, `UPDATE` em `audit_entries` continua recusado pela trigger | err | integração | — | B-13 | ⬜ |
+| S-59 | resposta a um pedido pelo celular grava o id daquele aparelho na entrada da trilha | eq | integração | — | B-13 | ✅ |
+| S-60 | resposta pelo navegador grava aparelho nulo; entrada `recorded` nunca tem aparelho | eq | integração | — | B-13 | ✅ |
+| S-61 | o histórico lista registrado → aprovado → renomeado → teste → revogado, em ordem | eq | integração | — | B-13 | ✅ |
+| S-62 | respostas paginadas por cursor não pulam nem duplicam sob escrita nova | conc | integração | — | B-13 | ✅ |
+| S-63 | entradas anteriores à coluna não são atribuídas a aparelho nenhum | fron | integração | — | B-13 | ✅ |
+| S-64 | histórico de aparelho de outra pessoa | err | integração | `NOT_FOUND` | B-13 | ✅ |
+| S-65 | cursor malformado, ou `limit` 0 ou 101 | err | integração | `INVALID_INPUT` | B-13 | ✅ |
+| S-66 | pendente que venceu (linha apagada) responde inexistente; os fatos dele continuam na trilha | est | integração | `NOT_FOUND` | B-13 | ✅ |
+| S-67 | com a coluna nova, `UPDATE` em `audit_entries` continua recusado pela trigger | err | integração | — | B-13 | ✅ |
 
 ## Aparelho inativo — B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-68 | aprovado sem acesso há 30 dias e 1 minuto é `inactive`; há 29 dias não; pendente nunca | fron | unit | — | B-14 | ⬜ |
-| S-69 | revogação automática ausente da configuração: nada é revogado | eq | integração | — | B-14 | ⬜ |
-| S-70 | ligada: revoga o inativo, fecha o socket, trilha com `reason: inactive`; rodar duas vezes não duplica | idem | integração | — | B-14 | ⬜ |
-| S-71 | limiar configurado abaixo de 7 dias impede o boot | fron | unit | — | B-14 | ⬜ |
+| S-68 | aprovado sem acesso há 30 dias e 1 minuto é `inactive`; há 29 dias não; pendente nunca | fron | unit | — | B-14 | ✅ |
+| S-69 | revogação automática ausente da configuração: nada é revogado | eq | integração | — | B-14 | ✅ |
+| S-70 | ligada: revoga o inativo, fecha o socket, trilha com `reason: inactive`; rodar duas vezes não duplica | idem | integração | — | B-14 | ✅ |
+| S-71 | limiar configurado abaixo de 7 dias impede o boot | fron | unit | — | B-14 | ✅ |
 
 ## O app informa — B-15
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-72 | o app manda modelo, versão do SO e permissão de notificação no registro e em cada renovação | eq | integração | — | B-15 | ⬜ |
-| S-73 | o estado pendente do app mostra o código que o backend devolveu no registro | eq | integração | — | B-15 | ⬜ |
-| S-74 | o app recebe o kind `test`: notificação traduzida; o toque abre o app sem deep link de card | eq | integração | — | B-15 | ⬜ |
-| S-75 | a permissão do SO muda de concedida para negada → a próxima abertura reporta `denied` | est | integração | — | B-15 | ⬜ |
-| S-76 | teste para aparelho cujo `appVersion` é anterior à que reconhece o kind `test`: o backend não envia, e o app antigo nunca recebe payload que não entende | err | integração | `DEVICE_NOT_REACHABLE` (novo, `appTooOld`) | B-15 | ⬜ |
+| S-72 | o app manda modelo, versão do SO e permissão de notificação no registro e em cada renovação | eq | integração | — | B-15 | ✅ |
+| S-73 | o estado pendente do app mostra o código que o backend devolveu no registro | eq | integração | — | B-15 | ✅ |
+| S-74 | o app recebe o kind `test`: notificação traduzida; o toque abre o app sem deep link de card | eq | integração | — | B-15 | ✅ |
+| S-75 | a permissão do SO muda de concedida para negada → a próxima abertura reporta `denied` | est | integração | — | B-15 | ✅ |
+| S-76 | teste para aparelho cujo `appVersion` é anterior à que reconhece o kind `test`: o backend não envia, e o app antigo nunca recebe payload que não entende | err | integração | `DEVICE_NOT_REACHABLE` (novo, `appTooOld`) | B-15 | ✅ |
 
 ## Rota — B-16
 
@@ -264,13 +264,13 @@ Nasceram em 2026-11-27, com a [D-12](decisions.md#d-12--reautenticar-para-aprova
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-133 | aprovar com `auth_time` dentro da janela: `200`, aprovado, como hoje | eq | integração | — | B-33 | ⬜ |
-| S-134 | aprovar com `auth_time` fora da janela: `401` com `params.maxAgeSeconds`; o aparelho continua pendente e nada entra na trilha | err | integração | `STEP_UP_REQUIRED` | B-33 | ⬜ |
-| S-135 | token sem o claim `auth_time`: recusado como fora da janela — falha fechada | err | integração | `STEP_UP_REQUIRED` | B-33 | ⬜ |
-| S-136 | `auth_time` exatamente no limite da janela aprova; um segundo além, não; no futuro além da tolerância de 60 s, não | fron | unit | `STEP_UP_REQUIRED` | B-33 | ⬜ |
-| S-137 | `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS` abaixo de 60000 ou acima de 900000 impede o boot; ausente vale 300000 | fron | unit | — | B-33 | ⬜ |
-| S-138 | com o login fora da janela, revogar, recusar, o lote, renomear e o push de teste continuam funcionando | eq | integração | — | B-33 | ⬜ |
-| S-139 | mudar a janela dos aparelhos não muda a do terminal, e o terminal continua recusando com a sua `messageKey` *(regressão 12)* | eq | unit | `STEP_UP_REQUIRED` | B-33 | ⬜ |
+| S-133 | aprovar com `auth_time` dentro da janela: `200`, aprovado, como hoje | eq | integração | — | B-33 | ✅ |
+| S-134 | aprovar com `auth_time` fora da janela: `401` com `params.maxAgeSeconds`; o aparelho continua pendente e nada entra na trilha | err | integração | `STEP_UP_REQUIRED` | B-33 | ✅ |
+| S-135 | token sem o claim `auth_time`: recusado como fora da janela — falha fechada | err | integração | `STEP_UP_REQUIRED` | B-33 | ✅ |
+| S-136 | `auth_time` exatamente no limite da janela aprova; um segundo além, não; no futuro além da tolerância de 60 s, não | fron | unit | `STEP_UP_REQUIRED` | B-33 | ✅ |
+| S-137 | `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS` abaixo de 60000 ou acima de 900000 impede o boot; ausente vale 300000 | fron | unit | — | B-33 | ✅ |
+| S-138 | com o login fora da janela, revogar, recusar, o lote, renomear e o push de teste continuam funcionando | eq | integração | — | B-33 | ✅ |
+| S-139 | mudar a janela dos aparelhos não muda a do terminal, e o terminal continua recusando com a sua `messageKey` *(regressão 12)* | eq | unit | `STEP_UP_REQUIRED` | B-33 | ✅ |
 | S-140 | confirmar com o login vencido: a tela explica e oferece "Entrar de novo"; na volta, o diálogo de aprovar está reaberto para o mesmo aparelho e **não** aprova sozinho | est | integração | `STEP_UP_REQUIRED` | B-19 | ⬜ |
 | S-141 | e2e: com a janela no piso, aprovar depois dela pede o login, volta ao diálogo, e só o clique seguinte aprova | est | e2e | `STEP_UP_REQUIRED` | B-24 | ⬜ |
 

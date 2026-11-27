@@ -51,6 +51,13 @@ export interface AuditVerdict {
 
   /** Where the answer came from. `null` when nobody answered. */
   readonly resolvedFrom: PermissionOrigin | null;
+
+  /**
+   * The device the answer came from — the approved phone whose socket answered (plan 17, D-08).
+   * `null` or absent when the browser answered, when nobody did, and on every entry written before
+   * the trail recorded it: an old entry is attributed to no device, never guessed at (R-08).
+   */
+  readonly resolvedByDeviceId?: string | null;
 }
 
 /** What writing an entry needs to know. */

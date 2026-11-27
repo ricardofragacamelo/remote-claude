@@ -49,7 +49,7 @@ export class AttachTerminalUseCase {
   /**
    * @throws {import('@domain/terminal').TerminalDisabledError} the terminal is off for this user
    * @throws {import('@domain/terminal').TerminalWebOnlyError} the request did not come from the web
-   * @throws {import('@domain/terminal').StepUpRequiredError} no recent-enough credential
+   * @throws {import('@domain/auth').StepUpRequiredError} no recent-enough credential
    * @throws {import('@domain/terminal').InvalidTerminalIdError} not a ULID
    * @throws {import('@domain/terminal').TerminalNotFoundError} no live terminal has that id, it is
    *   somebody else's, or it already exited

@@ -71,6 +71,26 @@ describe('the catalogues', () => {
   });
 });
 
+describe('the device errors the backend sends — plan 17, S-04', () => {
+  // Read here, not by the repo-root spec: that one shares a process with the gate test that edits
+  // the real catalogues for a moment, and a read in between raced it (plan 17, cycle 5).
+  const sent = [
+    'devices.error.notReachable',
+    'devices.error.pushProviderFailed',
+    'devices.error.pushNotConfigured',
+    'devices.error.stepUpRequired',
+  ];
+
+  it.each([
+    ['en', en],
+    ['pt-BR', ptBR],
+  ])('are all translated in %s', (_locale, catalogue) => {
+    const keys = keysOf(catalogue);
+
+    expect(sent.filter((key) => !keys.includes(key))).toEqual([]);
+  });
+});
+
 describe('resolveLocale', () => {
   it.each([
     [['pt-BR'], 'pt-BR'],

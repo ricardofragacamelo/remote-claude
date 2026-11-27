@@ -71,14 +71,14 @@ class PushController extends _$PushController {
 
     _listen(gateway);
 
+    // The registration that just went out reported `current`; an answer to the prompt that differs
+    // from it is reported again (plan 17, B-15).
     final PushPermission current = await gateway.permission();
     final PushPermission permission = current == PushPermission.notAsked
         ? await gateway.request()
         : current;
 
-    if (permission == PushPermission.granted) {
-      await _register(await gateway.token());
-    }
+    await _report(gateway, permission, changed: permission != current);
 
     return PushReach(permission: permission);
   }
@@ -90,13 +90,35 @@ class PushController extends _$PushController {
   /// somebody comes back from the settings screen having turned it on.
   Future<void> recheck() async {
     final PushGateway gateway = ref.read(pushGatewayProvider);
+    final PushPermission? known = state.value?.permission;
     final PushPermission permission = await gateway.permission();
 
     state = AsyncValue<PushReach>.data(PushReach(permission: permission));
 
-    if (permission == PushPermission.granted) {
-      await _register(await gateway.token());
+    await _report(gateway, permission, changed: permission != known);
+  }
+
+  /// Back on screen: re-reads the permission, and reports it only when it changed — somebody
+  /// turned notifications off (or on) in the system settings while the app was away (S-75).
+  ///
+  /// Nothing happens before the first answer, nor while nobody is signed in: there is no
+  /// registration yet to correct, and registering here would make one.
+  Future<void> recheckIfChanged() async {
+    final PushReach? known = state.value;
+
+    if (known == null || ref.read(deviceControllerProvider).value == null) {
+      return;
     }
+
+    final PushGateway gateway = ref.read(pushGatewayProvider);
+    final PushPermission permission = await gateway.permission();
+
+    if (permission == known.permission) {
+      return;
+    }
+
+    state = AsyncValue<PushReach>.data(PushReach(permission: permission));
+    await _report(gateway, permission, changed: true);
   }
 
   /// Takes the user to the operating system's notification settings.
@@ -108,6 +130,7 @@ class PushController extends _$PushController {
       gateway.arrivals.listen(_onArrival),
       gateway.openings.listen(_onOpening),
       gateway.deviceApprovals.listen(_onDeviceApproved),
+      gateway.testPushes.listen(_onTestPush),
     ];
 
     ref.onDispose(() {
@@ -156,6 +179,16 @@ class PushController extends _$PushController {
     unawaited(ref.read(deviceControllerProvider.notifier).recheck());
   }
 
+  /// A test notification from the devices screen reached this phone (plan 17, B-15). The words were
+  /// the notification's own; here it is only logged — it asks nothing, and its tap goes nowhere.
+  void _onTestPush(String deviceId) {
+    _log().info(
+      'push received',
+      op: LogOp.pushReceived,
+      fields: <String, Object?>{'kind': 'test', 'deviceId': deviceId},
+    );
+  }
+
   /// The tap. It navigates, and it never renders from the payload.
   ///
   /// The screen it opens revalidates against the server: the notification may have been sitting
@@ -171,6 +204,40 @@ class PushController extends _$PushController {
     ref
         .read(deepLinkControllerProvider.notifier)
         .request(permissionRouteFor(arrival.sessionId, arrival.requestId));
+  }
+
+  /// Tells the backend where the permission now stands.
+  ///
+  /// Allowed, the registration carries the token — every time, as it always has. Anything else is
+  /// re-sent only when it [changed]: the registration reads the permission itself, so the new
+  /// state is what goes, and a device that cannot notify registers without a token, as it does on
+  /// every opening.
+  Future<void> _report(
+    PushGateway gateway,
+    PushPermission permission, {
+    required bool changed,
+  }) async {
+    if (permission == PushPermission.granted) {
+      await _register(await gateway.token());
+    } else if (changed) {
+      await _reportPermission(permission);
+    }
+  }
+
+  /// Re-registers this installation without a token, so the backend learns the [permission].
+  Future<void> _reportPermission(PushPermission permission) async {
+    final bool registered = await ref.read(deviceControllerProvider.notifier).refresh();
+
+    if (!registered) {
+      _log().warn(
+        'notification permission could not be reported',
+        op: LogOp.pushToken,
+        fields: <String, Object?>{
+          'permission': permission.name,
+          'error': '${ref.read(deviceControllerProvider).error}',
+        },
+      );
+    }
   }
 
   /// Re-registers this installation under [token].

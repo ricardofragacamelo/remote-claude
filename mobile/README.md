@@ -84,5 +84,5 @@ flutter run \
   --dart-define=RC_OIDC_CLIENT_ID=remote-claude-mobile \
   --dart-define="RC_OIDC_SCOPES=openid profile email offline_access" \
   --dart-define=RC_OIDC_REDIRECT_URL=br.com.remoteclaude.app://oauth/callback \
-  --dart-define=RC_APP_VERSION=0.0.1
+  --dart-define=RC_APP_VERSION=0.0.2+2
 ```

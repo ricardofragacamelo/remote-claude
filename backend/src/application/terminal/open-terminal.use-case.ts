@@ -91,7 +91,7 @@ export class OpenTerminalUseCase {
   /**
    * @throws {import('@domain/terminal').TerminalDisabledError} the terminal is off for this user
    * @throws {import('@domain/terminal').TerminalWebOnlyError} the request did not come from the web
-   * @throws {import('@domain/terminal').StepUpRequiredError} no recent-enough credential
+   * @throws {import('@domain/auth').StepUpRequiredError} no recent-enough credential
    * @throws {import('@domain/terminal').TerminalDimensionsInvalidError} past the ceiling
    * @throws {import('@domain/terminal').TerminalLimitReachedError} either ceiling is already at its limit
    * @throws {import('@domain/workspace').WorkspaceNotAllowedError} path outside every root

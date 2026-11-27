@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { UserId } from '@domain/auth';
+import { StepUpRequiredError, UserId } from '@domain/auth';
 import type { Principal } from '@domain/auth';
 import {
-  StepUpRequiredError,
   TerminalDimensionsInvalidError,
   TerminalDisabledError,
   TerminalLimitReachedError,
   TerminalWebOnlyError,
+  TERMINAL_STEP_UP_MESSAGE_KEY,
   assertTerminalCanOpen,
   assertValidTerminalDimensions,
   assertWithinTerminalLimits,
@@ -62,6 +62,21 @@ describe('assertTerminalCanOpen — plan 12, B-06', () => {
     expect(() =>
       assertTerminalCanOpen(true, principal({ authTime: null }), WEB_CLIENT_ID, NOW, WINDOW_MS),
     ).toThrow(StepUpRequiredError);
+  });
+
+  // Plan 17, S-139: the error moved to `auth` and is shared; the terminal still says its own words,
+  // with its own window.
+  it("refuses with the terminal's key and the terminal's window — plan 17, S-139", () => {
+    expect(() =>
+      assertTerminalCanOpen(true, principal({ authTime: null }), WEB_CLIENT_ID, NOW, WINDOW_MS),
+    ).toThrow(
+      expect.objectContaining({
+        code: 'STEP_UP_REQUIRED',
+        messageKey: 'terminal.error.stepUpRequired',
+        maxAgeSeconds: Math.floor(WINDOW_MS / 1_000),
+      }) as Error,
+    );
+    expect(TERMINAL_STEP_UP_MESSAGE_KEY).toBe('terminal.error.stepUpRequired');
   });
 });
 

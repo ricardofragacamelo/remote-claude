@@ -1,7 +1,9 @@
+import type { UserId } from '@domain/auth';
 import type { PushMessage } from '@domain/notification';
 import type { Clock } from '@domain/shared';
 import type { CancelScheduled, Scheduler } from '@application/shared';
 import type { PushDelivery, PushOutcome, PushSender } from './ports/push.port';
+import type { PushOutcomes } from './ports/push-outcome.port';
 
 /**
  * How many times a message is tried, and how far apart.
@@ -79,6 +81,9 @@ export interface Dispatch {
   /** The group it belongs to — what {@link PushDispatcher.stop} cancels by. */
   readonly key: string;
   readonly requestId: string;
+
+  /** Whose device the message goes to — where its outcome is recorded (plan 17, D-05). */
+  readonly userId: UserId;
   readonly message: PushMessage;
 
   /** No attempt is made at or after this instant — a notification for a question already over. */
@@ -105,6 +110,9 @@ export interface Dispatch {
  *   (S-51); so {@link stop} cancels what is scheduled and waits for what is already on the wire;
  * - **the same message, every time.** A retry is the very message that failed — same tag — so a
  *   first attempt that did reach the phone is replaced, not doubled (S-52).
+ *
+ * And every attempt's outcome goes back to the device it was for — the word, never the message
+ * (plan 17, D-05) — so the devices screen can say why a notification did not arrive.
  */
 export class PushDispatcher {
   private readonly scheduled = new Map<string, Set<CancelScheduled>>();
@@ -116,6 +124,7 @@ export class PushDispatcher {
     private readonly scheduler: Scheduler,
     private readonly clock: Clock,
     private readonly reporter: PushRetryReporter,
+    private readonly outcomes: PushOutcomes,
     private readonly policy: PushRetryPolicy = PUSH_RETRY,
     private readonly random: () => number = Math.random,
   ) {}
@@ -159,6 +168,12 @@ export class PushDispatcher {
   /** One attempt, and — when it failed in a way that may pass — the next one armed. */
   private async attempt(dispatch: Dispatch, number: number): Promise<PushDelivery> {
     const outcome = await this.sender.send(dispatch.message);
+
+    await this.outcomes.record({
+      userId: dispatch.userId,
+      deviceId: dispatch.message.target.deviceId,
+      delivery: outcome.delivery,
+    });
 
     if (outcome.delivery === 'tokenRejected') {
       await dispatch.onTokenRejected();

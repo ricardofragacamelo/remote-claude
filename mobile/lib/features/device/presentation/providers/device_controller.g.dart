@@ -33,7 +33,7 @@ final class DeviceControllerProvider
   DeviceController create() => DeviceController();
 }
 
-String _$deviceControllerHash() => r'e24fb1d59013ef2efa14cde0d789388f833a9cab';
+String _$deviceControllerHash() => r'56e017d46a6c598e23a91a18479beaba651e0d56';
 
 abstract class _$DeviceController extends $AsyncNotifier<RegisteredDevice?> {
   FutureOr<RegisteredDevice?> build();

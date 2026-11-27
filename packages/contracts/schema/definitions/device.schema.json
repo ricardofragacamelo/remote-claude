@@ -2,27 +2,61 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/definitions/device.json",
   "title": "Device",
-  "description": "One installation of the app, as the client sees it (plan 02). The push token never crosses: not truncated, not hashed — a value that is in a response is a value that is in a browser's network tab.",
+  "description": "One installation of the app, as the client sees it (plan 02; enriched by plan 17, B-09). The push token never crosses: not truncated, not hashed — a value that is in a response is a value that is in a browser's network tab. Neither does the installation id whole: the verification code is derived from it and is none of it.",
   "type": "object",
   "required": [
     "id",
     "name",
+    "displayName",
+    "label",
+    "reportedName",
+    "model",
+    "osVersion",
     "platform",
     "appVersion",
     "locale",
     "status",
+    "verificationCode",
+    "connected",
     "pushEnabled",
     "registeredAt",
     "lastSeenAt",
     "approvedAt",
-    "revokedAt"
+    "revokedAt",
+    "pendingExpiresAt",
+    "inactive",
+    "push"
   ],
   "properties": {
     "id": {
       "type": "string"
     },
     "name": {
-      "type": "string"
+      "type": "string",
+      "description": "The name the app reports — the same value as `reportedName`. Kept because the app already published reads it as required (plan 17, B-09)."
+    },
+    "displayName": {
+      "type": "string",
+      "description": "What the device is shown as: the owner's `label` when there is one, else the `reportedName`."
+    },
+    "label": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The owner's label (plan 17, D-03) — 1 to 60 characters; `null` shows the reported name. Only the browser gives it."
+    },
+    "reportedName": {
+      "type": "string",
+      "description": "The name the app reports, rewritten on every launch — never the owner's label."
+    },
+    "model": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "What the phone is, as the app reports it. `null` — an app that did not say."
+    },
+    "osVersion": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "What the phone runs, as the app reports it. `null` — an app that did not say."
     },
     "platform": {
       "type": "string",
@@ -39,15 +73,24 @@
       "type": "string",
       "enum": ["pending", "approved", "revoked"]
     },
+    "verificationCode": {
+      "type": "string",
+      "description": "Six characters of an alphabet without look-alikes, in two groups of three (`K7M-2QX`), derived from the installation id — the same on the phone (plan 17, D-04). It recognises a device; it is not a secret and authenticates nothing."
+    },
+    "connected": {
+      "type": "boolean",
+      "description": "Whether a socket of this device is open right now — from memory, never persisted (plan 17, D-02)."
+    },
     "pushEnabled": {
       "type": "boolean",
-      "description": "Whether this device has a push token at all — which is what the screen can act on."
+      "description": "Whether this device has a push token at all — the same value as `push.tokenPresent`. Kept because the app already published reads it as required (plan 17, B-09)."
     },
     "registeredAt": {
       "type": "string"
     },
     "lastSeenAt": {
-      "type": "string"
+      "type": "string",
+      "description": "The last registration or socket handshake of the device, at most once per five minutes (plan 17, D-02). Only the instant is kept."
     },
     "approvedAt": {
       "type": "string",
@@ -56,6 +99,46 @@
     "revokedAt": {
       "type": "string",
       "x-nullable": true
+    },
+    "pendingExpiresAt": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "When a pending registration stops being approvable — registration plus seven days. `null` for any other status."
+    },
+    "inactive": {
+      "type": "boolean",
+      "description": "Approved, and unseen for more than thirty days (plan 17, D-09). Only a flag."
+    },
+    "push": {
+      "type": "object",
+      "description": "Why a notification would or would not arrive (plan 17, D-05) — never anything a push carried.",
+      "required": ["tokenPresent", "osPermission", "lastDelivery"],
+      "properties": {
+        "tokenPresent": {
+          "type": "boolean"
+        },
+        "osPermission": {
+          "type": "string",
+          "enum": ["granted", "denied", "notAsked", "unavailable"],
+          "x-nullable": true,
+          "description": "Whether the phone's system lets the app notify, as the app reports it. `null` — the app did not say; never read as `denied`."
+        },
+        "lastDelivery": {
+          "type": "object",
+          "x-nullable": true,
+          "description": "The instant and the outcome of the last push to this device; `null` before the first.",
+          "required": ["at", "outcome"],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "outcome": {
+              "type": "string",
+              "enum": ["delivered", "tokenRejected", "rejected", "failed"]
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -13,6 +13,7 @@ import type { IdentityServer } from '../../../../support/identity/identity-serve
 import { startTestApp, SUBJECT, writeTestAllowlist } from '../../../../support/app/test-app';
 import type { TestApp } from '../../../../support/app/test-app';
 import { commandFrame, TestSocket } from '../../../../support/app/ws-client';
+import { waitFor } from '../../../../support/app/wait-for';
 
 /** Long enough that nothing in this suite is decided by the deadline instead of by a test. */
 const TIMEOUT_MS = 5_000;
@@ -101,7 +102,8 @@ describe('a device on the socket', () => {
   }
 
   async function approveDevice(deviceId: string): Promise<void> {
-    const token = await identity.accessToken({ subject: SUBJECT });
+    // A login of now: approving asks for a recent one (plan 17, D-12).
+    const token = await identity.accessToken({ subject: SUBJECT, authTime: new Date() });
     await http()
       .post(`/devices/${deviceId}/approval`)
       .set('authorization', `Bearer ${token}`)
@@ -149,6 +151,24 @@ describe('a device on the socket', () => {
     throw new Error(`no ${type} in: ${seen.join(', ')}`);
   }
 
+  /**
+   * The trail's decision entry of a request — written after the answer reached the engine, and
+   * deliberately not awaited by it, so it is waited for.
+   */
+  async function decisionOf(requestId: string): Promise<Record<string, unknown> | undefined> {
+    return waitFor(
+      'the decision to reach the trail',
+      async () =>
+        (
+          await context().db.execute(
+            `SELECT resolved_from, resolved_by_device_id FROM audit_entries
+              WHERE request_id = '${requestId}' AND decision <> 'recorded'`,
+          )
+        ).rows[0],
+      (row) => row !== undefined,
+    );
+  }
+
   /** Opens a session on a browser socket and stops at the question the recorded run asks. */
   async function askedAbout(socket: TestSocket): Promise<{ sessionId: string; requestId: string }> {
     socket.send(commandFrame('session.start', { workspacePath: root }));
@@ -193,6 +213,111 @@ describe('a device on the socket', () => {
       const socket = await connect('install-1');
 
       expect((await socket.closed()).code).toBe(4401);
+    });
+  });
+
+  // Plan 17, B-07: the handshake of a device is its last access — once per window, only the
+  // instant — and "connected now" is asked of the sockets that are open.
+  describe('the last access and "connected now" (plan 17)', () => {
+    /** Puts the device's last access `minutes` in the past, as time passing would. */
+    async function seenMinutesAgo(installId: string, minutes: number): Promise<void> {
+      await context().db.execute(
+        `UPDATE devices SET last_seen_at = now() - interval '${String(minutes)} minutes' ` +
+          `WHERE install_id = '${installId}'`,
+      );
+    }
+
+    /** The device's last access, in milliseconds since the epoch. */
+    async function lastSeen(installId: string): Promise<number> {
+      const rows = await context().db.execute(
+        `SELECT last_seen_at FROM devices WHERE install_id = '${installId}'`,
+      );
+      return new Date(String(rows.rows[0]?.['last_seen_at'])).getTime();
+    }
+
+    /** The device as `GET /devices/:id` answers it. */
+    async function readDevice(deviceId: string): Promise<Record<string, unknown>> {
+      const token = await identity.accessToken({ subject: SUBJECT });
+      const response = await http()
+        .get(`/devices/${deviceId}`)
+        .set('authorization', `Bearer ${token}`);
+      return response.body as Record<string, unknown>;
+    }
+
+    // S-15
+    it('moves the last access of an approved device on its handshake — S-15', async () => {
+      const deviceId = await registerDevice('install-1');
+      await approveDevice(deviceId);
+      await seenMinutesAgo('install-1', 60);
+      const before = await lastSeen('install-1');
+
+      const socket = await connect('install-1');
+      expect((await socket.next()).type).toBe('connection.ready');
+
+      expect(await lastSeen('install-1')).toBeGreaterThan(before + 59 * 60_000);
+    });
+
+    // S-16, through the socket: a reconnection inside the window writes nothing.
+    it('writes once inside the window, however many times the phone reconnects — S-16', async () => {
+      const deviceId = await registerDevice('install-1');
+      await approveDevice(deviceId);
+      await seenMinutesAgo('install-1', 2);
+      const before = await lastSeen('install-1');
+
+      const socket = await connect('install-1');
+      expect((await socket.next()).type).toBe('connection.ready');
+
+      expect(await lastSeen('install-1')).toBe(before);
+    });
+
+    // S-17
+    it('closes a revoked device with 4401 and leaves its last access alone — S-17', async () => {
+      const deviceId = await registerDevice('install-1');
+      await approveDevice(deviceId);
+      await revokeDevice(deviceId);
+      await seenMinutesAgo('install-1', 60);
+      const before = await lastSeen('install-1');
+
+      const socket = await connect('install-1');
+
+      expect((await socket.closed()).code).toBe(4401);
+      expect(await lastSeen('install-1')).toBe(before);
+    });
+
+    // S-19
+    it('says connected while the socket is open, and not after the revocation closes it — S-19', async () => {
+      const deviceId = await registerDevice('install-1');
+      await approveDevice(deviceId);
+      expect((await readDevice(deviceId))['connected']).toBe(false);
+
+      const socket = await connect('install-1');
+      expect((await socket.next()).type).toBe('connection.ready');
+      expect((await readDevice(deviceId))['connected']).toBe(true);
+
+      await revokeDevice(deviceId);
+      expect((await socket.closed()).code).toBe(4401);
+      expect((await readDevice(deviceId))['connected']).toBe(false);
+    });
+
+    // S-20
+    it('never touches a device for a browser, and keeps no address of anybody — S-20', async () => {
+      const deviceId = await registerDevice('install-1');
+      await seenMinutesAgo('install-1', 60);
+      const before = await lastSeen('install-1');
+
+      const socket = await connect();
+      expect((await socket.next()).type).toBe('connection.ready');
+
+      expect(await lastSeen('install-1')).toBe(before);
+      expect((await readDevice(deviceId))['connected']).toBe(false);
+
+      // Only the instant is kept (D-02): the table has no column an address, an agent or a place
+      // could land in.
+      const columns = await context().db.execute(
+        `SELECT column_name FROM information_schema.columns WHERE table_name = 'devices'`,
+      );
+      const names = columns.rows.map((row) => String(row['column_name']));
+      expect(names.filter((name) => /ip|address|agent|location|geo/i.test(name))).toEqual([]);
     });
   });
 
@@ -288,6 +413,23 @@ describe('a device on the socket', () => {
       const resolved = await until(browser, 'permission.resolved');
 
       expect(resolved.payload).toMatchObject({ decision: 'allow', resolvedFrom: 'mobile' });
+
+      // Plan 17, S-59: the trail says which phone, and the phone's history lists the answer.
+      const entry = await decisionOf(requestId);
+      expect(entry).toMatchObject({ resolved_from: 'mobile', resolved_by_device_id: deviceId });
+
+      const token = await identity.accessToken({ subject: SUBJECT });
+      const history = await http()
+        .get(`/devices/${deviceId}/history`)
+        .set('authorization', `Bearer ${token}`);
+      expect(history.status).toBe(200);
+      expect(history.body.answers).toEqual([
+        expect.objectContaining({ sessionId, decision: 'allowed', kind: expect.any(String) }),
+      ]);
+      expect(history.body.events.map((event: { kind: string }) => event.kind)).toEqual([
+        'device.registered',
+        'device.approved',
+      ]);
     });
 
     // Extending does not authorise anything, but it moves the deadline — and the deadline is the
@@ -342,6 +484,17 @@ describe('a device on the socket', () => {
       expect((await until(browser, 'permission.resolved')).payload).toMatchObject({
         resolvedFrom: 'web',
       });
+
+      // Plan 17, S-60: no device for the browser's answer, and none on any `recorded` entry.
+      expect(await decisionOf(requestId)).toMatchObject({
+        resolved_from: 'web',
+        resolved_by_device_id: null,
+      });
+      const recorded = await context().db.execute(
+        `SELECT count(*)::int AS "attributed" FROM audit_entries
+          WHERE decision = 'recorded' AND resolved_by_device_id IS NOT NULL`,
+      );
+      expect(recorded.rows[0]?.['attributed']).toBe(0);
     });
   });
 

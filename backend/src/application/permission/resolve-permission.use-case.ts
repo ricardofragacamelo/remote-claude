@@ -117,6 +117,9 @@ export class ResolvePermissionUseCase {
         scope,
         resolvedBy: command.userId,
         resolvedFrom: command.resolvedFrom,
+        ...(command.resolvedByDeviceId == null
+          ? {}
+          : { resolvedByDeviceId: command.resolvedByDeviceId }),
         auto: false,
         ...(answers === null ? {} : { answers }),
         at: this.clock.now(),

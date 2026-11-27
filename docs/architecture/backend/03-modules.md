@@ -187,15 +187,26 @@ implementa ([plano 17 · F1](../../plans/17-devices/F1-devices-backend.md)).
 | `DELETE /devices/:id/approval` | revogar o aprovado, ou **recusar** o pendente — é a mesma revogação. Não exige login recente. A linha fica | `200` com o aparelho (revogar de novo é no-op, e fecha os sockets assim mesmo), `404` |
 | `POST /devices/revocations` | `{ deviceIds: string[] }`, de 1 a 50 — revoga ou recusa cada um, **por item** sobre a mesma revogação: ids repetidos contam uma vez, e o que foi revogado fica revogado mesmo que um item adiante falhe | `200` `{ results[{ deviceId, outcome }] }` quando todo item é `revoked` ou `unchanged`; **`207`** quando algum é `notFound` (de outro ou inexistente, sem distinguir) ou `failed` (a trilha não gravou — `INTERNAL_ERROR`), com o `error` (`code`, `messageKey`, `params`) naquele item, como o upload do `files`. `400 INVALID_INPUT` (vazio, acima de 50, id que não é texto) — recusado inteiro, antes de revogar qualquer um |
 | `POST /devices/:id/test-push` | manda **uma** notificação de teste e espera a primeira tentativa — sem as novas tentativas do push de permissão; só aparelho aprovado, com token, em versão do app que reconhece o kind `test`. Auditado como `device.pushTested` | `200` `{ outcome: 'delivered', at }`, `409 DEVICE_NOT_REACHABLE` (`params.reason`: `notApproved` · `noPushToken` · `tokenRejected` · `appTooOld`), `502 PUSH_PROVIDER_FAILED` (`params.delivery`: `failed` · `rejected`), `503 SERVICE_UNAVAILABLE` (credencial de push ausente — `devices.error.pushNotConfigured`, com `Retry-After`), `429 RATE_LIMITED` (1 a cada 30 s por aparelho, `params.scope: 'testPush'`, com `Retry-After`), `404` |
-| `GET /devices/:id/history?cursor=&limit=` | os fatos daquele aparelho na trilha (registrado, aprovado, renomeado, teste, revogado — completos, são poucos) e as respostas de permissão dadas **por ele**, paginadas por cursor keyset sobre `seq` (`limit` de 1 a 100, default 50); resposta anterior à coluna que atribui o aparelho não é atribuída a ninguém | `200` `{ events[], answers[], nextCursor }`, `400 INVALID_INPUT` (cursor ou `limit` fora do formato), `404` (também o pendente vencido, cuja linha sumiu — os fatos dele continuam na trilha) |
+| `GET /devices/:id/history?cursor=&limit=` | os fatos daquele aparelho na trilha (registrado, aprovado, renomeado, teste, revogado — completos e do mais antigo ao mais novo, porque são poucos; passando de mil, os mil mais novos) e as respostas de permissão dadas **por ele**, paginadas por cursor keyset sobre `seq` (`limit` de 1 a 100, default 50); resposta anterior à coluna que atribui o aparelho não é atribuída a ninguém | `200` `{ events[], answers[], nextCursor }`, `400 INVALID_INPUT` (cursor ou `limit` fora do formato), `404` (também o pendente vencido, cuja linha sumiu — os fatos dele continuam na trilha) |
 
 O aparelho da lista e do detalhe carrega: `id`, `displayName` (o rótulo, senão o nome informado),
 `label`, `reportedName`, `model`, `osVersion`, `platform`, `appVersion`, `locale`, `status`,
-`verificationCode`, `connected` (da memória, nunca persistido), `lastSeenAt`, `registeredAt`,
+`verificationCode` (`K7M-2QX`: os 6 caracteres em dois grupos de 3, com o hífen — clientes mostram
+como vem), `connected` (da memória, nunca persistido), `lastSeenAt`, `registeredAt`,
 `approvedAt`, `revokedAt`, `pendingExpiresAt` (registro + 7 dias, só no pendente), `inactive` e
 `push { tokenPresent, osPermission, lastDelivery { at, outcome } | null }` — o desfecho é um enum
 (`delivered` · `tokenRejected` · `rejected` · `failed`) e um instante, **nunca** título, corpo nem
-pedido.
+pedido. Toda rota que responde **um** aparelho (o `201` do registro, o detalhe, o `PATCH`, aprovar e
+revogar) responde esse mesmo formato. `name` e `pushEnabled` continuam na resposta, repetindo
+`reportedName` e `push.tokenPresent`: o app já publicado os lê como obrigatórios, e tirá-los quebraria
+o registro dele ([17 · progresso](../../plans/17-devices/progress.md#decisões-tomadas-durante-a-execução)).
+
+**Quem serve cada rota.** Todas vivem sob `/devices`, onde a tela está, mas não no mesmo módulo: o push
+de teste é servido pelo `notification` (`DeviceTestPushController`, sobre o `SendTestPushUseCase`) —
+o `auth` não pode importar o `notification`, a seta já aponta ao contrário —, e o histórico pelo
+`AuditQueryModule` (`DeviceHistoryController`, sobre o `QueryDeviceHistoryUseCase`), o único que lê a
+trilha. Os dois perguntam ao `auth` pelo `GetDeviceUseCase` se o aparelho é do chamador. O lote loga
+cada item `failed` em `error`, com a causa; o envelope do item nunca leva o texto do banco.
 
 **Não existe `200` com falha no corpo.** Provedor que falhou é `502`, token recusado é `409`
 ([04-errors-and-http](../shared/04-errors-and-http.md)). O lote é a única resposta com desfecho por
@@ -1174,10 +1185,21 @@ módulo (duas buscas simultâneas por usuário).
   no idioma do aparelho — e **nada** de sessão, pedido, comando, arquivo ou output. Só para aparelho
   aprovado, com token, em versão do app que reconhece o kind (abaixo dela, `409 DEVICE_NOT_REACHABLE`
   com `appTooOld`); **uma** tentativa, aguardada — a pessoa está olhando para o celular —, sem as novas
-  tentativas do push de permissão; 1 a cada 30 s por aparelho (`429 RATE_LIMITED`, `Retry-After`);
+  tentativas do push de permissão; 1 a cada 30 s por aparelho (`429 RATE_LIMITED`, `Retry-After`),
+  pelo `TestPushThrottle` em memória, que confere e toma a vaga num passo síncrono — dois pedidos juntos
+  mandam um — e só depois das recusas de `409`, que não gastam vaga;
   credencial ausente é `503` antes de qualquer coisa. Tag própria, diferente da de qualquer pedido: a
   retirada de uma permissão nunca apaga o teste, e o teste nunca substitui um pedido na bandeja.
   Auditado como `device.pushTested`, com o desfecho em `details`.
+  - **A versão mínima é `0.0.2`**, constante do backend ([17 · B-15](../../plans/17-devices/progress.md#decisões-tomadas-durante-a-execução)):
+    o app passou de `0.0.1+1` para `0.0.2+2` ao reconhecer o kind, e compara-se o **núcleo semver**
+    do `appVersion` (`major.minor.patch`, antes de `+` ou `-`), numericamente; um `appVersion` sem
+    núcleo legível conta como antigo. O app anterior descarta o `test` em primeiro plano (lê como
+    pedido sem `sessionId`/`requestId`) e só o mostra em segundo plano, pela biblioteca do fornecedor —
+    por isso a recusa, e não o envio.
+  - **Payload, tag e canal:** `data = { kind: 'test', deviceId }`, com bloco `notification`, tag
+    `test:<deviceId>` e o canal `device_status` do Android — os mesmos que o app usa ao mostrá-lo em
+    primeiro plano, para a bandeja nunca ter dois. O toque só abre o app, sem deep link.
 - **O desfecho de cada entrega volta para o aparelho** ([17 · D-05](../../plans/17-devices/decisions.md#d-05--o-estado-do-push)):
   o `PushDispatcher` devolve, por aparelho, `delivered`, `tokenRejected`, `rejected` ou `failed`, por
   uma porta de `application/notification/ports/` implementada por um use case do `auth`, que grava
@@ -1424,7 +1446,11 @@ Fora do `canUseTool`, da allowlist (além do `cwd`) e da trilha por comando — 
 
   A entrada tem `id`, `sessionId`, `toolUseId`, `toolName`, `input`, `decision`, `at`, `traceId` e
   `verdict` — `null` numa `recorded`, e `{ requestId, auto, ruleId, scope, resolvedBy, resolvedFrom }`
-  numa decisão. O veredito é **gravado com a entrada**, não juntado de `permission_requests` na
+  numa decisão. A entrada guarda também **qual aparelho** respondeu (`resolved_by_device_id`,
+  [17 · D-08](../../plans/17-devices/decisions.md#d-08--histórico-do-aparelho)): é o
+  `permission` que o resolve do `installId` da connection, pelo `ResolveDeviceUseCase` do `auth`; o
+  histórico do aparelho filtra por ele (`AuditTrailFilter.resolvedByDeviceId`), e esta rota não o
+  expõe — a tela da trilha é do [plano 14](../../plans/14-audit-explained/README.md). O veredito é **gravado com a entrada**, não juntado de `permission_requests` na
   leitura ([03 · D-15](../../plans/03-rules-and-audit/decisions.md#d-15--a-correlação-nasce-com-a-entrada)).
   O `traceId` é o do turno, para o hook e para a regra, e o da resposta, para a decisão humana
   ([03 · D-16](../../plans/03-rules-and-audit/decisions.md#d-16--o-traceid-é-o-do-turno)).

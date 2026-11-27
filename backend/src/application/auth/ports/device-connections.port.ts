@@ -18,6 +18,13 @@ export interface DeviceConnections {
    * @returns how many it closed — zero is the ordinary case of a device that was not connected
    */
   closeForDevice(userId: UserId, installId: string): number;
+
+  /**
+   * How many authenticated connections that installation has open **right now** — what the
+   * devices screen calls "connected now" (plan 17, D-02). Asked of the registry in memory, never
+   * persisted: a flag in a table would outlive the socket the first time the process died.
+   */
+  countForDevice(userId: UserId, installId: string): number;
 }
 
 export const DEVICE_CONNECTIONS = Symbol('DeviceConnections');

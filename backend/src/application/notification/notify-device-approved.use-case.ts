@@ -1,6 +1,7 @@
 import type { Device } from '@domain/auth';
 import { PushMessage } from '@domain/notification';
 import type { PushDelivery, PushSender } from './ports/push.port';
+import type { PushOutcomes } from './ports/push-outcome.port';
 import type { PushTokenRegistry } from './ports/push-token-registry.port';
 
 /** What telling the phone came to: its delivery, or that there was no token to send to. */
@@ -18,6 +19,7 @@ export class NotifyDeviceApprovedUseCase {
   constructor(
     private readonly sender: PushSender,
     private readonly tokens: PushTokenRegistry,
+    private readonly outcomes: PushOutcomes,
   ) {}
 
   async execute(device: Device): Promise<DeviceApprovedOutcome> {
@@ -31,8 +33,15 @@ export class NotifyDeviceApprovedUseCase {
       PushMessage.deviceApproved({ deviceId: device.id, token, locale: device.locale }),
     );
 
+    // The outcome goes back to the device, as every push's does (plan 17, D-05).
+    await this.outcomes.record({
+      userId: device.userId,
+      deviceId: device.id,
+      delivery: outcome.delivery,
+    });
+
     if (outcome.delivery === 'tokenRejected') {
-      await this.tokens.forget(device);
+      await this.tokens.forget({ userId: device.userId, deviceId: device.id, token });
     }
 
     return outcome.delivery;

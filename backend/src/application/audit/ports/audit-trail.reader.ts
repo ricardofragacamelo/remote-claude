@@ -28,6 +28,12 @@ export interface AuditTrailFilter {
    * (plan 15, B-11, S-62). Absent or `null`: every entry, as before this filter existed.
    */
   readonly ruleId?: string | null;
+
+  /**
+   * Only the answers given from this device — its history (plan 17, B-13). Absent or `null`: every
+   * entry. An entry from before the trail recorded the device is never one of them (R-08).
+   */
+  readonly resolvedByDeviceId?: string | null;
 }
 
 /** One page of it: the filter, where to start, and how many. */

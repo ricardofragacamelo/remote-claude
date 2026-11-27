@@ -87,4 +87,16 @@ describe('RegistryDeviceConnections', () => {
 
     expect(logger.withOp('device.revoke')).toMatchObject([{ level: 'info', closed: 1 }]);
   });
+
+  // Plan 17, B-07 · S-19: "connected now" is the registry in memory, scoped by user too.
+  it('counts the authenticated connections of one installation of one user', () => {
+    connect('c1', owner, 'install-1');
+    connect('c2', owner, 'install-1');
+    connect('c3', other, 'install-1');
+    connect('c4', null, 'install-1');
+    const devices = new RegistryDeviceConnections(registry, logger.logger);
+
+    expect(devices.countForDevice(owner, 'install-1')).toBe(2);
+    expect(devices.countForDevice(owner, 'install-2')).toBe(0);
+  });
 });

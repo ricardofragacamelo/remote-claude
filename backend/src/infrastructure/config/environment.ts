@@ -123,6 +123,9 @@ function distinctIssuers(issuers: readonly string[]): boolean {
  */
 export const ATTACHMENT_BYTES_CEILING = 5 * 1024 * 1024;
 
+/** A day, in milliseconds — what the device thresholds are counted in. */
+const DAY_MS = 24 * 60 * 60 * 1_000;
+
 /** What a `/files` request carries beside a file's contents — the folder, the path, the flags. */
 const REQUEST_ENVELOPE_BYTES = 64 * 1024;
 
@@ -146,6 +149,57 @@ const terminalStepUpWindow = z.coerce
   .int()
   .min(TERMINAL_STEP_UP_WINDOW_FLOOR_MS)
   .max(TERMINAL_STEP_UP_WINDOW_CEILING_MS);
+
+/**
+ * The window a login has to be within for a device to be approved (plan 17, D-12) — the terminal's
+ * floor and ceiling, for the terminal's reasons: shorter than a minute is a login per click, longer
+ * than the access token's own life outlives the credential that proved it.
+ */
+export const DEVICE_APPROVAL_STEP_UP_WINDOW_FLOOR_MS = TERMINAL_STEP_UP_WINDOW_FLOOR_MS;
+export const DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS = TERMINAL_STEP_UP_WINDOW_CEILING_MS;
+
+/** The window when the variable is absent: five minutes, the terminal's own default. */
+export const DEVICE_APPROVAL_STEP_UP_WINDOW_DEFAULT_MS = 5 * 60 * 1_000;
+
+/** An empty value reads as an absent one — `.env.example` may list a variable with nothing after `=`. */
+const absentWhenEmpty = (value: unknown): unknown => (value === '' ? undefined : value);
+
+const deviceApprovalStepUpWindow = z.preprocess(
+  absentWhenEmpty,
+  z.coerce
+    .number()
+    .int()
+    .min(DEVICE_APPROVAL_STEP_UP_WINDOW_FLOOR_MS)
+    .max(DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS)
+    .optional(),
+);
+
+/** How many days without access flag an approved device as inactive, when the variable is absent (D-09). */
+export const DEVICE_INACTIVE_AFTER_DEFAULT_DAYS = 30;
+
+/** A year: past it "inactive" says nothing a person could act on. */
+export const DEVICE_INACTIVE_AFTER_CEILING_DAYS = 365;
+
+const deviceInactiveAfterDays = z.preprocess(
+  absentWhenEmpty,
+  z.coerce.number().int().min(1).max(DEVICE_INACTIVE_AFTER_CEILING_DAYS).optional(),
+);
+
+/**
+ * The fewest days without access the automatic revocation may be set to (plan 17, D-09) — the same
+ * discipline as the trail's retention floor: below a week it would take out the phone somebody left
+ * at home for a few days, and a floor a variable can lower is not a floor.
+ */
+export const DEVICE_INACTIVE_REVOKE_FLOOR_DAYS = 7;
+
+/**
+ * Absent — or empty — is "never": revoking a phone on its own is switched on by configuration, and
+ * off unless somebody wrote a number (D-09).
+ */
+const deviceInactiveRevokeDays = z.preprocess(
+  absentWhenEmpty,
+  z.coerce.number().int().min(DEVICE_INACTIVE_REVOKE_FLOOR_DAYS).max(36_500).optional(),
+);
 
 /**
  * The most terminals any one user may have open at once.
@@ -229,6 +283,12 @@ export const environmentSchema = z.object({
   RC_WORKSPACE_ALLOWLIST_FILE: z.string().min(1),
   RC_PID_FILE: pidFile,
   RC_TERMINAL_STEP_UP_WINDOW_MS: terminalStepUpWindow,
+  // The devices (plan 17): the login a device's approval needs to be within, when an approved one
+  // reads as inactive, and when — if ever — it is revoked for it. All three may be absent: an
+  // installation from before them boots with the defaults the plan decided (D-09, D-12).
+  RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: deviceApprovalStepUpWindow,
+  RC_DEVICE_INACTIVE_AFTER_DAYS: deviceInactiveAfterDays,
+  RC_DEVICE_INACTIVE_REVOKE_DAYS: deviceInactiveRevokeDays,
   RC_TERMINAL_MAX_PER_USER: terminalMaxPerUser,
   RC_TERMINAL_MAX_CONCURRENT: terminalMaxConcurrent,
   RC_TERMINAL_SCROLLBACK_LINES: terminalScrollbackLines,
@@ -672,6 +732,26 @@ export interface AppConfig {
     readonly scopes: string;
   };
 
+  /** What the devices are configured with (plan 17). */
+  readonly devices: {
+    /**
+     * How long ago `auth_time` may be for a caller to approve a device (D-12). Between
+     * {@link DEVICE_APPROVAL_STEP_UP_WINDOW_FLOOR_MS} and
+     * {@link DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS}, enforced at boot; absent is
+     * {@link DEVICE_APPROVAL_STEP_UP_WINDOW_DEFAULT_MS}.
+     */
+    readonly approvalStepUpWindowMs: number;
+
+    /** How long an approved device may go unseen before it is flagged as inactive (D-09). */
+    readonly inactiveAfterMs: number;
+
+    /**
+     * How long an approved device may go unseen before the sweep revokes it — `null`, the default,
+     * when it never does (D-09). Never under {@link DEVICE_INACTIVE_REVOKE_FLOOR_DAYS} days.
+     */
+    readonly inactiveRevokeAfterMs: number | null;
+  };
+
   /** What the integrated terminal is configured with (plan 12). */
   readonly terminal: {
     /**
@@ -894,6 +974,7 @@ export function loadConfig(
       mobileClientId: env.OIDC_CLIENT_ID_MOBILE,
       scopes: env.OIDC_SCOPES,
     },
+    devices: devicesConfigOf(env),
     terminal: {
       stepUpWindowMs: env.RC_TERMINAL_STEP_UP_WINDOW_MS,
       limits: {
@@ -904,6 +985,22 @@ export function loadConfig(
       idleTtlMs: env.RC_TERMINAL_IDLE_TTL_MS,
       detachGraceMs: env.RC_TERMINAL_DETACH_GRACE_MS,
     },
+  };
+}
+
+/**
+ * The devices' configuration (plan 17): what each variable means when it is absent is the plan's
+ * decision, said here once — five minutes, thirty days, and never (D-09, D-12).
+ */
+function devicesConfigOf(env: z.infer<typeof environmentSchema>): AppConfig['devices'] {
+  const revokeDays = env.RC_DEVICE_INACTIVE_REVOKE_DAYS;
+
+  return {
+    approvalStepUpWindowMs:
+      env.RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS ?? DEVICE_APPROVAL_STEP_UP_WINDOW_DEFAULT_MS,
+    inactiveAfterMs:
+      (env.RC_DEVICE_INACTIVE_AFTER_DAYS ?? DEVICE_INACTIVE_AFTER_DEFAULT_DAYS) * DAY_MS,
+    inactiveRevokeAfterMs: revokeDays === undefined ? null : revokeDays * DAY_MS,
   };
 }
 

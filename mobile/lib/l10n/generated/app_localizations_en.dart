@@ -141,6 +141,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can watch sessions from here. Approving a tool needs this device approved first, and that is done from the browser on your machine.';
 
   @override
+  String deviceStatusPendingCode(String code) {
+    return 'Verification code: $code. The browser shows the same code beside this device — check that they match before approving it. The code only helps you recognise this phone; it is not a password.';
+  }
+
+  @override
   String get deviceStatusRevokedTitle => 'This device was revoked';
 
   @override

@@ -133,6 +133,7 @@ export const E2E_POSTGRES = {
  * @property {string} RC_WORKSPACE_ALLOWLIST_FILE
  * @property {string} RC_PID_FILE
  * @property {string} RC_TERMINAL_STEP_UP_WINDOW_MS
+ * @property {string} RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS
  * @property {string} RC_TERMINAL_MAX_PER_USER
  * @property {string} RC_TERMINAL_MAX_CONCURRENT
  * @property {string} RC_TERMINAL_SCROLLBACK_LINES
@@ -286,6 +287,10 @@ export function ephemeralEnvironment(ports, options = {}) {
     // minutes for it — the floor exists for exactly this, a test that needs less is a test whose
     // assumption is wrong, never a reason to go under it.
     RC_TERMINAL_STEP_UP_WINDOW_MS: '60000',
+    // The ceiling (plan 17, D-12): approving a phone is a setup step of many specs, each signed in
+    // once at its start, and a run on a loaded machine can take minutes between the two. The refusal
+    // itself is proven in integration (S-133…S-139); its e2e, with a window that expires, is B-24's.
+    RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '900000',
     // The ceiling (plan 12, D-06): the terminal spec opens a dozen shells in a minute, each living
     // out its grace after its page goes — the limit itself is proven in integration (S-38, S-76).
     RC_TERMINAL_MAX_PER_USER: '20',

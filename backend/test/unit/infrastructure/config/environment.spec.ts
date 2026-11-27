@@ -18,6 +18,10 @@ import {
   TERMINAL_SCROLLBACK_LINES_FLOOR,
   TERMINAL_STEP_UP_WINDOW_CEILING_MS,
   TERMINAL_STEP_UP_WINDOW_FLOOR_MS,
+  DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS,
+  DEVICE_APPROVAL_STEP_UP_WINDOW_DEFAULT_MS,
+  DEVICE_APPROVAL_STEP_UP_WINDOW_FLOOR_MS,
+  DEVICE_INACTIVE_REVOKE_FLOOR_DAYS,
   loadConfig,
   loadDatabaseConfig,
 } from '@infra/config/environment';
@@ -39,6 +43,9 @@ const complete: RawEnvironment = {
   RC_WORKSPACE_ALLOWLIST_FILE: '/etc/remote-claude/workspaces.yaml',
   RC_PID_FILE: 'off',
   RC_TERMINAL_STEP_UP_WINDOW_MS: '300000',
+  RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '300000',
+  RC_DEVICE_INACTIVE_AFTER_DAYS: '30',
+  RC_DEVICE_INACTIVE_REVOKE_DAYS: '',
   RC_TERMINAL_MAX_PER_USER: '5',
   RC_TERMINAL_MAX_CONCURRENT: '20',
   RC_TERMINAL_SCROLLBACK_LINES: '1000',
@@ -255,6 +262,11 @@ describe('loadConfig', () => {
         webClientId: 'remote-claude-web',
         mobileClientId: 'remote-claude-mobile',
         scopes: 'openid profile email offline_access',
+      },
+      devices: {
+        approvalStepUpWindowMs: 300_000,
+        inactiveAfterMs: 30 * 24 * 60 * 60 * 1_000,
+        inactiveRevokeAfterMs: null,
       },
       terminal: {
         stepUpWindowMs: 300_000,
@@ -659,6 +671,107 @@ describe('loadConfig', () => {
         loadConfig(withChange({ RC_TERMINAL_STEP_UP_WINDOW_MS: atCeiling })).terminal
           .stepUpWindowMs,
       ).toBe(TERMINAL_STEP_UP_WINDOW_CEILING_MS);
+    });
+  });
+
+  // Plan 17, S-137: the approval of a device has its own window, the terminal's bounds.
+  describe('the device approval step-up window — plan 17, D-12', () => {
+    it.each([
+      ['below the floor', DEVICE_APPROVAL_STEP_UP_WINDOW_FLOOR_MS - 1],
+      ['above the ceiling', DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS + 1],
+    ])('refuses a window %s — S-137', (_label, windowMs) => {
+      expect(() =>
+        loadConfig(withChange({ RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: String(windowMs) })),
+      ).toThrow(ConfigurationError);
+    });
+
+    it.each([DEVICE_APPROVAL_STEP_UP_WINDOW_FLOOR_MS, DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS])(
+      'accepts %i, at a bound — S-137',
+      (windowMs) => {
+        expect(
+          loadConfig(withChange({ RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: String(windowMs) })).devices
+            .approvalStepUpWindowMs,
+        ).toBe(windowMs);
+      },
+    );
+
+    it.each([
+      ['absent', undefined],
+      ['empty', ''],
+    ])('is five minutes when %s — S-137', (_label, value) => {
+      expect(
+        loadConfig(withChange({ RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: value })).devices
+          .approvalStepUpWindowMs,
+      ).toBe(DEVICE_APPROVAL_STEP_UP_WINDOW_DEFAULT_MS);
+      expect(DEVICE_APPROVAL_STEP_UP_WINDOW_DEFAULT_MS).toBe(300_000);
+    });
+
+    // S-139: the two windows are two variables, and moving one leaves the other where it was.
+    it("changing it leaves the terminal's window alone — S-139", () => {
+      const config = loadConfig(
+        withChange({
+          RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: String(DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS),
+        }),
+      );
+
+      expect(config.devices.approvalStepUpWindowMs).toBe(DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS);
+      expect(config.terminal.stepUpWindowMs).toBe(300_000);
+    });
+  });
+
+  // Plan 17, D-09: an inactive device is flagged after a threshold, and revoked only when configured.
+  describe('the inactive device — plan 17, D-09', () => {
+    const DAY_MS = 24 * 60 * 60 * 1_000;
+
+    it.each([
+      ['absent', undefined],
+      ['empty', ''],
+    ])('flags after thirty days when the threshold is %s', (_label, value) => {
+      expect(
+        loadConfig(withChange({ RC_DEVICE_INACTIVE_AFTER_DAYS: value })).devices.inactiveAfterMs,
+      ).toBe(30 * DAY_MS);
+    });
+
+    it('flags after the days configured', () => {
+      expect(
+        loadConfig(withChange({ RC_DEVICE_INACTIVE_AFTER_DAYS: '45' })).devices.inactiveAfterMs,
+      ).toBe(45 * DAY_MS);
+    });
+
+    it.each(['0', '366', 'soon'])('refuses %s as the flag threshold', (value) => {
+      expect(() => loadConfig(withChange({ RC_DEVICE_INACTIVE_AFTER_DAYS: value }))).toThrow(
+        ConfigurationError,
+      );
+    });
+
+    // S-69: absent is never.
+    it.each([
+      ['absent', undefined],
+      ['empty', ''],
+    ])('never revokes on its own when the revocation is %s — S-69', (_label, value) => {
+      expect(
+        loadConfig(withChange({ RC_DEVICE_INACTIVE_REVOKE_DAYS: value })).devices
+          .inactiveRevokeAfterMs,
+      ).toBeNull();
+    });
+
+    // S-71: below a week stops the boot; a week passes.
+    it('refuses a revocation below seven days — S-71', () => {
+      expect(() =>
+        loadConfig(
+          withChange({
+            RC_DEVICE_INACTIVE_REVOKE_DAYS: String(DEVICE_INACTIVE_REVOKE_FLOOR_DAYS - 1),
+          }),
+        ),
+      ).toThrow(ConfigurationError);
+      expect(DEVICE_INACTIVE_REVOKE_FLOOR_DAYS).toBe(7);
+    });
+
+    it('revokes after the days configured, from seven up — S-71', () => {
+      expect(
+        loadConfig(withChange({ RC_DEVICE_INACTIVE_REVOKE_DAYS: '7' })).devices
+          .inactiveRevokeAfterMs,
+      ).toBe(7 * DAY_MS);
     });
   });
 

@@ -1,4 +1,4 @@
-import type { DevicePlatform, UserId } from '@domain/auth';
+import type { DeviceNotificationPermission, DevicePlatform, UserId } from '@domain/auth';
 
 /** What the app says about itself on `POST /devices`. */
 export interface RegisterDeviceCommand {
@@ -11,4 +11,9 @@ export interface RegisterDeviceCommand {
   readonly pushToken: string | null;
   /** Whatever the app sent. Unknown or absent becomes `en` rather than a refusal (S-11). */
   readonly locale: string | null;
+  /** What the phone is and runs (plan 17, B-06). `null` — an app older than plan 17, which says none. */
+  readonly model: string | null;
+  readonly osVersion: string | null;
+  /** Whether the system lets the app notify. `null` is "the app did not say", never `denied`. */
+  readonly notificationPermission: DeviceNotificationPermission | null;
 }

@@ -50,7 +50,14 @@ Future<void> main() async {
   keepConnected(container);
   SocketLifecycle(client: () => currentSocket(container), logger: logger);
   ForegroundRecheck(
-    recheck: () => container.read(deviceControllerProvider.notifier).recheckIfPending(),
+    recheck: () async {
+      await container.read(deviceControllerProvider.notifier).recheckIfPending();
+      // Only once the push side exists: reading it here would build it, and its first build is
+      // when the permission prompt is shown (plan 17, B-15 — the permission changed in settings).
+      if (container.exists(pushControllerProvider)) {
+        await container.read(pushControllerProvider.notifier).recheckIfChanged();
+      }
+    },
   );
 
   runApp(UncontrolledProviderScope(container: container, child: const RemoteClaudeApp()));

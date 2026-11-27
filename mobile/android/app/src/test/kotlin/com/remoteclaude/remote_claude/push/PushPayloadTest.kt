@@ -81,7 +81,7 @@ class PushPayloadTest {
     @Test
     fun `keeps the kind and the device of an approval, and nothing else`() {
         assertEquals(approval, PushPayload.of(approval + mapOf("requestId" to "r-1", "from" to "123")))
-        assertTrue(PushPayload.isDeviceApproved(approval))
+        assertTrue(PushPayload.isAboutDevice(approval))
         assertFalse(PushPayload.isWithdrawal(approval))
     }
 
@@ -94,12 +94,44 @@ class PushPayloadTest {
     @Test
     fun `a request still needs its three keys, even next to a device`() {
         assertNull(PushPayload.of(mapOf("kind" to "permissionRequested", "deviceId" to "dev_1")))
-        assertFalse(PushPayload.isDeviceApproved(complete))
+        assertFalse(PushPayload.isAboutDevice(complete))
     }
 
     @Test
     fun `an approval is tagged by its device, as the backend tags it`() {
         assertEquals("device:dev_1", PushPayload.tagOf(approval))
         assertEquals("r-1", PushPayload.tagOf(complete))
+    }
+
+    // Plan 17, B-15 · S-74: the test carries the device, and nothing a request carries.
+    private val test = mapOf("kind" to "test", "deviceId" to "dev_1")
+
+    @Test
+    fun `keeps the kind and the device of a test, and nothing else`() {
+        assertEquals(test, PushPayload.of(test + mapOf("sessionId" to "s-1", "google.message_id" to "0:1")))
+        assertTrue(PushPayload.isAboutDevice(test))
+        assertFalse(PushPayload.isWithdrawal(test))
+    }
+
+    @Test
+    fun `a test without its device is not a payload`() {
+        assertNull(PushPayload.of(mapOf("kind" to "test")))
+        assertNull(PushPayload.of(test + ("deviceId" to " ")))
+        assertNull(PushPayload.of(test + ("deviceId" to null)))
+    }
+
+    @Test
+    fun `a test has its own tag, apart from the approval and from every request`() {
+        assertEquals("test:dev_1", PushPayload.tagOf(test))
+        assertEquals("device:dev_1", PushPayload.tagOf(mapOf("kind" to "deviceApproved", "deviceId" to "dev_1")))
+    }
+
+    // R-06 · what an app from before B-15 did with a test: in the foreground it read it as a request,
+    // found no session, request or deadline, and dropped it — nothing shown, nothing for Dart. That is
+    // the payload this rule still drops for any kind it does not know, which is why the backend
+    // refuses the test below the minimum version (appTooOld) instead of sending it.
+    @Test
+    fun `a kind this build does not know is still read as a request, and dropped without its keys`() {
+        assertNull(PushPayload.of(mapOf("kind" to "somethingNew", "deviceId" to "dev_1")))
     }
 }

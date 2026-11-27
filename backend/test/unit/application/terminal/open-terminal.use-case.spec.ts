@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { UserId } from '@domain/auth';
+import { StepUpRequiredError, UserId } from '@domain/auth';
 import type { Principal } from '@domain/auth';
 import {
-  StepUpRequiredError,
   TerminalDimensionsInvalidError,
   TerminalDisabledError,
   TerminalLimitReachedError,

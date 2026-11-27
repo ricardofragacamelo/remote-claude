@@ -108,3 +108,32 @@ describe('PushMessage', () => {
     expect(message.target.locale.value).toBe('pt-BR');
   });
 });
+
+// Plan 17, B-12: the test notification the owner asks for from the devices screen.
+describe('PushMessage.test — plan 17, D-06', () => {
+  const testMessage = (): PushMessage => PushMessage.test(target);
+
+  // S-49: no session, no request, no command, no file, no output.
+  it('carries nothing but the device it is going to — S-49', () => {
+    const message = testMessage();
+
+    expect(message.kind).toBe('test');
+    expect(message.reference).toBeNull();
+    expect(message.params).toEqual({});
+    expect(message.target).toEqual(target);
+  });
+
+  // S-57: its own tag — neither a request's nor the approval's.
+  it('has a tag of its own, apart from every request and from the approval — S-57', () => {
+    const tag = testMessage().tag;
+
+    expect(tag).toBe('test:dev_1');
+    expect(tag).not.toBe(PushMessage.deviceApproved(target).tag);
+    expect(tag).not.toBe(PushMessage.permissionResolved(target, reference).tag);
+    expect(tag).not.toBe(reference.requestId);
+  });
+
+  it('is meant to be seen', () => {
+    expect(testMessage().isSilent).toBe(false);
+  });
+});

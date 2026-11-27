@@ -51,7 +51,7 @@ export type PushSubject = 'permission' | 'question';
  * operating system replaces a notification with the same tag rather than stacking a second, and
  * the cancellation that follows names the same tag
  * ([D-15](../../../../docs/plans/02-mobile-approval/decisions.md#d-15--três-pedidos-na-bandeja)).
- * The approval's tag is the device's, apart from every request's.
+ * The approval's tag is the device's, apart from every request's; the test's is its own.
  */
 export class PushMessage {
   private constructor(
@@ -113,8 +113,24 @@ export class PushMessage {
     return new PushMessage('deviceApproved', target, null, {});
   }
 
+  /**
+   * Does a notification reach this phone at all? — asked by its owner from the devices screen
+   * (plan 17, D-06).
+   *
+   * Seen, and wordless beyond the question: no session, no request, no command, no file, no output
+   * (S-49). Its tag is its own, apart from every request's and from the approval's: withdrawing a
+   * permission never takes the test down, and the test never replaces a request in the tray (S-57).
+   */
+  static test(target: PushTarget): PushMessage {
+    return new PushMessage('test', target, null, {});
+  }
+
   /** What the operating system replaces, and what the cancellation names. */
   get tag(): string {
+    if (this.kind === 'test') {
+      return `test:${this.target.deviceId}`;
+    }
+
     return this.reference === null ? `device:${this.target.deviceId}` : this.reference.requestId;
   }
 

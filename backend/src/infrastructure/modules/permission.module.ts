@@ -517,7 +517,7 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
             // **Before** anything else. A device that is only registered may watch this
             // session and may not answer this question. Both refusals are `403` rather than
             // `401`, because renewing the token changes nothing about either (S-04, S-05).
-            await devices.ensureCanDecide(context.userId, context.installId);
+            const device = await devices.ensureCanDecide(context.userId, context.installId);
 
             // Losing the race is not an error. The ack is silent either way, and the client
             // learns who won from the event it has already been sent.
@@ -537,6 +537,9 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
               // The socket said which installation it is in the handshake; no installation is a
               // browser, which is the only other client there is.
               resolvedFrom: context.installId === null ? 'web' : 'mobile',
+              // Which phone, for its history (plan 17, D-08) — the device the handshake named,
+              // already checked above; the browser is none.
+              resolvedByDeviceId: device?.id ?? null,
               watchesSession: (sessionId: SessionId) => context.isAttached(sessionId.value),
             });
           },

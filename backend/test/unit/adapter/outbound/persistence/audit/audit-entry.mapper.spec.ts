@@ -27,6 +27,7 @@ const row = {
   scope: null,
   resolvedBy: null,
   resolvedFrom: null,
+  resolvedByDeviceId: null,
   at,
   createdAt: at,
 };
@@ -39,6 +40,7 @@ const ruled: AuditVerdict = {
   scope: 'always',
   resolvedBy: UserId.create('auth|owner'),
   resolvedFrom: null,
+  resolvedByDeviceId: null,
 };
 
 const decisionRow = {
@@ -101,6 +103,36 @@ describe('the audit entry mapper', () => {
 
     expect(verdict).toMatchObject({ auto: false, ruleId: null, resolvedFrom: 'mobile' });
     expect(verdict?.resolvedBy).toEqual(UserId.create('auth|owner'));
+  });
+
+  // Plan 17, S-59: the phone that answered, for its history.
+  it('reads and writes the device an answer came from — plan 17, S-59', () => {
+    const fromPhone = {
+      ...decisionRow,
+      auto: false,
+      ruleId: null,
+      scope: 'once',
+      resolvedFrom: 'mobile',
+      resolvedByDeviceId: 'dev_1',
+    };
+
+    expect(toEntity(fromPhone).verdict?.resolvedByDeviceId).toBe('dev_1');
+    expect(toRow(toEntity(fromPhone), null).resolvedByDeviceId).toBe('dev_1');
+  });
+
+  // Plan 17, S-60: the browser, nobody, a hook entry — and a verdict that never said.
+  it('writes no device for an answer that did not come from one — plan 17, S-60', () => {
+    expect(toRow(toEntity(row), null).resolvedByDeviceId).toBeNull();
+    expect(toRow(decisionEntry(ruled), null).resolvedByDeviceId).toBeNull();
+    const silent: AuditVerdict = {
+      requestId: 'req-1',
+      auto: true,
+      ruleId: 'rule-1',
+      scope: 'always',
+      resolvedBy: UserId.create('auth|owner'),
+      resolvedFrom: null,
+    };
+    expect(toRow(decisionEntry(silent), null).resolvedByDeviceId).toBeNull();
   });
 
   it('reads the refusal nobody made with nobody as its author — S-79', () => {
@@ -177,6 +209,7 @@ describe('the audit entry mapper', () => {
         scope: written.scope ?? null,
         resolvedBy: written.resolvedBy ?? null,
         resolvedFrom: written.resolvedFrom ?? null,
+        resolvedByDeviceId: written.resolvedByDeviceId ?? null,
       }).snapshot(),
     ).toEqual(toEntity(decisionRow).snapshot());
   });

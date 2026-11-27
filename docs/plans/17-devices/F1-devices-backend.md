@@ -23,7 +23,7 @@ use case leu. Cada escrita nova seria mais uma janela para gravar `approved` por
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-05 — Transição de estado com guarda no banco 🔲
+### B-05 — Transição de estado com guarda no banco ✅
 
 O defeito, medido na leitura do código: `DrizzleDeviceRepository.save()` é um upsert que grava
 `status`, `approvedAt` e `revokedAt` do objeto que o use case tem em mãos. `RegisterDeviceUseCase`
@@ -46,7 +46,7 @@ A correção, sem mudar a regra:
 Testes: integração com duas transações intercaladas (a leitura antes, a revogação no meio, a
 escrita depois) para cada escrita existente — é o único nível que prova isto.
 
-### B-06 — Migration e entidade: o aparelho se reconhece 🔲
+### B-06 — Migration e entidade: o aparelho se reconhece ✅
 
 Migration versionada nova em `devices`: `label` (do dono, anulável), `model`, `os_version`,
 `notification_permission`, `last_push_at`, `last_push_outcome` — todas anuláveis, porque as linhas
@@ -61,7 +61,7 @@ O **código de verificação** ([D-04](decisions.md#d-04--código-de-verificaç�
 ambíguos, em dois grupos de 3), estável, e que não expõe o `installId`. Não é segredo, não
 autentica, não é guardado — é recalculado.
 
-### B-07 — Último acesso e "conectado agora" 🔲
+### B-07 — Último acesso e "conectado agora" ✅
 
 Conforme [D-02](decisions.md#d-02--último-acesso): o handshake WS de um aparelho (e o
 `POST /devices`, que já o faz) atualiza `last_seen_at`, com **janela** — uma escrita a cada 5
@@ -75,7 +75,7 @@ desconhecido) não toca nada — o `4401` vem antes
 
 Log `debug` da borda com o sufixo de 6 caracteres do `installId`, nunca o token.
 
-### B-08 — Estado do push 🔲
+### B-08 — Estado do push ✅
 
 Conforme [D-05](decisions.md#d-05--o-estado-do-push), três fontes, cada uma dizendo uma coisa:
 
@@ -93,7 +93,7 @@ A direção da dependência é a que já existe: `notification` pergunta a `auth
 (`ListApprovedDevicesUseCase`, `ForgetPushTokenUseCase`), nunca pela tabela
 ([backend/03](../../architecture/backend/03-modules.md#fronteiras--quem-pode-falar-com-quem)).
 
-### B-09 — Leitura enriquecida 🔲
+### B-09 — Leitura enriquecida ✅
 
 `GET /devices` e `GET /devices/:id` no formato de B-02. Ordem: **pendentes primeiro** (são a ação
 que a tela pede), depois último acesso. O pendente traz `pendingExpiresAt` (registro + 7 dias); o
@@ -103,7 +103,7 @@ na resposta ([D-10](decisions.md#d-10--revogados-na-lista)); o filtro padrão é
 
 A resposta **nunca** traz o push token nem o `installId` inteiro (regressão do contrato de hoje).
 
-### B-10 — Renomear 🔲
+### B-10 — Renomear ✅
 
 `PATCH /devices/:id { label }`, conforme [D-03](decisions.md#d-03--quem-renomeia): rótulo do dono,
 1 a 60 caracteres depois de `trim`, sem caractere de controle; `null` limpa e volta ao nome
@@ -111,7 +111,7 @@ informado. Pedido com `x-install-id` → `403 FORBIDDEN`, pelo mesmo motivo da a
 rótulo de novo não grava nem audita. Rótulo novo entra na trilha como `device.renamed` (kind novo,
 migration no `CHECK` de `audit_events`), com o rótulo anterior e o novo em `details`.
 
-### B-11 — Revogar em lote e recusar pendente 🔲
+### B-11 — Revogar em lote e recusar pendente ✅
 
 `POST /devices/revocations`, conforme [D-07](decisions.md#d-07--revogar-em-lote): **por item**,
 sobre o `RevokeDeviceUseCase` que existe — cada aparelho gravado, suas connections fechadas com
@@ -126,7 +126,7 @@ Trilha indisponível no meio do lote: o item falha com `INTERNAL_ERROR` e o rest
 fato de conta que não se registra não se dá por feito
 ([backend/03 · audit](../../architecture/backend/03-modules.md#audit)).
 
-### B-12 — Push de teste 🔲
+### B-12 — Push de teste ✅
 
 `SendTestPushUseCase` em `application/notification` — é o módulo que sabe **como** notificar.
 Conforme [D-06](decisions.md#d-06--push-de-teste):
@@ -137,15 +137,17 @@ Conforme [D-06](decisions.md#d-06--push-de-teste):
 - **uma** tentativa, aguardada — o usuário está olhando para o celular esperando; `delivered` →
   `200`, `tokenRejected` → token apagado (compare-and-clear, B-05), aparelho segue aprovado, `409`;
   `failed`/`rejected` → `502 PUSH_PROVIDER_FAILED`. O desfecho grava a última entrega (B-08);
-- limite de 1 a cada 30 s por aparelho, pelo limitador por chave que o `client-log` já tem
-  (`keyed-rate-limiter.ts`); acima → `429 RATE_LIMITED` com `Retry-After`;
+- limite de 1 a cada 30 s por aparelho, por um limitador por chave em memória (`TestPushThrottle`
+  — o `keyed-rate-limiter.ts` do `client-log` que o plano citava não existe na árvore; ver
+  [progresso](progress.md#decisões-tomadas-durante-a-execução)); acima → `429 RATE_LIMITED` com
+  `Retry-After`;
 - tag própria, diferente da de qualquer pedido: o cancelamento de uma permissão nunca retira o
   teste, e o teste nunca substitui um pedido na bandeja;
 - auditado como `device.pushTested`, com o desfecho em `details`;
 - payload traduzido no `Device.locale`, **sem** conteúdo — o teste sobre "sem output de comando" do
   plano 02 cobre o kind novo. E o nome do fornecedor continua fora do código (`pnpm scan:security`).
 
-### B-13 — Histórico do aparelho 🔲
+### B-13 — Histórico do aparelho ✅
 
 Conforme [D-08](decisions.md#d-08--histórico-do-aparelho). Duas partes:
 
@@ -165,7 +167,7 @@ Conforme [D-08](decisions.md#d-08--histórico-do-aparelho). Duas partes:
 Aparelho apagado (pendente vencido) responde `404`: o histórico dele continua na trilha, e é o
 plano 14 quem a mostra.
 
-### B-14 — Aparelho inativo 🔲
+### B-14 — Aparelho inativo ✅
 
 Conforme [D-09](decisions.md#d-09--aparelho-inativo): `inactive: true` para aprovado sem acesso há
 mais que o limiar (padrão 30 dias, configurável). Só sinaliza. A revogação automática é
@@ -174,7 +176,7 @@ roda na mesma varredura que expira os pendentes, revoga pelo mesmo use case (soc
 trilha `device.revoked` com `details: { by: 'job', reason: 'inactive' }`) e é idempotente. Valor
 abaixo de 7 dias impede o boot — mesma disciplina da retenção da trilha.
 
-### B-15 — O app informa o que a tela mostra 🔲
+### B-15 — O app informa o que a tela mostra ✅
 
 A única mudança no app, e nenhuma tela nova:
 
@@ -188,7 +190,7 @@ A única mudança no app, e nenhuma tela nova:
 
 Testes de widget e unit no Dart; o caminho real fica para a F4 (`pnpm test:e2e:mobile`).
 
-### B-33 — Aprovar exige reautenticação recente 🔲
+### B-33 — Aprovar exige reautenticação recente ✅
 
 Conforme [D-12](decisions.md#d-12--reautenticar-para-aprovar), decidida em 2026-11-27 contra a
 recomendação: `POST /devices/:id/approval` só aprova com `auth_time` dentro da janela; fora dela,

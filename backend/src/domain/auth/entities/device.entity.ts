@@ -1,6 +1,12 @@
 import type { UserId } from '../value-objects/user-id.value-object';
 import { DeviceLocale } from '../value-objects/device-locale.value-object';
-import type { DevicePlatform, DeviceStatus } from '../value-objects/device-status.value-object';
+import type {
+  DeviceNotificationPermission,
+  DevicePlatform,
+  DevicePushOutcome,
+  DeviceStatus,
+} from '../value-objects/device-status.value-object';
+import type { DeviceLabel } from '../value-objects/device-label.value-object';
 import { DeviceNotRegisteredError } from '../errors/device-not-registered.error';
 import { DeviceRevokedError } from '../errors/device-revoked.error';
 
@@ -12,6 +18,14 @@ import { DeviceRevokedError } from '../errors/device-revoked.error';
  * ([D-11](../../../../docs/plans/02-mobile-approval/decisions.md#d-11--o-pendente-esquecido)).
  */
 export const PENDING_DEVICE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * How long an approved device may go unseen before it is flagged as inactive (plan 17, D-09).
+ *
+ * Thirty days, and only a flag: revoking on its own would take out the spare phone exactly on the
+ * holiday it was kept for.
+ */
+export const INACTIVE_DEVICE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** What registering a device says about it. */
 export interface DeviceRegistration {
@@ -25,7 +39,18 @@ export interface DeviceRegistration {
   readonly pushToken: string | null;
   /** Whatever the app sent. An unknown or absent language becomes `en`, never a failure. */
   readonly locale: string | null;
+  /** What the phone is, as the app reports it (plan 17, B-03). `null` — an app that did not say. */
+  readonly model: string | null;
+  readonly osVersion: string | null;
+  /** Whether the system lets the app notify. `null` is "the app did not say", never `denied`. */
+  readonly notificationPermission: DeviceNotificationPermission | null;
   readonly at: Date;
+}
+
+/** The instant and the outcome of the last push to a device — never anything it carried. */
+export interface DevicePushDelivery {
+  readonly at: Date;
+  readonly outcome: DevicePushOutcome;
 }
 
 /** What the app re-sends every time it opens, or when the provider rotates its token. */
@@ -35,16 +60,21 @@ export type DeviceRefresh = Omit<DeviceRegistration, 'id' | 'userId' | 'installI
  * The persisted shape, as the mapper on either side of the repository sees it.
  *
  * Derived from the registration rather than written out again: the two differ in the language,
- * which has become a value object, and in the four fields that record the life the registration
- * has lived since. Restating the other seven is how they come to disagree.
+ * which has become a value object, and in the fields that record the life the registration has
+ * lived since. Restating the others is how they come to disagree.
+ *
+ * `name` is the name the **app reports**, rewritten on every launch; `label` is the one the
+ * **owner** gave it, which no registration ever writes (plan 17, D-03).
  */
 export type DeviceSnapshot = Omit<DeviceRegistration, 'locale' | 'at'> & {
   readonly locale: DeviceLocale;
+  readonly label: string | null;
   readonly status: DeviceStatus;
   readonly registeredAt: Date;
   readonly lastSeenAt: Date;
   readonly approvedAt: Date | null;
   readonly revokedAt: Date | null;
+  readonly lastPush: DevicePushDelivery | null;
 };
 
 /**
@@ -76,11 +106,16 @@ export class Device {
       appVersion: registration.appVersion,
       pushToken: registration.pushToken,
       locale: DeviceLocale.create(registration.locale),
+      model: registration.model,
+      osVersion: registration.osVersion,
+      notificationPermission: registration.notificationPermission,
+      label: null,
       status: 'pending',
       registeredAt: registration.at,
       lastSeenAt: registration.at,
       approvedAt: null,
       revokedAt: null,
+      lastPush: null,
     });
   }
 
@@ -113,6 +148,11 @@ export class Device {
     return this.state.pushToken;
   }
 
+  /** The owner's label when there is one, else the name the app reports (plan 17, S-11). */
+  get displayName(): string {
+    return this.state.label ?? this.state.name;
+  }
+
   /** Whether this device may answer a permission request. Only an approved one may. */
   get canDecide(): boolean {
     return this.state.status === 'approved';
@@ -137,19 +177,29 @@ export class Device {
       appVersion: update.appVersion,
       pushToken: update.pushToken,
       locale: DeviceLocale.create(update.locale),
-      lastSeenAt: update.at,
+      model: update.model,
+      osVersion: update.osVersion,
+      notificationPermission: update.notificationPermission,
+      // Never backwards: two launches whose requests cross keep the later instant (plan 17, S-18).
+      lastSeenAt: update.at > this.state.lastSeenAt ? update.at : this.state.lastSeenAt,
     });
   }
 
   /**
-   * Forgets a push token the provider refused, keeping the device approved.
+   * The owner naming the device — or, with `null`, taking the name back to the one the app reports.
    *
-   * Revoking it instead would charge a fresh approval through the browser every time the operating
-   * system rotates a token
-   * ([D-13](../../../../docs/plans/02-mobile-approval/decisions.md#d-13--o-token-que-morre-calado)).
+   * The same label again is the same object, so the use case writes nothing and the trail says
+   * nothing: a second save of an unchanged form is not a rename (plan 17, S-37).
    */
-  forgetPushToken(): Device {
-    return new Device({ ...this.state, pushToken: null });
+  rename(label: DeviceLabel | null): Device {
+    const value = label?.value ?? null;
+
+    return value === this.state.label ? this : new Device({ ...this.state, label: value });
+  }
+
+  /** Takes the owner's label away; the device is shown by the name the app reports again. */
+  clearLabel(): Device {
+    return this.rename(null);
   }
 
   /**
@@ -193,6 +243,25 @@ export class Device {
     }
 
     return now.getTime() - this.state.registeredAt.getTime() > ttlMs;
+  }
+
+  /** When a pending registration stops being approvable, or `null` for any other status (S-28). */
+  pendingExpiresAt(ttlMs: number = PENDING_DEVICE_TTL_MS): Date | null {
+    return this.state.status === 'pending'
+      ? new Date(this.state.registeredAt.getTime() + ttlMs)
+      : null;
+  }
+
+  /**
+   * Whether an approved device has gone unseen past the threshold (plan 17, D-09). Only a flag —
+   * pending and revoked devices are never inactive: the first has its own deadline, the second is
+   * already out.
+   */
+  isInactive(now: Date, thresholdMs: number = INACTIVE_DEVICE_AFTER_MS): boolean {
+    return (
+      this.state.status === 'approved' &&
+      now.getTime() - this.state.lastSeenAt.getTime() > thresholdMs
+    );
   }
 
   /**

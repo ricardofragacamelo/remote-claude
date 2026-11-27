@@ -13,6 +13,10 @@
         "title": "This phone was approved",
         "body": "You can now answer requests from here."
       }
+    },
+    "test": {
+      "title": "Test notification",
+      "body": "Notifications reach this phone."
     }
   }
 }

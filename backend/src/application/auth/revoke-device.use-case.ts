@@ -3,6 +3,21 @@ import type { Device, UserId } from '@domain/auth';
 import type { DeviceContext } from './device-context';
 import type { DeviceConnections } from './ports/device-connections.port';
 
+/** What one revocation came to: the device as it stands, and whether this call is what revoked it. */
+export interface DeviceRevocation {
+  readonly device: Device;
+
+  /** `false` — it was revoked already, by an earlier click or by one racing this one (S-09, S-43). */
+  readonly revoked: boolean;
+}
+
+/**
+ * Why a revocation happened, when it was not somebody clicking — written to the trail's `details`
+ * (plan 17, D-09: the sweep revoking an approved device nobody has opened, `{ by: 'job', reason:
+ * 'inactive' }`). Absent is the person, from the browser, which is what every revocation was before.
+ */
+export type DeviceRevocationCause = Readonly<Record<string, string>>;
+
 /**
  * Taking a phone out, and making it stick before the next tool call.
  *
@@ -30,6 +45,21 @@ export class RevokeDeviceUseCase {
 
   /** @throws {DeviceNotFoundError} when no device of this user has that id */
   async execute(userId: UserId, deviceId: string): Promise<Device> {
+    return (await this.revocation(userId, deviceId)).device;
+  }
+
+  /**
+   * The same revocation, saying whether this call is the one that revoked — what the batch reports
+   * per item (`revoked` or `unchanged`, plan 17, D-07) and what the sweep counts.
+   *
+   * @param cause why, when it was not a person — it goes to the trail's `details`
+   * @throws {DeviceNotFoundError} when no device of this user has that id
+   */
+  async revocation(
+    userId: UserId,
+    deviceId: string,
+    cause: DeviceRevocationCause | null = null,
+  ): Promise<DeviceRevocation> {
     const device = await this.context.devices.findById(userId, deviceId);
     if (device === null) {
       throw new DeviceNotFoundError(deviceId);
@@ -37,24 +67,41 @@ export class RevokeDeviceUseCase {
 
     const at = this.context.clock.now();
     const revoked = device.revoke(at);
-    const already = revoked === device;
 
-    if (!already) {
-      await this.context.devices.save(revoked);
-    }
+    // Guarded on "not revoked yet": when two revocations race, one writes and one finds nothing to
+    // do — and only the one that wrote reaches the trail (plan 17, B-05).
+    const already = revoked === device;
+    const stored = already ? null : await this.context.devices.revoke(revoked);
+    const current = stored ?? (already ? device : await this.alreadyRevoked(userId, deviceId));
 
     this.connections.closeForDevice(userId, device.installId);
 
-    if (!already) {
+    if (stored !== null) {
       await this.context.trail.execute({
         userId,
         kind: 'device.revoked',
         subjectId: device.id,
-        subjectLabel: revoked.snapshot().name,
+        subjectLabel: stored.displayName,
+        ...(cause === null ? {} : { details: cause }),
         at,
       });
     }
 
-    return revoked;
+    return { device: current, revoked: stored !== null };
+  }
+
+  /**
+   * The device as it stands when this call revoked nothing — it was revoked already, by a click
+   * before this one or by one racing it.
+   *
+   * @throws {DeviceNotFoundError} when the row is gone in the meantime (a pending one, swept)
+   */
+  private async alreadyRevoked(userId: UserId, deviceId: string): Promise<Device> {
+    const current = await this.context.devices.findById(userId, deviceId);
+    if (current === null) {
+      throw new DeviceNotFoundError(deviceId);
+    }
+
+    return current;
   }
 }

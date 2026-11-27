@@ -64,6 +64,67 @@ void main() {
     test('ignores a key it has never heard of', () {
       expect(deviceFrom(<String, Object?>{...payload, 'somethingNew': 1}), isNotNull);
     });
+
+    // Plan 17, B-15 · S-73: the code the backend computed, read as it came.
+    test('S-73 · reads the verification code the registration answered', () {
+      expect(
+        deviceFrom(<String, Object?>{...payload, 'verificationCode': 'K7Q-4MZ'})?.verificationCode,
+        'K7Q-4MZ',
+      );
+    });
+
+    // Plan 17, B-09: the enriched device reads, and so does one with its new fields malformed.
+    test('reads the enriched device of the devices screen', () {
+      final RegisteredDevice? device = deviceFrom(<String, Object?>{
+        ...payload,
+        'displayName': 'My phone',
+        'label': 'My phone',
+        'reportedName': 'Pixel 8',
+        'model': 'Pixel 8',
+        'osVersion': 'Android 15',
+        'verificationCode': 'K7Q-4MZ',
+        'connected': true,
+        'pendingExpiresAt': '2026-09-25T10:00:00.000Z',
+        'inactive': false,
+        'push': <String, Object?>{
+          'tokenPresent': true,
+          'osPermission': 'granted',
+          'lastDelivery': <String, Object?>{
+            'at': '2026-09-18T10:00:00.000Z',
+            'outcome': 'delivered',
+          },
+        },
+      });
+
+      expect(device?.name, 'Pixel 8');
+      expect(device?.verificationCode, 'K7Q-4MZ');
+      expect(device?.pushEnabled, isTrue);
+    });
+
+    test('a malformed field of the enriched device does not cost the device', () {
+      final RegisteredDevice? device = deviceFrom(<String, Object?>{
+        ...payload,
+        'label': 3,
+        'model': false,
+        'connected': 'yes',
+        'push': <String, Object?>{'tokenPresent': 'x', 'osPermission': 1, 'lastDelivery': 'x'},
+      });
+
+      expect(device?.id, 'dev_1');
+      expect(deviceFrom(<String, Object?>{...payload, 'push': 'none'})?.id, 'dev_1');
+    });
+
+    test('S-73 · a backend without the code, or with an empty or odd one, shows none', () {
+      expect(deviceFrom(payload)?.verificationCode, isNull);
+      expect(
+        deviceFrom(<String, Object?>{...payload, 'verificationCode': '  '})?.verificationCode,
+        isNull,
+      );
+      expect(
+        deviceFrom(<String, Object?>{...payload, 'verificationCode': 7})?.verificationCode,
+        isNull,
+      );
+    });
   });
 
   group('RegisteredDevice', () {
@@ -97,6 +158,38 @@ void main() {
     });
   });
 
+  // Plan 17, B-15: the code is derived from the installation, so an answer without it keeps it.
+  group('keeping the verification code', () {
+    const RegisteredDevice bare = RegisteredDevice(
+      id: 'dev_1',
+      name: 'Pixel 8',
+      status: DeviceStatus.approved,
+      pushEnabled: true,
+    );
+
+    test('an answer without a code takes the one known before', () {
+      expect(bare.keepingCode('K7Q-4MZ').verificationCode, 'K7Q-4MZ');
+      expect(bare.keepingCode('K7Q-4MZ').status, DeviceStatus.approved);
+    });
+
+    test('an answer with its own code keeps it, and nothing known changes nothing', () {
+      const RegisteredDevice coded = RegisteredDevice(
+        id: 'dev_1',
+        name: 'Pixel 8',
+        status: DeviceStatus.pending,
+        pushEnabled: true,
+        verificationCode: 'NEW-ONE',
+      );
+
+      expect(coded.keepingCode('OLD-ONE'), same(coded));
+      expect(bare.keepingCode(null), same(bare));
+    });
+
+    test('the code is part of the value', () {
+      expect(bare.keepingCode('K7Q-4MZ'), isNot(bare));
+    });
+  });
+
   group('deviceIn', () {
     test('finds the device by its id in the list', () {
       expect(
@@ -108,6 +201,23 @@ void main() {
         }, 'dev_2')?.status,
         DeviceStatus.pending,
       );
+    });
+
+    test('S-73 · reads the code of the listed device, and of that device only', () {
+      final Object body = <String, Object?>{
+        'devices': <Object?>[
+          <String, Object?>{
+            'id': 'dev_1',
+            'name': 'a',
+            'status': 'pending',
+            'verificationCode': 'AAA-BBB',
+          },
+          <String, Object?>{'id': 'dev_2', 'name': 'b', 'status': 'pending'},
+        ],
+      };
+
+      expect(deviceIn(body, 'dev_1')?.verificationCode, 'AAA-BBB');
+      expect(deviceIn(body, 'dev_2')?.verificationCode, isNull);
     });
 
     test('answers null when it is not listed, or the body is not a list', () {

@@ -51,7 +51,7 @@ object PushNotifications {
     }
 
     /**
-     * Shows a permission request, or the phone's approval. The words come from the backend, already
+     * Shows a permission request, the phone's approval or a test. The words come from the backend, already
      * translated into the device's locale — the operating system does not translate a notification
      * (mobile/03).
      */
@@ -63,7 +63,7 @@ object PushNotifications {
         }
 
         val tag = PushPayload.tagOf(payload)
-        val channel = if (PushPayload.isDeviceApproved(payload)) R.string.device_channel_id else R.string.push_channel_id
+        val channel = if (PushPayload.isAboutDevice(payload)) R.string.device_channel_id else R.string.push_channel_id
         val notification = NotificationCompat.Builder(context, context.getString(channel))
             .setSmallIcon(context.applicationInfo.icon)
             .setContentTitle(title)

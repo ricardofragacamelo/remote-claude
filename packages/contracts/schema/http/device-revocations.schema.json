@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/device-revocations.json",
+  "title": "DeviceRevocations",
+  "description": "`POST /devices/revocations`: revoking — or refusing — several devices of the caller, **per item** over the single revocation (plan 17, B-11, D-07). `200` when every item is `revoked` or `unchanged`; `207` when any is `notFound` or `failed`, with the error envelope in that item. What was revoked stays revoked even when an item after it failed.",
+  "x-kind": "http",
+  "x-type": "devices.revocations",
+  "x-route": [{ "method": "POST", "path": "/devices/revocations" }],
+  "type": "object",
+  "required": ["results"],
+  "properties": {
+    "results": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "One entry per distinct id asked for, in the order first asked — an id given twice is revoked and answered once.",
+      "items": {
+        "type": "object",
+        "required": ["deviceId", "outcome"],
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": ["revoked", "unchanged", "notFound", "failed"],
+            "description": "`revoked` — this call took it out; `unchanged` — it was revoked already (its sockets closed anyway, nothing new in the trail); `notFound` — no device of the caller has that id, whether somebody else's exists or not; `failed` — the revocation did not complete (the trail could not take it — `INTERNAL_ERROR`)."
+          },
+          "error": {
+            "type": "object",
+            "required": ["code", "messageKey"],
+            "description": "Present exactly when `outcome` is `notFound` or `failed`. The envelope of an error, without the parts that belong to a whole response.",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "messageKey": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "description": "Open: the parameters of the message, by key."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

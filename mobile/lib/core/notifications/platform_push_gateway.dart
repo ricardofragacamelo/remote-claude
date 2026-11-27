@@ -38,15 +38,25 @@ const String withdrawalKind = 'permissionResolved';
 /// What the payload calls the phone's own approval (plan 17, F3).
 const String deviceApprovedKind = 'deviceApproved';
 
-/// The device an approval names, or `null` when [data] is not an approval — as defensive as
+/// What the payload calls the test notification of the devices screen (plan 17, B-15).
+const String testPushKind = 'test';
+
+/// The device a message of [kind] names, or `null` when [data] is not one — as defensive as
 /// [arrivalFrom], and for the same reason.
-String? deviceApprovalFrom(Map<Object?, Object?> data) {
+String? _deviceOf(Map<Object?, Object?> data, String kind) {
   final Object? deviceId = data['deviceId'];
 
-  return data['kind'] == deviceApprovedKind && deviceId is String && deviceId.isNotEmpty
-      ? deviceId
-      : null;
+  return data['kind'] == kind && deviceId is String && deviceId.isNotEmpty ? deviceId : null;
 }
+
+/// The device an approval names, or `null` when [data] is not an approval.
+String? deviceApprovalFrom(Map<Object?, Object?> data) => _deviceOf(data, deviceApprovedKind);
+
+/// The device a test notification names, or `null` when [data] is not one.
+///
+/// A test is never a request: it has no session and no request, so [arrivalFrom] drops it and its
+/// tap opens the app without a deep link to any card.
+String? testPushFrom(Map<Object?, Object?> data) => _deviceOf(data, testPushKind);
 
 /// Reads an arrival out of what the platform sent, or `null` when it is not one.
 ///
@@ -119,9 +129,10 @@ class PlatformPushGateway implements PushGateway {
   Stream<PushArrival> get openings => _arrivals(PushEventKind.opening);
 
   @override
-  Stream<String> get deviceApprovals => _of(
-    PushEventKind.arrival,
-  ).map(deviceApprovalFrom).where((String? deviceId) => deviceId != null).cast<String>();
+  Stream<String> get deviceApprovals => _devices(deviceApprovalFrom);
+
+  @override
+  Stream<String> get testPushes => _devices(testPushFrom);
 
   @override
   Future<void> withdraw(String requestId) async {
@@ -137,6 +148,10 @@ class PlatformPushGateway implements PushGateway {
   Future<void> showingSession(String? sessionId) async {
     await _invoke('visibleSession', <String, Object?>{'sessionId': sessionId});
   }
+
+  Stream<String> _devices(String? Function(Map<Object?, Object?> data) read) => _of(
+    PushEventKind.arrival,
+  ).map(read).where((String? deviceId) => deviceId != null).cast<String>();
 
   Stream<PushArrival> _arrivals(String kind) => _of(
     kind,

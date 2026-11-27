@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { StepUpRequiredError } from '@domain/auth';
 import {
-  StepUpRequiredError,
   TerminalDisabledError,
   TerminalLimitReachedError,
   TerminalLockedError,
@@ -16,7 +16,12 @@ import { httpStatusFor, toErrorEnvelope } from '@shared/errors/error-catalogue';
 describe('the errors of the terminal — plan 12, B-05', () => {
   it.each([
     [new TerminalDisabledError(), 403, 'terminal.error.disabled', {}],
-    [new StepUpRequiredError(300), 401, 'terminal.error.stepUpRequired', { maxAgeSeconds: 300 }],
+    [
+      new StepUpRequiredError(300, 'terminal.error.stepUpRequired'),
+      401,
+      'terminal.error.stepUpRequired',
+      { maxAgeSeconds: 300 },
+    ],
     [new TerminalNotFoundError(), 404, 'terminal.error.notFound', {}],
     [new TerminalLimitReachedError(5), 429, 'terminal.error.limitReached', { limit: 5 }],
     [new TerminalLockedError(), 423, 'terminal.error.locked', {}],

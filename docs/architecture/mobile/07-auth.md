@@ -94,8 +94,9 @@ comando na máquina do usuário, as duas coisas são necessárias — ver
 
 ```
 login OIDC ok
- → app registra o device: nome, plataforma, versão, push token, locale
- → device entra como PENDENTE
+ → app registra o device: nome, plataforma, versão, push token, locale,
+   modelo, versão do SO e permissão de notificação
+ → device entra como PENDENTE, e o app mostra o código de verificação que o backend devolveu
  → aprovação a partir de uma sessão já confiável (web)
  → só então pode responder permission requests
 ```
@@ -105,6 +106,14 @@ controles de aprovação ficam desabilitados com explicação. Esconder o motivo
 regra de segurança em bug aparente.
 
 `Device.locale` é o que decide o idioma do **push** — ver [i18n](../shared/02-i18n.md).
+
+**O que o app informa de si** ([17 · B-15](../../plans/17-devices/F1-devices-backend.md)) vai em
+todo registro, renovações incluídas: o modelo e a versão do SO pelo canal `remote_claude/device`
+(campos opcionais — a plataforma sem o canal registra sem eles), e a permissão de notificação lida
+do SO **no momento** de cada registro. Quando a permissão muda — a resposta ao pedido do SO, ou a
+volta das configurações ao primeiro plano —, o app registra de novo. O **código de verificação** do
+estado pendente é o que o backend devolveu no `201`; o app nunca o calcula, e sem ele (backend
+anterior) mostra só o motivo.
 
 ---
 

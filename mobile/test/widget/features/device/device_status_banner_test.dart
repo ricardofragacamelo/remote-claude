@@ -57,6 +57,29 @@ void main() {
     expect(find.text(l10n.deviceStatusPendingBody), findsOneWidget);
   });
 
+  // Plan 17, B-15 · S-73: the code that tells this phone apart in the browser, under the reason.
+  testWidgets('S-73 · shows the verification code under the reason, when there is one', (
+    WidgetTester tester,
+  ) async {
+    await pumpBanner(
+      tester,
+      const AsyncData<RegisteredDevice?>(
+        RegisteredDevice(
+          id: 'dev_1',
+          name: 'android 14',
+          status: DeviceStatus.pending,
+          pushEnabled: false,
+          verificationCode: 'K7Q-4MZ',
+        ),
+      ),
+    );
+
+    expect(
+      find.text('${l10n.deviceStatusPendingBody}\n\n${l10n.deviceStatusPendingCode('K7Q-4MZ')}'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('says nothing at all once the device is approved', (WidgetTester tester) async {
     await pumpBanner(tester, AsyncData<RegisteredDevice?>(device(DeviceStatus.approved)));
 

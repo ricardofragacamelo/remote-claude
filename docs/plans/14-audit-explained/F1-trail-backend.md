@@ -83,6 +83,10 @@ Conforme D-04 e D-06:
   `recorded` e `concluded` os gravam, e `tracks_outcome = true` na `recorded` (D-05);
 - a linha de decisão (`RecordDecisionOnResolved`) grava a pasta e a conversa da sessão, e o `device_id`
   do aparelho quando a resposta veio do celular — a coluna existe desde a `0003` e hoje é sempre `null`;
+  **atenção:** o [plano 17 · B-13](../17-devices/F1-devices-backend.md#b-13--histórico-do-aparelho-)
+  já grava qual aparelho respondeu, em `resolved_by_device_id` (parte do veredito, `0035`), como a
+  [D-08 do 17](../17-devices/decisions.md#d-08--histórico-do-aparelho) decidiu — esta task decide se lê
+  dali ou se ainda preenche `device_id`, para não haver duas colunas dizendo a mesma coisa;
 - retomada in-place grava a conversa certa na entrada, que é o caso que `session_origins` não cobre
   (S-22);
 - o título da conversa **não** é gravado — é o primeiro prompt, e `lint:arch` reprova quem tentar

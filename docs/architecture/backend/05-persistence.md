@@ -279,6 +279,12 @@ indisponível no fechamento, o shell morre assim mesmo e o `error` vai para o lo
 variáveis de ambiente —, `default_profile` e `shell_integration`), que segue o usuário, não o navegador
 ([06 · D-13](../../plans/06-workbench/decisions.md)); quem nunca salvou não tem linha e lê os padrões.
 
+**Os aparelhos** ([plano 17](../../plans/17-devices/README.md)) acrescentam dois kinds, cada um por
+migration nova: `device.renamed` (`0033`; `details`: o rótulo anterior e o novo) e `device.pushTested`
+(`0034`; `details`: só o desfecho — `delivered`, `tokenRejected`, `rejected`, `failed` —, nunca título,
+corpo nem token). A revogação automática do inativo é um `device.revoked` como outro, com
+`details: { by: 'job', reason: 'inactive' }`.
+
 **A configuração do Claude** ([plano 13](../../plans/13-claude-settings/README.md)) acrescenta os kinds
 `claude.defaultsChanged`, `claude.mcpServerAdded`, `claude.mcpServerChanged`, `claude.mcpServerRemoved`,
 `claude.mcpServerToggled`, `claude.mcpServerTested`, `claude.mcpProjectServerApproved`,
@@ -444,12 +450,22 @@ e nada diz quem as tirou. A tabela recusa `UPDATE` e `DELETE` sempre, e repete o
 ([03 · D-19](../../plans/03-rules-and-audit/decisions.md#d-19--a-purga-se-registra-na-mesma-instrução-que-apaga)).
 
 **A entrada de decisão carrega o próprio veredito** — `request_id`, `auto`, `rule_id`, `scope`,
-`resolved_by`, `resolved_from` —, e toda entrada carrega o `trace_id` em escopo quando foi gravada.
+`resolved_by`, `resolved_from` e, desde a `0035`, `resolved_by_device_id` —, e toda entrada carrega o
+`trace_id` em escopo quando foi gravada.
 São colunas anuláveis, acrescentadas pela `0009` sem reescrever linha
 ([03 · D-15](../../plans/03-rules-and-audit/decisions.md#d-15--a-correlação-nasce-com-a-entrada)). Duas
 `CHECK` repetem no banco o que o domínio garante: entrada `recorded` não tem veredito, e só decisão
 automática aponta regra. O `trace_id` é carimbado pelo repositório, a partir do contexto: o domínio
 não sabe o que é um trace.
+
+**Qual aparelho respondeu** ([17 · D-08](../../plans/17-devices/decisions.md#d-08--histórico-do-aparelho)):
+`resolved_by_device_id` é o id do aparelho aprovado cuja connection respondeu — `NULL` para o
+navegador, para quem ninguém respondeu e em toda entrada `recorded` (o `CHECK` do veredito passou a
+nomeá-la). Entrou por `ADD COLUMN` anulável, sem default: nenhuma linha é reescrita, a trigger que
+recusa `UPDATE` não tem o que recusar, e entrada anterior à coluna não é atribuída a aparelho nenhum.
+**Sem chave estrangeira** para `devices`, de propósito: o pendente vencido é apagado e a trilha continua
+dizendo quem respondeu. O índice parcial `(resolved_by_device_id, seq DESC) WHERE resolved_by_device_id
+IS NOT NULL` serve o histórico do aparelho, paginado como a trilha.
 
 Um índice parcial novo, da `0029` ([plano 15](../../plans/15-rules-management/README.md), D-05):
 `(user_id, rule_id, seq DESC) WHERE rule_id IS NOT NULL`. O uso de uma regra e o histórico de

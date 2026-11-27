@@ -94,8 +94,15 @@ describe('the files HTTP surface — only an approved device reads the folder', 
     return String(response.body.id);
   };
 
-  const approve = (deviceId: string): request.Test =>
-    http().post(`/devices/${deviceId}/approval`).set('authorization', `Bearer ${web}`).send({});
+  /** Approves from the web, with a login of now — approving asks for one (plan 17, D-12). */
+  const approve = async (deviceId: string): Promise<request.Response> => {
+    const recent = await identity.accessToken({ subject: SUBJECT, authTime: new Date() });
+
+    return http()
+      .post(`/devices/${deviceId}/approval`)
+      .set('authorization', `Bearer ${recent}`)
+      .send({});
+  };
 
   const revoke = (deviceId: string): request.Test =>
     http().delete(`/devices/${deviceId}/approval`).set('authorization', `Bearer ${web}`);

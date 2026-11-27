@@ -13,6 +13,7 @@ import { anApprovedDevice, deviceOwner } from '../../../support/builders/device.
 import { FixedClock } from '../../../support/fakes/fixed-clock';
 import { ManualScheduler } from '../../../support/fakes/manual-scheduler';
 import {
+  RecordingPushOutcomes,
   RecordingPushSender,
   RecordingPushTokens,
   StubPushAudience,
@@ -67,6 +68,7 @@ beforeEach(() => {
         throw error;
       },
     },
+    new RecordingPushOutcomes(),
     undefined,
     () => 0.5,
   );
@@ -159,8 +161,11 @@ describe('announcing a question', () => {
 
     await notify([phone]).execute(command);
 
-    expect(tokens.forgotten.map((device) => device.id)).toEqual(['dev_1']);
-    expect(tokens.forgotten[0]?.canDecide).toBe(true);
+    // The token **as it was sent** — compare-and-clear erases it only while it is still the
+    // device's, and never touches the approval (plan 17, B-05).
+    expect(tokens.forgotten).toEqual([
+      { userId: deviceOwner, deviceId: 'dev_1', token: phone.pushToken },
+    ]);
   });
 
   // S-23: the request is still valid in the browser, and the deadline still decides.
@@ -177,7 +182,7 @@ describe('announcing a question', () => {
 
     await notify([phone, tablet]).execute(command);
 
-    expect(tokens.forgotten.map((device) => device.id)).toEqual(['dev_2']);
+    expect(tokens.deviceIds).toEqual(['dev_2']);
   });
 });
 
@@ -238,11 +243,12 @@ describe('withdrawing it', () => {
 
     await use.cancel(deviceOwner, reference);
 
-    expect(tokens.forgotten.map((device) => device.id)).toEqual(['dev_1']);
+    expect(tokens.deviceIds).toEqual(['dev_1']);
   });
 
-  // A device that has gone in the meantime is not there any more, and that is not a failure.
-  it('says nothing about a device that is no longer approved', async () => {
+  // A device that has gone in the meantime is not looked up again: the refused token goes to the
+  // registry as it was sent, and compare-and-clear finds nothing to erase there (plan 17, B-05).
+  it('hands the refused token over without looking the device up again', async () => {
     const use = notify([phone]);
     await use.execute(command);
     sender.answer = () => 'tokenRejected';
@@ -256,7 +262,9 @@ describe('withdrawing it', () => {
     );
 
     await expect(forgetful.cancel(deviceOwner, reference)).resolves.toBe(1);
-    expect(tokens.forgotten).toEqual([]);
+    expect(tokens.forgotten).toEqual([
+      { userId: deviceOwner, deviceId: 'dev_1', token: phone.pushToken },
+    ]);
   });
 });
 
@@ -309,7 +317,7 @@ describe('trying again when the provider fails — plan 05, B-25', () => {
     await retry();
 
     expect(sender.sent).toHaveLength(1);
-    expect(tokens.forgotten.map((device) => device.id)).toEqual(['dev_1']);
+    expect(tokens.deviceIds).toEqual(['dev_1']);
     // The approval is the audience's, and the use case never touched it.
     expect(phone.status).toBe('approved');
   });

@@ -171,6 +171,7 @@ não ficar parada até o timeout.
 | Push de permissão já resolvida é **cancelado** | notificação zumbi para ação que não existe mais |
 | Device precisa estar **aprovado** | ver [07-auth.md](07-auth.md) |
 | O aparelho **aprovado** recebe `deviceApproved` (`{ kind, deviceId }`), no canal `device_status` | aprovado no navegador, o app pede o estado de novo e a faixa "esperando aprovação" some sem reiniciar; o toque só abre o app. Sem o push, voltar ao primeiro plano confere enquanto estiver pendente ([17 · F3](../../plans/17-devices/F3-approval-push.md)) |
+| O push de **teste** da tela de dispositivos é o kind `test` (`{ kind, deviceId }`), no canal `device_status`, com a tag `test:<deviceId>` | responde "está funcionando?": a frase vem traduzida, o app só registra a chegada no log, e o toque abre o app sem deep link de card. O app anterior a `0.0.2` não o reconhece, e o backend recusa o teste para ele (`appTooOld`) ([17 · B-15](../../plans/17-devices/F1-devices-backend.md)) |
 
 **O fornecedor não atravessa a fronteira do Dart.** Receber push na Android exige a biblioteca de
 quem entrega, e um `import` dela seria o nome do fornecedor dentro de `lib/` — que

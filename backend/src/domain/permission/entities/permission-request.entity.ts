@@ -35,6 +35,13 @@ export interface PermissionAnswer {
   readonly resolvedFrom: PermissionOrigin | null;
 
   /**
+   * The device the answer came from, when a phone answered — its id, never its installation
+   * (plan 17, D-08). Absent when the browser answered or nobody did. It travels with the answer to
+   * the trail; `permission_requests` does not keep it, the trail does.
+   */
+  readonly resolvedByDeviceId?: string;
+
+  /**
    * The server settled it with nobody answering.
    *
    * The deadline passed, a rule matched, or the session runs in Permitir tudo. Silence never

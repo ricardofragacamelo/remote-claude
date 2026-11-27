@@ -73,6 +73,12 @@ BannerMessage? deviceStatusMessage(AppLocalizations l10n, AsyncValue<RegisteredD
   return _forDevice(l10n, device.value);
 }
 
+/// Why a pending phone does not decide — and, when the backend sent one, the code that tells it
+/// apart in the browser (plan 17, D-04). A backend from before the code shows the reason alone.
+String _pendingBody(AppLocalizations l10n, String? code) => code == null
+    ? l10n.deviceStatusPendingBody
+    : '${l10n.deviceStatusPendingBody}\n\n${l10n.deviceStatusPendingCode(code)}';
+
 BannerMessage? _forDevice(AppLocalizations l10n, RegisteredDevice? device) =>
     switch (device?.status) {
       // Nothing to say: the controls work, and a banner that says "everything is fine" is a banner
@@ -81,7 +87,7 @@ BannerMessage? _forDevice(AppLocalizations l10n, RegisteredDevice? device) =>
       DeviceStatus.pending => BannerMessage(
         icon: Icons.hourglass_top,
         title: l10n.deviceStatusPendingTitle,
-        body: l10n.deviceStatusPendingBody,
+        body: _pendingBody(l10n, device?.verificationCode),
       ),
       DeviceStatus.revoked => BannerMessage(
         icon: Icons.block,

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   Device,
+  DeviceLabel,
   DeviceNotRegisteredError,
   DeviceRevokedError,
+  INACTIVE_DEVICE_AFTER_MS,
   PENDING_DEVICE_TTL_MS,
   UserId,
 } from '@domain/auth';
@@ -52,6 +54,9 @@ describe('Device', () => {
         appVersion: '1.1.0',
         pushToken: 'fresh-token',
         locale: 'en',
+        model: 'Pixel 9',
+        osVersion: 'Android 15',
+        notificationPermission: 'granted',
         at: later,
       });
 
@@ -73,6 +78,9 @@ describe('Device', () => {
         appVersion: '1.0.0',
         pushToken: 'fresh-token',
         locale: 'pt-BR',
+        model: null,
+        osVersion: null,
+        notificationPermission: null,
         at: later,
       });
 
@@ -80,12 +88,100 @@ describe('Device', () => {
     });
   });
 
-  // D-13: the token the provider refused goes; the approval stays.
-  it('forgets a refused push token without losing the approval', () => {
-    const device = anApprovedDevice().forgetPushToken();
+  // Plan 17, B-06 · S-11: the owner's label wins; without one, the name the app reports.
+  describe('the name it is shown by', () => {
+    it('is the reported name until the owner gives a label, and again once it is taken away', () => {
+      const device = aDevice();
+      const labelled = device.rename(DeviceLabel.create('Work phone'));
 
-    expect(device.pushToken).toBeNull();
-    expect(device.canDecide).toBe(true);
+      expect(device.displayName).toBe('Pixel 8');
+      expect(labelled.displayName).toBe('Work phone');
+      expect(labelled.snapshot().name).toBe('Pixel 8');
+      expect(labelled.clearLabel().displayName).toBe('Pixel 8');
+    });
+
+    // S-37, in the entity: the same label is the same object, so nothing is written or audited.
+    it('is the same object for the same label, and for clearing no label', () => {
+      const labelled = aDevice().rename(DeviceLabel.create('Work phone'));
+
+      expect(labelled.rename(DeviceLabel.create(' Work phone '))).toBe(labelled);
+      expect(aDevice().clearLabel().snapshot().label).toBeNull();
+      const plain = aDevice();
+      expect(plain.clearLabel()).toBe(plain);
+    });
+
+    // S-36, in the entity: reopening the app rewrites the reported name, never the label.
+    it('keeps the label when the app reopens under another name', () => {
+      const reopened = aDevice().rename(DeviceLabel.create('Work phone')).refresh({
+        name: 'SM-S918B',
+        platform: 'android',
+        appVersion: '1.0.0',
+        pushToken: null,
+        locale: 'en',
+        model: null,
+        osVersion: null,
+        notificationPermission: null,
+        at: later,
+      });
+
+      expect(reopened.displayName).toBe('Work phone');
+      expect(reopened.snapshot().name).toBe('SM-S918B');
+    });
+  });
+
+  // Plan 17, S-18, in the entity: two launches whose requests cross keep the later instant.
+  it('never moves the last access backwards on a refresh', () => {
+    const seen = aDevice({ at: later }).refresh({
+      name: 'Pixel 8',
+      platform: 'android',
+      appVersion: '1.0.0',
+      pushToken: null,
+      locale: 'en',
+      model: null,
+      osVersion: null,
+      notificationPermission: null,
+      at: registeredAt,
+    });
+
+    expect(seen.snapshot().lastSeenAt).toEqual(later);
+  });
+
+  // Plan 17, B-06: what the phone reports, kept as it came; a new registration has no label and no
+  // last push.
+  it('keeps what the phone reports, and starts with no label and no last push', () => {
+    const device = aDevice({
+      model: 'Pixel 8',
+      osVersion: 'Android 15',
+      notificationPermission: 'denied',
+    });
+
+    expect(device.snapshot()).toMatchObject({
+      model: 'Pixel 8',
+      osVersion: 'Android 15',
+      notificationPermission: 'denied',
+      label: null,
+      lastPush: null,
+    });
+  });
+
+  // Plan 17, S-28: the pending deadline is the registration plus seven days.
+  it('says when a pending registration expires, and nothing for any other status', () => {
+    expect(aDevice().pendingExpiresAt()).toEqual(
+      new Date(registeredAt.getTime() + PENDING_DEVICE_TTL_MS),
+    );
+    expect(anApprovedDevice().pendingExpiresAt()).toBeNull();
+    expect(aRevokedDevice().pendingExpiresAt()).toBeNull();
+  });
+
+  // Plan 17, D-09 (the flag B-09 reads; its threshold and the job are B-14's).
+  it('flags an approved device unseen past the threshold, and never a pending or revoked one', () => {
+    const past = new Date(registeredAt.getTime() + INACTIVE_DEVICE_AFTER_MS + 1);
+    const atTheThreshold = new Date(registeredAt.getTime() + INACTIVE_DEVICE_AFTER_MS);
+
+    expect(anApprovedDevice().isInactive(past)).toBe(true);
+    expect(anApprovedDevice().isInactive(atTheThreshold)).toBe(false);
+    expect(aDevice().isInactive(past)).toBe(false);
+    expect(aRevokedDevice().isInactive(past)).toBe(false);
   });
 
   describe('approve', () => {

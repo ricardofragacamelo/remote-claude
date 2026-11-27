@@ -1,9 +1,12 @@
 import type {
   PushAudience,
   PushDelivery,
+  PushDeliveryOutcome,
   PushOutcome,
+  PushOutcomes,
   PushSender,
   PushTokenRegistry,
+  RefusedPushToken,
 } from '@application/notification';
 import type { PushMessage } from '@domain/notification';
 import type { Device } from '@domain/auth';
@@ -64,12 +67,27 @@ export class StubPushAudience implements PushAudience {
   }
 }
 
-/** What was forgotten, so a test can say the token went and the approval did not. */
+/** What was forgotten — which device, and which token — so a test can say the refused one went. */
 export class RecordingPushTokens implements PushTokenRegistry {
-  readonly forgotten: Device[] = [];
+  readonly forgotten: RefusedPushToken[] = [];
 
-  forget(device: Device): Promise<void> {
-    this.forgotten.push(device);
+  forget(refused: RefusedPushToken): Promise<void> {
+    this.forgotten.push(refused);
+    return Promise.resolve();
+  }
+
+  /** The devices whose token was forgotten, in order. */
+  get deviceIds(): string[] {
+    return this.forgotten.map((refused) => refused.deviceId);
+  }
+}
+
+/** Every outcome handed back, in order — what the device's row would have been told. */
+export class RecordingPushOutcomes implements PushOutcomes {
+  readonly recorded: PushDeliveryOutcome[] = [];
+
+  record(outcome: PushDeliveryOutcome): Promise<void> {
+    this.recorded.push(outcome);
     return Promise.resolve();
   }
 }

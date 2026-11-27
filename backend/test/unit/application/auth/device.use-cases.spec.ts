@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { RecordAuditEventUseCase } from '@application/audit';
 import {
   ApproveDeviceUseCase,
+  DEVICE_APPROVAL_STEP_UP_MESSAGE_KEY,
   ExpirePendingDevicesUseCase,
-  ListDevicesUseCase,
   RegisterDeviceUseCase,
   ResolveDeviceUseCase,
   RevokeDeviceUseCase,
@@ -33,13 +33,22 @@ import { SequentialIds } from '../../../support/fakes/sequential-ids';
 const other = UserId.create('auth|other');
 const now = new Date('2026-09-18T12:00:00.000Z');
 
-/** The closer, recording what it was asked to drop. */
+/** The approval's step-up window — the default, five minutes. */
+const WINDOW_MS = 300_000;
+
+/** The closer, recording what it was asked to drop, and answering which sockets are open. */
 class RecordingConnections implements DeviceConnections {
   readonly closed: string[] = [];
+  readonly open = new Set<string>();
 
   closeForDevice(_userId: UserId, installId: string): number {
     this.closed.push(installId);
+    this.open.delete(installId);
     return 1;
+  }
+
+  countForDevice(_userId: UserId, installId: string): number {
+    return this.open.has(installId) ? 1 : 0;
   }
 }
 
@@ -66,6 +75,9 @@ const registration = {
   appVersion: '1.0.0',
   pushToken: 'push-token-abcdef',
   locale: 'pt-BR',
+  model: null,
+  osVersion: null,
+  notificationPermission: null,
 } as const;
 
 function register(): RegisterDeviceUseCase {
@@ -128,24 +140,18 @@ describe('RegisterDeviceUseCase', () => {
   });
 });
 
-describe('ListDevicesUseCase', () => {
-  it('answers the devices of this user and of nobody else', async () => {
-    devices.seed(aDevice(), aDevice({ id: 'dev_2', installId: 'install-2', userId: other }));
-
-    const listed = await new ListDevicesUseCase(devices).execute(deviceOwner);
-
-    expect(listed.map((device) => device.id)).toEqual(['dev_1']);
-  });
-});
-
 describe('ApproveDeviceUseCase', () => {
   const published: DeviceApprovedEvent[] = [];
   const approve = (): ApproveDeviceUseCase =>
-    new ApproveDeviceUseCase(context(), {
-      approved: (event) => {
-        published.push(event);
+    new ApproveDeviceUseCase(
+      context(),
+      {
+        approved: (event) => {
+          published.push(event);
+        },
       },
-    });
+      WINDOW_MS,
+    );
 
   beforeEach(() => {
     published.length = 0;
@@ -155,7 +161,12 @@ describe('ApproveDeviceUseCase', () => {
   it('publishes the approval, once, with the approved device', async () => {
     devices.seed(aDevice());
 
-    await approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: null });
+    await approve().execute({
+      userId: deviceOwner,
+      deviceId: 'dev_1',
+      callerInstallId: null,
+      authTime: clock.now(),
+    });
 
     expect(published).toHaveLength(1);
     expect(published[0]?.device.canDecide).toBe(true);
@@ -164,10 +175,20 @@ describe('ApproveDeviceUseCase', () => {
   // S-122 · approving an approved device is not an approval: nothing is published.
   it('publishes nothing when the device was already approved, or the approval was refused', async () => {
     devices.seed(anApprovedDevice());
-    await approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: null });
+    await approve().execute({
+      userId: deviceOwner,
+      deviceId: 'dev_1',
+      callerInstallId: null,
+      authTime: clock.now(),
+    });
 
     await expect(
-      approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: 'install-1' }),
+      approve().execute({
+        userId: deviceOwner,
+        deviceId: 'dev_1',
+        callerInstallId: 'install-1',
+        authTime: clock.now(),
+      }),
     ).rejects.toThrow(DeviceApprovalForbiddenError);
 
     expect(published).toHaveLength(0);
@@ -180,6 +201,7 @@ describe('ApproveDeviceUseCase', () => {
       userId: deviceOwner,
       deviceId: 'dev_1',
       callerInstallId: null,
+      authTime: clock.now(),
     });
 
     expect(approved.canDecide).toBe(true);
@@ -191,7 +213,12 @@ describe('ApproveDeviceUseCase', () => {
     devices.seed(aDevice());
 
     await expect(
-      approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: 'install-1' }),
+      approve().execute({
+        userId: deviceOwner,
+        deviceId: 'dev_1',
+        callerInstallId: 'install-1',
+        authTime: clock.now(),
+      }),
     ).rejects.toThrow(DeviceApprovalForbiddenError);
     expect(events.appended).toHaveLength(0);
   });
@@ -200,20 +227,35 @@ describe('ApproveDeviceUseCase', () => {
     devices.seed(aDevice({ userId: other }));
 
     await expect(
-      approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: null }),
+      approve().execute({
+        userId: deviceOwner,
+        deviceId: 'dev_1',
+        callerInstallId: null,
+        authTime: clock.now(),
+      }),
     ).rejects.toThrow(DeviceNotFoundError);
     await expect(
-      approve().execute({ userId: deviceOwner, deviceId: 'nope', callerInstallId: null }),
+      approve().execute({
+        userId: deviceOwner,
+        deviceId: 'nope',
+        callerInstallId: null,
+        authTime: clock.now(),
+      }),
     ).rejects.toThrow(DeviceNotFoundError);
   });
 
   it('is silent and writes nothing when the device is already approved', async () => {
     devices.seed(anApprovedDevice());
-    devices.saves = 0;
+    devices.writes = 0;
 
-    await approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: null });
+    await approve().execute({
+      userId: deviceOwner,
+      deviceId: 'dev_1',
+      callerInstallId: null,
+      authTime: clock.now(),
+    });
 
-    expect(devices.saves).toBe(0);
+    expect(devices.writes).toBe(0);
     expect(events.appended).toHaveLength(0);
   });
 
@@ -221,7 +263,12 @@ describe('ApproveDeviceUseCase', () => {
     devices.seed(aRevokedDevice());
 
     await expect(
-      approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: null }),
+      approve().execute({
+        userId: deviceOwner,
+        deviceId: 'dev_1',
+        callerInstallId: null,
+        authTime: clock.now(),
+      }),
     ).rejects.toThrow(DeviceRevokedError);
   });
 
@@ -231,7 +278,12 @@ describe('ApproveDeviceUseCase', () => {
     clock.set(new Date(registeredAt.getTime() + PENDING_DEVICE_TTL_MS + 1));
 
     await expect(
-      approve().execute({ userId: deviceOwner, deviceId: 'dev_1', callerInstallId: null }),
+      approve().execute({
+        userId: deviceOwner,
+        deviceId: 'dev_1',
+        callerInstallId: null,
+        authTime: clock.now(),
+      }),
     ).rejects.toThrow(DeviceNotFoundError);
   });
 
@@ -243,9 +295,100 @@ describe('ApproveDeviceUseCase', () => {
       userId: deviceOwner,
       deviceId: 'dev_1',
       callerInstallId: null,
+      authTime: clock.now(),
     });
 
     expect(approved.canDecide).toBe(true);
+  });
+
+  // Plan 17, B-33 — approving needs a recent login; nothing else here does.
+  describe('a recent login — plan 17, D-12', () => {
+    const old = (): Date => new Date(clock.now().getTime() - WINDOW_MS - 1_000);
+
+    // S-133
+    it('approves with a login inside the window — S-133', async () => {
+      devices.seed(aDevice());
+
+      const approved = await approve().execute({
+        userId: deviceOwner,
+        deviceId: 'dev_1',
+        callerInstallId: null,
+        authTime: new Date(clock.now().getTime() - WINDOW_MS),
+      });
+
+      expect(approved.canDecide).toBe(true);
+    });
+
+    // S-134, S-135
+    it.each([
+      ['older than the window', old],
+      ['absent from the token', () => null],
+    ])(
+      'refuses a login %s: 401 with the window, the device stays pending, nothing in the trail — S-134, S-135',
+      async (_label, authTime) => {
+        devices.seed(aDevice());
+
+        await expect(
+          approve().execute({
+            userId: deviceOwner,
+            deviceId: 'dev_1',
+            callerInstallId: null,
+            authTime: authTime(),
+          }),
+        ).rejects.toMatchObject({
+          code: 'STEP_UP_REQUIRED',
+          messageKey: DEVICE_APPROVAL_STEP_UP_MESSAGE_KEY,
+          params: { maxAgeSeconds: 300 },
+        });
+
+        expect((await devices.findById(deviceOwner, 'dev_1'))?.status).toBe('pending');
+        expect(events.kinds).toEqual([]);
+        expect(published).toHaveLength(0);
+        expect(devices.writes).toBe(0);
+      },
+    );
+
+    it('says nothing about the login when there is no approval to make', async () => {
+      devices.seed(
+        anApprovedDevice({ id: 'dev_1' }),
+        aRevokedDevice({ id: 'dev_2', installId: 'install-2' }),
+      );
+
+      // Already approved: the no-op a second click is, whatever the login.
+      await expect(
+        approve().execute({
+          userId: deviceOwner,
+          deviceId: 'dev_1',
+          callerInstallId: null,
+          authTime: null,
+        }),
+      ).resolves.toMatchObject({ status: 'approved' });
+      // Revoked, gone, or a device asking: refused for that, before anybody is sent to log in.
+      await expect(
+        approve().execute({
+          userId: deviceOwner,
+          deviceId: 'dev_2',
+          callerInstallId: null,
+          authTime: null,
+        }),
+      ).rejects.toThrow(DeviceRevokedError);
+      await expect(
+        approve().execute({
+          userId: deviceOwner,
+          deviceId: 'nope',
+          callerInstallId: null,
+          authTime: null,
+        }),
+      ).rejects.toThrow(DeviceNotFoundError);
+      await expect(
+        approve().execute({
+          userId: deviceOwner,
+          deviceId: 'dev_1',
+          callerInstallId: 'install-1',
+          authTime: null,
+        }),
+      ).rejects.toThrow(DeviceApprovalForbiddenError);
+    });
   });
 });
 
@@ -272,11 +415,11 @@ describe('RevokeDeviceUseCase', () => {
   // S-09: revoking twice is a successful no-op on the row…
   it('is a no-op on the row the second time', async () => {
     devices.seed(aRevokedDevice());
-    devices.saves = 0;
+    devices.writes = 0;
 
     await revoke().execute(deviceOwner, 'dev_1');
 
-    expect(devices.saves).toBe(0);
+    expect(devices.writes).toBe(0);
     expect(events.appended).toHaveLength(0);
   });
 

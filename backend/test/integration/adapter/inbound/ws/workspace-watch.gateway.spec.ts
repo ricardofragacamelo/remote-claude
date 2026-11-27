@@ -471,7 +471,8 @@ describe('workspace.watch over the socket', () => {
     });
 
     it('releases the subscriptions of a revoked device when its socket closes — S-147', async () => {
-      const token = await identity.accessToken({ subject: SUBJECT });
+      // A login of now: approving the phone below asks for a recent one (plan 17, D-12).
+      const token = await identity.accessToken({ subject: SUBJECT, authTime: new Date() });
       const http = request(harness.app.getHttpServer());
       const registered = await http.post('/devices').set('authorization', `Bearer ${token}`).send({
         installId: 'install-watch',

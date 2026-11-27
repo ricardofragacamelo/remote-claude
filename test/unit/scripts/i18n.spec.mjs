@@ -243,31 +243,32 @@ describe('the keys the backend sends — plan 06, S-01', () => {
   });
 });
 
-// Plan 17, B-04 — S-04: the two codes of the test notification, read from the real sources and
-// the real catalogues. A key the backend sends and either language lacks is a failure of the check.
+// Plan 17, B-04 — S-04: the two codes of the test notification, read from the real error sources.
+// The catalogues here are built in memory: `test/integration/scripts/gates.spec.mjs` edits the real
+// locale files for a moment to prove `i18n:check` fails, and the coverage gate runs both specs in
+// the same process — reading the real JSON here raced it. That the real en and pt-BR carry the two
+// keys is asserted by the web's own `test/unit/shared/i18n/i18n.spec.ts`, which never runs beside it.
 describe('the test-notification codes — plan 17, S-04', () => {
   const read = (/** @type {string} */ file) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
   const sent = [
     'backend/src/domain/notification/errors/device-not-reachable.error.ts',
     'backend/src/domain/notification/errors/push-provider-failed.error.ts',
   ].flatMap((file) => [...emittedMessageKeys(read(file))]);
-  const web = (/** @type {string} */ locale) => ({
-    locale,
-    entries: flatten(JSON.parse(read(`web/src/shared/i18n/locales/${locale}.json`))),
-  });
+  const translated = (/** @type {string} */ locale) =>
+    catalogue(locale, Object.fromEntries(sent.map((key) => [key, `${locale}: ${key}`])));
 
   it('sees the key each of the two errors sends', () => {
     expect(sent).toEqual(['devices.error.notReachable', 'devices.error.pushProviderFailed']);
   });
 
-  it('finds both translated in en and in pt-BR', () => {
+  it('finds both translated in a catalogue that has them', () => {
     for (const locale of ['en', 'pt-BR']) {
-      expect(findUntranslated(web(locale).entries, sent)).toEqual([]);
+      expect(findUntranslated(translated(locale).entries, sent)).toEqual([]);
     }
   });
 
   it('fails when the source catalogue loses one of them', () => {
-    const en = web('en');
+    const en = translated('en');
     en.entries.delete('devices.error.pushProviderFailed');
 
     expect(findUntranslated(en.entries, sent).map((problem) => problem.key)).toEqual([
@@ -276,8 +277,8 @@ describe('the test-notification codes — plan 17, S-04', () => {
   });
 
   it('fails when pt-BR lacks one that en has', () => {
-    const en = web('en');
-    const pt = web('pt-BR');
+    const en = translated('en');
+    const pt = translated('pt-BR');
     pt.entries.delete('devices.error.notReachable');
 
     expect(

@@ -1,5 +1,5 @@
 import { Device, UserId } from '@domain/auth';
-import type { DevicePlatform } from '@domain/auth';
+import type { DeviceNotificationPermission, DevicePlatform } from '@domain/auth';
 
 /** The user every device in a test belongs to, unless the test says otherwise. */
 export const deviceOwner = UserId.create('auth|owner');
@@ -17,6 +17,9 @@ export interface DeviceOptions {
   readonly appVersion?: string;
   readonly pushToken?: string | null;
   readonly locale?: string | null;
+  readonly model?: string | null;
+  readonly osVersion?: string | null;
+  readonly notificationPermission?: DeviceNotificationPermission | null;
   readonly at?: Date;
 }
 
@@ -36,6 +39,9 @@ export function aDevice(options: DeviceOptions = {}): Device {
     appVersion: given(options.appVersion, '1.0.0'),
     pushToken: given(options.pushToken, 'push-token-abcdef'),
     locale: given(options.locale, 'pt-BR'),
+    model: given(options.model, null),
+    osVersion: given(options.osVersion, null),
+    notificationPermission: given(options.notificationPermission, null),
     at: given(options.at, registeredAt),
   });
 }

@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RecordAuditEventUseCase } from '@application/audit';
-import { ExpirePendingDevicesUseCase } from '@application/auth';
+import {
+  ExpirePendingDevicesUseCase,
+  RevokeDeviceUseCase,
+  RevokeInactiveDevicesUseCase,
+} from '@application/auth';
 import { DEVICE_SWEEP_INTERVAL_MS, DeviceExpiryJob } from '@infra/jobs/device-expiry.job';
-import { aDevice, registeredAt } from '../../../support/builders/device.builder';
+import { aDevice, anApprovedDevice, registeredAt } from '../../../support/builders/device.builder';
 import { FixedClock } from '../../../support/fakes/fixed-clock';
 import { InMemoryDeviceRepository } from '../../../support/fakes/in-memory-device.repository';
 import { ManualScheduler } from '../../../support/fakes/manual-scheduler';
@@ -25,12 +29,29 @@ beforeEach(() => {
   clock = new FixedClock(wellPast);
 });
 
-function aJob(expire?: ExpirePendingDevicesUseCase): DeviceExpiryJob {
-  const events = new RecordingAuditEvents();
+/** The trail of the job under test — what the inactive revocation writes to. */
+let events: RecordingAuditEvents;
+
+/**
+ * The job, with the two halves of the sweep: the forgotten registrations, and — when `revokeAfterMs`
+ * is given — the inactive devices (plan 17, B-14).
+ */
+function aJob(
+  expire?: ExpirePendingDevicesUseCase,
+  revokeAfterMs: number | null = null,
+): DeviceExpiryJob {
+  events = new RecordingAuditEvents();
   const trail = new RecordAuditEventUseCase(events, new SequentialIds());
+  const context = { devices, trail, clock };
+  const connections = { closeForDevice: () => 0, countForDevice: () => 0 };
 
   return new DeviceExpiryJob(
-    expire ?? new ExpirePendingDevicesUseCase({ devices, trail, clock }),
+    expire ?? new ExpirePendingDevicesUseCase(context),
+    new RevokeInactiveDevicesUseCase(
+      context,
+      new RevokeDeviceUseCase(context, connections),
+      revokeAfterMs,
+    ),
     scheduler,
     logger.logger,
   );
@@ -62,6 +83,25 @@ describe('DeviceExpiryJob', () => {
 
     expect(devices.rows.size).toBe(0);
     expect(logger.withOp('device.expire')).toMatchObject([{ level: 'info', removed: 1 }]);
+  });
+
+  // Plan 17, B-14 · S-70: the same pass revokes the inactive devices, when configured.
+  it('revokes an inactive device in the same pass, when configured, and counts it — S-70', async () => {
+    devices.seed(anApprovedDevice());
+
+    await aJob(undefined, 7 * 24 * 60 * 60 * 1000).sweep();
+
+    expect([...devices.rows.values()].map((device) => device.status)).toEqual(['revoked']);
+    expect(logger.withOp('device.expire')).toMatchObject([{ level: 'info', removed: 1 }]);
+  });
+
+  // Plan 17, S-69: off by default — the approved device stays.
+  it('revokes nothing when the revocation is not configured — S-69', async () => {
+    devices.seed(anApprovedDevice());
+
+    await aJob().sweep();
+
+    expect([...devices.rows.values()].map((device) => device.status)).toEqual(['approved']);
   });
 
   it('says nothing when there was nothing to remove — a quiet sweep is the normal one', async () => {

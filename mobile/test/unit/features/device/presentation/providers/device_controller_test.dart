@@ -106,6 +106,27 @@ void main() {
       expect(devices.registrations, hasLength(1));
     });
 
+    // Plan 17, B-15 · S-73: the code shown while pending survives an answer that leaves it out.
+    test(
+      'S-73 · keeps the verification code of the registration when the check has none',
+      () async {
+        final ProviderContainer container = build(signedIn: session());
+        devices.produced = const RegisteredDevice(
+          id: 'dev_1',
+          name: 'android 14',
+          status: DeviceStatus.pending,
+          pushEnabled: false,
+          verificationCode: 'K7Q-4MZ',
+        );
+        await container.read(deviceControllerProvider.future);
+        devices.checkedAs = pending;
+
+        await container.read(deviceControllerProvider.notifier).recheck();
+
+        expect(container.read(deviceControllerProvider).value?.verificationCode, 'K7Q-4MZ');
+      },
+    );
+
     test('a backend that will not answer lands in the state, for the banner to say', () async {
       final ProviderContainer container = build(signedIn: session());
       await container.read(deviceControllerProvider.future);

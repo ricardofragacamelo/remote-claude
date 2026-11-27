@@ -157,6 +157,53 @@ final class DeviceApiDataSourceProvider
 
 String _$deviceApiDataSourceHash() => r'8b41be635589bd6b309afe92e68ccc0e498ecf77';
 
+/// What the phone says about itself on every registration: model, system version, permission.
+
+@ProviderFor(deviceReportDataSource)
+final deviceReportDataSourceProvider = DeviceReportDataSourceProvider._();
+
+/// What the phone says about itself on every registration: model, system version, permission.
+
+final class DeviceReportDataSourceProvider
+    extends
+        $FunctionalProvider<DeviceReportDataSource, DeviceReportDataSource, DeviceReportDataSource>
+    with $Provider<DeviceReportDataSource> {
+  /// What the phone says about itself on every registration: model, system version, permission.
+  DeviceReportDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'deviceReportDataSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$deviceReportDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<DeviceReportDataSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DeviceReportDataSource create(Ref ref) {
+    return deviceReportDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DeviceReportDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DeviceReportDataSource>(value),
+    );
+  }
+}
+
+String _$deviceReportDataSourceHash() => r'f376f014374b65c33cc9487b540ef069e6172123';
+
 /// The device repository.
 
 @ProviderFor(deviceRepository)
@@ -201,7 +248,7 @@ final class DeviceRepositoryProvider
   }
 }
 
-String _$deviceRepositoryHash() => r'98005b01436fce0d03e50c004f61cf18d6bcb83e';
+String _$deviceRepositoryHash() => r'7971feab6f10bf1ba66afe81032277288dadb965';
 
 /// Registers this installation.
 

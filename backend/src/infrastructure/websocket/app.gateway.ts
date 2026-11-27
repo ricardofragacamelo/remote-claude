@@ -4,8 +4,9 @@ import type { OnGatewayConnection, OnGatewayDisconnect } from '@nestjs/websocket
 import { z } from 'zod';
 import type { Envelope } from '@remote-claude/contracts';
 
-import { AuthenticateUseCase, ResolveDeviceUseCase } from '@application/auth';
+import { AuthenticateUseCase, ResolveDeviceUseCase, TouchDeviceUseCase } from '@application/auth';
 import { UnauthenticatedError } from '@domain/auth';
+import type { UserId } from '@domain/auth';
 import type { IdGenerator } from '@domain/shared';
 import { ID_GENERATOR } from '@application/shared';
 import { WS_COMMAND_HANDLERS } from '@adapter/inbound/ws/ws-command';
@@ -42,6 +43,9 @@ const authenticateSchema = z.object({
     installId: z.string().min(1).optional(),
   }),
 });
+
+/** How many trailing characters of an installation id a log line may carry (plan 17, B-07). */
+const INSTALL_ID_TAIL = 6;
 
 const reauthenticateSchema = z.object({ token: z.string().min(1) });
 
@@ -102,6 +106,7 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @Inject(FrameBuilder) private readonly frames: FrameBuilder,
     @Inject(AuthenticateUseCase) private readonly authenticate: AuthenticateUseCase,
     @Inject(ResolveDeviceUseCase) private readonly devices: ResolveDeviceUseCase,
+    @Inject(TouchDeviceUseCase) private readonly seen: TouchDeviceUseCase,
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
     @Inject(WS_COMMAND_HANDLERS) private readonly handlers: readonly WsCommandHandler[],
     @Inject(WS_SETTINGS) private readonly settings: WsSettings,
@@ -346,6 +351,10 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.clearTimer(connection.id, 'handshake');
     this.scheduleCredentialExpiry(connection, authentication.expiresAt);
 
+    if (installId !== null) {
+      await this.touchDevice(authentication.userId, installId);
+    }
+
     this.logger.info(
       {
         op: 'ws.connection',
@@ -370,6 +379,31 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       traceId,
       frame.id,
     );
+  }
+
+  /**
+   * A device that got its socket moves its last access forward (plan 17, D-02) — once per window,
+   * only the instant. A refused handshake never gets here: it was closed with `4401` first (S-17).
+   *
+   * A failure to write costs the screen a stale instant, never the socket: it is a `warn`, and the
+   * handshake goes on. Only the last six characters of the installation id are logged — enough to
+   * tell two phones apart, not to name one.
+   */
+  private async touchDevice(userId: UserId, installId: string): Promise<void> {
+    const context = {
+      op: 'device.touch',
+      layer: 'infrastructure',
+      module: 'auth',
+      userId: userId.value,
+      installIdTail: installId.slice(-INSTALL_ID_TAIL),
+    };
+
+    try {
+      const moved = await this.seen.execute(userId, installId);
+      this.logger.debug({ ...context, moved }, 'device last access');
+    } catch (error) {
+      this.logger.warn({ ...context, err: error }, 'device last access could not be recorded');
+    }
   }
 
   private async reauthenticate(

@@ -31,6 +31,9 @@ export class InMemoryAuditTrailReader implements AuditTrailReader {
           (request.ruleId === undefined ||
             request.ruleId === null ||
             row.ruleId === request.ruleId) &&
+          (request.resolvedByDeviceId === undefined ||
+            request.resolvedByDeviceId === null ||
+            row.entry.verdict?.resolvedByDeviceId === request.resolvedByDeviceId) &&
           (request.before === null || row.seq < request.before),
       )
       .sort((a, b) => b.seq - a.seq);

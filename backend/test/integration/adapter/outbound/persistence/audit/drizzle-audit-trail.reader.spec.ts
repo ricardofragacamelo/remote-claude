@@ -5,7 +5,7 @@ import { DrizzleAuditRepository } from '@adapter/outbound/persistence/audit/driz
 import { DrizzleAuditTrailReader } from '@adapter/outbound/persistence/audit/drizzle-audit-trail.reader';
 import type { AuditTrailPageRequest } from '@application/audit';
 import { AuditEntry } from '@domain/audit';
-import type { AuditDecision } from '@domain/audit';
+import type { AuditDecision, AuditVerdict } from '@domain/audit';
 import { UserId } from '@domain/auth';
 import { SessionId } from '@domain/session';
 import { openDatabase } from '@infra/database/connection';
@@ -70,6 +70,23 @@ describe('reading the audit trail', () => {
     readonly toolName?: string;
     readonly decision?: AuditDecision;
     readonly at?: Date;
+    /** The device the decision came from (plan 17, D-08). */
+    readonly device?: string | null;
+  }
+
+  /** The verdict of a decision written by {@link write}: a person, from the web or from a device. */
+  function verdictOf(overrides: Written): AuditVerdict {
+    const device = overrides.device ?? null;
+
+    return {
+      requestId: `req-${String(written)}`,
+      auto: false,
+      ruleId: null,
+      scope: 'once',
+      resolvedBy: overrides.userId ?? owner,
+      resolvedFrom: device === null ? 'web' : 'mobile',
+      resolvedByDeviceId: device,
+    };
   }
 
   /** Writes one entry through the real writer, and answers its id. */
@@ -89,17 +106,7 @@ describe('reading the audit trail', () => {
         decision,
         origin: { deviceId: null, ip: null },
         at: overrides.at ?? T0,
-        verdict:
-          decision === 'recorded'
-            ? null
-            : {
-                requestId: `req-${String(written)}`,
-                auto: false,
-                ruleId: null,
-                scope: 'once',
-                resolvedBy: overrides.userId ?? owner,
-                resolvedFrom: 'web',
-              },
+        verdict: decision === 'recorded' ? null : verdictOf(overrides),
       }),
     );
 
@@ -304,6 +311,34 @@ describe('reading the audit trail', () => {
 
     expect(record?.traceId).toBe('trace-r');
     expect(record?.entry.verdict).toMatchObject({ auto: true, ruleId: 'rule-r', scope: 'always' });
+  });
+
+  // Plan 17, B-13: the answers given from one device — its history.
+  describe('the answers of a device', () => {
+    // S-59, S-60, S-63
+    it('reads only the decisions that name the device — S-59, S-60, S-63', async () => {
+      await write();
+      const fromBrowser = await write({ decision: 'allowed' });
+      const fromPhone = await write({ decision: 'allowed', device: 'dev_1' });
+      await write({ decision: 'denied', device: 'dev_2' });
+      const denied = await write({ decision: 'denied', device: 'dev_1' });
+
+      expect(await ids({ resolvedByDeviceId: 'dev_1' })).toEqual([denied, fromPhone]);
+      expect(await ids()).toContain(fromBrowser);
+      const [record] = (await reader().page(request({ resolvedByDeviceId: 'dev_1' }))).records;
+      expect(record?.entry.verdict?.resolvedByDeviceId).toBe('dev_1');
+    });
+
+    // S-62
+    it('pages them without skipping or repeating while new answers arrive — S-62', async () => {
+      const first = await writeMany(5, { decision: 'allowed', device: 'dev_1' });
+
+      const seen = await everyPage({ resolvedByDeviceId: 'dev_1', limit: 2 }, async () => {
+        await write({ decision: 'allowed', device: 'dev_1' });
+      });
+
+      expect(seen).toEqual([...first].reverse());
+    });
   });
 
   describe('whose a session is', () => {

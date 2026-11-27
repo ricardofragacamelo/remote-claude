@@ -6,7 +6,6 @@
  * reads a domain error's `messageKey` as proof the catalogue key is wanted.
  */
 export { TerminalDisabledError } from './errors/terminal-disabled.error';
-export { StepUpRequiredError } from './errors/step-up-required.error';
 export { TerminalNotFoundError } from './errors/terminal-not-found.error';
 export { TerminalLimitReachedError } from './errors/terminal-limit-reached.error';
 export { TerminalLockedError } from './errors/terminal-locked.error';
@@ -31,6 +30,7 @@ export type { TerminalExit, TerminalExitReason, TerminalOpening } from './entiti
 export {
   TERMINAL_COLS_CEILING,
   TERMINAL_ROWS_CEILING,
+  TERMINAL_STEP_UP_MESSAGE_KEY,
   assertTerminalCanOpen,
   assertValidTerminalDimensions,
   assertWithinTerminalLimits,

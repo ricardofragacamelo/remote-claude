@@ -33,4 +33,10 @@ export interface ResolvePermissionCommand extends Answerer {
   readonly answers?: readonly QuestionAnswer[] | null;
 
   readonly resolvedFrom: PermissionOrigin;
+
+  /**
+   * The device that answered, when the socket belongs to one — `null` or absent for the browser
+   * (plan 17, D-08). Resolved from the connection's installation by `auth`, never sent by a client.
+   */
+  readonly resolvedByDeviceId?: string | null;
 }
