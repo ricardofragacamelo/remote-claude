@@ -12,6 +12,7 @@ import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 import { DevicesNavBadge } from '@/features/devices';
+import { DiagnosticsNavBadge } from '@/features/diagnostics';
 import { RulesNavBadge } from '@/features/permission';
 import { createRegistry } from '@/shared/lib/registry';
 import type { Registry, RegistryEntry } from '@/shared/lib/registry';
@@ -124,6 +125,7 @@ const DECLARED: readonly NavigationEntry[] = [
     icon: Activity,
     href: () => '/diagnostics',
     sections: ['diagnostics'],
+    Badge: DiagnosticsNavBadge,
   },
   {
     // The app's settings — never the agent's, which is the screen an engine's own extension

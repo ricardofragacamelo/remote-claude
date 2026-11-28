@@ -17,7 +17,7 @@ import { useDeviceList } from '../hooks/useDeviceList';
 import { useDeviceSelection } from '../hooks/useDeviceSelection';
 import type { DeviceSelectionProps } from '../hooks/useDeviceSelection';
 import type { DeviceList } from '../hooks/useDeviceList';
-import { useSearchDraft } from '../hooks/useSearchDraft';
+import { useSearchDraft } from '@/shared/hooks/useSearchDraft';
 import { useStableRows } from '../hooks/useStableRows';
 import { useTestPush } from '../hooks/useTestPush';
 import type { DeviceActionHandlers } from '../lib/device-actions';

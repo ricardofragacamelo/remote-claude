@@ -17,4 +17,17 @@ regexes = [
   # (what the human types at a hidden prompt, asserted to reach nothing but the shell — never the
   # trail nor the log). A marker, not a credential of anything.
   '''pw-marker-7f3c91d2''',
+  # backend/test/{unit,integration}/**/diagnostics* — plan 18, B-13/B-14/B-36 (S-31…S-34, S-117):
+  # JWT-shaped strings planted in log lines to prove the shape-based redaction on read removes them
+  # from the query, the trace, the facets, the export and the live follow. Hand-made: the payloads
+  # decode to `{"sub":"auth|42"}`-style claims and the signatures to plain words ("signature-tail",
+  # "planted-secret") — no key ever signed them. Listed one by one, never by prefix, so a real token
+  # still fails the gate.
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiJhdXRofDQyIn0\.c2lnbmF0dXJl(LXRhaWw)?''',
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiJzZWNyZXQifQ\.cGxhbnRlZC1zZWNyZXQ''',
+  '''eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9\.eyJzdWIiOiJhdXRofDQyIiwiZXhwIjoxNzAwMDAwMDAwfQ\.c2lnbmF0dXJlLXZhbHVl''',
+  '''eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9\.eyJzdWIiOiJhdXRofDQyIn0\.c2lnbmF0dXJlLWZvci10aGUtdGVzdA''',
+  # backend/test/integration/adapter/inbound/http/diagnostics-api.spec.ts — the password planted in a
+  # log line to prove the name-based redaction (`password`) holds on the way out (S-33). A marker.
+  '''hunter2-planted''',
 ]

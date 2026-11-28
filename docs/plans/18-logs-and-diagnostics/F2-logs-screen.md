@@ -16,7 +16,7 @@ passa a levar até aqui.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-16 — A feature `diagnostics`: service, hooks e filtros na URL 🔲
+### B-16 — A feature `diagnostics`: service, hooks e filtros na URL ✅
 
 `web/src/features/diagnostics/`, na cadeia `Component → Hook → Service → api.ts`
 ([web/01](../../architecture/web/01-architecture.md)):
@@ -29,7 +29,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - resposta de consulta antiga que chega depois da troca de filtro é descartada pela chave da query,
   nunca misturada (S-62).
 
-### B-17 — O visualizador 🔲
+### B-17 — O visualizador ✅
 
 Lista **virtualizada** e densa (tipografia mono para `op`, ids e duração; tokens do tema, nunca cor
 literal), uma linha por registro com hora, chip de nível, módulo, `op`, mensagem, duração e
@@ -49,7 +49,7 @@ literal), uma linha por registro com hora, chip de nível, módulo, `op`, mensag
 - cabeçalho da lista com o que o buffer guarda: "desde o reinício às HH:MM", "N linhas saíram por
   espaço".
 
-### B-18 — Filtros e busca 🔲
+### B-18 — Filtros e busca ✅
 
 Barra de filtros no topo, tudo refletido na URL:
 
@@ -62,7 +62,7 @@ Barra de filtros no topo, tudo refletido na URL:
 - busca por termos com `!` para excluir, com dica do formato no próprio campo;
 - chips removíveis para `traceId`, `sessionId` e `userId`, "limpar filtros".
 
-### B-19 — Seguir ao vivo 🔲
+### B-19 — Seguir ao vivo ✅
 
 Botão "seguir" (e o atalho) liga a assinatura `diag.logs.follow` de `useLogTail` a partir do
 `lastCursor` da página ([D-04](decisions.md#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)):
@@ -77,7 +77,7 @@ Botão "seguir" (e o atalho) liga a assinatura `diag.logs.follow` de `useLogTail
   reassina sozinha, sem martelar (S-70);
 - desligar e religar não duplica linha (S-71).
 
-### B-20 — A cadeia de um `traceId`, e o caminho até ela 🔲
+### B-20 — A cadeia de um `traceId`, e o caminho até ela ✅
 
 Clicar num `traceId` abre uma gaveta com a cadeia (`useTrace`): linha do tempo das linhas do trace
 agrupadas por camada (HTTP/WS → use case → banco → motor — as linhas `engine.*`, com `engine` e
@@ -92,7 +92,7 @@ logs", que abre `/diagnostics/logs?traceId=…` (S-73). Quem não é operador co
 quem opera. É o que finalmente dá destino ao `traceId` que o
 [envelope de erro](../../architecture/shared/04-errors-and-http.md#o-envelope-de-erro) sempre levou.
 
-### B-21 — Níveis: o do backend e o deste navegador 🔲
+### B-21 — Níveis: o do backend e o deste navegador ✅
 
 - **Backend** (só operador), conforme a [D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução):
   o nível atual e o configurado, "elevar" com escolha de nível — **sem prazo** —, desde quando está
@@ -106,7 +106,7 @@ quem opera. É o que finalmente dá destino ao `traceId` que o
   não para esta lista ([web/05-logging](../../architecture/web/05-logging.md#nada-sai-do-navegador)),
   e o controle vale para qualquer usuário, operador ou não.
 
-### B-22 — Exportar, copiar, menu de contexto e palette 🔲
+### B-22 — Exportar, copiar, menu de contexto e palette ✅
 
 - exportar a vista com os filtros (download do `export` da B-14, nome com o período), e copiar as
   linhas visíveis como JSONL;
@@ -117,7 +117,7 @@ quem opera. É o que finalmente dá destino ao `traceId` que o
   filtros", "Logs: exportar", "Logs: definir nível do backend", "Logs: debug neste navegador" —,
   executando a mesma ação do botão (S-78).
 
-### B-23 — Usabilidade e ajuda da tela de logs 🔲
+### B-23 — Usabilidade e ajuda da tela de logs ✅
 
 - **ajuda** na gaveta da moldura, escrita para quem nunca viu o produto, em `en` e `pt-BR`: o que é
   a tela; por que o log do web e do app não aparece nela (fica no console de cada um, e o `traceId`

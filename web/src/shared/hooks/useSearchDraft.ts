@@ -18,7 +18,7 @@ function settled(text: string): string | undefined {
 }
 
 /**
- * The search text of a list whose state is its URL (plan 17, B-16, B-17): the field answers every
+ * The search text of a list whose state is its URL (plan 17, B-16, B-17; plan 18, B-18): the field answers every
  * keystroke, and the URL gets the text once it settles — as a replacement, since a step of the back
  * button per keystroke would make the button useless.
  *

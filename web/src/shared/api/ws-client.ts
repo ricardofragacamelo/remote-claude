@@ -52,10 +52,11 @@ export interface SessionSubscriber {
   lastSeq(): number;
 }
 
-/** The acks that answer a subscription — of a folder, of a conversation — rather than a session. */
+/** The acks that answer a subscription — of a folder, of a conversation, of the backend's log — rather than a session. */
 const SUBSCRIPTION_ANSWERS: ReadonlySet<string> = new Set([
   'workspace.watching',
   'transcript.following',
+  'diag.logs.following',
 ]);
 
 /**

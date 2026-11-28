@@ -4,6 +4,11 @@ import { Command as CommandIcon } from 'lucide-react';
 
 import { CommandHost, usePalette } from '@/features/commands';
 import { PendingDeviceNotices, PendingDevicesStatusItem } from '@/features/devices';
+import {
+  BackendLevelStatusItem,
+  BrowserDebugStatusItem,
+  useLogsTraceLink,
+} from '@/features/diagnostics';
 import { NotificationBell, NotificationHost, centerNotices } from '@/features/notifications';
 import { useRuleExpiryReminder } from '@/features/permission';
 import { statusBarItems } from '@/features/workbench';
@@ -19,7 +24,8 @@ import { useAppCommands } from './useAppCommands';
  * the one "Open folder" dialog, the notification centre, the once-a-day rule-expiry reminder (plan
  * 15, B-25) — and where each is reached from outside its own feature: the palette from the "manage"
  * menu, the centre from the bell of the status bar, the devices waiting for approval from the status
- * bar and the centre (plan 17, B-22).
+ * bar and the centre (plan 17, B-22), a raised log level from the status bar and every error's trace
+ * to the backend's log (plan 18, B-20, B-21).
  */
 export function ShellHosts(): React.JSX.Element {
   const navigate = useNavigate();
@@ -31,6 +37,7 @@ export function ShellHosts(): React.JSX.Element {
 
   useAppCommands();
   useRuleExpiryReminder();
+  useLogsTraceLink();
 
   useEffect(
     () =>
@@ -69,6 +76,29 @@ export function ShellHosts(): React.JSX.Element {
       }),
     [],
   );
+
+  // A level above what the installation was born with, wherever the person is (plan 18, B-21): the
+  // backend's for an operator — it has no deadline (D-06) —, and this browser's for anybody (D-12).
+  useEffect(() => {
+    const undo = [
+      statusBarItems.register({
+        id: 'diagnostics.backendLevel',
+        side: 'right',
+        position: 330,
+        component: BackendLevelStatusItem,
+      }),
+      statusBarItems.register({
+        id: 'diagnostics.browserDebug',
+        side: 'right',
+        position: 340,
+        component: BrowserDebugStatusItem,
+      }),
+    ];
+
+    return () => {
+      for (const each of undo) each();
+    };
+  }, []);
 
   useEffect(
     () =>

@@ -125,7 +125,7 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-133 | nível elevado há mais que `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES` → item "Nível de log" em `warn`, com quem e desde quando; um minuto abaixo do limiar, ou no `LOG_LEVEL` → `ok` | fron | unit | `HEALTH_LOG_LEVEL_ELEVATED` | B-25 | ⬜ |
-| S-134 | com o backend acima do `LOG_LEVEL`, o operador vê o indicador na status bar em qualquer tela, e "voltar" o apaga; quem não é operador não o vê | est | integração | — | B-21 | ⬜ |
+| S-134 | com o backend acima do `LOG_LEVEL`, o operador vê o indicador na status bar em qualquer tela, e "voltar" o apaga; quem não é operador não o vê | est | integração | — | B-21 | ✅ |
 | S-135 | o check de login do Claude vem do provedor do plano 13 pelo registro, no lugar do mínimo, e a tela de configuração do Claude leva à saúde | eq | integração | — | B-26 | ⬜ |
 
 ## Tela de logs no app — B-37…B-41
@@ -162,46 +162,46 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-58 | a lista mostra hora, nível, módulo, `op`, mensagem, duração e `traceId` curto; expandir mostra o JSON em árvore, com copiar valor, caminho e linha | eq | integração | — | B-17 | ⬜ |
-| S-59 | 20 000 linhas carregadas rolam virtualizadas: o DOM mantém só as visíveis mais a margem | fron | integração | — | B-17 | ⬜ |
-| S-60 | `[REDACTED]` aparece como marca com tooltip "removido pela redação — não é recuperável", e não existe ação de revelar | eq | integração | — | B-17 | ⬜ |
-| S-61 | os quatro estados: skeleton que mantém o layout; erro traduzido com ação; vazio que ensina (alargar o período, tirar um filtro, ligar `debug`); conteúdo | est | integração | — | B-17 | ⬜ |
-| S-62 | resposta de uma consulta antiga chegando depois da troca de filtro é descartada — a lista nunca mistura dois filtros | conc | unit | — | B-16 | ⬜ |
-| S-63 | os filtros vivem na search da URL: copiar o link e abrir em outra aba reproduz a mesma lista | idem | integração | — | B-18 | ⬜ |
-| S-64 | não operador que abre a tela de logs vê, no lugar da lista, por que o log do backend é do operador, e a ajuda | eq | integração | — | B-17 | ⬜ |
-| S-65 | módulos e `op` escolhidos em seletores com contagem (facetas), sem digitar nome técnico; termo `!health` exclui as linhas que casam | eq | integração | — | B-18 | ⬜ |
+| S-58 | a lista mostra hora, nível, módulo, `op`, mensagem, duração e `traceId` curto; expandir mostra o JSON em árvore, com copiar valor, caminho e linha | eq | integração | — | B-17 | ✅ |
+| S-59 | 20 000 linhas carregadas rolam virtualizadas: o DOM mantém só as visíveis mais a margem | fron | integração | — | B-17 | ✅ |
+| S-60 | `[REDACTED]` aparece como marca com tooltip "removido pela redação — não é recuperável", e não existe ação de revelar | eq | integração | — | B-17 | ✅ |
+| S-61 | os quatro estados: skeleton que mantém o layout; erro traduzido com ação; vazio que ensina (alargar o período, tirar um filtro, ligar `debug`); conteúdo | est | integração | — | B-17 | ✅ |
+| S-62 | resposta de uma consulta antiga chegando depois da troca de filtro é descartada — a lista nunca mistura dois filtros | conc | unit | — | B-16 | ✅ |
+| S-63 | os filtros vivem na search da URL: copiar o link e abrir em outra aba reproduz a mesma lista | idem | integração | — | B-18 | ✅ |
+| S-64 | não operador que abre a tela de logs vê, no lugar da lista, por que o log do backend é do operador, e a ajuda | eq | integração | — | B-17 | ✅ |
+| S-65 | módulos e `op` escolhidos em seletores com contagem (facetas), sem digitar nome técnico; termo `!health` exclui as linhas que casam | eq | integração | — | B-18 | ✅ |
 
 ## Tela de logs — seguir ao vivo — B-19
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-66 | seguir ao vivo: linhas novas entram no fim; rolar para cima pausa a rolagem automática e mostra "N linhas novas", que devolve ao fim | est | integração | — | B-19 | ⬜ |
-| S-67 | aba do navegador oculta solta a assinatura `diag.logs.*`; ao voltar, reassina do último cursor sem perder o que ainda está no buffer | est | integração | — | B-19 | ⬜ |
-| S-68 | a vista guarda no máximo o teto de linhas; as mais antigas saem com aviso, e a página continua respondendo | fron | integração | — | B-19 | ⬜ |
-| S-69 | `reset` (backend reiniciou) e `gap` (linhas saíram antes de lidas) viram divisores traduzidos na lista, com hora e contagem | est | integração | — | B-19 | ⬜ |
-| S-70 | `DIAG_LOG_FOLLOW_LIMIT` ou socket caído no seguir ao vivo: o estado aparece na barra da lista, e a reconexão reassina sozinha, sem martelar | err | integração | `DIAG_LOG_FOLLOW_LIMIT` | B-19 | ⬜ |
-| S-71 | desligar e religar o seguir ao vivo duas vezes não duplica linha na lista | idem | unit | — | B-19 | ⬜ |
+| S-66 | seguir ao vivo: linhas novas entram no fim; rolar para cima pausa a rolagem automática e mostra "N linhas novas", que devolve ao fim | est | integração | — | B-19 | ✅ |
+| S-67 | aba do navegador oculta solta a assinatura `diag.logs.*`; ao voltar, reassina do último cursor sem perder o que ainda está no buffer | est | integração | — | B-19 | ✅ |
+| S-68 | a vista guarda no máximo o teto de linhas; as mais antigas saem com aviso, e a página continua respondendo | fron | integração | — | B-19 | ✅ |
+| S-69 | `reset` (backend reiniciou) e `gap` (linhas saíram antes de lidas) viram divisores traduzidos na lista, com hora e contagem | est | integração | — | B-19 | ✅ |
+| S-70 | `DIAG_LOG_FOLLOW_LIMIT` ou socket caído no seguir ao vivo: o estado aparece na barra da lista, e a reconexão reassina sozinha, sem martelar | err | integração | `DIAG_LOG_FOLLOW_LIMIT` | B-19 | ✅ |
+| S-71 | desligar e religar o seguir ao vivo duas vezes não duplica linha na lista | idem | unit | — | B-19 | ✅ |
 
 ## Tela de logs — rastreio, níveis, ações — B-20…B-22
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-72 | clicar num `traceId` abre a cadeia: linha do tempo por camada, pares com duração, a operação pendurada e os erros destacados | eq | integração | — | B-20 | ⬜ |
-| S-73 | um estado de erro qualquer do app mostra o `traceId` com "copiar" e, para o operador, "ver nos logs", que abre `/diagnostics/logs?traceId=` | eq | integração | — | B-20 | ⬜ |
-| S-74 | o operador eleva o nível do backend escolhendo só o nível; a tela mostra desde quando e quem, e "voltar ao configurado" devolve ao `LOG_LEVEL` | est | integração | — | B-21 | ⬜ |
-| S-75 | "debug neste navegador" eleva o logger do web, acende o indicador na status bar e desliga sozinho no prazo | est | integração | — | B-21 | ⬜ |
-| S-77 | menu de contexto da linha: copiar linha, copiar JSON, filtrar por este trace/módulo/`op`, excluir este módulo, abrir rastreio | eq | integração | — | B-22 | ⬜ |
-| S-78 | os comandos na palette ("Logs: seguir ao vivo", "Logs: limpar filtros", "Logs: exportar", "Logs: definir nível do backend") executam a mesma ação do botão | eq | integração | — | B-22 | ⬜ |
-| S-79 | exportar baixa um arquivo `.jsonl` com os filtros da vista e o nome com período | eq | integração | — | B-22 | ⬜ |
+| S-72 | clicar num `traceId` abre a cadeia: linha do tempo por camada, pares com duração, a operação pendurada e os erros destacados | eq | integração | — | B-20 | ✅ |
+| S-73 | um estado de erro qualquer do app mostra o `traceId` com "copiar" e, para o operador, "ver nos logs", que abre `/diagnostics/logs?traceId=` | eq | integração | — | B-20 | ✅ |
+| S-74 | o operador eleva o nível do backend escolhendo só o nível; a tela mostra desde quando e quem, e "voltar ao configurado" devolve ao `LOG_LEVEL` | est | integração | — | B-21 | ✅ |
+| S-75 | "debug neste navegador" eleva o logger do web, acende o indicador na status bar e desliga sozinho no prazo | est | integração | — | B-21 | ✅ |
+| S-77 | menu de contexto da linha: copiar linha, copiar JSON, filtrar por este trace/módulo/`op`, excluir este módulo, abrir rastreio | eq | integração | — | B-22 | ✅ |
+| S-78 | os comandos na palette ("Logs: seguir ao vivo", "Logs: limpar filtros", "Logs: exportar", "Logs: definir nível do backend") executam a mesma ação do botão | eq | integração | — | B-22 | ✅ |
+| S-79 | exportar baixa um arquivo `.jsonl` com os filtros da vista e o nome com período | eq | integração | — | B-22 | ✅ |
 
 ## Tela de logs — usabilidade e ajuda — B-23
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-80 | a ajuda existe e está traduzida em `en` e `pt-BR` — o que é a tela, por que o log do web e do app não aparece nela, níveis, redação, retenção "desde o reinício", quem vê o quê, o que é `traceId` —; todo controle de ícone tem tooltip | eq | integração | — | B-23 | ⬜ |
-| S-81 | literal apresentável nas telas de logs ou de saúde → `lint` e `i18n:check` falham | err | unit | — | B-23, B-31 | ⬜ |
-| S-82 | teclado: `/` foca a busca, `F` alterna seguir, setas navegam as linhas, `Enter` expande, `Esc` fecha o rastreio; foco sempre visível | eq | integração | — | B-23 | ⬜ |
-| S-83 | axe sem violação na tela de logs, com o rastreio aberto, nos dois temas | eq | integração | — | B-23 | ⬜ |
+| S-80 | a ajuda existe e está traduzida em `en` e `pt-BR` — o que é a tela, por que o log do web e do app não aparece nela, níveis, redação, retenção "desde o reinício", quem vê o quê, o que é `traceId` —; todo controle de ícone tem tooltip | eq | integração | — | B-23 | ✅ |
+| S-81 | literal apresentável nas telas de logs ou de saúde → `lint` e `i18n:check` falham | err | unit | — | B-23, B-31 | ✅ |
+| S-82 | teclado: `/` foca a busca, `F` alterna seguir, setas navegam as linhas, `Enter` expande, `Esc` fecha o rastreio; foco sempre visível | eq | integração | — | B-23 | ✅ |
+| S-83 | axe sem violação na tela de logs, com o rastreio aberto, nos dois temas | eq | integração | — | B-23 | ✅ |
 
 ## Saúde — executor e rotas — B-24, B-28
 

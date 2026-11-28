@@ -50,7 +50,14 @@ web/
 │   │   ├── workspace/              boas-vindas, diálogo "Abrir pasta", recentes
 │   │   ├── commands/               registro de comandos e atalhos, paleta, menu Arquivo
 │   │   ├── notifications/          toasts e centro de notificações
-│   │   ├── diagnostics/            Logs e diagnóstico: a conexão, "reconectar" e o ping de ponta a ponta
+│   │   ├── diagnostics/            Logs e diagnóstico ([plano 18](../../plans/18-logs-and-diagnostics/README.md)):
+│   │   │                           a conexão, "reconectar" e o ping de ponta a ponta (Saúde); e a tela de
+│   │   │                           logs — `services/` (as rotas `/diagnostics/*` e a assinatura
+│   │   │                           `diag.logs.*`), `hooks/` (capacidades, página nos dois sentidos,
+│   │   │                           facetas, seguir ao vivo, rastreio, nível do backend, exportar, os
+│   │   │                           comandos), `lib/` (a vista num reducer, filtro, cadeia do trace, ajuda),
+│   │   │                           `components/` (lista virtualizada, filtros, gaveta do rastreio, níveis,
+│   │   │                           os indicadores da status bar e a marca da navegação)
 │   │   ├── settings/               Configurações do app e o registro de seções (Aparência, e
 │   │   │                           Workspaces com o conteúdo do barril de `workspace`)
 │   │   ├── about/                  Sobre: versões da instalação, documentação, licença
@@ -85,11 +92,14 @@ web/
 │   │   │   ├── HelpSheet.tsx       a ajuda de uma tela sem moldura (o workbench), num sheet
 │   │   │   ├── LearnMore.tsx       "saiba mais": abre a ajuda da tela na parte certa
 │   │   │   ├── IconButton.tsx      controle só de ícone: `aria-label` e tooltip, exigidos pelo tipo
+│   │   │   ├── TraceLink.tsx       o `traceId` de um erro: copiar, e "ver nos logs" para o operador
+│   │   │   │                       (o caminho é oferecido pela feature `diagnostics` em `useTraceDestination`)
 │   │   │   └── …                   compostos nossos: ErrorState, EmptyState
-│   │   ├── hooks/                  genéricos: useMediaQuery, useRegistry, useCopy, e os stores da UI
-│   │   │                           do app inteiro (useTheme, useLocale, useDensity, useHelpPanel)
+│   │   ├── hooks/                  genéricos: useMediaQuery, useRegistry, useCopy, usePageVisible,
+│   │   │                           useSearchDraft, e os stores da UI do app inteiro (useTheme, useLocale,
+│   │   │                           useDensity, useHelpPanel, useTraceDestination)
 │   │   ├── i18n/                   config + locales/{en,pt-BR}.json
-│   │   ├── logging/                logger pino
+│   │   ├── logging/                logger pino, e o nível deste navegador em execução (browser-level.ts)
 │   │   ├── lib/                    cn(), formatadores, createRegistry, visitor-storage, notify
 │   │   └── config/                 env validado com Zod
 │   │

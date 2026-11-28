@@ -41,7 +41,10 @@ mostra o indicador com "desligar"; ao expirar ou ao fechar a aba, o nível volta
 qualquer usuário, operador ou não, porque as linhas vão para o console **deste** navegador e não saem
 dele (abaixo). É diferente, de propósito, do nível do backend, que não tem prazo e é só do operador
 ([03-logging](../shared/03-logging.md#leitura-pelo-produto)): aquele atravessa a rede até o operador,
-este não sai do navegador — e a ajuda da tela de logs diz a diferença.
+este não sai do navegador — e a ajuda da tela de logs diz a diferença. Mora em `src/shared/logging/browser-level.ts`
+(`useBrowserLevel`): o prazo fica na chave `rc.tab.browserDebugUntil` do `sessionStorage`, uma
+recarga da mesma aba retoma o tempo que falta, e o indicador é um item da status bar e uma marca na
+entrada "Logs e diagnóstico" da navegação ([18 · D-33](../../plans/18-logs-and-diagnostics/decisions.md#d-32-a-d-38--decididas-na-execução-da-f2)).
 
 ### Nada sai do navegador
 

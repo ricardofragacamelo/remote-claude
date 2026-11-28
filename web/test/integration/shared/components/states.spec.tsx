@@ -54,10 +54,11 @@ describe('ErrorState', () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it('offers none when there is nothing to retry', () => {
+  it('offers no retry when there is nothing to retry — only the trace to copy', () => {
     render(<ErrorState error={error} />);
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t('common.action.retry') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('common.trace.copy') })).toBeInTheDocument();
   });
 
   it('translates into the visitor’s language', () => {

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { AppError } from '@/shared/api/errors';
+import { usePageVisible } from '@/shared/hooks/usePageVisible';
 import { useStableConversation } from '@/shared/hooks/useStableConversation';
 import type { ConversationRef } from '@/shared/lib/conversation';
 import { logger } from '@/shared/logging/logger';
@@ -34,17 +35,6 @@ export type FollowedHistory = Pick<
   'summary' | 'base' | 'lastMessageId' | 'append' | 'restart'
 >;
 
-function subscribeVisibility(changed: () => void): () => void {
-  document.addEventListener('visibilitychange', changed);
-  return () => {
-    document.removeEventListener('visibilitychange', changed);
-  };
-}
-
-function pageVisible(): boolean {
-  return document.visibilityState !== 'hidden';
-}
-
 /** Where following stands between subscriptions: free to follow, reading again, or stopped. */
 type Phase = 'free' | 'rereading' | 'stopped';
 
@@ -67,7 +57,7 @@ export function useConversationFollow(
   continuation: AppError | null,
 ): ConversationFollow {
   const conversation = useStableConversation(asked);
-  const visible = useSyncExternalStore(subscribeVisibility, pageVisible);
+  const visible = usePageVisible();
   const [phase, setPhase] = useState<Phase>('free');
   const [seen, setSeen] = useState(visible);
   const [hold, setHold] = useState<{ readonly refusal: AppError | null } | null>(null);

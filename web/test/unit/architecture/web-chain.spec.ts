@@ -173,6 +173,21 @@ describe('the rules that protect the user', () => {
     expect(fired).toContain('react/jsx-no-literals');
   });
 
+  it.each([
+    'web/src/features/diagnostics/components/Probe.tsx',
+    'web/src/app/DiagnosticsProbeRoute.tsx',
+  ])(
+    'refuses a presentable literal on the logs and health screens of plan 18, in %s — S-81',
+    async (file) => {
+      const fired = await rulesFiredOn(
+        file,
+        'export function Probe(): React.JSX.Element {\n  return <button type="button">Follow live</button>;\n}\n',
+      );
+
+      expect(fired).toContain('react/jsx-no-literals');
+    },
+  );
+
   it('allows text that came from a translation key', async () => {
     const fired = await rulesFiredOn(
       COMPONENT,

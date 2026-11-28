@@ -11,3 +11,10 @@ export { droppedLogsSearch, LOG_LEVELS, logsSearchKey, readLogsSearch } from './
 export { useDroppedFilters } from './hooks/useDroppedFilters';
 export { validateLogsSearch } from './store/dropped-filters.store';
 export type { LogLevel, LogsSearch, LogsSearchKey } from './lib/logs-search';
+export { LogsScreen } from './components/LogsScreen';
+export { BackendLevelStatusItem } from './components/BackendLevelStatusItem';
+export { BrowserDebugStatusItem } from './components/BrowserDebugStatusItem';
+export { DiagnosticsNavBadge } from './components/DiagnosticsNavBadge';
+export { LOG_SHORTCUT_COMMANDS } from './hooks/useLogCommands';
+export { useLogsTraceLink } from './hooks/useLogsTraceLink';
+export { logsScreenHelp } from './lib/logs-help';
