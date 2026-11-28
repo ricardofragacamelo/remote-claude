@@ -62,6 +62,16 @@ export function readAgentSdkVersion(entry: EntryResolver = sdkEntry): BundledVer
 }
 
 /**
+ * Where the SDK — and the CLI binary it pins and spawns — is installed: its package directory, or
+ * `null` when it does not resolve. The operator's "where is the CLI" of the health (plan 18, B-26).
+ *
+ * @param entry where the SDK resolves from
+ */
+export function agentSdkDirectory(entry: EntryResolver = sdkEntry): string | null {
+  return packageRoot(entry);
+}
+
+/**
  * The `version` of the package a file belongs to — the SDK's, or this backend's own.
  *
  * @param entry a file inside the package

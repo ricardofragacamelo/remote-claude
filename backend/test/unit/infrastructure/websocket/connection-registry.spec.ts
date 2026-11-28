@@ -77,6 +77,19 @@ describe('ConnectionRegistry', () => {
     expect(registry.forSession('s1')).toEqual([]);
   });
 
+  it('counts the sockets, the signed-in ones and the sessions they watch — plan 18, B-25', () => {
+    const one = registry.register('c1', socket());
+    const two = registry.register('c2', socket());
+    registry.register('c3', socket());
+    one.userId = UserId.create('auth|a');
+    two.userId = UserId.create('auth|b');
+    one.attached.add('s1');
+    two.attached.add('s1');
+    two.attached.add('s2');
+
+    expect(registry.census()).toEqual({ connections: 3, authenticated: 2, attachedSessions: 2 });
+  });
+
   describe('forDevice', () => {
     const owner = UserId.create('auth|owner');
     const other = UserId.create('auth|other');

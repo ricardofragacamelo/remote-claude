@@ -724,7 +724,9 @@ Toda rota vive dentro dela.
   núcleo, no namespace `diagnostics` com as três partes de toda chave — `diagnostics.health.*` e
   `diagnostics.logs.*` (cada tela), `diagnostics.help.*` e `diagnostics.logsHelp.*` (as duas ajudas),
   `diagnostics.reason.*` e `diagnostics.fix.*` (os [motivos de check](../shared/04-errors-and-http.md#motivos-de-check)),
-  `diagnostics.error.*` —, com o nome do agente como `{agent}`; o que é só de um motor — a sonda do
+  `diagnostics.check.*` (o que um item diz sem motivo, mandado pelo backend), `diagnostics.checkTitle.*`
+  e `diagnostics.checkHelp.*` (o nome e a ajuda de cada check), `diagnostics.browser.*` ("Este
+  navegador"), `diagnostics.report.*` (o relatório de diagnóstico), `diagnostics.error.*` —, com o nome do agente como `{agent}`; o que é só de um motor — a sonda do
   Claude, o "o que fazer" de instalação e login — é da extensão dele (`engines.claude.diagnostics.*`,
   `engines.claude.health.*`).
 - No rodapé, o menu de **gerenciar** (paleta de comandos, Configurações, Sobre) e o de **conta**

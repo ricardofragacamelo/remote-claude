@@ -109,3 +109,18 @@ describe('JwksCache', () => {
     );
   });
 });
+
+describe('JwksCache.ageMs — plan 18, B-25', () => {
+  it('is null before the first read, and how long ago the keys were read after', async () => {
+    const provider = await FakeIdentityProvider.create('kid-1');
+    const clock = new FixedClock(new Date('2026-09-13T12:00:00.000Z'));
+    const http = new StubFetch();
+    http.on(JWKS_URI, { body: provider.jwks() });
+    const cache = new JwksCache(clock, http.fetch);
+
+    expect(cache.ageMs()).toBeNull();
+    await cache.keyFor(JWKS_URI, 'kid-1');
+    clock.advance(5_000);
+    expect(cache.ageMs()).toBe(5_000);
+  });
+});

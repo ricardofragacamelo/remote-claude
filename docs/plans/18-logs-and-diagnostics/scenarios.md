@@ -124,9 +124,9 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-133 | nível elevado há mais que `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES` → item "Nível de log" em `warn`, com quem e desde quando; um minuto abaixo do limiar, ou no `LOG_LEVEL` → `ok` | fron | unit | `HEALTH_LOG_LEVEL_ELEVATED` | B-25 | ⬜ |
+| S-133 | nível elevado há mais que `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES` → item "Nível de log" em `warn`, com quem e desde quando; um minuto abaixo do limiar, ou no `LOG_LEVEL` → `ok` | fron | unit | `HEALTH_LOG_LEVEL_ELEVATED` | B-25 | ✅ |
 | S-134 | com o backend acima do `LOG_LEVEL`, o operador vê o indicador na status bar em qualquer tela, e "voltar" o apaga; quem não é operador não o vê | est | integração | — | B-21 | ✅ |
-| S-135 | o check de login do Claude vem do provedor do plano 13 pelo registro, no lugar do mínimo, e a tela de configuração do Claude leva à saúde | eq | integração | — | B-26 | ⬜ |
+| S-135 | o check de login do Claude vem do provedor do plano 13 pelo registro, no lugar do mínimo, e a tela de configuração do Claude leva à saúde | eq | integração | — | B-26 | ✅ |
 
 ## Tela de logs no app — B-37…B-41
 
@@ -207,54 +207,54 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-84 | os checks rodam em paralelo, cada um com prazo; o que não responde vira `timeout` sem atrasar os outros | conc | unit | `HEALTH_CHECK_TIMEOUT` | B-24 | ⬜ |
-| S-85 | check que lança vira `fail` naquele item, e o relatório sai com os outros | err | unit | `HEALTH_CHECK_CRASHED` | B-24 | ⬜ |
-| S-86 | agregação: qualquer `fail` → `fail`; só `warn` → `warn`; `skipped` e `unknown` não rebaixam | eq | unit | — | B-24 | ⬜ |
-| S-87 | dentro do prazo do cache, dois `GET` seguidos rodam os checks uma vez | idem | unit | — | B-24 | ⬜ |
-| S-88 | "verificar de novo" acima do ritmo → recusa com `Retry-After` (`params.scope: 'health'`) | fron | integração | `RATE_LIMITED` | B-28 | ⬜ |
-| S-89 | dois "verificar de novo" simultâneos fazem uma execução só; o segundo recebe o mesmo resultado | conc | unit | — | B-24 | ⬜ |
+| S-84 | os checks rodam em paralelo, cada um com prazo; o que não responde vira `timeout` sem atrasar os outros | conc | unit | `HEALTH_CHECK_TIMEOUT` | B-24 | ✅ |
+| S-85 | check que lança vira `fail` naquele item, e o relatório sai com os outros | err | unit | `HEALTH_CHECK_CRASHED` | B-24 | ✅ |
+| S-86 | agregação: qualquer `fail` → `fail`; só `warn` → `warn`; `skipped` e `unknown` não rebaixam | eq | unit | — | B-24 | ✅ |
+| S-87 | dentro do prazo do cache, dois `GET` seguidos rodam os checks uma vez | idem | unit | — | B-24 | ✅ |
+| S-88 | "verificar de novo" acima do ritmo → recusa com `Retry-After` (`params.scope: 'health'`) | fron | integração | `RATE_LIMITED` | B-28 | ✅ |
+| S-89 | dois "verificar de novo" simultâneos fazem uma execução só; o segundo recebe o mesmo resultado | conc | unit | — | B-24 | ✅ |
 
 ## Saúde — checks falhando um a um — B-25, B-26
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-90 | banco inalcançável → `database` em `fail`, com explicação e o que fazer | err | integração | `HEALTH_DATABASE_UNREACHABLE` | B-25 | ⬜ |
-| S-91 | migration do journal ainda não aplicada → `fail`, nomeando quais | err | integração | `HEALTH_MIGRATIONS_PENDING` | B-25 | ⬜ |
-| S-92 | banco com migration que o código não conhece → `fail` "o backend é mais antigo que o banco" | err | integração | `HEALTH_MIGRATIONS_AHEAD` | B-25 | ⬜ |
-| S-93 | arquivo da allowlist ilegível ou fora do schema → `fail` | err | integração | `HEALTH_ALLOWLIST_INVALID` | B-25 | ⬜ |
-| S-94 | raiz da allowlist que sumiu do disco → `warn` nomeando a raiz (para quem a tem, e para o operador) | err | integração | `HEALTH_ALLOWLIST_ROOT_MISSING` | B-25 | ⬜ |
-| S-95 | sessões vivas no limite derivado da RAM → `warn` com o limite e o uso; uma abaixo → `ok` | fron | integração | `HEALTH_SESSIONS_AT_LIMIT` | B-25 | ⬜ |
-| S-96 | credencial de push ausente → `warn` "o celular não será avisado de pedido de permissão" | err | integração | `HEALTH_PUSH_UNCONFIGURED` | B-25 | ⬜ |
-| S-97 | discovery do provedor OIDC inalcançável → `fail` | err | integração | `HEALTH_IDENTITY_UNREACHABLE` | B-25 | ⬜ |
-| S-98 | buffer de logs descartando por teto acima do limiar → `warn` com a janela que ele guarda | fron | unit | `HEALTH_LOG_BUFFER_EVICTING` | B-25 | ⬜ |
-| S-99 | disco do store de checkpoint abaixo do mínimo → `warn`; abaixo do crítico → `fail` | fron | unit | `HEALTH_DISK_LOW` | B-25 | ⬜ |
-| S-100 | CLI do motor (o Claude) não encontrado ou não executável, lido do `describe()` → item do motor em `fail` com o "como instalar" da extensão | err | integração | `HEALTH_AGENT_NOT_INSTALLED` | B-26 | ⬜ |
-| S-101 | `CLAUDE_CONFIG_DIR` apontando para diretório sem login → item do motor em `fail` "não autenticado", com o comando para logar vindo da extensão do Claude | err | integração | `HEALTH_AGENT_NOT_AUTHENTICATED` | B-26 | ⬜ |
+| S-90 | banco inalcançável → `database` em `fail`, com explicação e o que fazer | err | integração | `HEALTH_DATABASE_UNREACHABLE` | B-25 | ✅ |
+| S-91 | migration do journal ainda não aplicada → `fail`, nomeando quais | err | integração | `HEALTH_MIGRATIONS_PENDING` | B-25 | ✅ |
+| S-92 | banco com migration que o código não conhece → `fail` "o backend é mais antigo que o banco" | err | integração | `HEALTH_MIGRATIONS_AHEAD` | B-25 | ✅ |
+| S-93 | arquivo da allowlist ilegível ou fora do schema → `fail` | err | integração | `HEALTH_ALLOWLIST_INVALID` | B-25 | ✅ |
+| S-94 | raiz da allowlist que sumiu do disco → `warn` nomeando a raiz (para quem a tem, e para o operador) | err | integração | `HEALTH_ALLOWLIST_ROOT_MISSING` | B-25 | ✅ |
+| S-95 | sessões vivas no limite derivado da RAM → `warn` com o limite e o uso; uma abaixo → `ok` | fron | integração | `HEALTH_SESSIONS_AT_LIMIT` | B-25 | ✅ |
+| S-96 | credencial de push ausente → `warn` "o celular não será avisado de pedido de permissão" | err | integração | `HEALTH_PUSH_UNCONFIGURED` | B-25 | ✅ |
+| S-97 | discovery do provedor OIDC inalcançável → `fail` | err | integração | `HEALTH_IDENTITY_UNREACHABLE` | B-25 | ✅ |
+| S-98 | buffer de logs descartando por teto acima do limiar → `warn` com a janela que ele guarda | fron | unit | `HEALTH_LOG_BUFFER_EVICTING` | B-25 | ✅ |
+| S-99 | disco do store de checkpoint abaixo do mínimo → `warn`; abaixo do crítico → `fail` | fron | unit | `HEALTH_DISK_LOW` | B-25 | ✅ |
+| S-100 | CLI do motor (o Claude) não encontrado ou não executável, lido do `describe()` → item do motor em `fail` com o "como instalar" da extensão | err | integração | `HEALTH_AGENT_NOT_INSTALLED` | B-26 | ✅ |
+| S-101 | `CLAUDE_CONFIG_DIR` apontando para diretório sem login → item do motor em `fail` "não autenticado", com o comando para logar vindo da extensão do Claude | err | integração | `HEALTH_AGENT_NOT_AUTHENTICATED` | B-26 | ✅ |
 
 ## Saúde — sonda do Claude, recursos e rotas — B-26…B-28
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-102 | sonda ativa do Claude pedida por não operador | err | integração | `FORBIDDEN` | B-26 | ⬜ |
-| S-103 | sonda ativa pedida com outra ainda em curso | conc | integração | `CONFLICT` | B-26 | ⬜ |
-| S-104 | a sonda ativa (`POST /engines/claude/diagnostics/probe`) grava `engine.diagnosticsProbed` na trilha, com o motor no payload, resultado e duração — nunca o texto trocado | eq | integração | — | B-26 | ⬜ |
-| S-105 | watchers abertos (07) e terminais abertos (12) aparecem com contagem e teto, lidos pela porta do módulo dono; módulo desligado na instalação (o terminal, por padrão) não aparece | eq | unit | — | B-27 | ⬜ |
-| S-106 | `GET /health` público continua devolvendo só `status` e `database` — `503` com `Retry-After` quando fora —, e nada do relatório detalhado vaza por ele | err | integração | `SERVICE_UNAVAILABLE` | B-28 | ⬜ |
-| S-107 | `GET /diagnostics/health` responde `200` com o relatório mesmo com itens em `fail` — a leitura deu certo, a falha é o conteúdo —, e `401` sem credencial | eq | integração | `UNAUTHENTICATED` | B-28 | ⬜ |
-| S-108 | não operador recebe o relatório sem os detalhes da máquina: caminho de raiz que não é dele, pid, memória, sessões de outras pessoas | err | integração | — | B-28 | ⬜ |
+| S-102 | sonda ativa do Claude pedida por não operador | err | integração | `FORBIDDEN` | B-26 | ✅ |
+| S-103 | sonda ativa pedida com outra ainda em curso | conc | integração | `CONFLICT` | B-26 | ✅ |
+| S-104 | a sonda ativa (`POST /engines/claude/diagnostics/probe`) grava `engine.diagnosticsProbed` na trilha, com o motor no payload, resultado e duração — nunca o texto trocado | eq | integração | — | B-26 | ✅ |
+| S-105 | watchers abertos (07) e terminais abertos (12) aparecem com contagem e teto, lidos pela porta do módulo dono; módulo desligado na instalação (o terminal, por padrão) não aparece | eq | unit | — | B-27 | ✅ |
+| S-106 | `GET /health` público continua devolvendo só `status` e `database` — `503` com `Retry-After` quando fora —, e nada do relatório detalhado vaza por ele | err | integração | `SERVICE_UNAVAILABLE` | B-28 | ✅ |
+| S-107 | `GET /diagnostics/health` responde `200` com o relatório mesmo com itens em `fail` — a leitura deu certo, a falha é o conteúdo —, e `401` sem credencial | eq | integração | `UNAUTHENTICATED` | B-28 | ✅ |
+| S-108 | não operador recebe o relatório sem os detalhes da máquina: caminho de raiz que não é dele, pid, memória, sessões de outras pessoas | err | integração | — | B-28 | ✅ |
 
 ## Tela de saúde — B-29…B-31
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-109 | cada item em `fail` ou `warn` mostra a explicação e "o que fazer" traduzidos em `en` e `pt-BR` — um caso por motivo dos S-84…S-101 | err | integração | `HEALTH_*` | B-29 | ⬜ |
-| S-110 | resumo no topo ("tudo certo" ou "N problemas"), itens por categoria — uma por motor de `GET /engines` —, os com problema primeiro | eq | integração | — | B-29 | ⬜ |
-| S-111 | backend inalcançável: a tela diz, do lado do cliente, "o backend não responde", mostra a última verificação boa e tenta de novo com recuo | err | integração | `SERVICE_UNAVAILABLE` | B-29 | ⬜ |
-| S-112 | ping de ponta a ponta (`diag.ping`): ida e volta com tempo medido e histórico; com o socket caído, o botão explica por que está desabilitado | est | integração | — | B-29 | ⬜ |
-| S-113 | "Este navegador": versões do web e do backend, protocolo, conectado desde, reconexões, último `gap`, limites anunciados, diferença de relógio com o servidor | eq | integração | — | B-29 | ⬜ |
-| S-114 | atualização automática só com a tela visível; oculta, pausa; de volta, verifica na hora | est | integração | — | B-29 | ⬜ |
-| S-115 | o relatório de diagnóstico copiado passa pela redação e não contém caminho de raiz alheia; linha de log só entra no relatório do operador | err | unit | — | B-30 | ⬜ |
-| S-116 | ajuda por item (o que é, por que importa, o que fazer), tooltips, teclado e axe sem violação na tela de saúde | eq | integração | — | B-31 | ⬜ |
+| S-109 | cada item em `fail` ou `warn` mostra a explicação e "o que fazer" traduzidos em `en` e `pt-BR` — um caso por motivo dos S-84…S-101 | err | integração | `HEALTH_*` | B-29 | ✅ |
+| S-110 | resumo no topo ("tudo certo" ou "N problemas"), itens por categoria — uma por motor de `GET /engines` —, os com problema primeiro | eq | integração | — | B-29 | ✅ |
+| S-111 | backend inalcançável: a tela diz, do lado do cliente, "o backend não responde", mostra a última verificação boa e tenta de novo com recuo | err | integração | `SERVICE_UNAVAILABLE` | B-29 | ✅ |
+| S-112 | ping de ponta a ponta (`diag.ping`): ida e volta com tempo medido e histórico; com o socket caído, o botão explica por que está desabilitado | est | integração | — | B-29 | ✅ |
+| S-113 | "Este navegador": versões do web e do backend, protocolo, conectado desde, reconexões, último `gap`, limites anunciados, diferença de relógio com o servidor | eq | integração | — | B-29 | ✅ |
+| S-114 | atualização automática só com a tela visível; oculta, pausa; de volta, verifica na hora | est | integração | — | B-29 | ✅ |
+| S-115 | o relatório de diagnóstico copiado passa pela redação e não contém caminho de raiz alheia; linha de log só entra no relatório do operador | err | unit | — | B-30 | ✅ |
+| S-116 | ajuda por item (o que é, por que importa, o que fazer), tooltips, teclado e axe sem violação na tela de saúde | eq | integração | — | B-31 | ✅ |
 
 ## E2E — B-32…B-35, B-42
 

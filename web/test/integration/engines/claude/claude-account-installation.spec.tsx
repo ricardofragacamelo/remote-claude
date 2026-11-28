@@ -77,6 +77,21 @@ describe("Claude's own sections — the account and the installation (plan 13, F
     });
   });
 
+  it('leads from the installation to the health of the whole installation — plan 18, S-135', async () => {
+    const user = userEvent.setup();
+    backendAnswers();
+    const app = mountApp('/settings/agents/claude?section=installation');
+
+    const link = await screen.findByRole('link', {
+      name: t('engines.claude.installation.healthLink'),
+    });
+    expect(link).toHaveAttribute('href', '/diagnostics/health');
+    await user.click(link);
+    await waitFor(() => {
+      expect(app.path()).toBe('/diagnostics/health');
+    });
+  });
+
   it('marks the claude on PATH that differs, and says what the test spends before it runs — S-27, S-30', async () => {
     const user = userEvent.setup();
     backendAnswers();

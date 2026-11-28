@@ -7,6 +7,7 @@ import {
   agentSettingsShortcuts,
   defaultsExtraFields,
 } from '@/features/agent-settings';
+import { engineHealthExtensions } from '@/features/diagnostics';
 import { sensitiveFiles } from '@/shared/lib/sensitive-files';
 import '@/engines/claude/register';
 import { registerClaudeEngine, unregisterClaudeEngine } from '@/engines/claude/register';
@@ -59,6 +60,16 @@ describe('the Claude engine in the places of the core — plan 28, B-36, B-38', 
     ]);
   });
 
+  it('brings its probe, the title of its own check and its help to the health screen — plan 18, B-26', () => {
+    const entry = engineHealthExtensions.entries().find((each) => each.engine === 'claude');
+
+    expect(entry?.Action).toBeDefined();
+    expect(entry?.titles).toEqual({
+      'claude.installation': 'engines.claude.diagnostics.installationTitle',
+    });
+    expect(entry?.help).toBeDefined();
+  });
+
   it('refuses a second registration, and is taken back out whole', () => {
     expect(() => registerClaudeEngine()).toThrow(/already registered/);
 
@@ -72,6 +83,7 @@ describe('the Claude engine in the places of the core — plan 28, B-36, B-38', 
     // gone, the same way the line above checks `globalNavigation`, never the whole shared registry.
     expect(commandHosts.entries().map((entry) => entry.id)).not.toContain('claude');
     expect(sensitiveFiles.entries()).toEqual([]);
+    expect(engineHealthExtensions.entries()).toEqual([]);
 
     registerClaudeEngine();
     expect(commandHosts.entries().map((entry) => entry.id)).toContain('claude');

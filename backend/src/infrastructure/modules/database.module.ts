@@ -20,13 +20,24 @@ import { migrate } from '../database/migrator';
  *
  * A failure here stops the boot. A backend that starts on an unmigrated schema serves errors that
  * look like bugs — starting degraded is worse than not starting at all.
+ *
+ * It also listens to the pool's `error` event. An idle client whose server goes away (a restart,
+ * `57P01`) emits it, and an unheard `error` takes the whole process down. Losing the database is a
+ * state the health check reports and the next query retries, so it is logged, never fatal.
  */
 @Injectable()
 export class DatabaseLifecycle implements OnModuleInit, OnApplicationShutdown {
   constructor(
     @Inject(DATABASE_POOL) private readonly pool: pg.Pool,
     @Inject(LOGGER) private readonly logger: Logger,
-  ) {}
+  ) {
+    this.pool.on('error', (error: Error & { code?: string }) => {
+      this.logger.warn(
+        { op: 'db.pool.idleClientError', layer: 'infrastructure', code: error.code, err: error },
+        'idle database client lost',
+      );
+    });
+  }
 
   async onModuleInit(): Promise<void> {
     const applied = await migrate(this.pool);

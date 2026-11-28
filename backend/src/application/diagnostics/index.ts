@@ -34,3 +34,38 @@ export type {
   LogFollowSettings,
   LogFollowSink,
 } from './follow-logs.use-case';
+export {
+  HEALTH_CACHE_MS,
+  HEALTH_RUNS_PER_MINUTE,
+  RunHealthChecksUseCase,
+} from './run-health-checks.use-case';
+export type { HealthRunLog } from './run-health-checks.use-case';
+export {
+  ENGINE_HEALTH_CHECK_TIMEOUT_MS,
+  HEALTH_CHECK_TIMEOUT_MS,
+  HEALTH_CHECKS,
+} from './ports/health-check.port';
+export type { EngineLabel, HealthCheck } from './ports/health-check.port';
+export type { ResourceGauge } from './ports/resource-gauge.port';
+export { ENGINE_HEALTH_EXTENSIONS } from './ports/engine-health.port';
+export type { EngineHealthExtension, EngineLogin } from './ports/engine-health.port';
+export {
+  ALLOWLIST_INSPECTOR,
+  AUDIT_PURGE_STATUS,
+  GATEWAY_CENSUS,
+  IDENTITY_PROBE,
+  SESSION_CENSUS,
+} from './ports/health-sources.port';
+export type {
+  AllowlistInspection,
+  AllowlistInspector,
+  AuditPurgeStatus,
+  DiskSpace,
+  GatewayCensus,
+  IdentityProbe,
+  InspectedRoot,
+  LogTeeFailures,
+  MigrationLedger,
+  PushConfiguration,
+  SessionCensus,
+} from './ports/health-sources.port';

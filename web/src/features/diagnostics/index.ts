@@ -18,3 +18,8 @@ export { DiagnosticsNavBadge } from './components/DiagnosticsNavBadge';
 export { LOG_SHORTCUT_COMMANDS } from './hooks/useLogCommands';
 export { useLogsTraceLink } from './hooks/useLogsTraceLink';
 export { logsScreenHelp } from './lib/logs-help';
+export { HealthScreen } from './components/HealthScreen';
+export { HEALTH_SHORTCUT_COMMANDS } from './hooks/useHealthCommands';
+export { healthScreenHelp } from './lib/health-items';
+export { engineHealthExtensions } from './lib/engine-health';
+export type { EngineHealthExtension } from './lib/engine-health';

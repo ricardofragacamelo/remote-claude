@@ -23,7 +23,7 @@ import type { Clock, IdGenerator } from '@domain/shared';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { CLAUDE_CAPABILITIES } from './claude-capabilities';
 import { CLAUDE_CONVERSATION_IDS, claudeConversation } from './claude-conversation';
-import { CLAUDE_ENGINE } from './claude-engine';
+import { CLAUDE_DISPLAY_NAME, CLAUDE_ENGINE } from './claude-engine';
 import { CLAUDE_INSTALLATION } from './claude-installation';
 import type { ClaudeInstallation } from './claude-installation';
 import { BUNDLED_CLI_VERSION } from './cli-version';
@@ -88,7 +88,7 @@ export class AgentSdkClaudeSessionAdapter implements AgentEnginePort {
   describe(): Promise<EngineSelfDescription> {
     return Promise.resolve({
       engine: this.engine,
-      displayName: 'Claude Code',
+      displayName: CLAUDE_DISPLAY_NAME,
       state: this.cliVersion === null ? 'unavailable' : 'available',
       reason: this.cliVersion === null ? 'engine.error.notInstalled' : null,
       version: this.cliVersion,

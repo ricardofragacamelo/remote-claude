@@ -131,6 +131,21 @@ export class ConnectionRegistry {
     );
   }
 
+  /**
+   * How many sockets are open, how many of them signed in, and how many sessions they are attached
+   * to — the gateway's item of the health of the installation (plan 18, B-25). Counts, never who.
+   */
+  census(): { connections: number; authenticated: number; attachedSessions: number } {
+    const all = [...this.connections.values()];
+    const sessions = new Set(all.flatMap((connection) => [...connection.attached]));
+
+    return {
+      connections: all.length,
+      authenticated: all.filter((connection) => connection.userId !== null).length,
+      attachedSessions: sessions.size,
+    };
+  }
+
   /** Every connection watching a session. */
   forSession(sessionId: string): Connection[] {
     return [...this.connections.values()].filter((connection) =>

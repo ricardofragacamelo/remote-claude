@@ -1,5 +1,7 @@
 import type { Provider } from '@nestjs/common';
 
+import { ENGINE_HEALTH_EXTENSIONS } from '@application/diagnostics';
+import type { EngineHealthExtension } from '@application/diagnostics';
 import { ToolClassifiers } from '@application/engine';
 import type { EngineToolClassifier } from '@application/engine';
 import {
@@ -24,6 +26,7 @@ import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../../config/environment';
 import type { AppConfig, EngineEnvironment } from '../../config/environment';
 import { claudeEnvironment, forgetEmptyClaudeConfigDir } from './claude.environment';
+import { CLAUDE_ENGINE_HEALTH, claudeHealthProviders } from './claude-health.providers';
 import { ClaudeSettingsModule } from './claude-settings.module';
 import { enabledEngines } from './engine-selection';
 import {
@@ -76,6 +79,20 @@ export const ENGINE_ENVIRONMENTS: readonly EngineEnvironment[] = [claudeEnvironm
  */
 export const ENGINE_ENVIRONMENT_FIXUPS: readonly ((env: NodeJS.ProcessEnv) => void)[] = [
   forgetEmptyClaudeConfigDir,
+];
+
+/**
+ * What the health of the installation wires of the engines (plan 18, B-26): each extension's health —
+ * its checks, its login, its words for what to do —, as the list the core reads, by engine.
+ */
+export const engineHealthProviders: readonly Provider[] = [
+  ...claudeHealthProviders,
+  {
+    provide: ENGINE_HEALTH_EXTENSIONS,
+    inject: [CLAUDE_ENGINE_HEALTH],
+    useFactory: (...extensions: EngineHealthExtension[]): readonly EngineHealthExtension[] =>
+      extensions,
+  },
 ];
 
 /** The modules of the engines' extensions: what only one engine has, with its routes. */

@@ -2,9 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/diagnostics-health-report.json",
   "title": "DiagnosticsHealthReport",
-  "description": "`GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it. The `x-route` arrives with the controller (plan 18, F3).",
+  "description": "`GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it.",
   "x-kind": "http",
   "x-type": "diagnostics.health",
+  "x-route": [
+    { "method": "GET", "path": "/diagnostics/health" },
+    { "method": "POST", "path": "/diagnostics/health/run" }
+  ],
   "type": "object",
   "required": ["status", "checkedAt", "cached", "items"],
   "properties": {
@@ -20,6 +24,10 @@
     "cached": {
       "type": "boolean",
       "description": "The report is the one of a run less than the cache's age ago (D-16), not a new one."
+    },
+    "traceId": {
+      "type": "string",
+      "description": "The trace of the run that produced this report — what an operator's \"see in the logs\" opens (plan 18, B-29). Absent when the run had none."
     },
     "items": {
       "type": "array",

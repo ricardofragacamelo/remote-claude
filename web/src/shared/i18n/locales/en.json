@@ -1890,7 +1890,35 @@
     },
     "health": {
       "title": "Health",
-      "purpose": "Whether the installation is well — and whether this browser reaches it, and how fast."
+      "purpose": "Whether the installation is well — and whether this browser reaches it, and how fast.",
+      "statusOk": "OK",
+      "statusWarn": "Warning",
+      "statusFail": "Failing",
+      "statusTimeout": "No answer",
+      "statusSkipped": "Not checked",
+      "statusUnknown": "Unknown",
+      "categoryServer": "Server",
+      "categoryDatabase": "Database",
+      "categoryAccess": "Access",
+      "categoryMobile": "Phone",
+      "categoryResources": "Resources",
+      "summaryLabel": "Summary of the health",
+      "notYet": "Not checked yet",
+      "allWell": "All is well",
+      "problems": "Problems found: {{count}}",
+      "checkedAt": "Checked at {{time}}",
+      "checkedAtCached": "Checked at {{time}} — the backend keeps a check for 30 seconds",
+      "checkAgain": "Check again",
+      "checking": "Checking…",
+      "commandCheckAgain": "Health: check again",
+      "rateLimited": "Checked too often. Try again in {{seconds}} seconds.",
+      "unreachable": "The backend does not answer. This screen keeps trying on its own, waiting a little longer each time.",
+      "unreachableLast": "The backend does not answer. Below is the last check that came, at {{time}}; this screen keeps trying on its own, waiting a little longer each time.",
+      "loading": "Checking the installation",
+      "checkOne": "Check only “{{name}}” again",
+      "whatToDo": "What to do:",
+      "details": "Details ({{ms}} ms)",
+      "seeLogs": "See this check in the logs"
     },
     "logs": {
       "title": "Logs",
@@ -1986,9 +2014,20 @@
       "wrap": "Wrap long lines"
     },
     "help": {
-      "what": "Whether the installation is well, and where to look when something seems stuck. The connection shows whether this browser is talking to the backend right now; the round trip sends one command through every layer — the gateway, the rules, the database — and shows the answer and how long it took.",
-      "states": "Connected means everything on screen is live. Reconnecting means the connection dropped and the app is trying again on its own, waiting a little longer each time: “Reconnect” tries now. When the server asked the app to slow down, the button waits as long as the server asked, and says so. A ping waiting for its answer shows as loading; a ping sent while the connection is down says so, with the way to reconnect.",
-      "notRecorded": "Nothing here reads your conversations or files. A round trip is counted on the server, and nothing else is kept. The backend’s log is in Logs, beside this screen, for whoever operates the installation; the log of this browser stays in this browser."
+      "what": "Whether the installation is well now, item by item — the backend, the database, each agent, access, phones and resources —, and what to do when an item is not. Below the checks: the round trip through every layer, this browser and its connection, and a report to attach to a request for help.",
+      "states": "Each check is OK, Warning (works, but asks for attention), Failing (does not work), No answer (did not answer in time), Not checked or Unknown. The summary counts warnings and failures, and the items with a problem come first, with the explanation and what to do. The screen checks again every minute while it is on screen; when the backend does not answer, it says so, keeps the last check that came, and tries again a little later each time.",
+      "notRecorded": "Nothing here reads your conversations or files. Somebody who does not operate the installation does not see what reveals the machine — other people’s folders, the process, other people’s sessions, the sign-in provider’s details. A round trip is counted on the server, and nothing else is kept.",
+      "anyAgent": "Each agent",
+      "publicHeading": "This screen and GET /health",
+      "publicBody": "The public GET /health is for the scripts that start the backend: it says only whether it is up and reaches its database, to anybody, with no sign-in. This screen is the detailed report, for whoever is signed in, filtered by role — it never becomes public.",
+      "operatorHeading": "What whoever operates sees more",
+      "operatorBody": "Whoever operates the installation (RC_OPERATOR_SUBS) also sees the details that reveal the machine, “see this check in the logs” with the lines of the run, the end-to-end test of an agent, and the backend’s last warnings in the report.",
+      "reportHeading": "The diagnostic report",
+      "reportBody": "“Copy report” puts the versions and every check on the clipboard as text; “Download report” saves the same as JSON. Secrets are removed by their shape before it leaves the screen, and it carries only what this screen received.",
+      "browserHeading": "This browser",
+      "browserBody": "The versions of this web and of the backend, the protocol, since when the connection is up and how many times it came back, the last replay with a hole, the limits the server announced, how far the server’s clock is from this one, and the language.",
+      "doctorHeading": "The development environment",
+      "doctorBody": "This screen checks the installation that is running. To check a development environment — Node, pnpm, Docker, the tools — run pnpm doctor in a terminal of the repository."
     },
     "logsHelp": {
       "what": "The backend’s own log, read back from its memory: what it received, what it answered and what went wrong, line by line. The log of this browser and of the app stays in each of them — the trace id an error shows is what leads from one to the other.",
@@ -2058,7 +2097,8 @@
       "result": "Pong {{count}} at {{at}}",
       "roundTrip": "{{ms}} ms there and back",
       "sequence": "Sequence {{seq}}",
-      "sessionLabel": "Diagnostic session {{sessionId}}"
+      "sessionLabel": "Diagnostic session {{sessionId}}",
+      "offline": "The connection is down, so a ping cannot leave. Reconnect below, or wait for it to come back on its own."
     },
     "connection": {
       "title": "Connection",
@@ -2115,6 +2155,101 @@
       "pending": "hanging — no answer yet",
       "summary": "{{ms}} ms from the first line to the last · errors: {{errors}} · hanging: {{pending}}",
       "title": "The chain of a trace"
+    },
+    "check": {
+      "process": "The backend is running — version {{version}}, on Node {{node}}.",
+      "processStrained": "The backend is under strain: its event loop answers late, or its memory is nearly full.",
+      "database": "The backend reaches its database.",
+      "migrations": "The database has every change this backend knows ({{count}}).",
+      "allowlist": "The list of allowed folders reads, and its {{roots}} folders exist.",
+      "identity": "The sign-in provider answers.",
+      "sessions": "{{live}} of {{limit}} sessions in use.",
+      "gateway": "{{connections}} connections open to the backend.",
+      "push": "Notifications to phones are configured.",
+      "logBuffer": "The memory of the backend’s log holds the last {{minutes}} minutes.",
+      "logBufferFailures": "{{failures}} lines could not be kept in the memory of the log. The backend’s own output still has them.",
+      "logBufferOff": "The backend keeps no log in memory: RC_LOG_BUFFER_BYTES is 0.",
+      "logLevel": "The backend logs at its configured level, {{level}}.",
+      "logLevelRaised": "The backend logs at {{level}}, above its configured {{configured}}, for {{minutes}} minutes.",
+      "disk": "{{freeMegabytes}} MB free where the backend keeps its files.",
+      "audit": "The audit trail is kept within its retention window.",
+      "auditPending": "The audit trail has not been cut back since the backend started. That runs a minute after the start, then on its schedule.",
+      "auditOff": "The retention job of the audit trail is off: only pnpm db purge cuts it back.",
+      "auditFailed": "The last cut of the audit trail to its retention window failed.",
+      "engine": "{{agent}} {{version}} is installed and signed in.",
+      "engineLoginUnknown": "{{agent}} {{version}} is installed. Whether it is signed in is known once a session, or the connection test, asks it.",
+      "engineUnavailable": "{{agent}} is unavailable on this installation.",
+      "watchers": "{{count}} folders watched for changes.",
+      "terminals": "{{count}} of {{limit}} terminals open.",
+      "terminalsAtLimit": "Every terminal this installation allows is open ({{limit}})."
+    },
+    "checkTitle": {
+      "process": "The backend process",
+      "database": "Database",
+      "migrations": "Database changes",
+      "allowlist": "Allowed folders",
+      "identity": "Sign-in provider",
+      "sessions": "Sessions",
+      "gateway": "Live connections",
+      "push": "Phone notifications",
+      "logBuffer": "Memory of the log",
+      "logLevel": "Level of the log",
+      "disk": "Disk space",
+      "audit": "Audit trail retention",
+      "watchers": "Watched folders",
+      "terminals": "Terminals",
+      "engine": "{{agent}}",
+      "unknown": "Check {{id}}"
+    },
+    "checkHelp": {
+      "process": "Whether the backend runs well: its version, Node’s, how long it has been up, its memory and how late its event loop answers. It matters because everything else waits on it. Warning: it is slow or nearly out of memory — close sessions you no longer need, and restart it if it stays that way.",
+      "database": "Whether the backend reaches PostgreSQL. Without it nothing is saved and nobody signs in to a device. Failing: start the database, check DATABASE_URL, then check again.",
+      "migrations": "Whether the database has exactly the changes this backend knows. Missing ones: restart the backend, which applies them as it starts. Changes it does not know: the database is newer than the backend — update the backend.",
+      "allowlist": "Whether the file of allowed folders reads, and whether each folder still exists. A folder that disappeared cannot be opened. Failing: fix the file (RC_WORKSPACE_ALLOWLIST_FILE). Warning: create the folder, or take it out of the file. Only your own folders are named to you.",
+      "identity": "Whether the backend reaches the sign-in provider. Without it, a new sign-in and a renewal fail. Failing: make sure the provider runs and is reachable from the machine (OIDC_ISSUER).",
+      "sessions": "How many sessions run, against the most this machine holds — a number that comes from its memory. At the limit, a new session is refused: close one you no longer need.",
+      "gateway": "How many live connections — browsers and phones — the backend has open. Only informative.",
+      "push": "Whether the credential that sends notifications to phones is configured. Without it, a phone is not told that a session waits for an approval; everything else works.",
+      "logBuffer": "How much of the backend’s log is kept in memory for the Logs screen, and whether old lines leave too fast. Warning: raise RC_LOG_BUFFER_BYTES, or put the level of the log back.",
+      "logLevel": "The level the backend logs at, against the configured one. A raised level stays until somebody puts it back or the backend restarts; past the threshold it becomes a warning — put it back from the Logs screen if nobody is investigating.",
+      "disk": "The free space where the backend keeps its files — the snapshots that make an undo possible. Low: saving a file or undoing a change may fail; free space on that disk.",
+      "audit": "Whether the audit trail is being cut back to its retention window. A failure is a warning: whoever operates finds it in the logs.",
+      "watchers": "How many folders are being watched for changes on disk, for the explorers that are open. Only informative.",
+      "terminals": "How many terminals are open, against the most this installation allows. Absent when the terminal is off.",
+      "engine": "For each agent this installation drives: whether it is installed and runs, its version, and whether it is signed in. Failing: the item says how to install it or sign in to it, on the machine."
+    },
+    "browser": {
+      "title": "This browser",
+      "purpose": "What this side knows of itself and of its connection — read it to whoever helps you.",
+      "webVersion": "Web version",
+      "backendVersion": "Backend version",
+      "protocol": "Protocol",
+      "status": "Connection state",
+      "connectedSince": "Connected since",
+      "reconnections": "Reconnections",
+      "lastGap": "Last replay with a hole",
+      "limits": "Limits the server announced",
+      "clock": "Server clock",
+      "clockOffset": "{{ms}} ms from this browser’s",
+      "language": "Language",
+      "never": "never",
+      "unknown": "not known yet",
+      "notAnnounced": "not announced yet"
+    },
+    "report": {
+      "title": "Diagnostic report",
+      "purpose": "What to attach to a request for help instead of a screenshot: the versions and every check, with secrets removed.",
+      "copy": "Copy report",
+      "download": "Download report",
+      "copied": "Report copied.",
+      "copyFailed": "The browser refused the clipboard. Download the report instead.",
+      "noLines": "The backend’s log lines go in the report of whoever operates the installation only.",
+      "heading": "Diagnostic report",
+      "generated": "Generated at {{at}}",
+      "versions": "Web {{web}} · backend {{backend}}",
+      "summary": "Health: {{status}}, checked at {{at}}",
+      "checks": "Checks",
+      "lines": "Last warnings and errors of the backend"
     }
   },
   "settings": {
@@ -3857,7 +3992,8 @@
         "checkCost": "The test sends one fixed sentence to the model and waits for one word back: it spends a little of the quota of this account, and it is not recorded as a session.",
         "check": "Test the connection",
         "checking": "Testing…",
-        "checkDetails": "Model: {{model}} · {{latency}} ms · US$ {{cost}}"
+        "checkDetails": "Model: {{model}} · {{latency}} ms · US$ {{cost}}",
+        "healthLink": "See the health of the whole installation"
       },
       "plugin": {
         "descriptionLocal": "{{name}}, from {{path}} on this machine: {{commandCount}} command(s) ({{commandNames}}), {{agentCount}} agent(s) ({{agentNames}}), {{hookCount}} hook(s), {{skillCount}} skill(s) ({{skillNames}}), and {{mcpServerCount}} MCP server(s) ({{mcpServerNames}}) — which do not start on their own and must be approved separately.",
@@ -4103,11 +4239,23 @@
         "outputStyle": "Output style"
       },
       "diagnostics": {
-        "probeInProgress": "A test of Claude Code is already running. Wait for its result."
+        "probeInProgress": "A test of Claude Code is already running. Wait for its result.",
+        "installationTitle": "Claude Code installation",
+        "probeTitle": "Test Claude Code end to end",
+        "probeCost": "Sends one fixed sentence to the model and waits for one word back: it spends a little of the quota of the account of this machine. Only one runs at a time.",
+        "probeAction": "Run the test",
+        "probeRunning": "Testing…",
+        "probeOk": "The model answered.",
+        "probeNotLoggedIn": "Claude Code is not signed in on this machine.",
+        "probeRateLimited": "The plan of this account hit its usage limit.",
+        "probeFailed": "The model did not answer as expected.",
+        "probeDetails": "Model: {{model}} · {{latency}} ms · US$ {{cost}} · {{reason}}",
+        "probeHelp": "The checks of this screen never spend anything. The end-to-end test of Claude Code does: it sends one real, minimal prompt with no tool allowed, under the same protections as every session, and spends a little of the quota of the account of this machine. That is why only whoever operates the installation may run it, one at a time, never too often — and every run is recorded in the audit trail, with its result and duration, never its text."
       },
       "health": {
         "fixInstall": "Install Claude Code on this machine, for the user the backend runs as, then check again.",
-        "fixLogin": "Run claude in a terminal of this machine, as the user the backend runs as, and sign in. Then check again."
+        "fixLogin": "Run claude in a terminal of this machine, as the user the backend runs as, and sign in. Then check again.",
+        "installation": "Claude Code: SDK {{sdk}}, CLI {{cli}}."
       }
     }
   },

@@ -228,6 +228,17 @@ const logBufferBytes = z.preprocess(
   z.coerce.number().int().min(0).max(LOG_BUFFER_CEILING_BYTES).optional(),
 );
 
+/**
+ * How long the backend may log above `LOG_LEVEL` before its health says so, when absent (plan 18,
+ * D-06, R-05) — an hour; at most a week, past which the warning stops meaning anything.
+ */
+export const LOG_LEVEL_ELEVATED_WARN_DEFAULT_MINUTES = 60;
+
+const logLevelElevatedWarnMinutes = z.preprocess(
+  absentWhenEmpty,
+  z.coerce.number().int().min(1).max(10_080).optional(),
+);
+
 /** Live follows of the log per connection, and over the server, when absent (plan 18, D-27). */
 export const LOG_FOLLOW_DEFAULT_PER_CONNECTION = 2;
 export const LOG_FOLLOW_DEFAULT_MAX = 8;
@@ -446,6 +457,7 @@ export const environmentSchema = z.object({
   RC_LOG_BUFFER_BYTES: logBufferBytes,
   RC_LOG_FOLLOW_MAX_PER_CONNECTION: logFollowCeiling(16),
   RC_LOG_FOLLOW_MAX: logFollowCeiling(64),
+  RC_LOG_LEVEL_ELEVATED_WARN_MINUTES: logLevelElevatedWarnMinutes,
   RC_ATTACHMENT_MAX_BYTES: z.coerce.number().int().min(1_024).max(ATTACHMENT_BYTES_CEILING),
   RC_ATTACHMENT_TTL_SECONDS: z.coerce.number().int().min(1).max(86_400),
   RC_ATTACHMENT_MEMORY_BYTES: z.coerce.number().int().min(1_024),
@@ -786,6 +798,8 @@ export interface AppConfig {
     readonly bufferBytes: number;
     /** The ceilings of the live follows of the log (B-36). */
     readonly follow: { readonly maxPerConnection: number; readonly max: number };
+    /** How long the level may stay above `LOG_LEVEL` before the health warns, in minutes (D-06). */
+    readonly levelElevatedWarnMinutes: number;
   };
 
   /** What the devices are configured with (plan 17). */
@@ -1051,6 +1065,8 @@ function diagnosticsConfigOf(env: z.infer<typeof environmentSchema>): AppConfig[
     operators: (env.RC_OPERATOR_SUBS ?? '').split(',').filter((subject) => subject !== ''),
     bufferBytes: env.RC_LOG_BUFFER_BYTES ?? LOG_BUFFER_DEFAULT_BYTES,
     follow: logFollowOf(env),
+    levelElevatedWarnMinutes:
+      env.RC_LOG_LEVEL_ELEVATED_WARN_MINUTES ?? LOG_LEVEL_ELEVATED_WARN_DEFAULT_MINUTES,
   };
 }
 

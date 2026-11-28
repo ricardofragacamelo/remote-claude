@@ -132,21 +132,37 @@ describe('Logs and diagnostics — plan 06, B-30', () => {
     ).toBeInTheDocument();
   });
 
-  it('says a ping sent with the socket down did not leave, with the way to reconnect — S-140', async () => {
+  it('says a ping sent before the socket is up did not leave — S-140', async () => {
+    render(<Diagnostics />);
+    act(() => {
+      wsClient.connect();
+    });
+
+    await userEvent.click(pingButton());
+
+    expect(screen.getByRole('alert')).toHaveTextContent(t('common.error.offline'));
+  });
+
+  it('holds the ping with the socket down and says why, until it is back — plan 18, S-112', async () => {
     render(<Diagnostics />);
     connect();
     act(() => {
       sockets.latest.close(4000);
     });
 
-    await userEvent.click(pingButton());
+    expect(pingButton()).toBeDisabled();
+    expect(pingButton()).toHaveAccessibleDescription(t('diagnostics.ping.offline'));
 
-    const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent(t('common.error.offline'));
     await userEvent.click(
-      within(alert).getByRole('button', { name: t('diagnostics.connection.reconnect') }),
+      screen.getByRole('button', { name: t('diagnostics.connection.reconnect') }),
     );
     expect(sockets.created).toHaveLength(2);
+    act(() => {
+      sockets.latest.open();
+      sockets.latest.receive(readyFrame);
+    });
+    expect(pingButton()).toBeEnabled();
+    expect(screen.queryByText(t('diagnostics.ping.offline'))).toBeNull();
   });
 
   it('matches each answer to its own ping, two in a row — S-141', async () => {

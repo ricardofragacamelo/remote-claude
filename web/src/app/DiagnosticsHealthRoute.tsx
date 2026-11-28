@@ -1,23 +1,39 @@
-import { ConnectionPanel, PingPanel } from '@/features/diagnostics';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  engineHealthExtensions,
+  HEALTH_SHORTCUT_COMMANDS,
+  HealthScreen,
+  healthScreenHelp,
+} from '@/features/diagnostics';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
+import { useRegistry } from '@/shared/hooks/useRegistry';
 import { DiagnosticsNav } from './DiagnosticsNav';
-import { useFramedScreen } from './screen-shortcuts';
+import { useShellShortcuts } from './screen-shortcuts';
 
 /**
- * `/diagnostics/health` — the screen "Logs and diagnostics" opens on (plan 18, D-08): whether the
- * installation is well. Today it holds what plan 06 put there — where the connection stands, the way
- * to reconnect, and the end-to-end round trip that left the home
- * ([06 · D-12](../../../docs/plans/06-workbench/decisions.md#d-12--o-que-a-tela-logs-e-diagnóstico-tem-neste-plano));
- * the checks of the installation, item by item, arrive with plan 18's F3.
+ * `/diagnostics/health` — the screen "Logs and diagnostics" opens on (plan 18, D-08): the state of
+ * the installation now, item by item, with what each means and what to do, the round trip, this
+ * browser and the diagnostic report (F3). Its help has a part per check, and whatever the engines'
+ * extensions add — the probe that spends quota (B-31).
  */
 export function DiagnosticsHealthRoute(): React.JSX.Element {
-  const frame = useFramedScreen('diagnostics.health.title', 'diagnostics.health.purpose');
+  const { t } = useTranslation();
+  const shortcuts = useShellShortcuts(HEALTH_SHORTCUT_COMMANDS);
+  const extensions = useRegistry(engineHealthExtensions);
+  const extra = useMemo(() => healthScreenHelp(t, extensions), [t, extensions]);
 
   return (
-    <ScreenFrame help="diagnostics.help" {...frame}>
+    <ScreenFrame
+      title={t('diagnostics.health.title')}
+      purpose={t('diagnostics.health.purpose')}
+      help="diagnostics.help"
+      shortcuts={shortcuts}
+      extra={extra}
+    >
       <DiagnosticsNav />
-      <ConnectionPanel />
-      <PingPanel />
+      <HealthScreen />
     </ScreenFrame>
   );
 }

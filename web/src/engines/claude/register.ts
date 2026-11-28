@@ -8,12 +8,14 @@ import {
   agentSettingsShortcuts,
   defaultsExtraFields,
 } from '@/features/agent-settings';
+import { engineHealthExtensions } from '@/features/diagnostics';
 import { rulesHelpExtras } from '@/features/permission';
 import { sensitiveFiles } from '@/shared/lib/sensitive-files';
 import { AccountSection } from './components/AccountSection';
 import { ClaudeShortcuts } from './components/ClaudeShortcuts';
 import { InstallationSection } from './components/InstallationSection';
 import { UsageSection } from './components/UsageSection';
+import { ProbeAction, probeHelp } from './diagnostics';
 import { useOutputStyle } from './hooks/useOutputStyle';
 import {
   accountSectionHelp,
@@ -34,7 +36,7 @@ const ENGINE = 'claude';
  * Puts Claude's extension in the places of the core it fills (plan 28, B-36, B-38): its own sections
  * of the engine settings screen (account, installation, plugins, skills; the `.claude/` of a project
  * still to come), the output style it adds to the core's defaults form, its place in the global
- * navigation, and the two shortcuts of its screen.
+ * navigation, the two shortcuts of its screen, and the active probe of the health screen (plan 18).
  *
  * Imported once, for the side effect, by `web/src/app/engines/index.ts` — the one file of the core allowed
  * to know this folder exists.
@@ -116,6 +118,16 @@ export function registerClaudeEngine(): () => void {
       engine: ENGINE,
       position: 100,
       help: rulesSectionHelp,
+    }),
+    engineHealthExtensions.register({
+      // The health screen (plan 18, B-26, B-29): the active probe for an operator, the title of the
+      // check only Claude has, and the probe's part of the help.
+      id: 'claude.health',
+      engine: ENGINE,
+      position: 100,
+      Action: ProbeAction,
+      titles: { 'claude.installation': 'engines.claude.diagnostics.installationTitle' },
+      help: probeHelp,
     }),
     globalNavigation.register({
       // How the agent works on this machine (plan 13): a screen of its own, never a section of the

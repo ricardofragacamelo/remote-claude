@@ -222,6 +222,12 @@ comandos (`COMMANDS_TIMEOUT_MS`), o teste o seu (`MODEL_CHECK_TIMEOUT_MS`) e o t
 `RC_MODEL_CHECK_MAX_BUDGET_USD`. Com sessão viva do chamador na pasta, o catálogo pergunta a ela em
 vez de abrir sonda (`initialization()` do handle).
 
+A **sonda ativa** da saúde ([plano 18](../../plans/18-logs-and-diagnostics/F3-health-screen.md),
+`POST /engines/claude/diagnostics/probe`) é esse mesmo teste de conexão, e não uma terceira `query()`:
+o `ProbeEngineUseCase` da extensão só acrescenta o operador, uma por vez na instalação, o ritmo e a
+trilha `engine.diagnosticsProbed`. O check passivo da saúde (`claude.installation` e o login do item
+do motor) não abre `query()` nenhuma: lê os fatos da instalação e a última resposta do catálogo.
+
 ## A ponte de permissão
 
 ```ts

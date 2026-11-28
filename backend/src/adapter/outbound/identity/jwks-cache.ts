@@ -68,6 +68,11 @@ export class JwksCache {
     return importJWK(reloaded);
   }
 
+  /** How long ago the key set was read, in ms — `null` before the first read (plan 18, B-25). */
+  ageMs(): number | null {
+    return Number.isFinite(this.fetchedAt) ? this.clock.now().getTime() - this.fetchedAt : null;
+  }
+
   private find(kid: string): JWK | undefined {
     return this.keys.find((key) => key.kid === kid);
   }

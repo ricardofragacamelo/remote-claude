@@ -10,6 +10,7 @@ import {
   RecordToolInvocationUseCase,
 } from '@application/audit';
 import type { AuditEventRepository, AuditRepository } from '@application/audit';
+import { AUDIT_PURGE_STATUS } from '@application/diagnostics';
 import { CLOCK, ID_GENERATOR } from '@application/shared';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { LOGGER, type Logger } from '@shared/logging/logger';
@@ -69,7 +70,10 @@ import { AUDIT_PURGE_INTERVAL, AuditPurgeJob } from '../jobs/audit-purge.job';
       useFactory: (config: AppConfig) => config.audit.purgeIntervalMs,
     },
     AuditPurgeJob,
+    // How the job's last run went, for the health of the installation (plan 18, B-25) — the job,
+    // read-only through the port; the purge itself stays exported to nobody.
+    { provide: AUDIT_PURGE_STATUS, useExisting: AuditPurgeJob },
   ],
-  exports: [RecordToolInvocationUseCase, RecordAuditEventUseCase],
+  exports: [RecordToolInvocationUseCase, RecordAuditEventUseCase, AUDIT_PURGE_STATUS],
 })
 export class AuditModule {}

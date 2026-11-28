@@ -1,8 +1,17 @@
 import { Module } from '@nestjs/common';
+import type pg from 'pg';
 
 import { RecordAuditEventUseCase } from '@application/audit';
 import {
+  ALLOWLIST_INSPECTOR,
+  AUDIT_PURGE_STATUS,
   ChangeLogLevelUseCase,
+  ENGINE_HEALTH_EXTENSIONS,
+  GATEWAY_CENSUS,
+  HEALTH_CHECKS,
+  IDENTITY_PROBE,
+  RunHealthChecksUseCase,
+  SESSION_CENSUS,
   ExportLogsUseCase,
   FollowLogsUseCase,
   LOG_FOLLOW_FRAMES_PER_SECOND,
@@ -15,18 +24,69 @@ import {
   QueryLogsUseCase,
   ReadCapabilitiesUseCase,
 } from '@application/diagnostics';
-import type { LogLevelControl, LogStore, OperatorPolicy } from '@application/diagnostics';
+import type {
+  AllowlistInspector,
+  AuditPurgeStatus,
+  EngineHealthExtension,
+  GatewayCensus,
+  HealthCheck,
+  IdentityProbe,
+  LogLevelControl,
+  LogStore,
+  OperatorPolicy,
+  SessionCensus,
+} from '@application/diagnostics';
+import { FolderWatches } from '@application/files';
+import { DATABASE_PROBE } from '@application/health';
+import type { DatabaseProbe } from '@application/health';
+import { EngineRegistry, SessionRegistry } from '@application/session';
+import { TERMINAL_ALLOWLIST_SOURCE, TerminalRegistry } from '@application/terminal';
+import type { TerminalAllowlistSource } from '@application/terminal';
+import { PUSH_READINESS } from '@application/auth';
+import type { PushReadiness } from '@application/auth';
 import { CLOCK, ID_GENERATOR, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
 import { isLogLevel } from '@domain/diagnostics';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { DiagnosticsController } from '@adapter/inbound/http/diagnostics/diagnostics.controller';
+import { HealthReportController } from '@adapter/inbound/http/diagnostics/health-report.controller';
+import { AllowlistHealthCheck, IdentityHealthCheck } from '@adapter/outbound/health/access.checks';
+import {
+  DatabaseHealthCheck,
+  MigrationsHealthCheck,
+} from '@adapter/outbound/health/database.check';
+import { EngineHealthCheck } from '@adapter/outbound/health/engines.check';
+import { LogBufferHealthCheck, LogLevelHealthCheck } from '@adapter/outbound/health/log.checks';
+import { nodeProcessReader, ProcessHealthCheck } from '@adapter/outbound/health/process.check';
+import { ResourceGaugeHealthCheck } from '@adapter/outbound/health/resource-gauge.check';
+import { FolderWatchesGauge, TerminalsGauge } from '@adapter/outbound/health/resource.gauges';
+import {
+  GatewayHealthCheck,
+  PushHealthCheck,
+  SessionsHealthCheck,
+} from '@adapter/outbound/health/runtime.checks';
+import {
+  AuditHealthCheck,
+  DiskHealthCheck,
+  nodeDiskSpace,
+} from '@adapter/outbound/health/storage.checks';
 import { PinoLogLevelControl } from '@adapter/outbound/logging/pino-log-level-control';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
+import { PoolMigrationLedger } from '../database/migration-ledger';
+import { DATABASE_POOL } from '../database/database.tokens';
+import { LogTee } from '../logging/log-tee';
+import { ConnectionRegistry } from '../websocket/connection-registry';
 import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
+import { EngineProbeModule, engineHealthProviders } from './engines';
+import { FilesModule } from './files.module';
+import { HealthModule } from './health.module';
+import { SessionModule } from './session.module';
+import { TerminalModule } from './terminal.module';
+import { WebsocketModule } from './websocket.module';
+import { WorkspaceModule } from './workspace.module';
 
 /**
  * The `diagnostics` module (plan 18): the backend reading its own log back — the page, the facets,
@@ -38,9 +98,118 @@ import { AuthModule } from './auth.module';
  * which hands it `diag.logs.*`.
  */
 @Module({
-  imports: [AuthModule, AuditModule],
-  controllers: [DiagnosticsController],
+  imports: [
+    AuthModule,
+    AuditModule,
+    EngineProbeModule,
+    FilesModule,
+    HealthModule,
+    SessionModule,
+    TerminalModule,
+    WebsocketModule,
+    WorkspaceModule,
+  ],
+  controllers: [DiagnosticsController, HealthReportController],
   providers: [
+    ...engineHealthProviders,
+    {
+      provide: SESSION_CENSUS,
+      inject: [SessionRegistry, APP_CONFIG],
+      useFactory: (sessions: SessionRegistry, config: AppConfig): SessionCensus => ({
+        capacity: sessions.capacity,
+        perSessionBytes: config.session.capacity.perSessionBytes,
+        size: () => sessions.size,
+        owners: () => sessions.listed().map((entry) => entry.session.ownerId.value),
+      }),
+    },
+    { provide: GATEWAY_CENSUS, useExisting: ConnectionRegistry },
+    {
+      // Every check of the installation (plan 18, B-25…B-27): the core's, one per enabled engine
+      // with what its extension adds, and the gauges of the modules that hold something open.
+      provide: HEALTH_CHECKS,
+      inject: [
+        DATABASE_PROBE,
+        DATABASE_POOL,
+        ALLOWLIST_INSPECTOR,
+        IDENTITY_PROBE,
+        SESSION_CENSUS,
+        GATEWAY_CENSUS,
+        PUSH_READINESS,
+        LOG_STORE,
+        LogTee,
+        ChangeLogLevelUseCase,
+        AUDIT_PURGE_STATUS,
+        FolderWatches,
+        TerminalRegistry,
+        TERMINAL_ALLOWLIST_SOURCE,
+        EngineRegistry,
+        ENGINE_HEALTH_EXTENSIONS,
+        CLOCK,
+        APP_CONFIG,
+      ],
+      useFactory: async (
+        database: DatabaseProbe,
+        pool: pg.Pool,
+        allowlist: AllowlistInspector,
+        identity: IdentityProbe,
+        sessions: SessionCensus,
+        gateway: GatewayCensus,
+        push: PushReadiness,
+        store: LogStore,
+        tee: LogTee,
+        levels: ChangeLogLevelUseCase,
+        purge: AuditPurgeStatus,
+        watches: FolderWatches,
+        terminals: TerminalRegistry,
+        terminalAllowlist: TerminalAllowlistSource,
+        engines: EngineRegistry,
+        extensions: readonly EngineHealthExtension[],
+        clock: Clock,
+        config: AppConfig,
+      ): Promise<readonly HealthCheck[]> => [
+        new ProcessHealthCheck(nodeProcessReader()),
+        new DatabaseHealthCheck(database),
+        new MigrationsHealthCheck(new PoolMigrationLedger(pool)),
+        new AllowlistHealthCheck(allowlist),
+        new IdentityHealthCheck(identity),
+        new SessionsHealthCheck(sessions),
+        new GatewayHealthCheck(gateway),
+        new PushHealthCheck(push),
+        new LogBufferHealthCheck(store, tee, clock),
+        new LogLevelHealthCheck(levels, clock, config.diagnostics.levelElevatedWarnMinutes),
+        new DiskHealthCheck(nodeDiskSpace, config.checkpoints.directory),
+        new AuditHealthCheck(purge),
+        ...(await engineChecks(engines, extensions)),
+        new ResourceGaugeHealthCheck(new FolderWatchesGauge(watches)),
+        new ResourceGaugeHealthCheck(new TerminalsGauge(terminals, terminalAllowlist)),
+      ],
+    },
+    {
+      // The executor: what a check that crashed or ran out of time was is said here, at `warn`.
+      provide: RunHealthChecksUseCase,
+      inject: [HEALTH_CHECKS, OPERATOR_POLICY, CLOCK, SCHEDULER, LOGGER],
+      useFactory: (
+        checks: readonly HealthCheck[],
+        operators: OperatorPolicy,
+        clock: Clock,
+        scheduler: Scheduler,
+        logger: Logger,
+      ) =>
+        new RunHealthChecksUseCase(checks, operators, clock, scheduler, {
+          crashed: (check, error) => {
+            logger.warn(
+              { op: 'diagnostics.health', layer: 'application', check, err: error },
+              'a check of the installation crashed; its item says so and the report went out',
+            );
+          },
+          timedOut: (check, timeoutMs) => {
+            logger.warn(
+              { op: 'diagnostics.health', layer: 'application', check, timeoutMs },
+              'a check of the installation did not answer in time',
+            );
+          },
+        }),
+    },
     {
       provide: LOG_LEVEL_CONTROL,
       inject: [LOGGER, APP_CONFIG],
@@ -118,3 +287,21 @@ import { AuthModule } from './auth.module';
   exports: [FollowLogsUseCase, ChangeLogLevelUseCase],
 })
 export class DiagnosticsModule {}
+
+/**
+ * One item per enabled engine, from `describe()`, with its extension's login and words for what to
+ * do; and the checks only an extension has — of the engines enabled here, never of one that is off.
+ */
+async function engineChecks(
+  engines: EngineRegistry,
+  extensions: readonly EngineHealthExtension[],
+): Promise<readonly HealthCheck[]> {
+  const descriptions = await engines.describeAll();
+
+  return engines.all.flatMap((port, index) => {
+    const engine = { id: port.engine.value, displayName: descriptions[index]?.displayName ?? '' };
+    const extension = extensions.find((each) => each.engine === engine.id) ?? null;
+
+    return [new EngineHealthCheck(port, engine, extension), ...(extension?.checks ?? [])];
+  });
+}

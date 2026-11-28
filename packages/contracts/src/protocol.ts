@@ -1927,7 +1927,7 @@ export interface DiagnosticsHealthReportPayloadItemsItem {
   readonly details?: Readonly<Record<string, unknown>>;
 }
 
-/** `GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it. The `x-route` arrives with the controller (plan 18, F3). */
+/** `GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it. */
 export interface DiagnosticsHealthReportPayload {
   /** The worst of the items: `fail` when any failed or timed out, `warn` when any warns, `ok` otherwise. */
   readonly status: 'ok' | 'warn' | 'fail';
@@ -1935,6 +1935,8 @@ export interface DiagnosticsHealthReportPayload {
   readonly checkedAt: string;
   /** The report is the one of a run less than the cache's age ago (D-16), not a new one. */
   readonly cached: boolean;
+  /** The trace of the run that produced this report — what an operator's "see in the logs" opens (plan 18, B-29). Absent when the run had none. */
+  readonly traceId?: string;
   readonly items: readonly DiagnosticsHealthReportPayloadItemsItem[];
 }
 
@@ -8916,7 +8918,7 @@ export type DiagnosticsLogLevelPayload = LogLevelState;
 /** Whether `value` is a {@link DiagnosticsLogLevelPayload}. */
 export const isDiagnosticsLogLevelPayload = isLogLevelState;
 
-/** `POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text. The `x-route` arrives with the controller (plan 18, F3). */
+/** `POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text. */
 export type DiagnosticsProbeOutcomePayload = ModelCheckOutcome;
 
 /** Whether `value` is a {@link DiagnosticsProbeOutcomePayload}. */

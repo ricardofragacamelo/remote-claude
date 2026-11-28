@@ -87,6 +87,47 @@ function limitsOf(frame: Envelope): ConnectionLimits | null {
     : null;
 }
 
+/**
+ * What this browser knows of its connection, for the "This browser" panel of the health screen
+ * (plan 18, B-29, S-113) — read when a screen asks, never pushed.
+ */
+export interface ConnectionStats {
+  /** The version of the protocol this client speaks. */
+  readonly protocol: number;
+
+  /** What the last `connection.ready` said the server is — `null` before one came. */
+  readonly serverVersion: string | null;
+
+  /** When the socket that is up came up — `null` while none is. */
+  readonly connectedSince: number | null;
+
+  /** How many times the socket came back after the first `connection.ready`. */
+  readonly reconnections: number;
+
+  /** When a replay last came back with a hole in it — `null` when none did. */
+  readonly lastGapAt: number | null;
+
+  /** The server's clock minus this browser's, at the last `connection.ready` — `null` before it. */
+  readonly clockOffsetMs: number | null;
+
+  /** What the server announced it accepts — `null` before it said so. */
+  readonly limits: Readonly<Record<string, number>> | null;
+}
+
+/** Every number of the limits `connection.ready` announced, whatever their names. */
+function announcedOf(frame: Envelope): Readonly<Record<string, number>> | null {
+  const limits = (frame.payload as { limits?: unknown } | undefined)?.limits;
+  if (typeof limits !== 'object' || limits === null) {
+    return null;
+  }
+
+  return Object.fromEntries(
+    Object.entries(limits).filter(
+      (entry): entry is [string, number] => typeof entry[1] === 'number',
+    ),
+  );
+}
+
 /** Backoff bounds. Never a tight loop, and never longer than half a minute. */
 export const BACKOFF_MIN_MS = 1_000;
 export const BACKOFF_MAX_MS = 30_000;
@@ -150,6 +191,16 @@ export class WsClient {
 
   /** What the last `connection.ready` said this server accepts — `null` before one said it. */
   private announced: ConnectionLimits | null = null;
+
+  /** What the health screen reads of this connection (plan 18, S-113). */
+  private telemetry: Omit<ConnectionStats, 'protocol'> = {
+    serverVersion: null,
+    connectedSince: null,
+    reconnections: -1,
+    lastGapAt: null,
+    clockOffsetMs: null,
+    limits: null,
+  };
 
   constructor(private readonly options: WsClientOptions) {
     this.schedule = options.schedule ?? defaultSchedule;
@@ -222,6 +273,15 @@ export class WsClient {
    */
   limits(): ConnectionLimits | null {
     return this.announced;
+  }
+
+  /** What this browser knows of its connection — the "This browser" panel (plan 18, S-113). */
+  stats(): ConnectionStats {
+    return {
+      ...this.telemetry,
+      protocol: PROTOCOL_VERSION,
+      reconnections: Math.max(0, this.telemetry.reconnections),
+    };
   }
 
   /** Watches the connection status. Answers the unsubscribe. */
@@ -431,6 +491,7 @@ export class WsClient {
 
     if (parsed.type === 'connection.ready') {
       this.announced = limitsOf(parsed);
+      this.observeReady(parsed);
       this.ready();
       return;
     }
@@ -478,6 +539,22 @@ export class WsClient {
     if (payload.code === 'RATE_LIMITED' && typeof seconds === 'number' && seconds > 0) {
       this.holdUntilMs = Math.max(this.holdUntilMs, this.now() + seconds * 1_000);
     }
+  }
+
+  /** Keeps what a `connection.ready` tells of the connection, for the health screen. */
+  private observeReady(frame: Envelope): void {
+    const now = this.now();
+    const server = Date.parse(frame.ts);
+    const version = (frame.payload as { serverVersion?: unknown } | undefined)?.serverVersion;
+
+    this.telemetry = {
+      ...this.telemetry,
+      serverVersion: typeof version === 'string' ? version : null,
+      connectedSince: now,
+      reconnections: this.telemetry.reconnections + 1,
+      clockOffsetMs: Number.isNaN(server) ? null : server - now,
+      limits: announcedOf(frame),
+    };
   }
 
   private ready(): void {
@@ -528,6 +605,7 @@ export class WsClient {
     }
 
     logger.warn({ op: 'ws.connection', sessionId }, 'replay gap — reloading the transcript');
+    this.telemetry = { ...this.telemetry, lastGapAt: this.now() };
     const conversation = readConversation(payload, 'conversation');
 
     for (const subscriber of watching) {
@@ -569,6 +647,7 @@ export class WsClient {
 
   private dropped(code: number): void {
     this.socket = null;
+    this.telemetry = { ...this.telemetry, connectedSince: null };
 
     if (!this.wanted || code === 1000) {
       this.move('closed');

@@ -166,7 +166,13 @@ export async function startIdentityServer(): Promise<IdentityServer> {
     },
     answerToken: (answer) => answers.push(answer),
     accessToken: (overrides = {}) => provider.accessToken({ issuer, ...overrides }),
-    stop: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    stop: () =>
+      new Promise<void>((resolve) => {
+        server.close(() => resolve());
+        // A kept-alive socket would go on answering after `close`, and a suite that stops the
+        // provider to see it unreachable (plan 18, S-97) would see it still there.
+        server.closeAllConnections();
+      }),
   };
 }
 

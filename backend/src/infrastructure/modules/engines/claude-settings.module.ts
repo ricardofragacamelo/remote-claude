@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { ClaudeController } from '@adapter/inbound/http/engines/claude/claude.controller';
+import { ClaudeDiagnosticsController } from '@adapter/inbound/http/engines/claude/claude-diagnostics.controller';
 import { SkillsController } from '@adapter/inbound/http/engines/claude/skills.controller';
 import { MarketplacesController } from '@adapter/inbound/http/engines/claude/marketplaces.controller';
 import { PluginsController } from '@adapter/inbound/http/engines/claude/plugins.controller';
@@ -25,6 +26,8 @@ import { EphemeralClaude } from '@adapter/outbound/engines/claude/ephemeral-clau
 import { FOLDER_ACCESS } from '@application/agent-settings';
 import type { FolderAccess } from '@application/agent-settings';
 import { RecordAuditEventUseCase } from '@application/audit';
+import { OPERATOR_POLICY } from '@application/diagnostics';
+import type { OperatorPolicy } from '@application/diagnostics';
 import {
   AddLocalPluginUseCase,
   AddMarketplacePluginUseCase,
@@ -44,6 +47,7 @@ import {
   PLUGIN_MANIFEST_READER,
   PLUGIN_REPOSITORY,
   PreviewLocalPluginUseCase,
+  ProbeEngineUseCase,
   PROJECT_CONFIG_SOURCE,
   PROJECT_SKILL_FILES,
   RATE_LIMIT_STORE,
@@ -125,7 +129,13 @@ const SKILL_DEPENDENCIES = Symbol('SkillDependencies');
     SessionRegistryModule,
     WorkspaceModule,
   ],
-  controllers: [MarketplacesController, ClaudeController, PluginsController, SkillsController],
+  controllers: [
+    MarketplacesController,
+    ClaudeController,
+    ClaudeDiagnosticsController,
+    PluginsController,
+    SkillsController,
+  ],
   providers: [
     { provide: MODEL_CHECK, useClass: AgentSdkModelCheck },
     {
@@ -135,6 +145,30 @@ const SKILL_DEPENDENCIES = Symbol('SkillDependencies');
         ...settings.modelCheck,
         timeoutMs: MODEL_CHECK_TIMEOUT_MS,
       }),
+    },
+    {
+      // The active probe of plan 18 (B-26, D-14): the test of the connection, for the operator, one
+      // at a time and in the trail. A probe that never reached an answer is logged here, at `warn`.
+      provide: ProbeEngineUseCase,
+      inject: [OPERATOR_POLICY, MODEL_CHECK, RecordAuditEventUseCase, CLOCK, LOGGER],
+      useFactory: (
+        operators: OperatorPolicy,
+        check: ModelCheck,
+        trail: RecordAuditEventUseCase,
+        clock: Clock,
+        logger: Logger,
+      ) =>
+        new ProbeEngineUseCase(CLAUDE_ENGINE, operators, check, trail, clock, (error) => {
+          logger.warn(
+            {
+              op: 'engine.diagnosticsProbe',
+              layer: 'application',
+              engine: CLAUDE_ENGINE,
+              err: error,
+            },
+            'the active probe of the engine did not reach an answer',
+          );
+        }),
     },
     {
       provide: ModelChecks,

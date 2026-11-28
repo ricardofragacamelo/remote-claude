@@ -1,6 +1,9 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 
+import { ConfigurationError } from '@remote-claude/config';
+
+import type { AllowlistInspection, AllowlistInspector } from '@application/diagnostics';
 import type { MarketplaceAllowlistSource } from '@application/workspace';
 import type { WorkspaceAllowlistSource } from '@application/workspace';
 import { WorkspaceAllowlist } from '@domain/workspace';
@@ -53,7 +56,7 @@ export interface AllowlistChange {
  * as a malformed root, and for the same reason.
  */
 export class ReloadableWorkspaceAllowlist
-  implements WorkspaceAllowlistSource, MarketplaceAllowlistSource
+  implements WorkspaceAllowlistSource, MarketplaceAllowlistSource, AllowlistInspector
 {
   private workspaces: readonly Workspace[];
   private allowlist: WorkspaceAllowlist;
@@ -157,6 +160,32 @@ export class ReloadableWorkspaceAllowlist
       terminalUsersAdded: [...next.terminalUsers].filter((user) => !terminalBefore.has(user)),
       terminalUsersRemoved: [...terminalBefore].filter((user) => !next.terminalUsers.has(user)),
     };
+  }
+
+  /**
+   * The file read again **now**, without replacing anything — whether the next reload would take it
+   * — and each root the backend runs with, asked of the disk (plan 18, B-25). A root that vanished
+   * is not the file being invalid: the file is validated with every root taken as present, and the
+   * roots are asked one by one.
+   */
+  inspect(): Promise<AllowlistInspection> {
+    let problems: readonly string[] = [];
+    try {
+      loadWorkspaceAllowlist(this.file, { ...this.fs, realDirectory: (path) => path }, this.parse);
+    } catch (error) {
+      // Not swallowed: the problems are the answer, and the operator reads them in the report.
+      problems = error instanceof ConfigurationError ? error.problems : [String(error)];
+    }
+
+    const roots = this.workspaces.map((workspace) => ({
+      path: workspace.root.value,
+      users: workspace.authorisedUsers,
+      present: this.fs.realDirectory(workspace.root.value) !== null,
+    }));
+
+    return Promise.resolve(
+      problems.length === 0 ? { readable: true, roots } : { readable: false, roots, problems },
+    );
   }
 
   private read(): LoadedAllowlist {

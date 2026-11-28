@@ -50,6 +50,7 @@ const complete: RawEnvironment = {
   RC_LOG_BUFFER_BYTES: '',
   RC_LOG_FOLLOW_MAX_PER_CONNECTION: '',
   RC_LOG_FOLLOW_MAX: '',
+  RC_LOG_LEVEL_ELEVATED_WARN_MINUTES: '',
   RC_TERMINAL_MAX_PER_USER: '5',
   RC_TERMINAL_MAX_CONCURRENT: '20',
   RC_TERMINAL_SCROLLBACK_LINES: '1000',
@@ -276,6 +277,7 @@ describe('loadConfig', () => {
         operators: [],
         bufferBytes: 32 * 1024 * 1024,
         follow: { maxPerConnection: 2, max: 8 },
+        levelElevatedWarnMinutes: 60,
       },
       terminal: {
         stepUpWindowMs: 300_000,
@@ -788,6 +790,23 @@ describe('loadConfig', () => {
       [{ RC_LOG_FOLLOW_MAX_PER_CONNECTION: '5', RC_LOG_FOLLOW_MAX: '4' }],
     ])('refuses %j — one connection never above the server', (change) => {
       expect(() => loadConfig(withChange(change))).toThrow(ConfigurationError);
+    });
+
+    it.each([
+      ['15', 15],
+      ['', 60],
+      [undefined, 60],
+    ])('reads the warning of a raised level %j as %i minutes — S-133', (value, minutes) => {
+      expect(
+        loadConfig(withChange({ RC_LOG_LEVEL_ELEVATED_WARN_MINUTES: value })).diagnostics
+          .levelElevatedWarnMinutes,
+      ).toBe(minutes);
+    });
+
+    it.each(['0', '10081', '1.5'])('refuses %s minutes before a raised level warns', (value) => {
+      expect(() => loadConfig(withChange({ RC_LOG_LEVEL_ELEVATED_WARN_MINUTES: value }))).toThrow(
+        ConfigurationError,
+      );
     });
   });
 

@@ -57,7 +57,13 @@ web/
 │   │   │                           facetas, seguir ao vivo, rastreio, nível do backend, exportar, os
 │   │   │                           comandos), `lib/` (a vista num reducer, filtro, cadeia do trace, ajuda),
 │   │   │                           `components/` (lista virtualizada, filtros, gaveta do rastreio, níveis,
-│   │   │                           os indicadores da status bar e a marca da navegação)
+│   │   │                           os indicadores da status bar e a marca da navegação); e a saúde
+│   │   │                           ([plano 18 · F3](../../plans/18-logs-and-diagnostics/F3-health-screen.md)):
+│   │   │                           o relatório e a execução, a atualização só com a tela visível, o
+│   │   │                           resumo e os itens por categoria (uma por motor), "Este navegador", o
+│   │   │                           relatório de diagnóstico redigido, a ajuda por item, e o registro
+│   │   │                           `engineHealthExtensions` pelo qual a extensão de um motor traz a ação
+│   │   │                           e os títulos dos checks só dela
 │   │   ├── settings/               Configurações do app e o registro de seções (Aparência, e
 │   │   │                           Workspaces com o conteúdo do barril de `workspace`)
 │   │   ├── about/                  Sobre: versões da instalação, documentação, licença
@@ -227,7 +233,9 @@ web/src/
 │                        é a de um motor por vez, montada pela rota /settings/agents/$engine
 ├── engines/
 │   └── claude/          ex-features/claude-settings/: conta, instalação, teste de modelo, output
-│                        style, e a ajuda própria do Claude
+│                        style, e a ajuda própria do Claude; `diagnostics/` — a sonda ativa da
+│                        tela de saúde e a ajuda dela, registradas em `engineHealthExtensions`
+│                        do núcleo (plano 18, B-26)
 └── app/engines/index.ts       a composição: o único arquivo que importa engines/*
 ```
 

@@ -8966,12 +8966,13 @@ class DiagnosticsHealthReportPayloadItemsItem {
   }
 }
 
-/// `GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it. The `x-route` arrives with the controller (plan 18, F3).
+/// `GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it.
 class DiagnosticsHealthReportPayload {
   const DiagnosticsHealthReportPayload({
     required this.status,
     required this.checkedAt,
     required this.cached,
+    this.traceId,
     required this.items,
   });
 
@@ -8980,6 +8981,7 @@ class DiagnosticsHealthReportPayload {
         status: json['status']! as String,
         checkedAt: json['checkedAt']! as String,
         cached: json['cached']! as bool,
+        traceId: json['traceId'] as String?,
         items: (json['items']! as List<Object?>).map((item) => DiagnosticsHealthReportPayloadItemsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
       );
 
@@ -8992,6 +8994,9 @@ class DiagnosticsHealthReportPayload {
   /// The report is the one of a run less than the cache's age ago (D-16), not a new one.
   final bool cached;
 
+  /// The trace of the run that produced this report — what an operator's "see in the logs" opens (plan 18, B-29). Absent when the run had none.
+  final String? traceId;
+
   final List<DiagnosticsHealthReportPayloadItemsItem> items;
 
   /// A JSON map with the absent optional fields left out.
@@ -9002,6 +9007,10 @@ class DiagnosticsHealthReportPayload {
       'cached': cached,
       'items': items.map((item) => item.toJson()).toList(growable: false),
     };
+
+    if (traceId != null) {
+      json['traceId'] = traceId;
+    }
 
     return json;
   }
@@ -14348,7 +14357,7 @@ typedef DevicePayload = Device;
 /// `GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing.
 typedef DiagnosticsLogLevelPayload = LogLevelState;
 
-/// `POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text. The `x-route` arrives with the controller (plan 18, F3).
+/// `POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text.
 typedef DiagnosticsProbeOutcomePayload = ModelCheckOutcome;
 
 /// `POST /engines/claude/diagnostics/model-check`: one turn with a fixed minimal prompt, no tools, one turn, a spending ceiling — the only thing this plan does that spends quota, and only on a click (plan 13, B-12, D-08). The same shape `GET /engines/claude/installation`'s `lastModelCheck` carries, named again rather than declared twice (plan 28, B-48).

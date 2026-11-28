@@ -73,6 +73,7 @@ describe('processEnvironment', () => {
       'RC_LOG_BUFFER_BYTES',
       'RC_LOG_FOLLOW_MAX',
       'RC_LOG_FOLLOW_MAX_PER_CONNECTION',
+      'RC_LOG_LEVEL_ELEVATED_WARN_MINUTES',
       'RC_MCP_SECRET_KEY_FILE',
       'RC_MODEL_CHECK_MAX_BUDGET_USD',
       'RC_OPERATOR_SUBS',

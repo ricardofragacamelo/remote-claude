@@ -38,6 +38,11 @@ export class TerminalRegistry {
     return this.runningCountFor(userId) + (this.reservedByUser.get(userId.value) ?? 0);
   }
 
+  /** The installation's ceiling — what the health of plan 18 reads the count against. */
+  get ceiling(): number {
+    return this.limits.maxConcurrent;
+  }
+
   /** How many terminals count against the installation's ceiling right now, everyone included. */
   get countTotal(): number {
     return this.runningCount() + this.reservedTotal;

@@ -46,3 +46,10 @@ export const traceIdSchema = z.string().min(1).max(128);
 export const logLevelBodySchema = z.strictObject({ level: z.enum(LOG_LEVELS) });
 
 export type LogLevelBody = z.infer<typeof logLevelBodySchema>;
+
+/** What `POST /diagnostics/health/run` may be asked: every check, or the ones named (S-88). */
+export const healthRunBodySchema = z
+  .object({ checks: z.array(z.string().min(1).max(128)).max(100).optional() })
+  .strict();
+
+export type HealthRunBody = z.infer<typeof healthRunBodySchema>;

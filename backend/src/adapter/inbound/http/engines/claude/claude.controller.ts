@@ -172,7 +172,7 @@ function toRateLimitWindowDto(window: RateLimitWindow): RateLimitsViewPayload['w
  * money travels as a decimal string, the same convention this contract already uses for
  * `turn.completed`'s `costUsd` (a float would round where nobody looked). Six places, like there.
  */
-function toModelCheckDto(outcome: ModelCheckOutcome): ModelCheckOutcomePayload {
+export function toModelCheckDto(outcome: ModelCheckOutcome): ModelCheckOutcomePayload {
   return {
     result: outcome.result,
     model: outcome.model,

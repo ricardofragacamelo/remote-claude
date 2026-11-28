@@ -16,6 +16,10 @@ function aRegistry(limits = { maxPerUser: 5, maxConcurrent: 20 }): TerminalRegis
 }
 
 describe('TerminalRegistry — plan 12, F1 · B-09', () => {
+  it('says the installation’s ceiling, for the health of plan 18 (B-27)', () => {
+    expect(aRegistry({ maxPerUser: 2, maxConcurrent: 7 }).ceiling).toBe(7);
+  });
+
   it('starts with nothing reserved or live', () => {
     const registry = aRegistry();
 

@@ -61,6 +61,21 @@ export class OidcDiscovery {
     return this.reading;
   }
 
+  /**
+   * Whether the provider answers **now** — the health of the installation's question (plan 18,
+   * S-97), which the cached document cannot answer: it outlives the provider by an hour on purpose.
+   * A fresh document replaces the cached one; a failure leaves it alone, and never throws.
+   */
+  async reachable(): Promise<boolean> {
+    try {
+      const document = await this.fetchDocument();
+      this.cached = { document, fetchedAt: this.clock.now().getTime() };
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private async revalidate(now: number): Promise<DiscoveryDocument> {
     try {
       const document = await this.fetchDocument();

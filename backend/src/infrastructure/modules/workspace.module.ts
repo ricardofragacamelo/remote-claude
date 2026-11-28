@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+
+import { ALLOWLIST_INSPECTOR } from '@application/diagnostics';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import {
@@ -73,6 +75,9 @@ const RELOADABLE_ALLOWLIST = Symbol('ReloadableWorkspaceAllowlist');
     // Same reasoning again: the `terminal:` section of the very same file (plan 12, D-08), read
     // live, so a reload that removes a user reaches the very next `terminal.open` of theirs.
     { provide: TERMINAL_ALLOWLIST_SOURCE, useExisting: RELOADABLE_ALLOWLIST },
+    // And again for the health of the installation (plan 18, B-25): the file read now, the roots on
+    // the disk — of the list the backend actually runs with.
+    { provide: ALLOWLIST_INSPECTOR, useExisting: RELOADABLE_ALLOWLIST },
     {
       // The reload is announced on the internal bus, and `workspace` never learns who listens —
       // the watched folders of `files` do (plan 07, S-143).
@@ -179,6 +184,7 @@ const RELOADABLE_ALLOWLIST = Symbol('ReloadableWorkspaceAllowlist');
     WORKSPACE_ALLOWLIST_SOURCE,
     MARKETPLACE_ALLOWLIST_SOURCE,
     TERMINAL_ALLOWLIST_SOURCE,
+    ALLOWLIST_INSPECTOR,
   ],
 })
 export class WorkspaceModule {}

@@ -269,3 +269,54 @@ describe('ReloadableWorkspaceAllowlist — the terminal interruptor (plan 12, D-
     expect(allowlist.anyTerminalUsers()).toBe(false);
   });
 });
+
+describe('ReloadableWorkspaceAllowlist.inspect — plan 18, B-25', () => {
+  it('reads the file again and checks each root on the disk, replacing nothing', async () => {
+    const file = mutableFs(two);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+    const present = new Set(['/srv/projects']);
+    file.fs.realDirectory = (path) => (present.has(path) ? path : null);
+
+    expect(await allowlist.inspect()).toEqual({
+      readable: true,
+      roots: [
+        { path: '/srv/projects', users: ['auth|owner'], present: true },
+        { path: '/srv/other', users: ['auth|owner'], present: false },
+      ],
+    });
+  });
+
+  it('says the file does not read any more, with the problems, and keeps running on the old list — S-93', async () => {
+    const file = mutableFs(one);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+
+    file.set('roots: []');
+    const inspection = await allowlist.inspect();
+
+    expect(inspection.readable).toBe(false);
+    expect(inspection).toMatchObject({ problems: [expect.any(String)] });
+    expect(allowlist.current().for(owner)).toHaveLength(1);
+  });
+
+  it('says why when the file is not even YAML', async () => {
+    const file = mutableFs(one);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+
+    file.set('roots: [unclosed');
+    expect(await allowlist.inspect()).toMatchObject({
+      readable: false,
+      problems: [expect.stringContaining('not a valid YAML document')],
+    });
+  });
+
+  it('says what a root the loader cannot even take as a path broke', async () => {
+    const file = mutableFs(one);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+
+    file.set('roots:\n  - { path: "/srv/\\0x", label: Bad, users: [auth|owner] }\n');
+    expect(await allowlist.inspect()).toMatchObject({
+      readable: false,
+      problems: [expect.any(String)],
+    });
+  });
+});

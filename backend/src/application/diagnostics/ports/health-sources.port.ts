@@ -1,0 +1,90 @@
+/**
+ * What the checks of the core read from the modules that own it (plan 18, B-25), each through a
+ * port of its own declared here — the consumer's ports, as backend/03 asks: no check imports the
+ * inside of another module.
+ */
+
+/** The migrations the code knows, and the ones the database recorded. */
+export interface MigrationLedger {
+  read(): Promise<{ readonly known: readonly string[]; readonly applied: readonly string[] }>;
+}
+
+/** One root of the allowlist, and whether it still is a directory on the disk. */
+export interface InspectedRoot {
+  readonly path: string;
+  /** The subjects the file declares it for. */
+  readonly users: readonly string[];
+  readonly present: boolean;
+}
+
+/** The allowlist file read again now, and the roots the backend runs with. */
+export type AllowlistInspection =
+  | { readonly readable: true; readonly roots: readonly InspectedRoot[] }
+  | {
+      readonly readable: false;
+      readonly roots: readonly InspectedRoot[];
+      /** What the file got wrong, as the loader says it — the operator's to read. */
+      readonly problems: readonly string[];
+    };
+
+export interface AllowlistInspector {
+  inspect(): Promise<AllowlistInspection>;
+}
+export const ALLOWLIST_INSPECTOR = Symbol('AllowlistInspector');
+
+/** The sessions held, and the ceiling derived from the RAM (plan 05, D-01). */
+export interface SessionCensus {
+  readonly capacity: number;
+  /** How many count against the ceiling now, the ones starting included. */
+  size(): number;
+  /** The subject of each session listed, one per session. */
+  owners(): readonly string[];
+  /** The RSS one session is assumed to take, in bytes. */
+  readonly perSessionBytes: number;
+}
+export const SESSION_CENSUS = Symbol('SessionCensus');
+
+/** The sockets open to the gateway. */
+export interface GatewayCensus {
+  census(): {
+    readonly connections: number;
+    readonly authenticated: number;
+    readonly attachedSessions: number;
+  };
+}
+export const GATEWAY_CENSUS = Symbol('GatewayCensus');
+
+/** Whether the identity provider answers now — never its name. */
+export interface IdentityProbe {
+  probe(): Promise<{
+    readonly reachable: boolean;
+    readonly issuer: string;
+    /** How long ago the signing keys were read, in ms — `null` before the first token. */
+    readonly keysAgeMs: number | null;
+  }>;
+}
+export const IDENTITY_PROBE = Symbol('IdentityProbe');
+
+/** Whether the push credential is there and reads (plan 17, D-05). */
+export interface PushConfiguration {
+  isConfigured(): Promise<boolean>;
+}
+
+/** How much room is left on the disk of a directory. */
+export interface DiskSpace {
+  of(directory: string): Promise<{ readonly freeBytes: number; readonly totalBytes: number }>;
+}
+
+/** The retention job of the audit trail, as the last run left it. */
+export interface AuditPurgeStatus {
+  status(): {
+    readonly enabled: boolean;
+    readonly last: { readonly at: Date; readonly failed: boolean } | null;
+  };
+}
+export const AUDIT_PURGE_STATUS = Symbol('AuditPurgeStatus');
+
+/** The lines the tee of the logger could not hand to the buffer (S-24). */
+export interface LogTeeFailures {
+  readonly failures: number;
+}

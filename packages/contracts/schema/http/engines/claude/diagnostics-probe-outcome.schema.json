@@ -2,8 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/engines/claude/diagnostics-probe-outcome.json",
   "title": "DiagnosticsProbeOutcome",
-  "description": "`POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text. The `x-route` arrives with the controller (plan 18, F3).",
+  "description": "`POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text.",
   "x-kind": "http",
   "x-type": "engines.claude.diagnosticsProbe",
+  "x-route": [{ "method": "POST", "path": "/engines/claude/diagnostics/probe" }],
   "$ref": "../definitions/model-check-outcome.schema.json"
 }

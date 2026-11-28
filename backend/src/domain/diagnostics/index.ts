@@ -15,6 +15,26 @@ export {
   LogTrailUnavailableError,
 } from './errors/log-trail-unavailable.error';
 export { HealthRunRateLimitedError } from './errors/health-run-rate-limited.error';
+export { HealthCheckUnknownError } from './errors/health-check-unknown.error';
+export {
+  aggregateHealth,
+  HEALTH_CATEGORIES,
+  HEALTH_STATUSES,
+  isProblem,
+  viewOfOutcome,
+} from './value-objects/health-result.value-object';
+export type {
+  HealthAddendum,
+  HealthCategory,
+  HealthDetails,
+  HealthItemView,
+  HealthOutcome,
+  HealthParam,
+  HealthParams,
+  HealthStatus,
+  HealthVerdict,
+  HealthViewer,
+} from './value-objects/health-result.value-object';
 export {
   ENGINE_HEALTH_REASONS,
   HEALTH_REASONS,

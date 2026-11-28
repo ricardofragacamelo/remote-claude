@@ -16,5 +16,7 @@ import { DrizzleDatabaseProbe } from '@adapter/outbound/persistence/health/drizz
       useFactory: (probe: DatabaseProbe) => new CheckHealthUseCase(probe),
     },
   ],
+  // The same `SELECT 1`, for the `database` item of the detailed health (plan 18, B-25).
+  exports: [DATABASE_PROBE],
 })
 export class HealthModule {}

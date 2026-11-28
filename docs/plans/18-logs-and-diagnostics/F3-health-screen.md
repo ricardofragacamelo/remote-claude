@@ -22,7 +22,7 @@ separa as causas **antes** de alguém ir ao terminal, e diz em palavras o que fa
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-24 — O registro e o executor de checks 🔲
+### B-24 — O registro e o executor de checks ✅
 
 `application/diagnostics/run-health-checks.use-case`, conforme a
 [D-16](decisions.md#d-16--cache-e-frequência):
@@ -35,7 +35,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   mesma (S-87, S-89);
 - os `details` passam pelo filtro de papel da [D-09](decisions.md#d-09--quem-vê-o-quê-na-saúde).
 
-### B-25 — Os checks do núcleo 🔲
+### B-25 — Os checks do núcleo ✅
 
 Um adapter por check em `adapter/outbound/health/`, cada um com o seu motivo e a sua explicação.
 Não é o `doctor` ([D-13](decisions.md#d-13--rodar-o-doctor-no-servidor)): é o que a instalação
@@ -59,7 +59,7 @@ Cada check é lido pela porta do módulo dono — nenhum importa o interior de o
 ([backend/03](../../architecture/backend/03-modules.md#fronteiras--quem-pode-falar-com-quem)).
 Integração com testcontainers para banco e migrations; unit com fakes para o resto.
 
-### B-26 — Os checks dos motores, e os do Claude com a sonda ativa 🔲
+### B-26 — Os checks dos motores, e os do Claude com a sonda ativa ✅
 
 Conforme a [D-14](decisions.md#d-14--a-sonda-do-claude-o-que-ela-faz-e-quem-a-dispara), a
 [D-15](decisions.md#d-15--a-fronteira-com-os-planos-07-12-e-13) — cujo registro de checks é o ponto
@@ -83,7 +83,7 @@ de extensão que o [plano 28](../28-agent-neutral-core/README.md) pede — e a
   o check de login usa o dele pelo registro, no lugar do mínimo, e a tela de configuração do Claude
   ganha o link para a saúde (S-135).
 
-### B-27 — Recursos abertos dos outros planos 🔲
+### B-27 — Recursos abertos dos outros planos ✅
 
 Porta `ResourceGauge` (`id`, `count`, `limit`, `messageKey`) com múltiplos provedores. Os planos
 [07](../07-explorer-and-editor/README.md) e [12](../12-integrated-terminal/README.md) estão
@@ -92,7 +92,7 @@ os watchers de pasta abertos (07) e os terminais abertos (12), cada um com conta
 porta do módulo dono — nunca pelo interior dele. Recurso cujo módulo não está ligado na instalação
 (o terminal é desligado por padrão) não aparece (S-105).
 
-### B-28 — As rotas da saúde, e o `GET /health` intacto 🔲
+### B-28 — As rotas da saúde, e o `GET /health` intacto ✅
 
 Controller com as rotas da B-05: `GET /diagnostics/health` (`200` com o relatório, inclusive com
 itens em `fail`; `401` sem credencial — S-107) e `POST …/run` (`429` com ritmo — S-88); a extensão do
@@ -102,7 +102,7 @@ na resposta (S-108).
 O `GET /health` público continua exatamente como está — `{ status, database }`, `503` com
 `Retry-After` —, e um teste garante que nada do relatório detalhado passe a sair por ele (S-106).
 
-### B-29 — A tela de saúde 🔲
+### B-29 — A tela de saúde ✅
 
 `/diagnostics/health`, na moldura do plano 06:
 
@@ -123,14 +123,14 @@ O `GET /health` público continua exatamente como está — `{ status, database 
   a tela não a importa;
 - atualização automática a cada 60 s só com a tela visível (S-114).
 
-### B-30 — O relatório de diagnóstico 🔲
+### B-30 — O relatório de diagnóstico ✅
 
 "Copiar relatório" (markdown) e "baixar" (JSON): versões, estado de cada item com o motivo, as
 capacidades, e — só no relatório do operador — as últimas linhas `warn+` do backend; tudo pela mesma
 redação da consulta, sem caminho de raiz alheia, e sem linha de log para quem não é operador (S-115). É o que se anexa a um pedido de
 ajuda, no lugar de uma captura de tela.
 
-### B-31 — Usabilidade e ajuda da tela de saúde 🔲
+### B-31 — Usabilidade e ajuda da tela de saúde ✅
 
 - **ajuda** na gaveta da moldura, em `en` e `pt-BR`: o que é a tela; **cada item** — o que mede, por
   que importa, o que cada estado significa e o que fazer quando falha —; a diferença entre esta tela

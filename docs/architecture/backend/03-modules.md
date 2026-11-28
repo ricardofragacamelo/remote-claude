@@ -1336,7 +1336,7 @@ verifica o ambiente de desenvolvimento ([D-13](../../plans/18-logs-and-diagnosti
 
 | Rota | Resposta | Recusas |
 |---|---|---|
-| `GET /diagnostics/health` | `200` `{ status, checkedAt, cached, items[{ id, category, engine?, status, reason?, messageKey, params, fixKey?, durationMs, details? }] }` (`DiagnosticsHealthReport`) — **`200` quando a leitura deu certo, mesmo com itens em `fail`**: o relatório é o recurso, e a falha é o conteúdo ([04-errors](../shared/04-errors-and-http.md#sucesso)); nunca `503`. Cache de 30 s (`cached: true`) | `401` |
+| `GET /diagnostics/health` | `200` `{ status, checkedAt, cached, traceId?, items[{ id, category, engine?, status, reason?, messageKey, params, fixKey?, durationMs, details? }] }` (`DiagnosticsHealthReport`; `traceId` é o da execução que produziu o relatório — o "ver nos logs" do operador) — **`200` quando a leitura deu certo, mesmo com itens em `fail`**: o relatório é o recurso, e a falha é o conteúdo ([04-errors](../shared/04-errors-and-http.md#sucesso)); nunca `503`. Cache de 30 s (`cached: true`) | `401` |
 | `POST /diagnostics/health/run` `{ checks?: string[] }` | `200` com o relatório recém-executado — de todos, ou só dos `id` pedidos; execução única: dois pedidos juntos esperam a mesma | `400` (id desconhecido), `401`, `429` `RATE_LIMITED` (`scope: 'health'`, seis por minuto por usuário, com `Retry-After` — [D-16](../../plans/18-logs-and-diagnostics/decisions.md#d-16--cache-e-frequência)) |
 
 - **Status de um item:** `ok`·`warn`·`fail`·`timeout`·`skipped`·`unknown`; o do relatório é o pior —
@@ -1351,10 +1351,25 @@ verifica o ambiente de desenvolvimento ([D-13](../../plans/18-logs-and-diagnosti
   é `timeout` com `HEALTH_CHECK_TIMEOUT`, o que lança é `fail` com `HEALTH_CHECK_CRASHED` e vai para o
   log — o relatório sai sempre.
 - **As portas do registro**, com múltiplos provedores ([D-15](../../plans/18-logs-and-diagnostics/decisions.md#d-15--a-fronteira-com-os-planos-07-12-e-13)):
-  `HealthCheck` (`id`, `category`, `timeoutMs`, `run()` → `{ status, reason?, params, details? }`) e
-  `ResourceGauge` (`id`, `count`, `limit`, `messageKey`). O núcleo, os planos 07 (watchers), 12
-  (terminais) e 13 (login do Claude) e as **extensões de motor** registram os seus; recurso cujo módulo
-  não está ligado na instalação não aparece.
+  `HealthCheck` (`id`, `category`, `timeoutMs`, `engine?`, `available?()`, `run()` → `{ status, reason?,
+  messageKey?, fixKey?, params, details?, operator?, owned? }`) e `ResourceGauge` (`id`, `messageKey`,
+  `atLimit?`, `available()`, `count()`, `limit()`). O que revela a máquina vai em `operator` (só o
+  operador) e o que é de cada um em `owned` (por `sub`) — o filtro de papel é um só, no domínio
+  (`viewOfOutcome`). O núcleo, os planos 07 (watchers), 12 (terminais) e 13 (login do Claude) e as
+  **extensões de motor** (`EngineHealthExtension`: as `fixKey` dos motivos neutros, o login quando o
+  `describe()` não sabe, e os checks próprios) registram os seus — pela composição, nunca por import;
+  recurso cujo módulo não está ligado na instalação não aparece.
+- **As fontes**, portas do consumidor em `application/diagnostics/ports/health-sources.port.ts`:
+  `MigrationLedger` (`_migrations` contra os arquivos), `AllowlistInspector` (o arquivo relido agora e
+  cada raiz no disco — implementado pelo próprio `ReloadableWorkspaceAllowlist`), `SessionCensus`,
+  `GatewayCensus` (o `ConnectionRegistry`), `IdentityProbe` (a discovery do emissor primário pedida de
+  novo, não a cópia de uma hora), `DiskSpace`, `AuditPurgeStatus` (o job da purga) e `LogTeeFailures`.
+  O `push` lê a `PushReadiness` do `auth`; o `database`, o `DatabaseProbe` do `health`.
+- **Limiares** ([18 · D-39](../../plans/18-logs-and-diagnostics/decisions.md#d-39-a-d-52--decididas-na-execução-da-f3)):
+  `process` em `warn` acima de 200 ms de atraso do event loop (p99 desde a última leitura) ou de 90 % do
+  heap; `disk` em `warn` abaixo de 2 GiB livres e `fail` abaixo de 512 MiB; `logBuffer` com
+  `HEALTH_LOG_BUFFER_EVICTING` quando descarta guardando menos de 15 min, e `warn` próprio quando o tee
+  falhou (S-24); `logLevel` em `warn` depois de `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES`.
 
 **O catálogo de checks:**
 
@@ -1370,10 +1385,11 @@ verifica o ambiente de desenvolvimento ([D-13](../../plans/18-logs-and-diagnosti
 | `push` | `mobile` | credencial do provedor configurada; desfecho da última entrega | `HEALTH_PUSH_UNCONFIGURED` | 3 s |
 | `logBuffer` | `server` | bytes usados, janela guardada, linhas perdidas, falhas do tee | `HEALTH_LOG_BUFFER_EVICTING` | 3 s |
 | `logLevel` | `server` | o nível atual contra o `LOG_LEVEL`, desde quando e quem elevou | `HEALTH_LOG_LEVEL_ELEVATED` (`warn` depois de `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES`) | 3 s |
-| `disk` | `resources` | espaço livre no diretório do store de checkpoint | `HEALTH_DISK_LOW` | 3 s |
+| `disk` | `resources` | espaço livre no diretório do store de checkpoint | `HEALTH_DISK_LOW` (`warn` abaixo do mínimo, `fail` abaixo do crítico) | 3 s |
 | `audit` | `server` | a última purga de retenção, e se falhou | — (`warn` quando falhou) | 3 s |
 | `engine:<id>` | `engine` | um por motor habilitado, do `describe()` da porta de motor (o mesmo estado do `GET /engines`): instalado e executável, versão, autenticado; `engine: { id, displayName }` e `params.engine` | `HEALTH_AGENT_NOT_INSTALLED`, `HEALTH_AGENT_NOT_AUTHENTICATED` (a `fixKey` é da extensão) | 10 s |
-| `watchers`, `terminals` | `resources` | pastas assistidas (plano 07) e terminais abertos (plano 12), pela `ResourceGauge` do módulo dono, com contagem e teto | — (`warn` no teto) | 3 s |
+| `watchers`, `terminals` | `resources` | pastas assistidas (plano 07) e terminais abertos (plano 12), pela `ResourceGauge` do módulo dono, com contagem e teto — o de watchers não tem teto da instalação (o dele é por conexão); `terminals` some com o terminal desligado | — (`warn` no teto) | 3 s |
+| `<motor>.<check>` | `engine` | os checks próprios de uma extensão de motor, no grupo do motor (o do Claude: `claude.installation`, abaixo) | — | 10 s |
 
 Todos os motivos levam ainda `HEALTH_CHECK_TIMEOUT` e `HEALTH_CHECK_CRASHED`, do executor. A
 categoria de um item de motor é o **próprio motor**: a tela agrupa um por motor de `GET /engines`, pelo
@@ -1458,13 +1474,22 @@ skills e o `.mcp.json` de projeto chegam com o [plano 13 · F2…F4](../../plans
   a extensão registra no registro do `diagnostics` um `HealthCheck` com o que só o Claude tem nos
   `details` — versão do SDK, caminho do CLI, `CLAUDE_CONFIG_DIR` resolvido (o vazio é ausente) —, com
   cache por versão do CLI, e o "o que fazer" dos motivos neutros do núcleo (`engines.claude.health.fixInstall`,
-  `engines.claude.health.fixLogin`). O check de login é o do plano 13, pelo registro.
+  `engines.claude.health.fixLogin`). O check de login é o do plano 13, pelo registro: a última resposta
+  da instalação (`ClaudeInstallationCatalog.latest()`, a mesma do `login` de `GET /engines/claude/installation`),
+  nunca uma sonda própria — sem resposta ainda, o item do motor fica `ok` com o login desconhecido
+  ([18 · D-41](../../plans/18-logs-and-diagnostics/decisions.md#d-39-a-d-52--decididas-na-execução-da-f3)).
+  O item é `claude.installation` (`engines.claude.health.installation`): SDK, CLI do SDK, `claude` do
+  `PATH` e se difere, e — só para o operador — o diretório do SDK e o `CLAUDE_CONFIG_DIR`.
 - **A sonda ativa** ([18 · D-14](../../plans/18-logs-and-diagnostics/decisions.md#d-14--a-sonda-do-claude-o-que-ela-faz-e-quem-a-dispara)):
   um prompt mínimo de verdade, `query()` com `settingSources: ['project']` e o hook `PreToolUse` como
-  toda outra, sem tool permitida; só operador, por clique, **uma por vez** (`409` `CONFLICT`,
-  `engines.claude.diagnostics.probeInProgress`), com ritmo (`429`, `scope: 'claudeProbe'`), e
+  toda outra, sem tool permitida (é o teste de conexão do plano 13, o `ModelCheck`); só operador, por
+  clique, **uma por vez** na instalação (`409` `CONFLICT`, `engines.claude.diagnostics.probeInProgress`),
+  com ritmo — três a cada dez minutos na instalação (`429`, `scope: 'claudeProbe'`) —, e
   gravada na trilha como `engine.diagnosticsProbed` — o motor no payload, resultado e duração, nunca o
-  texto.
+  texto. A trilha é escrita **depois** da resposta, porque guarda o resultado; trilha fora é `503` e a
+  resposta é retida. Uma sonda que não chegou a resposta (sem vaga, CLI que morreu, prazo) é dado:
+  `failed` com `reason` `sessionLimit`·`unavailable`·`timeout`
+  ([18 · D-40](../../plans/18-logs-and-diagnostics/decisions.md#d-39-a-d-52--decididas-na-execução-da-f3)).
 - **Erros:** `PLUGIN_NOT_FOUND`, `PLUGIN_PATH_INVALID`, `PLUGIN_MARKETPLACE_NOT_ALLOWED`,
   `PLUGIN_SOURCE_UNAVAILABLE`, e os reusados `WORKSPACE_*`, `SESSION_LIMIT_REACHED`,
   `AGENT_UNAVAILABLE`, `AGENT_TIMEOUT`, `SERVICE_UNAVAILABLE`, `CONFLICT` e `RATE_LIMITED` (a sonda) e

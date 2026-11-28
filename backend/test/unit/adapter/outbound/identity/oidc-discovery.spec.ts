@@ -121,3 +121,22 @@ describe('OidcDiscovery', () => {
     );
   });
 });
+
+describe('OidcDiscovery.reachable — plan 18, S-97', () => {
+  it('asks the provider afresh, past the cached document, and never throws', async () => {
+    const provider = await FakeIdentityProvider.create();
+    const clock = new FixedClock(new Date('2026-09-13T12:00:00.000Z'));
+    const http = new StubFetch();
+    http
+      .on(WELL_KNOWN, { body: provider.discoveryDocument() })
+      .on(WELL_KNOWN, { body: provider.discoveryDocument() })
+      .on(WELL_KNOWN, { status: 503, body: {} });
+    const discovery = new OidcDiscovery(ISSUER, clock, http.fetch);
+
+    await discovery.document();
+    expect(await discovery.reachable()).toBe(true);
+    expect(http.countOf(WELL_KNOWN)).toBe(2);
+    expect(await discovery.reachable()).toBe(false);
+    await expect(discovery.document()).resolves.toMatchObject({ issuer: ISSUER });
+  });
+});

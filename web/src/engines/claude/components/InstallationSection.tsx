@@ -1,3 +1,5 @@
+import { HeartPulse } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -32,7 +34,8 @@ const LOGIN: Readonly<Record<ClaudeInstallation['login'], string>> = {
  * "Instalação": the diagnostic that answers "why does Claude not work here?" — the SDK, the binary
  * it spawns and the `claude` on `PATH` (marked when they differ), the configuration directory, the
  * login, and the test of the connection, which says what it spends **before** the click (plan 13,
- * B-11, B-12).
+ * B-11, B-12) — and the way to the health of the whole installation, where the login is one item
+ * among the others (plan 18, S-135).
  */
 export function InstallationSection(): React.JSX.Element {
   const { t } = useTranslation();
@@ -90,6 +93,14 @@ export function InstallationSection(): React.JSX.Element {
           ]}
         />
       )}
+
+      <Link
+        to="/diagnostics/health"
+        className="inline-flex min-h-touch items-center gap-1 self-start text-ui-sm underline underline-offset-4 md:min-h-0"
+      >
+        <HeartPulse className="size-4" aria-hidden />
+        {t('engines.claude.installation.healthLink')}
+      </Link>
 
       <section aria-labelledby="claude-model-check" className="flex flex-col gap-2">
         <h3 id="claude-model-check" className="text-ui font-ui-strong">

@@ -39,7 +39,7 @@ import type {
   PushReadiness,
 } from '@application/auth';
 import { RecordAuditEventUseCase } from '@application/audit';
-import { OPERATOR_POLICY } from '@application/diagnostics';
+import { IDENTITY_PROBE, OPERATOR_POLICY } from '@application/diagnostics';
 import { CLOCK, ID_GENERATOR } from '@application/shared';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { AuthController } from '@adapter/inbound/http/auth/auth.controller';
@@ -49,9 +49,11 @@ import { RegistryDeviceConnections } from '@adapter/outbound/auth/registry-devic
 import { AcceptedIssuers } from '@adapter/outbound/identity/accepted-issuers';
 import { IDENTITY_DISCOVERY, IDENTITY_ISSUERS } from '@adapter/outbound/identity/identity.tokens';
 import { OidcIdentityProvider } from '@adapter/outbound/identity/oidc-identity-provider.adapter';
+import { DiscoveryIdentityProbe } from '@adapter/outbound/identity/identity-health.probe';
 import { OidcTokenVerifier } from '@adapter/outbound/identity/oidc-token-verifier.adapter';
 import { DrizzleDeviceRepository } from '@adapter/outbound/persistence/auth/drizzle-device.repository';
 import { CredentialFilePushReadiness } from '@adapter/outbound/push/file-push-readiness.adapter';
+import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
 import { DeviceExpiryJob } from '../jobs/device-expiry.job';
@@ -224,6 +226,12 @@ import { WebsocketModule } from './websocket.module';
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) => new ConfiguredOperators(config.diagnostics.operators),
     },
+    {
+      provide: IDENTITY_PROBE,
+      inject: [IDENTITY_ISSUERS, LOGGER],
+      useFactory: (issuers: AcceptedIssuers, logger: Logger) =>
+        new DiscoveryIdentityProbe(issuers, logger),
+    },
   ],
   exports: [
     AuthenticateUseCase,
@@ -245,6 +253,8 @@ import { WebsocketModule } from './websocket.module';
     PUSH_READINESS,
     // For `diagnostics`, which asks whether the caller operates the installation (plan 18, B-12).
     OPERATOR_POLICY,
+    // For the health of the installation: whether the identity provider answers now (plan 18, B-25).
+    IDENTITY_PROBE,
   ],
 })
 export class AuthModule {}

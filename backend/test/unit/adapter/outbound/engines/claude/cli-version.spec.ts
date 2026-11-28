@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  agentSdkDirectory,
   bundledCliVersion,
   readAgentSdkVersion,
   readBundledCliVersion,
@@ -111,5 +112,22 @@ describe('readAgentSdkVersion and readPackageVersion', () => {
 
   it('says nothing is installed when no directory up to the root is a package', () => {
     expect(readPackageVersion(() => '/sdk.mjs')).toEqual({ version: null, reason: 'notInstalled' });
+  });
+});
+
+describe('agentSdkDirectory — plan 18, B-26', () => {
+  it('is the root of the package the SDK resolves to', () => {
+    const entry = aPackage({ 'package.json': '{}' });
+
+    expect(agentSdkDirectory(() => entry)).toBe(path.dirname(path.dirname(entry)));
+    expect(agentSdkDirectory()).toMatch(/claude-agent-sdk/);
+  });
+
+  it('is null when the SDK does not resolve', () => {
+    expect(
+      agentSdkDirectory(() => {
+        throw new Error('not installed');
+      }),
+    ).toBeNull();
   });
 });

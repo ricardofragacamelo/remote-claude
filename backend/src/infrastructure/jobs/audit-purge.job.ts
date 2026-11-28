@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import { PurgeAuditTrailUseCase } from '@application/audit';
-import { SCHEDULER } from '@application/shared';
+import type { AuditPurgeStatus } from '@application/diagnostics';
+import { CLOCK, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
+import type { Clock } from '@domain/shared';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { summarisePurge } from '../database/audit-purge';
 import { PeriodicJob } from './periodic-job';
@@ -35,14 +37,23 @@ const CONTEXT = { op: 'audit.purge', layer: 'infrastructure', module: 'audit' } 
  * rows deleted there is no record in the trail, and the log is what says the job is still running.
  */
 @Injectable()
-export class AuditPurgeJob extends PeriodicJob {
+export class AuditPurgeJob extends PeriodicJob implements AuditPurgeStatus {
+  /** The last run of this process's job, as the health of the installation reads it (plan 18). */
+  private last: { readonly at: Date; readonly failed: boolean } | null = null;
+
   constructor(
     @Inject(PurgeAuditTrailUseCase) private readonly purge: PurgeAuditTrailUseCase,
     @Inject(SCHEDULER) scheduler: Scheduler,
     @Inject(LOGGER) private readonly logger: Logger,
     @Inject(AUDIT_PURGE_INTERVAL) private readonly intervalMs: number | null,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {
     super(scheduler);
+  }
+
+  /** {@link AuditPurgeStatus.status} — on or off, and how the last run went. */
+  status(): ReturnType<AuditPurgeStatus['status']> {
+    return { enabled: this.intervalMs !== null, last: this.last };
   }
 
   /** One purge, exposed so a test can run it at the instant it chooses. */
@@ -50,6 +61,7 @@ export class AuditPurgeJob extends PeriodicJob {
     try {
       const report = await this.purge.execute('job');
       const summary = summarisePurge(report);
+      this.last = { at: this.clock.now(), failed: report.status === 'failed' };
 
       if (report.status === 'failed') {
         this.logger.error(
@@ -70,6 +82,7 @@ export class AuditPurgeJob extends PeriodicJob {
           : 'the audit trail was purged to its retention window',
       );
     } catch (error) {
+      this.last = { at: this.clock.now(), failed: true };
       this.logger.error({ ...CONTEXT, err: error }, 'the retention purge failed before it began');
     }
   }

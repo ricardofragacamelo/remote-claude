@@ -2,6 +2,7 @@
 export { CLOCK, ID_GENERATOR } from './tokens';
 export { SCHEDULER } from './scheduler.port';
 export { SingleFlight } from './single-flight';
+export { SlidingWindowPace } from './sliding-window-pace';
 export type { CancelScheduled, Scheduler } from './scheduler.port';
 export { PATH_LOCK } from './path-lock.port';
 export type { PathLock } from './path-lock.port';

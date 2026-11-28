@@ -31,6 +31,7 @@ function aJob(intervalMs: number | null = DAY_MS, purge?: PurgeAuditTrailUseCase
     scheduler,
     logger.logger,
     intervalMs,
+    new FixedClock(now),
   );
 }
 
@@ -158,5 +159,32 @@ describe('AuditPurgeJob', () => {
         },
       ]);
     });
+  });
+});
+
+describe('AuditPurgeJob.status — plan 18, B-25', () => {
+  it('says off when the job is switched off, and nothing ran', () => {
+    expect(aJob(null).status()).toEqual({ enabled: false, last: null });
+  });
+
+  it('remembers when the last run was, and whether it failed', async () => {
+    const job = aJob();
+    expect(job.status()).toEqual({ enabled: true, last: null });
+
+    await job.purgeNow();
+    expect(job.status()).toEqual({ enabled: true, last: { at: now, failed: false } });
+  });
+
+  it('remembers a run that failed before it began as failed', async () => {
+    const broken = new PurgeAuditTrailUseCase(
+      { exclusively: () => Promise.reject(new Error('no database')) },
+      new FixedClock(now),
+      new SequentialIds(),
+      { retentionDays: 90 },
+    );
+    const job = aJob(DAY_MS, broken);
+
+    await job.purgeNow();
+    expect(job.status().last).toEqual({ at: now, failed: true });
   });
 });
