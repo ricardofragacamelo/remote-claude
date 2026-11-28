@@ -892,45 +892,291 @@
   "devices": {
     "list": {
       "title": "Devices",
-      "description": "The phones that may answer a permission request. A device is approved from here, and never from itself.",
       "loading": "Loading devices…",
       "emptyTitle": "No device registered yet",
-      "emptyDescription": "Install the app and sign in on your phone. It will appear here, waiting for you to approve it."
+      "emptyDescription": "To add one: install the app on your phone, sign in with this same account, then compare the code the phone shows with the one here, and approve it.",
+      "filteredTitle": "No device with these filters",
+      "filteredDescription": "None of your devices matches the state and the search chosen above.",
+      "clearFilters": "Clear filters",
+      "noPendingDescription": "No device is waiting. When you sign in on a phone, it shows up here: compare its code with the phone’s and approve it within 7 days."
     },
     "status": {
       "pending": "Waiting for approval",
       "approved": "Approved",
-      "revoked": "Revoked"
+      "revoked": "Revoked",
+      "pendingExpires": "Waiting for approval · expires {{in}}",
+      "pendingLastDay": "Last day to approve · expires {{in}}",
+      "inactive": "Inactive · last seen {{ago}}"
     },
     "row": {
       "platform": "{{platform}} · app {{appVersion}}",
-      "lastSeen": "Last seen {{at}}",
-      "noPush": "No push token: this device is only reachable while the app is open."
+      "hardware": "{{model}} · {{os}}",
+      "connected": "Connected now",
+      "none": "—",
+      "menu": "Actions for {{name}}"
     },
     "action": {
       "approve": "Approve this device",
-      "revoke": "Revoke"
-    },
-    "confirm": {
-      "title": "Revoke this device",
-      "description": "{{name}} will stop answering permission requests immediately, and its open connections will be closed.",
-      "cancel": "Keep it",
-      "confirm": "Revoke it"
+      "revoke": "Revoke",
+      "open": "Open the details",
+      "rename": "Rename",
+      "testPush": "Send a test notification",
+      "refuse": "Refuse"
     },
     "screen": {
       "title": "Devices",
       "purpose": "The phones that may answer {{agent}}'s questions, and the ones waiting for your approval."
     },
     "help": {
-      "what": "A phone with the app signs in and appears here, waiting. Once you approve it, it gets a push when {{agent}} asks for permission, and can answer — allow or refuse — from wherever you are. A phone never approves itself: only a browser where you are already signed in can.",
-      "states": "Waiting for approval: signed in, not allowed to answer yet. Approved: it receives the questions and may answer them. Revoked: it stopped answering at once, and its connections were closed; to use it again, sign in on it again. “No push token” means the phone only hears a question while the app is open.",
-      "notRecorded": "Approving and revoking are recorded in the audit, with who did it and when. The screen does not show what a phone answered — that is in the audit trail, entry by entry."
+      "what": "A device is a phone with the app, signed in to your account. Once you approve it, it gets a notification when {{agent}} asks for permission, and can answer — allow or refuse — from wherever you are. A phone never approves itself: only a browser where you are already signed in can.",
+      "states": "Waiting for approval: signed in, not allowed to answer yet — it expires after 7 days. Approved: it receives the questions and may answer them. Inactive: approved, but not seen for a while. Revoked: it stopped answering at once, its connections were closed, and it stays listed that way.",
+      "notRecorded": "Never recorded: the content of a notification, the output of a command, where the phone is, its IP address. See “What is recorded” below for what is.",
+      "approveHeading": "What approving is",
+      "approveBody": "Signing in proves who you are; approving proves where from. A phone signed in to your account still answers nothing until you approve it here. Once approved, it answers permission requests and can create a rule by answering “don’t ask again” — until you revoke it.",
+      "browserOnlyHeading": "Why only from a browser",
+      "browserOnlyBody": "A phone cannot approve itself or another phone: whoever got hold of one would approve the next. Approving asks for a recent sign-in in this browser, so an old session left open does not approve anything.",
+      "codeHeading": "The verification code",
+      "codeBody": "The phone and this screen show the same short code. It is how you recognise which phone you are approving. It is not a password and proves nothing: anyone signed in to your account sees the same code on both sides.",
+      "revokeHeading": "What revoking does — and does not",
+      "revokeBody": "Revoking — or refusing a waiting phone — closes its open connections at once and stops it from deciding anything. It does not sign it out of your account at the identity provider. It cannot be undone: reinstalling the app brings the phone back as a new device, waiting. In a batch, each device is revoked on its own: one that fails is named, with the reason, and the others stay revoked.",
+      "expiryHeading": "Why a waiting device is gone in 7 days",
+      "expiryBody": "A phone nobody approved within 7 days of signing in is removed, so a forgotten request is not approved by accident months later. Open the app on the phone again and it asks once more.",
+      "inactiveHeading": "An inactive device",
+      "inactiveBody": "An approved phone not seen for 30 days is marked inactive. It can still answer; it is flagged so you can revoke what you no longer use. The server may be set to revoke inactive phones on its own.",
+      "pushHeading": "Why a notification may not arrive",
+      "pushBody": "The app has no push token yet; notifications for the app are off in the phone’s settings; the notification service refused the token (the app was reinstalled or its data cleared); the phone’s battery saver holds the app back; this server has no push credential; or the phone has no network. The device’s details say which, and the test notification checks it end to end.",
+      "recordedHeading": "What is recorded",
+      "recordedBody": "In the audit trail, with who did it and when: a device registering, being approved, renamed, tested, revoked or expiring — and every answer given from it."
     },
     "error": {
       "notReachable": "This phone cannot receive a test notification right now. The device details say why, and what to do next.",
       "pushProviderFailed": "The notification service did not deliver the test notification. Nothing is wrong with this phone's approval — try again in a moment.",
       "pushNotConfigured": "Notifications are not set up on this server, so no test notification can be sent. Whoever runs the server has to configure the push credential.",
       "stepUpRequired": "Approving a device needs a fresh sign-in. Sign in again, then approve it — the device stays pending until you do."
+    },
+    "filter": {
+      "label": "Show",
+      "active": "Active",
+      "pending": "Waiting",
+      "approved": "Approved",
+      "inactive": "Inactive",
+      "revoked": "Revoked",
+      "all": "All"
+    },
+    "toolbar": {
+      "search": "Search by name or model",
+      "sort": "Sort by",
+      "sortLastSeen": "Last access",
+      "sortName": "Name",
+      "sortRegistered": "Registration"
+    },
+    "column": {
+      "device": "Device",
+      "status": "State",
+      "lastSeen": "Last access",
+      "push": "Notifications",
+      "app": "App",
+      "locale": "Language",
+      "approvedAt": "Approved",
+      "actions": "Actions"
+    },
+    "platform": {
+      "android": "Android",
+      "ios": "iOS"
+    },
+    "locale": {
+      "en": "English",
+      "ptBR": "Portuguese (Brazil)"
+    },
+    "push": {
+      "ready": "Ready",
+      "noToken": "No token",
+      "osDisabled": "Off on the phone",
+      "tokenRejected": "Token refused",
+      "failed": "Last delivery failed",
+      "notConfigured": "Server without push"
+    },
+    "pushCause": {
+      "ready": "This phone has a push token, the phone lets the app notify, and the last notification was delivered.",
+      "noToken": "The app has not handed this server a push token, so it only hears a question while it is open.",
+      "osDisabled": "Notifications for the app are turned off in the phone's settings.",
+      "tokenRejected": "The notification service refused this phone's token — it usually means the app was reinstalled or its data cleared.",
+      "failed": "The last notification to this phone was not delivered.",
+      "notConfigured": "This server has no push credential, so no notification goes to any phone."
+    },
+    "pushNext": {
+      "ready": "Nothing to do. If a notification still does not show, check the phone's battery saver for the app.",
+      "noToken": "Open the app on the phone: it hands over a new token as it starts.",
+      "osDisabled": "Turn notifications for the app back on in the phone's settings, then open the app once.",
+      "tokenRejected": "Open the app on the phone to renew the token.",
+      "failed": "Try again in a moment; if it keeps failing, open the app on the phone to renew the token.",
+      "notConfigured": "Ask whoever runs this server to configure the push credential."
+    },
+    "detail": {
+      "label": "Device details",
+      "close": "Close the details",
+      "loading": "Loading the device…",
+      "notFoundTitle": "Device not found",
+      "notFoundDescription": "It may have expired before anybody approved it, or the link belongs to another account.",
+      "back": "Back to the list",
+      "identity": "Identity",
+      "reportedName": "Name the app reports",
+      "model": "Model",
+      "os": "System",
+      "appVersion": "App version",
+      "locale": "Notification language",
+      "code": "Verification code",
+      "registeredAt": "Registered on",
+      "approvedAt": "Approved on",
+      "revokedAt": "Revoked on",
+      "pendingExpiresAt": "Expires on",
+      "canDo": "What this device can do",
+      "push": "Notifications",
+      "lastDelivery": "Last delivery {{when}}: {{outcome}}",
+      "noDelivery": "No notification was sent to it yet.",
+      "unknown": "Not reported"
+    },
+    "delivery": {
+      "delivered": "delivered",
+      "tokenRejected": "token refused",
+      "rejected": "refused by the service",
+      "failed": "failed"
+    },
+    "can": {
+      "pending": "It watches sessions and decides nothing: it cannot answer a permission request until you approve it.",
+      "approved": "It answers permission requests, and can create a rule by answering “don't ask again”.",
+      "revoked": "Nothing — its connections were closed, and new ones are refused."
+    },
+    "history": {
+      "title": "History",
+      "facts": "What happened to it",
+      "answers": "Answers given from it",
+      "loading": "Loading the history…",
+      "noAnswers": "No answer was given from this device yet.",
+      "notAttributed": "Answers given before this version recorded the device are not attributed to any device.",
+      "openTrail": "Open the session in the audit trail",
+      "loadMore": "Load more answers",
+      "loadingMore": "Loading more answers…",
+      "allowed": "Allowed",
+      "denied": "Refused",
+      "answer": "{{decision}} · {{kind}}"
+    },
+    "fact": {
+      "registered": "Registered",
+      "approved": "Approved",
+      "renamed": "Renamed",
+      "pushTested": "Test notification sent",
+      "revoked": "Revoked",
+      "expired": "Expired without approval",
+      "other": "Recorded: {{kind}}"
+    },
+    "approve": {
+      "title": "Approve {{name}}?",
+      "codeLabel": "Verification code",
+      "check": "Check that it is the same code the phone shows.",
+      "notSecret": "The code is how you recognise this phone. It is not a password and proves nothing: anyone signed in to your account sees the same code on both sides.",
+      "canDo": "Once approved, it receives permission requests and may answer them — and create a rule by answering “don't ask again”.",
+      "until": "The approval holds until you revoke it.",
+      "facts": "{{hardware}} · registered {{ago}} · this request expires {{in}}",
+      "cancel": "Cancel",
+      "confirm": "Approve",
+      "approving": "Approving…",
+      "expired": "This request expired — open the app on the phone again.",
+      "stepUpTitle": "Sign in again to approve",
+      "stepUpReturn": "You come back to this same question, and the device is approved only when you click Approve.",
+      "signIn": "Sign in again"
+    },
+    "select": {
+      "all": "Select every device shown",
+      "one": "Select {{name}}"
+    },
+    "batch": {
+      "label": "Selected devices: {{count}}",
+      "count": "{{count}} selected",
+      "revoke": "Revoke selected",
+      "clear": "Clear the selection"
+    },
+    "revoke": {
+      "titleOne": "Revoke {{name}}?",
+      "titleRefuseOne": "Refuse {{name}}?",
+      "titleMany": "Revoke {{count}} devices?",
+      "titleRefuseMany": "Refuse {{count}} devices?",
+      "description": "Revoking takes away a phone’s power to answer for you. Read what happens before you confirm.",
+      "descriptionRefuse": "Refusing turns down a phone that asked to answer for you. Read what happens before you confirm.",
+      "list": "Devices this affects",
+      "item": "{{name}} — {{fate}}",
+      "fatePending": "waiting for approval, will be refused",
+      "fateApproved": "approved, will be revoked",
+      "connections": "Their open connections are closed right away, and new ones are refused.",
+      "stopDeciding": "They stop answering permission requests at once — a question they had open is answered elsewhere.",
+      "signIn": "It does not sign anybody out of your account at the identity provider: whoever holds the phone stays signed in there.",
+      "irreversible": "This cannot be undone. A revoked device stays listed, revoked.",
+      "reinstall": "Reinstalling the app, or clearing its data, brings the phone back as a new device, waiting for your approval.",
+      "keep": "Keep",
+      "confirm": "Revoke",
+      "confirmRefuse": "Refuse",
+      "pending": "Revoking…"
+    },
+    "result": {
+      "revoked": "Revoked: {{count}}",
+      "failed": "Not revoked: {{count}}",
+      "failedList": "Devices not revoked",
+      "failedItem": "{{name}} — {{reason}}",
+      "failedNext": "The devices above still have the state they had. Read the list again and try them once more; the ones revoked stay revoked.",
+      "dismiss": "Dismiss this result"
+    },
+    "rename": {
+      "start": "Rename this device",
+      "label": "Name of this device",
+      "save": "Save",
+      "cancel": "Cancel",
+      "useReported": "Use the device’s name ({{name}})",
+      "saved": "Renamed: {{name}}",
+      "undo": "Undo",
+      "empty": "Type a name — at least one character.",
+      "tooLong": "Use at most 60 characters.",
+      "controlCharacter": "Leave out line breaks, tabs and other invisible characters."
+    },
+    "test": {
+      "send": "Send a test notification",
+      "sending": "Sending…",
+      "wait": "Send again in {{seconds}} s",
+      "deliveredCause": "The notification service took the test notification.",
+      "deliveredNext": "Check the phone. If it did not show, look at the app’s notification settings on Android, and at its battery saver.",
+      "notApprovedCause": "Only an approved device gets notifications, and this one is not approved.",
+      "notApprovedNext": "Approve it first — then send the test again.",
+      "noPushTokenCause": "The app has not handed this server a push token yet.",
+      "noPushTokenNext": "Open the app on the phone: it hands over a token as it starts. Then try again.",
+      "tokenRejectedCause": "The notification service refused this phone’s token, and it was forgotten.",
+      "tokenRejectedNext": "Open the app on the phone to renew the token, then try again.",
+      "appTooOldCause": "The app on this phone is too old to show a test notification.",
+      "appTooOldNext": "Update the app on the phone, open it once, then try again.",
+      "unknownNext": "Open the app on the phone, then try again.",
+      "providerFailedNext": "Wait a moment and try again; if it keeps failing, open the app on the phone to renew its token.",
+      "notConfiguredNext": "Ask whoever runs this server to configure the push credential.",
+      "rateLimitedCause": "A test notification went to this device moments ago.",
+      "rateLimitedNext": "You can send another in {{seconds}} seconds."
+    },
+    "live": {
+      "arrived": "New devices: {{count}} — shown at the end of the list.",
+      "settle": "Put the list in order"
+    },
+    "badge": {
+      "label": "Devices waiting for approval: {{count}}"
+    },
+    "notice": {
+      "label": "Devices waiting for approval",
+      "waiting": "{{name}} is waiting for approval",
+      "waitingExpires": "{{name}} is waiting for approval — expires {{in}}"
+    },
+    "command": {
+      "focusSearch": "Devices: search",
+      "openDetail": "Devices: open the device in focus",
+      "rename": "Devices: rename",
+      "revokeSelected": "Devices: revoke selected",
+      "selectAll": "Devices: select every device shown",
+      "approveNext": "Devices: approve the next waiting device",
+      "testNotification": "Devices: send a test notification"
     }
   },
   "rules": {

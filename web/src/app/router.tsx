@@ -13,6 +13,7 @@ import {
   sectionsForEngine,
 } from '@/features/agent-settings';
 import { CALLBACK_PATH } from '@/features/auth';
+import { readDevicesSearch } from '@/features/devices';
 import { readNewRuleSearch, readRulesSearch } from '@/features/permission';
 import { firstSectionId, settingsSections } from '@/features/settings';
 import { AboutRoute } from './AboutRoute';
@@ -181,10 +182,14 @@ const auditRoute = createRoute({
   component: AuditRoute,
 });
 
-/** The phones that may answer a permission request — a screen of its own, not a setting (B-29). */
+/**
+ * The phones that may answer a permission request — a screen of its own, not a setting (B-29), with
+ * its filters, order, open device and approval in the search (plan 17, B-16).
+ */
 const devicesRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/devices',
+  validateSearch: readDevicesSearch,
   component: DevicesRoute,
 });
 

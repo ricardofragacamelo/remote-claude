@@ -71,7 +71,7 @@ describe('every control that is only an icon, on the screens of plan 06 — S-15
     const listFolders = workspace.get.getMockImplementation();
     workspace.get.mockImplementation((path: string) =>
       path === '/devices'
-        ? Promise.resolve({ devices: [] })
+        ? Promise.resolve({ devices: [], pushConfigured: true })
         : path === '/diag/versions'
           ? Promise.resolve({})
           : (listFolders?.(path) ?? new Promise(() => undefined)),

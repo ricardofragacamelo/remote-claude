@@ -155,75 +155,75 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-77 | `/devices?status=pending&q=pixel&device=<id>` reproduz filtro, busca e painel aberto | eq | integração | — | B-16 | ⬜ |
-| S-78 | parâmetro desconhecido ou inválido na URL cai no padrão, sem erro | fron | integração | — | B-16 | ⬜ |
-| S-79 | `device` na URL que não existe mais → painel "aparelho não encontrado" com a volta | err | integração | `NOT_FOUND` | B-16 | ⬜ |
-| S-80 | a entrada Dispositivos da navegação global e o comando da palette levam a `/devices`, e a tela completa substitui a lista mínima do plano 06 na mesma rota | eq | integração | — | B-16 | ⬜ |
+| S-77 | `/devices?status=pending&q=pixel&device=<id>` reproduz filtro, busca e painel aberto | eq | integração | — | B-16 | ✅ |
+| S-78 | parâmetro desconhecido ou inválido na URL cai no padrão, sem erro | fron | integração | — | B-16 | ✅ |
+| S-79 | `device` na URL que não existe mais → painel "aparelho não encontrado" com a volta | err | integração | `NOT_FOUND` | B-16 | ✅ |
+| S-80 | a entrada Dispositivos da navegação global e o comando da palette levam a `/devices`, e a tela completa substitui a lista mínima do plano 06 na mesma rota | eq | integração | — | B-16 | ✅ |
 
 ## Lista — B-17
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-81 | os quatro estados: skeleton do tamanho das linhas, erro traduzido com tentar de novo, vazio que ensina, lista | eq | integração | — | B-17 | ⬜ |
-| S-82 | filtros de estado combinados com busca; sem resultado mostra "limpar filtros" | eq | integração | — | B-17 | ⬜ |
-| S-83 | ordenação por nome, último acesso e registro; na padrão, pendentes fixos no topo | eq | integração | — | B-17 | ⬜ |
-| S-84 | pendente mostra quanto falta para expirar; no último dia, destaque de urgência | fron | integração | — | B-17 | ⬜ |
-| S-85 | abaixo de `md` a lista vira cartões, sem scroll horizontal | fron | integração | — | B-17 | ⬜ |
-| S-86 | literal apresentável nos componentes novos → `lint` e `i18n:check` reprovam | err | unit | — | B-17 | ⬜ |
+| S-81 | os quatro estados: skeleton do tamanho das linhas, erro traduzido com tentar de novo, vazio que ensina, lista | eq | integração | — | B-17 | ✅ |
+| S-82 | filtros de estado combinados com busca; sem resultado mostra "limpar filtros" | eq | integração | — | B-17 | ✅ |
+| S-83 | ordenação por nome, último acesso e registro; na padrão, pendentes fixos no topo | eq | integração | — | B-17 | ✅ |
+| S-84 | pendente mostra quanto falta para expirar; no último dia, destaque de urgência | fron | integração | — | B-17 | ✅ |
+| S-85 | abaixo de `md` a lista vira cartões, sem scroll horizontal | fron | integração | — | B-17 | ✅ |
+| S-86 | literal apresentável nos componentes novos → `lint` e `i18n:check` reprovam | err | unit | — | B-17 | ✅ |
 
 ## Detalhe — B-18
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-87 | o painel diz o que o aparelho pode fazer, por estado — pendente, aprovado, revogado | eq | integração | — | B-18 | ⬜ |
-| S-88 | o diagnóstico de notificação mostra a causa e o passo seguinte para cada um dos seis casos | eq | integração | — | B-18 | ⬜ |
-| S-89 | cada resposta do histórico leva à trilha (a do 14 quando existe, `/audit` filtrado até lá) | eq | integração | — | B-18 | ⬜ |
+| S-87 | o painel diz o que o aparelho pode fazer, por estado — pendente, aprovado, revogado | eq | integração | — | B-18 | ✅ |
+| S-88 | o diagnóstico de notificação mostra a causa e o passo seguinte para cada um dos seis casos | eq | integração | — | B-18 | ✅ |
+| S-89 | cada resposta do histórico leva à trilha (a do 14 quando existe, `/audit` filtrado até lá) | eq | integração | — | B-18 | ✅ |
 
 ## Aprovar — B-19
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-90 | aprovar abre o segundo passo com código, alcance e validade; cancelar não aprova | est | integração | — | B-19 | ⬜ |
-| S-91 | Enter com o foco inicial do diálogo não aprova | fron | integração | — | B-19 | ⬜ |
-| S-92 | pendente que expirou com o diálogo aberto → mensagem traduzida e lista atualizada | err | integração | `NOT_FOUND` | B-19 | ⬜ |
-| S-93 | duplo clique em confirmar faz uma chamada só | idem | integração | — | B-19 | ⬜ |
+| S-90 | aprovar abre o segundo passo com código, alcance e validade; cancelar não aprova | est | integração | — | B-19 | ✅ |
+| S-91 | Enter com o foco inicial do diálogo não aprova | fron | integração | — | B-19 | ✅ |
+| S-92 | pendente que expirou com o diálogo aberto → mensagem traduzida e lista atualizada | err | integração | `NOT_FOUND` | B-19 | ✅ |
+| S-93 | duplo clique em confirmar faz uma chamada só | idem | integração | — | B-19 | ✅ |
 
 ## Revogar — B-20
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-94 | revogar um: confirmação nomeia o aparelho, diz as consequências e o foco vai para "manter" | est | integração | — | B-20 | ⬜ |
-| S-95 | seleção por caixa, Shift e Ctrl/Cmd+A; a barra de ações revoga em lote e mostra o resultado por item | eq | integração | — | B-20 | ⬜ |
-| S-96 | lote parcialmente falho mostra quais falharam e por quê, sem esconder os que passaram | err | integração | `INTERNAL_ERROR`, `NOT_FOUND` | B-20 | ⬜ |
-| S-97 | recusar pendente pede confirmação e explica que reinstalar volta como aparelho novo | est | integração | — | B-20 | ⬜ |
+| S-94 | revogar um: confirmação nomeia o aparelho, diz as consequências e o foco vai para "manter" | est | integração | — | B-20 | ✅ |
+| S-95 | seleção por caixa, Shift e Ctrl/Cmd+A; a barra de ações revoga em lote e mostra o resultado por item | eq | integração | — | B-20 | ✅ |
+| S-96 | lote parcialmente falho mostra quais falharam e por quê, sem esconder os que passaram | err | integração | `INTERNAL_ERROR`, `NOT_FOUND` | B-20 | ✅ |
+| S-97 | recusar pendente pede confirmação e explica que reinstalar volta como aparelho novo | est | integração | — | B-20 | ✅ |
 
 ## Teste e renomear — B-21
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-98 | cada desfecho do teste vira mensagem com causa e passo seguinte | err | integração | `DEVICE_NOT_REACHABLE`, `PUSH_PROVIDER_FAILED`, `SERVICE_UNAVAILABLE` | B-21 | ⬜ |
-| S-99 | depois do teste o botão mostra quanto falta; um `429` usa o `Retry-After` | fron | integração | `RATE_LIMITED` | B-21 | ⬜ |
-| S-100 | renomear inline: Enter salva, Esc cancela, e o desfazer do toast devolve o rótulo anterior | est | integração | — | B-21 | ⬜ |
-| S-101 | rótulo inválido é recusado inline antes de enviar; o `400` do servidor também vira mensagem | err | integração | `INVALID_INPUT` | B-21 | ⬜ |
+| S-98 | cada desfecho do teste vira mensagem com causa e passo seguinte | err | integração | `DEVICE_NOT_REACHABLE`, `PUSH_PROVIDER_FAILED`, `SERVICE_UNAVAILABLE` | B-21 | ✅ |
+| S-99 | depois do teste o botão mostra quanto falta; um `429` usa o `Retry-After` | fron | integração | `RATE_LIMITED` | B-21 | ✅ |
+| S-100 | renomear inline: Enter salva, Esc cancela, e o desfazer do toast devolve o rótulo anterior | est | integração | — | B-21 | ✅ |
+| S-101 | rótulo inválido é recusado inline antes de enviar; o `400` do servidor também vira mensagem | err | integração | `INVALID_INPUT` | B-21 | ✅ |
 
 ## Atualização viva — B-22
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-102 | aparelho registrado com a tela aberta aparece no ciclo seguinte, com aviso, sem reordenar sob o cursor | conc | integração | — | B-22 | ⬜ |
-| S-103 | a atualização para com a aba escondida e volta ao focar | est | integração | — | B-22 | ⬜ |
-| S-104 | badge de pendentes e entrada no centro de notificações; somem quando o último é aprovado | est | integração | — | B-22 | ⬜ |
-| S-105 | resposta da atualização chegando durante uma ação não desfaz o estado da ação | conc | integração | — | B-22 | ⬜ |
+| S-102 | aparelho registrado com a tela aberta aparece no ciclo seguinte, com aviso, sem reordenar sob o cursor | conc | integração | — | B-22 | ✅ |
+| S-103 | a atualização para com a aba escondida e volta ao focar | est | integração | — | B-22 | ✅ |
+| S-104 | badge de pendentes e entrada no centro de notificações; somem quando o último é aprovado | est | integração | — | B-22 | ✅ |
+| S-105 | resposta da atualização chegando durante uma ação não desfaz o estado da ação | conc | integração | — | B-22 | ✅ |
 
 ## Usabilidade e ajuda — B-23
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-106 | a gaveta de ajuda existe em en e pt-BR com todas as seções (aprovar, só pelo navegador, código, revogar, 7 dias, inativo, notificação que não chega, o que não é registrado) | eq | integração | — | B-23 | ⬜ |
-| S-107 | todo controle de ícone tem tooltip e nome acessível | eq | integração | — | B-23 | ⬜ |
-| S-108 | `/`, `F2`, `Delete`, `Enter` e os comandos da palette funcionam e aparecem no editor de atalhos | eq | integração | — | B-23 | ⬜ |
-| S-109 | fluxo completo só com teclado; axe sem violação na tela, no painel e nos três diálogos | eq | integração | — | B-23 | ⬜ |
-| S-110 | o "saiba mais" de cada erro abre a seção certa da ajuda | eq | integração | — | B-23 | ⬜ |
+| S-106 | a gaveta de ajuda existe em en e pt-BR com todas as seções (aprovar, só pelo navegador, código, revogar, 7 dias, inativo, notificação que não chega, o que não é registrado) | eq | integração | — | B-23 | ✅ |
+| S-107 | todo controle de ícone tem tooltip e nome acessível | eq | integração | — | B-23 | ✅ |
+| S-108 | `/`, `F2`, `Delete`, `Enter` e os comandos da palette funcionam e aparecem no editor de atalhos | eq | integração | — | B-23 | ✅ |
+| S-109 | fluxo completo só com teclado; axe sem violação na tela, no painel e nos três diálogos | eq | integração | — | B-23 | ✅ |
+| S-110 | o "saiba mais" de cada erro abre a seção certa da ajuda | eq | integração | — | B-23 | ✅ |
 
 ## E2E — B-24…B-28
 
@@ -271,7 +271,7 @@ Nasceram em 2026-11-27, com a [D-12](decisions.md#d-12--reautenticar-para-aprova
 | S-137 | `RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS` abaixo de 60000 ou acima de 900000 impede o boot; ausente vale 300000 | fron | unit | — | B-33 | ✅ |
 | S-138 | com o login fora da janela, revogar, recusar, o lote, renomear e o push de teste continuam funcionando | eq | integração | — | B-33 | ✅ |
 | S-139 | mudar a janela dos aparelhos não muda a do terminal, e o terminal continua recusando com a sua `messageKey` *(regressão 12)* | eq | unit | `STEP_UP_REQUIRED` | B-33 | ✅ |
-| S-140 | confirmar com o login vencido: a tela explica e oferece "Entrar de novo"; na volta, o diálogo de aprovar está reaberto para o mesmo aparelho e **não** aprova sozinho | est | integração | `STEP_UP_REQUIRED` | B-19 | ⬜ |
+| S-140 | confirmar com o login vencido: a tela explica e oferece "Entrar de novo"; na volta, o diálogo de aprovar está reaberto para o mesmo aparelho e **não** aprova sozinho | est | integração | `STEP_UP_REQUIRED` | B-19 | ✅ |
 | S-141 | e2e: com a janela no piso, aprovar depois dela pede o login, volta ao diálogo, e só o clique seguinte aprova | est | e2e | `STEP_UP_REQUIRED` | B-24 | ⬜ |
 
 ---

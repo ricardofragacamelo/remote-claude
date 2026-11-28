@@ -22,7 +22,7 @@ export interface FramedScreen {
 }
 
 /**
- * The frame of a screen that is only its body — Devices, Logs and diagnostics, About: the name and
+ * The frame of a screen that is only its body — Logs and diagnostics, About: the name and
  * the purpose translated from their keys, and the shell's shortcuts.
  *
  * @param titleKey a translation key, named in full where the screen is declared

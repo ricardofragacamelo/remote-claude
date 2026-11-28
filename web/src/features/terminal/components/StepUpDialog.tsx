@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useStepUp } from '@/features/auth';
 import { DialogFrame } from '@/shared/components/DialogFrame';
 import { Button } from '@/shared/components/ui/button';
-import { useStepUp } from '../hooks/useStepUp';
 
 export interface StepUpDialogProps {
   readonly maxAgeSeconds: number;

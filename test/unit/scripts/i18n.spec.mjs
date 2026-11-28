@@ -324,6 +324,24 @@ describe('the keys a screen asks for — plan 06, S-84', () => {
   });
 });
 
+describe('the keys the devices screen asks for — plan 17, S-86', () => {
+  it('fails a key a component of the screen names that no catalogue declares', () => {
+    const component = [
+      "const title = t('devices.approve.title', { name });",
+      "const typo = t('devices.approve.titel');",
+    ].join('\n');
+    const en = catalogue('en', { 'devices.approve.title': 'Approve {{name}}?' });
+
+    expect(findUndeclared(en.entries, usageInTypeScript(component).keys)).toEqual([
+      {
+        kind: 'undeclared',
+        key: 'devices.approve.titel',
+        detail: 'a screen asks for it by name, and no catalogue declares it',
+      },
+    ]);
+  });
+});
+
 describe('the help of a screen frame — plan 06, S-94', () => {
   const screen = [
     'export function Audit() {',

@@ -892,45 +892,291 @@
   "devices": {
     "list": {
       "title": "Aparelhos",
-      "description": "Os celulares que podem responder a um pedido de permissão. Um aparelho é aprovado daqui, nunca por si mesmo.",
       "loading": "Carregando aparelhos…",
       "emptyTitle": "Nenhum aparelho registrado ainda",
-      "emptyDescription": "Instale o app e entre no seu celular. Ele aparece aqui, esperando a sua aprovação."
+      "emptyDescription": "Para adicionar um: instale o app no celular, entre com esta mesma conta, confira que o código mostrado no celular é o mesmo daqui, e aprove.",
+      "filteredTitle": "Nenhum aparelho com esses filtros",
+      "filteredDescription": "Nenhum dos seus aparelhos casa com o estado e a busca escolhidos acima.",
+      "clearFilters": "Limpar filtros",
+      "noPendingDescription": "Nenhum aparelho esperando. Quando você entrar num celular, ele aparece aqui: confira o código com o do celular e aprove em até 7 dias."
     },
     "status": {
       "pending": "Aguardando aprovação",
       "approved": "Aprovado",
-      "revoked": "Revogado"
+      "revoked": "Revogado",
+      "pendingExpires": "Aguardando aprovação · expira {{in}}",
+      "pendingLastDay": "Último dia para aprovar · expira {{in}}",
+      "inactive": "Inativo · visto {{ago}}"
     },
     "row": {
       "platform": "{{platform}} · app {{appVersion}}",
-      "lastSeen": "Visto pela última vez em {{at}}",
-      "noPush": "Sem token de push: este aparelho só é alcançado com o app aberto."
+      "hardware": "{{model}} · {{os}}",
+      "connected": "Conectado agora",
+      "none": "—",
+      "menu": "Ações de {{name}}"
     },
     "action": {
       "approve": "Aprovar este aparelho",
-      "revoke": "Revogar"
-    },
-    "confirm": {
-      "title": "Revogar este aparelho",
-      "description": "{{name}} para de responder a pedidos de permissão imediatamente, e as conexões abertas dele são fechadas.",
-      "cancel": "Manter",
-      "confirm": "Revogar"
+      "revoke": "Revogar",
+      "open": "Abrir os detalhes",
+      "rename": "Renomear",
+      "testPush": "Enviar notificação de teste",
+      "refuse": "Recusar"
     },
     "screen": {
       "title": "Dispositivos",
       "purpose": "Os celulares que podem responder às perguntas do {{agent}}, e os que esperam a sua aprovação."
     },
     "help": {
-      "what": "Um celular com o app entra na sua conta e aparece aqui, esperando. Depois que você o aprova, ele recebe um push quando o {{agent}} pede permissão, e pode responder — permitir ou recusar — de onde você estiver. Um celular nunca aprova a si mesmo: só um navegador em que você já entrou pode.",
-      "states": "Esperando aprovação: entrou na conta, ainda não pode responder. Aprovado: recebe as perguntas e pode respondê-las. Revogado: parou de responder na hora, e as conexões dele foram fechadas; para usá-lo de novo, entre nele de novo. “Sem token de push” quer dizer que o celular só ouve uma pergunta com o app aberto.",
-      "notRecorded": "Aprovar e revogar ficam registrados na auditoria, com quem fez e quando. A tela não mostra o que um celular respondeu — isso está na trilha de auditoria, entrada por entrada."
+      "what": "Um aparelho é um celular com o app, logado na sua conta. Depois que você o aprova, ele recebe uma notificação quando o {{agent}} pede permissão, e pode responder — permitir ou recusar — de onde você estiver. Um celular nunca aprova a si mesmo: só um navegador em que você já entrou pode.",
+      "states": "Aguardando aprovação: entrou na conta, ainda não pode responder — expira depois de 7 dias. Aprovado: recebe as perguntas e pode respondê-las. Inativo: aprovado, mas sem aparecer há um tempo. Revogado: parou de responder na hora, as conexões dele foram fechadas, e ele continua listado assim.",
+      "notRecorded": "Nunca registrado: o conteúdo de uma notificação, a saída de um comando, onde o celular está, o endereço IP dele. Veja “O que é registrado” abaixo para o que é.",
+      "approveHeading": "O que é aprovar",
+      "approveBody": "O login prova quem você é; a aprovação prova de onde. Um celular logado na sua conta não responde nada até você aprová-lo aqui. Aprovado, ele responde pedidos de permissão e pode criar uma regra respondendo “não perguntar de novo” — até você revogá-lo.",
+      "browserOnlyHeading": "Por que só pelo navegador",
+      "browserOnlyBody": "Um celular não aprova a si mesmo nem a outro: quem pegasse um aprovaria o próximo. Aprovar pede um login recente neste navegador, para que uma sessão antiga esquecida aberta não aprove nada.",
+      "codeHeading": "O código de verificação",
+      "codeBody": "O celular e esta tela mostram o mesmo código curto. É assim que você reconhece qual celular está aprovando. Não é senha e não prova nada: qualquer um logado na sua conta vê o mesmo código dos dois lados.",
+      "revokeHeading": "O que revogar faz — e o que não faz",
+      "revokeBody": "Revogar — ou recusar um celular esperando — fecha as conexões abertas dele na hora e o impede de decidir qualquer coisa. Não encerra o login dele na sua conta no provedor de identidade. Não dá para desfazer: reinstalar o app traz o celular de volta como aparelho novo, esperando. Num lote, cada aparelho é revogado por conta própria: o que falha é nomeado, com o motivo, e os outros continuam revogados.",
+      "expiryHeading": "Por que um aparelho esperando some em 7 dias",
+      "expiryBody": "Um celular que ninguém aprovou em até 7 dias depois de entrar é removido, para que um pedido esquecido não seja aprovado por engano meses depois. Abra o app no celular de novo e ele pede outra vez.",
+      "inactiveHeading": "Aparelho inativo",
+      "inactiveBody": "Um celular aprovado que não aparece há 30 dias é marcado como inativo. Ele ainda pode responder; a marca existe para você revogar o que não usa mais. O servidor pode estar configurado para revogar os inativos sozinho.",
+      "pushHeading": "Por que a notificação pode não chegar",
+      "pushBody": "O app ainda não tem token de push; a notificação do app está desligada nas configurações do celular; o serviço de notificações recusou o token (o app foi reinstalado ou teve os dados limpos); a economia de bateria do celular segura o app; este servidor não tem credencial de push; ou o celular está sem rede. Os detalhes do aparelho dizem qual, e a notificação de teste confere de ponta a ponta.",
+      "recordedHeading": "O que é registrado",
+      "recordedBody": "Na trilha de auditoria, com quem fez e quando: um aparelho se registrando, sendo aprovado, renomeado, testado, revogado ou expirando — e cada resposta dada por ele."
     },
     "error": {
       "notReachable": "Este celular não pode receber uma notificação de teste agora. Os detalhes do aparelho dizem por quê, e o que fazer.",
       "pushProviderFailed": "O serviço de notificações não entregou a notificação de teste. A aprovação deste celular continua valendo — tente de novo daqui a pouco.",
       "pushNotConfigured": "As notificações não estão configuradas neste servidor, então nenhuma notificação de teste pode ser enviada. Quem administra o servidor precisa configurar a credencial de push.",
       "stepUpRequired": "Aprovar um aparelho exige um login recente. Entre de novo e aprove — o aparelho continua pendente até lá."
+    },
+    "filter": {
+      "label": "Mostrar",
+      "active": "Ativos",
+      "pending": "Aguardando",
+      "approved": "Aprovados",
+      "inactive": "Inativos",
+      "revoked": "Revogados",
+      "all": "Todos"
+    },
+    "toolbar": {
+      "search": "Buscar por nome ou modelo",
+      "sort": "Ordenar por",
+      "sortLastSeen": "Último acesso",
+      "sortName": "Nome",
+      "sortRegistered": "Registro"
+    },
+    "column": {
+      "device": "Aparelho",
+      "status": "Estado",
+      "lastSeen": "Último acesso",
+      "push": "Notificação",
+      "app": "App",
+      "locale": "Idioma",
+      "approvedAt": "Aprovado em",
+      "actions": "Ações"
+    },
+    "platform": {
+      "android": "Android",
+      "ios": "iOS"
+    },
+    "locale": {
+      "en": "Inglês",
+      "ptBR": "Português (Brasil)"
+    },
+    "push": {
+      "ready": "Pronta",
+      "noToken": "Sem token",
+      "osDisabled": "Desligada no celular",
+      "tokenRejected": "Token recusado",
+      "failed": "Última entrega falhou",
+      "notConfigured": "Servidor sem push"
+    },
+    "pushCause": {
+      "ready": "Este celular tem token de push, o celular deixa o app notificar, e a última notificação foi entregue.",
+      "noToken": "O app não entregou um token de push a este servidor, então ele só ouve uma pergunta com o app aberto.",
+      "osDisabled": "As notificações do app estão desligadas nas configurações do celular.",
+      "tokenRejected": "O serviço de notificações recusou o token deste celular — em geral quer dizer que o app foi reinstalado ou teve os dados apagados.",
+      "failed": "A última notificação para este celular não foi entregue.",
+      "notConfigured": "Este servidor não tem credencial de push, então nenhuma notificação vai para nenhum celular."
+    },
+    "pushNext": {
+      "ready": "Nada a fazer. Se mesmo assim uma notificação não aparecer, confira a economia de bateria do celular para o app.",
+      "noToken": "Abra o app no celular: ele entrega um token novo ao abrir.",
+      "osDisabled": "Ligue de novo as notificações do app nas configurações do celular e abra o app uma vez.",
+      "tokenRejected": "Abra o app no celular para renovar o token.",
+      "failed": "Tente de novo daqui a pouco; se continuar falhando, abra o app no celular para renovar o token.",
+      "notConfigured": "Peça a quem administra este servidor para configurar a credencial de push."
+    },
+    "detail": {
+      "label": "Detalhes do aparelho",
+      "close": "Fechar os detalhes",
+      "loading": "Carregando o aparelho…",
+      "notFoundTitle": "Aparelho não encontrado",
+      "notFoundDescription": "Ele pode ter expirado antes de alguém aprová-lo, ou o link é de outra conta.",
+      "back": "Voltar para a lista",
+      "identity": "Identidade",
+      "reportedName": "Nome informado pelo app",
+      "model": "Modelo",
+      "os": "Sistema",
+      "appVersion": "Versão do app",
+      "locale": "Idioma das notificações",
+      "code": "Código de verificação",
+      "registeredAt": "Registrado em",
+      "approvedAt": "Aprovado em",
+      "revokedAt": "Revogado em",
+      "pendingExpiresAt": "Expira em",
+      "canDo": "O que este aparelho pode fazer",
+      "push": "Notificações",
+      "lastDelivery": "Última entrega {{when}}: {{outcome}}",
+      "noDelivery": "Nenhuma notificação foi enviada a ele ainda.",
+      "unknown": "Não informado"
+    },
+    "delivery": {
+      "delivered": "entregue",
+      "tokenRejected": "token recusado",
+      "rejected": "recusada pelo serviço",
+      "failed": "falhou"
+    },
+    "can": {
+      "pending": "Observa sessões e não decide nada: não pode responder a um pedido de permissão até você aprová-lo.",
+      "approved": "Responde a pedidos de permissão, e pode criar uma regra respondendo “não perguntar de novo”.",
+      "revoked": "Nada — as conexões dele foram fechadas, e as novas são recusadas."
+    },
+    "history": {
+      "title": "Histórico",
+      "facts": "O que aconteceu com ele",
+      "answers": "Respostas dadas por ele",
+      "loading": "Carregando o histórico…",
+      "noAnswers": "Nenhuma resposta foi dada por este aparelho ainda.",
+      "notAttributed": "Respostas dadas antes desta versão registrar o aparelho não são atribuídas a nenhum aparelho.",
+      "openTrail": "Abrir a sessão na trilha de auditoria",
+      "loadMore": "Carregar mais respostas",
+      "loadingMore": "Carregando mais respostas…",
+      "allowed": "Permitiu",
+      "denied": "Recusou",
+      "answer": "{{decision}} · {{kind}}"
+    },
+    "fact": {
+      "registered": "Registrado",
+      "approved": "Aprovado",
+      "renamed": "Renomeado",
+      "pushTested": "Notificação de teste enviada",
+      "revoked": "Revogado",
+      "expired": "Expirou sem aprovação",
+      "other": "Registrado: {{kind}}"
+    },
+    "approve": {
+      "title": "Aprovar {{name}}?",
+      "codeLabel": "Código de verificação",
+      "check": "Confira que é o mesmo código que aparece no celular.",
+      "notSecret": "O código serve para reconhecer este celular. Não é senha e não prova nada: quem entra na sua conta vê o mesmo código nos dois lados.",
+      "canDo": "Aprovado, ele recebe os pedidos de permissão e pode respondê-los — e criar uma regra respondendo “não perguntar de novo”.",
+      "until": "A aprovação vale até você revogá-la.",
+      "facts": "{{hardware}} · registrado {{ago}} · este pedido expira {{in}}",
+      "cancel": "Cancelar",
+      "confirm": "Aprovar",
+      "approving": "Aprovando…",
+      "expired": "Este pedido expirou — abra o app de novo no celular.",
+      "stepUpTitle": "Entre de novo para aprovar",
+      "stepUpReturn": "Você volta para esta mesma pergunta, e o aparelho só é aprovado quando você clicar em Aprovar.",
+      "signIn": "Entrar de novo"
+    },
+    "select": {
+      "all": "Selecionar todos os aparelhos mostrados",
+      "one": "Selecionar {{name}}"
+    },
+    "batch": {
+      "label": "Aparelhos selecionados: {{count}}",
+      "count": "{{count}} selecionados",
+      "revoke": "Revogar selecionados",
+      "clear": "Limpar a seleção"
+    },
+    "revoke": {
+      "titleOne": "Revogar {{name}}?",
+      "titleRefuseOne": "Recusar {{name}}?",
+      "titleMany": "Revogar {{count}} aparelhos?",
+      "titleRefuseMany": "Recusar {{count}} aparelhos?",
+      "description": "Revogar tira de um celular o poder de responder por você. Leia o que acontece antes de confirmar.",
+      "descriptionRefuse": "Recusar nega o pedido de um celular que quer responder por você. Leia o que acontece antes de confirmar.",
+      "list": "Aparelhos afetados",
+      "item": "{{name}} — {{fate}}",
+      "fatePending": "aguardando aprovação, será recusado",
+      "fateApproved": "aprovado, será revogado",
+      "connections": "As conexões abertas deles são fechadas na hora, e as novas são recusadas.",
+      "stopDeciding": "Eles param de responder a pedidos de permissão na hora — uma pergunta que estava aberta é respondida em outro lugar.",
+      "signIn": "Não encerra o login de ninguém na sua conta no provedor de identidade: quem segura o celular continua logado lá.",
+      "irreversible": "Não dá para desfazer. Um aparelho revogado continua na lista, revogado.",
+      "reinstall": "Reinstalar o app, ou limpar os dados dele, traz o celular de volta como um aparelho novo, esperando a sua aprovação.",
+      "keep": "Manter",
+      "confirm": "Revogar",
+      "confirmRefuse": "Recusar",
+      "pending": "Revogando…"
+    },
+    "result": {
+      "revoked": "Revogados: {{count}}",
+      "failed": "Não revogados: {{count}}",
+      "failedList": "Aparelhos não revogados",
+      "failedItem": "{{name}} — {{reason}}",
+      "failedNext": "Os aparelhos acima continuam no estado em que estavam. Leia a lista de novo e tente mais uma vez; os revogados continuam revogados.",
+      "dismiss": "Dispensar este resultado"
+    },
+    "rename": {
+      "start": "Renomear este aparelho",
+      "label": "Nome deste aparelho",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "useReported": "Usar o nome do aparelho ({{name}})",
+      "saved": "Renomeado: {{name}}",
+      "undo": "Desfazer",
+      "empty": "Digite um nome — pelo menos um caractere.",
+      "tooLong": "Use no máximo 60 caracteres.",
+      "controlCharacter": "Deixe de fora quebras de linha, tabulações e outros caracteres invisíveis."
+    },
+    "test": {
+      "send": "Enviar notificação de teste",
+      "sending": "Enviando…",
+      "wait": "Enviar de novo em {{seconds}} s",
+      "deliveredCause": "O serviço de notificações aceitou a notificação de teste.",
+      "deliveredNext": "Confira o celular. Se não apareceu, veja as configurações de notificação do app no Android, e a economia de bateria.",
+      "notApprovedCause": "Só aparelho aprovado recebe notificação, e este não está aprovado.",
+      "notApprovedNext": "Aprove-o primeiro — depois envie o teste de novo.",
+      "noPushTokenCause": "O app ainda não entregou um token de push a este servidor.",
+      "noPushTokenNext": "Abra o app no celular: ele entrega um token ao iniciar. Depois tente de novo.",
+      "tokenRejectedCause": "O serviço de notificações recusou o token deste celular, e ele foi esquecido.",
+      "tokenRejectedNext": "Abra o app no celular para renovar o token, depois tente de novo.",
+      "appTooOldCause": "O app deste celular é antigo demais para mostrar uma notificação de teste.",
+      "appTooOldNext": "Atualize o app no celular, abra-o uma vez, depois tente de novo.",
+      "unknownNext": "Abra o app no celular, depois tente de novo.",
+      "providerFailedNext": "Espere um pouco e tente de novo; se continuar falhando, abra o app no celular para renovar o token.",
+      "notConfiguredNext": "Peça a quem administra este servidor para configurar a credencial de push.",
+      "rateLimitedCause": "Uma notificação de teste foi para este aparelho há instantes.",
+      "rateLimitedNext": "Você pode enviar outra em {{seconds}} segundos."
+    },
+    "live": {
+      "arrived": "Aparelhos novos: {{count}} — mostrados no fim da lista.",
+      "settle": "Pôr a lista em ordem"
+    },
+    "badge": {
+      "label": "Aparelhos esperando aprovação: {{count}}"
+    },
+    "notice": {
+      "label": "Aparelhos esperando aprovação",
+      "waiting": "{{name}} está esperando aprovação",
+      "waitingExpires": "{{name}} está esperando aprovação — expira {{in}}"
+    },
+    "command": {
+      "focusSearch": "Dispositivos: buscar",
+      "openDetail": "Dispositivos: abrir o aparelho em foco",
+      "rename": "Dispositivos: renomear",
+      "revokeSelected": "Dispositivos: revogar selecionados",
+      "selectAll": "Dispositivos: selecionar todos os mostrados",
+      "approveNext": "Dispositivos: aprovar o próximo aparelho esperando",
+      "testNotification": "Dispositivos: enviar notificação de teste"
     }
   },
   "rules": {

@@ -54,7 +54,14 @@ web/
 │   │   ├── settings/               Configurações do app e o registro de seções (Aparência, e
 │   │   │                           Workspaces com o conteúdo do barril de `workspace`)
 │   │   ├── about/                  Sobre: versões da instalação, documentação, licença
-│   │   ├── devices/                aparelhos aprovados
+│   │   ├── devices/                a gestão de aparelhos ([plano 17](../../plans/17-devices/README.md)):
+│   │   │                           `components/` — filtros, tabela e cartões, o painel de detalhe, os
+│   │   │                           diálogos de aprovar e de revogar, o resultado do lote, renomear, o
+│   │   │                           teste de push, e o badge, o item da status bar e o aviso do centro
+│   │   │                           de pendentes; `hooks/` — lista (com polling), aparelho, histórico,
+│   │   │                           aprovar, revogar em lote, renomear, teste, seleção, a ordem parada,
+│   │   │                           os comandos; `lib/` — a search da tela, filtro e ordem, o
+│   │   │                           diagnóstico do push, o desfecho do teste, as ações da linha, a ajuda
 │   │   ├── permission/             pedido, escolha de escopo, e a gestão de regras ([plano 15](../../plans/15-rules-management/README.md)):
 │   │   │                           `components/` — tabela, abas e filtros da lista; o painel de
 │   │   │                           detalhe; o assistente de `/rules/new`; o teste de comando e a
@@ -64,7 +71,8 @@ web/
 │   │   │                           tipos gerados de `packages/contracts/schema/http/`, nunca à mão
 │   │   ├── audit/                  consulta da trilha
 │   │   ├── transcript/
-│   │   └── auth/
+│   │   └── auth/                   login, sessão e o `useStepUp` — o login recente do terminal e da
+│   │                               aprovação de aparelho
 │   │
 │   ├── shared/
 │   │   ├── api/

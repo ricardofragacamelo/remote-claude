@@ -20,12 +20,15 @@ const session = {
 };
 
 /**
- * What the workbench around the rules screen reads on its own — the engines and the open folders.
+ * What the workbench around the rules screen reads on its own — the engines, the open folders and
+ * the devices the navigation badge counts.
  * Answered in their own shape, never with the list of rules: a wrong shape there turns into an
  * error alert that takes the focus, and under load it lands after the click a test is asserting on.
  */
 function workbenchShell(path: string): Record<string, unknown> | undefined {
   if (path === '/workspaces/open-folders') return { folders: [] };
+  // The pending-devices badge of the navigation reads the list on every screen (plan 17, B-22).
+  if (path === '/devices') return { devices: [], pushConfigured: true };
   return listedEngines(path);
 }
 
@@ -543,6 +546,11 @@ describe('the rules route', () => {
 describe('the help of the rules screen — plan 15, B-26', () => {
   beforeEach(() => {
     useAuthStore.setState({ status: 'unknown', session: null });
+    // The detail panel asks for its simulation on its own (`POST /permission-rules/simulate`).
+    // Unanswered by a mock, the real request fails and `RuleFailureMessage` takes the focus —
+    // before the click when the machine is idle, after it under load (plan 17, cycle 7). These
+    // specs are about the help, so the simulation never answers: it stays loading.
+    vi.spyOn(api, 'post').mockImplementation(() => new Promise(() => undefined));
   });
 
   afterEach(() => {

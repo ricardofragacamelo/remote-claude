@@ -164,6 +164,15 @@ describe('the rules that protect the user', () => {
     },
   );
 
+  it('refuses a presentable literal on the devices screen of plan 17 — S-86', async () => {
+    const fired = await rulesFiredOn(
+      'web/src/features/devices/components/Probe.tsx',
+      'export function Probe(): React.JSX.Element {\n  return <button type="button">Approve</button>;\n}\n',
+    );
+
+    expect(fired).toContain('react/jsx-no-literals');
+  });
+
   it('allows text that came from a translation key', async () => {
     const fired = await rulesFiredOn(
       COMPONENT,

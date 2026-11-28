@@ -238,6 +238,20 @@ regra da aba (08 · B-05):
   mesmas funções nos dois, e a timeline guarda a **ordem** em que mensagens e tools aconteceram — não
   duas listas separadas.
 
+## Os aparelhos — polling, e a lista parada sob o cursor
+
+A tela de Dispositivos ([plano 17](../../plans/17-devices/README.md)) não tem stream: o envelope WS é por
+sessão, e a [D-11](../../plans/17-devices/decisions.md#d-11--atualização-viva) escolheu polling.
+
+- **Uma chave, dois ritmos.** A lista (`deviceKeys.list()`) é lida a cada 10 s pela tela e a cada 60 s
+  pelo badge de pendentes da navegação, da status bar e do centro — a mesma entrada de cache; o
+  TanStack Query não lê com a aba escondida e relê ao voltar.
+- **A ordem é da vista, não da leitura.** A tela toma a ordem quando o filtro, a busca ou a ordenação
+  mudam, e a mantém entre as leituras (`useStableRows`): o que chega entra no fim, anunciado.
+- **A resposta de uma ação vence a leitura que saiu antes dela.** Toda escrita (aprovar, revogar,
+  renomear, testar) cancela a leitura da lista em voo antes de pôr a resposta no cache; a leitura
+  seguinte já vê o servidor depois da escrita.
+
 ## A fila de permissão
 
 É o estado mais delicado do front. Regras:
@@ -364,7 +378,7 @@ mapa; as fases dele o constroem, e o router o testa.
 | `/` | a aba ativa, se há abas abertas — o endereço é **substituído** pelo dela —; sem abas, a boas-vindas ([D-07](../../plans/06-workbench/decisions.md#d-07--o-destino-da-home-e-das-rotas-antigas)). Espera o conjunto de abas antes de decidir; conjunto que não se pôde ler abre a boas-vindas |
 | `/workbench?folder=<path>&file=<relativo>` | o workbench, com a pasta ativa na search; `folder` ausente cai na boas-vindas, não num erro. `file` é o arquivo ativo da aba (plano 07), relativo à pasta |
 | `/audit?…`, `/rules`, `/rules/$ruleId` | Auditoria e Regras, com os deep links de hoje intactos |
-| `/devices` | Dispositivos |
+| `/devices?status=&q=&sort=&device=&approve=` | Dispositivos ([plano 17](../../plans/17-devices/F2-devices-screen.md#b-16--rota-e-lugar-da-tela-)): filtro de estado, busca, ordenação, o aparelho do painel aberto e o diálogo de aprovar dele; valor inválido cai no padrão, `approve` sem `device` é ignorado |
 | `/diagnostics` | Logs e diagnóstico |
 | `/settings/$section` | Configurações do app, uma seção por vez; `/settings` sozinho e seção desconhecida caem na primeira, com o endereço substituído |
 | `/about` | Sobre |

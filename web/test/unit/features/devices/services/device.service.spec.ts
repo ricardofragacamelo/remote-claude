@@ -3,54 +3,67 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/shared/api/api';
 import {
   approveDevice,
+  fetchDevice,
+  fetchDeviceHistory,
   fetchDevices,
-  revokeDevice,
+  renameDevice,
+  revokeDevices,
+  sendTestPush,
 } from '@/features/devices/services/device.service';
+import { aDevice, aHistory, anError } from '../../../../support/devices';
 
-const device = {
-  id: 'dev_1',
-  name: 'Pixel 8',
-  platform: 'android',
-  appVersion: '1.0.0',
-  locale: 'pt-BR',
-  status: 'pending',
-  pushEnabled: true,
-  registeredAt: '2026-09-18T10:00:00.000Z',
-  lastSeenAt: '2026-09-18T10:00:00.000Z',
-  approvedAt: null,
-  revokedAt: null,
-};
+const device = aDevice();
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe('fetchDevices', () => {
-  it('asks the one endpoint there is', async () => {
-    const get = vi.spyOn(api, 'get').mockResolvedValue({ devices: [] });
+  it('asks the one endpoint there is, and keeps whether the server can push', async () => {
+    const get = vi
+      .spyOn(api, 'get')
+      .mockResolvedValue({ devices: [device], pushConfigured: false, extra: 1 });
 
-    await fetchDevices();
-
+    expect(await fetchDevices()).toEqual({ devices: [device], pushConfigured: false });
     expect(get).toHaveBeenCalledWith('/devices');
   });
 
-  it('unwraps the envelope, so nothing above it knows the response has one', async () => {
-    vi.spyOn(api, 'get').mockResolvedValue({ devices: [device] });
-
-    expect(await fetchDevices()).toEqual([device]);
-  });
-
-  it('answers an empty list when nobody has installed the app yet', async () => {
-    vi.spyOn(api, 'get').mockResolvedValue({ devices: [] });
-
-    expect(await fetchDevices()).toEqual([]);
-  });
-
   it('lets the failure through, already translated into an app error by the client', async () => {
-    const failure = { code: 'FORBIDDEN', messageKey: 'common.error.forbidden', traceId: 't' };
+    const failure = anError('FORBIDDEN', 'common.error.forbidden');
     vi.spyOn(api, 'get').mockRejectedValue(failure);
 
     await expect(fetchDevices()).rejects.toBe(failure);
+  });
+
+  it('turns an answer that is not the list into the unexpected error, never a crash', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ folders: [] });
+
+    await expect(fetchDevices()).rejects.toMatchObject({
+      code: 'INTERNAL_ERROR',
+      messageKey: 'common.error.unexpected',
+    });
+  });
+});
+
+describe('fetchDevice', () => {
+  it('reads one device, its id escaped', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValue(device);
+
+    expect(await fetchDevice('a/b')).toBe(device);
+    expect(get).toHaveBeenCalledWith('/devices/a%2Fb');
+  });
+});
+
+describe('fetchDeviceHistory', () => {
+  it('reads the first page without a cursor, and the next ones with it', async () => {
+    const page = aHistory();
+    const get = vi.spyOn(api, 'get').mockResolvedValue(page);
+
+    expect(await fetchDeviceHistory('dev_1', null)).toBe(page);
+    await fetchDeviceHistory('dev_1', 'a b');
+
+    expect(get).toHaveBeenNthCalledWith(1, '/devices/dev_1/history');
+    expect(get).toHaveBeenNthCalledWith(2, '/devices/dev_1/history?cursor=a%20b');
   });
 });
 
@@ -58,38 +71,46 @@ describe('approveDevice', () => {
   it('posts to the approval of that device', async () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue(device);
 
-    await approveDevice('dev_1');
-
+    expect(await approveDevice('dev_1')).toBe(device);
     expect(post).toHaveBeenCalledWith('/devices/dev_1/approval', {});
-  });
-
-  it('escapes an id, so nothing a backend answered can build a path of its own', async () => {
-    const post = vi.spyOn(api, 'post').mockResolvedValue(device);
-
-    await approveDevice('dev/../other');
-
-    expect(post).toHaveBeenCalledWith('/devices/dev%2F..%2Fother/approval', {});
-  });
-
-  it('answers the device as it now stands', async () => {
-    vi.spyOn(api, 'post').mockResolvedValue({ ...device, status: 'approved' });
-
-    expect((await approveDevice('dev_1')).status).toBe('approved');
   });
 });
 
-describe('revokeDevice', () => {
-  it('deletes the approval and leaves the device', async () => {
-    const send = vi.spyOn(api, 'request').mockResolvedValue(device);
+describe('revokeDevices', () => {
+  it('posts the ids to the batch, and answers its results per item — 200 or 207 alike', async () => {
+    const results = [
+      { deviceId: 'dev_1', outcome: 'revoked' },
+      {
+        deviceId: 'dev_9',
+        outcome: 'notFound',
+        error: { code: 'NOT_FOUND', messageKey: 'common.error.notFound' },
+      },
+    ];
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ results });
 
-    await revokeDevice('dev_1');
-
-    expect(send).toHaveBeenCalledWith('/devices/dev_1/approval', { method: 'DELETE' });
+    expect(await revokeDevices(['dev_1', 'dev_9'])).toBe(results);
+    expect(post).toHaveBeenCalledWith('/devices/revocations', { deviceIds: ['dev_1', 'dev_9'] });
   });
+});
 
-  it('answers the device as it now stands', async () => {
-    vi.spyOn(api, 'request').mockResolvedValue({ ...device, status: 'revoked' });
+describe('renameDevice', () => {
+  it('patches the label of that device, and null to go back to its own name', async () => {
+    const patch = vi.spyOn(api, 'patch').mockResolvedValue(device);
 
-    expect((await revokeDevice('dev_1')).status).toBe('revoked');
+    expect(await renameDevice('a/b', 'Work phone')).toBe(device);
+    await renameDevice('dev_1', null);
+
+    expect(patch).toHaveBeenNthCalledWith(1, '/devices/a%2Fb', { label: 'Work phone' });
+    expect(patch).toHaveBeenNthCalledWith(2, '/devices/dev_1', { label: null });
+  });
+});
+
+describe('sendTestPush', () => {
+  it('posts to the test of that device, and answers the delivery', async () => {
+    const receipt = { outcome: 'delivered', at: new Date().toISOString() };
+    const post = vi.spyOn(api, 'post').mockResolvedValue(receipt);
+
+    expect(await sendTestPush('dev_1')).toBe(receipt);
+    expect(post).toHaveBeenCalledWith('/devices/dev_1/test-push', {});
   });
 });

@@ -5,8 +5,10 @@ import { IconButton } from '@/shared/components/IconButton';
 import { ListStatus } from '@/shared/components/ListStatus';
 import { LoadMore } from '@/shared/components/LoadMore';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/shared/components/ui/sheet';
+import { useRegistry } from '@/shared/hooks/useRegistry';
 import { cn } from '@/shared/lib/utils';
 import { useNotificationCenter } from '../hooks/useNotificationCenter';
+import { centerNotices } from '../store/center-notices';
 import { useNotifications } from '../store/notifications.store';
 import type { NotificationEntry, PendingNotification } from '../types/notification';
 import { NotificationMessage } from './NotificationMessage';
@@ -96,6 +98,7 @@ function CenterBody(): React.JSX.Element {
       )}
 
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+        <StandingNotices />
         {center.pending.length === 0 && (
           <ListStatus
             isLoading={center.isLoading}
@@ -144,6 +147,28 @@ function CenterBody(): React.JSX.Element {
         />
       </div>
     </div>
+  );
+}
+
+/**
+ * What stands now, above the history — a device waiting for approval (plan 17, B-22): drawn by the
+ * feature that registered it, and gone when it no longer holds. Following one closes the centre.
+ */
+function StandingNotices(): React.JSX.Element {
+  const notices = useRegistry(centerNotices);
+  const setOpen = useNotifications((state) => state.setCenterOpen);
+
+  return (
+    <>
+      {notices.map((notice) => (
+        <notice.component
+          key={notice.id}
+          onLeave={() => {
+            setOpen(false);
+          }}
+        />
+      ))}
+    </>
   );
 }
 

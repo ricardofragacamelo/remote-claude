@@ -19,7 +19,7 @@ Toda task desta fase segue a cadeia `Component → Hook → Service → api.ts`
 ([web/01](../../architecture/web/01-architecture.md)), zero literal apresentável, os quatro
 estados de tela e tokens semânticos ([web/03](../../architecture/web/03-ui-system.md)).
 
-### B-16 — Rota e lugar da tela 🔲
+### B-16 — Rota e lugar da tela ✅
 
 Conforme [D-01](decisions.md#d-01--onde-a-tela-mora): a tela fica em `/devices`, a entrada
 própria da navegação global que a [B-29 do plano 06](../06-workbench/F5-screens.md) criou — não
@@ -31,7 +31,7 @@ o link reproduzir a tela e o botão voltar funcionar. Parâmetro inválido cai n
 
 Entradas: navegação global, palette ("Dispositivos: abrir"), badge de pendente (B-22).
 
-### B-17 — Lista densa 🔲
+### B-17 — Lista densa ✅
 
 Tabela a partir de `md`, cartões abaixo — sem scroll horizontal
 ([web/03 § Responsividade](../../architecture/web/03-ui-system.md#responsividade)). Colunas:
@@ -53,7 +53,7 @@ filtros**, nunca a lista vazia genérica. Skeleton que mantém a altura das linh
 A lista é filtrada no cliente: um usuário tem poucos aparelhos, e a busca responde enquanto se
 digita. Se isso mudar, o filtro vira parâmetro do `GET /devices` sem mudar a URL da tela.
 
-### B-18 — Painel de detalhe 🔲
+### B-18 — Painel de detalhe ✅
 
 Painel lateral (gaveta em tela pequena) com o aparelho inteiro:
 
@@ -69,7 +69,7 @@ Painel lateral (gaveta em tela pequena) com o aparelho inteiro:
   do [plano 14](../14-audit-explained/README.md) quando existir, e a `/audit?sessionId=…` até lá;
   entradas antigas marcadas "aparelho não registrado nesta versão".
 
-### B-19 — Aprovar com segundo passo 🔲
+### B-19 — Aprovar com segundo passo ✅
 
 Diálogo que diz, antes do clique que vale ([D-04](decisions.md#d-04--código-de-verificação),
 [D-12](decisions.md#d-12--reautenticar-para-aprovar)):
@@ -91,7 +91,7 @@ volta para `/devices?device=<id>` com o diálogo de aprovar **reaberto** — e n
 aprovar é sempre o clique de uma pessoa, como abrir um terminal no 12 (S-151 de lá). O `useStepUp`
 sobe de `features/terminal` para `features/auth`, para as duas telas usarem o mesmo.
 
-### B-20 — Revogar, recusar, e em lote 🔲
+### B-20 — Revogar, recusar, e em lote ✅
 
 - **Revogar** (aprovado) e **recusar** (pendente) no detalhe, na linha e no menu de contexto.
 - **Seleção múltipla** — caixa por linha, Shift para faixa, Ctrl/Cmd+A na tabela —, e a barra de
@@ -107,7 +107,7 @@ sobe de `features/terminal` para `features/auth`, para as duas telas usarem o me
 
 Não existe desfazer aqui, e a tela não finge que existe: revogado é terminal.
 
-### B-21 — Push de teste e renomear 🔲
+### B-21 — Push de teste e renomear ✅
 
 - **Enviar notificação de teste** no detalhe e no menu da linha. O resultado diz o que fazer:
   entregue → "confira o celular; se não apareceu, veja as configurações de notificação do Android";
@@ -117,7 +117,7 @@ Não existe desfazer aqui, e a tela não finge que existe: revogado é terminal.
   Salvo, um toast com **desfazer** — renomear é reversível, então desfaz em vez de confirmar.
   "Usar o nome do aparelho" limpa o rótulo.
 
-### B-22 — Atualização viva e aviso de pendente 🔲
+### B-22 — Atualização viva e aviso de pendente ✅
 
 Conforme [D-11](decisions.md#d-11--atualização-viva): a lista se atualiza sozinha com a tela
 visível e ao voltar o foco para a aba; para com a aba escondida. Linha nova não reordena nada sob
@@ -128,7 +128,7 @@ Fora da tela: **badge** de pendentes na entrada Dispositivos da navegação glob
 barra de status, e uma entrada no centro de notificações do 06 ("Pixel 8 está esperando
 aprovação — expira em 6 dias") que leva ao diálogo de aprovar. Some quando não há mais pendente.
 
-### B-23 — Usabilidade e ajuda 🔲
+### B-23 — Usabilidade e ajuda ✅
 
 A task explícita de usabilidade e ajuda da tela, com cenários próprios:
 

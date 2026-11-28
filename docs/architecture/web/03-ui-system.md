@@ -332,8 +332,10 @@ aprovação prova *de onde*, e só o navegador aprova.
 **O lugar e a moldura.** Rota própria, `/devices`, a entrada da navegação global — não uma seção das
 Configurações: é uma decisão de segurança, e mora ao lado das outras
 ([17 · D-01](../../plans/17-devices/decisions.md#d-01--onde-a-tela-mora)). O estado da tela vive na
-**search** (`status`, `q`, `sort`, `device` — o painel aberto): o link reproduz o que se vê e o
-voltar funciona; parâmetro inválido cai no padrão, sem erro. A moldura é a do plano 06 — título,
+**search** (`status`, `q`, `sort`, `device` — o painel aberto —, e `approve` — o diálogo de aprovar
+daquele aparelho): o link reproduz o que se vê e o voltar funciona; parâmetro inválido cai no padrão,
+sem erro. A busca filtra enquanto se digita e vai para a URL quando assenta, como substituição — uma
+entrada do voltar por tecla tornaria o voltar inútil. A moldura é a do plano 06 — título,
 propósito numa linha, gaveta de ajuda —, e a palette e o badge de pendente levam para cá.
 
 **A lista.** Tabela densa a partir de `md`, cartões abaixo, sem scroll horizontal. Por aparelho: nome
@@ -348,7 +350,9 @@ genérico. Os quatro estados de tela, como sempre.
 **O detalhe** é um painel lateral (gaveta em tela pequena) com o aparelho inteiro: identidade (com
 renomear inline e o nome informado sempre visível), **o que este aparelho pode fazer** — em frases, por
 estado —, a notificação com a causa e **o passo seguinte** de cada caso, e o histórico do que ele fez,
-que leva à trilha. A tela desenha pelo que o servidor manda: o diagnóstico vem de
+que leva à trilha (`/audit?sessionId=…`, até o [plano 14](../../plans/14-audit-explained/README.md)
+entregar a dele) e diz que respostas anteriores à versão que registra o aparelho não são atribuídas a
+ninguém. A tela desenha pelo que o servidor manda: o diagnóstico vem de
 `push { tokenPresent, osPermission, lastDelivery }`, nunca de um palpite do cliente.
 
 **Aprovar é um segundo passo** ([17 · D-04](../../plans/17-devices/decisions.md#d-04--código-de-verificação),
@@ -361,8 +365,10 @@ que leva à trilha. A tela desenha pelo que o servidor manda: o diagnóstico vem
   clique faz uma chamada só;
 - com login antigo, a aprovação volta `401 STEP_UP_REQUIRED`: a tela explica por que pede o login de
   novo e oferece entrar de novo, com o `max_age` de `params.maxAgeSeconds`, voltando para
-  `/devices?device=<id>` com o diálogo **reaberto** — e **não aprova sozinha** na volta. O mecanismo é
-  o mesmo do terminal, compartilhado por `features/auth`.
+  `/devices?device=<id>&approve=true` (com os filtros que estavam na tela) com o diálogo **reaberto** —
+  e **não aprova sozinha** na volta; aparelho que deixou de estar pendente nesse meio-tempo não abre
+  diálogo nenhum. O mecanismo é o mesmo do terminal, o `useStepUp` de `features/auth`, que recebe o
+  endereço de volta do roteador.
 
 **Revogar e recusar são os destrutivos da tela** — e, ao contrário das regras, não têm desfazer:
 revogado é terminal, e a tela não finge o contrário. Recusar um pendente **é** revogá-lo. A confirmação
@@ -372,10 +378,17 @@ app volta como aparelho novo, pendente. Foco inicial na saída; o botão destrut
 ([acessibilidade](#acessibilidade--não-é-opcional)). Nenhum dos destrutivos pede login recente: tirar
 poder não pode ficar mais difícil do que dá-lo.
 
-**Em lote.** Seleção com caixa por linha, Shift para faixa, Ctrl/Cmd+A na tabela, e a barra de ações
-com "Revogar selecionados". O resultado é **por item** — quantos revogados, quais não e por quê —, sem
-esconder os que passaram atrás de um erro: o servidor responde `207` quando algum item falhou, e o que
-foi revogado continua revogado.
+**Em lote.** Seleção com caixa por linha (só nas linhas que ainda se revogam), Shift para faixa,
+Ctrl/Cmd+A na tabela, e a barra de ações com "Revogar selecionados". Um aparelho só usa o mesmo
+`POST /devices/revocations` do lote — um caminho só, um resultado por item —, e mais de 50 vão em
+pedidos sucessivos de 50. O resultado é **por item**, num aviso na tela que fica até ser dispensado —
+quantos revogados, quais não, por nome, e por quê, com "saiba mais" —, sem esconder os que passaram
+atrás de um erro: o servidor responde `207` quando algum item falhou, e o que foi revogado continua
+revogado. Pedido recusado inteiro (`400`) mantém a pergunta aberta, com o motivo, e nada revogado.
+
+**Cada linha** tem o `⋯` e o menu de contexto com as mesmas ações, só as que o estado permite: abrir,
+aprovar e recusar (pendente), renomear, testar a notificação e revogar (aprovado). O `⋯` existe porque o
+menu de contexto não se alcança pelo toque nem, com conforto, pelo teclado.
 
 **Renomear e testar a notificação** são reversíveis ou inofensivos, e por isso não confirmam:
 renomear salva com Enter e oferece **desfazer** no aviso; o push de teste diz o que fazer em cada
@@ -383,14 +396,26 @@ desfecho (entregue, cada motivo do `409`, `502`, `503`), e o botão mostra quant
 novo, pelo `Retry-After` de um `429`.
 
 **Atualização viva por polling** ([17 · D-11](../../plans/17-devices/decisions.md#d-11--atualização-viva)):
-10 s com a tela visível e a aba em foco, parado com a aba escondida; 60 s para o badge global. Linha
-nova não reordena nada sob o cursor, e a resposta do polling não desfaz o estado de uma ação em curso.
+10 s com a tela visível e a aba em foco, parado com a aba escondida; 60 s para o badge global. A lista
+fica **parada** enquanto é lida: a ordem é tomada quando a vista muda (filtro, busca, ordenação) e
+mantida entre as leituras — uma linha que mudou muda no lugar, uma que saiu sai, e um aparelho que chegou
+entra **no fim**, com o aviso "aparelhos novos" e o botão que põe a lista em ordem. A resposta do
+polling não desfaz o estado de uma ação: a leitura que saiu antes da ação é descartada quando a resposta
+dela chega, e seleção, pergunta aberta e campo de renomear não dependem da lista relida.
+
+**Fora da tela**, o pendente aparece no badge da entrada Dispositivos da navegação, num item da status
+bar e como **aviso fixo** no centro de notificações ("Pixel 8 está esperando aprovação — expira em 6
+dias"), que leva ao diálogo de aprovar — nunca aprova — e some quando não há mais pendente.
 
 **A ajuda** é escrita para quem nunca viu o produto: o que é um aparelho e por que precisa ser
 aprovado; por que só pelo navegador; o que o código é e não é; o que aprovar deixa fazer; o que revogar
 faz e o que não faz; por que o pendente some em 7 dias; aparelho inativo; por que a notificação pode
 não chegar; e o que é registrado e o que **não** é — conteúdo do push, saída de comando, localização,
-IP. Tooltip em todo controle de ícone, atalhos no registro do 06, axe sem violação.
+IP. Tooltip em todo controle de ícone, axe sem violação. Atalhos no registro do 06, listados na ajuda:
+`/` busca, `Enter` abre a linha em foco, `F2` renomeia (a linha em foco, senão o painel aberto),
+`Delete` pergunta por revogar a seleção (ou a linha em foco), Ctrl/Cmd+A na lista seleciona as linhas;
+na palette, aprovar o próximo pendente (abre o diálogo, nunca aprova) e testar a notificação do
+selecionado. Cada um só existe enquanto há sobre o que agir — senão a tecla fica com o navegador.
 
 ### Stream de mensagens
 
@@ -810,6 +835,10 @@ dispositivos; "não perturbe" é por visitante.
   tem ação fica até a ação ([06 · D-30](../../plans/06-workbench/decisions.md#d-30--o-que-emite-notificação-nesta-fase)).
 - `notify()` é um barramento em `shared/lib/notify.ts`; a feature `notifications` o escuta enquanto
   alguém está logado. O sino é um item da status bar que a moldura registra.
+- **Aviso fixo** (`centerNotices`, do barril de `notifications`): o que **está** valendo agora, acima do
+  histórico — um aparelho esperando aprovação ([17 · B-22](../../plans/17-devices/F2-devices-screen.md)).
+  Não é notificação guardada: nada vai ao servidor, nada se limpa; a feature que o registra o desenha e
+  ele some quando deixa de valer. Seguir um fecha o centro. Não entra na contagem do sino.
 
 ### Os registros — onde os planos seguintes encaixam
 
@@ -823,6 +852,7 @@ e como aparece. Entrada não registrada **não aparece** — nem link, nem item,
 | badges da aba de pasta | `folderTabBadges`: um componente que recebe a pasta e se desenha ao lado do nome da aba — ou não se desenha | 08 (as perguntas esperando nas sessões da pasta) |
 | abas do painel inferior | id, rótulo, componente | 08, 10 |
 | itens da status bar | lado, prioridade, componente | 06, 08 (a sessão na tela: status, modelo e custo; as alterações), e quem precisar |
+| avisos fixos do centro | `centerNotices`: id, posição e o componente que desenha as entradas — ou nada, quando nada vale | 17 (aparelhos esperando aprovação) |
 | comandos e atalhos | ver [acima](#comandos-atalhos-e-a-paleta) | todos |
 | modos da paleta | prefixo, fonte | 06 (`>`), 09 |
 | seções de Configurações | id, rótulo, ícone, posição, componente e as **opções** que a busca acha — **nunca** do Claude: o registro recusa seção cujo id, rótulo ou opção fale de Claude, modelo, permission mode ou MCP | 06 (Aparência, Workspaces), 07 (Editor), 10 (Terminal) |
