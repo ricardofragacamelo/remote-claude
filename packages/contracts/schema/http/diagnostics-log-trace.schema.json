@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/diagnostics-log-trace.json",
+  "title": "DiagnosticsLogTrace",
+  "description": "`GET /diagnostics/logs/traces/:traceId` (plan 18, B-04): every line the buffer holds of one `traceId`, in order, and the pairs of each edge of I/O matched — an entry without its exit is an operation left hanging, and says so. A trace nobody knows is an empty chain, never `404`. For an operator only. The `x-route` arrives with the controller (plan 18, F1).",
+  "x-kind": "http",
+  "x-type": "diagnostics.logTrace",
+  "type": "object",
+  "required": ["traceId", "entries", "pairs"],
+  "properties": {
+    "traceId": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 2000,
+      "description": "Oldest first, through the same redaction as the page.",
+      "items": {
+        "$ref": "../definitions/log-entry.schema.json"
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "maxItems": 2000,
+      "description": "The edges of I/O of the chain — `http.request`/`http.response`, `ws.inbound`/`ws.outbound`, `engine.input`/`engine.output`… — each entry matched to its exit.",
+      "items": {
+        "type": "object",
+        "required": ["op", "startCursor", "endCursor", "pending"],
+        "properties": {
+          "op": {
+            "type": "string",
+            "description": "The `op` of the entry line."
+          },
+          "startCursor": {
+            "type": "string"
+          },
+          "endCursor": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "The exit line, `null` while there is none."
+          },
+          "durationMs": {
+            "type": "integer",
+            "description": "From the exit line, when it says."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "An entry with no exit yet: the operation is hanging, or still running."
+          }
+        }
+      }
+    }
+  }
+}

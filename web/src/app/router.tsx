@@ -14,6 +14,7 @@ import {
 } from '@/features/agent-settings';
 import { CALLBACK_PATH } from '@/features/auth';
 import { readDevicesSearch } from '@/features/devices';
+import { validateLogsSearch } from '@/features/diagnostics';
 import { readNewRuleSearch, readRulesSearch } from '@/features/permission';
 import { firstSectionId, settingsSections } from '@/features/settings';
 import { AboutRoute } from './AboutRoute';
@@ -22,7 +23,8 @@ import { App } from './App';
 import { AuditRoute, readAuditSearch } from './AuditRoute';
 import { Callback } from './Callback';
 import { DevicesRoute } from './DevicesRoute';
-import { DiagnosticsRoute } from './DiagnosticsRoute';
+import { DiagnosticsHealthRoute } from './DiagnosticsHealthRoute';
+import { DiagnosticsLogsRoute } from './DiagnosticsLogsRoute';
 import { FramedOutlet } from './FramedOutlet';
 import { NewRuleRoute } from './NewRuleRoute';
 import { NotFoundRoute } from './NotFoundRoute';
@@ -193,11 +195,32 @@ const devicesRoute = createRoute({
   component: DevicesRoute,
 });
 
-/** Logs and diagnostics: the connection and the end-to-end round trip (B-30); plan 18 fills it. */
+/**
+ * Logs and diagnostics: one entry of the navigation, two screens (plan 18, D-08). `/diagnostics`
+ * alone opens the health — the one that answers "is everything all right?" —, with the address
+ * replaced, as `/settings` opens its first section.
+ */
 const diagnosticsRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/diagnostics',
-  component: DiagnosticsRoute,
+  beforeLoad: () => {
+    throw redirect({ to: '/diagnostics/health', replace: true });
+  },
+});
+
+/** The health of the installation, with the connection and the round trip (plan 06, B-30). */
+const diagnosticsHealthRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/diagnostics/health',
+  component: DiagnosticsHealthRoute,
+});
+
+/** The backend's own log, its filters in the search so a filtered view is a link (plan 18, B-07). */
+const diagnosticsLogsRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/diagnostics/logs',
+  validateSearch: validateLogsSearch,
+  component: DiagnosticsLogsRoute,
 });
 
 /** `/settings` alone is the first section: the address always says which one is on screen. */
@@ -291,6 +314,8 @@ export const routeTree = rootRoute.addChildren([
     auditRoute,
     devicesRoute,
     diagnosticsRoute,
+    diagnosticsHealthRoute,
+    diagnosticsLogsRoute,
     settingsIndexRoute,
     settingsRoute,
     agentSettingsRoute,

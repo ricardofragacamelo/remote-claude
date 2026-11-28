@@ -717,6 +717,16 @@ Toda rota vive dentro dela.
 - A navegação é um **registro** (rota, ícone, rótulo, posição, badge opcional). Posição reservada a
   um plano que ainda não registrou a entrada — "Uso e custo", "Configuração do Claude" — **não
   renderiza link**: link sem destino é pior que link nenhum.
+- **Logs e diagnóstico** é uma entrada com **duas sub-telas** — Saúde (`/diagnostics/health`) e Logs
+  (`/diagnostics/logs`) —, cada uma com a moldura de tela, o propósito e a ajuda dela, e uma navegação
+  própria entre as duas no topo do corpo; a entrada abre a Saúde ([plano 18 · D-08](../../plans/18-logs-and-diagnostics/decisions.md#d-08--logs-e-saúde-uma-entrada-ou-duas)).
+  Dois assuntos com o mesmo público não disputam duas entradas da navegação global. Os textos são do
+  núcleo, no namespace `diagnostics` com as três partes de toda chave — `diagnostics.health.*` e
+  `diagnostics.logs.*` (cada tela), `diagnostics.help.*` e `diagnostics.logsHelp.*` (as duas ajudas),
+  `diagnostics.reason.*` e `diagnostics.fix.*` (os [motivos de check](../shared/04-errors-and-http.md#motivos-de-check)),
+  `diagnostics.error.*` —, com o nome do agente como `{agent}`; o que é só de um motor — a sonda do
+  Claude, o "o que fazer" de instalação e login — é da extensão dele (`engines.claude.diagnostics.*`,
+  `engines.claude.health.*`).
 - No rodapé, o menu de **gerenciar** (paleta de comandos, Configurações, Sobre) e o de **conta**
   (quem está logado, sair).
 - O **menu Arquivo** fica no topo, em `md+`; abaixo, dentro do menu da navegação. É o único menu —

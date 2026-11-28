@@ -37,6 +37,8 @@ describe('the routes', () => {
       expect.arrayContaining([
         '/devices',
         '/diagnostics',
+        '/diagnostics/health',
+        '/diagnostics/logs',
         '/settings',
         '/settings/$section',
         '/about',
@@ -163,10 +165,62 @@ describe('the settings, one section at a time — plan 06, S-142', () => {
 describe('the other screens of the navigation, reached by their links', () => {
   it.each([
     ['/devices', '/_frame/devices'],
-    ['/diagnostics', '/_frame/diagnostics'],
+    ['/diagnostics/health', '/_frame/diagnostics/health'],
+    ['/diagnostics/logs', '/_frame/diagnostics/logs'],
     ['/about', '/_frame/about'],
   ])('lands %s inside the frame', async (href, id) => {
     expect((await land(href)).routes).toEqual(['__root__', '/_frame', id]);
+  });
+});
+
+/** Plan 18, B-07, D-08 — one entry, two screens, and the filters of the logs in the search. */
+describe('logs and diagnostics, reached by their links — plan 18', () => {
+  it('opens the health for /diagnostics alone, with the address replaced — S-04', async () => {
+    const landed = createRouter({
+      routeTree,
+      history: createMemoryHistory({ initialEntries: ['/diagnostics'] }),
+    });
+    await landed.load();
+
+    expect(landed.state.matches.map((match) => match.routeId)).toEqual([
+      '__root__',
+      '/_frame',
+      '/_frame/diagnostics/health',
+    ]);
+    expect(landed.state.location.pathname).toBe('/diagnostics/health');
+  });
+
+  it('lands the logs with every filter the link names — S-04', async () => {
+    const landed = createRouter({
+      routeTree,
+      history: createMemoryHistory({
+        initialEntries: ['/diagnostics/logs?level=warn&traceId=t1&q=timeout&from=2026-11-28'],
+      }),
+    });
+    await landed.load();
+
+    expect(landed.state.matches.at(-1)?.routeId).toBe('/_frame/diagnostics/logs');
+    expect(landed.state.matches.at(-1)?.search).toMatchObject({
+      level: 'warn',
+      traceId: 't1',
+      q: 'timeout',
+      from: '2026-11-28',
+    });
+  });
+
+  it('drops what the link says wrongly and keeps the rest — S-05', async () => {
+    const landed = createRouter({
+      routeTree,
+      history: createMemoryHistory({
+        initialEntries: ['/diagnostics/logs?level=verbose&from=2026-02-30&traceId=t1'],
+      }),
+    });
+    await landed.load();
+
+    const search = landed.state.matches.at(-1)?.search;
+    expect(search).toMatchObject({ traceId: 't1' });
+    expect(search).not.toHaveProperty('level', 'verbose');
+    expect(search).not.toHaveProperty('from', '2026-02-30');
   });
 });
 

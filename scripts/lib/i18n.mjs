@@ -259,14 +259,20 @@ export function usageInLiterals(source) {
   };
 }
 
-/** `messageKey = 'a.b'` and `messageKey: 'a.b'` — the two ways the backend names what it sends. */
-const MESSAGE_KEY = /\bmessageKey\s*[:=]\s*['"]([a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*)+)['"]/g;
+/**
+ * `messageKey = 'a.b'` and `messageKey: 'a.b'` — the two ways the backend names what it sends — and
+ * the same two of `fixKey`, the "what to do" an item of the health report carries beside its
+ * `messageKey` (plan 18, B-06).
+ */
+const MESSAGE_KEY =
+  /\b(?:messageKey|fixKey)\s*[:=]\s*['"]([a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*)+)['"]/g;
 
 /**
- * The `messageKey`s a source hands to a client.
+ * The `messageKey`s — and `fixKey`s — a source hands to a client.
  *
  * A domain error declares its key as a field, and the framework's own refusals as a table entry;
- * both reach a screen as the `messageKey` of an error envelope, with no `t()` anywhere near them.
+ * both reach a screen as the `messageKey` of an error envelope, with no `t()` anywhere near them. A
+ * reason of the health report names its explanation and its fix the same way (plan 18, S-02).
  *
  * @param {string} source
  * @returns {Set<string>}

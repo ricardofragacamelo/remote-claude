@@ -199,6 +199,28 @@ describe('the keys the backend sends — plan 06, S-01', () => {
     expect([...emittedMessageKeys(table)]).toEqual(['common.error.invalidInput']);
   });
 
+  it('reads the fix a reason of the health report names beside its key — plan 18, S-02', () => {
+    const reasons = [
+      'export const HEALTH_REASONS = {',
+      '  HEALTH_DISK_LOW: {',
+      "    messageKey: 'diagnostics.reason.diskLow',",
+      "    fixKey: 'diagnostics.fix.diskLow',",
+      '  },',
+      '};',
+    ].join('\n');
+
+    expect([...emittedMessageKeys(reasons)]).toEqual([
+      'diagnostics.reason.diskLow',
+      'diagnostics.fix.diskLow',
+    ]);
+    expect(
+      findUntranslated(
+        catalogue('en', { 'diagnostics.reason.diskLow': 'The disk is almost full.' }).entries,
+        emittedMessageKeys(reasons),
+      ).map((problem) => problem.key),
+    ).toEqual(['diagnostics.fix.diskLow']);
+  });
+
   it('does not take a code, a comment about keys, or a key built at runtime for a key', () => {
     const source = [
       "readonly code = 'WORKSPACE_NOT_FOUND';",

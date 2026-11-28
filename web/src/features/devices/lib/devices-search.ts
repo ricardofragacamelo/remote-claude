@@ -1,3 +1,5 @@
+import { searchText } from '@/shared/lib/search-text';
+
 /**
  * Which devices the list shows (plan 17, D-10): `active` — pending and approved — by default, so a
  * revoked phone is one click away and never in the way.
@@ -40,16 +42,6 @@ export interface DevicesSearch {
 
 export const DEFAULT_DEVICES_SEARCH: DevicesSearch = { status: 'active', sort: 'lastSeen' };
 
-/**
- * A non-blank string, trimmed — `undefined` for anything else. A number counts as its digits: the
- * router reads `?q=8` typed by hand as the number 8, and "8" is a fine thing to search for.
- */
-function text(value: unknown): string | undefined {
-  const raw = typeof value === 'number' && Number.isFinite(value) ? String(value) : value;
-
-  return typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined;
-}
-
 /** One of `allowed` — `undefined` for anything else. */
 function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
   return typeof value === 'string' && (allowed as readonly string[]).includes(value)
@@ -62,11 +54,11 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | und
  * its default, never an error the person did not cause by clicking (S-78).
  */
 export function readDevicesSearch(search: Readonly<Record<string, unknown>>): DevicesSearch {
-  const device = text(search['device']);
+  const device = searchText(search['device']);
 
   return {
     status: oneOf(search['status'], DEVICE_FILTERS) ?? DEFAULT_DEVICES_SEARCH.status,
-    q: text(search['q']),
+    q: searchText(search['q']),
     sort: oneOf(search['sort'], DEVICE_SORTS) ?? DEFAULT_DEVICES_SEARCH.sort,
     device,
     approve: device !== undefined && search['approve'] === true ? true : undefined,

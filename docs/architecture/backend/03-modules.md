@@ -21,7 +21,9 @@ Voltar para o [índice do backend](README.md).
 | `permission` | Requests de permissão, regras persistidas, resolução, timeout | Executar a tool · registrar a trilha (é `audit`) |
 | `transcript` | Histórico: listar sessões, carregar mensagens, retomar | Sessão viva |
 | `notification` | Push para device quando ninguém está online | Decidir se algo merece notificação (quem decide é `permission`) |
-| `diag` | O ping de ponta a ponta (`diag.ping`) e as versões da instalação para a tela "Sobre" | Saúde para o balanceador (é `GET /health`, sem autenticação) |
+| `diag` | O ping de ponta a ponta (`diag.ping`), a fatia vertical do bootstrap, e as versões da instalação para a tela "Sobre" | Prova de vida para o script de partida (é `health`) · o log do backend e a saúde da instalação (é `diagnostics`) |
+| `health` | `GET /health`, sem autenticação: a prova de vida que o script de partida e quem publica o serviço consultam — `{ status, database }`, `503` com `Retry-After` quando o banco não responde | O relatório detalhado da instalação (é `diagnostics`, autenticado e filtrado por papel) · autorizar nada |
+| `diagnostics` | O backend lendo o próprio log: guardar em memória as linhas do `pino` e consultá-las com redação na leitura, rastreio por `traceId`, o seguir ao vivo (`diag.logs.*`), exportação e o nível em execução — só para o **operador**; e a saúde da instalação, item por item, pelo registro de checks ([plano 18](../../plans/18-logs-and-diagnostics/README.md)) | O log do web e do app, que fica em cada cliente ([03-logging](../shared/03-logging.md#por-quê-o-mesmo-schema-nas-três-pontas)) · a prova de vida pública (é `health`) · o ping (é `diag`) · decidir quem é operador (é `auth`) |
 | `agent-settings` | Os padrões da sessão por motor (modelo, modo, esforço, thinking, reserva) e a capacidade `mcp` (servidores com segredo cifrado, aprovação do `.mcp.json`) — o que toda sessão usa, qualquer que seja o motor ([plano 13](../../plans/13-claude-settings/README.md), [plano 28 · F6](../../plans/28-agent-neutral-core/F6-engine-extensions.md)) | Sessão viva (é `session`, que pergunta por porta) · regra de permissão (é `permission`, que revoga por porta) · o que é de **um** motor só — conta, instalação, teste de modelo, plugins, skills, output style, `.claude/` do projeto (é a extensão `engines/<motor>/`, hoje só `engines/claude/`; ver [12-engines](../shared/12-engines.md)) |
 | `audit` | Trilha imutável de **toda** invocação de tool, via hook `PreToolUse`, e dos fatos de conta do mesmo peso (registro, aprovação e revogação de device) | Autorizar |
 | `terminal` | O shell de verdade na pasta aberta — PTY, ambiente sem segredo do backend, perfis, reconexão com scrollback, nenhum shell sem dono. Fora do `canUseTool`, da allowlist e da trilha por comando, por decisão ([ADR-017](../shared/00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas), [plano 12](../../plans/12-integrated-terminal/README.md)) | Decidir **onde** um shell nasce (pergunta ao `workspace`) · tool do Claude (é `session`, sob `canUseTool`) · registrar o que foi digitado (a trilha deste módulo é só abrir/reanexar/fechar) |
@@ -105,6 +107,15 @@ Uma quarta aresta — `permission → RuleDialect`, implementado pelo adapter de
 traduzir a regra canônica — já existe desde a F5 do [plano 28](../../plans/28-agent-neutral-core/F5-permission-dialect.md);
 este plano só a usa, não a cria.
 
+`diagnostics` ([plano 18](../../plans/18-logs-and-diagnostics/README.md)) só **consulta**, e ninguém
+depende dele: pergunta ao **`auth`** se o chamador é operador (porta `OperatorPolicy`) e lê o estado de
+`session`, `workspace`, `notification` e `audit` **por portas próprias** — declaradas em
+`application/diagnostics/ports/`, como qualquer consumidor —, para os checks da saúde. Escreve em
+`audit` (`diagnostics.logLevelChanged`, `diagnostics.logsExported`). Os checks que outros módulos e as
+extensões de motor oferecem entram pelo registro (`HealthCheck`, `ResourceGauge`) que ele declara, e
+não por import do interior deles. O buffer de linhas é alimentado pela infraestrutura de log (o tee do
+destino do `pino`), não por módulo nenhum.
+
 `terminal` ([plano 12](../../plans/12-integrated-terminal/README.md)) ganha três arestas, nenhuma
 fechando ciclo: **`terminal → auth`** (o principal — `azp`, `installId`, `auth_time` — para a
 `TerminalPolicy`); **`terminal → workspace`** (`ResolveWorkspaceUseCase`, a mesma porta que `session`
@@ -162,6 +173,13 @@ O backend é **Resource Server** OIDC: valida token, nunca emite. Não existe se
     revogar, recusar, o lote, renomear e o push de teste, não
     ([17 · D-12](../../plans/17-devices/decisions.md#d-12--reautenticar-para-aprovar))
   - autorização é **nossa**, local — não usamos role vinda do provedor
+  - **o operador** ([plano 18 · D-02](../../plans/18-logs-and-diagnostics/decisions.md#d-02--quem-vê-log-de-backend-o-papel-de-operador)):
+    quem opera a instalação — lê o log do backend, muda o nível dele, vê os detalhes de máquina da
+    saúde e dispara a sonda ativa de um motor. É a lista de `sub` de `RC_OPERATOR_SUBS`, validada
+    pelo schema do ambiente e lida no boot, **vazia por padrão** (ninguém); nunca claim do provedor,
+    nunca concedido por requisição. O `auth` a expõe pela porta `OperatorPolicy` (`isOperator(userId)`),
+    que o `diagnostics` consome; quem não é recebe `403` `FORBIDDEN`
+    (`diagnostics.error.operatorRequired`). Ver [08 · O operador](../shared/08-authentication.md#o-operador)
 - **Erros:** `UNAUTHENTICATED`, `TOKEN_EXPIRED`, `STEP_UP_REQUIRED`, `DEVICE_NOT_REGISTERED`,
   `DEVICE_REVOKED`, `INSUFFICIENT_SCOPE`, `FORBIDDEN`, `NOT_FOUND`, `INVALID_INPUT` — e, no push de
   teste, `DEVICE_NOT_REACHABLE` e `PUSH_PROVIDER_FAILED`, que são do `notification`
@@ -1253,6 +1271,115 @@ módulo (duas buscas simultâneas por usuário).
   ([B-47](../../plans/28-agent-neutral-core/F7-e2e.md)); `engines[]` já carregava o mesmo dado, por
   motor, desde a B-37.
 
+### `health`
+
+- **`GET /health`**, sem autenticação — a prova de vida do script de partida (`start-local`,
+  `run-e2e-local`) e de quem publica o serviço: `200 { status: 'up', database: 'up' }`, ou `503` com
+  `Retry-After` e `{ status: 'down', database: 'down' }` quando o `DatabaseProbe` (`SELECT 1`) não
+  responde (`application/health`, `adapter/inbound/http/health`).
+- **Não muda com o [plano 18](../../plans/18-logs-and-diagnostics/README.md)**, e o relatório
+  detalhado **não mora nele**: uma rota sem autenticação que dissesse versões, caminhos, sessões e o
+  estado do provedor de identidade seria um mapa da instalação para qualquer um que alcance a porta. O
+  detalhado é `GET /diagnostics/health`, autenticado e filtrado por papel. Um teste garante que nada
+  do relatório passe a sair por aqui.
+
+### `diagnostics`
+
+O backend lendo o próprio log, e a saúde da instalação ([plano 18](../../plans/18-logs-and-diagnostics/README.md)).
+Dois assuntos com o mesmo público e a mesma natureza — o estado do sistema agora, para quem o opera
+ou o usa —, numa entrada só da navegação ([18 · D-08](../../plans/18-logs-and-diagnostics/decisions.md#d-08--logs-e-saúde-uma-entrada-ou-duas)).
+
+- **O buffer:** um anel em memória alimentado pelo tee do destino do `pino` — a mesma linha do
+  stdout, que continua sendo o registro durável; some no reinício ([03-logging](../shared/03-logging.md#leitura-pelo-produto)).
+- **Só o operador lê** ([auth](#auth)): página, facetas, rastreio, exportação e o seguir ao vivo; com
+  as linhas de todos os usuários, e a coluna de usuário. Os demais recebem `403` sem linha no corpo.
+- **Redação na leitura**, por forma de texto, no use case — antes de qualquer adapter de saída —, e
+  nenhuma rota devolve a linha antes dela.
+- **Quem lê não loga o que leu:** as rotas e o handler `diag.logs.*` logam só metadados — o
+  `io-logging.interceptor` declara isso por rota.
+- **Trilha:** `diagnostics.logLevelChanged` (quem, de, para — cada mudança efetiva e cada volta; o
+  `PUT` repetido no mesmo nível não grava) e `diagnostics.logsExported` (filtro sem o texto da busca,
+  contagem, corte — antes do primeiro byte; trilha fora, não exporta). Nunca uma linha de log nem texto
+  do agente nos `details`.
+- **Erros:** `FORBIDDEN` (`diagnostics.error.operatorRequired`), `INVALID_INPUT`
+  (`diagnostics.error.invalidCursor`, e o filtro com `details[]`), `DIAG_LOG_FOLLOW_LIMIT`,
+  `RATE_LIMITED` (`scope: 'health'`), `UNAUTHENTICATED`.
+
+#### As rotas HTTP dos logs
+
+Todas Bearer (`401` sem credencial), sob os limites do [plano 05](../../plans/05-hardening-operations/README.md),
+com o tipo da resposta em `packages/contracts/schema/http/` ([28 · D-09](../../plans/28-agent-neutral-core/decisions.md#f1--porta-de-motor-e-conversa));
+o `x-route` de cada schema entra com o controller (F1). Os filtros são o `LogFilter` do contrato —
+`level` (mínimo), `levels` (lista), `module`, `op` (ou prefixo terminado em `.`), `traceId`,
+`sessionId`, `userId`, `q` (termos literais sem caixa, `!` exclui, até 200 caracteres; nunca regex —
+[D-05](../../plans/18-logs-and-diagnostics/decisions.md#d-05--busca-termos-literais-ou-regex)), `from`
+(incluído), `to` (excluído) — e todo filtro inválido é `400` `INVALID_INPUT` com cada campo em
+`details[]`. **Não há `wait`**: o seguir ao vivo é o `diag.logs.follow` do
+[protocolo WebSocket](../shared/05-websocket-protocol.md#acompanhar-o-log--diaglogs), a partir do
+`lastCursor` da página ([D-04](../../plans/18-logs-and-diagnostics/decisions.md#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)).
+
+| Rota | Resposta | Recusas |
+|---|---|---|
+| `GET /diagnostics/capabilities` | `200` `{ operator, operatorsConfigured, logLevel?: { current, configured, elevatedSince, changedBy }, buffer?: { enabled, bytes, oldestAt, startedAt, evicted } }` — `logLevel` e `buffer` só para o operador. **A única rota de logs aberta a quem não é operador**: é por ela que a tela sabe o que explicar sem pedir linha nenhuma (`DiagnosticsCapabilities`) | `401` |
+| `GET /diagnostics/logs?<filtros>&before=&after=&limit=` | `200` `{ entries[{ cursor, time, level, service, module?, op?, msg, traceId?, sessionId?, userId?, durationMs?, fields, redacted, truncated, unparsed }], nextCursor, prevCursor, lastCursor, gap?, reset?, disabled? }` — mais antiga primeiro; `limit` de 1 a 1000 (padrão 200); cursor de outra época é `reset: true` a partir da mais antiga, nunca erro; buffer desligado é página vazia com `disabled: true` (`DiagnosticsLogPage`) | `400` (filtro, cursor que não decodifica — `diagnostics.error.invalidCursor` —, `before` e `after` juntos, período invertido, `limit`), `401`, `403` |
+| `GET /diagnostics/logs/facets?<filtros>` | `200` `{ modules[{ value, count }], ops[…], levels[…] }` — dos mesmos filtros, valores pela mesma redação (`DiagnosticsLogFacets`) | `400`, `401`, `403` |
+| `GET /diagnostics/logs/traces/:traceId` | `200` `{ traceId, entries[…], pairs[{ op, startCursor, endCursor, durationMs?, pending }] }` — a cadeia em ordem, os pares de borda de I/O ([03-logging](../shared/03-logging.md#a-regra-do-io-em-debug)) casados, a entrada sem saída marcada `pending`. **Trace inexistente é cadeia vazia**, não `404` (`DiagnosticsLogTrace`) | `400`, `401`, `403` |
+| `GET /diagnostics/logs/export?<filtros>` | `200` `application/x-ndjson`, `Content-Disposition: attachment` com o período no nome: uma `LogEntry` por linha, mais antiga primeiro, pela mesma redação; acima de 20 000 linhas ou 10 MB, corta e a **última linha** diz (`{ "type": "export.truncated", "count", "limit" }`) ([D-07](../../plans/18-logs-and-diagnostics/decisions.md#d-07--exportação)). Grava `diagnostics.logsExported` antes do primeiro byte — sem trilha, não exporta (`503`). Sem corpo JSON a tipar: entra nas exceções de `scripts/contracts-route-exceptions.json`, como o `GET /files/raw` | `400`, `401`, `403`, `503` |
+| `GET /diagnostics/log-level` | `200` `{ current, configured, elevatedSince, changedBy }` (`DiagnosticsLogLevel`) | `401`, `403` |
+| `PUT /diagnostics/log-level` `{ level }` | `200` com o mesmo corpo — **sem duração**: fica até o `DELETE` ou o reinício ([D-06](../../plans/18-logs-and-diagnostics/decisions.md#d-06--mudar-o-nível-do-backend-em-execução)); o mesmo nível de novo não grava na trilha | `400` (nível fora de `trace`…`fatal`), `401`, `403`, `503` (trilha) |
+| `DELETE /diagnostics/log-level` | `200` com o corpo, já no `LOG_LEVEL`; já no configurado, `200` sem gravar | `401`, `403`, `503` |
+
+#### A saúde e o registro de checks
+
+A saúde é uma verificação **de execução**, implementada no backend como checks — não o `doctor`, que
+verifica o ambiente de desenvolvimento ([D-13](../../plans/18-logs-and-diagnostics/decisions.md#d-13--rodar-o-doctor-no-servidor)).
+
+| Rota | Resposta | Recusas |
+|---|---|---|
+| `GET /diagnostics/health` | `200` `{ status, checkedAt, cached, items[{ id, category, engine?, status, reason?, messageKey, params, fixKey?, durationMs, details? }] }` (`DiagnosticsHealthReport`) — **`200` quando a leitura deu certo, mesmo com itens em `fail`**: o relatório é o recurso, e a falha é o conteúdo ([04-errors](../shared/04-errors-and-http.md#sucesso)); nunca `503`. Cache de 30 s (`cached: true`) | `401` |
+| `POST /diagnostics/health/run` `{ checks?: string[] }` | `200` com o relatório recém-executado — de todos, ou só dos `id` pedidos; execução única: dois pedidos juntos esperam a mesma | `400` (id desconhecido), `401`, `429` `RATE_LIMITED` (`scope: 'health'`, seis por minuto por usuário, com `Retry-After` — [D-16](../../plans/18-logs-and-diagnostics/decisions.md#d-16--cache-e-frequência)) |
+
+- **Status de um item:** `ok`·`warn`·`fail`·`timeout`·`skipped`·`unknown`; o do relatório é o pior —
+  `fail` com algum `fail` ou `timeout`, `warn` com algum `warn`. `reason` é um
+  [motivo de check](../shared/04-errors-and-http.md#motivos-de-check), com a `messageKey` e a `fixKey`
+  dele.
+- **`details` filtrado por papel no backend** ([D-09](../../plans/18-logs-and-diagnostics/decisions.md#d-09--quem-vê-o-quê-na-saúde)):
+  todo autenticado vê estado, explicação e o que fazer; o que revela a máquina — raiz da allowlist
+  alheia, pid e memória do processo, sessões e contagens de outras pessoas, detalhes do provedor de
+  identidade — só sai nos `details` do operador. Nunca a tela escondendo o que recebeu.
+- **Executor:** todos os checks em paralelo, cada um com prazo (3 s; 10 s o de um motor); o que estoura
+  é `timeout` com `HEALTH_CHECK_TIMEOUT`, o que lança é `fail` com `HEALTH_CHECK_CRASHED` e vai para o
+  log — o relatório sai sempre.
+- **As portas do registro**, com múltiplos provedores ([D-15](../../plans/18-logs-and-diagnostics/decisions.md#d-15--a-fronteira-com-os-planos-07-12-e-13)):
+  `HealthCheck` (`id`, `category`, `timeoutMs`, `run()` → `{ status, reason?, params, details? }`) e
+  `ResourceGauge` (`id`, `count`, `limit`, `messageKey`). O núcleo, os planos 07 (watchers), 12
+  (terminais) e 13 (login do Claude) e as **extensões de motor** registram os seus; recurso cujo módulo
+  não está ligado na instalação não aparece.
+
+**O catálogo de checks:**
+
+| `id` | Categoria | O que mede | Motivos | Prazo |
+|---|---|---|---|---|
+| `process` | `server` | versão do backend e do Node, tempo no ar, memória, atraso do event loop | — (`warn` acima do limiar) | 3 s |
+| `database` | `database` | alcançável (`DatabaseProbe`) | `HEALTH_DATABASE_UNREACHABLE` | 3 s |
+| `migrations` | `database` | migrations aplicadas contra as do código | `HEALTH_MIGRATIONS_PENDING`, `HEALTH_MIGRATIONS_AHEAD` | 3 s |
+| `allowlist` | `access` | arquivo legível e válido; cada raiz existe e é diretório | `HEALTH_ALLOWLIST_INVALID`, `HEALTH_ALLOWLIST_ROOT_MISSING` | 3 s |
+| `identity` | `access` | discovery do provedor OIDC alcançável, idade do JWKS em cache — sem nomear o provedor | `HEALTH_IDENTITY_UNREACHABLE` | 3 s |
+| `sessions` | `resources` | sessões vivas contra o limite derivado da RAM, memória por sessão | `HEALTH_SESSIONS_AT_LIMIT` | 3 s |
+| `gateway` | `server` | conexões WS abertas, sessões anexadas | — | 3 s |
+| `push` | `mobile` | credencial do provedor configurada; desfecho da última entrega | `HEALTH_PUSH_UNCONFIGURED` | 3 s |
+| `logBuffer` | `server` | bytes usados, janela guardada, linhas perdidas, falhas do tee | `HEALTH_LOG_BUFFER_EVICTING` | 3 s |
+| `logLevel` | `server` | o nível atual contra o `LOG_LEVEL`, desde quando e quem elevou | `HEALTH_LOG_LEVEL_ELEVATED` (`warn` depois de `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES`) | 3 s |
+| `disk` | `resources` | espaço livre no diretório do store de checkpoint | `HEALTH_DISK_LOW` | 3 s |
+| `audit` | `server` | a última purga de retenção, e se falhou | — (`warn` quando falhou) | 3 s |
+| `engine:<id>` | `engine` | um por motor habilitado, do `describe()` da porta de motor (o mesmo estado do `GET /engines`): instalado e executável, versão, autenticado; `engine: { id, displayName }` e `params.engine` | `HEALTH_AGENT_NOT_INSTALLED`, `HEALTH_AGENT_NOT_AUTHENTICATED` (a `fixKey` é da extensão) | 10 s |
+| `watchers`, `terminals` | `resources` | pastas assistidas (plano 07) e terminais abertos (plano 12), pela `ResourceGauge` do módulo dono, com contagem e teto | — (`warn` no teto) | 3 s |
+
+Todos os motivos levam ainda `HEALTH_CHECK_TIMEOUT` e `HEALTH_CHECK_CRASHED`, do executor. A
+categoria de um item de motor é o **próprio motor**: a tela agrupa um por motor de `GET /engines`, pelo
+`displayName`. O núcleo não sabe o que é `CLAUDE_CONFIG_DIR` nem o nome de nenhum CLI — o que só um motor
+tem é um `HealthCheck` da extensão dele (abaixo).
+
 ### `agent-settings`
 
 O que toda sessão usa, qualquer que seja o motor: os padrões (modelo, modo, esforço, thinking,
@@ -1327,9 +1454,21 @@ skills e o `.mcp.json` de projeto chegam com o [plano 13 · F2…F4](../../plans
 - **Trilha antes do efeito**: toda escrita grava o kind `engine.*` antes do efeito, com o `engine` no
   payload — nunca no `kind` ([28 · D-10](../../plans/28-agent-neutral-core/decisions.md#f6--extensões-isoladas)).
   O teste de conexão tem um em voo por chave.
+- **A saúde** ([plano 18 · D-17](../../plans/18-logs-and-diagnostics/decisions.md#d-17--ajuste-às-diretivas-do-plano-28)):
+  a extensão registra no registro do `diagnostics` um `HealthCheck` com o que só o Claude tem nos
+  `details` — versão do SDK, caminho do CLI, `CLAUDE_CONFIG_DIR` resolvido (o vazio é ausente) —, com
+  cache por versão do CLI, e o "o que fazer" dos motivos neutros do núcleo (`engines.claude.health.fixInstall`,
+  `engines.claude.health.fixLogin`). O check de login é o do plano 13, pelo registro.
+- **A sonda ativa** ([18 · D-14](../../plans/18-logs-and-diagnostics/decisions.md#d-14--a-sonda-do-claude-o-que-ela-faz-e-quem-a-dispara)):
+  um prompt mínimo de verdade, `query()` com `settingSources: ['project']` e o hook `PreToolUse` como
+  toda outra, sem tool permitida; só operador, por clique, **uma por vez** (`409` `CONFLICT`,
+  `engines.claude.diagnostics.probeInProgress`), com ritmo (`429`, `scope: 'claudeProbe'`), e
+  gravada na trilha como `engine.diagnosticsProbed` — o motor no payload, resultado e duração, nunca o
+  texto.
 - **Erros:** `PLUGIN_NOT_FOUND`, `PLUGIN_PATH_INVALID`, `PLUGIN_MARKETPLACE_NOT_ALLOWED`,
   `PLUGIN_SOURCE_UNAVAILABLE`, e os reusados `WORKSPACE_*`, `SESSION_LIMIT_REACHED`,
-  `AGENT_UNAVAILABLE`, `AGENT_TIMEOUT`, `SERVICE_UNAVAILABLE`.
+  `AGENT_UNAVAILABLE`, `AGENT_TIMEOUT`, `SERVICE_UNAVAILABLE`, `CONFLICT` e `RATE_LIMITED` (a sonda) e
+  `FORBIDDEN` (`diagnostics.error.operatorRequired`, a sonda pedida por quem não é operador).
 
 #### As rotas HTTP de `engines/claude`
 
@@ -1340,6 +1479,7 @@ segredo na resposta), sob `/engines/claude/…`.
 |---|---|---|
 | `GET /engines/claude/account?refresh=` | `{ state: ready·loginRequired, provider, plan, organization, email, tokenSource, apiKeySource }` — das fontes de credencial, só o **nome**; `refresh=true` ignora o cache curto da conta | `401`, `429` `SESSION_LIMIT_REACHED`, `502`, `504` |
 | `GET /engines/claude/installation` | `{ agentSdk, bundledCli, pathCli: { version, differs }, configDir: { path, fromEnvironment }, login, lastModelCheck }` — cada versão `{ version, reason }`, `null` com o motivo, **nunca** `5xx` porque o CLI não respondeu | `401` |
+| `POST /engines/claude/diagnostics/probe` | `200` `{ result: ok·notLoggedIn·rateLimited·failed, model, latencyMs, costUsd, reason, at }` (`DiagnosticsProbeOutcome`, a mesma forma do teste de modelo logo abaixo, nomeada de novo e não declarada duas vezes) — a sonda ativa do [plano 18](../../plans/18-logs-and-diagnostics/F3-health-screen.md#b-26--os-checks-dos-motores-e-os-do-claude-com-a-sonda-ativa-); o resultado é dado da resposta, nunca erro | `401`, `403` `FORBIDDEN` (não é operador), `409` `CONFLICT` (outra em curso), `429` `RATE_LIMITED` (`scope: 'claudeProbe'`), `503` (trilha) |
 | `POST /engines/claude/diagnostics/model-check` `{ model? }` | `200` `{ result: ok·notLoggedIn·rateLimited·failed, model, latencyMs, costUsd, reason? }` — o diagnóstico rodou; um em voo por usuário, o segundo recebe o resultado do primeiro | `400`, `401`, `422` `MODEL_NOT_AVAILABLE`, `429`, `502` (o CLI morreu), `504` (não respondeu no prazo) |
 | `GET /engines/claude/output-style?folder=` · `PUT /engines/claude/output-style` `{ outputStyle }` | `{ effective, user, folder }`, como os padrões · `200` com o mesmo corpo | `401`, `400`/`422` |
 | `PUT`/`DELETE /engines/claude/output-style/folder` | `200`/`204` | `401`, `403` `FORBIDDEN` |
@@ -1394,7 +1534,10 @@ Fora do `canUseTool`, da allowlist (além do `cwd`) e da trilha por comando — 
   `file.failed` — [ADR-015](../shared/00-decisions.md#adr-015--o-humano-escreve-no-disco-pela-web)) e
   abrir, reanexar e fechar um terminal (`terminal.opened`, `terminal.attached`, `terminal.closed` —
   [plano 12 · D-03](../../plans/12-integrated-terminal/decisions.md#d-03--o-que-a-trilha-grava), nunca
-  uma tecla) —, tabela irmã com a mesma disciplina: `seq` que ordena enquanto `at` filtra, ULID
+  uma tecla) — e mudar o nível do backend e exportar o log dele (`diagnostics.logLevelChanged`,
+  `diagnostics.logsExported` — [plano 18 · B-06](../../plans/18-logs-and-diagnostics/F0-contract.md#b-06--catálogo-de-erros-motivos-de-check-e-trilha-),
+  nunca uma linha de log) e a sonda ativa de um motor (`engine.diagnosticsProbed`, da extensão, com o
+  motor no payload) —, tabela irmã com a mesma disciplina: `seq` que ordena enquanto `at` filtra, ULID
   cunhado pelo domínio, e trigger que recusa `UPDATE` sempre e `DELETE` dentro do piso de 90 dias.
   Alargar a primeira com colunas anuláveis transformaria cada `NOT NULL` dela em talvez, justo na
   tabela cuja razão de existir é poder ser confiada.

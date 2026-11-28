@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/log-filter.json",
+  "title": "LogFilter",
+  "description": "Which lines of the backend's log a reader wants (plan 18, B-04): the same filter as the query of `GET /diagnostics/logs`, validated by the same schema, whether it arrives as a query string or as the `filter` of `diag.logs.follow`. Every field narrows; an absent one does not. Anything invalid is `INVALID_INPUT`, with every field in `details[]`.",
+  "type": "object",
+  "properties": {
+    "level": {
+      "type": "string",
+      "enum": ["trace", "debug", "info", "warn", "error", "fatal"],
+      "description": "The lowest level kept: `warn` keeps `warn`, `error` and `fatal`."
+    },
+    "levels": {
+      "type": "array",
+      "maxItems": 6,
+      "description": "Exactly these levels. With `level` too, a line has to pass both.",
+      "items": {
+        "type": "string",
+        "enum": ["trace", "debug", "info", "warn", "error", "fatal"]
+      }
+    },
+    "module": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "op": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "An operation, or a prefix of one ending in `.` — `engine.` is every line of the engine's edge."
+    },
+    "traceId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "sessionId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "userId": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "q": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Literal terms, case-insensitive, separated by spaces; a term starting with `!` excludes. Never a regular expression (D-05)."
+    },
+    "from": {
+      "type": "string",
+      "description": "ISO-8601, included."
+    },
+    "to": {
+      "type": "string",
+      "description": "ISO-8601, excluded. Before `from` is `INVALID_INPUT`."
+    }
+  }
+}

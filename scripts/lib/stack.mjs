@@ -98,6 +98,12 @@ export function projectOwner(project) {
 }
 
 /**
+ * The `sub` of the realm's `dev` user (infra/keycloak/realm-remote-claude.json) — the operator of
+ * every stack this repository starts (plan 18, B-02). `approver` is deliberately not one.
+ */
+export const E2E_OPERATOR_SUB = '00000000-0000-4000-8000-000000000001';
+
+/**
  * Credentials of the ephemeral database.
  *
  * Pinned rather than inherited from the developer's `.env`: compose reads that file on its own,
@@ -134,6 +140,7 @@ export const E2E_POSTGRES = {
  * @property {string} RC_PID_FILE
  * @property {string} RC_TERMINAL_STEP_UP_WINDOW_MS
  * @property {string} RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS
+ * @property {string} RC_OPERATOR_SUBS
  * @property {string} RC_TERMINAL_MAX_PER_USER
  * @property {string} RC_TERMINAL_MAX_CONCURRENT
  * @property {string} RC_TERMINAL_SCROLLBACK_LINES
@@ -292,6 +299,10 @@ export function ephemeralEnvironment(ports, options = {}) {
     // itself is proven in integration (S-133…S-139); its e2e, with a window that expires, runs on the
     // limits stack, where this window is at its floor (`LIMITS_STACK`, B-24, S-141).
     RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '900000',
+    // Who operates the installation (plan 18, D-02): the realm's `dev` and not `approver`, so the
+    // suite proves both sides — the operator reading the backend's log, and the user who is told why
+    // not. The default of the product is nobody; a stack that left it out would prove only the second.
+    RC_OPERATOR_SUBS: E2E_OPERATOR_SUB,
     // The ceiling (plan 12, D-06): the terminal spec opens a dozen shells in a minute, each living
     // out its grace after its page goes — the limit itself is proven in integration (S-38, S-76).
     RC_TERMINAL_MAX_PER_USER: '20',

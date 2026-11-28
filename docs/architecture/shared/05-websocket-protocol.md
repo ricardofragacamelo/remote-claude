@@ -133,6 +133,8 @@ Regras:
 | `workspace.unwatch` | `{ watchId }` | para de acompanhar; idempotente |
 | `transcript.follow` | `{ conversation: { engine, id }, afterMessageId? }` | passa a acompanhar uma conversa do histórico que este backend não opera — ver [Acompanhar um transcript](#acompanhar-um-transcript--transcript) |
 | `transcript.unfollow` | `{ followId }` | para de acompanhar; idempotente |
+| `diag.logs.follow` | `{ filter?, afterCursor? }` | passa a acompanhar o log do backend, ao vivo — só o operador — ver [Acompanhar o log](#acompanhar-o-log--diaglogs) |
+| `diag.logs.unfollow` | `{ followId }` | para de acompanhar o log; idempotente |
 | `permission.extend` | `{ requestId }` | estende o prazo do pedido pendente. O cliente **não** escolha o número: incremento e teto vêm da configuração do backend |
 | `permission.resolve` | *(é `response`, não command — ver abaixo)* | |
 
@@ -141,7 +143,8 @@ resultado chega como `event`. O ack genérico é `command.accepted { command }`;
 responde `session.attached { sessionId, replayed, oldestAvailableSeq, gap, conversation?, resumedFrom? }`
 — e `session.start` também, quando retoma uma conversa que **já está viva** para o chamador
 (ver [Retomada](#retomada)); `workspace.watch` responde `workspace.watching { watchId, workspacePath }`; `transcript.follow` responde
-`transcript.following { followId, conversation, activity }`.
+`transcript.following { followId, conversation, activity }`; `diag.logs.follow` responde
+`diag.logs.following { followId }`.
 
 **Ordem garantida:** o `ack` sai antes de qualquer frame causado pelo comando. Um cliente nunca vê
 o resultado antes de saber que o comando foi aceito.
@@ -179,6 +182,8 @@ Normalizados a partir do `SDKMessage` do Agent SDK. **Nunca emita `SDKMessage` c
 | `workspace.watchStopped` | calado | `{ watchId, reason }` — `allowlistChanged`·`folderDeleted`·`systemLimit` | o watcher da pasta assistida |
 | `transcript.appended` | calado | `{ followId, conversation, events[], lastMessageId?, activity, working }` | o seguidor do transcript |
 | `transcript.reset` | calado | `{ followId, conversation, reason }` — `rewritten`·`gone` | o seguidor do transcript |
+| `diag.logs.appended` | calado | `{ followId, entries[], lastCursor, gap? }` — as linhas novas do log do backend que casam com o filtro, já redigidas | o seguidor do log (plano 18) |
+| `diag.logs.reset` | calado | `{ followId, reason }` — `restarted`·`disabled` | o seguidor do log (plano 18) |
 | `error` | — | envelope de erro | qualquer falha |
 
 **Linha do tempo:** `conversa` muda o que a tela mostra como o que aconteceu na conversa — mensagem,
@@ -216,6 +221,10 @@ O par nasceu como fatia vertical do bootstrap e **fica**: é o smoke mais barato
 inteiro, e o único que não exige subprocesso do Claude. Vive fora do namespace de sessão de
 propósito — `diag` diz que é diagnóstico, e o nome é o que impede a fatia de virar API pública
 sem dono.
+
+Desde o [plano 18](../../plans/18-logs-and-diagnostics/README.md), o namespace ganha o
+`diag.logs.*` — o log do backend acompanhado ao vivo, ver [Acompanhar o log](#acompanhar-o-log--diaglogs).
+Continua diagnóstico, não sessão: os frames não levam `sessionId`, e o `seq` é da assinatura.
 
 O bootstrap entregou o par como `session.ping`/`session.pong`; a renomeação foi feita na
 [B-01 do plano 01](../../plans/01-live-session/F0-contract.md), nas três pontas na mesma entrega.
@@ -893,6 +902,66 @@ GET /transcripts/:id/messages                 → página + lastMessageId: "u-41
 
 Como o backend descobre o que mudou — uma sondagem barata por conversa, compartilhada por todos os
 assinantes, e nenhum `fs.watch` — é do [backend/03 §transcript](../backend/03-modules.md#transcript).
+
+---
+
+## Acompanhar o log — `diag.logs.*`
+
+O operador ([08 · O operador](08-authentication.md#o-operador)) acompanha o log do backend ao vivo no
+socket que já existe, no molde do `transcript.*` acima
+([18 · D-04](../../plans/18-logs-and-diagnostics/decisions.md#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)).
+A consulta, as facetas, o rastreio e a exportação são HTTP (`/diagnostics/logs*`,
+[backend/03](../backend/03-modules.md#diagnostics)); só o seguir é frame:
+
+```text
+GET /diagnostics/logs?…                  → página + lastCursor: "e7.4120"
+→ command  diag.logs.follow     { filter: { level: "warn" }, afterCursor: "e7.4120" }
+← ack      diag.logs.following  { followId: "l_01J…" }
+← event    diag.logs.appended   seq 1  { followId, entries: […], lastCursor: "e7.4133" }
+← event    diag.logs.appended   seq 2  { followId, entries: […], lastCursor: "e7.4190", gap: 12 }
+← event    diag.logs.reset      seq 3  { followId, reason: "restarted" }
+→ command  diag.logs.unfollow   { followId }
+```
+
+- **Só o operador.** Quem não é recebe `error` `FORBIDDEN` (`diagnostics.error.operatorRequired`)
+  **antes** de qualquer `ack` — nenhum frame de linha chega a ele.
+- **O mesmo filtro e a mesma redação da página.** `filter` é o `LogFilter` do contrato, validado pelo
+  mesmo schema da consulta HTTP; filtro ou cursor inválido é `INVALID_INPUT` com cada campo em
+  `details[]` (o cursor que não decodifica, `diagnostics.error.invalidCursor`). As `entries` passam
+  pela mesma redação por forma de texto da página ([03-logging](03-logging.md#leitura-pelo-produto)).
+- **Sem lacuna entre a página e a assinatura.** A página de `GET /diagnostics/logs` diz o
+  `lastCursor` do buffer, e o `diag.logs.follow` o manda como `afterCursor`. O primeiro
+  `diag.logs.appended` é **tudo** o que casa depois dele, mesmo o escrito entre a resposta HTTP e a
+  assinatura. Sem `afterCursor`, só o que for escrito daí em diante.
+- **O `ack` vem antes de tudo.** Nada do `followId` chega antes do `diag.logs.following`.
+- **`seq` é do `followId`**, começa em 1, e o frame não leva `sessionId`. Buraco no `seq` é frame
+  perdido: o cliente relê a página e reassina, nunca remenda.
+- **Sem replay. Reconexão é reassinar** com o último `lastCursor` que o cliente tem. Assinar duas vezes
+  com o mesmo `afterCursor` dá as mesmas linhas, enquanto elas estiverem no buffer.
+- **Cursor de outra época.** O buffer some no reinício; um `afterCursor` da execução anterior não é
+  erro: a assinatura responde `diag.logs.reset { reason: 'restarted' }` e **segue** da linha mais
+  antiga que o buffer tem agora — o cliente desenha um divisor. Buffer desligado nesta instalação
+  (`RC_LOG_BUFFER_BYTES=0`): `diag.logs.reset { reason: 'disabled' }`, e a assinatura acaba.
+- **Em lotes, com teto — nunca fila.** Cada assinatura envia no máximo um teto de linhas por frame e
+  de frames por segundo. O que não cabe, o que saiu do buffer antes de ser enviado, ou o que a
+  connection não drena — o `bufferedAmount` do socket acima do limiar — vira `gap` com a contagem no
+  próximo `diag.logs.appended`, e a assinatura deixa de enfileirar até a connection drenar. Uma rajada
+  de log **nunca** atrasa um frame de sessão ou de permissão da mesma connection
+  ([18 · R-08](../../plans/18-logs-and-diagnostics/README.md#riscos-e-decisões-em-aberto)).
+- **Tetos.** Assinaturas por connection e no total do servidor, configurados
+  (`RC_LOG_FOLLOW_MAX_PER_CONNECTION`, `RC_LOG_FOLLOW_MAX`); passar de um é `DIAG_LOG_FOLLOW_LIMIT` com
+  `params.limit` e `params.scope` (`connection`·`server`). A connection que cai solta todas as suas
+  assinaturas.
+- **O handler não loga as linhas.** O `ws.outbound` de `diag.logs.appended` loga o `followId`, a
+  contagem e o `gap` — a exceção declarada da [regra do I/O em `debug`](03-logging.md#a-regra-do-io-em-debug),
+  sem a qual o log cresceria lendo a si mesmo.
+- **Cliente que nunca pede, ignora** — como `workspace.*` e `transcript.*`: um frame `diag.logs.*` sem
+  assinatura dele é descartado, e o `seq` dele não toca o ponto de retomada de sessão nenhuma.
+
+Nas três pontas na mesma entrega: o schema em `packages/contracts/schema/` (`commands/diag-logs-*`,
+`acks/diag-logs-following`, `events/diag-logs-*`, `definitions/log-entry` e `log-filter`), os tipos
+TypeScript e Dart gerados, e a lista de frames do `contracts-guards.spec.mjs`
+([18 · S-132](../../plans/18-logs-and-diagnostics/scenarios.md)).
 
 ---
 

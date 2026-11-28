@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/diag-logs-appended.json",
+  "title": "DiagLogsAppended",
+  "description": "A batch of new lines of the backend's log that match the subscription's filter — or, on the first frame, everything after the `afterCursor` it was followed from. The frame's `seq` belongs to the subscription, not to any session: monotonic per `followId`, from 1, and never replayed. A hole in it is a lost frame, and the client reads the page again and follows again rather than patching. Lines that left the buffer before they were sent, or that the connection could not drain, are counted in `gap` — the client draws a divider, never an invented line.",
+  "x-kind": "event",
+  "x-type": "diag.logs.appended",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["followId", "entries", "lastCursor"],
+  "properties": {
+    "followId": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 500,
+      "description": "The lines, oldest first, through the same redaction as the page.",
+      "items": {
+        "$ref": "../definitions/log-entry.schema.json"
+      }
+    },
+    "lastCursor": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Where the subscription is now — what a reconnect follows again from, and what the next frame starts after."
+    },
+    "gap": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many matching lines were not sent before these: evicted from the buffer, or dropped because the connection was not draining. Absent when none."
+    }
+  }
+}

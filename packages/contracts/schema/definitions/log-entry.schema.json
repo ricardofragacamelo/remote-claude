@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/log-entry.json",
+  "title": "LogEntry",
+  "description": "One line of the backend's own log as the product serves it (plan 18, B-04): the line the backend wrote to stdout, read back from the in-memory buffer, normalised, and passed through the redaction by shape of text on the way out — what it removed never comes back by any route. Only an operator ever receives one.",
+  "type": "object",
+  "required": [
+    "cursor",
+    "time",
+    "level",
+    "service",
+    "msg",
+    "fields",
+    "redacted",
+    "truncated",
+    "unparsed"
+  ],
+  "properties": {
+    "cursor": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Opaque to the client: where this line is in the buffer — the process epoch and a monotonic sequence. What `before`, `after` and `diag.logs.follow`'s `afterCursor` take back."
+    },
+    "time": {
+      "type": "string",
+      "description": "ISO-8601 UTC, as the line was written."
+    },
+    "level": {
+      "type": "string",
+      "enum": ["trace", "debug", "info", "warn", "error", "fatal"]
+    },
+    "service": {
+      "type": "string",
+      "description": "Always `backend` — the log of the web and of the app stays in each client."
+    },
+    "module": {
+      "type": "string",
+      "description": "The domain module that logged it, when the line says."
+    },
+    "op": {
+      "type": "string",
+      "description": "The operation — `http.request`, `ws.inbound`, `engine.output`… — when the line says."
+    },
+    "msg": {
+      "type": "string",
+      "description": "The fact, in English; for an `unparsed` line, the raw text."
+    },
+    "traceId": {
+      "type": "string"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "userId": {
+      "type": "string",
+      "description": "Whose request it was, when there was identity — the operator sees the lines of every user."
+    },
+    "durationMs": {
+      "type": "integer"
+    },
+    "fields": {
+      "type": "object",
+      "description": "Every other field of the line, as written, after the redaction. `{}` for an `unparsed` line."
+    },
+    "redacted": {
+      "type": "integer",
+      "description": "How many `[REDACTED]` marks the line carries — by name (the logger's) and by shape (the read's). Never what they replaced."
+    },
+    "truncated": {
+      "type": "boolean",
+      "description": "The line was over the buffer's ceiling per line and was cut, never dropped."
+    },
+    "unparsed": {
+      "type": "boolean",
+      "description": "The line was not JSON: kept as text in `msg`, never thrown on the logger's path."
+    }
+  }
+}

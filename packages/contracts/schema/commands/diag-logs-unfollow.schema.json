@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/diag-logs-unfollow.json",
+  "title": "DiagLogsUnfollow",
+  "description": "Stops following the backend's log. Idempotent: a subscription that already ended — or never was this connection's — is acknowledged all the same, because a client that unfollows as it leaves a screen races its own reconnection.",
+  "x-kind": "command",
+  "x-type": "diag.logs.unfollow",
+  "type": "object",
+  "required": ["followId"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "The subscription, as `diag.logs.following` named it."
+    }
+  }
+}

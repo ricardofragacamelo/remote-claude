@@ -21,11 +21,11 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | o `backend/03` descreve `diagnostics`, `diag` e `health` no catálogo e no diagrama de fronteiras, com quem guarda e quem lê o log — `docs:check` verde | eq | unit | — | B-01 | ⬜ |
-| S-02 | `code` ou motivo `HEALTH_*` usado pelas rotas novas sem linha no catálogo, ou sem `messageKey` em `en` e `pt-BR` → `i18n:check` falha | err | unit | — | B-06 | ⬜ |
-| S-03 | kind `diagnostics.*` gravado em `audit_events` antes da migration nova → o CHECK `audit_events_kind_known` recusa | err | integração | `INTERNAL_ERROR` | B-06 | ⬜ |
-| S-04 | `/diagnostics/logs?…` e `/diagnostics/health` abrem a sub-tela certa com os filtros da search; `/diagnostics` cai na saúde | eq | integração | — | B-07 | ⬜ |
-| S-05 | parâmetro inválido na search (nível desconhecido, data impossível) é descartado com aviso traduzido; a tela abre com o resto | err | integração | — | B-07 | ⬜ |
+| S-01 | o `backend/03` descreve `diagnostics`, `diag` e `health` no catálogo e no diagrama de fronteiras, com quem guarda e quem lê o log — `docs:check` verde | eq | unit | — | B-01 | ✅ |
+| S-02 | `code` ou motivo `HEALTH_*` usado pelas rotas novas sem linha no catálogo, ou sem `messageKey` em `en` e `pt-BR` → `i18n:check` falha | err | unit | — | B-06 | ✅ |
+| S-03 | kind `diagnostics.*` gravado em `audit_events` antes da migration nova → o CHECK `audit_events_kind_known` recusa | err | integração | `INTERNAL_ERROR` | B-06 | ✅ |
+| S-04 | `/diagnostics/logs?…` e `/diagnostics/health` abrem a sub-tela certa com os filtros da search; `/diagnostics` cai na saúde | eq | integração | — | B-07 | ✅ |
+| S-05 | parâmetro inválido na search (nível desconhecido, data impossível) é descartado com aviso traduzido; a tela abre com o resto | err | integração | — | B-07 | ✅ |
 
 ## Operador — B-02, B-12
 
@@ -118,7 +118,7 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 | S-129 | **a rajada não atrasa a sessão**: connection que não drena para de receber lotes e acumula `gap`; os frames de sessão na mesma connection continuam saindo, e a memória da fila não cresce com a rajada | conc | integração | — | B-36 | ⬜ |
 | S-130 | backend reiniciou: reassinar com cursor da época anterior devolve `diag.logs.reset { reason: 'restarted' }` e segue da linha mais antiga; buffer desligado → `reason: 'disabled'` | est | integração | — | B-36 | ⬜ |
 | S-131 | no app, os frames `diag.logs.*` parseiam pelos tipos gerados; frame sem assinatura do cliente é descartado sem tocar o ponto de retomada de sessão nenhuma | eq | unit | — | B-37 | ⬜ |
-| S-132 | frame `diag.logs.*` sem schema em `packages/contracts`, sem tipo TS ou sem tipo Dart → `contracts-guards` falha | err | unit | — | B-04 | ⬜ |
+| S-132 | frame `diag.logs.*` sem schema em `packages/contracts`, sem tipo TS ou sem tipo Dart → `contracts-guards` falha | err | unit | — | B-04 | ✅ |
 
 ## Salvaguardas do nível sem prazo — B-21, B-25, B-26
 

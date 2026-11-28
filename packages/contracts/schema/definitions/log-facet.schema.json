@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/log-facet.json",
+  "title": "LogFacet",
+  "description": "One value a filter of the logs can take — a module, an operation, a level — and how many of the lines that match the rest of the filter carry it (plan 18, B-04).",
+  "type": "object",
+  "required": ["value", "count"],
+  "properties": {
+    "value": { "type": "string" },
+    "count": { "type": "integer" }
+  }
+}

@@ -109,6 +109,20 @@ export function tabOf(page: Page, name: string): ReturnType<Page['getByRole']> {
  * and a word ("red") no scenario looks for — so what the test does next starts from a session that
  * ran one quiet turn.
  */
+/**
+ * Shows one tab of the bottom panel — `Terminal`, `Output` — the way the shortcut does: the panel
+ * opened first, when it is not, by its own toggle.
+ */
+export async function showPanelTab(page: Page, tab: string): Promise<void> {
+  // The panel's own toggle says whether it is open — read it, never guess from what is drawn yet.
+  const toggle = page.getByRole('button', { name: 'Show or hide the panel' }).first();
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute('aria-pressed')) !== 'true') {
+    await toggle.click();
+  }
+  await page.getByRole('tab', { name: tab, exact: true }).click();
+}
+
 export const OPENING_PROMPT = 'say hello [fixture:image-turn]';
 
 /**

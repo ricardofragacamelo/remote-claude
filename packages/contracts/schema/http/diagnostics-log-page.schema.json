@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/diagnostics-log-page.json",
+  "title": "DiagnosticsLogPage",
+  "description": "`GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`. The `x-route` arrives with the controller (plan 18, F1).",
+  "x-kind": "http",
+  "x-type": "diagnostics.logs",
+  "type": "object",
+  "required": ["entries", "nextCursor", "prevCursor", "lastCursor"],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "maxItems": 1000,
+      "description": "Oldest first.",
+      "items": {
+        "$ref": "../definitions/log-entry.schema.json"
+      }
+    },
+    "nextCursor": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "Send it back as `after` for the lines after this page. `null` at the newest."
+    },
+    "prevCursor": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "Send it back as `before` for the lines before this page. `null` at the oldest held."
+    },
+    "lastCursor": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The newest line of the buffer, whatever the filter — where `diag.logs.follow` starts so there is no hole between the page and the subscription. `null` while the buffer holds nothing."
+    },
+    "gap": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Lines between the cursor asked for and the oldest still held, which left the buffer. Absent when none."
+    },
+    "reset": {
+      "type": "boolean",
+      "description": "The cursor asked for was of an earlier run of the backend: the page starts at the oldest line held. Never an error."
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "The buffer is switched off in this installation (`RC_LOG_BUFFER_BYTES=0`): the page is empty, and the screen says how to switch it on."
+    }
+  }
+}

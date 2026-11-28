@@ -12,8 +12,17 @@ import {
   isDeviceRegisterPayload,
   DEVICE_REGISTER_PAYLOAD_LIMITS,
   isConnectionReadyFrame,
+  isDiagLogsAppendedPayload,
+  isDiagLogsFollowPayload,
+  isDiagLogsFollowingPayload,
+  isDiagLogsResetPayload,
+  isDiagLogsUnfollowPayload,
+  isDiagnosticsCapabilitiesPayload,
+  isDiagnosticsHealthReportPayload,
+  isDiagnosticsLogPagePayload,
   isEnvelope,
   isErrorPayload,
+  isLogEntry,
   isPermissionExtendPayload,
   isPermissionRequestedFrame,
   isPermissionResolvePayload,
@@ -116,6 +125,11 @@ describe('the generated protocol surface', () => {
       'connection.authenticate',
       'connection.ready',
       'connection.reauthenticate',
+      'diag.logs.appended',
+      'diag.logs.follow',
+      'diag.logs.following',
+      'diag.logs.reset',
+      'diag.logs.unfollow',
       'diag.ping',
       'diag.pong',
       'error',
@@ -851,6 +865,126 @@ describe('the live history', () => {
     // The previous shape is not the contract any more (plan 28, B-15).
     expect(isToolStartedPayload({ toolUseId: 't', toolName: 'Bash', input: {} })).toBe(false);
     expect(isToolCompletedPayload({ toolUseId: 't', status: 'succeeded' })).toBe(true);
+  });
+});
+
+/** Plan 18, B-04 — following the backend's log, as one contract for the three ends (S-132). */
+describe('the live log', () => {
+  const entry = {
+    cursor: 'e1.42',
+    time: '2026-11-28T12:00:00.000Z',
+    level: 'debug',
+    service: 'backend',
+    module: 'session',
+    op: 'ws.inbound',
+    msg: 'frame received',
+    traceId: '9f2c1e5a-0000-4000-8000-000000000000',
+    fields: { connectionId: 'c1' },
+    redacted: 1,
+    truncated: false,
+    unparsed: false,
+  };
+
+  it('carries the follow of the log: two commands, an ack and two events — S-132', () => {
+    for (const type of [
+      'diag.logs.follow',
+      'diag.logs.unfollow',
+      'diag.logs.following',
+      'diag.logs.appended',
+      'diag.logs.reset',
+    ]) {
+      expect(FRAME_TYPES).toContain(type);
+    }
+  });
+
+  it('accepts the examples of the 05, and refuses each without a required field — S-132', () => {
+    /** @type {{ guard: (value: unknown) => boolean, example: Record<string, unknown>, required: string }[]} */
+    const examples = [
+      { guard: isDiagLogsUnfollowPayload, example: { followId: 'l_1' }, required: 'followId' },
+      { guard: isDiagLogsFollowingPayload, example: { followId: 'l_1' }, required: 'followId' },
+      {
+        guard: isDiagLogsAppendedPayload,
+        example: { followId: 'l_1', entries: [entry], lastCursor: 'e1.42', gap: 3 },
+        required: 'lastCursor',
+      },
+      {
+        guard: isDiagLogsResetPayload,
+        example: { followId: 'l_1', reason: 'restarted' },
+        required: 'reason',
+      },
+      {
+        guard: isDiagnosticsLogPagePayload,
+        example: { entries: [entry], nextCursor: null, prevCursor: 'e1.1', lastCursor: 'e1.42' },
+        required: 'lastCursor',
+      },
+      {
+        guard: isDiagnosticsCapabilitiesPayload,
+        example: { operator: false, operatorsConfigured: true },
+        required: 'operatorsConfigured',
+      },
+    ];
+
+    for (const { guard, example, required } of examples) {
+      expect(guard(example)).toBe(true);
+      const without = Object.fromEntries(
+        Object.entries(example).filter(([key]) => key !== required),
+      );
+      expect(guard(without)).toBe(false);
+    }
+  });
+
+  it('follows with no filter and no cursor, and with the filter of the page — S-132', () => {
+    expect(isDiagLogsFollowPayload({})).toBe(true);
+    expect(
+      isDiagLogsFollowPayload({
+        filter: { level: 'warn', levels: ['error'], op: 'engine.', q: 'timeout !ping' },
+        afterCursor: 'e1.42',
+      }),
+    ).toBe(true);
+  });
+
+  it('refuses a line that lost a field every line has — S-132', () => {
+    expect(isLogEntry(entry)).toBe(true);
+    expect(isLogEntry(without(entry, 'redacted'))).toBe(false);
+    expect(isLogEntry({ ...entry, cursor: 'x'.repeat(65) })).toBe(false);
+  });
+
+  // Forward compatibility, as for every frame: a level or a reason a later release adds is read,
+  // never a refusal of the whole frame.
+  it('accepts a level or a reason this build has never heard of', () => {
+    expect(isDiagLogsFollowPayload({ filter: { level: 'verbose' } })).toBe(true);
+    expect(isDiagLogsResetPayload({ followId: 'l_1', reason: 'rotated' })).toBe(true);
+  });
+
+  it('carries a health report whose items fail inside a successful reading — B-05', () => {
+    expect(
+      isDiagnosticsHealthReportPayload({
+        status: 'fail',
+        checkedAt: '2026-11-28T12:00:00.000Z',
+        cached: false,
+        items: [
+          {
+            id: 'database',
+            category: 'database',
+            status: 'fail',
+            reason: 'HEALTH_DATABASE_UNREACHABLE',
+            messageKey: 'diagnostics.reason.databaseUnreachable',
+            params: {},
+            fixKey: 'diagnostics.fix.databaseUnreachable',
+            durationMs: 3000,
+          },
+          {
+            id: 'engine:claude',
+            category: 'engine',
+            engine: { id: 'claude', displayName: 'Claude Code' },
+            status: 'ok',
+            messageKey: 'diagnostics.health.engine',
+            params: { engine: 'claude' },
+            durationMs: 12,
+          },
+        ],
+      }),
+    ).toBe(true);
   });
 });
 

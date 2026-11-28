@@ -108,7 +108,12 @@ Deliberadamente fora — cada item diz para onde foi, ou por quê:
   arquivo ([backend/03](../../architecture/backend/03-modules.md#workspace)). A UI mostra, só leitura,
   com o comando.
 - **O app Flutter ganhar as telas novas.** O web é mobile-first e responde no celular; o app segue
-  com aprovação e histórico.
+  com aprovação e histórico. **Exceção explícita:** as telas de **Logs** e de **Saúde** do
+  [plano 18](../18-logs-and-diagnostics/README.md) vão também ao app, por decisão do usuário de
+  2026-11-28 ([18 · D-18](../18-logs-and-diagnostics/decisions.md#d-18--o-app-ganha-a-tela-de-logs),
+  [D-19](../18-logs-and-diagnostics/decisions.md#d-19--o-app-ganha-a-tela-de-saúde)) — o seguir ao
+  vivo virou contrato WebSocket nas três pontas, e o operador longe da máquina lê o log e a saúde no
+  celular. A exceção é restrita a essas duas telas; as outras telas novas continuam fora do app.
 
 ---
 

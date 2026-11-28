@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/diagnostics-log-level.json",
+  "title": "DiagnosticsLogLevel",
+  "description": "`GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing. The `x-route` arrives with the controller (plan 18, F1).",
+  "x-kind": "http",
+  "x-type": "diagnostics.logLevel",
+  "$ref": "../definitions/log-level-state.schema.json"
+}

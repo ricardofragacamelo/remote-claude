@@ -34,6 +34,15 @@ O usuário consegue ligar `debug` em produção por uma flag na UI — reproduzi
 permissão intermitente exige isso, e obrigar a publicar um build novo para investigar é
 inaceitável.
 
+**"Debug neste navegador"** ([plano 18 · D-12](../../plans/18-logs-and-diagnostics/decisions.md#d-12--debug-neste-navegador-prazo-e-alcance))
+é essa flag: muda o nível do logger do web em execução, **para a aba** — guardado em
+`sessionStorage`, nunca em `localStorage` —, com **prazo de 30 minutos**. Enquanto vale, a status bar
+mostra o indicador com "desligar"; ao expirar ou ao fechar a aba, o nível volta ao do build. Vale para
+qualquer usuário, operador ou não, porque as linhas vão para o console **deste** navegador e não saem
+dele (abaixo). É diferente, de propósito, do nível do backend, que não tem prazo e é só do operador
+([03-logging](../shared/03-logging.md#leitura-pelo-produto)): aquele atravessa a rede até o operador,
+este não sai do navegador — e a ajuda da tela de logs diz a diferença.
+
 ### Nada sai do navegador
 
 O log do web fica no console do navegador: nenhuma linha é enviada ao backend. O que liga um erro na

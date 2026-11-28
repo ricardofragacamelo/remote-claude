@@ -8,6 +8,7 @@ export const PROTOCOL_VERSION = 2;
 export const FRAME_TYPES = [
   'command.accepted',
   'connection.ready',
+  'diag.logs.following',
   'session.attached',
   'terminal.attached',
   'terminal.opened',
@@ -15,6 +16,8 @@ export const FRAME_TYPES = [
   'workspace.watching',
   'connection.authenticate',
   'connection.reauthenticate',
+  'diag.logs.follow',
+  'diag.logs.unfollow',
   'diag.ping',
   'permission.extend',
   'session.attach',
@@ -43,6 +46,8 @@ export const FRAME_TYPES = [
   'transcript.unfollow',
   'workspace.unwatch',
   'workspace.watch',
+  'diag.logs.appended',
+  'diag.logs.reset',
   'diag.pong',
   'error',
   'message.completed',
@@ -419,6 +424,73 @@ export interface ListedTranscript {
   readonly writtenAgoSeconds: number;
 }
 
+/** One line of the backend's own log as the product serves it (plan 18, B-04): the line the backend wrote to stdout, read back from the in-memory buffer, normalised, and passed through the redaction by shape of text on the way out — what it removed never comes back by any route. Only an operator ever receives one. */
+export interface LogEntry {
+  /** Opaque to the client: where this line is in the buffer — the process epoch and a monotonic sequence. What `before`, `after` and `diag.logs.follow`'s `afterCursor` take back. */
+  readonly cursor: string;
+  /** ISO-8601 UTC, as the line was written. */
+  readonly time: string;
+  readonly level: 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
+  /** Always `backend` — the log of the web and of the app stays in each client. */
+  readonly service: string;
+  /** The domain module that logged it, when the line says. */
+  readonly module?: string;
+  /** The operation — `http.request`, `ws.inbound`, `engine.output`… — when the line says. */
+  readonly op?: string;
+  /** The fact, in English; for an `unparsed` line, the raw text. */
+  readonly msg: string;
+  readonly traceId?: string;
+  readonly sessionId?: string;
+  /** Whose request it was, when there was identity — the operator sees the lines of every user. */
+  readonly userId?: string;
+  readonly durationMs?: number;
+  /** Every other field of the line, as written, after the redaction. `{}` for an `unparsed` line. */
+  readonly fields: Readonly<Record<string, unknown>>;
+  /** How many `[REDACTED]` marks the line carries — by name (the logger's) and by shape (the read's). Never what they replaced. */
+  readonly redacted: number;
+  /** The line was over the buffer's ceiling per line and was cut, never dropped. */
+  readonly truncated: boolean;
+  /** The line was not JSON: kept as text in `msg`, never thrown on the logger's path. */
+  readonly unparsed: boolean;
+}
+
+/** One value a filter of the logs can take — a module, an operation, a level — and how many of the lines that match the rest of the filter carry it (plan 18, B-04). */
+export interface LogFacet {
+  readonly value: string;
+  readonly count: number;
+}
+
+/** Which lines of the backend's log a reader wants (plan 18, B-04): the same filter as the query of `GET /diagnostics/logs`, validated by the same schema, whether it arrives as a query string or as the `filter` of `diag.logs.follow`. Every field narrows; an absent one does not. Anything invalid is `INVALID_INPUT`, with every field in `details[]`. */
+export interface LogFilter {
+  /** The lowest level kept: `warn` keeps `warn`, `error` and `fatal`. */
+  readonly level?: 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
+  /** Exactly these levels. With `level` too, a line has to pass both. */
+  readonly levels?: readonly ('trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal')[];
+  readonly module?: string;
+  /** An operation, or a prefix of one ending in `.` — `engine.` is every line of the engine's edge. */
+  readonly op?: string;
+  readonly traceId?: string;
+  readonly sessionId?: string;
+  readonly userId?: string;
+  /** Literal terms, case-insensitive, separated by spaces; a term starting with `!` excludes. Never a regular expression (D-05). */
+  readonly q?: string;
+  /** ISO-8601, included. */
+  readonly from?: string;
+  /** ISO-8601, excluded. Before `from` is `INVALID_INPUT`. */
+  readonly to?: string;
+}
+
+/** The backend's level in execution (plan 18, D-06): what it is now, what it was born with, and — while they differ — since when and by whom. There is no deadline: a raised level stays until an operator puts it back or the process restarts, and is never persisted. Shared by `GET /diagnostics/log-level` and the operator's `GET /diagnostics/capabilities`. */
+export interface LogLevelState {
+  readonly current: 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
+  /** `LOG_LEVEL` — what the process was born with, and goes back to on a restart. */
+  readonly configured: 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
+  /** ISO-8601 — since when the level is other than `configured`; `null` at the configured one. */
+  readonly elevatedSince: string | null;
+  /** Who changed it last, while it is changed. */
+  readonly changedBy: string | null;
+}
+
 /** One env var or header of a project's own MCP file (plan 13, B-24): literal, as the file has it — `${VAR}` included; never resolved, never a secret of ours (D-11). */
 export interface McpProjectVariable {
   readonly name: string;
@@ -723,6 +795,12 @@ export interface ConnectionReadyPayload {
   readonly limits: ConnectionReadyPayloadLimits;
 }
 
+/** Answer to `diag.logs.follow`: the caller is an operator, the filter and the cursor hold, and the lines will arrive as `diag.logs.appended` with this `followId`. Nothing of the subscription arrives before this ack. */
+export interface DiagLogsFollowingPayload {
+  /** The subscription. Its events carry it, and `seq` is monotonic per `followId`, from 1. */
+  readonly followId: string;
+}
+
 /** Answer to `session.attach` — and to a `session.start` whose `resumeFrom` names a conversation already live for the caller. Says what was replayed and whether anything was lost. */
 export interface SessionAttachedPayload {
   readonly sessionId: string;
@@ -826,6 +904,20 @@ export interface DeviceRegisterPayload {
   readonly osVersion?: string;
   /** Whether the operating system lets the app show a notification, as the app already works it out: granted, denied, not asked yet, or unavailable on this device. Re-sent whenever it changes, so the list can tell "notification switched off on the phone" apart from a token problem (plan 17, D-05). Optional: absent means the app did not say, never `denied`. */
   readonly notificationPermission?: 'granted' | 'denied' | 'notAsked' | 'unavailable';
+}
+
+/** Starts following the backend's own log, live (plan 18, D-04) — for an operator only. Answered with `diag.logs.following`, which names the subscription; the new lines that match the filter then arrive as `diag.logs.appended`, with a `seq` of their own that starts at 1. The first `diag.logs.appended` carries **everything** after `afterCursor`, even what was written between the page the client read and this command, so there is no hole between the two. There is **no replay**: after a reconnect the client follows again with the last `lastCursor` it has. Lines are sent in batches with a ceiling per frame and per second; what does not fit, or what the connection does not drain, becomes a `gap` with a count — never a queue that grows, so a burst of log never delays a frame of a session. Refused with `FORBIDDEN` for anyone who is not an operator, `INVALID_INPUT` for a filter or a cursor that does not hold (every invalid field in `details[]`), and `DIAG_LOG_FOLLOW_LIMIT` past the ceiling of the connection or of the server. */
+export interface DiagLogsFollowPayload {
+  /** The lines wanted — the same filter as the page. Absent: every line. */
+  readonly filter?: LogFilter;
+  /** The last line the client has: the `lastCursor` of the page it read, or of the last `diag.logs.appended`. Absent: only what is written from now on. A cursor of an earlier run of the backend is not an error — the subscription answers `diag.logs.reset` with `restarted` and goes on from the oldest line kept. */
+  readonly afterCursor?: string;
+}
+
+/** Stops following the backend's log. Idempotent: a subscription that already ended — or never was this connection's — is acknowledged all the same, because a client that unfollows as it leaves a screen races its own reconnection. */
+export interface DiagLogsUnfollowPayload {
+  /** The subscription, as `diag.logs.following` named it. */
+  readonly followId: string;
 }
 
 /** Diagnostics of the gateway: it crosses every layer without touching the engine's own library, and is the only smoke test that needs no engine subprocess. It lives outside the session namespace on purpose — `diag` says it is diagnostics, which is what keeps the slice from becoming a public API with no owner. Omitting `sessionId` opens a session; sending one pings that session. */
@@ -1058,6 +1150,23 @@ export interface WorkspaceUnwatchPayload {
 export interface WorkspaceWatchPayload {
   /** The open folder, absolute — the same value `session.start` takes, and the `folder` of the HTTP routes of the files. */
   readonly workspacePath: string;
+}
+
+/** A batch of new lines of the backend's log that match the subscription's filter — or, on the first frame, everything after the `afterCursor` it was followed from. The frame's `seq` belongs to the subscription, not to any session: monotonic per `followId`, from 1, and never replayed. A hole in it is a lost frame, and the client reads the page again and follows again rather than patching. Lines that left the buffer before they were sent, or that the connection could not drain, are counted in `gap` — the client draws a divider, never an invented line. */
+export interface DiagLogsAppendedPayload {
+  readonly followId: string;
+  /** The lines, oldest first, through the same redaction as the page. */
+  readonly entries: readonly LogEntry[];
+  /** Where the subscription is now — what a reconnect follows again from, and what the next frame starts after. */
+  readonly lastCursor: string;
+  /** How many matching lines were not sent before these: evicted from the buffer, or dropped because the connection was not draining. Absent when none. */
+  readonly gap?: number;
+}
+
+/** The subscription cannot go on from the cursor the client gave. It carries the next `seq` of the subscription. On `restarted` the cursor was of an earlier run of the backend — the buffer is gone with that run — and the subscription goes on from the oldest line kept now; the client draws a divider. On `disabled` the buffer is switched off in this installation, and the subscription has ended: nothing more arrives for this `followId`. */
+export interface DiagLogsResetPayload {
+  readonly followId: string;
+  readonly reason: 'restarted' | 'disabled';
 }
 
 /** Result of `diag.ping`, carrying the `seq` the hub assigned. Like every event it is fanned out to every connection observing the session, not only to the one that asked. */
@@ -1763,6 +1872,117 @@ export interface DeviceTestPushPayload {
   readonly outcome: 'delivered';
   /** When it was sent. The device's `push.lastDelivery` reads the same outcome, stamped when it was recorded. */
   readonly at: string;
+}
+
+/** What the in-memory buffer of lines holds — since the last restart, never more. Only for an operator. */
+export interface DiagnosticsCapabilitiesPayloadBuffer {
+  /** `false` when `RC_LOG_BUFFER_BYTES` is `0`: no line is kept, and the screen says how to switch it on. */
+  readonly enabled: boolean;
+  /** Bytes held now. */
+  readonly bytes: number;
+  /** ISO-8601 of the oldest line still held — `null` while it holds none. */
+  readonly oldestAt: string | null;
+  /** ISO-8601 — when this run of the backend started, which is when the buffer did. */
+  readonly startedAt: string;
+  /** Lines that left the buffer for lack of room since it started. */
+  readonly evicted: number;
+}
+
+/** `GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line. The `x-route` arrives with the controller (plan 18, F1). */
+export interface DiagnosticsCapabilitiesPayload {
+  /** The caller's `sub` is in the installation's list of operators (`RC_OPERATOR_SUBS`) — never a claim of the identity provider. */
+  readonly operator: boolean;
+  /** The list is not empty. `false` is the default, and then nobody reads the backend's log — the screen says how to declare one. */
+  readonly operatorsConfigured: boolean;
+  /** The backend's level now. Only for an operator. */
+  readonly logLevel?: LogLevelState;
+  /** What the in-memory buffer of lines holds — since the last restart, never more. Only for an operator. */
+  readonly buffer?: DiagnosticsCapabilitiesPayloadBuffer;
+}
+
+/** For an item of the `engine` category: which engine, as `GET /engines` names it. */
+export interface DiagnosticsHealthReportPayloadItemsItemEngine {
+  readonly id: string;
+  readonly displayName: string;
+}
+
+export interface DiagnosticsHealthReportPayloadItemsItem {
+  /** The check — `database`, `logLevel`, `engine:<id>`… — stable, for "check only this one". */
+  readonly id: string;
+  /** Where the screen groups it. `engine` is one group per engine, named by `engine`. */
+  readonly category: 'server' | 'database' | 'access' | 'mobile' | 'resources' | 'engine';
+  /** For an item of the `engine` category: which engine, as `GET /engines` names it. */
+  readonly engine?: DiagnosticsHealthReportPayloadItemsItemEngine;
+  readonly status: 'ok' | 'warn' | 'fail' | 'timeout' | 'skipped' | 'unknown';
+  /** A reason of the catalogue — `HEALTH_DATABASE_UNREACHABLE`, `HEALTH_LOG_LEVEL_ELEVATED`… — never an HTTP status. Absent at `ok`. */
+  readonly reason?: string;
+  /** What the item says, translated by the client. */
+  readonly messageKey: string;
+  /** What `messageKey` and `fixKey` interpolate; the engine, when there is one, is `params.engine`. */
+  readonly params: Readonly<Record<string, unknown>>;
+  /** What to do about it, translated by the client — the core's, or an engine extension's for an engine item. Absent when there is nothing to do. */
+  readonly fixKey?: string;
+  readonly durationMs: number;
+  /** What the check measured. What reveals the machine is here for an operator only. */
+  readonly details?: Readonly<Record<string, unknown>>;
+}
+
+/** `GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it. The `x-route` arrives with the controller (plan 18, F3). */
+export interface DiagnosticsHealthReportPayload {
+  /** The worst of the items: `fail` when any failed or timed out, `warn` when any warns, `ok` otherwise. */
+  readonly status: 'ok' | 'warn' | 'fail';
+  /** ISO-8601 — when the checks ran. */
+  readonly checkedAt: string;
+  /** The report is the one of a run less than the cache's age ago (D-16), not a new one. */
+  readonly cached: boolean;
+  readonly items: readonly DiagnosticsHealthReportPayloadItemsItem[];
+}
+
+/** `GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines. The `x-route` arrives with the controller (plan 18, F1). */
+export interface DiagnosticsLogFacetsPayload {
+  readonly modules: readonly LogFacet[];
+  readonly ops: readonly LogFacet[];
+  /** The levels — `trace` … `fatal` — with a count each. */
+  readonly levels: readonly LogFacet[];
+}
+
+/** `GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`. The `x-route` arrives with the controller (plan 18, F1). */
+export interface DiagnosticsLogPagePayload {
+  /** Oldest first. */
+  readonly entries: readonly LogEntry[];
+  /** Send it back as `after` for the lines after this page. `null` at the newest. */
+  readonly nextCursor: string | null;
+  /** Send it back as `before` for the lines before this page. `null` at the oldest held. */
+  readonly prevCursor: string | null;
+  /** The newest line of the buffer, whatever the filter — where `diag.logs.follow` starts so there is no hole between the page and the subscription. `null` while the buffer holds nothing. */
+  readonly lastCursor: string | null;
+  /** Lines between the cursor asked for and the oldest still held, which left the buffer. Absent when none. */
+  readonly gap?: number;
+  /** The cursor asked for was of an earlier run of the backend: the page starts at the oldest line held. Never an error. */
+  readonly reset?: boolean;
+  /** The buffer is switched off in this installation (`RC_LOG_BUFFER_BYTES=0`): the page is empty, and the screen says how to switch it on. */
+  readonly disabled?: boolean;
+}
+
+export interface DiagnosticsLogTracePayloadPairsItem {
+  /** The `op` of the entry line. */
+  readonly op: string;
+  readonly startCursor: string;
+  /** The exit line, `null` while there is none. */
+  readonly endCursor: string | null;
+  /** From the exit line, when it says. */
+  readonly durationMs?: number;
+  /** An entry with no exit yet: the operation is hanging, or still running. */
+  readonly pending: boolean;
+}
+
+/** `GET /diagnostics/logs/traces/:traceId` (plan 18, B-04): every line the buffer holds of one `traceId`, in order, and the pairs of each edge of I/O matched — an entry without its exit is an operation left hanging, and says so. A trace nobody knows is an empty chain, never `404`. For an operator only. The `x-route` arrives with the controller (plan 18, F1). */
+export interface DiagnosticsLogTracePayload {
+  readonly traceId: string;
+  /** Oldest first, through the same redaction as the page. */
+  readonly entries: readonly LogEntry[];
+  /** The edges of I/O of the chain — `http.request`/`http.response`, `ws.inbound`/`ws.outbound`, `engine.input`/`engine.output`… — each entry matched to its exit. */
+  readonly pairs: readonly DiagnosticsLogTracePayloadPairsItem[];
 }
 
 export interface DirectoryListingPayloadEntriesItem {
@@ -2877,6 +3097,22 @@ export const INTERACTION_LIMITS = {
   path: { maxLength: 4096 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link LogEntry}. */
+export const LOG_ENTRY_LIMITS = {
+  cursor: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link LogFilter}. */
+export const LOG_FILTER_LIMITS = {
+  levels: { maxItems: 6 },
+  module: { maxLength: 64 },
+  op: { maxLength: 128 },
+  traceId: { maxLength: 128 },
+  sessionId: { maxLength: 128 },
+  userId: { maxLength: 256 },
+  q: { maxLength: 200 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link McpServer}. */
 export const MCP_SERVER_LIMITS = {
   args: { maxItems: 64 },
@@ -2931,6 +3167,11 @@ export const DEVICE_REGISTER_PAYLOAD_LIMITS = {
   osVersion: { maxLength: 50 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link DiagLogsFollowPayload}. */
+export const DIAG_LOGS_FOLLOW_PAYLOAD_LIMITS = {
+  afterCursor: { maxLength: 64 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link SessionPromptPayloadAttachmentsItemRange}. */
 export const SESSION_PROMPT_PAYLOAD_ATTACHMENTS_ITEM_RANGE_LIMITS = {
   startLine: { minimum: 1 },
@@ -2973,6 +3214,13 @@ export const TERMINAL_OPEN_PAYLOAD_LIMITS = {
 export const TERMINAL_RESIZE_PAYLOAD_LIMITS = {
   cols: { minimum: 2 },
   rows: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DiagLogsAppendedPayload}. */
+export const DIAG_LOGS_APPENDED_PAYLOAD_LIMITS = {
+  entries: { maxItems: 500 },
+  lastCursor: { maxLength: 64 },
+  gap: { minimum: 1 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link PermissionRequestedPayload}. */
@@ -3099,6 +3347,30 @@ export const DEVICE_LIST_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link DeviceRevocationsPayload}. */
 export const DEVICE_REVOCATIONS_PAYLOAD_LIMITS = {
   results: { maxItems: 50 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DiagnosticsHealthReportPayload}. */
+export const DIAGNOSTICS_HEALTH_REPORT_PAYLOAD_LIMITS = {
+  items: { maxItems: 100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DiagnosticsLogFacetsPayload}. */
+export const DIAGNOSTICS_LOG_FACETS_PAYLOAD_LIMITS = {
+  modules: { maxItems: 200 },
+  ops: { maxItems: 500 },
+  levels: { maxItems: 6 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DiagnosticsLogPagePayload}. */
+export const DIAGNOSTICS_LOG_PAGE_PAYLOAD_LIMITS = {
+  entries: { maxItems: 1000 },
+  gap: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DiagnosticsLogTracePayload}. */
+export const DIAGNOSTICS_LOG_TRACE_PAYLOAD_LIMITS = {
+  entries: { maxItems: 2000 },
+  pairs: { maxItems: 2000 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DirectoryListingPayload}. */
@@ -3914,6 +4186,85 @@ export function isListedTranscript(value: unknown): value is ListedTranscript {
 }
 
 /**
+ * Whether `value` carries every required field of {@link LogEntry}. Unknown fields are accepted.
+ */
+export function isLogEntry(value: unknown): value is LogEntry {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['cursor'] === 'string',
+    typeof record['time'] === 'string',
+    typeof record['level'] === 'string',
+    typeof record['service'] === 'string',
+    typeof record['msg'] === 'string',
+    isNonNullObject(record['fields']),
+    typeof record['redacted'] === 'number',
+    typeof record['truncated'] === 'boolean',
+    typeof record['unparsed'] === 'boolean',
+    withinMaxLength(record['cursor'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link LogFacet}. Unknown fields are accepted.
+ */
+export function isLogFacet(value: unknown): value is LogFacet {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['value'] === 'string',
+    typeof record['count'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link LogFilter}. Unknown fields are accepted.
+ */
+export function isLogFilter(value: unknown): value is LogFilter {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    withinMaxItems(record['levels'], 6),
+    withinMaxLength(record['module'], 64),
+    withinMaxLength(record['op'], 128),
+    withinMaxLength(record['traceId'], 128),
+    withinMaxLength(record['sessionId'], 128),
+    withinMaxLength(record['userId'], 256),
+    withinMaxLength(record['q'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link LogLevelState}. Unknown fields are accepted.
+ */
+export function isLogLevelState(value: unknown): value is LogLevelState {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['current'] === 'string',
+    typeof record['configured'] === 'string',
+    nullOr(record['elevatedSince'], typeof record['elevatedSince'] === 'string'),
+    nullOr(record['changedBy'], typeof record['changedBy'] === 'string'),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link McpProjectVariable}. Unknown fields are accepted.
  */
 export function isMcpProjectVariable(value: unknown): value is McpProjectVariable {
@@ -4373,6 +4724,21 @@ export function isConnectionReadyPayload(value: unknown): value is ConnectionRea
 }
 
 /**
+ * Whether `value` carries every required field of {@link DiagLogsFollowingPayload}. Unknown fields are accepted.
+ */
+export function isDiagLogsFollowingPayload(value: unknown): value is DiagLogsFollowingPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link SessionAttachedPayload}. Unknown fields are accepted.
  */
 export function isSessionAttachedPayload(value: unknown): value is SessionAttachedPayload {
@@ -4528,6 +4894,36 @@ export function isDeviceRegisterPayload(value: unknown): value is DeviceRegister
     typeof record['appVersion'] === 'string',
     withinMaxLength(record['model'], 100),
     withinMaxLength(record['osVersion'], 50),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagLogsFollowPayload}. Unknown fields are accepted.
+ */
+export function isDiagLogsFollowPayload(value: unknown): value is DiagLogsFollowPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    withinMaxLength(record['afterCursor'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagLogsUnfollowPayload}. Unknown fields are accepted.
+ */
+export function isDiagLogsUnfollowPayload(value: unknown): value is DiagLogsUnfollowPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
   ].every(Boolean);
 }
 
@@ -5031,6 +5427,42 @@ export function isWorkspaceWatchPayload(value: unknown): value is WorkspaceWatch
 
   return [
     typeof record['workspacePath'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagLogsAppendedPayload}. Unknown fields are accepted.
+ */
+export function isDiagLogsAppendedPayload(value: unknown): value is DiagLogsAppendedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    Array.isArray(record['entries']),
+    typeof record['lastCursor'] === 'string',
+    withinMaxItems(record['entries'], 500),
+    withinMaxLength(record['lastCursor'], 64),
+    atLeast(record['gap'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagLogsResetPayload}. Unknown fields are accepted.
+ */
+export function isDiagLogsResetPayload(value: unknown): value is DiagLogsResetPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    typeof record['reason'] === 'string',
   ].every(Boolean);
 }
 
@@ -6173,6 +6605,173 @@ export function isDeviceTestPushPayload(value: unknown): value is DeviceTestPush
   return [
     typeof record['outcome'] === 'string',
     typeof record['at'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsCapabilitiesPayloadBuffer}. Unknown fields are accepted.
+ */
+export function isDiagnosticsCapabilitiesPayloadBuffer(value: unknown): value is DiagnosticsCapabilitiesPayloadBuffer {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['enabled'] === 'boolean',
+    typeof record['bytes'] === 'number',
+    nullOr(record['oldestAt'], typeof record['oldestAt'] === 'string'),
+    typeof record['startedAt'] === 'string',
+    typeof record['evicted'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsCapabilitiesPayload}. Unknown fields are accepted.
+ */
+export function isDiagnosticsCapabilitiesPayload(value: unknown): value is DiagnosticsCapabilitiesPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['operator'] === 'boolean',
+    typeof record['operatorsConfigured'] === 'boolean',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsHealthReportPayloadItemsItemEngine}. Unknown fields are accepted.
+ */
+export function isDiagnosticsHealthReportPayloadItemsItemEngine(value: unknown): value is DiagnosticsHealthReportPayloadItemsItemEngine {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['displayName'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsHealthReportPayloadItemsItem}. Unknown fields are accepted.
+ */
+export function isDiagnosticsHealthReportPayloadItemsItem(value: unknown): value is DiagnosticsHealthReportPayloadItemsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['category'] === 'string',
+    typeof record['status'] === 'string',
+    typeof record['messageKey'] === 'string',
+    isNonNullObject(record['params']),
+    typeof record['durationMs'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsHealthReportPayload}. Unknown fields are accepted.
+ */
+export function isDiagnosticsHealthReportPayload(value: unknown): value is DiagnosticsHealthReportPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['status'] === 'string',
+    typeof record['checkedAt'] === 'string',
+    typeof record['cached'] === 'boolean',
+    Array.isArray(record['items']),
+    withinMaxItems(record['items'], 100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsLogFacetsPayload}. Unknown fields are accepted.
+ */
+export function isDiagnosticsLogFacetsPayload(value: unknown): value is DiagnosticsLogFacetsPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['modules']),
+    Array.isArray(record['ops']),
+    Array.isArray(record['levels']),
+    withinMaxItems(record['modules'], 200),
+    withinMaxItems(record['ops'], 500),
+    withinMaxItems(record['levels'], 6),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsLogPagePayload}. Unknown fields are accepted.
+ */
+export function isDiagnosticsLogPagePayload(value: unknown): value is DiagnosticsLogPagePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['entries']),
+    nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
+    nullOr(record['prevCursor'], typeof record['prevCursor'] === 'string'),
+    nullOr(record['lastCursor'], typeof record['lastCursor'] === 'string'),
+    withinMaxItems(record['entries'], 1000),
+    atLeast(record['gap'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsLogTracePayloadPairsItem}. Unknown fields are accepted.
+ */
+export function isDiagnosticsLogTracePayloadPairsItem(value: unknown): value is DiagnosticsLogTracePayloadPairsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['op'] === 'string',
+    typeof record['startCursor'] === 'string',
+    nullOr(record['endCursor'], typeof record['endCursor'] === 'string'),
+    typeof record['pending'] === 'boolean',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DiagnosticsLogTracePayload}. Unknown fields are accepted.
+ */
+export function isDiagnosticsLogTracePayload(value: unknown): value is DiagnosticsLogTracePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['traceId'] === 'string',
+    Array.isArray(record['entries']),
+    Array.isArray(record['pairs']),
+    withinMaxItems(record['entries'], 2000),
+    withinMaxItems(record['pairs'], 2000),
   ].every(Boolean);
 }
 
@@ -8311,6 +8910,18 @@ export type DevicePayload = Device;
 /** Whether `value` is a {@link DevicePayload}. */
 export const isDevicePayload = isDevice;
 
+/** `GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing. The `x-route` arrives with the controller (plan 18, F1). */
+export type DiagnosticsLogLevelPayload = LogLevelState;
+
+/** Whether `value` is a {@link DiagnosticsLogLevelPayload}. */
+export const isDiagnosticsLogLevelPayload = isLogLevelState;
+
+/** `POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text. The `x-route` arrives with the controller (plan 18, F3). */
+export type DiagnosticsProbeOutcomePayload = ModelCheckOutcome;
+
+/** Whether `value` is a {@link DiagnosticsProbeOutcomePayload}. */
+export const isDiagnosticsProbeOutcomePayload = isModelCheckOutcome;
+
 /** `POST /engines/claude/diagnostics/model-check`: one turn with a fixed minimal prompt, no tools, one turn, a spending ceiling — the only thing this plan does that spends quota, and only on a click (plan 13, B-12, D-08). The same shape `GET /engines/claude/installation`'s `lastModelCheck` carries, named again rather than declared twice (plan 28, B-48). */
 export type ModelCheckOutcomePayload = ModelCheckOutcome;
 
@@ -8396,6 +9007,26 @@ export function isConnectionReadyFrame(value: unknown): value is ConnectionReady
     value.kind === 'ack' &&
     value.type === 'connection.ready' &&
     isConnectionReadyPayload(value.payload)
+  );
+}
+
+/** Answer to `diag.logs.follow`: the caller is an operator, the filter and the cursor hold, and the lines will arrive as `diag.logs.appended` with this `followId`. Nothing of the subscription arrives before this ack. */
+export interface DiagLogsFollowingFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'ack';
+  readonly type: 'diag.logs.following';
+  readonly payload: DiagLogsFollowingPayload;
+}
+
+/** Whether `value` is a {@link DiagLogsFollowingFrame}. */
+export function isDiagLogsFollowingFrame(value: unknown): value is DiagLogsFollowingFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'ack' &&
+    value.type === 'diag.logs.following' &&
+    isDiagLogsFollowingPayload(value.payload)
   );
 }
 
@@ -8536,6 +9167,46 @@ export function isConnectionReauthenticateFrame(value: unknown): value is Connec
     value.kind === 'command' &&
     value.type === 'connection.reauthenticate' &&
     isConnectionReauthenticatePayload(value.payload)
+  );
+}
+
+/** Starts following the backend's own log, live (plan 18, D-04) — for an operator only. Answered with `diag.logs.following`, which names the subscription; the new lines that match the filter then arrive as `diag.logs.appended`, with a `seq` of their own that starts at 1. The first `diag.logs.appended` carries **everything** after `afterCursor`, even what was written between the page the client read and this command, so there is no hole between the two. There is **no replay**: after a reconnect the client follows again with the last `lastCursor` it has. Lines are sent in batches with a ceiling per frame and per second; what does not fit, or what the connection does not drain, becomes a `gap` with a count — never a queue that grows, so a burst of log never delays a frame of a session. Refused with `FORBIDDEN` for anyone who is not an operator, `INVALID_INPUT` for a filter or a cursor that does not hold (every invalid field in `details[]`), and `DIAG_LOG_FOLLOW_LIMIT` past the ceiling of the connection or of the server. */
+export interface DiagLogsFollowFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'diag.logs.follow';
+  readonly payload: DiagLogsFollowPayload;
+}
+
+/** Whether `value` is a {@link DiagLogsFollowFrame}. */
+export function isDiagLogsFollowFrame(value: unknown): value is DiagLogsFollowFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'diag.logs.follow' &&
+    isDiagLogsFollowPayload(value.payload)
+  );
+}
+
+/** Stops following the backend's log. Idempotent: a subscription that already ended — or never was this connection's — is acknowledged all the same, because a client that unfollows as it leaves a screen races its own reconnection. */
+export interface DiagLogsUnfollowFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'diag.logs.unfollow';
+  readonly payload: DiagLogsUnfollowPayload;
+}
+
+/** Whether `value` is a {@link DiagLogsUnfollowFrame}. */
+export function isDiagLogsUnfollowFrame(value: unknown): value is DiagLogsUnfollowFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'diag.logs.unfollow' &&
+    isDiagLogsUnfollowPayload(value.payload)
   );
 }
 
@@ -9096,6 +9767,46 @@ export function isWorkspaceWatchFrame(value: unknown): value is WorkspaceWatchFr
     value.kind === 'command' &&
     value.type === 'workspace.watch' &&
     isWorkspaceWatchPayload(value.payload)
+  );
+}
+
+/** A batch of new lines of the backend's log that match the subscription's filter — or, on the first frame, everything after the `afterCursor` it was followed from. The frame's `seq` belongs to the subscription, not to any session: monotonic per `followId`, from 1, and never replayed. A hole in it is a lost frame, and the client reads the page again and follows again rather than patching. Lines that left the buffer before they were sent, or that the connection could not drain, are counted in `gap` — the client draws a divider, never an invented line. */
+export interface DiagLogsAppendedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'diag.logs.appended';
+  readonly payload: DiagLogsAppendedPayload;
+}
+
+/** Whether `value` is a {@link DiagLogsAppendedFrame}. */
+export function isDiagLogsAppendedFrame(value: unknown): value is DiagLogsAppendedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'diag.logs.appended' &&
+    isDiagLogsAppendedPayload(value.payload)
+  );
+}
+
+/** The subscription cannot go on from the cursor the client gave. It carries the next `seq` of the subscription. On `restarted` the cursor was of an earlier run of the backend — the buffer is gone with that run — and the subscription goes on from the oldest line kept now; the client draws a divider. On `disabled` the buffer is switched off in this installation, and the subscription has ended: nothing more arrives for this `followId`. */
+export interface DiagLogsResetFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'diag.logs.reset';
+  readonly payload: DiagLogsResetPayload;
+}
+
+/** Whether `value` is a {@link DiagLogsResetFrame}. */
+export function isDiagLogsResetFrame(value: unknown): value is DiagLogsResetFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'diag.logs.reset' &&
+    isDiagLogsResetPayload(value.payload)
   );
 }
 
@@ -9721,6 +10432,8 @@ export function isPermissionResolveFrame(value: unknown): value is PermissionRes
 
 /** The payload of every event of the contract, by its `type`. */
 export interface EventPayloads {
+  'diag.logs.appended': DiagLogsAppendedPayload;
+  'diag.logs.reset': DiagLogsResetPayload;
   'diag.pong': DiagPongPayload;
   'message.completed': MessageCompletedPayload;
   'message.delta': MessageDeltaPayload;
@@ -9753,6 +10466,8 @@ export interface EventPayloads {
 
 /** Every event's `type` that is screen state, never the conversation's timeline (plan 27, D-02). */
 export const SILENT_EVENT_TYPES = [
+  'diag.logs.appended',
+  'diag.logs.reset',
   'diag.pong',
   'permission.extended',
   'permission.resolved',

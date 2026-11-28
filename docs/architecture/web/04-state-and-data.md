@@ -379,7 +379,9 @@ mapa; as fases dele o constroem, e o router o testa.
 | `/workbench?folder=<path>&file=<relativo>` | o workbench, com a pasta ativa na search; `folder` ausente cai na boas-vindas, não num erro. `file` é o arquivo ativo da aba (plano 07), relativo à pasta |
 | `/audit?…`, `/rules`, `/rules/$ruleId` | Auditoria e Regras, com os deep links de hoje intactos |
 | `/devices?status=&q=&sort=&device=&approve=` | Dispositivos ([plano 17](../../plans/17-devices/F2-devices-screen.md#b-16--rota-e-lugar-da-tela-)): filtro de estado, busca, ordenação, o aparelho do painel aberto e o diálogo de aprovar dele; valor inválido cai no padrão, `approve` sem `device` é ignorado |
-| `/diagnostics` | Logs e diagnóstico |
+| `/diagnostics` | Logs e diagnóstico — abre a **saúde**, com o endereço substituído por `/diagnostics/health` ([plano 18 · D-08](../../plans/18-logs-and-diagnostics/decisions.md#d-08--logs-e-saúde-uma-entrada-ou-duas)) |
+| `/diagnostics/health` | Saúde: a instalação item por item, a conexão e a ida e volta ([plano 18 · F3](../../plans/18-logs-and-diagnostics/F3-health-screen.md)) |
+| `/diagnostics/logs?level=&levels=&module=&op=&traceId=&sessionId=&userId=&q=&from=&to=` | Logs do backend ([plano 18 · F2](../../plans/18-logs-and-diagnostics/F2-logs-screen.md)): os filtros são a search, validados pelo router (`readLogsSearch`) com os limites do `LogFilter` do contrato — valor inválido (nível desconhecido, data impossível, período invertido, texto acima do teto) é **descartado com aviso traduzido** que diz quais, e a tela abre com o resto; nunca um erro. O link reproduz a vista |
 | `/settings/$section` | Configurações do app, uma seção por vez; `/settings` sozinho e seção desconhecida caem na primeira, com o endereço substituído |
 | `/about` | Sobre |
 | `/claude-settings?section=&folder=` | Configuração do Claude ([plano 13](../../plans/13-claude-settings/README.md)): a seção (`account`·`installation`·`models`·`mcp`·`plugins`·`skills`·`project`) e a pasta na search; seção desconhecida cai na primeira, pasta que não é absoluta é ignorada |

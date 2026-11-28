@@ -112,13 +112,18 @@ void main() {
       return device != null && device.canDecide && device.pushEnabled;
     }, timeout: const Duration(seconds: 60));
 
+    // The phone goes in the pocket: the socket closes, and nobody is watching any more.
+    Future<void> intoThePocket() async {
+      await $.platform.mobile.pressHome();
+      await waitUntil(
+        () async => container.read(wsClientProvider).status != ConnectionStatus.ready,
+        what: 'the socket closing in the background',
+      );
+    }
+
     // 17·S-116 — the devices screen's test notification reaches the phone in the pocket, and its
     // tap opens the app — on no card: a test asks nothing.
-    await $.platform.mobile.pressHome();
-    await waitUntil(
-      () async => container.read(wsClientProvider).status != ConnectionStatus.ready,
-      what: 'the socket closing in the background',
-    );
+    await intoThePocket();
     final (int status, Map<String, Object?>? answer) = await browser.testPush(deviceId);
     expect(status, 200, reason: '$answer');
     expect(answer?['outcome'], 'delivered');
@@ -147,11 +152,7 @@ void main() {
     );
 
     // The phone goes back in the pocket: the socket closes, and nobody is watching any more.
-    await $.platform.mobile.pressHome();
-    await waitUntil(
-      () async => container.read(wsClientProvider).status != ConnectionStatus.ready,
-      what: 'the socket closing in the background',
-    );
+    await intoThePocket();
 
     // The question is asked while nobody looks — so it is the notification that has to say it.
     final BrowserSocket prompter = await BrowserSocket.open(

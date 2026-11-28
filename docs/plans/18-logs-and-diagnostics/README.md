@@ -112,7 +112,7 @@ verde.
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Contrato](F0-contract.md) | módulo, operador, contratos HTTP, trilha e rotas documentados | B-01…B-07 | 🔲 |
+| F0 | [Contrato](F0-contract.md) | módulo, operador, contratos HTTP, trilha e rotas documentados | B-01…B-07 | ✅ |
 | F1 | [Backend dos logs](F1-log-backend.md) | buffer, tee sem laço, consulta redigida e só do operador, rastreio, seguir ao vivo no gateway, exportação, nível em execução | B-08…B-10, B-12…B-15, B-36 | 🔲 |
 | F2 | [Tela de logs](F2-logs-screen.md) | visualizador, filtros, tail, cadeia do trace, níveis, exportar, ajuda | B-16…B-23 | 🔲 |
 | F3 | [Tela de saúde](F3-health-screen.md) | checks com prazo e cache, um item por motor, sonda do Claude pela extensão, tela explicada, ping, relatório, ajuda | B-24…B-31 | 🔲 |

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/diag-logs-reset.json",
+  "title": "DiagLogsReset",
+  "description": "The subscription cannot go on from the cursor the client gave. It carries the next `seq` of the subscription. On `restarted` the cursor was of an earlier run of the backend — the buffer is gone with that run — and the subscription goes on from the oldest line kept now; the client draws a divider. On `disabled` the buffer is switched off in this installation, and the subscription has ended: nothing more arrives for this `followId`.",
+  "x-kind": "event",
+  "x-type": "diag.logs.reset",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["followId", "reason"],
+  "properties": {
+    "followId": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string",
+      "enum": ["restarted", "disabled"]
+    }
+  }
+}

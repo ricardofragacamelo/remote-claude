@@ -6,7 +6,7 @@ import { callApi } from '../fixtures/api';
 import { openSignedIn, signInAgain } from '../fixtures/auth';
 import { workbenchSuite } from '../fixtures/folder-tree';
 import { scrollsSideways, violationsOn } from '../fixtures/page-checks';
-import { workbenchAddress } from '../fixtures/workbench';
+import { showPanelTab, workbenchAddress } from '../fixtures/workbench';
 import { scenario } from '../scenarios';
 import type { ScenarioUser } from '../scenarios';
 
@@ -44,14 +44,8 @@ function screenOf(pane: Locator): Locator {
 }
 
 /** Shows the terminal tab of the bottom panel, the way the shortcut does. */
-async function showTerminal(page: Page): Promise<void> {
-  // The panel's own toggle says whether it is open — read it, never guess from what is drawn yet.
-  const toggle = page.getByRole('button', { name: 'Show or hide the panel' }).first();
-  await expect(toggle).toBeVisible();
-  if ((await toggle.getAttribute('aria-pressed')) !== 'true') {
-    await toggle.click();
-  }
-  await page.getByRole('tab', { name: 'Terminal', exact: true }).click();
+function showTerminal(page: Page): Promise<void> {
+  return showPanelTab(page, 'Terminal');
 }
 
 /** Opens one more terminal from the panel, and answers its pane. */

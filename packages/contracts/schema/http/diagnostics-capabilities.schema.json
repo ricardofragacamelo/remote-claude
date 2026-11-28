@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/diagnostics-capabilities.json",
+  "title": "DiagnosticsCapabilities",
+  "description": "`GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line. The `x-route` arrives with the controller (plan 18, F1).",
+  "x-kind": "http",
+  "x-type": "diagnostics.capabilities",
+  "type": "object",
+  "required": ["operator", "operatorsConfigured"],
+  "properties": {
+    "operator": {
+      "type": "boolean",
+      "description": "The caller's `sub` is in the installation's list of operators (`RC_OPERATOR_SUBS`) — never a claim of the identity provider."
+    },
+    "operatorsConfigured": {
+      "type": "boolean",
+      "description": "The list is not empty. `false` is the default, and then nobody reads the backend's log — the screen says how to declare one."
+    },
+    "logLevel": {
+      "$ref": "../definitions/log-level-state.schema.json",
+      "description": "The backend's level now. Only for an operator."
+    },
+    "buffer": {
+      "type": "object",
+      "description": "What the in-memory buffer of lines holds — since the last restart, never more. Only for an operator.",
+      "required": ["enabled", "bytes", "oldestAt", "startedAt", "evicted"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "`false` when `RC_LOG_BUFFER_BYTES` is `0`: no line is kept, and the screen says how to switch it on."
+        },
+        "bytes": {
+          "type": "integer",
+          "description": "Bytes held now."
+        },
+        "oldestAt": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "ISO-8601 of the oldest line still held — `null` while it holds none."
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "ISO-8601 — when this run of the backend started, which is when the buffer did."
+        },
+        "evicted": {
+          "type": "integer",
+          "description": "Lines that left the buffer for lack of room since it started."
+        }
+      }
+    }
+  }
+}

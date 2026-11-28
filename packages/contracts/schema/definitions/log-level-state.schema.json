@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/log-level-state.json",
+  "title": "LogLevelState",
+  "description": "The backend's level in execution (plan 18, D-06): what it is now, what it was born with, and — while they differ — since when and by whom. There is no deadline: a raised level stays until an operator puts it back or the process restarts, and is never persisted. Shared by `GET /diagnostics/log-level` and the operator's `GET /diagnostics/capabilities`.",
+  "type": "object",
+  "required": ["current", "configured", "elevatedSince", "changedBy"],
+  "properties": {
+    "current": {
+      "type": "string",
+      "enum": ["trace", "debug", "info", "warn", "error", "fatal"]
+    },
+    "configured": {
+      "type": "string",
+      "enum": ["trace", "debug", "info", "warn", "error", "fatal"],
+      "description": "`LOG_LEVEL` — what the process was born with, and goes back to on a restart."
+    },
+    "elevatedSince": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "ISO-8601 — since when the level is other than `configured`; `null` at the configured one."
+    },
+    "changedBy": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "Who changed it last, while it is changed."
+    }
+  }
+}

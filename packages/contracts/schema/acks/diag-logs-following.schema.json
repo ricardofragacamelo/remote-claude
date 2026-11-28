@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/acks/diag-logs-following.json",
+  "title": "DiagLogsFollowing",
+  "description": "Answer to `diag.logs.follow`: the caller is an operator, the filter and the cursor hold, and the lines will arrive as `diag.logs.appended` with this `followId`. Nothing of the subscription arrives before this ack.",
+  "x-kind": "ack",
+  "x-type": "diag.logs.following",
+  "type": "object",
+  "required": ["followId"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "The subscription. Its events carry it, and `seq` is monotonic per `followId`, from 1."
+    }
+  }
+}

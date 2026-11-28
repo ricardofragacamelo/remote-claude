@@ -25,7 +25,7 @@ mostrar.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — O módulo `diagnostics` no catálogo 🔲
+### B-01 — O módulo `diagnostics` no catálogo ✅
 
 Em [backend/03-modules](../../architecture/backend/03-modules.md#o-catálogo):
 
@@ -42,7 +42,7 @@ Em [backend/03-modules](../../architecture/backend/03-modules.md#o-catálogo):
   `workspace`, `notification` e `audit` **por portas próprias**, como qualquer consumidor; ninguém
   depende dele.
 
-### B-02 — O papel de operador 🔲
+### B-02 — O papel de operador ✅
 
 Registrar a [D-02](decisions.md#d-02--quem-vê-log-de-backend-o-papel-de-operador) em
 [08-authentication](../../architecture/shared/08-authentication.md#identidade-e-o-modelo-local) e em
@@ -57,7 +57,7 @@ Registrar a [D-02](decisions.md#d-02--quem-vê-log-de-backend-o-papel-de-operado
 Variável nova em `.env.example` com comentário, e o stack de desenvolvimento declarando o usuário
 de teste — é o que deixa o e2e exercitar os dois lados.
 
-### B-03 — `03-logging` e `web/05-logging`: o produto lê o próprio log 🔲
+### B-03 — `03-logging` e `web/05-logging`: o produto lê o próprio log ✅
 
 Em [03-logging](../../architecture/shared/03-logging.md), seção nova **"Leitura pelo produto"**:
 
@@ -78,13 +78,15 @@ Em [03-logging](../../architecture/shared/03-logging.md), seção nova **"Leitur
 Em [web/05-logging](../../architecture/web/05-logging.md#configuração): "debug neste navegador"
 com prazo ([D-12](decisions.md#d-12--debug-neste-navegador-prazo-e-alcance)).
 
-### B-04 — Contrato HTTP dos logs 🔲
+### B-04 — Contrato HTTP dos logs ✅
 
 Em `backend/03 — diagnostics`, espelhado nos DTOs Zod e nos tipos do service do web:
 
 - `GET /diagnostics/capabilities` → `{ operator, operatorsConfigured, logLevel: { current,
   configured, until?, changedBy? }, buffer: { enabled, bytes, oldestAt, startedAt, evicted } }` —
-  a única rota de logs aberta a quem não é operador: é por ela que a tela sabe o que explicar;
+  a única rota de logs aberta a quem não é operador: é por ela que a tela sabe o que explicar
+  (na execução, o `until` virou `elevatedSince` e `logLevel`/`buffer` ficaram só para o operador —
+  [D-21](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0));
 - `GET /diagnostics/logs?level=&levels=&module=&op=&traceId=&sessionId=&userId=&q=&from=&to=&before=&after=&limit=&wait=`
   → `{ entries[{ cursor, time, level, service, module, op, msg, traceId, sessionId, userId?,
   durationMs, fields, redacted, truncated, unparsed }], nextCursor, prevCursor, lastCursor, gap?, reset? }`. `q` são termos literais com `!` para excluir
@@ -131,7 +133,7 @@ GET /diagnostics/logs?…                  → página + lastCursor
 
 O critério do plano ganha `pnpm test:e2e:mobile` ([F5](F5-e2e.md)).
 
-### B-05 — Contrato HTTP da saúde e o registro de checks 🔲
+### B-05 — Contrato HTTP da saúde e o registro de checks ✅
 
 Em `backend/03 — diagnostics`:
 
@@ -156,7 +158,7 @@ Em `backend/03 — diagnostics`:
 - `GET /health` público **não muda** — continua `{ status, database }`, e o doc diz por que o
   detalhado não mora nele.
 
-### B-06 — Catálogo de erros, motivos de check e trilha 🔲
+### B-06 — Catálogo de erros, motivos de check e trilha ✅
 
 No [catálogo de erros](../../architecture/shared/04-errors-and-http.md#catálogo-de-erros-de-domínio)
 e em `backend/src/shared/errors/error-catalogue.ts`, com `messageKey` em `en` e `pt-BR`:
@@ -183,7 +185,7 @@ nome de motor — [28 · D-10](../28-agent-neutral-core/decisions.md#f6--extens�
 **migration versionada nova** que recria o CHECK `audit_events_kind_known`; `details` sem linha de
 log nem texto do agente.
 
-### B-07 — Rotas web e as duas sub-telas 🔲
+### B-07 — Rotas web e as duas sub-telas ✅
 
 Registrar a [D-08](decisions.md#d-08--logs-e-saúde-uma-entrada-ou-duas) no mapa de rotas de
 [web/04-state-and-data](../../architecture/web/04-state-and-data.md) e em
@@ -193,7 +195,9 @@ moldura de tela do 06 (título, propósito, ajuda), e `/diagnostics` abre a saú
 de logs são a **search** da URL, validados pelo router (valor inválido é descartado com aviso, não
 quebra a tela). Namespaces de i18n `diagnostics.logs.*`, `diagnostics.health.*` e
 `diagnostics.help.*` no núcleo, com o nome do agente como `{agent}`; o que é só do Claude (sonda,
-"o que fazer" de instalação e login) em `engines.claude.diagnostics.*`.
+"o que fazer" de instalação e login) em `engines.claude.diagnostics.*`. Na execução, as chaves ficaram com as três partes
+que o catálogo exige ([D-22](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0)), e o aviso do
+filtro descartado é guardado na validação do router ([D-24](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0)).
 
 No app ([D-18](decisions.md#d-18--o-app-ganha-a-tela-de-logs), [D-19](decisions.md#d-19--o-app-ganha-a-tela-de-saúde)):
 a entrada "Logs e diagnóstico" na navegação, que abre a Saúde (para todos) com Logs ao lado (com a

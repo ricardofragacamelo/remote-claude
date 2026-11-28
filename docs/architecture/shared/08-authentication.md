@@ -161,6 +161,43 @@ aparecem em cada módulo:
   qualquer projeto **deste** usuário";
 - a **trilha** é lida só pelo dono, e a de outro responde 404.
 
+### O operador
+
+Um papel, e um só: **quem opera a instalação** ([plano 18 · D-02](../../plans/18-logs-and-diagnostics/decisions.md#d-02--quem-vê-log-de-backend-o-papel-de-operador)).
+Uma linha do log do backend em `debug` carrega o prompt truncado e o input de tool de **qualquer**
+usuário; até o plano 18 ela só era lida por quem tinha shell na máquina, e esse é, de fato, quem opera.
+O operador:
+
+- **lê o log do backend** pelo produto — página, facetas, rastreio por `traceId`, exportação e o
+  seguir ao vivo (`diag.logs.follow`) —, com as linhas de **todos** os usuários, já redigidas;
+- **muda o nível do backend** em execução, e o volta ([03-logging](03-logging.md#leitura-pelo-produto));
+- vê os **detalhes de máquina** da saúde — raiz da allowlist que não é dele, pid e memória do
+  processo, sessões e contagens de outras pessoas, detalhes do provedor de identidade
+  ([18 · D-09](../../plans/18-logs-and-diagnostics/decisions.md#d-09--quem-vê-o-quê-na-saúde));
+- dispara a **sonda ativa de um motor** — hoje, a da extensão do Claude, que consome o plano do dono
+  da máquina.
+
+**De onde vem:** de configuração local, nunca do provedor. `RC_OPERATOR_SUBS` é uma lista de `sub`
+separada por vírgula, validada pelo schema do ambiente e lida **no boot**; malformada (entrada vazia
+entre vírgulas, espaço dentro de um `sub`), o processo não sobe — nunca vira "todos". **Vazia é o
+padrão** e falha fechado: ninguém é operador, e a tela diz como declarar um. O stack de
+desenvolvimento declara o usuário `dev` do realm de teste — e não o `approver` —, para que o e2e
+exercite os dois lados. É o mesmo modelo da allowlist: configuração, não código, e ninguém vira
+operador por uma requisição. Mudar a lista vale no reinício; não há recarga em execução nem tela para
+conceder — isso fica para quando houver mais de um operador por instalação.
+
+**Nunca claim do provedor.** `roles`, `groups`, `permissions` ou qualquer outra claim do token são
+ignorados na decisão — a regra acima ("não dependa de role vinda do provedor") vale aqui sem exceção.
+
+**Como o cliente sabe:** `GET /diagnostics/capabilities` diz `operator` e `operatorsConfigured` a
+qualquer autenticado — é a única rota de logs aberta a quem não é operador, e é por ela que a tela
+sabe o que explicar sem pedir linha nenhuma. O app esconde a entrada de Logs de quem não é; o web a
+mostra com a explicação.
+
+**O que recebe quem não é:** `403` `FORBIDDEN` com `diagnostics.error.operatorRequired`, em toda rota
+de leitura de log, no nível e na sonda — e, no WebSocket, o frame `error` com o mesmo código para o
+`diag.logs.follow`. Nunca uma lista vazia, que diria "não há linhas" quando o que há é "não são suas".
+
 ---
 
 ## Device e o canal mobile
@@ -390,6 +427,7 @@ OIDC_AUDIENCE=https://api.remote-claude.local
 OIDC_CLIENT_ID_WEB=…
 OIDC_CLIENT_ID_MOBILE=…
 OIDC_SCOPES="openid profile email offline_access"
+RC_OPERATOR_SUBS=                          # quem opera a instalação: lista de `sub`; vazia = ninguém
 ```
 
 Validado no boot com schema. Faltando ou inválido, **o processo não sobe** — backend no ar
@@ -427,6 +465,7 @@ Nenhuma URL de endpoint em variável: vem do discovery.
 | `DEVICE_NOT_REGISTERED` | 403 | token válido, device não aprovado |
 | `DEVICE_REVOKED` | 403 | device revogado |
 | `INSUFFICIENT_SCOPE` | 403 | autenticado, sem o escopo necessário |
+| `FORBIDDEN` | 403 | autenticado, e não é operador, pedindo o que é do operador — ler log do backend, mudar o nível, a sonda de um motor (`diagnostics.error.operatorRequired`, [O operador](#o-operador)) |
 | `STEP_UP_REQUIRED` | 401 | login antigo demais para o que se pede — abrir ou reanexar um terminal, **aprovar um aparelho**; `params.maxAgeSeconds`, e renovar por refresh **não** resolve |
 
 Distinguir `401` de `403` importa: `401` diz "renove e tente de novo"; `403` diz "não adianta
@@ -448,6 +487,9 @@ Ver [03-logging.md](03-logging.md). Específico daqui:
   (`device.renamed`) e o push de teste (`device.pushTested`, com o desfecho e nunca o conteúdo). A
   aprovação recusada por login antigo vai para o log `debug` da borda, sem o token, e **não** para a
   trilha: nada foi decidido.
+- Desde o [plano 18](../../plans/18-logs-and-diagnostics/README.md), o operador mudando o nível do
+  backend (`diagnostics.logLevelChanged`) e exportando o log (`diagnostics.logsExported`) entram na
+  trilha; a recusa a quem não é operador é `warn` no log, sem a linha que ele pediu.
 
 ---
 

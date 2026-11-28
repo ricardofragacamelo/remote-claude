@@ -103,6 +103,14 @@ Use case que loga o próprio I/O está fazendo o trabalho da camada de fora.
 Par obrigatório: toda entrada tem a saída correspondente, com o mesmo `traceId` e com
 `durationMs` na saída. Entrada sem saída é operação pendurada — e isso precisa ser visível.
 
+**A exceção declarada: quem lê o log não loga o que leu.** As rotas de `diagnostics` que leem o log
+(`/diagnostics/logs*`) e o handler do `diag.logs.*` logam **só metadados** — contagem, cursor, filtro
+sem o texto da busca, `followId`, `gap`, `durationMs` —, nunca o payload da resposta nem as linhas do
+lote. Sem isso, cada consulta em `debug` gravaria no buffer as linhas que acabou de servir, a próxima
+as leria de novo, e o log cresceria lendo a si mesmo ([Leitura pelo produto](#leitura-pelo-produto),
+[18 · R-02](../../plans/18-logs-and-diagnostics/README.md#riscos-e-decisões-em-aberto)). O par
+entrada/saída continua — com o metadado no lugar do payload.
+
 ---
 
 ## Redação (o que NUNCA vai para o log)
@@ -139,6 +147,64 @@ configurada no logger, não deixada a critério de quem escreve o log:
 Substitua por `"[REDACTED]"`. Payload grande é truncado em **8 KB** com
 `"truncated": true` — nunca omitido em silêncio.
 
+
+---
+
+## Leitura pelo produto
+
+Desde o [plano 18](../../plans/18-logs-and-diagnostics/README.md), o backend lê o próprio log de
+volta e o serve ao **operador** ([08 · O operador](08-authentication.md#o-operador)) — uma tela do web
+e do app, com filtros, rastreio por `traceId` e o seguir ao vivo. A linha que só vivia no stdout passa
+a atravessar a rede; o que segue é o que isso exige.
+
+**O buffer** ([18 · D-03](../../plans/18-logs-and-diagnostics/decisions.md#d-03--onde-os-logs-ficam-para-serem-lidos),
+[D-10](../../plans/18-logs-and-diagnostics/decisions.md#d-10--volume-e-retenção-do-buffer)):
+
+- um anel **em memória**, alimentado pelo mesmo destino do `pino` que escreve no stdout — recebe
+  **exatamente** a linha serializada, já com a redação por nome e o corte de 8 KB. O stdout continua
+  igual, na mesma ordem, e continua sendo o **registro durável**; o buffer some no reinício, e a tela
+  diz "desde o reinício às HH:MM";
+- teto em bytes (`RC_LOG_BUFFER_BYTES`, padrão 32 MB) e uma **reserva separada** de 4 MB só para
+  `warn`/`error`/`fatal`, para que uma inundação de `debug` nunca expulse o último erro; teto de 16 KB
+  por linha, que corta com `truncated: true` e nunca descarta em silêncio; o que sai por espaço soma
+  `evicted`. `0` desliga, e a tela diz como ligar;
+- o append é **síncrono, sem I/O e de custo constante** — está no caminho de toda linha do backend.
+  Falha do buffer nunca chega ao logger nem à requisição: é contada, e a saúde a mostra.
+
+**Redação na leitura.** Toda linha servida — página, facetas, rastreio, exportação, o lote do seguir
+ao vivo — passa, além da redação por nome que o `pino` já fez na escrita, por uma redação por **forma
+de texto** no `msg`, no `op` e em cada string dos campos: JWT, `Bearer …`, `token=…` e as formas da
+lista acima viram `[REDACTED]`, e a linha diz quantas marcas leva (`redacted`). Antes do plano 18 a
+linha nunca saía da máquina, e essa redação não existia. **O que a redação removeu não volta por
+nenhum caminho** — nenhuma rota, parâmetro ou cabeçalho devolve a linha antes dela, e a tela não tem
+"revelar".
+
+**Quem lê o log não loga o que leu** — a exceção à [regra do I/O em `debug`](#a-regra-do-io-em-debug),
+acima.
+
+**Nível do backend em execução** ([18 · D-06](../../plans/18-logs-and-diagnostics/decisions.md#d-06--mudar-o-nível-do-backend-em-execução)):
+o operador muda o nível do backend sem reiniciar, para reproduzir um defeito intermitente, e **sem
+prazo** — fica até alguém voltar (`DELETE /diagnostics/log-level`) ou o processo reiniciar. O que
+impede o nível elevado de ser esquecido é visibilidade, não expiração:
+
+- **volta no reinício** — o processo nasce no `LOG_LEVEL`, e o nível em execução nunca é persistido;
+- **trilha** — cada mudança efetiva e cada volta gravam `diagnostics.logLevelChanged` (quem, de, para);
+- **indicador** permanente na status bar do operador enquanto o backend estiver acima do `LOG_LEVEL`,
+  com "voltar" a um clique;
+- **aviso na saúde** — `HEALTH_LOG_LEVEL_ELEVATED` em `warn` depois de
+  `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES` (padrão 60).
+
+O nível vale também para os loggers filhos criados no boot — como, é a medição do início da B-15.
+
+**O seguir ao vivo** é o `diag.logs.*` do [protocolo WebSocket](05-websocket-protocol.md#acompanhar-o-log--diaglogs):
+envia **em lotes**, com teto de linhas por frame e de frames por segundo por assinatura, e o que não
+cabe — ou o que a connection não drena — vira `gap` com contagem, nunca fila que cresce. Uma rajada
+de log nunca atrasa um frame de sessão na mesma connection
+([18 · R-08](../../plans/18-logs-and-diagnostics/README.md#riscos-e-decisões-em-aberto)).
+
+**Exportar** é JSONL com os filtros da vista, a mesma redação, teto de 20 000 linhas ou 10 MB (corta e
+diz), e grava `diagnostics.logsExported` na trilha antes do primeiro byte — com o filtro e a
+contagem, nunca as linhas ([18 · D-07](../../plans/18-logs-and-diagnostics/decisions.md#d-07--exportação)).
 
 ---
 

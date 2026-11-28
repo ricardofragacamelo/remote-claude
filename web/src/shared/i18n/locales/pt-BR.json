@@ -1877,14 +1877,66 @@
     }
   },
   "diagnostics": {
-    "screen": {
-      "title": "Logs e diagnóstico",
-      "purpose": "Se este navegador alcança o backend, e quanto demora uma ida e volta."
+    "nav": {
+      "label": "Logs e diagnóstico",
+      "health": "Saúde",
+      "logs": "Logs"
+    },
+    "health": {
+      "title": "Saúde",
+      "purpose": "Se a instalação está bem — e se este navegador a alcança, e com que rapidez."
+    },
+    "logs": {
+      "title": "Logs",
+      "purpose": "O log do próprio backend, para quem opera esta instalação.",
+      "dropped": "Parte deste link não pôde ser lida e ficou de fora: {{names}}. A tela abriu com o resto."
     },
     "help": {
-      "what": "Onde olhar quando algo parece travado. A conexão mostra se este navegador está falando com o backend agora; a ida e volta manda um comando por todas as camadas — o gateway, as regras, o banco — e mostra a resposta e quanto ela demorou.",
+      "what": "Se a instalação está bem, e onde olhar quando algo parece travado. A conexão mostra se este navegador está falando com o backend agora; a ida e volta manda um comando por todas as camadas — o gateway, as regras, o banco — e mostra a resposta e quanto ela demorou.",
       "states": "Conectado quer dizer que tudo na tela está ao vivo. Reconectando quer dizer que a conexão caiu e o app está tentando de novo sozinho, esperando um pouco mais a cada vez: “Reconectar” tenta agora. Quando o servidor pediu para o app ir mais devagar, o botão espera o tempo que o servidor pediu, e diz isso. Um ping esperando a resposta aparece carregando; um ping mandado com a conexão fora do ar diz isso, com o caminho para reconectar.",
-      "notRecorded": "Nada aqui lê suas conversas ou arquivos. Uma ida e volta é contada no servidor, e nada mais é guardado. Os logs do backend e do app ainda não aparecem aqui."
+      "notRecorded": "Nada aqui lê suas conversas ou arquivos. Uma ida e volta é contada no servidor, e nada mais é guardado. O log do backend fica em Logs, ao lado desta tela, para quem opera a instalação; o log deste navegador fica neste navegador."
+    },
+    "logsHelp": {
+      "what": "O log do próprio backend, lido de volta da memória dele: o que recebeu, o que respondeu e o que deu errado, linha a linha. O log deste navegador e o do app ficam em cada um deles — o id de rastreio que um erro mostra é o que leva de um ao outro.",
+      "states": "Só quem opera esta instalação lê estas linhas, porque elas carregam o que todo usuário mandou; os demais recebem o porquê. As linhas são as guardadas desde que o backend subiu pela última vez, até um teto — as mais antigas estão só na saída do próprio backend. Um filtro do link que não pôde ser lido fica de fora, e a tela diz qual.",
+      "notRecorded": "Segredos são removidos antes de uma linha sair do backend — pelo nome e pela forma —, e o que foi removido nunca volta. Ler o log não escreve no log as linhas que leu."
+    },
+    "error": {
+      "operatorRequired": "Só quem opera esta instalação pode fazer isso. Os operadores são declarados na configuração do backend.",
+      "invalidCursor": "Esta posição do log não pôde ser lida. Recarregue os logs.",
+      "followLimit": "O log está sendo acompanhado por telas demais agora (no máximo {{limit}}). A lista continua legível, mas não vai se atualizar sozinha."
+    },
+    "reason": {
+      "checkTimeout": "Esta verificação não respondeu a tempo.",
+      "checkCrashed": "Esta verificação falhou sozinha, antes de conseguir dizer qualquer coisa.",
+      "databaseUnreachable": "O backend não alcança o banco de dados.",
+      "migrationsPending": "Faltam no banco mudanças de que este backend precisa.",
+      "migrationsAhead": "O banco tem mudanças que este backend não conhece: ele é mais novo que o backend.",
+      "allowlistInvalid": "A lista de pastas que o backend pode abrir não pôde ser lida.",
+      "allowlistRootMissing": "Uma pasta da lista de pastas liberadas não existe, ou não é uma pasta.",
+      "sessionsAtLimit": "Todas as sessões que esta máquina comporta estão em uso.",
+      "pushUnconfigured": "As notificações para celulares não estão configuradas.",
+      "identityUnreachable": "O provedor de login não é alcançável a partir do backend.",
+      "logBufferEvicting": "A memória que guarda o log do backend segura só uma janela curta: as linhas mais antigas saem dela depressa.",
+      "diskLow": "O disco onde o backend guarda os arquivos dele está quase cheio.",
+      "logLevelElevated": "O backend está logando acima do nível configurado há muito tempo.",
+      "agentNotInstalled": "{{agent}} não está instalado nesta máquina, ou não executa.",
+      "agentNotAuthenticated": "{{agent}} não está com login feito nesta máquina."
+    },
+    "fix": {
+      "checkTimeout": "Verifique de novo. Se continuar estourando o tempo, quem opera a instalação encontra isso nos logs.",
+      "checkCrashed": "Verifique de novo. Quem opera a instalação encontra o erro nos logs.",
+      "databaseUnreachable": "Confira se o PostgreSQL está rodando e se o DATABASE_URL aponta para ele, e verifique de novo.",
+      "migrationsPending": "Reinicie o backend: ele aplica o que falta ao subir.",
+      "migrationsAhead": "Atualize o backend para a versão que escreveu essas mudanças.",
+      "allowlistInvalid": "Corrija o arquivo de pastas liberadas (RC_WORKSPACE_ALLOWLIST_FILE) e verifique de novo.",
+      "allowlistRootMissing": "Crie a pasta, ou tire-a do arquivo de pastas liberadas.",
+      "sessionsAtLimit": "Feche uma sessão de que não precisa mais. O teto vem da memória da máquina.",
+      "pushUnconfigured": "Configure a credencial de push (RC_PUSH_CREDENTIALS_FILE) e reinicie o backend. O resto funciona sem ela.",
+      "identityUnreachable": "Confira se o provedor de login está rodando e é alcançável a partir desta máquina (OIDC_ISSUER).",
+      "logBufferEvicting": "Aumente o RC_LOG_BUFFER_BYTES, ou volte o nível do backend ao configurado.",
+      "diskLow": "Libere espaço nesse disco. Salvar um arquivo ou desfazer uma mudança pode falhar até lá.",
+      "logLevelElevated": "Se ninguém está investigando nada, volte o nível pela tela de Logs. Ele também volta quando o backend reinicia."
     },
     "ping": {
       "title": "Ida e volta",
@@ -3890,6 +3942,13 @@
       },
       "defaults": {
         "outputStyle": "Output style"
+      },
+      "diagnostics": {
+        "probeInProgress": "Um teste do Claude Code já está rodando. Espere o resultado dele."
+      },
+      "health": {
+        "fixInstall": "Instale o Claude Code nesta máquina, para o usuário com que o backend roda, e verifique de novo.",
+        "fixLogin": "Rode claude num terminal desta máquina, com o usuário com que o backend roda, e faça login. Depois verifique de novo."
       }
     }
   },

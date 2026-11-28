@@ -1877,14 +1877,66 @@
     }
   },
   "diagnostics": {
-    "screen": {
-      "title": "Logs and diagnostics",
-      "purpose": "Whether this browser reaches the backend, and how long a round trip takes."
+    "nav": {
+      "label": "Logs and diagnostics",
+      "health": "Health",
+      "logs": "Logs"
+    },
+    "health": {
+      "title": "Health",
+      "purpose": "Whether the installation is well — and whether this browser reaches it, and how fast."
+    },
+    "logs": {
+      "title": "Logs",
+      "purpose": "The backend’s own log, for whoever operates this installation.",
+      "dropped": "Part of this link could not be read and was left out: {{names}}. The screen opened with the rest."
     },
     "help": {
-      "what": "Where to look when something seems stuck. The connection shows whether this browser is talking to the backend right now; the round trip sends one command through every layer — the gateway, the rules, the database — and shows the answer and how long it took.",
+      "what": "Whether the installation is well, and where to look when something seems stuck. The connection shows whether this browser is talking to the backend right now; the round trip sends one command through every layer — the gateway, the rules, the database — and shows the answer and how long it took.",
       "states": "Connected means everything on screen is live. Reconnecting means the connection dropped and the app is trying again on its own, waiting a little longer each time: “Reconnect” tries now. When the server asked the app to slow down, the button waits as long as the server asked, and says so. A ping waiting for its answer shows as loading; a ping sent while the connection is down says so, with the way to reconnect.",
-      "notRecorded": "Nothing here reads your conversations or files. A round trip is counted on the server, and nothing else is kept. The logs of the backend and of the app are not shown here yet."
+      "notRecorded": "Nothing here reads your conversations or files. A round trip is counted on the server, and nothing else is kept. The backend’s log is in Logs, beside this screen, for whoever operates the installation; the log of this browser stays in this browser."
+    },
+    "logsHelp": {
+      "what": "The backend’s own log, read back from its memory: what it received, what it answered and what went wrong, line by line. The log of this browser and of the app stays in each of them — the trace id an error shows is what leads from one to the other.",
+      "states": "Only whoever operates this installation reads these lines, because they carry what every user sent; anybody else is told why. The lines are the ones kept since the backend last started, up to a ceiling — older ones are only in the backend’s own output. A filter in the link that cannot be read is left out, and the screen says which.",
+      "notRecorded": "Secrets are removed before a line leaves the backend — by name and by shape — and what was removed never comes back. Reading the log does not write the lines it read into the log."
+    },
+    "error": {
+      "operatorRequired": "Only whoever operates this installation can do this. Operators are declared in the backend’s configuration.",
+      "invalidCursor": "This position in the log could not be read. Reload the logs.",
+      "followLimit": "The log is being followed by too many screens right now ({{limit}} at most). The list stays readable, but it will not update by itself."
+    },
+    "reason": {
+      "checkTimeout": "This check did not answer in time.",
+      "checkCrashed": "This check failed on its own, before it could say anything.",
+      "databaseUnreachable": "The backend cannot reach its database.",
+      "migrationsPending": "The database is missing changes this backend needs.",
+      "migrationsAhead": "The database has changes this backend does not know: it is newer than the backend.",
+      "allowlistInvalid": "The list of folders the backend may open cannot be read.",
+      "allowlistRootMissing": "A folder of the list of allowed folders does not exist, or is not a folder.",
+      "sessionsAtLimit": "Every session this machine can hold is in use.",
+      "pushUnconfigured": "Notifications to phones are not configured.",
+      "identityUnreachable": "The sign-in provider cannot be reached from the backend.",
+      "logBufferEvicting": "The memory that keeps the backend’s log holds only a short window: older lines leave it quickly.",
+      "diskLow": "The disk where the backend keeps its files is almost full.",
+      "logLevelElevated": "The backend has been logging above its configured level for a long time.",
+      "agentNotInstalled": "{{agent}} is not installed on this machine, or does not run.",
+      "agentNotAuthenticated": "{{agent}} is not signed in on this machine."
+    },
+    "fix": {
+      "checkTimeout": "Check again. If it keeps running out of time, whoever operates the installation finds it in the logs.",
+      "checkCrashed": "Check again. Whoever operates the installation finds the error in the logs.",
+      "databaseUnreachable": "Make sure PostgreSQL is running and that DATABASE_URL points to it, then check again.",
+      "migrationsPending": "Restart the backend: it applies what is missing as it starts.",
+      "migrationsAhead": "Update the backend to the version that wrote those changes.",
+      "allowlistInvalid": "Fix the file of allowed folders (RC_WORKSPACE_ALLOWLIST_FILE), then check again.",
+      "allowlistRootMissing": "Create the folder, or take it out of the file of allowed folders.",
+      "sessionsAtLimit": "Close a session you no longer need. The ceiling comes from the memory of the machine.",
+      "pushUnconfigured": "Set the push credential (RC_PUSH_CREDENTIALS_FILE) and restart the backend. Everything else works without it.",
+      "identityUnreachable": "Make sure the sign-in provider is running and reachable from this machine (OIDC_ISSUER).",
+      "logBufferEvicting": "Raise RC_LOG_BUFFER_BYTES, or put the backend’s level back to the configured one.",
+      "diskLow": "Free space on that disk. Saving a file or undoing a change may fail until then.",
+      "logLevelElevated": "If nobody is investigating anything, put the level back from the Logs screen. It also goes back when the backend restarts."
     },
     "ping": {
       "title": "Round trip",
@@ -3890,6 +3942,13 @@
       },
       "defaults": {
         "outputStyle": "Output style"
+      },
+      "diagnostics": {
+        "probeInProgress": "A test of Claude Code is already running. Wait for its result."
+      },
+      "health": {
+        "fixInstall": "Install Claude Code on this machine, for the user the backend runs as, then check again.",
+        "fixLogin": "Run claude in a terminal of this machine, as the user the backend runs as, and sign in. Then check again."
       }
     }
   },

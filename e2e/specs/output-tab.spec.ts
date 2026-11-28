@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { recordedTurn } from '../fixtures/claude-panel';
 import { sessionsOpened, workbenchSuite } from '../fixtures/folder-tree';
-import { sessionInFolder } from '../fixtures/workbench';
+import { sessionInFolder, showPanelTab } from '../fixtures/workbench';
 import { scenario } from '../scenarios';
 
 /**
@@ -26,14 +26,8 @@ const suite = workbenchSuite(output.user);
 const opened = sessionsOpened(suite.user);
 
 /** Shows the Output tab of the bottom panel. */
-async function showOutput(page: Page): Promise<void> {
-  // The panel's own toggle says whether it is open — read it, never guess from what is drawn yet.
-  const toggle = page.getByRole('button', { name: 'Show or hide the panel' }).first();
-  await expect(toggle).toBeVisible();
-  if ((await toggle.getAttribute('aria-pressed')) !== 'true') {
-    await toggle.click();
-  }
-  await page.getByRole('tab', { name: 'Output', exact: true }).click();
+function showOutput(page: Page): Promise<void> {
+  return showPanelTab(page, 'Output');
 }
 
 test.describe(`${output.id} — ${output.title}`, () => {

@@ -1,8 +1,13 @@
 /**
- * Public surface of the `diagnostics` feature — Logs and diagnostics. Plan 18 fills the same screen
- * with the log viewer and the health of the installation.
+ * Public surface of the `diagnostics` feature — Logs and diagnostics: the health of the installation
+ * (with the connection and the round trip), and the backend's own log, two screens under one entry
+ * of the navigation (plan 18, D-08).
  */
 export { ConnectionPanel } from './components/ConnectionPanel';
 export { PingPanel } from './components/PingPanel';
 export { usePingStore } from './store/ping.store';
 export type { PingRequest, Pong } from './types/ping';
+export { droppedLogsSearch, LOG_LEVELS, logsSearchKey, readLogsSearch } from './lib/logs-search';
+export { useDroppedFilters } from './hooks/useDroppedFilters';
+export { validateLogsSearch } from './store/dropped-filters.store';
+export type { LogLevel, LogsSearch, LogsSearchKey } from './lib/logs-search';

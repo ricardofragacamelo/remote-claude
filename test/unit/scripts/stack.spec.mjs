@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   E2E_KEYCLOAK_ADMIN,
+  E2E_OPERATOR_SUB,
   E2E_PROJECT_PREFIX,
   LIMITS_STACK,
   MOBILE_REDIRECT_URL,
@@ -43,6 +44,7 @@ import {
   withWebIssuer,
   workspaceStatus,
 } from '../../../scripts/lib/stack.mjs';
+import { repoRoot } from '../../../scripts/lib/paths.mjs';
 import { findFreePort, isPortFree } from '../../../scripts/lib/ports.mjs';
 import { ALLOWLIST_FILE } from '../../../scripts/lib/workspaces.mjs';
 
@@ -624,6 +626,23 @@ describe('the ephemeral stack of an e2e run', () => {
     expect(env.RC_WORKSPACE_ALLOWLIST_FILE).toBe(e2eAllowlistFile(ports));
     expect(env.RC_WORKSPACE_ALLOWLIST_FILE).not.toContain('.local.');
     expect(env.RC_PID_FILE).toBe('off');
+  });
+
+  it('declares the realm’s dev as the operator, and not approver — plan 18, B-02', () => {
+    const realm = JSON.parse(
+      fs.readFileSync(path.join(repoRoot, 'infra/keycloak/realm-remote-claude.json'), 'utf8'),
+    );
+    /** @param {string} username */
+    const sub = (username) =>
+      realm.users.find((/** @type {{ username: string }} */ user) => user.username === username)
+        ?.id;
+
+    expect(E2E_OPERATOR_SUB).toBe(sub('dev'));
+    expect(ephemeralEnvironment(ports).RC_OPERATOR_SUBS).toBe(sub('dev'));
+    expect(ephemeralEnvironment(ports).RC_OPERATOR_SUBS).not.toContain(sub('approver'));
+    expect(limitsEnvironment(ports, { backend: 51_005, web: 51_006 }).RC_OPERATOR_SUBS).toBe(
+      sub('dev'),
+    );
   });
 
   it('turns the terminal on for dev and not for approver, after the shipped roots — plan 12, B-23', () => {

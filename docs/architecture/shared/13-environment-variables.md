@@ -168,6 +168,14 @@ The phones that answer permission requests. Approving one authorises in advance 
 | `RC_DEVICE_INACTIVE_AFTER_DAYS` | `30` | After how many days without access an approved device is flagged as inactive on the devices screen — only a flag, nothing is revoked by it (plan 17, D-09). 1 to 365; absent or empty is 30. |
 | `RC_DEVICE_INACTIVE_REVOKE_DAYS` | *(empty)* | After how many days without access an approved device is REVOKED by the hourly sweep that also removes forgotten pending registrations — through the same revocation as a click: its sockets closed, `device.revoked` in the trail with `reason: inactive` (plan 17, D-09). Empty (or absent) is never, the default: revoking on its own takes out the spare phone exactly when it is needed. Below 7 stops the boot. |
 
+## Logs and diagnostics (plan 18)
+
+The backend reading its own log back, for whoever operates the installation, and the health of the installation item by item (docs/architecture/shared/03-logging.md#leitura-pelo-produto).
+
+| Variable | Default | Description |
+|---|---|---|
+| `RC_OPERATOR_SUBS` | `00000000-0000-4000-8000-000000000001` | Who operates this installation (plan 18, D-02): a comma-separated list of the `sub` of the identity provider. An operator reads the backend's log (it carries what every user sent), changes its level in execution, sees the machine's details in the health, and starts the active probe of an engine. Read at boot and never from a claim of the provider; a malformed list (an empty entry between commas, a space inside a `sub`) stops the boot. Empty — and absent — is NOBODY, the default: nobody reads the log until somebody is declared. The value below is the `dev` user of the local realm (infra/keycloak), so the development stack has one operator and one user who is not (`approver`). |
+
 ## Undo snapshots
 
 Before a turn writes to a file, its previous contents are kept so the undo of a later plan can restore them. The SDK's own `rewindFiles()` cannot do this job: it overwrites edits the user made by hand, in silence, and it takes no file filter — so the store is ours (docs/architecture/backend/04-claude-integration.md#desfazer-arquivos--o-store-é-nosso). The database keeps the metadata; the contents go here, on disk. A row that pointed at a blob inside PostgreSQL would be a database that grows with somebody's repository.

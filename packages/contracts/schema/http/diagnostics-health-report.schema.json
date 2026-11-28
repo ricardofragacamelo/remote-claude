@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/diagnostics-health-report.json",
+  "title": "DiagnosticsHealthReport",
+  "description": "`GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it. The `x-route` arrives with the controller (plan 18, F3).",
+  "x-kind": "http",
+  "x-type": "diagnostics.health",
+  "type": "object",
+  "required": ["status", "checkedAt", "cached", "items"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["ok", "warn", "fail"],
+      "description": "The worst of the items: `fail` when any failed or timed out, `warn` when any warns, `ok` otherwise."
+    },
+    "checkedAt": {
+      "type": "string",
+      "description": "ISO-8601 — when the checks ran."
+    },
+    "cached": {
+      "type": "boolean",
+      "description": "The report is the one of a run less than the cache's age ago (D-16), not a new one."
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "status", "messageKey", "params", "durationMs"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The check — `database`, `logLevel`, `engine:<id>`… — stable, for \"check only this one\"."
+          },
+          "category": {
+            "type": "string",
+            "enum": ["server", "database", "access", "mobile", "resources", "engine"],
+            "description": "Where the screen groups it. `engine` is one group per engine, named by `engine`."
+          },
+          "engine": {
+            "type": "object",
+            "required": ["id", "displayName"],
+            "description": "For an item of the `engine` category: which engine, as `GET /engines` names it.",
+            "properties": {
+              "id": { "type": "string" },
+              "displayName": { "type": "string" }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ok", "warn", "fail", "timeout", "skipped", "unknown"]
+          },
+          "reason": {
+            "type": "string",
+            "description": "A reason of the catalogue — `HEALTH_DATABASE_UNREACHABLE`, `HEALTH_LOG_LEVEL_ELEVATED`… — never an HTTP status. Absent at `ok`."
+          },
+          "messageKey": {
+            "type": "string",
+            "description": "What the item says, translated by the client."
+          },
+          "params": {
+            "type": "object",
+            "description": "What `messageKey` and `fixKey` interpolate; the engine, when there is one, is `params.engine`."
+          },
+          "fixKey": {
+            "type": "string",
+            "description": "What to do about it, translated by the client — the core's, or an engine extension's for an engine item. Absent when there is nothing to do."
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "details": {
+            "type": "object",
+            "description": "What the check measured. What reveals the machine is here for an operator only."
+          }
+        }
+      }
+    }
+  }
+}

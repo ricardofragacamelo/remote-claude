@@ -49,9 +49,11 @@ test.describe(`${shared.id} — ${shared.title}`, () => {
     await page.waitForURL(`${environment.webUrl}/**`);
 
     // The round trip left the home for a screen of its own (plan 06, B-30), reached from the
-    // navigation — the home itself leads to the workbench when the user has folders open.
+    // navigation — the home itself leads to the workbench when the user has folders open. The entry
+    // opens the health, where the round trip lives since Logs and diagnostics became two screens
+    // (plan 18, D-08).
     await page.getByRole('link', { name: 'Logs and diagnostics' }).click();
-    await page.waitForURL(`${environment.webUrl}/diagnostics`);
+    await page.waitForURL(`${environment.webUrl}/diagnostics/health`);
     await expect(page.getByRole('button', { name: 'Send ping' })).toBeVisible();
 
     const status = page.getByRole('status').filter({ hasText: /^Connected$/ });

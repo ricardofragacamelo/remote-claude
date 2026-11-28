@@ -47,6 +47,13 @@
  * is a test notification sent to it on the owner's request (plan 17, D-06): "why did my phone ring
  * at 3 a.m.?" — `device.pushTested`, with only the outcome in `details`.
  *
+ * And so are two facts of the logs and diagnostics (plan 18, B-06): an operator raising the
+ * backend's level in execution, or putting it back — `diagnostics.logLevelChanged`, from and to,
+ * because the raised level has no deadline (D-06) and the trail is how it is never forgotten — and
+ * an operator exporting a cut of the log — `diagnostics.logsExported`, the filter and the count,
+ * never a line (D-07): it is the only way the log of every user leaves the machine. The active probe
+ * of an engine is that engine's extension's `engine.diagnosticsProbed`, above.
+ *
  * They do not fit `audit_entries`, which is shaped around one invocation — a session, a tool, an
  * input — so they get their own table in the same module rather than three nullable columns in
  * that one.
@@ -91,6 +98,8 @@ export const AUDIT_EVENT_KINDS = [
   'terminal.opened',
   'terminal.attached',
   'terminal.closed',
+  'diagnostics.logLevelChanged',
+  'diagnostics.logsExported',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

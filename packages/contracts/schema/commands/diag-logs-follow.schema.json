@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/diag-logs-follow.json",
+  "title": "DiagLogsFollow",
+  "description": "Starts following the backend's own log, live (plan 18, D-04) — for an operator only. Answered with `diag.logs.following`, which names the subscription; the new lines that match the filter then arrive as `diag.logs.appended`, with a `seq` of their own that starts at 1. The first `diag.logs.appended` carries **everything** after `afterCursor`, even what was written between the page the client read and this command, so there is no hole between the two. There is **no replay**: after a reconnect the client follows again with the last `lastCursor` it has. Lines are sent in batches with a ceiling per frame and per second; what does not fit, or what the connection does not drain, becomes a `gap` with a count — never a queue that grows, so a burst of log never delays a frame of a session. Refused with `FORBIDDEN` for anyone who is not an operator, `INVALID_INPUT` for a filter or a cursor that does not hold (every invalid field in `details[]`), and `DIAG_LOG_FOLLOW_LIMIT` past the ceiling of the connection or of the server.",
+  "x-kind": "command",
+  "x-type": "diag.logs.follow",
+  "type": "object",
+  "properties": {
+    "filter": {
+      "$ref": "../definitions/log-filter.schema.json",
+      "description": "The lines wanted — the same filter as the page. Absent: every line."
+    },
+    "afterCursor": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The last line the client has: the `lastCursor` of the page it read, or of the last `diag.logs.appended`. Absent: only what is written from now on. A cursor of an earlier run of the backend is not an error — the subscription answers `diag.logs.reset` with `restarted` and goes on from the oldest line kept."
+    }
+  }
+}

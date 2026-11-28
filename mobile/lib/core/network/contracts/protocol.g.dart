@@ -10,6 +10,7 @@ const int protocolVersion = 2;
 const List<String> frameTypes = <String>[
   'command.accepted',
   'connection.ready',
+  'diag.logs.following',
   'session.attached',
   'terminal.attached',
   'terminal.opened',
@@ -17,6 +18,8 @@ const List<String> frameTypes = <String>[
   'workspace.watching',
   'connection.authenticate',
   'connection.reauthenticate',
+  'diag.logs.follow',
+  'diag.logs.unfollow',
   'diag.ping',
   'permission.extend',
   'session.attach',
@@ -45,6 +48,8 @@ const List<String> frameTypes = <String>[
   'transcript.unfollow',
   'workspace.unwatch',
   'workspace.watch',
+  'diag.logs.appended',
+  'diag.logs.reset',
   'diag.pong',
   'error',
   'message.completed',
@@ -80,6 +85,8 @@ const List<String> frameTypes = <String>[
 
 /// Every event's `type` that is screen state, never the conversation's timeline (plan 27, D-02).
 const List<String> silentEventTypes = <String>[
+  'diag.logs.appended',
+  'diag.logs.reset',
   'diag.pong',
   'permission.extended',
   'permission.resolved',
@@ -112,6 +119,12 @@ const String connectionReadyKind = 'ack';
 
 /// `type` of a connection.ready frame.
 const String connectionReadyType = 'connection.ready';
+
+/// `kind` of a diag.logs.following frame.
+const String diagLogsFollowingKind = 'ack';
+
+/// `type` of a diag.logs.following frame.
+const String diagLogsFollowingType = 'diag.logs.following';
 
 /// `kind` of a session.attached frame.
 const String sessionAttachedKind = 'ack';
@@ -154,6 +167,18 @@ const String connectionReauthenticateKind = 'command';
 
 /// `type` of a connection.reauthenticate frame.
 const String connectionReauthenticateType = 'connection.reauthenticate';
+
+/// `kind` of a diag.logs.follow frame.
+const String diagLogsFollowKind = 'command';
+
+/// `type` of a diag.logs.follow frame.
+const String diagLogsFollowType = 'diag.logs.follow';
+
+/// `kind` of a diag.logs.unfollow frame.
+const String diagLogsUnfollowKind = 'command';
+
+/// `type` of a diag.logs.unfollow frame.
+const String diagLogsUnfollowType = 'diag.logs.unfollow';
 
 /// `kind` of a diag.ping frame.
 const String diagPingKind = 'command';
@@ -322,6 +347,18 @@ const String workspaceWatchKind = 'command';
 
 /// `type` of a workspace.watch frame.
 const String workspaceWatchType = 'workspace.watch';
+
+/// `kind` of a diag.logs.appended frame.
+const String diagLogsAppendedKind = 'event';
+
+/// `type` of a diag.logs.appended frame.
+const String diagLogsAppendedType = 'diag.logs.appended';
+
+/// `kind` of a diag.logs.reset frame.
+const String diagLogsResetKind = 'event';
+
+/// `type` of a diag.logs.reset frame.
+const String diagLogsResetType = 'diag.logs.reset';
 
 /// `kind` of a diag.pong frame.
 const String diagPongKind = 'event';
@@ -2072,6 +2109,343 @@ class ListedTranscript {
   }
 }
 
+/// One line of the backend's own log as the product serves it (plan 18, B-04): the line the backend wrote to stdout, read back from the in-memory buffer, normalised, and passed through the redaction by shape of text on the way out — what it removed never comes back by any route. Only an operator ever receives one.
+class LogEntry {
+  const LogEntry({
+    required this.cursor,
+    required this.time,
+    required this.level,
+    required this.service,
+    this.module,
+    this.op,
+    required this.msg,
+    this.traceId,
+    this.sessionId,
+    this.userId,
+    this.durationMs,
+    required this.fields,
+    required this.redacted,
+    required this.truncated,
+    required this.unparsed,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory LogEntry.fromJson(Map<String, Object?> json) => LogEntry(
+        cursor: json['cursor']! as String,
+        time: json['time']! as String,
+        level: json['level']! as String,
+        service: json['service']! as String,
+        module: json['module'] as String?,
+        op: json['op'] as String?,
+        msg: json['msg']! as String,
+        traceId: json['traceId'] as String?,
+        sessionId: json['sessionId'] as String?,
+        userId: json['userId'] as String?,
+        durationMs: json['durationMs'] as int?,
+        fields: json['fields']! as Map<String, Object?>,
+        redacted: json['redacted']! as int,
+        truncated: json['truncated']! as bool,
+        unparsed: json['unparsed']! as bool,
+      );
+
+  /// Opaque to the client: where this line is in the buffer — the process epoch and a monotonic sequence. What `before`, `after` and `diag.logs.follow`'s `afterCursor` take back.
+  final String cursor;
+
+  /// ISO-8601 UTC, as the line was written.
+  final String time;
+
+  final String level;
+
+  /// Always `backend` — the log of the web and of the app stays in each client.
+  final String service;
+
+  /// The domain module that logged it, when the line says.
+  final String? module;
+
+  /// The operation — `http.request`, `ws.inbound`, `engine.output`… — when the line says.
+  final String? op;
+
+  /// The fact, in English; for an `unparsed` line, the raw text.
+  final String msg;
+
+  final String? traceId;
+
+  final String? sessionId;
+
+  /// Whose request it was, when there was identity — the operator sees the lines of every user.
+  final String? userId;
+
+  final int? durationMs;
+
+  /// Every other field of the line, as written, after the redaction. `{}` for an `unparsed` line.
+  final Map<String, Object?> fields;
+
+  /// How many `[REDACTED]` marks the line carries — by name (the logger's) and by shape (the read's). Never what they replaced.
+  final int redacted;
+
+  /// The line was over the buffer's ceiling per line and was cut, never dropped.
+  final bool truncated;
+
+  /// The line was not JSON: kept as text in `msg`, never thrown on the logger's path.
+  final bool unparsed;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'cursor': cursor,
+      'time': time,
+      'level': level,
+      'service': service,
+      'msg': msg,
+      'fields': fields,
+      'redacted': redacted,
+      'truncated': truncated,
+      'unparsed': unparsed,
+    };
+
+    if (module != null) {
+      json['module'] = module;
+    }
+
+    if (op != null) {
+      json['op'] = op;
+    }
+
+    if (traceId != null) {
+      json['traceId'] = traceId;
+    }
+
+    if (sessionId != null) {
+      json['sessionId'] = sessionId;
+    }
+
+    if (userId != null) {
+      json['userId'] = userId;
+    }
+
+    if (durationMs != null) {
+      json['durationMs'] = durationMs;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [LogEntry].
+bool logEntryLimitsHold(Map<String, Object?> json) {
+  if (json['cursor'] is String && (json['cursor']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// One value a filter of the logs can take — a module, an operation, a level — and how many of the lines that match the rest of the filter carry it (plan 18, B-04).
+class LogFacet {
+  const LogFacet({
+    required this.value,
+    required this.count,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory LogFacet.fromJson(Map<String, Object?> json) => LogFacet(
+        value: json['value']! as String,
+        count: json['count']! as int,
+      );
+
+  final String value;
+
+  final int count;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'value': value,
+      'count': count,
+    };
+
+    return json;
+  }
+}
+
+/// Which lines of the backend's log a reader wants (plan 18, B-04): the same filter as the query of `GET /diagnostics/logs`, validated by the same schema, whether it arrives as a query string or as the `filter` of `diag.logs.follow`. Every field narrows; an absent one does not. Anything invalid is `INVALID_INPUT`, with every field in `details[]`.
+class LogFilter {
+  const LogFilter({
+    this.level,
+    this.levels,
+    this.module,
+    this.op,
+    this.traceId,
+    this.sessionId,
+    this.userId,
+    this.q,
+    this.from,
+    this.to,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory LogFilter.fromJson(Map<String, Object?> json) => LogFilter(
+        level: json['level'] as String?,
+        levels: json['levels'] == null ? null : (json['levels']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        module: json['module'] as String?,
+        op: json['op'] as String?,
+        traceId: json['traceId'] as String?,
+        sessionId: json['sessionId'] as String?,
+        userId: json['userId'] as String?,
+        q: json['q'] as String?,
+        from: json['from'] as String?,
+        to: json['to'] as String?,
+      );
+
+  /// The lowest level kept: `warn` keeps `warn`, `error` and `fatal`.
+  final String? level;
+
+  /// Exactly these levels. With `level` too, a line has to pass both.
+  final List<String>? levels;
+
+  final String? module;
+
+  /// An operation, or a prefix of one ending in `.` — `engine.` is every line of the engine's edge.
+  final String? op;
+
+  final String? traceId;
+
+  final String? sessionId;
+
+  final String? userId;
+
+  /// Literal terms, case-insensitive, separated by spaces; a term starting with `!` excludes. Never a regular expression (D-05).
+  final String? q;
+
+  /// ISO-8601, included.
+  final String? from;
+
+  /// ISO-8601, excluded. Before `from` is `INVALID_INPUT`.
+  final String? to;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+    };
+
+    if (level != null) {
+      json['level'] = level;
+    }
+
+    if (levels != null) {
+      json['levels'] = levels;
+    }
+
+    if (module != null) {
+      json['module'] = module;
+    }
+
+    if (op != null) {
+      json['op'] = op;
+    }
+
+    if (traceId != null) {
+      json['traceId'] = traceId;
+    }
+
+    if (sessionId != null) {
+      json['sessionId'] = sessionId;
+    }
+
+    if (userId != null) {
+      json['userId'] = userId;
+    }
+
+    if (q != null) {
+      json['q'] = q;
+    }
+
+    if (from != null) {
+      json['from'] = from;
+    }
+
+    if (to != null) {
+      json['to'] = to;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [LogFilter].
+bool logFilterLimitsHold(Map<String, Object?> json) {
+  if (json['levels'] is List<Object?> && (json['levels']! as List<Object?>).length > 6) {
+    return false;
+  }
+
+  if (json['module'] is String && (json['module']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['op'] is String && (json['op']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['traceId'] is String && (json['traceId']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['sessionId'] is String && (json['sessionId']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['userId'] is String && (json['userId']! as String).length > 256) {
+    return false;
+  }
+
+  if (json['q'] is String && (json['q']! as String).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The backend's level in execution (plan 18, D-06): what it is now, what it was born with, and — while they differ — since when and by whom. There is no deadline: a raised level stays until an operator puts it back or the process restarts, and is never persisted. Shared by `GET /diagnostics/log-level` and the operator's `GET /diagnostics/capabilities`.
+class LogLevelState {
+  const LogLevelState({
+    required this.current,
+    required this.configured,
+    required this.elevatedSince,
+    required this.changedBy,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory LogLevelState.fromJson(Map<String, Object?> json) => LogLevelState(
+        current: json['current']! as String,
+        configured: json['configured']! as String,
+        elevatedSince: json['elevatedSince'] as String?,
+        changedBy: json['changedBy'] as String?,
+      );
+
+  final String current;
+
+  /// `LOG_LEVEL` — what the process was born with, and goes back to on a restart.
+  final String configured;
+
+  /// ISO-8601 — since when the level is other than `configured`; `null` at the configured one.
+  final String? elevatedSince;
+
+  /// Who changed it last, while it is changed.
+  final String? changedBy;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'current': current,
+      'configured': configured,
+      'elevatedSince': elevatedSince,
+      'changedBy': changedBy,
+    };
+
+    return json;
+  }
+}
+
 /// One env var or header of a project's own MCP file (plan 13, B-24): literal, as the file has it — `${VAR}` included; never resolved, never a secret of ours (D-11).
 class McpProjectVariable {
   const McpProjectVariable({
@@ -3429,6 +3803,30 @@ class ConnectionReadyPayload {
   }
 }
 
+/// Answer to `diag.logs.follow`: the caller is an operator, the filter and the cursor hold, and the lines will arrive as `diag.logs.appended` with this `followId`. Nothing of the subscription arrives before this ack.
+class DiagLogsFollowingPayload {
+  const DiagLogsFollowingPayload({
+    required this.followId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagLogsFollowingPayload.fromJson(Map<String, Object?> json) => DiagLogsFollowingPayload(
+        followId: json['followId']! as String,
+      );
+
+  /// The subscription. Its events carry it, and `seq` is monotonic per `followId`, from 1.
+  final String followId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+    };
+
+    return json;
+  }
+}
+
 /// Answer to `session.attach` — and to a `session.start` whose `resumeFrom` names a conversation already live for the caller. Says what was replayed and whether anything was lost.
 class SessionAttachedPayload {
   const SessionAttachedPayload({
@@ -3851,6 +4249,75 @@ bool deviceRegisterPayloadLimitsHold(Map<String, Object?> json) {
   }
 
   return true;
+}
+
+/// Starts following the backend's own log, live (plan 18, D-04) — for an operator only. Answered with `diag.logs.following`, which names the subscription; the new lines that match the filter then arrive as `diag.logs.appended`, with a `seq` of their own that starts at 1. The first `diag.logs.appended` carries **everything** after `afterCursor`, even what was written between the page the client read and this command, so there is no hole between the two. There is **no replay**: after a reconnect the client follows again with the last `lastCursor` it has. Lines are sent in batches with a ceiling per frame and per second; what does not fit, or what the connection does not drain, becomes a `gap` with a count — never a queue that grows, so a burst of log never delays a frame of a session. Refused with `FORBIDDEN` for anyone who is not an operator, `INVALID_INPUT` for a filter or a cursor that does not hold (every invalid field in `details[]`), and `DIAG_LOG_FOLLOW_LIMIT` past the ceiling of the connection or of the server.
+class DiagLogsFollowPayload {
+  const DiagLogsFollowPayload({
+    this.filter,
+    this.afterCursor,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagLogsFollowPayload.fromJson(Map<String, Object?> json) => DiagLogsFollowPayload(
+        filter: json['filter'] == null ? null : LogFilter.fromJson(json['filter']! as Map<String, Object?>),
+        afterCursor: json['afterCursor'] as String?,
+      );
+
+  /// The lines wanted — the same filter as the page. Absent: every line.
+  final LogFilter? filter;
+
+  /// The last line the client has: the `lastCursor` of the page it read, or of the last `diag.logs.appended`. Absent: only what is written from now on. A cursor of an earlier run of the backend is not an error — the subscription answers `diag.logs.reset` with `restarted` and goes on from the oldest line kept.
+  final String? afterCursor;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+    };
+
+    if (filter != null) {
+      json['filter'] = filter?.toJson();
+    }
+
+    if (afterCursor != null) {
+      json['afterCursor'] = afterCursor;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DiagLogsFollowPayload].
+bool diagLogsFollowPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['afterCursor'] is String && (json['afterCursor']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Stops following the backend's log. Idempotent: a subscription that already ended — or never was this connection's — is acknowledged all the same, because a client that unfollows as it leaves a screen races its own reconnection.
+class DiagLogsUnfollowPayload {
+  const DiagLogsUnfollowPayload({
+    required this.followId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagLogsUnfollowPayload.fromJson(Map<String, Object?> json) => DiagLogsUnfollowPayload(
+        followId: json['followId']! as String,
+      );
+
+  /// The subscription, as `diag.logs.following` named it.
+  final String followId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+    };
+
+    return json;
+  }
 }
 
 /// Diagnostics of the gateway: it crosses every layer without touching the engine's own library, and is the only smoke test that needs no engine subprocess. It lives outside the session namespace on purpose — `diag` says it is diagnostics, which is what keeps the slice from becoming a public API with no owner. Omitting `sessionId` opens a session; sending one pings that session.
@@ -4975,6 +5442,95 @@ class WorkspaceWatchPayload {
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'workspacePath': workspacePath,
+    };
+
+    return json;
+  }
+}
+
+/// A batch of new lines of the backend's log that match the subscription's filter — or, on the first frame, everything after the `afterCursor` it was followed from. The frame's `seq` belongs to the subscription, not to any session: monotonic per `followId`, from 1, and never replayed. A hole in it is a lost frame, and the client reads the page again and follows again rather than patching. Lines that left the buffer before they were sent, or that the connection could not drain, are counted in `gap` — the client draws a divider, never an invented line.
+class DiagLogsAppendedPayload {
+  const DiagLogsAppendedPayload({
+    required this.followId,
+    required this.entries,
+    required this.lastCursor,
+    this.gap,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagLogsAppendedPayload.fromJson(Map<String, Object?> json) => DiagLogsAppendedPayload(
+        followId: json['followId']! as String,
+        entries: (json['entries']! as List<Object?>).map((item) => LogEntry.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        lastCursor: json['lastCursor']! as String,
+        gap: json['gap'] as int?,
+      );
+
+  final String followId;
+
+  /// The lines, oldest first, through the same redaction as the page.
+  final List<LogEntry> entries;
+
+  /// Where the subscription is now — what a reconnect follows again from, and what the next frame starts after.
+  final String lastCursor;
+
+  /// How many matching lines were not sent before these: evicted from the buffer, or dropped because the connection was not draining. Absent when none.
+  final int? gap;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'entries': entries.map((item) => item.toJson()).toList(growable: false),
+      'lastCursor': lastCursor,
+    };
+
+    if (gap != null) {
+      json['gap'] = gap;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DiagLogsAppendedPayload].
+bool diagLogsAppendedPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['entries'] is List<Object?> && (json['entries']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  if (json['lastCursor'] is String && (json['lastCursor']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['gap'] is int && (json['gap']! as int) < 1) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The subscription cannot go on from the cursor the client gave. It carries the next `seq` of the subscription. On `restarted` the cursor was of an earlier run of the backend — the buffer is gone with that run — and the subscription goes on from the oldest line kept now; the client draws a divider. On `disabled` the buffer is switched off in this installation, and the subscription has ended: nothing more arrives for this `followId`.
+class DiagLogsResetPayload {
+  const DiagLogsResetPayload({
+    required this.followId,
+    required this.reason,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagLogsResetPayload.fromJson(Map<String, Object?> json) => DiagLogsResetPayload(
+        followId: json['followId']! as String,
+        reason: json['reason']! as String,
+      );
+
+  final String followId;
+
+  final String reason;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'reason': reason,
     };
 
     return json;
@@ -8197,6 +8753,497 @@ class DeviceTestPushPayload {
 
     return json;
   }
+}
+
+/// What the in-memory buffer of lines holds — since the last restart, never more. Only for an operator.
+class DiagnosticsCapabilitiesPayloadBuffer {
+  const DiagnosticsCapabilitiesPayloadBuffer({
+    required this.enabled,
+    required this.bytes,
+    required this.oldestAt,
+    required this.startedAt,
+    required this.evicted,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsCapabilitiesPayloadBuffer.fromJson(Map<String, Object?> json) => DiagnosticsCapabilitiesPayloadBuffer(
+        enabled: json['enabled']! as bool,
+        bytes: json['bytes']! as int,
+        oldestAt: json['oldestAt'] as String?,
+        startedAt: json['startedAt']! as String,
+        evicted: json['evicted']! as int,
+      );
+
+  /// `false` when `RC_LOG_BUFFER_BYTES` is `0`: no line is kept, and the screen says how to switch it on.
+  final bool enabled;
+
+  /// Bytes held now.
+  final int bytes;
+
+  /// ISO-8601 of the oldest line still held — `null` while it holds none.
+  final String? oldestAt;
+
+  /// ISO-8601 — when this run of the backend started, which is when the buffer did.
+  final String startedAt;
+
+  /// Lines that left the buffer for lack of room since it started.
+  final int evicted;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'enabled': enabled,
+      'bytes': bytes,
+      'oldestAt': oldestAt,
+      'startedAt': startedAt,
+      'evicted': evicted,
+    };
+
+    return json;
+  }
+}
+
+/// `GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line. The `x-route` arrives with the controller (plan 18, F1).
+class DiagnosticsCapabilitiesPayload {
+  const DiagnosticsCapabilitiesPayload({
+    required this.operator,
+    required this.operatorsConfigured,
+    this.logLevel,
+    this.buffer,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsCapabilitiesPayload.fromJson(Map<String, Object?> json) => DiagnosticsCapabilitiesPayload(
+        operator: json['operator']! as bool,
+        operatorsConfigured: json['operatorsConfigured']! as bool,
+        logLevel: json['logLevel'] == null ? null : LogLevelState.fromJson(json['logLevel']! as Map<String, Object?>),
+        buffer: json['buffer'] == null ? null : DiagnosticsCapabilitiesPayloadBuffer.fromJson(json['buffer']! as Map<String, Object?>),
+      );
+
+  /// The caller's `sub` is in the installation's list of operators (`RC_OPERATOR_SUBS`) — never a claim of the identity provider.
+  final bool operator;
+
+  /// The list is not empty. `false` is the default, and then nobody reads the backend's log — the screen says how to declare one.
+  final bool operatorsConfigured;
+
+  /// The backend's level now. Only for an operator.
+  final LogLevelState? logLevel;
+
+  /// What the in-memory buffer of lines holds — since the last restart, never more. Only for an operator.
+  final DiagnosticsCapabilitiesPayloadBuffer? buffer;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'operator': operator,
+      'operatorsConfigured': operatorsConfigured,
+    };
+
+    if (logLevel != null) {
+      json['logLevel'] = logLevel?.toJson();
+    }
+
+    if (buffer != null) {
+      json['buffer'] = buffer?.toJson();
+    }
+
+    return json;
+  }
+}
+
+/// For an item of the `engine` category: which engine, as `GET /engines` names it.
+class DiagnosticsHealthReportPayloadItemsItemEngine {
+  const DiagnosticsHealthReportPayloadItemsItemEngine({
+    required this.id,
+    required this.displayName,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsHealthReportPayloadItemsItemEngine.fromJson(Map<String, Object?> json) => DiagnosticsHealthReportPayloadItemsItemEngine(
+        id: json['id']! as String,
+        displayName: json['displayName']! as String,
+      );
+
+  final String id;
+
+  final String displayName;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'displayName': displayName,
+    };
+
+    return json;
+  }
+}
+
+class DiagnosticsHealthReportPayloadItemsItem {
+  const DiagnosticsHealthReportPayloadItemsItem({
+    required this.id,
+    required this.category,
+    this.engine,
+    required this.status,
+    this.reason,
+    required this.messageKey,
+    required this.params,
+    this.fixKey,
+    required this.durationMs,
+    this.details,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsHealthReportPayloadItemsItem.fromJson(Map<String, Object?> json) => DiagnosticsHealthReportPayloadItemsItem(
+        id: json['id']! as String,
+        category: json['category']! as String,
+        engine: json['engine'] == null ? null : DiagnosticsHealthReportPayloadItemsItemEngine.fromJson(json['engine']! as Map<String, Object?>),
+        status: json['status']! as String,
+        reason: json['reason'] as String?,
+        messageKey: json['messageKey']! as String,
+        params: json['params']! as Map<String, Object?>,
+        fixKey: json['fixKey'] as String?,
+        durationMs: json['durationMs']! as int,
+        details: json['details'] as Map<String, Object?>?,
+      );
+
+  /// The check — `database`, `logLevel`, `engine:<id>`… — stable, for "check only this one".
+  final String id;
+
+  /// Where the screen groups it. `engine` is one group per engine, named by `engine`.
+  final String category;
+
+  /// For an item of the `engine` category: which engine, as `GET /engines` names it.
+  final DiagnosticsHealthReportPayloadItemsItemEngine? engine;
+
+  final String status;
+
+  /// A reason of the catalogue — `HEALTH_DATABASE_UNREACHABLE`, `HEALTH_LOG_LEVEL_ELEVATED`… — never an HTTP status. Absent at `ok`.
+  final String? reason;
+
+  /// What the item says, translated by the client.
+  final String messageKey;
+
+  /// What `messageKey` and `fixKey` interpolate; the engine, when there is one, is `params.engine`.
+  final Map<String, Object?> params;
+
+  /// What to do about it, translated by the client — the core's, or an engine extension's for an engine item. Absent when there is nothing to do.
+  final String? fixKey;
+
+  final int durationMs;
+
+  /// What the check measured. What reveals the machine is here for an operator only.
+  final Map<String, Object?>? details;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'category': category,
+      'status': status,
+      'messageKey': messageKey,
+      'params': params,
+      'durationMs': durationMs,
+    };
+
+    if (engine != null) {
+      json['engine'] = engine?.toJson();
+    }
+
+    if (reason != null) {
+      json['reason'] = reason;
+    }
+
+    if (fixKey != null) {
+      json['fixKey'] = fixKey;
+    }
+
+    if (details != null) {
+      json['details'] = details;
+    }
+
+    return json;
+  }
+}
+
+/// `GET /diagnostics/health` and `POST /diagnostics/health/run` (plan 18, B-05): the health of the installation, item by item, for whoever is signed in. `200` whenever the reading worked, **even with items in `fail`** — the report is the resource, and the failure is its content; never `503`. What reveals the machine (another person's root, the process, other people's sessions, the identity provider) is in `details` for an operator only, filtered by the backend (D-09). The public `GET /health` is not this, and never becomes it. The `x-route` arrives with the controller (plan 18, F3).
+class DiagnosticsHealthReportPayload {
+  const DiagnosticsHealthReportPayload({
+    required this.status,
+    required this.checkedAt,
+    required this.cached,
+    required this.items,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsHealthReportPayload.fromJson(Map<String, Object?> json) => DiagnosticsHealthReportPayload(
+        status: json['status']! as String,
+        checkedAt: json['checkedAt']! as String,
+        cached: json['cached']! as bool,
+        items: (json['items']! as List<Object?>).map((item) => DiagnosticsHealthReportPayloadItemsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// The worst of the items: `fail` when any failed or timed out, `warn` when any warns, `ok` otherwise.
+  final String status;
+
+  /// ISO-8601 — when the checks ran.
+  final String checkedAt;
+
+  /// The report is the one of a run less than the cache's age ago (D-16), not a new one.
+  final bool cached;
+
+  final List<DiagnosticsHealthReportPayloadItemsItem> items;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'status': status,
+      'checkedAt': checkedAt,
+      'cached': cached,
+      'items': items.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DiagnosticsHealthReportPayload].
+bool diagnosticsHealthReportPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines. The `x-route` arrives with the controller (plan 18, F1).
+class DiagnosticsLogFacetsPayload {
+  const DiagnosticsLogFacetsPayload({
+    required this.modules,
+    required this.ops,
+    required this.levels,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsLogFacetsPayload.fromJson(Map<String, Object?> json) => DiagnosticsLogFacetsPayload(
+        modules: (json['modules']! as List<Object?>).map((item) => LogFacet.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        ops: (json['ops']! as List<Object?>).map((item) => LogFacet.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        levels: (json['levels']! as List<Object?>).map((item) => LogFacet.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<LogFacet> modules;
+
+  final List<LogFacet> ops;
+
+  /// The levels — `trace` … `fatal` — with a count each.
+  final List<LogFacet> levels;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'modules': modules.map((item) => item.toJson()).toList(growable: false),
+      'ops': ops.map((item) => item.toJson()).toList(growable: false),
+      'levels': levels.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DiagnosticsLogFacetsPayload].
+bool diagnosticsLogFacetsPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['modules'] is List<Object?> && (json['modules']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  if (json['ops'] is List<Object?> && (json['ops']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  if (json['levels'] is List<Object?> && (json['levels']! as List<Object?>).length > 6) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`. The `x-route` arrives with the controller (plan 18, F1).
+class DiagnosticsLogPagePayload {
+  const DiagnosticsLogPagePayload({
+    required this.entries,
+    required this.nextCursor,
+    required this.prevCursor,
+    required this.lastCursor,
+    this.gap,
+    this.reset,
+    this.disabled,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsLogPagePayload.fromJson(Map<String, Object?> json) => DiagnosticsLogPagePayload(
+        entries: (json['entries']! as List<Object?>).map((item) => LogEntry.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        nextCursor: json['nextCursor'] as String?,
+        prevCursor: json['prevCursor'] as String?,
+        lastCursor: json['lastCursor'] as String?,
+        gap: json['gap'] as int?,
+        reset: json['reset'] as bool?,
+        disabled: json['disabled'] as bool?,
+      );
+
+  /// Oldest first.
+  final List<LogEntry> entries;
+
+  /// Send it back as `after` for the lines after this page. `null` at the newest.
+  final String? nextCursor;
+
+  /// Send it back as `before` for the lines before this page. `null` at the oldest held.
+  final String? prevCursor;
+
+  /// The newest line of the buffer, whatever the filter — where `diag.logs.follow` starts so there is no hole between the page and the subscription. `null` while the buffer holds nothing.
+  final String? lastCursor;
+
+  /// Lines between the cursor asked for and the oldest still held, which left the buffer. Absent when none.
+  final int? gap;
+
+  /// The cursor asked for was of an earlier run of the backend: the page starts at the oldest line held. Never an error.
+  final bool? reset;
+
+  /// The buffer is switched off in this installation (`RC_LOG_BUFFER_BYTES=0`): the page is empty, and the screen says how to switch it on.
+  final bool? disabled;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'entries': entries.map((item) => item.toJson()).toList(growable: false),
+      'nextCursor': nextCursor,
+      'prevCursor': prevCursor,
+      'lastCursor': lastCursor,
+    };
+
+    if (gap != null) {
+      json['gap'] = gap;
+    }
+
+    if (reset != null) {
+      json['reset'] = reset;
+    }
+
+    if (disabled != null) {
+      json['disabled'] = disabled;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DiagnosticsLogPagePayload].
+bool diagnosticsLogPagePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['entries'] is List<Object?> && (json['entries']! as List<Object?>).length > 1000) {
+    return false;
+  }
+
+  if (json['gap'] is int && (json['gap']! as int) < 1) {
+    return false;
+  }
+
+  return true;
+}
+
+class DiagnosticsLogTracePayloadPairsItem {
+  const DiagnosticsLogTracePayloadPairsItem({
+    required this.op,
+    required this.startCursor,
+    required this.endCursor,
+    this.durationMs,
+    required this.pending,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsLogTracePayloadPairsItem.fromJson(Map<String, Object?> json) => DiagnosticsLogTracePayloadPairsItem(
+        op: json['op']! as String,
+        startCursor: json['startCursor']! as String,
+        endCursor: json['endCursor'] as String?,
+        durationMs: json['durationMs'] as int?,
+        pending: json['pending']! as bool,
+      );
+
+  /// The `op` of the entry line.
+  final String op;
+
+  final String startCursor;
+
+  /// The exit line, `null` while there is none.
+  final String? endCursor;
+
+  /// From the exit line, when it says.
+  final int? durationMs;
+
+  /// An entry with no exit yet: the operation is hanging, or still running.
+  final bool pending;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'op': op,
+      'startCursor': startCursor,
+      'endCursor': endCursor,
+      'pending': pending,
+    };
+
+    if (durationMs != null) {
+      json['durationMs'] = durationMs;
+    }
+
+    return json;
+  }
+}
+
+/// `GET /diagnostics/logs/traces/:traceId` (plan 18, B-04): every line the buffer holds of one `traceId`, in order, and the pairs of each edge of I/O matched — an entry without its exit is an operation left hanging, and says so. A trace nobody knows is an empty chain, never `404`. For an operator only. The `x-route` arrives with the controller (plan 18, F1).
+class DiagnosticsLogTracePayload {
+  const DiagnosticsLogTracePayload({
+    required this.traceId,
+    required this.entries,
+    required this.pairs,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DiagnosticsLogTracePayload.fromJson(Map<String, Object?> json) => DiagnosticsLogTracePayload(
+        traceId: json['traceId']! as String,
+        entries: (json['entries']! as List<Object?>).map((item) => LogEntry.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        pairs: (json['pairs']! as List<Object?>).map((item) => DiagnosticsLogTracePayloadPairsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String traceId;
+
+  /// Oldest first, through the same redaction as the page.
+  final List<LogEntry> entries;
+
+  /// The edges of I/O of the chain — `http.request`/`http.response`, `ws.inbound`/`ws.outbound`, `engine.input`/`engine.output`… — each entry matched to its exit.
+  final List<DiagnosticsLogTracePayloadPairsItem> pairs;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'traceId': traceId,
+      'entries': entries.map((item) => item.toJson()).toList(growable: false),
+      'pairs': pairs.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DiagnosticsLogTracePayload].
+bool diagnosticsLogTracePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['entries'] is List<Object?> && (json['entries']! as List<Object?>).length > 2000) {
+    return false;
+  }
+
+  if (json['pairs'] is List<Object?> && (json['pairs']! as List<Object?>).length > 2000) {
+    return false;
+  }
+
+  return true;
 }
 
 class DirectoryListingPayloadEntriesItem {
@@ -13297,6 +14344,12 @@ bool permissionResolvePayloadLimitsHold(Map<String, Object?> json) {
 
 /// `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10).
 typedef DevicePayload = Device;
+
+/// `GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing. The `x-route` arrives with the controller (plan 18, F1).
+typedef DiagnosticsLogLevelPayload = LogLevelState;
+
+/// `POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text. The `x-route` arrives with the controller (plan 18, F3).
+typedef DiagnosticsProbeOutcomePayload = ModelCheckOutcome;
 
 /// `POST /engines/claude/diagnostics/model-check`: one turn with a fixed minimal prompt, no tools, one turn, a spending ceiling — the only thing this plan does that spends quota, and only on a click (plan 13, B-12, D-08). The same shape `GET /engines/claude/installation`'s `lastModelCheck` carries, named again rather than declared twice (plan 28, B-48).
 typedef ModelCheckOutcomePayload = ModelCheckOutcome;

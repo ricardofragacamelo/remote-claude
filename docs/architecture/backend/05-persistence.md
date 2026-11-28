@@ -285,6 +285,16 @@ migration nova: `device.renamed` (`0033`; `details`: o rótulo anterior e o novo
 corpo nem token). A revogação automática do inativo é um `device.revoked` como outro, com
 `details: { by: 'job', reason: 'inactive' }`.
 
+**Os logs e diagnóstico** ([plano 18](../../plans/18-logs-and-diagnostics/README.md), B-06) acrescentam
+dois kinds pela `0036_diagnostics_kinds`, que recria o `CHECK` sem tocar nas anteriores:
+`diagnostics.logLevelChanged` (`details`: `from`, `to` — cada mudança efetiva do nível do backend em
+execução e cada volta; o nível elevado não tem prazo, e a trilha é o que impede que seja esquecido) e
+`diagnostics.logsExported` (`details`: o filtro **sem** o texto da busca, a contagem e se cortou no
+teto). A sonda ativa de um motor é o `engine.diagnosticsProbed` da extensão, que o `CHECK` já tinha
+desde a `0025_neutral_audit_kinds` do plano 28 — resultado e duração, o motor no payload. Nenhum dos três
+leva uma linha de log nem texto do agente: o log não é persistido no banco
+([18 · D-03](../../plans/18-logs-and-diagnostics/decisions.md#d-03--onde-os-logs-ficam-para-serem-lidos)).
+
 **A configuração do Claude** ([plano 13](../../plans/13-claude-settings/README.md)) acrescenta os kinds
 `claude.defaultsChanged`, `claude.mcpServerAdded`, `claude.mcpServerChanged`, `claude.mcpServerRemoved`,
 `claude.mcpServerToggled`, `claude.mcpServerTested`, `claude.mcpProjectServerApproved`,

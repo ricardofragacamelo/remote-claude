@@ -7,6 +7,9 @@ export { PluginNotFoundError } from './errors/plugin-not-found.error';
 export { PluginPathInvalidError } from './errors/plugin-path-invalid.error';
 export { PluginSourceUnavailableError } from './errors/plugin-source-unavailable.error';
 export { SkillNameInvalidError } from './errors/skill-name-invalid.error';
+export { ProbeInProgressError } from './errors/probe-in-progress.error';
+export { ProbeRateLimitedError } from './errors/probe-rate-limited.error';
+export { CLAUDE_HEALTH_FIXES, claudeHealthFixKey } from './services/health-fixes';
 export { accountStateOf } from './services/account-state';
 export {
   PLUGIN_NAME_PATTERN,
