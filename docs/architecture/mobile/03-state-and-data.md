@@ -279,6 +279,40 @@ TranscriptFollowWsDataSource → TranscriptFollowRepository → FollowTranscript
   o board guardado pelos 30 s do cache, e voltar dentro da janela reassina. Assinatura sem tela é carga
   sem leitor.
 
+### Acompanhar o log do backend — `diag.logs.*`
+
+A tela de Logs do operador acompanha o log do backend ao vivo pelo mesmo socket
+([plano 18 · F4](../../plans/18-logs-and-diagnostics/F4-mobile-diagnostics.md),
+[contrato](../shared/05-websocket-protocol.md#acompanhar-o-log--diaglogs)), no molde do `transcript.*`:
+
+```
+LogFollowWsDataSource → LogFollowRepository → FollowLogs → LogsController
+```
+
+- **O `LogFollowWsDataSource`** observa o socket: manda `diag.logs.follow`/`diag.logs.unfollow` e entrega
+  o ack `diag.logs.following` (que o `WsClient` passa aos observadores, como o `transcript.following`), o
+  `diag.logs.appended`, o `diag.logs.reset` e a recusa como `LogFollowUpdate`. O `seq` é do `followId` e
+  nunca toca o ponto de retomada de uma sessão; frame de assinatura que não é desta tela é descartado
+  (S-131). Loga ids, contagens e estados — nunca o que uma linha diz (R-02).
+- **O `LogsController`** lê a página do filtro e, quando a pessoa liga o seguir, assina a partir do
+  `lastCursor` dela. O `FollowHandle` (`core/network/`) guarda a assinatura pedida, a nomeada e as
+  soltas antes do ack. A vista é um redutor puro (`LogView`, em `domain/`): cada linha uma vez, pelo
+  cursor; `gap` e `reset` viram divisores; acima de **5 000** linhas as mais antigas saem contadas
+  ([D-56](../../plans/18-logs-and-diagnostics/decisions.md#f4--logs-e-saúde-no-app)). Resposta de um
+  filtro que já não está na tela é descartada (S-139).
+- **Buraco no `seq`** relê a página e reassina — nunca remenda. **Recusa** (`DIAG_LOG_FOLLOW_LIMIT`)
+  fica dita e só volta por "tentar de novo". **Socket que cai** leva a assinatura; o `ready` seguinte
+  reassina do último cursor (S-146). **`paused`** solta; **`resumed`** reassina do último cursor (S-140).
+
+**A saúde** (`HealthController`) lê `GET /diagnostics/health` ao abrir e a cada 60 s só com o app em
+primeiro plano **e** a página no topo (`RouteAware`), e na hora ao voltar do segundo plano; "verificar de
+novo" é o `POST`, uma chamada por vez, e o `429` desliga o botão até o `retryAfterSeconds` do envelope.
+Backend inalcançável deixa o último relatório bom na tela (guardado pela vida do app) e pergunta de novo
+com recuo de 2 s a 60 s ([D-58](../../plans/18-logs-and-diagnostics/decisions.md#f4--logs-e-saúde-no-app)).
+Nenhum provider da feature repete sozinho o que falhou (`retry` nulo) — "tentar de novo" é da tela.
+**"Este aparelho"** lê o `WsClient.stats` (`ConnectionStats`: versão e limites do `connection.ready`,
+desde quando, reconexões, último `gap`, diferença de relógio).
+
 ### O que a linha do tempo só marca
 
 A saída inteira de uma tool e a imagem de um prompt não vêm com a conversa: o `tool.completed` traz o

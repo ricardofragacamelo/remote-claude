@@ -41,7 +41,7 @@ Saúde, no painel "Este aparelho".
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-37 — A feature no app: dados, operador e o seguir ao vivo 🔲
+### B-37 — A feature no app: dados, operador e o seguir ao vivo ✅
 
 `mobile/lib/features/diagnostics/`, na estrutura de
 [mobile/02](../../architecture/mobile/02-folder-structure.md) e no estado de
@@ -57,7 +57,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - o papel vem de `GET /diagnostics/capabilities`: quem não é operador não dispara consulta nem
   assinatura.
 
-### B-38 — A tela de logs no app 🔲
+### B-38 — A tela de logs no app ✅
 
 Página na navegação do app ([mobile/04](../../architecture/mobile/04-ui.md)), com o mesmo conteúdo da
 B-17 e da B-18 no idioma do Material:
@@ -72,7 +72,7 @@ B-17 e da B-18 no idioma do Material:
 - filtros numa folha inferior: nível, módulo e `op` por facetas com contagem, período com atalhos,
   termos com `!`, chips de `traceId`/`sessionId`/`userId` e "limpar" (S-139).
 
-### B-39 — Seguir ao vivo no app 🔲
+### B-39 — Seguir ao vivo no app ✅
 
 O botão "seguir" liga a assinatura da B-37:
 
@@ -84,7 +84,7 @@ O botão "seguir" liga a assinatura da B-37:
   (`DIAG_LOG_FOLLOW_LIMIT`) explicado na barra da lista (S-141);
 - socket caído com o seguir ligado: a barra diz, e a reconexão reassina sozinha (S-146).
 
-### B-40 — Rastreio, "ver nos logs", nível e exportar no app 🔲
+### B-40 — Rastreio, "ver nos logs", nível e exportar no app ✅
 
 - tocar num `traceId` abre a cadeia em tela cheia: camadas, pares com duração, pendurada e erros
   destacados (S-142);
@@ -96,7 +96,7 @@ O botão "seguir" liga a assinatura da B-37:
 - exportar baixa o `.jsonl` da rota da B-14 — mesma redação, mesma trilha — e abre o compartilhamento
   do sistema (S-144); copiar link não existe no app (não há URL), e a ajuda diz.
 
-### B-43 — A saúde no app: dados e ritmo 🔲
+### B-43 — A saúde no app: dados e ritmo ✅
 
 Em `mobile/lib/features/diagnostics/data/`, as rotas da B-05 e da B-28 — `GET /diagnostics/health` e
 `POST /diagnostics/health/run` —, com os DTOs gerados:
@@ -107,7 +107,7 @@ Em `mobile/lib/features/diagnostics/data/`, as rotas da B-05 e da B-28 — `GET 
   explicação (S-152); dois toques seguidos fazem uma chamada só;
 - a última verificação boa fica em memória para o estado de backend inalcançável (S-150).
 
-### B-44 — A tela de saúde no app 🔲
+### B-44 — A tela de saúde no app ✅
 
 Página "Saúde", a que a entrada "Logs e diagnóstico" abre, com o conteúdo da B-29:
 
@@ -123,7 +123,7 @@ Página "Saúde", a que a entrada "Logs e diagnóstico" abre, com o conteúdo da
   segundo plano, verifica na hora ([D-16](decisions.md#d-16--cache-e-frequência), S-151);
 - os quatro estados, sem pular layout.
 
-### B-45 — Ping, "Este aparelho", sonda e relatório no app 🔲
+### B-45 — Ping, "Este aparelho", sonda e relatório no app ✅
 
 - **ida e volta**: o `diag.ping` como item, com tempo medido e histórico das últimas; com o socket
   caído, o botão explica por que está desabilitado (S-154);
@@ -138,7 +138,7 @@ Página "Saúde", a que a entrada "Logs e diagnóstico" abre, com o conteúdo da
   conteúdo e a mesma redação da B-30 — sem raiz alheia, e linhas de log só no relatório do operador
   (S-156).
 
-### B-41 — Ajuda, i18n e acessibilidade das duas telas no app 🔲
+### B-41 — Ajuda, i18n e acessibilidade das duas telas no app ✅
 
 - ajuda traduzida em `en` e `pt-BR` (ARB), com o conteúdo da B-23 e da B-31 adaptado ao app: na de
   logs, que o `debug` **deste aparelho** é a tela de diagnóstico que já existe (05 · B-11), e não

@@ -8,6 +8,7 @@ import com.remoteclaude.remote_claude.push.PushEvents
 import com.remoteclaude.remote_claude.push.PushNotifications
 import com.remoteclaude.remote_claude.push.PushPayload
 import com.remoteclaude.remote_claude.save.SaveChannel
+import com.remoteclaude.remote_claude.share.ShareChannel
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -45,6 +46,9 @@ class MainActivity : FlutterFragmentActivity() {
         val saver = SaveChannel(this)
         MethodChannel(messenger, "remote_claude/save").setMethodCallHandler(saver)
         save = saver
+
+        // The system's share sheet of the log's export and the diagnostic report (plan 18, D-53).
+        MethodChannel(messenger, "remote_claude/share").setMethodCallHandler(ShareChannel(this))
     }
 
     override fun onNewIntent(intent: Intent) {

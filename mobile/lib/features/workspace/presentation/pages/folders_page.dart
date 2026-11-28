@@ -17,6 +17,7 @@ import 'package:remote_claude/core/widgets/app_screen.dart';
 import 'package:remote_claude/core/widgets/help_button.dart';
 import 'package:remote_claude/core/widgets/loaded_view.dart';
 import 'package:remote_claude/core/widgets/section_heading.dart';
+import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/device/device.dart';
 import 'package:remote_claude/features/session/session.dart';
@@ -48,10 +49,12 @@ class FoldersPage extends StatelessWidget {
           icon: const Icon(Icons.dns_outlined),
           onPressed: () => unawaited(context.push(connectionRoute)),
         ),
+        // "Logs and diagnostics" (plan 18, D-08): the health of the installation, with the logs
+        // beside it; the diagnostics of this phone are reached from its "This phone".
         IconButton(
-          tooltip: l10n.diagnosticsTitle,
-          icon: const Icon(Icons.bug_report_outlined),
-          onPressed: () => unawaited(context.push(diagnosticsRoute)),
+          tooltip: l10n.diagnosticsNavLabel,
+          icon: const DiagnosticsEntryIcon(),
+          onPressed: () => unawaited(context.push(healthRoute)),
         ),
         const _SignOut(),
       ],

@@ -51,6 +51,9 @@ mobile/
 │   │   ├── permission/                 ← a feature mais importante do app; pedido, escopo e regras
 │   │   ├── workspace/
 │   │   ├── transcript/
+│   │   ├── diagnostics/                ← o debug deste aparelho (05 · B-11), e a Saúde e os Logs da instalação (plano 18)
+│   │   │   ├── data/engines/           o canal `remote_claude/share` e a pasta onde um arquivo espera o compartilhamento
+│   │   │   └── presentation/engine_health.dart   o registro em que a extensão de um motor entra na Saúde
 │   │   ├── files/                      ← o explorer somente leitura (plano 25): nenhuma escrita
 │   │   │   ├── domain/ports/           DiagramEngine, FileSaver, TemporaryFiles, ByteReader — Dart puro
 │   │   │   ├── data/engines/           os adaptadores nativos: o WebView do Mermaid, o canal de salvar, o temporário
@@ -158,6 +161,7 @@ JSON Schema de `packages/contracts/`, e cai em `lib/core/network/contracts/`.
 | Widget reutilizável entre features | `core/widgets/` |
 | Motor nativo que o `flutter test` não roda (PDF, diagrama, "salvar como") | a porta em `domain/ports/` quando é Dart puro, ou em `presentation/engines/` quando devolve um widget; o adaptador em `data/engines/` (ou ao lado da porta de widget); o fake em `test/support/fakes/` ([25 · D-27](../../plans/25-mobile-file-browser/decisions.md#f4--markdown-e-mermaid)) |
 | Texto | `l10n/app_en.arb` **e** `app_pt.arb` |
+| O que só um motor mostra numa tela do núcleo (a sonda da Saúde) | `engines/<motor>/…`, registrado por `app/engines/registration.dart` num registro da feature (plano 18, D-55) |
 
 ---
 

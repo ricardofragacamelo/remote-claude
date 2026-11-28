@@ -52,6 +52,30 @@ const String rulesRoute = '/rules';
 /// What a person looks at, and switches `debug` on from, when something is not working.
 const String diagnosticsRoute = '/diagnostics';
 
+/// "Logs and diagnostics": the health of the installation, for everybody signed in (plan 18, D-08,
+/// D-19).
+const String healthRoute = '/health';
+
+/// The backend's own log, beside the health — an operator's only (plan 18, D-18). The filter of the
+/// view travels in the query.
+const String logsRoute = '/logs';
+
+/// The chain of one trace, full screen, above the logs (plan 18, B-40).
+const String logsTraceRoute = '/logs/trace';
+
+/// The query parameter that names a trace — on the logs, a filter; on the chain, the chain.
+const String traceIdParameter = 'traceId';
+
+/// The logs, filtered by [traceId] — what "see in the logs" of an error opens (plan 18, S-142).
+String logsRouteForTrace(String traceId) =>
+    Uri(path: logsRoute, queryParameters: <String, String>{traceIdParameter: traceId}).toString();
+
+/// The chain of [traceId].
+String logsTraceRouteFor(String traceId) => Uri(
+  path: logsTraceRoute,
+  queryParameters: <String, String>{traceIdParameter: traceId},
+).toString();
+
 /// The engine's own screen — neutral (plan 28, D-15): what it shows is registered by `app/engines/registration.dart`,
 /// the one file of the app that may import `engines/`.
 const String agentRoute = '/agent';

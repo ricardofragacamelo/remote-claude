@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder the share sheet reads from (plan 18, D-53): the cache's `share/`, where the app
+     puts the export of the log and the report, one file at a time. Nothing else of the app is served. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

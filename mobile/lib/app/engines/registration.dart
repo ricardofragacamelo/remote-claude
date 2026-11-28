@@ -6,10 +6,14 @@
 library;
 
 import 'package:remote_claude/core/widgets/agent_screen.dart';
+import 'package:remote_claude/engines/claude/diagnostics/claude_health.dart';
 import 'package:remote_claude/engines/claude/usage/presentation/pages/claude_usage_view.dart';
+import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 
-/// Puts Claude's own screen in the app's single agent-screen slot (plan 16, D-09; plan 28, D-15).
-/// Called once, from `main()`, before the first frame.
+/// Puts Claude's own screen in the app's single agent-screen slot (plan 16, D-09; plan 28, D-15),
+/// and its part of the health screen — the probe, its check's title and its sentences — into the
+/// screen's registry (plan 18, D-55). Called once, from `main()`, before the first frame.
 void registerEngines() {
   agentScreenBody = (_) => const ClaudeUsageView();
+  registerEngineHealth(claudeHealth);
 }

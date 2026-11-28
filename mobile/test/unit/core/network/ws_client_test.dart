@@ -1030,6 +1030,70 @@ void main() {
       ]);
     });
   });
+
+  // Plan 18, B-45, D-57: "This phone" reads what the socket knows of itself.
+  group('what the socket knows of itself', () {
+    test(
+      'the server, its limits and its clock from the ready; reconnections and the last gap',
+      () async {
+        expect(client.stats.serverVersion, isNull);
+        await connectAndHandshake();
+
+        expect(client.stats.serverVersion, '0.0.1');
+        expect(client.stats.limits!.maxAttachedSessions, 16);
+        expect(client.stats.connectedSince, isNotNull);
+        expect(client.stats.clockOffset, isNotNull);
+        expect(client.stats.reconnections, 0);
+        expect(client.stats.lastGapAt, isNull);
+
+        final _Subscriber subscriber = _Subscriber();
+        client.attach('s-1', subscriber);
+        socket().deliver(sessionAttached(sessionId: 's-1', gap: true));
+        await settle();
+        expect(client.stats.lastGapAt, isNotNull);
+
+        await socket().close(1006);
+        await settle();
+        expect(client.stats.connectedSince, isNull);
+        expect(client.stats.serverVersion, '0.0.1');
+        scheduler.fire();
+        await settle();
+        socket().deliver(
+          frame(
+            kind: 'ack',
+            type: 'connection.ready',
+            ts: 'not a time',
+            payload: <String, Object?>{'connectionId': 'c-2'},
+          ),
+        );
+        await settle();
+        expect(client.stats.reconnections, 1);
+        expect(
+          client.stats.limits,
+          isNotNull,
+          reason: 'a ready that says no limits keeps the last ones',
+        );
+      },
+    );
+
+    test('the ack of a follow of the log reaches the observers', () async {
+      await connectAndHandshake();
+      final List<String> observed = <String>[];
+      client.observe((Envelope f) => observed.add(f.type));
+
+      socket().deliver(
+        frame(
+          kind: 'ack',
+          type: 'diag.logs.following',
+          correlationId: 'x',
+          payload: <String, Object?>{'followId': 'l_1'},
+        ),
+      );
+      await settle();
+
+      expect(observed, <String>['diag.logs.following']);
+    });
+  });
 }
 
 /// An installation identity the test moves.

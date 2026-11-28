@@ -121,6 +121,7 @@ String _groupedMessage(AppLocalizations l10n, Failure failure, AgentNames agents
     _agentMessage(l10n, failure, agents) ??
     _workspaceMessage(l10n, failure) ??
     _followMessage(l10n, failure) ??
+    _diagnosticsMessage(l10n, failure) ??
     _filesMessage(l10n, failure) ??
     l10n.commonErrorUnexpected;
 
@@ -164,6 +165,18 @@ String? _followMessage(AppLocalizations l10n, Failure failure) => switch (failur
     failure.params['mediaType'] ?? '',
   ),
   'transcript.error.imageTooLarge' => l10n.transcriptErrorImageTooLarge,
+  _ => null,
+};
+
+/// The words of a refusal of the logs and the health screens, or `null` when [failure] is not one
+/// (plan 18, B-40).
+String? _diagnosticsMessage(AppLocalizations l10n, Failure failure) => switch (failure.messageKey) {
+  'diagnostics.error.operatorRequired' => l10n.diagnosticsErrorOperatorRequired,
+  'diagnostics.error.invalidCursor' => l10n.diagnosticsErrorInvalidCursor,
+  'diagnostics.error.followLimit' => l10n.diagnosticsErrorFollowLimit(
+    failure.params['limit'] ?? '',
+  ),
+  'diagnostics.error.trailUnavailable' => l10n.diagnosticsErrorTrailUnavailable,
   _ => null,
 };
 

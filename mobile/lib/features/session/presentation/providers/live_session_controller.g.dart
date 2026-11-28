@@ -88,7 +88,7 @@ final class LiveSessionControllerProvider
   }
 }
 
-String _$liveSessionControllerHash() => r'852d02747c7a476b441f9c12460fee5405c00186';
+String _$liveSessionControllerHash() => r'2863835262d3619759139ba270ad6c261bc11770';
 
 /// The live conversation of one session.
 ///

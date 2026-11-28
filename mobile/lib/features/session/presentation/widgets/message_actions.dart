@@ -12,20 +12,15 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
+import 'package:remote_claude/core/widgets/copy_text.dart';
 import 'package:remote_claude/core/widgets/message_strip.dart';
 import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 /// Copies [text] exactly, and announces it (plan 26, B-11) — the one way every message is copied,
 /// a prompt's sheet and the answer's button alike.
-Future<void> copyMessage(BuildContext context, String text) async {
-  final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
-  final String copied = AppLocalizations.of(context).sessionMessageCopied;
-
-  await Clipboard.setData(ClipboardData(text: text));
-  messenger?.showSnackBar(SnackBar(content: Text(copied)));
-}
+Future<void> copyMessage(BuildContext context, String text) =>
+    copyAndSay(context, text, AppLocalizations.of(context).sessionMessageCopied);
 
 /// What the screen does with a prompt.
 class PromptActions {

@@ -5036,6 +5036,1775 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overage'**
   String get enginesClaudeUsageWindowOverage;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the trace id'**
+  String get commonErrorCopyTrace;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'See in the logs'**
+  String get commonErrorSeeInLogs;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Trace id copied.'**
+  String get commonErrorTraceCopied;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The list of allowed folders reads, and its {roots} folders exist.'**
+  String diagnosticsCheckAllowlist(String roots);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The audit trail is kept within its retention window.'**
+  String get diagnosticsCheckAudit;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The last cut of the audit trail to its retention window failed.'**
+  String get diagnosticsCheckAuditFailed;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The retention job of the audit trail is off: only pnpm db purge cuts it back.'**
+  String get diagnosticsCheckAuditOff;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The audit trail has not been cut back since the backend started. That runs a minute after the start, then on its schedule.'**
+  String get diagnosticsCheckAuditPending;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend reaches its database.'**
+  String get diagnosticsCheckDatabase;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{freeMegabytes} MB free where the backend keeps its files.'**
+  String diagnosticsCheckDisk(String freeMegabytes);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} {version} is installed and signed in.'**
+  String diagnosticsCheckEngine(String agent, String version);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} {version} is installed. Whether it is signed in is known once a session, or the connection test, asks it.'**
+  String diagnosticsCheckEngineLoginUnknown(String agent, String version);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} is unavailable on this installation.'**
+  String diagnosticsCheckEngineUnavailable(String agent);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{connections} connections open to the backend.'**
+  String diagnosticsCheckGateway(String connections);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the file of allowed folders reads, and whether each folder still exists. A folder that disappeared cannot be opened. Failing: fix the file (RC_WORKSPACE_ALLOWLIST_FILE). Warning: create the folder, or take it out of the file. Only your own folders are named to you.'**
+  String get diagnosticsCheckHelpAllowlist;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the audit trail is being cut back to its retention window. A failure is a warning: whoever operates finds it in the logs.'**
+  String get diagnosticsCheckHelpAudit;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the backend reaches PostgreSQL. Without it nothing is saved and nobody signs in to a device. Failing: start the database, check DATABASE_URL, then check again.'**
+  String get diagnosticsCheckHelpDatabase;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The free space where the backend keeps its files — the snapshots that make an undo possible. Low: saving a file or undoing a change may fail; free space on that disk.'**
+  String get diagnosticsCheckHelpDisk;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'For each agent this installation drives: whether it is installed and runs, its version, and whether it is signed in. Failing: the item says how to install it or sign in to it, on the machine.'**
+  String get diagnosticsCheckHelpEngine;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'How many live connections — browsers and phones — the backend has open. Only informative.'**
+  String get diagnosticsCheckHelpGateway;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the backend reaches the sign-in provider. Without it, a new sign-in and a renewal fail. Failing: make sure the provider runs and is reachable from the machine (OIDC_ISSUER).'**
+  String get diagnosticsCheckHelpIdentity;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'How much of the backend’s log is kept in memory for the Logs screen, and whether old lines leave too fast. Warning: raise RC_LOG_BUFFER_BYTES, or put the level of the log back.'**
+  String get diagnosticsCheckHelpLogBuffer;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The level the backend logs at, against the configured one. A raised level stays until somebody puts it back or the backend restarts; past the threshold it becomes a warning — put it back from the Logs screen if nobody is investigating.'**
+  String get diagnosticsCheckHelpLogLevel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the database has exactly the changes this backend knows. Missing ones: restart the backend, which applies them as it starts. Changes it does not know: the database is newer than the backend — update the backend.'**
+  String get diagnosticsCheckHelpMigrations;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the backend runs well: its version, Node’s, how long it has been up, its memory and how late its event loop answers. It matters because everything else waits on it. Warning: it is slow or nearly out of memory — close sessions you no longer need, and restart it if it stays that way.'**
+  String get diagnosticsCheckHelpProcess;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the credential that sends notifications to phones is configured. Without it, a phone is not told that a session waits for an approval; everything else works.'**
+  String get diagnosticsCheckHelpPush;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'How many sessions run, against the most this machine holds — a number that comes from its memory. At the limit, a new session is refused: close one you no longer need.'**
+  String get diagnosticsCheckHelpSessions;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'How many terminals are open, against the most this installation allows. Absent when the terminal is off.'**
+  String get diagnosticsCheckHelpTerminals;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'How many folders are being watched for changes on disk, for the explorers that are open. Only informative.'**
+  String get diagnosticsCheckHelpWatchers;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in provider answers.'**
+  String get diagnosticsCheckIdentity;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The memory of the backend’s log holds the last {minutes} minutes.'**
+  String diagnosticsCheckLogBuffer(String minutes);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{failures} lines could not be kept in the memory of the log. The backend’s own output still has them.'**
+  String diagnosticsCheckLogBufferFailures(String failures);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend keeps no log in memory: RC_LOG_BUFFER_BYTES is 0.'**
+  String get diagnosticsCheckLogBufferOff;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend logs at its configured level, {level}.'**
+  String diagnosticsCheckLogLevel(String level);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend logs at {level}, above its configured {configured}, for {minutes} minutes.'**
+  String diagnosticsCheckLogLevelRaised(String level, String configured, String minutes);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The database has every change this backend knows ({count}).'**
+  String diagnosticsCheckMigrations(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend is running — version {version}, on Node {node}.'**
+  String diagnosticsCheckProcess(String version, String node);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend is under strain: its event loop answers late, or its memory is nearly full.'**
+  String get diagnosticsCheckProcessStrained;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications to phones are configured.'**
+  String get diagnosticsCheckPush;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{live} of {limit} sessions in use.'**
+  String diagnosticsCheckSessions(String live, String limit);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit} terminals open.'**
+  String diagnosticsCheckTerminals(String count, String limit);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Every terminal this installation allows is open ({limit}).'**
+  String diagnosticsCheckTerminalsAtLimit(String limit);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed folders'**
+  String get diagnosticsCheckTitleAllowlist;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Audit trail retention'**
+  String get diagnosticsCheckTitleAudit;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get diagnosticsCheckTitleDatabase;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Disk space'**
+  String get diagnosticsCheckTitleDisk;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent}'**
+  String diagnosticsCheckTitleEngine(String agent);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Live connections'**
+  String get diagnosticsCheckTitleGateway;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in provider'**
+  String get diagnosticsCheckTitleIdentity;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Memory of the log'**
+  String get diagnosticsCheckTitleLogBuffer;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Level of the log'**
+  String get diagnosticsCheckTitleLogLevel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Database changes'**
+  String get diagnosticsCheckTitleMigrations;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend process'**
+  String get diagnosticsCheckTitleProcess;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Phone notifications'**
+  String get diagnosticsCheckTitlePush;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get diagnosticsCheckTitleSessions;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Terminals'**
+  String get diagnosticsCheckTitleTerminals;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Check {id}'**
+  String diagnosticsCheckTitleUnknown(String id);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Watched folders'**
+  String get diagnosticsCheckTitleWatchers;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{count} folders watched for changes.'**
+  String diagnosticsCheckWatchers(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get diagnosticsDeviceAppVersion;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Backend version'**
+  String get diagnosticsDeviceBackendVersion;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Server clock'**
+  String get diagnosticsDeviceClock;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms from this phone’s'**
+  String diagnosticsDeviceClockOffset(String ms);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Connected since'**
+  String get diagnosticsDeviceConnectedSince;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get diagnosticsDeviceLanguage;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Last replay with a hole'**
+  String get diagnosticsDeviceLastGap;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Limits the server announced'**
+  String get diagnosticsDeviceLimits;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{frames} frames a second · {sessions} sessions · {bytes} bytes a frame · replay of {replay}'**
+  String diagnosticsDeviceLimitsValue(String frames, String sessions, String bytes, String replay);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'never'**
+  String get diagnosticsDeviceNever;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'not announced yet'**
+  String get diagnosticsDeviceNotAnnounced;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics of this phone — its own debug'**
+  String get diagnosticsDeviceOpenDiagnostics;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol'**
+  String get diagnosticsDeviceProtocol;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What this side knows of itself and of its connection — read it to whoever helps you.'**
+  String get diagnosticsDevicePurpose;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnections'**
+  String get diagnosticsDeviceReconnections;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Connection state'**
+  String get diagnosticsDeviceStatus;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get diagnosticsDeviceTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'not known yet'**
+  String get diagnosticsDeviceUnknown;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The log is being followed by too many screens right now ({limit} at most). The list stays readable, but it will not update by itself.'**
+  String diagnosticsErrorFollowLimit(String limit);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This position in the log could not be read. Reload the logs.'**
+  String get diagnosticsErrorInvalidCursor;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Only whoever operates this installation can do this. Operators are declared in the backend’s configuration.'**
+  String get diagnosticsErrorOperatorRequired;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The audit trail is unavailable, so this was not done. Try again in a moment.'**
+  String get diagnosticsErrorTrailUnavailable;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the file of allowed folders (RC_WORKSPACE_ALLOWLIST_FILE), then check again.'**
+  String get diagnosticsFixAllowlistInvalid;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Create the folder, or take it out of the file of allowed folders.'**
+  String get diagnosticsFixAllowlistRootMissing;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Check again. Whoever operates the installation finds the error in the logs.'**
+  String get diagnosticsFixCheckCrashed;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Check again. If it keeps running out of time, whoever operates the installation finds it in the logs.'**
+  String get diagnosticsFixCheckTimeout;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure PostgreSQL is running and that DATABASE_URL points to it, then check again.'**
+  String get diagnosticsFixDatabaseUnreachable;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Free space on that disk. Saving a file or undoing a change may fail until then.'**
+  String get diagnosticsFixDiskLow;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure the sign-in provider is running and reachable from this machine (OIDC_ISSUER).'**
+  String get diagnosticsFixIdentityUnreachable;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Raise RC_LOG_BUFFER_BYTES, or put the backend’s level back to the configured one.'**
+  String get diagnosticsFixLogBufferEvicting;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'If nobody is investigating anything, put the level back from the Logs screen. It also goes back when the backend restarts.'**
+  String get diagnosticsFixLogLevelElevated;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Update the backend to the version that wrote those changes.'**
+  String get diagnosticsFixMigrationsAhead;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the backend: it applies what is missing as it starts.'**
+  String get diagnosticsFixMigrationsPending;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Set the push credential (RC_PUSH_CREDENTIALS_FILE) and restart the backend. Everything else works without it.'**
+  String get diagnosticsFixPushUnconfigured;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Close a session you no longer need. The ceiling comes from the memory of the machine.'**
+  String get diagnosticsFixSessionsAtLimit;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'All is well'**
+  String get diagnosticsHealthAllWell;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get diagnosticsHealthCategoryAccess;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get diagnosticsHealthCategoryDatabase;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get diagnosticsHealthCategoryMobile;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Resources'**
+  String get diagnosticsHealthCategoryResources;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get diagnosticsHealthCategoryServer;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get diagnosticsHealthCheckAgain;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Checked at {time}'**
+  String diagnosticsHealthCheckedAt(String time);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Checked at {time} — the backend keeps a check for 30 seconds'**
+  String diagnosticsHealthCheckedAtCached(String time);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get diagnosticsHealthChecking;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Check only “{name}” again'**
+  String diagnosticsHealthCheckOne(String name);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Help of the health screen'**
+  String get diagnosticsHealthHelpOpen;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the installation'**
+  String get diagnosticsHealthLoading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app cannot show what this check says. Its id and its state are above.'**
+  String get diagnosticsHealthNoText;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get diagnosticsHealthNotYet;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Problems found: {count}'**
+  String diagnosticsHealthProblems(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the installation is well — and whether this browser reaches it, and how fast.'**
+  String get diagnosticsHealthPurpose;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Checked too often. Try again in {seconds} seconds.'**
+  String diagnosticsHealthRateLimited(String seconds);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'See this check in the logs'**
+  String get diagnosticsHealthSeeLogs;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Failing'**
+  String get diagnosticsHealthStatusFail;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get diagnosticsHealthStatusOk;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked'**
+  String get diagnosticsHealthStatusSkipped;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get diagnosticsHealthStatusTimeout;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get diagnosticsHealthStatusUnknown;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get diagnosticsHealthStatusWarn;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of the health'**
+  String get diagnosticsHealthSummaryLabel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get diagnosticsHealthTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend does not answer. This screen keeps trying on its own, waiting a little longer each time.'**
+  String get diagnosticsHealthUnreachable;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend does not answer. Below is the last check that came, at {time}; this screen keeps trying on its own, waiting a little longer each time.'**
+  String diagnosticsHealthUnreachableLast(String time);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What to do:'**
+  String get diagnosticsHealthWhatToDo;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Each agent'**
+  String get diagnosticsHelpAnyAgent;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The versions of this app and of the backend, the protocol, since when the connection is up and how many times it came back, the last replay that came with a hole, the limits the server announced and how far its clock is from this phone’s. “Diagnostics of this phone” is where this app’s own debug is switched on — it goes back to the build’s level when you leave that screen.'**
+  String get diagnosticsHelpDeviceBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get diagnosticsHelpDeviceHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This screen checks the installation that is running. To check a development environment — Node, pnpm, Docker, the tools — run pnpm doctor in a terminal of the repository.'**
+  String get diagnosticsHelpDoctorBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The development environment'**
+  String get diagnosticsHelpDoctorHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here reads your conversations or files. Somebody who does not operate the installation does not see what reveals the machine — other people’s folders, the process, other people’s sessions, the sign-in provider’s details. A round trip is counted on the server, and nothing else is kept.'**
+  String get diagnosticsHelpNotRecorded;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What this screen does not see'**
+  String get diagnosticsHelpNotRecordedHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever operates the installation (RC_OPERATOR_SUBS) also sees the details that reveal the machine, “see this check in the logs” with the lines of the run, the end-to-end test of an agent, and the backend’s last warnings in the report.'**
+  String get diagnosticsHelpOperatorBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What whoever operates sees more'**
+  String get diagnosticsHelpOperatorHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The public GET /health is for the scripts that start the backend: it says only whether it is up and reaches its database, to anybody, with no sign-in. This screen is the detailed report, for whoever is signed in, filtered by role — it never becomes public.'**
+  String get diagnosticsHelpPublicBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This screen and GET /health'**
+  String get diagnosticsHelpPublicHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'“Share as text” hands the versions and every check to the system’s share sheet as markdown; “Share as JSON” hands the same as a file. Secrets are removed by their shape before anything leaves the phone, a folder that is not yours never reached it, and the backend’s log lines go only in the report of whoever operates the installation.'**
+  String get diagnosticsHelpReportBodyApp;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The diagnostic report'**
+  String get diagnosticsHelpReportHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Each check is OK, Warning (works, but asks for attention), Failing (does not work), No answer (did not answer in time), Not checked or Unknown. The summary counts warnings and failures, and the items with a problem come first, with the explanation and what to do. The screen checks again every minute while it is on screen; when the backend does not answer, it says so, keeps the last check that came, and tries again a little later each time.'**
+  String get diagnosticsHelpStates;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What each state means'**
+  String get diagnosticsHelpStatesHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the installation is well now, item by item — the backend, the database, each agent, access, phones and resources —, and what to do when an item is not. Below the checks: the round trip through every layer, this browser and its connection, and a report to attach to a request for help.'**
+  String get diagnosticsHelpWhat;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Every module'**
+  String get diagnosticsLogsAllModules;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Every operation'**
+  String get diagnosticsLogsAllOps;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Any level'**
+  String get diagnosticsLogsAnyLevel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get diagnosticsLogsApplyFilters;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend’s level'**
+  String get diagnosticsLogsBackendLevel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This view keeps the last {count} lines; “Older lines” reads them back.'**
+  String diagnosticsLogsCapped(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Session {value}'**
+  String diagnosticsLogsChipSession(String value);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Trace {value}'**
+  String diagnosticsLogsChipTrace(String value);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'User {value}'**
+  String diagnosticsLogsChipUser(String value);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get diagnosticsLogsClearFilters;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the value of {path}'**
+  String diagnosticsLogsCopyValue(String path);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This installation keeps no line in memory: RC_LOG_BUFFER_BYTES is 0. The backend’s output still has every line; set it above 0 and restart to read them here.'**
+  String get diagnosticsLogsDisabledBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The buffer of lines is off in this installation'**
+  String get diagnosticsLogsDisabledTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{at} — the buffer was switched off; nothing more arrives'**
+  String diagnosticsLogsDividerDisabled(String at);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{at} — lines that left the buffer before they could be sent: {count}'**
+  String diagnosticsLogsDividerGap(String at, String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{at} — the backend started again; the lines before it are only in its own output'**
+  String diagnosticsLogsDividerRestarted(String at);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String diagnosticsLogsDuration(String ms);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Widen the period, take a filter out — or raise the backend’s level to debug: what it does not log is never here.'**
+  String get diagnosticsLogsEmptyBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'No line matches this view'**
+  String get diagnosticsLogsEmptyTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Every operation of {agent}'**
+  String diagnosticsLogsEngineOps(String agent);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Lines that left for lack of room: {count}'**
+  String diagnosticsLogsEvicted(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get diagnosticsLogsExport;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ({count})'**
+  String diagnosticsLogsFacetOption(String value, String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get diagnosticsLogsFilters;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Follow live'**
+  String get diagnosticsLogsFollow;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Stop following'**
+  String get diagnosticsLogsFollowOff;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The lines here are kept in the backend’s memory since it last started, up to a ceiling: when it is full, the oldest leave first — an error is kept longer than a debug line. A restart empties it. The durable record is the backend’s own output, wherever the installation keeps it. A line longer than the ceiling per line is cut, and one that is not JSON is kept as text.'**
+  String get diagnosticsLogsHelpBufferBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What is kept, and for how long'**
+  String get diagnosticsLogsHelpBufferHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This screen shows only the backend’s lines. The log of this browser and of the app stays in each of them, in their own console. What ties the two sides together is the trace id: an error shows it, and here it finds the backend’s side of the same click.'**
+  String get diagnosticsLogsHelpClientsBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Why the web and the app are not here'**
+  String get diagnosticsLogsHelpClientsHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This screen shows the backend’s log, never this app’s. The log of this app stays on this phone; its debug is switched on in “Diagnostics of this phone”, reached from “This phone” on the Health screen, and goes back to the build’s level when you leave it.'**
+  String get diagnosticsLogsHelpDeviceBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This phone’s debug'**
+  String get diagnosticsLogsHelpDeviceHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'“Export” downloads the lines of this view as JSON lines — the same file, the same redaction and the same entry in the audit trail as on the web — and opens the system’s share sheet. There is no link to copy in the app: a view of the app has no address another device could open.'**
+  String get diagnosticsLogsHelpExportBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting'**
+  String get diagnosticsLogsHelpExportHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'trace and debug say every step and every input and output — what you raise to reproduce a problem, and put back afterwards; info says what happened; warn, something that went wrong and was handled; error and fatal, what failed. The backend keeps only what its level lets through, so a view empty at info may be full at debug.'**
+  String get diagnosticsLogsHelpLevelsBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The levels, and when to use debug'**
+  String get diagnosticsLogsHelpLevelsHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets are removed before a line leaves the backend — by name and by shape — and what was removed never comes back. Reading the log does not write the lines it read into the log.'**
+  String get diagnosticsLogsHelpNotRecorded;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Help of the logs screen'**
+  String get diagnosticsLogsHelpOpen;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees what'**
+  String get diagnosticsLogsHelpOperatorHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Before a line leaves the backend, tokens, passwords and keys are replaced by [REDACTED] — by the name of the field, and by the shape of the text. What was removed never comes back: it is not kept anywhere, and there is no way to reveal it. Searching for it finds nothing.'**
+  String get diagnosticsLogsHelpRedactionBody;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What the redaction removes'**
+  String get diagnosticsLogsHelpRedactionHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Only whoever operates this installation reads these lines, because they carry what every user sent; anybody else is told why. The lines are the ones kept since the backend last started, up to a ceiling — older ones are only in the backend’s own output. A filter in the link that cannot be read is left out, and the screen says which.'**
+  String get diagnosticsLogsHelpStates;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'A trace id is born at the click, travels with the request through every layer — the edge, the use cases, the database, {agent} — and is written in every line of it. Opening a trace shows that chain, with how long each step took, the step still hanging and the errors. From an error anywhere in the app, “See in the logs” opens it.'**
+  String diagnosticsLogsHelpTraceBody(String agent);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Following a failure by its trace'**
+  String get diagnosticsLogsHelpTraceHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend’s own log, read back from its memory: what it received, what it answered and what went wrong, line by line. The log of this browser and of the app stays in each of them — the trace id an error shows is what leads from one to the other.'**
+  String get diagnosticsLogsHelpWhat;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Raised {ago} by {who}.'**
+  String diagnosticsLogsLevelChanged(String ago, String who);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'There is no deadline: the level stays until somebody puts it back or the backend restarts.'**
+  String get diagnosticsLogsLevelNoDeadline;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Now {current} — configured {configured}.'**
+  String diagnosticsLogsLevelNow(String current, String configured);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Lines of the backend’s log'**
+  String get diagnosticsLogsListLabel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the backend’s log'**
+  String get diagnosticsLogsLoading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'[REDACTED]'**
+  String get diagnosticsLogsMarkRedacted;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by the redaction — it cannot be recovered'**
+  String get diagnosticsLogsMarkRedactedTip;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'cut'**
+  String get diagnosticsLogsMarkTruncated;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The line was longer than the buffer keeps per line, and was cut — the backend’s output has it whole'**
+  String get diagnosticsLogsMarkTruncatedTip;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'not JSON'**
+  String get diagnosticsLogsMarkUnparsed;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The line was not JSON: it is kept as text, with the time it arrived'**
+  String get diagnosticsLogsMarkUnparsedTip;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the line'**
+  String get diagnosticsLogsMenuCopyLine;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Open the chain of the trace'**
+  String get diagnosticsLogsMenuOpenTrace;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest level'**
+  String get diagnosticsLogsMinLevel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Module'**
+  String get diagnosticsLogsModule;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'New lines: {count}'**
+  String diagnosticsLogsNewLines(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody operates this installation yet: operators are declared in the backend’s configuration, in RC_OPERATOR_SUBS.'**
+  String get diagnosticsLogsNoOperatorDeclared;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Ask whoever operates it — and hand them the trace id an error shows you.'**
+  String get diagnosticsLogsNotOperatorAsk;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend’s log is for whoever operates this installation'**
+  String get diagnosticsLogsNotOperatorTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Its lines carry what every user sent — prompts, inputs of tools, paths. Showing them to everybody would make this screen the leak the redaction exists to prevent.'**
+  String get diagnosticsLogsNotOperatorWhy;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Older lines'**
+  String get diagnosticsLogsOlder;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Only these levels'**
+  String get diagnosticsLogsOnlyLevels;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get diagnosticsLogsOp;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get diagnosticsLogsPeriod;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Last 15 min'**
+  String get diagnosticsLogsPeriodLast15m;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Last hour'**
+  String get diagnosticsLogsPeriodLastHour;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Since the restart'**
+  String get diagnosticsLogsPeriodSinceRestart;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Values removed by the redaction: {count}'**
+  String diagnosticsLogsRedactedCount(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Take {value} out of the filter'**
+  String diagnosticsLogsRemoveChip(String value);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Back to configured ({level})'**
+  String diagnosticsLogsRevertLevel(String level);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Set the level'**
+  String get diagnosticsLogsSetLevel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Kept since the backend started, at {time}'**
+  String diagnosticsLogsSince(String time);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Following ended: the buffer is off.'**
+  String get diagnosticsLogsTailEnded;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped — following again once it is back.'**
+  String get diagnosticsLogsTailInterrupted;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Following live.'**
+  String get diagnosticsLogsTailLive;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Starting to follow…'**
+  String get diagnosticsLogsTailStarting;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get diagnosticsLogsTerms;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Words separated by spaces; !word leaves out the lines with it.'**
+  String get diagnosticsLogsTermsHint;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get diagnosticsLogsTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Older lines that left this view: {count}'**
+  String diagnosticsLogsTrimmed(String count);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Logs and diagnostics'**
+  String get diagnosticsNavLabel;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get diagnosticsNavLogs;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Send ping'**
+  String get diagnosticsPingAction;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'One command across every layer — the gateway, the use case, the rule, the database — and back as an event.'**
+  String get diagnosticsPingDescription;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Send a ping to see the whole chain answer, and how long it takes.'**
+  String get diagnosticsPingEmpty;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'No round trip yet'**
+  String get diagnosticsPingEmptyTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The connection is down, so a ping cannot leave. Reconnect below, or wait for it to come back on its own.'**
+  String get diagnosticsPingOffline;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the answer…'**
+  String get diagnosticsPingPending;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Pong {count} at {at}'**
+  String diagnosticsPingResult(String count, String at);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms there and back'**
+  String diagnosticsPingRoundTrip(String ms);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Round trip'**
+  String get diagnosticsPingTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} is not signed in on this machine.'**
+  String diagnosticsReasonAgentNotAuthenticated(String agent);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} is not installed on this machine, or does not run.'**
+  String diagnosticsReasonAgentNotInstalled(String agent);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The list of folders the backend may open cannot be read.'**
+  String get diagnosticsReasonAllowlistInvalid;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'A folder of the list of allowed folders does not exist, or is not a folder.'**
+  String get diagnosticsReasonAllowlistRootMissing;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This check failed on its own, before it could say anything.'**
+  String get diagnosticsReasonCheckCrashed;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'This check did not answer in time.'**
+  String get diagnosticsReasonCheckTimeout;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend cannot reach its database.'**
+  String get diagnosticsReasonDatabaseUnreachable;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The disk where the backend keeps its files is almost full.'**
+  String get diagnosticsReasonDiskLow;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in provider cannot be reached from the backend.'**
+  String get diagnosticsReasonIdentityUnreachable;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The memory that keeps the backend’s log holds only a short window: older lines leave it quickly.'**
+  String get diagnosticsReasonLogBufferEvicting;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend has been logging above its configured level for a long time.'**
+  String get diagnosticsReasonLogLevelElevated;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The database has changes this backend does not know: it is newer than the backend.'**
+  String get diagnosticsReasonMigrationsAhead;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The database is missing changes this backend needs.'**
+  String get diagnosticsReasonMigrationsPending;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications to phones are not configured.'**
+  String get diagnosticsReasonPushUnconfigured;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Every session this machine can hold is in use.'**
+  String get diagnosticsReasonSessionsAtLimit;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Checks'**
+  String get diagnosticsReportChecks;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Generated at {at}'**
+  String diagnosticsReportGenerated(String at);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic report'**
+  String get diagnosticsReportHeading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Last warnings and errors of the backend'**
+  String get diagnosticsReportLines;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend’s log lines go in the report of whoever operates the installation only.'**
+  String get diagnosticsReportNoLines;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'What to attach to a request for help instead of a screenshot: the versions and every check, with secrets removed.'**
+  String get diagnosticsReportPurpose;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Share as JSON'**
+  String get diagnosticsReportShareJson;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Share as text'**
+  String get diagnosticsReportShareText;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Health: {status}, checked at {at}'**
+  String diagnosticsReportSummary(String status, String at);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic report'**
+  String get diagnosticsReportTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'App {app} · backend {backend}'**
+  String diagnosticsReportVersionsApp(String app, String backend);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The system could not open the share sheet.'**
+  String get diagnosticsShareFailed;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend logs at {level}, above what it was configured with'**
+  String diagnosticsStatusBackendLevel(String level);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Operations of the chain'**
+  String get diagnosticsTraceBars;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The buffer holds no line of this trace — it may have left for lack of room, or be from before the last restart.'**
+  String get diagnosticsTraceEmpty;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Filter the list by this trace'**
+  String get diagnosticsTraceFilter;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Use cases'**
+  String get diagnosticsTraceLayerApplication;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get diagnosticsTraceLayerDatabase;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP and socket'**
+  String get diagnosticsTraceLayerEdge;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent}'**
+  String diagnosticsTraceLayerEngine(String agent);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the chain'**
+  String get diagnosticsTraceLoading;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'hanging — no answer yet'**
+  String get diagnosticsTracePending;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms from the first line to the last · errors: {errors} · hanging: {pending}'**
+  String diagnosticsTraceSummary(String ms, String errors, String pending);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The chain of a trace'**
+  String get diagnosticsTraceTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Code installation'**
+  String get enginesClaudeDiagnosticsInstallationTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Run the test'**
+  String get enginesClaudeDiagnosticsProbeAction;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Sends one fixed sentence to the model and waits for one word back: it spends a little of the quota of the account of this machine. Only one runs at a time.'**
+  String get enginesClaudeDiagnosticsProbeCost;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model} · {latency} ms · US\$ {cost} · {reason}'**
+  String enginesClaudeDiagnosticsProbeDetails(
+    String model,
+    String latency,
+    String cost,
+    String reason,
+  );
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The model did not answer as expected.'**
+  String get enginesClaudeDiagnosticsProbeFailed;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The checks of this screen never spend anything. The end-to-end test of Claude Code does: it sends one real, minimal prompt with no tool allowed, under the same protections as every session, and spends a little of the quota of the account of this machine. That is why only whoever operates the installation may run it, one at a time, never too often — and every run is recorded in the audit trail, with its result and duration, never its text.'**
+  String get enginesClaudeDiagnosticsProbeHelp;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'A test of Claude Code is already running. Wait for its result.'**
+  String get enginesClaudeDiagnosticsProbeInProgress;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get enginesClaudeDiagnosticsProbeKeep;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Code is not signed in on this machine.'**
+  String get enginesClaudeDiagnosticsProbeNotLoggedIn;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The model answered.'**
+  String get enginesClaudeDiagnosticsProbeOk;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The plan of this account hit its usage limit.'**
+  String get enginesClaudeDiagnosticsProbeRateLimited;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get enginesClaudeDiagnosticsProbeRunning;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Test Claude Code end to end'**
+  String get enginesClaudeDiagnosticsProbeTitle;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Install Claude Code on this machine, for the user the backend runs as, then check again.'**
+  String get enginesClaudeHealthFixInstall;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Run claude in a terminal of this machine, as the user the backend runs as, and sign in. Then check again.'**
+  String get enginesClaudeHealthFixLogin;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Code: SDK {sdk}, CLI {cli}.'**
+  String enginesClaudeHealthInstallation(String sdk, String cli);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Details ({ms} ms)'**
+  String diagnosticsHealthDetails(String ms);
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get diagnosticsLogsCopied;
+
+  /// Plan 18, F4 — logs and health in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The backend’s level is raised'**
+  String get diagnosticsStatusBadgeBackend;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

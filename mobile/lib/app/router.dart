@@ -89,6 +89,30 @@ GoRoute auditTrailPageRoute() => GoRoute(
   ),
 );
 
+/// "Logs and diagnostics" (plan 18, D-08): the health, and the logs beside it with the chain of a
+/// trace above them — "back" from the chain lands on the logs.
+List<GoRoute> diagnosticsPageRoutes() => <GoRoute>[
+  GoRoute(
+    path: healthRoute,
+    name: 'health',
+    builder: (BuildContext context, GoRouterState state) => const HealthPage(),
+  ),
+  GoRoute(
+    path: logsRoute,
+    name: 'logs',
+    builder: (BuildContext context, GoRouterState state) =>
+        LogsPage(filter: logFilterFromQuery(state.uri.queryParameters)),
+    routes: <RouteBase>[
+      GoRoute(
+        path: logsTraceRoute.substring(logsRoute.length + 1),
+        name: 'logs-trace',
+        builder: (BuildContext context, GoRouterState state) =>
+            TracePage(traceId: state.uri.queryParameters[traceIdParameter] ?? ''),
+      ),
+    ],
+  ),
+];
+
 /// Builds the router.
 GoRouter buildRouter(Ref ref) {
   final GoRouter router = GoRouter(
@@ -172,6 +196,7 @@ GoRouter buildRouter(Ref ref) {
         name: 'diagnostics',
         builder: (BuildContext context, GoRouterState state) => const DiagnosticsPage(),
       ),
+      ...diagnosticsPageRoutes(),
       GoRoute(
         path: agentRoute,
         name: 'agent',

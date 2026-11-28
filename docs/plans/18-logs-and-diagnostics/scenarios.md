@@ -117,7 +117,7 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 | S-128 | `diag.logs.unfollow` repetido é no-op; a connection que cai solta todas as suas assinaturas, e o contador do teto do servidor volta | idem | unit | — | B-36 | ✅ |
 | S-129 | **a rajada não atrasa a sessão**: connection que não drena para de receber lotes e acumula `gap`; os frames de sessão na mesma connection continuam saindo, e a memória da fila não cresce com a rajada | conc | integração | — | B-36 | ✅ |
 | S-130 | backend reiniciou: reassinar com cursor da época anterior devolve `diag.logs.reset { reason: 'restarted' }` e segue da linha mais antiga; buffer desligado → `reason: 'disabled'` | est | integração | — | B-36 | ✅ |
-| S-131 | no app, os frames `diag.logs.*` parseiam pelos tipos gerados; frame sem assinatura do cliente é descartado sem tocar o ponto de retomada de sessão nenhuma | eq | unit | — | B-37 | ⬜ |
+| S-131 | no app, os frames `diag.logs.*` parseiam pelos tipos gerados; frame sem assinatura do cliente é descartado sem tocar o ponto de retomada de sessão nenhuma | eq | unit | — | B-37 | ✅ |
 | S-132 | frame `diag.logs.*` sem schema em `packages/contracts`, sem tipo TS ou sem tipo Dart → `contracts-guards` falha | err | unit | — | B-04 | ✅ |
 
 ## Salvaguardas do nível sem prazo — B-21, B-25, B-26
@@ -132,31 +132,31 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-136 | o operador abre Logs no app: hora, nível, módulo, `op`, mensagem; tocar expande o JSON com copiar; `[REDACTED]` é marca explicada, sem revelar | eq | integração | — | B-38 | ⬜ |
-| S-137 | não operador: a entrada não aparece na navegação, e o deep link para a tela mostra por que o log é do operador — sem consulta nem assinatura disparadas | eq | integração | — | B-38 | ⬜ |
-| S-138 | os quatro estados na tela do app, e o cabeçalho "desde o reinício às HH:MM" com as linhas perdidas | est | integração | — | B-38 | ⬜ |
-| S-139 | filtros na folha inferior (nível, módulo e `op` por facetas, período, termos com `!`, chips); resposta antiga que chega depois da troca de filtro é descartada | conc | unit | — | B-37, B-38 | ⬜ |
-| S-140 | seguir ao vivo no app: linhas no fim, rolar pausa e mostra "N linhas novas"; app em segundo plano solta a assinatura, e ao voltar reassina do cursor sem duplicar | est | integração | — | B-39 | ⬜ |
-| S-141 | teto de linhas na vista com aviso; `gap` e `reset` como divisores traduzidos; `DIAG_LOG_FOLLOW_LIMIT` explicado na barra | fron | integração | `DIAG_LOG_FOLLOW_LIMIT` | B-39 | ⬜ |
-| S-142 | a cadeia de um `traceId` em tela cheia; o estado de erro comum do app mostra "copiar id do rastreio" e, para o operador, "ver nos logs" filtrado por ele | eq | integração | — | B-40 | ⬜ |
-| S-143 | nível do backend no app: elevar, desde quando e quem, aviso permanente enquanto elevado, "voltar"; quem não é operador não tem o controle | est | integração | — | B-40 | ⬜ |
-| S-144 | exportar no app baixa o `.jsonl` da mesma rota, com a mesma redação e a entrada `diagnostics.logsExported` na trilha, e abre o compartilhamento do sistema | eq | integração | — | B-40 | ⬜ |
-| S-145 | literal apresentável nas telas de logs ou de saúde do app → lint e `i18n:check` falham; a ajuda das duas existe em `en` e `pt-BR`; todo ícone tem `Semantics` e tooltip | err | unit | — | B-41 | ⬜ |
-| S-146 | socket do app cai com o seguir ligado: a barra diz, e a reconexão reassina do último cursor sozinha | est | integração | — | B-37, B-39 | ⬜ |
+| S-136 | o operador abre Logs no app: hora, nível, módulo, `op`, mensagem; tocar expande o JSON com copiar; `[REDACTED]` é marca explicada, sem revelar | eq | integração | — | B-38 | ✅ |
+| S-137 | não operador: a entrada não aparece na navegação, e o deep link para a tela mostra por que o log é do operador — sem consulta nem assinatura disparadas | eq | integração | — | B-38 | ✅ |
+| S-138 | os quatro estados na tela do app, e o cabeçalho "desde o reinício às HH:MM" com as linhas perdidas | est | integração | — | B-38 | ✅ |
+| S-139 | filtros na folha inferior (nível, módulo e `op` por facetas, período, termos com `!`, chips); resposta antiga que chega depois da troca de filtro é descartada | conc | unit | — | B-37, B-38 | ✅ |
+| S-140 | seguir ao vivo no app: linhas no fim, rolar pausa e mostra "N linhas novas"; app em segundo plano solta a assinatura, e ao voltar reassina do cursor sem duplicar | est | integração | — | B-39 | ✅ |
+| S-141 | teto de linhas na vista com aviso; `gap` e `reset` como divisores traduzidos; `DIAG_LOG_FOLLOW_LIMIT` explicado na barra | fron | integração | `DIAG_LOG_FOLLOW_LIMIT` | B-39 | ✅ |
+| S-142 | a cadeia de um `traceId` em tela cheia; o estado de erro comum do app mostra "copiar id do rastreio" e, para o operador, "ver nos logs" filtrado por ele | eq | integração | — | B-40 | ✅ |
+| S-143 | nível do backend no app: elevar, desde quando e quem, aviso permanente enquanto elevado, "voltar"; quem não é operador não tem o controle | est | integração | — | B-40 | ✅ |
+| S-144 | exportar no app baixa o `.jsonl` da mesma rota, com a mesma redação e a entrada `diagnostics.logsExported` na trilha, e abre o compartilhamento do sistema | eq | integração | — | B-40 | ✅ |
+| S-145 | literal apresentável nas telas de logs ou de saúde do app → lint e `i18n:check` falham; a ajuda das duas existe em `en` e `pt-BR`; todo ícone tem `Semantics` e tooltip | err | unit | — | B-41 | ✅ |
+| S-146 | socket do app cai com o seguir ligado: a barra diz, e a reconexão reassina do último cursor sozinha | est | integração | — | B-37, B-39 | ✅ |
 
 ## Tela de saúde no app — B-43…B-45
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-148 | todo usuário autenticado abre a Saúde no app: resumo, itens por categoria (uma por motor), os com problema primeiro, e em `warn`/`fail` a explicação e o "o que fazer" traduzidos; o operador tem "ver nos logs" com o `traceId` da execução | eq | integração | `HEALTH_*` | B-44 | ⬜ |
-| S-149 | não operador no app recebe o relatório sem os detalhes da máquina e sem a ação da sonda — o app mostra o que o backend mandou, nada mais | err | integração | — | B-43, B-44 | ⬜ |
-| S-150 | backend inalcançável: a Saúde no app diz "o backend não responde", mostra a última verificação boa e tenta de novo com recuo | err | integração | `SERVICE_UNAVAILABLE` | B-43, B-44 | ⬜ |
-| S-151 | atualização automática só com o app em primeiro plano e a Saúde no topo; de volta do segundo plano, verifica na hora | est | integração | — | B-44 | ⬜ |
-| S-152 | "verificar de novo" acima do ritmo → o botão fica desabilitado até o `Retry-After`, com a explicação; dois toques seguidos fazem uma chamada só | fron | integração | `RATE_LIMITED` | B-43 | ⬜ |
-| S-153 | sonda do Claude no app: só para o operador, com o aviso de custo antes do toque; segunda sonda com outra em curso é explicada; a ação vem de `mobile/lib/engines/claude/`, e a tela não a importa | conc | integração | `CONFLICT` | B-45 | ⬜ |
-| S-154 | ping de ponta a ponta no app: tempo medido e histórico; com o socket caído, o botão explica por que está desabilitado | est | integração | — | B-45 | ⬜ |
-| S-155 | "Este aparelho": versões do app e do backend, protocolo, conectado desde, reconexões, último `gap`, limites, diferença de relógio, e o atalho para a tela de diagnóstico do 05 · B-11 | eq | integração | — | B-45 | ⬜ |
-| S-156 | o relatório compartilhado pelo app passa pela redação, não tem raiz alheia, e só o do operador traz linhas de log | err | unit | — | B-45 | ⬜ |
+| S-148 | todo usuário autenticado abre a Saúde no app: resumo, itens por categoria (uma por motor), os com problema primeiro, e em `warn`/`fail` a explicação e o "o que fazer" traduzidos; o operador tem "ver nos logs" com o `traceId` da execução | eq | integração | `HEALTH_*` | B-44 | ✅ |
+| S-149 | não operador no app recebe o relatório sem os detalhes da máquina e sem a ação da sonda — o app mostra o que o backend mandou, nada mais | err | integração | — | B-43, B-44 | ✅ |
+| S-150 | backend inalcançável: a Saúde no app diz "o backend não responde", mostra a última verificação boa e tenta de novo com recuo | err | integração | `SERVICE_UNAVAILABLE` | B-43, B-44 | ✅ |
+| S-151 | atualização automática só com o app em primeiro plano e a Saúde no topo; de volta do segundo plano, verifica na hora | est | integração | — | B-44 | ✅ |
+| S-152 | "verificar de novo" acima do ritmo → o botão fica desabilitado até o `Retry-After`, com a explicação; dois toques seguidos fazem uma chamada só | fron | integração | `RATE_LIMITED` | B-43 | ✅ |
+| S-153 | sonda do Claude no app: só para o operador, com o aviso de custo antes do toque; segunda sonda com outra em curso é explicada; a ação vem de `mobile/lib/engines/claude/`, e a tela não a importa | conc | integração | `CONFLICT` | B-45 | ✅ |
+| S-154 | ping de ponta a ponta no app: tempo medido e histórico; com o socket caído, o botão explica por que está desabilitado | est | integração | — | B-45 | ✅ |
+| S-155 | "Este aparelho": versões do app e do backend, protocolo, conectado desde, reconexões, último `gap`, limites, diferença de relógio, e o atalho para a tela de diagnóstico do 05 · B-11 | eq | integração | — | B-45 | ✅ |
+| S-156 | o relatório compartilhado pelo app passa pela redação, não tem raiz alheia, e só o do operador traz linhas de log | err | unit | — | B-45 | ✅ |
 
 ## Tela de logs — lista e filtros — B-16…B-18
 

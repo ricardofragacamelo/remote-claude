@@ -52,6 +52,10 @@ void main() {
       'transcript.error.imageTooLarge',
       // Plan 25, B-06: the refusals the file browser meets (S-10).
       'files.error.invalidPath',
+      // Plan 18, B-40: the refusals of the logs and the health screens.
+      'diagnostics.error.operatorRequired',
+      'diagnostics.error.invalidCursor',
+      'diagnostics.error.trailUnavailable',
     ];
 
     for (final String key in keys) {
@@ -122,6 +126,8 @@ void main() {
           'files.error.accessDenied': ('secret.txt', <String, String>{'path': 'secret.txt'}),
           // Plan 25, B-27: the rest of a download asked of a version that is gone.
           'files.error.changed': ('big.log', <String, String>{'path': 'big.log'}),
+          // Plan 18, S-141: the ceiling of follows of the backend's log.
+          'diagnostics.error.followLimit': ('12', <String, String>{'limit': '12'}),
         };
 
     cases.forEach((String key, (String, Map<String, String>) expected) {
@@ -262,6 +268,7 @@ void main() {
       'session.error.rewindIncomplete',
       'transcript.error.followLimit',
       'transcript.error.imageTypeUnsupported',
+      'diagnostics.error.followLimit',
     ]) {
       expect(
         translateFailure(en, ServerFailure(code: 'X', messageKey: key, traceId: 't')),

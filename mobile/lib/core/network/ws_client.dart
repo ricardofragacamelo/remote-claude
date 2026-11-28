@@ -22,6 +22,7 @@ import 'package:remote_claude/core/device/install_id.dart';
 import 'package:remote_claude/core/logging/app_logger.dart';
 import 'package:remote_claude/core/logging/log_operations.dart';
 import 'package:remote_claude/core/network/contracts/frame_codec.dart';
+import 'package:remote_claude/core/network/connection_stats.dart';
 import 'package:remote_claude/core/network/contracts/protocol.g.dart';
 import 'package:remote_claude/core/network/conversation_wire.dart';
 import 'package:remote_claude/core/network/credentials.dart';
@@ -135,12 +136,30 @@ class WsClient {
   FrameSocket? _socket;
   StreamSubscription<String>? _inbound;
   ConnectionStatus _status = ConnectionStatus.idle;
+
+  /// What "This device" reads of the connection (plan 18, B-45).
+  ConnectionStats _stats = const ConnectionStats();
+
+  /// How many sockets became ready, ever — the first is a connection, the rest reconnections.
+  int _readies = 0;
   int _attempt = 0;
   void Function()? _cancelRetry;
   bool _wanted = false;
 
   /// Where the connection stands right now.
   ConnectionStatus get status => _status;
+
+  /// What the socket knows of itself now — the server's version and limits, since when it is up,
+  /// how many times it came back, the last replay with a hole and the server's clock (plan 18, D-57).
+  ConnectionStats get stats => _status == ConnectionStatus.ready
+      ? _stats
+      : ConnectionStats(
+          serverVersion: _stats.serverVersion,
+          reconnections: _stats.reconnections,
+          lastGapAt: _stats.lastGapAt,
+          limits: _stats.limits,
+          clockOffset: _stats.clockOffset,
+        );
 
   /// Every change of [status], starting with the current one.
   ///
@@ -433,7 +452,8 @@ class WsClient {
     // command is the one listening. A change of model or mode has no event of its own, and this is
     // the only word that it went through. The ack of a `transcript.follow` is the same kind of
     // answer: it names the subscription its frames will carry (plan 22, B-24).
-    if (frame.type == commandAcceptedType || frame.type == transcriptFollowingType) {
+    // The ack of a `diag.logs.follow` is one more of them (plan 18, D-57).
+    if (_answers.contains(frame.type)) {
       _notifyObservers(frame);
       return;
     }
@@ -451,6 +471,13 @@ class WsClient {
       _deliver(frame);
     }
   }
+
+  /// The acks that answer a command and belong to no session: whoever sent it is listening.
+  static const Set<String> _answers = <String>{
+    commandAcceptedType,
+    transcriptFollowingType,
+    diagLogsFollowingType,
+  };
 
   /// Keeps the `retryAfterSeconds` of a `RATE_LIMITED`, which is the whole point of that refusal:
   /// a socket closed with `4429` afterwards comes back no sooner than the server asked (B-05).
@@ -476,10 +503,29 @@ class WsClient {
       _logger.updateContext(_logger.context.copyWith(connectionId: connectionId));
     }
 
+    _readied(frame);
+
     _move(ConnectionStatus.ready);
 
     // Whatever was being watched before the socket went is watched again, from where it left off.
     _subscribers.keys.toList(growable: false).forEach(_requestAttach);
+  }
+
+  /// Keeps what a `connection.ready` says of the server, and when it came.
+  void _readied(Envelope frame) {
+    final DateTime now = _now();
+    final Object? version = frame.payload?['serverVersion'];
+    final DateTime? serverClock = DateTime.tryParse(frame.ts);
+
+    _readies += 1;
+    _stats = ConnectionStats(
+      serverVersion: version is String ? version : _stats.serverVersion,
+      connectedSince: now,
+      reconnections: _readies - 1,
+      lastGapAt: _stats.lastGapAt,
+      limits: limitsFrom(frame.payload?['limits']) ?? _stats.limits,
+      clockOffset: serverClock == null ? _stats.clockOffset : serverClock.difference(now),
+    );
   }
 
   /// Asks for the session again, resuming from the **furthest behind** of its subscribers.
@@ -543,6 +589,14 @@ class WsClient {
 
     if (frame.payload?['gap'] == true) {
       final ConversationKey? conversation = conversationKeyFrom(frame.payload?['conversation']);
+      _stats = ConnectionStats(
+        serverVersion: _stats.serverVersion,
+        connectedSince: _stats.connectedSince,
+        reconnections: _stats.reconnections,
+        lastGapAt: _now(),
+        limits: _stats.limits,
+        clockOffset: _stats.clockOffset,
+      );
 
       _logger.warn(
         'replay gap — reloading the transcript',

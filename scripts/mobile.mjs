@@ -56,7 +56,14 @@ function inModule(command, args) {
  *
  * A folder that grows an `@riverpod` gains a line here.
  */
-const GENERATED_OUTPUTS = ['lib/app/*.g.dart', 'lib/core/**.g.dart', 'lib/features/**.g.dart'];
+const GENERATED_OUTPUTS = [
+  'lib/app/*.g.dart',
+  'lib/core/**.g.dart',
+  'lib/features/**.g.dart',
+  // The engine extensions have providers too (plan 16, plan 18): cleared with the rest of `lib`, so
+  // built with it.
+  'lib/engines/**.g.dart',
+];
 
 /**
  * Deletes the outputs of the Riverpod generator before it runs, and answers how many.

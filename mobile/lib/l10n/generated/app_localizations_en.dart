@@ -2985,4 +2985,1103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enginesClaudeUsageWindowOverage => 'Overage';
+
+  @override
+  String get commonErrorCopyTrace => 'Copy the trace id';
+
+  @override
+  String get commonErrorSeeInLogs => 'See in the logs';
+
+  @override
+  String get commonErrorTraceCopied => 'Trace id copied.';
+
+  @override
+  String diagnosticsCheckAllowlist(String roots) {
+    return 'The list of allowed folders reads, and its $roots folders exist.';
+  }
+
+  @override
+  String get diagnosticsCheckAudit => 'The audit trail is kept within its retention window.';
+
+  @override
+  String get diagnosticsCheckAuditFailed =>
+      'The last cut of the audit trail to its retention window failed.';
+
+  @override
+  String get diagnosticsCheckAuditOff =>
+      'The retention job of the audit trail is off: only pnpm db purge cuts it back.';
+
+  @override
+  String get diagnosticsCheckAuditPending =>
+      'The audit trail has not been cut back since the backend started. That runs a minute after the start, then on its schedule.';
+
+  @override
+  String get diagnosticsCheckDatabase => 'The backend reaches its database.';
+
+  @override
+  String diagnosticsCheckDisk(String freeMegabytes) {
+    return '$freeMegabytes MB free where the backend keeps its files.';
+  }
+
+  @override
+  String diagnosticsCheckEngine(String agent, String version) {
+    return '$agent $version is installed and signed in.';
+  }
+
+  @override
+  String diagnosticsCheckEngineLoginUnknown(String agent, String version) {
+    return '$agent $version is installed. Whether it is signed in is known once a session, or the connection test, asks it.';
+  }
+
+  @override
+  String diagnosticsCheckEngineUnavailable(String agent) {
+    return '$agent is unavailable on this installation.';
+  }
+
+  @override
+  String diagnosticsCheckGateway(String connections) {
+    return '$connections connections open to the backend.';
+  }
+
+  @override
+  String get diagnosticsCheckHelpAllowlist =>
+      'Whether the file of allowed folders reads, and whether each folder still exists. A folder that disappeared cannot be opened. Failing: fix the file (RC_WORKSPACE_ALLOWLIST_FILE). Warning: create the folder, or take it out of the file. Only your own folders are named to you.';
+
+  @override
+  String get diagnosticsCheckHelpAudit =>
+      'Whether the audit trail is being cut back to its retention window. A failure is a warning: whoever operates finds it in the logs.';
+
+  @override
+  String get diagnosticsCheckHelpDatabase =>
+      'Whether the backend reaches PostgreSQL. Without it nothing is saved and nobody signs in to a device. Failing: start the database, check DATABASE_URL, then check again.';
+
+  @override
+  String get diagnosticsCheckHelpDisk =>
+      'The free space where the backend keeps its files — the snapshots that make an undo possible. Low: saving a file or undoing a change may fail; free space on that disk.';
+
+  @override
+  String get diagnosticsCheckHelpEngine =>
+      'For each agent this installation drives: whether it is installed and runs, its version, and whether it is signed in. Failing: the item says how to install it or sign in to it, on the machine.';
+
+  @override
+  String get diagnosticsCheckHelpGateway =>
+      'How many live connections — browsers and phones — the backend has open. Only informative.';
+
+  @override
+  String get diagnosticsCheckHelpIdentity =>
+      'Whether the backend reaches the sign-in provider. Without it, a new sign-in and a renewal fail. Failing: make sure the provider runs and is reachable from the machine (OIDC_ISSUER).';
+
+  @override
+  String get diagnosticsCheckHelpLogBuffer =>
+      'How much of the backend’s log is kept in memory for the Logs screen, and whether old lines leave too fast. Warning: raise RC_LOG_BUFFER_BYTES, or put the level of the log back.';
+
+  @override
+  String get diagnosticsCheckHelpLogLevel =>
+      'The level the backend logs at, against the configured one. A raised level stays until somebody puts it back or the backend restarts; past the threshold it becomes a warning — put it back from the Logs screen if nobody is investigating.';
+
+  @override
+  String get diagnosticsCheckHelpMigrations =>
+      'Whether the database has exactly the changes this backend knows. Missing ones: restart the backend, which applies them as it starts. Changes it does not know: the database is newer than the backend — update the backend.';
+
+  @override
+  String get diagnosticsCheckHelpProcess =>
+      'Whether the backend runs well: its version, Node’s, how long it has been up, its memory and how late its event loop answers. It matters because everything else waits on it. Warning: it is slow or nearly out of memory — close sessions you no longer need, and restart it if it stays that way.';
+
+  @override
+  String get diagnosticsCheckHelpPush =>
+      'Whether the credential that sends notifications to phones is configured. Without it, a phone is not told that a session waits for an approval; everything else works.';
+
+  @override
+  String get diagnosticsCheckHelpSessions =>
+      'How many sessions run, against the most this machine holds — a number that comes from its memory. At the limit, a new session is refused: close one you no longer need.';
+
+  @override
+  String get diagnosticsCheckHelpTerminals =>
+      'How many terminals are open, against the most this installation allows. Absent when the terminal is off.';
+
+  @override
+  String get diagnosticsCheckHelpWatchers =>
+      'How many folders are being watched for changes on disk, for the explorers that are open. Only informative.';
+
+  @override
+  String get diagnosticsCheckIdentity => 'The sign-in provider answers.';
+
+  @override
+  String diagnosticsCheckLogBuffer(String minutes) {
+    return 'The memory of the backend’s log holds the last $minutes minutes.';
+  }
+
+  @override
+  String diagnosticsCheckLogBufferFailures(String failures) {
+    return '$failures lines could not be kept in the memory of the log. The backend’s own output still has them.';
+  }
+
+  @override
+  String get diagnosticsCheckLogBufferOff =>
+      'The backend keeps no log in memory: RC_LOG_BUFFER_BYTES is 0.';
+
+  @override
+  String diagnosticsCheckLogLevel(String level) {
+    return 'The backend logs at its configured level, $level.';
+  }
+
+  @override
+  String diagnosticsCheckLogLevelRaised(String level, String configured, String minutes) {
+    return 'The backend logs at $level, above its configured $configured, for $minutes minutes.';
+  }
+
+  @override
+  String diagnosticsCheckMigrations(String count) {
+    return 'The database has every change this backend knows ($count).';
+  }
+
+  @override
+  String diagnosticsCheckProcess(String version, String node) {
+    return 'The backend is running — version $version, on Node $node.';
+  }
+
+  @override
+  String get diagnosticsCheckProcessStrained =>
+      'The backend is under strain: its event loop answers late, or its memory is nearly full.';
+
+  @override
+  String get diagnosticsCheckPush => 'Notifications to phones are configured.';
+
+  @override
+  String diagnosticsCheckSessions(String live, String limit) {
+    return '$live of $limit sessions in use.';
+  }
+
+  @override
+  String diagnosticsCheckTerminals(String count, String limit) {
+    return '$count of $limit terminals open.';
+  }
+
+  @override
+  String diagnosticsCheckTerminalsAtLimit(String limit) {
+    return 'Every terminal this installation allows is open ($limit).';
+  }
+
+  @override
+  String get diagnosticsCheckTitleAllowlist => 'Allowed folders';
+
+  @override
+  String get diagnosticsCheckTitleAudit => 'Audit trail retention';
+
+  @override
+  String get diagnosticsCheckTitleDatabase => 'Database';
+
+  @override
+  String get diagnosticsCheckTitleDisk => 'Disk space';
+
+  @override
+  String diagnosticsCheckTitleEngine(String agent) {
+    return '$agent';
+  }
+
+  @override
+  String get diagnosticsCheckTitleGateway => 'Live connections';
+
+  @override
+  String get diagnosticsCheckTitleIdentity => 'Sign-in provider';
+
+  @override
+  String get diagnosticsCheckTitleLogBuffer => 'Memory of the log';
+
+  @override
+  String get diagnosticsCheckTitleLogLevel => 'Level of the log';
+
+  @override
+  String get diagnosticsCheckTitleMigrations => 'Database changes';
+
+  @override
+  String get diagnosticsCheckTitleProcess => 'The backend process';
+
+  @override
+  String get diagnosticsCheckTitlePush => 'Phone notifications';
+
+  @override
+  String get diagnosticsCheckTitleSessions => 'Sessions';
+
+  @override
+  String get diagnosticsCheckTitleTerminals => 'Terminals';
+
+  @override
+  String diagnosticsCheckTitleUnknown(String id) {
+    return 'Check $id';
+  }
+
+  @override
+  String get diagnosticsCheckTitleWatchers => 'Watched folders';
+
+  @override
+  String diagnosticsCheckWatchers(String count) {
+    return '$count folders watched for changes.';
+  }
+
+  @override
+  String get diagnosticsDeviceAppVersion => 'App version';
+
+  @override
+  String get diagnosticsDeviceBackendVersion => 'Backend version';
+
+  @override
+  String get diagnosticsDeviceClock => 'Server clock';
+
+  @override
+  String diagnosticsDeviceClockOffset(String ms) {
+    return '$ms ms from this phone’s';
+  }
+
+  @override
+  String get diagnosticsDeviceConnectedSince => 'Connected since';
+
+  @override
+  String get diagnosticsDeviceLanguage => 'Language';
+
+  @override
+  String get diagnosticsDeviceLastGap => 'Last replay with a hole';
+
+  @override
+  String get diagnosticsDeviceLimits => 'Limits the server announced';
+
+  @override
+  String diagnosticsDeviceLimitsValue(String frames, String sessions, String bytes, String replay) {
+    return '$frames frames a second · $sessions sessions · $bytes bytes a frame · replay of $replay';
+  }
+
+  @override
+  String get diagnosticsDeviceNever => 'never';
+
+  @override
+  String get diagnosticsDeviceNotAnnounced => 'not announced yet';
+
+  @override
+  String get diagnosticsDeviceOpenDiagnostics => 'Diagnostics of this phone — its own debug';
+
+  @override
+  String get diagnosticsDeviceProtocol => 'Protocol';
+
+  @override
+  String get diagnosticsDevicePurpose =>
+      'What this side knows of itself and of its connection — read it to whoever helps you.';
+
+  @override
+  String get diagnosticsDeviceReconnections => 'Reconnections';
+
+  @override
+  String get diagnosticsDeviceStatus => 'Connection state';
+
+  @override
+  String get diagnosticsDeviceTitle => 'This phone';
+
+  @override
+  String get diagnosticsDeviceUnknown => 'not known yet';
+
+  @override
+  String diagnosticsErrorFollowLimit(String limit) {
+    return 'The log is being followed by too many screens right now ($limit at most). The list stays readable, but it will not update by itself.';
+  }
+
+  @override
+  String get diagnosticsErrorInvalidCursor =>
+      'This position in the log could not be read. Reload the logs.';
+
+  @override
+  String get diagnosticsErrorOperatorRequired =>
+      'Only whoever operates this installation can do this. Operators are declared in the backend’s configuration.';
+
+  @override
+  String get diagnosticsErrorTrailUnavailable =>
+      'The audit trail is unavailable, so this was not done. Try again in a moment.';
+
+  @override
+  String get diagnosticsFixAllowlistInvalid =>
+      'Fix the file of allowed folders (RC_WORKSPACE_ALLOWLIST_FILE), then check again.';
+
+  @override
+  String get diagnosticsFixAllowlistRootMissing =>
+      'Create the folder, or take it out of the file of allowed folders.';
+
+  @override
+  String get diagnosticsFixCheckCrashed =>
+      'Check again. Whoever operates the installation finds the error in the logs.';
+
+  @override
+  String get diagnosticsFixCheckTimeout =>
+      'Check again. If it keeps running out of time, whoever operates the installation finds it in the logs.';
+
+  @override
+  String get diagnosticsFixDatabaseUnreachable =>
+      'Make sure PostgreSQL is running and that DATABASE_URL points to it, then check again.';
+
+  @override
+  String get diagnosticsFixDiskLow =>
+      'Free space on that disk. Saving a file or undoing a change may fail until then.';
+
+  @override
+  String get diagnosticsFixIdentityUnreachable =>
+      'Make sure the sign-in provider is running and reachable from this machine (OIDC_ISSUER).';
+
+  @override
+  String get diagnosticsFixLogBufferEvicting =>
+      'Raise RC_LOG_BUFFER_BYTES, or put the backend’s level back to the configured one.';
+
+  @override
+  String get diagnosticsFixLogLevelElevated =>
+      'If nobody is investigating anything, put the level back from the Logs screen. It also goes back when the backend restarts.';
+
+  @override
+  String get diagnosticsFixMigrationsAhead =>
+      'Update the backend to the version that wrote those changes.';
+
+  @override
+  String get diagnosticsFixMigrationsPending =>
+      'Restart the backend: it applies what is missing as it starts.';
+
+  @override
+  String get diagnosticsFixPushUnconfigured =>
+      'Set the push credential (RC_PUSH_CREDENTIALS_FILE) and restart the backend. Everything else works without it.';
+
+  @override
+  String get diagnosticsFixSessionsAtLimit =>
+      'Close a session you no longer need. The ceiling comes from the memory of the machine.';
+
+  @override
+  String get diagnosticsHealthAllWell => 'All is well';
+
+  @override
+  String get diagnosticsHealthCategoryAccess => 'Access';
+
+  @override
+  String get diagnosticsHealthCategoryDatabase => 'Database';
+
+  @override
+  String get diagnosticsHealthCategoryMobile => 'Phone';
+
+  @override
+  String get diagnosticsHealthCategoryResources => 'Resources';
+
+  @override
+  String get diagnosticsHealthCategoryServer => 'Server';
+
+  @override
+  String get diagnosticsHealthCheckAgain => 'Check again';
+
+  @override
+  String diagnosticsHealthCheckedAt(String time) {
+    return 'Checked at $time';
+  }
+
+  @override
+  String diagnosticsHealthCheckedAtCached(String time) {
+    return 'Checked at $time — the backend keeps a check for 30 seconds';
+  }
+
+  @override
+  String get diagnosticsHealthChecking => 'Checking…';
+
+  @override
+  String diagnosticsHealthCheckOne(String name) {
+    return 'Check only “$name” again';
+  }
+
+  @override
+  String get diagnosticsHealthHelpOpen => 'Help of the health screen';
+
+  @override
+  String get diagnosticsHealthLoading => 'Checking the installation';
+
+  @override
+  String get diagnosticsHealthNoText =>
+      'This version of the app cannot show what this check says. Its id and its state are above.';
+
+  @override
+  String get diagnosticsHealthNotYet => 'Not checked yet';
+
+  @override
+  String diagnosticsHealthProblems(String count) {
+    return 'Problems found: $count';
+  }
+
+  @override
+  String get diagnosticsHealthPurpose =>
+      'Whether the installation is well — and whether this browser reaches it, and how fast.';
+
+  @override
+  String diagnosticsHealthRateLimited(String seconds) {
+    return 'Checked too often. Try again in $seconds seconds.';
+  }
+
+  @override
+  String get diagnosticsHealthSeeLogs => 'See this check in the logs';
+
+  @override
+  String get diagnosticsHealthStatusFail => 'Failing';
+
+  @override
+  String get diagnosticsHealthStatusOk => 'OK';
+
+  @override
+  String get diagnosticsHealthStatusSkipped => 'Not checked';
+
+  @override
+  String get diagnosticsHealthStatusTimeout => 'No answer';
+
+  @override
+  String get diagnosticsHealthStatusUnknown => 'Unknown';
+
+  @override
+  String get diagnosticsHealthStatusWarn => 'Warning';
+
+  @override
+  String get diagnosticsHealthSummaryLabel => 'Summary of the health';
+
+  @override
+  String get diagnosticsHealthTitle => 'Health';
+
+  @override
+  String get diagnosticsHealthUnreachable =>
+      'The backend does not answer. This screen keeps trying on its own, waiting a little longer each time.';
+
+  @override
+  String diagnosticsHealthUnreachableLast(String time) {
+    return 'The backend does not answer. Below is the last check that came, at $time; this screen keeps trying on its own, waiting a little longer each time.';
+  }
+
+  @override
+  String get diagnosticsHealthWhatToDo => 'What to do:';
+
+  @override
+  String get diagnosticsHelpAnyAgent => 'Each agent';
+
+  @override
+  String get diagnosticsHelpDeviceBody =>
+      'The versions of this app and of the backend, the protocol, since when the connection is up and how many times it came back, the last replay that came with a hole, the limits the server announced and how far its clock is from this phone’s. “Diagnostics of this phone” is where this app’s own debug is switched on — it goes back to the build’s level when you leave that screen.';
+
+  @override
+  String get diagnosticsHelpDeviceHeading => 'This phone';
+
+  @override
+  String get diagnosticsHelpDoctorBody =>
+      'This screen checks the installation that is running. To check a development environment — Node, pnpm, Docker, the tools — run pnpm doctor in a terminal of the repository.';
+
+  @override
+  String get diagnosticsHelpDoctorHeading => 'The development environment';
+
+  @override
+  String get diagnosticsHelpNotRecorded =>
+      'Nothing here reads your conversations or files. Somebody who does not operate the installation does not see what reveals the machine — other people’s folders, the process, other people’s sessions, the sign-in provider’s details. A round trip is counted on the server, and nothing else is kept.';
+
+  @override
+  String get diagnosticsHelpNotRecordedHeading => 'What this screen does not see';
+
+  @override
+  String get diagnosticsHelpOperatorBody =>
+      'Whoever operates the installation (RC_OPERATOR_SUBS) also sees the details that reveal the machine, “see this check in the logs” with the lines of the run, the end-to-end test of an agent, and the backend’s last warnings in the report.';
+
+  @override
+  String get diagnosticsHelpOperatorHeading => 'What whoever operates sees more';
+
+  @override
+  String get diagnosticsHelpPublicBody =>
+      'The public GET /health is for the scripts that start the backend: it says only whether it is up and reaches its database, to anybody, with no sign-in. This screen is the detailed report, for whoever is signed in, filtered by role — it never becomes public.';
+
+  @override
+  String get diagnosticsHelpPublicHeading => 'This screen and GET /health';
+
+  @override
+  String get diagnosticsHelpReportBodyApp =>
+      '“Share as text” hands the versions and every check to the system’s share sheet as markdown; “Share as JSON” hands the same as a file. Secrets are removed by their shape before anything leaves the phone, a folder that is not yours never reached it, and the backend’s log lines go only in the report of whoever operates the installation.';
+
+  @override
+  String get diagnosticsHelpReportHeading => 'The diagnostic report';
+
+  @override
+  String get diagnosticsHelpStates =>
+      'Each check is OK, Warning (works, but asks for attention), Failing (does not work), No answer (did not answer in time), Not checked or Unknown. The summary counts warnings and failures, and the items with a problem come first, with the explanation and what to do. The screen checks again every minute while it is on screen; when the backend does not answer, it says so, keeps the last check that came, and tries again a little later each time.';
+
+  @override
+  String get diagnosticsHelpStatesHeading => 'What each state means';
+
+  @override
+  String get diagnosticsHelpWhat =>
+      'Whether the installation is well now, item by item — the backend, the database, each agent, access, phones and resources —, and what to do when an item is not. Below the checks: the round trip through every layer, this browser and its connection, and a report to attach to a request for help.';
+
+  @override
+  String get diagnosticsLogsAllModules => 'Every module';
+
+  @override
+  String get diagnosticsLogsAllOps => 'Every operation';
+
+  @override
+  String get diagnosticsLogsAnyLevel => 'Any level';
+
+  @override
+  String get diagnosticsLogsApplyFilters => 'Apply';
+
+  @override
+  String get diagnosticsLogsBackendLevel => 'The backend’s level';
+
+  @override
+  String diagnosticsLogsCapped(String count) {
+    return 'This view keeps the last $count lines; “Older lines” reads them back.';
+  }
+
+  @override
+  String diagnosticsLogsChipSession(String value) {
+    return 'Session $value';
+  }
+
+  @override
+  String diagnosticsLogsChipTrace(String value) {
+    return 'Trace $value';
+  }
+
+  @override
+  String diagnosticsLogsChipUser(String value) {
+    return 'User $value';
+  }
+
+  @override
+  String get diagnosticsLogsClearFilters => 'Clear filters';
+
+  @override
+  String diagnosticsLogsCopyValue(String path) {
+    return 'Copy the value of $path';
+  }
+
+  @override
+  String get diagnosticsLogsDisabledBody =>
+      'This installation keeps no line in memory: RC_LOG_BUFFER_BYTES is 0. The backend’s output still has every line; set it above 0 and restart to read them here.';
+
+  @override
+  String get diagnosticsLogsDisabledTitle => 'The buffer of lines is off in this installation';
+
+  @override
+  String diagnosticsLogsDividerDisabled(String at) {
+    return '$at — the buffer was switched off; nothing more arrives';
+  }
+
+  @override
+  String diagnosticsLogsDividerGap(String at, String count) {
+    return '$at — lines that left the buffer before they could be sent: $count';
+  }
+
+  @override
+  String diagnosticsLogsDividerRestarted(String at) {
+    return '$at — the backend started again; the lines before it are only in its own output';
+  }
+
+  @override
+  String diagnosticsLogsDuration(String ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get diagnosticsLogsEmptyBody =>
+      'Widen the period, take a filter out — or raise the backend’s level to debug: what it does not log is never here.';
+
+  @override
+  String get diagnosticsLogsEmptyTitle => 'No line matches this view';
+
+  @override
+  String diagnosticsLogsEngineOps(String agent) {
+    return 'Every operation of $agent';
+  }
+
+  @override
+  String diagnosticsLogsEvicted(String count) {
+    return 'Lines that left for lack of room: $count';
+  }
+
+  @override
+  String get diagnosticsLogsExport => 'Export';
+
+  @override
+  String diagnosticsLogsFacetOption(String value, String count) {
+    return '$value ($count)';
+  }
+
+  @override
+  String get diagnosticsLogsFilters => 'Filters';
+
+  @override
+  String get diagnosticsLogsFollow => 'Follow live';
+
+  @override
+  String get diagnosticsLogsFollowOff => 'Stop following';
+
+  @override
+  String get diagnosticsLogsHelpBufferBody =>
+      'The lines here are kept in the backend’s memory since it last started, up to a ceiling: when it is full, the oldest leave first — an error is kept longer than a debug line. A restart empties it. The durable record is the backend’s own output, wherever the installation keeps it. A line longer than the ceiling per line is cut, and one that is not JSON is kept as text.';
+
+  @override
+  String get diagnosticsLogsHelpBufferHeading => 'What is kept, and for how long';
+
+  @override
+  String get diagnosticsLogsHelpClientsBody =>
+      'This screen shows only the backend’s lines. The log of this browser and of the app stays in each of them, in their own console. What ties the two sides together is the trace id: an error shows it, and here it finds the backend’s side of the same click.';
+
+  @override
+  String get diagnosticsLogsHelpClientsHeading => 'Why the web and the app are not here';
+
+  @override
+  String get diagnosticsLogsHelpDeviceBody =>
+      'This screen shows the backend’s log, never this app’s. The log of this app stays on this phone; its debug is switched on in “Diagnostics of this phone”, reached from “This phone” on the Health screen, and goes back to the build’s level when you leave it.';
+
+  @override
+  String get diagnosticsLogsHelpDeviceHeading => 'This phone’s debug';
+
+  @override
+  String get diagnosticsLogsHelpExportBody =>
+      '“Export” downloads the lines of this view as JSON lines — the same file, the same redaction and the same entry in the audit trail as on the web — and opens the system’s share sheet. There is no link to copy in the app: a view of the app has no address another device could open.';
+
+  @override
+  String get diagnosticsLogsHelpExportHeading => 'Exporting';
+
+  @override
+  String get diagnosticsLogsHelpLevelsBody =>
+      'trace and debug say every step and every input and output — what you raise to reproduce a problem, and put back afterwards; info says what happened; warn, something that went wrong and was handled; error and fatal, what failed. The backend keeps only what its level lets through, so a view empty at info may be full at debug.';
+
+  @override
+  String get diagnosticsLogsHelpLevelsHeading => 'The levels, and when to use debug';
+
+  @override
+  String get diagnosticsLogsHelpNotRecorded =>
+      'Secrets are removed before a line leaves the backend — by name and by shape — and what was removed never comes back. Reading the log does not write the lines it read into the log.';
+
+  @override
+  String get diagnosticsLogsHelpOpen => 'Help of the logs screen';
+
+  @override
+  String get diagnosticsLogsHelpOperatorHeading => 'Who sees what';
+
+  @override
+  String get diagnosticsLogsHelpRedactionBody =>
+      'Before a line leaves the backend, tokens, passwords and keys are replaced by [REDACTED] — by the name of the field, and by the shape of the text. What was removed never comes back: it is not kept anywhere, and there is no way to reveal it. Searching for it finds nothing.';
+
+  @override
+  String get diagnosticsLogsHelpRedactionHeading => 'What the redaction removes';
+
+  @override
+  String get diagnosticsLogsHelpStates =>
+      'Only whoever operates this installation reads these lines, because they carry what every user sent; anybody else is told why. The lines are the ones kept since the backend last started, up to a ceiling — older ones are only in the backend’s own output. A filter in the link that cannot be read is left out, and the screen says which.';
+
+  @override
+  String diagnosticsLogsHelpTraceBody(String agent) {
+    return 'A trace id is born at the click, travels with the request through every layer — the edge, the use cases, the database, $agent — and is written in every line of it. Opening a trace shows that chain, with how long each step took, the step still hanging and the errors. From an error anywhere in the app, “See in the logs” opens it.';
+  }
+
+  @override
+  String get diagnosticsLogsHelpTraceHeading => 'Following a failure by its trace';
+
+  @override
+  String get diagnosticsLogsHelpWhat =>
+      'The backend’s own log, read back from its memory: what it received, what it answered and what went wrong, line by line. The log of this browser and of the app stays in each of them — the trace id an error shows is what leads from one to the other.';
+
+  @override
+  String diagnosticsLogsLevelChanged(String ago, String who) {
+    return 'Raised $ago by $who.';
+  }
+
+  @override
+  String get diagnosticsLogsLevelNoDeadline =>
+      'There is no deadline: the level stays until somebody puts it back or the backend restarts.';
+
+  @override
+  String diagnosticsLogsLevelNow(String current, String configured) {
+    return 'Now $current — configured $configured.';
+  }
+
+  @override
+  String get diagnosticsLogsListLabel => 'Lines of the backend’s log';
+
+  @override
+  String get diagnosticsLogsLoading => 'Reading the backend’s log';
+
+  @override
+  String get diagnosticsLogsMarkRedacted => '[REDACTED]';
+
+  @override
+  String get diagnosticsLogsMarkRedactedTip => 'Removed by the redaction — it cannot be recovered';
+
+  @override
+  String get diagnosticsLogsMarkTruncated => 'cut';
+
+  @override
+  String get diagnosticsLogsMarkTruncatedTip =>
+      'The line was longer than the buffer keeps per line, and was cut — the backend’s output has it whole';
+
+  @override
+  String get diagnosticsLogsMarkUnparsed => 'not JSON';
+
+  @override
+  String get diagnosticsLogsMarkUnparsedTip =>
+      'The line was not JSON: it is kept as text, with the time it arrived';
+
+  @override
+  String get diagnosticsLogsMenuCopyLine => 'Copy the line';
+
+  @override
+  String get diagnosticsLogsMenuOpenTrace => 'Open the chain of the trace';
+
+  @override
+  String get diagnosticsLogsMinLevel => 'Lowest level';
+
+  @override
+  String get diagnosticsLogsModule => 'Module';
+
+  @override
+  String diagnosticsLogsNewLines(String count) {
+    return 'New lines: $count';
+  }
+
+  @override
+  String get diagnosticsLogsNoOperatorDeclared =>
+      'Nobody operates this installation yet: operators are declared in the backend’s configuration, in RC_OPERATOR_SUBS.';
+
+  @override
+  String get diagnosticsLogsNotOperatorAsk =>
+      'Ask whoever operates it — and hand them the trace id an error shows you.';
+
+  @override
+  String get diagnosticsLogsNotOperatorTitle =>
+      'The backend’s log is for whoever operates this installation';
+
+  @override
+  String get diagnosticsLogsNotOperatorWhy =>
+      'Its lines carry what every user sent — prompts, inputs of tools, paths. Showing them to everybody would make this screen the leak the redaction exists to prevent.';
+
+  @override
+  String get diagnosticsLogsOlder => 'Older lines';
+
+  @override
+  String get diagnosticsLogsOnlyLevels => 'Only these levels';
+
+  @override
+  String get diagnosticsLogsOp => 'Operation';
+
+  @override
+  String get diagnosticsLogsPeriod => 'Period';
+
+  @override
+  String get diagnosticsLogsPeriodLast15m => 'Last 15 min';
+
+  @override
+  String get diagnosticsLogsPeriodLastHour => 'Last hour';
+
+  @override
+  String get diagnosticsLogsPeriodSinceRestart => 'Since the restart';
+
+  @override
+  String diagnosticsLogsRedactedCount(String count) {
+    return 'Values removed by the redaction: $count';
+  }
+
+  @override
+  String diagnosticsLogsRemoveChip(String value) {
+    return 'Take $value out of the filter';
+  }
+
+  @override
+  String diagnosticsLogsRevertLevel(String level) {
+    return 'Back to configured ($level)';
+  }
+
+  @override
+  String get diagnosticsLogsSetLevel => 'Set the level';
+
+  @override
+  String diagnosticsLogsSince(String time) {
+    return 'Kept since the backend started, at $time';
+  }
+
+  @override
+  String get diagnosticsLogsTailEnded => 'Following ended: the buffer is off.';
+
+  @override
+  String get diagnosticsLogsTailInterrupted =>
+      'The connection dropped — following again once it is back.';
+
+  @override
+  String get diagnosticsLogsTailLive => 'Following live.';
+
+  @override
+  String get diagnosticsLogsTailStarting => 'Starting to follow…';
+
+  @override
+  String get diagnosticsLogsTerms => 'Search';
+
+  @override
+  String get diagnosticsLogsTermsHint =>
+      'Words separated by spaces; !word leaves out the lines with it.';
+
+  @override
+  String get diagnosticsLogsTitle => 'Logs';
+
+  @override
+  String diagnosticsLogsTrimmed(String count) {
+    return 'Older lines that left this view: $count';
+  }
+
+  @override
+  String get diagnosticsNavLabel => 'Logs and diagnostics';
+
+  @override
+  String get diagnosticsNavLogs => 'Logs';
+
+  @override
+  String get diagnosticsPingAction => 'Send ping';
+
+  @override
+  String get diagnosticsPingDescription =>
+      'One command across every layer — the gateway, the use case, the rule, the database — and back as an event.';
+
+  @override
+  String get diagnosticsPingEmpty =>
+      'Send a ping to see the whole chain answer, and how long it takes.';
+
+  @override
+  String get diagnosticsPingEmptyTitle => 'No round trip yet';
+
+  @override
+  String get diagnosticsPingOffline =>
+      'The connection is down, so a ping cannot leave. Reconnect below, or wait for it to come back on its own.';
+
+  @override
+  String get diagnosticsPingPending => 'Waiting for the answer…';
+
+  @override
+  String diagnosticsPingResult(String count, String at) {
+    return 'Pong $count at $at';
+  }
+
+  @override
+  String diagnosticsPingRoundTrip(String ms) {
+    return '$ms ms there and back';
+  }
+
+  @override
+  String get diagnosticsPingTitle => 'Round trip';
+
+  @override
+  String diagnosticsReasonAgentNotAuthenticated(String agent) {
+    return '$agent is not signed in on this machine.';
+  }
+
+  @override
+  String diagnosticsReasonAgentNotInstalled(String agent) {
+    return '$agent is not installed on this machine, or does not run.';
+  }
+
+  @override
+  String get diagnosticsReasonAllowlistInvalid =>
+      'The list of folders the backend may open cannot be read.';
+
+  @override
+  String get diagnosticsReasonAllowlistRootMissing =>
+      'A folder of the list of allowed folders does not exist, or is not a folder.';
+
+  @override
+  String get diagnosticsReasonCheckCrashed =>
+      'This check failed on its own, before it could say anything.';
+
+  @override
+  String get diagnosticsReasonCheckTimeout => 'This check did not answer in time.';
+
+  @override
+  String get diagnosticsReasonDatabaseUnreachable => 'The backend cannot reach its database.';
+
+  @override
+  String get diagnosticsReasonDiskLow =>
+      'The disk where the backend keeps its files is almost full.';
+
+  @override
+  String get diagnosticsReasonIdentityUnreachable =>
+      'The sign-in provider cannot be reached from the backend.';
+
+  @override
+  String get diagnosticsReasonLogBufferEvicting =>
+      'The memory that keeps the backend’s log holds only a short window: older lines leave it quickly.';
+
+  @override
+  String get diagnosticsReasonLogLevelElevated =>
+      'The backend has been logging above its configured level for a long time.';
+
+  @override
+  String get diagnosticsReasonMigrationsAhead =>
+      'The database has changes this backend does not know: it is newer than the backend.';
+
+  @override
+  String get diagnosticsReasonMigrationsPending =>
+      'The database is missing changes this backend needs.';
+
+  @override
+  String get diagnosticsReasonPushUnconfigured => 'Notifications to phones are not configured.';
+
+  @override
+  String get diagnosticsReasonSessionsAtLimit => 'Every session this machine can hold is in use.';
+
+  @override
+  String get diagnosticsReportChecks => 'Checks';
+
+  @override
+  String diagnosticsReportGenerated(String at) {
+    return 'Generated at $at';
+  }
+
+  @override
+  String get diagnosticsReportHeading => 'Diagnostic report';
+
+  @override
+  String get diagnosticsReportLines => 'Last warnings and errors of the backend';
+
+  @override
+  String get diagnosticsReportNoLines =>
+      'The backend’s log lines go in the report of whoever operates the installation only.';
+
+  @override
+  String get diagnosticsReportPurpose =>
+      'What to attach to a request for help instead of a screenshot: the versions and every check, with secrets removed.';
+
+  @override
+  String get diagnosticsReportShareJson => 'Share as JSON';
+
+  @override
+  String get diagnosticsReportShareText => 'Share as text';
+
+  @override
+  String diagnosticsReportSummary(String status, String at) {
+    return 'Health: $status, checked at $at';
+  }
+
+  @override
+  String get diagnosticsReportTitle => 'Diagnostic report';
+
+  @override
+  String diagnosticsReportVersionsApp(String app, String backend) {
+    return 'App $app · backend $backend';
+  }
+
+  @override
+  String get diagnosticsShareFailed => 'The system could not open the share sheet.';
+
+  @override
+  String diagnosticsStatusBackendLevel(String level) {
+    return 'The backend logs at $level, above what it was configured with';
+  }
+
+  @override
+  String get diagnosticsTraceBars => 'Operations of the chain';
+
+  @override
+  String get diagnosticsTraceEmpty =>
+      'The buffer holds no line of this trace — it may have left for lack of room, or be from before the last restart.';
+
+  @override
+  String get diagnosticsTraceFilter => 'Filter the list by this trace';
+
+  @override
+  String get diagnosticsTraceLayerApplication => 'Use cases';
+
+  @override
+  String get diagnosticsTraceLayerDatabase => 'Database';
+
+  @override
+  String get diagnosticsTraceLayerEdge => 'HTTP and socket';
+
+  @override
+  String diagnosticsTraceLayerEngine(String agent) {
+    return '$agent';
+  }
+
+  @override
+  String get diagnosticsTraceLoading => 'Reading the chain';
+
+  @override
+  String get diagnosticsTracePending => 'hanging — no answer yet';
+
+  @override
+  String diagnosticsTraceSummary(String ms, String errors, String pending) {
+    return '$ms ms from the first line to the last · errors: $errors · hanging: $pending';
+  }
+
+  @override
+  String get diagnosticsTraceTitle => 'The chain of a trace';
+
+  @override
+  String get enginesClaudeDiagnosticsInstallationTitle => 'Claude Code installation';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeAction => 'Run the test';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeCost =>
+      'Sends one fixed sentence to the model and waits for one word back: it spends a little of the quota of the account of this machine. Only one runs at a time.';
+
+  @override
+  String enginesClaudeDiagnosticsProbeDetails(
+    String model,
+    String latency,
+    String cost,
+    String reason,
+  ) {
+    return 'Model: $model · $latency ms · US\$ $cost · $reason';
+  }
+
+  @override
+  String get enginesClaudeDiagnosticsProbeFailed => 'The model did not answer as expected.';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeHelp =>
+      'The checks of this screen never spend anything. The end-to-end test of Claude Code does: it sends one real, minimal prompt with no tool allowed, under the same protections as every session, and spends a little of the quota of the account of this machine. That is why only whoever operates the installation may run it, one at a time, never too often — and every run is recorded in the audit trail, with its result and duration, never its text.';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeInProgress =>
+      'A test of Claude Code is already running. Wait for its result.';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeKeep => 'Not now';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeNotLoggedIn =>
+      'Claude Code is not signed in on this machine.';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeOk => 'The model answered.';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeRateLimited =>
+      'The plan of this account hit its usage limit.';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeRunning => 'Testing…';
+
+  @override
+  String get enginesClaudeDiagnosticsProbeTitle => 'Test Claude Code end to end';
+
+  @override
+  String get enginesClaudeHealthFixInstall =>
+      'Install Claude Code on this machine, for the user the backend runs as, then check again.';
+
+  @override
+  String get enginesClaudeHealthFixLogin =>
+      'Run claude in a terminal of this machine, as the user the backend runs as, and sign in. Then check again.';
+
+  @override
+  String enginesClaudeHealthInstallation(String sdk, String cli) {
+    return 'Claude Code: SDK $sdk, CLI $cli.';
+  }
+
+  @override
+  String diagnosticsHealthDetails(String ms) {
+    return 'Details ($ms ms)';
+  }
+
+  @override
+  String get diagnosticsLogsCopied => 'Copied.';
+
+  @override
+  String get diagnosticsStatusBadgeBackend => 'The backend’s level is raised';
 }

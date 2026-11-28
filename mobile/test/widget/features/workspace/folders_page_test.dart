@@ -107,7 +107,8 @@ void main() {
         marker(workspacesRoute, 'picker'),
         marker(rulesRoute, 'the rules'),
         marker(connectionRoute, 'the address'),
-        marker(diagnosticsRoute, 'diagnostics'),
+        // "Logs and diagnostics" opens the health (plan 18, D-08).
+        marker(healthRoute, 'the health'),
       ],
       overrides: <Override>[
         workspaceApiDataSourceProvider.overrideWithValue(api as WorkspaceApiDataSource),
@@ -278,27 +279,28 @@ void main() {
   });
 
   // D-04 of plan 03 and S-108 of plan 10, moved here with the actions.
-  testWidgets('the rules, the address and the diagnostics are one tap away; so is the picker', (
-    WidgetTester tester,
-  ) async {
-    await pumpHome(tester);
+  testWidgets(
+    'the rules, the address and the logs and diagnostics are one tap away; so is the picker',
+    (WidgetTester tester) async {
+      await pumpHome(tester);
 
-    for (final (String tooltip, String said) in <(String, String)>[
-      (l10n.rulesOpen, 'the rules'),
-      (l10n.connectionTitle, 'the address'),
-      (l10n.diagnosticsTitle, 'diagnostics'),
-    ]) {
-      await tester.tap(find.byTooltip(tooltip));
-      await tester.pumpAndSettle();
-      expect(find.textContaining(said), findsOneWidget);
-      GoRouter.of(tester.element(find.textContaining(said))).pop();
-      await tester.pumpAndSettle();
-    }
+      for (final (String tooltip, String said) in <(String, String)>[
+        (l10n.rulesOpen, 'the rules'),
+        (l10n.connectionTitle, 'the address'),
+        (l10n.diagnosticsNavLabel, 'the health'),
+      ]) {
+        await tester.tap(find.byTooltip(tooltip));
+        await tester.pumpAndSettle();
+        expect(find.textContaining(said), findsOneWidget);
+        GoRouter.of(tester.element(find.textContaining(said))).pop();
+        await tester.pumpAndSettle();
+      }
 
-    await tester.tap(find.text(l10n.foldersOpenAnother));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('picker'), findsOneWidget);
-  });
+      await tester.tap(find.text(l10n.foldersOpenAnother));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('picker'), findsOneWidget);
+    },
+  );
 
   // S-150 · at 200 % on a small phone the home keeps its targets, labels and contrast.
   testWidgets('S-150 · the home meets the guidelines at 200 % on 360×640', (

@@ -78,6 +78,18 @@ abstract final class LogOp {
   /// The system's "save as" of a download, over the app's own channel: the name and the type
   /// asked, and what the person did with the dialog — never the file (plan 25, B-26).
   static const String filesSave = 'files.save';
+
+  /// Following the backend's log over the socket: the follow and unfollow sent, and what each frame
+  /// carried — ids, counts and states, never what a line says (plan 18, B-37, R-02).
+  static const String diagnosticsLogFollow = 'diag.logs.follow';
+
+  /// The health of the installation read or checked again, and its rhythm — the status and how many
+  /// items asked something, never their details (plan 18, B-43).
+  static const String diagnosticsHealth = 'diagnostics.health';
+
+  /// The system's share sheet: what was handed to it — a name and a type, never the content (plan
+  /// 18, B-40, B-45).
+  static const String diagnosticsShare = 'diagnostics.share';
 }
 
 /// How many trailing characters of a push token may be logged.

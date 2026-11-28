@@ -1,6 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remote_claude/features/diagnostics/data/datasources/diagnostics_api_data_source.dart';
+import 'package:remote_claude/features/diagnostics/diagnostics_providers.dart';
+import 'package:remote_claude/features/diagnostics/domain/ports/sharer.dart';
+import 'package:remote_claude/features/diagnostics/domain/repositories/health_repository.dart';
+import 'package:remote_claude/features/diagnostics/domain/repositories/logs_repository.dart';
+import 'package:remote_claude/features/diagnostics/domain/usecases/check_health.dart';
+import 'package:remote_claude/features/diagnostics/domain/usecases/follow_logs.dart';
+import 'package:remote_claude/features/diagnostics/domain/usecases/read_logs.dart';
 import 'package:remote_claude/features/session/domain/usecases/list_live_sessions.dart';
 import 'package:remote_claude/features/session/data/datasources/transcript_follow_ws_data_source.dart';
 import 'package:remote_claude/features/session/domain/repositories/transcript_follow_repository.dart';
@@ -169,6 +177,17 @@ void main() {
     expect(container.read(deviceIdentityProvider), same(container.read(deviceIdentityProvider)));
   });
 
+  test('the diagnostics feature assembles end to end — plan 18, F4', () {
+    expect(container.read(diagnosticsApiDataSourceProvider), isA<DiagnosticsApiDataSource>());
+    expect(container.read(logsRepositoryProvider), isA<LogsRepository>());
+    expect(container.read(healthRepositoryProvider), isA<HealthRepository>());
+    expect(container.read(logFollowRepositoryProvider), isA<LogFollowRepository>());
+    expect(container.read(sharerProvider), isA<Sharer>());
+    expect(container.read(readLogsProvider), isA<ReadLogs>());
+    expect(container.read(followLogsProvider), isA<FollowLogs>());
+    expect(container.read(checkHealthProvider), isA<CheckHealth>());
+  });
+
   test('the device feature assembles end to end', () {
     expect(container.read(deviceApiDataSourceProvider), isA<DeviceApiDataSource>());
     expect(container.read(deviceRepositoryProvider), isA<DeviceRepository>());
@@ -302,6 +321,8 @@ void main() {
       connectionRoute,
       workspacesRoute,
       diagnosticsRoute,
+      healthRoute,
+      logsRoute,
       agentRoute,
       rulesRoute,
       auditTrailRoute,
