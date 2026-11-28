@@ -6,12 +6,44 @@ import type { Page } from '@playwright/test';
  * axe on the stylesheet that ships, and a page that never scrolls sideways on a phone.
  */
 
+/** The part of a Web Animation this file reads — the e2e project compiles without the DOM types. */
+interface Moving {
+  readonly effect: { getComputedTiming(): { endTime?: number | string } } | null;
+  readonly finished: Promise<unknown>;
+}
+
+/** How long a page is given for what is moving to come to rest before axe reads it. */
+const SETTLE_TIMEOUT_MS = 5_000;
+
 /**
- * What axe finds on the page as it is now, one line per violation and node — empty when none.
+ * Waits for every transition and animation that has an end — a theme changing colour, a toast
+ * fading in, a sheet sliding — to reach it. Axe reads the colours of the instant it runs, and one
+ * caught mid-way judges a blend no person ever rests on: a button half-way from the light theme to
+ * the dark one failed at 2.6:1 (plan 17, cycle 10), a toast mid fade at 3.46:1 (cycle 9). What
+ * never ends — a spinner, a pulsing skeleton — is not waited for, and the wait is bounded.
+ */
+async function settled(page: Page): Promise<void> {
+  await page.locator('html').evaluate(async (html, timeoutMs) => {
+    const document = html.ownerDocument as unknown as { getAnimations(): Moving[] };
+    const ending = document
+      .getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+      .map((animation) => animation.finished.then(() => undefined).catch(() => undefined));
+    await Promise.race([
+      Promise.all(ending),
+      new Promise((resolve) => setTimeout(resolve, timeoutMs)),
+    ]);
+  }, SETTLE_TIMEOUT_MS);
+}
+
+/**
+ * What axe finds on the page once what moves has come to rest, one line per violation and node —
+ * empty when none.
  *
  * @param tags the rule sets of the scenario (`wcag2a`, `wcag2aa`…)
  */
 export async function violationsOn(page: Page, tags: readonly string[]): Promise<string[]> {
+  await settled(page);
   const results = await new AxeBuilder({ page }).withTags([...tags]).analyze();
 
   return results.violations.flatMap((violation) =>

@@ -17,6 +17,7 @@ import 'package:remote_claude/core/logging/log_context.dart';
 import 'package:remote_claude/core/logging/log_operations.dart';
 import 'package:remote_claude/core/network/trace.dart';
 import 'package:remote_claude/core/network/ws_client.dart';
+import 'package:remote_claude/features/device/device.dart';
 
 import '../../support/builders/config.dart';
 import '../../support/builders/frames.dart';
@@ -24,6 +25,8 @@ import '../../support/fakes/fake_credential_store.dart';
 import '../../support/fakes/fake_credentials.dart';
 import '../../support/fakes/fake_frame_socket.dart';
 import '../../support/fakes/recording_writer.dart';
+import '../../support/fakes/stub_device_controller.dart';
+import '../../support/fakes/stub_push_controller.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -224,5 +227,43 @@ void main() {
     await settle();
 
     expect(asked, 1);
+  });
+
+  // Plan 17, B-32: what the entry point asks on the way back — the device always, the permission
+  // only once the push side exists.
+  group('recheckOnForeground', () {
+    test('asks the device, and never builds the push side to ask it', () async {
+      final StubDeviceController device = StubDeviceController(
+        AsyncValue<RegisteredDevice?>.data(aRegisteredDevice(status: DeviceStatus.pending)),
+      );
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          deviceControllerProvider.overrideWith(() => device),
+          pushControllerAnswering(AsyncValue<PushReach>.data(aReach())),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await recheckOnForeground(container);
+
+      expect(device.foregroundRechecks, 1);
+      expect(container.exists(pushControllerProvider), isFalse);
+    });
+
+    test('with the push side built, re-reads the permission too', () async {
+      final StubPushController push = StubPushController(AsyncValue<PushReach>.data(aReach()));
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          deviceControllerAnswering(AsyncValue<RegisteredDevice?>.data(aRegisteredDevice())),
+          pushControllerProvider.overrideWith(() => push),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pushControllerProvider.future);
+
+      await recheckOnForeground(container);
+
+      expect(push.foregroundRechecks, 1);
+    });
   });
 }

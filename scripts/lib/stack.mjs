@@ -10,7 +10,7 @@
  * on disk before the backend can use it, not merely be named.
  */
 
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -289,7 +289,8 @@ export function ephemeralEnvironment(ports, options = {}) {
     RC_TERMINAL_STEP_UP_WINDOW_MS: '60000',
     // The ceiling (plan 17, D-12): approving a phone is a setup step of many specs, each signed in
     // once at its start, and a run on a loaded machine can take minutes between the two. The refusal
-    // itself is proven in integration (S-133…S-139); its e2e, with a window that expires, is B-24's.
+    // itself is proven in integration (S-133…S-139); its e2e, with a window that expires, runs on the
+    // limits stack, where this window is at its floor (`LIMITS_STACK`, B-24, S-141).
     RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '900000',
     // The ceiling (plan 12, D-06): the terminal spec opens a dozen shells in a minute, each living
     // out its grace after its page goes — the limit itself is proven in integration (S-38, S-76).
@@ -364,8 +365,9 @@ export function ephemeralEnvironment(ports, options = {}) {
 
     // A push provider that does not exist, deliberately. `.invalid` cannot resolve, so a run
     // that started notifying somebody would fail loudly rather than reach a real endpoint — and
-    // no scenario here is about push: the credential file is absent, which the backend treats as
-    // "not configured" without refusing to start (02 · D-20).
+    // the credential file is absent, which the backend treats as "not configured" without refusing
+    // to start (02 · D-20). The hermetic web run replaces the three with `pushProviderDouble` below
+    // (plan 17, B-26); the limits stack and the app's runs keep these.
     RC_PUSH_ENDPOINT: 'https://push.invalid/v1/messages:send',
     RC_PUSH_CREDENTIALS_FILE: path.join(
       os.tmpdir(),
@@ -454,7 +456,7 @@ export function ephemeralEnvironment(ports, options = {}) {
  * The scenarios of the limits are about the limits themselves, and the numbers the rest of the
  * suite needs are the opposite of theirs: a thirty-minute TTL no test waits out, a rate of five
  * thousand frames a second no client reaches, ten sessions nobody fills. So they get a backend of
- * their own, beside the main one, with these five settings tightened and everything else — the
+ * their own, beside the main one, with these six settings tightened and everything else — the
  * database, the realm, the allowlist — shared:
  *
  * - **two sessions**, floor and ceiling both, so the ceiling is two on any machine and a test fills
@@ -463,7 +465,10 @@ export function ephemeralEnvironment(ports, options = {}) {
  *   quarter of it), and long enough that one being filled is not reaped under the test's feet;
  * - **twenty frames a second**, the product's own number, so the rate a client is refused at is the
  *   one a real installation refuses at;
- * - **a minute to answer a permission**, so a turn can stay open across the expiry of a credential.
+ * - **a minute to answer a permission**, so a turn can stay open across the expiry of a credential;
+ * - **a minute of recent sign-in to approve a phone**, the floor (plan 17, D-12), so the approval
+ *   asked past it is refused within a scenario (S-141) — on the main stack it is the ceiling, since
+ *   many specs approve a phone minutes after they signed in.
  *
  * Never used by the other specs: a TTL of twenty seconds on the main stack would reap sessions from
  * under any spec that paused, and a rate of twenty would make the three that overflow the replay
@@ -475,6 +480,7 @@ export const LIMITS_STACK = {
   RC_SESSION_IDLE_TTL_MS: '20000',
   RC_WS_MAX_FRAMES_PER_SECOND: '20',
   RC_PERMISSION_TIMEOUT_MS: '60000',
+  RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '60000',
 };
 
 /**
@@ -1158,6 +1164,45 @@ export function realPushEnvironment(dotEnvText, options = {}) {
       RC_PUSH_SCOPE: String(parsed['RC_PUSH_SCOPE']),
       RC_PERMISSION_TIMEOUT_MS: REAL_PUSH_PERMISSION_TIMEOUT_MS,
     },
+  };
+}
+
+/** Where the scripted backend serves its push provider double (`backend/test/e2e/push-provider-double.ts`). */
+export const PUSH_DOUBLE_PATH = '/e2e/push-provider';
+
+/**
+ * The push settings of the hermetic **web** run (plan 17, B-26): the backend's own push code — the
+ * credential read, the assertion signed and exchanged, the body built and posted — against the
+ * double the scripted backend serves beside it, so a test notification is proven to reach a provider
+ * and what crossed is read back, without anything leaving this machine.
+ *
+ * The credential is a real one in shape — a fresh RSA key, mode `600` —, with its `token_uri` at the
+ * double. The app's runs keep `.invalid` (or the real provider, with `--push`): an emulator handing
+ * the backend a token would otherwise start "delivering" to a double nobody asked about.
+ *
+ * @param {number} backendPort the backend that serves the double — the main stack's
+ * @param {string} [dir] where the credential file goes
+ * @returns {{ RC_PUSH_ENDPOINT: string, RC_PUSH_CREDENTIALS_FILE: string, RC_PUSH_SCOPE: string }}
+ */
+export function pushProviderDouble(backendPort, dir = os.tmpdir()) {
+  const provider = `http://127.0.0.1:${String(backendPort)}${PUSH_DOUBLE_PATH}`;
+  const file = path.join(dir, `remote-claude-push-double-${String(backendPort)}.json`);
+  const { privateKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  const credential = {
+    client_email: 'e2e-push@remote-claude.test',
+    private_key: privateKey,
+    token_uri: `${provider}/token`,
+  };
+  fs.writeFileSync(file, JSON.stringify(credential), { mode: 0o600 });
+
+  return {
+    RC_PUSH_ENDPOINT: `${provider}/send`,
+    RC_PUSH_CREDENTIALS_FILE: file,
+    RC_PUSH_SCOPE: `${provider}/scope`,
   };
 }
 

@@ -76,7 +76,7 @@ Future<SignedInApp> signedInApp(
   return SignedInApp(
     container,
     await AppLocalizations.delegate.load(const Locale('en')),
-    BackendAsBrowser(config, container.read(credentialsProvider).accessToken!),
+    BackendAsBrowser(config, container.read(credentialsProvider).accessToken!, user: scenario.user),
   );
 }
 
@@ -114,6 +114,35 @@ Future<void> approvedFromTheBrowser(WidgetTester tester, SignedInApp app) async 
   await app.browser.approve(app.device.id);
   await app.container.read(deviceControllerProvider.notifier).recheck();
   await pumpUntil(tester, () => app.device.canDecide);
+}
+
+/// Waits for the app to say this phone was revoked, within [timeout].
+///
+/// The server closes the socket with 4401 at once, and the app asks where the phone stands. Either
+/// answer explains it: the status is revoked, or the backend refuses to talk to a revoked phone at
+/// all.
+Future<void> toldItWasRevoked(
+  WidgetTester tester,
+  SignedInApp app, {
+  Duration timeout = const Duration(seconds: 30),
+}) async {
+  final DateTime deadline = DateTime.now().add(timeout);
+  Duration left() => deadline.difference(DateTime.now());
+
+  await pumpUntil(
+    tester,
+    () =>
+        !app.container.read(deviceControllerProvider).hasValue ||
+        app.container.read(deviceControllerProvider).value?.status == DeviceStatus.revoked,
+    timeout: left(),
+  );
+  await pumpUntil(
+    tester,
+    () =>
+        find.text(app.l10n.deviceStatusRevokedTitle).evaluate().isNotEmpty ||
+        find.text(app.l10n.authErrorDeviceRevoked).evaluate().isNotEmpty,
+    timeout: left(),
+  );
 }
 
 /// Scrolls [target] into view and taps it.

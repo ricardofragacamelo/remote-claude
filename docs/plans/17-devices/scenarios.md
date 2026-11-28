@@ -229,14 +229,14 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-111 | aprovar pela tela com o segundo passo: o código bate com o do registro, e o aparelho passa a decidir | eq | e2e | — | B-24 | ⬜ |
-| S-112 | revogar em lote pela tela fecha os dois sockets com `4401`, e nenhum responde mais pedido *(regressão 02)* | est | e2e | `DEVICE_REVOKED` | B-25 | ⬜ |
-| S-113 | aparelho pedindo a aprovação de outro continua recusado *(regressão 02 · D-02)* | err | e2e | `FORBIDDEN` | B-25 | ⬜ |
-| S-114 | o push de teste chega ao provedor de teste sem conteúdo e aparece no histórico e na trilha *(regressão 02 · B-12)* | eq | e2e | — | B-26 | ⬜ |
-| S-115 | a URL da tela com filtros sobrevive à recarga; no celular, cartões sem scroll horizontal; axe limpo | fron | e2e | — | B-28 | ⬜ |
-| S-116 | `test:e2e:mobile`: o app registra com os campos novos, mostra o código, recebe o teste; pendente continua sem decidir *(regressão 02)* | eq | e2e | — | B-27 | ⬜ |
-| S-117 | pendente de 8 dias não aparece e não é aprovável pela tela *(regressão 02 · D-11)* | fron | e2e | `NOT_FOUND` | B-28 | ⬜ |
-| S-118 | pedido respondido pelo aparelho aparece nas respostas daquele aparelho, com o link para a trilha | eq | e2e | — | B-26 | ⬜ |
+| S-111 | aprovar pela tela com o segundo passo: o código bate com o do registro, e o aparelho passa a decidir | eq | e2e | — | B-24 | ✅ |
+| S-112 | revogar em lote pela tela fecha os dois sockets com `4401`, e nenhum responde mais pedido *(regressão 02)* | est | e2e | `DEVICE_REVOKED` | B-25 | ✅ |
+| S-113 | aparelho pedindo a aprovação de outro continua recusado *(regressão 02 · D-02)* | err | e2e | `FORBIDDEN` | B-25 | ✅ |
+| S-114 | o push de teste chega ao provedor de teste sem conteúdo e aparece no histórico e na trilha *(regressão 02 · B-12)* | eq | e2e | — | B-26 | ✅ |
+| S-115 | a URL da tela com filtros sobrevive à recarga; no celular, cartões sem scroll horizontal; axe limpo | fron | e2e | — | B-28 | ✅ |
+| S-116 | `test:e2e:mobile`: o app registra com os campos novos, mostra o código, recebe o teste; pendente continua sem decidir *(regressão 02)* | eq | e2e | — | B-27 | ✅ |
+| S-117 | pendente de 8 dias não aparece e não é aprovável pela tela *(regressão 02 · D-11)* | fron | e2e | `NOT_FOUND` | B-28 | ✅ |
+| S-118 | pedido respondido pelo aparelho aparece nas respostas daquele aparelho, com o link para a trilha | eq | e2e | — | B-26 | ✅ |
 
 
 ## O celular fica sabendo que foi aprovado — B-29…B-32
@@ -256,7 +256,7 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 | S-129 | tocar na notificação abre o app sem deep link | eq | unit | — | B-30 | ✅ |
 | S-130 | pendente e de volta ao primeiro plano, o app confere o estado; aprovado, voltar não pergunta nada | est | unit | — | B-30 | ✅ |
 | S-131 | duas chegadas seguidas (push e volta ao primeiro plano juntos) dão o mesmo estado, sem piscar a faixa | conc | unit | — | B-30 | ✅ |
-| S-132 | e2e: pendente, o navegador aprova, e a faixa do app troca sem reiniciar | est | e2e | — | B-32 | ⬜ |
+| S-132 | e2e: pendente, o navegador aprova, e a faixa do app troca sem reiniciar | est | e2e | — | B-32 | ✅ |
 
 ## Aprovar exige reautenticação recente — B-33, B-19, B-24
 
@@ -272,7 +272,7 @@ Nasceram em 2026-11-27, com a [D-12](decisions.md#d-12--reautenticar-para-aprova
 | S-138 | com o login fora da janela, revogar, recusar, o lote, renomear e o push de teste continuam funcionando | eq | integração | — | B-33 | ✅ |
 | S-139 | mudar a janela dos aparelhos não muda a do terminal, e o terminal continua recusando com a sua `messageKey` *(regressão 12)* | eq | unit | `STEP_UP_REQUIRED` | B-33 | ✅ |
 | S-140 | confirmar com o login vencido: a tela explica e oferece "Entrar de novo"; na volta, o diálogo de aprovar está reaberto para o mesmo aparelho e **não** aprova sozinho | est | integração | `STEP_UP_REQUIRED` | B-19 | ✅ |
-| S-141 | e2e: com a janela no piso, aprovar depois dela pede o login, volta ao diálogo, e só o clique seguinte aprova | est | e2e | `STEP_UP_REQUIRED` | B-24 | ⬜ |
+| S-141 | e2e: com a janela no piso, aprovar depois dela pede o login, volta ao diálogo, e só o clique seguinte aprova | est | e2e | `STEP_UP_REQUIRED` | B-24 | ✅ |
 
 ---
 

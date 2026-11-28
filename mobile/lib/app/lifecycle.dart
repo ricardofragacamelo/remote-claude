@@ -18,6 +18,7 @@ import 'package:remote_claude/core/logging/app_logger.dart';
 import 'package:remote_claude/core/logging/log_operations.dart';
 import 'package:remote_claude/core/network/ws_client.dart';
 import 'package:remote_claude/core/network/ws_client_provider.dart';
+import 'package:remote_claude/features/device/device.dart';
 
 /// Applies one lifecycle transition to the socket.
 ///
@@ -84,6 +85,20 @@ class ForegroundRecheck {
 
   /// Stops listening.
   void dispose() => _listener.dispose();
+}
+
+/// What the app asks when it comes back to the foreground — the [ForegroundRecheck] of the entry
+/// point, kept here so the end-to-end suite wires the very same thing (plan 17, B-32).
+///
+/// The device only while it waits for approval (D-16); the notification permission only once the
+/// push side exists — reading it here would build it, and its first build is when the operating
+/// system's prompt is shown (plan 17, B-15: the permission changed in the settings).
+Future<void> recheckOnForeground(ProviderContainer container) async {
+  await container.read(deviceControllerProvider.notifier).recheckIfPending();
+
+  if (container.exists(pushControllerProvider)) {
+    await container.read(pushControllerProvider.notifier).recheckIfChanged();
+  }
 }
 
 /// Connects the socket of the address the app talks through — now, and again on the new address

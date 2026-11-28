@@ -32,7 +32,7 @@ Voltar para o [índice geral](../architecture/README.md).
 | 14 | [Auditoria explicada](14-audit-explained/README.md) | 🔲 não iniciado | `pnpm verify:full` sai com código 0 |
 | 15 | [Gestão de regras](15-rules-management/README.md) | ⛔ bloqueado | `pnpm verify:full` sai com código 0 |
 | 16 | [Uso e custo](16-usage-and-cost/README.md) | 🔲 não iniciado | `pnpm verify:full` sai com código 0 |
-| 17 | [Dispositivos](17-devices/README.md) | 🔄 em andamento | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 17 | [Dispositivos](17-devices/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 18 | [Logs e diagnóstico](18-logs-and-diagnostics/README.md) | 🔲 não iniciado | `pnpm verify:full` sai com código 0 |
 | 19 | [Distribuição](19-distribution/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm dist:verify` saem com código 0 |
 | 20 | [Dev public](20-dev-public/README.md) | 🔄 em andamento | `pnpm verify:full` sai com código 0 |

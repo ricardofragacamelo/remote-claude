@@ -28,6 +28,9 @@ class StubPushController extends PushController {
   /// How many times the permission was re-read.
   int rechecks = 0;
 
+  /// How many times coming back to the foreground re-read it.
+  int foregroundRechecks = 0;
+
   @override
   Future<PushReach> build() async {
     final AsyncValue<PushReach> value = _value;
@@ -49,6 +52,9 @@ class StubPushController extends PushController {
 
   @override
   Future<void> recheck() async => rechecks += 1;
+
+  @override
+  Future<void> recheckIfChanged() async => foregroundRechecks += 1;
 }
 
 /// A reach in a given state.

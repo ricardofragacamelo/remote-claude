@@ -89,6 +89,10 @@ dev_dependencies:
   webview_flutter_platform_interface: ^2.14.0
   patrol: ^4.10.0
 
+  # The PKCE digest of the app suite's browser sign-in, which walks the web client's code flow
+  # because a direct grant carries no `auth_time` (plan 17, F4). Already in the lock, transitively.
+  crypto: ^3.0.7
+
 flutter:
   uses-material-design: true
 

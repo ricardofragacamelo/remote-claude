@@ -20,13 +20,11 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:remote_claude/core/config/app_config.dart';
 import 'package:remote_claude/core/navigation/deep_link_controller.dart';
 import 'package:remote_claude/core/navigation/routes.dart';
-import 'package:remote_claude/features/device/device.dart';
 import 'package:remote_claude/features/permission/permission.dart';
 
 import 'support/e2e_environment.dart';
@@ -193,20 +191,6 @@ void main() {
 
     await app.browser.revoke(app.device.id);
 
-    // The server closes the socket with 4401 at once, and the app asks where the phone stands.
-    // Either answer explains it: the status is revoked, or the backend refuses to talk to a
-    // revoked phone at all.
-    await pumpUntil(
-      tester,
-      () =>
-          !app.container.read(deviceControllerProvider).hasValue ||
-          app.container.read(deviceControllerProvider).value?.status == DeviceStatus.revoked,
-    );
-    await pumpUntil(
-      tester,
-      () =>
-          find.text(app.l10n.deviceStatusRevokedTitle).evaluate().isNotEmpty ||
-          find.text(app.l10n.authErrorDeviceRevoked).evaluate().isNotEmpty,
-    );
+    await toldItWasRevoked(tester, app);
   });
 }

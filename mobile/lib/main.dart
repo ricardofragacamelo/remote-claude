@@ -18,7 +18,6 @@ import 'package:remote_claude/core/config/connection_store.dart';
 import 'package:remote_claude/core/device/device_identity_provider.dart';
 import 'package:remote_claude/core/logging/app_logger.dart';
 import 'package:remote_claude/core/storage/credential_store.dart';
-import 'package:remote_claude/features/device/device.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,16 +48,7 @@ Future<void> main() async {
 
   keepConnected(container);
   SocketLifecycle(client: () => currentSocket(container), logger: logger);
-  ForegroundRecheck(
-    recheck: () async {
-      await container.read(deviceControllerProvider.notifier).recheckIfPending();
-      // Only once the push side exists: reading it here would build it, and its first build is
-      // when the permission prompt is shown (plan 17, B-15 — the permission changed in settings).
-      if (container.exists(pushControllerProvider)) {
-        await container.read(pushControllerProvider.notifier).recheckIfChanged();
-      }
-    },
-  );
+  ForegroundRecheck(recheck: () => recheckOnForeground(container));
 
   runApp(UncontrolledProviderScope(container: container, child: const RemoteClaudeApp()));
 }

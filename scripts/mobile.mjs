@@ -22,6 +22,7 @@ import {
   EMULATOR_API_LEVEL,
   INTEGRATION_DIR,
   apiLevelProblem,
+  scenarioDefine,
   suiteFailures,
   suiteProblem,
   suiteTargets,
@@ -300,10 +301,9 @@ function sharedScenario() {
     )
     .sort();
 
-  // Compacted: the JSON travels as one `--dart-define`, and a newline inside it would be a second
-  // argument on any platform that goes through a shell.
+  // One `--dart-define`, encoded so no runner on the way splits it — see `scenarioDefine`.
   return {
-    scenario: JSON.stringify(
+    scenario: scenarioDefine(
       Object.fromEntries(
         names.map((name) => [
           name,

@@ -139,3 +139,19 @@ export function suiteFailures(output) {
 
   return [...failed].map(([test, reason]) => ({ test, reason }));
 }
+
+/**
+ * The scenarios a device suite reads, as the value of the one `--dart-define` that carries them:
+ * their JSON, in base64.
+ *
+ * Not the JSON itself. `patrol` reads `--dart-define` through a parser that splits a value at every
+ * comma and takes any piece holding an `=` for a define of its own — measured on 2026-11-28, when a
+ * scenario's shell command (`() => …`) stopped the real-push run before it built anything
+ * (plan 17, F4). Base64 has no comma, and its only `=` is padding after the name's own.
+ *
+ * @param {Readonly<Record<string, unknown>>} scenarios by file name
+ * @returns {string}
+ */
+export function scenarioDefine(scenarios) {
+  return Buffer.from(JSON.stringify(scenarios), 'utf8').toString('base64');
+}

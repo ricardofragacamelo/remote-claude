@@ -29,6 +29,9 @@ class StubDeviceController extends DeviceController {
 
   final AsyncValue<RegisteredDevice?> _value;
 
+  /// How many times coming back to the foreground asked where the phone stands.
+  int foregroundRechecks = 0;
+
   @override
   Future<RegisteredDevice?> build() async {
     final AsyncValue<RegisteredDevice?> value = _value;
@@ -44,4 +47,7 @@ class StubDeviceController extends DeviceController {
 
     return value.value;
   }
+
+  @override
+  Future<void> recheckIfPending() async => foregroundRechecks += 1;
 }

@@ -1,0 +1,20 @@
+{
+  "id": "17·S-111…S-115, S-117, S-118, S-141",
+  "title": "the devices screen through the user's door: approving by the code, revoking in batch, the test notification, the phone, the keyboard and the pending one that expired",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "fixture": "tool-turn",
+    "closeCode": 4401,
+    "revokedReason": "device revoked",
+    "forbiddenCode": "FORBIDDEN",
+    "notFoundCode": "NOT_FOUND",
+    "stepUpWindowMs": 60000,
+    "testPushAppVersion": "0.0.2",
+    "expiredDaysAgo": 8,
+    "phoneViewport": { "width": 390, "height": 844 },
+    "pushDataKeys": ["deviceId", "kind"],
+    "neverInAPush": ["sessionId", "requestId", "expiresAt", "command", "file", "path"],
+    "themes": ["light", "dark"],
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+  }
+}

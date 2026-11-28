@@ -1,0 +1,9 @@
+{
+  "id": "17·S-132",
+  "title": "pending, approved from the browser, and the app's banner turns approved without restarting — by the push and, without it, by coming back to the foreground",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "pushKind": "deviceApproved",
+    "quietMs": 2000
+  }
+}

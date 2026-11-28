@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EMULATOR_API_LEVEL,
   apiLevelProblem,
+  scenarioDefine,
   suiteFailures,
   suiteProblem,
   suiteTargets,
@@ -142,5 +143,29 @@ describe('suiteFailures', () => {
 
   it('finds nothing in a green run', () => {
     expect(suiteFailures('00:20 +3: All tests passed!')).toEqual([]);
+  });
+});
+
+// Plan 17, F4 — `patrol` splits a define at commas and reads a piece with `=` as a new define.
+describe('scenarioDefine', () => {
+  const scenarios = {
+    'mobile-chat-layout': {
+      title: 'a title, with commas',
+      expect: { command: 'node -e "setTimeout(() => console.log(\'waited\'), 40000)"' },
+    },
+    'mobile-push': { id: '17·S-116', title: 'ünïcode, too' },
+  };
+
+  it('carries the scenarios whole, by file name', () => {
+    const decoded = JSON.parse(Buffer.from(scenarioDefine(scenarios), 'base64').toString('utf8'));
+
+    expect(decoded).toEqual(scenarios);
+  });
+
+  it('holds no comma, no whitespace, and no `=` but the trailing padding', () => {
+    const value = scenarioDefine(scenarios);
+
+    expect(value).not.toMatch(/[,\s]/);
+    expect(value.replace(/=+$/, '')).not.toContain('=');
   });
 });

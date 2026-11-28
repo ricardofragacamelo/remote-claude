@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import type { Browser, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { Browser, Locator, Page } from '@playwright/test';
 
 import { environment } from './environment';
 import type { ScenarioUser } from '../scenarios';
@@ -49,6 +50,17 @@ export async function submitCredentials(page: Page, user: ScenarioUser): Promise
   await page.locator('#username').fill(user.username);
   await page.locator('#password').fill(user.password);
   await page.locator('#kc-login').click();
+}
+
+/**
+ * Answers a step-up question (plan 12, D-02; plan 17, D-12): "Sign in again" in `dialog`, and the
+ * password at the provider — which asks for it even with its session alive, since the request
+ * carries `max_age`. The caller waits for the address it expects to come back to.
+ */
+export async function signInAgain(page: Page, dialog: Locator, user: ScenarioUser): Promise<void> {
+  await dialog.getByRole('button', { name: 'Sign in again' }).click();
+  await expect(page.locator('#password')).toBeVisible({ timeout: 15_000 });
+  await submitCredentials(page, user);
 }
 
 /**

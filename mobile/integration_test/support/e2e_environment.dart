@@ -33,6 +33,7 @@ import 'package:remote_claude/features/device/device.dart';
 import 'package:remote_claude/features/permission/domain/repositories/approval_lock.dart';
 import 'package:remote_claude/features/permission/permission_providers.dart';
 
+import 'browser_sign_in.dart';
 import 'direct_grant_data_source.dart';
 
 /// What this run was built with: the addresses of the running stack among it.
@@ -72,7 +73,9 @@ class E2eScenario {
       );
     }
 
-    final Object? scenario = (jsonDecode(raw) as Map<String, Object?>)[name];
+    // Base64 of the JSON, so no runner on the way splits it (`scripts/lib/android.mjs`).
+    final Object? scenario =
+        (jsonDecode(utf8.decode(base64.decode(raw))) as Map<String, Object?>)[name];
 
     if (scenario is! Map<String, Object?>) {
       throw StateError(
@@ -206,7 +209,9 @@ Future<void> signedInOnThisDevice(WidgetTester tester, ProviderContainer contain
 /// The browser's side of the backend, for what only a browser may do.
 ///
 /// Approving a phone is refused **to a phone** (S-06): it goes out without the installation header,
-/// exactly as the web front sends it. Nothing here is the app's own code.
+/// exactly as the web front sends it. And it asks for a recent login (plan 17, D-12), which only a
+/// browser's sign-in carries: approvals go out with a token of [signedInAsTheBrowser], minted once
+/// per browser, at its first approval. Nothing here is the app's own code.
 class BackendAsBrowser {
   /// The installation [_asFilesDevice] registers — one for every run, approved once.
   static const String filesInstallId = 'e2e-browser-files';
@@ -214,21 +219,78 @@ class BackendAsBrowser {
   /// The header an installation is named by.
   static const String installIdHeader = 'x-install-id';
 
-  BackendAsBrowser(BuildConfig build, String accessToken)
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: talkingThrough(build).apiBaseUrl,
-          headers: <String, Object?>{'authorization': 'Bearer $accessToken'},
-        ),
-      );
+  /// [accessToken] is the app's own sign-in, for everything but approving; [user] signs the
+  /// browser in for that.
+  BackendAsBrowser(BuildConfig build, String accessToken, {required this._user})
+    : _build = build,
+      _dio = _authorized(build, accessToken);
 
+  final BuildConfig _build;
+  final Map<String, String> _user;
   final Dio _dio;
 
+  static Dio _authorized(BuildConfig build, String accessToken) => Dio(
+    BaseOptions(
+      baseUrl: talkingThrough(build).apiBaseUrl,
+      headers: <String, Object?>{'authorization': 'Bearer $accessToken'},
+    ),
+  );
+
+  /// The same backend, under a browser's recent sign-in — what approving asks for.
+  Future<Dio> _approving() => _browser ??= _signedInBrowser();
+
+  Future<Dio> _signedInBrowser() async => _authorized(
+    _build,
+    await signedInAsTheBrowser(talkingThrough(_build), _build.origins.internal!, _user),
+  );
+
+  Future<Dio>? _browser;
+
   /// Lets the device [deviceId] decide.
-  Future<void> approve(String deviceId) => _dio.post<Object?>('/devices/$deviceId/approval');
+  Future<void> approve(String deviceId) async =>
+      (await _approving()).post<Object?>('/devices/$deviceId/approval');
 
   /// Takes the device [deviceId] out.
   Future<void> revoke(String deviceId) => _dio.delete<Object?>('/devices/$deviceId/approval');
+
+  /// The device [deviceId] as a row of the devices screen — the list it reads, `GET /devices`.
+  Future<Map<String, Object?>> listedDevice(String deviceId) async {
+    final Response<Map<String, Object?>> response = await _dio.get<Map<String, Object?>>(
+      '/devices',
+    );
+
+    return (response.data!['devices']! as List<Object?>).cast<Map<String, Object?>>().singleWhere(
+      (Map<String, Object?> row) => row['id'] == deviceId,
+    );
+  }
+
+  /// Revokes [deviceIds] the way the devices screen does, one or many alike (plan 17, B-20), and
+  /// answers the outcome of each, by device.
+  Future<Map<String, String>> revokeFromTheScreen(List<String> deviceIds) async {
+    final Response<Map<String, Object?>> response = await _dio.post<Map<String, Object?>>(
+      '/devices/revocations',
+      data: <String, Object?>{'deviceIds': deviceIds},
+    );
+
+    final List<Map<String, Object?>> results = (response.data!['results']! as List<Object?>)
+        .cast<Map<String, Object?>>();
+
+    return <String, String>{
+      for (final Map<String, Object?> result in results)
+        result['deviceId']! as String: result['outcome']! as String,
+    };
+  }
+
+  /// Sends the devices screen's test notification to [deviceId], and answers what the server said
+  /// — a refusal is an answer here, not an exception.
+  Future<(int, Map<String, Object?>?)> testPush(String deviceId) async {
+    final Response<Map<String, Object?>> response = await _dio.post<Map<String, Object?>>(
+      '/devices/$deviceId/test-push',
+      options: Options(validateStatus: (_) => true),
+    );
+
+    return (response.statusCode!, response.data);
+  }
 
   /// The first folder of the allowlist — where the browser opens its session.
   Future<String> firstWorkspace() async {
@@ -348,7 +410,7 @@ class BackendAsBrowser {
         'appVersion': 'e2e',
       },
     );
-    await _dio.post<Object?>(
+    await (await _approving()).post<Object?>(
       '/devices/${device.data!['id']}/approval',
       options: Options(validateStatus: (int? status) => status != null && status < 500),
     );

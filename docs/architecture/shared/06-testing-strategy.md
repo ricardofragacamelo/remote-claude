@@ -164,7 +164,9 @@ produto** produziu na execução, nunca sobre um transcript ou um arquivo planta
 **Os limites têm uma stack própria, ao lado da principal.** Cada execução de `pnpm test:e2e` sobe,
 sobre o mesmo Postgres e o mesmo Keycloak, um **segundo backend e um segundo web** com os limites
 apertados — teto de **2** sessões, **20 s** de ociosidade, **20** frames por segundo (o número do
-produto) e um minuto para responder permissão (`LIMITS_STACK` em `scripts/lib/stack.mjs`). Os
+produto), um minuto para responder permissão e a janela de login recente para aprovar um celular no
+**piso**, um minuto (`LIMITS_STACK` em `scripts/lib/stack.mjs`; na principal ela fica no teto, porque
+muitas specs aprovam um celular minutos depois de entrar — [plano 17, B-24](../../plans/17-devices/F4-e2e.md)). Os
 números de que o resto da suíte precisa são o oposto desses: um TTL de segundos na stack principal
 encerraria sessões de qualquer spec que parasse para esperar, e um ritmo de vinte faria os cenários
 que estouram o ring buffer levarem um minuto cada. A suíte lê os endereços dela em `e2e/.env`
@@ -172,6 +174,14 @@ que estouram o ring buffer levarem um minuto cada. A suíte lê os endereços de
 ([plano 05, F4](../../plans/05-hardening-operations/F4-e2e.md)). Dois cenários dela mudam o que o
 **provedor de teste** faz — encurtar o token de um client, encerrar as sessões de um usuário —, pela
 administração do Keycloak local, e desfazem o que mudaram; o produto nunca fala com ela.
+
+**O push tem um provedor de teste na execução web.** O backend roteirizado serve, ao lado dele, um
+dublê do provedor de push (`backend/test/e2e/push-provider-double.ts`), e a execução hermética do web
+aponta para ele as três configurações de push, com uma credencial gerada na hora
+(`pushProviderDouble` em `scripts/lib/stack.mjs`). Nada do produto é trocado: a credencial é lida, a
+asserção assinada e trocada, o corpo montado e enviado pelo código do próprio backend — só o servidor
+do outro lado é o dublê, e a suíte lê de volta o que atravessou ([plano 17, B-26](../../plans/17-devices/F4-e2e.md)).
+A stack de limites e as execuções do app ficam com o provedor `.invalid` (ou o real, com `--push`).
 
 Existe **uma** suíte separada, `e2e/smoke-live/`, que roda contra o Claude real. Não roda em PR
 e **não roda em nightly**: roda **sob demanda**, porque não há credencial do Claude no CI nem

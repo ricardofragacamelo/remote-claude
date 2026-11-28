@@ -114,6 +114,10 @@ afirmam (R-01 do [plano 10](../../plans/10-mobile-chat-layout/README.md#riscos-e
 
 - **o navegador é o segundo cliente** — `BackendAsBrowser` (HTTP) e `BrowserSocket` (WebSocket, sem
   instalação) abrem sessões, pastas e respondem pedidos como o web faria;
+- **aprovar um aparelho é com login recente de navegador** — o *direct grant* da suíte não leva
+  `auth_time`, então o `BackendAsBrowser` aprova com um token do cliente web, obtido pelo fluxo de código
+  com PKCE e trocado pelo backend em `/auth/session`, como o web faz (`support/browser_sign_in.dart`,
+  [17 · F4](../../plans/17-devices/progress.md#decisões-tomadas-durante-a-execução));
 - **sessão aberta é encerrada no fim** (`endsAfterTheTest`): a stack tem teto de sessões, e um slot
   esquecido é a recusa do teste seguinte;
 - **pasta própria, criada pelo backend** (`makeFolder`, o `POST /files` do explorador; arquivos pelo

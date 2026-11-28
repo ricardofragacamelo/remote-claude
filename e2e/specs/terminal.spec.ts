@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { callApi } from '../fixtures/api';
-import { openSignedIn, submitCredentials } from '../fixtures/auth';
+import { openSignedIn, signInAgain } from '../fixtures/auth';
 import { workbenchSuite } from '../fixtures/folder-tree';
 import { scrollsSideways, violationsOn } from '../fixtures/page-checks';
 import { workbenchAddress } from '../fixtures/workbench';
@@ -325,10 +325,7 @@ test.describe('the refusals, through the user’s door — plan 12, B-25', () =>
     const dialog = page.getByRole('dialog', { name: expected.stepUpTitle });
     await expect(dialog).toBeVisible();
 
-    await dialog.getByRole('button', { name: 'Sign in again' }).click();
-    // `max_age` makes the provider ask for the password again, even with its session alive.
-    await expect(page.locator('#password')).toBeVisible({ timeout: 15_000 });
-    await submitCredentials(page, terminal.user);
+    await signInAgain(page, dialog, terminal.user);
     await page.waitForURL(`**${workbenchAddress(folder)}*`);
     await showTerminal(page);
 

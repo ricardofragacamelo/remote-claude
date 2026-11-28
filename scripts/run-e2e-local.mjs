@@ -92,6 +92,7 @@ import {
   projectOwner,
   ephemeralEnvironment,
   limitsEnvironment,
+  pushProviderDouble,
   realPushEnvironment,
   serviceUrls,
   writeE2eAllowlist,
@@ -122,6 +123,10 @@ const backendLogPath = BACKEND_LOG_FILE;
 /** The allowlist this run wrote, once it did — removed by the teardown like everything else. */
 /** @type {string | null} */
 let allowlistPath = null;
+
+/** The push double's credential this run wrote, once it did — the hermetic web run's only. */
+/** @type {string | null} */
+let pushDoubleCredential = null;
 
 /**
  * Whether this run really notifies — the app's suite, with the push settings of the `.env` in place
@@ -246,6 +251,9 @@ const teardown = cleanupOnce(async () => {
   if (allowlistPath !== null) {
     fs.rmSync(allowlistPath, { force: true });
   }
+  if (pushDoubleCredential !== null) {
+    fs.rmSync(pushDoubleCredential, { force: true });
+  }
 
   ok(
     'nothing left',
@@ -318,6 +326,23 @@ function realPushOrExit() {
   // that reaches the tray is the one its retry sent — plan 05, S-53. The scenario the suite already
   // runs proves both: the retry happened, and the phone still got its question.
   return { ...result.env, RC_E2E_PUSH_FAIL_FIRST: '1' };
+}
+
+/**
+ * The push provider double of the hermetic web run (plan 17, B-26) — or nothing, for the app's runs
+ * and the live one. The live backend has no double to serve, and the app's runs keep what they had.
+ *
+ * @param {number} backendPort
+ * @returns {Record<string, string>}
+ */
+function pushDoubleOf(backendPort) {
+  if (mobile || live) {
+    return {};
+  }
+
+  const settings = pushProviderDouble(backendPort);
+  pushDoubleCredential = settings.RC_PUSH_CREDENTIALS_FILE;
+  return settings;
 }
 
 /**
@@ -677,6 +702,7 @@ async function main() {
   const env = {
     ...(mobile ? withSdkOnPath(process.env, sdkRoot) : process.env),
     ...ephemeralEnvironment(ports, claudeConfig),
+    ...pushDoubleOf(ports.backend),
     ...realPushOrExit(),
     COMPOSE_PROJECT_NAME: project,
   };

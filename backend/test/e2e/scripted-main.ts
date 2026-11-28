@@ -19,6 +19,7 @@ import { ScriptedTranscripts } from '../fakes/agent-sdk/scripted-transcripts';
 import { withTestEngine } from '../fakes/engine/compose';
 import { FailFirstPushSender } from '../fakes/fail-first-push';
 import { conversationsElsewhere, ELSEWHERE_PATH } from './conversations-elsewhere';
+import { PUSH_PROVIDER_PATH, pushProviderDouble } from './push-provider-double';
 
 /**
  * The product, with a scripted Agent SDK behind it.
@@ -84,6 +85,9 @@ async function bootstrap(): Promise<void> {
   const app = moduleRef.createNestApplication({ bufferLogs: true });
   const port = configureApp(app);
   app.use(ELSEWHERE_PATH, conversationsElsewhere(transcripts));
+  // The push provider of the hermetic web run (plan 17, B-26) — reached only when the stack points
+  // the push settings at it; every other run keeps its own (`.invalid`, or the real one).
+  app.use(PUSH_PROVIDER_PATH, pushProviderDouble());
 
   await listen(app, port, ALL_INTERFACES);
 }

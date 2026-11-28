@@ -13,6 +13,8 @@ import {
   dartDefines,
   defineArgs,
   realPushEnvironment,
+  PUSH_DOUBLE_PATH,
+  pushProviderDouble,
   PORT_VARIABLES,
   PROJECT_NAME,
   REALM_PATH,
@@ -713,7 +715,7 @@ describe('the limits stack of an e2e run — plan 05, S-82', () => {
   const ports = { postgres: 51_001, keycloak: 51_002, backend: 51_003, web: 51_004 };
   const limits = { backend: 51_005, web: 51_006 };
 
-  it('tightens exactly the five limits, to the numbers the scenarios are written against', () => {
+  it('tightens exactly the six limits, to the numbers the scenarios are written against', () => {
     const env = limitsEnvironment(ports, limits);
 
     expect(LIMITS_STACK).toEqual({
@@ -722,8 +724,14 @@ describe('the limits stack of an e2e run — plan 05, S-82', () => {
       RC_SESSION_IDLE_TTL_MS: '20000',
       RC_WS_MAX_FRAMES_PER_SECOND: '20',
       RC_PERMISSION_TIMEOUT_MS: '60000',
+      RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '60000',
     });
     expect(env).toMatchObject(LIMITS_STACK);
+  });
+
+  it('keeps the approval window at its ceiling on the main stack, and at its floor here — 17·S-141', () => {
+    expect(ephemeralEnvironment(ports).RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS).toBe('900000');
+    expect(limitsEnvironment(ports, limits).RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS).toBe('60000');
   });
 
   it('shares the database and the provider with the main stack, and inherits everything else', () => {
@@ -926,5 +934,51 @@ describe('realPushEnvironment', () => {
     expect(result).toEqual({
       problem: 'the push credential file does not exist: /repo/.secrets/push-credentials.json',
     });
+  });
+});
+
+describe('pushProviderDouble — plan 17, B-26', () => {
+  /** @type {string[]} */
+  const dirs = [];
+
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  function scratch() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'push-double-spec-'));
+    dirs.push(dir);
+    return dir;
+  }
+
+  it('points the push settings at the double the scripted backend serves', () => {
+    const env = pushProviderDouble(51_003, scratch());
+    const provider = `http://127.0.0.1:51003${PUSH_DOUBLE_PATH}`;
+
+    expect(env.RC_PUSH_ENDPOINT).toBe(`${provider}/send`);
+    expect(env.RC_PUSH_SCOPE).toBe(`${provider}/scope`);
+    expect(new URL(env.RC_PUSH_ENDPOINT).hostname.endsWith('.invalid')).toBe(false);
+  });
+
+  it('writes a credential the backend can read and sign with, owner-only, with its token endpoint at the double', () => {
+    const dir = scratch();
+    const env = pushProviderDouble(51_003, dir);
+    const credential = JSON.parse(fs.readFileSync(env.RC_PUSH_CREDENTIALS_FILE, 'utf8'));
+
+    expect(path.dirname(env.RC_PUSH_CREDENTIALS_FILE)).toBe(dir);
+    expect(fs.statSync(env.RC_PUSH_CREDENTIALS_FILE).mode & 0o777).toBe(0o600);
+    expect(credential.token_uri).toBe(`http://127.0.0.1:51003${PUSH_DOUBLE_PATH}/token`);
+    expect(credential.client_email).not.toBe('');
+    expect(credential.private_key).toMatch(/^-----BEGIN PRIVATE KEY-----/);
+  });
+
+  it('keys the credential on the backend port, so two runs never share one', () => {
+    const dir = scratch();
+
+    expect(pushProviderDouble(51_003, dir).RC_PUSH_CREDENTIALS_FILE).not.toBe(
+      pushProviderDouble(51_005, dir).RC_PUSH_CREDENTIALS_FILE,
+    );
   });
 });

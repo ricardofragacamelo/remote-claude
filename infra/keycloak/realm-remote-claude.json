@@ -1,7 +1,7 @@
 {
   "realm": "remote-claude",
   "attributes": {
-    "rc.note": "Local and test OIDC provider. The audience and auth_time mappers ride on each client instead of a shared client scope: declaring realm-level clientScopes REPLACES Keycloak built-ins (profile, email, roles), and the backend needs those claims. `auth_time` is NOT on the access token by default (measured against this realm, 2026-11-20) — Keycloak's built-in `basic` scope only puts it on the ID token — so the terminal's step-up (plan 12, D-02) needs its own mapper, reading the `AUTH_TIME` session note every grant type sets, direct grant included. Auth0 never takes part in an automated test (ADR-010)."
+    "rc.note": "Local and test OIDC provider. The audience and auth_time mappers ride on each client instead of a shared client scope: declaring realm-level clientScopes REPLACES Keycloak built-ins (profile, email, roles), and the backend needs those claims. `auth_time` is NOT on the access token by default (measured against this realm, 2026-11-20) — Keycloak's built-in `basic` scope only puts it on the ID token — so the terminal's step-up (plan 12, D-02) needs its own mapper, reading the `AUTH_TIME` session note the code flow sets. The password grant of `remote-claude-e2e` does NOT set that note, so its tokens carry no `auth_time` (measured 2026-11-28, plan 17 F4) and are refused wherever a recent login is required; the app suite signs its browser side in through the code flow for that (`mobile/integration_test/support/browser_sign_in.dart`). Auth0 never takes part in an automated test (ADR-010)."
   },
   "displayName": "remote-claude (local)",
   "enabled": true,

@@ -1,7 +1,9 @@
 /// Plan 02, D-26 — a notification that really arrives, on a phone that really is in someone's
 /// pocket: S-67 and S-54. And plan 05, S-53: the backend of this run fails the first announcement
 /// it hands the provider (`RC_E2E_PUSH_FAIL_FIRST`), so the notification that reaches the tray is
-/// the one its retry sent.
+/// the one its retry sent. And plan 17: the approval reaches the open app by its own push, with
+/// nobody asking the backend by hand (S-132), and the devices screen's test notification reaches
+/// the tray and its tap opens the app, on no card (S-116).
 ///
 /// The one suite that is not hermetic, and deliberately so: the stack takes its push settings from
 /// the `.env` (`pnpm test:e2e:mobile:push`), the provider delivers to the emulator's Play Services,
@@ -10,7 +12,9 @@
 ///
 /// ```
 /// sign in → the device exists → the OS asks for notifications (S-67) → granted, token registered
-///   → approved from the browser → a session opened in the app → home: the socket goes
+///   → approved from the browser → its push turns the open app approved (17·S-132)
+///   → home → the test notification reaches the tray → tapped → the app opens (17·S-116)
+///   → a session opened in the app → home: the socket goes
 ///   → a browser that watches nothing prompts the turn that asks for permission
 ///   → nobody is watching, so the backend notifies → the notification reaches the tray
 ///   → tapped → the app opens on the request, revalidates it with the server → approved (S-54)
@@ -42,8 +46,12 @@ import '../integration_test/support/session_robot.dart';
 /// The "allow" button of the operating system's notification permission dialog, in `en`.
 final Selector allowButton = Selector(text: 'Allow');
 
-/// The title the backend gives a permission notification, in the device's `en`.
-const String notificationTitle = 'Claude is waiting for you';
+/// The title the backend gives a permission notification, in the device's `en` — after the agent's
+/// name, which is the engine's and not this suite's to know (`{{agent}} is waiting for you`).
+const String notificationTitle = 'is waiting for you';
+
+/// The title the backend gives the devices screen's test notification, in the device's `en`.
+const String testNotificationTitle = 'Test notification';
 
 void main() {
   final BuildConfig config = e2eConfig();
@@ -68,8 +76,20 @@ void main() {
     // S-67 — once the device exists, and not before, the operating system asks. Found by its
     // button's words rather than by resource id: this image ships the vendor's permission
     // controller, whose ids are not the ones `patrol` looks for, and the dialog is the same dialog.
-    await $.platform.mobile.waitUntilVisible(allowButton, timeout: const Duration(seconds: 60));
-    await $.platform.mobile.tap(allowButton);
+    // A tap that lands while the dialog is still sliding in reaches no button, and the dialog stays
+    // with the question unanswered (measured 2026-11-28, one run in three): tapped again, while the
+    // app still waits for the answer.
+    for (int attempt = 1; ; attempt += 1) {
+      await $.platform.mobile.waitUntilVisible(allowButton, timeout: const Duration(seconds: 60));
+      await $.platform.mobile.tap(allowButton);
+      final DateTime settled = DateTime.now().add(const Duration(seconds: 10));
+      while (!container.read(pushControllerProvider).hasValue && DateTime.now().isBefore(settled)) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      if (container.read(pushControllerProvider).hasValue || attempt == 3) {
+        break;
+      }
+    }
     await pumpUntil(
       tester,
       () =>
@@ -80,14 +100,40 @@ void main() {
     final BackendAsBrowser browser = BackendAsBrowser(
       config,
       container.read(credentialsProvider).accessToken!,
+      user: scenario.user,
     );
     final String deviceId = container.read(deviceControllerProvider).value!.id;
+
+    // 17·S-132 — approved in the browser while the app is open, and nobody asks the backend by
+    // hand: the `deviceApproved` push the approval sent is what turns the banner.
     await browser.approve(deviceId);
-    await container.read(deviceControllerProvider.notifier).recheck();
     await pumpUntil(tester, () {
       final RegisteredDevice? device = container.read(deviceControllerProvider).value;
       return device != null && device.canDecide && device.pushEnabled;
-    });
+    }, timeout: const Duration(seconds: 60));
+
+    // 17·S-116 — the devices screen's test notification reaches the phone in the pocket, and its
+    // tap opens the app — on no card: a test asks nothing.
+    await $.platform.mobile.pressHome();
+    await waitUntil(
+      () async => container.read(wsClientProvider).status != ConnectionStatus.ready,
+      what: 'the socket closing in the background',
+    );
+    final (int status, Map<String, Object?>? answer) = await browser.testPush(deviceId);
+    expect(status, 200, reason: '$answer');
+    expect(answer?['outcome'], 'delivered');
+    await $.platform.mobile.openNotifications();
+    await $.platform.mobile.tapOnNotificationBySelector(
+      Selector(textContains: testNotificationTitle),
+      timeout: const Duration(seconds: 60),
+    );
+    await pumpUntil(
+      tester,
+      () => container.read(wsClientProvider).status == ConnectionStatus.ready,
+      timeout: const Duration(seconds: 60),
+    );
+    expect(WidgetsBinding.instance.lifecycleState, AppLifecycleState.resumed);
+    expect(find.byType(PermissionPage), findsNothing);
 
     // A session of this phone, opened through the list: a draft, whose first prompt opens it
     // (plan 10, D-05) — a turn that only answers, seen through before the phone goes away.

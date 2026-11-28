@@ -1,0 +1,11 @@
+{
+  "id": "17·S-116",
+  "title": "the app registers with its model, OS version and notification permission, its pending state shows the code the devices screen shows, and revoked from that screen it drops at once",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "osVersionPrefix": "Android ",
+    "codePattern": "^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{3}-[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{3}$",
+    "revokedOutcome": "revoked",
+    "dropsWithinMs": 10000
+  }
+}

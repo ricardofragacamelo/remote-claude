@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 
 import { callApi } from './api';
+import { environment } from './environment';
 import { E2eSocket } from './ws';
 import type { AuthenticatedUser } from './auth';
 
@@ -19,22 +20,46 @@ import type { AuthenticatedUser } from './auth';
 export interface Phone {
   readonly installId: string;
   readonly deviceId: string;
+
+  /** The code the register answered the app with — the one its pending screen shows (plan 17). */
+  readonly verificationCode: string;
+}
+
+/**
+ * What else the app may say of itself on `POST /devices` (plan 17, B-03) — a name to tell it apart,
+ * the hardware, the push token, the permission the system gives it. Absent, it is the bare phone of
+ * plan 02.
+ */
+export interface PhoneDetails {
+  readonly name?: string;
+  readonly appVersion?: string;
+  readonly model?: string;
+  readonly osVersion?: string;
+  readonly pushToken?: string;
+  readonly notificationPermission?: 'granted' | 'denied' | 'notAsked' | 'unavailable';
 }
 
 /** Registers a new installation. It is born **pending**: it may watch and may not decide. */
-export async function registerPhone(user: AuthenticatedUser): Promise<Phone> {
+export async function registerPhone(
+  user: AuthenticatedUser,
+  details: PhoneDetails = {},
+): Promise<Phone> {
   const installId = `e2e-${randomUUID()}`;
   const response = await callApi(user, '/devices', {
     method: 'POST',
     installId,
-    body: { installId, name: 'e2e phone', platform: 'android', appVersion: 'e2e' },
+    body: { installId, name: 'e2e phone', platform: 'android', appVersion: 'e2e', ...details },
   });
 
   expect(response.status).toBe(201);
-  const device = (await response.json()) as { id: string; status: string };
+  const device = (await response.json()) as {
+    id: string;
+    status: string;
+    verificationCode: string;
+  };
   expect(device.status).toBe('pending');
 
-  return { installId, deviceId: device.id };
+  return { installId, deviceId: device.id, verificationCode: device.verificationCode };
 }
 
 /** Approves a phone **from the browser** — no installation header, which is the whole rule. */
@@ -61,4 +86,21 @@ export async function connectedPhone(user: AuthenticatedUser, phone: Phone): Pro
   const socket = await E2eSocket.open();
   await socket.authenticate(user.accessToken, phone.installId);
   return socket;
+}
+
+/** What the backend asks of the push provider, as the provider received it (plan 17, B-26). */
+export interface ProviderMessage {
+  readonly authorised: boolean;
+  readonly body: { readonly message: Readonly<Record<string, unknown>> };
+}
+
+/**
+ * Every message the push provider double of this run received, oldest first — read from the double
+ * itself, the far side of the backend's own push code (`pushProviderDouble` in
+ * `scripts/lib/stack.mjs`). Only the hermetic web run has one.
+ */
+export async function providerMessages(): Promise<readonly ProviderMessage[]> {
+  const response = await fetch(`${environment.backendUrl}/e2e/push-provider/messages`);
+  expect(response.status).toBe(200);
+  return ((await response.json()) as { messages: ProviderMessage[] }).messages;
 }

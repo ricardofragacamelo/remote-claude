@@ -1,6 +1,6 @@
 {
-  "id": "02·S-54, 02·S-67",
-  "title": "the OS asks for notifications, the phone goes to the background, a real notification arrives, and its tap approves",
+  "id": "02·S-54, 02·S-67, 17·S-116, 17·S-132",
+  "title": "real pushes: approved while open, the test one opens the app, a permission one approves",
   "user": { "username": "dev", "password": "dev" },
   "expect": {
     "fixture": "tool-turn"

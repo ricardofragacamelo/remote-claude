@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 
 import { openSignedIn } from '../fixtures/auth';
 import { callApi } from '../fixtures/api';
@@ -47,21 +46,29 @@ const context = workspaceFor(a11y.user);
 revokingEveryRuleAfterEach(() => context().user);
 
 /**
- * Dismisses the notification toast, tolerating none at all.
+ * The rule expiry reminder (plan 15, B-25), marked as already shown today before any page loads.
  *
- * This stack's own validity ceiling (`RC_PERMISSION_RULE_MAX_LIFETIME_MS`, a single day) puts
- * every rule this spec ever grants within the seven-day reminder window (B-25) — the toast it
- * raises is incidental to what this spec itself is auditing, and axe caught it once mid fade-in,
- * a transient state neither this spec nor B-25's own coverage is about proving one way or another.
- * One attempt, bounded — never a loop: the close button is itself mid-animation the instant the
- * toast appears, and retrying against it is what actually got stuck waiting, not the toast itself.
+ * This stack's own validity ceiling (`RC_PERMISSION_RULE_MAX_LIFETIME_MS`, a single day) puts every
+ * rule this spec grants within the seven-day reminder window, and the reminder is raised after a
+ * read of its own on every fresh load — so it could land at any moment after the page looked quiet,
+ * and axe twice caught its toast mid fade (plan 17, cycle 9). Dismissing it raced that read; the
+ * reminder is not what this spec audits (B-25 has its own coverage), so it is kept from showing at
+ * all, the way the hook itself does once it has shown on a day.
  */
-async function dismissNotifications(page: Page): Promise<void> {
-  const dismiss = page.getByRole('button', { name: 'Dismiss' }).first();
-  if (await dismiss.isVisible().catch(() => false)) {
-    await dismiss.click({ timeout: 5_000 }).catch(() => undefined);
-  }
-}
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const now = new Date();
+    const day = [
+      String(now.getFullYear()),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0'),
+    ].join('-');
+    globalThis.localStorage.setItem(
+      'rc.visitor.rules.expiryReminder.lastShownOn',
+      JSON.stringify(day),
+    );
+  });
+});
 
 test(`${a11y.id} — ${a11y.title} (axe)`, async ({ page }) => {
   await openSignedIn(page, a11y.user, '/rules?tab=active&sort=grantedAt&order=desc');
@@ -88,7 +95,6 @@ test(`${a11y.id} — ${a11y.title} (axe)`, async ({ page }) => {
     // screen (B-22's own `<aside>`), so the proof of which rule opened is scoped to the panel.
     const detail = page.getByLabel('Details of the rule');
     await expect(detail.getByText(rule.pattern, { exact: true })).toBeVisible();
-    await dismissNotifications(page);
     expect(await violationsOn(page, expected.tags), 'the detail panel').toEqual([]);
   } finally {
     await revokeQuietly(context().user, rule.id);
