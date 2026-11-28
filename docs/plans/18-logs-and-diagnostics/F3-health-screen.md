@@ -51,6 +51,7 @@ Não é o `doctor` ([D-13](decisions.md#d-13--rodar-o-doctor-no-servidor)): é o
 | Identidade | discovery do provedor OIDC alcançável, idade do JWKS em cache — sem nomear o provedor | `HEALTH_IDENTITY_UNREACHABLE` |
 | Gateway | conexões WS abertas, sessões anexadas | — |
 | Buffer de logs | bytes usados, janela guardada, linhas perdidas, falhas do tee (S-24) | `HEALTH_LOG_BUFFER_EVICTING` |
+| Nível de log | o nível atual contra o `LOG_LEVEL`, desde quando e quem elevou ([D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução)) — `warn` acima de `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES` (padrão 60) | `HEALTH_LOG_LEVEL_ELEVATED` |
 | Disco | espaço livre no diretório do store de checkpoint ([ADR-013](../../architecture/shared/00-decisions.md#adr-013--o-desfazer-não-usa-rewindfiles-o-store-de-checkpoint-é-nosso)) | `HEALTH_DISK_LOW` |
 | Trilha | última purga de retenção e se ela falhou | — (`warn` quando falhou) |
 
@@ -78,15 +79,18 @@ de extensão que o [plano 28](../28-agent-neutral-core/README.md) pede — e a
   ([ADR-011](../../architecture/shared/00-decisions.md#adr-011--settingsources-project-obrigatório-e-auditoria-ancorada-no-hook-pretooluse)),
   sem tool permitida; só operador (S-102), uma por vez (S-103), com ritmo, registrada em
   `engine.diagnosticsProbed`, com o motor no payload, resultado e duração (S-104);
-- quando o [plano 13](../13-claude-settings/README.md) existir, o check de login usa o dele pelo
-  registro, e a tela de configuração do Claude aponta para cá.
+- o [plano 13](../13-claude-settings/README.md) **já existe** ([D-15](decisions.md#d-15--a-fronteira-com-os-planos-07-12-e-13)):
+  o check de login usa o dele pelo registro, no lugar do mínimo, e a tela de configuração do Claude
+  ganha o link para a saúde (S-135).
 
 ### B-27 — Recursos abertos dos outros planos 🔲
 
-Porta `ResourceGauge` (`id`, `count`, `limit`, `messageKey`) com múltiplos provedores: o
-[plano 07](../07-explorer-and-editor/README.md) registra os watchers de pasta abertos e o
-[plano 12](../12-integrated-terminal/README.md) os terminais abertos, cada um com contagem e teto.
-Plano ausente, item ausente (S-105) — este plano não depende de nenhum deles.
+Porta `ResourceGauge` (`id`, `count`, `limit`, `messageKey`) com múltiplos provedores. Os planos
+[07](../07-explorer-and-editor/README.md) e [12](../12-integrated-terminal/README.md) estão
+concluídos, e **este plano escreve os provedores deles** ([D-15](decisions.md#d-15--a-fronteira-com-os-planos-07-12-e-13)):
+os watchers de pasta abertos (07) e os terminais abertos (12), cada um com contagem e teto, lidos pela
+porta do módulo dono — nunca pelo interior dele. Recurso cujo módulo não está ligado na instalação
+(o terminal é desligado por padrão) não aparece (S-105).
 
 ### B-28 — As rotas da saúde, e o `GET /health` intacto 🔲
 
@@ -141,7 +145,7 @@ ajuda, no lugar de uma captura de tela.
 
 ## Cenários cobertos
 
-S-84…S-116.
+S-84…S-116, S-133, S-135.
 
 ---
 

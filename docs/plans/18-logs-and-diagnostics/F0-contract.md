@@ -4,7 +4,7 @@ Plano: [18 — Logs e diagnóstico](README.md) · Cenários: [scenarios.md](scen
 
 **Depende de:** nada dentro do plano. Fora dele, da navegação e da moldura de tela do
 [plano 06](../06-workbench/README.md) — só para a B-07.
-**Entrega:** o módulo `diagnostics` e o papel de operador nos documentos normativos, os contratos HTTP de logs e de saúde, os códigos e motivos novos no catálogo,
+**Entrega:** o módulo `diagnostics` e o papel de operador nos documentos normativos, os contratos HTTP de logs e de saúde, o contrato WebSocket `diag.logs.*` nas três pontas, os códigos e motivos novos no catálogo,
 os kinds novos da trilha e as rotas web — tudo **antes** de existir código. As rotas novas, do núcleo e da
 extensão, nascem com o tipo gerado em `packages/contracts/schema/http/`
 ([28 · D-09](../28-agent-neutral-core/decisions.md#f1--porta-de-motor-e-conversa), [D-17](decisions.md#d-17--ajuste-às-diretivas-do-plano-28)).
@@ -70,7 +70,10 @@ Em [03-logging](../../architecture/shared/03-logging.md), seção nova **"Leitur
   caminho;
 - **as rotas que leem o log não logam o que leram** — só metadados. É a regra que impede o laço
   (R-02) e é exceção declarada à [regra do I/O em `debug`](../../architecture/shared/03-logging.md#a-regra-do-io-em-debug);
-- nível do backend em execução, com prazo ([D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução)).
+- nível do backend em execução, **sem prazo**, com as salvaguardas: volta no reinício, trilha,
+  indicador para o operador e aviso na saúde ([D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução));
+- o seguir ao vivo pelo WebSocket envia em lotes com teto, e o que a connection não drena vira `gap` —
+  uma rajada de log nunca atrasa um frame de sessão (R-08).
 
 Em [web/05-logging](../../architecture/web/05-logging.md#configuração): "debug neste navegador"
 com prazo ([D-12](decisions.md#d-12--debug-neste-navegador-prazo-e-alcance)).
@@ -84,23 +87,49 @@ Em `backend/03 — diagnostics`, espelhado nos DTOs Zod e nos tipos do service d
   a única rota de logs aberta a quem não é operador: é por ela que a tela sabe o que explicar;
 - `GET /diagnostics/logs?level=&levels=&module=&op=&traceId=&sessionId=&userId=&q=&from=&to=&before=&after=&limit=&wait=`
   → `{ entries[{ cursor, time, level, service, module, op, msg, traceId, sessionId, userId?,
-  durationMs, fields, redacted, truncated, unparsed }], nextCursor, prevCursor, gap?, reset? }`. `q` são termos literais com `!` para excluir
-  ([D-05](decisions.md#d-05--busca-termos-literais-ou-regex)); `wait` (teto 25 s) só com `after`
-  — é o long-poll do seguir ao vivo ([D-04](decisions.md#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse));
+  durationMs, fields, redacted, truncated, unparsed }], nextCursor, prevCursor, lastCursor, gap?, reset? }`. `q` são termos literais com `!` para excluir
+  ([D-05](decisions.md#d-05--busca-termos-literais-ou-regex)); **sem `wait`** — o seguir ao vivo é
+  do WebSocket ([D-04](decisions.md#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)),
+  e o `lastCursor` da página é de onde a assinatura parte;
 - `GET /diagnostics/logs/facets?<mesmos filtros>` → módulos, `op` e níveis com contagem;
 - `GET /diagnostics/logs/traces/:traceId` → a cadeia ordenada, com os pares entrada/saída casados e
   as pendências marcadas; trace inexistente é cadeia vazia, não `404`;
 - `GET /diagnostics/logs/export?<filtros>` → `application/x-ndjson` com `Content-Disposition`
   ([D-07](decisions.md#d-07--exportação));
-- `GET | PUT | DELETE /diagnostics/log-level` — `PUT { level, durationMinutes }`, `DELETE` volta já.
+- `GET | PUT | DELETE /diagnostics/log-level` — `PUT { level }` (sem duração, [D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução)),
+  `DELETE` volta já ao `LOG_LEVEL`; o `GET` diz `elevatedSince` e `changedBy`.
 
-Recusas: `400` `INVALID_INPUT` (filtro, cursor, período invertido, `limit`, termo longo, duração),
+Recusas: `400` `INVALID_INPUT` (filtro, cursor, período invertido, `limit`, termo longo, nível),
 `401` `UNAUTHENTICATED`, `403` `FORBIDDEN` (qualquer rota de leitura de logs, ou o nível, sem ser
-operador), `429` `RATE_LIMITED` (`scope: 'logTail'` para long-polls simultâneos acima do teto).
-Endpoints novos entram sob os limites do [plano 05](../05-hardening-operations/README.md).
+operador). Endpoints novos entram sob os limites do [plano 05](../05-hardening-operations/README.md).
 
-**Se a D-04 escolher o WebSocket**, esta task ganha o contrato `diag.logs.*` nas três pontas
-(schema, tipos TS e Dart) e o critério do plano ganha `pnpm test:e2e:mobile`.
+**O seguir ao vivo é contrato WebSocket** ([D-04](decisions.md#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)),
+em [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md), seção nova
+"Acompanhar o log — `diag.logs.*`", no molde do `transcript.*`, **nas três pontas na mesma entrega**
+(schema em `packages/contracts`, tipos TS e Dart, e a lista de frames do `contracts-guards.spec.mjs`,
+S-132):
+
+```text
+GET /diagnostics/logs?…                  → página + lastCursor
+→ command  diag.logs.follow     { filter, afterCursor }
+← ack      diag.logs.following  { followId }
+← event    diag.logs.appended   seq 1  { followId, entries: […], lastCursor, gap? }
+← event    diag.logs.reset      seq n  { followId, reason: 'restarted' | 'disabled' }
+→ command  diag.logs.unfollow   { followId }
+```
+
+- o `filter` é o mesmo da consulta, validado pelo mesmo schema; as `entries` saem pela mesma redação;
+- o `ack` vem antes de tudo, e o primeiro `appended` é **tudo** depois do `afterCursor` (S-125);
+- `seq` é do `followId`, sem replay; reconexão é reassinar com o último `lastCursor` (S-127);
+- **envio em lotes**: teto de linhas por frame e de frames por segundo por assinatura; o que não
+  cabe, ou o que a connection não drena, vira `gap` com contagem — nunca fila que cresce (S-129, R-08);
+- recusas como frame `error`: `FORBIDDEN` para quem não é operador (S-126), `INVALID_INPUT` para
+  filtro ou cursor inválido, `DIAG_LOG_FOLLOW_LIMIT` com `params.limit` e `params.scope`
+  (`connection`·`server`) acima dos tetos `RC_LOG_FOLLOW_MAX_PER_CONNECTION` e `RC_LOG_FOLLOW_MAX` (S-44);
+- a connection que cai solta todas as assinaturas; cliente que não assinou descarta o frame (S-128,
+  S-131).
+
+O critério do plano ganha `pnpm test:e2e:mobile` ([F5](F5-e2e.md)).
 
 ### B-05 — Contrato HTTP da saúde e o registro de checks 🔲
 
@@ -134,13 +163,14 @@ e em `backend/src/shared/errors/error-catalogue.ts`, com `messageKey` em `en` e 
 
 - `FORBIDDEN`, `RATE_LIMITED`, `INVALID_INPUT` e `CONFLICT` ganham o módulo `diagnostics` e as
   `messageKey` próprias (`diagnostics.error.operatorRequired`, `…invalidCursor`, …) e os `scope`
-  novos (`logTail`, `health`), e o `claudeProbe`, que é da extensão do Claude (o prefixo é o dela);
+  novos (`health`), o código novo `DIAG_LOG_FOLLOW_LIMIT` do seguir ao vivo, e o `claudeProbe`, que é da extensão do Claude (o prefixo é o dela);
 - seção nova **"Motivos de check"** — não são status HTTP, são o `reason` de um item do relatório,
   cada um com `messageKey` e `fixKey`: `HEALTH_CHECK_TIMEOUT`, `HEALTH_CHECK_CRASHED`,
   `HEALTH_DATABASE_UNREACHABLE`, `HEALTH_MIGRATIONS_PENDING`, `HEALTH_MIGRATIONS_AHEAD`,
   `HEALTH_ALLOWLIST_INVALID`, `HEALTH_ALLOWLIST_ROOT_MISSING`, `HEALTH_SESSIONS_AT_LIMIT`,
   `HEALTH_PUSH_UNCONFIGURED`, `HEALTH_IDENTITY_UNREACHABLE`, `HEALTH_LOG_BUFFER_EVICTING`,
-  `HEALTH_DISK_LOW`, e os neutros de motor, lidos do `describe()` e com `params.engine`:
+  `HEALTH_DISK_LOW`, `HEALTH_LOG_LEVEL_ELEVATED` ([D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução)),
+  e os neutros de motor, lidos do `describe()` e com `params.engine`:
   `HEALTH_AGENT_NOT_INSTALLED` (o CLI não foi encontrado ou não executa) e
   `HEALTH_AGENT_NOT_AUTHENTICATED` (sem login). Todos novos. O "o que fazer" de um motor (como
   instalar, como logar) é texto da extensão dele (`fixKey` em `engines.claude.health.*`); motivo que só
@@ -165,11 +195,17 @@ quebra a tela). Namespaces de i18n `diagnostics.logs.*`, `diagnostics.health.*` 
 `diagnostics.help.*` no núcleo, com o nome do agente como `{agent}`; o que é só do Claude (sonda,
 "o que fazer" de instalação e login) em `engines.claude.diagnostics.*`.
 
+No app ([D-18](decisions.md#d-18--o-app-ganha-a-tela-de-logs), [D-19](decisions.md#d-19--o-app-ganha-a-tela-de-saúde)):
+a entrada "Logs e diagnóstico" na navegação, que abre a Saúde (para todos) com Logs ao lado (com a
+explicação para quem não é operador), registrada em [mobile/04](../../architecture/mobile/04-ui.md),
+com as mesmas chaves de i18n em ARB; o "Não entra" do [plano 06](../06-workbench/README.md#não-entra)
+ganha a exceção explícita, com o link para estas decisões.
+
 ---
 
 ## Cenários cobertos
 
-S-01…S-05. Os contratos escritos aqui são provados nas fases que os implementam.
+S-01…S-05, S-132. Os contratos escritos aqui são provados nas fases que os implementam.
 
 ---
 

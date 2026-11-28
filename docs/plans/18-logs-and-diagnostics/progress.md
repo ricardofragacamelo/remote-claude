@@ -11,8 +11,8 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-10-10
-**Bloqueios:** o plano espera o [28 — Núcleo neutro de agente](../28-agent-neutral-core/README.md) concluído ([D-17](decisions.md#d-17--ajuste-às-diretivas-do-plano-28)); as decisões da F0 (D-02…D-09; a D-01 foi descartada) estão abertas e impedem **começar** a F0 — ver [decisions.md](decisions.md)
+**Última atualização:** 2026-11-28
+**Bloqueios:** nenhum. O [28](../28-agent-neutral-core/README.md) está concluído, e as decisões em aberto foram fechadas pelo usuário em 2026-11-28 ([decisions.md](decisions.md)) — a F0 pode começar
 
 ```
 F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -20,6 +20,7 @@ F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
 ---
@@ -31,11 +32,12 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-contract.md) | B-01…B-07 | 0/7 | 🔲 |
-| [F1](F1-log-backend.md) | B-08…B-10, B-12…B-15 | 0/7 | 🔲 |
+| [F1](F1-log-backend.md) | B-08…B-10, B-12…B-15, B-36 | 0/8 | 🔲 |
 | [F2](F2-logs-screen.md) | B-16…B-23 | 0/8 | 🔲 |
 | [F3](F3-health-screen.md) | B-24…B-31 | 0/8 | 🔲 |
-| [F4](F4-e2e.md) | B-32…B-35 | 0/4 | 🔲 |
-| **Total** | **B-01…B-10, B-12…B-35** | **0/34** | 🔲 |
+| [F4](F4-mobile-diagnostics.md) | B-37…B-41, B-43…B-45 | 0/8 | 🔲 |
+| [F5](F5-e2e.md) | B-32…B-35, B-42 | 0/5 | 🔲 |
+| **Total** | **B-01…B-10, B-12…B-45** | **0/44** | 🔲 |
 
 ---
 
@@ -43,7 +45,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 116 | 116 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 149 | 149 | 0 | 0 | 0 |
 
 ---
 
@@ -54,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 17 | 14 | 0 | 3 | 0 |
+| [Decisões](decisions.md) | 19 | 0 | 0 | 19 | 0 |
 
 ---
 
@@ -77,6 +79,8 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 |---|---|---|---|
 | 2026-09-26 | O plano parte do código, não do roteiro: o plano 05 · F1 está **concluído**, a tela de diagnóstico dele é a do app (não há tela web a absorver), `diag` e `health` não estão no catálogo de módulos, e linha `debug` do cliente é descartada com o backend em `info` | verificado no planejamento, antes da primeira task | D-01, D-11, B-01, B-11 |
 | 2026-09-27 | **O visualizador mostra só as linhas do backend.** As linhas do web e do app saem do plano: D-01 e D-11 descartadas; D-02 fica só com o operador, sem a metade "log de cliente é do dono" — o visualizador inteiro é do operador, e quem não é recebe a explicação; a redação por forma de texto, que o 05 removeu, passa a ser trabalho declarado deste plano, na leitura (B-03, B-13); toda exportação vai para a trilha (D-07); o "ver nos logs" aparece só para o operador | decisão do usuário: o envio de log do cliente ao backend não é necessário e saiu do código e do [plano 05](../05-hardening-operations/progress.md#escopo-reduzido-ou-adiado); o log do cliente fica no cliente, e o `traceId` liga um erro na tela às linhas do backend ([03-logging](../../architecture/shared/03-logging.md#por-quê-o-mesmo-schema-nas-três-pontas)) | [README](README.md), [decisions.md](decisions.md), [matriz](scenarios.md), B-01, B-03, B-04, B-08, B-13, B-14, B-17, B-18, B-20, B-21, B-23, B-30, B-32 |
+| 2026-11-28 | **As 14 decisões em aberto fechadas pelo usuário** (D-02…D-10, D-12…D-16), e uma nova ([D-18](decisions.md#d-18--o-app-ganha-a-tela-de-logs)). Onze como recomendado. Três contra a recomendação ou além dela: **D-04** — o seguir ao vivo é stream no WebSocket (`diag.logs.*`, no molde do `transcript.*`), não long-poll; **D-06** — o nível do backend muda sem prazo, com volta no reinício, trilha, indicador na status bar e `warn` na saúde (`HEALTH_LOG_LEVEL_ELEVATED`); **D-15** — os planos 07, 12 e 13 estão concluídos, e o 18 escreve os provedores deles agora. **D-18**: o app ganha a tela de logs inteira, igual à do web — exceção ao "Não entra" do plano 06, só para logs (a saúde segue no web) | perguntas interativas ao usuário sobre os gaps do plano | [README](README.md) (critério com `pnpm test:e2e:mobile`, escopo, fases, rastreio, árvore, R-02, R-05, R-08 novo), [decisions.md](decisions.md), F0 (B-03, B-04, B-06, B-07), F1 (B-13, B-15, B-36 nova), F2 (B-16, B-19, B-21), F3 (B-25, B-26, B-27), **F4 nova** ([tela de logs no app](F4-mobile-diagnostics.md), B-37…B-41), **E2E renumerada para F5** (B-33, B-42 nova); [matriz](scenarios.md): S-43…S-45, S-51…S-57, S-67, S-70, S-74, S-105, S-119, S-120 reescritos, S-125…S-147 novos |
+| 2026-11-28 | [D-19](decisions.md#d-19--o-app-ganha-a-tela-de-saúde): **a tela de saúde também vai ao app**, revendo a D-18 no mesmo dia — para todo autenticado, com o filtro por papel da D-09, o ritmo da D-16, a sonda pela extensão do motor no app, "Este aparelho" apontando para a tela do 05 · B-11, e a navegação da D-08 | pedido do usuário | [README](README.md), [decisions.md](decisions.md), F4 renomeada para [Logs e saúde no app](F4-mobile-diagnostics.md) (B-41 ampliada, B-43…B-45 novas), F5 (B-42 ampliada), [matriz](scenarios.md): S-145 reescrito, S-148…S-157 novos |
 | 2026-10-10 | [D-17](decisions.md#d-17--ajuste-às-diretivas-do-plano-28): o plano nasce sobre o núcleo neutro do 28 — um item de saúde por motor pelo `describe()` com `HEALTH_AGENT_*`, os checks e a sonda do Claude registrados pela extensão (`POST /engines/claude/diagnostics/probe`, `claude.diagnosticsProbed`), categoria por motor, `engine.*` nos logs e no rastreio | pedido do usuário: ajustar os planos não executados às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico) | [README](README.md), B-02, B-05, B-06, B-07, B-18, B-20, B-23, B-26, B-28, B-29, B-31; D-14, D-15 (texto); S-39, S-100, S-101, S-104, S-110. 2026-10-10 (revisão dos gaps do 28): kind da sonda `engine.diagnosticsProbed` com o motor no payload (28 · D-10); rotas novas com tipo em `packages/contracts/schema/http/` (28 · D-09) — D-14, D-17, F0 (cabeçalho, B-05, B-06), F3 (B-26), S-104 |
 
 ---
@@ -101,8 +105,9 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-02 | Laço de amplificação: a consulta logada entra no buffer e é lida de novo | 🔲 aberto | rotas `diagnostics` logam só metadados (B-10, S-25) |
 | R-03 | Append lento atrasa toda linha do backend — e a sessão junto | 🔲 aberto | append síncrono e constante, falha contida (S-24, S-46) |
 | R-04 | O buffer some no reinício, justo depois de um crash | 🔲 aberto | declarado na tela; persistir vai para o plano 19 (D-03) |
-| R-05 | Nível elevado esquecido | 🔲 aberto | prazo obrigatório e volta no reinício (D-06, D-12) |
+| R-05 | Nível elevado esquecido | 🔲 aberto | sem prazo por decisão do usuário (D-06): mitigado por volta no reinício, trilha, indicador do operador e `warn` na saúde (S-133, S-134); o do navegador tem prazo (D-12) |
 | R-06 | A sonda ativa do Claude consome o plano do dono da máquina | 🔲 aberto | só operador, uma por vez, auditada (D-14) |
+| R-08 | A rajada de log disputa a connection com os frames de sessão | 🔲 aberto | lotes com teto e `gap` no lugar de fila (B-36, S-129) |
 | R-07 | Linha `debug` do cliente descartada com o backend em `info` — medido no código | ✅ encerrado | 2026-09-27: as linhas do cliente não chegam mais ao backend; D-11, B-11 e S-26 saíram |
 
 ---

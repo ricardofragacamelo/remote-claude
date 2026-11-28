@@ -74,7 +74,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [15 — Gestão de regras](15-rules-management/README.md) | 4/5 | 35/36 | 143/226 | 20/20 | ⛔ |
 | [16 — Uso e custo](16-usage-and-cost/README.md) | 0/5 | 0/33 | 0/123 | 1/16 | 🔲 |
 | [17 — Dispositivos](17-devices/README.md) | 5/5 | 33/33 | 141/141 | 16/16 | ✅ |
-| [18 — Logs e diagnóstico](18-logs-and-diagnostics/README.md) | 0/5 | 0/34 | 0/116 | 3/17 | 🔲 |
+| [18 — Logs e diagnóstico](18-logs-and-diagnostics/README.md) | 0/6 | 0/44 | 0/149 | 19/19 | 🔲 |
 | [19 — Distribuição](19-distribution/README.md) | 0/4 | 0/19 | 0/38 | 4/9 | 🔲 |
 | [20 — Dev public](20-dev-public/README.md) | 0/1 | 6/7 | 38/41 | 8/8 | 🔄 |
 | [21 — Rich previews](21-rich-previews/README.md) | 5/5 | 23/23 | 74/74 | 17/17 | ✅ |
@@ -85,7 +85,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [26 — Paridade da conversa no app](26-mobile-conversation-parity/README.md) | 8/8 | 26/26 | 78/78 | 35/35 | ✅ |
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | 9/9 | 31/31 | 119/124 | 15/15 | ✅ |
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
-| **Total** | **157/178** | **855/981** | **3408/3995** | **552/603** | ⛔ |
+| **Total** | **157/179** | **855/991** | **3408/4028** | **568/605** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -329,7 +329,6 @@ O que está em aberto **hoje** é a tabela gerada abaixo — uma linha por plano
 | [10-mobile-chat-layout](10-mobile-chat-layout/decisions.md) | D-19 | 1 |
 | [14-audit-explained](14-audit-explained/decisions.md) | D-01…D-14 | 14 |
 | [16-usage-and-cost](16-usage-and-cost/decisions.md) | D-01…D-15 | 15 |
-| [18-logs-and-diagnostics](18-logs-and-diagnostics/decisions.md) | D-02…D-10, D-12…D-16 | 14 |
 | [19-distribution](19-distribution/decisions.md) | D-02, D-03, D-06…D-08 | 5 |
 <!-- open-decisions:end -->
 

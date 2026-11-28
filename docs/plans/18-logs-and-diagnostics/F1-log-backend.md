@@ -4,8 +4,8 @@ Plano: [18 — Logs e diagnóstico](README.md) · Cenários: [scenarios.md](scen
 
 **Depende de:** [F0](F0-contract.md).
 **Entrega:** o backend guarda em memória, limitado, o que o próprio `pino` escreve, e responde ao
-operador consultas redigidas, com rastreio por `traceId`, seguir ao vivo por long-poll, exportação
-e nível mudado em execução com prazo.
+operador consultas redigidas, com rastreio por `traceId`, seguir ao vivo pelo WebSocket
+(`diag.logs.*`), exportação e nível mudado em execução, sem prazo e à vista.
 
 ---
 
@@ -73,7 +73,7 @@ ambiente (malformada derruba o boot, S-10), vazia por padrão; porta `OperatorPo
 Mudança de lista vale no reinício — sem recarga em execução, porque papel concedido por uma
 requisição é exatamente o que a D-02 descarta.
 
-### B-13 — A consulta: autorização, redação na leitura, rastreio e long-poll 🔲
+### B-13 — A consulta: autorização, redação na leitura, rastreio e o seguir 🔲
 
 `application/diagnostics/query-logs.use-case` e irmãos:
 
@@ -87,8 +87,9 @@ requisição é exatamente o que a D-02 descarta.
 - **rastreio**: as linhas do `traceId` em ordem, pares entrada/saída casados pelos `op` de borda de
   [03-logging](../../architecture/shared/03-logging.md#a-regra-do-io-em-debug), a entrada sem saída
   marcada como pendurada;
-- **long-poll**: `after` + `wait` espera a próxima linha que case com o filtro; teto de long-polls simultâneos por usuário (`429` `logTail`); linhas que saíram antes
-  de lidas viram `gap` com contagem.
+- **seguir** (`follow-logs.use-case`): dado um filtro e um cursor, entrega as linhas novas que casam,
+  pela mesma redação e a mesma autorização, em lotes; linhas que saíram antes de entregues viram
+  `gap` com contagem. O transporte é da B-36.
 
 Integração com testcontainers para o caminho HTTP completo; unit para a redação, a autorização e o
 casamento dos pares.
@@ -107,16 +108,38 @@ filtros da consulta, a mesma redação e a mesma autorização, teto com a linha
 
 Conforme a [D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução): porta
 `LogLevelControl`, adapter sobre o `pino` que alcança **também os loggers filhos criados no boot**
-(o gap da D-06 decide como — registro dos filhos ou nível lido por função); prazo obrigatório com
-teto, um timer só (o `PUT` repetido renova, S-55), volta ao `LOG_LEVEL` no fim do prazo, no `DELETE`
-e no reinício; cada mudança efetiva e cada volta gravam `diagnostics.logLevelChanged` com quem, de
-quê, para quê e até quando.
+(o gap da D-06 decide como — registro dos filhos ou nível lido por função; medir primeiro). **Sem
+prazo**: o nível fica até o `DELETE` ou o reinício, e nunca é persistido — o processo nasce no
+`LOG_LEVEL` (S-57). O estado guarda `elevatedSince` e `changedBy`, que alimentam o indicador do
+operador (B-21) e o aviso da saúde (`HEALTH_LOG_LEVEL_ELEVATED`, B-25). Cada mudança efetiva e cada
+volta gravam `diagnostics.logLevelChanged` com quem, de quê e para quê; o `PUT` repetido com o mesmo
+nível não grava de novo (S-55).
+
+### B-36 — O seguir ao vivo no gateway: `diag.logs.*` 🔲
+
+Handler no gateway WebSocket, no molde do `transcript.*`, sobre o `follow-logs.use-case` da B-13 e o
+contrato da B-04:
+
+- `diag.logs.follow` → autorização de operador e validação do filtro e do cursor **antes** do `ack`;
+  o `ack` vem antes de qualquer `appended`, e o primeiro `appended` traz tudo depois do cursor (S-125,
+  S-126);
+- `seq` por `followId`, contíguo, sem replay; cursor de outra época vira `diag.logs.reset
+  { reason: 'restarted' }` (S-127, S-130);
+- **envio em lotes** com teto de linhas por frame e de frames por segundo; a assinatura lê o
+  `bufferedAmount` da connection e, acima do limiar, deixa de enfileirar e acumula `gap` — os frames
+  de sessão da mesma connection não esperam o log (S-129, R-08);
+- tetos por connection e no servidor (`DIAG_LOG_FOLLOW_LIMIT`, S-44), lidos da configuração com as
+  variáveis novas em `.env.example` e no catálogo (`pnpm env:docs`);
+- `diag.logs.unfollow` repetido é no-op; a connection que cai solta todas as assinaturas (S-128);
+- o handler loga só metadados — `followId`, contagem, `gap` —, nunca as linhas (R-02, S-25).
+
+Integração pelo socket real, com o backend em carga roteirizada (S-45).
 
 ---
 
 ## Cenários cobertos
 
-S-06…S-25, S-31…S-35, S-38…S-57.
+S-06…S-25, S-31…S-35, S-38…S-57, S-125…S-130.
 
 ---
 

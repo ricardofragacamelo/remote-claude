@@ -21,8 +21,9 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 `web/src/features/diagnostics/`, na cadeia `Component → Hook → Service → api.ts`
 ([web/01](../../architecture/web/01-architecture.md)):
 
-- service com as rotas da B-04; hooks `useLogCapabilities`, `useLogQuery` (paginação nos dois
-  sentidos), `useLogFacets`, `useLogTail`, `useTrace`, `useBackendLogLevel`;
+- service com as rotas da B-04 e a assinatura `diag.logs.*` sobre o cliente WebSocket que o web já
+  tem; hooks `useLogCapabilities`, `useLogQuery` (paginação nos dois sentidos), `useLogFacets`,
+  `useLogTail`, `useTrace`, `useBackendLogLevel`;
 - os filtros são a **search** da rota, validada pelo router da B-07 — é a fonte de verdade, e o
   link reproduz a vista (S-63);
 - resposta de consulta antiga que chega depois da troca de filtro é descartada pela chave da query,
@@ -63,15 +64,17 @@ Barra de filtros no topo, tudo refletido na URL:
 
 ### B-19 — Seguir ao vivo 🔲
 
-Botão "seguir" (e o atalho) liga o long-poll de `useLogTail` a partir do último cursor:
+Botão "seguir" (e o atalho) liga a assinatura `diag.logs.follow` de `useLogTail` a partir do
+`lastCursor` da página ([D-04](decisions.md#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)):
 
 - linhas novas entram no fim; rolar para cima pausa a rolagem automática e mostra "N linhas novas",
   que volta ao fim (S-66);
-- aba do navegador oculta **pausa** o long-poll, e ao voltar retoma do cursor (S-67) — a mesma regra
-  de recurso suspenso das abas do plano 06;
+- aba do navegador oculta **solta** a assinatura, e ao voltar reassina do último cursor (S-67) — a
+  mesma regra de recurso suspenso das abas do plano 06;
 - a vista guarda no máximo um teto de linhas; as mais antigas saem com aviso (S-68);
-- `reset` e `gap` viram divisores na lista, com hora e contagem (S-69);
-- `429`/`503` recuam respeitando `Retry-After`, com o estado na barra da lista (S-70);
+- `diag.logs.reset` e o `gap` dos lotes viram divisores na lista, com hora e contagem (S-69);
+- `DIAG_LOG_FOLLOW_LIMIT` e o socket caído aparecem na barra da lista; a reconexão do socket
+  reassina sozinha, sem martelar (S-70);
 - desligar e religar não duplica linha (S-71).
 
 ### B-20 — A cadeia de um `traceId`, e o caminho até ela 🔲
@@ -91,8 +94,12 @@ quem opera. É o que finalmente dá destino ao `traceId` que o
 
 ### B-21 — Níveis: o do backend e o deste navegador 🔲
 
-- **Backend** (só operador): o nível atual e o configurado, "elevar" com escolha de nível e duração
-  (dentro do teto), contador regressivo, "voltar agora", e quem mudou (S-74);
+- **Backend** (só operador), conforme a [D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução):
+  o nível atual e o configurado, "elevar" com escolha de nível — **sem prazo** —, desde quando está
+  elevado, quem mudou, e "voltar ao configurado" (S-74). Enquanto o backend estiver acima do
+  `LOG_LEVEL`, o operador vê um **indicador permanente na status bar** do plano 06, em qualquer tela,
+  com "voltar" a um clique; quem não é operador não o vê (S-134). A ajuda diz que o nível elevado
+  só volta sozinho no reinício;
 - **Este navegador**, conforme a [D-12](decisions.md#d-12--debug-neste-navegador-prazo-e-alcance):
   "debug neste navegador" muda o nível do logger do web em execução, por prazo, com o indicador na
   status bar do plano 06 e "desligar" a um clique (S-75). As linhas vão para o console do navegador,
@@ -129,7 +136,7 @@ quem opera. É o que finalmente dá destino ao `traceId` que o
 
 ## Cenários cobertos
 
-S-58…S-75, S-77…S-83.
+S-58…S-75, S-77…S-83, S-134.
 
 ---
 

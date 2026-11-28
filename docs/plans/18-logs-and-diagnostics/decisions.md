@@ -17,14 +17,14 @@ Decisão em aberto **não** impede planejar; impede **começar a fase** que depe
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
 | D-01 | A fronteira com o plano 05 · F1: este plano absorve a "tela de diagnóstico" de lá e deixa lá só a ingestão? | o que o 05 · F1 de fato entregou — verificado no código: está **concluída**, e a tela dela é a do **app** | B-01 | **Descartada em 2026-09-27**: o envio de log do web e do app saiu do plano 05 por decisão do usuário — não há ingestão para ler nem fronteira a traçar. O 05 · F1 ficou só com a tela de diagnóstico do app, que este plano não toca, e o visualizador mostra só o backend — ver [progresso](progress.md#decisões-tomadas-durante-a-execução) | ✅ |
-| D-02 | Quem vê log de backend: o papel de operador | hoje só há usuários, e a autorização é local; quantas pessoas usam uma instalação | B-02, B-12 | — | 🔲 |
-| D-03 | Onde os logs ficam para o produto lê-los: memória, arquivo, tabela ou o coletor do stdout | volume real em `debug`; se alguém quer ler o que aconteceu antes do último reinício | B-03, B-09 | — | 🔲 |
-| D-04 | Seguir ao vivo: long-poll HTTP, stream próprio no WebSocket, ou SSE | quanto atraso é aceitável num visualizador; custo de mudar o contrato nas três pontas | B-04, B-19 | — | 🔲 |
-| D-05 | Busca: termos literais ou regex | se a regex no servidor pode ser limitada sem módulo nativo | B-04, B-13 | — | 🔲 |
-| D-06 | Mudar o nível do backend em execução: pode? Com que prazo? | se os loggers filhos criados no boot seguem o nível do raiz — não medido | B-04, B-15 | — | 🔲 |
-| D-07 | Exportação: formato, teto, e se vai para a trilha | tamanho útil de um recorte; se exportar log de backend é fato de auditoria | B-04, B-14 | — | 🔲 |
-| D-08 | Logs e Saúde: uma entrada na navegação com duas sub-telas, ou duas entradas | como o plano 06 fecha a navegação | B-07 | — | 🔲 |
-| D-09 | Quem vê o quê na saúde | que item revela a máquina (caminhos, processo, outras pessoas) | B-05, B-28 | — | 🔲 |
+| D-02 | Quem vê log de backend: o papel de operador | hoje só há usuários, e a autorização é local; quantas pessoas usam uma instalação | B-02, B-12 | **2026-11-28** · (a), decidido pelo usuário: lista de `sub` em configuração (`RC_OPERATOR_SUBS`, validada pelo schema do ambiente), lida no boot, vazia por padrão — falha fechado; o stack de desenvolvimento declara o usuário de teste. Nunca claim do provedor, nunca concedido por requisição (B-02, B-12) | ✅ |
+| D-03 | Onde os logs ficam para o produto lê-los: memória, arquivo, tabela ou o coletor do stdout | volume real em `debug`; se alguém quer ler o que aconteceu antes do último reinício | B-03, B-09 | **2026-11-28** · (a), decidido pelo usuário: anel em memória alimentado pelo destino do `pino`; o stdout segue o registro durável; a tela diz "desde o reinício às HH:MM". Persistir em arquivo vai para o [plano 19](../19-distribution/README.md) (B-03, B-09) | ✅ |
+| D-04 | Seguir ao vivo: long-poll HTTP, stream próprio no WebSocket, ou SSE | quanto atraso é aceitável num visualizador; custo de mudar o contrato nas três pontas | B-04, B-19 | **2026-11-28** · **(b), decidido pelo usuário, contra a recomendação**: stream próprio no WebSocket — `diag.logs.follow` → `diag.logs.following` → `diag.logs.appended`/`diag.logs.reset`, no molde do `transcript.*`. A consulta, as facetas, o rastreio e a exportação continuam HTTP. Muda o contrato nas três pontas, e o `pnpm test:e2e:mobile` entra no critério do plano. Desdobramento: o app ganha a tela de logs inteira ([D-18](#d-18--o-app-ganha-a-tela-de-logs)) (B-04, B-36, B-19, F4) | ✅ |
+| D-05 | Busca: termos literais ou regex | se a regex no servidor pode ser limitada sem módulo nativo | B-04, B-13 | **2026-11-28** · (a), decidido pelo usuário: termos literais, sem caixa, vários, com `!` para excluir; nenhuma regex no servidor (B-04, B-13) | ✅ |
+| D-06 | Mudar o nível do backend em execução: pode? Com que prazo? | se os loggers filhos criados no boot seguem o nível do raiz — não medido | B-04, B-15 | **2026-11-28** · **sim, sem prazo — decidido pelo usuário, contra a recomendação** (que era prazo obrigatório). Só o operador muda. O nível elevado fica até alguém voltar ou o processo reiniciar, com quatro salvaguardas escolhidas pelo usuário: **volta no reinício** (o processo nasce no `LOG_LEVEL`, o nível em execução não é persistido); **trilha** (`diagnostics.logLevelChanged`, quem, de, para); **indicador na status bar** para o operador enquanto o backend estiver acima do `LOG_LEVEL`, com "voltar"; **aviso na saúde** (`HEALTH_LOG_LEVEL_ELEVATED`, `warn` depois de um limiar configurável). O gap dos loggers filhos continua a medir no início da B-15 (B-03, B-04, B-15, B-21, B-25, R-05) | ✅ |
+| D-07 | Exportação: formato, teto, e se vai para a trilha | tamanho útil de um recorte; se exportar log de backend é fato de auditoria | B-04, B-14 | **2026-11-28** · como recomendado, decidido pelo usuário: JSONL com os filtros da vista, teto de 20 000 linhas ou 10 MB (corta e diz), mesma redação da consulta, e toda exportação na trilha (`diagnostics.logsExported`, filtro e contagem, nunca as linhas) (B-04, B-14) | ✅ |
+| D-08 | Logs e Saúde: uma entrada na navegação com duas sub-telas, ou duas entradas | como o plano 06 fecha a navegação | B-07 | **2026-11-28** · como recomendado, decidido pelo usuário: uma entrada "Logs e diagnóstico", duas sub-telas — `/diagnostics/logs` e `/diagnostics/health` —, e `/diagnostics` abre a saúde (B-07) | ✅ |
+| D-09 | Quem vê o quê na saúde | que item revela a máquina (caminhos, processo, outras pessoas) | B-05, B-28 | **2026-11-28** · como recomendado, decidido pelo usuário: todo autenticado vê estado, explicação e o que fazer; o que revela a máquina (raiz alheia, pid, memória, sessões de outras pessoas, detalhes do provedor de identidade) só o operador vê, filtrado na resposta pelo backend (B-05, B-28) | ✅ |
 | D-17 | Ajuste às diretivas do plano 28: o que da saúde e dos logs é núcleo, e o que é da extensão do Claude | — (as normas estão no [plano 28](../28-agent-neutral-core/README.md) e na [discovery 10](../../discovery/10-nucleo-canonico-e-agentes-isolados.md#9-planos-afetados)) | B-02, B-05, B-06, B-07, B-18, B-20, B-23, B-26, B-28, B-29, B-31 | 2026-10-10 · ajuste às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico), pedido do usuário: os checks passivos e a sonda do Claude viram um `HealthCheck` registrado pela extensão `engines/claude/` no registro da [D-15](#d-15--a-fronteira-com-os-planos-07-12-e-13) (B-26); o núcleo ganha um item por motor pelo `describe()`, com os motivos neutros `HEALTH_AGENT_NOT_INSTALLED` e `HEALTH_AGENT_NOT_AUTHENTICATED` no lugar de `HEALTH_CLAUDE_CLI_MISSING` e `HEALTH_CLAUDE_NOT_LOGGED_IN` (B-06, B-26); a sonda sai de `POST /diagnostics/health/claude-probe` para `POST /engines/claude/diagnostics/probe`, e o kind `diagnostics.claudeProbed` vira `claude.diagnosticsProbed`, da extensão (B-05, B-06, B-26, B-28); a categoria "Claude" vira uma por motor de `GET /engines` (B-05, B-29); a camada "SDK" do rastreio vira "motor", e os filtros de `op` usam `engine.*` (B-18, B-20); textos com `{agent}` e `engines.claude.diagnostics.*` (B-02, B-07, B-23, B-29, B-31). 2026-10-10 (revisão dos gaps do 28): o usuário decidiu que nenhum kind de auditoria tem nome de motor ([28 · D-10](../28-agent-neutral-core/decisions.md#f6--extensões-isoladas)) — o da sonda é `engine.diagnosticsProbed`, com o motor no payload, e não `claude.diagnosticsProbed` (B-06, B-26, S-104); e que toda rota REST tem tipo gerado ([28 · D-09](../28-agent-neutral-core/decisions.md#f1--porta-de-motor-e-conversa)) — as rotas novas deste plano, as do núcleo e a `POST /engines/claude/diagnostics/probe` da extensão, nascem em `packages/contracts/schema/http/` (B-04, B-05) | ✅ |
 
 ### D-01 — a fronteira com o plano 05 · F1
@@ -72,6 +72,8 @@ Opções:
 operador por uma requisição), e vazio por padrão falha fechado. Conceder papel pela UI fica para
 quando houver mais de um operador por instalação — hoje não há.
 
+**Decidido em 2026-11-28:** (a), como recomendado.
+
 ### D-03 — onde os logs ficam para serem lidos
 
 O log do backend vai para o stdout, com a retenção de quem o coleta
@@ -93,6 +95,8 @@ Opções:
 registrada como a evolução natural quando o [plano 19](../19-distribution/README.md) instalar o
 backend como serviço — e é para lá que a pergunta vai, se continuar aberta no fim deste plano.
 
+**Decidido em 2026-11-28:** (a), como recomendado.
+
 ### D-04 — seguir ao vivo: long-poll HTTP, stream no WebSocket, ou SSE
 
 Opções:
@@ -110,6 +114,8 @@ Opções:
 **Recomendação:** (a). Um visualizador de log tolera um segundo; o que não tolera é derrubar o canal
 das sessões numa rajada.
 
+**Decidido em 2026-11-28: (b), contra a recomendação.** O usuário escolheu o stream no WebSocket. O desenho segue o do `transcript.*` ([05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md#acompanhar-um-transcript--transcript)), que já resolveu os mesmos problemas: a página HTTP diz o último cursor e o `diag.logs.follow` parte dele (sem lacuna entre página e assinatura); o `ack` vem antes de tudo; `seq` é da assinatura, sem replay, e reconexão é reassinar; linhas que saíram do buffer antes de enviadas viram `gap` com contagem; teto de assinaturas por connection e no servidor. O que a recomendação temia passa a ser regra escrita: o envio é **em lotes** com teto de linhas por frame e de frames por segundo, e o que a connection não drena vira `gap`, nunca fila crescente — a rajada de log não pode atrasar um frame de sessão (R-08). Custo assumido: contrato nas três pontas, o Dart incluso, e `pnpm test:e2e:mobile` no critério. Desdobramento decidido junto: [D-18](#d-18--o-app-ganha-a-tela-de-logs).
+
 ### D-05 — busca: termos literais ou regex
 
 Regex vinda do usuário, executada no event loop que também roda as sessões e o `canUseTool`, é
@@ -122,6 +128,8 @@ incompleto sem dizer.
 
 **Recomendação:** (a). Cobre o uso real (achar um `op`, um id, uma palavra da mensagem) sem risco;
 filtros estruturados (nível, módulo, `op`, trace, sessão, usuário) fazem o resto.
+
+**Decidido em 2026-11-28:** (a), como recomendado.
 
 ### D-06 — mudar o nível do backend em execução
 
@@ -137,12 +145,16 @@ propagar, o controle precisa de um registro dos filhos ou de um nível lido por 
 sozinho, volta também no reinício (o processo nasce no `LOG_LEVEL`), e cada mudança efetiva vai para
 a trilha (`diagnostics.logLevelChanged`).
 
+**Decidido em 2026-11-28: sim, sem prazo — contra a recomendação.** O nível elevado fica até o operador voltar ou o processo reiniciar. O R-05 deixa de ser mitigado por expiração e passa a ser mitigado por **visibilidade**: volta no reinício (nunca persistido), trilha de cada mudança, indicador permanente na status bar do operador com "voltar", e um item da saúde em `warn` (`HEALTH_LOG_LEVEL_ELEVATED`) depois de `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES` (padrão 60). O gap dos loggers filhos continua a medir no início da B-15.
+
 ### D-07 — exportação
 
 **Recomendação:** JSONL (uma linha por registro, o mesmo formato da consulta), com os filtros da
 vista, teto de 20 000 linhas ou 10 MB — acima, corta e diz; passa pela mesma redação da consulta; e
 **toda exportação vai para a trilha** (`diagnostics.logsExported`, com filtro e contagem, nunca as
 linhas): é o único jeito de log de todos os usuários sair da máquina num arquivo.
+
+**Decidido em 2026-11-28:** como recomendado.
 
 ### D-08 — Logs e Saúde: uma entrada ou duas
 
@@ -154,6 +166,8 @@ em `/diagnostics`.
 tudo bem?", e é onde o ping que o 06 pôs ali continua). São dois assuntos com o mesmo público; duas
 entradas na navegação global disputariam espaço com Auditoria, Regras e Dispositivos sem ganho.
 
+**Decidido em 2026-11-28:** como recomendado.
+
 ### D-09 — quem vê o quê na saúde
 
 **Recomendação:** todo usuário autenticado vê o estado de cada item, a explicação e o que fazer — o
@@ -161,6 +175,8 @@ usuário que não consegue abrir sessão precisa saber que o banco caiu. O que *
 o operador vê: caminho de raiz da allowlist que não é do usuário, pid e memória do processo, sessões
 e contagens de outras pessoas, detalhes do provedor de identidade. O filtro é do backend, na
 resposta — nunca a tela escondendo o que recebeu.
+
+**Decidido em 2026-11-28:** como recomendado.
 
 ---
 
@@ -192,7 +208,7 @@ registro de checks com múltiplos provedores. A extensão do Claude é mais um p
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-10 | Volume e retenção do buffer: teto, reserva para `warn+`, teto por linha | bytes por minuto em `debug` durante uma sessão real com tools — não medido | B-09 | — | 🔲 |
+| D-10 | Volume e retenção do buffer: teto, reserva para `warn+`, teto por linha | bytes por minuto em `debug` durante uma sessão real com tools — não medido | B-09 | **2026-11-28** · como recomendado, decidido pelo usuário: `RC_LOG_BUFFER_BYTES` (padrão 32 MB) mais reserva separada de 4 MB para `warn+`, teto de 16 KB por linha, `0` desliga; a saúde avisa quando a janela guardada fica curta. A medição de bytes por minuto em `debug` continua útil para calibrar o limiar do aviso, não para escolher a forma (B-09, B-25) | ✅ |
 | D-11 | Linha de cliente abaixo do `LOG_LEVEL` do backend: descartada ou gravada? | se um logger filho do `pino` pode ter nível **mais baixo** que o raiz no mesmo destino | B-11 | **Descartada em 2026-09-27**, junto com a B-11: as linhas do cliente não chegam mais ao backend — ver [D-01](#d-01--a-fronteira-com-o-plano-05--f1) | ✅ |
 
 ### D-10 — volume e retenção do buffer
@@ -204,6 +220,8 @@ o I/O de toda borda sai com payload até 8 KB. O número decide quantos minutos 
 separada de 4 MB só para `warn`/`error`/`fatal`**, para que uma inundação de `debug` nunca expulse o
 último erro; teto de 16 KB por linha no buffer (o payload já vem cortado em 8 KB, mas a linha inteira
 não); `0` desliga, e a tela diz. A saúde avisa quando o buffer guarda menos que um limiar de minutos.
+
+**Decidido em 2026-11-28:** como recomendado.
 
 ### D-11 — o nível das linhas do cliente contra o `LOG_LEVEL` do backend
 
@@ -220,7 +238,7 @@ liga vai para o console do aparelho.
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-12 | "Debug neste navegador": por quanto tempo e em que alcance | se quem reproduz um defeito precisa do nível elevado fora da tela de logs | B-21 | — | 🔲 |
+| D-12 | "Debug neste navegador": por quanto tempo e em que alcance | se quem reproduz um defeito precisa do nível elevado fora da tela de logs | B-21 | **2026-11-28** · como recomendado, decidido pelo usuário: vale para a aba (`sessionStorage`), prazo de 30 min, indicador na status bar com "desligar", volta ao nível do build ao expirar ou fechar a aba; qualquer usuário. Difere de propósito da D-06 (sem prazo): estas linhas não saem do navegador, e a ajuda diz a diferença (B-21, B-23) | ✅ |
 
 ### D-12 — debug neste navegador: prazo e alcance
 
@@ -233,16 +251,18 @@ build ao expirar ou ao fechar a aba. As linhas vão para o console do navegador 
 ([web/05-logging](../../architecture/web/05-logging.md#nada-sai-do-navegador)) —, e por isso o
 controle vale para qualquer usuário, operador ou não.
 
+**Decidido em 2026-11-28:** como recomendado. A diferença para a D-06 é deliberada e vai para a ajuda: o `debug` do navegador não sai dele, o do backend atravessa a rede até o operador.
+
 ---
 
 ## F3 — Tela de saúde
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-13 | "Rodar o doctor" no servidor | o que o `scripts/doctor.mjs` verifica — verificado: pré-requisitos de **desenvolvimento** | B-25 | — | 🔲 |
-| D-14 | A sonda do Claude: o que ela faz e quem a dispara | se `accountInfo()`/versão respondem sem prompt e sem custo numa query efêmera — não medido | B-26 | — | 🔲 |
-| D-15 | A fronteira com os planos 07, 12 e 13 | a ordem em que os planos serão implementados | B-26, B-27 | — | 🔲 |
-| D-16 | Cache e frequência dos checks | custo de cada check (o da CLI abre processo) | B-24 | — | 🔲 |
+| D-13 | "Rodar o doctor" no servidor | o que o `scripts/doctor.mjs` verifica — verificado: pré-requisitos de **desenvolvimento** | B-25 | **2026-11-28** · como recomendado, decidido pelo usuário: não executar o doctor no servidor; checks de execução no backend, com a forma do doctor (nome, status, detalhe, como resolver) traduzida; a ajuda aponta `pnpm doctor` para o ambiente de desenvolvimento (B-25, B-31) | ✅ |
+| D-14 | A sonda do Claude: o que ela faz e quem a dispara | se `accountInfo()`/versão respondem sem prompt e sem custo numa query efêmera — não medido | B-26 | **2026-11-28** · como recomendado, decidido pelo usuário: checks passivos automáticos; sonda ativa só por clique do operador, com aviso de custo, uma por vez (`409`), com ritmo, auditada em `engine.diagnosticsProbed` (resultado e duração, nunca o texto). O gap (resposta sem prompt) não bloqueia mais: a sonda ativa é um prompt de verdade (B-26) | ✅ |
+| D-15 | A fronteira com os planos 07, 12 e 13 | a ordem em que os planos serão implementados | B-26, B-27 | **2026-11-28** · **o 18 registra agora**, decidido pelo usuário: os planos 07, 12 e 13 já estão concluídos, então a B-27 escreve os provedores de watchers (07) e terminais (12) abertos, e a B-26 usa o check de login do 13 no lugar do mínimo, com a tela de configuração do Claude apontando para a saúde. Nada fica como pendência para outro plano (B-26, B-27) | ✅ |
+| D-16 | Cache e frequência dos checks | custo de cada check (o da CLI abre processo) | B-24 | **2026-11-28** · como recomendado, decidido pelo usuário: cache de 30 s; "verificar de novo" com ritmo de 6/min por usuário e execução única; prazo de 3 s por check (10 s o do Claude); atualização automática a cada 60 s só com a tela visível (B-24, B-28, B-29) | ✅ |
 
 ### D-13 — rodar o doctor no servidor
 
@@ -256,6 +276,8 @@ implementada no backend como checks, com a mesma forma de resultado do doctor
 comando do desenvolvedor, e a ajuda da tela de saúde aponta para ele quando o problema é do ambiente
 de desenvolvimento.
 
+**Decidido em 2026-11-28:** como recomendado.
+
 ### D-14 — a sonda do Claude: o que ela faz e quem a dispara
 
 **Gap:** o plano 04 · F3 obteve `supportedCommands()` com cache por versão do CLI; falta medir se uma
@@ -267,6 +289,8 @@ query efêmera responde versão e estado de login **sem** enviar prompt e sem cu
 plano do Claude, uma de cada vez (`409` se já há uma), com ritmo, e registrada na trilha
 (`engine.diagnosticsProbed`, kind da extensão, com o motor no payload — [D-17](#d-17--ajuste-às-diretivas-do-plano-28): resultado e duração,
 nunca o texto).
+
+**Decidido em 2026-11-28:** como recomendado.
 
 ### D-15 — a fronteira com os planos 07, 12 e 13
 
@@ -283,15 +307,70 @@ plano ausente não aparece (sem "desconhecido" que ninguém pode resolver). Com 
 registro: os checks do Claude são um `HealthCheck` registrado por `engines/claude/`
 ([D-17](#d-17--ajuste-às-diretivas-do-plano-28)).
 
+**Decidido em 2026-11-28: o 18 registra agora.** Os planos 07, 12 e 13 estão concluídos — o gap (a ordem dos planos) se resolveu. A B-27 escreve os provedores de watchers e terminais, e a B-26 usa o check de login do 13; nada fica para depois.
+
 ### D-16 — cache e frequência
 
 **Recomendação:** resultado em cache por 30 s; "verificar de novo" com ritmo de 6 por minuto por
 usuário e execução única (dois pedidos juntos esperam a mesma); cada check com prazo de 3 s (o do
 Claude, 10 s); atualização automática a cada 60 s só com a tela visível.
 
+**Decidido em 2026-11-28:** como recomendado.
+
 ---
 
-## F4 — E2E
+## F4 — Logs e saúde no app
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-18 | O app Flutter ganha o seguir ao vivo — e o que mais da tela de logs? | — (desdobramento da [D-04](#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)) | B-37…B-41 | **2026-11-28** · **a tela inteira, igual ao web**, decidido pelo usuário: lista, JSON expansível, filtros e busca, seguir ao vivo, cadeia do `traceId`, "ver nos logs" nos erros do app, nível do backend, exportar, ajuda — só para o operador, como no web. Exceção deliberada ao "Não entra" do [plano 06](../06-workbench/README.md#não-entra) ("o app ganhar as telas novas"), que vale para as outras telas. A tela de **saúde** ficou de fora nesta resposta, e entrou logo depois pela [D-19](#d-19--o-app-ganha-a-tela-de-saúde). O "debug neste navegador" tem no app o equivalente que já existe (a tela de diagnóstico do 05 · B-11), e não é duplicado. Fase nova F4; o E2E passa a F5 | ✅ |
+| D-19 | A tela de saúde também vai ao app? | — (a D-18 deixava a saúde só no web, e o usuário reviu) | B-43…B-45, B-41, B-42 | **2026-11-28** · **sim**, decidido pelo usuário: a saúde no app, para todo usuário autenticado como no web ([D-09](#d-09--quem-vê-o-quê-na-saúde)) — resumo, itens com explicação e o que fazer, ping, "Este aparelho", a sonda do Claude para o operador pela extensão do app, relatório pelo compartilhamento do sistema, atualização só em primeiro plano. Navegação como a [D-08](#d-08--logs-e-saúde-uma-entrada-ou-duas): uma entrada que abre a Saúde, com Logs ao lado; a tela de diagnóstico do 05 · B-11 fica e é alcançável pelo "Este aparelho". A F4 vira "Logs e saúde no app" | ✅ |
+
+### D-18 — o app ganha a tela de logs
+
+Com o seguir ao vivo no WebSocket ([D-04](#d-04--seguir-ao-vivo-long-poll-http-stream-no-websocket-ou-sse)),
+o contrato `diag.logs.*` chega ao Dart de qualquer forma. A pergunta foi o que o app faz com ele:
+só tipos e parse, sem tela; um canal só do web; ou uma tela no app.
+
+Opções apresentadas: **(a)** só o ao vivo, com filtro de nível e o JSON ao tocar; **(b)** ao vivo,
+filtros e a cadeia do `traceId`, sem exportar nem mudar o nível; **(c)** a tela inteira, igual ao web.
+
+**Decidido em 2026-11-28: (c).** O operador que está longe da máquina tem no celular o mesmo
+visualizador do web. Consequências assumidas:
+
+- uma fase própria ([F4](F4-mobile-diagnostics.md)), antes do E2E, com testes unit, widget e
+  integração no app e cobertura de 90 % como em todo o resto;
+- o app passa a saber quem é operador (`GET /diagnostics/capabilities`) e a esconder a entrada de
+  quem não é, com a mesma explicação do web;
+- a exportação, no app, é o compartilhamento do sistema com o arquivo `.jsonl`, pela mesma rota e a
+  mesma trilha do web;
+- o "ver nos logs" entra no estado de erro comum do app, com o `traceId` do envelope;
+- `pnpm test:e2e:mobile` prova a tela pela porta do usuário (B-42), além do contrato.
+
+### D-19 — o app ganha a tela de saúde
+
+Na D-18 a saúde ficou só no web, por ter sido a pergunta só sobre logs. O usuário reviu no mesmo dia:
+**a tela de saúde também vai ao app**.
+
+**Decidido em 2026-11-28.** O que vale no web vale no app:
+
+- **quem vê o quê** é a [D-09](#d-09--quem-vê-o-quê-na-saúde) — todo autenticado vê o estado, a
+  explicação e o que fazer; os detalhes da máquina e a sonda são do operador, e o filtro é do backend;
+- **cache e ritmo** são a [D-16](#d-16--cache-e-frequência), com "tela visível" lido como app em
+  primeiro plano e a página no topo;
+- **a sonda do Claude** é da extensão do motor no app (`mobile/lib/engines/claude/`), como no web
+  ([D-17](#d-17--ajuste-às-diretivas-do-plano-28));
+- **"Este navegador" vira "Este aparelho"**, e é dali que se chega à tela de diagnóstico que o app
+  já tem (05 · B-11) — ela não é duplicada nem absorvida;
+- **a navegação** segue a [D-08](#d-08--logs-e-saúde-uma-entrada-ou-duas): uma entrada que abre a
+  Saúde, com Logs ao lado; quem não é operador vê Logs com a explicação, como no web.
+
+Tarefas novas B-43…B-45 na [F4](F4-mobile-diagnostics.md); a B-41 passa a cobrir as duas telas, e a
+B-42 da [F5](F5-e2e.md) prova a saúde no app pela porta do usuário.
+
+---
+
+## F5 — E2E
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
@@ -305,7 +384,7 @@ Claude, 10 s); atualização automática a cada 60 s só com a tela visível.
 2. Atualize o documento normativo correspondente — ou abra uma
    [ADR](../../architecture/shared/00-decisions.md), quando a decisão muda uma escolha de
    arquitetura. Decisão registrada só aqui é decisão que o resto do repositório não conhece.
-3. Rode `pnpm plan progress 17`: o contador desta tabela sai daqui, no
+3. Rode `pnpm plan progress 18`: o contador desta tabela sai daqui, no
    [progresso do plano](progress.md) e no [progresso geral](../progress.md).
 4. Decisão que **bloqueia** fase sai da tabela de bloqueios do
    [progresso geral](../progress.md) no mesmo momento.
