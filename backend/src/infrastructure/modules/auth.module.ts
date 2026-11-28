@@ -4,6 +4,7 @@ import {
   ACCESS_TOKEN_VERIFIER,
   ApproveDeviceUseCase,
   AuthenticateUseCase,
+  ConfiguredOperators,
   DEVICE_CONNECTIONS,
   DEVICE_EVENTS,
   DEVICE_CONTEXT,
@@ -38,6 +39,7 @@ import type {
   PushReadiness,
 } from '@application/auth';
 import { RecordAuditEventUseCase } from '@application/audit';
+import { OPERATOR_POLICY } from '@application/diagnostics';
 import { CLOCK, ID_GENERATOR } from '@application/shared';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { AuthController } from '@adapter/inbound/http/auth/auth.controller';
@@ -215,6 +217,13 @@ import { WebsocketModule } from './websocket.module';
       useFactory: (context: DeviceContext) => new RecordPushDeliveryUseCase(context),
     },
     DeviceExpiryJob,
+    {
+      // Who operates this installation (plan 18, B-12): the configured `sub`s, read at boot — never
+      // a claim of the token, never granted by a request.
+      provide: OPERATOR_POLICY,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => new ConfiguredOperators(config.diagnostics.operators),
+    },
   ],
   exports: [
     AuthenticateUseCase,
@@ -234,6 +243,8 @@ import { WebsocketModule } from './websocket.module';
     GetDeviceUseCase,
     // For the test push, which answers `503` before anything when no push can go out (B-12).
     PUSH_READINESS,
+    // For `diagnostics`, which asks whether the caller operates the installation (plan 18, B-12).
+    OPERATOR_POLICY,
   ],
 })
 export class AuthModule {}

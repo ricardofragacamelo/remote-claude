@@ -1,4 +1,4 @@
-import type { Logger } from 'pino';
+import type { DestinationStream, Logger } from 'pino';
 
 import { createRootLogger } from '@shared/logging/logger';
 
@@ -20,15 +20,19 @@ export class RecordingLogger {
   readonly lines: LogLine[] = [];
   readonly logger: Logger;
 
+  /**
+   * Where the lines land — what an application under test writes to in place of stdout, so its own
+   * root logger, with its own level and the tee into the buffer of the log (plan 18, B-10), is the
+   * one recorded.
+   */
+  readonly destination: DestinationStream = {
+    write: (line: string) => {
+      this.lines.push(JSON.parse(line) as LogLine);
+    },
+  };
+
   constructor(level = 'trace') {
-    this.logger = createRootLogger(
-      { level, service: 'backend' },
-      {
-        write: (line: string) => {
-          this.lines.push(JSON.parse(line) as LogLine);
-        },
-      },
-    );
+    this.logger = createRootLogger({ level, service: 'backend' }, this.destination);
   }
 
   /** Every line written for a given `op`. */

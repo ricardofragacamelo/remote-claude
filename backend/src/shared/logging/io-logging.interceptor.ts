@@ -10,7 +10,8 @@ import type { Observable } from 'rxjs';
 import { LOGGER } from './logger';
 import type { Logger } from './logger';
 import { OMITTED_FROM_LOG } from './omit-from-log.decorator';
-import { forLog, omitting } from './redact';
+import { READS_THE_LOG } from './reads-the-log.decorator';
+import { forLog, omitting, REDACTED } from './redact';
 
 /**
  * Logs both sides of every HTTP edge, at `debug`.
@@ -41,28 +42,37 @@ export class IoLoggingInterceptor implements NestInterceptor {
       this.reflector.get<readonly string[] | undefined>(OMITTED_FROM_LOG, context.getHandler()) ??
       [];
     const body = forLog(omitting(request.body, omitted));
+    const readsTheLog = this.reflector.get<boolean | undefined>(
+      READS_THE_LOG,
+      context.getHandler(),
+    );
+    const url = readsTheLog === true ? withoutSearchText(request.originalUrl) : request.originalUrl;
 
     this.logger.debug(
       {
         op: 'http.request',
         layer: 'adapter',
         method: request.method,
-        url: request.originalUrl,
+        url,
         payload: body.payload,
         truncated: body.truncated,
       },
       'http request',
     );
 
-    const log = (outcome: 'http response' | 'http response failed'): void => {
+    const log = (
+      outcome: 'http response' | 'http response failed',
+      metadata: Readonly<Record<string, unknown>> = {},
+    ): void => {
       this.logger.debug(
         {
           op: 'http.response',
           layer: 'adapter',
           method: request.method,
-          url: request.originalUrl,
+          url,
           httpStatus: response.statusCode,
           durationMs: Date.now() - startedAt,
+          ...metadata,
         },
         outcome,
       );
@@ -70,8 +80,8 @@ export class IoLoggingInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap({
-        next: () => {
-          log('http response');
+        next: (value: unknown) => {
+          log('http response', readsTheLog === true ? linesServed(value) : {});
         },
         // The exception filter turns this into a response; the pair still has to close, or the
         // log shows a request that never came back. It closes once that response is written: the
@@ -93,4 +103,29 @@ export class IoLoggingInterceptor implements NestInterceptor {
       }),
     );
   }
+}
+
+/**
+ * The path of a read of the log with the text of its search replaced (plan 18, B-10) — the filter
+ * and the cursors stay: they are what tells two reads apart.
+ */
+function withoutSearchText(originalUrl: string): string {
+  const url = new URL(originalUrl, 'http://route.local');
+
+  if (!url.searchParams.has('q')) {
+    return originalUrl;
+  }
+
+  url.searchParams.set('q', REDACTED);
+  return `${url.pathname}${url.search}`;
+}
+
+/** How many lines a read of the log answered with — never the lines (S-25). */
+function linesServed(value: unknown): Readonly<Record<string, unknown>> {
+  if (typeof value !== 'object' || value === null || !('entries' in value)) {
+    return {};
+  }
+
+  const { entries } = value;
+  return Array.isArray(entries) ? { count: entries.length } : {};
 }

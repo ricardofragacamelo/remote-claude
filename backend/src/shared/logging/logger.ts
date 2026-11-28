@@ -1,4 +1,4 @@
-import { pino } from 'pino';
+import { destination, pino } from 'pino';
 import type { DestinationStream, Logger, LoggerOptions } from 'pino';
 
 import { currentTraceId } from './trace-context';
@@ -44,7 +44,15 @@ export function createRootLogger(
   return destination === undefined ? pino(options) : pino(options, destination);
 }
 
-export type { Logger };
+/**
+ * Standard output, as `pino` writes it when it is given no destination — the line a collector of
+ * the process reads, and the durable record of the backend's log (plan 18, D-03).
+ */
+export function stdoutDestination(): DestinationStream {
+  return destination(process.stdout.fd);
+}
+
+export type { DestinationStream, Logger };
 
 /** DI token of the root logger. */
 export const LOGGER = Symbol('Logger');

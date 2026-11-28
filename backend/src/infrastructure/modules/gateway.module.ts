@@ -39,6 +39,16 @@ import {
   TranscriptFollowHandler,
   transcriptUnfollowHandler,
 } from '@adapter/inbound/ws/transcript/transcript-follow.gateway-handler';
+import { FollowLogsUseCase } from '@application/diagnostics';
+import {
+  DiagLogsFollowHandler,
+  diagLogsUnfollowHandler,
+} from '@adapter/inbound/ws/diagnostics/diag-logs-follow.gateway-handler';
+import {
+  LOG_FOLLOW_MAX_BUFFERED_BYTES,
+  SocketLogFollowSinks,
+} from '@adapter/inbound/ws/diagnostics/socket-log-follow.sinks';
+import { SubscriptionRelease } from '@adapter/inbound/ws/subscription.release';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
@@ -49,6 +59,7 @@ import { SessionHub } from '../websocket/session-hub';
 import { TerminalHub } from '../websocket/terminal-hub';
 import { AuthModule } from './auth.module';
 import { DiagModule } from './diag.module';
+import { DiagnosticsModule } from './diagnostics.module';
 import { FilesModule } from './files.module';
 import { PermissionModule } from './permission.module';
 import { SessionModule } from './session.module';
@@ -61,6 +72,12 @@ const FILES_UNWATCH_HANDLER = Symbol('workspace.unwatch handler');
 
 /** DI token of `transcript.unfollow`, a plain contract command. */
 const TRANSCRIPT_UNFOLLOW_HANDLER = Symbol('transcript.unfollow handler');
+
+/** DI token of `diag.logs.unfollow`, a plain contract command. */
+const DIAG_LOGS_UNFOLLOW_HANDLER = Symbol('diag.logs.unfollow handler');
+
+/** DI token of what lets go of the follows of the log of a socket that went. */
+const DIAG_LOGS_RELEASE = Symbol('diag.logs release');
 
 /** DI tokens of the four `terminal.*` commands plain enough for `ContractCommandHandler`. */
 const TERMINAL_INPUT_HANDLER = Symbol('terminal.input handler');
@@ -83,6 +100,8 @@ const HANDLERS = [
   FILES_UNWATCH_HANDLER,
   TranscriptFollowHandler,
   TRANSCRIPT_UNFOLLOW_HANDLER,
+  DiagLogsFollowHandler,
+  DIAG_LOGS_UNFOLLOW_HANDLER,
   TerminalOpenHandler,
   TerminalAttachHandler,
   TERMINAL_INPUT_HANDLER,
@@ -95,6 +114,7 @@ const HANDLERS = [
   imports: [
     AuthModule,
     DiagModule,
+    DiagnosticsModule,
     FilesModule,
     PermissionModule,
     SessionModule,
@@ -225,6 +245,54 @@ const HANDLERS = [
         follower: FollowTranscriptUseCase,
         logger: Logger,
       ) => new ConnectionFollowRelease(registry, follower, logger),
+    },
+    {
+      // The stream of a follow of the backend's log: one sink per `followId`, numbering its own
+      // `seq`, and owing a `gap` to a socket that fell behind (plan 18, B-36, R-08).
+      provide: SocketLogFollowSinks,
+      inject: [ConnectionRegistry, FrameBuilder, SessionHub, LOGGER],
+      useFactory: (
+        registry: ConnectionRegistry,
+        frames: FrameBuilder,
+        hub: SessionHub,
+        logger: Logger,
+      ) =>
+        new SocketLogFollowSinks({
+          registry,
+          frames,
+          hub,
+          logger,
+          maxBufferedBytes: LOG_FOLLOW_MAX_BUFFERED_BYTES,
+        }),
+    },
+    {
+      provide: DiagLogsFollowHandler,
+      inject: [FollowLogsUseCase, SocketLogFollowSinks, LOGGER],
+      useFactory: (follower: FollowLogsUseCase, sinks: SocketLogFollowSinks, logger: Logger) =>
+        new DiagLogsFollowHandler(follower, sinks, logger),
+    },
+    {
+      provide: DIAG_LOGS_UNFOLLOW_HANDLER,
+      inject: [FollowLogsUseCase, LOGGER],
+      useFactory: (follower: FollowLogsUseCase, logger: Logger) =>
+        diagLogsUnfollowHandler(follower, logger),
+    },
+    {
+      // A socket that goes takes its follows of the log with it, and the server's ceiling gets the
+      // places back (S-128).
+      provide: DIAG_LOGS_RELEASE,
+      inject: [ConnectionRegistry, FollowLogsUseCase, LOGGER],
+      useFactory: (registry: ConnectionRegistry, follower: FollowLogsUseCase, logger: Logger) =>
+        new SubscriptionRelease(
+          registry,
+          (connectionId) => follower.release(connectionId),
+          (connectionId, released) => {
+            logger.debug(
+              { op: 'diag.logs.follow', layer: 'adapter', connectionId, released },
+              'log follows of a closed connection released',
+            );
+          },
+        ),
     },
     {
       provide: WS_COMMAND_HANDLERS,

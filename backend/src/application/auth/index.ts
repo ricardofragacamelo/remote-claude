@@ -58,3 +58,4 @@ export type {
   IssuedTokens,
 } from './ports/identity-provider.port';
 export { IDENTITY_PROVIDER } from './ports/identity-provider.port';
+export { ConfiguredOperators } from './configured-operators';

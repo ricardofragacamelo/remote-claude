@@ -10,6 +10,10 @@ export { OperatorRequiredError } from './errors/operator-required.error';
 export { LogCursorInvalidError } from './errors/log-cursor-invalid.error';
 export { LogFollowLimitError } from './errors/log-follow-limit.error';
 export type { LogFollowLimitScope } from './errors/log-follow-limit.error';
+export {
+  LOG_TRAIL_RETRY_AFTER_SECONDS,
+  LogTrailUnavailableError,
+} from './errors/log-trail-unavailable.error';
 export { HealthRunRateLimitedError } from './errors/health-run-rate-limited.error';
 export {
   ENGINE_HEALTH_REASONS,
@@ -22,3 +26,26 @@ export type {
   HealthReason,
   HealthReasonText,
 } from './value-objects/health-reason.value-object';
+export {
+  isLogLevel,
+  isReserved,
+  LOG_LEVELS,
+  levelRank,
+} from './value-objects/log-level.value-object';
+export type { LogLevel } from './value-objects/log-level.value-object';
+export { headOf, isFollowEcho, readLogLine } from './value-objects/log-record.value-object';
+export type { LogHead, LogRecord } from './value-objects/log-record.value-object';
+export { LogCursor } from './value-objects/log-cursor.value-object';
+export {
+  hasTerms,
+  matchesHead,
+  matchesTerms,
+  searchTerms,
+} from './value-objects/log-filter.value-object';
+export type { LogFilter, SearchTerms } from './value-objects/log-filter.value-object';
+export { fitLogLine } from './services/fit-log-line';
+export type { FittedLine } from './services/fit-log-line';
+export { redactLogRecord, redactText } from './services/redact-log-record';
+export type { RedactedLogRecord } from './services/redact-log-record';
+export { pairIoEdges } from './services/pair-io-edges';
+export type { EdgeLine, IoPair } from './services/pair-io-edges';

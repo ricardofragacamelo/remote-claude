@@ -29,6 +29,14 @@ export class NumberedStream {
     return this.transport.registry.get(this.connectionId) !== null;
   }
 
+  /**
+   * Bytes queued on the socket and not yet handed to the network — how far behind its client is;
+   * `0` when the connection is gone, or the socket does not say.
+   */
+  get bufferedBytes(): number {
+    return this.transport.registry.get(this.connectionId)?.socket.bufferedAmount ?? 0;
+  }
+
   /** One numbered event; the `seq` it got, or `null` when the connection is gone. */
   send(type: string, payload: Readonly<Record<string, unknown>>): number | null {
     const connection = this.transport.registry.get(this.connectionId);
@@ -43,5 +51,22 @@ export class NumberedStream {
       this.transport.frames.build({ kind: 'event', type, payload, seq: this.seq }),
     );
     return this.seq;
+  }
+}
+
+/**
+ * A {@link NumberedStream} that can end: once it has, nothing more is sent — the reset of a
+ * subscription is its last frame, whatever its producer still has in hand.
+ */
+export class EndableStream extends NumberedStream {
+  private ended = false;
+
+  end(): void {
+    this.ended = true;
+  }
+
+  /** One numbered event of this subscription, unless it ended; the `seq` it got. */
+  override send(type: string, payload: Readonly<Record<string, unknown>>): number | null {
+    return this.ended ? null : super.send(type, payload);
   }
 }

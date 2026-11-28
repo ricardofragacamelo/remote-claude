@@ -1904,7 +1904,8 @@
     "error": {
       "operatorRequired": "Only whoever operates this installation can do this. Operators are declared in the backend’s configuration.",
       "invalidCursor": "This position in the log could not be read. Reload the logs.",
-      "followLimit": "The log is being followed by too many screens right now ({{limit}} at most). The list stays readable, but it will not update by itself."
+      "followLimit": "The log is being followed by too many screens right now ({{limit}} at most). The list stays readable, but it will not update by itself.",
+      "trailUnavailable": "The audit trail is unavailable, so this was not done. Try again in a moment."
     },
     "reason": {
       "checkTimeout": "This check did not answer in time.",

@@ -101,3 +101,12 @@ describe('createRootLogger', () => {
     expect(lines[0]?.['msg']).toBe('loud');
   });
 });
+
+describe('stdoutDestination — plan 18, B-10', () => {
+  it('is standard output, as pino writes it with no destination given', async () => {
+    const { stdoutDestination } = await import('@shared/logging/logger');
+    const destination = stdoutDestination();
+
+    expect(typeof destination.write).toBe('function');
+  });
+});

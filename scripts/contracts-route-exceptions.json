@@ -21,7 +21,11 @@
       "path": "/auth/logout",
       "reason": "out of B-48's scope (plan 28, F6) — authentication, not a product route"
     },
-    { "method": "GET", "path": "/catalog", "reason": "out of B-48's scope (plan 28, F6)" },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "reason": "out of B-48's scope (plan 28, F6)"
+    },
     {
       "method": "GET",
       "path": "/sessions",
@@ -141,6 +145,11 @@
       "method": "GET",
       "path": "/sessions/:sessionId/changes/file",
       "reason": "pre-existing gap outside B-48's declared scope (files/workspace/rules/audit/devices/notifications/diagnostics/engines) — not covered by B-12 either; flagged, not decided, by the session that wired this gate (plan 28)."
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics/logs/export",
+      "reason": "void-returning handler (DiagnosticsController#export) — streams JSON lines (application/x-ndjson) straight to the response, no JSON body to schema (plan 18, D-20)"
     }
   ]
 }

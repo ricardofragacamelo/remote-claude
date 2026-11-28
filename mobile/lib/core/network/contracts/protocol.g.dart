@@ -8803,7 +8803,7 @@ class DiagnosticsCapabilitiesPayloadBuffer {
   }
 }
 
-/// `GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line. The `x-route` arrives with the controller (plan 18, F1).
+/// `GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line.
 class DiagnosticsCapabilitiesPayload {
   const DiagnosticsCapabilitiesPayload({
     required this.operator,
@@ -9016,7 +9016,7 @@ bool diagnosticsHealthReportPayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// `GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines. The `x-route` arrives with the controller (plan 18, F1).
+/// `GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines.
 class DiagnosticsLogFacetsPayload {
   const DiagnosticsLogFacetsPayload({
     required this.modules,
@@ -9067,7 +9067,7 @@ bool diagnosticsLogFacetsPayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// `GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`. The `x-route` arrives with the controller (plan 18, F1).
+/// `GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`.
 class DiagnosticsLogPagePayload {
   const DiagnosticsLogPagePayload({
     required this.entries,
@@ -9198,7 +9198,7 @@ class DiagnosticsLogTracePayloadPairsItem {
   }
 }
 
-/// `GET /diagnostics/logs/traces/:traceId` (plan 18, B-04): every line the buffer holds of one `traceId`, in order, and the pairs of each edge of I/O matched — an entry without its exit is an operation left hanging, and says so. A trace nobody knows is an empty chain, never `404`. For an operator only. The `x-route` arrives with the controller (plan 18, F1).
+/// `GET /diagnostics/logs/traces/:traceId` (plan 18, B-04): every line the buffer holds of one `traceId`, in order, and the pairs of each edge of I/O matched — an entry without its exit is an operation left hanging, and says so. A trace nobody knows is an empty chain, never `404`. For an operator only.
 class DiagnosticsLogTracePayload {
   const DiagnosticsLogTracePayload({
     required this.traceId,
@@ -14345,7 +14345,7 @@ bool permissionResolvePayloadLimitsHold(Map<String, Object?> json) {
 /// `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10).
 typedef DevicePayload = Device;
 
-/// `GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing. The `x-route` arrives with the controller (plan 18, F1).
+/// `GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing.
 typedef DiagnosticsLogLevelPayload = LogLevelState;
 
 /// `POST /engines/claude/diagnostics/probe` (plan 18, B-05, D-14, D-17): the active probe of the Claude extension — one real minimal prompt, with the same mandatory options as every session and no tool allowed; the same shape as the test of a model, named again rather than declared twice. It spends quota, so it is for an operator only, on a click, one at a time (`409 CONFLICT` while another runs), paced (`429`), and recorded in the trail as `engine.diagnosticsProbed` with the result and the duration, never the text. The `x-route` arrives with the controller (plan 18, F3).

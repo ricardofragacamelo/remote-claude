@@ -1,37 +1,13 @@
-/** What replaces a value that must never reach a log. */
-export const REDACTED = '[REDACTED]';
+import { isRecord, isSensitiveName as isSensitive, REDACTED } from '@domain/shared';
+
+// One list of names and one marker for the logger and for the reading of the log (plan 18, B-13).
+export { isSensitive, REDACTED };
 
 /** Payloads above this are truncated — never dropped in silence. */
 export const MAX_PAYLOAD_BYTES = 8_192;
 
 /** How deep the walk goes before it stops descending. Cheap insurance against a cyclic object. */
 const MAX_DEPTH = 8;
-
-/**
- * Field names that never reach a log, matched as a substring, case-insensitively, at any depth.
- *
- * The list lives in the logger and not in the judgement of whoever writes a log line: a rule that
- * depends on someone remembering it is a rule that leaks the first time someone is in a hurry.
- * See docs/architecture/shared/03-logging.md#redação-o-que-nunca-vai-para-o-log.
- */
-const SENSITIVE = [
-  'authorization',
-  'cookie',
-  'credential',
-  'password',
-  'secret',
-  'token',
-  'apikey',
-  'api_key',
-  'code_verifier',
-  'codeverifier',
-];
-
-/** Whether a field name is one that never gets logged. */
-export function isSensitive(name: string): boolean {
-  const lowered = name.toLowerCase();
-  return SENSITIVE.some((needle) => lowered.includes(needle));
-}
 
 /**
  * A copy of `value` with every sensitive field replaced.
@@ -124,6 +100,38 @@ function withByteCount(payload: unknown, field: string): unknown {
 }
 
 /**
+ * The frames of the backend's own log followed live (plan 18, R-02): **who reads the log does not
+ * log what it read**. A batch of `diag.logs.appended` keeps its `followId`, `lastCursor` and `gap`,
+ * and its lines become their count — logging them would write into the buffer the lines just served,
+ * the next batch would carry them again, and the log would grow by reading itself. The follow keeps
+ * its filter without the text of the search (docs/architecture/shared/03-logging.md).
+ */
+const FRAME_LOG_READING: Readonly<Record<string, (payload: unknown) => unknown>> = {
+  'diag.logs.appended': (payload) => withCount(payload, 'entries'),
+  'diag.logs.follow': (payload) => withoutSearchText(payload),
+};
+
+/** A copy of `payload` with the list `field` replaced by how many items it had. */
+function withCount(payload: unknown, field: string): unknown {
+  if (!isRecord(payload)) {
+    return payload;
+  }
+
+  const list = payload[field];
+  return { ...payload, [field]: Array.isArray(list) ? list.length : 0 };
+}
+
+/** A copy of a follow with the search text of its filter replaced — the other fields stay. */
+function withoutSearchText(payload: unknown): unknown {
+  if (!isRecord(payload) || !isRecord(payload['filter'])) {
+    return payload;
+  }
+
+  const filter = payload['filter'];
+  return 'q' in filter ? { ...payload, filter: { ...filter, q: REDACTED } } : payload;
+}
+
+/**
  * The payload of a frame of `type`, with what {@link FRAME_CONTENT} or {@link FRAME_BYTE_FIELDS}
  * keeps out of the log replaced.
  */
@@ -132,6 +140,12 @@ export function framePayloadForLog(type: string, payload: unknown): unknown {
 
   if (byteField !== undefined) {
     return withByteCount(payload, byteField);
+  }
+
+  const reading = FRAME_LOG_READING[type];
+
+  if (reading !== undefined) {
+    return reading(payload);
   }
 
   const rule = FRAME_CONTENT[type];

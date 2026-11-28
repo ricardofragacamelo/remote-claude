@@ -194,11 +194,14 @@ impede o nível elevado de ser esquecido é visibilidade, não expiração:
 - **aviso na saúde** — `HEALTH_LOG_LEVEL_ELEVATED` em `warn` depois de
   `RC_LOG_LEVEL_ELEVATED_WARN_MINUTES` (padrão 60).
 
-O nível vale também para os loggers filhos criados no boot — como, é a medição do início da B-15.
+O nível vale também para os loggers filhos criados no boot: medido no `pino` 10, um filho sem nível
+próprio segue o nível do raiz quando ele muda, e o controle só muda o raiz
+([18 · D-25](../../plans/18-logs-and-diagnostics/decisions.md#d-25-a-d-31--decididas-na-execução-da-f1)).
 
 **O seguir ao vivo** é o `diag.logs.*` do [protocolo WebSocket](05-websocket-protocol.md#acompanhar-o-log--diaglogs):
-envia **em lotes**, com teto de linhas por frame e de frames por segundo por assinatura, e o que não
-cabe — ou o que a connection não drena — vira `gap` com contagem, nunca fila que cresce. Uma rajada
+envia **em lotes**, com teto de linhas por frame e de frames por segundo por assinatura (500 e 4 —
+[18 · D-27](../../plans/18-logs-and-diagnostics/decisions.md#d-25-a-d-31--decididas-na-execução-da-f1)),
+e o que não cabe — ou o que a connection não drena — vira `gap` com contagem, nunca fila que cresce. Uma rajada
 de log nunca atrasa um frame de sessão na mesma connection
 ([18 · R-08](../../plans/18-logs-and-diagnostics/README.md#riscos-e-decisões-em-aberto)).
 

@@ -6,6 +6,7 @@ import type { CallHandler, ExecutionContext } from '@nestjs/common';
 
 import { IoLoggingInterceptor } from '@shared/logging/io-logging.interceptor';
 import { OmitFromLog } from '@shared/logging/omit-from-log.decorator';
+import { ReadsTheLog } from '@shared/logging/reads-the-log.decorator';
 import { runWithTrace } from '@shared/logging/trace-context';
 import { RecordingLogger } from '../../../support/fakes/recording-logger';
 
@@ -39,8 +40,9 @@ function contextOf(
   body: unknown = { nonce: 'n' },
   handlerMethod: () => void = route(),
   response: FakeResponse = new FakeResponse(),
+  originalUrl = '/auth/session',
 ): ExecutionContext {
-  const request = { method: 'POST', originalUrl: '/auth/session', body };
+  const request = { method: 'POST', originalUrl, body };
 
   return {
     getType: () => type,
@@ -218,5 +220,65 @@ describe('IoLoggingInterceptor', () => {
     );
 
     expect(log.lines).toEqual([]);
+  });
+
+  describe('a route that reads the log — plan 18, B-10, S-25', () => {
+    /** A route method marked as one that serves lines of the backend's own log. */
+    function readingRoute(): () => void {
+      const method = (): void => undefined;
+      ReadsTheLog()({}, 'method', { value: method });
+      return method;
+    }
+
+    async function served(url: string, answer: unknown, handler = readingRoute()) {
+      const log = new RecordingLogger();
+
+      await new Promise((resolve) =>
+        new IoLoggingInterceptor(log.logger)
+          .intercept(
+            contextOf('http', undefined, handler, new FakeResponse(), url),
+            handlerOf(() => of(answer)),
+          )
+          .subscribe(resolve),
+      );
+
+      return log;
+    }
+
+    it('logs the path without the text of the search, and how many lines went — never the lines', async () => {
+      const log = await served('/diagnostics/logs?level=warn&q=the%20secret&after=e7.1', {
+        entries: [{ msg: 'a line' }, { msg: 'another' }],
+        lastCursor: 'e7.3',
+      });
+
+      const [request] = log.withOp('http.request');
+      const [response] = log.withOp('http.response');
+      expect(request?.['url']).toBe('/diagnostics/logs?level=warn&q=%5BREDACTED%5D&after=e7.1');
+      expect(response).toMatchObject({ url: request?.['url'], count: 2 });
+      expect(JSON.stringify(log.lines)).not.toMatch(/a line|the%20secret|the secret/);
+    });
+
+    it('keeps a path with no search as it is, and says nothing of an answer with no lines', async () => {
+      const log = await served('/diagnostics/log-level', { current: 'debug' });
+
+      expect(log.withOp('http.request')[0]?.['url']).toBe('/diagnostics/log-level');
+      expect(log.withOp('http.response')[0]).not.toHaveProperty('count');
+    });
+
+    it('says nothing either of an answer whose `entries` is not a list, or of no answer', async () => {
+      expect(
+        (await served('/diagnostics/logs', { entries: 'x' })).withOp('http.response')[0],
+      ).not.toHaveProperty('count');
+      expect(
+        (await served('/diagnostics/logs', undefined)).withOp('http.response')[0],
+      ).not.toHaveProperty('count');
+    });
+
+    it('leaves every other route as it was', async () => {
+      const log = await served('/search?q=term', { entries: [1] }, route());
+
+      expect(log.withOp('http.request')[0]?.['url']).toBe('/search?q=term');
+      expect(log.withOp('http.response')[0]).not.toHaveProperty('count');
+    });
   });
 });

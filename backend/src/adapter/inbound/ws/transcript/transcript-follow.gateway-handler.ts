@@ -4,8 +4,9 @@ import type { FollowTranscriptUseCase } from '@application/transcript';
 import type { TranscriptStoreRegistry } from '@application/transcript';
 import type { Logger } from '@shared/logging/logger';
 import type { WsCommandContext, WsCommandHandler, WsCommandOutcome } from '../ws-command';
-import { ContractCommandHandler } from '../contract-command.gateway-handler';
+import type { ContractCommandHandler } from '../contract-command.gateway-handler';
 import { payloadOf } from '../frame-payload';
+import { unfollowHandler, unfollowPayload } from '../unfollow.gateway-handler';
 import type { SocketFollowSinks } from './socket-follow.sinks';
 
 import { conversationRef } from '../session/session-commands';
@@ -20,7 +21,7 @@ export const transcriptFollowSchemas = {
       .regex(/^\S{1,256}$/)
       .optional(),
   }),
-  unfollow: z.object({ followId: z.string().min(1).max(128) }),
+  unfollow: unfollowPayload,
 };
 
 /**
@@ -99,24 +100,13 @@ export function transcriptUnfollowHandler(
   follower: FollowTranscriptUseCase,
   logger: Logger,
 ): ContractCommandHandler<z.infer<typeof transcriptFollowSchemas.unfollow>> {
-  return new ContractCommandHandler(
-    'transcript.unfollow',
-    transcriptFollowSchemas.unfollow,
-    (command, context: WsCommandContext) => {
-      const known = follower.unfollow(context.connectionId, command.followId);
-
-      logger.debug(
-        {
-          op: 'transcript.follow',
-          layer: 'adapter',
-          connectionId: context.connectionId,
-          followId: command.followId,
-          known,
-          conversations: follower.followedConversations,
-          subscriptions: follower.subscriptions,
-        },
-        'conversation unfollowed',
-      );
-    },
-  );
+  return unfollowHandler('transcript.unfollow', follower, {
+    logger,
+    op: 'transcript.follow',
+    message: 'conversation unfollowed',
+    counts: () => ({
+      conversations: follower.followedConversations,
+      subscriptions: follower.subscriptions,
+    }),
+  });
 }

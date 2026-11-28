@@ -2,9 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/diagnostics-log-page.json",
   "title": "DiagnosticsLogPage",
-  "description": "`GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`. The `x-route` arrives with the controller (plan 18, F1).",
+  "description": "`GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`.",
   "x-kind": "http",
   "x-type": "diagnostics.logs",
+  "x-route": [{ "method": "GET", "path": "/diagnostics/logs" }],
   "type": "object",
   "required": ["entries", "nextCursor", "prevCursor", "lastCursor"],
   "properties": {

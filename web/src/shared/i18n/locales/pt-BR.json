@@ -1904,7 +1904,8 @@
     "error": {
       "operatorRequired": "Só quem opera esta instalação pode fazer isso. Os operadores são declarados na configuração do backend.",
       "invalidCursor": "Esta posição do log não pôde ser lida. Recarregue os logs.",
-      "followLimit": "O log está sendo acompanhado por telas demais agora (no máximo {{limit}}). A lista continua legível, mas não vai se atualizar sozinha."
+      "followLimit": "O log está sendo acompanhado por telas demais agora (no máximo {{limit}}). A lista continua legível, mas não vai se atualizar sozinha.",
+      "trailUnavailable": "A trilha de auditoria está indisponível, então isto não foi feito. Tente de novo em instantes."
     },
     "reason": {
       "checkTimeout": "Esta verificação não respondeu a tempo.",

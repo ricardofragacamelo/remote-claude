@@ -2,9 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/diagnostics-capabilities.json",
   "title": "DiagnosticsCapabilities",
-  "description": "`GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line. The `x-route` arrives with the controller (plan 18, F1).",
+  "description": "`GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line.",
   "x-kind": "http",
   "x-type": "diagnostics.capabilities",
+  "x-route": [{ "method": "GET", "path": "/diagnostics/capabilities" }],
   "type": "object",
   "required": ["operator", "operatorsConfigured"],
   "properties": {

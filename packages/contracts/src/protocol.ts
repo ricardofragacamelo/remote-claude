@@ -1888,7 +1888,7 @@ export interface DiagnosticsCapabilitiesPayloadBuffer {
   readonly evicted: number;
 }
 
-/** `GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line. The `x-route` arrives with the controller (plan 18, F1). */
+/** `GET /diagnostics/capabilities` (plan 18, B-04): whether the caller is an operator, and — for an operator only — the backend's level and what the buffer of lines holds. The one route of the logs open to whoever is signed in: it is how a screen knows what to explain to somebody who is not an operator, without asking for a line. */
 export interface DiagnosticsCapabilitiesPayload {
   /** The caller's `sub` is in the installation's list of operators (`RC_OPERATOR_SUBS`) — never a claim of the identity provider. */
   readonly operator: boolean;
@@ -1938,7 +1938,7 @@ export interface DiagnosticsHealthReportPayload {
   readonly items: readonly DiagnosticsHealthReportPayloadItemsItem[];
 }
 
-/** `GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines. The `x-route` arrives with the controller (plan 18, F1). */
+/** `GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines. */
 export interface DiagnosticsLogFacetsPayload {
   readonly modules: readonly LogFacet[];
   readonly ops: readonly LogFacet[];
@@ -1946,7 +1946,7 @@ export interface DiagnosticsLogFacetsPayload {
   readonly levels: readonly LogFacet[];
 }
 
-/** `GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`. The `x-route` arrives with the controller (plan 18, F1). */
+/** `GET /diagnostics/logs` (plan 18, B-04): one page of the backend's log, for an operator only, filtered by the `LogFilter` of the query and walked by cursor in either direction. Every line went through the redaction by shape on the way out. There is no `wait`: following live is `diag.logs.follow`, from this page's `lastCursor`. */
 export interface DiagnosticsLogPagePayload {
   /** Oldest first. */
   readonly entries: readonly LogEntry[];
@@ -1976,7 +1976,7 @@ export interface DiagnosticsLogTracePayloadPairsItem {
   readonly pending: boolean;
 }
 
-/** `GET /diagnostics/logs/traces/:traceId` (plan 18, B-04): every line the buffer holds of one `traceId`, in order, and the pairs of each edge of I/O matched — an entry without its exit is an operation left hanging, and says so. A trace nobody knows is an empty chain, never `404`. For an operator only. The `x-route` arrives with the controller (plan 18, F1). */
+/** `GET /diagnostics/logs/traces/:traceId` (plan 18, B-04): every line the buffer holds of one `traceId`, in order, and the pairs of each edge of I/O matched — an entry without its exit is an operation left hanging, and says so. A trace nobody knows is an empty chain, never `404`. For an operator only. */
 export interface DiagnosticsLogTracePayload {
   readonly traceId: string;
   /** Oldest first, through the same redaction as the page. */
@@ -8910,7 +8910,7 @@ export type DevicePayload = Device;
 /** Whether `value` is a {@link DevicePayload}. */
 export const isDevicePayload = isDevice;
 
-/** `GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing. The `x-route` arrives with the controller (plan 18, F1). */
+/** `GET`, `PUT { level }` and `DELETE /diagnostics/log-level` (plan 18, B-04, D-06): the backend's level in execution, for an operator only. A `PUT` raises or lowers it with **no deadline** — it stays until a `DELETE` puts `LOG_LEVEL` back or the process restarts. Every effective change goes to the trail (`diagnostics.logLevelChanged`); a `PUT` of the level already in force records nothing. */
 export type DiagnosticsLogLevelPayload = LogLevelState;
 
 /** Whether `value` is a {@link DiagnosticsLogLevelPayload}. */

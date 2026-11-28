@@ -31,92 +31,92 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-06 | `sub` listado como operador recebe `operator: true` em `GET /diagnostics/capabilities` e lê os logs; o não listado recebe `false` | eq | integração | — | B-12 | ⬜ |
-| S-07 | lista de operadores vazia (o default) → ninguém lê os logs, e a resposta diz por quê (`operatorsConfigured: false`) | fron | integração | — | B-12 | ⬜ |
-| S-08 | não operador pede a consulta de logs | err | integração | `FORBIDDEN` | B-12 | ⬜ |
-| S-09 | claim de papel vinda do provedor (`roles`, `groups`, `permissions`) é ignorada — não faz de ninguém operador | err | unit | — | B-12 | ⬜ |
-| S-10 | configuração de operadores malformada (não é lista de `sub`) → o boot falha com mensagem clara; nunca vira "todos" | err | unit | — | B-12 | ⬜ |
-| S-11 | `sub` retirado da configuração e backend reiniciado → o pedido seguinte do mesmo usuário já é recusado | est | integração | `FORBIDDEN` | B-12 | ⬜ |
+| S-06 | `sub` listado como operador recebe `operator: true` em `GET /diagnostics/capabilities` e lê os logs; o não listado recebe `false` | eq | integração | — | B-12 | ✅ |
+| S-07 | lista de operadores vazia (o default) → ninguém lê os logs, e a resposta diz por quê (`operatorsConfigured: false`) | fron | integração | — | B-12 | ✅ |
+| S-08 | não operador pede a consulta de logs | err | integração | `FORBIDDEN` | B-12 | ✅ |
+| S-09 | claim de papel vinda do provedor (`roles`, `groups`, `permissions`) é ignorada — não faz de ninguém operador | err | unit | — | B-12 | ✅ |
+| S-10 | configuração de operadores malformada (não é lista de `sub`) → o boot falha com mensagem clara; nunca vira "todos" | err | unit | — | B-12 | ✅ |
+| S-11 | `sub` retirado da configuração e backend reiniciado → o pedido seguinte do mesmo usuário já é recusado | est | integração | `FORBIDDEN` | B-12 | ✅ |
 
 ## Buffer de logs — B-08, B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-12 | linha do `pino` vira `LogRecord`: `level`, `time`, `service`, `module`, `op`, `traceId`, `sessionId`, `userId`, `durationMs`; o resto em `fields` | eq | unit | — | B-08 | ⬜ |
-| S-13 | linha que não é JSON (lixo no destino) é guardada como texto marcado `unparsed`, sem derrubar o logger | err | unit | — | B-08 | ⬜ |
-| S-14 | o filtro puro: nível mínimo e lista de níveis, módulo, `op`, usuário, período, termos sem caixa e `!exclusão` — tabela de casos | eq | unit | — | B-08 | ⬜ |
-| S-15 | cursor de outra época (o backend reiniciou) → a consulta responde da linha mais antiga com `reset: true`, não com erro | est | unit | — | B-08 | ⬜ |
-| S-16 | cursor malformado ou forjado | err | integração | `INVALID_INPUT` | B-13 | ⬜ |
-| S-17 | buffer no teto de bytes descarta as mais antigas, soma `evicted` e informa a linha mais antiga ainda disponível | fron | unit | — | B-09 | ⬜ |
-| S-18 | inundação de `debug` não expulsa o último `error`: a reserva `warn+` o mantém depois de o anel geral girar | fron | unit | — | B-09 | ⬜ |
-| S-19 | linha acima do teto por linha é cortada com `truncated: true`, nunca descartada em silêncio | fron | unit | — | B-09 | ⬜ |
-| S-20 | buffer desligado por configuração (teto `0`) → a consulta responde vazia com `disabled: true`, e a tela diz como ligar | fron | integração | — | B-09 | ⬜ |
-| S-21 | milhares de appends enquanto uma consulta pagina: nenhuma linha duplicada ou pulada entre páginas — o cursor é monotônico | conc | unit | — | B-09 | ⬜ |
-| S-22 | a mesma consulta com o mesmo cursor devolve as mesmas linhas enquanto elas não saíram do buffer | idem | unit | — | B-09 | ⬜ |
+| S-12 | linha do `pino` vira `LogRecord`: `level`, `time`, `service`, `module`, `op`, `traceId`, `sessionId`, `userId`, `durationMs`; o resto em `fields` | eq | unit | — | B-08 | ✅ |
+| S-13 | linha que não é JSON (lixo no destino) é guardada como texto marcado `unparsed`, sem derrubar o logger | err | unit | — | B-08 | ✅ |
+| S-14 | o filtro puro: nível mínimo e lista de níveis, módulo, `op`, usuário, período, termos sem caixa e `!exclusão` — tabela de casos | eq | unit | — | B-08 | ✅ |
+| S-15 | cursor de outra época (o backend reiniciou) → a consulta responde da linha mais antiga com `reset: true`, não com erro | est | unit | — | B-08 | ✅ |
+| S-16 | cursor malformado ou forjado | err | integração | `INVALID_INPUT` | B-13 | ✅ |
+| S-17 | buffer no teto de bytes descarta as mais antigas, soma `evicted` e informa a linha mais antiga ainda disponível | fron | unit | — | B-09 | ✅ |
+| S-18 | inundação de `debug` não expulsa o último `error`: a reserva `warn+` o mantém depois de o anel geral girar | fron | unit | — | B-09 | ✅ |
+| S-19 | linha acima do teto por linha é cortada com `truncated: true`, nunca descartada em silêncio | fron | unit | — | B-09 | ✅ |
+| S-20 | buffer desligado por configuração (teto `0`) → a consulta responde vazia com `disabled: true`, e a tela diz como ligar | fron | integração | — | B-09 | ✅ |
+| S-21 | milhares de appends enquanto uma consulta pagina: nenhuma linha duplicada ou pulada entre páginas — o cursor é monotônico | conc | unit | — | B-09 | ✅ |
+| S-22 | a mesma consulta com o mesmo cursor devolve as mesmas linhas enquanto elas não saíram do buffer | idem | unit | — | B-09 | ✅ |
 
 ## O tee do `pino` — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-23 | com o tee ligado, o stdout recebe exatamente as mesmas linhas, na mesma ordem — o store não altera nem atrasa | eq | integração | — | B-10 | ⬜ |
-| S-24 | store que lança ao receber uma linha não derruba o logger nem a requisição; a falha é contada e aparece na saúde | err | unit | — | B-10 | ⬜ |
-| S-25 | **ler os logs não gera logs que se leem**: as rotas `diagnostics` logam só metadados (contagem, cursor, `durationMs`), e dez consultas seguidas não acrescentam ao buffer o conteúdo que serviram | idem | integração | — | B-10 | ⬜ |
+| S-23 | com o tee ligado, o stdout recebe exatamente as mesmas linhas, na mesma ordem — o store não altera nem atrasa | eq | integração | — | B-10 | ✅ |
+| S-24 | store que lança ao receber uma linha não derruba o logger nem a requisição; a falha é contada e aparece na saúde | err | unit | — | B-10 | ✅ |
+| S-25 | **ler os logs não gera logs que se leem**: as rotas `diagnostics` logam só metadados (contagem, cursor, `durationMs`), e dez consultas seguidas não acrescentam ao buffer o conteúdo que serviram | idem | integração | — | B-10 | ✅ |
 
 ## Consulta — redação — B-13, B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-31 | segredo com forma de credencial (JWT, `Bearer …`, `token=…`) no `msg` ou num campo de uma linha **do backend** — que só passou pela redação por nome — sai `[REDACTED]` na consulta | err | integração | — | B-13 | ⬜ |
-| S-32 | o mesmo segredo plantado não aparece no rastreio, nos valores das facetas, na exportação nem na resposta do tail | err | integração | — | B-14 | ⬜ |
-| S-33 | campo sensível por nome (`password`, `authorization`, `apiKey`) chega ao cliente só como `[REDACTED]`, e a linha traz `redacted: <n>` | eq | integração | — | B-13 | ⬜ |
-| S-34 | nenhuma rota, parâmetro ou cabeçalho devolve a linha antes da redação — teste de contrato percorre todo parâmetro aceito pelos DTOs | err | unit | — | B-13 | ⬜ |
+| S-31 | segredo com forma de credencial (JWT, `Bearer …`, `token=…`) no `msg` ou num campo de uma linha **do backend** — que só passou pela redação por nome — sai `[REDACTED]` na consulta | err | integração | — | B-13 | ✅ |
+| S-32 | o mesmo segredo plantado não aparece no rastreio, nos valores das facetas, na exportação nem na resposta do tail | err | integração | — | B-14 | ✅ |
+| S-33 | campo sensível por nome (`password`, `authorization`, `apiKey`) chega ao cliente só como `[REDACTED]`, e a linha traz `redacted: <n>` | eq | integração | — | B-13 | ✅ |
+| S-34 | nenhuma rota, parâmetro ou cabeçalho devolve a linha antes da redação — teste de contrato percorre todo parâmetro aceito pelos DTOs | err | unit | — | B-13 | ✅ |
 
 ## Consulta — só o operador lê — B-13, B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-35 | não operador não recebe linha por nenhuma rota de leitura — facetas, rastreio pelo `traceId` que o próprio erro mostrou, exportação e tail —: `403`, e nenhuma linha no corpo | err | integração | `FORBIDDEN` | B-13 | ⬜ |
-| S-38 | o operador vê as linhas de todos os usuários, com a coluna de usuário, e filtra por `userId` | eq | integração | — | B-13 | ⬜ |
+| S-35 | não operador não recebe linha por nenhuma rota de leitura — facetas, rastreio pelo `traceId` que o próprio erro mostrou, exportação e tail —: `403`, e nenhuma linha no corpo | err | integração | `FORBIDDEN` | B-13 | ✅ |
+| S-38 | o operador vê as linhas de todos os usuários, com a coluna de usuário, e filtra por `userId` | eq | integração | — | B-13 | ✅ |
 
 ## Consulta — rastreio, fronteiras e ritmo — B-13, B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-39 | o rastreio junta as linhas do backend do mesmo `traceId` em ordem, casa os pares entrada/saída (`http.request`/`http.response`, `ws.inbound`/`ws.outbound`, `engine.input`/`engine.output`) com `durationMs`, e marca a entrada sem saída como pendurada | eq | unit | — | B-13 | ⬜ |
-| S-40 | rastreio de um `traceId` que não existe, ou que já saiu do buffer → `200` com cadeia vazia, nunca `404` | fron | integração | — | B-13 | ⬜ |
-| S-41 | `limit` acima do teto é recusado; `limit=1` e o teto exato passam | fron | integração | `INVALID_INPUT` | B-14 | ⬜ |
-| S-42 | período invertido (`from` depois de `to`) | err | integração | `INVALID_INPUT` | B-14 | ⬜ |
-| S-43 | seguir ao vivo: sem linha nova, nenhum frame sai; com linha nova que casa com o filtro, ela chega no próximo lote; a que não casa, nunca | est | integração | — | B-36 | ⬜ |
-| S-44 | assinaturas `diag.logs.follow` acima do teto da connection ou do servidor → frame de erro com `params.limit` e `params.scope` (`connection`·`server`) | fron | integração | `DIAG_LOG_FOLLOW_LIMIT` | B-36 | ⬜ |
-| S-45 | **tail sob carga**: 10 000 linhas/s por 10 s — cada `appended` respeita o teto de linhas por frame e de frames por segundo, o `lastCursor` avança sem perder o que ainda está no buffer, e o que saiu antes de ser enviado vem como `gap` com a contagem | conc | integração | — | B-36 | ⬜ |
-| S-46 | o append é síncrono, sem I/O e de custo constante: 100 000 linhas não aumentam o tempo por append (medido por lote, não por relógio absoluto) | fron | unit | — | B-09 | ⬜ |
-| S-47 | a exportação respeita os filtros e o teto; acima dele, corta e termina com a linha `export.truncated` e a contagem | fron | integração | — | B-14 | ⬜ |
-| S-48 | toda exportação grava `diagnostics.logsExported` na trilha com o filtro e a contagem — nunca as linhas | eq | integração | — | B-14 | ⬜ |
-| S-49 | qualquer rota `diagnostics` sem credencial | err | integração | `UNAUTHENTICATED` | B-14 | ⬜ |
-| S-50 | a busca é literal: `.*` casa o texto `.*`, não "tudo"; termo acima de 200 caracteres é recusado | fron | integração | `INVALID_INPUT` | B-13 | ⬜ |
+| S-39 | o rastreio junta as linhas do backend do mesmo `traceId` em ordem, casa os pares entrada/saída (`http.request`/`http.response`, `ws.inbound`/`ws.outbound`, `engine.input`/`engine.output`) com `durationMs`, e marca a entrada sem saída como pendurada | eq | unit | — | B-13 | ✅ |
+| S-40 | rastreio de um `traceId` que não existe, ou que já saiu do buffer → `200` com cadeia vazia, nunca `404` | fron | integração | — | B-13 | ✅ |
+| S-41 | `limit` acima do teto é recusado; `limit=1` e o teto exato passam | fron | integração | `INVALID_INPUT` | B-14 | ✅ |
+| S-42 | período invertido (`from` depois de `to`) | err | integração | `INVALID_INPUT` | B-14 | ✅ |
+| S-43 | seguir ao vivo: sem linha nova, nenhum frame sai; com linha nova que casa com o filtro, ela chega no próximo lote; a que não casa, nunca | est | integração | — | B-36 | ✅ |
+| S-44 | assinaturas `diag.logs.follow` acima do teto da connection ou do servidor → frame de erro com `params.limit` e `params.scope` (`connection`·`server`) | fron | integração | `DIAG_LOG_FOLLOW_LIMIT` | B-36 | ✅ |
+| S-45 | **tail sob carga**: 10 000 linhas/s por 10 s — cada `appended` respeita o teto de linhas por frame e de frames por segundo, o `lastCursor` avança sem perder o que ainda está no buffer, e o que saiu antes de ser enviado vem como `gap` com a contagem | conc | integração | — | B-36 | ✅ |
+| S-46 | o append é síncrono, sem I/O e de custo constante: 100 000 linhas não aumentam o tempo por append (medido por lote, não por relógio absoluto) | fron | unit | — | B-09 | ✅ |
+| S-47 | a exportação respeita os filtros e o teto; acima dele, corta e termina com a linha `export.truncated` e a contagem | fron | integração | — | B-14 | ✅ |
+| S-48 | toda exportação grava `diagnostics.logsExported` na trilha com o filtro e a contagem — nunca as linhas | eq | integração | — | B-14 | ✅ |
+| S-49 | qualquer rota `diagnostics` sem credencial | err | integração | `UNAUTHENTICATED` | B-14 | ✅ |
+| S-50 | a busca é literal: `.*` casa o texto `.*`, não "tudo"; termo acima de 200 caracteres é recusado | fron | integração | `INVALID_INPUT` | B-13 | ✅ |
 
 ## Nível do backend em execução — B-15 (sem prazo, D-06)
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-51 | o operador eleva o backend a `debug` (sem prazo): linhas `debug` passam a chegar, **inclusive dos loggers filhos criados no boot**, e o `GET` diz `elevatedSince` e `changedBy` | eq | integração | — | B-15 | ⬜ |
-| S-52 | `DELETE /diagnostics/log-level` volta ao `LOG_LEVEL`; a trilha tem a mudança e a volta, com quem, de e para | est | integração | — | B-15 | ⬜ |
-| S-53 | nível fora da lista, ou campo de duração enviado (o contrato não tem prazo) | fron | integração | `INVALID_INPUT` | B-15 | ⬜ |
-| S-54 | não operador tenta mudar o nível | err | integração | `FORBIDDEN` | B-15 | ⬜ |
-| S-55 | o mesmo `PUT` repetido não muda nada nem grava de novo na trilha; só a mudança efetiva de nível é registrada | idem | integração | — | B-15 | ⬜ |
-| S-56 | dois operadores mudam ao mesmo tempo: o último vence, e a resposta e o `GET` dizem quem mudou e desde quando | conc | unit | — | B-15 | ⬜ |
-| S-57 | reinício do backend com o nível elevado → o processo nasce no `LOG_LEVEL`; nível elevado nunca é persistido | est | integração | — | B-15 | ⬜ |
+| S-51 | o operador eleva o backend a `debug` (sem prazo): linhas `debug` passam a chegar, **inclusive dos loggers filhos criados no boot**, e o `GET` diz `elevatedSince` e `changedBy` | eq | integração | — | B-15 | ✅ |
+| S-52 | `DELETE /diagnostics/log-level` volta ao `LOG_LEVEL`; a trilha tem a mudança e a volta, com quem, de e para | est | integração | — | B-15 | ✅ |
+| S-53 | nível fora da lista, ou campo de duração enviado (o contrato não tem prazo) | fron | integração | `INVALID_INPUT` | B-15 | ✅ |
+| S-54 | não operador tenta mudar o nível | err | integração | `FORBIDDEN` | B-15 | ✅ |
+| S-55 | o mesmo `PUT` repetido não muda nada nem grava de novo na trilha; só a mudança efetiva de nível é registrada | idem | integração | — | B-15 | ✅ |
+| S-56 | dois operadores mudam ao mesmo tempo: o último vence, e a resposta e o `GET` dizem quem mudou e desde quando | conc | unit | — | B-15 | ✅ |
+| S-57 | reinício do backend com o nível elevado → o processo nasce no `LOG_LEVEL`; nível elevado nunca é persistido | est | integração | — | B-15 | ✅ |
 
 ## Seguir ao vivo pelo WebSocket — B-04, B-36
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-125 | `diag.logs.follow` a partir do `lastCursor` da página: o `diag.logs.following` vem antes de qualquer `appended`, e o primeiro `appended` traz tudo o que entrou depois do cursor — inclusive entre a resposta HTTP e a assinatura | eq | integração | — | B-36 | ⬜ |
-| S-126 | não operador envia `diag.logs.follow` → frame de erro, e nenhum `appended` chega a ele | err | integração | `FORBIDDEN` | B-36 | ⬜ |
-| S-127 | `seq` da assinatura começa em 1 e é contíguo; reconexão com reassinatura do último `lastCursor` não duplica nem pula linha | idem | integração | — | B-36 | ⬜ |
-| S-128 | `diag.logs.unfollow` repetido é no-op; a connection que cai solta todas as suas assinaturas, e o contador do teto do servidor volta | idem | unit | — | B-36 | ⬜ |
-| S-129 | **a rajada não atrasa a sessão**: connection que não drena para de receber lotes e acumula `gap`; os frames de sessão na mesma connection continuam saindo, e a memória da fila não cresce com a rajada | conc | integração | — | B-36 | ⬜ |
-| S-130 | backend reiniciou: reassinar com cursor da época anterior devolve `diag.logs.reset { reason: 'restarted' }` e segue da linha mais antiga; buffer desligado → `reason: 'disabled'` | est | integração | — | B-36 | ⬜ |
+| S-125 | `diag.logs.follow` a partir do `lastCursor` da página: o `diag.logs.following` vem antes de qualquer `appended`, e o primeiro `appended` traz tudo o que entrou depois do cursor — inclusive entre a resposta HTTP e a assinatura | eq | integração | — | B-36 | ✅ |
+| S-126 | não operador envia `diag.logs.follow` → frame de erro, e nenhum `appended` chega a ele | err | integração | `FORBIDDEN` | B-36 | ✅ |
+| S-127 | `seq` da assinatura começa em 1 e é contíguo; reconexão com reassinatura do último `lastCursor` não duplica nem pula linha | idem | integração | — | B-36 | ✅ |
+| S-128 | `diag.logs.unfollow` repetido é no-op; a connection que cai solta todas as suas assinaturas, e o contador do teto do servidor volta | idem | unit | — | B-36 | ✅ |
+| S-129 | **a rajada não atrasa a sessão**: connection que não drena para de receber lotes e acumula `gap`; os frames de sessão na mesma connection continuam saindo, e a memória da fila não cresce com a rajada | conc | integração | — | B-36 | ✅ |
+| S-130 | backend reiniciou: reassinar com cursor da época anterior devolve `diag.logs.reset { reason: 'restarted' }` e segue da linha mais antiga; buffer desligado → `reason: 'disabled'` | est | integração | — | B-36 | ✅ |
 | S-131 | no app, os frames `diag.logs.*` parseiam pelos tipos gerados; frame sem assinatura do cliente é descartado sem tocar o ponto de retomada de sessão nenhuma | eq | unit | — | B-37 | ⬜ |
 | S-132 | frame `diag.logs.*` sem schema em `packages/contracts`, sem tipo TS ou sem tipo Dart → `contracts-guards` falha | err | unit | — | B-04 | ✅ |
 

@@ -194,3 +194,37 @@ describe('framePayloadForLog — plan 08, S-204', () => {
     expect(framePayloadForLog('terminal.input', { data: 'password123' })).toEqual({ bytes: 11 });
   });
 });
+
+describe('framePayloadForLog — the frames that read the log (plan 18, R-02)', () => {
+  it('logs a batch of the live follow as its count, never its lines', () => {
+    expect(
+      framePayloadForLog('diag.logs.appended', {
+        followId: 'l_1',
+        entries: [{ msg: 'a' }, { msg: 'b' }],
+        lastCursor: 'e7.2',
+        gap: 3,
+      }),
+    ).toEqual({ followId: 'l_1', entries: 2, lastCursor: 'e7.2', gap: 3 });
+    expect(framePayloadForLog('diag.logs.appended', { followId: 'l_1' })).toEqual({
+      followId: 'l_1',
+      entries: 0,
+    });
+    expect(framePayloadForLog('diag.logs.appended', null)).toBeNull();
+  });
+
+  it('logs a follow without the text of its search, keeping the rest of its filter', () => {
+    expect(
+      framePayloadForLog('diag.logs.follow', {
+        filter: { level: 'warn', q: 'what I look for' },
+        afterCursor: 'e7.1',
+      }),
+    ).toEqual({ filter: { level: 'warn', q: REDACTED }, afterCursor: 'e7.1' });
+
+    const noSearch = { filter: { level: 'warn' } };
+    expect(framePayloadForLog('diag.logs.follow', noSearch)).toBe(noSearch);
+    expect(framePayloadForLog('diag.logs.follow', { afterCursor: 'e7.1' })).toEqual({
+      afterCursor: 'e7.1',
+    });
+    expect(framePayloadForLog('diag.logs.follow', [])).toEqual([]);
+  });
+});

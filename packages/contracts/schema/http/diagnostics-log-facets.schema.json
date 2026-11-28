@@ -2,9 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/diagnostics-log-facets.json",
   "title": "DiagnosticsLogFacets",
-  "description": "`GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines. The `x-route` arrives with the controller (plan 18, F1).",
+  "description": "`GET /diagnostics/logs/facets` (plan 18, B-04): the modules, operations and levels of the lines that match the same filter as the page, with a count each — what the selectors of the screen offer, so nobody types a technical name. For an operator only; the values went through the same redaction as the lines.",
   "x-kind": "http",
   "x-type": "diagnostics.logFacets",
+  "x-route": [{ "method": "GET", "path": "/diagnostics/logs/facets" }],
   "type": "object",
   "required": ["modules", "ops", "levels"],
   "properties": {

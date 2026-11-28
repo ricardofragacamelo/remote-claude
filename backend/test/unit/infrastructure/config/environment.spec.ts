@@ -46,6 +46,10 @@ const complete: RawEnvironment = {
   RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '300000',
   RC_DEVICE_INACTIVE_AFTER_DAYS: '30',
   RC_DEVICE_INACTIVE_REVOKE_DAYS: '',
+  RC_OPERATOR_SUBS: '',
+  RC_LOG_BUFFER_BYTES: '',
+  RC_LOG_FOLLOW_MAX_PER_CONNECTION: '',
+  RC_LOG_FOLLOW_MAX: '',
   RC_TERMINAL_MAX_PER_USER: '5',
   RC_TERMINAL_MAX_CONCURRENT: '20',
   RC_TERMINAL_SCROLLBACK_LINES: '1000',
@@ -267,6 +271,11 @@ describe('loadConfig', () => {
         approvalStepUpWindowMs: 300_000,
         inactiveAfterMs: 30 * 24 * 60 * 60 * 1_000,
         inactiveRevokeAfterMs: null,
+      },
+      diagnostics: {
+        operators: [],
+        bufferBytes: 32 * 1024 * 1024,
+        follow: { maxPerConnection: 2, max: 8 },
       },
       terminal: {
         stepUpWindowMs: 300_000,
@@ -716,6 +725,69 @@ describe('loadConfig', () => {
 
       expect(config.devices.approvalStepUpWindowMs).toBe(DEVICE_APPROVAL_STEP_UP_WINDOW_CEILING_MS);
       expect(config.terminal.stepUpWindowMs).toBe(300_000);
+    });
+  });
+
+  // Plan 18: the operators, the buffer of the log and the ceilings of the live follow.
+  describe('the logs and diagnostics — plan 18, B-09, B-12, B-36', () => {
+    it('reads the operators by `sub`, comma-separated', () => {
+      expect(
+        loadConfig(withChange({ RC_OPERATOR_SUBS: 'auth|42,00000000-0000-4000-8000-000000000001' }))
+          .diagnostics.operators,
+      ).toEqual(['auth|42', '00000000-0000-4000-8000-000000000001']);
+    });
+
+    it.each([
+      ['absent', undefined],
+      ['empty', ''],
+    ])('declares nobody an operator when the list is %s — S-07', (_label, value) => {
+      expect(loadConfig(withChange({ RC_OPERATOR_SUBS: value })).diagnostics.operators).toEqual([]);
+    });
+
+    it.each(['auth|42,', ',auth|42', 'auth|42,,auth|7', 'auth|42, auth|7', 'auth 42', ' '])(
+      'stops the boot on a malformed list %j — never "everybody" — S-10',
+      (value) => {
+        expect(() => loadConfig(withChange({ RC_OPERATOR_SUBS: value }))).toThrow(
+          /RC_OPERATOR_SUBS/,
+        );
+      },
+    );
+
+    it.each([
+      ['0', 0],
+      ['1048576', 1_048_576],
+      ['', 32 * 1024 * 1024],
+      [undefined, 32 * 1024 * 1024],
+    ])('reads the buffer of the log %j as %i bytes — 0 switches it off', (value, bytes) => {
+      expect(loadConfig(withChange({ RC_LOG_BUFFER_BYTES: value })).diagnostics.bufferBytes).toBe(
+        bytes,
+      );
+    });
+
+    it.each(['-1', '1.5', 'big', String(1024 ** 3 + 1)])(
+      'refuses %s as the buffer of the log',
+      (value) => {
+        expect(() => loadConfig(withChange({ RC_LOG_BUFFER_BYTES: value }))).toThrow(
+          ConfigurationError,
+        );
+      },
+    );
+
+    it('reads the ceilings of the live follow', () => {
+      expect(
+        loadConfig(withChange({ RC_LOG_FOLLOW_MAX_PER_CONNECTION: '4', RC_LOG_FOLLOW_MAX: '32' }))
+          .diagnostics.follow,
+      ).toEqual({ maxPerConnection: 4, max: 32 });
+    });
+
+    it.each([
+      [{ RC_LOG_FOLLOW_MAX_PER_CONNECTION: '0' }],
+      [{ RC_LOG_FOLLOW_MAX_PER_CONNECTION: '17' }],
+      [{ RC_LOG_FOLLOW_MAX: '65' }],
+      [{ RC_LOG_FOLLOW_MAX_PER_CONNECTION: '9' }],
+      [{ RC_LOG_FOLLOW_MAX_PER_CONNECTION: '5', RC_LOG_FOLLOW_MAX: '4' }],
+    ])('refuses %j — one connection never above the server', (change) => {
+      expect(() => loadConfig(withChange(change))).toThrow(ConfigurationError);
     });
   });
 

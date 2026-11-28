@@ -202,6 +202,40 @@ const deviceInactiveRevokeDays = z.preprocess(
 );
 
 /**
+ * The operators of the installation (plan 18, D-02): `sub`s separated by commas. Absent or empty is
+ * nobody — the default, failing closed. An empty entry between two commas, or a space inside a `sub`,
+ * stops the boot: a list somebody got wrong never reads as "everybody", nor as a guess.
+ */
+const operatorSubjects = z.preprocess(
+  absentWhenEmpty,
+  z
+    .string()
+    .refine((value) => value.split(',').every((subject) => /^[^\s,]+$/.test(subject)), {
+      message: 'must be subjects separated by commas, with no empty entry and no space inside one',
+    })
+    .optional(),
+);
+
+/** The buffer of the backend's log, when the variable is absent: 32 MB (plan 18, D-10). */
+export const LOG_BUFFER_DEFAULT_BYTES = 32 * 1024 * 1024;
+
+/** A gigabyte: past it the buffer is a memory problem of its own, not a window on the log. */
+export const LOG_BUFFER_CEILING_BYTES = 1024 * 1024 * 1024;
+
+/** `0` switches the buffer off; anything else is its ceiling in bytes. */
+const logBufferBytes = z.preprocess(
+  absentWhenEmpty,
+  z.coerce.number().int().min(0).max(LOG_BUFFER_CEILING_BYTES).optional(),
+);
+
+/** Live follows of the log per connection, and over the server, when absent (plan 18, D-27). */
+export const LOG_FOLLOW_DEFAULT_PER_CONNECTION = 2;
+export const LOG_FOLLOW_DEFAULT_MAX = 8;
+
+const logFollowCeiling = (ceiling: number) =>
+  z.preprocess(absentWhenEmpty, z.coerce.number().int().min(1).max(ceiling).optional());
+
+/**
  * The most terminals any one user may have open at once.
  *
  * Floor of 1: a terminal enabled for nobody to use is the `terminal:` section of the allowlist
@@ -405,6 +439,13 @@ export const environmentSchema = z.object({
   RC_TRANSCRIPT_FOLLOW_IDLE_MS: z.coerce.number().int().min(100).max(600_000),
   RC_TRANSCRIPT_FOLLOW_MAX_PER_CONNECTION: z.coerce.number().int().min(1).max(64),
   RC_TRANSCRIPT_FOLLOW_MAX: z.coerce.number().int().min(1).max(256),
+  // The logs and diagnostics (plan 18): who operates the installation, how much of the backend's log
+  // the buffer keeps, and how many live follows of it there may be. All may be absent: nobody, 32 MB,
+  // two per connection and eight in all (D-02, D-10, D-27).
+  RC_OPERATOR_SUBS: operatorSubjects,
+  RC_LOG_BUFFER_BYTES: logBufferBytes,
+  RC_LOG_FOLLOW_MAX_PER_CONNECTION: logFollowCeiling(16),
+  RC_LOG_FOLLOW_MAX: logFollowCeiling(64),
   RC_ATTACHMENT_MAX_BYTES: z.coerce.number().int().min(1_024).max(ATTACHMENT_BYTES_CEILING),
   RC_ATTACHMENT_TTL_SECONDS: z.coerce.number().int().min(1).max(86_400),
   RC_ATTACHMENT_MEMORY_BYTES: z.coerce.number().int().min(1_024),
@@ -471,6 +512,11 @@ const consistentEnvironment = environmentSchema
   .refine((env) => env.RC_TRANSCRIPT_FOLLOW_MAX_PER_CONNECTION <= env.RC_TRANSCRIPT_FOLLOW_MAX, {
     path: ['RC_TRANSCRIPT_FOLLOW_MAX_PER_CONNECTION'],
     message: 'must not be greater than RC_TRANSCRIPT_FOLLOW_MAX',
+  })
+  // The same, for the live follows of the log — with the defaults of whichever is absent.
+  .refine((env) => logFollowOf(env).maxPerConnection <= logFollowOf(env).max, {
+    path: ['RC_LOG_FOLLOW_MAX_PER_CONNECTION'],
+    message: 'must not be greater than RC_LOG_FOLLOW_MAX',
   });
 
 /**
@@ -732,6 +778,16 @@ export interface AppConfig {
     readonly scopes: string;
   };
 
+  /** The logs and diagnostics (plan 18). */
+  readonly diagnostics: {
+    /** The `sub`s of the operators — empty is nobody (D-02). */
+    readonly operators: readonly string[];
+    /** The ceiling of the buffer of the backend's log in bytes; `0` switches it off (D-10). */
+    readonly bufferBytes: number;
+    /** The ceilings of the live follows of the log (B-36). */
+    readonly follow: { readonly maxPerConnection: number; readonly max: number };
+  };
+
   /** What the devices are configured with (plan 17). */
   readonly devices: {
     /**
@@ -975,6 +1031,7 @@ export function loadConfig(
       scopes: env.OIDC_SCOPES,
     },
     devices: devicesConfigOf(env),
+    diagnostics: diagnosticsConfigOf(env),
     terminal: {
       stepUpWindowMs: env.RC_TERMINAL_STEP_UP_WINDOW_MS,
       limits: {
@@ -985,6 +1042,26 @@ export function loadConfig(
       idleTtlMs: env.RC_TERMINAL_IDLE_TTL_MS,
       detachGraceMs: env.RC_TERMINAL_DETACH_GRACE_MS,
     },
+  };
+}
+
+/** The logs and diagnostics (plan 18): what each variable means when it is absent, said once. */
+function diagnosticsConfigOf(env: z.infer<typeof environmentSchema>): AppConfig['diagnostics'] {
+  return {
+    operators: (env.RC_OPERATOR_SUBS ?? '').split(',').filter((subject) => subject !== ''),
+    bufferBytes: env.RC_LOG_BUFFER_BYTES ?? LOG_BUFFER_DEFAULT_BYTES,
+    follow: logFollowOf(env),
+  };
+}
+
+/** The ceilings of the live follows of the log, with the defaults of whichever is absent (D-27). */
+function logFollowOf(env: {
+  readonly RC_LOG_FOLLOW_MAX_PER_CONNECTION?: number | undefined;
+  readonly RC_LOG_FOLLOW_MAX?: number | undefined;
+}): AppConfig['diagnostics']['follow'] {
+  return {
+    maxPerConnection: env.RC_LOG_FOLLOW_MAX_PER_CONNECTION ?? LOG_FOLLOW_DEFAULT_PER_CONNECTION,
+    max: env.RC_LOG_FOLLOW_MAX ?? LOG_FOLLOW_DEFAULT_MAX,
   };
 }
 

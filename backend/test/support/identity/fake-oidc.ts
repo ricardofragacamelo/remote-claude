@@ -34,6 +34,12 @@ export interface TokenOverrides {
    * the claim out explicitly, the same as the default.
    */
   readonly authTime?: Date | null;
+
+  /**
+   * Claims the backend never reads to authorise anything — a `roles`, `groups` or `permissions` of
+   * the provider (plan 18, S-09). Present so a suite can prove they make nobody an operator.
+   */
+  readonly extraClaims?: Readonly<Record<string, unknown>>;
 }
 
 /** The web's client, as the test application is configured with it. */
@@ -178,6 +184,7 @@ function claims(overrides: TokenOverrides): Record<string, unknown> {
   const authTime = overrides.authTime;
 
   return {
+    ...overrides.extraClaims,
     ...(email === null ? {} : { email }),
     ...(verified === null ? {} : { email_verified: verified }),
     ...(client === null ? {} : { azp: client }),

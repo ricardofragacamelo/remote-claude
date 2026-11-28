@@ -10,6 +10,7 @@ import { configureApp, listen } from '../../../src/bootstrap';
 import { AUDIENCE } from '../identity/fake-oidc';
 import type { IdentityServer } from '../identity/identity-server';
 import { LOGGER, type Logger } from '@shared/logging/logger';
+import { LOG_OUTPUT } from '@infra/logging/log-tee';
 import { MACHINE_MEMORY } from '@infra/lifecycle/session-capacity';
 import { OrphanSweep } from '@infra/lifecycle/orphan-sweep';
 import type { ProcessTable } from '@infra/lifecycle/process-table';
@@ -124,7 +125,13 @@ export function testEnvironment(
   allowlistFile: string = writeTestAllowlist().file,
 ): void {
   process.env['NODE_ENV'] = 'test';
-  process.env['LOG_LEVEL'] = 'debug';
+  // Every line, as the recording logger had it before the application's own logger was the one
+  // recorded (plan 18, B-10); a suite about the level states its own.
+  process.env['LOG_LEVEL'] = 'trace';
+  // The buffer of the log the product reads back (plan 18, D-10): a megabyte, so a suite that counts
+  // its heap after a thousand cycles measures its own leak, never the lines it logged. A suite of the
+  // logs states its own.
+  process.env['RC_LOG_BUFFER_BYTES'] = String(1024 * 1024);
   // A real port, because the schema refuses anything that is not one; the suite still listens on
   // an ephemeral port, chosen by `listen(0)` below, so two suites never collide.
   process.env['RC_BACKEND_PORT'] = '3000';
@@ -292,8 +299,10 @@ export async function startTestApp(
   const log = new RecordingLogger();
   const moduleRef = await customise(
     Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(LOGGER)
-      .useValue(log.logger)
+      // In place of stdout: the application's own root logger and its tee into the buffer of the
+      // log stay the product's (plan 18, B-10), and every line is recorded here.
+      .overrideProvider(LOG_OUTPUT)
+      .useValue(log.destination)
       .overrideProvider(MACHINE_MEMORY)
       .useValue(ROOMY_MACHINE)
       .overrideProvider(OrphanSweep)

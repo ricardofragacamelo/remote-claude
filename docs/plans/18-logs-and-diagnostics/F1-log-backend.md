@@ -26,7 +26,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 A B-11 (as linhas do cliente no buffer, com o nível delas) saiu em 2026-09-27, junto com o envio de
 log do cliente — o número fica vago ([progresso](progress.md#escopo-reduzido-ou-adiado)).
 
-### B-08 — O registro e o filtro, no domínio 🔲
+### B-08 — O registro e o filtro, no domínio ✅
 
 `domain/diagnostics/`, sem framework:
 
@@ -40,7 +40,7 @@ log do cliente — o número fica vago ([progresso](progress.md#escopo-reduzido-
 
 Unit em tabela para o filtro (S-14); o resto por propriedade da função.
 
-### B-09 — O buffer em memória 🔲
+### B-09 — O buffer em memória ✅
 
 Adapter `adapter/outbound/logging/in-memory-log-store` atrás da porta `LogStore` (`append`,
 `query`, `facets`, `trace`, `stats`), conforme a [D-10](decisions.md#d-10--volume-e-retenção-do-buffer):
@@ -53,7 +53,7 @@ Adapter `adapter/outbound/logging/in-memory-log-store` atrás da porta `LogStore
 - consulta por cursor nos dois sentidos, estável sob append concorrente;
 - teto `0` desliga o buffer: consultas vazias com `disabled: true`.
 
-### B-10 — O tee do `pino`, sem laço 🔲
+### B-10 — O tee do `pino`, sem laço ✅
 
 Em `infrastructure/logging/`, o destino do logger raiz vira um tee: **stdout, como hoje**, e o
 store, que recebe a mesma linha serializada — portanto já com a redação por nome do `pino` e o corte
@@ -65,7 +65,7 @@ E a regra que impede a amplificação (R-02): as rotas e use cases de `diagnosti
 metadados** — contagem, cursor, filtro sem o texto de busca, `durationMs` — e nunca o payload da
 resposta. O `io-logging.interceptor` ganha a forma de declarar isso por rota, testada (S-25).
 
-### B-12 — O operador, implementado 🔲
+### B-12 — O operador, implementado ✅
 
 No módulo `auth`, conforme a B-02: a lista de `sub` vem da configuração validada pelo schema do
 ambiente (malformada derruba o boot, S-10), vazia por padrão; porta `OperatorPolicy`
@@ -73,7 +73,7 @@ ambiente (malformada derruba o boot, S-10), vazia por padrão; porta `OperatorPo
 Mudança de lista vale no reinício — sem recarga em execução, porque papel concedido por uma
 requisição é exatamente o que a D-02 descarta.
 
-### B-13 — A consulta: autorização, redação na leitura, rastreio e o seguir 🔲
+### B-13 — A consulta: autorização, redação na leitura, rastreio e o seguir ✅
 
 `application/diagnostics/query-logs.use-case` e irmãos:
 
@@ -94,7 +94,7 @@ requisição é exatamente o que a D-02 descarta.
 Integração com testcontainers para o caminho HTTP completo; unit para a redação, a autorização e o
 casamento dos pares.
 
-### B-14 — As rotas HTTP e a exportação 🔲
+### B-14 — As rotas HTTP e a exportação ✅
 
 Controller `adapter/inbound/http/diagnostics/` com os DTOs Zod da B-04, `BearerAuthGuard` em todas
 (`401` sem credencial, S-49), e o log de I/O só com metadados (B-10).
@@ -104,7 +104,7 @@ filtros da consulta, a mesma redação e a mesma autorização, teto com a linha
 `export.truncated`, nome de arquivo com o período; toda exportação grava
 `diagnostics.logsExported` na trilha **antes** de começar a enviar — trilha indisponível não exporta.
 
-### B-15 — O nível do backend em execução 🔲
+### B-15 — O nível do backend em execução ✅
 
 Conforme a [D-06](decisions.md#d-06--mudar-o-nível-do-backend-em-execução): porta
 `LogLevelControl`, adapter sobre o `pino` que alcança **também os loggers filhos criados no boot**
@@ -115,7 +115,7 @@ operador (B-21) e o aviso da saúde (`HEALTH_LOG_LEVEL_ELEVATED`, B-25). Cada mu
 volta gravam `diagnostics.logLevelChanged` com quem, de quê e para quê; o `PUT` repetido com o mesmo
 nível não grava de novo (S-55).
 
-### B-36 — O seguir ao vivo no gateway: `diag.logs.*` 🔲
+### B-36 — O seguir ao vivo no gateway: `diag.logs.*` ✅
 
 Handler no gateway WebSocket, no molde do `transcript.*`, sobre o `follow-logs.use-case` da B-13 e o
 contrato da B-04:

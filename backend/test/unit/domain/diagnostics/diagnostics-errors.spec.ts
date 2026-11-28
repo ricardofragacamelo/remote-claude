@@ -6,6 +6,7 @@ import {
   HealthRunRateLimitedError,
   LogCursorInvalidError,
   LogFollowLimitError,
+  LogTrailUnavailableError,
   OperatorRequiredError,
 } from '@domain/diagnostics';
 import { DomainError } from '@domain/shared';
@@ -45,6 +46,13 @@ describe('the refusals of diagnostics — plan 18, B-06', () => {
       'common.error.rateLimited',
       { scope: 'health', limit: 6, retryAfterSeconds: 10 },
     ],
+    [
+      new LogTrailUnavailableError(new Error('database down')),
+      'SERVICE_UNAVAILABLE',
+      503,
+      'diagnostics.error.trailUnavailable',
+      { retryAfterSeconds: 5 },
+    ],
   ])('%s is %s, %i, with its key and parameters', (error, code, status, messageKey, params) => {
     expect(error).toBeInstanceOf(DomainError);
     expect(error.code).toBe(code);
@@ -69,6 +77,14 @@ describe('the refusals of diagnostics — plan 18, B-06', () => {
 
     expect(retryAfterFor(follow.error.httpEquivalent, follow)).toBeGreaterThan(0);
     expect(retryAfterFor(health.error.httpEquivalent, health)).toBe(10);
+  });
+
+  it('keeps what the trail said, for the log, and never in the parameters', () => {
+    const cause = new Error('database down');
+    const error = new LogTrailUnavailableError(cause);
+
+    expect(error.cause).toBe(cause);
+    expect(JSON.stringify(error.params)).not.toContain('database');
   });
 
   it('carries the new code with the status doc 04 declares, written before the code', () => {

@@ -1,6 +1,6 @@
 import type { FollowResetReason, FollowSink, FollowUpdate } from '@application/transcript';
 import type { Logger } from '@shared/logging/logger';
-import { NumberedStream } from '../numbered-stream';
+import { EndableStream } from '../numbered-stream';
 import type { StreamTransport } from '../numbered-stream';
 import type { ConversationRef } from '@domain/engine';
 import { conversationRefPayload } from '../../conversation-ref.payload';
@@ -18,9 +18,7 @@ export interface FollowTransport extends StreamTransport {
  * with the next `seq`. The log says how many events went, never what they say: they are the
  * conversation (S-72).
  */
-export class SocketFollowSink extends NumberedStream implements FollowSink {
-  private ended = false;
-
+export class SocketFollowSink extends EndableStream implements FollowSink {
   constructor(
     connectionId: string,
     private readonly followTransport: FollowTransport,
@@ -73,15 +71,6 @@ export class SocketFollowSink extends NumberedStream implements FollowSink {
       },
       'conversation follow reset',
     );
-  }
-
-  end(): void {
-    this.ended = true;
-  }
-
-  /** One numbered event of this subscription, unless it ended; the `seq` it got. */
-  override send(type: string, payload: Readonly<Record<string, unknown>>): number | null {
-    return this.ended ? null : super.send(type, payload);
   }
 }
 

@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F1 — Backend dos logs, 🔲 (F0 ✅ em 2026-11-28, `pnpm verify` verde, portões 1-7)
+**Fase corrente:** F2 — Tela de logs, 🔲 (F1 ✅ em 2026-11-28: `pnpm verify` verde, e `pnpm --filter backend test:integration` 148/148 arquivos, 2077 testes, por causa da mudança no harness — D-31)
 **Última atualização:** 2026-11-28
-**Bloqueios:** nenhum. O [28](../28-agent-neutral-core/README.md) está concluído, e as decisões em aberto foram fechadas pelo usuário em 2026-11-28 ([decisions.md](decisions.md)); a F0 tomou cinco na execução (D-20…D-24)
+**Bloqueios:** nenhum. O [28](../28-agent-neutral-core/README.md) está concluído, e as decisões em aberto foram fechadas pelo usuário em 2026-11-28 ([decisions.md](decisions.md)); a F0 tomou cinco na execução (D-20…D-24) e a F1, sete (D-25…D-31)
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -32,12 +32,12 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-contract.md) | B-01…B-07 | 7/7 | ✅ |
-| [F1](F1-log-backend.md) | B-08…B-10, B-12…B-15, B-36 | 0/8 | 🔲 |
+| [F1](F1-log-backend.md) | B-08…B-10, B-12…B-15, B-36 | 8/8 | ✅ |
 | [F2](F2-logs-screen.md) | B-16…B-23 | 0/8 | 🔲 |
 | [F3](F3-health-screen.md) | B-24…B-31 | 0/8 | 🔲 |
 | [F4](F4-mobile-diagnostics.md) | B-37…B-41, B-43…B-45 | 0/8 | 🔲 |
 | [F5](F5-e2e.md) | B-32…B-35, B-42 | 0/5 | 🔲 |
-| **Total** | **B-01…B-10, B-12…B-45** | **7/44** | 🔄 |
+| **Total** | **B-01…B-10, B-12…B-45** | **15/44** | 🔄 |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 149 | 143 | 0 | 6 | 0 |
+| [Matriz](scenarios.md) | 149 | 92 | 0 | 57 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 24 | 0 | 0 | 24 | 0 |
+| [Decisões](decisions.md) | 31 | 0 | 0 | 31 | 0 |
 
 ---
 
@@ -69,6 +69,9 @@ Um registro por **ciclo**, conforme o
 |---|---|---|---|---|---|---|
 | 1 | 2026-11-28 | F0 | portão de duplicação (`pnpm lint:dup`), nos portões baratos antes do `verify` | quatro clones da F0 (o `text()` do `devices-search` copiado no `logs-search`; o estado do nível e o item de faceta repetidos nos schemas; a sonda repetindo o teste de modelo) e **dois já vermelhos em `HEAD`**, de fora do plano (`showOutput`/`showTerminal` dos e2e `output-tab` e `terminal`; o "ir para o bolso" repetido no `patrol_test/push_delivery_test.dart`) | `searchText` em `web/src/shared/lib/`; `LogLevelState`, `LogFacet` e o `ModelCheckOutcome` reusado como definições ([D-21](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0)); `showPanelTab` em `e2e/fixtures/workbench.ts`; `intoThePocket` local no teste do patrol | verde: format, lint, typecheck, lint:arch, lint:dup, test:unit, docs, contracts, i18n, neutral; falta o `pnpm verify` |
 | 2 | 2026-11-28 | F0 | — | — | — | `pnpm verify` verde: portões 1-7 (cobertura 1134 s, 348 arquivos no limiar); F0 ✅ |
+| 3 | 2026-11-28 | F1 | portão de duplicação (`pnpm lint:dup`) e lint (`complexity`), nos portões baratos antes do `verify` | seis clones — o `unfollow` e o schema `{ followId }` repetidos entre `transcript.*` e `diag.logs.*`, o teto de assinaturas repetido entre os dois seguidores, o `isPlainObject` igual ao `isRecord`, e a lista de campos do filtro igual à do `logs-search` do web — e um teste de carga com complexidade 17 | `unfollowHandler`/`unfollowPayload` em `adapter/inbound/ws/unfollow.gateway-handler.ts` (o do transcript passou a usá-lo), `EndableStream` e `SubscriptionRelease` extraídos, o teto do seguidor do log reescrito, `isRecord` do domínio, o tipo do payload inferido do schema, as asserções do S-45 em funções; e o `.env.example` com um comentário por variável | verde: format, lint, typecheck, lint:arch, lint:dup, test:unit, docs, contracts, i18n, neutral, env:docs; falta o `pnpm verify` |
+| 4 | 2026-11-28 | F1 | 7 — cobertura (web) | `src/shared/components/markdown/Markdown.tsx` com 87,5 % de branches (11308/11552 no total do web), arquivo que a F1 não tocou; todos os 5507 testes do web verdes | não determinístico: só com os specs do Markdown o arquivo fica em 100 %, e a mesma cobertura do web, rodada de novo sem mudança nenhuma, deu 11312/11552 e passou — a junção da cobertura v8 entre workers varia | nenhuma no código; `pnpm verify` reiniciado do portão 1 | — |
+| 5 | 2026-11-28 | F1 | — | — | — | `pnpm verify` verde do portão 1 ao 7 (cobertura 1163 s), e a integração inteira do backend verde (148 arquivos, 2077 testes); F1 ✅ |
 
 ---
 
@@ -83,6 +86,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | 2026-11-28 | **As 14 decisões em aberto fechadas pelo usuário** (D-02…D-10, D-12…D-16), e uma nova ([D-18](decisions.md#d-18--o-app-ganha-a-tela-de-logs)). Onze como recomendado. Três contra a recomendação ou além dela: **D-04** — o seguir ao vivo é stream no WebSocket (`diag.logs.*`, no molde do `transcript.*`), não long-poll; **D-06** — o nível do backend muda sem prazo, com volta no reinício, trilha, indicador na status bar e `warn` na saúde (`HEALTH_LOG_LEVEL_ELEVATED`); **D-15** — os planos 07, 12 e 13 estão concluídos, e o 18 escreve os provedores deles agora. **D-18**: o app ganha a tela de logs inteira, igual à do web — exceção ao "Não entra" do plano 06, só para logs (a saúde segue no web) | perguntas interativas ao usuário sobre os gaps do plano | [README](README.md) (critério com `pnpm test:e2e:mobile`, escopo, fases, rastreio, árvore, R-02, R-05, R-08 novo), [decisions.md](decisions.md), F0 (B-03, B-04, B-06, B-07), F1 (B-13, B-15, B-36 nova), F2 (B-16, B-19, B-21), F3 (B-25, B-26, B-27), **F4 nova** ([tela de logs no app](F4-mobile-diagnostics.md), B-37…B-41), **E2E renumerada para F5** (B-33, B-42 nova); [matriz](scenarios.md): S-43…S-45, S-51…S-57, S-67, S-70, S-74, S-105, S-119, S-120 reescritos, S-125…S-147 novos |
 | 2026-11-28 | [D-19](decisions.md#d-19--o-app-ganha-a-tela-de-saúde): **a tela de saúde também vai ao app**, revendo a D-18 no mesmo dia — para todo autenticado, com o filtro por papel da D-09, o ritmo da D-16, a sonda pela extensão do motor no app, "Este aparelho" apontando para a tela do 05 · B-11, e a navegação da D-08 | pedido do usuário | [README](README.md), [decisions.md](decisions.md), F4 renomeada para [Logs e saúde no app](F4-mobile-diagnostics.md) (B-41 ampliada, B-43…B-45 novas), F5 (B-42 ampliada), [matriz](scenarios.md): S-145 reescrito, S-148…S-157 novos |
 | 2026-11-28 | **F0 executada.** O catálogo de módulos já tinha o `diag` (o texto da B-01 dizia que não): a F0 o refinou e acrescentou `health` e `diagnostics`. Cinco decisões da execução: [D-20](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0) — os schemas HTTP sem `x-route` até o controller; [D-21](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0) — `elevatedSince` no lugar do `until`, `logLevel`/`buffer` só ao operador, `reset 'restarted'` que segue, e os campos da saúde e da sonda; [D-22](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0) — chaves de i18n com três partes (`diagnostics.reason.*`, `diagnostics.logsHelp.*`, `engines.claude.health.fixInstall`…) e a `fixKey` lida pelo `i18n:check`; [D-23](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0) — no app só o normativo (rotas `/health` e `/logs`), as chaves de ARB na F4; no ambiente só `RC_OPERATOR_SUBS`; a `0036` acrescenta só os dois `diagnostics.*` (o `engine.diagnosticsProbed` já estava no CHECK); [D-24](decisions.md#d-20-a-d-24--decididas-na-execução-da-f0) — o aviso do filtro descartado guardado na validação do router | o texto da F0 não fechava esses pontos, ou uma regra verificada por máquina (portão de rotas, profundidade das chaves, chave órfã) não deixava o texto valer como estava | F0 (B-01…B-07), F1 (B-14, B-36: `x-route` e as variáveis do seguir), F2 (B-16: o store do aviso), F3 (B-26, B-28: `x-route`), F4 (B-37, B-41: rotas `/health` e `/logs`, chaves de ARB), [decisions.md](decisions.md) |
+| 2026-11-28 | **F1 executada** — sete decisões da execução ([D-25…D-31](decisions.md#d-25-a-d-31--decididas-na-execução-da-f1)): **D-25**, medido: o filho do `pino` 10 segue o nível do raiz, e o nível em execução só muda o raiz; **D-26**, a porta `LogStore` só guarda e percorre — consulta, facetas, rastreio, exportação e seguir saem pelo `LogReading`, e a busca casa na linha redigida; **D-27**, o seguir é puxado (4 olhadas/s, 500 linhas/frame, 20 000 percorridas por olhada), pula e soma `gap` acima de 1 MB no `bufferedAmount`, nunca recebe o próprio eco, e `RC_LOG_FOLLOW_*` valem 2 e 8 por padrão; **D-28**, linha guardada como texto + cabeça, corte que segue JSON (`fields.cut`), reserva fixa de 4 MB, cursor `<época>.<seq>` e cursor forjado como `INVALID_INPUT`; **D-29**, exportação da mais antiga à mais nova, `limit` do teto que cortou, trilha sem o texto da busca, trilha fora = `503` com `diagnostics.error.trailUnavailable` (chave nova no web), `elevatedSince` desde a saída do configurado; **D-30**, `@ReadsTheLog()` e o `framePayloadForLog` dos frames `diag.logs.*`; **D-31**, as suítes de integração passam a gravar pelo logger do produto (só o destino é trocado) e nascem em `trace` | o texto da F1 deixava esses pontos abertos, ou uma medição (D-25) os respondia | F1 (B-08…B-10, B-12…B-15, B-36), [decisions.md](decisions.md), `.env.example` e [13-environment-variables](../../architecture/shared/13-environment-variables.md) (`RC_LOG_BUFFER_BYTES`, `RC_LOG_FOLLOW_MAX_PER_CONNECTION`, `RC_LOG_FOLLOW_MAX`), [04-errors-and-http](../../architecture/shared/04-errors-and-http.md) (`SERVICE_UNAVAILABLE` nos diagnostics), `scripts/contracts-route-exceptions.json` (a exportação), os `x-route` dos schemas HTTP do log; para a F3: o contador de falhas do buffer (`LogTee.failures`) que a saúde mostra (o lado "aparece na saúde" do S-24) e o `ChangeLogLevelUseCase.state()` que o `HEALTH_LOG_LEVEL_ELEVATED` lê |
 | 2026-10-10 | [D-17](decisions.md#d-17--ajuste-às-diretivas-do-plano-28): o plano nasce sobre o núcleo neutro do 28 — um item de saúde por motor pelo `describe()` com `HEALTH_AGENT_*`, os checks e a sonda do Claude registrados pela extensão (`POST /engines/claude/diagnostics/probe`, `claude.diagnosticsProbed`), categoria por motor, `engine.*` nos logs e no rastreio | pedido do usuário: ajustar os planos não executados às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico) | [README](README.md), B-02, B-05, B-06, B-07, B-18, B-20, B-23, B-26, B-28, B-29, B-31; D-14, D-15 (texto); S-39, S-100, S-101, S-104, S-110. 2026-10-10 (revisão dos gaps do 28): kind da sonda `engine.diagnosticsProbed` com o motor no payload (28 · D-10); rotas novas com tipo em `packages/contracts/schema/http/` (28 · D-09) — D-14, D-17, F0 (cabeçalho, B-05, B-06), F3 (B-26), S-104 |
 
 ---
