@@ -23,20 +23,27 @@ export function TabsList({
   );
 }
 
+/**
+ * One tab: on one line, whatever the width — a label that does not fit ends in an ellipsis, and the
+ * whole of it stays the tab's name.
+ */
 export function TabsTrigger({
   className,
+  children,
   ...props
 }: ComponentProps<typeof TabsPrimitive.Trigger>): React.JSX.Element {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        'flex min-h-touch items-center px-3 text-ui-sm tracking-wide text-muted-foreground uppercase',
+        'flex min-h-touch min-w-0 items-center px-3 text-ui-sm tracking-wide whitespace-nowrap text-muted-foreground uppercase',
         'border-b-2 border-transparent md:min-h-0',
-        'data-[state=active]:border-primary data-[state=active]:text-foreground',
+        'hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-foreground',
         className,
       )}
       {...props}
-    />
+    >
+      <span className="truncate">{children}</span>
+    </TabsPrimitive.Trigger>
   );
 }
 

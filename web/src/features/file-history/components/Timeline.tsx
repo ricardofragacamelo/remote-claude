@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { IconButton } from '@/shared/components/IconButton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
+import { cn } from '@/shared/lib/utils';
 import { useRestore } from '../hooks/useRestore';
 import type { RestoreFailure, Restorer } from '../hooks/useRestore';
 import { useFollowActiveFile, useTimelineState } from '../hooks/useTimeline';
@@ -37,7 +38,7 @@ const REFUSALS: Readonly<Record<string, string>> = {
 export function Timeline({ folder }: TimelineProps): React.JSX.Element {
   const { t } = useTranslation();
   const open = useTimelineState(folder, (state) => state.open);
-  const focusRequest = useTimelineState(folder, (state) => state.focusRequest);
+  const focusPending = useTimelineState(folder, (state) => state.focusPending);
   const restorer = useRestore(folder);
   const toggle = useRef<HTMLButtonElement>(null);
   const bodyId = useId();
@@ -45,18 +46,21 @@ export function Timeline({ folder }: TimelineProps): React.JSX.Element {
 
   useFollowActiveFile(folder);
 
+  // Also on mount: opening or closing moves the section into or out of its split, a new element.
   useEffect(() => {
-    if (focusRequest > 0) {
+    if (focusPending) {
       toggle.current?.focus();
+      timelineStore(folder).getState().focusTaken();
     }
-  }, [focusRequest]);
+  }, [folder, focusPending]);
 
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
     <section
       aria-label={t('fileHistory.timeline.title')}
-      className="flex max-h-[45%] shrink-0 flex-col border-t border-border"
+      // Open, it fills the panel of its split, whose handle is the line above it; closed, it is a header.
+      className={cn('flex shrink-0 flex-col', open ? 'h-full min-h-0' : 'border-t border-border')}
     >
       <div className="flex items-center justify-between gap-1 px-1">
         <button
@@ -66,7 +70,7 @@ export function Timeline({ folder }: TimelineProps): React.JSX.Element {
           aria-controls={bodyId}
           className="flex min-h-touch flex-1 items-center gap-1 text-left text-ui-sm font-ui-strong tracking-wide uppercase md:min-h-7"
           onClick={() => {
-            store.setOpen(!open);
+            store.toggle();
           }}
         >
           <Chevron className="size-4" aria-hidden />
@@ -81,7 +85,7 @@ export function Timeline({ folder }: TimelineProps): React.JSX.Element {
         />
       </div>
       {open && (
-        <div id={bodyId} className="min-h-0 overflow-auto">
+        <div id={bodyId} className="min-h-0 flex-1 overflow-auto">
           <TimelineBody folder={folder} restorer={restorer} />
         </div>
       )}

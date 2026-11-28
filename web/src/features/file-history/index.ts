@@ -8,6 +8,8 @@
  */
 export { Timeline } from './components/Timeline';
 export type { TimelineProps } from './components/Timeline';
+export { TimelineSplit } from './components/TimelineSplit';
+export type { TimelineSplitProps } from './components/TimelineSplit';
 export { undoDeletion } from './hooks/undo-deletion';
 export { useFileHistoryCommands } from './hooks/useFileHistoryCommands';
 export { forgetTimeline } from './store/timeline.store';

@@ -63,6 +63,13 @@ import { cn } from '@/shared/lib/utils'
 `cn()` resolve conflito de classe Tailwind (`p-2` + `p-4` → vence a última). Concatenar
 string à mão produz bug de estilo que só aparece em certa combinação de props.
 
+**Token novo na escala entra também no `cn()`.** O `tailwind-merge` só conhece os nomes do
+Tailwind: qualquer `text-*` desconhecido vira, para ele, uma cor — e ao lado de
+`text-muted-foreground` o `text-ui-sm` era descartado como "a cor mais antiga", e todo tab do
+workbench caía nos 16 px do navegador. Por isso `src/shared/lib/utils.ts` declara ao merger os
+tamanhos, famílias, pesos e espaçamentos do `@theme` de `globals.css`. Verificado por
+`test/unit/shared/lib/utils.spec.ts`, que lê o `@theme` e falha para um token que o merger não conhece.
+
 ### Variantes com CVA, nunca com `if` de className
 
 ```tsx

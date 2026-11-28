@@ -14,6 +14,8 @@ import { closingNotice, terminalMention } from '@/features/terminal/register';
 import { useTerminalPreferences } from '@/features/terminal/store/preferences.store';
 import { folderTabStore } from '@/features/workbench';
 import * as editor from '@/features/editor';
+import { api } from '@/shared/api/api';
+import { AppError } from '@/shared/api/errors';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { render, translator } from '../../../support/render';
 import {
@@ -95,6 +97,22 @@ function aShellRun(
         rawInput: {},
       }),
     );
+  });
+}
+
+/** The conversation of session `s1`, once it said which it is. */
+const CONVERSATION = { engine: 'agent-x', id: 'c1' };
+
+function aShellCompleted(
+  store: ReturnType<typeof liveSessionStoreOf>,
+  id: string,
+  seq: number,
+  summary: string,
+) {
+  act(() => {
+    store
+      .getState()
+      .apply(toolFrame('tool.completed', seq, { toolUseId: id, status: 'succeeded', summary }));
   });
 }
 
@@ -297,6 +315,105 @@ describe('the Output tab — plan 12, B-18', () => {
     click(screen.getByRole('button', { name: t('terminal.output.clear') }));
     expect(screen.getByText(t('terminal.output.emptyTitle'))).toBeVisible();
     vi.unstubAllGlobals();
+  });
+
+  it('shows the whole output of a finished command, not only its end, and copies the whole of it', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    const whole = ['total 68', 'AGENTS.md', 'CLAUDE.md', 'docs', 'README.md'].join('\n');
+    const get = vi
+      .spyOn(api, 'get')
+      .mockResolvedValue({ text: whole, truncated: false, bytes: 40 });
+    folderTabStore(A).getState().showSession('s1');
+    const store = liveSessionStoreOf('s1');
+    act(() => {
+      store.setState({ conversation: CONVERSATION });
+    });
+    aShellRun(store, 'u1', 1);
+    aShellCompleted(store, 'u1', 2, '…docs\nREADME.md');
+    render(<OutputPanel folder={A} />);
+
+    const list = screen.getByRole('list', { name: t('terminal.output.list') });
+    expect(await within(list).findByText(/total 68/)).toBeVisible();
+    expect(within(list).getByText(/AGENTS\.md/)).toBeVisible();
+    expect(get).toHaveBeenCalledWith(
+      '/transcripts/agent-x/c1/tools/u1/result',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+
+    click(screen.getByRole('button', { name: t('terminal.output.copy') }));
+    await settle();
+    expect(writeText).toHaveBeenCalledWith(`Shell: run u1\n${whole}`);
+    vi.unstubAllGlobals();
+  });
+
+  it('marks where the server cut a large output, and says how large it was', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({
+      text: 'firstlast',
+      truncated: true,
+      bytes: 3_000_000,
+      cutAt: 5,
+    });
+    folderTabStore(A).getState().showSession('s1');
+    const store = liveSessionStoreOf('s1');
+    act(() => {
+      store.setState({ conversation: CONVERSATION });
+    });
+    aShellRun(store, 'u1', 1);
+    aShellCompleted(store, 'u1', 2, 'last');
+    render(<OutputPanel folder={A} />);
+
+    const list = screen.getByRole('list', { name: t('terminal.output.list') });
+    expect(
+      await within(list).findByText(t('sessions.toolRow.outputCut'), { exact: false }),
+    ).toBeVisible();
+    expect(within(list).getByText(/^The output had /)).toBeVisible();
+  });
+
+  it('keeps the end it had and offers to try again when the whole output does not come', async () => {
+    const get = vi
+      .spyOn(api, 'get')
+      .mockRejectedValueOnce(new AppError('NETWORK_UNREACHABLE', 'common.error.offline', 'tr'))
+      .mockResolvedValueOnce({ text: 'line 1\nline 2', truncated: false, bytes: 13 });
+    folderTabStore(A).getState().showSession('s1');
+    const store = liveSessionStoreOf('s1');
+    act(() => {
+      store.setState({ conversation: CONVERSATION });
+    });
+    aShellRun(store, 'u1', 1);
+    aShellCompleted(store, 'u1', 2, '…line 2');
+    render(<OutputPanel folder={A} />);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(t('sessions.toolRow.outputFailed'));
+    expect(screen.getByText('…line 2')).toBeVisible();
+
+    click(within(alert).getByRole('button', { name: t('common.action.retry') }));
+    expect(await screen.findByText(/line 1/)).toBeVisible();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks nothing for a command still running, nor before the session said which conversation it is', async () => {
+    const get = vi
+      .spyOn(api, 'get')
+      .mockResolvedValue({ text: 'whole', truncated: false, bytes: 5 });
+    folderTabStore(A).getState().showSession('s1');
+    const store = liveSessionStoreOf('s1');
+    aShellRun(store, 'u1', 1);
+    aShellCompleted(store, 'u1', 2, '…end');
+    aShellRun(store, 'u2', 3);
+    render(<OutputPanel folder={A} />);
+    await settle();
+
+    expect(get).not.toHaveBeenCalled();
+    expect(screen.getByText('…end')).toBeVisible();
+
+    // Said later, the conversation is enough: the finished one is read, the running one is not.
+    act(() => {
+      store.setState({ conversation: CONVERSATION });
+    });
+    expect(await screen.findByText('whole')).toBeVisible();
+    expect(get).toHaveBeenCalledTimes(1);
   });
 
   it('says so when the clipboard refuses the copy, and opens its help', async () => {

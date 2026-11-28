@@ -1,6 +1,6 @@
 import { useCommands } from '@/features/commands';
 import { OpenEditors } from '@/features/editor';
-import { Timeline } from '@/features/file-history';
+import { TimelineSplit } from '@/features/file-history';
 import { asCommands, explorerActions } from '../hooks/explorer-actions';
 import { useExplorer } from '../hooks/useExplorer';
 import { DeleteDialog } from './DeleteDialog';
@@ -24,8 +24,8 @@ export interface ExplorerViewProps {
 /**
  * The Explorer view of the workbench (plan 07, F4): the open editors, then the tree of the folder of
  * the tab with every function on its files — in the context menu, in the palette and the File menu,
- * and on a shortcut (S-180) — the Timeline of the local history (F8), and the dialogs those functions
- * open.
+ * and on a shortcut (S-180) — the Timeline of the local history (F8), under the tree and resized
+ * against it, and the dialogs those functions open.
  *
  * Everything in it is the tab's: another folder tab has an Explorer of its own (S-160).
  */
@@ -41,8 +41,9 @@ export function ExplorerView({ folder }: ExplorerViewProps): React.JSX.Element {
       <OpenEditors folder={folder} />
       <ExplorerNotices explorer={explorer} />
       <UploadProgress transfer={explorer.transfer} />
-      <ExplorerBody explorer={explorer} actions={actions} />
-      <Timeline folder={folder} />
+      <TimelineSplit folder={folder}>
+        <ExplorerBody explorer={explorer} actions={actions} />
+      </TimelineSplit>
 
       <DeleteDialog flow={explorer.deletion} />
       <MoveToDialog explorer={explorer} />

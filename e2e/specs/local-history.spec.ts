@@ -83,6 +83,21 @@ async function openTimeline(page: Page): Promise<Locator> {
   return timeline;
 }
 
+/** Drags a line up by `pixels` with the mouse, from its middle, the way a person does. */
+async function dragUp(page: Page, line: Locator, pixels: number): Promise<void> {
+  const box = await line.boundingBox();
+  if (box === null) {
+    throw new Error('the line to drag is not on screen');
+  }
+
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - pixels, { steps: 8 });
+  await page.mouse.up();
+}
+
 /** The versions the Timeline lists of a file, newest first. */
 function versionsOf(timeline: Locator, file: string): Locator {
   return timeline.getByRole('list', { name: `Versions of ${file}` }).getByRole('listitem');
@@ -267,5 +282,58 @@ test.describe('B-61 — the local history through the user’s door', () => {
     await expect(versions).toHaveCount(1);
     await expect(editorOf(page, name)).toBeAttached();
     await expect(linesOf(page).first()).toContainText('unsaved');
+  });
+
+  test(`${history.id} — the Timeline is resized against the tree, from the mouse and the keyboard, and its tabs read like the side bar`, async ({
+    page,
+  }) => {
+    const gamma = folderWith(suite.tree().gamma, { 'resize.txt': 'resize\n' });
+    await suite.openTab(gamma);
+    await openSignedIn(page, history.user, workbenchAddress(gamma));
+    await expect(rowOf(page, 'resize.txt')).toBeVisible();
+
+    // Opened from the keyboard, the toggle keeps the focus — the section moved into its split.
+    const timeline = timelineOf(page);
+    const toggle = timeline.getByRole('button', { name: 'Timeline', exact: true });
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toBeFocused();
+
+    // The tabs in the type of the header above them, each on one line.
+    const header = await toggle.evaluate(
+      (element) => element.ownerDocument.defaultView?.getComputedStyle(element).fontSize,
+    );
+    const tabs = timeline.getByRole('tab');
+    await expect(tabs).toHaveCount(2);
+    for (const tab of await tabs.all()) {
+      await expect(tab).toHaveCSS('font-size', header ?? '');
+      await expect(tab).toHaveCSS('white-space', 'nowrap');
+    }
+
+    // Dragged up, the Timeline grows by what the line moved; the tree gives it.
+    const handle = page.getByRole('separator', { name: 'Resize the Timeline' });
+    const heightOf = async (): Promise<number> => (await timeline.boundingBox())?.height ?? 0;
+    const before = await heightOf();
+    await dragUp(page, handle, 120);
+    await expect.poll(heightOf).toBeGreaterThan(before + 80);
+    await expect(rowOf(page, 'resize.txt')).toBeVisible();
+
+    // The arrow keys move it back down.
+    const dragged = await heightOf();
+    await handle.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(heightOf).toBeLessThan(dragged);
+    const kept = await heightOf();
+
+    // Closed, the tree has the height back; opened again, the split is the one left.
+    await toggle.click();
+    await expect(handle).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+    expect(await heightOf()).toBeLessThan(kept);
+    await toggle.click();
+    await expect.poll(heightOf).toBeGreaterThan(kept - 2);
+    expect(await heightOf()).toBeLessThan(kept + 2);
   });
 });

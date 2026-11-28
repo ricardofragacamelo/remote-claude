@@ -6,7 +6,12 @@ import '@/features/editor';
 import { CommandHost, useKeyContext } from '@/features/commands';
 import { openFile } from '@/features/editor';
 import { EditorWorkspace } from '@/features/editor/components/EditorWorkspace';
-import { forgetTimeline, Timeline, useFileHistoryCommands } from '@/features/file-history';
+import {
+  forgetTimeline,
+  Timeline,
+  TimelineSplit,
+  useFileHistoryCommands,
+} from '@/features/file-history';
 import type { Locale } from '@/shared/i18n';
 import { FOLDER, editorOf } from './editor';
 import { fakeDisk } from './editor-disk';
@@ -21,13 +26,18 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** What the harness puts above the Timeline, where the Explorer puts its tree. */
+export const ABOVE_THE_TIMELINE = 'the tree of the folder';
+
 /** The editor of a folder tab beside its Timeline, with the commands of the app live. */
 function TimelineHarness({
   folder,
   reveal,
+  split,
 }: {
   readonly folder: string;
   reveal(): void;
+  readonly split: boolean;
 }): React.JSX.Element {
   useKeyContext('workbench');
   useFileHistoryCommands(folder, reveal);
@@ -36,7 +46,13 @@ function TimelineHarness({
     <>
       <CommandHost />
       <EditorWorkspace folder={folder} />
-      <Timeline folder={folder} />
+      {split ? (
+        <TimelineSplit folder={folder}>
+          <p>{ABOVE_THE_TIMELINE}</p>
+        </TimelineSplit>
+      ) : (
+        <Timeline folder={folder} />
+      )}
     </>
   );
 }
@@ -59,6 +75,12 @@ export function renderTimeline(
 
     /** What `GET /files/limits` answers — `null`: it never does. */
     readonly limits?: Record<string, number> | null;
+
+    /**
+     * Under a stand-in tree, in the split the Explorer puts it in. Off by default: jsdom lays every
+     * element out at 0×0, so the panels take any click inside the group for a drag of the line.
+     */
+    readonly split?: boolean;
   } = {},
 ): RenderedTimeline {
   const disk = fakeDisk(FOLDER, files);
@@ -68,7 +90,10 @@ export function renderTimeline(
   );
   const reveal = vi.fn();
 
-  render(<TimelineHarness folder={FOLDER} reveal={reveal} />, options.locale);
+  render(
+    <TimelineHarness folder={FOLDER} reveal={reveal} split={options.split ?? false} />,
+    options.locale,
+  );
   return { disk, history, reveal };
 }
 

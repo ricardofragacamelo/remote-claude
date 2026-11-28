@@ -212,7 +212,7 @@
     },
     {
       "element": "tool.wholeOutput",
-      "web": "web/src/features/session/components/conversation/ToolRow.tsx#ToolOutputView",
+      "web": "web/src/features/session/components/conversation/ToolOutputView.tsx#ToolOutputView",
       "app": "mobile/lib/features/session/presentation/widgets/tool_output_view.dart#ToolOutputView",
       "appTest": "mobile/test/widget/features/session/tool_card_test.dart",
       "state": "ok"

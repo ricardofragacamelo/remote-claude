@@ -13,7 +13,6 @@ import { Link } from '@tanstack/react-router';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import { formatBytes } from '@/features/editor';
 import { AnsweredQuestions, PermissionOutcomeLine } from '@/features/permission';
 import { DialogFrame } from '@/shared/components/DialogFrame';
 import { Button } from '@/shared/components/ui/button';
@@ -22,12 +21,12 @@ import { changesFileText, commandOf } from '@/shared/lib/tool-call';
 import { toolLine } from '@/shared/lib/tool-label';
 import type { ToolLine as ToolLineText } from '@/shared/lib/tool-label';
 import { useToolResult } from '../../hooks/useToolResult';
-import type { ToolOutput, ToolResult } from '../../hooks/useToolResult';
+import type { ToolResult } from '../../hooks/useToolResult';
 import type { ToolAttachment, ToolExecution, ToolStatus } from '../../types/live-session';
-import { AnsiText } from './AnsiText';
 import { ImageMarker } from './ImageMarker';
 import { ScrollingPre } from './ScrollingPre';
 import { SubagentChildren } from './SubagentChildren';
+import { hasToolResult, ToolOutputView } from './ToolOutputView';
 import type { TimelineContext } from './timeline-context';
 import { ToolDiffView } from './ToolDiffView';
 import { questionOf } from './question-of';
@@ -44,15 +43,6 @@ const STATUS_ICON: Readonly<Record<ToolStatus, LucideIcon>> = {
 /** How long a tool has run, while it runs and the engine said — `null` otherwise. */
 function runningFor(tool: ToolExecution): string | null {
   return tool.status === 'running' ? tool.elapsed : null;
-}
-
-/**
- * Whether the whole output of a tool can be asked for: it finished — a tool still running has no
- * result yet (S-116), and a refused one has only the refusal — and it is of the main conversation,
- * the only chain the route reads (plan 22, S-28).
- */
-function hasResult(tool: ToolExecution): boolean {
-  return (tool.status === 'succeeded' || tool.status === 'failed') && tool.parentToolUseId === null;
 }
 
 /**
@@ -99,7 +89,7 @@ export function ToolRow({ tool, context }: ToolRowProps): React.JSX.Element {
   const result = useToolResult(
     context.reference,
     tool.toolUseId,
-    open && question === null && hasResult(tool),
+    open && question === null && hasToolResult(tool),
   );
 
   return (
@@ -235,57 +225,6 @@ function Side({
       </span>
       <div className="flex min-w-0 flex-col gap-1">{children}</div>
     </section>
-  );
-}
-
-/** The output with the place of the cut marked, when the route sent the start and the end only. */
-function withCut(output: ToolOutput, marker: string): string {
-  return output.cutAt === null
-    ? output.text
-    : `${output.text.slice(0, output.cutAt)}\n${marker}\n${output.text.slice(output.cutAt)}`;
-}
-
-/**
- * What a tool said: the end the timeline keeps (`summary`) until the whole output arrives — asked
- * for once, when the row unfolds (plan 22, B-29) —, then the whole of it. Cut by the server, it says
- * how large it was and marks where it was cut (S-114); not arrived, it keeps the end and says so,
- * with "try again" (S-115).
- */
-function ToolOutputView({
-  tool,
-  result,
-}: {
-  readonly tool: ToolExecution;
-  readonly result: ToolResult;
-}): React.JSX.Element | null {
-  const { t, i18n } = useTranslation();
-  const { output } = result;
-  const text = output === null ? tool.summary : withCut(output, t('sessions.toolRow.outputCut'));
-
-  return (
-    <>
-      {text !== null && text !== '' && <AnsiText output={text} />}
-      {result.isLoading && (
-        <p role="status" className="text-ui-xs text-muted-foreground">
-          {t('sessions.toolRow.outputLoading')}
-        </p>
-      )}
-      {output?.truncated === true && (
-        <p className="text-ui-xs text-muted-foreground">
-          {t('sessions.toolRow.outputTruncated', {
-            size: formatBytes(output.bytes, i18n.language),
-          })}
-        </p>
-      )}
-      {result.error !== null && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-ui-xs text-warning">
-          <span>{t('sessions.toolRow.outputFailed')}</span>
-          <Button variant="outline" onClick={result.retry}>
-            {t('common.action.retry')}
-          </Button>
-        </div>
-      )}
-    </>
   );
 }
 
@@ -452,7 +391,7 @@ function ToolDetails({
         {t('sessions.toolRow.denied', { reason: tool.summary ?? '' })}
       </p>
     ) : (
-      <ToolOutputView tool={tool} result={result} />
+      <ToolOutputView summary={tool.summary} result={result} />
     );
 
   return (

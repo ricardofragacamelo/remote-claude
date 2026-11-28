@@ -2554,7 +2554,8 @@
       "loadingMore": "Loading…",
       "modes": "What the Timeline lists",
       "thisFile": "This file",
-      "recentlyDeleted": "Recently deleted"
+      "recentlyDeleted": "Recently deleted",
+      "resize": "Resize the Timeline"
     },
     "empty": {
       "title": "No version kept yet",

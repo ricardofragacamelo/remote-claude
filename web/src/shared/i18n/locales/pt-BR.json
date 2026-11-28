@@ -2554,7 +2554,8 @@
       "loadingMore": "Carregando…",
       "modes": "O que a Linha do tempo lista",
       "thisFile": "Este arquivo",
-      "recentlyDeleted": "Apagados recentemente"
+      "recentlyDeleted": "Apagados recentemente",
+      "resize": "Redimensionar a Linha do tempo"
     },
     "empty": {
       "title": "Nenhuma versão guardada ainda",

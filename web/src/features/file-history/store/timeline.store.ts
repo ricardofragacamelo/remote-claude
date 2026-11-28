@@ -23,6 +23,12 @@ export interface RestoreQuestion {
   readonly sensitive: boolean;
 }
 
+/** How the open Timeline splits the side bar with what is above it — percentages, by panel id. */
+export type TimelineLayout = Readonly<Record<string, number>>;
+
+/** The split of a tab that was never resized: the tree above keeps the larger part. */
+export const DEFAULT_TIMELINE_LAYOUT: TimelineLayout = { above: 60, timeline: 40 };
+
 /** The Timeline of one folder tab. */
 export interface TimelineState {
   /** The section is open — a closed one reads nothing. */
@@ -41,10 +47,24 @@ export interface TimelineState {
   readonly question: RestoreQuestion | null;
   readonly helpOpen: boolean;
 
-  /** Grows each time something asks for the focus in the section. */
-  readonly focusRequest: number;
+  /**
+   * Something asked for the focus on the section's toggle, and no Timeline has taken it yet — the
+   * palette's commands, and the toggle itself: opening or closing remounts the section into or out
+   * of its split, and the focus must survive that.
+   */
+  readonly focusPending: boolean;
+
+  /** The split the person dragged to — kept while the tab lives, across closing and opening. */
+  readonly layout: TimelineLayout;
 
   setOpen(open: boolean): void;
+
+  /** What the toggle does: opens or closes the section, keeping the focus on the toggle. */
+  toggle(): void;
+
+  /** The toggle took the focus asked for. */
+  focusTaken(): void;
+  setLayout(layout: TimelineLayout): void;
   setMode(mode: TimelineMode): void;
 
   /** The editor's active file changed: the Timeline follows it — never back to nothing. */
@@ -72,10 +92,20 @@ function createTimelineStore(): TimelineStore {
     selected: null,
     question: null,
     helpOpen: false,
-    focusRequest: 0,
+    focusPending: false,
+    layout: DEFAULT_TIMELINE_LAYOUT,
 
     setOpen: (open) => {
       set({ open });
+    },
+    toggle: () => {
+      set((state) => ({ open: !state.open, focusPending: true }));
+    },
+    focusTaken: () => {
+      set({ focusPending: false });
+    },
+    setLayout: (layout) => {
+      set({ layout });
     },
     setMode: (mode) => {
       set({ mode, selected: null });
@@ -103,7 +133,7 @@ function createTimelineStore(): TimelineStore {
       set({ helpOpen });
     },
     reveal: (mode) => {
-      set((state) => ({ open: true, mode, focusRequest: state.focusRequest + 1 }));
+      set({ open: true, mode, focusPending: true });
     },
   }));
 }

@@ -2,7 +2,7 @@ import { ArrowDownToLine, CircleHelp, Copy, Eraser } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { AnsiText } from '@/features/session';
+import { ToolOutputView, toolOutputText } from '@/features/session';
 import type { FolderViewProps } from '@/features/workbench';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { IconButton } from '@/shared/components/IconButton';
@@ -13,8 +13,9 @@ import { OutputHelp } from './OutputHelp';
 
 /**
  * The Output tab of the bottom panel (plan 12, B-18, S-140): what the agent's shell commands said,
- * in the sessions this folder tab observes — coloured as the terminal coloured it, followed live,
- * copied, cleared. Chosen by the canonical kind, never by an engine's own tool name. Without a
+ * in the sessions this folder tab observes — the whole of it once a command finished, as the
+ * conversation shows it unfolded — coloured as the terminal coloured it, followed live, copied,
+ * cleared. Chosen by the canonical kind, never by an engine's own tool name. Without a
  * session, it says where the output will come from.
  */
 export function OutputPanel({ folder }: FolderViewProps): React.JSX.Element {
@@ -22,8 +23,15 @@ export function OutputPanel({ folder }: FolderViewProps): React.JSX.Element {
   const output = useShellOutput(folder);
   const [helpOpen, setHelpOpen] = useState(false);
   const list = useRef<HTMLDivElement>(null);
+  const marker = t('sessions.toolRow.outputCut');
+  // What is copied is what is shown: the whole output where it arrived, the end where not yet.
   const text = output.runs
-    .map((run) => [toolLine(run.tool, t).text, run.tool.summary ?? ''].join('\n'))
+    .map((run) =>
+      [
+        toolLine(run.tool, t).text,
+        toolOutputText(run.tool.summary, run.result.output, marker) ?? '',
+      ].join('\n'),
+    )
     .join('\n\n');
   const { state: copied, copy } = useCopy(text);
 
@@ -89,7 +97,7 @@ export function OutputPanel({ folder }: FolderViewProps): React.JSX.Element {
           />
         ) : (
           <ol aria-label={t('terminal.output.list')} className="flex flex-col gap-3">
-            {output.runs.map(({ tool }) => (
+            {output.runs.map(({ tool, result }) => (
               <li key={tool.toolUseId} className="flex flex-col gap-1">
                 <p className="text-ui font-ui-strong">
                   {toolLine(tool, t).text}
@@ -99,7 +107,7 @@ export function OutputPanel({ folder }: FolderViewProps): React.JSX.Element {
                       : t(`terminal.outputStatus.${tool.status}`)}
                   </span>
                 </p>
-                {tool.summary !== null && tool.summary !== '' && <AnsiText output={tool.summary} />}
+                <ToolOutputView summary={tool.summary} result={result} />
               </li>
             ))}
           </ol>

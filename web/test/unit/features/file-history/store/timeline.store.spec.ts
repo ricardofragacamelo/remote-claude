@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { forgetTimeline, timelineStore } from '@/features/file-history/store/timeline.store';
+import {
+  DEFAULT_TIMELINE_LAYOUT,
+  forgetTimeline,
+  timelineStore,
+} from '@/features/file-history/store/timeline.store';
 import type { HistoryEntry } from '@/features/file-history/types/history';
 
 const APP = '/srv/app';
@@ -58,13 +62,53 @@ describe('the Timeline of a folder tab — plan 07, B-59', () => {
     expect(store.getState().subject).toEqual({ path: 'old.ts', gone: false });
   });
 
+  it('opens and closes from its toggle, asking each time that the toggle keep the focus', () => {
+    const store = timelineStore(APP);
+
+    store.getState().toggle();
+    expect(store.getState()).toMatchObject({ open: true, focusPending: true });
+
+    store.getState().focusTaken();
+    store.getState().toggle();
+    expect(store.getState()).toMatchObject({ open: false, focusPending: true });
+  });
+
+  it('asks for the focus once — a toggle that took it is not focused again by the next mount', () => {
+    const store = timelineStore(APP);
+    expect(store.getState().focusPending).toBe(false);
+
+    store.getState().toggle();
+    store.getState().focusTaken();
+    store.getState().focusTaken();
+
+    expect(store.getState().focusPending).toBe(false);
+  });
+
   it('opens in a mode and asks for the focus each time it is revealed', () => {
     const store = timelineStore(APP);
 
     store.getState().reveal('deleted');
     store.getState().reveal('file');
 
-    expect(store.getState()).toMatchObject({ open: true, mode: 'file', focusRequest: 2 });
+    expect(store.getState()).toMatchObject({ open: true, mode: 'file', focusPending: true });
+
+    store.getState().focusTaken();
+    expect(store.getState().focusPending).toBe(false);
+  });
+
+  it('splits the side bar with the tree keeping the larger part, and keeps a split once set', () => {
+    const store = timelineStore(APP);
+    expect(store.getState().layout).toEqual(DEFAULT_TIMELINE_LAYOUT);
+    expect(DEFAULT_TIMELINE_LAYOUT['above']).toBeGreaterThan(
+      Number(DEFAULT_TIMELINE_LAYOUT['timeline']),
+    );
+
+    store.getState().setLayout({ above: 30, timeline: 70 });
+    store.getState().setOpen(false);
+    store.getState().setOpen(true);
+
+    expect(store.getState().layout).toEqual({ above: 30, timeline: 70 });
+    expect(timelineStore('/srv/other').getState().layout).toEqual(DEFAULT_TIMELINE_LAYOUT);
   });
 
   it('is one per folder, and forgets one folder or every one', () => {

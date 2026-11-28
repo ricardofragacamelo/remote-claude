@@ -1,0 +1,12 @@
+{
+  "id": "12·B-18",
+  "title": "the Output tab of the panel shows the whole output of the agent's shell command — not only the end the timeline keeps — and its tabs read in the panel's type",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "fixture": "bash-output-turn",
+    "command": "Shell · Print numbers 1 through 600",
+    "first": "1",
+    "last": "600",
+    "lines": 600
+  }
+}

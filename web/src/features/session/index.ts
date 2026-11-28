@@ -7,6 +7,13 @@ export { mentionProviders } from './lib/mention-providers';
 export type { MentionProvider } from './lib/mention-providers';
 export type { ContextItem } from './types/context';
 export { AnsiText } from './components/conversation/AnsiText';
+export {
+  hasToolResult,
+  ToolOutputView,
+  toolOutputText,
+} from './components/conversation/ToolOutputView';
+export { useToolResults } from './hooks/useToolResult';
+export type { ToolResult, ToolResultRequest } from './hooks/useToolResult';
 export { ChangesView } from './components/changes/ChangesView';
 export { AgentPanel } from './components/panel/AgentPanel';
 export { PanelCommands } from './components/panel/PanelCommands';
