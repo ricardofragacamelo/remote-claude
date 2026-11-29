@@ -15,6 +15,7 @@ export const PUSH_KINDS = [
   'permissionResolved',
   'deviceApproved',
   'test',
+  'budgetAlert',
 ] as const;
 
 export type PushKind = (typeof PUSH_KINDS)[number];

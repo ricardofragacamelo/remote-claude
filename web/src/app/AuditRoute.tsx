@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { AUDIT_DECISIONS, AuditTrail, FileFacts } from '@/features/audit';
+import { AUDIT_DECISIONS, AuditTrail, BudgetFacts, FileFacts } from '@/features/audit';
 import type { AuditDecision, AuditFilters } from '@/features/audit';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 import { useShellShortcuts } from './screen-shortcuts';
@@ -82,6 +82,8 @@ export function AuditRoute(): React.JSX.Element {
         <AuditTrail filters={filters} onFilter={filter} onOpenRule={openRule} />
         {/* The person's own writes to their files (plan 07, B-29) — failing on its own. */}
         <FileFacts />
+        {/* The changes to the usage budgets, recorded before each held (plan 16, D-13, S-123). */}
+        <BudgetFacts />
       </div>
     </ScreenFrame>
   );

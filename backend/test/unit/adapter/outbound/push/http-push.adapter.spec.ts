@@ -283,6 +283,33 @@ describe('a test notification — plan 17, D-06', () => {
   });
 });
 
+// Plan 16, B-25: a threshold of a usage budget crossed.
+describe('the alert of a budget — plan 16, B-25', () => {
+  const alert = (period: 'day' | 'month'): PushMessage =>
+    PushMessage.budgetAlert(target, { alertId: 'alert-1', threshold: 80, period });
+
+  it('says the threshold and the period in the device language, and only the kind and the device — S-108', async () => {
+    await sender().send(alert('month'));
+
+    const notification = provider.message['notification'] as Record<string, string>;
+    expect(notification).toEqual({
+      title: 'Orçamento de uso: 80 %',
+      body: 'Seu orçamento mensal de uso chegou a 80 % do limite.',
+    });
+    expect(provider.message['data']).toEqual({ kind: 'budgetAlert', deviceId: 'dev_1' });
+  });
+
+  it('goes on the channel of the device status, tagged by the alert — one per crossing — S-108', async () => {
+    await sender().send(alert('day'));
+
+    const android = provider.message['android'] as Record<string, Record<string, string>>;
+    expect(android['notification']).toEqual({
+      tag: 'budget:alert-1',
+      channel_id: DEVICE_STATUS_CHANNEL,
+    });
+  });
+});
+
 describe('when it does not work', () => {
   const question = (): PushMessage =>
     PushMessage.permissionRequested(target, reference, { toolName: 'Bash' });

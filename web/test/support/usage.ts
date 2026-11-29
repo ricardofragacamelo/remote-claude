@@ -1,6 +1,10 @@
 import { vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import type {
+  UsageBudget,
+  UsageBudgetAlert,
+  UsageBudgetStatusPayload,
+  UsageBudgetStatusPayloadBudgetsItem,
   UsageBreakdownPagePayload,
   UsageBreakdownPagePayloadRowsItem,
   UsageDetailPayload,
@@ -185,6 +189,9 @@ export interface UsageBackend {
   settings?(): Promise<unknown>;
   rateLimits?(): Promise<unknown>;
   engines?(): Promise<unknown>;
+  budgets?(): Promise<unknown>;
+  budgetStatus?(): Promise<unknown>;
+  alerts?(path: string): Promise<unknown>;
 }
 
 /** The answer of the usage backend to `path`, or `undefined` for a path that is not its own. */
@@ -203,6 +210,10 @@ function usageAnswer(backend: UsageBackend, path: string): Promise<unknown> | un
     ['/usage/conversations/', backend.detail, aDetail({ kind: 'conversation', sessionId: null })],
     ['/usage/settings', backend.settings, { timeZone: ZONE, rate: null }],
     ['/engines/claude/usage/rate-limits', backend.rateLimits, { applicable: true, windows: [] }],
+    // The standings before the list: a prefix of `/usage/budgets` too.
+    ['/usage/budgets/status', backend.budgetStatus, { todayCostUsd: '0.000000', budgets: [] }],
+    ['/usage/budgets', backend.budgets, { budgets: [] }],
+    ['/usage/alerts', backend.alerts, { alerts: [] }],
   ];
   const route = routes.find(([prefix]) => path.startsWith(prefix));
 
@@ -234,4 +245,74 @@ export function callsTo(get: MockInstance<typeof api.get>, prefix: string): URLS
     .map(([path]) => path)
     .filter((path) => path.startsWith(prefix))
     .map((path) => new URLSearchParams(path.split('?')[1] ?? ''));
+}
+
+/** A budget of the user: daily, ten dollars, the default thresholds, warning only. */
+export function aBudget(overrides: Partial<UsageBudget> = {}): UsageBudget {
+  return {
+    id: 'bud_1',
+    scope: 'user',
+    folder: null,
+    period: 'day',
+    unit: 'usd',
+    limit: '10.00',
+    thresholds: [50, 80, 100],
+    mode: 'notify',
+    push: false,
+    createdAt: '2026-09-20T10:00:00.000Z',
+    updatedAt: '2026-09-20T10:00:00.000Z',
+    deletedAt: null,
+    ...overrides,
+  };
+}
+
+/** Where a budget stands: 80 % of it spent, near its limit, turning at the next midnight. */
+export function aStanding(
+  overrides: Partial<UsageBudgetStatusPayloadBudgetsItem> = {},
+): UsageBudgetStatusPayloadBudgetsItem {
+  return {
+    budgetId: 'bud_1',
+    periodStart: '2026-09-26T03:00:00.000Z',
+    resetsAt: '2026-09-27T03:00:00.000Z',
+    spent: '8.00',
+    percent: 80,
+    state: 'near',
+    ...overrides,
+  };
+}
+
+/** `GET /usage/budgets/status`. */
+export function aBudgetStatus(
+  budgets: readonly UsageBudgetStatusPayloadBudgetsItem[] = [aStanding()],
+  todayCostUsd = '8.000000',
+): UsageBudgetStatusPayload {
+  return { todayCostUsd, budgets };
+}
+
+/** One alert: the 80 % of the daily budget crossed, not seen yet. */
+export function anAlert(overrides: Partial<UsageBudgetAlert> = {}): UsageBudgetAlert {
+  return {
+    id: 'alert_1',
+    budget: aBudget(),
+    threshold: 80,
+    spent: '8.00',
+    limit: '10.00',
+    periodStart: '2026-09-26T03:00:00.000Z',
+    createdAt: '2026-09-26T15:00:00.000Z',
+    seenAt: null,
+    ...overrides,
+  };
+}
+
+/** The usage backend with these budgets and their standings. */
+export function budgetsBackend(
+  budgets: readonly UsageBudget[],
+  status: UsageBudgetStatusPayload = aBudgetStatus(),
+  backend: UsageBackend = {},
+): MockInstance<typeof api.get> {
+  return usageBackend({
+    budgets: () => Promise.resolve({ budgets }),
+    budgetStatus: () => Promise.resolve(status),
+    ...backend,
+  });
 }

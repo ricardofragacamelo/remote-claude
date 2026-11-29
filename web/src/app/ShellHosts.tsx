@@ -11,7 +11,13 @@ import {
 } from '@/features/diagnostics';
 import { NotificationBell, NotificationHost, centerNotices } from '@/features/notifications';
 import { useRuleExpiryReminder } from '@/features/permission';
-import { useUsageRefresh } from '@/features/usage';
+import {
+  BUDGETS_TAB,
+  BudgetStatusItem,
+  DEFAULT_USAGE_SEARCH,
+  useBudgetAlerts,
+  useUsageRefresh,
+} from '@/features/usage';
 import { statusBarItems } from '@/features/workbench';
 import { FolderDialogHost } from '@/features/workspace';
 import { useRegistry } from '@/shared/hooks/useRegistry';
@@ -26,8 +32,9 @@ import { useAppCommands } from './useAppCommands';
  * 15, B-25) — and where each is reached from outside its own feature: the palette from the "manage"
  * menu, the centre from the bell of the status bar, the devices waiting for approval from the status
  * bar and the centre (plan 17, B-22), a raised log level from the status bar and every error's trace
- * to the backend's log (plan 18, B-20, B-21), and the reads of the usage screen kept true by every
- * turn that ends (plan 16, B-14).
+ * to the backend's log (plan 18, B-20, B-21), the reads of the usage screen kept true by every
+ * turn that ends (plan 16, B-14), and the budgets: their alerts as notifications and where they
+ * stand in the status bar (plan 16, B-27).
  */
 export function ShellHosts(): React.JSX.Element {
   const navigate = useNavigate();
@@ -36,11 +43,15 @@ export function ShellHosts(): React.JSX.Element {
     void navigate({ to: '/' });
   }, [navigate]);
   const hosts = useRegistry(commandHosts);
+  const openBudgets = useCallback(() => {
+    void navigate({ to: '/usage', search: { ...DEFAULT_USAGE_SEARCH, tab: BUDGETS_TAB } });
+  }, [navigate]);
 
   useAppCommands();
   useRuleExpiryReminder();
   useLogsTraceLink();
   useUsageRefresh();
+  useBudgetAlerts(openBudgets);
 
   useEffect(
     () =>
@@ -76,6 +87,18 @@ export function ShellHosts(): React.JSX.Element {
         side: 'right',
         position: 350,
         component: PendingDevicesStatusItem,
+      }),
+    [],
+  );
+
+  // Today's spend and the budget closest to its limit, in the workbench's status bar (plan 16, B-27).
+  useEffect(
+    () =>
+      statusBarItems.register({
+        id: 'usage.budgets',
+        side: 'right',
+        position: 320,
+        component: BudgetStatusItem,
       }),
     [],
   );

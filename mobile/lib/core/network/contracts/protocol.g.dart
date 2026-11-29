@@ -14743,6 +14743,168 @@ bool usageBreakdownPagePayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// `GET /usage/alerts` (plan 16, B-25): the caller's budget alerts since `since`, newest first — what the notification centre turns into toasts and keeps.
+class UsageBudgetAlertListPayload {
+  const UsageBudgetAlertListPayload({
+    required this.alerts,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBudgetAlertListPayload.fromJson(Map<String, Object?> json) => UsageBudgetAlertListPayload(
+        alerts: (json['alerts']! as List<Object?>).map((item) => UsageBudgetAlert.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<UsageBudgetAlert> alerts;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'alerts': alerts.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBudgetAlertListPayload].
+bool usageBudgetAlertListPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['alerts'] is List<Object?> && (json['alerts']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /usage/budgets` (plan 16, B-24): the caller's live budgets.
+class UsageBudgetListPayload {
+  const UsageBudgetListPayload({
+    required this.budgets,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBudgetListPayload.fromJson(Map<String, Object?> json) => UsageBudgetListPayload(
+        budgets: (json['budgets']! as List<Object?>).map((item) => UsageBudget.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<UsageBudget> budgets;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'budgets': budgets.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBudgetListPayload].
+bool usageBudgetListPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['budgets'] is List<Object?> && (json['budgets']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+class UsageBudgetStatusPayloadBudgetsItem {
+  const UsageBudgetStatusPayloadBudgetsItem({
+    required this.budgetId,
+    required this.periodStart,
+    required this.resetsAt,
+    required this.spent,
+    required this.percent,
+    required this.state,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBudgetStatusPayloadBudgetsItem.fromJson(Map<String, Object?> json) => UsageBudgetStatusPayloadBudgetsItem(
+        budgetId: json['budgetId']! as String,
+        periodStart: json['periodStart']! as String,
+        resetsAt: json['resetsAt']! as String,
+        spent: json['spent']! as String,
+        percent: json['percent']! as int,
+        state: json['state']! as String,
+      );
+
+  final String budgetId;
+
+  final String periodStart;
+
+  /// When the period turns.
+  final String resetsAt;
+
+  /// What was spent in the period, in the budget's unit.
+  final String spent;
+
+  /// Spent ÷ limit × 100, rounded down — past 100 when overspent.
+  final int percent;
+
+  /// `near` from the highest threshold below 100, `exceeded` from 100 %.
+  final String state;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'budgetId': budgetId,
+      'periodStart': periodStart,
+      'resetsAt': resetsAt,
+      'spent': spent,
+      'percent': percent,
+      'state': state,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBudgetStatusPayloadBudgetsItem].
+bool usageBudgetStatusPayloadBudgetsItemLimitsHold(Map<String, Object?> json) {
+  if (json['percent'] is int && (json['percent']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /usage/budgets/status` (plan 16, B-25, B-27): where each live budget of the caller stands in its current period — and what was spent today — for the status bar and the budgets tab.
+class UsageBudgetStatusPayload {
+  const UsageBudgetStatusPayload({
+    required this.todayCostUsd,
+    required this.budgets,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBudgetStatusPayload.fromJson(Map<String, Object?> json) => UsageBudgetStatusPayload(
+        todayCostUsd: json['todayCostUsd']! as String,
+        budgets: (json['budgets']! as List<Object?>).map((item) => UsageBudgetStatusPayloadBudgetsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// US dollars as a decimal string with six places — never a float.
+  final String todayCostUsd;
+
+  final List<UsageBudgetStatusPayloadBudgetsItem> budgets;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'todayCostUsd': todayCostUsd,
+      'budgets': budgets.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBudgetStatusPayload].
+bool usageBudgetStatusPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['budgets'] is List<Object?> && (json['budgets']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
 /// `GET /usage/sessions/:sessionId` and `GET /usage/conversations/:engine/:conversationId` (plan 16, B-09, B-19): the totals of one session or one conversation of the caller and its turns, newest first, paged. A session of somebody else is `FORBIDDEN`; one with no turn, or none at all, `NOT_FOUND` (S-41).
 class UsageDetailPayload {
   const UsageDetailPayload({
@@ -15408,3 +15570,9 @@ typedef PermissionRulePayload = PermissionRule;
 
 /// `PUT /engines/:engine/project-mcp-approvals`: the entry just approved, at the digest the body carried (plan 13, B-24; D-11). `DELETE` of the same resource rejects an entry and answers `204` with no body — see `scripts/contracts-route-exceptions.json`.
 typedef ProjectMcpServerApprovalPayload = ProjectMcpServer;
+
+/// `POST /usage/alerts/:alertId/seen` (plan 16, B-25): the alert, seen — idempotent, and seen on every device of its owner (S-109).
+typedef UsageBudgetAlertViewPayload = UsageBudgetAlert;
+
+/// `POST /usage/budgets`, `PATCH /usage/budgets/:budgetId` and `DELETE /usage/budgets/:budgetId` (plan 16, B-24): one budget. Creating the same values again answers the existing one; deleting twice answers the same deleted one (S-95, S-97).
+typedef UsageBudgetViewPayload = UsageBudget;

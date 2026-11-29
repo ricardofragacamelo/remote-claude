@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-budget-list.json",
+  "title": "UsageBudgetList",
+  "description": "`GET /usage/budgets` (plan 16, B-24): the caller's live budgets.",
+  "x-kind": "http",
+  "x-type": "usage.budgets",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/budgets"
+    }
+  ],
+  "type": "object",
+  "required": ["budgets"],
+  "properties": {
+    "budgets": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "../definitions/usage-budget.schema.json"
+      }
+    }
+  }
+}

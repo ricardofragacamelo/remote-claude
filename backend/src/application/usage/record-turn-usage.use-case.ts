@@ -15,11 +15,15 @@ import type { UsageRepository } from './ports/usage-repository.port';
 export class RecordTurnUsageUseCase {
   private readonly inFlight = new Map<string, Set<Promise<unknown>>>();
 
-  constructor(private readonly repository: UsageRepository) {}
+  constructor(
+    private readonly repository: UsageRepository,
+    // What weighs the budgets after a turn is written (plan 16, B-25) — `null` where nobody wires it.
+    private readonly budgets: { afterTurn(turn: UsageTurn): Promise<unknown> } | null = null,
+  ) {}
 
   /** @returns whether the turn was written now — `false` for a turn already recorded (S-27) */
   async execute(turn: UsageTurn): Promise<boolean> {
-    const writing = this.repository.record(turn);
+    const writing = this.write(turn);
     const pending = this.pendingOf(turn.userId);
     pending.add(writing);
 
@@ -31,6 +35,15 @@ export class RecordTurnUsageUseCase {
         this.inFlight.delete(turn.userId);
       }
     }
+  }
+
+  /** Writes [turn] and, when it is new, weighs the budgets — a turn delivered twice is weighed once (S-27). */
+  private async write(turn: UsageTurn): Promise<boolean> {
+    const written = await this.repository.record(turn);
+    if (written && this.budgets !== null) {
+      await this.budgets.afterTurn(turn);
+    }
+    return written;
   }
 
   /** Resolves once every write of [userId] in flight now has settled — whatever its outcome. */

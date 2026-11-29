@@ -87,6 +87,56 @@ describe('the commands that drive a running session', () => {
       expect(handle.prompts).toEqual(['hello']);
     });
 
+    describe('the budgets — plan 16, B-26', () => {
+      const refusal = new Error('a blocking budget is exhausted');
+      const admitted: [string, string][] = [];
+      let refuse = false;
+
+      const admitting = (): PromptSessionUseCase =>
+        new PromptSessionUseCase(registry, new CommandCatalog(), {
+          ids: new SequentialIds('01J0QUE0000000000000000'),
+          broadcaster,
+          context: aContextResolver(),
+          admission: {
+            admit: (userId, workspace) => {
+              admitted.push([userId.value, workspace.value]);
+              return refuse ? Promise.reject(refusal) : Promise.resolve();
+            },
+          },
+        });
+
+      beforeEach(() => {
+        admitted.length = 0;
+        refuse = false;
+      });
+
+      it('asks the budgets of the owner, for the session’s folder, before the turn — S-101', async () => {
+        await sent(admitting(), 'hello');
+
+        expect(admitted).toEqual([['auth|owner', session.workspace.value]]);
+        expect(handle.prompts).toEqual(['hello']);
+      });
+
+      it('refuses a prompt the budgets refuse, and sends nothing — S-101', async () => {
+        refuse = true;
+
+        await expect(sent(admitting(), 'one more')).rejects.toBe(refusal);
+        expect(handle.prompts).toEqual([]);
+        expect(session.prompts.turnOpen).toBe(false);
+      });
+
+      it('queues what was admitted while a turn ran, and refuses what is sent after — S-102', async () => {
+        const prompt = admitting();
+        await sent(prompt, 'the turn that crosses');
+        await sent(prompt, 'queued behind it');
+        refuse = true;
+
+        await expect(sent(prompt, 'sent after')).rejects.toBe(refusal);
+        expect(admitted).toHaveLength(3);
+        expect(broadcaster.types).toContain('prompt.queued');
+      });
+    });
+
     describe('while an undo is putting files back — plan 05, B-27', () => {
       beforeEach(() => {
         session.moveTo('idle');

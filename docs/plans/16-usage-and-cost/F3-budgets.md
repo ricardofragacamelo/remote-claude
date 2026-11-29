@@ -18,7 +18,7 @@ D-13 (B-24), D-14 (B-25), D-15 (B-23).
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-23 — Domínio do orçamento 🔲
+### B-23 — Domínio do orçamento ✅
 
 `Budget` em `domain/usage`: escopo (`user` ou `folder` com o `WorkspacePath`), período (`day`,
 `month`), unidade e limite — `usd` (`UsdAmount`), que conta só os turnos de motores que anunciam
@@ -36,7 +36,7 @@ que os motores habilitados anunciam — com o Claude, só USD —, limiares em p
 - admissão: orçamento só de aviso nunca recusa; bloqueante recusa a partir de 100 %; com vários, o
   mais apertado decide e é o que a recusa nomeia (S-92, S-107).
 
-### B-24 — Criar, editar e apagar, com trilha 🔲
+### B-24 — Criar, editar e apagar, com trilha ✅
 
 `GET`/`POST /usage/budgets`, `PATCH`/`DELETE /usage/budgets/:id`. Validação com todos os erros em
 `details[]` — valor positivo, teto configurado, 2 casas, limiares 1–100 sem repetição (S-93); pasta
@@ -52,7 +52,7 @@ indisponível não muda o orçamento (S-98). O documento
 [backend/05 · A trilha de auditoria](../../architecture/backend/05-persistence.md#a-trilha-de-auditoria)
 ganha os kinds novos.
 
-### B-25 — Avaliação no fim do turno, e os alertas 🔲
+### B-25 — Avaliação no fim do turno, e os alertas ✅
 
 Na mesma transação que grava o turno (B-08), o gasto de cada orçamento que casa é recalculado para o
 período e os limiares cruzados viram linhas em `usage_budget_alerts` com
@@ -67,7 +67,7 @@ Cada alerta novo vai para `GET /usage/alerts`; ser visto é por usuário (`POST 
 conteúdo de conversa, um por cruzamento (S-108) — a regra de notificação segue
 [backend/03 · notification](../../architecture/backend/03-modules.md#notification).
 
-### B-26 — Recusa de novos turnos 🔲
+### B-26 — Recusa de novos turnos ✅
 
 Conforme [D-12](decisions.md#d-12--o-que-acontece-quando-o-orçamento-estoura): `session.prompt` e
 `session.start` perguntam à porta `TurnAdmission` antes de entregar o prompt ao motor ou de subir o
@@ -87,7 +87,7 @@ A recusa é log `warn` com o orçamento, sem texto do prompt. O app, que também
 ganha só a chave en/pt-BR de `usage.error.budgetExceeded` (sem tela nova); o teste do app entra no
 `verify:full`.
 
-### B-27 — O alerta no web: notificações, status bar e composer 🔲
+### B-27 — O alerta no web: notificações, status bar e composer ✅
 
 - **Centro de notificações** do plano 06: cada alerta novo vira toast ("Orçamento diário: 80 % —
   US$ 8,00 de US$ 10,00") e fica no histórico, com a ação "ver uso"; a lista vem de `GET /usage/alerts`,
@@ -97,7 +97,7 @@ ganha só a chave en/pt-BR de `usage.error.budgetExceeded` (sem tela nova); o te
 - **Recusa no composer** (o do 08, ou o atual da sessão até lá): o erro traduzido diz qual orçamento,
   quanto foi gasto, quando vira, e leva à tela de orçamentos (S-111).
 
-### B-28 — Tela de orçamentos 🔲
+### B-28 — Tela de orçamentos ✅
 
 Aba "Orçamentos" em `/usage`: lista com escopo, período, barra de progresso acessível
 (`role="progressbar"`, `aria-valuenow`, valor em texto, estado por ícone e texto além da cor —
@@ -108,7 +108,7 @@ Apagar sem diálogo de confirmação: some da lista com toast "orçamento apagad
 restaura igual (S-113) — confirmação fica só para o que não se desfaz. Ações também pelo menu de
 contexto e pela palette.
 
-### B-29 — Usabilidade e ajuda da tela de orçamentos 🔲
+### B-29 — Usabilidade e ajuda da tela de orçamentos ✅
 
 Seção própria na gaveta de ajuda: o que é um orçamento; aviso versus recusa; **limite suave** — o
 turno que cruza termina, prompts já aceitos rodam, sessões em paralelo podem passar juntas; o teto

@@ -7,6 +7,7 @@ import {
   MarkNotificationsReadUseCase,
   NOTIFICATION_HISTORY_REPOSITORY,
   NotificationRegistry,
+  NotifyBudgetAlertUseCase,
   NotifyDeviceApprovedUseCase,
   NotifyPermissionUseCase,
   PurgeNotificationsUseCase,
@@ -43,6 +44,7 @@ import {
   NotifyOnPermissionRequested,
 } from '@adapter/outbound/notification/permission-notification.listeners';
 import { NotifyOnDeviceApproved } from '@adapter/outbound/notification/device-notification.listener';
+import { PushOnBudgetAlert } from '@adapter/outbound/notification/budget-alert.listener';
 import { RegistryDefaultEngineName } from '@adapter/outbound/notification/registry-default-engine.name';
 import { RegistryPushAudience } from '@adapter/outbound/notification/registry-push.audience';
 import { RepositoryPushTokenRegistry } from '@adapter/outbound/notification/repository-push-token.registry';
@@ -179,6 +181,12 @@ import { WebsocketModule } from './websocket.module';
       },
     },
     {
+      provide: NotifyBudgetAlertUseCase,
+      inject: [PUSH_AUDIENCE, PUSH_SENDER, PUSH_OUTCOMES],
+      useFactory: (audience: PushAudience, sender: PushSender, outcomes: PushOutcomes) =>
+        new NotifyBudgetAlertUseCase(audience, sender, outcomes),
+    },
+    {
       provide: NotifyDeviceApprovedUseCase,
       inject: [PUSH_SENDER, PUSH_TOKEN_REGISTRY, PUSH_OUTCOMES],
       useFactory: (sender: PushSender, tokens: PushTokenRegistry, outcomes: PushOutcomes) =>
@@ -223,6 +231,7 @@ import { WebsocketModule } from './websocket.module';
     NotifyOnPermissionRequested,
     CancelOnPermissionResolved,
     NotifyOnDeviceApproved,
+    PushOnBudgetAlert,
   ],
 })
 export class NotificationModule {}

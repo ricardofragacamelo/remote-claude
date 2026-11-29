@@ -110,15 +110,21 @@ describe('a failure of the facts is theirs alone — S-197', () => {
 
   it('says it where the facts are, and the trail above carries on', async () => {
     vi.spyOn(authService, 'renewSession').mockResolvedValue(session);
-    vi.spyOn(api, 'get').mockImplementation((path: string) =>
-      path.startsWith('/audit-events')
-        ? Promise.reject(
-            new AppError('SERVICE_UNAVAILABLE', 'common.error.unexpected', 'trace-9', {
-              retryAfterSeconds: 5,
-            }),
-          )
-        : Promise.resolve({ entries: [], nextCursor: null }),
-    );
+    vi.spyOn(api, 'get').mockImplementation((path: string) => {
+      if (path.startsWith('/audit-events?kind=file.')) {
+        return Promise.reject(
+          new AppError('SERVICE_UNAVAILABLE', 'common.error.unexpected', 'trace-9', {
+            retryAfterSeconds: 5,
+          }),
+        );
+      }
+      // The other section of facts on the screen — the usage budgets — answers, and says nothing.
+      return Promise.resolve(
+        path.startsWith('/audit-events')
+          ? { events: [], nextCursor: null }
+          : { entries: [], nextCursor: null },
+      );
+    });
 
     mountApp('/audit');
 

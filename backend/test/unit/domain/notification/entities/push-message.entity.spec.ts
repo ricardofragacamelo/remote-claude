@@ -137,3 +137,29 @@ describe('PushMessage.test — plan 17, D-06', () => {
     expect(testMessage().isSilent).toBe(false);
   });
 });
+
+// Plan 16, B-25: a threshold of a usage budget crossed (D-14).
+describe('PushMessage.budgetAlert — plan 16, B-25', () => {
+  const alert = (alertId: string): PushMessage =>
+    PushMessage.budgetAlert(target, { alertId, threshold: 80, period: 'month' });
+
+  it('carries the threshold, the period and the alert, and no amount nor folder — S-108', () => {
+    const message = alert('alert-1');
+
+    expect(message.kind).toBe('budgetAlert');
+    expect(message.reference).toBeNull();
+    expect(message.params).toEqual({ alertId: 'alert-1', threshold: '80', period: 'month' });
+    expect(message.target).toEqual(target);
+    expect(message.isSilent).toBe(false);
+  });
+
+  it('is tagged by the alert, so the same crossing never stacks twice — S-108', () => {
+    expect(alert('alert-1').tag).toBe('budget:alert-1');
+    expect(alert('alert-1').tag).not.toBe(alert('alert-2').tag);
+    expect(alert('alert-1').tag).not.toBe(PushMessage.test(target).tag);
+  });
+
+  it('still has a tag when the alert came without an id', () => {
+    expect(alert(undefined as unknown as string).tag).toBe('budget:');
+  });
+});

@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F3 — Orçamentos (🔄)
+**Fase corrente:** F4 — E2E (🔄)
 **Última atualização:** 2026-11-29
 **Bloqueios:** nenhum — o [28](../28-agent-neutral-core/README.md), o [27](../27-conversation-losses/README.md) e o [06](../06-workbench/README.md) estão concluídos ([D-16](decisions.md#d-16--ajuste-às-diretivas-do-plano-28)) e as decisões estão todas tomadas (2026-11-29); a F0 pode começar
 
@@ -18,7 +18,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
-F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F3 ████████████████████ 100%   ✅ concluída
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -33,9 +33,9 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F0](F0-contract.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-usage-backend.md) | B-06…B-13 | 8/8 | ✅ |
 | [F2](F2-usage-screen.md) | B-05, B-14…B-22 | 10/10 | ✅ |
-| [F3](F3-budgets.md) | B-23…B-29 | 0/7 | 🔲 |
+| [F3](F3-budgets.md) | B-23…B-29 | 7/7 | ✅ |
 | [F4](F4-e2e.md) | B-30…B-33 | 0/4 | 🔲 |
-| **Total** | **B-01…B-33** | **22/33** | 🔄 |
+| **Total** | **B-01…B-33** | **29/33** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 123 | 36 | 0 | 87 | 0 |
+| [Matriz](scenarios.md) | 123 | 8 | 0 | 115 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 33 | 0 | 0 | 33 | 0 |
+| [Decisões](decisions.md) | 38 | 0 | 0 | 38 | 0 |
 
 ---
 
@@ -74,6 +74,7 @@ Um registro por **ciclo**, conforme o
 | 7 | 2026-11-29 | F1+F2 | 1 — formatação | o teste novo foi formatado de dentro de `backend/`, sem a configuração da raiz | `prettier --write` pela raiz | reinício do portão 1 |
 | 8 | 2026-11-29 | F1+F2 | 7 — cobertura (integração dos scripts) | `run-e2e-local.spec.mjs`: o `compose up` efêmero não subiu Postgres e Keycloak sob a carga do portão; isolado, o mesmo spec passa 8/8 | nenhuma mudança de código — instabilidade de infraestrutura | reinício do portão 1 |
 | 9 | 2026-11-29 | F1+F2 | — | — | — | ✅ `pnpm verify` verde (1…7) |
+| 10 | 2026-11-29 | F3 | — | — | — | ✅ `pnpm verify` verde (1…7) no primeiro ciclo; o defeito do `PATCH` sem unidade (D-38) foi achado e corrigido pelos testes antes do portão |
 
 ---
 
@@ -95,6 +96,10 @@ Tirar coisa do escopo é decisão legítima; **omitir que tirou, não**.
 
 | Data | O que saiu | Por quê | Para onde foi |
 |---|---|---|---|
+| 2026-11-29 | o aviso, na tela de orçamentos, de que a pasta de um orçamento saiu da allowlist (parte final da [D-15](decisions.md#d-15--orçamento-de-pasta-alcance-e-convivência)) | o web não tem uma consulta barata da allowlist por orçamento; o orçamento continua contando o histórico, como a D-15 manda — só o aviso não aparece | pendência para um plano que exponha a allowlist por pasta ao cliente |
+| 2026-11-29 | os filtros da aba de orçamentos (escopo, estado) na URL | ficam no estado da tela para não mudar o contrato de busca da F2; a aba em si está na URL | sem destino — reavaliar se alguém pedir o link de um filtro |
+| 2026-11-29 | o nome da pasta no toast do alerta de um orçamento de pasta | o catálogo de notificações só aceita `period`, `threshold`, `spent`, `limit` (a pasta é texto do usuário guardado no histórico de notificações) | sem destino |
+| 2026-11-29 | a medição do bundle antes e depois da rota `/usage` (pedida pela D-11) | a D-26 trocou o Recharts pelo SVG próprio — nenhuma dependência nova entra no bundle, e a rota é carregada sob demanda | sem destino |
 | 2026-10-10 | tokens de pensamento e buscas web por turno (condicional: só saem se o `usage` canônico do 28 · F4 não os tiver) | o núcleo grava só as categorias do `usage` canônico ([D-16](decisions.md#d-16--ajuste-às-diretivas-do-plano-28)) | voltam como colunas anuláveis quando o `usage` canônico ganhar a categoria. 2026-10-10: não vale — o 28 · D-17 pôs `reasoningTokens?` e `webSearches?` no `usage` canônico |
 
 ---

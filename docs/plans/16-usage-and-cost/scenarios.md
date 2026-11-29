@@ -137,34 +137,34 @@ Códigos **novos** deste plano, acrescentados ao catálogo na B-03: `USAGE_RANGE
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-88 | gasto exatamente igual ao limite conta como 100 % — o limiar de 100 % dispara | fron | unit | — | B-23 | ⬜ |
-| S-89 | um turno que leva o gasto de 40 % para 110 % cruza 50 %, 80 % e 100 % — três alertas, na ordem | fron | unit | — | B-23 | ⬜ |
-| S-90 | orçamento de pasta casa por segmento: `/a` cobre `/a/b`, não cobre `/ab` | fron | unit | — | B-23 | ⬜ |
-| S-91 | orçamento diário recomeça à meia-noite do fuso do usuário; mensal, no dia 1 | est | unit | — | B-23 | ⬜ |
-| S-92 | orçamento só de aviso nunca recusa; bloqueante recusa só a partir de 100 %; orçamento em US$ conta só turnos de motor com `cost: 'usd'` | eq | unit | — | B-23 | ⬜ |
-| S-93 | valor ≤ 0, acima do teto, com mais de 2 casas; limiares fora de 1–100 ou repetidos → todos em `details[]` | err | integração | `INVALID_INPUT` | B-24 | ⬜ |
-| S-94 | orçamento de pasta fora da allowlist ou inexistente | err | integração | `WORKSPACE_NOT_ALLOWED`, `WORKSPACE_NOT_FOUND` | B-24 | ⬜ |
-| S-95 | criar o mesmo orçamento duas vezes com os mesmos valores devolve o existente; com valores diferentes, conflito | idem | integração | `USAGE_BUDGET_CONFLICT` | B-24 | ⬜ |
-| S-96 | editar ou apagar orçamento de outra pessoa → `FORBIDDEN`; id inexistente → `USAGE_BUDGET_NOT_FOUND` | err | integração | `FORBIDDEN`, `USAGE_BUDGET_NOT_FOUND` | B-24 | ⬜ |
-| S-97 | apagar duas vezes → a segunda responde o mesmo orçamento apagado, sem erro | idem | integração | — | B-24 | ⬜ |
-| S-98 | criar, editar e apagar entram na trilha **antes** de valer; trilha indisponível não muda o orçamento | err | integração | `INTERNAL_ERROR` | B-24 | ⬜ |
-| S-99 | duas sessões cruzando o mesmo limiar no mesmo instante → um alerta só | conc | integração | — | B-25 | ⬜ |
-| S-100 | baixar o limite para abaixo do já gasto gera o alerta na hora, uma vez | est | integração | — | B-25 | ⬜ |
-| S-101 | o turno que cruza o orçamento bloqueante termina normalmente; o próximo `session.prompt` é recusado, com `retryAfterSeconds` até a virada do período | est | integração | `USAGE_BUDGET_EXCEEDED` | B-26 | ⬜ |
-| S-102 | prompt aceito antes do cruzamento (na fila do SDK) roda; o que chega depois é recusado | conc | integração | `USAGE_BUDGET_EXCEEDED` | B-26 | ⬜ |
-| S-103 | `session.start` com orçamento bloqueante estourado é recusado antes de subir subprocesso — sem órfão, com o slot devolvido | err | integração | `USAGE_BUDGET_EXCEEDED` | B-26 | ⬜ |
-| S-104 | banco de uso indisponível na admissão: com orçamento bloqueante → `503` com `Retry-After`; sem orçamento bloqueante → segue, com `warn` | err | integração | `SERVICE_UNAVAILABLE` | B-26 | ⬜ |
-| S-105 | aumentar o limite, trocar para só aviso, apagar o orçamento ou virar o período desbloqueia o próximo prompt | est | integração | — | B-26 | ⬜ |
-| S-106 | orçamento de pasta estourado bloqueia só sessões daquela pasta e subpastas; as outras seguem | eq | integração | — | B-26 | ⬜ |
-| S-107 | orçamento do usuário e da pasta valem juntos; o mais apertado decide, e a recusa diz qual e quanto | eq | unit | — | B-23 | ⬜ |
-| S-108 | com push ligado no orçamento, o alerta vai a todos os aparelhos aprovados, traduzido no idioma de cada um, sem conteúdo, um por cruzamento | eq | integração | — | B-25 | ⬜ |
-| S-109 | alerta marcado como visto num dispositivo não volta como novo em outro | idem | integração | — | B-25 | ⬜ |
-| S-110 | status bar mostra o gasto de hoje e a porcentagem do orçamento mais apertado; clicar abre `/usage` na aba de orçamentos | eq | integração | — | B-27 | ⬜ |
-| S-111 | a recusa por orçamento chega traduzida no composer, com o orçamento, o gasto, a hora da virada e o link para orçamentos | err | integração | `USAGE_BUDGET_EXCEEDED` | B-27 | ⬜ |
-| S-112 | barra de progresso do orçamento com `role="progressbar"`, valor em texto e estado que não depende só de cor | eq | integração | — | B-28 | ⬜ |
-| S-113 | apagar orçamento pela tela oferece desfazer no toast em vez de confirmação; desfazer restaura com os mesmos limiares | est | integração | — | B-28 | ⬜ |
-| S-114 | ao criar, a prévia diz "com o gasto de hoje, este orçamento já estaria em X %" antes de salvar | eq | integração | — | B-28 | ⬜ |
-| S-115 | ajuda da tela de orçamentos (limite suave, turno que cruza termina, fila, teto por sessão, fuso, push) traduzida; atalhos funcionam; axe sem violação | eq | integração | — | B-29 | ⬜ |
+| S-88 | gasto exatamente igual ao limite conta como 100 % — o limiar de 100 % dispara | fron | unit | — | B-23 | ✅ |
+| S-89 | um turno que leva o gasto de 40 % para 110 % cruza 50 %, 80 % e 100 % — três alertas, na ordem | fron | unit | — | B-23 | ✅ |
+| S-90 | orçamento de pasta casa por segmento: `/a` cobre `/a/b`, não cobre `/ab` | fron | unit | — | B-23 | ✅ |
+| S-91 | orçamento diário recomeça à meia-noite do fuso do usuário; mensal, no dia 1 | est | unit | — | B-23 | ✅ |
+| S-92 | orçamento só de aviso nunca recusa; bloqueante recusa só a partir de 100 %; orçamento em US$ conta só turnos de motor com `cost: 'usd'` | eq | unit | — | B-23 | ✅ |
+| S-93 | valor ≤ 0, acima do teto, com mais de 2 casas; limiares fora de 1–100 ou repetidos → todos em `details[]` | err | integração | `INVALID_INPUT` | B-24 | ✅ |
+| S-94 | orçamento de pasta fora da allowlist ou inexistente | err | integração | `WORKSPACE_NOT_ALLOWED`, `WORKSPACE_NOT_FOUND` | B-24 | ✅ |
+| S-95 | criar o mesmo orçamento duas vezes com os mesmos valores devolve o existente; com valores diferentes, conflito | idem | integração | `USAGE_BUDGET_CONFLICT` | B-24 | ✅ |
+| S-96 | editar ou apagar orçamento de outra pessoa → `FORBIDDEN`; id inexistente → `USAGE_BUDGET_NOT_FOUND` | err | integração | `FORBIDDEN`, `USAGE_BUDGET_NOT_FOUND` | B-24 | ✅ |
+| S-97 | apagar duas vezes → a segunda responde o mesmo orçamento apagado, sem erro | idem | integração | — | B-24 | ✅ |
+| S-98 | criar, editar e apagar entram na trilha **antes** de valer; trilha indisponível não muda o orçamento | err | integração | `INTERNAL_ERROR` | B-24 | ✅ |
+| S-99 | duas sessões cruzando o mesmo limiar no mesmo instante → um alerta só | conc | integração | — | B-25 | ✅ |
+| S-100 | baixar o limite para abaixo do já gasto gera o alerta na hora, uma vez | est | integração | — | B-25 | ✅ |
+| S-101 | o turno que cruza o orçamento bloqueante termina normalmente; o próximo `session.prompt` é recusado, com `retryAfterSeconds` até a virada do período | est | integração | `USAGE_BUDGET_EXCEEDED` | B-26 | ✅ |
+| S-102 | prompt aceito antes do cruzamento (na fila do SDK) roda; o que chega depois é recusado | conc | integração | `USAGE_BUDGET_EXCEEDED` | B-26 | ✅ |
+| S-103 | `session.start` com orçamento bloqueante estourado é recusado antes de subir subprocesso — sem órfão, com o slot devolvido | err | integração | `USAGE_BUDGET_EXCEEDED` | B-26 | ✅ |
+| S-104 | banco de uso indisponível na admissão: com orçamento bloqueante → `503` com `Retry-After`; sem orçamento bloqueante → segue, com `warn` | err | integração | `SERVICE_UNAVAILABLE` | B-26 | ✅ |
+| S-105 | aumentar o limite, trocar para só aviso, apagar o orçamento ou virar o período desbloqueia o próximo prompt | est | integração | — | B-26 | ✅ |
+| S-106 | orçamento de pasta estourado bloqueia só sessões daquela pasta e subpastas; as outras seguem | eq | integração | — | B-26 | ✅ |
+| S-107 | orçamento do usuário e da pasta valem juntos; o mais apertado decide, e a recusa diz qual e quanto | eq | unit | — | B-23 | ✅ |
+| S-108 | com push ligado no orçamento, o alerta vai a todos os aparelhos aprovados, traduzido no idioma de cada um, sem conteúdo, um por cruzamento | eq | integração | — | B-25 | ✅ |
+| S-109 | alerta marcado como visto num dispositivo não volta como novo em outro | idem | integração | — | B-25 | ✅ |
+| S-110 | status bar mostra o gasto de hoje e a porcentagem do orçamento mais apertado; clicar abre `/usage` na aba de orçamentos | eq | integração | — | B-27 | ✅ |
+| S-111 | a recusa por orçamento chega traduzida no composer, com o orçamento, o gasto, a hora da virada e o link para orçamentos | err | integração | `USAGE_BUDGET_EXCEEDED` | B-27 | ✅ |
+| S-112 | barra de progresso do orçamento com `role="progressbar"`, valor em texto e estado que não depende só de cor | eq | integração | — | B-28 | ✅ |
+| S-113 | apagar orçamento pela tela oferece desfazer no toast em vez de confirmação; desfazer restaura com os mesmos limiares | est | integração | — | B-28 | ✅ |
+| S-114 | ao criar, a prévia diz "com o gasto de hoje, este orçamento já estaria em X %" antes de salvar | eq | integração | — | B-28 | ✅ |
+| S-115 | ajuda da tela de orçamentos (limite suave, turno que cruza termina, fila, teto por sessão, fuso, push) traduzida; atalhos funcionam; axe sem violação | eq | integração | — | B-29 | ✅ |
 
 ## E2E — B-30…B-33
 

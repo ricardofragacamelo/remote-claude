@@ -1,6 +1,8 @@
 /** Public surface of the `notification` use cases. */
 export { NotificationRegistry } from './notification-registry';
 export { NotifyDeviceApprovedUseCase } from './notify-device-approved.use-case';
+export { NotifyBudgetAlertUseCase } from './notify-budget-alert.use-case';
+export type { BudgetAlertPush } from './notify-budget-alert.use-case';
 export type { DeviceApprovedOutcome } from './notify-device-approved.use-case';
 export { NotifyPermissionUseCase } from './notify-permission.use-case';
 export { SendTestPushUseCase } from './send-test-push.use-case';

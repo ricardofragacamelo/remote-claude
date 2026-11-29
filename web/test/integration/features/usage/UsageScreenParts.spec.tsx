@@ -435,17 +435,17 @@ describe('the rest of the usage screen — plan 16, F2', () => {
 
   it('shows the body of a tab a later phase registers, through the same path — B-05', async () => {
     const undo = usageTabs.register({
-      id: 'budgets',
-      position: 600,
+      id: 'later',
+      position: 700,
       labelKey: 'usage.tab.models',
       icon: Wallet,
-      Body: ({ view }) => <p data-testid="budgets-body">{view.search.tab}</p>,
+      Body: ({ view }) => <p data-testid="later-body">{view.search.tab}</p>,
     });
     try {
       usageBackend();
-      mountApp('/usage?tab=budgets');
+      mountApp('/usage?tab=later');
 
-      expect(await screen.findByTestId('budgets-body')).toHaveTextContent('budgets');
+      expect(await screen.findByTestId('later-body')).toHaveTextContent('later');
     } finally {
       undo();
     }

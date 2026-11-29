@@ -101,6 +101,8 @@ export type {
 } from './ports/agent-engine.port';
 export type { UsageRecorder } from './ports/usage-recorder.port';
 export { USAGE_RECORDER } from './ports/usage-recorder.port';
+export type { TurnAdmission } from './ports/turn-admission.port';
+export { TURN_ADMISSION } from './ports/turn-admission.port';
 export type {
   EngineSecurityContract,
   SecurityAssertion,

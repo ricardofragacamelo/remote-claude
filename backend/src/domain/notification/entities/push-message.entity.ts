@@ -125,10 +125,33 @@ export class PushMessage {
     return new PushMessage('test', target, null, {});
   }
 
+  /**
+   * A threshold of a usage budget was crossed (plan 16, B-25, D-14): the threshold and the period,
+   * and the alert's id for its tag — no amount, no folder, nothing of a conversation (S-108). Seen,
+   * and one per crossing: its tag is the alert's, so the same alert never stacks twice.
+   */
+  static budgetAlert(
+    target: PushTarget,
+    alert: {
+      readonly alertId: string;
+      readonly threshold: number;
+      readonly period: 'day' | 'month';
+    },
+  ): PushMessage {
+    return new PushMessage('budgetAlert', target, null, {
+      alertId: alert.alertId,
+      threshold: String(alert.threshold),
+      period: alert.period,
+    });
+  }
+
   /** What the operating system replaces, and what the cancellation names. */
   get tag(): string {
     if (this.kind === 'test') {
       return `test:${this.target.deviceId}`;
+    }
+    if (this.kind === 'budgetAlert') {
+      return `budget:${this.params['alertId'] ?? ''}`;
     }
 
     return this.reference === null ? `device:${this.target.deviceId}` : this.reference.requestId;

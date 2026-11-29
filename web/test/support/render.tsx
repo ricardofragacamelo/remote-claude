@@ -86,8 +86,10 @@ export function renderRouted(
     component: () => null,
   });
 
+  const usage = createRoute({ getParentRoute: () => root, path: '/usage', component: () => null });
+
   const router = createRouter({
-    routeTree: root.addChildren([index, session, rules, history, workbench, audit, devices]),
+    routeTree: root.addChildren([index, session, rules, history, workbench, audit, devices, usage]),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   });
 

@@ -78,6 +78,21 @@ export class PushTranslator {
     };
   }
 
+  /** A threshold of a usage budget crossed (plan 16, B-25): the threshold, by period. */
+  budgetAlert(locale: string, params: Readonly<Record<string, string>>): PushText {
+    const language = languageOf(locale);
+    const values = { lng: language, threshold: params['threshold'] ?? '' };
+    return params['period'] === 'month'
+      ? {
+          title: this.instance.t('push.budget.title', values),
+          body: this.instance.t('push.budget.month', values),
+        }
+      : {
+          title: this.instance.t('push.budget.title', values),
+          body: this.instance.t('push.budget.day', values),
+        };
+  }
+
   /** The phone may decide now (plan 17, F3) — in its language, with the same fallback. */
   deviceApproved(locale: string): PushText {
     const language = languageOf(locale);

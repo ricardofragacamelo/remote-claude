@@ -100,3 +100,29 @@ describe('the test notification', () => {
     }
   });
 });
+
+// Plan 16, B-25 · S-108: the alert of a budget, in the device's language, with nothing but the
+// threshold and the period.
+describe('the alert of a budget', () => {
+  it('says the threshold of a daily and of a monthly budget, in the language of the device — S-108', () => {
+    expect(translator.budgetAlert('en', { threshold: '80', period: 'day' })).toEqual({
+      title: 'Usage budget: 80 %',
+      body: 'Your daily usage budget reached 80 % of its limit.',
+    });
+    expect(translator.budgetAlert('pt-BR', { threshold: '100', period: 'month' })).toEqual({
+      title: 'Orçamento de uso: 100 %',
+      body: 'Seu orçamento mensal de uso chegou a 100 % do limite.',
+    });
+  });
+
+  it('falls back to en and to a daily budget, and leaves no placeholder unfilled', () => {
+    const text = translator.budgetAlert('fr', {});
+
+    expect(text).toEqual({
+      title: 'Usage budget:  %',
+      body: 'Your daily usage budget reached  % of its limit.',
+    });
+    expect(`${text.title} ${text.body}`).not.toContain('{{');
+    expect(`${text.title} ${text.body}`).not.toMatch(/claude|\$/i);
+  });
+});

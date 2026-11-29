@@ -6,6 +6,7 @@ import { SidePanel } from '@/shared/components/SidePanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useRegistry } from '@/shared/hooks/useRegistry';
 import type { UsageRead } from '../hooks/usage-read';
+import { BUDGETS_TAB } from '../lib/budget-help';
 import { hasFilters } from '../lib/usage-search';
 import { usageTabs } from '../lib/usage-tabs';
 import type { UsageTab } from '../lib/usage-tabs';
@@ -29,10 +30,14 @@ export interface UsageBodyProps {
   openWorkbench(): void;
 }
 
-/** Whether nothing was ever counted — not this month, not with any filter: the first visit. */
+/**
+ * Whether nothing was ever counted — not this month, not with any filter: the first visit. A budget
+ * can be made before the first turn: the budgets tab still shows (B-28).
+ */
 function neverUsed(summary: UsageSummary | undefined, view: UsageView): boolean {
   return (
     summary !== undefined &&
+    view.search.tab !== BUDGETS_TAB &&
     !hasFilters(view.search) &&
     summary.cards.month.totals.turns === 0 &&
     summary.cards.month.previous.turns === 0 &&

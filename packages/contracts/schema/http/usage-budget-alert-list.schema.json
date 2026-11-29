@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-budget-alert-list.json",
+  "title": "UsageBudgetAlertList",
+  "description": "`GET /usage/alerts` (plan 16, B-25): the caller's budget alerts since `since`, newest first — what the notification centre turns into toasts and keeps.",
+  "x-kind": "http",
+  "x-type": "usage.alerts",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/alerts"
+    }
+  ],
+  "type": "object",
+  "required": ["alerts"],
+  "properties": {
+    "alerts": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "../definitions/usage-budget-alert.schema.json"
+      }
+    }
+  }
+}

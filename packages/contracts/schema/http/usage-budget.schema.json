@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-budget.json",
+  "title": "UsageBudgetView",
+  "description": "`POST /usage/budgets`, `PATCH /usage/budgets/:budgetId` and `DELETE /usage/budgets/:budgetId` (plan 16, B-24): one budget. Creating the same values again answers the existing one; deleting twice answers the same deleted one (S-95, S-97).",
+  "x-kind": "http",
+  "x-type": "usage.budget",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/usage/budgets"
+    },
+    {
+      "method": "PATCH",
+      "path": "/usage/budgets/:budgetId"
+    },
+    {
+      "method": "DELETE",
+      "path": "/usage/budgets/:budgetId"
+    }
+  ],
+  "$ref": "../definitions/usage-budget.schema.json"
+}

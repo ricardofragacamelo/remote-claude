@@ -1,4 +1,5 @@
 import type { UserId } from '@domain/auth';
+import type { TurnAdmission } from './ports/turn-admission.port';
 import type { IdGenerator } from '@domain/shared';
 import { EngineCapabilityUnavailableError, requireCapability } from '@domain/engine';
 import { McpServerNotFoundError } from '@domain/mcp';
@@ -73,6 +74,9 @@ export interface PromptQueueing {
 
   /** What checks and composes the context of a prompt (plan 08, B-44). */
   readonly context: PromptContextResolver;
+
+  /** Whether a new turn may enter at all — the budgets of `usage` (plan 16, B-26). */
+  readonly admission?: TurnAdmission;
 }
 
 /**
@@ -194,6 +198,10 @@ export class PromptSessionUseCase extends SessionCommandUseCase {
     // Before the catalogue, and again after it: the undo may have taken the lock while the list was
     // being asked for, and a prompt let through then would start a turn on a disk halfway back.
     live.session.refusePromptWhileRewinding();
+
+    // Before anything is composed: a refused turn costs nothing, and a prompt already accepted —
+    // queued — is never asked again (S-101, S-102).
+    await this.queueing.admission?.admit(live.session.ownerId, live.session.workspace);
 
     const command = commandIn(text);
 

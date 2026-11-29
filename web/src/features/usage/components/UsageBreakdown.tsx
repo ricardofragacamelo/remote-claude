@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '@/shared/components/EmptyState';
 import { ListStatus } from '@/shared/components/ListStatus';
 import { LoadMore } from '@/shared/components/LoadMore';
 import { RowMenu } from '@/shared/components/RowMenu';
 import { SearchField } from '@/shared/components/SearchField';
-import { Button } from '@/shared/components/ui/button';
 import { useIsDesktop } from '@/shared/hooks/useMediaQuery';
 import { useSearchDraft } from '@/shared/hooks/useSearchDraft';
 import { useUsageBreakdown } from '../hooks/useUsagePages';
@@ -16,6 +14,7 @@ import { hasFilters, withoutFilters } from '../lib/usage-search';
 import type { UsageOrder, UsageSearch, UsageSort } from '../lib/usage-search';
 import type { UsageView } from '../lib/usage-view';
 import type { UsageDimension, UsageQuery } from '../types/usage';
+import { UsageEmptyState } from './UsageEmptyState';
 import { UsageBreakdownTable } from './UsageBreakdownTable';
 import type { UsageRowsProps } from './UsageBreakdownTable';
 import { UsageMoney } from './UsageMoney';
@@ -165,14 +164,11 @@ function FilteredEmpty({ onClear }: { onClear(): void }): React.JSX.Element {
   const { t } = useTranslation();
 
   return (
-    <EmptyState
+    <UsageEmptyState
       title={t('usage.table.filteredTitle')}
       description={t('usage.table.filteredBody')}
-      action={
-        <Button variant="outline" className="mt-2 self-start" onClick={onClear}>
-          {t('usage.filter.clear')}
-        </Button>
-      }
+      actionLabel={t('usage.filter.clear')}
+      onAction={onClear}
     />
   );
 }

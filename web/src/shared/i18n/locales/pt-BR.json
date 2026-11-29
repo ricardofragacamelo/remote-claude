@@ -578,6 +578,9 @@
     },
     "rules": {
       "expiringSoon": "{{count}} regras expiram em até sete dias."
+    },
+    "usage": {
+      "budgetAlert": "Orçamento {{period}} de uso: {{threshold}} % — {{spent}} de {{limit}}."
     }
   },
   "permission": {
@@ -893,6 +896,25 @@
       "failed": "Falhou no disco",
       "downloaded": "Baixado",
       "restored": "Restaurado do histórico local"
+    },
+    "budgets": {
+      "title": "Orçamentos de uso",
+      "description": "Todo orçamento criado, alterado ou apagado — registrado antes de a mudança valer.",
+      "loading": "Carregando as mudanças nos orçamentos",
+      "emptyTitle": "Nenhum orçamento foi alterado",
+      "emptyDescription": "Criar, alterar ou apagar um orçamento na tela de uso fica registrado aqui.",
+      "loadMore": "Carregar mais mudanças",
+      "loadingMore": "Carregando mais mudanças",
+      "modeNotify": "· avisa",
+      "modeBlock": "· recusa novos prompts",
+      "limit": "Limite {{limit}}",
+      "limitChange": "Limite {{before}} → {{after}}",
+      "row": "{{act}}: {{name}}, {{at}}"
+    },
+    "budgetAct": {
+      "created": "Orçamento criado",
+      "updated": "Orçamento alterado",
+      "deleted": "Orçamento apagado"
     }
   },
   "devices": {
@@ -4428,7 +4450,8 @@
       "budgetExceeded": "Um orçamento de uso se esgotou: {{spent}} de {{limit}} neste período. Novos prompts são recusados até {{resetsAt}}.",
       "notFound": "Não há uso registrado para isso — talvez nunca tenha terminado um turno por aqui.",
       "forbidden": "Esse uso é de outra pessoa.",
-      "timeZoneUnknown": "{{timeZone}} não é um fuso que este servidor conheça. Escolha um da lista."
+      "timeZoneUnknown": "{{timeZone}} não é um fuso que este servidor conheça. Escolha um da lista.",
+      "admissionUnavailable": "Não foi possível conferir seu orçamento bloqueante agora, então o prompt não foi enviado. Tente de novo em instantes."
     },
     "navigation": {
       "entry": "Uso e custo"
@@ -4460,13 +4483,31 @@
       "chartHeading": "Como ler o gráfico",
       "chartBody": "Cada barra é um dia — uma semana acima de 90 dias, um mês acima de dois anos — empilhada por modelo na ordem da legenda; acima de cinco modelos, o resto é somado como \"outros\". Ande pelas barras com as setas ou o ponteiro para ver os números de cada uma; aperte um modelo na legenda para vê-lo sozinho. \"Ver como tabela\" mostra os mesmos números numa tabela.",
       "exportHeading": "Exportar",
-      "exportBody": "O export é um CSV dos filtros na tela: uma linha por turno, ou uma por dia. Acima do teto de linhas o export por turno é recusado — o por dia leva os mesmos totais em muito menos linhas. Cada export é registrado na trilha de auditoria."
+      "exportBody": "O export é um CSV dos filtros na tela: uma linha por turno, ou uma por dia. Acima do teto de linhas o export por turno é recusado — o por dia leva os mesmos totais em muito menos linhas. Cada export é registrado na trilha de auditoria.",
+      "budgetWhatHeading": "O que é um orçamento",
+      "budgetWhatBody": "Um orçamento é um limite que você define para o que os agentes gastam, por dia ou por mês — para tudo, ou para uma pasta. Quando o gasto cruza cada um dos limiares (50 %, 80 % e 100 %, se você não escolher outros), você é avisado uma vez: uma notificação aqui, guardada no centro de notificações, e, se quiser, no celular. A barra de status do workbench mostra o gasto de hoje e o orçamento mais perto do limite.",
+      "budgetModesHeading": "Avisar, ou recusar novos prompts",
+      "budgetModesBody": "Um orçamento que só avisa apenas conta. Um que recusa também barra novos prompts — e novas sessões — a partir de 100 %, até o período virar: o composer diz qual orçamento recusou, quanto foi gasto e quando vira, com o caminho de volta para cá. Para continuar, aumente o limite, troque para só avisar, apague-o ou espere o próximo período.",
+      "budgetSoftHeading": "Um limite suave",
+      "budgetSoftBody": "O custo de um turno só é conhecido quando ele termina, então o orçamento é um limite suave: o turno que o cruza termina, e os prompts já aceitos — os da fila também — ainda rodam. Sessões em paralelo podem cruzá-lo juntas. Só o que chega depois do cruzamento é recusado, então o gasto pode terminar um pouco acima do limite.",
+      "budgetCeilingHeading": "O teto rígido por sessão",
+      "budgetCeilingBody": "À parte, a instalação pode definir RC_SESSION_MAX_BUDGET_USD: um teto rígido por sessão, que para uma sessão no meio do trabalho quando aquela sessão sozinha o atinge — 0 é sem teto. O orçamento é diferente: soma todas as sessões do dia ou do mês, e nunca interrompe um turno. Os dois podem valer ao mesmo tempo.",
+      "budgetPeriodHeading": "Quando o período vira",
+      "budgetPeriodBody": "Um orçamento diário recomeça à meia-noite, e um mensal no dia 1 — os dois no seu fuso horário, o das configurações da tela de uso. Cada orçamento mostra quando o período dele vira.",
+      "budgetFolderHeading": "Orçamento de pasta",
+      "budgetFolderBody": "Um orçamento de pasta conta as sessões daquela pasta e de todas as pastas dentro dela: /srv/app cobre /srv/app/web, nunca /srv/application. A pasta é escolhida entre as suas abas abertas, as pastas recentes e as pastas que gastaram neste mês. Um orçamento seu e um de pasta valem juntos, e o mais apertado decide.",
+      "budgetUnitsHeading": "O que um orçamento conta",
+      "budgetUnitsBody": "Um orçamento em dólares conta os turnos de todo agente que informa custo. Um agente que só informa tokens é contado por um orçamento em tokens, e um que não informa nenhum dos dois fica fora de todo orçamento. Só são oferecidas as unidades que os agentes desta instalação informam.",
+      "budgetPushHeading": "O push no celular",
+      "budgetPushBody": "Com o push ligado, cada limiar cruzado também vai para todos os aparelhos aprovados, no idioma de cada um, sem nenhum texto de conversa. Ele pode não chegar: o celular pode estar sem rede, com as notificações do app desligadas, ou nunca ter se registrado para push. A notificação daqui, e o alerta no centro, chegam de qualquer jeito."
     },
     "topic": {
       "chart": "o gráfico",
       "export": "o export",
       "included": "o que entra",
-      "basis": "a base de um custo"
+      "basis": "a base de um custo",
+      "budgets": "o que é um orçamento",
+      "budgetLimit": "como o limite vale"
     },
     "money": {
       "notReported": "não informado pelo {{agent}}",
@@ -4503,7 +4544,8 @@
       "folders": "Pastas",
       "sessions": "Sessões",
       "conversations": "Conversas",
-      "models": "Modelos"
+      "models": "Modelos",
+      "budgets": "Orçamentos"
     },
     "preset": {
       "today": "Hoje",
@@ -4648,7 +4690,10 @@
       "export": "Uso: exportar CSV",
       "exportByDay": "Uso: exportar CSV por dia",
       "viewAsTable": "Uso: ver o gráfico como tabela",
-      "settings": "Uso: fuso e moeda"
+      "settings": "Uso: fuso e moeda",
+      "newBudget": "Uso: novo orçamento",
+      "editBudget": "Uso: editar orçamento — {{name}}",
+      "deleteBudget": "Uso: apagar orçamento — {{name}}"
     },
     "settings": {
       "title": "Fuso e moeda",
@@ -4662,6 +4707,88 @@
       "rateInvalid": "A moeda são três letras maiúsculas (BRL, EUR), a taxa um número positivo com até seis casas, e o dia um dia real.",
       "save": "Salvar",
       "cancel": "Cancelar"
+    },
+    "budget": {
+      "nameUserDay": "Orçamento diário",
+      "nameUserMonth": "Orçamento mensal",
+      "nameFolderDay": "Orçamento diário de {{folder}}",
+      "nameFolderMonth": "Orçamento mensal de {{folder}}",
+      "tokens": "{{amount}} tokens",
+      "stateWithin": "Dentro",
+      "stateNear": "Perto do limite",
+      "stateExceeded": "Estourado",
+      "amounts": "{{percent}} % — {{spent}} de {{limit}}",
+      "progressText": "{{amounts}}, {{state}}",
+      "alertDay": "diário",
+      "alertMonth": "mensal",
+      "seeUsage": "Ver uso",
+      "edit": "Editar orçamento",
+      "delete": "Apagar orçamento",
+      "menu": "Ações de {{name}}",
+      "noStanding": "Não foi possível ler agora em que pé está este orçamento.",
+      "modeNotify": "Avisa",
+      "modeBlock": "Recusa novos prompts a 100 %",
+      "pushOn": "Push no celular",
+      "pushOff": "Sem push",
+      "thresholds": "Limiares: {{thresholds}} %",
+      "resetsAt": "Vira {{when}}",
+      "filterAll": "Todos",
+      "scopeUser": "Tudo",
+      "scopeFolder": "Uma pasta",
+      "filterScope": "Escopo",
+      "filterState": "Estado",
+      "deleted": "{{name}} apagado",
+      "undo": "Desfazer",
+      "loading": "Carregando os orçamentos",
+      "new": "Novo orçamento",
+      "emptyTitle": "Nenhum orçamento ainda",
+      "emptyBody": "Crie um orçamento diário para ser avisado antes de gastar demais — ou para barrar novos prompts quando ele acabar.",
+      "emptyAction": "Criar um orçamento",
+      "noMatch": "Nenhum orçamento atende a estes filtros.",
+      "clearFilters": "Limpar filtros",
+      "listLabel": "Seus orçamentos",
+      "periodDay": "Dia",
+      "periodMonth": "Mês",
+      "unitUsd": "dólares",
+      "unitTokens": "tokens",
+      "refusal": "{{budget}} esgotou: {{spent}} de {{limit}}. Novos prompts são recusados até {{resetsAt}}.",
+      "refusalLink": "Ver orçamentos"
+    },
+    "budgetForm": {
+      "titleNew": "Novo orçamento",
+      "titleEdit": "Editar {{name}}",
+      "description": "Um limite para o que os agentes gastam, por dia ou por mês. Você é avisado quando ele cruza cada limiar.",
+      "folderRequired": "Escolha a pasta deste orçamento.",
+      "limitInvalidUsd": "Digite um valor acima de zero, até 100.000, com no máximo duas casas decimais.",
+      "limitInvalidTokens": "Digite um número inteiro de tokens acima de zero.",
+      "limitRefused": "O servidor recusou este limite. Confira o valor e tente de novo.",
+      "thresholdsInvalid": "Digite de 1 a 10 porcentagens diferentes, de 1 a 100, separadas por vírgula.",
+      "previewDay": "Com o gasto de hoje, este orçamento já estaria em {{percent}} %.",
+      "previewMonth": "Com o gasto deste mês até agora, este orçamento já estaria em {{percent}} %.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "scopeLegend": "De quem é o orçamento, e por qual período",
+      "scope": "Conta",
+      "period": "Período",
+      "folder": "Pasta",
+      "folderNone": "Escolha uma pasta",
+      "folderHint": "A pasta e todas as pastas dentro dela.",
+      "limit": "Limite, em {{unit}}",
+      "thresholds": "Avisar em (%)",
+      "thresholdsHint": "Por exemplo: 50, 80, 100",
+      "mode": "No limite",
+      "modeNotify": "Só avisar",
+      "modeNotifyHint": "Você é avisado; os prompts continuam rodando.",
+      "modeBlock": "Avisar e recusar novos prompts",
+      "modeBlockHint": "A partir de 100 %, novos prompts e sessões são recusados até o período virar. O turno que cruza o limite ainda termina.",
+      "push": "Também mandar push para o celular",
+      "pushHint": "Para todos os aparelhos aprovados. Pode não chegar — veja a ajuda."
+    },
+    "budgetStatus": {
+      "line": "{{name}}: {{percent}} % — {{spent}} de {{limit}} ({{state}})",
+      "label": "Gasto hoje: {{today}}. {{name}} em {{percent}} %, {{state}}. Abrir os orçamentos.",
+      "percent": "{{percent}} %",
+      "today": "Gasto hoje: {{today}}"
     }
   }
 }

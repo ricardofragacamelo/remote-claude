@@ -9,6 +9,7 @@ import { useUsageCommands } from '../hooks/useUsageCommands';
 import { useUsageExport } from '../hooks/useUsageExport';
 import { useUsageFacets, useUsageSummary } from '../hooks/useUsageReads';
 import { useUsageSettings } from '../hooks/useUsageSettings';
+import { BUDGETS_TAB, budgetHelp } from '../lib/budget-help';
 import { usageScreenHelp } from '../lib/usage-help';
 import { usagePanels } from '../lib/usage-panels';
 import { rangeOf, rangeProblem, todayIn } from '../lib/usage-period';
@@ -16,7 +17,9 @@ import { DEFAULT_USAGE_SEARCH } from '../lib/usage-search';
 import { DEFAULT_USAGE_TAB } from '../lib/usage-tabs';
 import type { UsageSearch } from '../lib/usage-search';
 import type { UsageNavigation, UsageSearchChange, UsageView } from '../lib/usage-view';
+import { useBudgetEditor } from '../store/budget-editor.store';
 import type { UsageQuery, UsageSubject } from '../types/usage';
+import { BudgetEditor } from './BudgetEditor';
 import { UsageActiveFilters } from './UsageActiveFilters';
 import { UsageBody } from './UsageBody';
 import { UsageExportMenu, UsageExportStatus } from './UsageExport';
@@ -96,7 +99,11 @@ export function UsageScreen({
   const facets = useUsageFacets(query);
   const exporter = useUsageExport(query);
   const extra = useMemo(
-    () => [...usageScreenHelp(t), ...panels.flatMap((panel) => panel.help?.(t) ?? [])],
+    () => [
+      ...usageScreenHelp(t),
+      ...budgetHelp(t),
+      ...panels.flatMap((panel) => panel.help?.(t) ?? []),
+    ],
     [t, panels],
   );
 
@@ -112,6 +119,10 @@ export function UsageScreen({
     },
     openSettings: () => {
       setSettingsOpen(true);
+    },
+    newBudget: () => {
+      onSearch({ ...search, tab: BUDGETS_TAB });
+      useBudgetEditor.getState().openNew();
     },
   });
 
@@ -158,6 +169,7 @@ export function UsageScreen({
         reportsCost={cost.reports}
         openWorkbench={navigation.openWorkbench}
       />
+      <BudgetEditor />
       {settings.timeZone !== null && (
         <UsageSettingsDialog
           open={settingsOpen}

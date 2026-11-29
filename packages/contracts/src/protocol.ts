@@ -3100,6 +3100,36 @@ export interface UsageBreakdownPagePayload {
   readonly nextCursor: string | null;
 }
 
+/** `GET /usage/alerts` (plan 16, B-25): the caller's budget alerts since `since`, newest first — what the notification centre turns into toasts and keeps. */
+export interface UsageBudgetAlertListPayload {
+  readonly alerts: readonly UsageBudgetAlert[];
+}
+
+/** `GET /usage/budgets` (plan 16, B-24): the caller's live budgets. */
+export interface UsageBudgetListPayload {
+  readonly budgets: readonly UsageBudget[];
+}
+
+export interface UsageBudgetStatusPayloadBudgetsItem {
+  readonly budgetId: string;
+  readonly periodStart: string;
+  /** When the period turns. */
+  readonly resetsAt: string;
+  /** What was spent in the period, in the budget's unit. */
+  readonly spent: string;
+  /** Spent ÷ limit × 100, rounded down — past 100 when overspent. */
+  readonly percent: number;
+  /** `near` from the highest threshold below 100, `exceeded` from 100 %. */
+  readonly state: 'within' | 'near' | 'exceeded';
+}
+
+/** `GET /usage/budgets/status` (plan 16, B-25, B-27): where each live budget of the caller stands in its current period — and what was spent today — for the status bar and the budgets tab. */
+export interface UsageBudgetStatusPayload {
+  /** US dollars as a decimal string with six places — never a float. */
+  readonly todayCostUsd: string;
+  readonly budgets: readonly UsageBudgetStatusPayloadBudgetsItem[];
+}
+
 /** `GET /usage/sessions/:sessionId` and `GET /usage/conversations/:engine/:conversationId` (plan 16, B-09, B-19): the totals of one session or one conversation of the caller and its turns, newest first, paged. A session of somebody else is `FORBIDDEN`; one with no turn, or none at all, `NOT_FOUND` (S-41). */
 export interface UsageDetailPayload {
   readonly kind: 'session' | 'conversation';
@@ -3860,6 +3890,26 @@ export const USAGE_BREAKDOWN_PAGE_PAYLOAD_ROWS_ITEM_LIMITS = {
 /** The bounds the schema gives the fields of {@link UsageBreakdownPagePayload}. */
 export const USAGE_BREAKDOWN_PAGE_PAYLOAD_LIMITS = {
   rows: { maxItems: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageBudgetAlertListPayload}. */
+export const USAGE_BUDGET_ALERT_LIST_PAYLOAD_LIMITS = {
+  alerts: { maxItems: 100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageBudgetListPayload}. */
+export const USAGE_BUDGET_LIST_PAYLOAD_LIMITS = {
+  budgets: { maxItems: 100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageBudgetStatusPayloadBudgetsItem}. */
+export const USAGE_BUDGET_STATUS_PAYLOAD_BUDGETS_ITEM_LIMITS = {
+  percent: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageBudgetStatusPayload}. */
+export const USAGE_BUDGET_STATUS_PAYLOAD_LIMITS = {
+  budgets: { maxItems: 100 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link UsageDetailPayload}. */
@@ -9297,6 +9347,76 @@ export function isUsageBreakdownPagePayload(value: unknown): value is UsageBreak
 }
 
 /**
+ * Whether `value` carries every required field of {@link UsageBudgetAlertListPayload}. Unknown fields are accepted.
+ */
+export function isUsageBudgetAlertListPayload(value: unknown): value is UsageBudgetAlertListPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['alerts']),
+    withinMaxItems(record['alerts'], 100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageBudgetListPayload}. Unknown fields are accepted.
+ */
+export function isUsageBudgetListPayload(value: unknown): value is UsageBudgetListPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['budgets']),
+    withinMaxItems(record['budgets'], 100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageBudgetStatusPayloadBudgetsItem}. Unknown fields are accepted.
+ */
+export function isUsageBudgetStatusPayloadBudgetsItem(value: unknown): value is UsageBudgetStatusPayloadBudgetsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['budgetId'] === 'string',
+    typeof record['periodStart'] === 'string',
+    typeof record['resetsAt'] === 'string',
+    typeof record['spent'] === 'string',
+    typeof record['percent'] === 'number',
+    typeof record['state'] === 'string',
+    atLeast(record['percent'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageBudgetStatusPayload}. Unknown fields are accepted.
+ */
+export function isUsageBudgetStatusPayload(value: unknown): value is UsageBudgetStatusPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['todayCostUsd'] === 'string',
+    Array.isArray(record['budgets']),
+    withinMaxItems(record['budgets'], 100),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link UsageDetailPayload}. Unknown fields are accepted.
  */
 export function isUsageDetailPayload(value: unknown): value is UsageDetailPayload {
@@ -9609,6 +9729,18 @@ export type ProjectMcpServerApprovalPayload = ProjectMcpServer;
 
 /** Whether `value` is a {@link ProjectMcpServerApprovalPayload}. */
 export const isProjectMcpServerApprovalPayload = isProjectMcpServer;
+
+/** `POST /usage/alerts/:alertId/seen` (plan 16, B-25): the alert, seen — idempotent, and seen on every device of its owner (S-109). */
+export type UsageBudgetAlertViewPayload = UsageBudgetAlert;
+
+/** Whether `value` is a {@link UsageBudgetAlertViewPayload}. */
+export const isUsageBudgetAlertViewPayload = isUsageBudgetAlert;
+
+/** `POST /usage/budgets`, `PATCH /usage/budgets/:budgetId` and `DELETE /usage/budgets/:budgetId` (plan 16, B-24): one budget. Creating the same values again answers the existing one; deleting twice answers the same deleted one (S-95, S-97). */
+export type UsageBudgetViewPayload = UsageBudget;
+
+/** Whether `value` is a {@link UsageBudgetViewPayload}. */
+export const isUsageBudgetViewPayload = isUsageBudget;
 
 /** A command was accepted — not that it finished. The outcome arrives as an event; waiting on this ack for a result reintroduces request/response where the protocol chose a stream. */
 export interface CommandAcceptedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {

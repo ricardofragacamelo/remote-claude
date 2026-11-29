@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-budget-alert.json",
+  "title": "UsageBudgetAlertView",
+  "description": "`POST /usage/alerts/:alertId/seen` (plan 16, B-25): the alert, seen — idempotent, and seen on every device of its owner (S-109).",
+  "x-kind": "http",
+  "x-type": "usage.alertSeen",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/usage/alerts/:alertId/seen"
+    }
+  ],
+  "$ref": "../definitions/usage-budget-alert.schema.json"
+}

@@ -578,6 +578,9 @@
     },
     "rules": {
       "expiringSoon": "{{count}} rules expire within seven days."
+    },
+    "usage": {
+      "budgetAlert": "{{period}} usage budget: {{threshold}} % — {{spent}} of {{limit}}."
     }
   },
   "permission": {
@@ -893,6 +896,25 @@
       "failed": "Failed on disk",
       "downloaded": "Downloaded",
       "restored": "Restored from the local history"
+    },
+    "budgets": {
+      "title": "Usage budgets",
+      "description": "Every budget created, changed or deleted — recorded before the change held.",
+      "loading": "Loading the changes to the budgets",
+      "emptyTitle": "No budget was changed",
+      "emptyDescription": "Creating, changing or deleting a budget on the usage screen is recorded here.",
+      "loadMore": "Load more changes",
+      "loadingMore": "Loading more changes",
+      "modeNotify": "· warns",
+      "modeBlock": "· refuses new prompts",
+      "limit": "Limit {{limit}}",
+      "limitChange": "Limit {{before}} → {{after}}",
+      "row": "{{act}}: {{name}}, {{at}}"
+    },
+    "budgetAct": {
+      "created": "Budget created",
+      "updated": "Budget changed",
+      "deleted": "Budget deleted"
     }
   },
   "devices": {
@@ -4428,7 +4450,8 @@
       "budgetExceeded": "A usage budget is used up: {{spent}} of {{limit}} in this period. New prompts are refused until {{resetsAt}}.",
       "notFound": "There is no usage recorded for this — it may never have finished a turn here.",
       "forbidden": "That usage belongs to somebody else.",
-      "timeZoneUnknown": "{{timeZone}} is not a time zone this server knows. Pick one from the list."
+      "timeZoneUnknown": "{{timeZone}} is not a time zone this server knows. Pick one from the list.",
+      "admissionUnavailable": "Your blocking budget could not be checked right now, so the prompt was not sent. Try again in a moment."
     },
     "navigation": {
       "entry": "Usage and cost"
@@ -4460,13 +4483,31 @@
       "chartHeading": "Reading the chart",
       "chartBody": "Each bar is a day — a week past 90 days, a month past two years — stacked by model in the order of the legend; past five models the rest is summed as \"others\". Move along the bars with the arrow keys or the pointer to see each one's numbers; press a model in the legend to see it alone. \"View as table\" shows the same numbers in a table.",
       "exportHeading": "Exporting",
-      "exportBody": "The export is a CSV of the filters on screen: one line per turn, or one per day. Past the ceiling of lines the export by turn is refused — the one by day carries the same totals in far fewer lines. Each export is recorded in the audit trail."
+      "exportBody": "The export is a CSV of the filters on screen: one line per turn, or one per day. Past the ceiling of lines the export by turn is refused — the one by day carries the same totals in far fewer lines. Each export is recorded in the audit trail.",
+      "budgetWhatHeading": "What a budget is",
+      "budgetWhatBody": "A budget is a limit you set on what the agents spend, by day or by month — for everything, or for one folder. As the spend crosses each of its thresholds (50 %, 80 % and 100 % unless you choose others) you are told once: a notification here, kept in the notification centre, and optionally on your phone. The status bar of the workbench shows what was spent today and the budget closest to its limit.",
+      "budgetModesHeading": "Warn, or refuse new prompts",
+      "budgetModesBody": "A budget that warns only tells you. A budget that refuses also stops new prompts — and new sessions — from 100 % until its period turns: the composer says which budget refused, how much was spent and when it turns, with the way back here. To go on, raise the limit, switch it to warn, delete it, or wait for the next period.",
+      "budgetSoftHeading": "A soft limit",
+      "budgetSoftBody": "The cost of a turn is only known when it ends, so a budget is a soft limit: the turn that crosses it finishes, and prompts already accepted — queued ones too — still run. Sessions running in parallel may cross it together. Only what arrives after the crossing is refused, so the spend can end a little above the limit.",
+      "budgetCeilingHeading": "The hard ceiling per session",
+      "budgetCeilingBody": "Separately, the installation may set RC_SESSION_MAX_BUDGET_USD: a hard ceiling per session, which stops a session in the middle of its work when that one session reaches it — 0 means no ceiling. A budget is different: it adds up every session of the day or the month, and never interrupts a turn. Both may hold at once.",
+      "budgetPeriodHeading": "When the period turns",
+      "budgetPeriodBody": "A daily budget starts again at midnight, and a monthly one on the first day of the month — both in your time zone, the one of the usage screen's settings. Each budget shows when its period turns.",
+      "budgetFolderHeading": "A folder budget",
+      "budgetFolderBody": "A folder budget counts the sessions of that folder and of every folder inside it: /srv/app covers /srv/app/web, never /srv/application. The folder is picked from your open tabs, your recent folders and the folders that spent this month. A budget of yours and one of a folder hold together, and the tightest one decides.",
+      "budgetUnitsHeading": "What a budget counts",
+      "budgetUnitsBody": "A budget in dollars counts the turns of every agent that reports a cost. An agent that reports only tokens is counted by a budget in tokens, and one that reports neither is left out of every budget. Only the units the agents of this installation report are offered.",
+      "budgetPushHeading": "The push to your phone",
+      "budgetPushBody": "With push on, each crossed threshold is also sent to every approved device, in its own language, with no text of any conversation. It may not arrive: the phone may be offline, have notifications turned off for the app, or never have registered for push. The notification here, and the alert in the centre, arrive anyway."
     },
     "topic": {
       "chart": "the chart",
       "export": "the export",
       "included": "what counts",
-      "basis": "the basis of a cost"
+      "basis": "the basis of a cost",
+      "budgets": "what a budget is",
+      "budgetLimit": "how the limit holds"
     },
     "money": {
       "notReported": "not reported by {{agent}}",
@@ -4503,7 +4544,8 @@
       "folders": "Folders",
       "sessions": "Sessions",
       "conversations": "Conversations",
-      "models": "Models"
+      "models": "Models",
+      "budgets": "Budgets"
     },
     "preset": {
       "today": "Today",
@@ -4648,7 +4690,10 @@
       "export": "Usage: export CSV",
       "exportByDay": "Usage: export CSV by day",
       "viewAsTable": "Usage: view the chart as a table",
-      "settings": "Usage: time zone and currency"
+      "settings": "Usage: time zone and currency",
+      "newBudget": "Usage: new budget",
+      "editBudget": "Usage: edit budget — {{name}}",
+      "deleteBudget": "Usage: delete budget — {{name}}"
     },
     "settings": {
       "title": "Time zone and currency",
@@ -4662,6 +4707,88 @@
       "rateInvalid": "The currency is three capital letters (BRL, EUR), the rate a positive number with up to six decimals, and the day a real day.",
       "save": "Save",
       "cancel": "Cancel"
+    },
+    "budget": {
+      "nameUserDay": "Daily budget",
+      "nameUserMonth": "Monthly budget",
+      "nameFolderDay": "Daily budget for {{folder}}",
+      "nameFolderMonth": "Monthly budget for {{folder}}",
+      "tokens": "{{amount}} tokens",
+      "stateWithin": "Within",
+      "stateNear": "Near the limit",
+      "stateExceeded": "Exceeded",
+      "amounts": "{{percent}} % — {{spent}} of {{limit}}",
+      "progressText": "{{amounts}}, {{state}}",
+      "alertDay": "Daily",
+      "alertMonth": "Monthly",
+      "seeUsage": "See usage",
+      "edit": "Edit budget",
+      "delete": "Delete budget",
+      "menu": "Actions of {{name}}",
+      "noStanding": "Where this budget stands could not be read right now.",
+      "modeNotify": "Warns",
+      "modeBlock": "Refuses new prompts at 100 %",
+      "pushOn": "Push to phone",
+      "pushOff": "No push",
+      "thresholds": "Thresholds: {{thresholds}} %",
+      "resetsAt": "Turns {{when}}",
+      "filterAll": "All",
+      "scopeUser": "Everything",
+      "scopeFolder": "One folder",
+      "filterScope": "Scope",
+      "filterState": "State",
+      "deleted": "{{name}} deleted",
+      "undo": "Undo",
+      "loading": "Loading the budgets",
+      "new": "New budget",
+      "emptyTitle": "No budget yet",
+      "emptyBody": "Create a daily budget to be warned before you spend too much — or to stop new prompts once it is used up.",
+      "emptyAction": "Create a budget",
+      "noMatch": "No budget matches these filters.",
+      "clearFilters": "Clear filters",
+      "listLabel": "Your budgets",
+      "periodDay": "Day",
+      "periodMonth": "Month",
+      "unitUsd": "dollars",
+      "unitTokens": "tokens",
+      "refusal": "{{budget}} is used up: {{spent}} of {{limit}}. New prompts are refused until {{resetsAt}}.",
+      "refusalLink": "See budgets"
+    },
+    "budgetForm": {
+      "titleNew": "New budget",
+      "titleEdit": "Edit {{name}}",
+      "description": "A limit on what the agents spend, by day or by month. You are told as it crosses each threshold.",
+      "folderRequired": "Pick the folder this budget is for.",
+      "limitInvalidUsd": "Type an amount above zero, up to 100,000, with at most two decimal places.",
+      "limitInvalidTokens": "Type a whole number of tokens above zero.",
+      "limitRefused": "The server refused this limit. Check the amount and try again.",
+      "thresholdsInvalid": "Type 1 to 10 different percentages from 1 to 100, separated by commas.",
+      "previewDay": "With today's spend, this budget would already be at {{percent}} %.",
+      "previewMonth": "With this month's spend so far, this budget would already be at {{percent}} %.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "scopeLegend": "Whose budget, and by what period",
+      "scope": "Counts",
+      "period": "Period",
+      "folder": "Folder",
+      "folderNone": "Pick a folder",
+      "folderHint": "The folder and every folder inside it.",
+      "limit": "Limit, in {{unit}}",
+      "thresholds": "Warn at (%)",
+      "thresholdsHint": "For example: 50, 80, 100",
+      "mode": "At the limit",
+      "modeNotify": "Only warn",
+      "modeNotifyHint": "You are told; prompts keep running.",
+      "modeBlock": "Warn and refuse new prompts",
+      "modeBlockHint": "From 100 %, new prompts and sessions are refused until the period turns. The turn that crosses the limit still finishes.",
+      "push": "Also push to my phone",
+      "pushHint": "To every approved device. It may not arrive — see the help."
+    },
+    "budgetStatus": {
+      "line": "{{name}}: {{percent}} % — {{spent}} of {{limit}} ({{state}})",
+      "label": "Spent today: {{today}}. {{name}} at {{percent}} %, {{state}}. Open the budgets.",
+      "percent": "{{percent}} %",
+      "today": "Spent today: {{today}}"
     }
   }
 }

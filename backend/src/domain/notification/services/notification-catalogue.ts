@@ -32,6 +32,11 @@ export const NOTIFICATION_CATALOGUE: readonly NotificationKind[] = [
   { messageKey: 'notification.permission.waiting', params: ['folder'] },
   // Once a day: active rules that expire within seven days (15 · D-18, B-25).
   { messageKey: 'notification.rules.expiringSoon', params: ['count'] },
+  // Plan 16, B-27: a threshold of a usage budget crossed — the period, the threshold and the amounts.
+  {
+    messageKey: 'notification.usage.budgetAlert',
+    params: ['period', 'threshold', 'spent', 'limit'],
+  },
 ];
 
 /** One kind of notification: its key, and the names of the parameters it interpolates. */

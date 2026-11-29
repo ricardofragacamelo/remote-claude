@@ -93,6 +93,17 @@ export class HttpPushSender implements PushSender {
     });
   }
 
+  /** The words of a push that is about no request: a test, an approval, a budget's alert. */
+  private wordless(
+    message: PushMessage,
+    locale: string,
+  ): { readonly title: string; readonly body: string } {
+    if (message.kind === 'budgetAlert') {
+      return this.text.budgetAlert(locale, message.params);
+    }
+    return message.kind === 'test' ? this.text.test(locale) : this.text.deviceApproved(locale);
+  }
+
   /**
    * The payload, with the two halves a phone needs and nothing else.
    *
@@ -110,8 +121,7 @@ export class HttpPushSender implements PushSender {
       // About the phone itself — approved, or tested by its owner (plan 17, D-06): the device it is
       // going to, and nothing else crosses. Each kind with its own tag.
       const locale = message.target.locale.value;
-      const text =
-        message.kind === 'test' ? this.text.test(locale) : this.text.deviceApproved(locale);
+      const text = this.wordless(message, locale);
 
       return {
         token: message.target.token,

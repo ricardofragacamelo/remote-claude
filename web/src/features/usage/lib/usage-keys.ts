@@ -4,7 +4,7 @@ import type { UsageDimension, UsageQuery, UsageSubject } from '../types/usage';
 /**
  * Where the reads of the usage screen live in the cache, in one place (docs/architecture/web/04 ·
  * chaves hierárquicas): a `turn.completed` takes down `usageKeys.all`, and every read of the screen goes
- * with it (B-14, S-67).
+ * with it (B-14, S-67) — the budgets, their standings and their alerts too (B-27).
  */
 export const usageKeys = {
   all: ['usage'] as const,
@@ -20,4 +20,7 @@ export const usageKeys = {
   facets: (range: { readonly from: string; readonly to: string; readonly timeZone: string }) =>
     [...usageKeys.all, 'facets', range] as const,
   detail: (subject: UsageSubject) => [...usageKeys.all, 'detail', subject] as const,
+  budgets: () => [...usageKeys.all, 'budgets'] as const,
+  budgetStatus: () => [...usageKeys.all, 'budgetStatus'] as const,
+  alerts: () => [...usageKeys.all, 'alerts'] as const,
 };

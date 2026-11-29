@@ -870,10 +870,10 @@ e como aparece. Entrada não registrada **não aparece** — nem link, nem item,
 | views da activity bar | id, ícone, rótulo, posição, badge, componente — o badge é um componente que recebe a pasta | 07 (Explorer), 08 (Sessões: as perguntas esperando, anunciadas com o painel fechado), 09 (Busca) |
 | badges da aba de pasta | `folderTabBadges`: um componente que recebe a pasta e se desenha ao lado do nome da aba — ou não se desenha | 08 (as perguntas esperando nas sessões da pasta) |
 | abas do painel inferior | id, rótulo, componente | 08, 10 |
-| itens da status bar | lado, prioridade, componente | 06, 08 (a sessão na tela: status, modelo e custo; as alterações), e quem precisar |
+| itens da status bar | lado, prioridade, componente | 06, 08 (a sessão na tela: status, modelo e custo; as alterações), 16 (o gasto de hoje e o orçamento mais apertado, F3 · B-27), e quem precisar |
 | avisos fixos do centro | `centerNotices`: id, posição e o componente que desenha as entradas — ou nada, quando nada vale | 17 (aparelhos esperando aprovação) |
 | comandos e atalhos | ver [acima](#comandos-atalhos-e-a-paleta) | todos |
-| abas da tela de uso | `usageTabs`: id, rótulo, ícone, posição, e a dimensão da quebra ou um `Body` próprio — a search aceita toda aba registrada | 16 (visão geral, pastas, sessões, conversas, modelos; os orçamentos da F3 pelo mesmo caminho) |
+| abas da tela de uso | `usageTabs`: id, rótulo, ícone, posição, e a dimensão da quebra ou um `Body` próprio — a search aceita toda aba registrada | 16 (visão geral, pastas, sessões, conversas, modelos; os orçamentos da F3, registrados em `features/usage/register.ts` com um `Body` próprio) |
 | painéis de motor da tela de uso | `usagePanels`: id, motor, lugar (`notice` sob os cartões, `panel` na visão geral), componente — que recebe o fuso do usuário — e as partes da ajuda | a extensão do Claude (16: o aviso de conta de assinatura e os limites da conta) |
 | modos da paleta | prefixo, fonte | 06 (`>`), 09 |
 | seções de Configurações | id, rótulo, ícone, posição, componente e as **opções** que a busca acha — **nunca** do Claude: o registro recusa seção cujo id, rótulo ou opção fale de Claude, modelo, permission mode ou MCP | 06 (Aparência, Workspaces), 07 (Editor), 10 (Terminal) |

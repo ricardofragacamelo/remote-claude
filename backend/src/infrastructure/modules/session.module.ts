@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 
 import { NOTICE_STORE } from '@application/notice';
-import { USAGE_RECORDER } from '@application/session';
-import type { UsageRecorder } from '@application/session';
+import { TURN_ADMISSION, USAGE_RECORDER } from '@application/session';
+import type { TurnAdmission, UsageRecorder } from '@application/session';
 import type { NoticeStore } from '@application/notice';
 import {
   EngineRegistry,
@@ -345,6 +345,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         SESSION_EXTENSION_PATHS_SOURCE,
         NOTICE_STORE,
         USAGE_RECORDER,
+        TURN_ADMISSION,
       ],
       useFactory: (
         workspaces: WorkspaceResolver,
@@ -363,6 +364,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         extensionPaths: SessionExtensionPathsSource,
         notices: NoticeStore,
         usage: UsageRecorder,
+        admission: TurnAdmission,
       ) =>
         new StartSessionUseCase(
           workspaces,
@@ -380,6 +382,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
           extensionPaths,
           notices,
           usage,
+          admission,
         ),
     },
 
@@ -395,6 +398,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         ID_GENERATOR,
         SESSION_BROADCASTER,
         PromptContextResolver,
+        TURN_ADMISSION,
       ],
       useFactory: (
         registry: SessionRegistry,
@@ -402,7 +406,8 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         ids: IdGenerator,
         broadcaster: SessionBroadcaster,
         context: PromptContextResolver,
-      ) => new PromptSessionUseCase(registry, catalog, { ids, broadcaster, context }),
+        admission: TurnAdmission,
+      ) => new PromptSessionUseCase(registry, catalog, { ids, broadcaster, context, admission }),
     },
     // The composer (plan 08, F5): the references checked by the fence of `files`, the attachments
     // held in memory for their session and let go when it leaves the registry, and the catalogue a

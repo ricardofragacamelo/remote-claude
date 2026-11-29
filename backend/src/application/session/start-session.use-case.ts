@@ -28,6 +28,7 @@ import type {
   SessionEvent,
 } from './ports/agent-engine.port';
 import type { UsageRecorder } from './ports/usage-recorder.port';
+import type { TurnAdmission } from './ports/turn-admission.port';
 import { controlOf } from './ports/agent-engine.port';
 import type { ResumableConversationSource } from './ports/resumable-conversation.source';
 import type {
@@ -163,6 +164,8 @@ export class StartSessionUseCase {
     // Where what each turn used and cost is handed over (plan 16, D-20) — `null` only in a caller
     // that never wires one, which then records no usage.
     private readonly usage: UsageRecorder | null = null,
+    // Whether a new turn may enter (plan 16, B-26) — asked before a slot is taken.
+    private readonly admission: TurnAdmission | null = null,
   ) {}
 
   /**
@@ -381,6 +384,10 @@ export class StartSessionUseCase {
     conversationFor: (session: Session) => Promise<SessionConversation>,
     forkAt: AgentSessionStart['forkAt'] = null,
   ): Promise<StartedSession> {
+    // A budget that refuses new turns refuses a new session too — before a slot is taken, so a
+    // refusal spawns nothing and holds no place (plan 16, S-103).
+    await this.admission?.admit(command.userId, workspace);
+
     // The configuration of the owner, put together with what the client chose — before a slot is
     // taken: a session never spawns on defaults nobody could read (plan 13, B-15).
     const applied = await this.configured(command, workspace, engine.engine.value);

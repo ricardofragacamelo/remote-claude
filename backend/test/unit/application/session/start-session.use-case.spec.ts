@@ -117,6 +117,67 @@ describe('StartSessionUseCase', () => {
     expect(registry.find(session.id)).not.toBeNull();
   });
 
+  describe('the budgets — plan 16, B-26', () => {
+    const admitted: [string, string][] = [];
+    const refusal = new Error('a blocking budget is exhausted');
+
+    const withAdmission = (refuse: boolean): StartSessionUseCase =>
+      new StartSessionUseCase(
+        workspaces,
+        registry,
+        new EngineRegistry([claude], 'claude'),
+        broadcaster,
+        clock,
+        ids,
+        defaults,
+        { origins },
+        { conversations, trail: new RecordAuditEventUseCase(trail, new SequentialIds()) },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          admit: (userId, workspace) => {
+            admitted.push([userId.value, workspace.value]);
+            return refuse ? Promise.reject(refusal) : Promise.resolve();
+          },
+        },
+      );
+
+    const command = {
+      workspacePath: '/srv/projects/app',
+      model: null,
+      permissionMode: null,
+      resumeFrom: null,
+      userId: owner,
+      openedFrom: 'web',
+    } as const;
+
+    beforeEach(() => {
+      admitted.length = 0;
+    });
+
+    it('asks the budgets of the owner for the resolved folder, and opens — S-103', async () => {
+      const { session } = await withAdmission(false).execute(command);
+
+      expect(admitted).toEqual([['auth|owner', '/srv/projects/app']]);
+      expect(registry.find(session.id)).not.toBeNull();
+    });
+
+    it('refuses before a slot is taken or anything spawns — S-103', async () => {
+      await expect(withAdmission(true).execute(command)).rejects.toBe(refusal);
+      await expect(withAdmission(true).execute(command)).rejects.toBe(refusal);
+      await expect(withAdmission(true).execute(command)).rejects.toBe(refusal);
+
+      expect(claude.starts).toEqual([]);
+      expect(registry.size).toBe(0);
+      expect(broadcaster.events).toEqual([]);
+      await expect(withAdmission(false).execute(command)).resolves.toBeDefined();
+    });
+  });
+
   it('opens with the installation defaults when the client states none', async () => {
     const session = await start();
 

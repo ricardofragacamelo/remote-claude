@@ -17,6 +17,11 @@
     "test": {
       "title": "Notificação de teste",
       "body": "As notificações chegam a este celular."
+    },
+    "budget": {
+      "title": "Orçamento de uso: {{threshold}} %",
+      "day": "Seu orçamento diário de uso chegou a {{threshold}} % do limite.",
+      "month": "Seu orçamento mensal de uso chegou a {{threshold}} % do limite."
     }
   }
 }

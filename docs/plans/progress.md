@@ -33,7 +33,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 13-claude-settings            ████████████████████ 100%   ✅ concluído
 14-audit-explained            ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 15-rules-management           ███████████████████░  97%   ⛔ bloqueado
-16-usage-and-cost             █████████████░░░░░░░  67%   🔄 em andamento
+16-usage-and-cost             ██████████████████░░  88%   🔄 em andamento
 17-devices                    ████████████████████ 100%   ✅ concluído
 18-logs-and-diagnostics       ████████████████████ 100%   ✅ concluído
 19-distribution               ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -72,7 +72,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [13 — Configuração do Claude](13-claude-settings/README.md) | 5/5 | 47/47 | 207/216 | 31/31 | ✅ |
 | [14 — Auditoria explicada](14-audit-explained/README.md) | 0/5 | 0/38 | 0/152 | 1/15 | 🔲 |
 | [15 — Gestão de regras](15-rules-management/README.md) | 4/5 | 35/36 | 143/226 | 20/20 | ⛔ |
-| [16 — Uso e custo](16-usage-and-cost/README.md) | 3/5 | 22/33 | 87/123 | 33/33 | 🔄 |
+| [16 — Uso e custo](16-usage-and-cost/README.md) | 4/5 | 29/33 | 115/123 | 38/38 | 🔄 |
 | [17 — Dispositivos](17-devices/README.md) | 5/5 | 33/33 | 141/141 | 16/16 | ✅ |
 | [18 — Logs e diagnóstico](18-logs-and-diagnostics/README.md) | 6/6 | 44/44 | 149/149 | 69/69 | ✅ |
 | [19 — Distribuição](19-distribution/README.md) | 0/4 | 0/19 | 0/38 | 4/9 | 🔲 |
@@ -85,7 +85,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [26 — Paridade da conversa no app](26-mobile-conversation-parity/README.md) | 8/8 | 26/26 | 78/78 | 35/35 | ✅ |
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | 9/9 | 31/31 | 119/124 | 15/15 | ✅ |
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
-| **Total** | **166/179** | **921/991** | **3644/4028** | **650/672** | ⛔ |
+| **Total** | **167/179** | **928/991** | **3672/4028** | **655/677** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

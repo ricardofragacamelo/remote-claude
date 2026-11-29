@@ -105,7 +105,7 @@ verde.
 | F0 | [Contrato](F0-contract.md) | módulo documentado, semântica do custo medida, contrato HTTP, esquema (as rotas web foram para a F2, D-23) | B-01…B-04 | ✅ |
 | F1 | [Backend de uso](F1-usage-backend.md) | custo do turno certo, gravação, agregações, export, limites da conta, retenção | B-06…B-13 | ✅ |
 | F2 | [Tela de uso](F2-usage-screen.md) | as rotas web e a tela "Uso e custo" completa, com gráfico acessível e ajuda | B-05, B-14…B-22 | ✅ |
-| F3 | [Orçamentos](F3-budgets.md) | orçamentos, alertas, recusa opcional, tela de orçamentos | B-23…B-29 | 🔲 |
+| F3 | [Orçamentos](F3-budgets.md) | orçamentos, alertas, recusa opcional, tela de orçamentos | B-23…B-29 | ✅ |
 | F4 | [E2E](F4-e2e.md) | o ciclo pela porta do usuário | B-30…B-33 | 🔲 |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada

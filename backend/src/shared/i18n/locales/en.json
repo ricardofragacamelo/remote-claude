@@ -17,6 +17,11 @@
     "test": {
       "title": "Test notification",
       "body": "Notifications reach this phone."
+    },
+    "budget": {
+      "title": "Usage budget: {{threshold}} %",
+      "day": "Your daily usage budget reached {{threshold}} % of its limit.",
+      "month": "Your monthly usage budget reached {{threshold}} % of its limit."
     }
   }
 }

@@ -31,6 +31,36 @@ export {
 } from './value-objects/usage-period.value-object';
 export type { Granularity, LocalDate, Period } from './value-objects/usage-period.value-object';
 export type { UsageTurn, UsageTurnModel } from './entities/usage-turn.entity';
+export {
+  BUDGET_MODES,
+  BUDGET_PERIODS,
+  BUDGET_SCOPES,
+  BUDGET_UNITS,
+  budgetAmountText,
+  budgetPeriodAt,
+  budgetTarget,
+  covers,
+  crossedThresholds,
+  DEFAULT_THRESHOLDS,
+  percentSpent,
+  refusingBudget,
+  sameScope,
+  sameValues,
+  stateOf,
+} from './entities/budget.entity';
+export type {
+  Budget,
+  BudgetMode,
+  BudgetPeriod,
+  BudgetScope,
+  BudgetState,
+  BudgetUnit,
+  WeighedBudget,
+} from './entities/budget.entity';
+export {
+  ADMISSION_UNAVAILABLE_RETRY_SECONDS,
+  UsageAdmissionUnavailableError,
+} from './errors/usage-admission-unavailable.error';
 export { UsageRangeTooLongError } from './errors/usage-range-too-long.error';
 export { UsageExportTooLargeError } from './errors/usage-export-too-large.error';
 export { UsageBudgetNotFoundError } from './errors/usage-budget-not-found.error';
