@@ -260,16 +260,16 @@ pedido HTTP deu certo (`200`) e a falha é o conteúdo do relatório.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-117 | um segredo digitado num campo e num prompt nunca aparece na tela de logs, no rastreio nem no arquivo exportado | err | e2e | — | B-32 | ⬜ |
-| S-118 | dois usuários: B, não operador, não lê linha nenhuma — a tela explica que o log é do operador —; o operador vê as linhas de B pelo `userId` | err | e2e | `FORBIDDEN` | B-32 | ⬜ |
-| S-119 | tail sob carga pela porta do usuário: rajada roteirizada no backend, a tela acompanha pelo `diag.logs.*`, mostra o divisor de `gap`, segue respondendo ao clique, e a sessão aberta na mesma connection segue recebendo os seus frames | conc | e2e | — | B-33 | ⬜ |
-| S-120 | elevar o nível do backend: o indicador acende na status bar, a saúde fica em `warn` com o limiar curto do stack de teste, "voltar" devolve ao `LOG_LEVEL`, e a trilha tem as duas entradas | est | e2e | `HEALTH_LOG_LEVEL_ELEVATED` | B-33 | ⬜ |
-| S-121 | checks falhando um a um no backend roteirizado — banco, allowlist, CLI, push, identidade —, cada um com a explicação traduzida, em `en` e em `pt-BR` | err | e2e | `HEALTH_*` | B-34 | ⬜ |
-| S-122 | ping de ponta a ponta pela tela de saúde | eq | e2e | — | B-34 | ⬜ |
-| S-123 | viewport de celular nas duas telas, axe sem violação, ajuda aberta pelo ícone e pela palette | eq | e2e | — | B-35 | ⬜ |
-| S-124 | um erro provocado pela UI → "ver nos logs" → a cadeia do `traceId` no backend, da requisição do clique à resposta | eq | e2e | — | B-32 | ⬜ |
-| S-147 | no app, pelo `pnpm test:e2e:mobile`: o operador abre Logs, segue ao vivo, vê chegar a linha de uma ação que provocou, abre a cadeia do `traceId` e a exportação abre o compartilhamento; o usuário que não é operador vê a explicação | eq | e2e | — | B-42 | ⬜ |
-| S-157 | saúde no app, pelo `pnpm test:e2e:mobile`: um check falhando no backend roteirizado aparece em `fail` no item certo, com a explicação e o "o que fazer" traduzidos, os outros intactos; o ping mede a ida e volta pela tela | err | e2e | `HEALTH_*` | B-42 | ⬜ |
+| S-117 | um segredo digitado num campo e num prompt nunca aparece na tela de logs, no rastreio nem no arquivo exportado | err | e2e | — | B-32 | ✅ |
+| S-118 | dois usuários: B, não operador, não lê linha nenhuma — a tela explica que o log é do operador —; o operador vê as linhas de B pelo `userId` | err | e2e | `FORBIDDEN` | B-32 | ✅ |
+| S-119 | tail sob carga pela porta do usuário: rajada roteirizada no backend, a tela acompanha pelo `diag.logs.*`, mostra o divisor de `gap`, segue respondendo ao clique, e a sessão aberta na mesma connection segue recebendo os seus frames | conc | e2e | — | B-33 | ✅ |
+| S-120 | elevar o nível do backend: o indicador acende na status bar, a saúde fica em `warn` com o limiar curto do stack de teste, "voltar" devolve ao `LOG_LEVEL`, e a trilha tem as duas entradas | est | e2e | `HEALTH_LOG_LEVEL_ELEVATED` | B-33 | ✅ |
+| S-121 | checks falhando um a um no backend roteirizado — banco, allowlist, CLI, push, identidade —, cada um com a explicação traduzida, em `en` e em `pt-BR` | err | e2e | `HEALTH_*` | B-34 | ✅ |
+| S-122 | ping de ponta a ponta pela tela de saúde | eq | e2e | — | B-34 | ✅ |
+| S-123 | viewport de celular nas duas telas, axe sem violação, ajuda aberta pelo ícone e pela palette | eq | e2e | — | B-35 | ✅ |
+| S-124 | um erro provocado pela UI → "ver nos logs" → a cadeia do `traceId` no backend, da requisição do clique à resposta | eq | e2e | — | B-32 | ✅ |
+| S-147 | no app, pelo `pnpm test:e2e:mobile`: o operador abre Logs, segue ao vivo, vê chegar a linha de uma ação que provocou, abre a cadeia do `traceId` e a exportação abre o compartilhamento; o usuário que não é operador vê a explicação | eq | e2e | — | B-42 | ✅ |
+| S-157 | saúde no app, pelo `pnpm test:e2e:mobile`: um check falhando no backend roteirizado aparece em `fail` no item certo, com a explicação e o "o que fazer" traduzidos, os outros intactos; o ping mede a ida e volta pela tela | err | e2e | `HEALTH_*` | B-42 | ✅ |
 
 ---
 

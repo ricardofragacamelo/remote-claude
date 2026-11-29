@@ -30,4 +30,11 @@ regexes = [
   # backend/test/integration/adapter/inbound/http/diagnostics-api.spec.ts — the password planted in a
   # log line to prove the name-based redaction (`password`) holds on the way out (S-33). A marker.
   '''hunter2-planted''',
+  # e2e/scenarios/diagnostics.json — plan 18, B-32 (S-117): the two credentials a person types through
+  # the screens — a bearer token in the command of the rules test, and a JWT pasted into a prompt —, to
+  # prove neither reaches the logs screen, the chain of a trace nor the export. Hand-made: the token is
+  # a word, and the JWT decodes to `{"sub":"s117-prompt"}` signed by the word "s117-prompt-signature".
+  # One by one, never by prefix.
+  '''s117FieldBearerQ9x7Lm2Vb3''',
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiJzMTE3LXByb21wdCJ9\.czExNy1wcm9tcHQtc2lnbmF0dXJl''',
 ]

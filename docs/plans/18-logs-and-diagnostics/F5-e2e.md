@@ -15,7 +15,7 @@ logs, também no app.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-32 — Redação, isolamento e a cadeia, pela porta do usuário 🔲
+### B-32 — Redação, isolamento e a cadeia, pela porta do usuário ✅
 
 Specs em `e2e/specs/diagnostics/`, sobre o stack do `run-e2e-local` (build de produção do web):
 
@@ -27,7 +27,7 @@ Specs em `e2e/specs/diagnostics/`, sobre o stack do `run-e2e-local` (build de pr
 - um erro provocado pela UI, pelo operador → "ver nos logs" → a cadeia do `traceId` no backend, da
   requisição do clique à resposta (S-124).
 
-### B-33 — Tail sob carga e nível elevado 🔲
+### B-33 — Tail sob carga e nível elevado ✅
 
 - o backend roteirizado (`backend/test/e2e/scripted-main.ts`) ganha um gatilho de rajada de log; a
   tela seguindo ao vivo pelo `diag.logs.*` acompanha, mostra o divisor de `gap` e continua
@@ -38,7 +38,7 @@ Specs em `e2e/specs/diagnostics/`, sobre o stack do `run-e2e-local` (build de pr
   (`RC_LOG_LEVEL_ELEVATED_WARN_MINUTES`), e "voltar" devolve ao `LOG_LEVEL`, com as duas entradas
   na trilha (S-120).
 
-### B-34 — A saúde com checks falhando um a um 🔲
+### B-34 — A saúde com checks falhando um a um ✅
 
 O backend roteirizado ganha a forma de falhar cada check isoladamente — banco inalcançável, allowlist
 inválida, CLI ausente, push sem credencial, identidade inalcançável —, e a spec percorre um por vez:
@@ -48,12 +48,12 @@ o item certo em `fail`, os outros intactos, a explicação e o "o que fazer" tra
 Nenhuma falha é provocada derrubando container do stack — o backend roteirizado finge a dependência
 fora, para a spec não depender de tempo de subida de Docker.
 
-### B-35 — Celular, axe, deep link e ajuda 🔲
+### B-35 — Celular, axe, deep link e ajuda ✅
 
 As duas telas em viewport de celular, axe sem violação, a ajuda aberta pelo ícone e pela palette, e
 um link com filtros de `/diagnostics/logs` reproduzindo a mesma lista depois de recarregar (S-123).
 
-### B-42 — Logs e saúde no app, pela porta do usuário 🔲
+### B-42 — Logs e saúde no app, pela porta do usuário ✅
 
 `integration_test` do app sobre o stack do `pnpm test:e2e:mobile`
 ([D-18](decisions.md#d-18--o-app-ganha-a-tela-de-logs)): o operador abre Logs pela navegação do app,

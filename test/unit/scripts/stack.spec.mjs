@@ -645,6 +645,13 @@ describe('the ephemeral stack of an e2e run', () => {
     );
   });
 
+  it('raises the elevated level to a warning after a minute, the floor — plan 18, B-33', () => {
+    expect(ephemeralEnvironment(ports).RC_LOG_LEVEL_ELEVATED_WARN_MINUTES).toBe('1');
+    expect(
+      limitsEnvironment(ports, { backend: 51_005, web: 51_006 }).RC_LOG_LEVEL_ELEVATED_WARN_MINUTES,
+    ).toBe('1');
+  });
+
   it('turns the terminal on for dev and not for approver, after the shipped roots — plan 12, B-23', () => {
     const shipped = fs.readFileSync(ALLOWLIST_FILE, 'utf8');
     const text = e2eAllowlistText(shipped);

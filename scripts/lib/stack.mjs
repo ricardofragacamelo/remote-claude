@@ -141,6 +141,7 @@ export const E2E_POSTGRES = {
  * @property {string} RC_TERMINAL_STEP_UP_WINDOW_MS
  * @property {string} RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS
  * @property {string} RC_OPERATOR_SUBS
+ * @property {string} RC_LOG_LEVEL_ELEVATED_WARN_MINUTES
  * @property {string} RC_TERMINAL_MAX_PER_USER
  * @property {string} RC_TERMINAL_MAX_CONCURRENT
  * @property {string} RC_TERMINAL_SCROLLBACK_LINES
@@ -303,6 +304,9 @@ export function ephemeralEnvironment(ports, options = {}) {
     // suite proves both sides — the operator reading the backend's log, and the user who is told why
     // not. The default of the product is nobody; a stack that left it out would prove only the second.
     RC_OPERATOR_SUBS: E2E_OPERATOR_SUB,
+    // The floor (plan 18, D-06): a level raised for longer than a minute is a `warn` of the health —
+    // the spec of the raised level waits that minute out rather than the product's hour (S-120).
+    RC_LOG_LEVEL_ELEVATED_WARN_MINUTES: '1',
     // The ceiling (plan 12, D-06): the terminal spec opens a dozen shells in a minute, each living
     // out its grace after its page goes — the limit itself is proven in integration (S-38, S-76).
     RC_TERMINAL_MAX_PER_USER: '20',

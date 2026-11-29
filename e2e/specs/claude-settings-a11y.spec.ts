@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { settingsAddress } from '../fixtures/agent-settings';
 import { openSignedIn } from '../fixtures/auth';
 import { workbenchSuite } from '../fixtures/folder-tree';
-import { violationsOn, scrollsSideways } from '../fixtures/page-checks';
+import { helpByItsIcon, violationsOn, scrollsSideways } from '../fixtures/page-checks';
 import { mcpSettingsAddress, removeMcpServerNamed, serverCreated } from '../fixtures/project-mcp';
 import { scenario } from '../scenarios';
 
@@ -182,10 +182,7 @@ test(`${a11y.id} — a phone keeps no horizontal scroll, the sections become a s
   await expect(drawer).toBeHidden();
 
   // Opened generically instead, the drawer carries every part of the screen's own help.
-  await page.getByRole('button', { name: 'Help for this screen' }).click();
-  await expect(drawer).toBeVisible();
-  await expect(drawer.getByRole('heading', { name: 'What this screen is' })).toBeVisible();
-  await expect(drawer.getByRole('heading', { name: 'Shortcuts' })).toBeVisible();
+  await helpByItsIcon(page, drawer);
 
   // In pt-BR, the same screen — a separate context, its own locale: the drawer, and the "learn
   // more" it answers, read the other catalogue too (S-195d).

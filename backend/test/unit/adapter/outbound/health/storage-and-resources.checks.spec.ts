@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -12,6 +12,7 @@ import {
   DISK_WARN_BYTES,
   DiskHealthCheck,
   nodeDiskSpace,
+  statfsOfNearest,
 } from '@adapter/outbound/health/storage.checks';
 
 const disk = (freeBytes: number) =>
@@ -40,6 +41,37 @@ describe('the disk of the checkpoints — plan 18, B-25', () => {
 
     expect(room.totalBytes).toBeGreaterThan(0);
     expect(room.freeBytes).toBeGreaterThanOrEqual(0);
+  });
+
+  it('measures the nearest ancestor while the store is not created yet — D-69', async () => {
+    const parent = mkdtempSync(path.join(tmpdir(), 'rc-disk-'));
+
+    const room = await nodeDiskSpace.of(path.join(parent, 'not-yet', 'checkpoints'));
+
+    expect(room.totalBytes).toBeGreaterThan(0);
+  });
+
+  it('still fails on an error that is not a missing directory', async () => {
+    const parent = mkdtempSync(path.join(tmpdir(), 'rc-disk-'));
+    const file = path.join(parent, 'a-file');
+    writeFileSync(file, '');
+
+    await expect(nodeDiskSpace.of(path.join(file, 'below'))).rejects.toMatchObject({
+      code: 'ENOTDIR',
+    });
+  });
+
+  it('gives up at the root rather than climbing forever', async () => {
+    const missing = Object.assign(new Error('missing'), { code: 'ENOENT' });
+    const asked: string[] = [];
+
+    await expect(
+      statfsOfNearest('/a/b', (at) => {
+        asked.push(at);
+        return Promise.reject(missing);
+      }),
+    ).rejects.toBe(missing);
+    expect(asked).toEqual(['/a/b', '/a', '/']);
   });
 });
 

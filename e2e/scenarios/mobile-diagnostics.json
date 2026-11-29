@@ -1,0 +1,13 @@
+{
+  "id": "18·S-147, S-157",
+  "title": "logs and health in the app, as the operator: Logs by the app's navigation, followed live, the line of an action arriving, the chain of its trace and the export handed to the share sheet; and a check failing in the health, with the round trip",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "fault": "database",
+    "item": "database",
+    "faultables": ["database", "allowlist", "push", "identity"],
+    "refusedFolderPrefix": "/s147-outside-every-allowed-folder",
+    "exportMimeType": "application/x-ndjson",
+    "exportNamePattern": "^backend-log-.+\\.jsonl$"
+  }
+}

@@ -183,6 +183,17 @@ asserção assinada e trocada, o corpo montado e enviado pelo código do própri
 do outro lado é o dublê, e a suíte lê de volta o que atravessou ([plano 17, B-26](../../plans/17-devices/F4-e2e.md)).
 A stack de limites e as execuções do app ficam com o provedor `.invalid` (ou o real, com `--push`).
 
+**Os diagnósticos têm uma porta de teste no backend roteirizado.** `backend/test/e2e/diagnostics-door.ts`
+serve, em `/e2e/diagnostics`, os dois botões de que o e2e do plano 18 precisa e que nenhuma porta do
+produto tem: uma **rajada de log** escrita pelo logger do próprio produto (linhas largas que empurram
+o buffer, e depois linhas numeradas que o seguir ao vivo carrega até a tela), e cada **dependência da
+saúde** — banco, allowlist, a CLI do agente padrão, a credencial de push, o provedor de identidade —
+respondendo como se tivesse caído, uma por vez. O check roda, lê a porta dele e julga; só a resposta
+da porta é do dublê. Nenhum container da stack é parado, então nenhuma spec espera o Docker
+([plano 18, F5](../../plans/18-logs-and-diagnostics/F5-e2e.md)). A stack de teste também encurta para
+um minuto o limiar do nível elevado (`RC_LOG_LEVEL_ELEVATED_WARN_MINUTES`, o piso), para o `warn` da
+saúde chegar dentro de uma spec.
+
 Existe **uma** suíte separada, `e2e/smoke-live/`, que roda contra o Claude real. Não roda em PR
 e **não roda em nightly**: roda **sob demanda**, porque não há credencial do Claude no CI nem
 máquina ligada à noite. A consequência está dita e não é confortável — o risco de o fake divergir

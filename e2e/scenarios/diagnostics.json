@@ -1,0 +1,105 @@
+{
+  "id": "18·S-117…S-124",
+  "title": "logs and health through the user's door: the secret that never shows, the log that is the operator's, the chain of a click, the follow under a burst, the raised level, the checks failing one by one, the phone, axe, the help and the link",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "nonOperator": { "username": "approver", "password": "approver" },
+    "forbiddenCode": "FORBIDDEN",
+    "secrets": {
+      "field": "s117FieldBearerQ9x7Lm2Vb3",
+      "fieldMarker": "s117-field-marker",
+      "fieldKind": "Shell",
+      "prompt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzMTE3LXByb21wdCJ9.czExNy1wcm9tcHQtc2lnbmF0dXJl",
+      "promptMarker": "s117-prompt-marker",
+      "promptFixture": "text-turn",
+      "redacted": "[REDACTED]"
+    },
+    "refusedFolder": "/s124-outside-every-allowed-folder",
+    "burst": { "lines": 4000, "fillerLines": 2500, "fillerBytes": 15000, "op": "e2e.burst" },
+    "burstFixture": "text-turn",
+    "burstTurnWithinMs": 1500,
+    "elevatedWarnMinutes": 1,
+    "configuredLevel": "debug",
+    "raisedLevel": "trace",
+    "faults": [
+      {
+        "fault": "database",
+        "item": "database",
+        "status": "fail",
+        "en": {
+          "title": "Database",
+          "reason": "The backend cannot reach its database.",
+          "fix": "Make sure PostgreSQL is running and that DATABASE_URL points to it, then check again."
+        },
+        "pt-BR": {
+          "title": "Banco de dados",
+          "reason": "O backend não alcança o banco de dados.",
+          "fix": "Confira se o PostgreSQL está rodando e se o DATABASE_URL aponta para ele, e verifique de novo."
+        }
+      },
+      {
+        "fault": "allowlist",
+        "item": "allowlist",
+        "status": "fail",
+        "en": {
+          "title": "Allowed folders",
+          "reason": "The list of folders the backend may open cannot be read.",
+          "fix": "Fix the file of allowed folders (RC_WORKSPACE_ALLOWLIST_FILE), then check again."
+        },
+        "pt-BR": {
+          "title": "Pastas permitidas",
+          "reason": "A lista de pastas que o backend pode abrir não pôde ser lida.",
+          "fix": "Corrija o arquivo de pastas liberadas (RC_WORKSPACE_ALLOWLIST_FILE) e verifique de novo."
+        }
+      },
+      {
+        "fault": "agent",
+        "item": "engine:claude",
+        "status": "fail",
+        "en": {
+          "title": "Claude Code",
+          "reason": "Claude Code is not installed on this machine, or does not run.",
+          "fix": "Install Claude Code on this machine, for the user the backend runs as, then check again."
+        },
+        "pt-BR": {
+          "title": "Claude Code",
+          "reason": "Claude Code não está instalado nesta máquina, ou não executa.",
+          "fix": "Instale o Claude Code nesta máquina, para o usuário com que o backend roda, e verifique de novo."
+        }
+      },
+      {
+        "fault": "push",
+        "item": "push",
+        "status": "warn",
+        "en": {
+          "title": "Phone notifications",
+          "reason": "Notifications to phones are not configured.",
+          "fix": "Set the push credential (RC_PUSH_CREDENTIALS_FILE) and restart the backend. Everything else works without it."
+        },
+        "pt-BR": {
+          "title": "Notificações no celular",
+          "reason": "As notificações para celulares não estão configuradas.",
+          "fix": "Configure a credencial de push (RC_PUSH_CREDENTIALS_FILE) e reinicie o backend. O resto funciona sem ela."
+        }
+      },
+      {
+        "fault": "identity",
+        "item": "identity",
+        "status": "fail",
+        "en": {
+          "title": "Sign-in provider",
+          "reason": "The sign-in provider cannot be reached from the backend.",
+          "fix": "Make sure the sign-in provider is running and reachable from this machine (OIDC_ISSUER)."
+        },
+        "pt-BR": {
+          "title": "Provedor de login",
+          "reason": "O provedor de login não é alcançável a partir do backend.",
+          "fix": "Confira se o provedor de login está rodando e é alcançável a partir desta máquina (OIDC_ISSUER)."
+        }
+      }
+    ],
+    "phoneViewport": { "width": 390, "height": 844 },
+    "themes": ["light", "dark"],
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+  }
+}

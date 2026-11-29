@@ -9,7 +9,7 @@
       { "path": "/audit", "heading": "What ran on your machine" },
       { "path": "/rules", "heading": "Your rules" },
       { "path": "/devices", "heading": "Devices" },
-      { "path": "/diagnostics", "heading": "Logs and diagnostics" },
+      { "path": "/diagnostics", "heading": "Health" },
       { "path": "/settings/appearance", "heading": "Settings" },
       { "path": "/about", "heading": "About" }
     ]

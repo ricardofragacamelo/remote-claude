@@ -1,10 +1,29 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /**
  * What only a browser that lays pages out can judge — the checks the specs of the screens share:
  * axe on the stylesheet that ships, and a page that never scrolls sideways on a phone.
  */
+
+/** What a scenario of a screen names for these checks: the phone, the themes and axe's rule sets. */
+export interface ScreenChecks {
+  readonly phoneViewport: { readonly width: number; readonly height: number };
+  readonly themes: readonly ('light' | 'dark')[];
+  readonly tags: readonly string[];
+}
+
+/**
+ * Opens the screen's help by its icon and waits for `drawer` with every part of it — what the screen
+ * is, down to its shortcuts.
+ */
+export async function helpByItsIcon(page: Page, drawer: Locator): Promise<void> {
+  await page.getByRole('button', { name: 'Help for this screen' }).click();
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('heading', { name: 'What this screen is' })).toBeVisible();
+  await expect(drawer.getByRole('heading', { name: 'Shortcuts' })).toBeVisible();
+}
 
 /** The part of a Web Animation this file reads — the e2e project compiles without the DOM types. */
 interface Moving {
