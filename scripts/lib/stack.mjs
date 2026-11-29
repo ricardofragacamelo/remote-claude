@@ -1051,8 +1051,21 @@ export function writeE2eAllowlist(file, shippedFile = ALLOWLIST_FILE) {
   fs.writeFileSync(file, e2eAllowlistText(fs.readFileSync(shippedFile, 'utf8')));
 }
 
-/** File settings of the `.env` that are written relative to the repository root. */
-export const REPO_RELATIVE_PATHS = ['RC_WORKSPACE_ALLOWLIST_FILE', 'RC_PID_FILE'];
+/**
+ * File settings of the `.env` that are written relative to the repository root.
+ *
+ * The two secret files live in `.secrets/` at the root, beside the `.env` that names them: left
+ * relative, the backend looked them up under `backend/.secrets/`, and "Logs and diagnostics" said
+ * push was not configured with the credential right there (plan 16, after the close). The data
+ * folders (`RC_CHECKPOINT_DIR` and the like) stay out on purpose: they have always landed under
+ * `backend/`, and resolving them here would leave what is already there behind.
+ */
+export const REPO_RELATIVE_PATHS = [
+  'RC_WORKSPACE_ALLOWLIST_FILE',
+  'RC_PID_FILE',
+  'RC_PUSH_CREDENTIALS_FILE',
+  'RC_MCP_SECRET_KEY_FILE',
+];
 
 /**
  * The environment the watch processes of `pnpm dev` are started with.

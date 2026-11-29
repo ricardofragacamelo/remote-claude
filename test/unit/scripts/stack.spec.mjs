@@ -490,6 +490,21 @@ describe('watchEnvironment', () => {
     expect(env['RC_PID_FILE']).toBe(path.resolve('/repo', '.run/backend.pid'));
   });
 
+  it.each([
+    ['RC_PUSH_CREDENTIALS_FILE', './.secrets/push-credentials.json'],
+    ['RC_MCP_SECRET_KEY_FILE', './.secrets/mcp-secret.key'],
+  ])('resolves the secret file %s against the repository, where `.secrets/` is', (key, value) => {
+    const env = watchEnvironment({ [key]: value }, '/repo');
+
+    expect(env[key]).toBe(path.resolve('/repo', value));
+  });
+
+  it('leaves the data folders where they have always landed', () => {
+    const env = watchEnvironment({ RC_CHECKPOINT_DIR: './.checkpoints' }, '/repo');
+
+    expect(env['RC_CHECKPOINT_DIR']).toBe('./.checkpoints');
+  });
+
   it('leaves an unset or blank path alone, for the backend to report', () => {
     expect(watchEnvironment({}, '/repo')).toEqual({});
     expect(watchEnvironment({ RC_WORKSPACE_ALLOWLIST_FILE: ' ' }, '/repo')).toEqual({
