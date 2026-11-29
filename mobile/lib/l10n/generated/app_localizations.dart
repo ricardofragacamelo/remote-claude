@@ -1707,6 +1707,12 @@ abstract class AppLocalizations {
   /// **'This machine is already running {limit} sessions, which is as many as it allows. End one and try again.'**
   String sessionErrorLimitReached(String limit);
 
+  /// The server answered USAGE_BUDGET_EXCEEDED to a prompt (plan 16, B-26): a blocking budget reached 100 %; {spent} and {limit} are decimals of the budget's unit
+  ///
+  /// In en, this message translates to:
+  /// **'A usage budget is used up: {spent} of {limit} spent in this period. New prompts are refused until it turns.'**
+  String usageErrorBudgetExceeded(String spent, String limit);
+
   /// The server answered AGENT_UNAVAILABLE for a session; {agent} is the display name of the engine
   ///
   /// In en, this message translates to:

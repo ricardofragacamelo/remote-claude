@@ -4405,5 +4405,14 @@
       "states": "Without a session in this folder it says where output will come from; with sessions but no shell command yet it says so; a command running shows how long it has run; a finished one shows its output.",
       "notRecorded": "Clearing only hides the commands from this tab; the sessions keep them. The whole output of a command is in the conversation, not here."
     }
+  },
+  "usage": {
+    "error": {
+      "rangeTooLong": "That period is longer than {{maxDays}} days. Shorten it, or group by week or month.",
+      "exportTooLarge": "The export would have more than {{limit}} rows. Export by day instead — it is far smaller.",
+      "budgetNotFound": "That budget no longer exists.",
+      "budgetConflict": "There is already a budget for this scope and period, with other values. Edit that one instead.",
+      "budgetExceeded": "A usage budget is used up: {{spent}} of {{limit}} in this period. New prompts are refused until {{resetsAt}}."
+    }
   }
 }

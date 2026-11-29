@@ -487,7 +487,7 @@ emitir o tipo cru.
 | `assistant` (tool_use) | `tool.started` |
 | `tool_progress` | `tool.progress` |
 | `user` (tool_result) | `tool.completed` |
-| `result` | `turn.completed` (usage, custo, duração) |
+| `result` | `turn.completed` (usage, custo **do turno**, duração) — e, fora do contrato, o uso por modelo para o `usage` |
 | `compact_boundary` | `session.statusChanged` |
 | `rate_limit`, `api_retry` | `session.statusChanged` + `warn` no log |
 | variante desconhecida | **descarta e loga `warn`** — nunca derruba a sessão |
@@ -495,6 +495,48 @@ emitir o tipo cru.
 A última linha é a regra de sobrevivência: variante nova em atualização do SDK vira log, não
 crash. O `smoke-live`, [sob demanda](../shared/06-testing-strategy.md), é quem avisa que
 apareceu algo novo para mapear.
+
+### Uso e custo — o que o `result` diz
+
+Medido nas fixtures reais do SDK `0.3.277` (`effort-turn`, `compact-turn`, `task-subagent-turn`;
+[plano 16 · B-02](../../plans/16-usage-and-cost/F0-contract.md#b-02--a-semântica-do-custo-do-sdk-medida-),
+S-07) e escrito no comentário do próprio `sdk.d.ts`:
+
+- `total_cost_usd` é o **acumulado da `query()`**, em USD, de todos os turnos até aqui — nunca o do
+  turno. Publicá-lo como custo do turno, como o mapper fez até o plano 16, mostra o número errado a
+  partir do segundo turno (R-01). É "uma estimativa, não uma fatura";
+- `modelUsage` é o mesmo acumulado, **por modelo**, com tudo que passou pelo pipeline — o loop
+  principal, os subagentes (o Haiku de um `Task`) e a compactação —, cada entrada com tokens por tipo,
+  `webSearchRequests`, `thinkingTokens`, `costUSD` e `costBasis` (`list`, `managed` — preço contratado
+  —, `unknown`). A soma dos `costUSD` é o `total_cost_usd` (a diferença medida é zero ao micro-dólar);
+- `usage` é **só o loop principal**, e por turno: deixa o subagente de fora. O SDK diz para preferir
+  `modelUsage` na contabilidade;
+- `/clear` zera o acumulado no meio da sessão, e o resultado de um crash pode vir zerado; uma sessão
+  retomada ou bifurcada "continua do total que o transcript salvou".
+
+Por isso o custo e os tokens do turno são a **diferença** entre os `modelUsage` de dois `result`
+consecutivos, modelo a modelo (`turnDelta`, no anel `domain/engines/claude/usage/`), calculada pelo
+mapper e entregue já canônica — o `turn.completed.costUsd` é o do turno, e o uso por modelo vai, fora
+do contrato, pela callback `onTurnUsage` do início da sessão. A base de cada turno:
+
+| Base | Quando | O que o turno grava |
+|---|---|---|
+| `exact` | todo acumulado cresceu ou ficou igual | a diferença; o modelo novo entra inteiro, o que não mexeu fica de fora |
+| `reset` | algum acumulado **caiu**, ou um modelo do anterior sumiu (`/clear`) | o acumulado atual inteiro — nunca um turno negativo |
+| `zeroed` | `is_error` com tudo zerado (crash) | nada; a linha de base anterior fica para o turno seguinte |
+| `baselineUnknown` | conversa continuada aqui sem linha de base nossa (fork de conversa de fora), ou o primeiro turno de uma retomada in-place que cresceu mais que o próprio `usage` (gasto no VS Code entre as duas) | os tokens do `usage` do turno, atribuídos ao modelo de maior custo, e custo desconhecido |
+
+A linha de base sobrevive ao processo: o último acumulado de cada turno vai para o banco como o
+`engine_baseline` opaco do turno, e a retomada **in-place** de uma conversa nossa o recebe de volta
+(`usageBaseline` do início da sessão). O núcleo guarda e devolve sem ler; só esta extensão sabe a forma
+(`baselineToJson`/`baselineFromJson`, versionada). Nunca uma tabela de preços nossa: ela duplicaria a
+do CLI, envelheceria a cada modelo novo e ignoraria o preço contratado
+([16 · D-01](../../plans/16-usage-and-cost/decisions.md#d-01--de-onde-sai-o-custo-e-quão-preciso-ele-é)).
+
+O `rate_limit_event` continua sem publicar `session.statusChanged` (o ciclo 26 do plano 01): ele vira o
+aviso `usage.limited` da conversa quando sai do normal, e a leitura da janela vai para o
+`RateLimitStore` da extensão — persistido em `claude_rate_limits` — para o painel de limites da conta
+([16 · D-09](../../plans/16-usage-and-cost/decisions.md#d-09--limites-de-uso-da-conta-fonte-transporte-e-quem-vê)).
 
 ---
 

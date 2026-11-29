@@ -17,6 +17,13 @@ const MIGRATIONS = path.resolve(
 );
 const AT = '2026-11-28T12:00:00.000Z';
 
+/** The kinds a later migration added — `0037_usage` (plan 16); its own spec checks them. */
+const LATER_KINDS = new Set<string>([
+  'usage.budgetCreated',
+  'usage.budgetUpdated',
+  'usage.budgetDeleted',
+]);
+
 /** A fact of the trail, as `audit_events` takes one. */
 function insertEvent(connection: DatabaseConnection, id: string, kind: string): Promise<unknown> {
   return connection.pool.query(
@@ -34,13 +41,18 @@ describe('migration 0036 — the kinds of the logs and diagnostics', () => {
   let database: DisposablePostgres;
   let connection: DatabaseConnection;
   let before: string;
+  let upTo: string;
 
   beforeAll(async () => {
     database = await startPostgres();
     connection = openDatabase(database.url);
     before = mkdtempSync(path.join(tmpdir(), 'rc-migrations-'));
-    for (const file of (await migrationFiles(MIGRATIONS)).filter((name) => name < MIGRATION)) {
-      copyFileSync(path.join(MIGRATIONS, file), path.join(before, file));
+    upTo = mkdtempSync(path.join(tmpdir(), 'rc-migrations-'));
+    for (const file of (await migrationFiles(MIGRATIONS)).filter((name) => name <= MIGRATION)) {
+      copyFileSync(path.join(MIGRATIONS, file), path.join(upTo, file));
+      if (file < MIGRATION) {
+        copyFileSync(path.join(MIGRATIONS, file), path.join(before, file));
+      }
     }
     await migrate(connection.pool, before);
   });
@@ -74,7 +86,9 @@ describe('migration 0036 — the kinds of the logs and diagnostics', () => {
   });
 
   it('takes both after it, and still refuses a kind nobody declared — S-03', async () => {
-    await migrate(connection.pool, MIGRATIONS);
+    // Up to this migration and no further: a later one widens the CHECK again, and is checked by
+    // its own spec — which also proves the CHECK and the domain's list never drift apart.
+    await migrate(connection.pool, upTo);
 
     await insertEvent(connection, '01JDIAGLEVEL00000000000001', 'diagnostics.logLevelChanged');
     await insertEvent(connection, '01JDIAGEXPORT0000000000001', 'diagnostics.logsExported');
@@ -84,15 +98,16 @@ describe('migration 0036 — the kinds of the logs and diagnostics', () => {
     ).rejects.toMatchObject({ constraint: 'audit_events_kind_known' });
   });
 
-  it('takes every kind the domain knows — the CHECK and the list never drift apart', async () => {
-    for (const [index, kind] of AUDIT_EVENT_KINDS.entries()) {
+  it('takes every kind the domain knew when it was written', async () => {
+    const known = AUDIT_EVENT_KINDS.filter((kind) => !LATER_KINDS.has(kind));
+    for (const [index, kind] of known.entries()) {
       await insertEvent(connection, `01JDIAGEVERY${String(index).padStart(14, '0')}`, kind);
     }
 
     const rows = await connection.pool.query(
       `SELECT count(DISTINCT "kind")::int AS "kinds" FROM "audit_events" WHERE "id" LIKE '01JDIAGEVERY%'`,
     );
-    expect(rows.rows[0]?.kinds).toBe(AUDIT_EVENT_KINDS.length);
+    expect(rows.rows[0]?.kinds).toBe(known.length);
   });
 
   it('is idempotent: running it again changes nothing', async () => {

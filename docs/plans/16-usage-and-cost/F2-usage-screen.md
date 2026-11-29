@@ -31,6 +31,19 @@ entrega unit (componentes e formatadores), integração (tela com MSW) e aliment
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
+### B-05 — Rotas web e o lugar na navegação 🔲
+
+`/usage` (abas Visão geral · Pastas · Sessões · Conversas · Modelos · Orçamentos),
+`/usage/sessions/$sessionId`, `/usage/conversations/$engine/$conversationId`, com filtros, ordenação e aba
+na search ([web/04 · A URL é estado](../../architecture/web/04-state-and-data.md#a-url-é-estado)).
+Entrada "Uso e custo" na navegação global do plano 06, fora das abas de pasta; comandos na palette e
+atalho registrados no registro de comandos do 06; namespace de i18n `usage.*` no núcleo (o nome do
+agente como `{agent}`, do `displayName` do `GET /engines`) e `engines.claude.usage.*` para o que só
+o Claude tem (limites da conta, assinatura). Parâmetro inválido ou
+desconhecido cai no padrão (S-06) — a validação que avisa é a da B-18.
+
+Entregue com a F2, e não com a F0, por [D-23](decisions.md#f0--contrato): uma rota sem a tela publicaria uma página vazia.
+
 ### B-14 — Feature `usage`: service, hooks e o vínculo com o stream 🔲
 
 `web/src/features/usage/` com `services/usage.service.ts` sobre o `api.ts`, `usageKeys` hierárquicas
@@ -154,7 +167,7 @@ A task de usabilidade exigida pelos princípios do produto, com cenários própr
 
 ## Cenários cobertos
 
-S-66…S-87.
+S-06 e S-66…S-87.
 
 ---
 

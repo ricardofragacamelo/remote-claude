@@ -25,6 +25,7 @@ Voltar para o [índice do backend](README.md).
 | `health` | `GET /health`, sem autenticação: a prova de vida que o script de partida e quem publica o serviço consultam — `{ status, database }`, `503` com `Retry-After` quando o banco não responde | O relatório detalhado da instalação (é `diagnostics`, autenticado e filtrado por papel) · autorizar nada |
 | `diagnostics` | O backend lendo o próprio log: guardar em memória as linhas do `pino` e consultá-las com redação na leitura, rastreio por `traceId`, o seguir ao vivo (`diag.logs.*`), exportação e o nível em execução — só para o **operador**; e a saúde da instalação, item por item, pelo registro de checks ([plano 18](../../plans/18-logs-and-diagnostics/README.md)) | O log do web e do app, que fica em cada cliente ([03-logging](../shared/03-logging.md#por-quê-o-mesmo-schema-nas-três-pontas)) · a prova de vida pública (é `health`) · o ping (é `diag`) · decidir quem é operador (é `auth`) |
 | `agent-settings` | Os padrões da sessão por motor (modelo, modo, esforço, thinking, reserva) e a capacidade `mcp` (servidores com segredo cifrado, aprovação do `.mcp.json`) — o que toda sessão usa, qualquer que seja o motor ([plano 13](../../plans/13-claude-settings/README.md), [plano 28 · F6](../../plans/28-agent-neutral-core/F6-engine-extensions.md)) | Sessão viva (é `session`, que pergunta por porta) · regra de permissão (é `permission`, que revoga por porta) · o que é de **um** motor só — conta, instalação, teste de modelo, plugins, skills, output style, `.claude/` do projeto (é a extensão `engines/<motor>/`, hoje só `engines/claude/`; ver [12-engines](../shared/12-engines.md)) |
+| `usage` | Uso e custo por turno — tokens nas categorias canônicas, custo quando o motor o informa —, os agregados por dia, pasta, sessão, conversa e modelo no fuso do usuário, o export CSV, os orçamentos e seus alertas ([plano 16](../../plans/16-usage-and-cost/README.md)) | Decidir se uma tool roda (é `permission`) · o custo de sessão externa (VS Code, terminal — nunca passa por aqui, [16 · D-08](../../plans/16-usage-and-cost/decisions.md#d-08--o-que-se-mostra-das-sessões-externas)) · a semântica do acumulado de cada motor (é o adapter do motor, que entrega o delta canônico) · os limites da conta do Claude (é a extensão `engines/claude/`) |
 | `audit` | Trilha imutável de **toda** invocação de tool, via hook `PreToolUse`, e dos fatos de conta do mesmo peso (registro, aprovação e revogação de device) | Autorizar |
 | `terminal` | O shell de verdade na pasta aberta — PTY, ambiente sem segredo do backend, perfis, reconexão com scrollback, nenhum shell sem dono. Fora do `canUseTool`, da allowlist e da trilha por comando, por decisão ([ADR-017](../shared/00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas), [plano 12](../../plans/12-integrated-terminal/README.md)) | Decidir **onde** um shell nasce (pergunta ao `workspace`) · tool do Claude (é `session`, sob `canUseTool`) · registrar o que foi digitado (a trilha deste módulo é só abrir/reanexar/fechar) |
 
@@ -122,6 +123,21 @@ fechando ciclo: **`terminal → auth`** (o principal — `azp`, `installId`, `au
 e `files` já usam, para o shell nascer na pasta aberta e só nela); **`terminal → audit` (escrita)** —
 abrir, reanexar, fechar, nunca as teclas (D-03). Ele não fala com `session`: a aba Saída do painel lê
 `tool.progress` pelo `kind: 'shell'` do contrato canônico, do lado do cliente, não por import.
+
+`usage` ([plano 16](../../plans/16-usage-and-cost/README.md)) fica **a jusante** do `session`:
+**`session → usage`** por duas portas que o `session` declara em `application/session/ports/` —
+`UsageRecorder` (a sessão entrega o turno terminado, com o uso canônico que o adapter do motor
+calculou, e pede a linha de base opaca de uma conversa retomada in-place) e `TurnAdmission` (a sessão
+pergunta se um prompt pode entrar, antes de entregá-lo ao motor ou de subir o subprocesso) —,
+implementadas por um adapter de saída fora de `usage` (`adapter/outbound/usage/`). `usage` nunca
+importa `session`, nem pelo barril: a regra `usage-never-reaches-session` do `dependency-cruiser` o
+recusa (S-01). De `usage` saem **`usage → workspace`** (validar a pasta de um orçamento, pelo
+`ResolveWorkspaceUseCase`), **`usage → notification`** (o push do alerta de orçamento, porta
+`BudgetAlertNotifier`), **`usage → audit`** (escrita: `usage.budgetCreated`/`Updated`/`Deleted`, antes
+de valer) e **`usage → transcript`** (só leitura, porta `ConversationTitles`: o título de uma conversa
+para exibir). Uso **não** é fronteira de segurança como a trilha: falha ao gravar um turno é `error`
+no log e a sessão segue — exceto na admissão, que falha **fechada** quando há orçamento bloqueante
+([16 · D-12](../../plans/16-usage-and-cost/decisions.md#d-12--o-que-acontece-quando-o-orçamento-estoura)).
 
 Regras:
 
@@ -1503,6 +1519,7 @@ segredo na resposta), sob `/engines/claude/…`.
 | Rota | Resposta | Recusas |
 |---|---|---|
 | `GET /engines/claude/account?refresh=` | `{ state: ready·loginRequired, provider, plan, organization, email, tokenSource, apiKeySource }` — das fontes de credencial, só o **nome**; `refresh=true` ignora o cache curto da conta | `401`, `429` `SESSION_LIMIT_REACHED`, `502`, `504` |
+| `GET /engines/claude/usage/rate-limits` | `{ applicable, windows: [{ kind, status, utilizationPercent, resetsAt, observedAt, displayName? }] }` — as janelas de limite da conta desta máquina, para todo usuário autenticado, sem pasta ([16 · D-09](../../plans/16-usage-and-cost/decisions.md#d-09--limites-de-uso-da-conta-fonte-transporte-e-quem-vê)). Duas fontes gravam a última leitura de cada janela em `claude_rate_limits`, que sobrevive a reinício: o `rate_limit_event` de uma sessão viva e o probe de uso (cache de 30 s, um em voo). `applicable: false` quando a conta não tem limite de plano (chave de API, Bedrock, Vertex) | `401` |
 | `GET /engines/claude/installation` | `{ agentSdk, bundledCli, pathCli: { version, differs }, configDir: { path, fromEnvironment }, login, lastModelCheck }` — cada versão `{ version, reason }`, `null` com o motivo, **nunca** `5xx` porque o CLI não respondeu | `401` |
 | `POST /engines/claude/diagnostics/probe` | `200` `{ result: ok·notLoggedIn·rateLimited·failed, model, latencyMs, costUsd, reason, at }` (`DiagnosticsProbeOutcome`, a mesma forma do teste de modelo logo abaixo, nomeada de novo e não declarada duas vezes) — a sonda ativa do [plano 18](../../plans/18-logs-and-diagnostics/F3-health-screen.md#b-26--os-checks-dos-motores-e-os-do-claude-com-a-sonda-ativa-); o resultado é dado da resposta, nunca erro | `401`, `403` `FORBIDDEN` (não é operador), `409` `CONFLICT` (outra em curso), `429` `RATE_LIMITED` (`scope: 'claudeProbe'`), `503` (trilha) |
 | `POST /engines/claude/diagnostics/model-check` `{ model? }` | `200` `{ result: ok·notLoggedIn·rateLimited·failed, model, latencyMs, costUsd, reason? }` — o diagnóstico rodou; um em voo por usuário, o segundo recebe o resultado do primeiro | `400`, `401`, `422` `MODEL_NOT_AVAILABLE`, `429`, `502` (o CLI morreu), `504` (não respondeu no prazo) |
@@ -1513,6 +1530,54 @@ segredo na resposta), sob `/engines/claude/…`.
 As `/claude/{account,installation,diagnostics/model-check}` responderam, como `v-1`, até a F7 do
 plano 28 fechar a janela ([28 · B-47](../../plans/28-agent-neutral-core/F7-e2e.md)): a rota dupla saiu
 de `ClaudeController`, que hoje responde só em `/engines/claude/…`.
+
+### `usage`
+
+Uso e custo por turno, os agregados, o export e os orçamentos ([plano 16](../../plans/16-usage-and-cost/README.md)).
+Neutro: nenhum nome de motor, nenhum campo de SDK. O que cada turno usou chega pronto do adapter do
+motor — no Claude, a diferença entre os acumulados de `modelUsage` de dois `result` consecutivos
+([04a · Uso e custo](04a-claude.md#uso-e-custo--o-que-o-result-diz)) — nas categorias do `usage`
+canônico, com o custo em nano-dólares só quando o motor anuncia `cost: 'usd'`, a base do custo
+(`exact`·`reset`·`zeroed`·`baselineUnknown`) e uma linha de base **opaca** (`engine_baseline`) que o
+núcleo guarda e devolve sem ler.
+
+- **Captura**: o adapter do motor entrega o turno pela callback `onTurnUsage` do início da sessão (fora
+  do contrato WS); o `session` repassa ao `UsageRecorder` com dono, pasta e conversa. Falha ao gravar
+  é `error` no log com o `turnId`, e o `turn.completed` sai assim mesmo (S-25).
+- **Gravação**: o turno e as linhas por modelo numa transação, `ON CONFLICT (turn_id) DO NOTHING` — a
+  reentrega não duplica nem reavalia orçamento (S-27). Sem contador: a soma é feita na leitura
+  ([D-06](../../plans/16-usage-and-cost/decisions.md#d-06--agregar-na-leitura-ou-manter-um-acumulado)).
+- **Leitura**: sempre pelo `user_id` do token; nenhum parâmetro escolhe o dono (S-40). Dia, semana e
+  mês no fuso pedido ou na preferência do usuário; o turno pertence ao dia do seu `completed_at`.
+- **Orçamentos**: por usuário ou por pasta (a pasta e as subpastas, por segmento), diários ou mensais,
+  em US$ (só turnos de motor com `cost: 'usd'`) ou em tokens; limiares que alertam uma vez por período
+  (`UNIQUE (budget_id, period_start, threshold)`); `block` recusa novos turnos a partir de 100 %
+  (`USAGE_BUDGET_EXCEEDED`, `429` com `Retry-After` até a virada). O turno que cruzou termina e o
+  prompt já aceito roda: é **limite suave** — o teto rígido continua o `maxBudgetUsd` por sessão.
+- **Retenção**: `UsagePurgeJob` remove turnos além de `RC_USAGE_RETENTION_DAYS` (padrão 90,
+  [D-07](../../plans/16-usage-and-cost/decisions.md#d-07--retenção)), em lotes; nunca toca orçamento,
+  alerta do período corrente nem configuração.
+
+#### As rotas HTTP de `usage`
+
+Bearer em tudo; o usuário sai do token, nunca do parâmetro. Tipos gerados em
+`packages/contracts/schema/http/usage-*.schema.json`.
+
+| Rota | Devolve | Recusas |
+|---|---|---|
+| `GET /usage/summary?from&to&tz&model&folder` | totais do período e os cartões hoje / 7 dias / mês, cada um com o período anterior equivalente | `400`, `401`, `422` `USAGE_RANGE_TOO_LONG` |
+| `GET /usage/timeseries?from&to&tz&granularity&model&folder` | baldes `day`·`week`·`month` empilhados por modelo (os maiores e "outros"), o dia sem uso com zero | `400`, `401`, `422` |
+| `GET /usage/breakdown?dimension&from&to&tz&model&folder&q&sort&order&cursor&limit` | linhas por `folder`·`session`·`conversation`·`model`, cursor opaco | `400`, `401`, `422` |
+| `GET /usage/sessions/:sessionId` · `GET /usage/conversations/:engine/:conversationId` | o detalhe com os turnos paginados; a conversa é sempre `{ engine, id }` | `401`, `403` `FORBIDDEN`, `404` `NOT_FOUND` |
+| `GET /usage/facets?from&to` | os modelos e as pastas dos turnos do usuário no período | `400`, `401` |
+| `GET /usage/export.csv?level&…filtros` | CSV RFC 4180, UTF-8 com BOM, por turno ou por dia, em stream ([D-10](../../plans/16-usage-and-cost/decisions.md#d-10--formato-teto-e-trilha-do-export)) | `400`, `401`, `422` `USAGE_EXPORT_TOO_LARGE` |
+| `GET` · `PUT /usage/settings` | o fuso (IANA, conferido contra o Postgres) e a taxa manual opcional | `400` `INVALID_INPUT`, `401` |
+| `GET` · `POST /usage/budgets`, `PATCH` · `DELETE /usage/budgets/:budgetId`, `GET /usage/budgets/status` | os orçamentos e o estado de cada um no período corrente | `400`, `401`, `403` `FORBIDDEN`/`WORKSPACE_NOT_ALLOWED`, `404` `USAGE_BUDGET_NOT_FOUND`/`WORKSPACE_NOT_FOUND`, `409` `USAGE_BUDGET_CONFLICT`, `503` (trilha) |
+| `GET /usage/alerts?since` · `POST /usage/alerts/:alertId/seen` | os alertas de orçamento para o centro de notificações; visto é do dono, em todo aparelho | `401`, `404` `NOT_FOUND` |
+
+`session.prompt` e `session.start` ganham `USAGE_BUDGET_EXCEEDED` (`429`) e, com o banco de uso fora
+e orçamento bloqueante, `SERVICE_UNAVAILABLE` (`503`) entre as recusas
+([05-websocket-protocol](../shared/05-websocket-protocol.md)).
 
 ### `terminal`
 

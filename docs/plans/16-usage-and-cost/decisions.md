@@ -19,12 +19,21 @@ Decisão em aberto **não** impede planejar; impede **começar a fase** que depe
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-01 | De onde sai o custo de um turno, e com que precisão ele é mostrado | se a soma dos `costUSD` de `modelUsage` bate com `total_cost_usd` em sessões reais com subagente e compactação (medir). Restrição do [28](../28-agent-neutral-core/README.md): o cálculo mora no adapter do Claude, que entrega o delta canônico, e a linha de base por conversa é chaveada por `conversation { engine, id }` | B-02, B-06 | — | 🔲 |
-| D-02 | Linha de base da `query()` retomada ou bifurcada, e como tratar `/clear` e resultado zerado | se o primeiro `result` de uma retomada in-place carrega exatamente o último acumulado que gravamos; o que o fork de conversa externa carrega (medir). Restrição do [28](../28-agent-neutral-core/README.md): a linha de base por conversa é chaveada por `conversation { engine, id }` (não pelo `claudeSessionId`), e o núcleo a guarda opaca (`engine_baseline`) | B-07 | — | 🔲 |
-| D-03 | Como o dinheiro é representado no domínio, no banco e no fio | resolução mínima que não perde turno de Haiku; custo de `numeric` nas agregações | B-04, B-06 | — | 🔲 |
-| D-04 | Moeda: só USD, ou conversão | se há demanda real de ver em real; de onde viria a taxa | B-13, B-15 | — | 🔲 |
-| D-05 | Fuso das agregações e dos períodos de orçamento, e a que dia pertence um turno | onde a preferência mora quando nenhum cliente está aberto (o orçamento vira à meia-noite sem navegador) | B-04, B-06, B-09, B-13 | — | 🔲 |
+| D-01 | De onde sai o custo de um turno, e com que precisão ele é mostrado | se a soma dos `costUSD` de `modelUsage` bate com `total_cost_usd` em sessões reais com subagente e compactação (medir). Restrição do [28](../28-agent-neutral-core/README.md): o cálculo mora no adapter do Claude, que entrega o delta canônico, e a linha de base por conversa é chaveada por `conversation { engine, id }` | B-02, B-06 | 2026-11-29 · (a): custo e tokens do turno = diferença de `modelUsage` modelo a modelo, calculada no adapter do Claude; `total_cost_usd` diferenciado só confere (divergência > 1 µUSD é `warn`); nunca tabela de preços nossa; `costBasis` por turno e modelo; assinatura mostra "equivalente a preço de lista"; exibição com 2 casas a partir de US$ 1, 4 abaixo, "< US$ 0,01". A soma de `costUSD` × `total_cost_usd` com subagente e compactação segue medida na B-02, como conferência | ✅ |
+| D-02 | Linha de base da `query()` retomada ou bifurcada, e como tratar `/clear` e resultado zerado | se o primeiro `result` de uma retomada in-place carrega exatamente o último acumulado que gravamos; o que o fork de conversa externa carrega (medir). Restrição do [28](../28-agent-neutral-core/README.md): a linha de base por conversa é chaveada por `conversation { engine, id }` (não pelo `claudeSessionId`), e o núcleo a guarda opaca (`engine_baseline`) | B-07 | 2026-11-29 · (a): `engine_baseline` opaco persistido por `conversation { engine, id }`, no lugar da base em memória do `SdkMessageMapper`; `reset` (acumulado menor → delta = acumulado atual), `zeroed` (`is_error` zerado → delta zero, base mantida) e `baselineUnknown` (fork de conversa externa, ou acumulado acima do esperado em mais que o `usage` do turno). Fixtures reais de retomada, fork e `/clear` medidas na B-02 | ✅ |
+| D-03 | Como o dinheiro é representado no domínio, no banco e no fio | resolução mínima que não perde turno de Haiku; custo de `numeric` nas agregações | B-04, B-06 | 2026-11-29 · (a): nano-dólares em `bigint` no domínio, `numeric(20,9)` no banco, string decimal com 6 casas no fio (turnos e agregados); o float do SDK é convertido uma vez, na borda | ✅ |
+| D-04 | Moeda: só USD, ou conversão | se há demanda real de ver em real; de onde viria a taxa | B-13, B-15 | 2026-11-29 · (b): USD sempre o número principal e o único de orçamento e export; taxa manual opcional, com a data em que foi informada, rotulada "aproximado", nas configurações de uso (B-13); sem cotação online | ✅ |
+| D-05 | Fuso das agregações e dos períodos de orçamento, e a que dia pertence um turno | onde a preferência mora quando nenhum cliente está aberto (o orçamento vira à meia-noite sem navegador) | B-04, B-06, B-09, B-13 | 2026-11-29 · (b): fuso como preferência no servidor, iniciada com o do navegador na primeira visita e editável; consultas aceitam `tz` explícito; períodos de orçamento usam só a preferência; o turno pertence ao dia do `completed_at`; troca de fuso vale para orçamentos a partir do próximo período, sem reemitir alerta (S-64) | ✅ |
 | D-16 | Ajuste às diretivas do plano 28: o que é núcleo e o que é da extensão do Claude neste plano | — (as normas estão no [plano 28](../28-agent-neutral-core/README.md) e na [discovery 10](../../discovery/10-nucleo-canonico-e-agentes-isolados.md#9-planos-afetados)) | B-02…B-07, B-11, B-15, B-19, B-21…B-23, B-26 | 2026-10-10 · ajuste às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico), pedido do usuário: rotas por `conversation { engine, id }` (B-03, B-05); `engine` + `conversation_id` no lugar de `claude_session_id`, tokens nas categorias canônicas, `outcome` canônico do 27 em vez do subtipo do SDK, `cost_usd`/`price_basis` só com `cost: 'usd'`, `engine_baseline` opaco (B-04); `modelUsage`/`total_cost_usd` e o `turnDelta` ficam no adapter e no anel do Claude, que emitem o delta canônico (B-02, B-06, B-07); os limites da conta (`rate_limit_event`, `RateLimitStore`, `claude_rate_limits`, `/engines/claude/usage/rate-limits`, o painel e o aviso de assinatura) são da extensão `engines/claude/` (B-11, B-15, B-21, B-22); textos neutros com `{agent}` e `engines.claude.usage.*` (B-05, B-15, B-21, B-22); orçamento em US$ só para motor com `cost: 'usd'`, senão em tokens (B-23, B-26). 2026-10-10 (revisão dos gaps do 28): o usuário pôs `reasoningTokens?` e `webSearches?` no `usage` canônico ([28 · D-17](../28-agent-neutral-core/decisions.md#f4--modos-esforço-uso-e-blocos)), e o corte condicional de pensamento e buscas web **não vale** — viram as colunas anuláveis `reasoning_tokens` e `web_searches` (B-04) e categorias do `TokenCounts` (B-06), vindas do `usage` canônico; e decidiu que toda rota REST tem tipo gerado ([28 · D-09](../28-agent-neutral-core/decisions.md#f1--porta-de-motor-e-conversa)) — as `/usage/*` e a `/engines/claude/usage/rate-limits` da extensão nascem em `packages/contracts/schema/http/` (B-03). Nenhum kind de auditoria deste plano tem nome de motor: são os `usage.budget*` | ✅ |
+| D-17 | A semântica do custo (B-02, S-07) é medida nas **fixtures reais já gravadas** com o SDK `0.3.277` (`effort-turn`, `compact-turn`, `task-subagent-turn`), sem rodada nova de `pnpm fixtures:record`. Retomada in-place, fork de fora e `/clear` não são gravados | se vale gravar fixtures novas para retomada, fork e `/clear` | B-02 | **2026-11-29** · decidido na execução da F0: as gravações existentes já fecham os gaps de D-01 (acumulado por `query()`, soma dos `costUSD` = `total_cost_usd`, subagente só em `modelUsage`) e são da versão em uso; gravar de novo gastaria cota da conta da máquina para repetir os números. As regras de D-02 para retomada, fork e `/clear` são defensivas — valem qualquer que seja o primeiro `result` de uma retomada —, então a medição diria qual caso ocorre, não mudaria a regra. Registrado na [descoberta §14](../../discovery/01-descoberta-claude-agent-sdk.md#14--uso-e-custo-lido-das-gravações-2026-11-29) | ✅ |
+| D-18 | O uso por modelo, a base e o `engine_baseline` saem do adapter por uma callback do início da sessão (`AgentSessionStart.onTurnUsage`), e a linha de base de uma retomada in-place entra por `AgentSessionStart.usageBaseline` — nada disso é evento WS | como o uso por modelo sai do adapter sem tocar no contrato | B-07 | **2026-11-29** · decidido na execução da F0: o contrato do cliente não muda (B-03: "sem schema novo, `v` não muda"), e o `SessionEvent` é exatamente o que vai ao cliente; um evento interno misturado ali vazaria no broadcast ou exigiria um filtro que alguém esquece | ✅ |
+| D-19 | Turno de base desconhecida grava os tokens do `usage` do turno **atribuídos ao modelo de maior custo acumulado**, e custo nulo. No primeiro turno de uma retomada in-place, crescimento total de tokens maior que o `usage` do turno marca `baselineUnknown` | a que modelo atribuir o turno de base desconhecida, e como detectar gasto feito fora | B-06, B-07 | **2026-11-29** · decidido na execução da F0: o `usage` não diz de qual modelo é; o de maior custo é o da sessão, não o do subagente. A checagem de deriva pode marcar como desconhecido um primeiro turno pós-retomada que chamou subagente do mesmo modelo — erro conservador (diz "não sei" em vez de cobrar errado), restrito a um turno | ✅ |
+| D-20 | As portas `UsageRecorder` e `TurnAdmission` moram em `application/session/ports/` e são implementadas por `adapter/outbound/usage/`, fora das pastas de `usage`; a regra `usage-never-reaches-session` recusa `usage` importando `session` | onde moram as portas e quem as implementa | B-01 | **2026-11-29** · decidido na execução da F0: é o desenho de B-01 (porta declarada no consumidor, adapter que chama o dono), e a regra torna a direção da seta verificável por máquina (S-01) | ✅ |
+| D-21 | A admissão (`TurnAdmission`) espera as gravações de uso em voo do mesmo usuário antes de decidir | a corrida entre a gravação do turno e o próximo prompt | B-26 | **2026-11-29** · decidido na execução da F0: o `turn.completed` sai antes de a gravação do turno terminar (uso não segura o stream, S-25); sem esperar, um prompt mandado logo depois do turno que cruzou o orçamento passaria (S-101) | ✅ |
+| D-22 | "Visto" é a coluna `seen_at` de `usage_budget_alerts`, não a tabela `usage_alert_views` que a B-04 listava | se "visto" precisa de tabela própria | B-04, B-25 | **2026-11-29** · decidido na execução da F0: o alerta é só do dono do orçamento, então "visto por usuário" é "visto"; uma tabela à parte guardaria a mesma informação com um `JOIN` a mais. S-109 continua valendo: visto num aparelho é visto em todos | ✅ |
+| D-23 | A B-05 (rotas web e navegação) é entregue com a F2, não com a F0 | se a rota web nasce antes da tela | B-05 | **2026-11-29** · decidido na execução da F0: uma rota sem a tela publicaria uma página vazia, e a F2 reescreveria tudo; a F0 fecha só o contrato do backend. O critério da F0 (`pnpm verify`, `pnpm docs:check`) não muda | ✅ |
+| D-24 | As razões do contrato HTTP são porcentagens inteiras (`cacheHitPercent`, `percent`), não frações | como o contrato carrega uma razão, sem `number` no gerador | B-03 | **2026-11-29** · decidido na execução da F0: o gerador de contratos aceita só `integer` entre os números (o subconjunto de `contracts-model.mjs`); uma porcentagem inteira basta para a tela e não força uma exceção no gerador | ✅ |
+| D-25 | O schema HTTP de cada rota `/usage/*` entra no mesmo commit do controller que a responde, não na F0 | quando o schema pode existir sem a rota | B-03 | **2026-11-29** · decidido na execução da F0: o teste unitário da raiz (`contracts-routes.spec.mjs`, portão 6) recusa schema que nomeia rota que nenhum controller registra. As formas estão escritas na tabela da B-03 em `backend/03` e nas definições `usage-*` de `packages/contracts/schema/definitions/` desde a F0; os arquivos `http/usage-*.schema.json` chegam com os controllers da F1 (consultas, configurações) e da F3 (orçamentos, alertas) | ✅ |
 
 ### D-01 — de onde sai o custo, e quão preciso ele é
 
@@ -79,7 +88,8 @@ exatamente a opção (a) para o **segundo turno em diante de um processo vivo**;
 turno de uma retomada (continua cobrando o acumulado inteiro, como sempre foi — sem base conhecida
 entre reinícios do backend), a distinção `reset`/`zeroed` desta decisão (aqui as duas colapsam: um
 acumulado menor que o anterior cobra o valor absoluto, sem marcar qual dos dois motivos foi), e
-`baselineUnknown`/fork de conversa externa (D-02 continua 🔲 por isso). Sem matriz de cenários
+`baselineUnknown`/fork de conversa externa (por isso D-02 ficou 🔲 até 2026-11-29, quando a opção (a)
+foi decidida inteira — a base em memória é substituída pelo `engine_baseline` persistido). Sem matriz de cenários
 própria — os testes que existem (`sdk-message.mapper.spec.ts`) cobrem o delta normal e o caso do
 acumulado caindo, não as fixtures reais de retomada/fork que a B-02 pede. **`pnpm verify`/`verify:full`
 não foram rodados** para esta mudança — só `tsc`, `eslint` e os testes unitários do arquivo tocado.
@@ -153,11 +163,11 @@ D-02 continuam abertas — o ajuste só muda a chave da linha de base e onde o c
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-06 | Agregar na leitura sobre as linhas por turno, ou manter um acumulado diário | tempo das agregações sobre volume realista, com o plano de execução (medir) | B-09 | — | 🔲 |
-| D-07 | Por quanto tempo o uso por turno é guardado | se alguém compara com o mesmo mês do ano anterior | B-12 | — | 🔲 |
-| D-08 | O que se mostra das sessões externas (VS Code, CLI) | — (os fatos estão no código e no SDK) | B-09, B-22 | — | 🔲 |
-| D-09 | Limites de uso da conta: de onde vêm, como chegam ao web, e quem vê | se o `rate_limit_event` chega em toda conta de assinatura, e com que frequência (medir) | B-11, B-21 | — | 🔲 |
-| D-10 | Formato, teto e trilha do export | tamanho típico de um ano de turnos de um usuário pesado | B-10, B-20 | — | 🔲 |
+| D-06 | Agregar na leitura sobre as linhas por turno, ou manter um acumulado diário | tempo das agregações sobre volume realista, com o plano de execução (medir) | B-09 | 2026-11-29 · (a): agregar na leitura, com os índices `(user_id, completed_at)` e `(user_id, workspace_path, completed_at)`; plano de execução verificado sobre 1 M turnos sintéticos, p95 ≤ 200 ms (S-44); o acumulado diário só entra se a medição reprovar, com cenário de igualdade | ✅ |
+| D-07 | Por quanto tempo o uso por turno é guardado | se alguém compara com o mesmo mês do ano anterior | B-12 | 2026-11-29 · (b), **contra a recomendação (a)**: 90 dias, como a trilha; `RC_USAGE_RETENTION_DAYS` continua configurável, com default `90`, purgado pelo `UsagePurgeJob` (B-12). Comparar com o mesmo mês do ano anterior deixa de ser coberto pelo padrão | ✅ |
+| D-08 | O que se mostra das sessões externas (VS Code, CLI) | — (os fatos estão no código e no SDK) | B-09, B-22 | 2026-11-29 · (a): sessões externas (VS Code, terminal) não entram; a ajuda e o rodapé do resumo dizem isso; o fork que continua aqui uma conversa externa conta a partir do segundo turno (D-02) | ✅ |
+| D-09 | Limites de uso da conta: de onde vêm, como chegam ao web, e quem vê | se o `rate_limit_event` chega em toda conta de assinatura, e com que frequência (medir) | B-11, B-21 | 2026-11-29 · revista, **contra a recomendação original de fonte**: fonte = `rate_limit_event` **e** a API experimental (probe efêmero, cache de 30 s, deduplicação), admitida formalmente como já implementada em 2026-10-26 — o `rate_limit_event` segue a única fonte do `status` categórico. Persistência: o último estado por janela vai para a tabela `claude_rate_limits` (B-11), no lugar do `InMemoryRateLimitStore`, e sobrevive a reinício ("visto às HH:MM"). Transporte (`GET /engines/claude/usage/rate-limits`) e visibilidade (todo usuário autenticado) mantidos; sem evento WS novo | ✅ |
+| D-10 | Formato, teto e trilha do export | tamanho típico de um ano de turnos de um usuário pesado | B-10, B-20 | 2026-11-29 · (a): CSV RFC 4180, UTF-8 com BOM, vírgula, ponto decimal, ISO 8601 com deslocamento, neutralização de fórmula; níveis por turno e por dia; teto de 100 000 linhas com `USAGE_EXPORT_TOO_LARGE` sugerindo o nível por dia; fora da trilha; sem JSON | ✅ |
 
 ### D-06 — agregar na leitura, ou manter um acumulado
 
@@ -179,6 +189,11 @@ sempre.
 
 **Recomendação:** (a), configurável (`RC_USAGE_RETENTION_DAYS`, default 400), purgada por job
 explícito como o `SnapshotPurgeJob`. Orçamentos e alertas do período corrente nunca são alcançados.
+
+**Decisão (2026-11-29):** (b), contra a recomendação — 90 dias, como a trilha. O resto da
+recomendação vale: `RC_USAGE_RETENTION_DAYS` configurável, agora com default `90`, purgado por job
+explícito, sem alcançar orçamentos e alertas do período corrente. Quem quiser comparar com o mesmo
+mês do ano anterior sobe a variável.
 
 ### D-08 — o que se mostra das sessões externas
 
@@ -240,9 +255,15 @@ Sem matriz de cenários própria — os únicos testes são os que o código gan
 `rate-limit-window.spec.ts` e `read-rate-limits.use-case.spec.ts` no backend, mais os do mapeador e
 da tela no web e no mobile (commit `96aff81`). `pnpm verify`/`verify:full` não foram rodados — só
 `tsc`, `eslint` e os testes unitários tocados no backend e no web, `dart analyze`/`format`/o
-`import_lint` e os testes do Flutter no mobile, e `pnpm i18n:check` nas três pontas. D-09 continua
+`import_lint` e os testes do Flutter no mobile, e `pnpm i18n:check` nas três pontas. D-09 ficou
 🔲 por isso: a fonte (b), que a decisão rejeitava, entrou pela porta dos fundos sem que a decisão
-tenha sido revista para admiti-la — revisão pendente para quando este plano começar de verdade.
+tenha sido revista para admiti-la.
+
+**Revisão (2026-11-29):** fonte (a) **e** (b) — a API experimental é admitida formalmente, como já
+implementada; o `rate_limit_event` continua a única fonte do `status` categórico. A persistência da
+recomendação original volta a valer: o estado por janela vai para a tabela `claude_rate_limits` da
+B-11, no lugar do `InMemoryRateLimitStore`, e sobrevive a reinício. Transporte (a) e visibilidade (a)
+mantidos. O `applicable: false` da B-11 continua devido.
 
 ### D-10 — formato, teto e trilha do export
 
@@ -259,7 +280,7 @@ não entra agora — a API já é JSON.
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-11 | Com o que o gráfico é desenhado | peso no bundle da rota (carregada sob demanda), qualidade da camada de acessibilidade, testabilidade em jsdom | B-16 | — | 🔲 |
+| D-11 | Com o que o gráfico é desenhado | peso no bundle da rota (carregada sob demanda), qualidade da camada de acessibilidade, testabilidade em jsdom | B-16 | 2026-11-29 · (a): componente `chart` do shadcn/ui (Recharts com `--chart-n`); rota `/usage` carregada sob demanda e bundle medido antes e depois; SVG próprio é o plano B se alguma exigência de acessibilidade da B-16 não fechar | ✅ |
 
 ### D-11 — com o que o gráfico é desenhado
 
@@ -277,10 +298,10 @@ afrouxamento da exigência.
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-12 | O que acontece quando o orçamento estoura | — | B-26 | — | 🔲 |
-| D-13 | Mudança de orçamento vai para a trilha | — | B-24 | — | 🔲 |
-| D-14 | Push do alerta de orçamento | se a notificação sem `requestId` aparece no aparelho sem mudar o app | B-25 | — | 🔲 |
-| D-15 | Orçamento de pasta: alcance e convivência com o do usuário | — | B-23 | — | 🔲 |
+| D-12 | O que acontece quando o orçamento estoura | — | B-26 | 2026-11-29 · (b): modo por orçamento — avisar, ou recusar novos turnos (`session.prompt`, `session.start`) a partir de 100 %; o turno que cruzou termina e prompts já aceitos rodam (S-101, S-102); `USAGE_BUDGET_EXCEEDED` `429` com `Retry-After`; banco de uso indisponível fecha se há orçamento bloqueante (S-104); `RC_SESSION_MAX_BUDGET_USD` segue como rede rígida (`0` = sem teto) | ✅ |
+| D-13 | Mudança de orçamento vai para a trilha | — | B-24 | 2026-11-29 · (a): `usage.budgetCreated`, `usage.budgetUpdated`, `usage.budgetDeleted` em `audit_events` por migration nova, gravados antes de valer, com escopo, período, limite antes/depois e modo (S-98); recusa de prompt só em log `warn` | ✅ |
+| D-14 | Push do alerta de orçamento | se a notificação sem `requestId` aparece no aparelho sem mudar o app | B-25 | 2026-11-29 · (a): push opcional por orçamento, com o gap fechado por teste manual registrado no progresso antes da B-25; se o app precisar mudar para mostrar, o push sai para um plano do app e o alerta fica no web, registrado como escopo reduzido | ✅ |
+| D-15 | Orçamento de pasta: alcance e convivência com o do usuário | — | B-23 | 2026-11-29 · alcance (a) e convivência (a): a pasta e as subpastas, casando por segmento (`/a` cobre `/a/b`, não `/ab`), escolhida pelo seletor do plano 06 e na allowlist ao criar; orçamentos de usuário e de pasta valem juntos, o mais apertado decide e a recusa diz qual (S-107); pasta que sai da allowlist mantém o histórico e a tela avisa | ✅ |
 
 ### D-12 — o que acontece quando o orçamento estoura
 
@@ -369,13 +390,19 @@ histórico — o orçamento não some, e a tela mostra o aviso.
 
 ---
 
+## Decididas na execução
+
+D-17 a D-25 foram tomadas na execução da F0, sem intervenção — o usuário pediu o plano inteiro de uma
+vez (2026-11-29). Estão nas tabelas das fases acima, com o motivo em **Resultado**; o efeito no plano
+está no [progresso](progress.md#decisões-tomadas-durante-a-execução).
+
 ## Ao decidir
 
 1. Marque a linha com ✅ e preencha **Resultado**: a data, a escolha e o que ela muda.
 2. Atualize o documento normativo correspondente — ou abra uma
    [ADR](../../architecture/shared/00-decisions.md), quando a decisão muda uma escolha de
    arquitetura. Decisão registrada só aqui é decisão que o resto do repositório não conhece.
-3. Rode `pnpm plan progress 15`: o contador desta tabela sai daqui, no
+3. Rode `pnpm plan progress 16`: o contador desta tabela sai daqui, no
    [progresso do plano](progress.md) e no [progresso geral](../progress.md).
 4. Decisão que **bloqueia** fase sai da tabela de bloqueios do
    [progresso geral](../progress.md) no mesmo momento.

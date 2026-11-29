@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/usage-totals.json",
+  "title": "UsageTotals",
+  "description": "The sums of a set of turns (plan 16, B-09): how many, what they used, and what they cost. `costUsd` sums only the turns whose cost is known; `unknownCostTurns` counts the rest, apart, so an average never mixes a guess in (S-46).",
+  "type": "object",
+  "required": ["turns", "tokens", "costUsd", "unknownCostTurns"],
+  "properties": {
+    "turns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens": {
+      "$ref": "../definitions/usage-tokens.schema.json"
+    },
+    "costUsd": {
+      "type": "string",
+      "description": "US dollars as a decimal string with six places — `null` when no turn of the set reports a cost (an engine without `cost: usd`).",
+      "x-nullable": true
+    },
+    "unknownCostTurns": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

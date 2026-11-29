@@ -423,6 +423,8 @@
 
   "sessionErrorLimitReached": "Esta máquina já está rodando {limit} sessões, o máximo que ela permite. Encerre uma e tente de novo.",
 
+  "usageErrorBudgetExceeded": "Um orçamento de uso se esgotou: {spent} de {limit} gastos neste período. Novos prompts são recusados até a virada.",
+
   "sessionErrorAgentUnavailable": "O {agent} parou de responder nesta máquina.",
 
   "transcriptErrorNotFound": "Essa conversa não existe, ou não é sua para ler.",

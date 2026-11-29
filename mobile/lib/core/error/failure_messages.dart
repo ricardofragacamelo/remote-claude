@@ -122,6 +122,7 @@ String _groupedMessage(AppLocalizations l10n, Failure failure, AgentNames agents
     _workspaceMessage(l10n, failure) ??
     _followMessage(l10n, failure) ??
     _diagnosticsMessage(l10n, failure) ??
+    _usageMessage(l10n, failure) ??
     _filesMessage(l10n, failure) ??
     l10n.commonErrorUnexpected;
 
@@ -177,6 +178,16 @@ String? _diagnosticsMessage(AppLocalizations l10n, Failure failure) => switch (f
     failure.params['limit'] ?? '',
   ),
   'diagnostics.error.trailUnavailable' => l10n.diagnosticsErrorTrailUnavailable,
+  _ => null,
+};
+
+/// The words of a refusal by a usage budget, or `null` when [failure] is not one (plan 16, B-26) —
+/// the app has no usage screen: it only says why the prompt was refused.
+String? _usageMessage(AppLocalizations l10n, Failure failure) => switch (failure.messageKey) {
+  'usage.error.budgetExceeded' => l10n.usageErrorBudgetExceeded(
+    failure.params['spent'] ?? '',
+    failure.params['limit'] ?? '',
+  ),
   _ => null,
 };
 

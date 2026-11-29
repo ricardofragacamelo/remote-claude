@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/usage-tokens.json",
+  "title": "UsageTokens",
+  "description": "What was used, in the canonical categories of the `usage` of plan 28 (D-17) — each present only when some turn summed reported it; a category no engine reports is absent, never zero (plan 16, B-06).",
+  "type": "object",
+  "properties": {
+    "inputTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outputTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cacheReadTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cacheWriteTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reasoningTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "webSearches": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

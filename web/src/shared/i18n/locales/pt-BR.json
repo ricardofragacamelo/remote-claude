@@ -4405,5 +4405,14 @@
       "states": "Sem sessão nesta pasta, ela diz de onde a saída virá; com sessões e nenhum comando de shell, diz isso; um comando rodando mostra há quanto tempo roda; um concluído mostra a saída.",
       "notRecorded": "Limpar só esconde os comandos desta aba; as sessões os guardam. A saída inteira de um comando está na conversa, não aqui."
     }
+  },
+  "usage": {
+    "error": {
+      "rangeTooLong": "Esse período passa de {{maxDays}} dias. Encurte-o, ou agrupe por semana ou por mês.",
+      "exportTooLarge": "O export teria mais de {{limit}} linhas. Exporte por dia — é bem menor.",
+      "budgetNotFound": "Esse orçamento não existe mais.",
+      "budgetConflict": "Já existe um orçamento para este escopo e período, com outros valores. Edite aquele.",
+      "budgetExceeded": "Um orçamento de uso se esgotou: {{spent}} de {{limit}} neste período. Novos prompts são recusados até {{resetsAt}}."
+    }
   }
 }

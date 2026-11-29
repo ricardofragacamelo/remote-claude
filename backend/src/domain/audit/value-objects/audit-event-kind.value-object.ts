@@ -54,6 +54,12 @@
  * never a line (D-07): it is the only way the log of every user leaves the machine. The active probe
  * of an engine is that engine's extension's `engine.diagnosticsProbed`, above.
  *
+ * And so are the three changes of a budget (plan 16, D-13): creating, editing and deleting one is
+ * changing a control over the sessions — a blocking budget refuses prompts — so who did it, when,
+ * and what the limit was before and after is recorded, before the change takes effect —
+ * `usage.budgetCreated`, `usage.budgetUpdated`, `usage.budgetDeleted`. A prompt refused by a budget
+ * is not: it would repeat on every attempt, and it is a log line and a translated error instead.
+ *
  * They do not fit `audit_entries`, which is shaped around one invocation — a session, a tool, an
  * input — so they get their own table in the same module rather than three nullable columns in
  * that one.
@@ -100,6 +106,9 @@ export const AUDIT_EVENT_KINDS = [
   'terminal.closed',
   'diagnostics.logLevelChanged',
   'diagnostics.logsExported',
+  'usage.budgetCreated',
+  'usage.budgetUpdated',
+  'usage.budgetDeleted',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

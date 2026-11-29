@@ -761,6 +761,83 @@ export interface TranscriptEvent {
   readonly payload: Readonly<Record<string, unknown>>;
 }
 
+/** A budget of the caller (plan 16, B-23): of the user, or of a folder and its subfolders; by day or by month, in the zone of the user's settings; in dollars, or in tokens for an engine that reports no cost. `notify` only warns; `block` also refuses new turns from 100 % (D-12). */
+export interface UsageBudget {
+  readonly id: string;
+  readonly scope: 'user' | 'folder';
+  /** The folder of a folder budget — `null` for one of the user. */
+  readonly folder: string | null;
+  readonly period: 'day' | 'month';
+  readonly unit: 'usd' | 'tokens';
+  /** Dollars as a decimal with two places, or a whole count of tokens. */
+  readonly limit: string;
+  /** Percentages of the limit, 1 to 100, ascending, none repeated. */
+  readonly thresholds: readonly number[];
+  readonly mode: 'notify' | 'block';
+  readonly push: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  /** When it was deleted — a deleted budget is answered once more by the `DELETE` that deleted it, and restored by the undo of the screen. */
+  readonly deletedAt: string | null;
+}
+
+/** One threshold of one budget crossed in one period — raised once, whoever crossed it (plan 16, B-25, S-99). Seen is the owner's, on every device (S-109). */
+export interface UsageBudgetAlert {
+  readonly id: string;
+  /** The budget the alert is of, as it is now — a deleted one too. */
+  readonly budget: UsageBudget;
+  readonly threshold: number;
+  /** What was spent when the threshold was crossed, in the budget's unit. */
+  readonly spent: string;
+  /** The limit when the threshold was crossed, in the budget's unit — it may have changed since. */
+  readonly limit: string;
+  readonly periodStart: string;
+  readonly createdAt: string;
+  readonly seenAt: string | null;
+}
+
+/** What was used, in the canonical categories of the `usage` of plan 28 (D-17) — each present only when some turn summed reported it; a category no engine reports is absent, never zero (plan 16, B-06). */
+export interface UsageTokens {
+  readonly inputTokens?: number;
+  readonly outputTokens?: number;
+  readonly cacheReadTokens?: number;
+  readonly cacheWriteTokens?: number;
+  readonly reasoningTokens?: number;
+  readonly webSearches?: number;
+}
+
+/** The sums of a set of turns (plan 16, B-09): how many, what they used, and what they cost. `costUsd` sums only the turns whose cost is known; `unknownCostTurns` counts the rest, apart, so an average never mixes a guess in (S-46). */
+export interface UsageTotals {
+  readonly turns: number;
+  readonly tokens: UsageTokens;
+  /** US dollars as a decimal string with six places — `null` when no turn of the set reports a cost (an engine without `cost: usd`). */
+  readonly costUsd: string | null;
+  readonly unknownCostTurns: number;
+}
+
+export interface UsageTurnModelsItem {
+  readonly model: string;
+  readonly tokens: UsageTokens;
+  /** US dollars as a decimal string with six places — never a float. */
+  readonly costUsd: string | null;
+  /** What price the engine used: list, contracted (`managed`), or a guess — `null` with no cost. */
+  readonly priceBasis: 'list' | 'managed' | 'unknown' | null;
+}
+
+/** One turn, as the detail of a session or a conversation lists it (plan 16, B-19): when it ended, how, what each model used and cost, and how far that cost is to be trusted (`costBasis`, said in a sentence by the screen — S-78). Numbers only: nothing the turn said. */
+export interface UsageTurn {
+  readonly turnId: string;
+  readonly sessionId: string;
+  readonly completedAt: string;
+  readonly durationMs: number;
+  /** The canonical outcome of plan 27 — never the engine's own subtype. */
+  readonly outcome: 'completed' | 'failed' | 'limitReached' | 'budgetExceeded' | 'cancelled';
+  readonly costBasis: 'exact' | 'reset' | 'zeroed' | 'baselineUnknown';
+  /** The turn's cost, or `null` when it is unknown. */
+  readonly costUsd: string | null;
+  readonly models: readonly UsageTurnModelsItem[];
+}
+
 /** One allowed root, as the client sees it (plan 06). `authorisedUsers` deliberately never crosses: who else may reach a root is nobody's business but the operator's. */
 export interface Workspace {
   /** Absolute path of the root, with every symlink already resolved. */
@@ -3163,6 +3240,38 @@ export const TOOL_SUBJECT_LIMITS = {
   paths: { maxItems: 256 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link UsageBudget}. */
+export const USAGE_BUDGET_LIMITS = {
+  thresholds: { maxItems: 10, minItems: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageBudgetAlert}. */
+export const USAGE_BUDGET_ALERT_LIMITS = {
+  threshold: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageTokens}. */
+export const USAGE_TOKENS_LIMITS = {
+  inputTokens: { minimum: 0 },
+  outputTokens: { minimum: 0 },
+  cacheReadTokens: { minimum: 0 },
+  cacheWriteTokens: { minimum: 0 },
+  reasoningTokens: { minimum: 0 },
+  webSearches: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageTotals}. */
+export const USAGE_TOTALS_LIMITS = {
+  turns: { minimum: 0 },
+  unknownCostTurns: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageTurn}. */
+export const USAGE_TURN_LIMITS = {
+  durationMs: { minimum: 0 },
+  models: { maxItems: 32 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link DeviceRegisterPayload}. */
 export const DEVICE_REGISTER_PAYLOAD_LIMITS = {
   model: { maxLength: 100 },
@@ -4655,6 +4764,139 @@ export function isTranscriptEvent(value: unknown): value is TranscriptEvent {
   return [
     typeof record['type'] === 'string',
     isNonNullObject(record['payload']),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageBudget}. Unknown fields are accepted.
+ */
+export function isUsageBudget(value: unknown): value is UsageBudget {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['scope'] === 'string',
+    nullOr(record['folder'], typeof record['folder'] === 'string'),
+    typeof record['period'] === 'string',
+    typeof record['unit'] === 'string',
+    typeof record['limit'] === 'string',
+    Array.isArray(record['thresholds']),
+    typeof record['mode'] === 'string',
+    typeof record['push'] === 'boolean',
+    typeof record['createdAt'] === 'string',
+    typeof record['updatedAt'] === 'string',
+    nullOr(record['deletedAt'], typeof record['deletedAt'] === 'string'),
+    withinMaxItems(record['thresholds'], 10),
+    withMinItems(record['thresholds'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageBudgetAlert}. Unknown fields are accepted.
+ */
+export function isUsageBudgetAlert(value: unknown): value is UsageBudgetAlert {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    isUsageBudget(record['budget']),
+    typeof record['threshold'] === 'number',
+    typeof record['spent'] === 'string',
+    typeof record['limit'] === 'string',
+    typeof record['periodStart'] === 'string',
+    typeof record['createdAt'] === 'string',
+    nullOr(record['seenAt'], typeof record['seenAt'] === 'string'),
+    atLeast(record['threshold'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageTokens}. Unknown fields are accepted.
+ */
+export function isUsageTokens(value: unknown): value is UsageTokens {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    atLeast(record['inputTokens'], 0),
+    atLeast(record['outputTokens'], 0),
+    atLeast(record['cacheReadTokens'], 0),
+    atLeast(record['cacheWriteTokens'], 0),
+    atLeast(record['reasoningTokens'], 0),
+    atLeast(record['webSearches'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageTotals}. Unknown fields are accepted.
+ */
+export function isUsageTotals(value: unknown): value is UsageTotals {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['turns'] === 'number',
+    isUsageTokens(record['tokens']),
+    nullOr(record['costUsd'], typeof record['costUsd'] === 'string'),
+    typeof record['unknownCostTurns'] === 'number',
+    atLeast(record['turns'], 0),
+    atLeast(record['unknownCostTurns'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageTurnModelsItem}. Unknown fields are accepted.
+ */
+export function isUsageTurnModelsItem(value: unknown): value is UsageTurnModelsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['model'] === 'string',
+    isUsageTokens(record['tokens']),
+    nullOr(record['costUsd'], typeof record['costUsd'] === 'string'),
+    nullOr(record['priceBasis'], typeof record['priceBasis'] === 'string'),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageTurn}. Unknown fields are accepted.
+ */
+export function isUsageTurn(value: unknown): value is UsageTurn {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['turnId'] === 'string',
+    typeof record['sessionId'] === 'string',
+    typeof record['completedAt'] === 'string',
+    typeof record['durationMs'] === 'number',
+    typeof record['outcome'] === 'string',
+    typeof record['costBasis'] === 'string',
+    nullOr(record['costUsd'], typeof record['costUsd'] === 'string'),
+    Array.isArray(record['models']),
+    atLeast(record['durationMs'], 0),
+    withinMaxItems(record['models'], 32),
   ].every(Boolean);
 }
 

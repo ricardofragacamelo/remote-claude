@@ -966,6 +966,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String usageErrorBudgetExceeded(String spent, String limit) {
+    return 'A usage budget is used up: $spent of $limit spent in this period. New prompts are refused until it turns.';
+  }
+
+  @override
   String sessionErrorAgentUnavailable(String agent) {
     return '$agent stopped responding on this machine.';
   }

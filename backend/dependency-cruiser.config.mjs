@@ -204,6 +204,20 @@ export default {
       to: { path: '^src/application/session/' },
     },
     {
+      name: 'usage-never-reaches-session',
+      comment:
+        'The arrow is session → usage: a session hands the finished turn over and asks whether a ' +
+        'prompt may enter, through the ports `session` declares (`UsageRecorder`, `TurnAdmission`), ' +
+        'implemented by an outbound adapter outside `usage`. `usage` importing `session` back — ' +
+        'even through its barrel — would close the cycle the boundaries forbid. See ' +
+        'docs/architecture/backend/03-modules.md#usage and plan 16, B-01, S-01.',
+      severity: 'error',
+      from: {
+        path: '^src/(domain/usage/|application/usage/|adapter/inbound/http/usage/|adapter/outbound/persistence/usage/)',
+      },
+      to: { path: '^src/(domain|application)/session/' },
+    },
+    {
       name: 'child-process-is-isolated',
       comment:
         '`node:child_process` runs a program that is not the Claude Agent SDK, with input the ' +

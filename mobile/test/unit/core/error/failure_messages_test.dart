@@ -56,6 +56,8 @@ void main() {
       'diagnostics.error.operatorRequired',
       'diagnostics.error.invalidCursor',
       'diagnostics.error.trailUnavailable',
+      // Plan 16, B-26: the refusal of a prompt by a blocking budget (S-04).
+      'usage.error.budgetExceeded',
     ];
 
     for (final String key in keys) {
@@ -101,34 +103,36 @@ void main() {
   // S-17, S-23 and S-26 of plan 04 — the refusals of reading and resuming, said in words and
   // with what they are about.
   test('the refusals of the history and of a resume interpolate what they are about', () {
-    const Map<String, (String, Map<String, String>)> cases =
-        <String, (String, Map<String, String>)>{
-          'session.error.limitReached': ('4', <String, String>{'limit': '4'}),
-          'workspace.error.notAllowed': ('/etc', <String, String>{'path': '/etc'}),
-          'workspace.error.directoryUnreadable': ('/w/x', <String, String>{'path': '/w/x'}),
-          'workspace.error.openFoldersLimitReached': ('8', <String, String>{'limit': '8'}),
-          'transcript.error.invalidSessionId': ('abc', <String, String>{'sessionId': 'abc'}),
-          // Plan 04, F3 and F4: a command the installation lacks (S-34), and an undo that could
-          // not put every file back (S-44).
-          'session.error.unknownCommand': ('/heapdumb', <String, String>{'command': '/heapdumb'}),
-          'session.error.rewindIncomplete': ('2', <String, String>{'failed': '2'}),
-          // Plan 22, B-04: the ceiling of followed conversations, and the image type refused.
-          'transcript.error.followLimit': ('16', <String, String>{'limit': '16'}),
-          'transcript.error.imageTypeUnsupported': (
-            'image/svg+xml',
-            <String, String>{'mediaType': 'image/svg+xml'},
-          ),
-          // Plan 25, B-06: the refusals about a file of the folder name it (S-10).
-          'files.error.notFound': ('docs/a.md', <String, String>{'path': 'docs/a.md'}),
-          'files.error.notAFile': ('docs', <String, String>{'path': 'docs'}),
-          'files.error.rangeNotSatisfiable': ('a.pdf', <String, String>{'path': 'a.pdf'}),
-          'files.error.notText': ('a.bin', <String, String>{'path': 'a.bin'}),
-          'files.error.accessDenied': ('secret.txt', <String, String>{'path': 'secret.txt'}),
-          // Plan 25, B-27: the rest of a download asked of a version that is gone.
-          'files.error.changed': ('big.log', <String, String>{'path': 'big.log'}),
-          // Plan 18, S-141: the ceiling of follows of the backend's log.
-          'diagnostics.error.followLimit': ('12', <String, String>{'limit': '12'}),
-        };
+    const Map<String, (String, Map<String, String>)>
+    cases = <String, (String, Map<String, String>)>{
+      'session.error.limitReached': ('4', <String, String>{'limit': '4'}),
+      'workspace.error.notAllowed': ('/etc', <String, String>{'path': '/etc'}),
+      'workspace.error.directoryUnreadable': ('/w/x', <String, String>{'path': '/w/x'}),
+      'workspace.error.openFoldersLimitReached': ('8', <String, String>{'limit': '8'}),
+      'transcript.error.invalidSessionId': ('abc', <String, String>{'sessionId': 'abc'}),
+      // Plan 04, F3 and F4: a command the installation lacks (S-34), and an undo that could
+      // not put every file back (S-44).
+      'session.error.unknownCommand': ('/heapdumb', <String, String>{'command': '/heapdumb'}),
+      'session.error.rewindIncomplete': ('2', <String, String>{'failed': '2'}),
+      // Plan 22, B-04: the ceiling of followed conversations, and the image type refused.
+      'transcript.error.followLimit': ('16', <String, String>{'limit': '16'}),
+      'transcript.error.imageTypeUnsupported': (
+        'image/svg+xml',
+        <String, String>{'mediaType': 'image/svg+xml'},
+      ),
+      // Plan 25, B-06: the refusals about a file of the folder name it (S-10).
+      'files.error.notFound': ('docs/a.md', <String, String>{'path': 'docs/a.md'}),
+      'files.error.notAFile': ('docs', <String, String>{'path': 'docs'}),
+      'files.error.rangeNotSatisfiable': ('a.pdf', <String, String>{'path': 'a.pdf'}),
+      'files.error.notText': ('a.bin', <String, String>{'path': 'a.bin'}),
+      'files.error.accessDenied': ('secret.txt', <String, String>{'path': 'secret.txt'}),
+      // Plan 25, B-27: the rest of a download asked of a version that is gone.
+      'files.error.changed': ('big.log', <String, String>{'path': 'big.log'}),
+      // Plan 18, S-141: the ceiling of follows of the backend's log.
+      'diagnostics.error.followLimit': ('12', <String, String>{'limit': '12'}),
+      // Plan 16, B-26: the refusal by a budget says what was spent of what (S-04).
+      'usage.error.budgetExceeded': ('10.42', <String, String>{'spent': '10.42', 'limit': '10.00'}),
+    };
 
     cases.forEach((String key, (String, Map<String, String>) expected) {
       for (final AppLocalizations l10n in <AppLocalizations>[en, pt]) {
@@ -269,6 +273,7 @@ void main() {
       'transcript.error.followLimit',
       'transcript.error.imageTypeUnsupported',
       'diagnostics.error.followLimit',
+      'usage.error.budgetExceeded',
     ]) {
       expect(
         translateFailure(en, ServerFailure(code: 'X', messageKey: key, traceId: 't')),

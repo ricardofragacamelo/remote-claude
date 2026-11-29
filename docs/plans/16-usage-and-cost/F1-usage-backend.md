@@ -117,8 +117,10 @@ repetido não regride o estado (S-56, S-57); janela desconhecida vira `other` co
 `GET /engines/claude/usage/rate-limits` devolve as janelas (utilização, estado, `resetsAt`, overage)
 ou `applicable: false` quando a conta não tem limites de plano (S-58).
 
-Conforme [D-09](decisions.md#d-09--limites-de-uso-da-conta-fonte-transporte-e-quem-vê): só a fonte
-estável, sem evento WS novo, visível a todo usuário autenticado como "limites da conta desta
+Conforme [D-09](decisions.md#d-09--limites-de-uso-da-conta-fonte-transporte-e-quem-vê) (revista em
+2026-11-29): duas fontes — o `rate_limit_event` ao vivo e a API experimental pelo probe efêmero
+(cache de 30 s, deduplicação), que já existem —, ambas gravando na `claude_rate_limits` no lugar do
+`InMemoryRateLimitStore` de hoje; sem evento WS novo, visível a todo usuário autenticado como "limites da conta desta
 máquina". Quando o plano 13 existir, o tipo de conta vem do `GET /engines/claude/account` dele (a rota
 que a F6 do 28 move de `/claude/*`); antes disso,
 "se aplica" é inferido de já ter chegado um evento. Nota ao plano 05 no progresso: a exposição que o

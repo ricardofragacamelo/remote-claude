@@ -178,6 +178,37 @@ describe('the Dependency Rule, as the build enforces it', () => {
     ).toBe(true);
   });
 
+  it('refuses `usage` reaching `session`, even through its barrel — plan 16, S-01', async () => {
+    expect(
+      broke(
+        await violations(),
+        'usage-never-reaches-session',
+        'application/usage/reaches-session.ts',
+      ),
+    ).toBe(true);
+  });
+
+  it('refuses `session` reaching the inside of `usage`, and lets it use the barrel — plan 16, S-01', async () => {
+    const found = await violations();
+
+    expect(
+      broke(found, 'no-cross-domain-internals', 'application/session/reaches-usage-insides.ts'),
+    ).toBe(true);
+    expect(
+      broke(found, 'no-cross-domain-internals', 'application/session/reaches-usage-barrel.ts'),
+    ).toBe(false);
+  });
+
+  it('refuses the usage repository reaching what reads a conversation — plan 16, S-02', async () => {
+    expect(
+      broke(
+        await violations(),
+        'transcript-is-never-persisted',
+        'adapter/outbound/persistence/usage/copies-the-transcript.ts',
+      ),
+    ).toBe(true);
+  });
+
   it('refuses the engine settings reaching `session`, even through its barrel — plan 28, B-36', async () => {
     expect(
       broke(

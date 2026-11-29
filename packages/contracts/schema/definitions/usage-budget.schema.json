@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/usage-budget.json",
+  "title": "UsageBudget",
+  "description": "A budget of the caller (plan 16, B-23): of the user, or of a folder and its subfolders; by day or by month, in the zone of the user's settings; in dollars, or in tokens for an engine that reports no cost. `notify` only warns; `block` also refuses new turns from 100 % (D-12).",
+  "type": "object",
+  "required": [
+    "id",
+    "scope",
+    "folder",
+    "period",
+    "unit",
+    "limit",
+    "thresholds",
+    "mode",
+    "push",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["user", "folder"]
+    },
+    "folder": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The folder of a folder budget — `null` for one of the user."
+    },
+    "period": {
+      "type": "string",
+      "enum": ["day", "month"]
+    },
+    "unit": {
+      "type": "string",
+      "enum": ["usd", "tokens"]
+    },
+    "limit": {
+      "type": "string",
+      "description": "Dollars as a decimal with two places, or a whole count of tokens."
+    },
+    "thresholds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "integer"
+      },
+      "description": "Percentages of the limit, 1 to 100, ascending, none repeated."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["notify", "block"]
+    },
+    "push": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "deletedAt": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "When it was deleted — a deleted budget is answered once more by the `DELETE` that deleted it, and restored by the undo of the screen."
+    }
+  }
+}

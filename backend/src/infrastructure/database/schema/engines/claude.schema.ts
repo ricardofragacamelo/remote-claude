@@ -1,4 +1,4 @@
-import { check, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import { check, jsonb, pgTable, smallint, text, timestamp, unique } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 import { storedColumns } from '../columns';
@@ -66,5 +66,32 @@ export const claudeOutputStyleDefaults = pgTable(
     unique('claude_output_style_defaults_user_id_folder_path_key')
       .on(table.userId, table.folderPath)
       .nullsNotDistinct(),
+  ],
+);
+
+/**
+ * The latest reading of each rate-limit window of the account the CLI is signed in to (plan 16,
+ * B-11, D-09) — one row per window, written by migration `0037`. The account is the machine's, not
+ * a user's: no `user_id`, and every user reads the same rows.
+ */
+export const claudeRateLimits = pgTable(
+  'claude_rate_limits',
+  {
+    kind: text('kind').primaryKey(),
+    status: text('status').notNull(),
+    utilizationPercent: smallint('utilization_percent'),
+    resetsAt: timestamp('resets_at', { withTimezone: true }),
+    observedAt: timestamp('observed_at', { withTimezone: true }).notNull(),
+    displayName: text('display_name'),
+  },
+  (table) => [
+    check(
+      'claude_rate_limits_status_known',
+      sql`${table.status} IN ('allowed', 'allowedWarning', 'rejected')`,
+    ),
+    check(
+      'claude_rate_limits_utilization_range',
+      sql`${table.utilizationPercent} IS NULL OR ${table.utilizationPercent} BETWEEN 0 AND 100`,
+    ),
   ],
 );

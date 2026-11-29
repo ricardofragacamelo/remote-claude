@@ -10,12 +10,12 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-10-10
-**Bloqueios:** nenhum para planejar; o plano espera o [28 — Núcleo neutro de agente](../28-agent-neutral-core/README.md) concluído e o `outcome` do [27](../27-conversation-losses/README.md) ([D-16](decisions.md#d-16--ajuste-às-diretivas-do-plano-28)); F0 começa depois de D-01, D-03 e D-05, e F2/F3 dependem do plano 06 entregue
+**Fase corrente:** F1 — Backend de uso (🔄)
+**Última atualização:** 2026-11-29
+**Bloqueios:** nenhum — o [28](../28-agent-neutral-core/README.md), o [27](../27-conversation-losses/README.md) e o [06](../06-workbench/README.md) estão concluídos ([D-16](decisions.md#d-16--ajuste-às-diretivas-do-plano-28)) e as decisões estão todas tomadas (2026-11-29); a F0 pode começar
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
 F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -30,12 +30,12 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-contract.md) | B-01…B-05 | 0/5 | 🔲 |
+| [F0](F0-contract.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-usage-backend.md) | B-06…B-13 | 0/8 | 🔲 |
-| [F2](F2-usage-screen.md) | B-14…B-22 | 0/9 | 🔲 |
+| [F2](F2-usage-screen.md) | B-05, B-14…B-22 | 0/10 | 🔲 |
 | [F3](F3-budgets.md) | B-23…B-29 | 0/7 | 🔲 |
 | [F4](F4-e2e.md) | B-30…B-33 | 0/4 | 🔲 |
-| **Total** | **B-01…B-33** | **0/33** | 🔲 |
+| **Total** | **B-01…B-33** | **4/33** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 123 | 123 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 123 | 104 | 0 | 19 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 16 | 15 | 0 | 1 | 0 |
+| [Decisões](decisions.md) | 25 | 0 | 0 | 25 | 0 |
 
 ---
 
@@ -65,7 +65,11 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-11-29 | F0 | 2 — lint | complexidade acima de 10 em `modelOf` (`engine-baseline.ts`), `turnDelta` e em dois callbacks de teste (cada `?.`/`??` conta) | extraídos `storedCostOf`/`storedBasisOf`, `exactDeltas` e auxiliares de teste | reinício do portão 1 |
+| 2 | 2026-11-29 | F0 | 5 — duplicação | `recordOf` repetido no anel do Claude; colunas de `usage_budgets` na mesma ordem das de `permission_rules`; escopo do orçamento repetido no alerta | `recordOf` exportado de `turn-delta.ts` sobre o `isRecord` do domínio; colunas reordenadas; o alerta passa a levar o orçamento inteiro (`budget: UsageBudget`) | reinício do portão 1 |
+| 3 | 2026-11-29 | F0 | 7 — cobertura (integração dentro do portão) | o teste de idempotência da `0036` reaplicava a `0036` depois de todas as migrações, e a `0037` acrescenta tipos que a `0036` não conhece | o teste da `0036` aplica só até ela; "todo tipo que o domínio conhece" foi para o teste da migração mais recente (`0037`) | reinício do portão 1 |
+| 4 | 2026-11-29 | F0 | 7 — cobertura | `usage.schema.ts` abaixo de 90 %: as duas `.references(() => …)` nunca são chamadas (a migração SQL é o schema de registro) | referências tiradas do schema Drizzle; a chave estrangeira continua na `0037` | reinício do portão 1 |
+| 5 | 2026-11-29 | F0 | — | — | — | ✅ `pnpm verify` verde (1…7); `pnpm docs:check` verde |
 
 ---
 
@@ -76,6 +80,8 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
 | 2026-10-10 | [D-16](decisions.md#d-16--ajuste-às-diretivas-do-plano-28): o plano nasce sobre o núcleo neutro do 28 — conversa `{ engine, id }`, `usage` canônico, `outcome` do 27, limites da conta e assinatura na extensão `engines/claude/`, orçamento em US$ só com `cost: 'usd'` | pedido do usuário: ajustar os planos não executados às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico) | README (dependências, árvore), B-02…B-07, B-11, B-15, B-19, B-21…B-23, B-26; D-01, D-02, D-09 (texto); S-15, S-23, S-43, S-54, S-70, S-83, S-92. 2026-10-10 (revisão dos gaps do 28): `reasoningTokens?` e `webSearches?` no `usage` canônico (28 · D-17), o corte condicional não vale; rotas com tipo em `packages/contracts/schema/http/` (28 · D-09) — README (árvore), D-16, B-03, B-04, B-06 |
+| 2026-11-29 | [D-17…D-25](decisions.md#f0--contrato), na execução da F0: S-07 medido nas fixtures reais já gravadas, sem gravação nova; o uso por modelo sai do adapter por callback, fora do contrato WS; a B-05 vai para a F2; os schemas HTTP entram com os controllers; razões como porcentagens inteiras; `seen_at` no lugar de `usage_alert_views` | o usuário pediu o plano inteiro sem intervenção | B-02, B-03, B-04, B-05 (movida para a F2), S-06 (com a B-05), colunas `tokens_*` da `0037` (o `neutral:check` recusa os nomes da API da Anthropic, `input_tokens`/`output_tokens`) |
+| 2026-11-29 | D-01…D-15 decididas — treze pela recomendação; [D-07](decisions.md#d-07--retenção) em 90 dias (default `90` de `RC_USAGE_RETENTION_DAYS`, não 400) e [D-09](decisions.md#d-09--limites-de-uso-da-conta-fonte-transporte-e-quem-vê) revista: duas fontes (`rate_limit_event` + API experimental, como já implementado) e estado persistido em `claude_rate_limits` | resposta do usuário às decisões em aberto, uma a uma | decisions.md (tabelas e notas de D-02, D-07, D-09); B-11 (texto das fontes); B-12 herda o default pela D-07 |
 
 ---
 

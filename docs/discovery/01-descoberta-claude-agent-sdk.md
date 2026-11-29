@@ -990,6 +990,39 @@ são gravadas por `pnpm fixtures:record <nome>` (ou sem nome, todas), definidas 
 
 ---
 
+## 14 — Uso e custo, lido das gravações (2026-11-29)
+
+Para o [plano 16](../plans/16-usage-and-cost/README.md) (B-02, S-07, D-17), sem rodada nova de gravação:
+as fixtures reais de `0.3.277` (gravadas em 2026-10-01) já cobrem o que o plano precisava medir, e
+gravar de novo gastaria cota para repetir os mesmos números. O teste
+`sdk-cost-semantics.spec.ts` lê as gravações e quebra primeiro se uma versão mudar a semântica.
+
+| Gravação | `result` | `total_cost_usd` | `modelUsage` (custo por modelo) |
+|---|---|---|---|
+| `effort-turn` | 1º | 0,0740735 | Haiku 0,000974 · Opus 0,0730995 |
+| `effort-turn` | 2º, mesma `query()` | 0,2619045 | Haiku 0,000974 (parado) · Opus 0,2609305 |
+| `compact-turn` | 1º | 0,0422895 | Haiku 0,000971 · Opus 0,0413185 |
+| `compact-turn` | 2º, depois do `/compact` | 0,12994175 | Haiku 0,000971 · Opus 0,12897075 |
+| `task-subagent-turn` | único | 0,1712055 | Haiku 0,001031 (o subagente) · Opus 0,1701745 |
+
+O que isso fecha:
+
+1. **`total_cost_usd` e `modelUsage` são acumulados da `query()`.** O segundo `result` carrega o
+   primeiro turno dentro dele; o modelo que não trabalhou no segundo turno repete o número.
+2. **A soma dos `costUSD` de `modelUsage` é o `total_cost_usd`** — diferença zero ao micro-dólar nas
+   cinco leituras, inclusive com subagente e compactação (o gap de medir de D-01).
+3. **`usage` é só o loop principal.** No `task-subagent-turn`, as 223 saídas de `usage` são menos que
+   a soma das saídas de `modelUsage` (311 do Opus + 18 do Haiku): o subagente só aparece lá.
+4. **A compactação conta como uso do modelo principal**: o segundo `result` do `compact-turn` cresce
+   no Opus, não num modelo à parte.
+
+O que as gravações **não** cobrem, e por que não foi gravado: retomada in-place, fork de conversa de
+fora e `/clear`. As regras do plano 16 para esses casos são defensivas — o acumulado que cai é `reset`,
+o crash zerado é `zeroed`, e o que não tem base conhecida é `baselineUnknown` com custo desconhecido —,
+de modo que valem tanto se o primeiro `result` de uma retomada trouxer o total salvo quanto se
+recomeçar do zero. O que uma medição acrescentaria é qual dos dois ocorre, não uma regra nova
+([16 · D-17](../plans/16-usage-and-cost/decisions.md#f0--contrato)).
+
 ## Versões verificadas
 
 | Item | Versão |
@@ -999,7 +1032,7 @@ são gravadas por `pnpm fixtures:record <nome>` (ou sem nome, todas), definidas 
 | Node | v24.16.0 |
 | npm | 11.13.0 |
 | Flutter / Dart | presentes em `~/middleware/flutter/flutter/bin` |
-| Data da descoberta | 2026-09-13 · terceira rodada de spikes em 2026-09-16 · quarta em 2026-10-01 · quinta e sexta em 2026-10-09 · sétima em 2026-11-01 |
+| Data da descoberta | 2026-09-13 · terceira rodada de spikes em 2026-09-16 · quarta em 2026-10-01 · quinta e sexta em 2026-10-09 · sétima em 2026-11-01 · o uso e custo lido das gravações em 2026-11-29 |
 
 Fontes: `sdk.d.ts` (9221 linhas) e `README.md` do pacote, inspecionados localmente.
 Doc oficial: <https://platform.claude.com/docs/en/agent-sdk/overview>

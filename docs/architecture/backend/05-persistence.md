@@ -13,6 +13,7 @@ Voltar para o [índice do backend](README.md).
 | Histórico de permission requests | Conteúdo de arquivo do workspace — inclusive o do histórico local, que é blob no disco |
 | **Trilha de auditoria** | Credencial do Claude — é do SO, em `~/.claude/` |
 | Metadados de workspace (allowlist, último uso) | |
+| **Uso por turno — números, nunca texto** ([plano 16](../../plans/16-usage-and-cost/README.md)): tokens por modelo, custo em `numeric(20,9)`, a base do custo e a linha de base opaca do motor; os orçamentos, seus alertas e o fuso do usuário. Não duplica transcript: nenhuma coluna guarda o que foi dito, só ids, caminho, nome de modelo e vocabulário fechado | O custo de sessões externas (VS Code, terminal) — nunca passa por aqui |
 | Configuração do Claude por usuário: padrões, servidores MCP (segredo **cifrado**), aprovações do `.mcp.json`, plugins, preferências de skills | O conteúdo de arquivos de `.claude/` e de plugins — lido do disco a cada pedido |
 
 **Não duplique o transcript.** O Claude já persiste em `~/.claude/projects/*.jsonl`, e é o
@@ -294,6 +295,28 @@ teto). A sonda ativa de um motor é o `engine.diagnosticsProbed` da extensão, q
 desde a `0025_neutral_audit_kinds` do plano 28 — resultado e duração, o motor no payload. Nenhum dos três
 leva uma linha de log nem texto do agente: o log não é persistido no banco
 ([18 · D-03](../../plans/18-logs-and-diagnostics/decisions.md#d-03--onde-os-logs-ficam-para-serem-lidos)).
+
+**Uso e custo** ([plano 16](../../plans/16-usage-and-cost/README.md), B-04) acrescenta três kinds pela
+`0037_usage`, que recria o `CHECK` sem tocar nas anteriores: `usage.budgetCreated`,
+`usage.budgetUpdated` e `usage.budgetDeleted` — criar, editar e apagar um orçamento é mexer num
+controle sobre as sessões (um orçamento bloqueante recusa prompts). Entram **antes** de valer, com
+`details` de escopo, pasta, período, unidade, limite antes e depois e modo; trilha indisponível não
+muda o orçamento (S-98). A recusa de um prompt por orçamento **não** entra: seria repetida a cada
+tentativa, e é log `warn` e erro traduzido
+([16 · D-13](../../plans/16-usage-and-cost/decisions.md#d-13--mudança-de-orçamento-na-trilha)).
+
+As tabelas do módulo, na mesma `0037_usage`: `usage_turns` (um turno, chave `turn_id` — a reentrega
+não duplica —, com `engine` + `conversation_id`, `outcome` canônico do plano 27, `cost_usd`
+`numeric(20,9)` anulável, `cost_basis` e `engine_baseline jsonb` opaco), `usage_turn_models` (por
+`(turn_id, model)`, cada categoria de token anulável — o motor que não a informa grava nulo, nunca
+zero), `usage_settings`, `usage_budgets` (apagado é `deleted_at`, para o desfazer; um vivo por escopo
+e período, por índice único parcial), `usage_budget_alerts` (único por `(budget_id, period_start,
+threshold)` — é o que faz o alerta sair uma vez, e o `seen_at` do dono vale em todo aparelho) e, na
+extensão do Claude, `claude_rate_limits` (a última leitura de cada janela da conta da máquina). Os
+índices nascem com a consulta que os justifica: `(user_id, completed_at)` para resumo, série e quebra;
+`(user_id, workspace_path, completed_at)` para o filtro por pasta; `(session_id)` para o detalhe da
+sessão; `(engine, conversation_id, completed_at)` para o detalhe da conversa e a linha de base da
+retomada.
 
 **A configuração do Claude** ([plano 13](../../plans/13-claude-settings/README.md)) acrescenta os kinds
 `claude.defaultsChanged`, `claude.mcpServerAdded`, `claude.mcpServerChanged`, `claude.mcpServerRemoved`,

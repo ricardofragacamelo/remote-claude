@@ -861,6 +861,12 @@
     "placeholders": { "limit": { "type": "String" } }
   },
 
+  "usageErrorBudgetExceeded": "A usage budget is used up: {spent} of {limit} spent in this period. New prompts are refused until it turns.",
+  "@usageErrorBudgetExceeded": {
+    "description": "The server answered USAGE_BUDGET_EXCEEDED to a prompt (plan 16, B-26): a blocking budget reached 100 %; {spent} and {limit} are decimals of the budget's unit",
+    "placeholders": { "spent": { "type": "String" }, "limit": { "type": "String" } }
+  },
+
   "sessionErrorAgentUnavailable": "{agent} stopped responding on this machine.",
   "@sessionErrorAgentUnavailable": { "description": "The server answered AGENT_UNAVAILABLE for a session; {agent} is the display name of the engine", "placeholders": {"agent": {"type": "String"}} },
 

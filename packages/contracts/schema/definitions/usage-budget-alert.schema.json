@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/usage-budget-alert.json",
+  "title": "UsageBudgetAlert",
+  "description": "One threshold of one budget crossed in one period — raised once, whoever crossed it (plan 16, B-25, S-99). Seen is the owner's, on every device (S-109).",
+  "type": "object",
+  "required": ["id", "budget", "threshold", "spent", "limit", "periodStart", "createdAt", "seenAt"],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "budget": {
+      "$ref": "./usage-budget.schema.json",
+      "description": "The budget the alert is of, as it is now — a deleted one too."
+    },
+    "threshold": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "spent": {
+      "type": "string",
+      "description": "What was spent when the threshold was crossed, in the budget's unit."
+    },
+    "limit": {
+      "type": "string",
+      "description": "The limit when the threshold was crossed, in the budget's unit — it may have changed since."
+    },
+    "periodStart": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "seenAt": {
+      "type": "string",
+      "x-nullable": true
+    }
+  }
+}

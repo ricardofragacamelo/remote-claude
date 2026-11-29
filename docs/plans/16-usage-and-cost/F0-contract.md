@@ -23,7 +23,7 @@ Um centavo gravado com a semântica errada é um centavo errado em todo agregado
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — O módulo `usage` em `backend/03` e `backend/05` 🔲
+### B-01 — O módulo `usage` em `backend/03` e `backend/05` ✅
 
 Registrar o módulo seguindo
 [Criando um módulo novo](../../architecture/backend/03-modules.md#criando-um-módulo-novo): linha no
@@ -44,7 +44,7 @@ que não duplica transcript. A regra `transcript-is-never-persisted` do `lint:ar
 `adapter/outbound/persistence/usage/` (S-02), e a fronteira `session`/`usage` ganha regra de
 dependência (S-01).
 
-### B-02 — A semântica do custo do SDK, medida 🔲
+### B-02 — A semântica do custo do SDK, medida ✅
 
 A semântica é do SDK do Claude, então a medição e o teste moram no adapter dele
 (`adapter/outbound/engines/claude/`); o núcleo só conhece o uso canônico que ele emite. Gravar
@@ -62,7 +62,7 @@ uma seção "Uso e custo — o que o `result` diz": `total_cost_usd` e `modelUsa
 zerado, linha de base da retomada, e que o custo é estimativa. O teste de S-07 lê a fixture e
 afirma a semântica — se uma versão do SDK mudar, é ele que quebra primeiro.
 
-### B-03 — Contrato HTTP, códigos de erro e o `turn.completed` corrigido 🔲
+### B-03 — Contrato HTTP, códigos de erro e o `turn.completed` corrigido ✅
 
 Documentar em [backend/03](../../architecture/backend/03-modules.md) a tabela HTTP do módulo (Bearer
 em tudo, o usuário sai do token — nunca do parâmetro):
@@ -106,7 +106,7 @@ vêm do 28 · F4; o que muda é a implementação (B-07), e o `costUsd` só vem 
 schema novo nem campo novo: `v` não muda. Nota ao plano 08 no progresso deste plano: o custo por
 turno que ele soma passa a ser o certo.
 
-### B-04 — Esquema e migration 🔲
+### B-04 — Esquema e migration ✅
 
 Migration versionada nova ([backend/05 · Migrations](../../architecture/backend/05-persistence.md#migrations)),
 com as [convenções de schema](../../architecture/backend/05-persistence.md#convenções-de-schema) e
@@ -136,22 +136,11 @@ reversão descrita no topo (S-05):
 
 Nenhuma coluna de texto livre além de caminho, ids e nomes de modelo (S-03).
 
-### B-05 — Rotas web e o lugar na navegação 🔲
-
-`/usage` (abas Visão geral · Pastas · Sessões · Conversas · Modelos · Orçamentos),
-`/usage/sessions/$sessionId`, `/usage/conversations/$engine/$conversationId`, com filtros, ordenação e aba
-na search ([web/04 · A URL é estado](../../architecture/web/04-state-and-data.md#a-url-é-estado)).
-Entrada "Uso e custo" na navegação global do plano 06, fora das abas de pasta; comandos na palette e
-atalho registrados no registro de comandos do 06; namespace de i18n `usage.*` no núcleo (o nome do
-agente como `{agent}`, do `displayName` do `GET /engines`) e `engines.claude.usage.*` para o que só
-o Claude tem (limites da conta, assinatura). Parâmetro inválido ou
-desconhecido cai no padrão (S-06) — a validação que avisa é a da B-18.
-
 ---
 
 ## Cenários cobertos
 
-S-01…S-07.
+S-01…S-05 e S-07. O S-06 vai com a B-05, que passou para a [F2](F2-usage-screen.md) ([D-23](decisions.md#f0--contrato)).
 
 ---
 

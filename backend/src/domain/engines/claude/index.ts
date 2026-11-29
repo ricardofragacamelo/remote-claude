@@ -68,6 +68,15 @@ export {
 } from './entities/skill.entity';
 export { rateLimitWindowOf, rateLimitWindowsFromUsageProbe } from './usage/rate-limit-window';
 export type { RateLimitStatus, RateLimitWindow } from './usage/rate-limit-window';
+export { cumulativeUsageOf, NO_USAGE, turnDelta } from './usage/turn-delta';
+export type {
+  CumulativeUsage,
+  ModelCumulative,
+  ModelDelta,
+  TurnContext,
+  TurnDelta,
+} from './usage/turn-delta';
+export { baselineFromJson, baselineToJson } from './usage/engine-baseline';
 export type { ProjectSkillView, SkillOrigin, SkillUnloadedReason } from './entities/skill.entity';
 export { digestOfSkillSources } from './services/skill-source-digest';
 export type { SkillSourceFingerprint } from './services/skill-source-digest';

@@ -3669,6 +3669,430 @@ class TranscriptEvent {
   }
 }
 
+/// A budget of the caller (plan 16, B-23): of the user, or of a folder and its subfolders; by day or by month, in the zone of the user's settings; in dollars, or in tokens for an engine that reports no cost. `notify` only warns; `block` also refuses new turns from 100 % (D-12).
+class UsageBudget {
+  const UsageBudget({
+    required this.id,
+    required this.scope,
+    required this.folder,
+    required this.period,
+    required this.unit,
+    required this.limit,
+    required this.thresholds,
+    required this.mode,
+    required this.push,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.deletedAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBudget.fromJson(Map<String, Object?> json) => UsageBudget(
+        id: json['id']! as String,
+        scope: json['scope']! as String,
+        folder: json['folder'] as String?,
+        period: json['period']! as String,
+        unit: json['unit']! as String,
+        limit: json['limit']! as String,
+        thresholds: (json['thresholds']! as List<Object?>).map((item) => item! as int).toList(growable: false),
+        mode: json['mode']! as String,
+        push: json['push']! as bool,
+        createdAt: json['createdAt']! as String,
+        updatedAt: json['updatedAt']! as String,
+        deletedAt: json['deletedAt'] as String?,
+      );
+
+  final String id;
+
+  final String scope;
+
+  /// The folder of a folder budget — `null` for one of the user.
+  final String? folder;
+
+  final String period;
+
+  final String unit;
+
+  /// Dollars as a decimal with two places, or a whole count of tokens.
+  final String limit;
+
+  /// Percentages of the limit, 1 to 100, ascending, none repeated.
+  final List<int> thresholds;
+
+  final String mode;
+
+  final bool push;
+
+  final String createdAt;
+
+  final String updatedAt;
+
+  /// When it was deleted — a deleted budget is answered once more by the `DELETE` that deleted it, and restored by the undo of the screen.
+  final String? deletedAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'scope': scope,
+      'folder': folder,
+      'period': period,
+      'unit': unit,
+      'limit': limit,
+      'thresholds': thresholds,
+      'mode': mode,
+      'push': push,
+      'createdAt': createdAt,
+      'updatedAt': updatedAt,
+      'deletedAt': deletedAt,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBudget].
+bool usageBudgetLimitsHold(Map<String, Object?> json) {
+  if (json['thresholds'] is List<Object?> && (json['thresholds']! as List<Object?>).length > 10) {
+    return false;
+  }
+
+  if (json['thresholds'] is List<Object?> && (json['thresholds']! as List<Object?>).length < 1) {
+    return false;
+  }
+
+  return true;
+}
+
+/// One threshold of one budget crossed in one period — raised once, whoever crossed it (plan 16, B-25, S-99). Seen is the owner's, on every device (S-109).
+class UsageBudgetAlert {
+  const UsageBudgetAlert({
+    required this.id,
+    required this.budget,
+    required this.threshold,
+    required this.spent,
+    required this.limit,
+    required this.periodStart,
+    required this.createdAt,
+    required this.seenAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBudgetAlert.fromJson(Map<String, Object?> json) => UsageBudgetAlert(
+        id: json['id']! as String,
+        budget: UsageBudget.fromJson(json['budget']! as Map<String, Object?>),
+        threshold: json['threshold']! as int,
+        spent: json['spent']! as String,
+        limit: json['limit']! as String,
+        periodStart: json['periodStart']! as String,
+        createdAt: json['createdAt']! as String,
+        seenAt: json['seenAt'] as String?,
+      );
+
+  final String id;
+
+  /// The budget the alert is of, as it is now — a deleted one too.
+  final UsageBudget budget;
+
+  final int threshold;
+
+  /// What was spent when the threshold was crossed, in the budget's unit.
+  final String spent;
+
+  /// The limit when the threshold was crossed, in the budget's unit — it may have changed since.
+  final String limit;
+
+  final String periodStart;
+
+  final String createdAt;
+
+  final String? seenAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'budget': budget.toJson(),
+      'threshold': threshold,
+      'spent': spent,
+      'limit': limit,
+      'periodStart': periodStart,
+      'createdAt': createdAt,
+      'seenAt': seenAt,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBudgetAlert].
+bool usageBudgetAlertLimitsHold(Map<String, Object?> json) {
+  if (json['threshold'] is int && (json['threshold']! as int) < 1) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What was used, in the canonical categories of the `usage` of plan 28 (D-17) — each present only when some turn summed reported it; a category no engine reports is absent, never zero (plan 16, B-06).
+class UsageTokens {
+  const UsageTokens({
+    this.inputTokens,
+    this.outputTokens,
+    this.cacheReadTokens,
+    this.cacheWriteTokens,
+    this.reasoningTokens,
+    this.webSearches,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageTokens.fromJson(Map<String, Object?> json) => UsageTokens(
+        inputTokens: json['inputTokens'] as int?,
+        outputTokens: json['outputTokens'] as int?,
+        cacheReadTokens: json['cacheReadTokens'] as int?,
+        cacheWriteTokens: json['cacheWriteTokens'] as int?,
+        reasoningTokens: json['reasoningTokens'] as int?,
+        webSearches: json['webSearches'] as int?,
+      );
+
+  final int? inputTokens;
+
+  final int? outputTokens;
+
+  final int? cacheReadTokens;
+
+  final int? cacheWriteTokens;
+
+  final int? reasoningTokens;
+
+  final int? webSearches;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+    };
+
+    if (inputTokens != null) {
+      json['inputTokens'] = inputTokens;
+    }
+
+    if (outputTokens != null) {
+      json['outputTokens'] = outputTokens;
+    }
+
+    if (cacheReadTokens != null) {
+      json['cacheReadTokens'] = cacheReadTokens;
+    }
+
+    if (cacheWriteTokens != null) {
+      json['cacheWriteTokens'] = cacheWriteTokens;
+    }
+
+    if (reasoningTokens != null) {
+      json['reasoningTokens'] = reasoningTokens;
+    }
+
+    if (webSearches != null) {
+      json['webSearches'] = webSearches;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageTokens].
+bool usageTokensLimitsHold(Map<String, Object?> json) {
+  if (json['inputTokens'] is int && (json['inputTokens']! as int) < 0) {
+    return false;
+  }
+
+  if (json['outputTokens'] is int && (json['outputTokens']! as int) < 0) {
+    return false;
+  }
+
+  if (json['cacheReadTokens'] is int && (json['cacheReadTokens']! as int) < 0) {
+    return false;
+  }
+
+  if (json['cacheWriteTokens'] is int && (json['cacheWriteTokens']! as int) < 0) {
+    return false;
+  }
+
+  if (json['reasoningTokens'] is int && (json['reasoningTokens']! as int) < 0) {
+    return false;
+  }
+
+  if (json['webSearches'] is int && (json['webSearches']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The sums of a set of turns (plan 16, B-09): how many, what they used, and what they cost. `costUsd` sums only the turns whose cost is known; `unknownCostTurns` counts the rest, apart, so an average never mixes a guess in (S-46).
+class UsageTotals {
+  const UsageTotals({
+    required this.turns,
+    required this.tokens,
+    required this.costUsd,
+    required this.unknownCostTurns,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageTotals.fromJson(Map<String, Object?> json) => UsageTotals(
+        turns: json['turns']! as int,
+        tokens: UsageTokens.fromJson(json['tokens']! as Map<String, Object?>),
+        costUsd: json['costUsd'] as String?,
+        unknownCostTurns: json['unknownCostTurns']! as int,
+      );
+
+  final int turns;
+
+  final UsageTokens tokens;
+
+  /// US dollars as a decimal string with six places — `null` when no turn of the set reports a cost (an engine without `cost: usd`).
+  final String? costUsd;
+
+  final int unknownCostTurns;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'turns': turns,
+      'tokens': tokens.toJson(),
+      'costUsd': costUsd,
+      'unknownCostTurns': unknownCostTurns,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageTotals].
+bool usageTotalsLimitsHold(Map<String, Object?> json) {
+  if (json['turns'] is int && (json['turns']! as int) < 0) {
+    return false;
+  }
+
+  if (json['unknownCostTurns'] is int && (json['unknownCostTurns']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+class UsageTurnModelsItem {
+  const UsageTurnModelsItem({
+    required this.model,
+    required this.tokens,
+    required this.costUsd,
+    required this.priceBasis,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageTurnModelsItem.fromJson(Map<String, Object?> json) => UsageTurnModelsItem(
+        model: json['model']! as String,
+        tokens: UsageTokens.fromJson(json['tokens']! as Map<String, Object?>),
+        costUsd: json['costUsd'] as String?,
+        priceBasis: json['priceBasis'] as String?,
+      );
+
+  final String model;
+
+  final UsageTokens tokens;
+
+  /// US dollars as a decimal string with six places — never a float.
+  final String? costUsd;
+
+  /// What price the engine used: list, contracted (`managed`), or a guess — `null` with no cost.
+  final String? priceBasis;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'model': model,
+      'tokens': tokens.toJson(),
+      'costUsd': costUsd,
+      'priceBasis': priceBasis,
+    };
+
+    return json;
+  }
+}
+
+/// One turn, as the detail of a session or a conversation lists it (plan 16, B-19): when it ended, how, what each model used and cost, and how far that cost is to be trusted (`costBasis`, said in a sentence by the screen — S-78). Numbers only: nothing the turn said.
+class UsageTurn {
+  const UsageTurn({
+    required this.turnId,
+    required this.sessionId,
+    required this.completedAt,
+    required this.durationMs,
+    required this.outcome,
+    required this.costBasis,
+    required this.costUsd,
+    required this.models,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageTurn.fromJson(Map<String, Object?> json) => UsageTurn(
+        turnId: json['turnId']! as String,
+        sessionId: json['sessionId']! as String,
+        completedAt: json['completedAt']! as String,
+        durationMs: json['durationMs']! as int,
+        outcome: json['outcome']! as String,
+        costBasis: json['costBasis']! as String,
+        costUsd: json['costUsd'] as String?,
+        models: (json['models']! as List<Object?>).map((item) => UsageTurnModelsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String turnId;
+
+  final String sessionId;
+
+  final String completedAt;
+
+  final int durationMs;
+
+  /// The canonical outcome of plan 27 — never the engine's own subtype.
+  final String outcome;
+
+  final String costBasis;
+
+  /// The turn's cost, or `null` when it is unknown.
+  final String? costUsd;
+
+  final List<UsageTurnModelsItem> models;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'turnId': turnId,
+      'sessionId': sessionId,
+      'completedAt': completedAt,
+      'durationMs': durationMs,
+      'outcome': outcome,
+      'costBasis': costBasis,
+      'costUsd': costUsd,
+      'models': models.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageTurn].
+bool usageTurnLimitsHold(Map<String, Object?> json) {
+  if (json['durationMs'] is int && (json['durationMs']! as int) < 0) {
+    return false;
+  }
+
+  if (json['models'] is List<Object?> && (json['models']! as List<Object?>).length > 32) {
+    return false;
+  }
+
+  return true;
+}
+
 /// One allowed root, as the client sees it (plan 06). `authorisedUsers` deliberately never crosses: who else may reach a root is nobody's business but the operator's.
 class Workspace {
   const Workspace({

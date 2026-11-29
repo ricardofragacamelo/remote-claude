@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/usage-turn.json",
+  "title": "UsageTurn",
+  "description": "One turn, as the detail of a session or a conversation lists it (plan 16, B-19): when it ended, how, what each model used and cost, and how far that cost is to be trusted (`costBasis`, said in a sentence by the screen — S-78). Numbers only: nothing the turn said.",
+  "type": "object",
+  "required": [
+    "turnId",
+    "sessionId",
+    "completedAt",
+    "durationMs",
+    "outcome",
+    "costBasis",
+    "costUsd",
+    "models"
+  ],
+  "properties": {
+    "turnId": {
+      "type": "string"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "completedAt": {
+      "type": "string"
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["completed", "failed", "limitReached", "budgetExceeded", "cancelled"],
+      "description": "The canonical outcome of plan 27 — never the engine's own subtype."
+    },
+    "costBasis": {
+      "type": "string",
+      "enum": ["exact", "reset", "zeroed", "baselineUnknown"]
+    },
+    "costUsd": {
+      "type": "string",
+      "description": "The turn's cost, or `null` when it is unknown.",
+      "x-nullable": true
+    },
+    "models": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["model", "tokens", "costUsd", "priceBasis"],
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "tokens": {
+            "$ref": "../definitions/usage-tokens.schema.json"
+          },
+          "costUsd": {
+            "type": "string",
+            "description": "US dollars as a decimal string with six places — never a float.",
+            "x-nullable": true
+          },
+          "priceBasis": {
+            "type": "string",
+            "enum": ["list", "managed", "unknown"],
+            "x-nullable": true,
+            "description": "What price the engine used: list, contracted (`managed`), or a guess — `null` with no cost."
+          }
+        }
+      }
+    }
+  }
+}

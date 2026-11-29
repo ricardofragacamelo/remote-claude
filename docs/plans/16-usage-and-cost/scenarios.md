@@ -20,30 +20,30 @@ Códigos **novos** deste plano, acrescentados ao catálogo na B-03: `USAGE_RANGE
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | `session` importando o interior de `usage` (ou `usage` importando `session`) → `lint:arch` reprova; só o barril e a porta passam | eq | unit | — | B-01 | ⬜ |
-| S-02 | arquivo de `adapter/outbound/persistence/usage/` que alcance o que lê conversa → `lint:arch` (`transcript-is-never-persisted`) reprova | eq | unit | — | B-01 | ⬜ |
-| S-03 | as tabelas `usage_*` não têm coluna de texto livre fora da lista permitida (caminho, id, modelo, base) — o teste lê o catálogo do Postgres | eq | integração | — | B-04 | ⬜ |
-| S-04 | todo código `USAGE_*` tem status no `error-catalogue.ts`, linha no doc 04 e `messageKey` em en e pt-BR no web (e no app, para `USAGE_BUDGET_EXCEEDED`) | eq | unit | — | B-03 | ⬜ |
-| S-05 | a migration nova aplica num banco com as anteriores, e a reversão descrita no topo volta ao estado anterior | est | integração | — | B-04 | ⬜ |
+| S-01 | `session` importando o interior de `usage` (ou `usage` importando `session`) → `lint:arch` reprova; só o barril e a porta passam | eq | unit | — | B-01 | ✅ |
+| S-02 | arquivo de `adapter/outbound/persistence/usage/` que alcance o que lê conversa → `lint:arch` (`transcript-is-never-persisted`) reprova | eq | unit | — | B-01 | ✅ |
+| S-03 | as tabelas `usage_*` não têm coluna de texto livre fora da lista permitida (caminho, id, modelo, base) — o teste lê o catálogo do Postgres | eq | integração | — | B-04 | ✅ |
+| S-04 | todo código `USAGE_*` tem status no `error-catalogue.ts`, linha no doc 04 e `messageKey` em en e pt-BR no web (e no app, para `USAGE_BUDGET_EXCEEDED`) | eq | unit | — | B-03 | ✅ |
+| S-05 | a migration nova aplica num banco com as anteriores, e a reversão descrita no topo volta ao estado anterior | est | integração | — | B-04 | ✅ |
 | S-06 | `/usage?preset=7d&model=…&folder=…&tab=folders` colado em outro navegador reproduz a tela; parâmetro desconhecido cai no padrão sem quebrar | eq | integração | — | B-05 | ⬜ |
-| S-07 | fixture real de três turnos numa mesma `query()` prova que `total_cost_usd` e `modelUsage` são acumulados, e que `usage` é por turno — o teste documenta a semântica que o resto usa | eq | unit | — | B-02 | ⬜ |
+| S-07 | fixture real de três turnos numa mesma `query()` prova que `total_cost_usd` e `modelUsage` são acumulados, e que `usage` é por turno — o teste documenta a semântica que o resto usa | eq | unit | — | B-02 | ✅ |
 
 ## Domínio e captura — B-06, B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-08 | dois acumulados consecutivos → o delta do turno é a diferença, modelo a modelo, em tokens de cada tipo e em custo | eq | unit | — | B-06 | ⬜ |
-| S-09 | a soma dos deltas de N turnos é **exatamente** o último acumulado, ao nano-dólar (propriedade, com floats gerados) | fron | unit | — | B-06 | ⬜ |
-| S-10 | acumulado menor que o anterior (`/clear`) → base `reset`, delta igual ao acumulado atual, nunca negativo | est | unit | — | B-06 | ⬜ |
-| S-11 | resultado de crash com tudo zerado e `is_error` → base `zeroed`, delta zero, e a linha de base anterior é mantida para o turno seguinte | est | unit | — | B-06 | ⬜ |
-| S-12 | troca de modelo no meio da sessão (`session.setModel`) → o delta vai para o modelo novo; o antigo fica com delta zero e não aparece no turno | eq | unit | — | B-06 | ⬜ |
-| S-13 | modelo que aparece pela primeira vez no acumulado (subagente em Haiku) entra com delta igual ao seu acumulado | fron | unit | — | B-06 | ⬜ |
-| S-14 | custo com muitas casas (`0.1 + 0.2`, `1e-9`, `123.456789012`) vira `UsdAmount` sem erro acumulado de arredondamento | fron | unit | — | B-06 | ⬜ |
-| S-15 | `costUSD` negativo, `NaN`, `Infinity`, campo ausente (`costBasis`, `thinkingTokens`) no adapter do Claude → custo `unknown` ou default documentado (`list`), sem exceção; `costUsd` ausente no `usage` canônico (motor sem `cost: 'usd'`) → turno gravado só com tokens, custo `unknown` | fron | unit | — | B-06 | ⬜ |
-| S-16 | em `America/Sao_Paulo` o dia começa às 03:00Z: 23:59:59.999 local pertence ao dia, 00:00:00 local ao seguinte | fron | unit | — | B-06 | ⬜ |
-| S-17 | dia de mudança de horário (`America/New_York`: 23 h em março, 25 h em novembro) → um balde por dia local, sem dia duplicado nem faltando | fron | unit | — | B-06 | ⬜ |
-| S-18 | fusos com deslocamento não inteiro (`Asia/Kolkata` +05:30, `Asia/Kathmandu` +05:45) cortam o dia no lugar certo | fron | unit | — | B-06 | ⬜ |
-| S-19 | virada do mês (31/01 23:30 local × 01/02 00:10) e fevereiro bissexto (29/02/2028) no período mensal | fron | unit | — | B-06 | ⬜ |
+| S-08 | dois acumulados consecutivos → o delta do turno é a diferença, modelo a modelo, em tokens de cada tipo e em custo | eq | unit | — | B-06 | ✅ |
+| S-09 | a soma dos deltas de N turnos é **exatamente** o último acumulado, ao nano-dólar (propriedade, com floats gerados) | fron | unit | — | B-06 | ✅ |
+| S-10 | acumulado menor que o anterior (`/clear`) → base `reset`, delta igual ao acumulado atual, nunca negativo | est | unit | — | B-06 | ✅ |
+| S-11 | resultado de crash com tudo zerado e `is_error` → base `zeroed`, delta zero, e a linha de base anterior é mantida para o turno seguinte | est | unit | — | B-06 | ✅ |
+| S-12 | troca de modelo no meio da sessão (`session.setModel`) → o delta vai para o modelo novo; o antigo fica com delta zero e não aparece no turno | eq | unit | — | B-06 | ✅ |
+| S-13 | modelo que aparece pela primeira vez no acumulado (subagente em Haiku) entra com delta igual ao seu acumulado | fron | unit | — | B-06 | ✅ |
+| S-14 | custo com muitas casas (`0.1 + 0.2`, `1e-9`, `123.456789012`) vira `UsdAmount` sem erro acumulado de arredondamento | fron | unit | — | B-06 | ✅ |
+| S-15 | `costUSD` negativo, `NaN`, `Infinity`, campo ausente (`costBasis`, `thinkingTokens`) no adapter do Claude → custo `unknown` ou default documentado (`list`), sem exceção; `costUsd` ausente no `usage` canônico (motor sem `cost: 'usd'`) → turno gravado só com tokens, custo `unknown` | fron | unit | — | B-06 | ✅ |
+| S-16 | em `America/Sao_Paulo` o dia começa às 03:00Z: 23:59:59.999 local pertence ao dia, 00:00:00 local ao seguinte | fron | unit | — | B-06 | ✅ |
+| S-17 | dia de mudança de horário (`America/New_York`: 23 h em março, 25 h em novembro) → um balde por dia local, sem dia duplicado nem faltando | fron | unit | — | B-06 | ✅ |
+| S-18 | fusos com deslocamento não inteiro (`Asia/Kolkata` +05:30, `Asia/Kathmandu` +05:45) cortam o dia no lugar certo | fron | unit | — | B-06 | ✅ |
+| S-19 | virada do mês (31/01 23:30 local × 01/02 00:10) e fevereiro bissexto (29/02/2028) no período mensal | fron | unit | — | B-06 | ✅ |
 | S-20 | o **segundo** turno da mesma sessão publica em `turn.completed.costUsd` só o custo dele — regressão do defeito em que o acumulado saía como custo do turno | eq | integração | — | B-07 | ⬜ |
 | S-21 | retomada in-place de conversa nossa: o primeiro turno desconta o acumulado já gravado para a conversa, sem cobrar de novo os turnos anteriores | est | integração | — | B-07 | ⬜ |
 | S-22 | fork de conversa externa: o primeiro turno é gravado com os tokens do `usage` do turno e custo desconhecido (base `baselineUnknown`); os seguintes são exatos | est | integração | — | B-07 | ⬜ |
@@ -74,7 +74,7 @@ Códigos **novos** deste plano, acrescentados ao catálogo na B-03: `USAGE_RANGE
 | S-42 | filtro por uma pasta que só outra pessoa usou devolve vazio — nunca o dado dela | eq | integração | — | B-09 | ⬜ |
 | S-43 | título da conversa vem do histórico; histórico indisponível ou conversa apagada → id curto, e a resposta sai assim mesmo | err | integração | `AGENT_UNAVAILABLE` (absorvido) | B-09 | ⬜ |
 | S-44 | resumo, série e quebra usam os índices da migration sobre 1 M turnos sintéticos, abaixo do alvo de [D-06](decisions.md#d-06--agregar-na-leitura-ou-manter-um-acumulado) | fron | integração | — | B-09 | ⬜ |
-| S-45 | cache hit = leitura de cache ÷ (entrada + leitura de cache + escrita de cache); zero tokens → nulo, nunca divisão por zero | fron | unit | — | B-09 | ⬜ |
+| S-45 | cache hit = leitura de cache ÷ (entrada + leitura de cache + escrita de cache); zero tokens → nulo, nunca divisão por zero | fron | unit | — | B-09 | ✅ |
 | S-46 | turno de custo desconhecido fica fora do custo médio por turno e é contado à parte | fron | unit | — | B-09 | ⬜ |
 | S-47 | a mesma consulta duas vezes, sem escrita no meio, devolve a mesma resposta | idem | integração | — | B-09 | ⬜ |
 | S-48 | toda rota `/usage/*` sem token → `401` | err | integração | `UNAUTHENTICATED` | B-10 | ⬜ |

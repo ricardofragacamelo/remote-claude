@@ -14,7 +14,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 
 ## Panorama
 
-**Última atualização:** 2026-11-28
+**Última atualização:** 2026-11-29
 
 ```
 00-bootstrap                  ████████████████████ 100%   ✅ concluído
@@ -33,7 +33,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 13-claude-settings            ████████████████████ 100%   ✅ concluído
 14-audit-explained            ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 15-rules-management           ███████████████████░  97%   ⛔ bloqueado
-16-usage-and-cost             ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+16-usage-and-cost             ██░░░░░░░░░░░░░░░░░░  12%   🔄 em andamento
 17-devices                    ████████████████████ 100%   ✅ concluído
 18-logs-and-diagnostics       ████████████████████ 100%   ✅ concluído
 19-distribution               ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -72,7 +72,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [13 — Configuração do Claude](13-claude-settings/README.md) | 5/5 | 47/47 | 207/216 | 31/31 | ✅ |
 | [14 — Auditoria explicada](14-audit-explained/README.md) | 0/5 | 0/38 | 0/152 | 1/15 | 🔲 |
 | [15 — Gestão de regras](15-rules-management/README.md) | 4/5 | 35/36 | 143/226 | 20/20 | ⛔ |
-| [16 — Uso e custo](16-usage-and-cost/README.md) | 0/5 | 0/33 | 0/123 | 1/16 | 🔲 |
+| [16 — Uso e custo](16-usage-and-cost/README.md) | 1/5 | 4/33 | 19/123 | 25/25 | 🔄 |
 | [17 — Dispositivos](17-devices/README.md) | 5/5 | 33/33 | 141/141 | 16/16 | ✅ |
 | [18 — Logs e diagnóstico](18-logs-and-diagnostics/README.md) | 6/6 | 44/44 | 149/149 | 69/69 | ✅ |
 | [19 — Distribuição](19-distribution/README.md) | 0/4 | 0/19 | 0/38 | 4/9 | 🔲 |
@@ -85,7 +85,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [26 — Paridade da conversa no app](26-mobile-conversation-parity/README.md) | 8/8 | 26/26 | 78/78 | 35/35 | ✅ |
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | 9/9 | 31/31 | 119/124 | 15/15 | ✅ |
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
-| **Total** | **163/179** | **899/991** | **3557/4028** | **618/655** | ⛔ |
+| **Total** | **164/179** | **903/991** | **3576/4028** | **642/664** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -328,7 +328,6 @@ O que está em aberto **hoje** é a tabela gerada abaixo — uma linha por plano
 |---|---|---|
 | [10-mobile-chat-layout](10-mobile-chat-layout/decisions.md) | D-19 | 1 |
 | [14-audit-explained](14-audit-explained/decisions.md) | D-01…D-14 | 14 |
-| [16-usage-and-cost](16-usage-and-cost/decisions.md) | D-01…D-15 | 15 |
 | [19-distribution](19-distribution/decisions.md) | D-02, D-03, D-06…D-08 | 5 |
 <!-- open-decisions:end -->
 
