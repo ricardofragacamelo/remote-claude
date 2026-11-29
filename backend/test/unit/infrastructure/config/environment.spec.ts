@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
@@ -26,7 +27,7 @@ import {
   loadDatabaseConfig,
 } from '@infra/config/environment';
 import type { RawEnvironment } from '@infra/config/environment';
-import { claudeEnvironment } from '@infra/modules/engines/claude.environment';
+import { claudeEnvironment, loadClaudeSettings } from '@infra/modules/engines/claude.environment';
 
 const complete: RawEnvironment = {
   NODE_ENV: 'test',
@@ -1340,6 +1341,26 @@ describe('the pid file — plan 06, B-11', () => {
 
   it('refuses an empty value — off is the word, never a blank', () => {
     expect(() => loadConfig(withChange({ RC_PID_FILE: '' }))).toThrow(ConfigurationError);
+  });
+});
+
+describe('the folders of claude — plan 13, B-35 and B-47', () => {
+  it('makes both absolute, whatever the working directory — a relative one failed every marketplace', () => {
+    const settings = loadClaudeSettings(
+      withChange({
+        RC_PLUGIN_DOWNLOAD_DIR: './.data/claude-plugins',
+        RC_SKILLS_PLUGIN_DIR: './.data/claude-skills-plugins',
+      }),
+    );
+
+    expect(settings.pluginDownloadDir).toBe(path.resolve('.data/claude-plugins'));
+    expect(settings.skillsPluginDir).toBe(path.resolve('.data/claude-skills-plugins'));
+  });
+
+  it('keeps an absolute one as it is', () => {
+    expect(loadClaudeSettings(complete).pluginDownloadDir).toBe(
+      '/var/lib/remote-claude/claude-plugins',
+    );
   });
 });
 

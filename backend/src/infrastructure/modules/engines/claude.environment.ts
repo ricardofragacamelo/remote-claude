@@ -1,4 +1,5 @@
 import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
 import { z } from 'zod';
 
 import { CLAUDE_ENGINE } from '@adapter/outbound/engines/claude/claude-engine';
@@ -44,8 +45,12 @@ export function loadClaudeSettings(source: RawEnvironment): ClaudeSettings {
     defaultModel: env.RC_SESSION_DEFAULT_MODEL,
     // A folder of nobody's: the test reads no project and writes no transcript.
     modelCheck: { maxBudgetUsd: env.RC_MODEL_CHECK_MAX_BUDGET_USD, cwd: tmpdir() },
-    pluginDownloadDir: env.RC_PLUGIN_DOWNLOAD_DIR,
-    skillsPluginDir: env.RC_SKILLS_PLUGIN_DIR,
+    // Absolute, as every folder of the core's configuration: `.env` writes them relative, and what
+    // reads them refuses anything else — a marketplace's clone is checked as a workspace path, and
+    // the skills plugin is handed to a CLI running in another folder. Resolved against the working
+    // directory, where they have always landed, so nothing already downloaded is left behind.
+    pluginDownloadDir: resolve(env.RC_PLUGIN_DOWNLOAD_DIR),
+    skillsPluginDir: resolve(env.RC_SKILLS_PLUGIN_DIR),
   };
 }
 
