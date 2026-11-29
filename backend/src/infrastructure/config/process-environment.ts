@@ -122,5 +122,6 @@ export function processEnvironment(): RawEnvironment {
     RC_CONTEXT_MAX_BYTES: process.env['RC_CONTEXT_MAX_BYTES'],
     RC_AUDIT_RETENTION_DAYS: process.env['RC_AUDIT_RETENTION_DAYS'],
     RC_AUDIT_PURGE_INTERVAL_MS: process.env['RC_AUDIT_PURGE_INTERVAL_MS'],
+    RC_USAGE_RETENTION_DAYS: process.env['RC_USAGE_RETENTION_DAYS'],
   };
 }

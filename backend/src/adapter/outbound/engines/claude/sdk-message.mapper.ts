@@ -1,7 +1,7 @@
 import type { SDKMessage, SDKResultError, SessionMessage } from '@anthropic-ai/claude-agent-sdk';
 
 import { canonicalToolPayload } from '@application/session';
-import type { SessionEvent } from '@application/session';
+import type { EngineTurnUsage, SessionEvent } from '@application/session';
 import type {
   MessageCompletedPayloadContentItem,
   ToolCompletedPayload,
@@ -13,7 +13,16 @@ import type { TaskItem } from '@domain/engine';
 import { TaskListTracker } from '@domain/session';
 import { menuOf } from '@domain/session';
 import { base64Size } from '@domain/shared';
-import { CLAUDE_COMMAND_MENU } from '@domain/engines/claude';
+import {
+  baselineToJson,
+  CLAUDE_COMMAND_MENU,
+  cumulativeUsageOf,
+  NO_USAGE,
+  turnDelta,
+} from '@domain/engines/claude';
+import type { CumulativeUsage, TurnDelta } from '@domain/engines/claude';
+import { addCounts } from '@domain/usage';
+import type { TokenCounts } from '@domain/usage';
 import { isPlainObject } from '@shared/utils/plain-object';
 import { classifyTool } from './tool-classifier';
 import { toSlashCommand } from './slash-command-mapping';
@@ -52,7 +61,25 @@ export interface MappedMessage {
    * message here is perfectly well mapped, only one of its blocks is not.
    */
   readonly unknownAttachment?: string | null;
+
+  /**
+   * What the turn a `result` closes used and cost, by model, with its basis and the baseline it
+   * leaves (plan 16, B-07, D-18) — for the `usage` module, never for the client: the client gets the
+   * canonical `turn.completed` in {@link events}.
+   */
+  readonly turnUsage?: EngineTurnUsage;
 }
+
+/** Where a session's running total starts: from nothing, from a kept baseline, or unknown (D-02). */
+export interface UsageStart {
+  /** `NO_USAGE` for a fresh `query()`, the kept total of a resume in place, `null` when unknown. */
+  readonly baseline: CumulativeUsage | null;
+  /** The session continues a conversation from a baseline we kept (D-19). */
+  readonly firstAfterResume: boolean;
+}
+
+/** A fresh `query()`: nothing spent before its first turn. */
+export const FRESH_USAGE: UsageStart = { baseline: NO_USAGE, firstAfterResume: false };
 
 /** Nothing to emit, and nothing to warn about. Most of the stream is this. */
 const NOTHING: MappedMessage = { events: [], unknown: null };
@@ -93,34 +120,50 @@ export class SdkMessageMapper {
   private unknownOrdinal = 0;
 
   /**
-   * The cumulative spend the last `result` of this session reported — `total_cost_usd` is the
-   * running total of the whole `query()`, across every turn, never one turn's own (plan 16, D-02).
-   * {@link turnCostOf} is the delta from it, which is what a turn actually cost.
+   * The running total the last `result` of this session left, model by model — `total_cost_usd`
+   * and `modelUsage` are totals of the whole `query()`, never one turn's own (plan 16, B-02). `null`
+   * while it is not known: a conversation continued here with no baseline of ours (D-02).
    */
-  private lastCumulativeCostUsd = 0;
+  private usageBaseline: CumulativeUsage | null;
 
-  /** @param folder the session's folder — what the paths of a tool's label are relative to */
-  constructor(readonly folder: string) {}
+  /** The next turn is the first after a resume in place from a kept baseline (D-19). */
+  private firstAfterResume: boolean;
+
+  /**
+   * @param folder the session's folder — what the paths of a tool's label are relative to
+   * @param usage where the session's running total starts (plan 16, D-02)
+   */
+  constructor(
+    readonly folder: string,
+    usage: UsageStart = FRESH_USAGE,
+  ) {
+    this.usageBaseline = usage.baseline;
+    this.firstAfterResume = usage.firstAfterResume;
+  }
 
   read(message: SDKMessage): MappedMessage {
     return toEvents(message, this);
   }
 
   /**
-   * [total]'s own spend since the last turn of this session — never the raw cumulative figure the
-   * SDK reports. A figure **lower** than what was last seen is not a negative turn: it is `/clear`
-   * mid-session, or a resumed session whose transcript already paid for the total once — either
-   * way, nothing of it belongs to an earlier turn of this process, so the whole of it is this one's.
-   *
-   * The first turn of a fresh process has nothing to subtract from, so it is charged the whole
-   * figure — exactly a resumed conversation's own carried-over cost, charged again here. A full fix
-   * needs a baseline kept **per conversation**, past this process's own lifetime (plan 16, D-02,
-   * not done); this is the in-memory, one-process slice of it.
+   * What the turn [result] closes used and cost — the difference between its running total and the
+   * last one, model by model (plan 16, D-01, D-02) — and the baseline moves on to it. A `/clear`
+   * mid-session is a `reset`, a crash that reports nothing is `zeroed` and keeps the baseline, and a
+   * turn with no baseline known is `baselineUnknown`: its own `usage` and no cost.
    */
-  turnCostOf(total: number): number {
-    const delta = total - this.lastCumulativeCostUsd;
-    this.lastCumulativeCostUsd = total;
-    return delta >= 0 ? delta : total;
+  turnUsageOf(result: {
+    readonly modelUsage?: unknown;
+    readonly usage?: unknown;
+    readonly is_error?: boolean;
+  }): TurnDelta {
+    const delta = turnDelta(this.usageBaseline, cumulativeUsageOf(result.modelUsage), {
+      isError: result.is_error === true,
+      turnUsage: usageOf(result.usage),
+      firstAfterResume: this.firstAfterResume,
+    });
+    this.usageBaseline = delta.nextBaseline;
+    this.firstAfterResume = false;
+    return delta;
   }
 
   /** Remembers, or forgets, which message the next fragments belong to. */
@@ -1051,25 +1094,66 @@ function fromResult(
   mapper: SdkMessageMapper,
 ): MappedMessage {
   const outcome = outcomeOf(message);
+  const delta = mapper.turnUsageOf(message);
   const completed: SessionEvent = {
     type: 'turn.completed',
     payload: {
       turnId: message.uuid,
-      usage: usageOf(message.usage),
+      usage: turnTokensOf(message, delta),
       // A string and not a number: money through a float is money that rounds where nobody looks.
-      costUsd: mapper.turnCostOf(message.total_cost_usd).toFixed(6),
+      // Absent when the turn's cost is not known — never the running total of the query() (S-20).
+      ...(delta.cost === null ? {} : { costUsd: delta.cost.toWire() }),
       durationMs: message.duration_ms,
       outcome,
     },
   };
+  const turnUsage = turnUsageOf(message, outcome, delta);
 
   // 'success' is the only subtype `fromResult` ever sees with `outcome: 'completed'` — an error
   // subtype always gets the `turn.failed` notice alongside, with the `errors[]` text the UI's own
   // turn row never carries (B-10). The cast is the runtime fact `outcome` just established: every
   // other `TurnCompletedPayload['outcome']` comes from an `SDKResultError`, never success.
   return outcome === 'completed'
-    ? events(completed)
-    : events(completed, turnFailedNotice(message as SDKResultError));
+    ? { ...events(completed), turnUsage }
+    : { ...events(completed, turnFailedNotice(message as SDKResultError)), turnUsage };
+}
+
+/**
+ * The turn's own use, every model of it — the subagents and the compaction included (D-01). A
+ * `result` with no `modelUsage` at all (a build before it) says only its main loop's `usage`, and
+ * that is what goes out, rather than nothing.
+ */
+function turnTokensOf(
+  message: Extract<SDKMessage, { type: 'result' }>,
+  delta: TurnDelta,
+): TokenCounts {
+  return delta.models.length === 0 && !isPlainObject(message.modelUsage)
+    ? usageOf(message.usage)
+    : delta.models.reduce<TokenCounts>((sum, model) => addCounts(sum, model.tokens), {});
+}
+
+/** What the `usage` module records of the turn a `result` closes (plan 16, B-07, D-18). */
+function turnUsageOf(
+  message: Extract<SDKMessage, { type: 'result' }>,
+  outcome: TurnCompletedPayload['outcome'],
+  delta: TurnDelta,
+): EngineTurnUsage {
+  return {
+    turnId: message.uuid,
+    durationMs: message.duration_ms,
+    durationApiMs: countOrNull(message.duration_api_ms),
+    numTurns: countOrNull(message.num_turns),
+    outcome,
+    cost: delta.cost,
+    costBasis: delta.basis,
+    models: delta.models,
+    baseline: baselineToJson(delta.nextBaseline),
+  };
+}
+
+/** [value] when it is a count, else `null`. */
+function countOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
 }
 
 /**

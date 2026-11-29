@@ -35,7 +35,7 @@ import type {
   SlashCommand,
 } from '@domain/session';
 import type { ClaudeInitialization } from '@domain/engines/claude';
-import { rateLimitWindowOf } from '@domain/engines/claude';
+import { baselineFromJson, NO_USAGE, rateLimitWindowOf } from '@domain/engines/claude';
 import type { RateLimitStore } from '@application/engines/claude';
 import type { Logger } from '@shared/logging/logger';
 import { currentTraceId, runWithTrace } from '@shared/logging/trace-context';
@@ -53,6 +53,7 @@ import { toSlashCommand } from './slash-command-mapping';
 import { buildSdkOptions } from './sdk-options.factory';
 import type { SessionLimits } from './sdk-options.factory';
 import { SdkMessageMapper } from './sdk-message.mapper';
+import type { UsageStart } from './sdk-message.mapper';
 import { clearTrustMark } from './trusted-directory';
 
 /** How much of a prompt reaches the log. It can carry a secret, so it is cut, never redacted away. */
@@ -164,7 +165,7 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
     private readonly deps: SessionRunnerDeps,
   ) {
     this.sdkMode = sdkPermissionMode(start.permissionMode);
-    this.mapper = new SdkMessageMapper(start.workspace.value);
+    this.mapper = new SdkMessageMapper(start.workspace.value, usageStartOf(start));
   }
 
   /**
@@ -601,6 +602,12 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
     this.noteVersion(message);
     this.noteRateLimit(message);
 
+    if (mapped.turnUsage !== undefined) {
+      // Before the `turn.completed` reaches anybody: the write of the turn is then already in
+      // flight when a prompt sent right after it asks to be admitted (plan 16, D-21).
+      this.start.onTurnUsage?.(mapped.turnUsage);
+    }
+
     if (isForkRefusal(message)) {
       // The point an edit-and-resend forks from was refused, and it would be refused again: said
       // once, and the session ends with its stream (D-19).
@@ -918,6 +925,20 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
 
     this.start.onClosed(reason);
   }
+}
+
+/**
+ * Where a session's running total starts (plan 16, D-02): from nothing for a fresh conversation;
+ * from the baseline the core kept for a resume in place; unknown for a conversation continued here
+ * with none kept — a fork, or one recorded before this plan.
+ */
+export function usageStartOf(start: AgentSessionStart): UsageStart {
+  if (start.conversation.resumedFrom === null) {
+    return { baseline: NO_USAGE, firstAfterResume: false };
+  }
+
+  const kept = start.usageBaseline == null ? null : baselineFromJson(start.usageBaseline);
+  return { baseline: kept, firstAfterResume: kept !== null };
 }
 
 /** How the CLI words the refusal of a fork's point (`resumeDropsTurn`), at the start of an error. */

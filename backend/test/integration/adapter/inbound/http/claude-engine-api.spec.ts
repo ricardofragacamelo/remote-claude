@@ -126,7 +126,7 @@ describe('the account and installation of Claude over HTTP — plan 28, B-36', (
     const response = await get('/engines/claude/usage/rate-limits');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ windows: expect.any(Array) });
+    expect(response.body).toEqual({ applicable: true, windows: expect.any(Array) });
   });
 
   it('answers the rate limits to a user with no root too — they scope only the on-demand probe, never the account shown — D-09', async () => {
@@ -137,6 +137,6 @@ describe('the account and installation of Claude over HTTP — plan 28, B-36', (
       .set('authorization', `Bearer ${rootless}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ windows: expect.any(Array) });
+    expect(response.body).toEqual({ applicable: true, windows: expect.any(Array) });
   });
 });

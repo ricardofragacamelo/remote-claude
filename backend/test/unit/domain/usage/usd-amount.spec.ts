@@ -68,9 +68,11 @@ describe('UsdAmount — plan 16, D-03', () => {
     expect(UsdAmount.parse('abc')).toBeNull();
   });
 
-  it('writes six places on the wire and none when asked', () => {
-    expect(amount(1.23456789).toWire()).toBe('1.234567');
-    expect(amount(42.9).toDecimal(0)).toBe('42');
+  it('writes six places on the wire, rounded half up, and none when asked', () => {
+    expect(amount(1.23456789).toWire()).toBe('1.234568');
+    expect(amount(1.2345674).toWire()).toBe('1.234567');
+    expect(amount(42.9).toDecimal(0)).toBe('43');
+    expect(amount(42.4).toDecimal(0)).toBe('42');
   });
 
   it('never goes below zero', () => {

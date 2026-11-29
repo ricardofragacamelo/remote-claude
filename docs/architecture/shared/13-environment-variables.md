@@ -147,6 +147,12 @@ The trail keeps at least 90 days, and what is older is removed by a purge that r
 | `RC_AUDIT_RETENTION_DAYS` | `90` | How many days the trail is kept. At least 90: a value below that stops the backend from starting instead of being raised to it in silence. The purge deletes what is older. |
 | `RC_AUDIT_PURGE_INTERVAL_MS` | `86400000` | How often the backend's own job purges, in milliseconds, at least 60000. The first run is a minute after boot. `off` switches the job off — the only way to: 0, empty or missing stop the boot. Switched off, the backend warns at boot that the retention now depends on somebody running `pnpm db purge`. |
 
+## Usage and cost
+
+| Variable | Default | Description |
+|---|---|---|
+| `RC_USAGE_RETENTION_DAYS` | `90` | How many days the usage of each turn — tokens and cost, never what was said — is kept before an hourly purge removes it (docs/plans/16-usage-and-cost/decisions.md#d-07--retenção). Optional: without it, 90. Raise it to compare a month with the same month of the year before. |
+
 ## Push notifications
 
 How a permission request reaches somebody who is not at the browser. Three values, and no name of a provider anywhere else in the repository: changing provider is changing these three (docs/architecture/backend/03-modules.md#notification). Push is a best effort beside a deadline that is not. Unlike the workspace allowlist, a credentials file that is missing does NOT stop the boot: a backend that refused to start because nobody has set up notifications yet would trade the product for one of its conveniences. What it costs is said out loud in 02 · D-05 — a push that does not go out with nobody at the browser means the permission waits out the whole deadline with nobody knowing.

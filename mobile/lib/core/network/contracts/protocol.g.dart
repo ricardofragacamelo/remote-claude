@@ -3981,6 +3981,44 @@ bool usageTotalsLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// One card of the usage summary (plan 16, B-15): a period — today, the last 7 days, this month — its totals, and the totals of the equivalent period before it.
+class UsageCard {
+  const UsageCard({
+    required this.from,
+    required this.to,
+    required this.totals,
+    required this.previous,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageCard.fromJson(Map<String, Object?> json) => UsageCard(
+        from: json['from']! as String,
+        to: json['to']! as String,
+        totals: UsageTotals.fromJson(json['totals']! as Map<String, Object?>),
+        previous: UsageTotals.fromJson(json['previous']! as Map<String, Object?>),
+      );
+
+  final String from;
+
+  final String to;
+
+  final UsageTotals totals;
+
+  final UsageTotals previous;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'from': from,
+      'to': to,
+      'totals': totals.toJson(),
+      'previous': previous.toJson(),
+    };
+
+    return json;
+  }
+}
+
 class UsageTurnModelsItem {
   const UsageTurnModelsItem({
     required this.model,
@@ -10868,22 +10906,28 @@ bool rateLimitsViewPayloadWindowsItemLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// `GET /engines/claude/usage/rate-limits`: the rate-limit windows of the account the Claude CLI is signed in to, each as it was last observed on the stream (plan 16, D-09). The account is the machine's, shared by every user of this installation — never real-time: a window with no reading yet is simply absent from the list.
+/// `GET /engines/claude/usage/rate-limits`: the rate-limit windows of the account the Claude CLI is signed in to, each as it was last observed — on the stream of a live session or by the usage probe — and kept across restarts (plan 16, D-09, B-11). The account is the machine's, shared by every user of this installation — never real-time: a window with no reading yet is simply absent from the list. `applicable: false` says the account has no plan limits at all (an API key, Bedrock, Vertex) — neither an error nor an empty list that reads as "no usage" (S-58).
 class RateLimitsViewPayload {
   const RateLimitsViewPayload({
+    required this.applicable,
     required this.windows,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory RateLimitsViewPayload.fromJson(Map<String, Object?> json) => RateLimitsViewPayload(
+        applicable: json['applicable']! as bool,
         windows: (json['windows']! as List<Object?>).map((item) => RateLimitsViewPayloadWindowsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
       );
+
+  /// Whether the account has plan limits at all — `false` for a key of the API, Bedrock or Vertex.
+  final bool applicable;
 
   final List<RateLimitsViewPayloadWindowsItem> windows;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
+      'applicable': applicable,
       'windows': windows.map((item) => item.toJson()).toList(growable: false),
     };
 
@@ -14558,6 +14602,563 @@ class UploadResultPayload {
 /// Whether [json] keeps within the bounds the schema gives [UploadResultPayload].
 bool uploadResultPayloadLimitsHold(Map<String, Object?> json) {
   if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 10000) {
+    return false;
+  }
+
+  return true;
+}
+
+class UsageBreakdownPagePayloadRowsItem {
+  const UsageBreakdownPagePayloadRowsItem({
+    required this.key,
+    required this.folder,
+    required this.sessionId,
+    required this.engine,
+    required this.conversationId,
+    required this.model,
+    required this.title,
+    required this.startedAt,
+    required this.totals,
+    required this.cacheHitPercent,
+    required this.averageCostUsd,
+    required this.lastActivityAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBreakdownPagePayloadRowsItem.fromJson(Map<String, Object?> json) => UsageBreakdownPagePayloadRowsItem(
+        key: json['key']! as String,
+        folder: json['folder'] as String?,
+        sessionId: json['sessionId'] as String?,
+        engine: json['engine'] as String?,
+        conversationId: json['conversationId'] as String?,
+        model: json['model'] as String?,
+        title: json['title'] as String?,
+        startedAt: json['startedAt'] as String?,
+        totals: UsageTotals.fromJson(json['totals']! as Map<String, Object?>),
+        cacheHitPercent: json['cacheHitPercent'] as int?,
+        averageCostUsd: json['averageCostUsd'] as String?,
+        lastActivityAt: json['lastActivityAt']! as String,
+      );
+
+  /// What the row is, opaque — the filter that picks it again.
+  final String key;
+
+  /// The folder of a folder row; of a session row, the session's.
+  final String? folder;
+
+  final String? sessionId;
+
+  final String? engine;
+
+  final String? conversationId;
+
+  /// The model of a model row; of a session row, its main one.
+  final String? model;
+
+  /// A conversation's title from the history, or `null` when the history could not say — the screen shows a short id then (S-43).
+  final String? title;
+
+  final String? startedAt;
+
+  final UsageTotals totals;
+
+  /// Cache read ÷ all input, as a whole percent — `null` with no input (S-45).
+  final int? cacheHitPercent;
+
+  /// The mean cost of the turns of known cost — `null` when none is known (S-46).
+  final String? averageCostUsd;
+
+  final String lastActivityAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'key': key,
+      'folder': folder,
+      'sessionId': sessionId,
+      'engine': engine,
+      'conversationId': conversationId,
+      'model': model,
+      'title': title,
+      'startedAt': startedAt,
+      'totals': totals.toJson(),
+      'cacheHitPercent': cacheHitPercent,
+      'averageCostUsd': averageCostUsd,
+      'lastActivityAt': lastActivityAt,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBreakdownPagePayloadRowsItem].
+bool usageBreakdownPagePayloadRowsItemLimitsHold(Map<String, Object?> json) {
+  if (json['cacheHitPercent'] is int && (json['cacheHitPercent']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /usage/breakdown` (plan 16, B-09): one row per folder, session, conversation or model of the period, sorted by any column with a stable tie-break, paged by an opaque cursor that neither skips nor repeats while turns are written (S-38, S-39).
+class UsageBreakdownPagePayload {
+  const UsageBreakdownPagePayload({
+    required this.dimension,
+    required this.rows,
+    required this.nextCursor,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageBreakdownPagePayload.fromJson(Map<String, Object?> json) => UsageBreakdownPagePayload(
+        dimension: json['dimension']! as String,
+        rows: (json['rows']! as List<Object?>).map((item) => UsageBreakdownPagePayloadRowsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        nextCursor: json['nextCursor'] as String?,
+      );
+
+  final String dimension;
+
+  final List<UsageBreakdownPagePayloadRowsItem> rows;
+
+  /// Opaque: send it back as `cursor`. `null` on the last page.
+  final String? nextCursor;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'dimension': dimension,
+      'rows': rows.map((item) => item.toJson()).toList(growable: false),
+      'nextCursor': nextCursor,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageBreakdownPagePayload].
+bool usageBreakdownPagePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['rows'] is List<Object?> && (json['rows']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /usage/sessions/:sessionId` and `GET /usage/conversations/:engine/:conversationId` (plan 16, B-09, B-19): the totals of one session or one conversation of the caller and its turns, newest first, paged. A session of somebody else is `FORBIDDEN`; one with no turn, or none at all, `NOT_FOUND` (S-41).
+class UsageDetailPayload {
+  const UsageDetailPayload({
+    required this.kind,
+    required this.sessionId,
+    required this.engine,
+    required this.conversationId,
+    required this.title,
+    required this.folders,
+    required this.models,
+    required this.startedAt,
+    required this.endedAt,
+    required this.totals,
+    required this.cacheHitPercent,
+    required this.averageCostUsd,
+    required this.turns,
+    required this.nextCursor,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageDetailPayload.fromJson(Map<String, Object?> json) => UsageDetailPayload(
+        kind: json['kind']! as String,
+        sessionId: json['sessionId'] as String?,
+        engine: json['engine']! as String,
+        conversationId: json['conversationId']! as String,
+        title: json['title'] as String?,
+        folders: (json['folders']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        models: (json['models']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        startedAt: json['startedAt']! as String,
+        endedAt: json['endedAt']! as String,
+        totals: UsageTotals.fromJson(json['totals']! as Map<String, Object?>),
+        cacheHitPercent: json['cacheHitPercent'] as int?,
+        averageCostUsd: json['averageCostUsd'] as String?,
+        turns: (json['turns']! as List<Object?>).map((item) => UsageTurn.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        nextCursor: json['nextCursor'] as String?,
+      );
+
+  final String kind;
+
+  /// The session of a session detail.
+  final String? sessionId;
+
+  final String engine;
+
+  final String conversationId;
+
+  final String? title;
+
+  final List<String> folders;
+
+  final List<String> models;
+
+  final String startedAt;
+
+  final String endedAt;
+
+  final UsageTotals totals;
+
+  final int? cacheHitPercent;
+
+  /// US dollars as a decimal string with six places — never a float.
+  final String? averageCostUsd;
+
+  final List<UsageTurn> turns;
+
+  final String? nextCursor;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'kind': kind,
+      'sessionId': sessionId,
+      'engine': engine,
+      'conversationId': conversationId,
+      'title': title,
+      'folders': folders,
+      'models': models,
+      'startedAt': startedAt,
+      'endedAt': endedAt,
+      'totals': totals.toJson(),
+      'cacheHitPercent': cacheHitPercent,
+      'averageCostUsd': averageCostUsd,
+      'turns': turns.map((item) => item.toJson()).toList(growable: false),
+      'nextCursor': nextCursor,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageDetailPayload].
+bool usageDetailPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['folders'] is List<Object?> && (json['folders']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['models'] is List<Object?> && (json['models']! as List<Object?>).length > 32) {
+    return false;
+  }
+
+  if (json['cacheHitPercent'] is int && (json['cacheHitPercent']! as int) < 0) {
+    return false;
+  }
+
+  if (json['turns'] is List<Object?> && (json['turns']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /usage/facets` (plan 16, B-09): the models and folders present in the caller's own turns of the period — what the filters offer, so nobody types a name.
+class UsageFacetsPayload {
+  const UsageFacetsPayload({
+    required this.models,
+    required this.folders,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageFacetsPayload.fromJson(Map<String, Object?> json) => UsageFacetsPayload(
+        models: (json['models']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        folders: (json['folders']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+      );
+
+  final List<String> models;
+
+  final List<String> folders;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'models': models,
+      'folders': folders,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageFacetsPayload].
+bool usageFacetsPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['models'] is List<Object?> && (json['models']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  if (json['folders'] is List<Object?> && (json['folders']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The manual rate, or `null` when none is set.
+class UsageSettingsPayloadRate {
+  const UsageSettingsPayloadRate({
+    required this.currency,
+    required this.value,
+    required this.informedOn,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageSettingsPayloadRate.fromJson(Map<String, Object?> json) => UsageSettingsPayloadRate(
+        currency: json['currency']! as String,
+        value: json['value']! as String,
+        informedOn: json['informedOn']! as String,
+      );
+
+  /// ISO 4217.
+  final String currency;
+
+  /// How much of `currency` one dollar is, up to six places.
+  final String value;
+
+  /// `YYYY-MM-DD` — the day the person said it.
+  final String informedOn;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'currency': currency,
+      'value': value,
+      'informedOn': informedOn,
+    };
+
+    return json;
+  }
+}
+
+/// `GET` and `PUT /usage/settings` (plan 16, B-13): the zone the user's days, weeks, months and budget periods are cut in (D-05) — `null` until the first visit records the browser's — and an optional manual rate to another currency, shown as an approximation with the day it was informed (D-04). Dollars stay the number of record.
+class UsageSettingsPayload {
+  const UsageSettingsPayload({
+    required this.timeZone,
+    required this.rate,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageSettingsPayload.fromJson(Map<String, Object?> json) => UsageSettingsPayload(
+        timeZone: json['timeZone'] as String?,
+        rate: json['rate'] == null ? null : UsageSettingsPayloadRate.fromJson(json['rate']! as Map<String, Object?>),
+      );
+
+  /// An IANA zone, or `null` when none was recorded yet.
+  final String? timeZone;
+
+  /// The manual rate, or `null` when none is set.
+  final UsageSettingsPayloadRate? rate;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'timeZone': timeZone,
+      'rate': rate?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+class UsageSummaryPayloadCards {
+  const UsageSummaryPayloadCards({
+    required this.today,
+    required this.last7Days,
+    required this.month,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageSummaryPayloadCards.fromJson(Map<String, Object?> json) => UsageSummaryPayloadCards(
+        today: UsageCard.fromJson(json['today']! as Map<String, Object?>),
+        last7Days: UsageCard.fromJson(json['last7Days']! as Map<String, Object?>),
+        month: UsageCard.fromJson(json['month']! as Map<String, Object?>),
+      );
+
+  final UsageCard today;
+
+  final UsageCard last7Days;
+
+  final UsageCard month;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'today': today.toJson(),
+      'last7Days': last7Days.toJson(),
+      'month': month.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// `GET /usage/summary` (plan 16, B-09): the totals of the period asked and the three cards — today, the last 7 days, this month — each with the equivalent period before it, in the zone asked (or the user's). Only what ran through this installation: conversations of the editor or the terminal are never in it (D-08).
+class UsageSummaryPayload {
+  const UsageSummaryPayload({
+    required this.timeZone,
+    required this.from,
+    required this.to,
+    required this.totals,
+    required this.cards,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageSummaryPayload.fromJson(Map<String, Object?> json) => UsageSummaryPayload(
+        timeZone: json['timeZone']! as String,
+        from: json['from']! as String,
+        to: json['to']! as String,
+        totals: UsageTotals.fromJson(json['totals']! as Map<String, Object?>),
+        cards: UsageSummaryPayloadCards.fromJson(json['cards']! as Map<String, Object?>),
+      );
+
+  final String timeZone;
+
+  /// The first day of the period, `YYYY-MM-DD`, in `timeZone`.
+  final String from;
+
+  /// The last day, inclusive.
+  final String to;
+
+  final UsageTotals totals;
+
+  final UsageSummaryPayloadCards cards;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'timeZone': timeZone,
+      'from': from,
+      'to': to,
+      'totals': totals.toJson(),
+      'cards': cards.toJson(),
+    };
+
+    return json;
+  }
+}
+
+class UsageTimeseriesPayloadBucketsItemModelsItem {
+  const UsageTimeseriesPayloadBucketsItemModelsItem({
+    required this.model,
+    required this.totals,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageTimeseriesPayloadBucketsItemModelsItem.fromJson(Map<String, Object?> json) => UsageTimeseriesPayloadBucketsItemModelsItem(
+        model: json['model'] as String?,
+        totals: UsageTotals.fromJson(json['totals']! as Map<String, Object?>),
+      );
+
+  final String? model;
+
+  final UsageTotals totals;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'model': model,
+      'totals': totals.toJson(),
+    };
+
+    return json;
+  }
+}
+
+class UsageTimeseriesPayloadBucketsItem {
+  const UsageTimeseriesPayloadBucketsItem({
+    required this.start,
+    required this.totals,
+    required this.models,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageTimeseriesPayloadBucketsItem.fromJson(Map<String, Object?> json) => UsageTimeseriesPayloadBucketsItem(
+        start: json['start']! as String,
+        totals: UsageTotals.fromJson(json['totals']! as Map<String, Object?>),
+        models: (json['models']! as List<Object?>).map((item) => UsageTimeseriesPayloadBucketsItemModelsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// The first day of the bucket, `YYYY-MM-DD`.
+  final String start;
+
+  final UsageTotals totals;
+
+  final List<UsageTimeseriesPayloadBucketsItemModelsItem> models;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'start': start,
+      'totals': totals.toJson(),
+      'models': models.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageTimeseriesPayloadBucketsItem].
+bool usageTimeseriesPayloadBucketsItemLimitsHold(Map<String, Object?> json) {
+  if (json['models'] is List<Object?> && (json['models']! as List<Object?>).length > 16) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /usage/timeseries` (plan 16, B-09): one bucket per day, ISO week or month of the period, in the zone asked — a bucket with no turn is there with zeros, never missing (S-34) — stacked by model: the top models by name, the rest summed under `model: null` ("others"), so a bucket's models always add up to its total (S-35).
+class UsageTimeseriesPayload {
+  const UsageTimeseriesPayload({
+    required this.timeZone,
+    required this.granularity,
+    required this.models,
+    required this.others,
+    required this.buckets,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory UsageTimeseriesPayload.fromJson(Map<String, Object?> json) => UsageTimeseriesPayload(
+        timeZone: json['timeZone']! as String,
+        granularity: json['granularity']! as String,
+        models: (json['models']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        others: json['others']! as bool,
+        buckets: (json['buckets']! as List<Object?>).map((item) => UsageTimeseriesPayloadBucketsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String timeZone;
+
+  final String granularity;
+
+  /// The top models of the stack, in a stable order (by name) — the same model keeps its colour.
+  final List<String> models;
+
+  /// Whether the stack has an "others" group — every model beyond the top ones, summed under `model: null` in the buckets.
+  final bool others;
+
+  final List<UsageTimeseriesPayloadBucketsItem> buckets;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'timeZone': timeZone,
+      'granularity': granularity,
+      'models': models,
+      'others': others,
+      'buckets': buckets.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [UsageTimeseriesPayload].
+bool usageTimeseriesPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['models'] is List<Object?> && (json['models']! as List<Object?>).length > 16) {
+    return false;
+  }
+
+  if (json['buckets'] is List<Object?> && (json['buckets']! as List<Object?>).length > 1100) {
     return false;
   }
 

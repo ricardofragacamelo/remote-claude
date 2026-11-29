@@ -95,9 +95,12 @@ export type {
   ComponentUnread,
   EngineControl,
   EngineSelfDescription,
+  EngineTurnUsage,
   SessionConversation,
   SessionEvent,
 } from './ports/agent-engine.port';
+export type { UsageRecorder } from './ports/usage-recorder.port';
+export { USAGE_RECORDER } from './ports/usage-recorder.port';
 export type {
   EngineSecurityContract,
   SecurityAssertion,

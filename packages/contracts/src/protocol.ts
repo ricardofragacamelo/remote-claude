@@ -815,6 +815,14 @@ export interface UsageTotals {
   readonly unknownCostTurns: number;
 }
 
+/** One card of the usage summary (plan 16, B-15): a period — today, the last 7 days, this month — its totals, and the totals of the equivalent period before it. */
+export interface UsageCard {
+  readonly from: string;
+  readonly to: string;
+  readonly totals: UsageTotals;
+  readonly previous: UsageTotals;
+}
+
 export interface UsageTurnModelsItem {
   readonly model: string;
   readonly tokens: UsageTokens;
@@ -2300,8 +2308,10 @@ export interface RateLimitsViewPayloadWindowsItem {
   readonly displayName?: string;
 }
 
-/** `GET /engines/claude/usage/rate-limits`: the rate-limit windows of the account the Claude CLI is signed in to, each as it was last observed on the stream (plan 16, D-09). The account is the machine's, shared by every user of this installation — never real-time: a window with no reading yet is simply absent from the list. */
+/** `GET /engines/claude/usage/rate-limits`: the rate-limit windows of the account the Claude CLI is signed in to, each as it was last observed — on the stream of a live session or by the usage probe — and kept across restarts (plan 16, D-09, B-11). The account is the machine's, shared by every user of this installation — never real-time: a window with no reading yet is simply absent from the list. `applicable: false` says the account has no plan limits at all (an API key, Bedrock, Vertex) — neither an error nor an empty list that reads as "no usage" (S-58). */
 export interface RateLimitsViewPayload {
+  /** Whether the account has plan limits at all — `false` for a key of the API, Bedrock or Vertex. */
+  readonly applicable: boolean;
   readonly windows: readonly RateLimitsViewPayloadWindowsItem[];
 }
 
@@ -3061,6 +3071,119 @@ export interface UploadResultPayload {
   readonly items: readonly UploadResultPayloadItemsItem[];
 }
 
+export interface UsageBreakdownPagePayloadRowsItem {
+  /** What the row is, opaque — the filter that picks it again. */
+  readonly key: string;
+  /** The folder of a folder row; of a session row, the session's. */
+  readonly folder: string | null;
+  readonly sessionId: string | null;
+  readonly engine: string | null;
+  readonly conversationId: string | null;
+  /** The model of a model row; of a session row, its main one. */
+  readonly model: string | null;
+  /** A conversation's title from the history, or `null` when the history could not say — the screen shows a short id then (S-43). */
+  readonly title: string | null;
+  readonly startedAt: string | null;
+  readonly totals: UsageTotals;
+  /** Cache read ÷ all input, as a whole percent — `null` with no input (S-45). */
+  readonly cacheHitPercent: number | null;
+  /** The mean cost of the turns of known cost — `null` when none is known (S-46). */
+  readonly averageCostUsd: string | null;
+  readonly lastActivityAt: string;
+}
+
+/** `GET /usage/breakdown` (plan 16, B-09): one row per folder, session, conversation or model of the period, sorted by any column with a stable tie-break, paged by an opaque cursor that neither skips nor repeats while turns are written (S-38, S-39). */
+export interface UsageBreakdownPagePayload {
+  readonly dimension: 'folder' | 'session' | 'conversation' | 'model';
+  readonly rows: readonly UsageBreakdownPagePayloadRowsItem[];
+  /** Opaque: send it back as `cursor`. `null` on the last page. */
+  readonly nextCursor: string | null;
+}
+
+/** `GET /usage/sessions/:sessionId` and `GET /usage/conversations/:engine/:conversationId` (plan 16, B-09, B-19): the totals of one session or one conversation of the caller and its turns, newest first, paged. A session of somebody else is `FORBIDDEN`; one with no turn, or none at all, `NOT_FOUND` (S-41). */
+export interface UsageDetailPayload {
+  readonly kind: 'session' | 'conversation';
+  /** The session of a session detail. */
+  readonly sessionId: string | null;
+  readonly engine: string;
+  readonly conversationId: string;
+  readonly title: string | null;
+  readonly folders: readonly string[];
+  readonly models: readonly string[];
+  readonly startedAt: string;
+  readonly endedAt: string;
+  readonly totals: UsageTotals;
+  readonly cacheHitPercent: number | null;
+  /** US dollars as a decimal string with six places — never a float. */
+  readonly averageCostUsd: string | null;
+  readonly turns: readonly UsageTurn[];
+  readonly nextCursor: string | null;
+}
+
+/** `GET /usage/facets` (plan 16, B-09): the models and folders present in the caller's own turns of the period — what the filters offer, so nobody types a name. */
+export interface UsageFacetsPayload {
+  readonly models: readonly string[];
+  readonly folders: readonly string[];
+}
+
+/** The manual rate, or `null` when none is set. */
+export interface UsageSettingsPayloadRate {
+  /** ISO 4217. */
+  readonly currency: string;
+  /** How much of `currency` one dollar is, up to six places. */
+  readonly value: string;
+  /** `YYYY-MM-DD` — the day the person said it. */
+  readonly informedOn: string;
+}
+
+/** `GET` and `PUT /usage/settings` (plan 16, B-13): the zone the user's days, weeks, months and budget periods are cut in (D-05) — `null` until the first visit records the browser's — and an optional manual rate to another currency, shown as an approximation with the day it was informed (D-04). Dollars stay the number of record. */
+export interface UsageSettingsPayload {
+  /** An IANA zone, or `null` when none was recorded yet. */
+  readonly timeZone: string | null;
+  /** The manual rate, or `null` when none is set. */
+  readonly rate: UsageSettingsPayloadRate | null;
+}
+
+export interface UsageSummaryPayloadCards {
+  readonly today: UsageCard;
+  readonly last7Days: UsageCard;
+  readonly month: UsageCard;
+}
+
+/** `GET /usage/summary` (plan 16, B-09): the totals of the period asked and the three cards — today, the last 7 days, this month — each with the equivalent period before it, in the zone asked (or the user's). Only what ran through this installation: conversations of the editor or the terminal are never in it (D-08). */
+export interface UsageSummaryPayload {
+  readonly timeZone: string;
+  /** The first day of the period, `YYYY-MM-DD`, in `timeZone`. */
+  readonly from: string;
+  /** The last day, inclusive. */
+  readonly to: string;
+  readonly totals: UsageTotals;
+  readonly cards: UsageSummaryPayloadCards;
+}
+
+export interface UsageTimeseriesPayloadBucketsItemModelsItem {
+  readonly model: string | null;
+  readonly totals: UsageTotals;
+}
+
+export interface UsageTimeseriesPayloadBucketsItem {
+  /** The first day of the bucket, `YYYY-MM-DD`. */
+  readonly start: string;
+  readonly totals: UsageTotals;
+  readonly models: readonly UsageTimeseriesPayloadBucketsItemModelsItem[];
+}
+
+/** `GET /usage/timeseries` (plan 16, B-09): one bucket per day, ISO week or month of the period, in the zone asked — a bucket with no turn is there with zeros, never missing (S-34) — stacked by model: the top models by name, the rest summed under `model: null` ("others"), so a bucket's models always add up to its total (S-35). */
+export interface UsageTimeseriesPayload {
+  readonly timeZone: string;
+  readonly granularity: 'day' | 'week' | 'month';
+  /** The top models of the stack, in a stable order (by name) — the same model keeps its colour. */
+  readonly models: readonly string[];
+  /** Whether the stack has an "others" group — every model beyond the top ones, summed under `model: null` in the buckets. */
+  readonly others: boolean;
+  readonly buckets: readonly UsageTimeseriesPayloadBucketsItem[];
+}
+
 export interface VersionsPayloadEnginesItem {
   readonly engine: string;
   readonly displayName: string;
@@ -3727,6 +3850,41 @@ export const UPLOAD_PREFLIGHT_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link UploadResultPayload}. */
 export const UPLOAD_RESULT_PAYLOAD_LIMITS = {
   items: { maxItems: 10000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageBreakdownPagePayloadRowsItem}. */
+export const USAGE_BREAKDOWN_PAGE_PAYLOAD_ROWS_ITEM_LIMITS = {
+  cacheHitPercent: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageBreakdownPagePayload}. */
+export const USAGE_BREAKDOWN_PAGE_PAYLOAD_LIMITS = {
+  rows: { maxItems: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageDetailPayload}. */
+export const USAGE_DETAIL_PAYLOAD_LIMITS = {
+  folders: { maxItems: 50 },
+  models: { maxItems: 32 },
+  cacheHitPercent: { minimum: 0 },
+  turns: { maxItems: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageFacetsPayload}. */
+export const USAGE_FACETS_PAYLOAD_LIMITS = {
+  models: { maxItems: 200 },
+  folders: { maxItems: 500 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageTimeseriesPayloadBucketsItem}. */
+export const USAGE_TIMESERIES_PAYLOAD_BUCKETS_ITEM_LIMITS = {
+  models: { maxItems: 16 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link UsageTimeseriesPayload}. */
+export const USAGE_TIMESERIES_PAYLOAD_LIMITS = {
+  models: { maxItems: 16 },
+  buckets: { maxItems: 1100 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link VersionsPayload}. */
@@ -4855,6 +5013,24 @@ export function isUsageTotals(value: unknown): value is UsageTotals {
     typeof record['unknownCostTurns'] === 'number',
     atLeast(record['turns'], 0),
     atLeast(record['unknownCostTurns'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageCard}. Unknown fields are accepted.
+ */
+export function isUsageCard(value: unknown): value is UsageCard {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['from'] === 'string',
+    typeof record['to'] === 'string',
+    isUsageTotals(record['totals']),
+    isUsageTotals(record['previous']),
   ].every(Boolean);
 }
 
@@ -7558,6 +7734,7 @@ export function isRateLimitsViewPayload(value: unknown): value is RateLimitsView
   const record = value as Readonly<Record<string, unknown>>;
 
   return [
+    typeof record['applicable'] === 'boolean',
     Array.isArray(record['windows']),
     withinMaxItems(record['windows'], 16),
   ].every(Boolean);
@@ -9071,6 +9248,225 @@ export function isUploadResultPayload(value: unknown): value is UploadResultPayl
   return [
     Array.isArray(record['items']),
     withinMaxItems(record['items'], 10000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageBreakdownPagePayloadRowsItem}. Unknown fields are accepted.
+ */
+export function isUsageBreakdownPagePayloadRowsItem(value: unknown): value is UsageBreakdownPagePayloadRowsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['key'] === 'string',
+    nullOr(record['folder'], typeof record['folder'] === 'string'),
+    nullOr(record['sessionId'], typeof record['sessionId'] === 'string'),
+    nullOr(record['engine'], typeof record['engine'] === 'string'),
+    nullOr(record['conversationId'], typeof record['conversationId'] === 'string'),
+    nullOr(record['model'], typeof record['model'] === 'string'),
+    nullOr(record['title'], typeof record['title'] === 'string'),
+    nullOr(record['startedAt'], typeof record['startedAt'] === 'string'),
+    isUsageTotals(record['totals']),
+    nullOr(record['cacheHitPercent'], typeof record['cacheHitPercent'] === 'number'),
+    nullOr(record['averageCostUsd'], typeof record['averageCostUsd'] === 'string'),
+    typeof record['lastActivityAt'] === 'string',
+    atLeast(record['cacheHitPercent'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageBreakdownPagePayload}. Unknown fields are accepted.
+ */
+export function isUsageBreakdownPagePayload(value: unknown): value is UsageBreakdownPagePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['dimension'] === 'string',
+    Array.isArray(record['rows']),
+    nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
+    withinMaxItems(record['rows'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageDetailPayload}. Unknown fields are accepted.
+ */
+export function isUsageDetailPayload(value: unknown): value is UsageDetailPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['kind'] === 'string',
+    nullOr(record['sessionId'], typeof record['sessionId'] === 'string'),
+    typeof record['engine'] === 'string',
+    typeof record['conversationId'] === 'string',
+    nullOr(record['title'], typeof record['title'] === 'string'),
+    Array.isArray(record['folders']),
+    Array.isArray(record['models']),
+    typeof record['startedAt'] === 'string',
+    typeof record['endedAt'] === 'string',
+    isUsageTotals(record['totals']),
+    nullOr(record['cacheHitPercent'], typeof record['cacheHitPercent'] === 'number'),
+    nullOr(record['averageCostUsd'], typeof record['averageCostUsd'] === 'string'),
+    Array.isArray(record['turns']),
+    nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
+    withinMaxItems(record['folders'], 50),
+    withinMaxItems(record['models'], 32),
+    atLeast(record['cacheHitPercent'], 0),
+    withinMaxItems(record['turns'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageFacetsPayload}. Unknown fields are accepted.
+ */
+export function isUsageFacetsPayload(value: unknown): value is UsageFacetsPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['models']),
+    Array.isArray(record['folders']),
+    withinMaxItems(record['models'], 200),
+    withinMaxItems(record['folders'], 500),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageSettingsPayloadRate}. Unknown fields are accepted.
+ */
+export function isUsageSettingsPayloadRate(value: unknown): value is UsageSettingsPayloadRate {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['currency'] === 'string',
+    typeof record['value'] === 'string',
+    typeof record['informedOn'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageSettingsPayload}. Unknown fields are accepted.
+ */
+export function isUsageSettingsPayload(value: unknown): value is UsageSettingsPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['timeZone'], typeof record['timeZone'] === 'string'),
+    nullOr(record['rate'], isUsageSettingsPayloadRate(record['rate'])),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageSummaryPayloadCards}. Unknown fields are accepted.
+ */
+export function isUsageSummaryPayloadCards(value: unknown): value is UsageSummaryPayloadCards {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    isUsageCard(record['today']),
+    isUsageCard(record['last7Days']),
+    isUsageCard(record['month']),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageSummaryPayload}. Unknown fields are accepted.
+ */
+export function isUsageSummaryPayload(value: unknown): value is UsageSummaryPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['timeZone'] === 'string',
+    typeof record['from'] === 'string',
+    typeof record['to'] === 'string',
+    isUsageTotals(record['totals']),
+    isUsageSummaryPayloadCards(record['cards']),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageTimeseriesPayloadBucketsItemModelsItem}. Unknown fields are accepted.
+ */
+export function isUsageTimeseriesPayloadBucketsItemModelsItem(value: unknown): value is UsageTimeseriesPayloadBucketsItemModelsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['model'], typeof record['model'] === 'string'),
+    isUsageTotals(record['totals']),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageTimeseriesPayloadBucketsItem}. Unknown fields are accepted.
+ */
+export function isUsageTimeseriesPayloadBucketsItem(value: unknown): value is UsageTimeseriesPayloadBucketsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['start'] === 'string',
+    isUsageTotals(record['totals']),
+    Array.isArray(record['models']),
+    withinMaxItems(record['models'], 16),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link UsageTimeseriesPayload}. Unknown fields are accepted.
+ */
+export function isUsageTimeseriesPayload(value: unknown): value is UsageTimeseriesPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['timeZone'] === 'string',
+    typeof record['granularity'] === 'string',
+    Array.isArray(record['models']),
+    typeof record['others'] === 'boolean',
+    Array.isArray(record['buckets']),
+    withinMaxItems(record['models'], 16),
+    withinMaxItems(record['buckets'], 1100),
   ].every(Boolean);
 }
 

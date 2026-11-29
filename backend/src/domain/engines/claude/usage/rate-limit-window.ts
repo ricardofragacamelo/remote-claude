@@ -242,3 +242,23 @@ function slugOf(name: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+/** What says whether an account has plan limits: who it is billed through, and how it signs in. */
+interface AccountOfLimits {
+  readonly provider: string | null;
+  readonly plan: string | null;
+  readonly apiKeySource: string | null;
+}
+
+/**
+ * Whether the account's sessions are under plan limits (plan 16, B-11, S-58): a subscription of
+ * the first party is; a key of the API, or a cloud provider (Bedrock, Vertex), is not — it pays by
+ * token and has no five-hour window to show. An account that does not say is taken to have them:
+ * the screen then shows what readings there are, or none yet.
+ */
+export function rateLimitsApplyTo(account: AccountOfLimits): boolean {
+  if (account.provider !== null && account.provider !== 'firstParty') {
+    return false;
+  }
+  return !(account.plan === null && account.apiKeySource !== null);
+}

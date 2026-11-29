@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { ReadRateLimitsUseCase } from '@application/engines/claude';
-import type { RateLimitStore, UsageProbe } from '@application/engines/claude';
+import type { LatestAccount, RateLimitStore, UsageProbe } from '@application/engines/claude';
 import type { FolderAccess } from '@application/agent-settings';
 import { UserId } from '@domain/auth';
-import type { RateLimitWindow } from '@domain/engines/claude';
+import type { ClaudeAccount, RateLimitWindow } from '@domain/engines/claude';
 import { WorkspacePath } from '@domain/workspace';
 import { FixedClock } from '../../../../support/fakes/fixed-clock';
 
@@ -59,7 +59,7 @@ describe('reading the account’s rate limits, with the on-demand probe throttle
     const windows = await useCase.execute(USER);
 
     expect(probe.calls).toHaveLength(1);
-    expect(windows).toEqual([WINDOW]);
+    expect(windows).toEqual({ applicable: true, windows: [WINDOW] });
   });
 
   it('does not probe again within the TTL, and reads the same store state', async () => {
@@ -111,7 +111,7 @@ describe('reading the account’s rate limits, with the on-demand probe throttle
     const windows = await useCase.execute(USER);
 
     expect(probe.calls).toHaveLength(0);
-    expect(windows).toEqual([]);
+    expect(windows).toEqual({ applicable: true, windows: [] });
   });
 
   it('still answers whatever the store already held when the probe itself found nothing new', async () => {
@@ -120,7 +120,7 @@ describe('reading the account’s rate limits, with the on-demand probe throttle
     const probe = countingProbe(() => Promise.resolve([]));
     const useCase = new ReadRateLimitsUseCase(store, probe, folders(), new FixedClock(new Date()));
 
-    expect(await useCase.execute(USER)).toEqual([WINDOW]);
+    expect(await useCase.execute(USER)).toEqual({ applicable: true, windows: [WINDOW] });
   });
 
   it('skips its own probe when another call already refreshed the store while this one was still resolving its root', async () => {
@@ -156,5 +156,70 @@ describe('reading the account’s rate limits, with the on-demand probe throttle
     await first;
 
     expect(probe.calls).toHaveLength(1);
+  });
+});
+
+/** The installation's last answer, carrying [account] — or no answer at all. */
+function accountsOf(account: Partial<ClaudeAccount> | null): LatestAccount {
+  const full: ClaudeAccount = {
+    email: null,
+    organization: null,
+    plan: null,
+    provider: null,
+    tokenSource: null,
+    apiKeySource: null,
+    ...account,
+  };
+  return { latest: () => (account === null ? null : { initialization: { account: full } }) };
+}
+
+describe('whether the account has plan limits at all — plan 16, B-11, S-58', () => {
+  it.each([
+    ['a key of the API', { apiKeySource: 'ANTHROPIC_API_KEY' }],
+    ['Bedrock', { provider: 'bedrock' }],
+    ['Vertex', { provider: 'vertex' }],
+  ])(
+    'answers applicable false for %s, without probing or reading the store — S-58',
+    async (_case, account) => {
+      const store = memoryStore();
+      store.observe(WINDOW);
+      const probe = countingProbe(() => Promise.resolve([WINDOW]));
+      const useCase = new ReadRateLimitsUseCase(
+        store,
+        probe,
+        folders(),
+        new FixedClock(new Date()),
+        accountsOf(account),
+      );
+
+      expect(await useCase.execute(USER)).toEqual({ applicable: false, windows: [] });
+      expect(probe.calls).toHaveLength(0);
+    },
+  );
+
+  it('answers the windows of a first-party subscription', async () => {
+    const probe = countingProbe(() => Promise.resolve([WINDOW]));
+    const useCase = new ReadRateLimitsUseCase(
+      memoryStore(),
+      probe,
+      folders(),
+      new FixedClock(new Date()),
+      accountsOf({ provider: 'firstParty', plan: 'max' }),
+    );
+
+    expect(await useCase.execute(USER)).toEqual({ applicable: true, windows: [WINDOW] });
+    expect(probe.calls).toHaveLength(1);
+  });
+
+  it('takes an installation that has not answered yet as under limits', async () => {
+    const useCase = new ReadRateLimitsUseCase(
+      memoryStore(),
+      countingProbe(() => Promise.resolve([WINDOW])),
+      folders(),
+      new FixedClock(new Date()),
+      accountsOf(null),
+    );
+
+    expect(await useCase.execute(USER)).toEqual({ applicable: true, windows: [WINDOW] });
   });
 });

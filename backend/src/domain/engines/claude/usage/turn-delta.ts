@@ -1,6 +1,6 @@
 import { isRecord } from '@domain/shared';
 import { isCount, totalTokens, UsdAmount } from '@domain/usage';
-import type { CostBasis, PriceBasis, TokenCounts } from '@domain/usage';
+import type { CostBasis, PriceBasis, TokenCounts, UsageTurnModel } from '@domain/usage';
 
 /**
  * One model of the `modelUsage` of a `result`, read into our names: what it used and cost over the
@@ -17,14 +17,8 @@ export interface ModelCumulative {
 /** The running totals of a `query()`, model by model, as the last `result` reported them. */
 export type CumulativeUsage = ReadonlyMap<string, ModelCumulative>;
 
-/** One model's share of one turn. */
-export interface ModelDelta {
-  readonly model: string;
-  readonly canonicalModel: string | null;
-  readonly tokens: TokenCounts;
-  readonly cost: UsdAmount | null;
-  readonly priceBasis: PriceBasis | null;
-}
+/** One model's share of one turn — the core's own shape, which the delta fills. */
+export type ModelDelta = UsageTurnModel;
 
 /** What one turn used and cost, and how far that cost is to be trusted. */
 export interface TurnDelta {

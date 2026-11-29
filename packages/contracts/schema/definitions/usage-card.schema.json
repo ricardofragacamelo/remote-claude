@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/usage-card.json",
+  "title": "UsageCard",
+  "description": "One card of the usage summary (plan 16, B-15): a period — today, the last 7 days, this month — its totals, and the totals of the equivalent period before it.",
+  "type": "object",
+  "required": ["from", "to", "totals", "previous"],
+  "properties": {
+    "from": {
+      "type": "string"
+    },
+    "to": {
+      "type": "string"
+    },
+    "totals": {
+      "$ref": "./usage-totals.schema.json"
+    },
+    "previous": {
+      "$ref": "./usage-totals.schema.json"
+    }
+  }
+}

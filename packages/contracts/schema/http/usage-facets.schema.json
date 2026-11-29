@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-facets.json",
+  "title": "UsageFacets",
+  "description": "`GET /usage/facets` (plan 16, B-09): the models and folders present in the caller's own turns of the period — what the filters offer, so nobody types a name.",
+  "x-kind": "http",
+  "x-type": "usage.facets",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/facets"
+    }
+  ],
+  "type": "object",
+  "required": ["models", "folders"],
+  "properties": {
+    "models": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "string"
+      }
+    },
+    "folders": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

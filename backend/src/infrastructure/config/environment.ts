@@ -223,6 +223,14 @@ export const LOG_BUFFER_DEFAULT_BYTES = 32 * 1024 * 1024;
 export const LOG_BUFFER_CEILING_BYTES = 1024 * 1024 * 1024;
 
 /** `0` switches the buffer off; anything else is its ceiling in bytes. */
+/** How many days the usage of each turn is kept when `RC_USAGE_RETENTION_DAYS` says nothing (D-07). */
+export const USAGE_RETENTION_DEFAULT_DAYS = 90;
+
+const usageRetentionDays = z.preprocess(
+  absentWhenEmpty,
+  z.coerce.number().int().min(1).max(36_500).default(USAGE_RETENTION_DEFAULT_DAYS),
+);
+
 const logBufferBytes = z.preprocess(
   absentWhenEmpty,
   z.coerce.number().int().min(0).max(LOG_BUFFER_CEILING_BYTES).optional(),
@@ -393,6 +401,9 @@ export const environmentSchema = z.object({
   // it in silence. A floor that a variable can lower is not a floor.
   RC_AUDIT_RETENTION_DAYS: z.coerce.number().int().min(AUDIT_RETENTION_FLOOR_DAYS).max(36_500),
   RC_AUDIT_PURGE_INTERVAL_MS: purgeInterval,
+  // How many days the usage of each turn is kept (plan 16, D-07) — optional, with a default: the
+  // usage screen is not a security boundary, and a machine configured before it still boots.
+  RC_USAGE_RETENTION_DAYS: usageRetentionDays,
   // The ceilings of the explorer and the editor (plan 07, D-04 and D-10): provisional numbers
   // until they are measured, which is why they are here and not constants.
   RC_FILES_TREE_MAX_ENTRIES: z.coerce.number().int().min(1),
@@ -694,6 +705,11 @@ export interface AppConfig {
     readonly purgeIntervalMs: number | null;
   };
 
+  /** How long the usage of each turn is kept before the purge removes it (plan 16, B-12, D-07). */
+  readonly usage: {
+    readonly retentionDays: number;
+  };
+
   /** Where the undo snapshots live, and how much room they may take. */
   readonly checkpoints: {
     readonly directory: string;
@@ -977,6 +993,9 @@ export function loadConfig(
       retentionDays: env.RC_AUDIT_RETENTION_DAYS,
       purgeIntervalMs:
         env.RC_AUDIT_PURGE_INTERVAL_MS === 'off' ? null : env.RC_AUDIT_PURGE_INTERVAL_MS,
+    },
+    usage: {
+      retentionDays: env.RC_USAGE_RETENTION_DAYS,
     },
     checkpoints: {
       directory: resolve(env.RC_CHECKPOINT_DIR),

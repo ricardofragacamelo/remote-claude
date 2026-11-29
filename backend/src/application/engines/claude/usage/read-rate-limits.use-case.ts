@@ -1,13 +1,25 @@
 import type { FolderAccess } from '@application/agent-settings';
 import { SingleFlight } from '@application/shared';
 import type { UserId } from '@domain/auth';
-import type { RateLimitWindow } from '@domain/engines/claude';
+import { rateLimitsApplyTo } from '@domain/engines/claude';
+import type { ClaudeAccount, RateLimitWindow } from '@domain/engines/claude';
 import type { Clock } from '@domain/shared';
 import type { RateLimitStore } from './ports/rate-limit-store.port';
 import type { UsageProbe } from './ports/usage-probe.port';
 
 /** How long a usage probe's answer is trusted before the next read probes again. */
 export const USAGE_PROBE_TTL_MS = 30_000;
+
+/** The account the installation last answered with, if it ever did — what says whether limits apply. */
+export interface LatestAccount {
+  latest(): { readonly initialization: { readonly account: ClaudeAccount } } | null;
+}
+
+/** The windows, and whether the account has plan limits at all (S-58). */
+export interface RateLimitsView {
+  readonly applicable: boolean;
+  readonly windows: readonly RateLimitWindow[];
+}
 
 /**
  * `GET /engines/claude/usage/rate-limits` — the rate-limit windows of the account the CLI is signed
@@ -32,11 +44,23 @@ export class ReadRateLimitsUseCase {
     private readonly probe: UsageProbe,
     private readonly folders: FolderAccess,
     private readonly clock: Clock,
+    private readonly accounts: LatestAccount | null = null,
   ) {}
 
-  async execute(userId: UserId): Promise<readonly RateLimitWindow[]> {
+  /**
+   * The windows as last seen — and `applicable: false` when the account the installation last
+   * answered with has no plan limits (a key of the API, Bedrock, Vertex): then no window is read at
+   * all, and the screen says why instead of an empty list that reads as "no usage" (S-58).
+   */
+  async execute(userId: UserId): Promise<RateLimitsView> {
+    const account = this.accounts?.latest()?.initialization.account ?? null;
+
+    if (account !== null && !rateLimitsApplyTo(account)) {
+      return { applicable: false, windows: [] };
+    }
+
     await this.probeIfStale(userId);
-    return this.store.current();
+    return { applicable: true, windows: this.store.current() };
   }
 
   private async probeIfStale(userId: UserId): Promise<void> {

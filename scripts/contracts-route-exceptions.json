@@ -150,6 +150,11 @@
       "method": "GET",
       "path": "/diagnostics/logs/export",
       "reason": "void-returning handler (DiagnosticsController#export) — streams JSON lines (application/x-ndjson) straight to the response, no JSON body to schema (plan 18, D-20)"
+    },
+    {
+      "method": "GET",
+      "path": "/usage/export.csv",
+      "reason": "plan 16, B-10 — a CSV file in a stream, not a JSON payload: its columns are documented in docs/architecture/backend/03-modules.md#as-rotas-http-de-usage and checked by the export's own tests"
     }
   ]
 }

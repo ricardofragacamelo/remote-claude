@@ -94,6 +94,7 @@ const complete: RawEnvironment = {
   RC_CHECKPOINT_MAX_STORE_BYTES: '524288000',
   RC_AUDIT_RETENTION_DAYS: '90',
   RC_AUDIT_PURGE_INTERVAL_MS: '86400000',
+  RC_USAGE_RETENTION_DAYS: '',
   RC_FILES_TREE_MAX_ENTRIES: '5000',
   RC_FILES_LARGE_FILE_BYTES: '1048576',
   RC_FILES_MAX_EDIT_BYTES: '10485760',
@@ -149,6 +150,22 @@ function withChange(change: Partial<RawEnvironment>): RawEnvironment {
 }
 
 describe('loadConfig', () => {
+  describe('the retention of usage — plan 16, B-12, D-07', () => {
+    it('keeps 90 days when nothing is said, and what is said otherwise', () => {
+      expect(loadConfig(complete, [claudeEnvironment]).usage.retentionDays).toBe(90);
+      expect(
+        loadConfig({ ...complete, RC_USAGE_RETENTION_DAYS: '400' }, [claudeEnvironment]).usage
+          .retentionDays,
+      ).toBe(400);
+    });
+
+    it.each(['0', '-1', '1.5', 'many'])('refuses %s days', (value) => {
+      expect(() =>
+        loadConfig({ ...complete, RC_USAGE_RETENTION_DAYS: value }, [claudeEnvironment]),
+      ).toThrow();
+    });
+  });
+
   it('translates the environment into the vocabulary of the code', () => {
     const config = loadConfig(complete, [claudeEnvironment]);
 
@@ -194,6 +211,7 @@ describe('loadConfig', () => {
         secretKeyFile: '/etc/remote-claude/mcp-secret.key',
       },
       audit: { retentionDays: 90, purgeIntervalMs: 86_400_000 },
+      usage: { retentionDays: 90 },
       checkpoints: {
         directory: '/var/lib/remote-claude/checkpoints',
         maxFileBytes: 5_242_880,

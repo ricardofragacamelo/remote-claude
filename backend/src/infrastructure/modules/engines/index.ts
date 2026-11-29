@@ -1,4 +1,5 @@
 import type { Provider } from '@nestjs/common';
+import { ClaudeRateLimitModule } from './claude-rate-limit.module';
 
 import { ENGINE_HEALTH_EXTENSIONS } from '@application/diagnostics';
 import type { EngineHealthExtension } from '@application/diagnostics';
@@ -120,6 +121,9 @@ export function engineRegistryOf(
   }
   return registry;
 }
+
+/** The modules of the engines the session module imports — each one's state shared with its settings. */
+export const engineSessionModules = [ClaudeRateLimitModule];
 
 /** What the session module wires of the engines: each engine's providers, and the registry. */
 export const engineSessionProviders: readonly Provider[] = [

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-summary.json",
+  "title": "UsageSummary",
+  "description": "`GET /usage/summary` (plan 16, B-09): the totals of the period asked and the three cards — today, the last 7 days, this month — each with the equivalent period before it, in the zone asked (or the user's). Only what ran through this installation: conversations of the editor or the terminal are never in it (D-08).",
+  "x-kind": "http",
+  "x-type": "usage.summary",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/summary"
+    }
+  ],
+  "type": "object",
+  "required": ["timeZone", "from", "to", "totals", "cards"],
+  "properties": {
+    "timeZone": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string",
+      "description": "The first day of the period, `YYYY-MM-DD`, in `timeZone`."
+    },
+    "to": {
+      "type": "string",
+      "description": "The last day, inclusive."
+    },
+    "totals": {
+      "$ref": "../definitions/usage-totals.schema.json"
+    },
+    "cards": {
+      "type": "object",
+      "required": ["today", "last7Days", "month"],
+      "properties": {
+        "today": {
+          "$ref": "../definitions/usage-card.schema.json"
+        },
+        "last7Days": {
+          "$ref": "../definitions/usage-card.schema.json"
+        },
+        "month": {
+          "$ref": "../definitions/usage-card.schema.json"
+        }
+      }
+    }
+  }
+}

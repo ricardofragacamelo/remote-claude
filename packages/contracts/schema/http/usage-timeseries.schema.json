@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-timeseries.json",
+  "title": "UsageTimeseries",
+  "description": "`GET /usage/timeseries` (plan 16, B-09): one bucket per day, ISO week or month of the period, in the zone asked — a bucket with no turn is there with zeros, never missing (S-34) — stacked by model: the top models by name, the rest summed under `model: null` (\"others\"), so a bucket's models always add up to its total (S-35).",
+  "x-kind": "http",
+  "x-type": "usage.timeseries",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/timeseries"
+    }
+  ],
+  "type": "object",
+  "required": ["timeZone", "granularity", "models", "others", "buckets"],
+  "properties": {
+    "timeZone": {
+      "type": "string"
+    },
+    "granularity": {
+      "type": "string",
+      "enum": ["day", "week", "month"]
+    },
+    "models": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string"
+      },
+      "description": "The top models of the stack, in a stable order (by name) — the same model keeps its colour."
+    },
+    "others": {
+      "type": "boolean",
+      "description": "Whether the stack has an \"others\" group — every model beyond the top ones, summed under `model: null` in the buckets."
+    },
+    "buckets": {
+      "type": "array",
+      "maxItems": 1100,
+      "items": {
+        "type": "object",
+        "required": ["start", "totals", "models"],
+        "properties": {
+          "start": {
+            "type": "string",
+            "description": "The first day of the bucket, `YYYY-MM-DD`."
+          },
+          "totals": {
+            "$ref": "../definitions/usage-totals.schema.json"
+          },
+          "models": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "required": ["model", "totals"],
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "x-nullable": true
+                },
+                "totals": {
+                  "$ref": "../definitions/usage-totals.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

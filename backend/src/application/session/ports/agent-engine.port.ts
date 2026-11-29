@@ -1,3 +1,4 @@
+import type { CostBasis, TurnOutcome, UsageTurnModel, UsdAmount } from '@domain/usage';
 import type {
   CommandMenu,
   ContextUse,
@@ -76,6 +77,23 @@ export function payloadRecord(event: SessionEvent): Readonly<Record<string, unkn
 }
 
 /** Everything the adapter of an engine needs in order to open a session. */
+/**
+ * What one turn used and cost, by model, as the engine's adapter computed it from its own running
+ * totals (plan 16, B-07, D-18): the canonical categories, the cost when the engine reports one, how
+ * far it is to be trusted, and an opaque baseline only the adapter reads back.
+ */
+export interface EngineTurnUsage {
+  readonly turnId: string;
+  readonly durationMs: number;
+  readonly durationApiMs: number | null;
+  readonly numTurns: number | null;
+  readonly outcome: TurnOutcome;
+  readonly cost: UsdAmount | null;
+  readonly costBasis: CostBasis;
+  readonly models: readonly UsageTurnModel[];
+  readonly baseline: Readonly<Record<string, unknown>> | null;
+}
+
 export interface AgentSessionStart {
   readonly sessionId: SessionId;
   readonly workspace: WorkspacePath;
@@ -121,8 +139,21 @@ export interface AgentSessionStart {
    */
   readonly extensionPaths?: readonly string[];
 
+  /**
+   * The opaque baseline the last recorded turn of this conversation left, for a resume in place
+   * (plan 16, D-02) — `null` or absent for a fresh conversation, a fork, or one with none kept. Only
+   * the engine's adapter reads it.
+   */
+  readonly usageBaseline?: Readonly<Record<string, unknown>> | null;
+
   /** Called for every event the stream produced, in order. */
   onEvent(event: SessionEvent): void;
+
+  /**
+   * Called with what each turn used and cost, as the engine's adapter computed it — out of the
+   * client contract (plan 16, D-18), and before the `turn.completed` of the same turn.
+   */
+  onTurnUsage?(usage: EngineTurnUsage): void;
 
   /** Called once, when the stream ends — for any reason, including a crash. */
   onClosed(reason: SessionCloseReason): void;

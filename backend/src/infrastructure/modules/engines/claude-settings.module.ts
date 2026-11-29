@@ -20,7 +20,7 @@ import {
 import { ClaudePluginManifestReader } from '@adapter/outbound/engines/claude/plugin-manifest.reader';
 import { ClaudeProjectConfigFileReader } from '@adapter/outbound/engines/claude/project-config-file.reader';
 import { RegistryLiveLoadedState } from '@adapter/outbound/engines/claude/registry-live-loaded-state';
-import { sharedRateLimitStore } from '@adapter/outbound/engines/claude/rate-limit-store';
+import { ClaudeRateLimitModule } from './claude-rate-limit.module';
 import { AgentSdkUsageProbe } from '@adapter/outbound/engines/claude/usage-probe.adapter';
 import { EphemeralClaude } from '@adapter/outbound/engines/claude/ephemeral-claude';
 import { FOLDER_ACCESS } from '@application/agent-settings';
@@ -126,6 +126,7 @@ const SKILL_DEPENDENCIES = Symbol('SkillDependencies');
     AuditModule,
     AuthModule,
     ClaudeInstallationModule,
+    ClaudeRateLimitModule,
     SessionRegistryModule,
     WorkspaceModule,
   ],
@@ -380,10 +381,6 @@ const SKILL_DEPENDENCIES = Symbol('SkillDependencies');
       inject: [SKILL_DEPENDENCIES],
       useFactory: (deps: SkillDependencies) => new SaveSkillPreferencesUseCase(deps),
     },
-    // Shared with the session module's own `RATE_LIMIT_STORE` provider through the same
-    // module-scope singleton (see `rate-limit-store.ts`) — the two modules never import one
-    // another, and this is the one piece of state that cannot be built twice.
-    { provide: RATE_LIMIT_STORE, useValue: sharedRateLimitStore },
     {
       provide: USAGE_PROBE,
       inject: [EphemeralClaude, CLOCK, LOGGER],
@@ -392,9 +389,14 @@ const SKILL_DEPENDENCIES = Symbol('SkillDependencies');
     },
     {
       provide: ReadRateLimitsUseCase,
-      inject: [RATE_LIMIT_STORE, USAGE_PROBE, FOLDER_ACCESS, CLOCK],
-      useFactory: (store: RateLimitStore, probe: UsageProbe, folders: FolderAccess, clock: Clock) =>
-        new ReadRateLimitsUseCase(store, probe, folders, clock),
+      inject: [RATE_LIMIT_STORE, USAGE_PROBE, FOLDER_ACCESS, CLOCK, ClaudeInstallationCatalog],
+      useFactory: (
+        store: RateLimitStore,
+        probe: UsageProbe,
+        folders: FolderAccess,
+        clock: Clock,
+        catalog: ClaudeInstallationCatalog,
+      ) => new ReadRateLimitsUseCase(store, probe, folders, clock, catalog),
     },
   ],
 })

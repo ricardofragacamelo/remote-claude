@@ -30,6 +30,28 @@ function messageStart(id: string): SDKMessage {
   });
 }
 
+/** A `modelUsage` with one model, as the SDK reports its running total. */
+function runningTotal(
+  costUsd: number,
+  tokens: Record<string, number> = {},
+): Record<string, unknown> {
+  return { 'claude-opus-5': { ...tokens, costUSD: costUsd, costBasis: 'list' } };
+}
+
+/** A `result` whose running total is [costUsd], all of one model. */
+function result(uuid: string, subtype: string, costUsd: number): SDKMessage {
+  return message({
+    type: 'result',
+    subtype,
+    uuid,
+    duration_ms: 1,
+    total_cost_usd: costUsd,
+    usage: {},
+    modelUsage: runningTotal(costUsd),
+    ...(subtype === 'success' ? {} : { errors: [], is_error: true }),
+  });
+}
+
 describe('the SDK message mapper', () => {
   describe('the table', () => {
     it('says nothing about `system:init`, whose session is not the one we opened', () => {
@@ -459,6 +481,7 @@ describe('the SDK message mapper', () => {
           duration_ms: 1234,
           total_cost_usd: 0.0123456,
           usage: { input_tokens: 10, output_tokens: 20 },
+          modelUsage: runningTotal(0.0123456, { inputTokens: 10, outputTokens: 20 }),
         }),
       );
 
@@ -515,60 +538,50 @@ describe('the SDK message mapper', () => {
       },
     );
 
-    it("charges a turn only its own spend, never the whole conversation's running total — S-163, plan 16 D-02", () => {
+    it("charges a turn only its own spend, never the whole conversation's running total — S-163, plan 16 D-02, S-20", () => {
       const mapper = new SdkMessageMapper('');
 
-      const first = mapper.read(
-        message({
-          type: 'result',
-          subtype: 'success',
-          uuid: 'r-1',
-          duration_ms: 1,
-          total_cost_usd: 10.08,
-          usage: {},
-        }),
-      );
-      const second = mapper.read(
-        message({
-          type: 'result',
-          subtype: 'success',
-          uuid: 'r-2',
-          duration_ms: 1,
-          total_cost_usd: 10.1,
-          usage: {},
-        }),
-      );
+      const first = mapper.read(result('r-1', 'success', 10.08));
+      const second = mapper.read(result('r-2', 'success', 10.1));
 
       expect(first.events[0]?.payload).toMatchObject({ costUsd: '10.080000' });
       expect(second.events[0]?.payload).toMatchObject({ costUsd: '0.020000' });
+      expect(second.turnUsage).toMatchObject({ turnId: 'r-2', costBasis: 'exact' });
     });
 
-    it('charges the whole figure when the running total dropped — a `/clear`, or a crash — rather than a negative turn', () => {
+    it('charges the new figure when the running total dropped — a `/clear` — rather than a negative turn — S-10', () => {
       const mapper = new SdkMessageMapper('');
 
-      mapper.read(
-        message({
-          type: 'result',
-          subtype: 'success',
-          uuid: 'r-1',
-          duration_ms: 1,
-          total_cost_usd: 10.08,
-          usage: {},
-        }),
-      );
-      const after = mapper.read(
-        message({
-          type: 'result',
-          subtype: 'error_during_execution',
-          uuid: 'r-2',
-          duration_ms: 0,
-          total_cost_usd: 0,
-          usage: {},
-          errors: ['crashed'],
-        }),
-      );
+      mapper.read(result('r-1', 'success', 10.08));
+      const after = mapper.read(result('r-2', 'success', 0.5));
 
-      expect(after.events[0]?.payload).toMatchObject({ costUsd: '0.000000', outcome: 'failed' });
+      expect(after.events[0]?.payload).toMatchObject({ costUsd: '0.500000' });
+      expect(after.turnUsage?.costBasis).toBe('reset');
+    });
+
+    it('costs nothing for a crash that reports nothing, and keeps the baseline for the next turn — S-11', () => {
+      const mapper = new SdkMessageMapper('');
+
+      mapper.read(result('r-1', 'success', 10.08));
+      const crashed = mapper.read({
+        ...result('r-2', 'error_during_execution', 0),
+        modelUsage: {},
+        errors: ['crashed'],
+      } as SDKMessage);
+      const next = mapper.read(result('r-3', 'success', 10.2));
+
+      expect(crashed.events[0]?.payload).toMatchObject({ costUsd: '0.000000', outcome: 'failed' });
+      expect(crashed.turnUsage?.costBasis).toBe('zeroed');
+      expect(next.events[0]?.payload).toMatchObject({ costUsd: '0.120000' });
+    });
+
+    it('publishes no cost for a first turn whose baseline nobody knows — S-22', () => {
+      const mapper = new SdkMessageMapper('', { baseline: null, firstAfterResume: false });
+
+      const mapped = mapper.read(result('r-1', 'success', 4.2));
+
+      expect(mapped.events[0]?.payload).not.toHaveProperty('costUsd');
+      expect(mapped.turnUsage).toMatchObject({ cost: null, costBasis: 'baselineUnknown' });
     });
 
     it('reads an API retry as a status change, with a request.retrying notice alongside — S-26', () => {

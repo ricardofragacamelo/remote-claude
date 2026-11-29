@@ -150,7 +150,8 @@ export class ClaudeController {
    */
   @Get('engines/claude/usage/rate-limits')
   async readRateLimits(@CurrentUser() userId: UserId): Promise<RateLimitsViewPayload> {
-    return { windows: (await this.rateLimits.execute(userId)).map(toRateLimitWindowDto) };
+    const view = await this.rateLimits.execute(userId);
+    return { applicable: view.applicable, windows: view.windows.map(toRateLimitWindowDto) };
   }
 }
 

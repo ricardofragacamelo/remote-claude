@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-settings.json",
+  "title": "UsageSettings",
+  "description": "`GET` and `PUT /usage/settings` (plan 16, B-13): the zone the user's days, weeks, months and budget periods are cut in (D-05) — `null` until the first visit records the browser's — and an optional manual rate to another currency, shown as an approximation with the day it was informed (D-04). Dollars stay the number of record.",
+  "x-kind": "http",
+  "x-type": "usage.settings",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/settings"
+    },
+    {
+      "method": "PUT",
+      "path": "/usage/settings"
+    }
+  ],
+  "type": "object",
+  "required": ["timeZone", "rate"],
+  "properties": {
+    "timeZone": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "An IANA zone, or `null` when none was recorded yet."
+    },
+    "rate": {
+      "type": "object",
+      "required": ["currency", "value", "informedOn"],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217."
+        },
+        "value": {
+          "type": "string",
+          "description": "How much of `currency` one dollar is, up to six places."
+        },
+        "informedOn": {
+          "type": "string",
+          "description": "`YYYY-MM-DD` — the day the person said it."
+        }
+      },
+      "x-nullable": true,
+      "description": "The manual rate, or `null` when none is set."
+    }
+  }
+}

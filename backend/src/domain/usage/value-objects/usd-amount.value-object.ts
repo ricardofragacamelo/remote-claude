@@ -75,10 +75,15 @@ export class UsdAmount {
     return this.nanos < other.nanos ? -1 : 1;
   }
 
-  /** Dollars with exactly [scale] decimal places, truncated — `9` for the database, `6` for the wire. */
+  /**
+   * Dollars with exactly [scale] decimal places, rounded half up — `9` for the database (exact),
+   * `6` for the wire, `2` for a limit.
+   */
   toDecimal(scale = 9): string {
-    const whole = this.nanos / NANOS_PER_DOLLAR;
-    const fraction = (this.nanos % NANOS_PER_DOLLAR).toString().padStart(9, '0').slice(0, scale);
+    const step = 10n ** BigInt(9 - scale);
+    const rounded = ((this.nanos + step / 2n) / step) * step;
+    const whole = rounded / NANOS_PER_DOLLAR;
+    const fraction = (rounded % NANOS_PER_DOLLAR).toString().padStart(9, '0').slice(0, scale);
     return scale === 0 ? whole.toString() : `${whole.toString()}.${fraction}`;
   }
 

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 
 import { NOTICE_STORE } from '@application/notice';
+import { USAGE_RECORDER } from '@application/session';
+import type { UsageRecorder } from '@application/session';
 import type { NoticeStore } from '@application/notice';
 import {
   EngineRegistry,
@@ -117,11 +119,12 @@ import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
 import { EnginesController } from '@adapter/inbound/http/engines/engines.controller';
 import { AgentSettingsModule } from './agent-settings.module';
-import { EngineModule, engineSessionProviders } from './engines';
+import { EngineModule, engineSessionModules, engineSessionProviders } from './engines';
 import { McpModule } from './mcp.module';
 import { PermissionModule } from './permission.module';
 import { WebsocketModule } from './websocket.module';
 import { NoticeModule } from './notice.module';
+import { UsageModule } from './usage.module';
 import { SessionOriginModule } from './session-origin.module';
 import { SessionRegistryModule } from './session-registry.module';
 import { TranscriptModule } from './transcript.module';
@@ -152,8 +155,10 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
     SessionOriginModule,
     SessionRegistryModule,
     TranscriptModule,
+    UsageModule,
     WorkspaceModule,
     WebsocketModule,
+    ...engineSessionModules,
   ],
   controllers: [
     SessionController,
@@ -339,6 +344,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         SESSION_MCP_SERVERS_SOURCE,
         SESSION_EXTENSION_PATHS_SOURCE,
         NOTICE_STORE,
+        USAGE_RECORDER,
       ],
       useFactory: (
         workspaces: WorkspaceResolver,
@@ -356,6 +362,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         mcpServers: SessionMcpServersSource,
         extensionPaths: SessionExtensionPathsSource,
         notices: NoticeStore,
+        usage: UsageRecorder,
       ) =>
         new StartSessionUseCase(
           workspaces,
@@ -372,6 +379,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
           mcpServers,
           extensionPaths,
           notices,
+          usage,
         ),
     },
 

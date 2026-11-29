@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-breakdown-page.json",
+  "title": "UsageBreakdownPage",
+  "description": "`GET /usage/breakdown` (plan 16, B-09): one row per folder, session, conversation or model of the period, sorted by any column with a stable tie-break, paged by an opaque cursor that neither skips nor repeats while turns are written (S-38, S-39).",
+  "x-kind": "http",
+  "x-type": "usage.breakdown",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/breakdown"
+    }
+  ],
+  "type": "object",
+  "required": ["dimension", "rows", "nextCursor"],
+  "properties": {
+    "dimension": {
+      "type": "string",
+      "enum": ["folder", "session", "conversation", "model"]
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "folder",
+          "sessionId",
+          "engine",
+          "conversationId",
+          "model",
+          "title",
+          "startedAt",
+          "totals",
+          "cacheHitPercent",
+          "averageCostUsd",
+          "lastActivityAt"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "What the row is, opaque — the filter that picks it again."
+          },
+          "folder": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "The folder of a folder row; of a session row, the session's."
+          },
+          "sessionId": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "engine": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "conversationId": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "model": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "The model of a model row; of a session row, its main one."
+          },
+          "title": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "A conversation's title from the history, or `null` when the history could not say — the screen shows a short id then (S-43)."
+          },
+          "startedAt": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "totals": {
+            "$ref": "../definitions/usage-totals.schema.json"
+          },
+          "cacheHitPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "x-nullable": true,
+            "description": "Cache read ÷ all input, as a whole percent — `null` with no input (S-45)."
+          },
+          "averageCostUsd": {
+            "type": "string",
+            "description": "The mean cost of the turns of known cost — `null` when none is known (S-46).",
+            "x-nullable": true
+          },
+          "lastActivityAt": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nextCursor": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "Opaque: send it back as `cursor`. `null` on the last page."
+    }
+  }
+}

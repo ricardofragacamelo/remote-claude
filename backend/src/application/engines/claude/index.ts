@@ -115,5 +115,6 @@ export type { RateLimitStore } from './usage/ports/rate-limit-store.port';
 export { USAGE_PROBE } from './usage/ports/usage-probe.port';
 export type { UsageProbe } from './usage/ports/usage-probe.port';
 export { ReadRateLimitsUseCase } from './usage/read-rate-limits.use-case';
+export type { LatestAccount, RateLimitsView } from './usage/read-rate-limits.use-case';
 export { claudeEngineHealth, ClaudeInstallationHealthCheck } from './engine-health';
 export { PROBE_LIMIT, PROBE_WINDOW_MS, ProbeEngineUseCase } from './probe.use-case';

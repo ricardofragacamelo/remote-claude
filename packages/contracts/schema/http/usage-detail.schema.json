@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/usage-detail.json",
+  "title": "UsageDetail",
+  "description": "`GET /usage/sessions/:sessionId` and `GET /usage/conversations/:engine/:conversationId` (plan 16, B-09, B-19): the totals of one session or one conversation of the caller and its turns, newest first, paged. A session of somebody else is `FORBIDDEN`; one with no turn, or none at all, `NOT_FOUND` (S-41).",
+  "x-kind": "http",
+  "x-type": "usage.detail",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/usage/sessions/:sessionId"
+    },
+    {
+      "method": "GET",
+      "path": "/usage/conversations/:engine/:conversationId"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "kind",
+    "sessionId",
+    "engine",
+    "conversationId",
+    "title",
+    "folders",
+    "models",
+    "startedAt",
+    "endedAt",
+    "totals",
+    "cacheHitPercent",
+    "averageCostUsd",
+    "turns",
+    "nextCursor"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["session", "conversation"]
+    },
+    "sessionId": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The session of a session detail."
+    },
+    "engine": {
+      "type": "string"
+    },
+    "conversationId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "folders": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string"
+      }
+    },
+    "models": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string"
+      }
+    },
+    "startedAt": {
+      "type": "string"
+    },
+    "endedAt": {
+      "type": "string"
+    },
+    "totals": {
+      "$ref": "../definitions/usage-totals.schema.json"
+    },
+    "cacheHitPercent": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "averageCostUsd": {
+      "type": "string",
+      "description": "US dollars as a decimal string with six places — never a float.",
+      "x-nullable": true
+    },
+    "turns": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "../definitions/usage-turn.schema.json"
+      }
+    },
+    "nextCursor": {
+      "type": "string",
+      "x-nullable": true
+    }
+  }
+}

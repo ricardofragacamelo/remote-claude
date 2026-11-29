@@ -30,9 +30,14 @@ export {
   startOfDay,
 } from './value-objects/usage-period.value-object';
 export type { Granularity, LocalDate, Period } from './value-objects/usage-period.value-object';
+export type { UsageTurn, UsageTurnModel } from './entities/usage-turn.entity';
 export { UsageRangeTooLongError } from './errors/usage-range-too-long.error';
 export { UsageExportTooLargeError } from './errors/usage-export-too-large.error';
 export { UsageBudgetNotFoundError } from './errors/usage-budget-not-found.error';
 export { UsageBudgetConflictError } from './errors/usage-budget-conflict.error';
 export { UsageBudgetExceededError } from './errors/usage-budget-exceeded.error';
+export { UsageNotFoundError } from './errors/usage-not-found.error';
+export { UsageForbiddenError } from './errors/usage-forbidden.error';
+export { UsageCursorInvalidError } from './errors/usage-cursor-invalid.error';
+export { UsageTimeZoneUnknownError } from './errors/usage-time-zone-unknown.error';
 export type { BudgetExceededFacts } from './errors/usage-budget-exceeded.error';

@@ -23,9 +23,11 @@ import type {
   AgentEnginePort,
   AgentSessionHandle,
   AgentSessionStart,
+  EngineTurnUsage,
   SessionConversation,
   SessionEvent,
 } from './ports/agent-engine.port';
+import type { UsageRecorder } from './ports/usage-recorder.port';
 import { controlOf } from './ports/agent-engine.port';
 import type { ResumableConversationSource } from './ports/resumable-conversation.source';
 import type {
@@ -158,6 +160,9 @@ export class StartSessionUseCase {
     // Where a `session.notice` goes once the engine itself never writes it anywhere durable
     // (Plan 27, F7, D-15) — `null` only in a caller that never wires one, which never persists.
     private readonly notices: NoticeStore | null = null,
+    // Where what each turn used and cost is handed over (plan 16, D-20) — `null` only in a caller
+    // that never wires one, which then records no usage.
+    private readonly usage: UsageRecorder | null = null,
   ) {}
 
   /**
@@ -398,6 +403,7 @@ export class StartSessionUseCase {
       const conversation = await conversationFor(session);
       this.registry.announce(session, conversation);
       const extensionPaths = await this.resolveExtensionPaths(command.userId, engine.engine.value);
+      const usageBaseline = await this.usageBaselineOf(conversation);
 
       const handle = await engine.start({
         sessionId: session.id,
@@ -412,8 +418,12 @@ export class StartSessionUseCase {
         skills: applied.skills,
         forkAt,
         extensionPaths,
+        usageBaseline,
         onEvent: (event) => {
           this.onEvent(session, event);
+        },
+        onTurnUsage: (usage) => {
+          this.recordUsage(session, conversation, usage);
         },
         onClosed: (reason) => {
           this.onClosed(session, reason);
@@ -544,6 +554,45 @@ export class StartSessionUseCase {
           },
           models: this.models?.latestFor(workspace.value) ?? null,
         });
+  }
+
+  /**
+   * The baseline a resume **in place** continues counting from (plan 16, D-02): the one the last
+   * recorded turn of the conversation left. A fresh conversation needs none, and a fork has none of
+   * its own — its first turn says its cost is unknown.
+   */
+  private async usageBaselineOf(
+    conversation: SessionConversation,
+  ): Promise<Readonly<Record<string, unknown>> | null> {
+    const inPlace =
+      conversation.resumedFrom !== null && conversation.resumedFrom.equals(conversation.ref);
+
+    return this.usage === null || !inPlace ? null : this.usage.baselineOf(conversation.ref);
+  }
+
+  /**
+   * Hands over what a turn used and cost, with whose session it was and where. Fire-and-forget: the
+   * recorder never rejects (its own contract, S-25) — usage is not what keeps a session alive.
+   */
+  private recordUsage(
+    session: Session,
+    conversation: SessionConversation,
+    usage: EngineTurnUsage,
+  ): void {
+    if (this.usage === null) {
+      return;
+    }
+
+    void this.usage.record({
+      ...usage,
+      userId: session.ownerId.value,
+      sessionId: session.id.value,
+      engine: conversation.ref.engine.value,
+      conversationId: conversation.ref.id,
+      workspacePath: session.workspace.value,
+      completedAt: this.clock.now(),
+      engineBaseline: usage.baseline,
+    });
   }
 
   /** The engine mints the id of a new conversation, recorded as ours before anything is spawned. */

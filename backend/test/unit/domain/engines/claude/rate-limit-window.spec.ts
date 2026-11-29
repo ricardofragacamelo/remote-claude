@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { rateLimitWindowOf, rateLimitWindowsFromUsageProbe } from '@domain/engines/claude';
+import {
+  rateLimitsApplyTo,
+  rateLimitWindowOf,
+  rateLimitWindowsFromUsageProbe,
+} from '@domain/engines/claude';
 
 const OBSERVED_AT = new Date('2026-10-26T12:00:00.000Z');
 
@@ -158,5 +162,27 @@ describe('the windows of a usage-probe answer, read without a session open — p
     expect(
       rateLimitWindowsFromUsageProbe({ model_scoped: [{ utilization: 1 }] }, OBSERVED_AT),
     ).toEqual([]);
+  });
+});
+
+describe('whether an account is under plan limits — plan 16, B-11', () => {
+  it.each([
+    [
+      'a first-party subscription',
+      { provider: 'firstParty', plan: 'max', apiKeySource: null },
+      true,
+    ],
+    ['Bedrock', { provider: 'bedrock', plan: null, apiKeySource: null }, false],
+    ['Vertex', { provider: 'vertex', plan: 'max', apiKeySource: null }, false],
+    ['a key of the API, with no plan', { provider: null, plan: null, apiKeySource: 'env' }, false],
+    [
+      'a first-party key, with no plan',
+      { provider: 'firstParty', plan: null, apiKeySource: 'env' },
+      false,
+    ],
+    ['a plan signed in with a key too', { provider: null, plan: 'pro', apiKeySource: 'env' }, true],
+    ['an account that says nothing', { provider: null, plan: null, apiKeySource: null }, true],
+  ])('answers for %s — S-58', (_case, account, expected) => {
+    expect(rateLimitsApplyTo(account)).toBe(expected);
   });
 });

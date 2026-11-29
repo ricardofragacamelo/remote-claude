@@ -118,7 +118,7 @@ describe('GET /engines/claude/usage/rate-limits — plan 16, D-09', () => {
       rateLimits: {
         execute: (userId) => {
           askedUser = userId;
-          return Promise.resolve(windows);
+          return Promise.resolve({ applicable: true, windows });
         },
       },
     });
@@ -127,6 +127,7 @@ describe('GET /engines/claude/usage/rate-limits — plan 16, D-09', () => {
 
     expect(askedUser).toEqual(UserId.create('auth|someone'));
     expect(response).toEqual({
+      applicable: true,
       windows: [
         {
           kind: 'five_hour',
@@ -148,10 +149,12 @@ describe('GET /engines/claude/usage/rate-limits — plan 16, D-09', () => {
   });
 
   it('answers no window when nothing has ever been observed', async () => {
-    const controller = controllerWith({ rateLimits: { execute: () => Promise.resolve([]) } });
+    const controller = controllerWith({
+      rateLimits: { execute: () => Promise.resolve({ applicable: true, windows: [] }) },
+    });
 
     const response = await controller.readRateLimits(UserId.create('auth|someone'));
 
-    expect(response).toEqual({ windows: [] });
+    expect(response).toEqual({ applicable: true, windows: [] });
   });
 });
