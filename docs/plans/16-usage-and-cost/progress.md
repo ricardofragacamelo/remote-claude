@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — E2E (🔄)
+**Fase corrente:** nenhuma — **plano concluído em 2026-11-29**, com as 33 tarefas e os 123 cenários cobertos; o `pnpm verify:full` de fechamento saiu verde no ciclo 12 do histórico de validação abaixo
 **Última atualização:** 2026-11-29
 **Bloqueios:** nenhum — o [28](../28-agent-neutral-core/README.md), o [27](../27-conversation-losses/README.md) e o [06](../06-workbench/README.md) estão concluídos ([D-16](decisions.md#d-16--ajuste-às-diretivas-do-plano-28)) e as decisões estão todas tomadas (2026-11-29); a F0 pode começar
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -34,8 +34,8 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-usage-backend.md) | B-06…B-13 | 8/8 | ✅ |
 | [F2](F2-usage-screen.md) | B-05, B-14…B-22 | 10/10 | ✅ |
 | [F3](F3-budgets.md) | B-23…B-29 | 7/7 | ✅ |
-| [F4](F4-e2e.md) | B-30…B-33 | 0/4 | 🔲 |
-| **Total** | **B-01…B-33** | **29/33** | 🔄 |
+| [F4](F4-e2e.md) | B-30…B-33 | 4/4 | ✅ |
+| **Total** | **B-01…B-33** | **33/33** | ✅ |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 123 | 8 | 0 | 115 | 0 |
+| [Matriz](scenarios.md) | 123 | 0 | 0 | 123 | 0 |
 
 ---
 
@@ -75,6 +75,8 @@ Um registro por **ciclo**, conforme o
 | 8 | 2026-11-29 | F1+F2 | 7 — cobertura (integração dos scripts) | `run-e2e-local.spec.mjs`: o `compose up` efêmero não subiu Postgres e Keycloak sob a carga do portão; isolado, o mesmo spec passa 8/8 | nenhuma mudança de código — instabilidade de infraestrutura | reinício do portão 1 |
 | 9 | 2026-11-29 | F1+F2 | — | — | — | ✅ `pnpm verify` verde (1…7) |
 | 10 | 2026-11-29 | F3 | — | — | — | ✅ `pnpm verify` verde (1…7) no primeiro ciclo; o defeito do `PATCH` sem unidade (D-38) foi achado e corrigido pelos testes antes do portão |
+| 11 | 2026-11-29 | plano (`verify:full`) | 8 — integração | a carga de 100 001 turnos do teste de teto do CSV (S-51) estourou o `statement_timeout` do pool sob a carga do portão (no portão 7 tinha passado) | a carga em massa dos testes roda numa transação com `SET LOCAL statement_timeout = 0`, como a do teste de volume do S-44 | reinício do portão 1 |
+| 12 | 2026-11-29 | plano (`verify:full`) | — | ✅ `pnpm verify:full` verde (onze portões): integração 135 + 2 266 + 1 + 2 178 testes, e2e web 248 passaram sem flaky | — | plano pronto |
 
 ---
 

@@ -159,7 +159,11 @@ export function UsageChartTable({
   const value = (amount: number): string => chartValue(amount, metric, i18n.language, t);
 
   return (
-    <div className="max-h-96 overflow-auto">
+    <div
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a long period scrolls inside this box, and a region that scrolls must be reachable by keyboard (WCAG 2.1.1, axe scrollable-region-focusable; plan 16, S-122)
+      tabIndex={0}
+      className="max-h-96 overflow-auto focus-visible:outline-2 focus-visible:outline-ring"
+    >
       <table className="w-full text-ui-sm">
         <caption className="sr-only">{t('usage.chart.tableCaption')}</caption>
         <thead>

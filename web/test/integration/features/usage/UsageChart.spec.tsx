@@ -140,6 +140,8 @@ describe('the chart of the usage screen — plan 16, B-16', () => {
     ).toEqual(['$5.00', '$1.00', '$0.80', '$6.80']);
     expect(mounted.search()).toMatchObject({ table: true });
     expect(screen.queryByRole('group', { name: t('usage.chart.label') })).toBeNull();
+    // The box the table scrolls in is reached by the keyboard — axe scrollable-region-focusable (S-122).
+    expect(table.parentElement).toHaveAttribute('tabindex', '0');
 
     await user.click(screen.getByRole('button', { name: t('usage.chart.asChart') }));
     expect(await bars()).toHaveLength(3);

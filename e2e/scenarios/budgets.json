@@ -1,0 +1,22 @@
+{
+  "id": "16·S-118, S-123",
+  "title": "a blocking budget through the user's door: created on the screen, crossed by a turn that still finishes, said in the centre and the status bar, the next prompt refused in the composer, released by a higher limit — and both changes in the trail",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "first": "text-turn",
+    "second": "task-subagent-turn",
+    "released": "text-turn",
+    "limit": "0.10",
+    "raisedLimit": "1",
+    "thresholds": "100",
+    "spent": "$0.17",
+    "limitShown": "$0.10",
+    "raisedShown": "$1.00",
+    "percentCrossed": 171,
+    "percentRaised": 17,
+    "alert": "Daily usage budget: 100 % — $0.17 of $0.10.",
+    "refusal": "is used up: $0.17 of $0.10. New prompts are refused until",
+    "refusalLink": "See budgets",
+    "exceeded": "Exceeded"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "16·S-116, S-117, S-119…S-122",
+  "title": "the usage through the user's door: each turn its own cost, two models on one day, nothing of another user, the local day, the CSV of the table, axe, the keyboard and the phone",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "turns": {
+      "first": "text-turn",
+      "second": "task-subagent-turn",
+      "firstCost": "$0.0574",
+      "secondCost": "$0.1138",
+      "total": "$0.1712",
+      "basis": "Exact: the cost the agent reported for this turn."
+    },
+    "switch": {
+      "first": "project-command-turn",
+      "second": "task-subagent-turn",
+      "firstModels": ["claude-opus-5[1m]"],
+      "secondModels": ["claude-haiku-4-5-20251001", "claude-opus-5[1m]"]
+    },
+    "stranger": { "username": "approver", "password": "approver" },
+    "forbidden": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "message": "That usage belongs to somebody else."
+    },
+    "emptyTitle": "No usage yet",
+    "localDay": {
+      "timeZone": "America/Sao_Paulo",
+      "daysAgo": 2,
+      "localTime": "23:30",
+      "offset": "-03:00",
+      "model": "claude-opus-5[1m]",
+      "inputTokens": 1200,
+      "outputTokens": 300,
+      "costUsd": "0.420000000",
+      "cost": "$0.42",
+      "zoneLine": "Days in America/Sao_Paulo."
+    },
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+    "themes": ["light", "dark"],
+    "phoneViewport": { "width": 390, "height": 844 },
+    "budget": { "limit": "100" }
+  }
+}

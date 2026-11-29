@@ -170,14 +170,14 @@ Códigos **novos** deste plano, acrescentados ao catálogo na B-03: `USAGE_RANGE
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-116 | dois turnos roteirizados na mesma sessão → a tela de uso mostra cada turno com o seu custo, e os cartões somam os dois | eq | e2e | — | B-30 | ⬜ |
-| S-117 | troca de modelo entre os turnos → o gráfico empilha os dois modelos no mesmo dia | eq | e2e | — | B-30 | ⬜ |
-| S-118 | criar orçamento bloqueante pela tela → turno cruza → alerta no centro de notificações → próximo prompt recusado e traduzido → aumentar o limite libera | est | e2e | `USAGE_BUDGET_EXCEEDED` | B-31 | ⬜ |
-| S-119 | dois usuários: B abre `/usage` e não vê nada de A; o link do detalhe de uma sessão de A mostra o erro traduzido | err | e2e | `FORBIDDEN` | B-32 | ⬜ |
-| S-120 | navegador em `America/Sao_Paulo` (`timezoneId` do Playwright) com turno às 23:30 local → o turno cai no dia local | fron | e2e | — | B-32 | ⬜ |
-| S-121 | o CSV baixado pela tela confere com a tabela filtrada | eq | e2e | — | B-32 | ⬜ |
-| S-122 | axe nos temas claro e escuro, teclado no gráfico e nas tabelas, viewport de celular sem scroll horizontal | eq | e2e | — | B-33 | ⬜ |
-| S-123 | criar e aumentar um orçamento aparece na trilha em `/audit` | eq | e2e | — | B-31 | ⬜ |
+| S-116 | dois turnos roteirizados na mesma sessão → a tela de uso mostra cada turno com o seu custo, e os cartões somam os dois | eq | e2e | — | B-30 | ✅ |
+| S-117 | troca de modelo entre os turnos → o gráfico empilha os dois modelos no mesmo dia | eq | e2e | — | B-30 | ✅ |
+| S-118 | criar orçamento bloqueante pela tela → turno cruza → alerta no centro de notificações → próximo prompt recusado e traduzido → aumentar o limite libera | est | e2e | `USAGE_BUDGET_EXCEEDED` | B-31 | ✅ |
+| S-119 | dois usuários: B abre `/usage` e não vê nada de A; o link do detalhe de uma sessão de A mostra o erro traduzido | err | e2e | `FORBIDDEN` | B-32 | ✅ |
+| S-120 | navegador em `America/Sao_Paulo` (`timezoneId` do Playwright) com turno às 23:30 local → o turno cai no dia local | fron | e2e | — | B-32 | ✅ |
+| S-121 | o CSV baixado pela tela confere com a tabela filtrada | eq | e2e | — | B-32 | ✅ |
+| S-122 | axe nos temas claro e escuro, teclado no gráfico e nas tabelas, viewport de celular sem scroll horizontal | eq | e2e | — | B-33 | ✅ |
+| S-123 | criar e aumentar um orçamento aparece na trilha em `/audit` | eq | e2e | — | B-31 | ✅ |
 
 ---
 

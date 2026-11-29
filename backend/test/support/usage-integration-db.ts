@@ -24,6 +24,16 @@ export interface BulkTurns {
  * round trips.
  */
 export async function insertBulkTurns(db: Database, bulk: BulkTurns): Promise<void> {
+  // One long statement per table: inside a transaction of its own, without the pool's statement
+  // timeout — under the load of a full gate run a hundred thousand rows can take longer than it.
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SET LOCAL statement_timeout = 0`);
+    await insertBulk(tx, bulk);
+  });
+}
+
+/** The two statements of {@link insertBulkTurns}, on whatever runs them. */
+async function insertBulk(db: Pick<Database, 'execute'>, bulk: BulkTurns): Promise<void> {
   await db.execute(sql`
     INSERT INTO usage_turns (turn_id, user_id, session_id, engine, conversation_id, workspace_path,
       completed_at, duration_ms, outcome, cost_usd, cost_basis, recorded_at)
@@ -43,7 +53,10 @@ export async function insertBulkTurns(db: Database, bulk: BulkTurns): Promise<vo
 
 /** Removes the turns {@link insertBulkTurns} wrote under [prefix] — their models go with them. */
 export async function removeBulkTurns(db: Database, prefix: string): Promise<void> {
-  await db.execute(sql`DELETE FROM usage_turns WHERE turn_id LIKE ${`${prefix}-%`}`);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SET LOCAL statement_timeout = 0`);
+    await tx.execute(sql`DELETE FROM usage_turns WHERE turn_id LIKE ${`${prefix}-%`}`);
+  });
 }
 
 /** Every usage turn and model gone — what isolates one test of a suite from the next. */
