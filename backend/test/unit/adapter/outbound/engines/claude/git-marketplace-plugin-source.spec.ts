@@ -5,8 +5,12 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { GitMarketplacePluginSource } from '@adapter/outbound/engines/claude/git-marketplace-plugin-source';
+import {
+  GitMarketplacePluginSource,
+  MAX_MARKETPLACE_MANIFEST_BYTES,
+} from '@adapter/outbound/engines/claude/git-marketplace-plugin-source';
 import type { GitCommand } from '@adapter/outbound/engines/claude/git-marketplace-plugin-source';
+import { MAX_PLUGIN_FILE_BYTES } from '@adapter/outbound/engines/claude/plugin-fs-read';
 import { ClaudePluginManifestReader } from '@adapter/outbound/engines/claude/plugin-manifest.reader';
 import { RecordingLogger } from '../../../../../support/fakes/recording-logger';
 
@@ -75,6 +79,29 @@ function fakeGit(options: {
     }
     throw new Error(`unexpected git command: ${args.join(' ')}`);
   };
+}
+
+/** A `GitCommand` whose clone holds a `marketplace.json` of exactly [text], answering [COMMIT_A]. */
+function gitWithManifest(text: string): GitCommand {
+  return async (args) => {
+    if (args[0] === 'clone') {
+      const destination = args.at(-1) as string;
+      mkdirSync(path.join(destination, '.claude-plugin'), { recursive: true });
+      writeFileSync(path.join(destination, '.claude-plugin', 'marketplace.json'), text, 'utf8');
+      return '';
+    }
+    return `${COMMIT_A}\n`;
+  };
+}
+
+/** A catalogue of [count] plugins, each described at length — the shape of a real marketplace. */
+function catalogueOf(count: number, description: string): string {
+  const plugins = Array.from({ length: count }, (_, index) => ({
+    name: `plugin-${String(index)}`,
+    description,
+    source: { source: 'url', url: `https://example.invalid/${String(index)}.git` },
+  }));
+  return JSON.stringify({ name: 'big', plugins });
 }
 
 describe('GitMarketplacePluginSource — plan 13, B-47', () => {
@@ -152,6 +179,25 @@ describe('GitMarketplacePluginSource — plan 13, B-47', () => {
       };
       const source = sourceOf(git);
       expect(await source.listPlugins(SOURCE)).toEqual({ kind: 'unavailable' });
+    });
+
+    it('reads a catalogue far larger than a plugin file — the official one is ~190 KB', async () => {
+      const text = catalogueOf(2_000, 'a plugin of a real catalogue, described in a sentence');
+      expect(text.length).toBeGreaterThan(MAX_PLUGIN_FILE_BYTES);
+
+      const result = await sourceOf(gitWithManifest(text)).listPlugins(SOURCE);
+
+      expect(Array.isArray(result) && result.length).toBe(2_000);
+    });
+
+    it('refuses a catalogue above its own ceiling, and says why in the log', async () => {
+      const text = catalogueOf(1, 'x'.repeat(MAX_MARKETPLACE_MANIFEST_BYTES));
+
+      const result = await sourceOf(gitWithManifest(text)).listPlugins(SOURCE);
+
+      expect(result).toEqual({ kind: 'unavailable' });
+      expect(logger.withOp('engine.marketplace.manifest')).toHaveLength(1);
+      expect(await fs.readdir(baseDir)).toEqual([]);
     });
 
     it('answers unavailable when the marketplace manifest does not parse — S-203', async () => {

@@ -28,6 +28,13 @@ export const GIT_CLONE_TIMEOUT_MS = 30_000;
 export const GIT_LS_REMOTE_TIMEOUT_MS = 10_000;
 
 const MARKETPLACE_MANIFEST_PATH = ['.claude-plugin', 'marketplace.json'];
+
+/**
+ * The largest `marketplace.json` read. A catalogue is not a plugin's manifest: the official one
+ * lists over 300 plugins in ~190 KB, the community one over 2 000 in ~1.5 MB — the 64 KB of a
+ * plugin file refused both, and the screen said the source had not answered.
+ */
+export const MAX_MARKETPLACE_MANIFEST_BYTES = 8 * 1024 * 1024;
 const FULL_COMMIT_LENGTH = 40;
 
 /** What this adapter is configured with (plan 13, B-47) — never the raw `ClaudeSettings` of the module. */
@@ -266,7 +273,14 @@ export class GitMarketplacePluginSource implements MarketplacePluginSource {
         return null;
       }
 
-      const json = await readJsonWithin(cloneDir, MARKETPLACE_MANIFEST_PATH).catch(() => undefined);
+      const json = await readJsonWithin(
+        cloneDir,
+        MARKETPLACE_MANIFEST_PATH,
+        MAX_MARKETPLACE_MANIFEST_BYTES,
+      ).catch((error: unknown) => {
+        this.logDebug('manifest', source, error);
+        return undefined;
+      });
       const manifest = json === undefined ? null : parseRawMarketplaceManifest(json);
       if (manifest === null) {
         await this.remove(cloneDir);
