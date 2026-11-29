@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { dispositionName } from '@/shared/lib/download';
 import {
   changeLogLevel,
-  dispositionName,
   exportLogs,
   fetchLogCapabilities,
   fetchLogFacets,

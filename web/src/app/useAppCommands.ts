@@ -41,6 +41,7 @@ export function useAppCommands(): void {
       run: () => {
         void navigate({ href: entry.href({ workbenchFolder }) });
       },
+      ...(entry.keys === undefined ? {} : { keys: entry.keys }),
     })),
     {
       id: 'navigation.about',

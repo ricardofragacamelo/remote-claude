@@ -2,6 +2,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Outlet,
   redirect,
 } from '@tanstack/react-router';
@@ -17,6 +18,7 @@ import { readDevicesSearch } from '@/features/devices';
 import { validateLogsSearch } from '@/features/diagnostics';
 import { readNewRuleSearch, readRulesSearch } from '@/features/permission';
 import { firstSectionId, settingsSections } from '@/features/settings';
+import { readUsageSearch } from '@/features/usage';
 import { AboutRoute } from './AboutRoute';
 import { AgentSettingsRoute } from './AgentSettingsRoute';
 import { App } from './App';
@@ -223,6 +225,37 @@ const diagnosticsLogsRoute = createRoute({
   component: DiagnosticsLogsRoute,
 });
 
+/**
+ * "Usage and cost" (plan 16, B-05): the tab, the period, the filters and a table's order in the
+ * search, validated field by field (S-06). Loaded on demand — the chart weighs nothing in the bundle
+ * of the other screens (B-14).
+ */
+const usageRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/usage',
+  validateSearch: readUsageSearch,
+  component: lazyRouteComponent(() => import('./UsageRoute'), 'UsageRoute'),
+});
+
+/**
+ * The detail of a session beside the usage screen, reached by its own link (B-19) — the same search
+ * as `/usage`, so the screen underneath keeps the filters it was opened from.
+ */
+const usageSessionRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/usage/sessions/$sessionId',
+  validateSearch: readUsageSearch,
+  component: lazyRouteComponent(() => import('./UsageRoute'), 'UsageSessionRoute'),
+});
+
+/** The detail of a conversation beside the usage screen, by engine and id (B-19). */
+const usageConversationRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/usage/conversations/$engine/$conversationId',
+  validateSearch: readUsageSearch,
+  component: lazyRouteComponent(() => import('./UsageRoute'), 'UsageConversationRoute'),
+});
+
 /** `/settings` alone is the first section: the address always says which one is on screen. */
 const settingsIndexRoute = createRoute({
   getParentRoute: () => frameRoute,
@@ -292,10 +325,9 @@ const aboutRoute = createRoute({
 /**
  * Every route, as one tree — exported so a test can mount the real table on a memory history.
  *
- * The map is in docs/architecture/web/04-state-and-data.md#o-mapa-de-rotas. `/usage…` is
- * **reserved** to plan 16 and deliberately absent, and so is anything under an engine extension's
- * own old REST prefix (`v-1`), and the address plan 13 gave this screen before plan 28 (B-38) moved
- * it to `/settings/agents/$engine`: an
+ * The map is in docs/architecture/web/04-state-and-data.md#o-mapa-de-rotas. Anything under an
+ * engine extension's own old REST prefix (`v-1`) is deliberately absent, and so is the address plan
+ * 13 gave this screen before plan 28 (B-38) moved it to `/settings/agents/$engine`: an
  * address nobody registered answers the translated not-found, never an empty screen, the same
  * discipline `/sessions/$sessionId`, `/history` and `/history/$conversationId` already set, removed
  * without a compatibility link
@@ -316,6 +348,9 @@ export const routeTree = rootRoute.addChildren([
     diagnosticsRoute,
     diagnosticsHealthRoute,
     diagnosticsLogsRoute,
+    usageRoute,
+    usageSessionRoute,
+    usageConversationRoute,
     settingsIndexRoute,
     settingsRoute,
     agentSettingsRoute,

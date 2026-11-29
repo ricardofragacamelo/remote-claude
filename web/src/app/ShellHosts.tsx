@@ -11,6 +11,7 @@ import {
 } from '@/features/diagnostics';
 import { NotificationBell, NotificationHost, centerNotices } from '@/features/notifications';
 import { useRuleExpiryReminder } from '@/features/permission';
+import { useUsageRefresh } from '@/features/usage';
 import { statusBarItems } from '@/features/workbench';
 import { FolderDialogHost } from '@/features/workspace';
 import { useRegistry } from '@/shared/hooks/useRegistry';
@@ -25,7 +26,8 @@ import { useAppCommands } from './useAppCommands';
  * 15, B-25) — and where each is reached from outside its own feature: the palette from the "manage"
  * menu, the centre from the bell of the status bar, the devices waiting for approval from the status
  * bar and the centre (plan 17, B-22), a raised log level from the status bar and every error's trace
- * to the backend's log (plan 18, B-20, B-21).
+ * to the backend's log (plan 18, B-20, B-21), and the reads of the usage screen kept true by every
+ * turn that ends (plan 16, B-14).
  */
 export function ShellHosts(): React.JSX.Element {
   const navigate = useNavigate();
@@ -38,6 +40,7 @@ export function ShellHosts(): React.JSX.Element {
   useAppCommands();
   useRuleExpiryReminder();
   useLogsTraceLink();
+  useUsageRefresh();
 
   useEffect(
     () =>

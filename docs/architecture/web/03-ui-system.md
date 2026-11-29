@@ -714,9 +714,9 @@ Toda rota vive dentro dela.
   **Regras** · **Dispositivos** · **Uso e custo** · **Logs e diagnóstico** · **Configuração do
   Claude** · **Configurações**. Cada entrada é uma tela com rota própria — **uma tela por assunto**.
   Configurações do app e configuração do Claude **nunca** dividem uma tela.
-- A navegação é um **registro** (rota, ícone, rótulo, posição, badge opcional). Posição reservada a
-  um plano que ainda não registrou a entrada — "Uso e custo", "Configuração do Claude" — **não
-  renderiza link**: link sem destino é pior que link nenhum.
+- A navegação é um **registro** (rota, ícone, rótulo, posição, badge opcional, e as teclas do comando
+  "ir para" a tela — "Uso e custo" tem `Mod+K U`). Posição reservada a um plano que ainda não
+  registrou a entrada **não renderiza link**: link sem destino é pior que link nenhum.
 - **Logs e diagnóstico** é uma entrada com **duas sub-telas** — Saúde (`/diagnostics/health`) e Logs
   (`/diagnostics/logs`) —, cada uma com a moldura de tela, o propósito e a ajuda dela, e uma navegação
   própria entre as duas no topo do corpo; a entrada abre a Saúde ([plano 18 · D-08](../../plans/18-logs-and-diagnostics/decisions.md#d-08--logs-e-saúde-uma-entrada-ou-duas)).
@@ -873,6 +873,8 @@ e como aparece. Entrada não registrada **não aparece** — nem link, nem item,
 | itens da status bar | lado, prioridade, componente | 06, 08 (a sessão na tela: status, modelo e custo; as alterações), e quem precisar |
 | avisos fixos do centro | `centerNotices`: id, posição e o componente que desenha as entradas — ou nada, quando nada vale | 17 (aparelhos esperando aprovação) |
 | comandos e atalhos | ver [acima](#comandos-atalhos-e-a-paleta) | todos |
+| abas da tela de uso | `usageTabs`: id, rótulo, ícone, posição, e a dimensão da quebra ou um `Body` próprio — a search aceita toda aba registrada | 16 (visão geral, pastas, sessões, conversas, modelos; os orçamentos da F3 pelo mesmo caminho) |
+| painéis de motor da tela de uso | `usagePanels`: id, motor, lugar (`notice` sob os cartões, `panel` na visão geral), componente — que recebe o fuso do usuário — e as partes da ajuda | a extensão do Claude (16: o aviso de conta de assinatura e os limites da conta) |
 | modos da paleta | prefixo, fonte | 06 (`>`), 09 |
 | seções de Configurações | id, rótulo, ícone, posição, componente e as **opções** que a busca acha — **nunca** do Claude: o registro recusa seção cujo id, rótulo ou opção fale de Claude, modelo, permission mode ou MCP | 06 (Aparência, Workspaces), 07 (Editor), 10 (Terminal) |
 | restauração da aba | chave, versão, ler e gravar o estado | 06 (layout), 07 (editores), 08 (conversa, marcas de revisão das alterações) |

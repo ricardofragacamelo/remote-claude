@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { AppError } from '@/shared/api/errors';
 import { logger } from '@/shared/logging/logger';
-import { saveFile } from '../lib/save-file';
+import { saveFile } from '@/shared/lib/download';
 import { exportLogs } from '../services/logs.service';
 import type { LogFilter } from '../types/logs';
 

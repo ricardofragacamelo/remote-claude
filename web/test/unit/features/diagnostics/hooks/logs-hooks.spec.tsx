@@ -10,7 +10,7 @@ import { useLogExport } from '@/features/diagnostics/hooks/useLogExport';
 import { useLogFacets } from '@/features/diagnostics/hooks/useLogFacets';
 import { useTrace } from '@/features/diagnostics/hooks/useTrace';
 import { logsKeys } from '@/features/diagnostics/lib/logs-keys';
-import * as files from '@/features/diagnostics/lib/save-file';
+import * as files from '@/shared/lib/download';
 import * as service from '@/features/diagnostics/services/logs.service';
 import { useBrowserLevel } from '@/shared/logging/browser-level';
 import { providers } from '../../../../support/render';

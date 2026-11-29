@@ -10,6 +10,7 @@ import {
 } from '@/features/agent-settings';
 import { engineHealthExtensions } from '@/features/diagnostics';
 import { rulesHelpExtras } from '@/features/permission';
+import { usagePanels } from '@/features/usage';
 import { sensitiveFiles } from '@/shared/lib/sensitive-files';
 import { AccountSection } from './components/AccountSection';
 import { ClaudeShortcuts } from './components/ClaudeShortcuts';
@@ -28,6 +29,12 @@ import {
   usageSectionHelp,
 } from './lib/claude-engine-help';
 import { PluginsSection, ProjectSection, SkillsSection } from './settings';
+import {
+  claudeUsageHelp,
+  RATE_LIMITS_PANEL_ID,
+  RateLimitsPanel,
+  SubscriptionNotice,
+} from './usage';
 
 /** The engine this extension is — never read outside this folder (ADR-025). */
 const ENGINE = 'claude';
@@ -36,7 +43,8 @@ const ENGINE = 'claude';
  * Puts Claude's extension in the places of the core it fills (plan 28, B-36, B-38): its own sections
  * of the engine settings screen (account, installation, plugins, skills; the `.claude/` of a project
  * still to come), the output style it adds to the core's defaults form, its place in the global
- * navigation, the two shortcuts of its screen, and the active probe of the health screen (plan 18).
+ * navigation, the two shortcuts of its screen, the active probe of the health screen (plan 18), and
+ * the subscription notice, the limits of the account and their help on the usage screen (plan 16).
  *
  * Imported once, for the side effect, by `web/src/app/engines/index.ts` — the one file of the core allowed
  * to know this folder exists.
@@ -128,6 +136,24 @@ export function registerClaudeEngine(): () => void {
       Action: ProbeAction,
       titles: { 'claude.installation': 'engines.claude.diagnostics.installationTitle' },
       help: probeHelp,
+    }),
+    usagePanels.register({
+      // The usage screen (plan 16, B-15, S-70): a subscription account's cost is an equivalent at list
+      // price, and what limits it is the account's limits — said under the cards.
+      id: 'claude.subscription',
+      engine: ENGINE,
+      position: 100,
+      placement: 'notice',
+      Component: SubscriptionNotice,
+    }),
+    usagePanels.register({
+      // The limits of the account on the overview (B-21, S-80), and this agent's parts of the help.
+      id: RATE_LIMITS_PANEL_ID,
+      engine: ENGINE,
+      position: 100,
+      placement: 'panel',
+      Component: RateLimitsPanel,
+      help: claudeUsageHelp,
     }),
     globalNavigation.register({
       // How the agent works on this machine (plan 13): a screen of its own, never a section of the

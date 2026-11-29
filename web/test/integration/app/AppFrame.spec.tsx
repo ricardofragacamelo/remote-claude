@@ -70,6 +70,7 @@ describe('the frame of the app — plan 06, B-18', () => {
       t('navigation.entry.audit'),
       t('navigation.entry.rules'),
       t('navigation.entry.devices'),
+      t('usage.navigation.entry'),
       t('navigation.entry.diagnostics'),
       t('engines.claude.navigation.entry'),
       t('navigation.entry.settings'),

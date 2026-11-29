@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/utils';
 import { untilFrom } from '@/shared/lib/relative-time';
 import { rateLimitWindowLabelKey } from '../lib/rate-limit-labels';
+import { dayAndTime } from '../lib/rate-limit-time';
 import type { RateLimitWindow } from '../types/rate-limits';
 
 /** The tone of each status — colour is never the only way to tell them apart (the word is too). */
@@ -19,8 +20,17 @@ const STATUS_KEY: Readonly<Record<RateLimitWindow['status'], string>> = {
   rejected: 'engines.claude.usage.statusRejected',
 };
 
-/** One rate-limit window: its label, a bar at its utilization, and when it resets. */
-export function RateLimitBar({ window }: { readonly window: RateLimitWindow }): React.JSX.Element {
+/**
+ * One rate-limit window: its label, a bar at its utilization, and when it resets — relative, and with
+ * a zone also as a day and an hour in it (plan 16, B-21, S-80).
+ */
+export function RateLimitBar({
+  window,
+  timeZone,
+}: {
+  readonly window: RateLimitWindow;
+  readonly timeZone?: string | undefined;
+}): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const labelKey = rateLimitWindowLabelKey(window.kind);
   // The server's own label for a per-model window (`model_scoped`, "Fable") — never put through
@@ -54,9 +64,14 @@ export function RateLimitBar({ window }: { readonly window: RateLimitWindow }): 
       </div>
       {window.resetsAt !== null && (
         <p className="text-ui-xs text-muted-foreground">
-          {t('engines.claude.usage.resetsAt', {
-            when: untilFrom(window.resetsAt, new Date(), i18n.language),
-          })}
+          {timeZone === undefined
+            ? t('engines.claude.usage.resetsAt', {
+                when: untilFrom(window.resetsAt, new Date(), i18n.language),
+              })
+            : t('engines.claude.usage.resetsAtAbsolute', {
+                when: untilFrom(window.resetsAt, new Date(), i18n.language),
+                at: dayAndTime(window.resetsAt, i18n.language, timeZone),
+              })}
         </p>
       )}
     </div>

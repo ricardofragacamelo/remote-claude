@@ -39,6 +39,9 @@ describe('the routes', () => {
         '/diagnostics',
         '/diagnostics/health',
         '/diagnostics/logs',
+        '/usage',
+        '/usage/sessions/$sessionId',
+        '/usage/conversations/$engine/$conversationId',
         '/settings',
         '/settings/$section',
         '/about',
@@ -224,20 +227,50 @@ describe('logs and diagnostics, reached by their links — plan 18', () => {
   });
 });
 
-describe('the addresses no plan has registered yet — plan 06, S-07', () => {
-  it.each(['/claude', '/claude/settings', '/usage', '/usage/2026-09', '/no/such/screen'])(
+describe('the addresses no plan has registered — plan 06, S-07', () => {
+  it.each(['/claude', '/claude/settings', '/no/such/screen'])(
     'answers %s with the root alone, which renders the not-found',
     async (href) => {
       expect((await land(href)).routes).toEqual(['__root__']);
     },
   );
 
-  it('reserves /usage — and anything under /claude/ — by leaving them out of the table', () => {
+  it('leaves anything under /claude/ out of the table', () => {
     const reserved = Object.keys(router.routesById).filter(
-      (id) => id.startsWith('/claude/') || id.startsWith('/usage') || id.includes('/claude/'),
+      (id) => id.startsWith('/claude/') || id.includes('/claude/'),
     );
 
     expect(reserved).toEqual([]);
+  });
+});
+
+describe('the usage screen, by its link — plan 16, B-05, S-06', () => {
+  it('lands /usage and its two details inside the frame', async () => {
+    expect((await land('/usage')).routes).toContain('/_frame/usage');
+    expect((await land('/usage/sessions/s1')).routes).toContain(
+      '/_frame/usage/sessions/$sessionId',
+    );
+    expect((await land('/usage/conversations/claude/c1')).routes).toContain(
+      '/_frame/usage/conversations/$engine/$conversationId',
+    );
+  });
+
+  it('reads its search field by field, an unknown value falling back to its default', async () => {
+    const landed = createRouter({
+      routeTree,
+      history: createMemoryHistory({
+        initialEntries: ['/usage?tab=nope&preset=7d&sort=bogus&metric=tokens&model=%22m1%22'],
+      }),
+    });
+    await landed.load();
+
+    expect(landed.state.matches.at(-1)?.search).toMatchObject({
+      tab: 'overview',
+      preset: '7d',
+      sort: 'cost',
+      metric: 'tokens',
+      model: ['m1'],
+    });
   });
 });
 

@@ -20,7 +20,7 @@ sempre só com o dado de quem pergunta; a retenção roda sozinha.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-06 — Domínio `usage`: dinheiro, acumulado, delta e período 🔲
+### B-06 — Domínio `usage`: dinheiro, acumulado, delta e período ✅
 
 Puro, sem framework ([backend/01](../../architecture/backend/01-clean-architecture.md)):
 
@@ -41,7 +41,7 @@ Puro, sem framework ([backend/01](../../architecture/backend/01-clean-architectu
 Os testes de propriedade (S-09) geram sequências de acumulados em float e provam que a soma dos deltas
 é o último acumulado. Três níveis: o domínio é unit; a integração e o e2e vêm nas tasks seguintes.
 
-### B-07 — Captura no `session`, e o `costUsd` do turno corrigido 🔲
+### B-07 — Captura no `session`, e o `costUsd` do turno corrigido ✅
 
 O `modelUsage`, o `total_cost_usd` e o subtipo do `result` **não saem do adapter do Claude**
 (`adapter/outbound/engines/claude/`): o mapper guarda o acumulado anterior da `query()` viva, calcula
@@ -65,7 +65,7 @@ da borda leva ids, `engine`, modelo, contagens e custo — nunca texto (S-26,
 [03-logging](../../architecture/shared/03-logging.md)). Web e app não mudam: passam a mostrar o
 número certo.
 
-### B-08 — Gravação idempotente 🔲
+### B-08 — Gravação idempotente ✅
 
 Repositório Drizzle em `adapter/outbound/persistence/usage/`: o turno e as linhas por modelo numa
 transação só ([backend/05 · Transações](../../architecture/backend/05-persistence.md#transações)),
@@ -74,7 +74,7 @@ Sem contador atualizado: a soma é feita na leitura (D-06), então turnos concor
 diferentes não disputam linha (S-28, S-29). Falha no meio desfaz tudo (S-30). Log `debug` de entrada
 e saída do banco, sem conteúdo.
 
-### B-09 — Consultas agregadas 🔲
+### B-09 — Consultas agregadas ✅
 
 Casos de uso de leitura, sempre filtrados pelo `user_id` do token — nenhum parâmetro escolhe o dono
 (S-40, S-42):
@@ -96,7 +96,7 @@ resumo diz que o recorte é "só o que passou por aqui" (D-08). Validação de p
 erros em `details[]` (S-37). O plano de execução de cada consulta é verificado sobre 1 M turnos
 sintéticos, como no plano 03 (S-44).
 
-### B-10 — Rotas HTTP e o export 🔲
+### B-10 — Rotas HTTP e o export ✅
 
 Controllers em `adapter/inbound/http/usage/` com as rotas da B-03, guarda Bearer (S-48), `403`
 para sessão ou conversa de outra pessoa e `404` para inexistente (S-41).
@@ -106,7 +106,7 @@ banco, RFC 4180, BOM, instantes ISO com deslocamento, neutralização de fórmul
 `USAGE_EXPORT_TOO_LARGE` (S-51), as mesmas consultas da quebra — o CSV nunca soma diferente da tela
 (S-52) —, e requisição abortada fecha o cursor (S-53). Nome do arquivo com o período e o fuso.
 
-### B-11 — Limites de uso da conta 🔲
+### B-11 — Limites de uso da conta ✅
 
 As janelas de limite e o tipo de assinatura são da conta do Claude, então a task inteira mora na
 **extensão do Claude** (`domain/`, `application/` e `adapter/…/engines/claude/`), e o núcleo `usage`
@@ -126,7 +126,7 @@ que a F6 do 28 move de `/claude/*`); antes disso,
 "se aplica" é inferido de já ter chegado um evento. Nota ao plano 05 no progresso: a exposição que o
 ciclo 26 do plano 01 atribuiu a ele saiu daqui.
 
-### B-12 — Retenção 🔲
+### B-12 — Retenção ✅
 
 `UsagePurgeJob` em `infrastructure/jobs/`, no molde do `SnapshotPurgeJob`: remove `usage_turns` (e,
 por cascata, os modelos) além de `RC_USAGE_RETENTION_DAYS` ([D-07](decisions.md#d-07--retenção)),
@@ -134,7 +134,7 @@ em lotes que não seguram a gravação (S-60, S-61), idempotente (S-62), com log
 toca orçamentos, alertas do período corrente nem configurações. A variável entra no `.env.example` e
 no schema de ambiente.
 
-### B-13 — Configurações de uso: fuso e taxa manual 🔲
+### B-13 — Configurações de uso: fuso e taxa manual ✅
 
 `GET`/`PUT /usage/settings`: fuso IANA validado contra a base do Postgres (`pg_timezone_names`) —
 fuso inválido é `INVALID_INPUT` (S-63); sem preferência, o web grava o do navegador na primeira

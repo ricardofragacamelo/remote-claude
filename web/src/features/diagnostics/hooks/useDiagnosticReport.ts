@@ -7,7 +7,7 @@ import type { CopyState } from '@/shared/hooks/useCopy';
 import { logger } from '@/shared/logging/logger';
 import { diagnosticReportOf, reportJson, reportMarkdown } from '../lib/health-report';
 import type { DiagnosticReport } from '../lib/health-report';
-import { saveFile } from '../lib/save-file';
+import { saveFile } from '@/shared/lib/download';
 import { fetchLogPage } from '../services/logs.service';
 import type { HealthReport } from '../types/health';
 import type { LogCapabilities, LogEntry } from '../types/logs';

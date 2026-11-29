@@ -8,7 +8,7 @@ import { ListStatus } from '@/shared/components/ListStatus';
 import { SelectionActionBar } from '@/shared/components/SelectionActionBar';
 import type { SelectionBarKeys } from '@/shared/components/SelectionActionBar';
 import { Button } from '@/shared/components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/shared/components/ui/sheet';
+import { SidePanel } from '@/shared/components/SidePanel';
 import { useClock } from '@/shared/hooks/useClock';
 import { useIsDesktop } from '@/shared/hooks/useMediaQuery';
 import { useDevice } from '../hooks/useDevice';
@@ -67,7 +67,7 @@ export function DevicesScreen({
   onSearch,
   returnTo,
 }: DevicesScreenProps): React.JSX.Element {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const now = useClock(false);
   const isDesktop = useIsDesktop();
   const list = useDeviceList();
@@ -219,7 +219,7 @@ export function DevicesScreen({
       </div>
 
       {search.device !== undefined && (
-        <PanelFrame isDesktop={isDesktop} onClose={closePanel}>
+        <SidePanel label={t('devices.detail.label')} onClose={closePanel} className="max-w-md">
           <DeviceDetailPanel
             key={search.device}
             deviceId={search.device}
@@ -227,7 +227,7 @@ export function DevicesScreen({
             now={now}
             actions={panelActions}
           />
-        </PanelFrame>
+        </SidePanel>
       )}
 
       {search.device !== undefined && search.approve === true && (
@@ -315,38 +315,6 @@ function DeviceListBody({
         rows.devices.length > 0 &&
         (isDesktop ? <DeviceTable {...rows} {...selection} /> : <DeviceCardList {...rows} />)}
     </>
-  );
-}
-
-/** Where the panel of the open device sits: beside the list from `md`, a drawer below it. */
-function PanelFrame({
-  isDesktop,
-  onClose,
-  children,
-}: {
-  readonly isDesktop: boolean;
-  onClose(): void;
-  readonly children: React.ReactNode;
-}): React.JSX.Element {
-  const { t } = useTranslation();
-
-  return isDesktop ? (
-    <aside
-      aria-label={t('devices.detail.label')}
-      className="w-full max-w-md shrink-0 border-l border-border pl-4"
-    >
-      {children}
-    </aside>
-  ) : (
-    // `open` is always true: the `device` in the URL is the open state, so all Radix ever asks
-    // through `onOpenChange` is to close it.
-    <Sheet open onOpenChange={onClose}>
-      <SheetContent side="right">
-        <SheetTitle className="sr-only">{t('devices.detail.label')}</SheetTitle>
-        <SheetDescription className="sr-only">{t('devices.detail.label')}</SheetDescription>
-        {children}
-      </SheetContent>
-    </Sheet>
   );
 }
 

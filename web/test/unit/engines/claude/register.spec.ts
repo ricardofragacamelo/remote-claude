@@ -8,6 +8,7 @@ import {
   defaultsExtraFields,
 } from '@/features/agent-settings';
 import { engineHealthExtensions } from '@/features/diagnostics';
+import { usagePanels } from '@/features/usage';
 import { sensitiveFiles } from '@/shared/lib/sensitive-files';
 import '@/engines/claude/register';
 import { registerClaudeEngine, unregisterClaudeEngine } from '@/engines/claude/register';
@@ -70,6 +71,15 @@ describe('the Claude engine in the places of the core — plan 28, B-36, B-38', 
     expect(entry?.help).toBeDefined();
   });
 
+  it('brings the subscription notice, the limits of the account and their help to the usage screen — plan 16, B-15, B-21', () => {
+    expect(usagePanels.entries().map((entry) => [entry.id, entry.placement])).toEqual([
+      ['claude.rateLimits', 'panel'],
+      ['claude.subscription', 'notice'],
+    ]);
+    expect(usagePanels.entries().every((entry) => entry.engine === 'claude')).toBe(true);
+    expect(usagePanels.entries()[0]?.help).toBeDefined();
+  });
+
   it('refuses a second registration, and is taken back out whole', () => {
     expect(() => registerClaudeEngine()).toThrow(/already registered/);
 
@@ -84,6 +94,7 @@ describe('the Claude engine in the places of the core — plan 28, B-36, B-38', 
     expect(commandHosts.entries().map((entry) => entry.id)).not.toContain('claude');
     expect(sensitiveFiles.entries()).toEqual([]);
     expect(engineHealthExtensions.entries()).toEqual([]);
+    expect(usagePanels.entries()).toEqual([]);
 
     registerClaudeEngine();
     expect(commandHosts.entries().map((entry) => entry.id)).toContain('claude');

@@ -31,7 +31,7 @@ entrega unit (componentes e formatadores), integração (tela com MSW) e aliment
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-05 — Rotas web e o lugar na navegação 🔲
+### B-05 — Rotas web e o lugar na navegação ✅
 
 `/usage` (abas Visão geral · Pastas · Sessões · Conversas · Modelos · Orçamentos),
 `/usage/sessions/$sessionId`, `/usage/conversations/$engine/$conversationId`, com filtros, ordenação e aba
@@ -44,7 +44,7 @@ desconhecido cai no padrão (S-06) — a validação que avisa é a da B-18.
 
 Entregue com a F2, e não com a F0, por [D-23](decisions.md#f0--contrato): uma rota sem a tela publicaria uma página vazia.
 
-### B-14 — Feature `usage`: service, hooks e o vínculo com o stream 🔲
+### B-14 — Feature `usage`: service, hooks e o vínculo com o stream ✅
 
 `web/src/features/usage/` com `services/usage.service.ts` sobre o `api.ts`, `usageKeys` hierárquicas
 ([web/04](../../architecture/web/04-state-and-data.md#chaves-hierárquicas-em-um-lugar-só)) e um hook
@@ -53,7 +53,7 @@ observado em qualquer sessão que o web acompanha (S-67), com os eventos em raja
 revalidação por consulta (S-68). Rota carregada sob demanda — o gráfico não pesa no bundle das outras
 telas.
 
-### B-15 — Cabeçalho e cartões 🔲
+### B-15 — Cabeçalho e cartões ✅
 
 A tela dentro da moldura do plano 06: título, uma linha de propósito ("quanto custou, onde e com o
 quê", sem nome de motor) e o botão da ajuda. Cartões **Hoje**, **Últimos 7 dias**, **Este mês**: custo,
@@ -69,7 +69,7 @@ equivalente a preço de lista e que o que limita são os limites de uso, com lin
 B-21 — o aviso é da extensão do Claude, registrado no slot, com chaves `engines.claude.usage.*`
 (S-70). Skeleton com a forma dos cartões (S-66).
 
-### B-16 — Gráfico diário empilhado por modelo, acessível e ciente do tema 🔲
+### B-16 — Gráfico diário empilhado por modelo, acessível e ciente do tema ✅
 
 Barras por dia (semana ou mês quando o período passa de 90 dias ou de 2 anos), empilhadas por
 modelo, com métrica alternável custo / tokens. Implementação conforme
@@ -97,7 +97,7 @@ qualquer que seja a biblioteca:
 
 Clicar num dia filtra a tela para aquele dia; clicar num modelo na legenda o isola.
 
-### B-17 — Tabelas por pasta, sessão, conversa e modelo 🔲
+### B-17 — Tabelas por pasta, sessão, conversa e modelo ✅
 
 Uma aba por dimensão, tabela densa com colunas: nome (pasta com o caminho abreviado e completo no
 tooltip; conversa com título; sessão com início e modelo), turnos, entrada, saída, leitura e escrita
@@ -107,7 +107,7 @@ linha pelo botão e pelo menu de contexto: filtrar a tela por esta linha, abrir 
 (aba de pasta do 06), abrir a conversa no histórico/painel do 08, ver detalhe. Abaixo de `md`, a
 tabela vira lista com nome, custo e turnos, e o resto no detalhe (S-86).
 
-### B-18 — Filtros 🔲
+### B-18 — Filtros ✅
 
 Período com presets (hoje, ontem, 7 dias, 30 dias, este mês, mês anterior, personalizado) e seletor
 de datas que mostra o fuso; modelo (seleção múltipla, das facetas); pasta (das facetas, com busca);
@@ -116,7 +116,7 @@ empilha histórico (S-75). Validação inline antes de enviar: `from` depois de 
 teto (S-76). "Limpar filtros" sempre visível quando há filtro. Os chips dos filtros ativos ficam no
 topo, removíveis um a um.
 
-### B-19 — Detalhe de sessão e de conversa 🔲
+### B-19 — Detalhe de sessão e de conversa ✅
 
 Painel lateral (rota própria, abre também por link): cabeçalho com pasta, conversa, modelo(s),
 início, fim e dono; totais, cache hit, custo médio; gráfico acumulado pequeno; lista de turnos
@@ -126,13 +126,13 @@ concluído, falhou, limite atingido, teto de orçamento, cancelado) com a **base
 de fora" (S-78). Detalhe de outra pessoa ou inexistente → estado de erro traduzido com caminho de
 volta (S-87).
 
-### B-20 — Exportar CSV 🔲
+### B-20 — Exportar CSV ✅
 
 Botão "Exportar" no cabeçalho, comando na palette, nível por turno ou por dia, usando os filtros
 correntes; download pelo navegador com o nome do arquivo que o backend dá; estado de progresso que
 não bloqueia a tela; recusa `USAGE_EXPORT_TOO_LARGE` traduzida com a ação "exportar por dia" (S-79).
 
-### B-21 — Painel de limites da conta 🔲
+### B-21 — Painel de limites da conta ✅
 
 Painel da **extensão do Claude** (`web/src/engines/claude/usage/`), que consome
 `GET /engines/claude/usage/rate-limits` e se registra pelo `web/src/app/engines/index.ts` no slot de painéis
@@ -142,7 +142,7 @@ e "visto às HH:MM" — nunca finge tempo real (S-80). Conta sem limites de plan
 não se aplica e por quê. Rótulo "conta do `{agent}` desta máquina, compartilhada por quem usa o
 produto nela", com chaves `engines.claude.usage.rateLimits.*`.
 
-### B-22 — Usabilidade e ajuda da tela de uso 🔲
+### B-22 — Usabilidade e ajuda da tela de uso ✅
 
 A task de usabilidade exigida pelos princípios do produto, com cenários próprios:
 

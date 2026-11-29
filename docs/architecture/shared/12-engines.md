@@ -79,7 +79,7 @@ Uma extensão **se pendura** nos registros do núcleo, e o núcleo nunca a conhe
 | Ponta | Registro do núcleo | O que a extensão registra |
 |---|---|---|
 | Backend | `EngineRegistry` (F1) | o adapter da porta `AgentEnginePort`, o `RuleDialect`, os health checks |
-| Web | `agentSettingsSections`, `defaultsExtraFields`, `globalNavigation`, `commandHosts`, `agentSettingsShortcuts`, `sensitiveFiles` (F6, B-38) | as seções da tela de configuração do motor, o campo extra do formulário de padrões, a entrada na navegação, um host de atalhos, e os arquivos sensíveis que só esse motor declara |
+| Web | `agentSettingsSections`, `defaultsExtraFields`, `globalNavigation`, `commandHosts`, `agentSettingsShortcuts`, `sensitiveFiles` (F6, B-38), `engineHealthExtensions` (plano 18), `usagePanels` (plano 16) | as seções da tela de configuração do motor, o campo extra do formulário de padrões, a entrada na navegação, um host de atalhos, os arquivos sensíveis que só esse motor declara, a sonda da tela de saúde, e os painéis da tela de uso (aviso de assinatura, limites da conta) com as partes da ajuda |
 | App | — (nenhuma tela de motor hoje) | — |
 
 A composição de cada ponta importa a extensão e a registra. Nenhum outro arquivo do núcleo a importa.

@@ -1,4 +1,4 @@
-import { searchText } from '@/shared/lib/search-text';
+import { searchChoice, searchText } from '@/shared/lib/search-text';
 
 /**
  * Which devices the list shows (plan 17, D-10): `active` — pending and approved — by default, so a
@@ -42,13 +42,6 @@ export interface DevicesSearch {
 
 export const DEFAULT_DEVICES_SEARCH: DevicesSearch = { status: 'active', sort: 'lastSeen' };
 
-/** One of `allowed` — `undefined` for anything else. */
-function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
-  return typeof value === 'string' && (allowed as readonly string[]).includes(value)
-    ? (value as T)
-    : undefined;
-}
-
 /**
  * The search, read from whatever the URL carries — field by field, each invalid one falling back to
  * its default, never an error the person did not cause by clicking (S-78).
@@ -57,9 +50,9 @@ export function readDevicesSearch(search: Readonly<Record<string, unknown>>): De
   const device = searchText(search['device']);
 
   return {
-    status: oneOf(search['status'], DEVICE_FILTERS) ?? DEFAULT_DEVICES_SEARCH.status,
+    status: searchChoice(search['status'], DEVICE_FILTERS) ?? DEFAULT_DEVICES_SEARCH.status,
     q: searchText(search['q']),
-    sort: oneOf(search['sort'], DEVICE_SORTS) ?? DEFAULT_DEVICES_SEARCH.sort,
+    sort: searchChoice(search['sort'], DEVICE_SORTS) ?? DEFAULT_DEVICES_SEARCH.sort,
     device,
     approve: device !== undefined && search['approve'] === true ? true : undefined,
   };

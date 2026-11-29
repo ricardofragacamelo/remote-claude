@@ -1,5 +1,6 @@
 import {
   Activity,
+  Coins,
   Info,
   LayoutPanelLeft,
   ListChecks,
@@ -11,6 +12,8 @@ import {
 import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
+import type { Keybinding } from '@/features/commands';
+
 import { DevicesNavBadge } from '@/features/devices';
 import { DiagnosticsNavBadge } from '@/features/diagnostics';
 import { RulesNavBadge } from '@/features/permission';
@@ -20,8 +23,8 @@ import type { Registry, RegistryEntry } from '@/shared/lib/registry';
 /**
  * The places of the global navigation, in order — one screen per subject
  * (docs/architecture/web/03-ui-system.md#a-moldura-do-app). A place is reserved by its position; the
- * plan that owns it registers the entry. "Usage and cost" (plan 16) is held here and renders **no
- * link** until it does: a link with no destination is worse than none.
+ * plan that owns it registers the entry; a place nobody registered renders **no link**: a link with
+ * no destination is worse than none.
  */
 export const NAVIGATION_POSITIONS = {
   workbench: 100,
@@ -62,6 +65,12 @@ export interface NavigationEntry extends RegistryEntry {
 
   /** A count beside the label, when the plan that owns the place has one to show. */
   readonly Badge?: ComponentType;
+
+  /**
+   * The keys that go to the screen from anywhere — the shortcut of its "go to" command, which the
+   * palette and the help list with it (plan 16, B-05, S-85).
+   */
+  readonly keys?: readonly Omit<Keybinding, 'command'>[];
 }
 
 /** An entry of the "manage" menu at the foot of the navigation — the palette, Settings, About. */
@@ -75,8 +84,9 @@ export interface ManageEntry extends RegistryEntry {
 }
 
 /**
- * The entries of the navigation plan 06 declares — every place but the one held for plan 16, and the
- * agent's settings, which the engine's own extension registers at its place (plan 28, B-38, D-06).
+ * The entries of the navigation plan 06 declares, with "Usage and cost" at the place plan 16 held —
+ * every place but the agent's settings, which the engine's own extension registers at its place
+ * (plan 28, B-38, D-06).
  */
 const DECLARED: readonly NavigationEntry[] = [
   {
@@ -117,6 +127,17 @@ const DECLARED: readonly NavigationEntry[] = [
     href: () => '/devices',
     sections: ['devices'],
     Badge: DevicesNavBadge,
+  },
+  {
+    // How much the agents cost, where and with what (plan 16, B-05) — a screen of its own, outside
+    // the folder tabs, reached from anywhere by `Mod+K U`.
+    id: 'usage',
+    position: NAVIGATION_POSITIONS.usage,
+    labelKey: 'usage.navigation.entry',
+    icon: Coins,
+    href: () => '/usage',
+    sections: ['usage'],
+    keys: [{ key: 'Mod+K U', context: 'global' }],
   },
   {
     id: 'diagnostics',

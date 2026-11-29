@@ -37,9 +37,9 @@ describe('an address nobody answers — plan 06, S-07', () => {
     15_000,
   );
 
-  it('renders no link into the reserved address, and no empty frame', async () => {
+  it('renders no link into an address nobody registered, and no empty frame', async () => {
     const t = translator('en');
-    const { container } = mountAt('/usage/2026-09');
+    const { container } = mountAt('/claude/settings');
 
     await screen.findByRole('heading', { name: t('common.notFound.title') });
 
@@ -47,10 +47,8 @@ describe('an address nobody answers — plan 06, S-07', () => {
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
 
-    // Plan 13 took `/claude-settings`; `/usage…` is still plan 16's, and nothing links to it.
-    expect(
-      hrefs.filter((href) => href?.startsWith('/claude/') || href?.startsWith('/usage')),
-    ).toEqual([]);
+    // Plan 13 took `/claude-settings`, plan 16 `/usage`; nothing links under `/claude/`.
+    expect(hrefs.filter((href) => href?.startsWith('/claude/'))).toEqual([]);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

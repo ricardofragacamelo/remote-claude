@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F1 — Backend de uso (🔄)
+**Fase corrente:** F3 — Orçamentos (🔄)
 **Última atualização:** 2026-11-29
 **Bloqueios:** nenhum — o [28](../28-agent-neutral-core/README.md), o [27](../27-conversation-losses/README.md) e o [06](../06-workbench/README.md) estão concluídos ([D-16](decisions.md#d-16--ajuste-às-diretivas-do-plano-28)) e as decisões estão todas tomadas (2026-11-29); a F0 pode começar
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ████████████████████ 100%   ✅ concluída
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -31,11 +31,11 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-contract.md) | B-01…B-04 | 4/4 | ✅ |
-| [F1](F1-usage-backend.md) | B-06…B-13 | 0/8 | 🔲 |
-| [F2](F2-usage-screen.md) | B-05, B-14…B-22 | 0/10 | 🔲 |
+| [F1](F1-usage-backend.md) | B-06…B-13 | 8/8 | ✅ |
+| [F2](F2-usage-screen.md) | B-05, B-14…B-22 | 10/10 | ✅ |
 | [F3](F3-budgets.md) | B-23…B-29 | 0/7 | 🔲 |
 | [F4](F4-e2e.md) | B-30…B-33 | 0/4 | 🔲 |
-| **Total** | **B-01…B-33** | **4/33** | 🔄 |
+| **Total** | **B-01…B-33** | **22/33** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 123 | 104 | 0 | 19 | 0 |
+| [Matriz](scenarios.md) | 123 | 36 | 0 | 87 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 25 | 0 | 0 | 25 | 0 |
+| [Decisões](decisions.md) | 33 | 0 | 0 | 33 | 0 |
 
 ---
 
@@ -70,6 +70,10 @@ Um registro por **ciclo**, conforme o
 | 3 | 2026-11-29 | F0 | 7 — cobertura (integração dentro do portão) | o teste de idempotência da `0036` reaplicava a `0036` depois de todas as migrações, e a `0037` acrescenta tipos que a `0036` não conhece | o teste da `0036` aplica só até ela; "todo tipo que o domínio conhece" foi para o teste da migração mais recente (`0037`) | reinício do portão 1 |
 | 4 | 2026-11-29 | F0 | 7 — cobertura | `usage.schema.ts` abaixo de 90 %: as duas `.references(() => …)` nunca são chamadas (a migração SQL é o schema de registro) | referências tiradas do schema Drizzle; a chave estrangeira continua na `0037` | reinício do portão 1 |
 | 5 | 2026-11-29 | F0 | — | — | — | ✅ `pnpm verify` verde (1…7); `pnpm docs:check` verde |
+| 6 | 2026-11-29 | F1+F2 (D-31) | 7 — cobertura | `usage.controller.ts` com 76,9 % de ramos: os testes HTTP sempre mandavam os mesmos filtros, e os `?? null` dos opcionais nunca caíam no lado nulo | teste unitário do controller com consultas mínimas e completas (100 % nas quatro dimensões) | reinício do portão 1 |
+| 7 | 2026-11-29 | F1+F2 | 1 — formatação | o teste novo foi formatado de dentro de `backend/`, sem a configuração da raiz | `prettier --write` pela raiz | reinício do portão 1 |
+| 8 | 2026-11-29 | F1+F2 | 7 — cobertura (integração dos scripts) | `run-e2e-local.spec.mjs`: o `compose up` efêmero não subiu Postgres e Keycloak sob a carga do portão; isolado, o mesmo spec passa 8/8 | nenhuma mudança de código — instabilidade de infraestrutura | reinício do portão 1 |
+| 9 | 2026-11-29 | F1+F2 | — | — | — | ✅ `pnpm verify` verde (1…7) |
 
 ---
 

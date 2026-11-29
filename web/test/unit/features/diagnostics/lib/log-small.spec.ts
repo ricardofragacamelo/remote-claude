@@ -6,7 +6,7 @@ import { elevatedLevel } from '@/features/diagnostics/lib/level-state';
 import { lineActions } from '@/features/diagnostics/lib/log-actions';
 import { lineInFocus } from '@/features/diagnostics/lib/log-focus';
 import { LOGS_HELP, logsScreenHelp } from '@/features/diagnostics/lib/logs-help';
-import { saveFile } from '@/features/diagnostics/lib/save-file';
+import { saveFile } from '@/shared/lib/download';
 import { aLevel, anEntry, NOT_OPERATOR, operatorCapabilities } from '../../../../support/logs';
 
 describe('the small parts of the logs screen — plan 18', () => {

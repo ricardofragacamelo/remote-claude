@@ -168,6 +168,10 @@ D-02 continuam abertas — o ajuste só muda a chave da linha de base e onde o c
 | D-08 | O que se mostra das sessões externas (VS Code, CLI) | — (os fatos estão no código e no SDK) | B-09, B-22 | 2026-11-29 · (a): sessões externas (VS Code, terminal) não entram; a ajuda e o rodapé do resumo dizem isso; o fork que continua aqui uma conversa externa conta a partir do segundo turno (D-02) | ✅ |
 | D-09 | Limites de uso da conta: de onde vêm, como chegam ao web, e quem vê | se o `rate_limit_event` chega em toda conta de assinatura, e com que frequência (medir) | B-11, B-21 | 2026-11-29 · revista, **contra a recomendação original de fonte**: fonte = `rate_limit_event` **e** a API experimental (probe efêmero, cache de 30 s, deduplicação), admitida formalmente como já implementada em 2026-10-26 — o `rate_limit_event` segue a única fonte do `status` categórico. Persistência: o último estado por janela vai para a tabela `claude_rate_limits` (B-11), no lugar do `InMemoryRateLimitStore`, e sobrevive a reinício ("visto às HH:MM"). Transporte (`GET /engines/claude/usage/rate-limits`) e visibilidade (todo usuário autenticado) mantidos; sem evento WS novo | ✅ |
 | D-10 | Formato, teto e trilha do export | tamanho típico de um ano de turnos de um usuário pesado | B-10, B-20 | 2026-11-29 · (a): CSV RFC 4180, UTF-8 com BOM, vírgula, ponto decimal, ISO 8601 com deslocamento, neutralização de fórmula; níveis por turno e por dia; teto de 100 000 linhas com `USAGE_EXPORT_TOO_LARGE` sugerindo o nível por dia; fora da trilha; sem JSON | ✅ |
+| D-27 | O custo no fio (`costUsd`, seis casas) é arredondado meio para cima, não truncado | arredondar ou truncar o nano-dólar no fio | B-06, B-07 | **2026-11-29** · decidido na execução da F1: o `toFixed(6)` de antes arredondava, e os clientes já mostram esse número; o banco guarda o nano-dólar exato, e só a apresentação arredonda | ✅ |
+| D-28 | Um `result` sem `modelUsage` (build antigo) publica no `turn.completed.usage` o `usage` do próprio turno, em vez de nada | o que sai quando o acumulado por modelo falta | B-07 | **2026-11-29** · decidido na execução da F1: o S-85 do plano 28 continua valendo para quem só manda `usage`; com `modelUsage` presente, o `usage` é a soma do delta por modelo (D-01) | ✅ |
+| D-29 | O store dos limites da conta é um módulo próprio (`ClaudeRateLimitModule`), importado pela sessão e pela extensão, com cache em memória e gravação em `claude_rate_limits` | como persistir sem os dois módulos se importarem | B-11 | **2026-11-29** · decidido na execução da F1: o mesmo padrão do `NoticeModule` substitui o singleton de módulo (`sharedRateLimitStore`); a leitura continua síncrona da memória, a escrita é `ON CONFLICT … WHERE observed_at <` (o evento mais antigo nunca vence, S-56) e falha é `warn` | ✅ |
+| D-30 | `RC_USAGE_RETENTION_DAYS` é opcional, com padrão `90` | se a variável é obrigatória no boot | B-12 | **2026-11-29** · decidido na execução da F1: uso não é fronteira de segurança, e uma instalação configurada antes do plano 16 tem que continuar subindo; o padrão é o da D-07 | ✅ |
 
 ### D-06 — agregar na leitura, ou manter um acumulado
 
@@ -281,6 +285,10 @@ não entra agora — a API já é JSON.
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
 | D-11 | Com o que o gráfico é desenhado | peso no bundle da rota (carregada sob demanda), qualidade da camada de acessibilidade, testabilidade em jsdom | B-16 | 2026-11-29 · (a): componente `chart` do shadcn/ui (Recharts com `--chart-n`); rota `/usage` carregada sob demanda e bundle medido antes e depois; SVG próprio é o plano B se alguma exigência de acessibilidade da B-16 não fechar | ✅ |
+| D-26 | O gráfico da B-16 é SVG próprio (o plano B da D-11), não o `chart` do shadcn/Recharts | se o Recharts cumpre as exigências da B-16 | B-16 | **2026-11-29** · decidido na execução: a B-16 exige cada dia focável pelo teclado, com valor e composição anunciados (S-72), e teste em jsdom; o Recharts não dá foco por barra e não mede nada em jsdom (o `ResponsiveContainer` fica com tamanho zero). A própria D-11 manda o SVG próprio como plano B nesse caso, sem afrouxar a exigência — e sem dependência nova no bundle | ✅ |
+| D-31 | A F1 e a F2 são validadas pelo mesmo `pnpm verify` | se cada fase precisa do seu ciclo de portões | — | **2026-11-29** · decidido na execução: as duas correram em paralelo (o backend da F1 e a tela da F2 não tocam os mesmos arquivos), e o portão 7 lê a árvore inteira — um `verify` só da F1 com a F2 pela metade na árvore validaria um alvo em movimento. Os portões são os mesmos; as fases têm commits separados | ✅ |
+| D-32 | A tela ganha um diálogo de configurações (fuso e taxa manual) | onde a pessoa troca o fuso e a taxa da B-13 | B-13, B-15 | **2026-11-29** · decidido na execução da F2: a B-13 só tinha a rota, e o rodapé dos cartões ("trocar o fuso") precisava levar a algum lugar; o diálogo grava pelo `PUT /usage/settings` | ✅ |
+| D-33 | O comando "Uso: novo orçamento" do S-85 entra com a F3, e não há editor de atalhos | se o S-85 fecha sem orçamento e sem editor | B-22, B-29 | **2026-11-29** · decidido na execução da F2: o orçamento é da F3; o editor de atalhos saiu no plano 13 (D-26) — o que existe são comandos da palette com `keys`, e é isso que o S-85 prova | ✅ |
 
 ### D-11 — com o que o gráfico é desenhado
 
@@ -392,7 +400,7 @@ histórico — o orçamento não some, e a tela mostra o aviso.
 
 ## Decididas na execução
 
-D-17 a D-25 foram tomadas na execução da F0, sem intervenção — o usuário pediu o plano inteiro de uma
+D-17 a D-25 foram tomadas na execução da F0, D-26 a D-30 na da F1, D-31 a D-33 na da F2, sem intervenção — o usuário pediu o plano inteiro de uma
 vez (2026-11-29). Estão nas tabelas das fases acima, com o motivo em **Resultado**; o efeito no plano
 está no [progresso](progress.md#decisões-tomadas-durante-a-execução).
 

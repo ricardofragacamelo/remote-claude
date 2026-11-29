@@ -7,8 +7,8 @@ import {
 } from '@remote-claude/contracts';
 
 import { api } from '@/shared/api/api';
-import { AppError } from '@/shared/api/errors';
-import { logger } from '@/shared/logging/logger';
+import { checked } from '@/shared/api/checked';
+import { dispositionName } from '@/shared/lib/download';
 import { filterQuery } from '../lib/log-filter';
 import type {
   LogCapabilities,
@@ -25,18 +25,6 @@ export const LOG_PAGE_LIMIT = 500;
 /** Where a page starts: the newest lines, or those before or after a cursor. */
 export type PageAnchor =
   { readonly before: string } | { readonly after: string } | Readonly<Record<string, never>>;
-
-/**
- * An answer that is not the shape the contract promises becomes the unexpected error, with where it
- * came from as its trace — never a crash further down, in a component that trusted it.
- */
-function checked<T>(payload: unknown, guard: (value: unknown) => value is T, origin: string): T {
-  if (!guard(payload)) {
-    throw new AppError('INTERNAL_ERROR', 'common.error.unexpected', origin);
-  }
-
-  return payload;
-}
 
 /**
  * Whether the caller operates this installation — and, for an operator, the backend's level and
@@ -78,22 +66,6 @@ export async function fetchLogTrace(traceId: string): Promise<LogTrace> {
 export interface LogExportFile {
   readonly blob: Blob;
   readonly name: string;
-}
-
-/** The name in a `content-disposition`, or `null` when it carries none. */
-export function dispositionName(header: string | null): string | null {
-  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header ?? '')?.[1];
-
-  try {
-    if (encoded !== undefined) {
-      return decodeURIComponent(encoded);
-    }
-  } catch (error) {
-    // Not a name the browser can decode: the plain one says the same, in ASCII.
-    logger.debug({ op: 'diagnostics.export', err: String(error) }, 'export name undecodable');
-  }
-
-  return /filename="([^"]+)"/i.exec(header ?? '')?.[1] ?? null;
 }
 
 /**

@@ -34,27 +34,32 @@ describe('the global navigation — plan 06, S-89', () => {
       'audit',
       'rules',
       'devices',
+      'usage',
       'diagnostics',
       'claude',
       'settings',
     ]);
   });
 
-  it('holds the place of plan 16 without a link, and puts its entry there', () => {
-    const navigation = createNavigation();
-    expect(navigation.entries().some((entry) => entry.id === 'usage')).toBe(false);
+  it('puts "Usage and cost" at the place plan 06 held for plan 16, with its shortcut — plan 16, B-05, S-85', () => {
+    const usage = createNavigation()
+      .entries()
+      .find((entry) => entry.id === 'usage');
 
+    expect(usage?.position).toBe(NAVIGATION_POSITIONS.usage);
+    expect(usage?.href(nowhere)).toBe('/usage');
+    expect(usage?.keys).toEqual([{ key: 'Mod+K U', context: 'global' }]);
+  });
+
+  it('lets a plan take over a place another one held — the shape plan 16 used', () => {
+    const navigation = createNavigation([]);
+    navigation.register({
+      ...entryOf('usage', NAVIGATION_POSITIONS.usage, ['usage']),
+      placeholder: true,
+    });
     navigation.register(entryOf('usage', NAVIGATION_POSITIONS.usage, ['usage']));
 
-    expect(navigation.entries().map((entry) => entry.id)).toEqual([
-      'workbench',
-      'audit',
-      'rules',
-      'devices',
-      'usage',
-      'diagnostics',
-      'settings',
-    ]);
+    expect(navigation.entries().map((entry) => entry.id)).toEqual(['usage']);
   });
 
   it("keeps the order the product states for every place, the engine extension's place included", () => {
@@ -99,6 +104,7 @@ describe('the global navigation — plan 06, S-89', () => {
       '/audit',
       '/rules',
       '/devices',
+      '/usage',
       '/diagnostics',
       '/settings/agents/claude',
       '/settings',
@@ -138,13 +144,15 @@ describe('the place a path belongs to — plan 06, S-90', () => {
     ['/rules', 'rules'],
     ['/rules/rule_1', 'rules'],
     ['/devices', 'devices'],
+    ['/usage', 'usage'],
+    ['/usage/sessions/s1', 'usage'],
     ['/diagnostics', 'diagnostics'],
     ['/settings/appearance', 'settings'],
   ])('lights %s as %s, deep links included', (pathname, id) => {
     expect(activeEntry(entries, pathname)?.id).toBe(id);
   });
 
-  it.each(['/usage', '/sessions/01J0', '/history/c1', '/about'])(
+  it.each(['/sessions/01J0', '/history/c1', '/about'])(
     'lights nothing for %s, which no entry is the place of — S-150',
     (pathname) => {
       expect(activeEntry(entries, pathname)).toBeUndefined();

@@ -8,3 +8,16 @@ export function searchText(value: unknown): string | undefined {
 
   return typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined;
 }
+
+/**
+ * A choice parameter of a route's search: one of `allowed` — `undefined` for anything else, so the
+ * caller falls back to its default. Shared by every screen whose filters live in the address.
+ */
+export function searchChoice<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+): T | undefined {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : undefined;
+}

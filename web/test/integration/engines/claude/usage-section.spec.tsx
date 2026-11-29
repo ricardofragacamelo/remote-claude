@@ -142,4 +142,16 @@ describe("Claude's own usage section — the account's rate-limit windows (plan 
       expect(get).toHaveBeenCalledWith('/engines/claude/usage/rate-limits');
     });
   });
+
+  it('explains an account without plan limits instead of "no reading yet" — plan 16, S-80', async () => {
+    backendAnswers({
+      '/engines/claude/usage/rate-limits': () =>
+        Promise.resolve({ applicable: false, windows: [windowOf()] }),
+    });
+    mountApp('/settings/agents/claude?section=usage');
+
+    expect(await screen.findByText(t('engines.claude.usage.notApplicableTitle'))).toBeVisible();
+    expect(screen.queryByText(t('engines.claude.usage.noneTitle'))).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
 });
