@@ -10,7 +10,11 @@ import {
 import type { MarketplaceManifest, PluginManifestDiff } from '@domain/engines/claude';
 import type { UserId } from '@domain/auth';
 import type { DeclaredMarketplace } from '@application/workspace';
-import { isSafePathSegment, marketplacePluginDestination } from './marketplace-plugin-path';
+import {
+  catalogueNameOf,
+  isSafePathSegment,
+  marketplacePluginDestination,
+} from './marketplace-plugin-path';
 import type { MarketplaceSourceFailure } from './ports/marketplace-plugin-source.port';
 import type { PluginWrite } from './ports/plugin-repository.port';
 import type { PluginDependencies, PluginView } from './plugin.use-cases';
@@ -35,6 +39,19 @@ function declaredMarketplaceOf(deps: PluginDependencies, name: string): Declared
     throw new PluginMarketplaceNotAllowedError(name);
   }
   return marketplace;
+}
+
+/**
+ * Prepares again what is installed at [installedPath], asking the catalogue by the name it lists the
+ * plugin under — never the manifest's, which a plugin of another repository may write otherwise
+ * (plan 29, B-07; D-08).
+ */
+function prepareInstalled(
+  deps: PluginDependencies,
+  marketplace: DeclaredMarketplace,
+  installedPath: string,
+): ReturnType<PluginDependencies['source']['prepare']> {
+  return deps.source.prepare(marketplace.source, catalogueNameOf(installedPath));
 }
 
 /** `GET /engines/claude/plugins/marketplaces` — the marketplaces this installation currently declares. */
@@ -152,7 +169,7 @@ export class AddMarketplacePluginUseCase {
           userId,
           id,
           write.name,
-          describePlugin(write.identity, prepared.manifest),
+          describePlugin(write.identity, prepared.manifest, prepared.origin),
           at,
         ),
       );
@@ -203,7 +220,7 @@ export class CheckMarketplacePluginUpdateUseCase {
       return typeof latest === 'string' ? { ...NONE, newCommit: latest } : NONE;
     }
 
-    const prepared = await this.deps.source.prepare(marketplace.source, plugin.name);
+    const prepared = await prepareInstalled(this.deps, marketplace, plugin.path);
     if ('kind' in prepared) {
       // The commit moved, but the new content cannot be fetched right now — still "available", with
       // nothing further to say about what it brings until it can be.
@@ -246,7 +263,7 @@ export class ApplyMarketplacePluginUpdateUseCase {
     }
 
     const marketplace = declaredMarketplaceOf(this.deps, plugin.marketplace);
-    const prepared = await this.deps.source.prepare(marketplace.source, plugin.name);
+    const prepared = await prepareInstalled(this.deps, marketplace, plugin.path);
     if ('kind' in prepared) {
       throw errorOfSourceFailure(prepared, plugin.name);
     }
@@ -262,6 +279,7 @@ export class ApplyMarketplacePluginUpdateUseCase {
       plugin.commit ?? '',
       prepared.commit,
       diff,
+      prepared.origin,
     );
 
     try {

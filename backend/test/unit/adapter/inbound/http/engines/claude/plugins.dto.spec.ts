@@ -149,20 +149,43 @@ describe('plugins.dto — plan 13, B-27', () => {
     });
   });
 
-  it('maps a marketplace catalogue, with supported carried through per plugin', () => {
+  it('maps a marketplace catalogue, with supported and the origin carried through per plugin', () => {
+    const local = {
+      sourceType: 'marketplace',
+      repository: null,
+      path: './plugins/one',
+      pin: null,
+      unsupportedKind: null,
+    } as const;
+    const external = {
+      sourceType: 'git',
+      repository: 'https://example.com/ext.git',
+      path: 'plugins/ext',
+      pin: 'a'.repeat(40),
+      unsupportedKind: null,
+    } as const;
+    const unsupported = {
+      sourceType: 'unsupported',
+      repository: null,
+      path: null,
+      pin: null,
+      unsupportedKind: 'npm',
+    } as const;
     const manifest: MarketplaceManifest = {
       name: 'acme',
       plugins: [
-        { name: 'one', description: 'first', supported: true },
-        { name: 'two', description: null, supported: false },
+        { name: 'one', description: 'first', supported: true, origin: local },
+        { name: 'ext', description: 'outside', supported: true, origin: external },
+        { name: 'two', description: null, supported: false, origin: unsupported },
       ],
     };
 
     expect(toMarketplaceCatalogDto(manifest)).toEqual({
       name: 'acme',
       plugins: [
-        { name: 'one', description: 'first', supported: true },
-        { name: 'two', description: null, supported: false },
+        { name: 'one', description: 'first', supported: true, ...local },
+        { name: 'ext', description: 'outside', supported: true, ...external },
+        { name: 'two', description: null, supported: false, ...unsupported },
       ],
     });
   });

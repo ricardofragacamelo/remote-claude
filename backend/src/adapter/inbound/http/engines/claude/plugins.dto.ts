@@ -91,7 +91,7 @@ export function toMarketplaceListDto(
   return { marketplaces: marketplaces.map((marketplace) => ({ name: marketplace.name })) };
 }
 
-/** `GET /engines/claude/plugins/marketplaces/:name` — plan 13, B-47. */
+/** `GET /engines/claude/plugins/marketplaces/:name` — plan 13, B-47; the origin of each, plan 29, B-01. */
 export function toMarketplaceCatalogDto(
   manifest: MarketplaceManifest,
 ): ClaudePluginMarketplaceCatalogPayload {
@@ -101,6 +101,11 @@ export function toMarketplaceCatalogDto(
       name: entry.name,
       description: entry.description,
       supported: entry.supported,
+      sourceType: entry.origin.sourceType,
+      repository: entry.origin.repository,
+      path: entry.origin.path,
+      pin: entry.origin.pin,
+      unsupportedKind: entry.origin.unsupportedKind,
     })),
   };
 }

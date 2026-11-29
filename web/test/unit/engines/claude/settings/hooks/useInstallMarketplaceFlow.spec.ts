@@ -10,6 +10,11 @@ const ENTRY: MarketplaceCatalogEntry = {
   name: 'linter-pack',
   description: 'Lints the repository.',
   supported: true,
+  sourceType: 'marketplace',
+  repository: null,
+  path: './plugins/linter-pack',
+  pin: null,
+  unsupportedKind: null,
 };
 
 const INSTALLED: PluginView = {

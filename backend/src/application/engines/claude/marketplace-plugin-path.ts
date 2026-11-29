@@ -37,3 +37,13 @@ export function marketplacePluginDestination(
 ): string {
   return path.join(baseDir, userPathSegment(userId), marketplace, pluginName);
 }
+
+/**
+ * The name a marketplace's catalogue lists an installed plugin under (plan 29, B-07; D-08) — the last
+ * segment of the destination {@link marketplacePluginDestination} built from it. Not the `name` of
+ * the plugin's own manifest: a plugin in somebody else's repository may write another one there, and
+ * looking for an update under that name would never find the entry.
+ */
+export function catalogueNameOf(installedPath: string): string {
+  return path.basename(installedPath);
+}

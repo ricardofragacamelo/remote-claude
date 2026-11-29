@@ -17,6 +17,7 @@ import path from 'node:path';
 import { parseEnv } from 'node:util';
 import { repoRoot } from './paths.mjs';
 import { findFreePort, isPortFree } from './ports.mjs';
+import { marketplacesSection } from './e2e-marketplace.mjs';
 import { ALLOWLIST_FILE } from './workspaces.mjs';
 
 /**
@@ -161,6 +162,7 @@ export const E2E_POSTGRES = {
  * @property {string} RC_SESSION_DEFAULT_MODEL
  * @property {string} RC_PLUGIN_DOWNLOAD_DIR
  * @property {string} RC_SKILLS_PLUGIN_DIR
+ * @property {string} RC_PLUGIN_SOURCE_SCHEMES
  * @property {string} RC_SESSION_DEFAULT_PERMISSION_MODE
  * @property {string} RC_PERMISSION_TIMEOUT_MS
  * @property {string} RC_QUESTION_TIMEOUT_MS
@@ -337,6 +339,9 @@ export function ephemeralEnvironment(ports, options = {}) {
       os.tmpdir(),
       `remote-claude-skills-plugins-${String(ports.backend)}`,
     ),
+    // The run's marketplace names a second repository over `file://` (plan 29, B-10): only this
+    // stack allows it, so the suite never reaches the network.
+    RC_PLUGIN_SOURCE_SCHEMES: 'https,file',
     RC_SESSION_DEFAULT_PERMISSION_MODE: 'default',
 
     // High on purpose: three scenarios overflow a 1,000-event replay buffer by sending frames, and
@@ -542,14 +547,16 @@ export const E2E_KEYCLOAK_ADMIN = { username: 'admin', password: 'admin' };
  * is why the cleanup removes it even when the run failed.
  *
  * @param {StackPorts} ports
- * @param {{ claudeConfigDir?: string | null, limits?: LimitsPorts | null }} [options] the same
- *   choice the environment was built with, and the ports of the limits stack when this run has one
+ * @param {{ claudeConfigDir?: string | null, limits?: LimitsPorts | null, marketplace?: { externalUrl: string, externalSha: string } | null }} [options]
+ *   the same choice the environment was built with, the ports of the limits stack when this run
+ *   has one, and the run's marketplace (plan 29, B-10) when it wrote one
  * @returns {string}
  */
 export function e2eDotEnv(ports, options = {}) {
   const urls = serviceUrls(ports);
   const environment = ephemeralEnvironment(ports, options);
   const limits = options.limits ?? null;
+  const marketplace = options.marketplace ?? null;
 
   /** @type {Record<string, string>} */
   const values = {
@@ -589,6 +596,15 @@ export function e2eDotEnv(ports, options = {}) {
     // The limits stack, when the run has one. The live run does not: its suite is about the real
     // Claude, and a second backend would only be something more to start and nothing more to prove.
     ...(limits === null ? {} : limitsDotEnv(ports, limits)),
+
+    // The second repository of the run's marketplace, and the commit its catalogue fixes — what the
+    // install dialog has to say (plan 29, B-11).
+    ...(marketplace === null
+      ? {}
+      : {
+          RC_E2E_MARKETPLACE_EXTERNAL_URL: marketplace.externalUrl,
+          RC_E2E_MARKETPLACE_EXTERNAL_SHA: marketplace.externalSha,
+        }),
   };
 
   const body = Object.entries(values)
@@ -1031,14 +1047,16 @@ export function e2eAllowlistFile(ports) {
 }
 
 /**
- * A run's allowlist: the shipped file as it is, and the terminal section after it.
+ * A run's allowlist: the shipped file as it is, the terminal section after it, and the run's
+ * marketplaces (plan 29, B-10), when it has any.
  *
  * @param {string} shipped the text of infra/workspace-allowlist.yaml
  * @param {readonly string[]} [users]
+ * @param {readonly { name: string, url: string }[]} [marketplaces]
  * @returns {string}
  */
-export function e2eAllowlistText(shipped, users = E2E_TERMINAL_USERS) {
-  return `${shipped.trimEnd()}\n\n# Generated for one e2e run (plan 12, B-23) — the terminal on for \`dev\` only.\nterminal:\n  users:\n${users.map((user) => `    - ${user}`).join('\n')}\n`;
+export function e2eAllowlistText(shipped, users = E2E_TERMINAL_USERS, marketplaces = []) {
+  return `${shipped.trimEnd()}\n\n# Generated for one e2e run (plan 12, B-23) — the terminal on for \`dev\` only.\nterminal:\n  users:\n${users.map((user) => `    - ${user}`).join('\n')}\n${marketplacesSection(marketplaces)}`;
 }
 
 /**
@@ -1046,9 +1064,13 @@ export function e2eAllowlistText(shipped, users = E2E_TERMINAL_USERS) {
  *
  * @param {string} file where {@link e2eAllowlistFile} says
  * @param {string} [shippedFile]
+ * @param {readonly { name: string, url: string }[]} [marketplaces] the run's own (plan 29, B-10)
  */
-export function writeE2eAllowlist(file, shippedFile = ALLOWLIST_FILE) {
-  fs.writeFileSync(file, e2eAllowlistText(fs.readFileSync(shippedFile, 'utf8')));
+export function writeE2eAllowlist(file, shippedFile = ALLOWLIST_FILE, marketplaces = []) {
+  fs.writeFileSync(
+    file,
+    e2eAllowlistText(fs.readFileSync(shippedFile, 'utf8'), E2E_TERMINAL_USERS, marketplaces),
+  );
 }
 
 /**

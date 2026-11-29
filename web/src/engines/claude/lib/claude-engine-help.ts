@@ -62,6 +62,11 @@ export function pluginsSectionHelp(t: TFunction): HelpExtra[] {
       heading: t('engines.claude.help.pluginMarketplaceHeading'),
       body: t('engines.claude.help.pluginMarketplaceBody'),
     },
+    {
+      id: 'claude-plugin-sources',
+      heading: t('engines.claude.help.pluginSourcesHeading'),
+      body: t('engines.claude.help.pluginSourcesBody'),
+    },
   ];
 }
 

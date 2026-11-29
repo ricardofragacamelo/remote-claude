@@ -10247,6 +10247,11 @@ class ClaudePluginMarketplaceCatalogPayloadPluginsItem {
     required this.name,
     required this.description,
     required this.supported,
+    required this.sourceType,
+    required this.repository,
+    required this.path,
+    required this.pin,
+    required this.unsupportedKind,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -10254,6 +10259,11 @@ class ClaudePluginMarketplaceCatalogPayloadPluginsItem {
         name: json['name']! as String,
         description: json['description'] as String?,
         supported: json['supported']! as bool,
+        sourceType: json['sourceType']! as String,
+        repository: json['repository'] as String?,
+        path: json['path'] as String?,
+        pin: json['pin'] as String?,
+        unsupportedKind: json['unsupportedKind'] as String?,
       );
 
   final String name;
@@ -10262,19 +10272,39 @@ class ClaudePluginMarketplaceCatalogPayloadPluginsItem {
 
   final bool supported;
 
+  /// Where the plugin's files come from: a folder of the marketplace's own repository, another git repository, or a kind this product does not install.
+  final String sourceType;
+
+  /// The other git repository, for `git`; `null` otherwise.
+  final String? repository;
+
+  /// The plugin's folder inside its repository; `null` for the repository's root, or for `unsupported`.
+  final String? path;
+
+  /// What the catalogue fixes a `git` entry at: the commit when it publishes one, else the ref, else `null` (the repository's current HEAD).
+  final String? pin;
+
+  /// For `unsupported`, why: the catalogue's own kind (`npm`, `pip`, `command`…), `blockedUrl` when the configuration does not allow the address, or `unknown`; `null` otherwise.
+  final String? unsupportedKind;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'name': name,
       'description': description,
       'supported': supported,
+      'sourceType': sourceType,
+      'repository': repository,
+      'path': path,
+      'pin': pin,
+      'unsupportedKind': unsupportedKind,
     };
 
     return json;
   }
 }
 
-/// `GET /engines/claude/plugins/marketplaces/:name`: what a declared marketplace's own `.claude-plugin/marketplace.json` lists, read live (plan 13, B-47). `supported: false` names a plugin whose own `source` is not a kind this product clones — shown, never installable (`PLUGIN_PATH_INVALID` if tried).
+/// `GET /engines/claude/plugins/marketplaces/:name`: what a declared marketplace's own `.claude-plugin/marketplace.json` lists, read live (plan 13, B-47), with where each entry comes from (plan 29, B-01): this marketplace's own repository, another git repository fixed at a commit, or a kind this product does not install. `supported` is `sourceType !== 'unsupported'` — shown, never installable when false (`PLUGIN_PATH_INVALID` if tried).
 class ClaudePluginMarketplaceCatalogPayload {
   const ClaudePluginMarketplaceCatalogPayload({
     required this.name,

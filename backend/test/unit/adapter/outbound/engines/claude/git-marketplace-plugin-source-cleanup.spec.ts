@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { removeCheckout } from '@adapter/outbound/engines/claude/external-git-checkout';
 import { GitMarketplacePluginSource } from '@adapter/outbound/engines/claude/git-marketplace-plugin-source';
 import type { GitCommand } from '@adapter/outbound/engines/claude/git-marketplace-plugin-source';
 import { ClaudePluginManifestReader } from '@adapter/outbound/engines/claude/plugin-manifest.reader';
@@ -38,7 +39,7 @@ describe('GitMarketplacePluginSource — cleanup never throws, plan 13, B-47', (
     const manifests = new ClaudePluginManifestReader();
     const git: GitCommand = async () => '';
     const source = new GitMarketplacePluginSource(
-      { baseDir: path.join('/tmp', 'rc-marketplace-cleanup-unused') },
+      { baseDir: path.join('/tmp', 'rc-marketplace-cleanup-unused'), externalSchemes: ['https'] },
       manifests,
       logger.logger,
       git,
@@ -54,5 +55,22 @@ describe('GitMarketplacePluginSource — cleanup never throws, plan 13, B-47', (
         directory: '/fake/staged/dir',
       }),
     ]);
+  });
+});
+
+describe('removeCheckout — a checkout that cannot be removed, plan 29, B-04', () => {
+  afterEach(() => {
+    rmMock.mockReset();
+  });
+
+  it('logs the cleanup step and never rejects', async () => {
+    const logged: unknown[] = [];
+    rmMock.mockRejectedValueOnce(Object.assign(new Error('EBUSY'), { code: 'EBUSY' }));
+
+    await expect(
+      removeCheckout('/fake/.external-x', (step, failure) => logged.push({ step, failure })),
+    ).resolves.toBeUndefined();
+
+    expect(logged).toEqual([{ step: 'cleanup', failure: { exitCode: 'EBUSY', timedOut: false } }]);
   });
 });

@@ -3951,7 +3951,9 @@
         "projectPermissionsHeading": "Why these permissions do not apply here",
         "projectPermissionsBody": "A project's own \"deny\" rule still applies in this product's sessions. Its \"allow\" rules do not: this product clears the folder's trust mark before a session opens, so nothing here is pre-approved the way it would be running Claude Code directly, in a terminal, on that same folder.",
         "rulesPrecedenceHeading": "What Claude decides before this screen",
-        "rulesPrecedenceBody": "A project's own “deny” (.claude/settings.json) still applies in this product's sessions; its “allow” does not — the folder's trust mark is cleared before a session opens. A session in “accept edits” mode answers file edits without asking, and some reads Claude considers safe are approved on their own. None of that is a rule this screen can show or change."
+        "rulesPrecedenceBody": "A project's own “deny” (.claude/settings.json) still applies in this product's sessions; its “allow” does not — the folder's trust mark is cleared before a session opens. A session in “accept edits” mode answers file edits without asking, and some reads Claude considers safe are approved on their own. None of that is a rule this screen can show or change.",
+        "pluginSourcesHeading": "Plugins from another repository",
+        "pluginSourcesBody": "Many catalogue entries point at the repository of whoever published the plugin, not at a folder of the marketplace. This product downloads those too — itself, never through the Claude CLI — at the exact commit the catalogue names, and shows the repository and the version before you install. Entries that are packages (npm, pip) or commands are listed but never installed: this product never runs what it downloads. Which addresses may be fetched is set by RC_PLUGIN_SOURCE_SCHEMES on this machine."
       },
       "account": {
         "title": "Account",
@@ -4033,7 +4035,9 @@
       "plugin": {
         "descriptionLocal": "{{name}}, from {{path}} on this machine: {{commandCount}} command(s) ({{commandNames}}), {{agentCount}} agent(s) ({{agentNames}}), {{hookCount}} hook(s), {{skillCount}} skill(s) ({{skillNames}}), and {{mcpServerCount}} MCP server(s) ({{mcpServerNames}}) — which do not start on their own and must be approved separately.",
         "descriptionMarketplace": "{{name}}, from the marketplace {{marketplace}}, pinned at commit {{commit}}: {{commandCount}} command(s) ({{commandNames}}), {{agentCount}} agent(s) ({{agentNames}}), {{hookCount}} hook(s), {{skillCount}} skill(s) ({{skillNames}}), and {{mcpServerCount}} MCP server(s) ({{mcpServerNames}}) — which do not start on their own and must be approved separately.",
-        "descriptionUpdate": "{{name}}, from {{marketplace}}, moving from commit {{fromCommit}} to {{toCommit}}: adds {{commandsAddedCount}} command(s) ({{commandsAddedNames}}) and drops {{commandsRemovedCount}} ({{commandsRemovedNames}}); adds {{agentsAddedCount}} agent(s) ({{agentsAddedNames}}) and drops {{agentsRemovedCount}} ({{agentsRemovedNames}}); adds {{skillsAddedCount}} skill(s) ({{skillsAddedNames}}) and drops {{skillsRemovedCount}} ({{skillsRemovedNames}}); adds {{mcpServersAddedCount}} MCP server(s) ({{mcpServersAddedNames}}) and drops {{mcpServersRemovedCount}} ({{mcpServersRemovedNames}}); hooks go from {{hookCountBefore}} to {{hookCountAfter}}."
+        "descriptionUpdate": "{{name}}, from {{marketplace}}, moving from commit {{fromCommit}} to {{toCommit}}: adds {{commandsAddedCount}} command(s) ({{commandsAddedNames}}) and drops {{commandsRemovedCount}} ({{commandsRemovedNames}}); adds {{agentsAddedCount}} agent(s) ({{agentsAddedNames}}) and drops {{agentsRemovedCount}} ({{agentsRemovedNames}}); adds {{skillsAddedCount}} skill(s) ({{skillsAddedNames}}) and drops {{skillsRemovedCount}} ({{skillsRemovedNames}}); adds {{mcpServersAddedCount}} MCP server(s) ({{mcpServersAddedNames}}) and drops {{mcpServersRemovedCount}} ({{mcpServersRemovedNames}}); hooks go from {{hookCountBefore}} to {{hookCountAfter}}.",
+        "descriptionMarketplaceExternal": "{{name}}, from the marketplace {{marketplace}} (commit {{commit}}), its code from {{repository}} at commit {{sourceCommit}}: {{commandCount}} command(s) ({{commandNames}}), {{agentCount}} agent(s) ({{agentNames}}), {{hookCount}} hook(s), {{skillCount}} skill(s) ({{skillNames}}), and {{mcpServerCount}} MCP server(s) ({{mcpServerNames}}) — which do not start on their own and must be approved separately.",
+        "descriptionUpdateExternal": "{{name}}, from {{marketplace}}, moving from commit {{fromCommit}} to {{toCommit}}, its code now from {{repository}} at commit {{sourceCommit}}: adds {{commandsAddedCount}} command(s) ({{commandsAddedNames}}) and drops {{commandsRemovedCount}} ({{commandsRemovedNames}}); adds {{agentsAddedCount}} agent(s) ({{agentsAddedNames}}) and drops {{agentsRemovedCount}} ({{agentsRemovedNames}}); adds {{skillsAddedCount}} skill(s) ({{skillsAddedNames}}) and drops {{skillsRemovedCount}} ({{skillsRemovedNames}}); adds {{mcpServersAddedCount}} MCP server(s) ({{mcpServersAddedNames}}) and drops {{mcpServersRemovedCount}} ({{mcpServersRemovedNames}}); hooks go from {{hookCountBefore}} to {{hookCountAfter}}."
       },
       "plugins": {
         "title": "Plugins",
@@ -4115,7 +4119,19 @@
         "installTitle": "Install {{name}}?",
         "installHint": "Installing downloads the plugin to this product's own folder, pinned at the commit resolved now — never to the machine's own Claude configuration.",
         "installCancel": "Cancel",
-        "installing": "Installing…"
+        "installing": "Installing…",
+        "originMarketplace": "In this marketplace",
+        "originGit": "From {{repository}}",
+        "unsupportedNpm": "An npm package — this product does not run package managers.",
+        "unsupportedPip": "A pip package — this product does not run package managers.",
+        "unsupportedCommand": "A command the catalogue would run — this product never runs what it downloads.",
+        "unsupportedBlockedUrl": "Its address uses a scheme this machine's configuration does not allow.",
+        "installExternalWarning": "This plugin's code comes from outside the marketplace's own repository. Install it only if you trust where it comes from.",
+        "installRepository": "Repository",
+        "installPath": "Folder",
+        "installPathRoot": "the repository's root",
+        "installPin": "Version",
+        "installPinLatest": "the current version of the repository"
       },
       "skills": {
         "title": "Skills",

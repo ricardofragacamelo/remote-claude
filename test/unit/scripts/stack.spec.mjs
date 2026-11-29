@@ -688,6 +688,31 @@ describe('the ephemeral stack of an e2e run', () => {
     fs.rmSync(file);
   });
 
+  it('declares the run marketplaces after the terminal, and nothing without one — plan 29, B-10', () => {
+    const shipped = fs.readFileSync(ALLOWLIST_FILE, 'utf8');
+    const text = e2eAllowlistText(shipped, E2E_TERMINAL_USERS, [
+      { name: 'e2e-market', url: '/tmp/market' },
+    ]);
+
+    expect(text).toContain(
+      '\nmarketplaces:\n  - name: e2e-market\n    source:\n      type: git\n      url: /tmp/market\n',
+    );
+    expect(e2eAllowlistText(shipped)).not.toContain('marketplaces:');
+  });
+
+  it('lets the run fetch another repository over file, and says where it is — plan 29, B-10', () => {
+    const values = dotEnvValues(
+      e2eDotEnv(ports, {
+        marketplace: { externalUrl: 'file:///tmp/ext', externalSha: 'a'.repeat(40) },
+      }),
+    );
+
+    expect(ephemeralEnvironment(ports).RC_PLUGIN_SOURCE_SCHEMES).toBe('https,file');
+    expect(values['RC_E2E_MARKETPLACE_EXTERNAL_URL']).toBe('file:///tmp/ext');
+    expect(values['RC_E2E_MARKETPLACE_EXTERNAL_SHA']).toBe('a'.repeat(40));
+    expect(dotEnvValues(e2eDotEnv(ports))['RC_E2E_MARKETPLACE_EXTERNAL_URL']).toBeUndefined();
+  });
+
   it('declares every variable the backend refuses to start without', () => {
     const declared = Object.keys(ephemeralEnvironment(ports));
 

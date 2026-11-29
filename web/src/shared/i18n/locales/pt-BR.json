@@ -3951,7 +3951,9 @@
         "projectPermissionsHeading": "Por que estas permissões não valem aqui",
         "projectPermissionsBody": "A regra \"deny\" de um projeto continua valendo nas sessões deste produto. As regras \"allow\" não: este produto limpa a marca de confiança da pasta antes de abrir uma sessão, então nada aqui já vem aprovado como valeria rodando o Claude Code direto, num terminal, naquela mesma pasta.",
         "rulesPrecedenceHeading": "O que o Claude decide antes desta tela",
-        "rulesPrecedenceBody": "O “bloqueia” próprio do projeto (.claude/settings.json) ainda vale nas sessões deste produto; o “permite” dele não — a marca de confiança da pasta é limpa antes de uma sessão abrir. Uma sessão no modo “aceitar edições” responde edições de arquivo sem perguntar, e algumas leituras que o Claude considera seguras são aprovadas por conta própria. Nada disso é uma regra que esta tela possa mostrar ou mudar."
+        "rulesPrecedenceBody": "O “bloqueia” próprio do projeto (.claude/settings.json) ainda vale nas sessões deste produto; o “permite” dele não — a marca de confiança da pasta é limpa antes de uma sessão abrir. Uma sessão no modo “aceitar edições” responde edições de arquivo sem perguntar, e algumas leituras que o Claude considera seguras são aprovadas por conta própria. Nada disso é uma regra que esta tela possa mostrar ou mudar.",
+        "pluginSourcesHeading": "Plugins de outro repositório",
+        "pluginSourcesBody": "Muitas entradas do catálogo apontam para o repositório de quem publicou o plugin, e não para uma pasta do marketplace. Este produto baixa essas também — ele mesmo, nunca pelo CLI do Claude —, no commit exato que o catálogo indica, e mostra o repositório e a versão antes de você instalar. Entradas que são pacotes (npm, pip) ou comandos aparecem, mas nunca são instaladas: este produto nunca executa o que baixa. Quais endereços podem ser buscados é definido por RC_PLUGIN_SOURCE_SCHEMES nesta máquina."
       },
       "account": {
         "title": "Conta",
@@ -4033,7 +4035,9 @@
       "plugin": {
         "descriptionLocal": "{{name}}, de {{path}} nesta máquina: {{commandCount}} comando(s) ({{commandNames}}), {{agentCount}} agent(s) ({{agentNames}}), {{hookCount}} hook(s), {{skillCount}} skill(s) ({{skillNames}}), e {{mcpServerCount}} servidor(es) MCP ({{mcpServerNames}}) — que não sobem sozinhos e precisam ser aprovados à parte.",
         "descriptionMarketplace": "{{name}}, do marketplace {{marketplace}}, fixado no commit {{commit}}: {{commandCount}} comando(s) ({{commandNames}}), {{agentCount}} agent(s) ({{agentNames}}), {{hookCount}} hook(s), {{skillCount}} skill(s) ({{skillNames}}), e {{mcpServerCount}} servidor(es) MCP ({{mcpServerNames}}) — que não sobem sozinhos e precisam ser aprovados à parte.",
-        "descriptionUpdate": "{{name}}, de {{marketplace}}, passando do commit {{fromCommit}} para {{toCommit}}: acrescenta {{commandsAddedCount}} comando(s) ({{commandsAddedNames}}) e tira {{commandsRemovedCount}} ({{commandsRemovedNames}}); acrescenta {{agentsAddedCount}} agent(s) ({{agentsAddedNames}}) e tira {{agentsRemovedCount}} ({{agentsRemovedNames}}); acrescenta {{skillsAddedCount}} skill(s) ({{skillsAddedNames}}) e tira {{skillsRemovedCount}} ({{skillsRemovedNames}}); acrescenta {{mcpServersAddedCount}} servidor(es) MCP ({{mcpServersAddedNames}}) e tira {{mcpServersRemovedCount}} ({{mcpServersRemovedNames}}); hooks vão de {{hookCountBefore}} para {{hookCountAfter}}."
+        "descriptionUpdate": "{{name}}, de {{marketplace}}, passando do commit {{fromCommit}} para {{toCommit}}: acrescenta {{commandsAddedCount}} comando(s) ({{commandsAddedNames}}) e tira {{commandsRemovedCount}} ({{commandsRemovedNames}}); acrescenta {{agentsAddedCount}} agent(s) ({{agentsAddedNames}}) e tira {{agentsRemovedCount}} ({{agentsRemovedNames}}); acrescenta {{skillsAddedCount}} skill(s) ({{skillsAddedNames}}) e tira {{skillsRemovedCount}} ({{skillsRemovedNames}}); acrescenta {{mcpServersAddedCount}} servidor(es) MCP ({{mcpServersAddedNames}}) e tira {{mcpServersRemovedCount}} ({{mcpServersRemovedNames}}); hooks vão de {{hookCountBefore}} para {{hookCountAfter}}.",
+        "descriptionMarketplaceExternal": "{{name}}, do marketplace {{marketplace}} (commit {{commit}}), com o código de {{repository}} no commit {{sourceCommit}}: {{commandCount}} comando(s) ({{commandNames}}), {{agentCount}} agent(s) ({{agentNames}}), {{hookCount}} hook(s), {{skillCount}} skill(s) ({{skillNames}}), e {{mcpServerCount}} servidor(es) MCP ({{mcpServerNames}}) — que não sobem sozinhos e precisam ser aprovados à parte.",
+        "descriptionUpdateExternal": "{{name}}, de {{marketplace}}, passando do commit {{fromCommit}} para {{toCommit}}, com o código agora de {{repository}} no commit {{sourceCommit}}: acrescenta {{commandsAddedCount}} comando(s) ({{commandsAddedNames}}) e tira {{commandsRemovedCount}} ({{commandsRemovedNames}}); acrescenta {{agentsAddedCount}} agent(s) ({{agentsAddedNames}}) e tira {{agentsRemovedCount}} ({{agentsRemovedNames}}); acrescenta {{skillsAddedCount}} skill(s) ({{skillsAddedNames}}) e tira {{skillsRemovedCount}} ({{skillsRemovedNames}}); acrescenta {{mcpServersAddedCount}} servidor(es) MCP ({{mcpServersAddedNames}}) e tira {{mcpServersRemovedCount}} ({{mcpServersRemovedNames}}); hooks vão de {{hookCountBefore}} para {{hookCountAfter}}."
       },
       "plugins": {
         "title": "Plugins",
@@ -4115,7 +4119,19 @@
         "installTitle": "Instalar {{name}}?",
         "installHint": "Instalar baixa o plugin para uma pasta própria deste produto, fixado no commit resolvido agora — nunca para a configuração do Claude da máquina.",
         "installCancel": "Cancelar",
-        "installing": "Instalando…"
+        "installing": "Instalando…",
+        "originMarketplace": "Neste marketplace",
+        "originGit": "De {{repository}}",
+        "unsupportedNpm": "Um pacote npm — este produto não roda gerenciadores de pacote.",
+        "unsupportedPip": "Um pacote pip — este produto não roda gerenciadores de pacote.",
+        "unsupportedCommand": "Um comando que o catálogo rodaria — este produto nunca executa o que baixa.",
+        "unsupportedBlockedUrl": "O endereço usa um esquema que a configuração desta máquina não permite.",
+        "installExternalWarning": "O código deste plugin vem de fora do repositório do marketplace. Instale só se você confia na origem.",
+        "installRepository": "Repositório",
+        "installPath": "Pasta",
+        "installPathRoot": "a raiz do repositório",
+        "installPin": "Versão",
+        "installPinLatest": "a versão atual do repositório"
       },
       "skills": {
         "title": "Skills",

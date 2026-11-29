@@ -11,14 +11,21 @@ import type {
 } from '@application/engines/claude';
 import { PLUGIN_MANIFEST_READER } from '@application/engines/claude';
 import type { DeclaredMarketplace } from '@application/workspace';
+import {
+  entryOriginOf,
+  externalUrlRefusal,
+  marketplaceEntrySourceOf,
+} from '@domain/engines/claude';
 import type { MarketplacePluginEntry } from '@domain/engines/claude';
 import { WorkspacePath } from '@domain/workspace';
-import { execFileText } from '@shared/process/exec-file-text';
-import { hostEnvironment } from '@shared/process/host-environment';
 import { isPlainObject } from '@shared/utils/plain-object';
 import { stringField } from '@shared/utils/string-field';
 import { LOGGER } from '@shared/logging/logger';
 import type { Logger } from '@shared/logging/logger';
+import { checkoutExternal, removeCheckout } from './external-git-checkout';
+import { runGit } from './git-command';
+import type { GitCommand } from './git-command';
+import type { CheckoutFailure, ExternalGitSource } from './external-git-checkout';
 import { readJsonWithin } from './plugin-fs-read';
 
 /** How long a shallow clone of a marketplace's git source gets — read-only, over the network. */
@@ -41,31 +48,17 @@ const FULL_COMMIT_LENGTH = 40;
 export interface MarketplacePluginSourceSettings {
   /** Where a plugin's content is staged and, afterwards, installed under — one subtree per user. */
   readonly baseDir: string;
+  /**
+   * The schemes an entry pointing at another repository may use (plan 29, B-05; D-04) — lower case,
+   * as `RC_PLUGIN_SOURCE_SCHEMES` lists them. The marketplace's own URL is not held to it.
+   */
+  readonly externalSchemes: readonly string[];
 }
 
 export const MARKETPLACE_PLUGIN_SOURCE_SETTINGS = Symbol('MarketplacePluginSourceSettings');
 
-/** Runs one `git` subprocess and answers its stdout, or rejects. Injectable, so a unit test runs no `git`. */
-export type GitCommand = (
-  args: readonly string[],
-  options: { readonly cwd?: string; readonly timeoutMs: number },
-) => Promise<string>;
-
-/**
- * `git`, with the machine's environment minus the backend's own (plan 13, B-20) — over
- * {@link execFileText}, the same `execFile`-as-text convention
- * {@link import('./installation-facts.adapter').runPathCli} uses: never a shell string, so nothing
- * in a marketplace's URL or a plugin's name is ever interpreted by a shell.
- * `GIT_TERMINAL_PROMPT=0` is ours, added on top — never a credential, a refusal to let an
- * unreachable private repository hang the request waiting for a password nobody can type.
- */
-export const runGit: GitCommand = (args, { cwd, timeoutMs }) =>
-  execFileText('git', args, {
-    ...(cwd === undefined ? {} : { cwd }),
-    timeoutMs,
-    maxBuffer: 10 * 1024 * 1024,
-    env: { ...hostEnvironment(process.env), GIT_TERMINAL_PROMPT: '0' },
-  });
+export { runGit } from './git-command';
+export type { GitCommand } from './git-command';
 
 /** One entry of a marketplace's manifest, before its `source` is judged supported or not. */
 interface RawMarketplaceEntry {
@@ -141,11 +134,18 @@ export class GitMarketplacePluginSource implements MarketplacePluginSource {
   ): Promise<readonly MarketplacePluginEntry[] | MarketplaceSourceFailure> {
     return this.withClone(source, (cloned) =>
       Promise.resolve(
-        cloned.manifest.plugins.map((entry) => ({
-          name: entry.name,
-          description: entry.description,
-          supported: typeof entry.source === 'string',
-        })),
+        cloned.manifest.plugins.map((entry) => {
+          const origin = entryOriginOf(
+            marketplaceEntrySourceOf(entry.source),
+            this.settings.externalSchemes,
+          );
+          return {
+            name: entry.name,
+            description: entry.description,
+            supported: origin.sourceType !== 'unsupported',
+            origin,
+          };
+        }),
       ),
     );
   }
@@ -172,34 +172,90 @@ export class GitMarketplacePluginSource implements MarketplacePluginSource {
       if (entry === undefined) {
         return { kind: 'pluginNotFound' };
       }
-      if (typeof entry.source !== 'string') {
-        return { kind: 'pathInvalid', reason: 'the plugin source is not a supported kind' };
+
+      const entrySource = marketplaceEntrySourceOf(entry.source);
+      switch (entrySource.type) {
+        case 'marketplace':
+          return this.stage(cloned.cloneDir, entrySource.path, cloned.commit, null);
+        case 'git':
+          return this.prepareExternal(entrySource, cloned.commit);
+        default:
+          return { kind: 'pathInvalid', reason: 'the plugin source is not a supported kind' };
       }
-
-      const candidate = path.join(cloned.cloneDir, entry.source);
-      const real = await fs.realpath(candidate).catch(() => null);
-      if (
-        real === null ||
-        !WorkspacePath.create(real).isWithin(WorkspacePath.create(cloned.cloneDir))
-      ) {
-        return {
-          kind: 'pathInvalid',
-          reason: 'the plugin path escapes the marketplace repository',
-        };
-      }
-
-      const stagedAt = await fs.mkdtemp(path.join(this.settings.baseDir, '.plugin-'));
-      await fs.rm(stagedAt, { recursive: true, force: true });
-      await fs.rename(real, stagedAt);
-
-      const read = await this.manifests.read(stagedAt);
-      if (typeof read === 'string') {
-        await this.remove(stagedAt);
-        return { kind: 'unavailable' };
-      }
-
-      return { manifest: read.manifest, digest: read.digest, commit: cloned.commit, stagedAt };
     });
+  }
+
+  /**
+   * An entry that points at another repository (plan 29, B-04, B-05): refused before any `git`
+   * when its address breaks the policy, fetched at the catalogue's pin otherwise, and staged like a
+   * folder of the marketplace — the checkout removed whatever happens.
+   */
+  private async prepareExternal(
+    entrySource: ExternalGitSource,
+    marketplaceCommit: string,
+  ): Promise<PreparedMarketplacePlugin | MarketplaceSourceFailure> {
+    const refusal = externalUrlRefusal(entrySource.repository, this.settings.externalSchemes);
+    if (refusal !== null) {
+      return { kind: 'pathInvalid', reason: refusal };
+    }
+
+    const logFailure = (step: string, failure: CheckoutFailure): void => {
+      this.logger.debug(
+        { op: `engine.marketplace.external.${step}`, layer: 'adapter', ...failure },
+        'fetching a plugin from another repository failed',
+      );
+    };
+    const checkout = await checkoutExternal(
+      this.git,
+      { baseDir: this.settings.baseDir, schemes: this.settings.externalSchemes, logFailure },
+      entrySource,
+    );
+    if (checkout === null) {
+      return { kind: 'unavailable' };
+    }
+
+    try {
+      // The fetch's own `.git` is not the plugin's: for an entry at the root of the repository it
+      // would otherwise be installed with it (and counted in its digest).
+      await fs.rm(path.join(checkout.directory, '.git'), { recursive: true, force: true });
+      return await this.stage(checkout.directory, entrySource.path ?? '.', marketplaceCommit, {
+        repository: entrySource.repository,
+        commit: checkout.commit,
+      });
+    } finally {
+      await removeCheckout(checkout.directory, logFailure);
+    }
+  }
+
+  /**
+   * Moves the plugin's folder — [relative] inside [root] — to a staging directory and reads its
+   * manifest. The folder must stay inside [root] once every symlink is resolved, and must not be
+   * written as an absolute path: either would install something the repository does not hold.
+   */
+  private async stage(
+    root: string,
+    relative: string,
+    commit: string,
+    origin: PreparedMarketplacePlugin['origin'],
+  ): Promise<PreparedMarketplacePlugin | MarketplaceSourceFailure> {
+    const real = path.isAbsolute(relative)
+      ? null
+      : await fs.realpath(path.join(root, relative)).catch(() => null);
+    if (real === null || !WorkspacePath.create(real).isWithin(WorkspacePath.create(root))) {
+      return { kind: 'pathInvalid', reason: 'the plugin path escapes its repository' };
+    }
+
+    const stagedAt = await fs.mkdtemp(path.join(this.settings.baseDir, '.plugin-'));
+    await fs.rm(stagedAt, { recursive: true, force: true });
+    await fs.rename(real, stagedAt);
+
+    const read = await this.manifests.read(stagedAt);
+    if (typeof read === 'string') {
+      await this.remove(stagedAt);
+      return { kind: 'unavailable' };
+    }
+
+    return { manifest: read.manifest, digest: read.digest, commit, stagedAt, origin };
   }
 
   async commit(stagedAt: string, destination: string): Promise<void> {
@@ -215,6 +271,8 @@ export class GitMarketplacePluginSource implements MarketplacePluginSource {
       await fs.rename(stagedAt, destination);
     } catch (error) {
       await fs.rename(backup, destination);
+      // What was staged goes too: a failed swap leaves the plugin as it was, and nothing beside it.
+      await this.remove(stagedAt);
       throw error;
     }
 

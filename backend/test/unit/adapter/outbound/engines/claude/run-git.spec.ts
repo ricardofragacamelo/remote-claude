@@ -65,6 +65,22 @@ describe('runGit — plan 13, B-47, S-211', () => {
     expect(options['timeout']).toBe(42);
   });
 
+  it('adds the transport policy of a fetch, and keeps the prompt off whatever it says — plan 29, S-31', async () => {
+    execFileMock.mockImplementation((_command, _args, _options, callback) => {
+      callback(null, '', '');
+    });
+
+    await runGit(['init'], {
+      timeoutMs: 1000,
+      env: { GIT_ALLOW_PROTOCOL: 'https:file', GIT_TERMINAL_PROMPT: '1' },
+    });
+
+    const [, , options] = execFileMock.mock.calls[0]!;
+    const env = options['env'] as Record<string, string | undefined>;
+    expect(env['GIT_ALLOW_PROTOCOL']).toBe('https:file');
+    expect(env['GIT_TERMINAL_PROMPT']).toBe('0');
+  });
+
   it('rejects when the subprocess errors', async () => {
     const failure = new Error('git exited with code 128');
     execFileMock.mockImplementation((_command, _args, _options, callback) => {

@@ -88,6 +88,7 @@ describe('processEnvironment', () => {
       'RC_PERMISSION_TIMEOUT_MS',
       'RC_PID_FILE',
       'RC_PLUGIN_DOWNLOAD_DIR',
+      'RC_PLUGIN_SOURCE_SCHEMES',
       'RC_PUSH_CREDENTIALS_FILE',
       'RC_PUSH_ENDPOINT',
       'RC_PUSH_SCOPE',

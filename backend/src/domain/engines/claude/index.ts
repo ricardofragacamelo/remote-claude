@@ -25,14 +25,23 @@ export type {
 } from './entities/plugin.entity';
 export { digestOfPluginManifest } from './services/plugin-manifest-digest';
 export { describePlugin, describePluginUpdate } from './services/plugin-description';
-export type { PluginDescription } from './services/plugin-description';
+export type { PluginDescription, PluginSourceOrigin } from './services/plugin-description';
 export { diffPluginManifests } from './services/plugin-manifest-diff';
 export type { PluginManifestDiff } from './services/plugin-manifest-diff';
-export { effectivePluginState } from './entities/marketplace-plugin.entity';
+export { effectivePluginState, entryOriginOf } from './entities/marketplace-plugin.entity';
 export type {
+  MarketplaceEntryOrigin,
   MarketplaceManifest,
   MarketplacePluginEntry,
 } from './entities/marketplace-plugin.entity';
+export {
+  BLOCKED_URL_KIND,
+  UNKNOWN_SOURCE_KIND,
+  externalUrlRefusal,
+  marketplaceEntrySourceOf,
+  pinOf,
+} from './services/marketplace-entry-source';
+export type { MarketplaceEntrySource } from './services/marketplace-entry-source';
 export type { AccountState } from './services/account-state';
 export {
   CLAUDE_COMMAND_MENU,

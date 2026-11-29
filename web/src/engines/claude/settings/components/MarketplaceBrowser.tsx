@@ -4,6 +4,7 @@ import { ListStatus } from '@/shared/components/ListStatus';
 import { Button } from '@/shared/components/ui/button';
 import type { Marketplaces } from '../hooks/useMarketplaces';
 import type { MarketplaceCatalog } from '../hooks/useMarketplaceCatalog';
+import { originLine } from '../lib/marketplace-origin';
 import type { MarketplaceCatalogEntry } from '../types/plugin';
 
 export interface MarketplaceBrowserProps {
@@ -152,11 +153,7 @@ function Catalog({
                 {entry.description !== null && (
                   <span className="text-ui-sm text-muted-foreground">{entry.description}</span>
                 )}
-                {!entry.supported && (
-                  <span className="text-ui-sm text-warning">
-                    {t('engines.claude.marketplace.unsupported')}
-                  </span>
-                )}
+                <EntryOrigin entry={entry} />
               </div>
               <Button
                 variant="outline"
@@ -172,5 +169,20 @@ function Catalog({
         </ul>
       )}
     </div>
+  );
+}
+
+/**
+ * Where an entry comes from — this marketplace, or another repository by host and path — or, when
+ * it cannot be installed, why not (plan 29, B-08).
+ */
+function EntryOrigin({ entry }: { readonly entry: MarketplaceCatalogEntry }): React.JSX.Element {
+  const { t } = useTranslation();
+  const line = originLine(entry);
+
+  return (
+    <span className={`text-ui-sm ${entry.supported ? 'text-muted-foreground' : 'text-warning'}`}>
+      {t(line.key, line.params)}
+    </span>
   );
 }

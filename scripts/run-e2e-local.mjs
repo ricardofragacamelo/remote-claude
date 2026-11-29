@@ -97,6 +97,7 @@ import {
   serviceUrls,
   writeE2eAllowlist,
 } from './lib/stack.mjs';
+import { removeE2eMarketplace, writeE2eMarketplace } from './lib/e2e-marketplace.mjs';
 import { bold, cyan, dim, fail, fatal, hint, info, line, ok, title, warn } from './lib/ui.mjs';
 import { waitForHttp } from './lib/wait.mjs';
 import { ensureDeclaredRoots } from './lib/workspaces.mjs';
@@ -123,6 +124,10 @@ const backendLogPath = BACKEND_LOG_FILE;
 /** The allowlist this run wrote, once it did — removed by the teardown like everything else. */
 /** @type {string | null} */
 let allowlistPath = null;
+
+/** The ports whose marketplace repositories this run wrote (plan 29, B-10) — removed by the teardown. */
+/** @type {{ backend: number } | null} */
+let marketplacePorts = null;
 
 /** The push double's credential this run wrote, once it did — the hermetic web run's only. */
 /** @type {string | null} */
@@ -248,6 +253,9 @@ const teardown = cleanupOnce(async () => {
     fs.rmSync(limitsWebDir, { recursive: true, force: true });
   }
   // The run's own allowlist (plan 12, B-23): generated in the temporary directory, one per run.
+  if (marketplacePorts !== null) {
+    removeE2eMarketplace(marketplacePorts);
+  }
   if (allowlistPath !== null) {
     fs.rmSync(allowlistPath, { force: true });
   }
@@ -712,7 +720,10 @@ async function main() {
   // like its cause.
   ensureDeclaredRoots();
   allowlistPath = env.RC_WORKSPACE_ALLOWLIST_FILE;
-  writeE2eAllowlist(allowlistPath);
+  // The marketplace of the run (plan 29, B-10): two local repositories, declared in the allowlist.
+  marketplacePorts = ports;
+  const marketplace = writeE2eMarketplace(ports);
+  writeE2eAllowlist(allowlistPath, undefined, [marketplace]);
 
   compose = composeRunner(composeCli, project, { cwd: repoRoot, env });
   info(`project: ${bold(project)}`);
@@ -731,7 +742,7 @@ async function main() {
     return STACK_FAILED;
   }
 
-  fs.writeFileSync(dotEnvPath, e2eDotEnv(ports, { ...claudeConfig, limits }), 'utf8');
+  fs.writeFileSync(dotEnvPath, e2eDotEnv(ports, { ...claudeConfig, limits, marketplace }), 'utf8');
 
   printBoard(ports, limits);
 

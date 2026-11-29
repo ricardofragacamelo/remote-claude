@@ -177,3 +177,62 @@ describe('describePluginUpdate — plan 13, B-47, S-205', () => {
     ).toBe('');
   });
 });
+
+describe('the texts of a plugin from another repository — plan 29, B-04, S-24', () => {
+  const ORIGIN = {
+    repository: 'https://example.com/ext.git',
+    commit: '0123456789abcdef'.repeat(2),
+  };
+
+  it('describes an install with the repository and the short commit fetched there', () => {
+    const identity: PluginIdentity = {
+      origin: 'marketplace',
+      path: '/srv/plugins/u1/acme/my-plugin',
+      marketplace: 'acme',
+      commit: 'abcdef0123456789',
+    };
+
+    const description = describePlugin(identity, MANIFEST, ORIGIN);
+
+    expect(description.messageKey).toBe('engines.claude.plugin.descriptionMarketplaceExternal');
+    expect(description.params).toMatchObject({
+      name: 'my-plugin',
+      marketplace: 'acme',
+      commit: 'abcdef012345',
+      repository: ORIGIN.repository,
+      sourceCommit: '0123456789ab',
+    });
+  });
+
+  it('keeps the marketplace text, with no repository, when no origin is given', () => {
+    const identity: PluginIdentity = { ...IDENTITY, origin: 'marketplace', marketplace: 'acme' };
+
+    const description = describePlugin(identity, MANIFEST, null);
+
+    expect(description.messageKey).toBe('engines.claude.plugin.descriptionMarketplace');
+    expect(description.params['repository']).toBeUndefined();
+    expect(description.params['sourceCommit']).toBeUndefined();
+  });
+
+  it('describes an update with the repository and the short commit fetched there', () => {
+    const diff = diffPluginManifests(MANIFEST, MANIFEST);
+
+    const description = describePluginUpdate(
+      { marketplace: 'acme' },
+      'my-plugin',
+      'aaaaaaaaaaaaaaaa',
+      'bbbbbbbbbbbbbbbb',
+      diff,
+      ORIGIN,
+    );
+
+    expect(description.messageKey).toBe('engines.claude.plugin.descriptionUpdateExternal');
+    expect(description.params).toMatchObject({
+      name: 'my-plugin',
+      fromCommit: 'aaaaaaaaaaaa',
+      toCommit: 'bbbbbbbbbbbb',
+      repository: ORIGIN.repository,
+      sourceCommit: '0123456789ab',
+    });
+  });
+});

@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   GitMarketplacePluginSource,
@@ -17,6 +17,17 @@ import { RecordingLogger } from '../../../../../support/fakes/recording-logger';
 const COMMIT_A = 'a'.repeat(40);
 const COMMIT_B = 'b'.repeat(40);
 const SOURCE = { type: 'git' as const, url: 'https://example.invalid/acme.git' };
+
+/** The origin of an entry whose source is a folder of the marketplace (plan 29, B-03). */
+function localOrigin(entryPath: string): Record<string, unknown> {
+  return {
+    sourceType: 'marketplace',
+    repository: null,
+    path: entryPath,
+    pin: null,
+    unsupportedKind: null,
+  };
+}
 
 /** What a `git clone` of this fixture's marketplace produces, per commit. */
 const MARKETPLACES: Record<
@@ -120,7 +131,12 @@ describe('GitMarketplacePluginSource — plan 13, B-47', () => {
   });
 
   function sourceOf(git: GitCommand): GitMarketplacePluginSource {
-    return new GitMarketplacePluginSource({ baseDir }, manifests, logger.logger, git);
+    return new GitMarketplacePluginSource(
+      { baseDir, externalSchemes: ['https'] },
+      manifests,
+      logger.logger,
+      git,
+    );
   }
 
   describe('resolveCommit', () => {
@@ -161,8 +177,24 @@ describe('GitMarketplacePluginSource — plan 13, B-47', () => {
       const result = await source.listPlugins(SOURCE);
 
       expect(result).toEqual([
-        { name: 'one', description: 'first plugin', supported: true },
-        { name: 'two', description: null, supported: false },
+        {
+          name: 'one',
+          description: 'first plugin',
+          supported: true,
+          origin: localOrigin('plugins/one'),
+        },
+        {
+          name: 'two',
+          description: null,
+          supported: false,
+          origin: {
+            sourceType: 'unsupported',
+            repository: null,
+            path: null,
+            pin: null,
+            unsupportedKind: 'unknown',
+          },
+        },
       ]);
     });
 
@@ -375,7 +407,7 @@ describe('GitMarketplacePluginSource — plan 13, B-47', () => {
       // The marketplace's own `name` never reaches the caller today (only its plugins do) — this
       // proves the fallback is taken (rather than throwing) by checking the call still succeeds.
       expect(await source.listPlugins(SOURCE)).toEqual([
-        { name: 'one', description: null, supported: true },
+        { name: 'one', description: null, supported: true, origin: localOrigin('plugins/one') },
       ]);
     });
 
@@ -392,7 +424,7 @@ describe('GitMarketplacePluginSource — plan 13, B-47', () => {
       );
 
       expect(await source.listPlugins(SOURCE)).toEqual([
-        { name: 'one', description: null, supported: true },
+        { name: 'one', description: null, supported: true, origin: localOrigin('plugins/one') },
       ]);
     });
   });
@@ -428,6 +460,32 @@ describe('GitMarketplacePluginSource — plan 13, B-47', () => {
       expect(await fs.readFile(path.join(destination, 'marker.txt'), 'utf8')).toBe('v2');
       const siblings = await fs.readdir(path.dirname(destination));
       expect(siblings).toEqual(['one']);
+    });
+
+    it('a swap that cannot move the new content in keeps the old, and leaves no staging behind', async () => {
+      const source = sourceOf(fakeGit({ commit: COMMIT_A }));
+      const destination = path.join(baseDir, 'user1', 'acme', 'one');
+      const first = await source.prepare(SOURCE, 'one');
+      if ('kind' in first) throw new Error('expected success');
+      await source.commit(first.stagedAt, destination);
+      const second = await source.prepare(SOURCE, 'one');
+      if ('kind' in second) throw new Error('expected success');
+
+      const realRename = fs.rename.bind(fs);
+      const rename = vi
+        .spyOn(fs, 'rename')
+        .mockImplementation((from, to) =>
+          from === second.stagedAt ? Promise.reject(new Error('EXDEV')) : realRename(from, to),
+        );
+      try {
+        await expect(source.swap(second.stagedAt, destination)).rejects.toThrow('EXDEV');
+      } finally {
+        rename.mockRestore();
+      }
+
+      expect(await fs.readdir(destination)).toContain('.claude-plugin');
+      await expect(fs.stat(second.stagedAt)).rejects.toThrow();
+      expect(await fs.readdir(path.dirname(destination))).toEqual(['one']);
     });
 
     it('discard never throws for a directory that does not exist', async () => {

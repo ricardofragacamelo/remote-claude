@@ -47,6 +47,7 @@ describe('pluginsSectionHelp — written for somebody who has never seen a plugi
     expect(entries.map((entry) => entry.id)).toEqual([
       'claude-plugin-what',
       'claude-plugin-marketplace',
+      'claude-plugin-sources',
     ]);
   });
 
@@ -67,14 +68,26 @@ describe('pluginsSectionHelp — written for somebody who has never seen a plugi
     expect(marketplace?.body).toMatch(/allowlist/i);
   });
 
+  it('explains plugins from another repository: fetched at the catalogue commit, packages never — plan 29, B-09', () => {
+    const [, , sources] = pluginsSectionHelp(en);
+
+    expect(sources?.heading).toBe(en('engines.claude.help.pluginSourcesHeading'));
+    expect(sources?.body).toBe(en('engines.claude.help.pluginSourcesBody'));
+    expect(sources?.body).toMatch(/exact commit/i);
+    expect(sources?.body).toMatch(/never runs what it downloads/i);
+    expect(sources?.body).toMatch(/RC_PLUGIN_SOURCE_SCHEMES/);
+  });
+
   it('is translated in pt-BR too, by the same ids', () => {
     const entries = pluginsSectionHelp(pt);
 
     expect(entries.map((entry) => entry.id)).toEqual([
       'claude-plugin-what',
       'claude-plugin-marketplace',
+      'claude-plugin-sources',
     ]);
     expect(entries[0]?.heading).toBe(pt('engines.claude.help.pluginWhatHeading'));
     expect(entries[1]?.body).toBe(pt('engines.claude.help.pluginMarketplaceBody'));
+    expect(entries[2]?.body).toBe(pt('engines.claude.help.pluginSourcesBody'));
   });
 });

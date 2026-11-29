@@ -10,6 +10,8 @@ import type { DeclaredMarketplace } from '@application/workspace';
 export interface FakeMarketplacePlugin {
   readonly manifest: PluginManifest;
   readonly digest: string;
+  /** The other repository the files came from (plan 29, B-04); a marketplace folder when absent. */
+  readonly origin?: PreparedMarketplacePlugin['origin'];
 }
 
 /**
@@ -22,6 +24,8 @@ export class FakeMarketplacePluginSource implements MarketplacePluginSource {
   readonly committed: { stagedAt: string; destination: string }[] = [];
   readonly swapped: { stagedAt: string; destination: string }[] = [];
   readonly discarded: string[] = [];
+  /** Every plugin name `prepare` was asked for, in order — the catalogue name, plan 29 B-07. */
+  readonly preparedNames: string[] = [];
 
   private readonly catalogs = new Map<string, readonly MarketplacePluginEntry[]>();
   private readonly plugins = new Map<string, FakeMarketplacePlugin>();
@@ -84,6 +88,7 @@ export class FakeMarketplacePluginSource implements MarketplacePluginSource {
     source: DeclaredMarketplace['source'],
     pluginName: string,
   ): Promise<PreparedMarketplacePlugin | MarketplaceSourceFailure> {
+    this.preparedNames.push(pluginName);
     const forcedFailure = this.failingPrepare.get(`${source.url}\u0000${pluginName}`);
     if (forcedFailure !== undefined) {
       return forcedFailure;
@@ -100,7 +105,8 @@ export class FakeMarketplacePluginSource implements MarketplacePluginSource {
     this.nextStagedAt += 1;
     const stagedAt = `/fake-staged/${String(this.nextStagedAt)}`;
     const commit = this.commits.get(source.url) ?? 'commit0';
-    return { manifest: plugin.manifest, digest: plugin.digest, commit, stagedAt };
+    const origin = plugin.origin ?? null;
+    return { manifest: plugin.manifest, digest: plugin.digest, commit, stagedAt, origin };
   }
 
   async commit(stagedAt: string, destination: string): Promise<void> {

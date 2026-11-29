@@ -2197,9 +2197,19 @@ export interface ClaudePluginMarketplaceCatalogPayloadPluginsItem {
   readonly name: string;
   readonly description: string | null;
   readonly supported: boolean;
+  /** Where the plugin's files come from: a folder of the marketplace's own repository, another git repository, or a kind this product does not install. */
+  readonly sourceType: 'marketplace' | 'git' | 'unsupported';
+  /** The other git repository, for `git`; `null` otherwise. */
+  readonly repository: string | null;
+  /** The plugin's folder inside its repository; `null` for the repository's root, or for `unsupported`. */
+  readonly path: string | null;
+  /** What the catalogue fixes a `git` entry at: the commit when it publishes one, else the ref, else `null` (the repository's current HEAD). */
+  readonly pin: string | null;
+  /** For `unsupported`, why: the catalogue's own kind (`npm`, `pip`, `command`…), `blockedUrl` when the configuration does not allow the address, or `unknown`; `null` otherwise. */
+  readonly unsupportedKind: string | null;
 }
 
-/** `GET /engines/claude/plugins/marketplaces/:name`: what a declared marketplace's own `.claude-plugin/marketplace.json` lists, read live (plan 13, B-47). `supported: false` names a plugin whose own `source` is not a kind this product clones — shown, never installable (`PLUGIN_PATH_INVALID` if tried). */
+/** `GET /engines/claude/plugins/marketplaces/:name`: what a declared marketplace's own `.claude-plugin/marketplace.json` lists, read live (plan 13, B-47), with where each entry comes from (plan 29, B-01): this marketplace's own repository, another git repository fixed at a commit, or a kind this product does not install. `supported` is `sourceType !== 'unsupported'` — shown, never installable when false (`PLUGIN_PATH_INVALID` if tried). */
 export interface ClaudePluginMarketplaceCatalogPayload {
   readonly name: string;
   readonly plugins: readonly ClaudePluginMarketplaceCatalogPayloadPluginsItem[];
@@ -7491,6 +7501,11 @@ export function isClaudePluginMarketplaceCatalogPayloadPluginsItem(value: unknow
     typeof record['name'] === 'string',
     nullOr(record['description'], typeof record['description'] === 'string'),
     typeof record['supported'] === 'boolean',
+    typeof record['sourceType'] === 'string',
+    nullOr(record['repository'], typeof record['repository'] === 'string'),
+    nullOr(record['path'], typeof record['path'] === 'string'),
+    nullOr(record['pin'], typeof record['pin'] === 'string'),
+    nullOr(record['unsupportedKind'], typeof record['unsupportedKind'] === 'string'),
   ].every(Boolean);
 }
 

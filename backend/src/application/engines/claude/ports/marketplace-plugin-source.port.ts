@@ -27,6 +27,12 @@ export interface PreparedMarketplacePlugin {
    * or {@link MarketplacePluginSource.swap}) is one atomic rename, never a copy across filesystems.
    */
   readonly stagedAt: string;
+  /**
+   * The other repository the plugin's files came from, and the commit fetched there, for an entry
+   * that points outside the marketplace (plan 29, B-04); `null` for a folder of the marketplace.
+   * `commit` above stays the marketplace's (D-03).
+   */
+  readonly origin: { readonly repository: string; readonly commit: string } | null;
 }
 
 /**

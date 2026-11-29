@@ -17,35 +17,36 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 **Última atualização:** 2026-11-29
 
 ```
-00-bootstrap                  ████████████████████ 100%   ✅ concluído
-01-live-session               ████████████████████ 100%   ✅ concluído
-02-mobile-approval            ████████████████████ 100%   ✅ concluído
-03-rules-and-audit            ████████████████████ 100%   ✅ concluído
-04-transcript-and-resume      ████████████████████ 100%   ✅ concluído
-05-hardening-operations       ████████████████████ 100%   ✅ concluído
-06-workbench                  ████████████████████ 100%   ✅ concluído
-07-explorer-and-editor        ████████████████████ 100%   ✅ concluído
-08-claude-panel               ████████████████████ 100%   ✅ concluído
-09-chat-layout                ████████████████████ 100%   ✅ concluído
-10-mobile-chat-layout         ████████████████████ 100%   ✅ concluído
-11-search                     ████████████████████ 100%   ✅ concluído
-12-integrated-terminal        ████████████████████ 100%   ✅ concluído
-13-claude-settings            ████████████████████ 100%   ✅ concluído
-14-audit-explained            ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
-15-rules-management           ███████████████████░  97%   ⛔ bloqueado
-16-usage-and-cost             ████████████████████ 100%   ✅ concluído
-17-devices                    ████████████████████ 100%   ✅ concluído
-18-logs-and-diagnostics       ████████████████████ 100%   ✅ concluído
-19-distribution               ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
-20-dev-public                 █████████████████░░░  86%   🔄 em andamento
-21-rich-previews              ████████████████████ 100%   ✅ concluído
-22-live-history               ████████████████████ 100%   ✅ concluído
-23-fluid-permissions          ████████████████████ 100%   ✅ concluído
-24-structured-questions       ████████████████████ 100%   ✅ concluído
-25-mobile-file-browser        ████████████████████ 100%   ✅ concluído
-26-mobile-conversation-parity ████████████████████ 100%   ✅ concluído
-27-conversation-losses        ████████████████████ 100%   ✅ concluído
-28-agent-neutral-core         ████████████████████ 100%   ✅ concluído
+00-bootstrap                    ████████████████████ 100%   ✅ concluído
+01-live-session                 ████████████████████ 100%   ✅ concluído
+02-mobile-approval              ████████████████████ 100%   ✅ concluído
+03-rules-and-audit              ████████████████████ 100%   ✅ concluído
+04-transcript-and-resume        ████████████████████ 100%   ✅ concluído
+05-hardening-operations         ████████████████████ 100%   ✅ concluído
+06-workbench                    ████████████████████ 100%   ✅ concluído
+07-explorer-and-editor          ████████████████████ 100%   ✅ concluído
+08-claude-panel                 ████████████████████ 100%   ✅ concluído
+09-chat-layout                  ████████████████████ 100%   ✅ concluído
+10-mobile-chat-layout           ████████████████████ 100%   ✅ concluído
+11-search                       ████████████████████ 100%   ✅ concluído
+12-integrated-terminal          ████████████████████ 100%   ✅ concluído
+13-claude-settings              ████████████████████ 100%   ✅ concluído
+14-audit-explained              ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+15-rules-management             ███████████████████░  97%   ⛔ bloqueado
+16-usage-and-cost               ████████████████████ 100%   ✅ concluído
+17-devices                      ████████████████████ 100%   ✅ concluído
+18-logs-and-diagnostics         ████████████████████ 100%   ✅ concluído
+19-distribution                 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+20-dev-public                   █████████████████░░░  86%   🔄 em andamento
+21-rich-previews                ████████████████████ 100%   ✅ concluído
+22-live-history                 ████████████████████ 100%   ✅ concluído
+23-fluid-permissions            ████████████████████ 100%   ✅ concluído
+24-structured-questions         ████████████████████ 100%   ✅ concluído
+25-mobile-file-browser          ████████████████████ 100%   ✅ concluído
+26-mobile-conversation-parity   ████████████████████ 100%   ✅ concluído
+27-conversation-losses          ████████████████████ 100%   ✅ concluído
+28-agent-neutral-core           ████████████████████ 100%   ✅ concluído
+29-marketplace-external-sources ████████████████████ 100%   ✅ concluído
 ```
 
 ---
@@ -85,7 +86,8 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [26 — Paridade da conversa no app](26-mobile-conversation-parity/README.md) | 8/8 | 26/26 | 78/78 | 35/35 | ✅ |
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | 9/9 | 31/31 | 119/124 | 15/15 | ✅ |
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
-| **Total** | **168/179** | **932/991** | **3680/4028** | **655/677** | ⛔ |
+| [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
+| **Total** | **172/183** | **943/1002** | **3729/4077** | **668/690** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -305,6 +307,7 @@ empacota o que todos eles entregam, e por isso é o último:
 | [26 — Paridade da conversa no app](26-mobile-conversation-parity/README.md) | ver no app cada mensagem da conversa com o mesmo conteúdo e formato do web — markdown, código com realce, subagent aninhado, rótulo, diff e saída colorida da tool, tokens, o link da trilha —, conferido por máquina; roda antes da F2 do plano 13 | 10, 22, 25; F2…F7 depois do 28 |
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | ver no web e no app o que o backend hoje descarta — saída de comando, avisos de hook, de modelo e de erro, a imagem no resultado de tool, a compactação no histórico, sem balão "Você" fantasma —, e na conversa toda mensagem que nenhuma ponta conhece, por eventos canônicos; roda depois do 26 e do 13 | 13, 26, 28 |
 | [28 — Núcleo neutro de agente](28-agent-neutral-core/README.md) | preparar o produto para vários agentes de código: toda mensagem que o web e o app consomem é canônica (`kind`, `label`, `origin`, `conversation { engine, id }`), quem interpreta o agente é o adapter dele, e o que é de um motor só mora em `engines/<motor>/` nas três pontas, conferido pelo lint e pelo `neutral:check`; roda entre a F1 e a F2 do 26 ([ordem](README.md#ordem-de-execução)) | 26 · F1 |
+| [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | instalar, de um marketplace declarado, o plugin cuja entrada aponta para outro repositório git (`url`, `git-subdir`, `github`), fixado no `sha` do catálogo, sob uma política de URL de terceiro (esquemas por configuração, nenhum transporte além deles) e com a origem dita antes do clique — hoje só 62 das ~2 600 entradas dos catálogos da Anthropic instalam | 13 |
 
 ---
 
@@ -379,6 +382,7 @@ Ciclo de validação é diário do plano, e fica **lá**, não aqui.
 
 | Data | O quê | Detalhe |
 |---|---|---|
+| 2026-11-29 | **Plano 29 — Fontes externas de marketplace concluído** (F0…F3, 11/11 tarefas, 49/49 cenários) | Um marketplace declarado instala também a entrada que aponta para outro repositório git (`url`, `git-subdir`, `github`): o backend busca raso, no `sha` que o catálogo fixa, sob `RC_PLUGIN_SOURCE_SCHEMES` (padrão `https`, aplicado à URL e ao `GIT_ALLOW_PROTOCOL` do `git`), e a tela diz a origem de cada entrada e, antes do clique, o repositório, a pasta e o commit; `npm`, `pip` e `command` seguem listados e nunca instalados, agora com o porquê. Nasceu de os catálogos da Anthropic terem só 62 de ~2 600 entradas instaláveis. O fechamento — `pnpm verify:full` — está no [diário do plano](29-marketplace-external-sources/progress.md) |
 | 2026-11-29 | **Plano 16 — Uso e custo concluído** (F0…F4, 33/33 tarefas, 123/123 cenários) | O custo de cada turno passa a ser o do turno — a diferença entre os acumulados por modelo do SDK, com linha de base por conversa que sobrevive à retomada in-place (D-01, D-02) — e é gravado (números, nunca texto); a tela "Uso e custo" responde quanto, onde e com o quê, com gráfico acessível em SVG próprio (D-26), tabelas, detalhe, export CSV e os limites da conta do Claude persistidos; orçamentos por usuário e pasta alertam uma vez por limiar e, se pedido, recusam novos turnos (`USAGE_BUDGET_EXCEEDED`), com push pelo barramento (D-34) e trilha antes de valer. Achados de passagem: o `UsageModule` sem `AuthModule` não subia (corrigido nos testes da F1) e o `PATCH` de orçamento lia tokens como dólares (D-38). O fechamento — `pnpm verify:full` verde nos onze portões, no segundo ciclo (o primeiro caiu no `statement_timeout` de uma carga de teste) — está no [diário do plano](16-usage-and-cost/progress.md) |
 | 2026-11-28 | **Plano 18 — Logs e diagnóstico concluído** (F0…F5, 44/44 tarefas, 149/149 cenários) | `pnpm verify:full` com os onze portões verdes (237/237 no e2e web) e `pnpm test:e2e:mobile` com só as falhas alheias de 13 · R-12. A tela de logs do backend (buffer em memória, redação na leitura, seguir ao vivo pelo `diag.logs.*`, a cadeia de um `traceId`, o nível sem prazo com as salvaguardas) e a de saúde (um item por check e por motor, a explicação e o "o que fazer", a sonda do Claude), no web e no app. Achados de passagem: o pool do banco não ouvia o próprio `error` — um banco reiniciado derrubava o backend (D-52) —, e o disco dava `fail` em toda instalação nova (D-69). As duas promessas do plano provadas pela porta do usuário: o segredo digitado num campo e num prompt não aparece na tela de logs, na cadeia nem na exportação (S-117), e o log do backend é só do operador (S-118); o seguir sob rajada com o `gap` e a sessão no mesmo socket no ritmo dela (S-119), o nível elevado com o `warn` no limiar curto do stack de teste e a volta, na trilha (S-120), os checks caindo um a um pela porta de teste do backend roteirizado, traduzidos (S-121), o ping, o celular, o axe, a ajuda e o link (S-122, S-123), a cadeia de um clique (S-124); no app, Logs ao vivo com a cadeia e a exportação, a explicação para quem não opera, e a saúde com um check caído e o ping (S-147, S-157). Ver o [diário do plano](18-logs-and-diagnostics/progress.md) |
 | 2026-11-28 | **Plano 17 — Dispositivos concluído** (F0…F4, 33/33 tarefas, 141/141 cenários) | A gestão de aparelhos inteira: o app informa modelo, versão do SO e permissão de notificação; o backend guarda último acesso, rótulo do dono, código de verificação, estado do push, push de teste auditado e limitado, revogação em lote por item (`207` quando algum falha) e as respostas de cada aparelho; a tela `/devices` no web — lista densa com filtros na URL, painel de detalhe, aprovar com o código e **reautenticação recente** (D-12, B-33), revogar e recusar em lote, renomear com desfazer, atualização viva, aviso de pendente na navegação, na barra de status e no centro de notificações, ajuda e atalhos —; e o celular que fica sabendo que foi aprovado (F3, push `deviceApproved` e volta ao primeiro plano). Achados de passagem: **toda aprovação do e2e do app falhava desde a B-33** — o token de *direct grant* não tem `auth_time` —, e o app passou a aprovar com um login de navegador pelo code flow; a execução com push de verdade (`test:e2e:mobile:push`), parada desde o 28, voltou (define em base64, título curto, seletor neutro, toque no "Permitir" com nova tentativa). Fechar o critério achou três corridas de outros planos, corrigidas na causa: o foco roubado no `RulesRoute.spec.tsx` (15, mock do `POST /simulate`), o S-04 da raiz lendo locales que o teste de portão edita, e o axe medindo cor no meio de uma transição (15 e 22) — `violationsOn` agora espera as animações com fim. `pnpm verify:full` com os onze portões verdes (224/224 no e2e web); `pnpm test:e2e:mobile` 42/45, só as falhas alheias já catalogadas (`live_history_test.dart`, a R-12 do 13; `limits_test.dart` 05·S-79, a corrida de renovação). Ver o [diário do plano](17-devices/progress.md) |

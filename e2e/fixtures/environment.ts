@@ -73,6 +73,19 @@ export interface E2eEnvironment {
    * {@link limitsStack}, which refuses instead of guessing.
    */
   readonly limits: LimitsStack | null;
+
+  /**
+   * The second repository of the run's marketplace, and the commit its catalogue fixes the plugin
+   * there at (plan 29, B-10) — `null` in a run that wrote none. Read through
+   * {@link import('./marketplace').externalRepository}, which refuses instead of guessing.
+   */
+  readonly marketplace: MarketplaceRepository | null;
+}
+
+/** The second repository of a run's marketplace. */
+export interface MarketplaceRepository {
+  readonly url: string;
+  readonly sha: string;
 }
 
 /** Where the limits stack of this run is. */
@@ -83,7 +96,7 @@ export interface LimitsStack {
 }
 
 /** The addresses every run writes, and the variable each one comes from. */
-type Address = Exclude<keyof E2eEnvironment, 'providerAdmin' | 'limits'>;
+type Address = Exclude<keyof E2eEnvironment, 'providerAdmin' | 'limits' | 'marketplace'>;
 
 const VARIABLES: Record<Address, string> = {
   webUrl: 'RC_WEB_URL',
@@ -108,6 +121,12 @@ const LIMITS: Record<keyof LimitsStack, string> = {
   webUrl: 'RC_LIMITS_WEB_URL',
   backendUrl: 'RC_LIMITS_BACKEND_URL',
   wsUrl: 'RC_LIMITS_WS_URL',
+};
+
+/** The run's marketplace, which a run writes when it made one (plan 29, B-10). */
+const MARKETPLACE: Record<keyof MarketplaceRepository, string> = {
+  url: 'RC_E2E_MARKETPLACE_EXTERNAL_URL',
+  sha: 'RC_E2E_MARKETPLACE_EXTERNAL_SHA',
 };
 
 /** Loads `e2e/.env` into `process.env`, if the file is there. */
@@ -163,6 +182,12 @@ export function readEnvironment(source: NodeJS.ProcessEnv = process.env): E2eEnv
     missing.push(...absent);
   }
 
+  const unwritten: string[] = [];
+  const marketplace = readGroup(source, MARKETPLACE, unwritten);
+  if (unwritten.length > 0 && unwritten.length < Object.keys(MARKETPLACE).length) {
+    missing.push(...unwritten);
+  }
+
   if (missing.length > 0) {
     throw new Error(
       `the end-to-end suite has no stack to talk to: ${missing.join(', ')} is not set.\n` +
@@ -170,7 +195,12 @@ export function readEnvironment(source: NodeJS.ProcessEnv = process.env): E2eEnv
     );
   }
 
-  return { ...addresses, providerAdmin, limits: absent.length === 0 ? limits : null };
+  return {
+    ...addresses,
+    providerAdmin,
+    limits: absent.length === 0 ? limits : null,
+    marketplace: unwritten.length === 0 ? marketplace : null,
+  };
 }
 
 /** The addresses of the stack this process is testing. */

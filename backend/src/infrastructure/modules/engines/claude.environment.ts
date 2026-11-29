@@ -6,6 +6,9 @@ import { CLAUDE_ENGINE } from '@adapter/outbound/engines/claude/claude-engine';
 import { parseEnvironment } from '@remote-claude/config';
 import type { EngineEnvironment, RawEnvironment } from '../../config/environment';
 
+/** The transports `git` itself knows — a scheme outside these is a typo, refused at boot (S-32). */
+const GIT_TRANSPORTS = ['https', 'http', 'ssh', 'git', 'file'] as const;
+
 /**
  * The variables only the engine `claude` reads (plan 28, B-37), validated at boot with the core's.
  * No default, like every variable of the backend.
@@ -23,6 +26,15 @@ const claudeEnvironmentSchema = z.object({
   // Where the synthetic local plugin of each user's skills is built, per user — never `~/.claude`
   // (plan 13, B-35, D-20): the one path the CLI itself reads it from, built and rebuilt by us.
   RC_SKILLS_PLUGIN_DIR: z.string().min(1),
+  // The schemes a marketplace entry that points at another repository may use (plan 29, B-05,
+  // D-04): the catalogue is somebody else's text, so its addresses are held to a list — and the
+  // `git` that fetches them to the same one. Optional, `https` without it: a backend configured
+  // before plan 29 boots unchanged.
+  RC_PLUGIN_SOURCE_SCHEMES: z
+    .string()
+    .default('https')
+    .transform((value) => value.split(',').map((scheme) => scheme.trim().toLowerCase()))
+    .pipe(z.array(z.enum(GIT_TRANSPORTS)).min(1)),
 });
 
 /** What the extension of `claude` is configured with. */
@@ -31,6 +43,8 @@ export interface ClaudeSettings {
   readonly modelCheck: { readonly maxBudgetUsd: number; readonly cwd: string };
   readonly pluginDownloadDir: string;
   readonly skillsPluginDir: string;
+  /** The schemes another repository a marketplace entry names may use (plan 29, B-05). */
+  readonly pluginSourceSchemes: readonly string[];
 }
 
 /**
@@ -51,6 +65,7 @@ export function loadClaudeSettings(source: RawEnvironment): ClaudeSettings {
     // directory, where they have always landed, so nothing already downloaded is left behind.
     pluginDownloadDir: resolve(env.RC_PLUGIN_DOWNLOAD_DIR),
     skillsPluginDir: resolve(env.RC_SKILLS_PLUGIN_DIR),
+    pluginSourceSchemes: [...new Set(env.RC_PLUGIN_SOURCE_SCHEMES)],
   };
 }
 

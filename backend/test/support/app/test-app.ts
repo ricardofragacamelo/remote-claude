@@ -171,6 +171,9 @@ export function testEnvironment(
   process.env['RC_SESSION_DEFAULT_MODEL'] = 'claude-sonnet-5';
   process.env['RC_PLUGIN_DOWNLOAD_DIR'] = mkdtempSync(path.join(tmpdir(), 'rc-claude-plugins-'));
   process.env['RC_SKILLS_PLUGIN_DIR'] = mkdtempSync(path.join(tmpdir(), 'rc-claude-skills-'));
+  // `file` beside the default `https` (plan 29, D-04): a marketplace entry pointing at another
+  // repository is proven against a local one, never the network.
+  process.env['RC_PLUGIN_SOURCE_SCHEMES'] = 'https,file';
   // Empty and of its own, never the machine's real `~/.claude`: the synthetic skills plugin (plan
   // 13, B-35) reads `CLAUDE_CONFIG_DIR/skills` and `CLAUDE_CONFIG_DIR/plugins/installed_plugins.json`
   // for every session this suite opens, and without this a test run would pick up whatever skills

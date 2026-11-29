@@ -1,0 +1,18 @@
+{
+  "id": "29·S-46…S-49",
+  "title": "a marketplace through the user's door: each entry says where it comes from, the one in another repository installs showing its repository and commit first, installing it again does not duplicate it, and the npm package is listed but cannot be installed",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "local": "e2e-local-pack",
+    "external": "e2e-external-pack",
+    "npm": "e2e-npm-pack",
+    "originMarketplace": "In this marketplace",
+    "originGitPrefix": "From ",
+    "unsupportedNpm": "An npm package — this product does not run package managers.",
+    "externalWarning": "This plugin's code comes from outside the marketplace's own repository. Install it only if you trust where it comes from.",
+    "externalPath": "plugins/external-pack",
+    "browse": "Browse marketplace",
+    "install": "Install",
+    "installTitle": "Install e2e-external-pack?"
+  }
+}

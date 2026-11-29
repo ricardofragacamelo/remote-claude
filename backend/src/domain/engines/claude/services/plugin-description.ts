@@ -11,6 +11,15 @@ export interface PluginDescription {
   readonly params: Readonly<Record<string, string | number | boolean>>;
 }
 
+/**
+ * The other repository a marketplace plugin's files came from, and the commit fetched there (plan
+ * 29, B-04; D-03) — said beside the marketplace's own commit, so the trail names whose code it is.
+ */
+export interface PluginSourceOrigin {
+  readonly repository: string;
+  readonly commit: string;
+}
+
 /** The first 12 characters of a commit — enough to tell two commits apart on a screen. */
 function shortCommit(commit: string): string {
   return commit.slice(0, 12);
@@ -44,14 +53,19 @@ function manifestParams(manifest: PluginManifest): Record<string, string | numbe
 export function describePlugin(
   identity: PluginIdentity,
   manifest: PluginManifest,
+  origin: PluginSourceOrigin | null = null,
 ): PluginDescription {
   if (identity.origin === 'marketplace') {
     return {
-      messageKey: 'engines.claude.plugin.descriptionMarketplace',
+      messageKey:
+        origin === null
+          ? 'engines.claude.plugin.descriptionMarketplace'
+          : 'engines.claude.plugin.descriptionMarketplaceExternal',
       params: {
         ...manifestParams(manifest),
         marketplace: identity.marketplace ?? '',
         commit: identity.commit === null ? '' : shortCommit(identity.commit),
+        ...originParams(origin),
       },
     };
   }
@@ -74,10 +88,15 @@ export function describePluginUpdate(
   fromCommit: string,
   toCommit: string,
   diff: PluginManifestDiff,
+  origin: PluginSourceOrigin | null = null,
 ): PluginDescription {
   return {
-    messageKey: 'engines.claude.plugin.descriptionUpdate',
+    messageKey:
+      origin === null
+        ? 'engines.claude.plugin.descriptionUpdate'
+        : 'engines.claude.plugin.descriptionUpdateExternal',
     params: {
+      ...originParams(origin),
       name,
       marketplace: identity.marketplace ?? '',
       fromCommit: shortCommit(fromCommit),
@@ -102,4 +121,11 @@ export function describePluginUpdate(
       hookCountAfter: diff.hookCountAfter,
     },
   };
+}
+
+/** The repository and its commit, for the texts of a plugin from another repository; none otherwise. */
+function originParams(origin: PluginSourceOrigin | null): Record<string, string> {
+  return origin === null
+    ? {}
+    : { repository: origin.repository, sourceCommit: shortCommit(origin.commit) };
 }

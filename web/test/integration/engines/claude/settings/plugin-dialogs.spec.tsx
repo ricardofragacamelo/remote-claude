@@ -219,7 +219,18 @@ describe('MarketplaceBrowser — plan 13, B-47, B-29, S-212, edge states', () =>
 
   function catalogOf(overrides: Partial<MarketplaceCatalog> = {}): MarketplaceCatalog {
     return {
-      plugins: [{ name: 'linter-pack', description: null, supported: false }],
+      plugins: [
+        {
+          name: 'linter-pack',
+          description: null,
+          supported: false,
+          sourceType: 'unsupported',
+          repository: null,
+          path: null,
+          pin: null,
+          unsupportedKind: 'unknown',
+        },
+      ],
       isLoading: false,
       error: null,
       retry: vi.fn(),
@@ -253,7 +264,18 @@ describe('MarketplaceBrowser — plan 13, B-47, B-29, S-212, edge states', () =>
         selected="official"
         onSelect={vi.fn()}
         catalog={catalogOf({
-          plugins: [{ name: 'linter-pack', description: 'Lints.', supported: true }],
+          plugins: [
+            {
+              name: 'linter-pack',
+              description: 'Lints.',
+              supported: true,
+              sourceType: 'marketplace',
+              repository: null,
+              path: './plugins/linter-pack',
+              pin: null,
+              unsupportedKind: null,
+            },
+          ],
         })}
         search="nothing-matches"
         onSearchChange={vi.fn()}

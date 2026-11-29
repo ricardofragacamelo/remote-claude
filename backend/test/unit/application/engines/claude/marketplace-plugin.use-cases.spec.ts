@@ -23,7 +23,7 @@ import {
   PluginPathInvalidError,
   PluginSourceUnavailableError,
 } from '@domain/engines/claude';
-import type { PluginManifest } from '@domain/engines/claude';
+import type { MarketplaceEntryOrigin, PluginManifest } from '@domain/engines/claude';
 import { UserId } from '@domain/auth';
 import {
   declaredMarketplace,
@@ -42,6 +42,22 @@ const STRANGER = UserId.create('auth|marketplace-stranger');
 const NOW = new Date('2026-10-22T12:00:00Z');
 const MARKETPLACE_URL = 'https://example.invalid/acme.git';
 const BASE_DIR = '/srv/plugin-downloads';
+
+const LOCAL_ORIGIN: MarketplaceEntryOrigin = {
+  sourceType: 'marketplace',
+  repository: null,
+  path: './plugins/one',
+  pin: null,
+  unsupportedKind: null,
+};
+const NPM_ORIGIN: MarketplaceEntryOrigin = {
+  sourceType: 'unsupported',
+  repository: null,
+  path: null,
+  pin: null,
+  unsupportedKind: 'npm',
+};
+const EXTERNAL = { repository: 'https://example.invalid/ext.git', commit: 'e'.repeat(40) };
 
 const MANIFEST: PluginManifest = {
   name: 'my-plugin',
@@ -114,20 +130,15 @@ describe('ListMarketplacesUseCase — plan 13, B-47, S-202', () => {
 describe('ListMarketplacePluginsUseCase — plan 13, B-47', () => {
   it('lists a declared marketplace’s own catalogue', async () => {
     const h = harness();
-    h.source.setCatalog(MARKETPLACE_URL, [
-      { name: 'one', description: 'first', supported: true },
-      { name: 'two', description: null, supported: false },
-    ]);
+    const plugins = [
+      { name: 'one', description: 'first', supported: true, origin: LOCAL_ORIGIN },
+      { name: 'two', description: null, supported: false, origin: NPM_ORIGIN },
+    ];
+    h.source.setCatalog(MARKETPLACE_URL, plugins);
 
     const result = await h.catalog.execute('acme');
 
-    expect(result).toEqual({
-      name: 'acme',
-      plugins: [
-        { name: 'one', description: 'first', supported: true },
-        { name: 'two', description: null, supported: false },
-      ],
-    });
+    expect(result).toEqual({ name: 'acme', plugins });
   });
 
   it('refuses a marketplace the allowlist does not declare — S-201', async () => {
@@ -170,6 +181,30 @@ describe('AddMarketplacePluginUseCase — plan 13, B-47, S-200, S-207, S-208, S-
     expect(details.messageKey).toBe('engines.claude.plugin.descriptionMarketplace');
   });
 
+  it('describes a plugin from another repository with the repository and its commit — S-24', async () => {
+    const h = harness();
+    h.source.setPlugin(
+      MARKETPLACE_URL,
+      'my-plugin',
+      { manifest: MANIFEST, digest: 'd1', origin: EXTERNAL },
+      'c0ffee',
+    );
+
+    const result = await h.add.execute(USER, 'acme', 'my-plugin');
+
+    expect(result.commit).toBe('c0ffee');
+    const details = h.events.appended[0]?.details as {
+      messageKey: string;
+      params: Record<string, unknown>;
+    };
+    expect(details.messageKey).toBe('engines.claude.plugin.descriptionMarketplaceExternal');
+    expect(details.params).toMatchObject({
+      repository: EXTERNAL.repository,
+      sourceCommit: 'e'.repeat(12),
+      commit: 'c0ffee',
+    });
+  });
+
   it('refuses a marketplace the allowlist does not declare — S-201', async () => {
     const h = harness();
     await expect(h.add.execute(USER, 'ghost', 'my-plugin')).rejects.toThrow(
@@ -189,7 +224,9 @@ describe('AddMarketplacePluginUseCase — plan 13, B-47, S-200, S-207, S-208, S-
 
   it('answers PLUGIN_NOT_FOUND for a plugin the marketplace does not list', async () => {
     const h = harness();
-    h.source.setCatalog(MARKETPLACE_URL, [{ name: 'other', description: null, supported: true }]);
+    h.source.setCatalog(MARKETPLACE_URL, [
+      { name: 'other', description: null, supported: true, origin: LOCAL_ORIGIN },
+    ]);
 
     await expect(h.add.execute(USER, 'acme', 'nope')).rejects.toThrow(PluginNotFoundError);
   });
@@ -607,5 +644,70 @@ describe('ApplyMarketplacePluginUpdateUseCase — plan 13, B-47, S-205, S-209', 
     const result = await h.applyUpdate.execute(USER, row.id);
 
     expect(result.commit).toBe('c0ffee');
+  });
+});
+
+describe('the update by the catalogue name — plan 29, B-07, S-34', () => {
+  /** A plugin whose own manifest is named differently from the catalogue entry it came from. */
+  const RENAMED: PluginManifest = { ...MANIFEST, name: 'renamed-by-its-author' };
+
+  async function installedRenamed(h: ReturnType<typeof harness>): Promise<string> {
+    h.source.setPlugin(
+      MARKETPLACE_URL,
+      'my-plugin',
+      { manifest: RENAMED, digest: 'd1', origin: EXTERNAL },
+      'c0ffee',
+    );
+    const result = await h.add.execute(USER, 'acme', 'my-plugin');
+    h.manifests.set(result.path, RENAMED);
+    expect(result.name).toBe('renamed-by-its-author');
+    return result.id;
+  }
+
+  function moveCatalogue(h: ReturnType<typeof harness>, commands: readonly string[]): void {
+    h.source.setPlugin(
+      MARKETPLACE_URL,
+      'my-plugin',
+      {
+        manifest: { ...RENAMED, commands },
+        digest: 'd2',
+        origin: { ...EXTERNAL, commit: 'f'.repeat(40) },
+      },
+      'newcommit',
+    );
+  }
+
+  it('checks the entry under the catalogue name, not the manifest’s', async () => {
+    const h = harness();
+    const id = await installedRenamed(h);
+    moveCatalogue(h, ['deploy', 'rollback']);
+
+    const check = await h.checkUpdate.execute(USER, id);
+
+    expect(check.available).toBe(true);
+    expect(check.diff?.commandsAdded).toEqual(['rollback']);
+    expect(h.source.preparedNames).toEqual(['my-plugin', 'my-plugin']);
+  });
+
+  it('applies under the catalogue name, and says the other repository in the trail', async () => {
+    const h = harness();
+    const id = await installedRenamed(h);
+    moveCatalogue(h, ['rollback']);
+
+    const result = await h.applyUpdate.execute(USER, id);
+
+    expect(result.commit).toBe('newcommit');
+    expect(h.source.preparedNames).toEqual(['my-plugin', 'my-plugin']);
+    const details = h.events.appended[1]?.details as {
+      messageKey: string;
+      params: Record<string, unknown>;
+    };
+    expect(details.messageKey).toBe('engines.claude.plugin.descriptionUpdateExternal');
+    expect(details.params).toMatchObject({
+      repository: EXTERNAL.repository,
+      sourceCommit: 'f'.repeat(12),
+      fromCommit: 'c0ffee',
+      toCommit: 'newcommit',
+    });
   });
 });

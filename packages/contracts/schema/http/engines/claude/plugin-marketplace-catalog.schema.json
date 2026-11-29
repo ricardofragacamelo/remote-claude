@@ -2,24 +2,72 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/engines/claude/plugin-marketplace-catalog.json",
   "title": "ClaudePluginMarketplaceCatalog",
-  "description": "`GET /engines/claude/plugins/marketplaces/:name`: what a declared marketplace's own `.claude-plugin/marketplace.json` lists, read live (plan 13, B-47). `supported: false` names a plugin whose own `source` is not a kind this product clones — shown, never installable (`PLUGIN_PATH_INVALID` if tried).",
+  "description": "`GET /engines/claude/plugins/marketplaces/:name`: what a declared marketplace's own `.claude-plugin/marketplace.json` lists, read live (plan 13, B-47), with where each entry comes from (plan 29, B-01): this marketplace's own repository, another git repository fixed at a commit, or a kind this product does not install. `supported` is `sourceType !== 'unsupported'` — shown, never installable when false (`PLUGIN_PATH_INVALID` if tried).",
   "x-kind": "http",
   "x-type": "engines.claude.pluginMarketplaceCatalog",
-  "x-route": [{ "method": "GET", "path": "/engines/claude/plugins/marketplaces/:name" }],
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/engines/claude/plugins/marketplaces/:name"
+    }
+  ],
   "type": "object",
   "required": ["name", "plugins"],
   "properties": {
-    "name": { "type": "string" },
+    "name": {
+      "type": "string"
+    },
     "plugins": {
       "type": "array",
       "maxItems": 10000,
       "items": {
         "type": "object",
-        "required": ["name", "description", "supported"],
+        "required": [
+          "name",
+          "description",
+          "supported",
+          "sourceType",
+          "repository",
+          "path",
+          "pin",
+          "unsupportedKind"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string", "x-nullable": true },
-          "supported": { "type": "boolean" }
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": ["marketplace", "git", "unsupported"],
+            "description": "Where the plugin's files come from: a folder of the marketplace's own repository, another git repository, or a kind this product does not install."
+          },
+          "repository": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "The other git repository, for `git`; `null` otherwise."
+          },
+          "path": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "The plugin's folder inside its repository; `null` for the repository's root, or for `unsupported`."
+          },
+          "pin": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "What the catalogue fixes a `git` entry at: the commit when it publishes one, else the ref, else `null` (the repository's current HEAD)."
+          },
+          "unsupportedKind": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "For `unsupported`, why: the catalogue's own kind (`npm`, `pip`, `command`…), `blockedUrl` when the configuration does not allow the address, or `unknown`; `null` otherwise."
+          }
         }
       }
     }

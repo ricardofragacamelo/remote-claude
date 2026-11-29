@@ -1364,6 +1364,34 @@ describe('the folders of claude — plan 13, B-35 and B-47', () => {
   });
 });
 
+describe('the schemes of another repository — plan 29, B-05, S-32', () => {
+  it('is https alone when the variable is not set', () => {
+    expect(
+      loadClaudeSettings(withChange({ RC_PLUGIN_SOURCE_SCHEMES: undefined })).pluginSourceSchemes,
+    ).toEqual(['https']);
+  });
+
+  it('reads a comma list, trimmed and in lower case', () => {
+    expect(
+      loadClaudeSettings(withChange({ RC_PLUGIN_SOURCE_SCHEMES: 'https, FILE' }))
+        .pluginSourceSchemes,
+    ).toEqual(['https', 'file']);
+  });
+
+  it('collapses a scheme listed twice', () => {
+    expect(
+      loadClaudeSettings(withChange({ RC_PLUGIN_SOURCE_SCHEMES: 'https,ssh,HTTPS' }))
+        .pluginSourceSchemes,
+    ).toEqual(['https', 'ssh']);
+  });
+
+  it.each(['', 'ftp', 'https,,', 'https,ext'])('refuses %j at boot', (value) => {
+    expect(() => loadClaudeSettings(withChange({ RC_PLUGIN_SOURCE_SCHEMES: value }))).toThrow(
+      ConfigurationError,
+    );
+  });
+});
+
 describe('the configuration the repository ships — plan 08, B-42', () => {
   /** What `.env.example` sets each name to — the file `pnpm dev` loads into the backend. */
   function shipped(): Record<string, string> {

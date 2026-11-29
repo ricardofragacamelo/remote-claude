@@ -223,6 +223,7 @@ const SKILL_DEPENDENCIES = Symbol('SkillDependencies');
       inject: [CLAUDE_SETTINGS],
       useFactory: (settings: ClaudeSettings): MarketplacePluginSourceSettings => ({
         baseDir: settings.pluginDownloadDir,
+        externalSchemes: settings.pluginSourceSchemes,
       }),
     },
     { provide: MARKETPLACE_PLUGIN_SOURCE, useClass: GitMarketplacePluginSource },
