@@ -77,6 +77,7 @@ Um registro por **ciclo**, conforme o
 | 10 | 2026-11-29 | F3 | — | — | — | ✅ `pnpm verify` verde (1…7) no primeiro ciclo; o defeito do `PATCH` sem unidade (D-38) foi achado e corrigido pelos testes antes do portão |
 | 11 | 2026-11-29 | plano (`verify:full`) | 8 — integração | a carga de 100 001 turnos do teste de teto do CSV (S-51) estourou o `statement_timeout` do pool sob a carga do portão (no portão 7 tinha passado) | a carga em massa dos testes roda numa transação com `SET LOCAL statement_timeout = 0`, como a do teste de volume do S-44 | reinício do portão 1 |
 | 12 | 2026-11-29 | plano (`verify:full`) | — | ✅ `pnpm verify:full` verde (onze portões): integração 135 + 2 266 + 1 + 2 178 testes, e2e web 248 passaram sem flaky | — | plano pronto |
+| 13 | 2026-11-29 | plano (`test:e2e:mobile`, fora do `verify:full`) | e2e do app | 45 de 48: 22·S-128/S-129 (a R-12 do plano 13 — o teste procurava o texto do aviso que o app recolhe numa linha desde `c067fa2`) e S-61 do `vertical_slice` (o item "Diagnóstico deste telefone" saiu do que a lista construiu entre a rolagem e o toque, com as verificações ainda chegando); o 05·S-79 passou | os dois testes corrigidos: o `live_history` confere a linha e o texto na folha que ela abre; o `vertical_slice` rola e toca de novo até a tela abrir. Nada do plano 16 envolvido | ✅ suíte inteira 48/48, o S-79 incluído, sem sonda |
 
 ---
 

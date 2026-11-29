@@ -68,13 +68,11 @@ void main() {
       tester,
       () => find.text(l10n.diagnosticsHealthCheckAgain).evaluate().isNotEmpty,
     );
-    // Below the checks: the list builds what is near the screen, so it is scrolled to first.
+    // Below the checks: the list builds what is near the screen, so it is scrolled to first — and
+    // again, for as long as the checks still landing push it back out of what the list built.
     final Finder thisPhone = find.text(l10n.diagnosticsDeviceOpenDiagnostics);
-    await tester.scrollUntilVisible(thisPhone, 300, scrollable: find.byType(Scrollable).first);
-    await tester.ensureVisible(thisPhone);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(thisPhone);
-    await pumpUntil(tester, () => find.byTooltip(l10n.sessionPingTitle).evaluate().isNotEmpty);
+    final Finder ping = find.byTooltip(l10n.sessionPingTitle);
+    await _openedFromTheList(tester, thisPhone, ping);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(l10n.sessionPingTitle));
     await pumpUntil(tester, () => find.text(l10n.sessionPingAction).evaluate().isNotEmpty);
@@ -108,4 +106,36 @@ void main() {
     );
     expect(find.textContaining(RegExp('^Session ')), findsOneWidget);
   });
+}
+
+/// Taps [target] in the scrolling list until [arrived] is on screen.
+///
+/// The list builds only what is near the screen, and the checks still landing above [target] push
+/// it out again: scrolled to and tapped in one go, it can be gone by the tap. So it is scrolled to,
+/// looked for again right before the tap, and tapped once more only if nothing opened.
+Future<void> _openedFromTheList(WidgetTester tester, Finder target, Finder arrived) async {
+  final DateTime deadline = DateTime.now().add(const Duration(seconds: 30));
+
+  while (arrived.evaluate().isEmpty) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail('$target never opened what shows $arrived within 30s');
+    }
+
+    if (target.evaluate().isEmpty) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pump(const Duration(milliseconds: 300));
+      continue;
+    }
+
+    await tester.ensureVisible(target);
+    await tester.pump(const Duration(milliseconds: 300));
+    if (target.evaluate().isEmpty) {
+      continue;
+    }
+    await tester.tap(target, warnIfMissed: false);
+    // What the tap opens takes a transition to show: waited for, so a slow one is not tapped twice.
+    for (int frame = 0; frame < 100 && arrived.evaluate().isEmpty; frame += 1) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
 }

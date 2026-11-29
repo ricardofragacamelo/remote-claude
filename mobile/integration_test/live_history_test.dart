@@ -150,6 +150,30 @@ void main() {
     what: () => '${present ? '' : 'no '}$target on the reader',
   );
 
+  /// The notice that something else wrote the conversation a moment ago — one line on the reader,
+  /// its title, that opens the whole note in a sheet (`MessageStrip`, plan 10, B-07). With [whole],
+  /// the line is opened and the note checked against the scenario's text — the one the web shows in
+  /// full — and the sheet closed again.
+  Future<void> noticedActiveElsewhere(
+    WidgetTester tester,
+    AppLocalizations l10n, {
+    bool whole = false,
+  }) async {
+    final String note = text(l10n, 'activeElsewhere');
+    final Finder line = onReader(find.text(l10n.historyActiveElsewhereNoteTitle));
+    expect(line, findsOneWidget);
+    expect(onReader(find.text(note)), findsNothing, reason: 'the line, not the note, is on screen');
+    if (!whole) {
+      return;
+    }
+
+    await tapOnScreen(tester, line);
+    final Finder sheet = find.descendant(of: find.byType(BottomSheet), matching: find.text(note));
+    await seen(tester, sheet);
+    Navigator.of(tester.element(sheet)).pop();
+    await seen(tester, find.byType(BottomSheet), present: false);
+  }
+
   /// What the other client writes in [name]: entries at the end, or a chain compacted.
   Future<_Step> writes(String conversationId, String name) async {
     final _Step written = step(name);
@@ -212,7 +236,7 @@ void main() {
         find.byType(ConversationHistoryPage),
       );
 
-      expect(onReader(find.text(text(l10n, 'activeElsewhere'))), findsOneWidget);
+      await noticedActiveElsewhere(tester, l10n);
       expect(onReader(find.text(text(l10n, 'working'))), findsNothing);
 
       // A prompt and the call it made — the turn is open elsewhere.
@@ -297,7 +321,7 @@ void main() {
         tester,
         app,
       );
-      expect(onReader(find.text(text(l10n, 'activeElsewhere'))), findsOneWidget);
+      await noticedActiveElsewhere(tester, l10n, whole: true);
 
       await tapOnScreen(tester, onReader(find.text(text(l10n, 'resume'))));
       final Finder dialog = find.byType(AlertDialog);
