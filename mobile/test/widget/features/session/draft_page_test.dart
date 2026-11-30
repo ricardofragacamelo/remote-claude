@@ -143,6 +143,27 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('S-17 · the ☰ of the draft holds the rules and the help, and nothing of a session', (
+    WidgetTester tester,
+  ) async {
+    await pumpDraft(tester);
+
+    expect(find.byIcon(Icons.more_vert), findsNothing);
+    await tester.tap(find.byTooltip(l10n.appMenuOpen));
+    await tester.pumpAndSettle();
+
+    final Finder menu = find.byType(Drawer);
+    expect(find.descendant(of: menu, matching: find.text(l10n.sessionMenuRules)), findsOneWidget);
+    expect(find.descendant(of: menu, matching: find.text(l10n.sessionMenuHelp)), findsOneWidget);
+    expect(find.descendant(of: menu, matching: find.text(l10n.sessionMenuEnd)), findsNothing);
+    expect(find.descendant(of: menu, matching: find.text(l10n.sessionMenuUndo)), findsNothing);
+
+    await tester.tap(find.text(l10n.sessionMenuHelp));
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsNothing);
+    expect(find.text(l10n.sessionHelpTitle), findsOneWidget);
+  });
+
   testWidgets('S-19 · the draft teaches, reads the folder’s catalogue, and opens nothing', (
     WidgetTester tester,
   ) async {

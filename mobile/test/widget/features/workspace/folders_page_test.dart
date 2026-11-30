@@ -11,7 +11,10 @@ import 'package:remote_claude/core/logging/app_logger.dart';
 import 'package:remote_claude/core/logging/log_context.dart';
 import 'package:remote_claude/core/logging/logger_provider.dart';
 import 'package:remote_claude/core/navigation/routes.dart';
+import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/device/device.dart';
+import 'package:remote_claude/features/diagnostics/diagnostics.dart';
+import 'package:remote_claude/features/diagnostics/presentation/providers/log_capabilities_controller.dart';
 import 'package:remote_claude/features/session/session.dart';
 import 'package:remote_claude/features/session/session_providers.dart';
 import 'package:remote_claude/features/session/domain/repositories/live_session_repository.dart';
@@ -88,6 +91,7 @@ void main() {
     List<Map<String, Object?>> recents = const <Map<String, Object?>>[],
     StubLiveSessions? live,
     Failure? failure,
+    List<Override> extra = const <Override>[],
   }) async {
     api = FakeWorkspaceApi(
       answers: <String, Object?>{
@@ -111,6 +115,7 @@ void main() {
         marker(healthRoute, 'the health'),
       ],
       overrides: <Override>[
+        ...extra,
         workspaceApiDataSourceProvider.overrideWithValue(api as WorkspaceApiDataSource),
         liveSessionRepositoryProvider.overrideWithValue(
           (live ?? StubLiveSessions(const <String, List<LiveSessionSummary>>{}))
@@ -128,6 +133,95 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byTooltip(l10n.appMenuOpen));
+    await tester.pumpAndSettle();
+  }
+
+  group('the menu — plan 30, B-02', () {
+    testWidgets('S-08 · the bar has no action; the menu has the five, in order', (
+      WidgetTester tester,
+    ) async {
+      await pumpHome(tester);
+
+      final Finder bar = find.byType(AppBar);
+      expect(find.descendant(of: bar, matching: find.byType(IconButton)), findsOneWidget);
+      expect(find.byTooltip(l10n.appMenuOpen), findsOneWidget);
+      expect(find.byTooltip(l10n.foldersHelpOpen), findsNothing);
+      expect(find.byTooltip(l10n.commonActionSignOut), findsNothing);
+
+      await openMenu(tester);
+      final List<String> order = <String>[
+        l10n.foldersHelpOpen,
+        l10n.rulesOpen,
+        l10n.connectionTitle,
+        l10n.diagnosticsNavLabel,
+        l10n.commonActionSignOut,
+      ];
+      final List<double> tops = <double>[
+        for (final String label in order)
+          tester
+              .getTopLeft(find.descendant(of: find.byType(Drawer), matching: find.text(label)))
+              .dy,
+      ];
+      expect(tops, orderedEquals(<double>[...tops]..sort()));
+    });
+
+    testWidgets('S-09 · sign out ends the session of this device, and closes the menu', (
+      WidgetTester tester,
+    ) async {
+      final _CountingAuth auth = _CountingAuth();
+      await pumpHome(tester, extra: <Override>[authControllerProvider.overrideWith(() => auth)]);
+
+      await openMenu(tester);
+      await tester.tap(find.text(l10n.commonActionSignOut));
+      await tester.pumpAndSettle();
+
+      expect(auth.signOuts, 1);
+      expect(find.byType(Drawer), findsNothing);
+    });
+
+    testWidgets('S-10 · with the backend level raised, the ☰ is lit and says why', (
+      WidgetTester tester,
+    ) async {
+      await pumpHome(tester, extra: <Override>[backendLevelRaisedProvider.overrideWithValue(true)]);
+
+      expect(find.byTooltip(l10n.diagnosticsStatusBadgeBackend), findsOneWidget);
+      expect(find.byTooltip(l10n.appMenuOpen), findsNothing);
+      await tester.tap(find.byTooltip(l10n.diagnosticsStatusBadgeBackend));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: find.byType(Drawer), matching: find.byType(DiagnosticsEntryIcon)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widgetList<Badge>(
+              find.descendant(of: find.byType(Drawer), matching: find.byType(Badge)),
+            )
+            .single
+            .isLabelVisible,
+        isTrue,
+      );
+    });
+
+    testWidgets('S-10 · with the level as configured, the ☰ is not lit', (
+      WidgetTester tester,
+    ) async {
+      await pumpHome(
+        tester,
+        extra: <Override>[backendLevelRaisedProvider.overrideWithValue(false)],
+      );
+
+      expect(
+        tester
+            .widget<Badge>(find.descendant(of: find.byType(AppBar), matching: find.byType(Badge)))
+            .isLabelVisible,
+        isFalse,
+      );
+    });
+  });
 
   // S-147
   testWidgets('S-147 · the open folders first, then the recent ones that are not open', (
@@ -273,23 +367,25 @@ void main() {
     expect(find.textContaining('trace-5'), findsOneWidget);
     expect(find.text(l10n.commonActionRetry), findsOneWidget);
 
-    await tester.tap(find.byTooltip(l10n.foldersHelpOpen));
+    await openMenu(tester);
+    await tester.tap(find.text(l10n.foldersHelpOpen));
     await tester.pumpAndSettle();
     expect(find.text(l10n.foldersHelpBody(l10n.engineNameFallback)), findsOneWidget);
   });
 
-  // D-04 of plan 03 and S-108 of plan 10, moved here with the actions.
+  // D-04 of plan 03 and S-108 of plan 10, moved here with the actions — into the menu (plan 30).
   testWidgets(
-    'the rules, the address and the logs and diagnostics are one tap away; so is the picker',
+    'S-09 · the rules, the address and the logs and diagnostics are in the menu; so is the picker',
     (WidgetTester tester) async {
       await pumpHome(tester);
 
-      for (final (String tooltip, String said) in <(String, String)>[
+      for (final (String label, String said) in <(String, String)>[
         (l10n.rulesOpen, 'the rules'),
         (l10n.connectionTitle, 'the address'),
         (l10n.diagnosticsNavLabel, 'the health'),
       ]) {
-        await tester.tap(find.byTooltip(tooltip));
+        await openMenu(tester);
+        await tester.tap(find.text(label));
         await tester.pumpAndSettle();
         expect(find.textContaining(said), findsOneWidget);
         GoRouter.of(tester.element(find.textContaining(said))).pop();
@@ -326,4 +422,15 @@ void main() {
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
+}
+
+/// Counts the sign-outs, signed in as nobody in particular.
+class _CountingAuth extends AuthController {
+  int signOuts = 0;
+
+  @override
+  Future<AuthSession?> build() async => null;
+
+  @override
+  Future<void> signOut() async => signOuts += 1;
 }

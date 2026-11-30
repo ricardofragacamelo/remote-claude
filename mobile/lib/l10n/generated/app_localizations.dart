@@ -111,6 +111,12 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get commonActionSignOut;
 
+  /// Tooltip of the ☰ at the start of the bar, which opens the side menu (plan 30)
+  ///
+  /// In en, this message translates to:
+  /// **'Open the menu'**
+  String get appMenuOpen;
+
   /// Failure with no better explanation to give
   ///
   /// In en, this message translates to:
@@ -3225,12 +3231,6 @@ abstract class AppLocalizations {
   /// **'Turned off'**
   String get sessionMcpDisabled;
 
-  /// Tooltip of the ⋯ of the bar
-  ///
-  /// In en, this message translates to:
-  /// **'More actions of the session'**
-  String get sessionMenuOpen;
-
   /// Item of the menu of the session
   ///
   /// In en, this message translates to:
@@ -3360,7 +3360,7 @@ abstract class AppLocalizations {
   /// Help: the menu
   ///
   /// In en, this message translates to:
-  /// **'The … of the top bar holds what is done to the whole session, and seldom: end it — only the app that opened it may, and it asks first —, undo its file changes, copy its id; and the permission rules and this help. The clock beside it opens the conversations of this folder.'**
+  /// **'The ☰ at the start of the top bar opens the side menu: the sessions of this folder open in the app, with a new one and the screen of the folder; then what is done to the whole session, and seldom: end it — it asks first —, undo its file changes, copy its id, the conversations of this folder; and the permission rules and this help. The ☰ lights up when another session of this folder waits for you. The tree on the right of the bar opens the files of the folder.'**
   String get sessionHelpMenu;
 
   /// Help heading
@@ -4254,7 +4254,7 @@ abstract class AppLocalizations {
   /// Help of the folder screen; {agent} is the display name of the engine
   ///
   /// In en, this message translates to:
-  /// **'New session: a draft in this folder. Nothing runs until you send the first prompt.\n\nOpen sessions: what runs in this folder and below it right now, opened here, on another phone or in a browser. Tap one to follow it; it joins the sessions panel of this folder.\n\nHistory: the conversations {agent} kept for this folder. Open one to read it or to continue it.'**
+  /// **'New session: a draft in this folder. Nothing runs until you send the first prompt.\n\nOpen sessions: what runs in this folder and below it right now, opened here, on another phone or in a browser. Tap one to follow it; it joins the side menu of the session screen, among the sessions of this folder.\n\nHistory: the conversations {agent} kept for this folder. Open one to read it or to continue it.'**
   String folderHelpBody(String agent);
 
   /// Status of a live session
@@ -4298,12 +4298,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown status'**
   String get liveStatusUnknown;
-
-  /// Opens the side panel of the folder's sessions
-  ///
-  /// In en, this message translates to:
-  /// **'Sessions of this folder'**
-  String get folderPanelOpen;
 
   /// Title of the side panel
   ///

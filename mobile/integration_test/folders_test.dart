@@ -155,8 +155,8 @@ void main() {
     await pumpUntil(tester, () => robot.sessionOnScreen == away);
     await tester.pumpAndSettle();
 
-    // The second is the phone's, from "new session" in the panel.
-    final Finder panel = find.byTooltip(app.l10n.folderPanelOpen);
+    // The second is the phone's, from "new session" in the side menu (plan 30).
+    final Finder panel = find.byTooltip(app.l10n.appMenuOpen);
     await tester.tap(panel);
     await tester.pumpAndSettle();
     await tester.tap(
@@ -178,8 +178,8 @@ void main() {
     await pumpUntil(tester, () => app.conversationOf(here).lastTurn != null);
     await tester.pumpAndSettle();
 
-    // Both in the panel, the one on screen marked — the bar offers the panel once the screen
-    // knows the folder the session runs in.
+    // Both in the menu, the one on screen marked — the menu lists the folder's sessions once the
+    // screen knows the folder the session runs in.
     await pumpUntil(tester, () => panel.evaluate().isNotEmpty, what: () => 'the panel button');
     await tester.tap(panel);
     await tester.pumpAndSettle();
@@ -190,15 +190,21 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Each session of the folder is a row with its status dot; the menu also holds new session,
+    // every session of the folder and the actions of the session on screen (plan 30, D-02).
     expect(
-      find.descendant(of: find.byType(Drawer), matching: find.byType(ListTile)),
-      findsNWidgets(4),
-      reason: 'new session, the two sessions, and every session of the folder',
+      find.descendant(of: find.byType(Drawer), matching: find.byIcon(Icons.circle)),
+      findsNWidgets(2),
+      reason: 'the two sessions',
+    );
+    expect(
+      find.descendant(of: find.byType(Drawer), matching: find.text(app.l10n.folderPanelAll)),
+      findsOneWidget,
     );
     await tester.tapAt(const Offset(350, 300));
     await tester.pumpAndSettle();
 
-    // A question in the one away: the bar's way into the panel says so.
+    // A question in the one away: the ☰ of the bar says so.
     browser.prompt(away, scenario.text('askingFixture'));
     await pumpUntil(tester, () => app.queueOf(away).pending.isNotEmpty);
     final String requestId = app.queueOf(away).pending.single.requestId;

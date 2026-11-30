@@ -64,13 +64,13 @@ void main() {
   }
 
   Future<void> openMenu(WidgetTester tester) async {
-    await tester.tap(find.byTooltip(l10n.sessionMenuOpen));
+    await tester.tap(find.byTooltip(l10n.appMenuOpen));
     await tester.pumpAndSettle();
   }
 
   group('the bar — B-15', () {
-    // Plan 10, F9 added the folder's panel to the bar: three buttons since.
-    testWidgets('S-46 · the title, the status, the folder panel, the history and the ⋯ — only', (
+    // Plan 30 put the folder's panel and the ⋯ in the side menu (D-02): the ☰ and the files.
+    testWidgets('S-13 · the title, the status, the ☰ and the files — only', (
       WidgetTester tester,
     ) async {
       await screen.pump(tester);
@@ -81,15 +81,58 @@ void main() {
         find.descendant(of: bar, matching: find.text(l10n.sessionStandingConnected)),
         findsOneWidget,
       );
-      expect(find.byTooltip(l10n.sessionMenuOpen), findsOneWidget);
-      expect(find.byTooltip(l10n.folderPanelOpen), findsOneWidget);
-      // Plan 25, D-02: the files' panel came in and the history went to the `⋯` — four icons left no
-      // room for the title and the chip at 360 dp (S-27).
+      expect(find.byTooltip(l10n.appMenuOpen), findsOneWidget);
       expect(find.byTooltip(l10n.filesPanelOpen), findsOneWidget);
       expect(find.byTooltip(l10n.sessionHistoryOpen), findsNothing);
-      expect(find.descendant(of: bar, matching: find.byType(IconButton)), findsNWidgets(3));
+      expect(find.descendant(of: bar, matching: find.byType(IconButton)), findsNWidgets(2));
+      expect(find.byIcon(Icons.more_vert), findsNothing);
       expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
       expect(find.byIcon(Icons.undo), findsNothing);
+    });
+
+    testWidgets('S-13 · the menu: the sessions of the folder, then the actions of the session', (
+      WidgetTester tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1080, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await screen.pump(tester);
+      await openMenu(tester);
+
+      final List<String> order = <String>[
+        l10n.folderNewSession,
+        l10n.folderPanelAll,
+        l10n.sessionMenuEnd,
+        l10n.sessionMenuUndo,
+        l10n.sessionMenuCopyId,
+        l10n.sessionHistoryOpen,
+        l10n.sessionMenuRules,
+        l10n.sessionMenuHelp,
+      ];
+      final List<double> tops = <double>[
+        for (final String label in order)
+          tester
+              .getTopLeft(find.descendant(of: find.byType(Drawer), matching: find.text(label)))
+              .dy,
+      ];
+      expect(tops, orderedEquals(<double>[...tops]..sort()));
+      expect(find.text(l10n.folderPanelTitle('work')), findsOneWidget);
+    });
+
+    testWidgets('S-14 · before the folder is known: no files, and only the session in the menu', (
+      WidgetTester tester,
+    ) async {
+      await screen.pump(tester, opened: false);
+
+      expect(find.byTooltip(l10n.filesPanelOpen), findsNothing);
+      expect(find.byTooltip(l10n.appMenuOpen), findsOneWidget);
+      await openMenu(tester);
+
+      expect(find.text(l10n.folderNewSession), findsNothing);
+      expect(find.text(l10n.folderPanelAll), findsNothing);
+      expect(find.text(l10n.sessionMenuEnd), findsOneWidget);
+      expect(find.text(l10n.sessionMenuHelp), findsOneWidget);
     });
 
     testWidgets('the chip says how it stands, by word, as the session moves', (
@@ -297,7 +340,7 @@ void main() {
       expect(screen.sessions.commands, isEmpty);
     });
 
-    testWidgets('a session that ended has nothing left to end, and says so', (
+    testWidgets('S-16 · a session that ended has nothing left to end, and says so', (
       WidgetTester tester,
     ) async {
       await screen.pump(tester);
@@ -314,6 +357,10 @@ void main() {
     testWidgets('S-51 · the undo, the rules, the help and the id are there', (
       WidgetTester tester,
     ) async {
+      tester.view
+        ..physicalSize = const Size(1080, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final List<String> copied = clipboard(tester);
       await screen.pump(tester, routed: true);
       await openMenu(tester);

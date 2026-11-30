@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonActionSignOut => 'Sign out';
 
   @override
+  String get appMenuOpen => 'Open the menu';
+
+  @override
   String get commonErrorUnexpected => 'Something went wrong on our side.';
 
   @override
@@ -1905,9 +1908,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionMcpDisabled => 'Turned off';
 
   @override
-  String get sessionMenuOpen => 'More actions of the session';
-
-  @override
   String get sessionMenuRules => 'Permission rules';
 
   @override
@@ -1983,7 +1983,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionHelpMenu =>
-      'The … of the top bar holds what is done to the whole session, and seldom: end it — only the app that opened it may, and it asks first —, undo its file changes, copy its id; and the permission rules and this help. The clock beside it opens the conversations of this folder.';
+      'The ☰ at the start of the top bar opens the side menu: the sessions of this folder open in the app, with a new one and the screen of the folder; then what is done to the whole session, and seldom: end it — it asks first —, undo its file changes, copy its id, the conversations of this folder; and the permission rules and this help. The ☰ lights up when another session of this folder waits for you. The tree on the right of the bar opens the files of the folder.';
 
   @override
   String get sessionHelpStatusHeading => 'The status';
@@ -2516,7 +2516,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String folderHelpBody(String agent) {
-    return 'New session: a draft in this folder. Nothing runs until you send the first prompt.\n\nOpen sessions: what runs in this folder and below it right now, opened here, on another phone or in a browser. Tap one to follow it; it joins the sessions panel of this folder.\n\nHistory: the conversations $agent kept for this folder. Open one to read it or to continue it.';
+    return 'New session: a draft in this folder. Nothing runs until you send the first prompt.\n\nOpen sessions: what runs in this folder and below it right now, opened here, on another phone or in a browser. Tap one to follow it; it joins the side menu of the session screen, among the sessions of this folder.\n\nHistory: the conversations $agent kept for this folder. Open one to read it or to continue it.';
   }
 
   @override
@@ -2539,9 +2539,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveStatusUnknown => 'Unknown status';
-
-  @override
-  String get folderPanelOpen => 'Sessions of this folder';
 
   @override
   String folderPanelTitle(String folder) {

@@ -14,7 +14,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 
 ## Panorama
 
-**Última atualização:** 2026-11-29
+**Última atualização:** 2026-11-30
 
 ```
 00-bootstrap                    ████████████████████ 100%   ✅ concluído
@@ -47,6 +47,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 27-conversation-losses          ████████████████████ 100%   ✅ concluído
 28-agent-neutral-core           ████████████████████ 100%   ✅ concluído
 29-marketplace-external-sources ████████████████████ 100%   ✅ concluído
+30-mobile-side-menu             ██████████████░░░░░░  71%   🔄 em andamento
 ```
 
 ---
@@ -87,7 +88,8 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | 9/9 | 31/31 | 119/124 | 15/15 | ✅ |
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
-| **Total** | **172/183** | **943/1002** | **3729/4077** | **668/690** | ⛔ |
+| [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
+| **Total** | **173/185** | **948/1009** | **3747/4098** | **673/695** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -308,6 +310,7 @@ empacota o que todos eles entregam, e por isso é o último:
 | [27 — Perdas da conversa](27-conversation-losses/README.md) | ver no web e no app o que o backend hoje descarta — saída de comando, avisos de hook, de modelo e de erro, a imagem no resultado de tool, a compactação no histórico, sem balão "Você" fantasma —, e na conversa toda mensagem que nenhuma ponta conhece, por eventos canônicos; roda depois do 26 e do 13 | 13, 26, 28 |
 | [28 — Núcleo neutro de agente](28-agent-neutral-core/README.md) | preparar o produto para vários agentes de código: toda mensagem que o web e o app consomem é canônica (`kind`, `label`, `origin`, `conversation { engine, id }`), quem interpreta o agente é o adapter dele, e o que é de um motor só mora em `engines/<motor>/` nas três pontas, conferido pelo lint e pelo `neutral:check`; roda entre a F1 e a F2 do 26 ([ordem](README.md#ordem-de-execução)) | 26 · F1 |
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | instalar, de um marketplace declarado, o plugin cuja entrada aponta para outro repositório git (`url`, `git-subdir`, `github`), fixado no `sha` do catálogo, sob uma política de URL de terceiro (esquemas por configuração, nenhum transporte além deles) e com a origem dita antes do clique — hoje só 62 das ~2 600 entradas dos catálogos da Anthropic instalam | 13 |
+| [30 — Menu lateral no app](30-mobile-side-menu/README.md) | ter mais espaço na barra do app: as ações de uso raro das Pastas, da pasta, da sessão e do rascunho num menu lateral à esquerda, aberto pelo ☰ do começo da barra, e na barra só os arquivos | 10, 25 |
 
 ---
 

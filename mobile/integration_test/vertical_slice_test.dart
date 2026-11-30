@@ -30,6 +30,7 @@ import 'package:remote_claude/features/session/presentation/widgets/pong_list.da
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 import 'support/e2e_environment.dart';
+import 'support/side_menu_robot.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -61,8 +62,7 @@ void main() {
     // and the checks of this phone are reached from "Logs and diagnostics" since plan 18 (D-08):
     // from the home, the health, its "This phone", the diagnostics, and from there the ping — the
     // way a person gets to it.
-    await pumpUntil(tester, () => find.byTooltip(l10n.diagnosticsNavLabel).evaluate().isNotEmpty);
-    await tester.tap(find.byTooltip(l10n.diagnosticsNavLabel));
+    await fromTheSideMenu(tester, l10n, l10n.diagnosticsNavLabel);
     // The report first: until it lands, the checks it adds would push the panel away again.
     await pumpUntil(
       tester,

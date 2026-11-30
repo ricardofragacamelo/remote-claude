@@ -20,6 +20,7 @@ import 'package:remote_claude/core/widgets/help_button.dart';
 import 'package:remote_claude/core/widgets/loaded_view.dart';
 import 'package:remote_claude/core/widgets/note_line.dart';
 import 'package:remote_claude/core/widgets/section_heading.dart';
+import 'package:remote_claude/core/widgets/side_menu.dart';
 import 'package:remote_claude/features/files/files.dart';
 import 'package:remote_claude/features/session/session.dart';
 import 'package:remote_claude/features/transcript/transcript.dart';
@@ -43,10 +44,18 @@ class FolderPage extends ConsumerWidget {
       title: folderNameOf(workspacePath),
       // The folder's files, without a session open (plan 25, D-05): the same panel as the session's.
       endDrawer: FilesPanel(folder: workspacePath),
-      actions: <Widget>[
-        FilesPanel.button(),
-        HelpButton(tooltip: l10n.folderHelpOpen, body: l10n.folderHelpBody(agentNameIn(context))),
-      ],
+      // The help went to the menu; the files are what the bar keeps (plan 30).
+      drawer: SideMenu(
+        children: <Widget>[
+          SideMenuItem(
+            icon: const Icon(Icons.help_outline),
+            label: l10n.folderHelpOpen,
+            onTap: () =>
+                unawaited(showHelpSheet(context, l10n.folderHelpBody(agentNameIn(context)))),
+          ),
+        ],
+      ),
+      actions: <Widget>[FilesPanel.button()],
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(conversationListControllerProvider(workspacePath));

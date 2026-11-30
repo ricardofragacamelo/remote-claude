@@ -21,6 +21,7 @@ import 'package:remote_claude/core/widgets/app_screen.dart';
 import 'package:remote_claude/core/widgets/connection_line.dart';
 import 'package:remote_claude/core/widgets/content_column.dart';
 import 'package:remote_claude/core/widgets/note_line.dart';
+import 'package:remote_claude/core/widgets/side_menu.dart';
 import 'package:remote_claude/features/device/device.dart';
 import 'package:remote_claude/features/session/domain/entities/engine.dart';
 import 'package:remote_claude/features/session/domain/entities/insight.dart';
@@ -74,8 +75,9 @@ class _DraftPageState extends ConsumerState<DraftPage> with BoxOwner<DraftPage> 
 
     return AppScreen(
       title: l10n.draftTitle,
-      // No session yet: only what is the screen's — the rules and the help (S-51).
-      actions: const <Widget>[SessionMenuButton()],
+      // No session yet: only what is the screen's — the rules and the help (S-51), in the side menu
+      // (plan 30, D-04).
+      drawer: SideMenu(children: <Widget>[SessionMenu(screen: context)]),
       body: SessionFrame(
         top: <Widget>[
           ConnectionStrip(status: connection),

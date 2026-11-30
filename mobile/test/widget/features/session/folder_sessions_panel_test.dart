@@ -42,7 +42,7 @@ void main() {
   }
 
   Future<void> openPanel(WidgetTester tester) async {
-    await tester.tap(find.byTooltip(l10n.folderPanelOpen));
+    await tester.tap(find.byTooltip(l10n.appMenuOpen));
     await tester.pumpAndSettle();
   }
 
@@ -96,7 +96,7 @@ void main() {
     );
   });
 
-  testWidgets('S-169 · ending from the panel asks first, as the ⋯ menu does', (
+  testWidgets('S-169 · ending from the panel asks first, as the End of the menu does', (
     WidgetTester tester,
   ) async {
     await pumpTwo(tester);
@@ -104,7 +104,10 @@ void main() {
 
     await tester.longPress(find.text('sonnet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.sessionMenuEnd));
+    // The sheet's own, over the menu's "End session" — which is the one on screen's.
+    await tester.tap(
+      find.descendant(of: find.byType(BottomSheet), matching: find.text(l10n.sessionMenuEnd)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -132,8 +135,8 @@ void main() {
     expect(find.textContaining('at /folder'), findsOneWidget);
   });
 
-  // S-171
-  testWidgets('S-171 · a question in another session lights the folder icon and its row', (
+  // S-171 · plan 30, S-15: the ☰ is what lights now, the folder icon being in the menu.
+  testWidgets('S-171 · S-15 · a question in another session lights the ☰ and its row', (
     WidgetTester tester,
   ) async {
     await pumpTwo(tester);
@@ -152,6 +155,69 @@ void main() {
     await tester.tap(find.byTooltip(l10n.folderPanelWaitingElsewhere));
     await tester.pumpAndSettle();
     expect(find.textContaining(l10n.foldersPending(1)), findsOneWidget);
+  });
+
+  testWidgets('S-15 · a question in the session on screen does not light the ☰', (
+    WidgetTester tester,
+  ) async {
+    await pumpTwo(tester);
+
+    screen.permissions.feeds
+        .lastWhere((FakePermissionFeed feed) => feed.sessionId == 'session-1')
+        .emit(
+          PermissionAsked(
+            request: aPermissionRequest(requestId: 'request-1'),
+            frameId: 'frame-1',
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip(l10n.folderPanelWaitingElsewhere), findsNothing);
+    expect(find.byTooltip(l10n.appMenuOpen), findsOneWidget);
+  });
+
+  testWidgets('S-18 · a question that arrives with the menu open shows in its row, menu open', (
+    WidgetTester tester,
+  ) async {
+    await pumpTwo(tester);
+    await openPanel(tester);
+    expect(find.textContaining(l10n.foldersPending(1)), findsNothing);
+
+    screen.permissions.feeds
+        .lastWhere((FakePermissionFeed feed) => feed.sessionId == 'session-2')
+        .emit(
+          PermissionAsked(
+            request: aPermissionRequest(requestId: 'request-2', sessionId: 'session-2'),
+            frameId: 'frame-2',
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Drawer), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(Drawer),
+        matching: find.textContaining(l10n.foldersPending(1)),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('S-07 · two taps on another session switch once, and "back" still leaves', (
+    WidgetTester tester,
+  ) async {
+    await pumpTwo(tester);
+    await openPanel(tester);
+
+    // The same spot twice, as a finger does: the second lands while the menu slides out.
+    final Offset row = tester.getCenter(find.text('sonnet'));
+    await tester.tapAt(row);
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.tapAt(row);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SessionPage), findsOneWidget);
+    expect(tester.widget<SessionPage>(find.byType(SessionPage)).sessionId, 'session-2');
   });
 
   // S-170 · ten sessions open: the panel scrolls, and at 200 % on 360×640 it keeps the guidelines.

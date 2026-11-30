@@ -18,6 +18,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get commonActionSignOut => 'Sair';
 
   @override
+  String get appMenuOpen => 'Abrir o menu';
+
+  @override
   String get commonErrorUnexpected => 'Algo deu errado do nosso lado.';
 
   @override
@@ -1911,9 +1914,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sessionMcpDisabled => 'Desligado';
 
   @override
-  String get sessionMenuOpen => 'Mais ações da sessão';
-
-  @override
   String get sessionMenuRules => 'Regras de permissão';
 
   @override
@@ -1989,7 +1989,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sessionHelpMenu =>
-      'O … da barra de cima reúne o que se faz com a sessão inteira, e raramente: encerrá-la — só o app que a abriu pode, e ele pergunta antes —, desfazer as alterações de arquivo, copiar o id; e as regras de permissão e esta ajuda. O relógio ao lado abre as conversas desta pasta.';
+      'O ☰ no começo da barra de cima abre o menu lateral: as sessões desta pasta abertas no app, com uma nova e a tela da pasta; depois o que se faz com a sessão inteira, e raramente: encerrá-la — ele pergunta antes —, desfazer as alterações de arquivo, copiar o id, as conversas desta pasta; e as regras de permissão e esta ajuda. O ☰ acende quando outra sessão desta pasta espera você. A árvore à direita da barra abre os arquivos da pasta.';
 
   @override
   String get sessionHelpStatusHeading => 'O status';
@@ -2520,7 +2520,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String folderHelpBody(String agent) {
-    return 'Nova sessão: um rascunho nesta pasta. Nada roda até você mandar o primeiro prompt.\n\nSessões abertas: o que roda agora nesta pasta e abaixo dela, aberto aqui, em outro celular ou num navegador. Toque numa para acompanhá-la; ela entra no painel de sessões desta pasta.\n\nHistórico: as conversas que o $agent guardou desta pasta. Abra uma para ler ou continuar.';
+    return 'Nova sessão: um rascunho nesta pasta. Nada roda até você mandar o primeiro prompt.\n\nSessões abertas: o que roda agora nesta pasta e abaixo dela, aberto aqui, em outro celular ou num navegador. Toque numa para acompanhá-la; ela entra no menu lateral da tela de sessão, entre as sessões desta pasta.\n\nHistórico: as conversas que o $agent guardou desta pasta. Abra uma para ler ou continuar.';
   }
 
   @override
@@ -2543,9 +2543,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get liveStatusUnknown => 'Status desconhecido';
-
-  @override
-  String get folderPanelOpen => 'Sessões desta pasta';
 
   @override
   String folderPanelTitle(String folder) {

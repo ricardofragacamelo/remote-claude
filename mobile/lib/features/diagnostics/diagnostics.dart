@@ -10,5 +10,6 @@ export 'presentation/pages/diagnostics_page.dart' show DiagnosticsPage;
 export 'presentation/pages/health_page.dart' show HealthPage;
 export 'presentation/pages/logs_page.dart' show LogsPage;
 export 'presentation/pages/trace_page.dart' show TracePage;
-export 'presentation/widgets/diagnostics_entry_icon.dart' show DiagnosticsEntryIcon;
+export 'presentation/widgets/diagnostics_entry_icon.dart'
+    show DiagnosticsEntryIcon, DiagnosticsMenuButton;
 export 'presentation/widgets/operator_trace_links.dart' show OperatorTraceLinks;

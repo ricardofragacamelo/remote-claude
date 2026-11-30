@@ -45,6 +45,7 @@ Voltar para o [índice geral](../architecture/README.md).
 | 27 | [Perdas da conversa](27-conversation-losses/README.md) | ✅ concluído | `pnpm verify:full`, `pnpm test:e2e:mobile` **e** `pnpm test:e2e:live` saem com código 0 |
 | 28 | [Núcleo neutro de agente](28-agent-neutral-core/README.md) | ✅ concluído | `pnpm verify:full`, `pnpm test:e2e:mobile` **e** `pnpm test:e2e:live` saem com código 0 |
 | 29 | [Fontes externas de marketplace](29-marketplace-external-sources/README.md) | ✅ concluído | `pnpm verify:full` sai com código 0 |
+| 30 | [Menu lateral no app](30-mobile-side-menu/README.md) | 🔄 em andamento | `pnpm verify:full` sai com código 0 |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

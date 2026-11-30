@@ -143,7 +143,10 @@ void main() {
     auth.stored = session();
     await pumpAppUnderTest(tester);
 
-    await tester.tap(find.byTooltip(l10n.commonActionSignOut));
+    // From the side menu of the folders home (plan 30).
+    await tester.tap(find.byTooltip(l10n.appMenuOpen));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.commonActionSignOut));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.authSignInTitle), findsOneWidget);

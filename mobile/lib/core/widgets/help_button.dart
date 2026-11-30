@@ -10,6 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:remote_claude/core/theme/app_theme.dart';
 import 'package:remote_claude/core/widgets/message_strip.dart';
 
+/// Opens [body], the help of a screen, in a sheet — from its `?`, or from its side menu (plan 30).
+Future<void> showHelpSheet(BuildContext context, String body) => showSheet<void>(
+  context,
+  (BuildContext _) =>
+      SingleChildScrollView(padding: const EdgeInsets.all(Tokens.spaceMd), child: Text(body)),
+);
+
 /// Opens [body] in a sheet. [tooltip] is what the icon is announced as.
 class HelpButton extends StatelessWidget {
   const HelpButton({required this.tooltip, required this.body, super.key});
@@ -21,12 +28,6 @@ class HelpButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
     icon: const Icon(Icons.help_outline),
-    onPressed: () => unawaited(
-      showSheet(
-        context,
-        (BuildContext _) =>
-            SingleChildScrollView(padding: const EdgeInsets.all(Tokens.spaceMd), child: Text(body)),
-      ),
-    ),
+    onPressed: () => unawaited(showHelpSheet(context, body)),
   );
 }

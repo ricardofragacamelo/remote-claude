@@ -275,13 +275,44 @@ void main() {
     expect(find.text(l10n.folderSessionDetails(l10n.liveStatusRunning, 'opus')), findsOneWidget);
   });
 
-  testWidgets('the help is one tap away', (WidgetTester tester) async {
+  testWidgets('S-11 · the bar keeps the ☰ and the files; the help is in the menu', (
+    WidgetTester tester,
+  ) async {
     await pumpFolder(tester);
 
-    await tester.tap(find.byTooltip(l10n.folderHelpOpen));
+    final Finder bar = find.byType(AppBar);
+    expect(find.byTooltip(l10n.folderHelpOpen), findsNothing);
+    expect(find.byTooltip(l10n.appMenuOpen), findsOneWidget);
+    expect(find.byTooltip(l10n.filesPanelOpen), findsOneWidget);
+
+    await tester.tap(find.byTooltip(l10n.appMenuOpen));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.folderHelpOpen));
     await tester.pumpAndSettle();
 
+    expect(find.byType(Drawer), findsNothing);
     expect(find.text(l10n.folderHelpBody(l10n.engineNameFallback)), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.byType(IconButton)), findsAtLeastNWidgets(2));
+  });
+
+  testWidgets('S-12 · the menu opens on the left and the files on the right, one at a time', (
+    WidgetTester tester,
+  ) async {
+    await pumpFolder(tester);
+    final double width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+
+    await tester.tap(find.byTooltip(l10n.appMenuOpen));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(Drawer)).dx, 0);
+    expect(find.byType(Drawer), findsOneWidget);
+
+    // Closed by a tap outside it, as a drawer is; then the files.
+    await tester.tapAt(Offset(width - 10, 300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.filesPanelOpen));
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsOneWidget);
+    expect(tester.getTopRight(find.byType(Drawer)).dx, width);
   });
 
   // S-155 · a folder that cannot be asked about says why, in words, where its sessions would be.

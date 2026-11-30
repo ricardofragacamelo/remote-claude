@@ -1,8 +1,10 @@
-/// The side panel of a folder's sessions, on the session screen (plan 10, F9, D-26).
+/// The side menu of the session screen: the sessions of its folder (plan 10, F9, D-26) and, under
+/// them, the actions of the session that were the `⋯` of the bar (plan 30, D-02).
 ///
 /// The sessions of the folder open in the app, in the order they entered; the one on screen
 /// marked; a new one at the top; every session of the folder at the bottom. Switching replaces the
 /// screen rather than stacking it, and the others stay attached — that is what the registry is for.
+/// While the folder is not known, only the actions are there.
 library;
 
 import 'dart:async';
@@ -11,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remote_claude/core/navigation/routes.dart';
-import 'package:remote_claude/core/theme/app_theme.dart';
+import 'package:remote_claude/core/widgets/side_menu.dart';
 import 'package:remote_claude/features/permission/permission.dart';
 import 'package:remote_claude/features/session/presentation/providers/live_session_controller.dart';
 import 'package:remote_claude/features/session/presentation/providers/open_sessions.dart';
@@ -37,82 +39,82 @@ extension on List<String>? {
   List<String> get orEmpty => this ?? const <String>[];
 }
 
-/// The panel of [folder], with [current] on screen.
+/// The menu of [current], whose folder is [folder] — `null` while the session has not said it.
 class FolderSessionsPanel extends ConsumerWidget {
-  const FolderSessionsPanel({required this.folder, required this.current, super.key});
+  const FolderSessionsPanel({
+    required this.folder,
+    required this.current,
+    required this.screen,
+    super.key,
+  });
 
-  final String folder;
+  final String? folder;
   final String current;
 
-  /// The bar's way into the panel of [folder], lit when another of its sessions than [current]
-  /// waits for an answer (B-46).
-  static Widget button({required String folder, required String current}) => Consumer(
-    builder: (BuildContext context, WidgetRef ref, Widget? _) {
-      final AppLocalizations l10n = AppLocalizations.of(context);
-      final bool elsewhere = waitingElsewhere(ref, folder, current);
+  /// The session screen — where what an item opens goes, once the menu is gone.
+  final BuildContext screen;
 
-      return IconButton(
-        tooltip: elsewhere ? l10n.folderPanelWaitingElsewhere : l10n.folderPanelOpen,
-        icon: Badge(isLabelVisible: elsewhere, child: const Icon(Icons.folder_copy_outlined)),
-        onPressed: () => Scaffold.of(context).openDrawer(),
+  /// The ☰ of the session screen, lit when another session of [folder] than [current] waits for
+  /// an answer (B-46).
+  static Widget button({required String? folder, required String current}) => Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget? _) {
+      final String? at = folder;
+
+      return SideMenuButton(
+        lit: at != null && waitingElsewhere(ref, at, current),
+        litTooltip: AppLocalizations.of(context).folderPanelWaitingElsewhere,
       );
     },
   );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final String? at = folder;
+
+    return SideMenu(
+      title: at == null ? null : AppLocalizations.of(context).folderPanelTitle(_nameOf(at)),
+      children: <Widget>[
+        if (at != null) ..._sessionsOf(context, ref, at),
+        SessionMenu(sessionId: current, folder: at, screen: screen),
+      ],
+    );
+  }
+
+  /// A new session, the sessions of [at] open in the app, and the folder's screen.
+  List<Widget> _sessionsOf(BuildContext context, WidgetRef ref, String at) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<String> sessions = ref
-        .watch(openSessionsProvider.select((Map<String, List<String>> open) => open[folder]))
+        .watch(openSessionsProvider.select((Map<String, List<String>> open) => open[at]))
         .orEmpty;
 
-    return Drawer(
-      child: SafeArea(
-        child: ListView(
-          children: <Widget>[
-            Semantics(
-              header: true,
-              child: Padding(
-                padding: const EdgeInsets.all(Tokens.spaceMd),
-                child: Text(
-                  l10n.folderPanelTitle(_nameOf(folder)),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.add_comment_outlined),
-              title: Text(l10n.folderNewSession),
-              onTap: () {
-                Navigator.of(context).pop();
-                unawaited(context.push(draftRouteFor(folder)));
-              },
-            ),
-            const Divider(),
-            for (final String id in sessions) _SessionRow(sessionId: id, current: id == current),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.folder_open),
-              title: Text(l10n.folderPanelAll),
-              onTap: () {
-                Navigator.of(context).pop();
-                context.go(folderRouteFor(folder));
-              },
-            ),
-          ],
-        ),
+    return <Widget>[
+      SideMenuItem(
+        icon: const Icon(Icons.add_comment_outlined),
+        label: l10n.folderNewSession,
+        onTap: () => unawaited(screen.push(draftRouteFor(at))),
       ),
-    );
+      const Divider(),
+      for (final String id in sessions)
+        _SessionRow(sessionId: id, current: id == current, screen: screen),
+      const Divider(),
+      SideMenuItem(
+        icon: const Icon(Icons.folder_open),
+        label: l10n.folderPanelAll,
+        onTap: () => screen.go(folderRouteFor(at)),
+      ),
+      const Divider(),
+    ];
   }
 }
 
 /// One session of the panel: the dot and the word of the bar's chip, its model, and the questions
 /// waiting in it — in words and an icon, never by colour alone.
 class _SessionRow extends ConsumerWidget {
-  const _SessionRow({required this.sessionId, required this.current});
+  const _SessionRow({required this.sessionId, required this.current, required this.screen});
 
   final String sessionId;
   final bool current;
+  final BuildContext screen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -140,13 +142,12 @@ class _SessionRow extends ConsumerWidget {
         ].join(' · '),
       ),
       trailing: waiting > 0 ? Icon(Icons.warning_amber, color: scheme.tertiary) : null,
-      onTap: () {
-        Navigator.of(context).pop();
+      onTap: () => closeSideMenuThen(context, () {
         if (!current) {
           // Replaced, not pushed: "back" leaves for the folder, not for the session before (S-168).
-          context.pushReplacement(sessionRouteFor(sessionId));
+          screen.pushReplacement(sessionRouteFor(sessionId));
         }
-      },
+      }),
       onLongPress: () => unawaited(_actions(context, ref, l10n)),
     );
   }

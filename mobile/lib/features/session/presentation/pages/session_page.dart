@@ -48,7 +48,6 @@ import 'package:remote_claude/features/session/presentation/widgets/rewind_sheet
 import 'package:remote_claude/features/session/presentation/widgets/session_body.dart';
 import 'package:remote_claude/features/session/presentation/widgets/session_dock.dart';
 import 'package:remote_claude/features/session/presentation/widgets/session_frame.dart';
-import 'package:remote_claude/features/session/presentation/widgets/session_menu.dart';
 import 'package:remote_claude/features/session/presentation/widgets/session_strips.dart';
 import 'package:remote_claude/features/session/presentation/widgets/status_chip.dart';
 import 'package:remote_claude/features/session/presentation/widgets/tool_label.dart';
@@ -173,14 +172,12 @@ class _SessionPageState extends ConsumerState<SessionPage>
           ),
         ],
       ),
-      drawer: folder == null ? null : FolderSessionsPanel(folder: folder, current: _sessionId),
+      // The sessions of the folder and the actions of the session, in the menu; the files are what
+      // the bar keeps (plan 30, D-02).
+      drawer: FolderSessionsPanel(folder: folder, current: _sessionId, screen: context),
+      drawerButton: FolderSessionsPanel.button(folder: folder, current: _sessionId),
       endDrawer: folder == null ? null : FilesPanel(folder: folder, sessionId: _sessionId),
-      actions: <Widget>[
-        if (folder != null) FolderSessionsPanel.button(folder: folder, current: _sessionId),
-        if (folder != null) FilesPanel.button(),
-        // The history went to the `⋯`: four icons left no room for the title and the chip (D-02).
-        SessionMenuButton(sessionId: _sessionId, folder: folder),
-      ],
+      actions: <Widget>[if (folder != null) FilesPanel.button()],
       body: SessionFrame(
         top: <Widget>[
           ConnectionStrip(status: connection),

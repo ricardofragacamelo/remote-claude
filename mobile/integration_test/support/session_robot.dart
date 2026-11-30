@@ -162,8 +162,8 @@ class SessionRobot {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  /// The ⋯ of the bar.
-  Finder get menu => find.byTooltip(l10n.sessionMenuOpen);
+  /// The ☰ of the bar, which opens the side menu with the actions of the session (plan 30).
+  Finder get menu => find.byTooltip(l10n.appMenuOpen);
 
   /// The roots of the picker — tiles **of the picker**: the folders home being left has list tiles
   /// too while the transition runs.

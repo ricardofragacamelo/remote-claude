@@ -32,6 +32,7 @@ import 'package:remote_claude/l10n/generated/app_localizations.dart';
 import 'support/direct_grant_data_source.dart';
 import 'support/e2e_environment.dart';
 import 'support/session_robot.dart';
+import 'support/side_menu_robot.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -131,7 +132,15 @@ void main() {
       await signedIn(tester, first);
 
       // From the folders home, the address screen; the third radio, with the other origin typed.
-      await otherChosen(tester, l10n, find.byTooltip(l10n.connectionTitle));
+      // From the side menu of the folders home (plan 30).
+      await pumpUntil(tester, () => sideMenuButton(l10n).evaluate().isNotEmpty);
+      await tester.tap(sideMenuButton(l10n));
+      await tester.pumpAndSettle();
+      await otherChosen(
+        tester,
+        l10n,
+        find.descendant(of: find.byType(Drawer), matching: find.text(l10n.connectionTitle)),
+      );
       await tester.enterText(otherField(l10n), loopback);
       await tester.pump();
 

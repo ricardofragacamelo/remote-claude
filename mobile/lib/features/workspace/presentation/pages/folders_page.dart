@@ -17,6 +17,7 @@ import 'package:remote_claude/core/widgets/app_screen.dart';
 import 'package:remote_claude/core/widgets/help_button.dart';
 import 'package:remote_claude/core/widgets/loaded_view.dart';
 import 'package:remote_claude/core/widgets/section_heading.dart';
+import 'package:remote_claude/core/widgets/side_menu.dart';
 import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/device/device.dart';
@@ -36,28 +37,38 @@ class FoldersPage extends StatelessWidget {
 
     return AppScreen(
       title: l10n.foldersTitle,
-      actions: <Widget>[
-        HelpButton(tooltip: l10n.foldersHelpOpen, body: l10n.foldersHelpBody(agentNameIn(context))),
-        // The rules screen, one tap from where sessions start — as the list of roots had it.
-        IconButton(
-          tooltip: l10n.rulesOpen,
-          icon: const Icon(Icons.rule),
-          onPressed: () => unawaited(context.push(rulesRoute)),
-        ),
-        IconButton(
-          tooltip: l10n.connectionTitle,
-          icon: const Icon(Icons.dns_outlined),
-          onPressed: () => unawaited(context.push(connectionRoute)),
-        ),
-        // "Logs and diagnostics" (plan 18, D-08): the health of the installation, with the logs
-        // beside it; the diagnostics of this phone are reached from its "This phone".
-        IconButton(
-          tooltip: l10n.diagnosticsNavLabel,
-          icon: const DiagnosticsEntryIcon(),
-          onPressed: () => unawaited(context.push(healthRoute)),
-        ),
-        const _SignOut(),
-      ],
+      // Out of the bar, into the menu (plan 30): five icons left the title no room on a phone.
+      drawer: SideMenu(
+        children: <Widget>[
+          SideMenuItem(
+            icon: const Icon(Icons.help_outline),
+            label: l10n.foldersHelpOpen,
+            onTap: () =>
+                unawaited(showHelpSheet(context, l10n.foldersHelpBody(agentNameIn(context)))),
+          ),
+          // The rules screen, one tap from where sessions start — as the list of roots had it.
+          SideMenuItem(
+            icon: const Icon(Icons.rule),
+            label: l10n.rulesOpen,
+            onTap: () => unawaited(context.push(rulesRoute)),
+          ),
+          SideMenuItem(
+            icon: const Icon(Icons.dns_outlined),
+            label: l10n.connectionTitle,
+            onTap: () => unawaited(context.push(connectionRoute)),
+          ),
+          // "Logs and diagnostics" (plan 18, D-08): the health of the installation, with the logs
+          // beside it; the diagnostics of this phone are reached from its "This phone".
+          SideMenuItem(
+            icon: const DiagnosticsEntryIcon(),
+            label: l10n.diagnosticsNavLabel,
+            onTap: () => unawaited(context.push(healthRoute)),
+          ),
+          const Divider(),
+          const _SignOut(),
+        ],
+      ),
+      drawerButton: const DiagnosticsMenuButton(),
       body: const _Folders(),
     );
   }
@@ -68,10 +79,10 @@ class _SignOut extends ConsumerWidget {
   const _SignOut();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: AppLocalizations.of(context).commonActionSignOut,
+  Widget build(BuildContext context, WidgetRef ref) => SideMenuItem(
     icon: const Icon(Icons.logout),
-    onPressed: () => unawaited(ref.read(authControllerProvider.notifier).signOut()),
+    label: AppLocalizations.of(context).commonActionSignOut,
+    onTap: () => unawaited(ref.read(authControllerProvider.notifier).signOut()),
   );
 }
 

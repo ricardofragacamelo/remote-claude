@@ -1,8 +1,8 @@
-/// The menu of the session — the `⋯` of the bar (plan 10, B-16): what is done to the whole session,
-/// and seldom. End it — asked first (09 · D-10) —, undo what it wrote, copy
-/// its id, the conversations of its folder — which left the bar for the files' panel (plan 25,
-/// D-02) —; and what is the screen's: the permission rules and the help. In the draft, there is no
-/// session yet, and only the screen's two are there (S-51).
+/// The actions of the session — the `⋯` of the bar until plan 30 put them in the side menu (D-02):
+/// what is done to the whole session, and seldom. End it — asked first (09 · D-10) —, undo what it
+/// wrote, copy its id, the conversations of its folder; and what is the screen's: the permission
+/// rules and the help. In the draft, there is no session yet, and only the screen's two are there
+/// (S-51).
 library;
 
 import 'dart:async';
@@ -16,7 +16,7 @@ import 'package:remote_claude/core/widgets/agent_names.dart';
 import 'package:remote_claude/core/widgets/confirm_dialog.dart';
 import 'package:remote_claude/core/logging/logger_provider.dart';
 import 'package:remote_claude/core/navigation/routes.dart';
-import 'package:remote_claude/core/widgets/message_strip.dart';
+import 'package:remote_claude/core/widgets/side_menu.dart';
 import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/features/session/presentation/providers/live_session_controller.dart';
 import 'package:remote_claude/features/session/presentation/widgets/rewind_sheet.dart';
@@ -74,29 +74,8 @@ Future<void> copyConversationId(BuildContext context, ConversationKey conversati
   }
 }
 
-/// The `⋯` of the bar. [sessionId] is `null` in the draft.
-class SessionMenuButton extends StatelessWidget {
-  const SessionMenuButton({super.key, this.sessionId, this.folder});
-
-  final String? sessionId;
-
-  /// The folder the session runs in — `null` until it is known, and the history waits for it.
-  final String? folder;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    icon: const Icon(Icons.more_vert),
-    tooltip: AppLocalizations.of(context).sessionMenuOpen,
-    onPressed: () => unawaited(
-      showSheet(
-        context,
-        (BuildContext sheet) => SessionMenu(sessionId: sessionId, folder: folder, screen: context),
-      ),
-    ),
-  );
-}
-
-/// The items of the menu, in a sheet.
+/// The items of the session's side menu (plan 30): under the sessions of its folder, in the menu of
+/// the session screen; alone, in the draft's.
 class SessionMenu extends StatelessWidget {
   const SessionMenu({required this.screen, super.key, this.sessionId, this.folder});
 
@@ -106,7 +85,7 @@ class SessionMenu extends StatelessWidget {
   /// The folder of the session — `null` while it is not known.
   final String? folder;
 
-  /// The screen the menu opened over — where what an item opens goes, once the sheet is gone.
+  /// The screen the menu opened over — where what an item opens goes, once the menu is gone.
   final BuildContext screen;
 
   @override
@@ -114,55 +93,42 @@ class SessionMenu extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String? session = sessionId;
 
-    /// Closes the menu, then does [then] on the screen.
-    VoidCallback after(void Function() then) => () {
-      Navigator.of(context).pop();
-      then();
-    };
-
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (session != null) ...<Widget>[
-            _EndItem(
-              sessionId: session,
-              onEnd: after(() => unawaited(confirmEnd(screen, session))),
-            ),
-            ListTile(
-              leading: const Icon(Icons.history_toggle_off),
-              title: Text(l10n.sessionMenuUndo),
-              onTap: after(() => unawaited(showRewindSheet(screen, session))),
-            ),
-            _CopyIdItem(
-              sessionId: session,
-              onCopy: (ConversationKey? conversation) => after(
-                () => unawaited(
-                  conversation == null
-                      ? copySessionId(screen, session)
-                      : copyConversationId(screen, conversation),
-                ),
-              )(),
-            ),
-            _HistoryItem(
-              folder: folder,
-              onOpen: (String at) => after(() => unawaited(screen.push(historyRouteFor(at))))(),
-            ),
-            const Divider(),
-          ],
-          ListTile(
-            leading: const Icon(Icons.rule),
-            title: Text(l10n.sessionMenuRules),
-            // Pushed, not gone to: "back" from the rules lands on this conversation, as it was.
-            onTap: after(() => unawaited(screen.push(rulesRoute))),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (session != null) ...<Widget>[
+          _EndItem(sessionId: session, onEnd: () => unawaited(confirmEnd(screen, session))),
+          SideMenuItem(
+            icon: const Icon(Icons.history_toggle_off),
+            label: l10n.sessionMenuUndo,
+            onTap: () => unawaited(showRewindSheet(screen, session)),
           ),
-          ListTile(
-            leading: const Icon(Icons.help_outline),
-            title: Text(l10n.sessionMenuHelp),
-            onTap: after(() => unawaited(showSessionHelp(screen))),
+          _CopyIdItem(
+            sessionId: session,
+            onCopy: (ConversationKey? conversation) => unawaited(
+              conversation == null
+                  ? copySessionId(screen, session)
+                  : copyConversationId(screen, conversation),
+            ),
           ),
+          _HistoryItem(
+            folder: folder,
+            onOpen: (String at) => unawaited(screen.push(historyRouteFor(at))),
+          ),
+          const Divider(),
         ],
-      ),
+        SideMenuItem(
+          icon: const Icon(Icons.rule),
+          label: l10n.sessionMenuRules,
+          // Pushed, not gone to: "back" from the rules lands on this conversation, as it was.
+          onTap: () => unawaited(screen.push(rulesRoute)),
+        ),
+        SideMenuItem(
+          icon: const Icon(Icons.help_outline),
+          label: l10n.sessionMenuHelp,
+          onTap: () => unawaited(showSessionHelp(screen)),
+        ),
+      ],
     );
   }
 }
@@ -184,15 +150,13 @@ class _CopyIdItem extends ConsumerWidget {
       ).select((LiveSession live) => live.conversation.facts.conversation),
     );
 
-    return ListTile(
-      leading: const Icon(Icons.copy),
-      title: Text(
-        conversation == null
-            ? l10n.sessionMenuCopyId
-            : l10n.sessionMenuCopyConversationId(
-                AgentNamesScope.of(context).nameOf(conversation.engine),
-              ),
-      ),
+    return SideMenuItem(
+      icon: const Icon(Icons.copy),
+      label: conversation == null
+          ? l10n.sessionMenuCopyId
+          : l10n.sessionMenuCopyConversationId(
+              AgentNamesScope.of(context).nameOf(conversation.engine),
+            ),
       onTap: () => onCopy(conversation),
     );
   }
@@ -217,14 +181,12 @@ class _EndItem extends ConsumerWidget {
           ).select((LiveSession live) => live.conversation.status),
         ) ==
         SessionStatus.closed;
-    final Color danger = Theme.of(context).colorScheme.error;
-
-    return ListTile(
-      enabled: !ended,
-      leading: Icon(Icons.power_settings_new, color: ended ? null : danger),
-      title: Text(l10n.sessionMenuEnd, style: ended ? null : TextStyle(color: danger)),
-      subtitle: ended ? Text(l10n.sessionMenuEndEnded) : null,
-      onTap: onEnd,
+    return SideMenuItem(
+      icon: const Icon(Icons.power_settings_new),
+      label: l10n.sessionMenuEnd,
+      subtitle: ended ? l10n.sessionMenuEndEnded : null,
+      danger: true,
+      onTap: ended ? null : onEnd,
     );
   }
 }
@@ -302,11 +264,10 @@ class _HistoryItem extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String? at = folder;
 
-    return ListTile(
-      leading: const Icon(Icons.history),
-      title: Text(l10n.sessionHistoryOpen),
-      subtitle: at == null ? Text(l10n.sessionHistoryUnknown) : null,
-      enabled: at != null,
+    return SideMenuItem(
+      icon: const Icon(Icons.history),
+      label: l10n.sessionHistoryOpen,
+      subtitle: at == null ? l10n.sessionHistoryUnknown : null,
       onTap: at == null ? null : () => onOpen(at),
     );
   }

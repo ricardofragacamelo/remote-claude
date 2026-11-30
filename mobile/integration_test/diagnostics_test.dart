@@ -29,6 +29,7 @@ import 'package:remote_claude/features/diagnostics/presentation/widgets/log_row_
 
 import 'support/diagnostics_door.dart';
 import 'support/e2e_environment.dart';
+import 'support/side_menu_robot.dart';
 import 'support/signed_in_app.dart';
 
 void main() {
@@ -40,7 +41,7 @@ void main() {
 
   /// The health, by the entry of the folders home.
   Future<void> openHealth(WidgetTester tester, SignedInApp app) async {
-    await tester.tap(find.byTooltip(app.l10n.diagnosticsNavLabel));
+    await fromTheSideMenu(tester, app.l10n, app.l10n.diagnosticsNavLabel);
     await pumpUntil(
       tester,
       () => find.text(app.l10n.diagnosticsHealthPurpose).evaluate().isNotEmpty,
