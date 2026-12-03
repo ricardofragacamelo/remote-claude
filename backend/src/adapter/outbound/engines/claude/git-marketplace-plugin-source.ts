@@ -265,7 +265,15 @@ export class GitMarketplacePluginSource implements MarketplacePluginSource {
 
   async swap(stagedAt: string, destination: string): Promise<void> {
     const backup = `${destination}.outgoing-${path.basename(stagedAt)}`;
-    await fs.rename(destination, backup);
+
+    try {
+      await fs.rename(destination, backup);
+    } catch (error) {
+      // The installed folder could not be set aside — another swap of the same plugin moved it
+      // first (S-38). Nothing changed here, and what was staged goes, so nothing is left beside it.
+      await this.remove(stagedAt);
+      throw error;
+    }
 
     try {
       await fs.rename(stagedAt, destination);
