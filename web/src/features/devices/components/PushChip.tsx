@@ -17,11 +17,11 @@ export function PushChip({ diagnosis }: { readonly diagnosis: PushDiagnosis }): 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ui-xs',
+        'inline-flex items-start gap-1 rounded-lg px-2 py-0.5 text-ui-xs',
         ready ? 'bg-success/15 text-success' : 'bg-warning/15',
       )}
     >
-      <Icon className="size-3 shrink-0" aria-hidden />
+      <Icon className="mt-0.5 size-3 shrink-0" aria-hidden />
       {t(PUSH_KEYS[diagnosis])}
     </span>
   );

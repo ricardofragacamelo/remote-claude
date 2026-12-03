@@ -9,6 +9,7 @@ import type { HelpExtra, ScreenShortcut } from '@/shared/components/HelpPanel';
 import { IconButton } from '@/shared/components/IconButton';
 import { useHelpPanel } from '@/shared/hooks/useHelpPanel';
 import { useIsDesktop } from '@/shared/hooks/useMediaQuery';
+import { cn } from '@/shared/lib/utils';
 
 export interface ScreenFrameProps {
   /** Already translated. */
@@ -33,6 +34,12 @@ export interface ScreenFrameProps {
   /** Parts of the help of its own, after the three written ones — what a "learn more" opens. */
   readonly extra?: readonly HelpExtra[];
 
+  /**
+   * A screen of a dense table with its detail beside it — the devices: the content may grow to
+   * `max-w-7xl` instead of `max-w-4xl`, so the list and its panel share a width that holds both.
+   */
+  readonly wide?: boolean;
+
   readonly children: ReactNode;
 }
 
@@ -52,6 +59,7 @@ export function ScreenFrame({
   shortcuts = [],
   actions,
   extra,
+  wide = false,
   children,
 }: ScreenFrameProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -95,7 +103,11 @@ export function ScreenFrame({
             />
           </div>
         </header>
-        <div className="flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">{children}</div>
+        <div
+          className={cn('flex w-full flex-col gap-6 p-4 md:p-6', wide ? 'max-w-7xl' : 'max-w-4xl')}
+        >
+          {children}
+        </div>
       </div>
 
       {desktop ? (

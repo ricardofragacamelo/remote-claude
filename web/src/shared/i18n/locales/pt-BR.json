@@ -941,7 +941,8 @@
       "hardware": "{{model}} · {{os}}",
       "connected": "Conectado agora",
       "none": "—",
-      "menu": "Ações de {{name}}"
+      "menu": "Ações de {{name}}",
+      "approve": "Aprovar"
     },
     "action": {
       "approve": "Aprovar este aparelho",

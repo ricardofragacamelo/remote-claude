@@ -75,6 +75,26 @@ describe('the frame of a screen — plan 06, S-93', () => {
     expect(helpButton()).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('keeps its content to max-w-4xl, and to max-w-7xl when the screen is wide', () => {
+    const narrow = render(aScreen());
+    expect(screen.getByText(t('audit.list.emptyTitle')).parentElement).toHaveClass('max-w-4xl');
+    narrow.unmount();
+
+    render(
+      <ScreenFrame
+        title={t('audit.screen.title')}
+        purpose={t('audit.screen.purpose')}
+        help="audit.help"
+        wide
+      >
+        <p>{t('audit.list.emptyTitle')}</p>
+      </ScreenFrame>,
+    );
+    const content = screen.getByText(t('audit.list.emptyTitle')).parentElement;
+    expect(content).toHaveClass('max-w-7xl');
+    expect(content).not.toHaveClass('max-w-4xl');
+  });
+
   it('lists the shortcuts of the screen it is given', async () => {
     const user = userEvent.setup();
     render(aScreen([{ keys: 'Ctrl+O', description: t('workspace.welcome.openFolder') }]));

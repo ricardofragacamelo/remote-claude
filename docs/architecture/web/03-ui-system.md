@@ -349,7 +349,12 @@ propósito numa linha, gaveta de ajuda —, e a palette e o badge de pendente le
 de exibição (o rótulo do dono, senão o nome que o app informou) com modelo e SO embaixo; estado em chip
 (aguardando com a contagem regressiva, aprovado, revogado, inativo há N dias); último acesso relativo,
 absoluto no tooltip, e o ponto de "conectado agora"; o diagnóstico da notificação; versão do app,
-idioma e aprovado em. Filtros em chips — **Ativos** (padrão: pendentes e aprovados), Aguardando,
+idioma e aprovado em. A tela usa a moldura larga (`ScreenFrame wide`, até `max-w-7xl`), porque a lista e o painel
+do detalhe dividem a largura. A tabela se ajusta à largura **dela** (container query), não à da
+janela: quando o painel ou a ajuda a estreitam, saem primeiro as colunas que o painel repete — app,
+idioma e aprovado em; depois o último acesso; depois a notificação — e o "Aprovar" da linha (que
+continua no `⋯` e no painel). Nome e estado nunca saem, e nenhuma coluna fica mais estreita que o
+próprio texto. Filtros em chips — **Ativos** (padrão: pendentes e aprovados), Aguardando,
 Aprovados, Inativos, Revogados, Todos —, busca e ordenação; pendentes fixos no topo da ordenação
 padrão. Filtro sem resultado diz "nenhum aparelho com esses filtros" e oferece limpar, nunca o vazio
 genérico. Os quatro estados de tela, como sempre.

@@ -71,6 +71,17 @@ describe('approving a device, in two steps — plan 17, B-19', () => {
     expect(mounted.search()['device']).toBe('dev_1');
   });
 
+  it("the row's button says the short word and is named in full; the table hides it where the list is narrow", async () => {
+    devicesBackend({ devices: [pixel] });
+    mountApp('/devices');
+
+    const button = await screen.findByRole('button', { name: t('devices.action.approve') });
+
+    expect(button).toHaveTextContent(t('devices.row.approve'));
+    // The container query that drops it while the panel or the help narrows the list (S-115).
+    expect(button).toHaveClass('hidden', '@xl:inline-flex');
+  });
+
   it('closes on Escape, approving nothing, and never on a click outside it', async () => {
     devicesBackend({ devices: [pixel] });
     const post = vi.spyOn(api, 'post');

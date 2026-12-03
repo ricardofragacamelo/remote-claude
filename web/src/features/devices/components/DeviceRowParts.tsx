@@ -52,23 +52,30 @@ export function DeviceIdentityCell({
 
 /**
  * The actions of a row: "Approve" on a pending one — it opens the second step, never approves by
- * itself (B-19) — and the `⋯` with everything else the row can do (B-20, B-21).
+ * itself (B-19) — and the `⋯` with everything else the row can do (B-20, B-21). The button says
+ * the short word and is named in full; the table hides it where the list is too narrow for it —
+ * `approveClassName` —, and the `⋯` and the panel still offer it.
  */
 export function DeviceRowActions({
   device,
   handlers,
-}: Pick<DeviceRowProps, 'device' | 'handlers'>): React.JSX.Element {
+  approveClassName,
+}: Pick<DeviceRowProps, 'device' | 'handlers'> & {
+  readonly approveClassName?: string;
+}): React.JSX.Element {
   const { t } = useTranslation();
 
   return (
     <div className="flex items-center justify-end gap-1">
       {device.status === 'pending' && (
         <Button
+          aria-label={t('devices.action.approve')}
+          className={approveClassName}
           onClick={() => {
             handlers.onApprove(device.id);
           }}
         >
-          {t('devices.action.approve')}
+          {t('devices.row.approve')}
         </Button>
       )}
       <DeviceRowMenu name={device.displayName} actions={deviceRowActions(device, handlers)} />

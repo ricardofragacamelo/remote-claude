@@ -77,6 +77,31 @@ async function refusedAtTheHandshake(phone: Phone): Promise<{ code: number; reas
   return again.waitForClose();
 }
 
+/**
+ * The cells of the devices table whose content is wider than the cell — a header word running into
+ * the next column, a chip sticking out of its own: what a squeezed `table-fixed` looks like. A
+ * truncated name does not count: it is clipped, with its ellipsis, on purpose.
+ */
+function squeezedCells(page: Page): Promise<string[]> {
+  return page.locator('table[data-device-list]').evaluate((table) =>
+    [...table.querySelectorAll('th, td')]
+      .filter((cell) => cell.getClientRects().length > 0)
+      .flatMap((cell) => {
+        const edge = cell.getBoundingClientRect().right + 1;
+        const over = [...cell.querySelectorAll('*')].some(
+          (inner) =>
+            inner.getClientRects().length > 0 &&
+            !inner.classList.contains('truncate') &&
+            inner.closest('.truncate') === null &&
+            inner.getBoundingClientRect().right > edge,
+        );
+        return cell.scrollWidth > cell.clientWidth + 1 || over
+          ? [(cell.textContent ?? '').trim().slice(0, 40)]
+          : [];
+      }),
+  );
+}
+
 /** The `code` of an error envelope. */
 async function errorCodeOf(response: Response): Promise<string | undefined> {
   return ((await response.json()) as { error?: { code?: string } }).error?.code;
@@ -305,6 +330,50 @@ test.describe('the phone, the keyboard, axe and the pending one that expired —
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole('heading', { name })).toBeVisible();
     expect(await scrollsSideways(page)).toBe(false);
+  });
+
+  test('17·S-115 — on a desktop with the panel and the help open: the table drops columns, never squeezes them', async ({
+    page,
+  }) => {
+    const tag = uniqueName('narrow');
+    await approvedNamed(`${tag} approved`);
+    await registerPhone(context().user, { name: `${tag} pending` });
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await openDevices(page, { q: tag });
+    const table = page.locator('table[data-device-list]');
+    const header = (name: string) => table.getByRole('columnheader', { name, exact: true });
+    const approveInRow = rowOf(page, `${tag} pending`).getByRole('button', {
+      name: 'Approve this device',
+    });
+
+    // The list alone: every column, and the row's own "Approve" — the short word, named in full.
+    await expect(header('App')).toBeVisible();
+    await expect(header('Language')).toBeVisible();
+    await expect(approveInRow).toHaveText('Approve');
+    expect(await squeezedCells(page)).toEqual([]);
+
+    // The panel and the help beside it: what the panel repeats leaves the table, nothing overlaps.
+    await rowOf(page, `${tag} pending`)
+      .getByRole('button', { name: `${tag} pending`, exact: true })
+      .click();
+    await expect(page.getByRole('complementary', { name: 'Device details' })).toBeVisible();
+    await page.getByRole('button', { name: 'Help for this screen' }).click();
+    await expect(header('App')).toBeHidden();
+    await expect(header('Language')).toBeHidden();
+    await expect(header('Approved')).toBeHidden();
+    await expect(header('Device')).toBeVisible();
+    await expect(header('State')).toBeVisible();
+    await expect(approveInRow).toBeHidden();
+    expect(await squeezedCells(page)).toEqual([]);
+    expect(await scrollsSideways(page)).toBe(false);
+
+    // Approving still has its door: the panel's own button.
+    await expect(
+      page
+        .getByRole('complementary', { name: 'Device details' })
+        .getByRole('button', { name: 'Approve this device' }),
+    ).toBeVisible();
   });
 
   test('17·S-115 — revoking with the keyboard alone', async ({ page }) => {

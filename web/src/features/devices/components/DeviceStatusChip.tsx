@@ -70,12 +70,9 @@ export function DeviceStatusChip({ device, now }: DeviceStatusChipProps): React.
 
   return (
     <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ui-xs',
-        look.tone,
-      )}
+      className={cn('inline-flex items-start gap-1 rounded-lg px-2 py-0.5 text-ui-xs', look.tone)}
     >
-      <Icon className="size-3 shrink-0" aria-hidden />
+      <Icon className="mt-0.5 size-3 shrink-0" aria-hidden />
       {look.text}
     </span>
   );

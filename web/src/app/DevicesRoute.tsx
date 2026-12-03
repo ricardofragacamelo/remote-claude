@@ -40,6 +40,7 @@ export function DevicesRoute(): React.JSX.Element {
       help="devices.help"
       shortcuts={shortcuts}
       extra={extra}
+      wide
     >
       <DevicesScreen search={search} onSearch={onSearch} returnTo={href} />
     </ScreenFrame>
