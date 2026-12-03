@@ -488,6 +488,18 @@ describe('GitMarketplacePluginSource — plan 13, B-47', () => {
       expect(await fs.readdir(path.dirname(destination))).toEqual(['one']);
     });
 
+    it('a swap whose destination another swap already moved leaves no staging behind — S-38', async () => {
+      const source = sourceOf(fakeGit({ commit: COMMIT_A }));
+      const destination = path.join(baseDir, 'user1', 'acme', 'one');
+      const staged = await source.prepare(SOURCE, 'one');
+      if ('kind' in staged) throw new Error('expected success');
+
+      await expect(source.swap(staged.stagedAt, destination)).rejects.toThrow('ENOENT');
+
+      await expect(fs.stat(staged.stagedAt)).rejects.toThrow();
+      expect((await fs.readdir(baseDir)).filter((entry) => entry.startsWith('.'))).toEqual([]);
+    });
+
     it('discard never throws for a directory that does not exist', async () => {
       const source = sourceOf(fakeGit({ commit: COMMIT_A }));
       await expect(source.discard(path.join(baseDir, 'nowhere'))).resolves.toBeUndefined();
