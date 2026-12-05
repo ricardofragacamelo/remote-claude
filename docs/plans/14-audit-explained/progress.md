@@ -10,12 +10,12 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
+**Fase corrente:** F1 — Backend da trilha (F0 concluída em 2026-12-05)
 **Última atualização:** 2026-12-05
-**Bloqueios:** nenhum para planejar. Para **começar**: o [plano 28](../28-agent-neutral-core/README.md) concluído (pela ordem de 2026-10-10, o 14 vem depois do 28, do 26 F2…F7, do 13 e do 27 — [D-15](decisions.md#d-15--o-núcleo-neutro-do-plano-28)); a F0 espera o plano 03 concluído (as decisões D-01…D-14 foram respondidas em 2026-12-05; da D-01, o `refused` e a origem do código de saída seguem o que o spike da B-01 medir); a F2 espera a moldura de tela e a navegação global do [plano 06](../06-workbench/README.md)
+**Bloqueios:** nenhum. As dependências (planos 03, 06 e 28) estão concluídas, e as decisões D-01…D-14 foram respondidas em 2026-12-05.
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
 F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -30,12 +30,12 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-contract.md) | B-01…B-06 | 0/6 | 🔲 |
+| [F0](F0-contract.md) | B-01…B-06 | 6/6 | ✅ |
 | [F1](F1-trail-backend.md) | B-07…B-15 | 0/9 | 🔲 |
 | [F2](F2-trail-screen.md) | B-16…B-25 | 0/10 | 🔲 |
 | [F3](F3-events-and-export.md) | B-26…B-34 | 0/9 | 🔲 |
 | [F4](F4-e2e.md) | B-35…B-38 | 0/4 | 🔲 |
-| **Total** | **B-01…B-38** | **0/38** | 🔲 |
+| **Total** | **B-01…B-38** | **6/38** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 162 | 162 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 162 | 158 | 0 | 4 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 15 | 0 | 0 | 15 | 0 |
+| [Decisões](decisions.md) | 19 | 0 | 0 | 19 | 0 |
 
 ---
 
@@ -65,7 +65,7 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-12-05 | F0 | 7 — cobertura | `node-pty.adapter.spec.ts` ("resizes the pty… `stty size`") esgotou o prazo de 3 s do próprio `waitFor`, com a máquina cheia do resto da cobertura — passa 3/3 sozinho; nada da F0 | o prazo padrão do `waitFor` daquele spec foi a 10 s: é um poll, e o prazo só pesa quando algo está errado | reinício do portão 1 — verde nos 7 portões (cobertura em 1292 s) |
 
 ---
 

@@ -1,0 +1,1887 @@
+{
+  "$comment": "Recorded by scripts/record-agent-sdk-fixtures.mjs from a real Agent SDK run. Do not edit by hand — re-record instead. See docs/plans/01-live-session/F2-session-runtime.md.",
+  "name": "outcome-turn",
+  "why": "plan 14, B-01 — a Bash that exits 0, one that exits 3 and a Read of a missing file: PostToolUse for the first, PostToolUseFailure for the other two, and where the exit code is",
+  "prompt": "Use the Bash tool three separate times, in the foreground, one command per call, in this order: `true`, then `sh -c \"exit 3\"`. Then use the Read tool on the file missing.txt in the current directory. Do not retry anything that fails. Then reply with exactly: done.",
+  "recordedAt": "2026-12-05",
+  "sdkVersion": "0.3.277",
+  "counts": { "messages": 58, "preToolUse": 3, "canUseTool": 1 },
+  "preToolUse": [
+    { "toolName": "Bash", "toolUseId": "toolu_01GRRNLgAksBiwHGFUu8GAf7", "effort": "high" },
+    { "toolName": "Bash", "toolUseId": "toolu_017WsHWtdWc3Xt2CV54gzysu", "effort": "high" },
+    { "toolName": "Read", "toolUseId": "toolu_019uNhE2GGSvMQn4cx7G2wTK", "effort": "high" }
+  ],
+  "canUseTool": [
+    {
+      "toolName": "Bash",
+      "input": {
+        "command": "sh -c \"exit 3\"",
+        "description": "Run a command that exits with status 3"
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "event": "PostToolUse",
+      "toolName": "Bash",
+      "toolUseId": "toolu_01GRRNLgAksBiwHGFUu8GAf7",
+      "durationMs": 65
+    },
+    {
+      "event": "PostToolUseFailure",
+      "toolName": "Bash",
+      "toolUseId": "toolu_017WsHWtdWc3Xt2CV54gzysu",
+      "durationMs": 12,
+      "isInterrupt": false,
+      "errorHead": "Exit code 3"
+    },
+    {
+      "event": "PostToolUseFailure",
+      "toolName": "Read",
+      "toolUseId": "toolu_019uNhE2GGSvMQn4cx7G2wTK",
+      "durationMs": 7,
+      "isInterrupt": false,
+      "errorHead": "File does not exist. Note: your current working directory is /tmp/rc-fixture-t7J"
+    }
+  ],
+  "stderr": [],
+  "history": [
+    {
+      "type": "user",
+      "uuid": "7ebee0e1-5c10-45e6-9dca-96b8746d975d",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "role": "user",
+        "content": "Use the Bash tool three separate times, in the foreground, one command per call, in this order: `true`, then `sh -c \"exit 3\"`. Then use the Read tool on the file missing.txt in the current directory. Do not retry anything that fails. Then reply with exactly: done."
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:22.153Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "2fcf8c95-d1d9-4fab-b533-d47d40660e17",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKY6quwYapDG2n2r7u9",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "I'll run these in order." }],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15966,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 83,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 15966, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 83,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15966,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15966
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:24.180Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "502f7a7d-044d-4172-a34b-3c85d31cea54",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKY6quwYapDG2n2r7u9",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01GRRNLgAksBiwHGFUu8GAf7",
+            "name": "Bash",
+            "input": { "command": "true", "description": "Run a no-op command" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15966,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 83,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 15966, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 83,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15966,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15966
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:24.251Z"
+    },
+    {
+      "type": "user",
+      "uuid": "f0398e55-1213-4da1-8cfa-f5468a0177e5",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01GRRNLgAksBiwHGFUu8GAf7",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:24.366Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "cff4e559-ab34-453c-9922-cc05f3ee5738",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKYF9EVBZwq25wdXbhD",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_017WsHWtdWc3Xt2CV54gzysu",
+            "name": "Bash",
+            "input": {
+              "command": "sh -c \"exit 3\"",
+              "description": "Run a command that exits with status 3"
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3097,
+          "cache_read_input_tokens": 15966,
+          "output_tokens": 87,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 3097, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 87,
+              "cache_read_input_tokens": 15966,
+              "cache_creation_input_tokens": 3097,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3097
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:25.896Z"
+    },
+    {
+      "type": "user",
+      "uuid": "69b973bd-dc32-405b-be9c-bbae0169109e",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "Exit code 3",
+            "is_error": true,
+            "tool_use_id": "toolu_017WsHWtdWc3Xt2CV54gzysu"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:25.932Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "db7fa9be-0a4a-41ae-a8e0-f20d7c0aea9a",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKYMhd4NexekeGWc8Pg",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_019uNhE2GGSvMQn4cx7G2wTK",
+            "name": "Read",
+            "input": { "file_path": "/workspace/missing.txt" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 128,
+          "cache_read_input_tokens": 19063,
+          "output_tokens": 71,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 128, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 71,
+              "cache_read_input_tokens": 19063,
+              "cache_creation_input_tokens": 128,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 128
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:27.307Z"
+    },
+    {
+      "type": "user",
+      "uuid": "f4657bff-6f72-4565-aa71-78c5da1e28cc",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "File does not exist. Note: your current working directory is /workspace.",
+            "is_error": true,
+            "tool_use_id": "toolu_019uNhE2GGSvMQn4cx7G2wTK"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:27.331Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "94e984fe-a0e7-4e51-9c4f-08bb43586c12",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKYTi2pqsjRZa2KGQZs",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "done." }],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 140,
+          "cache_read_input_tokens": 19191,
+          "output_tokens": 4,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 140, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 4,
+              "cache_read_input_tokens": 19191,
+              "cache_creation_input_tokens": 140,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 140
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:52:28.256Z"
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "/workspace",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "tools": [
+        "Task",
+        "AskUserQuestion",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "Edit",
+        "EnterPlanMode",
+        "EnterWorktree",
+        "ExitPlanMode",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-opus-5[1m]",
+      "permissionMode": "default",
+      "slash_commands": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring",
+        "advisor",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "clear",
+        "color",
+        "compact",
+        "config",
+        "output-style",
+        "context",
+        "effort",
+        "fast",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "plugin-types",
+        "reload-plugins",
+        "reload-skills",
+        "rename",
+        "ultrareview",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "goal",
+        "design-consent",
+        "design-revoke",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": ["doctor", "color", "reload-plugins"],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.277",
+      "output_style": "default",
+      "agents": ["claude", "Explore", "general-purpose", "Plan", "statusline-setup", "web-fetch"],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        { "name": "sec-default", "path": "builtin", "source": "sec-default@builtin" },
+        { "name": "agents-md", "path": "builtin", "source": "agents-md@builtin" },
+        { "name": "plugin-authoring", "path": "builtin", "source": "plugin-authoring@builtin" }
+      ],
+      "capabilities": ["interrupt_receipt_v1", "interrupt_cancel_queued_v1", "msg_lifecycle_v1"],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "uuid": "29ee002b-5d58-48e4-8089-5b94e65b8d93",
+      "memory_paths": { "auto": "/home/user/.claude/projects/-workspace/memory/" },
+      "messaging_socket_path": "/run/user/1000/cc-socks/2078566.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required"
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "39d264e7-24dd-4985-abd6-6111ffd9d37c"
+    },
+    {
+      "type": "system",
+      "subtype": "commands_changed",
+      "commands": [
+        {
+          "name": "deep-research",
+          "description": "Deep research harness — fan-out web searches, fetch sources, adversarially verify claims, synthesize a cited report. (dynamic workflow)",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "design",
+          "description": "Grant or revoke Claude agent access to your Design projects",
+          "argumentHint": "consent | revoke",
+          "builtin": true
+        },
+        {
+          "name": "design-sync",
+          "description": "Push a React design system to claude.ai/design. This runs a converter that bundles the real component code (from Storybook or a bare package) and uploads it. Use when the user runs /design-sync or says \"sync my design system to Claude Design\".",
+          "argumentHint": "[<project hint, e.g. \"Acme DS\">]",
+          "builtin": true
+        },
+        {
+          "name": "dataviz",
+          "description": "Use this skill whenever you are about to create ANY chart, graph, plot, dashboard, or data visualization, in ANY output medium — an HTML or React artifact, inline SVG, plotting code in any library (matplotlib, plotly, d3, Recharts, …), an image/PNG you will render and upload, or a chart shared into Slack. Read it BEFORE writing the first line of chart code, choosing chart colors, building a stat tile / meter / KPI row, or laying out a dashboard. When the destination is a first-party document connector (host-designated, never self-described) that renders live charts, hand it the rows (inline, or as an uploaded data file the chart cites) rather than a rendered PNG/SVG — a picture of a chart loses hover, data inspection and per-value comments. Produces visualizations that read as one system — elegant, accessible, consistent in light and dark — using a brand-neutral placeholder palette you swap for your own. Teaches a design-system-agnostic method: a form heuristic, a color formula with a runnable validator, mark specs, and interaction rules. A validated default palette is documented in `references/palette.md` — swap that file's values for your brand's. Triggers on: \"chart\", \"graph\", \"plot\", \"data viz\", \"visualization\", \"dashboard\", \"analytics\", \"visualize data\", \"categorical colors\", \"sequential / diverging palette\", \"stat tile\", \"sparkline\", \"heatmap\", \"legend\", \"axis\", \"tooltip\", \"chart colors\", \"color by series\".",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "update-config",
+          "description": "Use this skill to configure the Claude Code harness via settings.json. Automated behaviors (\"from now on when X\", \"each time X\", \"whenever X\", \"before/after X\") require hooks configured in settings.json - the harness executes these, not Claude, so memory/preferences cannot fulfill them. Also use for: permissions (\"allow X\", \"add permission\", \"move permission to\"), env vars (\"set X=Y\"), hook troubleshooting, or any changes to settings.json/settings.local.json files. Examples: \"allow npm commands\", \"add bq permission to global settings\", \"move permission to user settings\", \"set DEBUG=true\", \"when claude stops show X\". For simple settings like theme/model, suggest the /config command.",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "verify",
+          "description": "Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior — drive the affected flow, not just tests or typecheck. Run before committing nontrivial changes; bootstraps this repo's project verify skill if none exists yet. Don't invoke it on a diff that only touches tests, docs, or other code with no runtime surface to drive (a change to product source always has one) — there's nothing to observe.",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "debug",
+          "description": "Enable debug logging for this session and help diagnose issues",
+          "argumentHint": "[issue description]",
+          "builtin": true
+        },
+        {
+          "name": "code-review",
+          "description": "Review the current diff, or a PR number/branch/path target, for correctness bugs (plus reuse/simplification/efficiency cleanups where the model's review recipe covers them) at the given effort level (low/medium: fewer, high-confidence findings; high→max: broader coverage, may include uncertain findings); with no level given, it reuses the level you typed last. Pass --comment to post findings as inline PR comments, or --fix to apply the findings to the working tree after the review.",
+          "argumentHint": "[low|medium|high|xhigh|max] [--fix] [--comment] [<pr#>|<branch>|<path>]",
+          "aliases": ["review"],
+          "builtin": true
+        },
+        {
+          "name": "simplify",
+          "description": "Review the changed code for reuse, simplification, efficiency, and altitude cleanups, then apply the fixes. Quality only — it does not hunt for bugs; use /code-review for that.",
+          "argumentHint": "[<target>]",
+          "builtin": true
+        },
+        {
+          "name": "batch",
+          "description": "Research and plan a large-scale change, then execute it in parallel across 5–30 isolated worktree agents that each open a PR.",
+          "argumentHint": "<instruction>",
+          "builtin": true
+        },
+        {
+          "name": "fewer-permission-prompts",
+          "description": "Scan your transcripts for common read-only Bash and MCP tool calls, then add a prioritized allowlist to project .claude/settings.json to reduce permission prompts.",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "doctor",
+          "description": "Health-check the user's Claude Code setup and fix issues: diagnose installation health — what the `claude doctor` terminal diagnostics cover — from local data (duplicate or leftover installs, PATH, unparseable settings files, broken or colliding agent definitions, skills whose frontmatter fails to parse); find unused skills, MCP servers, and plugins versus their context cost and disable dead weight; deduplicate local CLAUDE.md files against checked-in ones; trim checked-in CLAUDE.md files by cutting content a session could derive from the codebase (directory layouts, tech-stack lists, architecture overviews) while keeping gotchas, rationale, and non-standard conventions; migrate always-loaded CLAUDE.md guidance into lazy skills and nested CLAUDE.md files; flag slow hooks and context-heavy extensions; check the installed version is current; make auto mode the default permission mode; and pre-approve frequently denied read-only commands. Use when the user asks for a doctor run, checkup, audit, tune-up, or cleanup of their Claude Code setup or configuration.",
+          "argumentHint": "",
+          "aliases": ["checkup"],
+          "builtin": true
+        },
+        {
+          "name": "loop",
+          "description": "Run a prompt or slash command on a recurring interval (e.g. /loop 5m /foo). Omit the interval to let the model self-pace.",
+          "argumentHint": "[interval] [prompt]",
+          "aliases": ["proactive"],
+          "builtin": true
+        },
+        {
+          "name": "schedule",
+          "description": "Create, update, list, or run scheduled cloud agents (routines) that execute on a cron schedule.",
+          "argumentHint": "",
+          "aliases": ["routines"],
+          "builtin": true
+        },
+        {
+          "name": "claude-api",
+          "description": "Reference for the Claude API / Anthropic SDK — model ids, pricing, params, streaming, tool use, MCP, agents, caching, token counting, model migration.\nTRIGGER — read BEFORE opening the target file; don't skip because it \"looks like a one-liner\" — whenever: the prompt names Claude/Anthropic in any form (Claude, Anthropic, Fable, Opus, Sonnet, Haiku, `anthropic`, `@anthropic-ai`, `claude-*`, `us.anthropic.*`, `[1m]`); the user asks about an LLM (pricing/model choice/limits/caching) — never answer from memory; OR the task is LLM-shaped with provider unstated (agent/MCP/tool-definition/multi-agent/RAG/LLM-judge/computer-use; generate/summarize/extract/classify/rewrite/converse over NL; debugging refusals/cutoffs/streaming/tool-calls/tokens).\nSKIP only when another provider is being worked on (overrides all triggers): OpenAI/GPT/Gemini/Llama/Mistral/Cohere/Ollama named in the query; OR `grep -rE 'openai|langchain_openai|google.generativeai|genai|mistralai|cohere|ollama'` over the project hits (run this grep FIRST if no provider named — don't Read the file).",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "workflow-authoring",
+          "description": "Reference for writing a Workflow tool script (script API and gotchas, resume, quality patterns, worked examples). Load before authoring a script for a workflow the user already opted into; it does not itself authorize running one.",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "run",
+          "description": "Launch and drive this project's app to see a change working. Use when asked to run, start, or screenshot the app, or to confirm a change works in the real app (not just tests). First looks for a project skill that already covers launching the app; otherwise falls back to built-in patterns per project type (CLI, server, TUI, Electron, browser-driven, library).",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "run-skill-generator",
+          "description": "Author or improve the run-<unit> skill - a per-project skill that tells agents how to build, launch, and drive this project's app. Use when the user asks to set up the project, get it running, write run instructions, or verify build/run steps work from a clean environment.",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "advisor",
+          "description": "Let Claude consult a stronger model at key moments",
+          "argumentHint": "[fable|opus|sonnet|off]",
+          "builtin": true
+        },
+        {
+          "name": "agents",
+          "description": "(removed) Ask Claude to create/manage subagents, or edit .claude/agents/",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "auto-mode-setup",
+          "description": "Teach auto mode about your environment, plus optional rule tweaks",
+          "argumentHint": "[--request-id <uuid>] (--wizard posture=… scope=… depth=… --propose | --expect-sha256 <64-hex> --apply-file <path>)",
+          "builtin": true
+        },
+        {
+          "name": "autocompact",
+          "description": "Configure the auto-compact window size",
+          "argumentHint": "[auto|<tokens>]",
+          "builtin": true
+        },
+        {
+          "name": "clear",
+          "description": "Start a new session with empty context; previous session stays on disk (resumable with /resume)",
+          "argumentHint": "[name]",
+          "aliases": ["reset", "new"],
+          "builtin": true
+        },
+        {
+          "name": "color",
+          "description": "Set the prompt bar color for this session",
+          "argumentHint": "[red|blue|green|yellow|purple|orange|pink|cyan|default]",
+          "builtin": true
+        },
+        {
+          "name": "compact",
+          "description": "Free up context by summarizing the conversation so far",
+          "argumentHint": "<optional custom summarization instructions>",
+          "builtin": true
+        },
+        {
+          "name": "config",
+          "description": "Set a setting by key",
+          "argumentHint": "key=value",
+          "aliases": ["settings"],
+          "builtin": true
+        },
+        {
+          "name": "output-style",
+          "description": "List output styles or switch to one",
+          "argumentHint": "[style]",
+          "builtin": true
+        },
+        {
+          "name": "context",
+          "description": "Show current context usage",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "effort",
+          "description": "Set effort level for model usage",
+          "argumentHint": "<low|medium|high|xhigh|max|ultracode|auto>",
+          "builtin": true
+        },
+        {
+          "name": "fast",
+          "description": "Toggle fast mode (Opus 5)",
+          "argumentHint": "[on|off]",
+          "builtin": true
+        },
+        {
+          "name": "heapdump",
+          "description": "Dump the JS heap to the Desktop; on Linux with no Desktop folder, the home directory",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "init",
+          "description": "Initialize a new CLAUDE.md file with codebase documentation",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "mcp",
+          "description": "Manage MCP servers",
+          "argumentHint": "[reconnect|enable|disable [<server>|all]]",
+          "builtin": true
+        },
+        {
+          "name": "import",
+          "description": "Import config from another AI coding agent",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "model",
+          "description": "Set the AI model for Claude Code",
+          "argumentHint": "<model>",
+          "builtin": true
+        },
+        {
+          "name": "__remote-workflow",
+          "description": "Run the workflow script delivered in this session environment (server-launched sessions only)",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "workflow-launch-exec",
+          "description": "Execute a server-launched workflow handoff (workflow_launch event sessions only)",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "reload-plugins",
+          "description": "Activate pending plugin changes in the current session",
+          "argumentHint": "[--force]",
+          "builtin": true
+        },
+        {
+          "name": "reload-skills",
+          "description": "Pick up skills added or changed on disk during this session",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "rename",
+          "description": "Rename the current conversation",
+          "argumentHint": "[name]",
+          "aliases": ["name"],
+          "builtin": true
+        },
+        {
+          "name": "security-review",
+          "description": "Complete a security review of the pending changes on the current branch",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "usage-credits",
+          "description": "Configure usage credits or request them from your admin when you hit a limit",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "extra-usage",
+          "description": "Renamed to /usage-credits",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "usage",
+          "description": "Show session cost, plan usage, and what's contributing to your limits",
+          "argumentHint": "",
+          "aliases": ["cost", "stats"],
+          "builtin": true
+        },
+        {
+          "name": "insights",
+          "description": "Generate a report analyzing your Claude Code sessions",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "recap",
+          "description": "Generate a one-line session recap now",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "skill-doctor",
+          "description": "Show which loaded skills are unused and costing context",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "goal",
+          "description": "Set a goal — keep working until the condition is met",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "design-consent",
+          "description": "Grant Claude agent access to your Design projects",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "design-revoke",
+          "description": "Revoke Claude agent access to your Design projects",
+          "argumentHint": "",
+          "builtin": true
+        },
+        {
+          "name": "list-agents",
+          "description": "List subagents, teammates, and other Claude sessions you can message",
+          "argumentHint": "",
+          "aliases": ["peers"],
+          "builtin": true
+        },
+        {
+          "name": "team-onboarding",
+          "description": "Help teammates ramp on Claude Code with a guide from your usage",
+          "argumentHint": "",
+          "builtin": true
+        }
+      ],
+      "uuid": "584ad058-c1c3-41da-827a-62cadff31867",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4"
+    },
+    {
+      "type": "rate_limit_event",
+      "rate_limit_info": {
+        "status": "allowed",
+        "resetsAt": 1796520600,
+        "rateLimitType": "five_hour",
+        "overageStatus": "rejected",
+        "overageDisabledReason": "out_of_credits",
+        "isUsingOverage": false,
+        "unifiedWindows": {
+          "five_hour": { "utilization": 0.03, "resetsAt": 1796520600 },
+          "seven_day": { "utilization": 0.06, "resetsAt": 1796922000 }
+        }
+      },
+      "uuid": "b1a9aae1-2c38-49ba-980f-6483626765f7",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChjKY6quwYapDG2n2r7u9",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 15966,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 15966
+            },
+            "output_tokens": 5,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "e45f2969-0137-47cd-b7fd-eb3c0be6eeca",
+      "ttft_ms": 887
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": { "type": "text", "text": "" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "1198405a-d388-4a6f-9f5e-8fca648278f5"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "text_delta", "text": "I'll run these" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "dda6435c-33bb-41e4-8035-4ed2d9d3f79d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "text_delta", "text": " in order." }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "58405364-03da-4852-8e85-1cd645fbd96d"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKY6quwYapDG2n2r7u9",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "I'll run these in order." }],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15966,
+          "cache_read_input_tokens": 0,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 15966 },
+          "output_tokens": 5,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "2fcf8c95-d1d9-4fab-b533-d47d40660e17",
+      "timestamp": "2026-12-05T21:52:24.180Z",
+      "request_id": "req_011ChjKY6fk1MhTtCKm7u7Gs"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "a9d661f5-31b6-4896-8149-263e4f09647c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_01GRRNLgAksBiwHGFUu8GAf7",
+          "name": "Bash",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "65649701-8950-4028-9c6f-2e108d25d459"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "049f0d26-781b-429e-a30c-636b16249030"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"command\": \"true" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "25899cc9-89d0-4390-ad00-2bb160d55717"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "\", \"description\": \"Run a no" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "0042378d-869e-48b0-8729-3d435aaa07ab"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "-op command" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "77f0c7ac-57be-48ae-94a4-30e5a9c34c80"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "a3ef8ec4-0e3d-4090-8bcf-5f30d428cec3"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKY6quwYapDG2n2r7u9",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01GRRNLgAksBiwHGFUu8GAf7",
+            "name": "Bash",
+            "input": { "command": "true", "description": "Run a no-op command" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15966,
+          "cache_read_input_tokens": 0,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 15966 },
+          "output_tokens": 5,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "502f7a7d-044d-4172-a34b-3c85d31cea54",
+      "timestamp": "2026-12-05T21:52:24.251Z",
+      "request_id": "req_011ChjKY6fk1MhTtCKm7u7Gs",
+      "wire_tool_inputs": {
+        "toolu_01GRRNLgAksBiwHGFUu8GAf7": {
+          "command": "true",
+          "description": "Run a no-op command"
+        }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 1 },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "3680c3b7-f836-47fa-aef0-c626024ad6d9"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15966,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 83,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 83,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15966,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15966
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "943e6774-46f5-4ced-8080-ec20fd2f7e7c"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "55d59bd2-f287-4e72-9182-33d2701b81eb"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01GRRNLgAksBiwHGFUu8GAf7",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "f0398e55-1213-4da1-8cfa-f5468a0177e5",
+      "timestamp": "2026-12-05T21:52:24.366Z",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      }
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "ca0126ec-dd08-4572-b81c-b64d2c71be94"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChjKYF9EVBZwq25wdXbhD",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 3097,
+            "cache_read_input_tokens": 15966,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3097 },
+            "output_tokens": 16,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "6a08e277-b061-4bd9-8661-629047e3e5df",
+      "ttft_ms": 999
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_017WsHWtdWc3Xt2CV54gzysu",
+          "name": "Bash",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "d176d612-adb7-4f4d-b728-d782810195ed"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "97878e59-582a-430a-be3d-eaded8d1b6fb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"command\": \"sh -c \\\"" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "aed0b6b3-392a-4367-a399-391030aebd5e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "exit 3\\\"" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "6db65a22-3d14-490c-b3fc-f22db2d19ecc"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\", \"description\": \"Run a command that exits"
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "773efaed-6a05-4b19-be39-8edbb7139f64"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": " with status 3" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "d57876a8-a7f6-4a8b-b682-4ce5be9f94d7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "2dfee7fe-ebb4-40cb-bf13-6b0ab71a60f8"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKYF9EVBZwq25wdXbhD",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_017WsHWtdWc3Xt2CV54gzysu",
+            "name": "Bash",
+            "input": {
+              "command": "sh -c \"exit 3\"",
+              "description": "Run a command that exits with status 3"
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3097,
+          "cache_read_input_tokens": 15966,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3097 },
+          "output_tokens": 16,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "cff4e559-ab34-453c-9922-cc05f3ee5738",
+      "timestamp": "2026-12-05T21:52:25.896Z",
+      "request_id": "req_011ChjKYEzJnxgdWV4hpiF19",
+      "wire_tool_inputs": {
+        "toolu_017WsHWtdWc3Xt2CV54gzysu": {
+          "command": "sh -c \"exit 3\"",
+          "description": "Run a command that exits with status 3"
+        }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "4b5e2ef1-e843-4337-8c39-c6f627d10c15"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3097,
+          "cache_read_input_tokens": 15966,
+          "output_tokens": 87,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 87,
+              "cache_read_input_tokens": 15966,
+              "cache_creation_input_tokens": 3097,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3097
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "1f0e6280-24b0-4a82-93c1-95b876343a6d"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "2e3234da-6580-40f3-ba8c-d524b2390914"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "Exit code 3",
+            "is_error": true,
+            "tool_use_id": "toolu_017WsHWtdWc3Xt2CV54gzysu"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "69b973bd-dc32-405b-be9c-bbae0169109e",
+      "timestamp": "2026-12-05T21:52:25.932Z",
+      "tool_use_result": "Error: Exit code 3"
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "4730aff1-37a2-482c-9372-37d792b6536d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChjKYMhd4NexekeGWc8Pg",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 128,
+            "cache_read_input_tokens": 19063,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 128 },
+            "output_tokens": 16,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "cbf2687d-8c00-4fb6-95a1-92caa36873fc",
+      "ttft_ms": 897
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_019uNhE2GGSvMQn4cx7G2wTK",
+          "name": "Read",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "d02ed66b-a826-4bee-aba4-dd05eb2375d4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "d8769f09-dbb7-4ce5-8f1f-bb2a330ef816"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"file_path\": \"/tmp" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "e847e44d-bb7d-45a6-b95f-b9c3b9b071c4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "/rc-fixture-" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "de14334c-af59-4676-bdc4-16353b842dd7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "t7J2YV/miss" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "bcea6114-13fd-44ff-b844-7ee2dda4cded"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "ing.txt" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "9b989f43-58b7-4c1a-a030-ffbfdd3fdb55"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "7021af1a-1432-44fa-881a-d0f29dbea4aa"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKYMhd4NexekeGWc8Pg",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_019uNhE2GGSvMQn4cx7G2wTK",
+            "name": "Read",
+            "input": { "file_path": "/workspace/missing.txt" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 128,
+          "cache_read_input_tokens": 19063,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 128 },
+          "output_tokens": 16,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "db7fa9be-0a4a-41ae-a8e0-f20d7c0aea9a",
+      "timestamp": "2026-12-05T21:52:27.307Z",
+      "request_id": "req_011ChjKYMWDi6sYW8y55MiYt",
+      "wire_tool_inputs": {
+        "toolu_019uNhE2GGSvMQn4cx7G2wTK": { "file_path": "/workspace/missing.txt" }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "e8b16984-ed22-4d83-b8bc-bdc05c616364"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 128,
+          "cache_read_input_tokens": 19063,
+          "output_tokens": 71,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 71,
+              "cache_read_input_tokens": 19063,
+              "cache_creation_input_tokens": 128,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 128
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "cdaabfc6-4f2e-4c52-9490-54122b7585ea"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "aa46249c-f4ec-46f8-8ed3-cc1c8bd105d1"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "File does not exist. Note: your current working directory is /workspace.",
+            "is_error": true,
+            "tool_use_id": "toolu_019uNhE2GGSvMQn4cx7G2wTK"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "f4657bff-6f72-4565-aa71-78c5da1e28cc",
+      "timestamp": "2026-12-05T21:52:27.331Z",
+      "tool_use_result": "Error: File does not exist. Note: your current working directory is /workspace."
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "a366049f-c7f6-4998-a134-5c313010d563"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChjKYTi2pqsjRZa2KGQZs",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 140,
+            "cache_read_input_tokens": 19191,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 140 },
+            "output_tokens": 2,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "6353efc1-becc-450d-ab0b-7ff0572db32e",
+      "ttft_ms": 846
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": { "type": "text", "text": "" }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "19a50326-ffc5-4f7b-bf0f-043b547a4c50"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "text_delta", "text": "done." }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "f6452208-88ca-434b-9fa3-c49534b389e9"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKYTi2pqsjRZa2KGQZs",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "done." }],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 140,
+          "cache_read_input_tokens": 19191,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 140 },
+          "output_tokens": 2,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "uuid": "94e984fe-a0e7-4e51-9c4f-08bb43586c12",
+      "timestamp": "2026-12-05T21:52:28.256Z",
+      "request_id": "req_011ChjKYTX7fpKDzjprVc8yv"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "df917188-3ccc-4dab-b677-0297209c581b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 140,
+          "cache_read_input_tokens": 19191,
+          "output_tokens": 4,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 4,
+              "cache_read_input_tokens": 19191,
+              "cache_creation_input_tokens": 140,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 140
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "6b7c7a72-86eb-42be-a168-833d12b1e251"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "parent_tool_use_id": null,
+      "uuid": "44bc4e41-ff9a-4d28-9f79-0ac7699658ce"
+    },
+    {
+      "duration_api_ms": 6673,
+      "stop_reason": "end_turn",
+      "session_id": "86754cff-e71b-4fc1-b04e-c9c958d7b7b4",
+      "total_cost_usd": 0.22761900000000002,
+      "usage": {
+        "input_tokens": 8,
+        "cache_creation_input_tokens": 19331,
+        "cache_read_input_tokens": 54220,
+        "output_tokens": 245,
+        "output_tokens_details": { "thinking_tokens": 0 },
+        "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+        "service_tier": "standard",
+        "cache_creation": { "ephemeral_1h_input_tokens": 19331, "ephemeral_5m_input_tokens": 0 },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 4,
+            "cache_read_input_tokens": 19191,
+            "cache_creation_input_tokens": 140,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 140 },
+            "type": "message"
+          }
+        ],
+        "speed": "standard"
+      },
+      "modelUsage": {
+        "claude-haiku-4-5-20251001": {
+          "inputTokens": 959,
+          "outputTokens": 15,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.001034,
+          "contextWindow": 200000,
+          "maxOutputTokens": 32000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-haiku-4-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-opus-5[1m]": {
+          "inputTokens": 8,
+          "outputTokens": 245,
+          "cacheReadInputTokens": 54220,
+          "cacheCreationInputTokens": 19331,
+          "webSearchRequests": 0,
+          "costUSD": 0.22658500000000004,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 64000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-opus-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": { "background": 0, "foreground": 0, "unset": 0 },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": { "parent": 0, "user": 0, "system": 0 },
+        "refused": { "depth_limit": 0, "concurrency_limit": 0, "budget": 0 },
+        "by_type": {}
+      },
+      "is_error": false,
+      "num_turns": 4,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "done.",
+      "ttft_ms": 2057,
+      "type": "result",
+      "duration_ms": 6154,
+      "uuid": "33fdd50c-6ab8-4be9-895c-2ddc0a656b34",
+      "ttft_stream_ms": 1106,
+      "time_to_request_ms": 220,
+      "first_content_frame_ms": 1106,
+      "queued_turn_count": 0,
+      "result_index": 0
+    }
+  ]
+}

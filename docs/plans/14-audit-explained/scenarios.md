@@ -27,11 +27,11 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | o spike registra, para sucesso, falha, `Bash` com saída ≠ 0, interrupção, negação pelo `canUseTool`, `deny` de projeto e timeout de pergunta, **quais hooks disparam e com que campos** — e a fixture gravada reproduz o mesmo em CI | eq | integração | — | B-01 | ⬜ |
-| S-02 | o hook de desfecho de uma invocação cujo `PreToolUse` foi recusado (trilha indisponível) é observado e documentado: dispara ou não, e com que `tool_use_id` | est | integração | — | B-01 | ⬜ |
-| S-03 | código novo sem linha no catálogo do `04-errors-and-http` **e** no `error-catalogue.ts` → o teste do catálogo reprova | err | unit | — | B-04 | ⬜ |
-| S-04 | código novo sem `messageKey` em `en` **e** `pt-BR` → `i18n:check` reprova | err | unit | — | B-04 | ⬜ |
-| S-05 | tipo de evento novo que outro plano acrescenta sem explicação registrada na tela → o teste do registro de tipos reprova (a lista do domínio e a do web são comparadas) | err | unit | — | B-06 | ⬜ |
+| S-01 | o spike registra, para sucesso, falha, `Bash` com saída ≠ 0, interrupção, negação pelo `canUseTool`, `deny` de projeto e timeout de pergunta, **quais hooks disparam e com que campos** — e a fixture gravada reproduz o mesmo em CI | eq | integração | — | B-01 | ✅ |
+| S-02 | o hook de desfecho de uma invocação cujo `PreToolUse` foi recusado (trilha indisponível) é observado e documentado: dispara ou não, e com que `tool_use_id` | est | integração | — | B-01 | ✅ |
+| S-03 | código novo sem linha no catálogo do `04-errors-and-http` **e** no `error-catalogue.ts` → o teste do catálogo reprova | err | unit | — | B-04 | ✅ |
+| S-04 | código novo sem `messageKey` em `en` **e** `pt-BR` → `i18n:check` reprova | err | unit | — | B-04 | ✅ |
+| S-05 | tipo de evento novo que outro plano acrescenta sem explicação registrada na tela → o teste do registro de tipos reprova (a lista do domínio e a do web são comparadas) — com o registro, na B-26 ([D-18](decisions.md#decididas-na-execução)) | err | unit | — | B-26 | ⬜ |
 
 ## Desfecho da invocação — B-07, B-08
 

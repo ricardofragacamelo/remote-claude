@@ -506,6 +506,42 @@ invocações que ela respondeu leem exatamente este recorte, e a maioria das ent
 `rule_id` — `CREATE INDEX` não reescreve linha nem dispara a trigger de `UPDATE`, seguro de rodar
 numa tabela que já tem dado.
 
+**O desfecho, o vínculo e a busca — a `0038`** ([plano 14](../../plans/14-audit-explained/README.md),
+D-01, D-04, D-05, D-06, D-08, D-11). A trilha passa a dizer o que aconteceu com cada invocação e onde ela
+nasceu, sem afrouxar nada do que está acima:
+
+- **O desfecho mora na mesma tabela**, como uma terceira linha da invocação: `decision = 'concluded'`,
+  com `outcome` (`succeeded` · `failed` · `interrupted` · `refused`), `duration_ms` e `exit_code`. O
+  índice único `(session_id, tool_use_id, decision)` já garante **um** desfecho por invocação; a
+  trigger, o piso e a purga valem para ela porque valem para a tabela, sem uma linha nova de SQL neles.
+  `input` continua `NOT NULL`, e a linha de desfecho grava `'{}'` — repetir o input de um `Write` numa
+  terceira linha seria peso morto. Grava-se status, duração e código de saída, **nunca** a saída da tool;
+- **o vínculo é gravado com a entrada**, em colunas anuláveis: `workspace_path`, `engine` e
+  `conversation_id` (a `ConversationRef` do [plano 28](../../plans/28-agent-neutral-core/README.md),
+  nunca um id de motor no nome da coluna), `prompt_id` (o turno, opaco) e `tracks_outcome` — `true` na
+  linha `recorded` gravada desde que o desfecho existe: é a linha dizendo de si mesma que um desfecho
+  era esperado. Entrada anterior fica com tudo nulo, e a leitura junta `session_origins` como melhor
+  esforço para a pasta. O **título** da conversa nunca entra: é o primeiro prompt, e o
+  `transcript-is-never-persisted` do `lint:arch` reprova a cópia;
+- **o IP de quem respondeu** vai na coluna `ip` que existe desde a `0003`, só na linha de decisão:
+  o endereço da conexão que respondeu, web ou celular. `recorded` e `concluded` nascem num hook,
+  sem cliente, e o mantêm nulo. Qual aparelho respondeu continua sendo `resolved_by_device_id`; a
+  coluna `device_id` da `0003` segue nula, para não haver duas colunas dizendo a mesma coisa (D-06);
+- **as `CHECK` novas** repetem no banco o que o domínio garante: só a linha `concluded` carrega
+  `outcome` (e ela sempre o carrega), `duration_ms` e `exit_code`; a linha `concluded` não tem veredito
+  e tem `input = '{}'`; `tracks_outcome` só aparece numa `recorded`; `outcome` é do vocabulário fechado;
+- **índices**, cada um com a consulta que o justifica: `(user_id, at)` para resumo e facetas;
+  `(user_id, workspace_path, seq DESC)` para o filtro e a ordenação por pasta;
+  `(user_id, duration_ms DESC, seq DESC) WHERE decision = 'concluded'` para a ordenação por duração; e
+  um GIN de trigramas (`pg_trgm`) sobre `(input::text)` para a busca no input, com termo mínimo de três
+  caracteres. A extensão `pg_trgm` é *trusted* desde o PostgreSQL 13: o dono do banco a cria, sem
+  superusuário;
+- **`audit.exported`** entra no `CHECK` de `audit_events.kind`, para a exportação da F3.
+
+Tudo entrou por `ADD COLUMN` anulável sem default, `ADD CONSTRAINT` e `CREATE INDEX`: nenhuma linha é
+reescrita, a trigger que recusa `UPDATE` não tem o que recusar, e as funções das triggers não foram
+tocadas. Os cenários S-14…S-16 do plano 14 o provam no banco.
+
 ---
 
 ## Transações
@@ -524,10 +560,13 @@ numa tabela que já tem dado.
 
 A tabela `audit_entries` é a garantia de que dá para responder *"quem autorizou este comando?"*.
 
-- Sem `UPDATE`, sem `DELETE` — garantido por permissão de role no banco, não só por
-  convenção de código.
-- Escrita de auditoria acontece **na mesma transação** da decisão. Falhou a auditoria,
-  falhou a autorização.
+- Sem `UPDATE`, sem `DELETE` — garantido por **trigger** no banco, que vale para quem quer que
+  esteja conectado ([01 · D-06](../../plans/01-live-session/decisions.md#d-06--append-only-de-verdade)),
+  não por permissão de role nem por convenção de código. Ver [a trilha](#a-trilha-de-auditoria).
+- A linha `recorded` é gravada **antes** da tool, no hook `PreToolUse`, e falhou a gravação, falhou a
+  autorização. A linha de **decisão** é gravada depois, quando a pergunta se resolve, sem ser esperada
+  (`RecordDecisionOnResolved`): quem autoriza já está gravado na `recorded`, e a decisão é prestação de
+  contas. A linha de **desfecho** também não é esperada, e nunca recusa nada — a tool já rodou.
 - Retenção mínima: 90 dias. Expurgo é job explícito e ele próprio auditado.
 
 ---

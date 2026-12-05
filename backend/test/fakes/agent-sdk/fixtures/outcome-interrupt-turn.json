@@ -1,0 +1,992 @@
+{
+  "$comment": "Recorded by scripts/record-agent-sdk-fixtures.mjs from a real Agent SDK run. Do not edit by hand — re-record instead. See docs/plans/01-live-session/F2-session-runtime.md.",
+  "name": "outcome-interrupt-turn",
+  "why": "plan 14, B-01 — a Bash interrupted while it runs: no outcome hook fires (measured), only the refusal tool_result and the interrupted line — the runner records `interrupted` itself",
+  "prompt": "Run exactly this command with the Bash tool, in the foreground and not in the background: node -e \"setTimeout(() => console.log('waited'), 30000)\". Then reply with exactly: done.",
+  "recordedAt": "2026-12-05",
+  "sdkVersion": "0.3.277",
+  "counts": {
+    "messages": 32,
+    "preToolUse": 1,
+    "canUseTool": 1
+  },
+  "preToolUse": [
+    {
+      "toolName": "Bash",
+      "toolUseId": "toolu_01ALkZzMrPaPJoLV8uqoJmEr",
+      "effort": "high"
+    }
+  ],
+  "canUseTool": [
+    {
+      "toolName": "Bash",
+      "input": {
+        "command": "node -e \"setTimeout(() => console.log('waited'), 30000)\"",
+        "timeout": 60000,
+        "description": "Run a node timer for 30 seconds"
+      }
+    }
+  ],
+  "stderr": [],
+  "history": [
+    {
+      "type": "user",
+      "uuid": "d7a0505c-04aa-426e-8a27-53df1e94796f",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "message": {
+        "role": "user",
+        "content": "Run exactly this command with the Bash tool, in the foreground and not in the background: node -e \"setTimeout(() => console.log('waited'), 30000)\". Then reply with exactly: done."
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:54:16.714Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "d70f5add-f09d-4699-95da-6491dc86a912",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKgYVEpC5PWQhGdfhz3",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "I'll run that command now."
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3582,
+          "cache_read_input_tokens": 11667,
+          "output_tokens": 137,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 3582,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 137,
+              "cache_read_input_tokens": 11667,
+              "cache_creation_input_tokens": 3582,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3582
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:54:18.029Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "0e94e385-830a-4c4b-b7ac-87a467bb278e",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKgYVEpC5PWQhGdfhz3",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr",
+            "name": "Bash",
+            "input": {
+              "command": "node -e \"setTimeout(() => console.log('waited'), 30000)\"",
+              "description": "Run a node timer for 30 seconds",
+              "timeout": 60000
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3582,
+          "cache_read_input_tokens": 11667,
+          "output_tokens": 137,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 3582,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 137,
+              "cache_read_input_tokens": 11667,
+              "cache_creation_input_tokens": 3582,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3582
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:54:19.104Z"
+    },
+    {
+      "type": "user",
+      "uuid": "9254906f-2b3b-41a0-995b-39ff00778d5a",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.",
+            "is_error": true,
+            "tool_use_id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:54:24.153Z"
+    },
+    {
+      "type": "user",
+      "uuid": "6fa6afe4-6a9b-489c-ab70-6c88dbccb15a",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "[Request interrupted by user for tool use]"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-05T21:54:24.157Z"
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "/workspace",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "tools": [
+        "Task",
+        "AskUserQuestion",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "Edit",
+        "EnterPlanMode",
+        "EnterWorktree",
+        "ExitPlanMode",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-opus-5[1m]",
+      "permissionMode": "default",
+      "slash_commands": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "advisor",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "clear",
+        "color",
+        "compact",
+        "config",
+        "output-style",
+        "context",
+        "effort",
+        "fast",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "reload-skills",
+        "rename",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "goal",
+        "design-consent",
+        "design-revoke",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": ["doctor", "color", "reload-plugins"],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.277",
+      "output_style": "default",
+      "agents": ["claude", "Explore", "general-purpose", "Plan", "statusline-setup"],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator"
+      ],
+      "plugins": [
+        {
+          "name": "agents-md",
+          "path": "builtin",
+          "source": "agents-md@builtin"
+        }
+      ],
+      "capabilities": ["interrupt_receipt_v1", "interrupt_cancel_queued_v1", "msg_lifecycle_v1"],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "uuid": "86e67748-7bfb-4f7b-81d8-d757cab95f19",
+      "memory_paths": {
+        "auto": "/home/user/.claude/projects/-workspace/memory/"
+      },
+      "messaging_socket_path": "/run/user/1000/cc-socks/2080211.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required"
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "uuid": "30b4f51d-94a6-49c9-a560-96aa5c96beb1"
+    },
+    {
+      "type": "rate_limit_event",
+      "rate_limit_info": {
+        "status": "allowed",
+        "resetsAt": 1796520600,
+        "rateLimitType": "five_hour",
+        "overageStatus": "rejected",
+        "overageDisabledReason": "out_of_credits",
+        "isUsingOverage": false,
+        "unifiedWindows": {
+          "five_hour": {
+            "utilization": 0.04,
+            "resetsAt": 1796520600
+          },
+          "seven_day": {
+            "utilization": 0.06,
+            "resetsAt": 1796922000
+          }
+        }
+      },
+      "uuid": "a373286e-a487-491f-969f-4917f49aeb1f",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChjKgYVEpC5PWQhGdfhz3",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 3582,
+            "cache_read_input_tokens": 11667,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 3582
+            },
+            "output_tokens": 1,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "e217d23c-1d6d-49da-b698-0efb0871249b",
+      "ttft_ms": 838
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+          "type": "text",
+          "text": ""
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "d7c0e167-baef-43b2-86ef-1d72c6a780be"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "text_delta",
+          "text": "I"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "a1eb2046-22db-4095-a38f-71e6726465c8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "text_delta",
+          "text": "'ll run that command now"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "71ab1669-1ab5-4f8f-b069-8eafd2484429"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "text_delta",
+          "text": "."
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "1b450673-2eee-48cb-a191-4c045c8e461d"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKgYVEpC5PWQhGdfhz3",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "I'll run that command now."
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3582,
+          "cache_read_input_tokens": 11667,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3582
+          },
+          "output_tokens": 1,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "uuid": "d70f5add-f09d-4699-95da-6491dc86a912",
+      "timestamp": "2026-12-05T21:54:18.029Z",
+      "request_id": "req_011ChjKgYMZAnUAJLf4GRvgX"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_stop",
+        "index": 0
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "9e18e49d-9217-43ac-afc1-60752fe08479"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr",
+          "name": "Bash",
+          "input": {},
+          "caller": {
+            "type": "direct"
+          }
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "17a6231e-d70c-421f-a69c-4003301c2574"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": ""
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "11d494de-ec61-462d-9853-ea29a2bf2eaa"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "{\"command\": \"node -e"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "3605599f-3658-4bf1-8468-4a8cf17feabe"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " \\\"setTimeout(()"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "03045e0b-57f6-4e9d-a4d8-208891138082"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " => console.log('waited'"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "d3524ff4-d501-43fa-a3b2-437fecf529c9"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "), 30000)\\\""
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "4f8712ad-eed0-428c-a5c8-73a5a9d2b808"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\", \"description\": \"Run"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "a0183cd3-6bb8-446b-8983-0fee6a0cf9f6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " a"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "7d09f5ef-10a2-4c4a-9413-b8af4c25029a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " node timer for"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "7f560fae-4169-4492-82b3-9bf22ad86171"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " 30 seconds"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "b3915b9e-2456-40e8-892b-420f37f0b1a0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\", \"timeout\": 60"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "40b2f483-b418-4518-acac-e1ca5f635e64"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "000"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "e31476e0-8ac9-4836-863f-5718df286741"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "}"
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "75c80351-df85-4a15-acc1-87cad71f20f8"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChjKgYVEpC5PWQhGdfhz3",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr",
+            "name": "Bash",
+            "input": {
+              "command": "node -e \"setTimeout(() => console.log('waited'), 30000)\"",
+              "description": "Run a node timer for 30 seconds",
+              "timeout": 60000
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3582,
+          "cache_read_input_tokens": 11667,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3582
+          },
+          "output_tokens": 1,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "uuid": "0e94e385-830a-4c4b-b7ac-87a467bb278e",
+      "timestamp": "2026-12-05T21:54:19.104Z",
+      "request_id": "req_011ChjKgYMZAnUAJLf4GRvgX",
+      "wire_tool_inputs": {
+        "toolu_01ALkZzMrPaPJoLV8uqoJmEr": {
+          "command": "node -e \"setTimeout(() => console.log('waited'), 30000)\"",
+          "description": "Run a node timer for 30 seconds",
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_stop",
+        "index": 1
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "cd89e1e8-a982-44ff-80dd-c147ae7dead6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3582,
+          "cache_read_input_tokens": 11667,
+          "output_tokens": 137,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 137,
+              "cache_read_input_tokens": 11667,
+              "cache_creation_input_tokens": 3582,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3582
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": {
+          "applied_edits": []
+        }
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "2ceb9114-cdce-4258-99b4-a5dc6a2d09b4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_stop"
+      },
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "parent_tool_use_id": null,
+      "uuid": "a990dfc2-74a6-48bf-b981-e811c1b87f65"
+    },
+    {
+      "type": "system",
+      "subtype": "task_started",
+      "task_id": "bdgmerc4a",
+      "tool_use_id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr",
+      "description": "Run a node timer for 30 seconds",
+      "is_backgrounded": false,
+      "task_type": "local_bash",
+      "uuid": "c43e28a1-9592-49fe-bdb8-688fa3ed842c",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8"
+    },
+    {
+      "type": "system",
+      "subtype": "task_notification",
+      "task_id": "bdgmerc4a",
+      "tool_use_id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr",
+      "status": "stopped",
+      "output_file": "",
+      "summary": "Run a node timer for 30 seconds",
+      "uuid": "5034e0b5-9752-41ad-9fc1-cb7c1607b43b",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.",
+            "is_error": true,
+            "tool_use_id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "uuid": "9254906f-2b3b-41a0-995b-39ff00778d5a",
+      "timestamp": "2026-12-05T21:54:24.153Z",
+      "tool_use_result": "User rejected tool use",
+      "tool_result_meta": [
+        {
+          "id": "toolu_01ALkZzMrPaPJoLV8uqoJmEr",
+          "non_execution_kind": "user-rejected"
+        }
+      ]
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "[Request interrupted by user for tool use]"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "uuid": "6fa6afe4-6a9b-489c-ab70-6c88dbccb15a",
+      "timestamp": "2026-12-05T21:54:24.157Z"
+    },
+    {
+      "duration_api_ms": 2983,
+      "stop_reason": "tool_use",
+      "session_id": "af843f9c-5180-493f-9c88-9c20760a1fb8",
+      "total_cost_usd": 0.0460805,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3582,
+        "cache_read_input_tokens": 11667,
+        "output_tokens": 137,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 3582,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 137,
+            "cache_read_input_tokens": 11667,
+            "cache_creation_input_tokens": 3582,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 3582
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard"
+      },
+      "modelUsage": {
+        "claude-haiku-4-5-20251001": {
+          "inputTokens": 937,
+          "outputTokens": 11,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.000992,
+          "contextWindow": 200000,
+          "maxOutputTokens": 32000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-haiku-4-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-opus-5[1m]": {
+          "inputTokens": 2,
+          "outputTokens": 137,
+          "cacheReadInputTokens": 11667,
+          "cacheCreationInputTokens": 3582,
+          "webSearchRequests": 0,
+          "costUSD": 0.045088500000000004,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 64000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-opus-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "permission_denials": [],
+      "terminal_reason": "aborted_tools",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
+        "by_type": {}
+      },
+      "is_error": true,
+      "num_turns": 3,
+      "subtype": "error_during_execution",
+      "errors": ["[ede_diagnostic] result_type=user last_content_type=n/a stop_reason=tool_use"],
+      "type": "result",
+      "duration_ms": 7473,
+      "uuid": "af9cf725-86f3-418f-8c07-ab547a45117d",
+      "queued_turn_count": 0,
+      "result_index": 0
+    }
+  ]
+}

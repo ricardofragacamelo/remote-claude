@@ -25,6 +25,7 @@
     "env:docs": "node scripts/env-docs.mjs",
     "env:docs:check": "node scripts/env-docs.mjs --check",
     "fixtures:record": "node scripts/record-agent-sdk-fixtures.mjs",
+    "i18n:set": "node scripts/i18n-set.mjs",
     "fixtures:conversation-parity": "pnpm --filter backend run fixtures:conversation-parity",
     "transcript:follow-bench": "node scripts/transcript-follow-bench.mjs",
     "spike:claude-config": "node scripts/claude-config-spike.mjs",

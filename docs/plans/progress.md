@@ -31,7 +31,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 11-search                       ████████████████████ 100%   ✅ concluído
 12-integrated-terminal          ████████████████████ 100%   ✅ concluído
 13-claude-settings              ████████████████████ 100%   ✅ concluído
-14-audit-explained              ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+14-audit-explained              ███░░░░░░░░░░░░░░░░░  16%   🔄 em andamento
 15-rules-management             ███████████████████░  97%   ⛔ bloqueado
 16-usage-and-cost               ████████████████████ 100%   ✅ concluído
 17-devices                      ████████████████████ 100%   ✅ concluído
@@ -72,7 +72,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [11 — Busca](11-search/README.md) | 4/4 | 25/25 | 137/173 | 8/8 | ✅ |
 | [12 — Terminal integrado](12-integrated-terminal/README.md) | 4/4 | 26/26 | 175/175 | 14/14 | ✅ |
 | [13 — Configuração do Claude](13-claude-settings/README.md) | 5/5 | 47/47 | 207/216 | 31/31 | ✅ |
-| [14 — Auditoria explicada](14-audit-explained/README.md) | 0/5 | 0/38 | 0/162 | 15/15 | 🔲 |
+| [14 — Auditoria explicada](14-audit-explained/README.md) | 1/5 | 6/38 | 4/162 | 19/19 | 🔄 |
 | [15 — Gestão de regras](15-rules-management/README.md) | 4/5 | 35/36 | 143/226 | 20/20 | ⛔ |
 | [16 — Uso e custo](16-usage-and-cost/README.md) | 5/5 | 33/33 | 123/123 | 38/38 | ✅ |
 | [17 — Dispositivos](17-devices/README.md) | 5/5 | 33/33 | 141/141 | 16/16 | ✅ |
@@ -89,7 +89,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
-| **Total** | **173/185** | **948/1009** | **3747/4108** | **687/695** | ⛔ |
+| **Total** | **174/185** | **954/1009** | **3751/4108** | **691/699** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

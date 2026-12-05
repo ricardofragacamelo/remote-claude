@@ -89,6 +89,24 @@ function fixtureNamedIn(prompt: string): string | null {
   return FIXTURE_TAG.exec(prompt)?.[1] ?? null;
 }
 
+/** The outcome hooks a recording keeps (plan 14, B-01). */
+type OutcomeHookEvent = 'PostToolUse' | 'PostToolUseFailure' | 'PermissionDenied';
+
+/** Every hook event the replay fires. */
+type FiredHookEvent = 'PreToolUse' | 'UserPromptSubmit' | OutcomeHookEvent;
+
+/** Whether a hook's answer stops the tool — `permissionDecision: 'deny'`. */
+function refusesTheTool(output: unknown): boolean {
+  const specific = (output as { hookSpecificOutput?: { permissionDecision?: string } } | undefined)
+    ?.hookSpecificOutput;
+  return specific?.permissionDecision === 'deny';
+}
+
+/** Whether `canUseTool` said no. */
+function isDenial(verdict: unknown): boolean {
+  return (verdict as { behavior?: string } | null)?.behavior === 'deny';
+}
+
 /** What the caller can see about a scripted run, once it has happened. */
 export interface ScriptRecord {
   /** Prompts the runner pushed onto the input queue, in order. */
@@ -101,6 +119,8 @@ export interface ScriptRecord {
   readonly completed: string[];
   /** Tools the scripted run consulted `canUseTool` about. */
   readonly asked: string[];
+  /** The outcome hooks a recording that kept them replayed, in order (plan 14, B-01). */
+  readonly outcomes: { readonly event: OutcomeHookEvent; readonly toolName: string }[];
 
   /**
    * What `canUseTool` answered, in the order it was asked — the `updatedInput` of an answered
@@ -799,7 +819,7 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
       const toolUseId = invocation.toolUseId ?? `tool-${String(index)}${turnSuffix(this.turns)}`;
 
       this.record.hooked.push(invocation.toolName);
-      await this.fire(
+      const hooked = await this.fire(
         'PreToolUse',
         {
           tool_name: invocation.toolName,
@@ -810,24 +830,66 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
         toolUseId,
       );
 
-      if (consulted !== null) {
-        await this.consult(invocation.toolName, input, toolUseId, index);
+      // A hook that says no stops the tool, and nothing follows it — measured (plan 14, B-01).
+      if (hooked.some(refusesTheTool)) {
+        continue;
+      }
+
+      const verdict =
+        consulted === null
+          ? null
+          : await this.consult(invocation.toolName, input, toolUseId, index);
+
+      // A tool `canUseTool` denied never runs, and no outcome hook fires for it (plan 14, B-01).
+      if (isDenial(verdict)) {
+        continue;
       }
 
       this.write(invocation.toolName, input);
-      this.record.completed.push(invocation.toolName);
-      await this.fire(
-        'PostToolUse',
-        {
-          tool_name: invocation.toolName,
-          tool_input: input,
-          tool_response: {},
-          tool_use_id: toolUseId,
-          prompt_id: this.promptId,
-        },
-        toolUseId,
-      );
+      await this.replayOutcome(invocation.toolName, input, toolUseId);
     }
+  }
+
+  /**
+   * The outcome hook of one invocation, as the recording measured it (plan 14, B-01) — or, on a
+   * recording made before outcomes were kept, the `PostToolUse` every tool that ran reports.
+   */
+  private async replayOutcome(toolName: string, input: unknown, toolUseId: string): Promise<void> {
+    const common = {
+      tool_name: toolName,
+      tool_input: input,
+      tool_use_id: toolUseId,
+      prompt_id: this.promptId,
+    };
+    const recorded = this.fixture.outcomes;
+
+    if (recorded === undefined) {
+      this.record.completed.push(toolName);
+      await this.fire('PostToolUse', { ...common, tool_response: {} }, toolUseId);
+      return;
+    }
+
+    const outcome = recorded.find((entry) => entry.toolUseId === toolUseId);
+    if (outcome === undefined) {
+      return;
+    }
+
+    if (outcome.event === 'PostToolUse') {
+      this.record.completed.push(toolName);
+    }
+    this.record.outcomes.push({ event: outcome.event, toolName });
+    await this.fire(
+      outcome.event,
+      {
+        ...common,
+        ...(outcome.event === 'PostToolUse' ? { tool_response: {} } : {}),
+        ...(outcome.durationMs === undefined ? {} : { duration_ms: outcome.durationMs }),
+        ...(outcome.isInterrupt === undefined ? {} : { is_interrupt: outcome.isInterrupt }),
+        ...(outcome.errorHead === undefined ? {} : { error: outcome.errorHead }),
+        ...(outcome.reason === undefined ? {} : { reason: outcome.reason }),
+      },
+      toolUseId,
+    );
   }
 
   /** Asks `canUseTool` about one invocation, as the real run asked about it. */
@@ -836,7 +898,7 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
     input: unknown,
     toolUseId: string,
     index: number,
-  ): Promise<void> {
+  ): Promise<unknown> {
     this.record.asked.push(toolName);
     // `requestId` is the idempotency key the permission bridge branches on, so a fake that left it
     // constant would make every request look like a redelivery of the first — and one that only
@@ -857,6 +919,7 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
     });
     this.consulting.delete(asking);
     this.record.verdicts.push({ toolName, requestId, result });
+    return result;
   }
 
   /**
@@ -975,22 +1038,27 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
    * fields the SDK guarantees reach the hook.
    */
   private async fire(
-    event: 'PreToolUse' | 'PostToolUse' | 'UserPromptSubmit',
+    event: FiredHookEvent,
     input: Record<string, unknown>,
     toolUseId?: string,
-  ): Promise<void> {
+  ): Promise<unknown[]> {
     const matchers: readonly HookCallbackMatcher[] = this.options.hooks?.[event] ?? [];
     const sparse = this.script.sparseHooks === true;
     const fields = sparse ? {} : input;
     const id = sparse ? undefined : toolUseId;
+    const outputs: unknown[] = [];
 
     for (const matcher of matchers) {
       for (const hook of matcher.hooks) {
-        await hook({ hook_event_name: event, session_id: 'scripted', ...fields } as never, id, {
-          signal: new AbortController().signal,
-        });
+        outputs.push(
+          await hook({ hook_event_name: event, session_id: 'scripted', ...fields } as never, id, {
+            signal: new AbortController().signal,
+          }),
+        );
       }
     }
+
+    return outputs;
   }
 
   return(): Promise<IteratorResult<SDKMessage, void>> {
@@ -1199,6 +1267,7 @@ export function scriptedSdk(script: ScriptOptions = {}): {
     completed: [],
     asked: [],
     verdicts: [],
+    outcomes: [],
     interrupts: 0,
     closes: 0,
     commandCalls: 0,

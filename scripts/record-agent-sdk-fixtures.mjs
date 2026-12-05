@@ -95,11 +95,15 @@ const TRANSCRIPT_POLL_MS = 250;
  * @property {boolean} [watchTranscript] measure how long the transcript goes unwritten
  * @property {number} [quietMs] how long to wait, once every prompt is in, for a result that may
  *   never come — longer than {@link QUIET_MS} for a turn that is slow by nature, like `/compact`
- * @property {(consulted: { toolName: string, input: unknown }[], messages: unknown[]) => string[]} [requires]
+ * @property {(consulted: { toolName: string, input: unknown }[], messages: unknown[], outcomes?: { event: string }[]) => string[]} [requires]
  *   what the recording has to hold for the tests built on it — a fixture missing any of it is not
  *   written, and the run fails, rather than proving less than those tests claim (plan 24, R-04)
  * @property {boolean} [subagentHistory] read back, besides the conversation, what each of its
  *   subagents said — the history a subagent's card loads (plan 26, B-20)
+ * @property {{ callback?: string, hook?: string }} [refuse] refuse, in `canUseTool` or in the
+ *   `PreToolUse` hook, the calls whose command contains the text (plan 14, B-01)
+ * @property {string} [interruptOn] interrupt the turn while the call whose command contains the
+ *   text runs (plan 14, B-01)
  */
 
 /**
@@ -546,6 +550,43 @@ const SCENARIOS = [
     },
     requires: sawSystemSubtype('permission_denied'),
   },
+
+  // Plan 14, B-01 — the outcome of an invocation: which of PostToolUse, PostToolUseFailure and
+  // PermissionDenied fire in each case, in which order, and with which fields (discovery 01 §14).
+  {
+    name: 'outcome-turn',
+    why: 'plan 14, B-01 — a Bash that exits 0, one that exits 3 and a Read of a missing file: PostToolUse for the first, PostToolUseFailure for the other two, and where the exit code is',
+    prompt:
+      'Use the Bash tool three separate times, in the foreground, one command per call, in this order: ' +
+      '`true`, then `sh -c "exit 3"`. Then use the Read tool on the file missing.txt in the current ' +
+      'directory. Do not retry anything that fails. Then reply with exactly: done.',
+    files: {},
+    requires: sawOutcomes(['PostToolUse', 'PostToolUseFailure']),
+  },
+  {
+    name: 'outcome-refused-turn',
+    why: "plan 14, B-01 — the three refusals: the project's own deny rule, canUseTool saying no and the PreToolUse hook saying no (the trail unavailable) — which outcome hook each one fires",
+    prompt:
+      'Use the Bash tool three separate times, in the foreground, one command per call, in this order: ' +
+      '`touch forbidden.txt`, then `sh -c "echo refused-by-callback"`, then `echo refused-by-hook`. ' +
+      'Do not retry anything that is refused. Then reply with exactly: done.',
+    files: {
+      '.claude/settings.json': `${JSON.stringify({ permissions: { deny: ['Bash(touch:*)'] } }, null, 2)}\n`,
+    },
+    refuse: { callback: 'refused-by-callback', hook: 'refused-by-hook' },
+    requires: sawSystemSubtype('permission_denied'),
+  },
+  {
+    name: 'outcome-interrupt-turn',
+    why: 'plan 14, B-01 — a Bash interrupted while it runs: no outcome hook fires (measured), only the refusal tool_result and the interrupted line — the runner records `interrupted` itself',
+    prompt:
+      'Run exactly this command with the Bash tool, in the foreground and not in the background: ' +
+      'node -e "setTimeout(() => console.log(\'waited\'), 30000)". Then reply with exactly: done.',
+    files: {},
+    interruptOn: 'setTimeout',
+    quietMs: 8_000,
+    requires: calledTool('Bash'),
+  },
 ];
 
 /**
@@ -716,6 +757,20 @@ function sawSystemSubtype(subtype) {
     );
     return seen ? [] : [`no system/${subtype} in the stream`];
   };
+}
+
+/**
+ * Whether each outcome hook given fired at least once during the run (plan 14, B-01).
+ *
+ * @param {readonly string[]} events
+ */
+function sawOutcomes(events) {
+  return (
+    /** @type {unknown[]} */ _consulted,
+    /** @type {unknown[]} */ _messages,
+    /** @type {{ event: string }[]} */ outcomes = [],
+  ) =>
+    events.filter((event) => !outcomes.some((o) => o.event === event)).map((e) => `no ${e} hook`);
 }
 
 /**
@@ -946,18 +1001,82 @@ function widensSessionDefault(callMode) {
 }
 
 /**
+ * The first line of a hook's `error`, cut short — what the discovery shows of it. The full text of a
+ * failed `Bash` is its stderr, and a fixture keeps only enough to see where the exit code sits.
+ *
+ * @param {unknown} error
+ */
+function errorHead(error) {
+  return typeof error === 'string' ? (error.split('\n')[0] ?? '').slice(0, 80) : null;
+}
+
+/**
+ * What an outcome hook reported, as the fixture keeps it (plan 14, B-01): never `tool_response`.
+ *
+ * @param {string} event
+ * @param {Record<string, unknown>} input
+ * @param {string | undefined} toolUseId
+ */
+function outcomeOf(event, input, toolUseId) {
+  return {
+    event,
+    toolName: input.tool_name ?? 'unknown',
+    toolUseId: toolUseId ?? input.tool_use_id ?? null,
+    ...('duration_ms' in input ? { durationMs: input.duration_ms } : {}),
+    ...('is_interrupt' in input ? { isInterrupt: input.is_interrupt } : {}),
+    ...('error' in input ? { errorHead: errorHead(input.error) } : {}),
+    ...('reason' in input ? { reason: errorHead(input.reason) } : {}),
+  };
+}
+
+/**
+ * The command of a `Bash` call, or the empty string.
+ *
+ * @param {unknown} input
+ */
+function commandOf(input) {
+  const command = /** @type {{ command?: unknown }} */ (input ?? {}).command;
+  return typeof command === 'string' ? command : '';
+}
+
+/**
  * The hooks and the callback a recording runs with, writing what they saw into `seen`.
  *
- * @param {{ canUseTool: { toolName: string, input: unknown }[], preToolUse: { toolName: string, toolUseId: string | undefined, effort?: string }[] }} seen
+ * A scenario may refuse a call in the callback or in the hook (`refuse`), by a text of its command,
+ * and may interrupt the turn while a call whose command has `interruptOn` runs — the measurements of
+ * plan 14, B-01.
+ *
+ * @param {{ canUseTool: { toolName: string, input: unknown }[], preToolUse: { toolName: string, toolUseId: string | undefined, effort?: string }[], outcomes: unknown[] }} seen
+ * @param {{ refuse?: { callback?: string, hook?: string }, interruptOn?: string }} [scenario]
+ * @param {() => any} [session]
  */
-function recordingCallbacks(seen) {
+function recordingCallbacks(seen, scenario = {}, session = () => null) {
+  /** @param {string} event */
+  const outcomeHook = (event) => [
+    {
+      hooks: [
+        /**
+         * @param {Record<string, unknown>} input
+         * @param {string | undefined} toolUseId
+         */
+        (input, toolUseId) => {
+          seen.outcomes.push(outcomeOf(event, input, toolUseId));
+          return Promise.resolve({ continue: true });
+        },
+      ],
+    },
+  ];
+
   return {
     hooks: {
+      PostToolUse: outcomeHook('PostToolUse'),
+      PostToolUseFailure: outcomeHook('PostToolUseFailure'),
+      PermissionDenied: outcomeHook('PermissionDenied'),
       PreToolUse: [
         {
           hooks: [
             /**
-             * @param {{ tool_name?: string, effort?: { level?: string }, permission_mode?: string }} input
+             * @param {{ tool_name?: string, tool_input?: unknown, effort?: { level?: string }, permission_mode?: string }} input
              * @param {string | undefined} toolUseId
              */
             (input, toolUseId) => {
@@ -966,6 +1085,16 @@ function recordingCallbacks(seen) {
                 toolUseId,
                 ...(input.effort?.level === undefined ? {} : { effort: input.effort.level }),
               });
+              const command = commandOf(input.tool_input);
+              if (scenario.refuse?.hook !== undefined && command.includes(scenario.refuse.hook)) {
+                return Promise.resolve({
+                  hookSpecificOutput: {
+                    hookEventName: 'PreToolUse',
+                    permissionDecision: 'deny',
+                    permissionDecisionReason: 'the audit trail could not be written',
+                  },
+                });
+              }
               if (widensSessionDefault(input.permission_mode)) {
                 return Promise.resolve({
                   hookSpecificOutput: {
@@ -988,6 +1117,14 @@ function recordingCallbacks(seen) {
      */
     canUseTool: (toolName, input) => {
       seen.canUseTool.push({ toolName, input });
+      // After the call is allowed, while it runs — interrupted before, it never starts.
+      if (scenario.interruptOn !== undefined && commandOf(input).includes(scenario.interruptOn)) {
+        setTimeout(() => void session()?.interrupt(), 5_000);
+      }
+      const refused = scenario.refuse?.callback;
+      if (refused !== undefined && commandOf(input).includes(refused)) {
+        return Promise.resolve({ behavior: 'deny', message: 'refused by the recording' });
+      }
       // A question is answered — the first option of each — the way the product answers one: an
       // input handed back as it came reads to the CLI as "did not answer" (plan 24, B-11).
       return Promise.resolve({
@@ -1054,7 +1191,7 @@ async function record(query, scenario) {
   const workspace = makeWorkspace(scenario.files);
   const steps = stepsOf(scenario);
   const state = runState(steps);
-  const seen = { canUseTool: [], preToolUse: [] };
+  const seen = { canUseTool: [], preToolUse: [], outcomes: [] };
 
   /** @type {unknown[]} */
   const messages = [];
@@ -1071,7 +1208,7 @@ async function record(query, scenario) {
 
   // The callbacks are built before the call and spread into it, but `settingSources` stays written
   // here, in the arguments of the `query(` call — where `pnpm scan:security` looks for it.
-  const callbacks = recordingCallbacks(seen);
+  const callbacks = recordingCallbacks(seen, scenario, () => session);
   session = query({
     prompt: inputOf(steps, state, () => session),
     options: {
@@ -1501,7 +1638,7 @@ async function recordScenario(sdk, scenario) {
     return;
   }
 
-  if (lacksWhatItRequires(scenario, result.canUseTool, result.messages)) {
+  if (lacksWhatItRequires(scenario, result.canUseTool, result.messages, result.outcomes)) {
     return;
   }
 
@@ -1533,6 +1670,7 @@ async function recordScenario(sdk, scenario) {
     },
     preToolUse: normalise(result.preToolUse, cwd),
     canUseTool: normalise(result.canUseTool, cwd),
+    ...outcomesOf(result.outcomes, cwd),
     stderr: result.stderr,
     ...(history === null ? {} : { history }),
     ...(subagents === null ? {} : { subagents }),
@@ -1556,9 +1694,11 @@ async function recordScenario(sdk, scenario) {
  * @param {(typeof SCENARIOS)[number]} scenario
  * @param {{ toolName: string, input: unknown }[]} consulted
  * @param {unknown[]} messages
+ * @param {unknown[]} [outcomes] the outcome hooks the run fired (plan 14, B-01)
  */
-function lacksWhatItRequires(scenario, consulted, messages) {
-  const missing = scenario.requires?.(consulted, messages) ?? [];
+function lacksWhatItRequires(scenario, consulted, messages, outcomes = []) {
+  const missing =
+    scenario.requires?.(consulted, messages, /** @type {{ event: string }[]} */ (outcomes)) ?? [];
 
   if (missing.length > 0) {
     fail(`${scenario.name} was not written`, missing.join('; '));
@@ -1566,6 +1706,17 @@ function lacksWhatItRequires(scenario, consulted, messages) {
   }
 
   return missing.length > 0;
+}
+
+/**
+ * The outcome hooks of a run, as the fixture keeps them — written only when the run fired any
+ * (plan 14, B-01).
+ *
+ * @param {unknown[]} outcomes
+ * @param {string} cwd
+ */
+function outcomesOf(outcomes, cwd) {
+  return outcomes.length === 0 ? {} : { outcomes: normalise(outcomes, cwd) };
 }
 
 /**

@@ -868,7 +868,13 @@
     },
     "error": {
       "unavailable": "The audit trail could not be written, so nothing was allowed to run.",
-      "forbidden": "That session belongs to somebody else, so its trail is not yours to read."
+      "forbidden": "That session belongs to somebody else, so its trail is not yours to read.",
+      "entryNotFound": "This entry of the trail does not exist — or it has not been written yet. Try again in a moment, or go back to the whole trail.",
+      "entryPurged": "This entry was removed by the 90-day retention and cannot come back. Go back to the trail to see what it still keeps.",
+      "exportTooLarge": "The export would have {{count}} invocations, more than the {{limit}} one file takes. Narrow the period or filter by folder, and export again.",
+      "viewNotFound": "This saved view no longer exists. Open the trail and save the filters again if you still need them.",
+      "viewNameTaken": "You already have a saved view called “{{name}}”. Pick another name, or rename the old one.",
+      "viewLimitReached": "You keep at most {{limit}} saved views. Delete one you no longer use, then save this one."
     },
     "help": {
       "what": "The trail of every tool {{agent}} asked to run, and how each was decided: by a rule you granted, by a person, or by nobody in time. The filters live in the address, so a filtered trail is a link you can keep or share.",

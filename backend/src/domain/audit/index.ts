@@ -10,6 +10,14 @@ export type {
 export { AUDIT_DECISIONS, isAuditDecision } from './entities/audit-entry.entity';
 export { disclosedInput } from './services/disclosed-input';
 export { AuditTrailForbiddenError } from './errors/audit-trail-forbidden.error';
+export { AuditEntryNotFoundError } from './errors/audit-entry-not-found.error';
+export { AuditEntryPurgedError } from './errors/audit-entry-purged.error';
+export { AuditExportTooLargeError } from './errors/audit-export-too-large.error';
+export {
+  AuditViewLimitReachedError,
+  AuditViewNameTakenError,
+  AuditViewNotFoundError,
+} from './errors/audit-view.errors';
 export { AuditEvent } from './entities/audit-event.entity';
 export type { AuditEventDraft } from './entities/audit-event.entity';
 export { AUDIT_EVENT_KINDS, isAuditEventKind } from './value-objects/audit-event-kind.value-object';

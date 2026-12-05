@@ -399,6 +399,7 @@ e `functions` não existem para medir nesta ponta. Está registrado no
 | `pnpm scan:security` | segredo, dependência vulnerável (`pnpm audit` **e** `osv-scanner` sobre `pnpm-lock.yaml` e `mobile/pubspec.lock`, qualquer severidade), padrão inseguro **e as regras do produto** |
 | `node scripts/record-osv-fixtures.mjs` | regrava o que o `osv-scanner` responde para os lockfiles de `test/fixtures/osv/` — depois de trocar a imagem fixada, para a suíte dizer se a leitura ainda vale |
 | `pnpm i18n:check` | paridade de chaves `en` ↔ `pt-BR`, chave órfã, params que não sobrevivem à tradução, e o mesmo texto no web e no app para cada par de `scripts/i18n-shared.json` |
+| `pnpm i18n:set <patch.json>` | põe ou tira chaves nos catálogos do web, `en` e `pt-BR` de uma vez, a partir de um patch `{ "en": { "a.b": "…" }, "pt-BR": { … } }` — `null` tira a chave —, já formatados |
 | `node scripts/mobile.mjs <tarefa>` | os mesmos portões só do Flutter: `generate`, `format`, `format:check`, `analyze`, `arch`, `test:unit`, `test:widget`, `test:native`, `coverage`, `test:e2e` |
 
 `pnpm scan:secrets` é o que o hook de pre-commit roda. Se o `gitleaks` não estiver instalado,

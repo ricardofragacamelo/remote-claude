@@ -135,6 +135,8 @@ Regras:
 | `transcript.unfollow` | `{ followId }` | para de acompanhar; idempotente |
 | `diag.logs.follow` | `{ filter?, afterCursor? }` | passa a acompanhar o log do backend, ao vivo — só o operador — ver [Acompanhar o log](#acompanhar-o-log--diaglogs) |
 | `diag.logs.unfollow` | `{ followId }` | para de acompanhar o log; idempotente |
+| `audit.follow` | `{ after? }` | passa a acompanhar a própria trilha, ao vivo — ver [A trilha ao vivo](#a-trilha-ao-vivo--audit) |
+| `audit.unfollow` | `{ followId }` | para de acompanhar a trilha; idempotente |
 | `permission.extend` | `{ requestId }` | estende o prazo do pedido pendente. O cliente **não** escolha o número: incremento e teto vêm da configuração do backend |
 | `permission.resolve` | *(é `response`, não command — ver abaixo)* | |
 
@@ -144,7 +146,7 @@ responde `session.attached { sessionId, replayed, oldestAvailableSeq, gap, conve
 — e `session.start` também, quando retoma uma conversa que **já está viva** para o chamador
 (ver [Retomada](#retomada)); `workspace.watch` responde `workspace.watching { watchId, workspacePath }`; `transcript.follow` responde
 `transcript.following { followId, conversation, activity }`; `diag.logs.follow` responde
-`diag.logs.following { followId }`.
+`diag.logs.following { followId }`; `audit.follow` responde `audit.following { followId, head }`.
 
 **Ordem garantida:** o `ack` sai antes de qualquer frame causado pelo comando. Um cliente nunca vê
 o resultado antes de saber que o comando foi aceito.
@@ -184,6 +186,8 @@ Normalizados a partir do `SDKMessage` do Agent SDK. **Nunca emita `SDKMessage` c
 | `transcript.reset` | calado | `{ followId, conversation, reason }` — `rewritten`·`gone` | o seguidor do transcript |
 | `diag.logs.appended` | calado | `{ followId, entries[], lastCursor, gap? }` — as linhas novas do log do backend que casam com o filtro, já redigidas | o seguidor do log (plano 18) |
 | `diag.logs.reset` | calado | `{ followId, reason }` — `restarted`·`disabled` | o seguidor do log (plano 18) |
+| `audit.appended` | calado | `{ followId, notices[{ source, seq, change }], head }` — `source`: `entries`·`events`; `change`: `new`·`updated`. Só o aviso, nunca o input | o seguidor da trilha (plano 14) |
+| `audit.reset` | calado | `{ followId, reason }` — `gap`: faltou mais do que se reenvia; recarregue | o seguidor da trilha (plano 14) |
 | `error` | — | envelope de erro | qualquer falha |
 
 **Linha do tempo:** `conversa` muda o que a tela mostra como o que aconteceu na conversa — mensagem,
@@ -963,6 +967,47 @@ Nas três pontas na mesma entrega: o schema em `packages/contracts/schema/` (`co
 `acks/diag-logs-following`, `events/diag-logs-*`, `definitions/log-entry` e `log-filter`), os tipos
 TypeScript e Dart gerados, e a lista de frames do `contracts-guards.spec.mjs`
 ([18 · S-132](../../plans/18-logs-and-diagnostics/scenarios.md)).
+
+---
+
+## A trilha ao vivo — `audit.*`
+
+A tela de auditoria aberta fica sabendo das entradas novas pelo socket que já existe, fora das sessões
+([14 · D-12](../../plans/14-audit-explained/decisions.md#d-12--entradas-novas-com-a-tela-aberta)). A
+lista continua sendo HTTP (`GET /audit/timeline`, [backend/03](../backend/03-modules.md#audit)); o
+frame só **avisa**:
+
+```text
+GET /audit/timeline?…                      → página + head: "a.4120.380"
+→ command  audit.follow      { after: "a.4120.380" }
+← ack      audit.following   { followId: "f_01J…", head: "a.4120.380" }
+← event    audit.appended    seq 1  { followId, notices: [{ source: "entries", seq: 4121, change: "new" }], head: "a.4121.380" }
+← event    audit.appended    seq 2  { followId, notices: [{ source: "entries", seq: 4123, change: "updated" }], head: "a.4123.380" }
+← event    audit.reset       seq 3  { followId, reason: "gap" }
+→ command  audit.unfollow    { followId }
+```
+
+- **Escopada pelo usuário do token.** Só chegam avisos das entradas e dos eventos **dele** — a mesma
+  regra de toda leitura da trilha; não há assinatura que aponte para a trilha de outro.
+- **Só o aviso, nunca o conteúdo.** O quadro diz a tabela (`entries`·`events`), o `seq` da linha e se
+  ela abre uma invocação (`new`) ou muda uma que já existe (`updated` — a decisão, o desfecho). Nenhum
+  input, comando ou caminho: a tela busca pela rota da lista, que aplica o escopo e a lista de permissão.
+- **`head` é opaco**, o mesmo que a página da linha do tempo devolve: o ponto até onde o cliente já viu,
+  nas duas tabelas. `after` ausente é "daqui em diante".
+- **Sem lacuna, sem duplicata.** A assinatura com `after` reenvia, primeiro, o que foi gravado depois dele
+  — lido do banco, não de um buffer —, e só então segue ao vivo. Mais do que 500 linhas para reenviar é
+  `audit.reset { reason: 'gap' }`: o cliente recarrega a lista e reassina do `head` novo. Reconexão é
+  reassinar com o último `head` recebido.
+- **`seq` é do `followId`**, começa em 1, e o frame não leva `sessionId`. O `ack` vem antes de tudo.
+- **Tetos.** Assinaturas por connection (4); passar é `RATE_LIMITED` com `params.scope: 'auditFollow'`. A
+  connection que cai solta as suas.
+- **O handler não loga input**: o `ws.outbound` de `audit.appended` loga o `followId` e a contagem.
+- **Cliente que nunca pede, ignora** — como `diag.logs.*`: o app decodifica os quadros (o contrato é
+  gerado nas três pontas) e não os usa, porque não tem a tela.
+
+Nas três pontas na mesma entrega: `commands/audit-follow`, `commands/audit-unfollow`,
+`acks/audit-following`, `events/audit-appended`, `events/audit-reset`, os tipos TypeScript e Dart
+gerados, e a lista de frames do `contracts-guards.spec.mjs`.
 
 ---
 

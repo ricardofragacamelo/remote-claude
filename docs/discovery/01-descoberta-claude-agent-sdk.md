@@ -1023,16 +1023,53 @@ de modo que valem tanto se o primeiro `result` de uma retomada trouxer o total s
 recomeçar do zero. O que uma medição acrescentaria é qual dos dois ocorre, não uma regra nova
 ([16 · D-17](../plans/16-usage-and-cost/decisions.md#f0--contrato)).
 
+## 15 — O desfecho de cada invocação (2026-12-05)
+
+Spike da [B-01 do plano 14](../plans/14-audit-explained/F0-contract.md#b-01--spike-quais-hooks-disparam-em-cada-desfecho-),
+gravado contra o Claude real por `pnpm fixtures:record outcome-turn outcome-refused-turn
+outcome-interrupt-turn` (SDK 0.3.277, CLI 2.1.309). O gravador passou a registrar, além do `PreToolUse`,
+os três hooks de desfecho — `PostToolUse`, `PostToolUseFailure` e `PermissionDenied` — sem nunca guardar
+`tool_response`, e o `error` só até a primeira linha. As fixtures ficam em
+`backend/test/fakes/agent-sdk/fixtures/outcome-*.json`, e o SDK falso as reproduz em CI.
+
+| Caso | Hook de desfecho que dispara | Campos |
+|---|---|---|
+| `Bash` que sai com 0 | `PostToolUse` | `duration_ms` (65), `tool_use_id` igual ao do `PreToolUse` |
+| `Bash` que sai com 3 | `PostToolUseFailure` | `duration_ms` (12), `is_interrupt: false`, `error` começando por `Exit code 3` |
+| `Read` de arquivo inexistente | `PostToolUseFailure` | `duration_ms` (7), `is_interrupt: false`, `error` em prosa, sem código |
+| negada pelo `canUseTool` | **nenhum** | o `tool_result` volta com `is_error: true` e a mensagem da recusa |
+| negada pelo `deny` do `.claude/settings.json` do projeto | **nenhum** — nem `PermissionDenied` | só a mensagem `system/permission_denied` do stream, com o `tool_use_id` |
+| recusada pelo próprio `PreToolUse` (trilha indisponível) | **nenhum** | o `tool_result` diz `PreToolUse:Bash hook error: …` |
+| interrompida enquanto roda (`interrupt()`) | **nenhum** | o `tool_result` de recusa e a linha `[Request interrupted by user for tool use]`; o `result` sai `error_during_execution` |
+
+O que isso decide ([D-01](../plans/14-audit-explained/decisions.md#d-01--onde-mora-o-desfecho)):
+
+1. **O código de saída só existe no texto do `error`**, no prefixo exato `Exit code N`. O `BashOutput`
+   não tem campo de código. O adapter lê o número desse prefixo e descarta o texto; `error` que não
+   começa assim dá `exit_code` nulo, nunca um número inventado.
+2. **`duration_ms` veio em todos os casos medidos**, e o tipo o declara opcional: ausente grava nulo.
+3. **`PermissionDenied` não disparou em nenhum caso.** O `refused` do desfecho sai da mensagem
+   `system/permission_denied` do stream, que o adapter já lê para fechar o card com `denied` (13 ·
+   B-10): é o `deny` de projeto, que nunca passa pelo `canUseTool`. O hook fica registrado, para o dia em
+   que o CLI o disparar, e escreve o mesmo `refused`.
+4. **Recusa pelo `canUseTool` não tem desfecho**: a linha de decisão `denied` já diz que a tool não
+   rodou, e a leitura mostra "não executou".
+5. **A interrupção não dispara hook.** É o runner que sabe que interrompeu: as invocações que já
+   passaram pela autorização e ainda não tinham desfecho ganham `interrupted`, com a duração contada
+   desde o `PreToolUse`.
+6. **Recusa pelo `PreToolUse` não deixa nada para concluir** — a linha `recorded` não foi gravada, que é
+   o motivo da recusa.
+
 ## Versões verificadas
 
 | Item | Versão |
 |---|---|
-| `@anthropic-ai/claude-agent-sdk` | 0.3.270 na descoberta · **0.3.273** na rodada de 2026-09-16 · **0.3.277** de 2026-10-01 a 2026-11-01 (CLI embutido 2.1.277) |
+| `@anthropic-ai/claude-agent-sdk` | 0.3.270 na descoberta · **0.3.273** na rodada de 2026-09-16 · **0.3.277** de 2026-10-01 a 2026-12-05 (CLI embutido 2.1.277; CLI 2.1.309 no PATH no spike do desfecho) |
 | Claude Code CLI (PATH) | 2.1.226 — e **2.1.273** na extensão do VSCode: há dois binários na máquina |
 | Node | v24.16.0 |
 | npm | 11.13.0 |
 | Flutter / Dart | presentes em `~/middleware/flutter/flutter/bin` |
-| Data da descoberta | 2026-09-13 · terceira rodada de spikes em 2026-09-16 · quarta em 2026-10-01 · quinta e sexta em 2026-10-09 · sétima em 2026-11-01 · o uso e custo lido das gravações em 2026-11-29 |
+| Data da descoberta | 2026-09-13 · terceira rodada de spikes em 2026-09-16 · quarta em 2026-10-01 · quinta e sexta em 2026-10-09 · sétima em 2026-11-01 · o uso e custo lido das gravações em 2026-11-29 · o desfecho em 2026-12-05 |
 
 Fontes: `sdk.d.ts` (9221 linhas) e `README.md` do pacote, inspecionados localmente.
 Doc oficial: <https://platform.claude.com/docs/en/agent-sdk/overview>

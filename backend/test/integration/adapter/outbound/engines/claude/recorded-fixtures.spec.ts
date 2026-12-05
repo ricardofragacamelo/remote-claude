@@ -269,3 +269,82 @@ describe('the recorded questions', () => {
     ).toBe(true);
   });
 });
+
+/** The `tool_use` id of the call of `name` whose command contains `text`, in a recording. */
+function toolUseIdOf(fixtureName: string, text: string): string {
+  for (const message of loadFixture(fixtureName).messages) {
+    if (message.type !== 'assistant' || !Array.isArray(message.message.content)) {
+      continue;
+    }
+    for (const block of message.message.content) {
+      if (
+        block.type === 'tool_use' &&
+        JSON.stringify((block as { input?: unknown }).input).includes(text)
+      ) {
+        return (block as { id: string }).id;
+      }
+    }
+  }
+  throw new Error(`no call with ${text} in ${fixtureName}`);
+}
+
+/**
+ * What the spike of plan 14 measured (B-01, discovery 01 §15) — the outcome hooks, written in the
+ * recordings the fake replays. A re-recording that stops showing these is a CLI that changed how it
+ * reports an outcome, and the adapter's translation has to be measured again.
+ */
+describe('the outcome of each invocation — plan 14, B-01', () => {
+  it('a Bash that exits 0 fires PostToolUse; one that exits 3 and a failed Read fire PostToolUseFailure — S-01', () => {
+    const { outcomes = [], preToolUse } = loadFixture('outcome-turn');
+
+    expect(outcomes.map((outcome) => outcome.event)).toEqual([
+      'PostToolUse',
+      'PostToolUseFailure',
+      'PostToolUseFailure',
+    ]);
+    // Matched by the id of the hook that opened each call, and always with a duration.
+    expect(outcomes.map((outcome) => outcome.toolUseId)).toEqual(
+      preToolUse.map((entry) => entry.toolUseId),
+    );
+    expect(outcomes.every((outcome) => typeof outcome.durationMs === 'number')).toBe(true);
+    // The exit code exists only as the prefix of the error; the failed Read has none.
+    expect(outcomes[1]?.errorHead).toBe('Exit code 3');
+    expect(outcomes[2]?.errorHead).not.toMatch(/^Exit code/);
+    expect(outcomes.every((outcome) => outcome.isInterrupt !== true)).toBe(true);
+  });
+
+  it("no outcome hook fires for a refusal — the project's deny rule, canUseTool, or the PreToolUse hook itself — S-01, S-02", () => {
+    const fixture = loadFixture('outcome-refused-turn');
+    const ran = toolUseIdOf('outcome-refused-turn', 'refused-by-callback');
+
+    expect(fixture.preToolUse).toHaveLength(3);
+    expect(fixture.outcomes ?? []).toEqual([]);
+    expect(fixture.canUseTool.map((entry) => entry.toolName)).toEqual(['Bash']);
+    expect(JSON.stringify(fixture.canUseTool[0]?.input)).toContain('refused-by-callback');
+    // The project's own deny reaches the stream only, as system/permission_denied.
+    expect(
+      fixture.messages.some(
+        (message) =>
+          message.type === 'system' &&
+          'subtype' in message &&
+          message.subtype === 'permission_denied' &&
+          (message as { tool_use_id?: string }).tool_use_id ===
+            toolUseIdOf('outcome-refused-turn', 'touch forbidden.txt'),
+      ),
+    ).toBe(true);
+    expect(ran).toMatch(/^toolu_/);
+  });
+
+  it('an interrupted Bash fires no outcome hook: the runner is the one that knows — S-01', () => {
+    const fixture = loadFixture('outcome-interrupt-turn');
+
+    expect(fixture.preToolUse).toHaveLength(1);
+    expect(fixture.canUseTool).toHaveLength(1);
+    expect(fixture.outcomes ?? []).toEqual([]);
+    expect(
+      fixture.messages.some(
+        (message) => message.type === 'result' && message.subtype !== 'success',
+      ),
+    ).toBe(true);
+  });
+});

@@ -411,6 +411,18 @@ a trilha existe para garantir. A ADR nasce na B-30.
 
 ---
 
+## Decididas na execução
+
+Decisões que a execução precisou tomar, sem pergunta ao usuário (execução autônoma pedida em
+2026-12-05). Cada uma diz o que mudou e onde.
+
+| ID | Decisão | Resultado | Estado |
+|---|---|---|---|
+| D-16 | De onde sai cada desfecho, depois do spike da B-01 | 2026-12-05 · medido ([discovery 01 §15](../../discovery/01-descoberta-claude-agent-sdk.md#15--o-desfecho-de-cada-invocação-2026-12-05)): `PostToolUse` → `succeeded`; `PostToolUseFailure` → `failed`, com o código de saída do prefixo exato `Exit code N`; **nenhum** hook de desfecho para as três recusas nem para a interrupção, e `PermissionDenied` não disparou em caso nenhum. Por isso `refused` sai da mensagem `system/permission_denied` do stream (o `deny` de projeto), e `interrupted` sai do próprio runner, que sabe que interrompeu: cada invocação já autorizada e sem desfecho ganha `interrupted`, com a duração desde o `PreToolUse`. Recusa pelo `canUseTool` não grava desfecho: a decisão `denied` já diz que não rodou, e a leitura mostra "não executou" (`notRun`). O hook `PermissionDenied` fica registrado e escreve o mesmo `refused` se um dia disparar. O SDK falso deixou de disparar `PostToolUse` para o que foi negado (pelo `canUseTool` ou pelo hook), como o CLI medido | ✅ |
+| D-17 | Qual coluna diz o aparelho que respondeu (a B-09 pedia decidir) | 2026-12-05 · `resolved_by_device_id`, que o [plano 17](../17-devices/README.md) já grava; `device_id` da `0003` continua nulo, para não haver duas colunas dizendo a mesma coisa. O IP (D-06) vai em `ip`, só na linha de decisão | ✅ |
+| D-18 | Onde mora o teste do registro de tipos de evento (S-05) | 2026-12-05 · com o registro, na B-26 (F3): o teste compara `AUDIT_EVENT_KINDS` do domínio com o registro do web, e o registro só existe quando a tela os explica. A B-06 entrega a regra escrita em `backend/03 · audit`; a S-05 passa a ser cenário da B-26 | ✅ |
+| D-19 | Chaves de tradução em lote | 2026-12-05 · `pnpm i18n:set <patch.json>` (`scripts/i18n-set.mjs`), pela regra 10 do `AGENTS.md`: o plano acrescenta centenas de chaves, e cada fase as põe num passo revisado, já formatadas | ✅ |
+
 ## Ao decidir
 
 1. Marque a linha com ✅ e preencha **Resultado**: a data, a escolha e o que ela muda.

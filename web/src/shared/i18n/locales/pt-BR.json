@@ -868,7 +868,13 @@
     },
     "error": {
       "unavailable": "Não foi possível gravar a trilha de auditoria, então nada foi autorizado a rodar.",
-      "forbidden": "Essa sessão é de outra pessoa, então a trilha dela não é sua para ler."
+      "forbidden": "Essa sessão é de outra pessoa, então a trilha dela não é sua para ler.",
+      "entryNotFound": "Esta entrada da trilha não existe — ou ainda não foi gravada. Tente de novo daqui a pouco, ou volte à trilha inteira.",
+      "entryPurged": "Esta entrada foi removida pela retenção de 90 dias e não volta. Volte à trilha para ver o que ela ainda guarda.",
+      "exportTooLarge": "A exportação teria {{count}} invocações, mais que as {{limit}} que cabem num arquivo. Estreite o período ou filtre por pasta, e exporte de novo.",
+      "viewNotFound": "Esta visão salva não existe mais. Abra a trilha e salve os filtros de novo, se ainda precisar deles.",
+      "viewNameTaken": "Você já tem uma visão salva chamada “{{name}}”. Escolha outro nome, ou renomeie a antiga.",
+      "viewLimitReached": "Você guarda no máximo {{limit}} visões salvas. Apague uma que não usa mais e salve esta."
     },
     "help": {
       "what": "A trilha de cada tool que o {{agent}} pediu para rodar, e como cada uma foi decidida: por uma regra que você concedeu, por uma pessoa, ou por ninguém a tempo. Os filtros moram no endereço, então uma trilha filtrada é um link que você pode guardar ou compartilhar.",

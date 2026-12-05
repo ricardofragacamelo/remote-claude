@@ -32,7 +32,7 @@ merece a mesma disciplina.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — Spike: quais hooks disparam em cada desfecho 🔲
+### B-01 — Spike: quais hooks disparam em cada desfecho ✅
 
 Contra o Claude local, com o `scripts/record-agent-sdk-fixtures.mjs` que já grava as fixtures do SDK
 falso, registrar para cada caso **quais** de `PostToolUse`, `PostToolUseFailure` e `PermissionDenied`
@@ -55,7 +55,7 @@ o prefixo `Exit code N` e o `tool_use_id` são como **o Claude** entrega o desfe
 `adapter/outbound/engines/claude/`. O núcleo só conhece o desfecho canônico que o adapter traduz
 (status, duração, código de saída), e é esse o contrato que a B-02 escreve.
 
-### B-02 — `backend/03` e `backend/05`: o desfecho, o vínculo e a leitura nova 🔲
+### B-02 — `backend/03` e `backend/05`: o desfecho, o vínculo e a leitura nova ✅
 
 Atualiza os dois documentos normativos, na mesma entrega, conforme as decisões D-01…D-07:
 
@@ -75,7 +75,7 @@ Atualiza os dois documentos normativos, na mesma entrega, conforme as decisões 
   `transcript` (título) e `session` (sessão viva, procedência). `audit` continua **write-only para os
   outros**: ninguém que escreve recebe como ler.
 
-### B-03 — Contrato HTTP das rotas novas 🔲
+### B-03 — Contrato HTTP das rotas novas ✅
 
 Em [backend/03 · audit](../../architecture/backend/03-modules.md#audit), com a tabela de status de
 cada uma, no formato que `GET /audit-entries` já usa:
@@ -104,7 +104,7 @@ já pôs lá as de `/audit-entries`, e o `contracts:check` reprova a rota sem sc
 pelos tipos gerados, nunca por tipo escrito à mão em `features/audit/types/`. Os endpoints novos entram nos limites de taxa do
 [plano 05](../05-hardening-operations/README.md) quando ele chegar.
 
-### B-04 — Os códigos novos, no catálogo e nas duas línguas 🔲
+### B-04 — Os códigos novos, no catálogo e nas duas línguas ✅
 
 No [catálogo](../../architecture/shared/04-errors-and-http.md#catálogo-de-erros-de-domínio) **antes** do
 código, e no `error-catalogue.ts` na mesma entrega:
@@ -121,7 +121,7 @@ código, e no `error-catalogue.ts` na mesma entrega:
 Cada um com `messageKey` em `en` e `pt-BR` que diz **o que fazer** ("estreite o período ou filtre por
 pasta"), não só o que falhou (S-114).
 
-### B-05 — `web/03` e `web/04`: a tela de auditoria redesenhada 🔲
+### B-05 — `web/03` e `web/04`: a tela de auditoria redesenhada ✅
 
 Reescreve a seção [Trilha de auditoria do web/03](../../architecture/web/03-ui-system.md#trilha-de-auditoria)
 para o que este plano entrega — invocação como unidade, cabeçalho com propósito e ajuda (a moldura do
@@ -134,7 +134,7 @@ Em [web/04 · a URL é estado](../../architecture/web/04-state-and-data.md#a-url
 search de `/audit` (filtros, `group`, `view`, `open`) e as rotas novas — `/audit/invocations/$invocationId`
 e `/audit/events/$eventId`, os endereços permanentes.
 
-### B-06 — O contrato dos tipos de evento que outros planos acrescentam 🔲
+### B-06 — O contrato dos tipos de evento que outros planos acrescentam ✅
 
 Os planos seguintes gravam fatos novos em `audit_events`: arquivos escritos pelo humano
 ([07](../07-explorer-and-editor/README.md)), mutações de git ([11](../11-search/README.md)),

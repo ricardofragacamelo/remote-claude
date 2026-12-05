@@ -310,23 +310,50 @@ vale para o Claude — a forma `Tool(x:*)` de antes da migração, o que o CLI d
 
 ### Trilha de auditoria
 
-Responde a uma pergunta só: **"o que foi executado na minha máquina sem me perguntar?"**
+Responde, sem que ninguém precise saber o que é um `sessionId`, **o que aconteceu** em cada invocação
+— pedido, decisão, desfecho —, em qual pasta e conversa, e explica o que a própria tela é
+([plano 14](../../plans/14-audit-explained/README.md)).
 
-- Filtros por sessão, tool, decisão e período; paginação por **cursor**, nunca por offset.
-- Da entrada auto-resolvida se **abre a regra** que a resolveu — inclusive quando já foi
-  revogada, e aí a tela explica o estado em vez de mostrar um vazio sem motivo.
-- O detalhe mostra o `input` exato da tool. Nunca o conteúdo de arquivo lido pela tool `Read`:
-  a trilha guarda `path` e tamanho, e é isso que a tela recebe.
-- Mora em `/audit`, com os filtros na **search** — a trilha filtrada é um link, e continua sendo
-  depois do login: quem abre o link deslogado volta à trilha **com** os filtros, não à trilha
-  inteira. O formulário é rascunho até aplicar: uma navegação por filtro, não uma por tecla.
-- Cada entrada diz **em palavras** como a decisão foi tomada: por uma regra (e a regra abre), por
-  uma regra `session` (que acabou com a sessão, e não oferece link), por ninguém a tempo (recusada),
-  ou por uma pessoa (quem, e de onde). Entrada que nenhuma pergunta alcançou é marcada como tal.
-- "Carregar mais" acrescenta a página seguinte; falha ali **mantém** o que já está na tela, com o
-  erro ao lado. Filtro novo recomeça do topo e descarta o que ainda chegava do anterior.
-- A regra aberta da trilha mora em `/rules/$ruleId`, em qualquer estado: ativa, com o botão de
-  revogar; revogada, dizendo quando — nunca uma página vazia.
+- **A moldura do plano 06.** Título, **uma linha de propósito** ("tudo o que o `{agent}` fez nesta
+  máquina, e quem deixou"), ações à direita — exportar, visões, ajuda — e a gaveta de ajuda com o
+  glossário, o porquê do registro antes da decisão, a retenção de 90 dias, o que **não** é gravado e o
+  que é gravado de quem respondeu (o aparelho e o IP).
+- **Resumo do período**, em cartões, do `GET /audit/summary`: invocações, sem pergunta, perguntadas,
+  negadas, falharam, interrompidas, em execução agora. Cada cartão é um filtro: clicar aplica, e o filtro
+  aparece como chip removível. Presets de período à vista (última hora, hoje, 7 e 30 dias, personalizado),
+  no fuso do navegador, `from` incluído e `to` excluído.
+- **Uma linha por invocação**, nunca uma por linha da tabela: ícone e nome pelo `kind` e pelo `label`
+  do backend, **o assunto à vista** (o comando, o caminho — do `subject`), em mono, cortado com
+  reticências e inteiro no tooltip; pasta; sessão (título da conversa, ou data); decisão e desfecho em
+  chips; duração; quando (relativo, absoluto no tooltip). Fatos de conta entram na mesma linha do tempo,
+  explicados por tipo. Agrupar por sessão, turno, pasta ou `kind`; ordenar por momento (nos dois
+  sentidos), duração, `kind` ou pasta — ordenar por outra chave desliga o agrupamento, exceto pela mesma
+  chave. Abaixo de `md`, cartões compactos, sem scroll horizontal.
+- **Nenhum filtro pede um id.** Sessão por combobox (pasta, título, data, com busca), tipo de ferramenta e
+  pasta das facetas, decisão e desfecho em chips multisseleção, período pelos presets, e busca no input
+  com espera entre teclas e aviso inline para termo curto. Os filtros ativos aparecem como chips
+  removíveis, com "limpar tudo". O web nunca decide nada por nome de ferramenta, `origin.native` ou campo
+  do input: desenha pelo `kind`.
+- **O detalhe conta a história em frases** — painel lateral em `md+`, página inteira em tela pequena:
+  "Registrado às 22:43:07 → perguntado → aprovado por você, no celular «Pixel 8», às 22:43:12 → executou
+  em 1,2 s e saiu com código 1". Uma frase por combinação, montada por função pura; "o que isso
+  significa" para quem não conhece o produto, com "saiba mais" que leva à seção da ajuda. O input exato
+  (o JSON, pelo único componente que o desenha, com copiar), os vínculos — a conversa naquele ponto, a
+  regra (abre `/rules/$ruleId` em qualquer estado: ativa com o botão de revogar, revogada dizendo
+  quando, nunca uma página vazia), a sessão e a pasta (filtram), o aparelho, o `traceId` (copiar).
+  Nunca o conteúdo de arquivo lido: de um `file.read` a tela recebe o caminho e a janela.
+- **Endereço permanente**: `/audit/invocations/$invocationId` e `/audit/events/$eventId`. Aberto
+  deslogado, volta ao mesmo item depois do login; purgado, diz "removido pela retenção de 90 dias";
+  inexistente, o erro com o caminho de volta.
+- **A tela é um link**: filtros, agrupamento, ordenação, visão e o item aberto vivem na search. O filtro
+  de texto é rascunho até assentar — uma navegação por pausa, não por tecla. Filtro novo recomeça do topo
+  e descarta o que ainda chegava do anterior; "carregar mais" que falha **mantém** o que já está na tela.
+- **Visões salvas** (no servidor, por usuário) e **entradas novas** pelo stream de trilha: "N novas" no
+  topo, sem mexer na rolagem; clicar recomeça a lista. A lista ordenada é um retrato até lá.
+- **Estado vazio que ensina**: sem filtro, "nada rodou ainda — abra uma pasta e peça algo ao
+  `{agent}`"; com filtro, "nenhuma invocação com estes filtros" e "limpar filtros". Teclado: ↑/↓ e
+  `j`/`k` movem, `Enter` abre, `Esc` fecha e devolve o foco, `/` foca a busca — atalhos também na
+  command palette.
 
 ### Dispositivos — onde um celular ganha e perde o poder de decidir
 

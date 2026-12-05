@@ -29,6 +29,19 @@ export interface AgentSdkFixture {
   readonly preToolUse: readonly { readonly toolName: string; readonly toolUseId?: string }[];
   /** The subset of those that `canUseTool` was consulted about. */
   readonly canUseTool: readonly { readonly toolName: string; readonly input: unknown }[];
+  /**
+   * The outcome hooks the run fired, on the recordings that kept them (plan 14, B-01) — never the
+   * tool's response, and the `error` only to its first line.
+   */
+  readonly outcomes?: readonly {
+    readonly event: 'PostToolUse' | 'PostToolUseFailure' | 'PermissionDenied';
+    readonly toolName: string;
+    readonly toolUseId: string | null;
+    readonly durationMs?: number;
+    readonly isInterrupt?: boolean;
+    readonly errorHead?: string | null;
+    readonly reason?: string | null;
+  }[];
   readonly stderr: readonly string[];
   /** What `getSessionMessages` read back of the run — present on the recordings that kept it. */
   readonly history?: readonly SessionMessage[];

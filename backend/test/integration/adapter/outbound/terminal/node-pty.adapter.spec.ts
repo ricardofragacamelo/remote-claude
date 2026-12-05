@@ -28,8 +28,14 @@ function childOf(parentPid: number): number | null {
   }
 }
 
-/** Waits until `check()` is true, or fails after `timeoutMs` — a poll, never a fixed sleep. */
-async function waitFor(check: () => boolean, timeoutMs = 3_000): Promise<void> {
+/**
+ * Waits until `check()` is true, or fails after `timeoutMs` — a poll, never a fixed sleep.
+ *
+ * Ten seconds by default: a real shell that starts and answers `stty size` takes milliseconds alone
+ * and seconds when the whole coverage run shares the machine (plan 14, F0 cycle 1). The deadline
+ * only matters when something is wrong, so a wide one costs nothing.
+ */
+async function waitFor(check: () => boolean, timeoutMs = 10_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
 
   while (!check()) {

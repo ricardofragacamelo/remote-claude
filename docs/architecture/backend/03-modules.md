@@ -117,6 +117,14 @@ extensões de motor oferecem entram pelo registro (`HealthCheck`, `ResourceGauge
 não por import do interior deles. O buffer de linhas é alimentado pela infraestrutura de log (o tee do
 destino do `pino`), não por módulo nenhum.
 
+A **leitura** de `audit` ([plano 14](../../plans/14-audit-explained/README.md), B-02) ganha duas
+arestas, as duas só de consulta e só no `AuditQueryModule`: **`audit → transcript`**
+(`ConversationTitleLookup`, o título da conversa lido na hora, com o cache e a coalescência que o
+`transcript` já tem — nunca gravado) e **`audit → session`** (`LiveSessionLookup`, se a sessão de uma
+invocação está viva e se há pergunta pendente sobre ela, pelo `SessionRegistryModule`). A escrita do
+desfecho é o caminho de sempre: o adapter do motor chama o `ToolOutcomeRecorder` de `session`, que grava
+pela escrita de `audit`. Nenhum módulo que escreve na trilha recebe um leitor.
+
 `terminal` ([plano 12](../../plans/12-integrated-terminal/README.md)) ganha três arestas, nenhuma
 fechando ciclo: **`terminal → auth`** (o principal — `azp`, `installId`, `auth_time` — para a
 `TerminalPolicy`); **`terminal → workspace`** (`ResolveWorkspaceUseCase`, a mesma porta que `session`
@@ -1696,10 +1704,89 @@ Fora do `canUseTool`, da allowlist (além do `cwd`) e da trilha por comando — 
   lida, nunca dentro dela. Ascendente pularia linha, porque transação com `seq` menor pode
   commitar depois de uma maior. Os índices seguem a ordenação: `(user_id, seq DESC)` e
   `(session_id, seq DESC)`.
-- **A consulta nunca devolve conteúdo de arquivo** lido pela tool `Read` — a trilha guarda
-  `path` e tamanho, e é isso que sai. É uma lista de permissão, não de negação: de uma `Read` saem
-  só `file_path`, `offset`, `limit` e `pages`, os campos do `FileReadInput` do SDK. Toda outra tool sai
-  com o `input` exato.
+- **O desfecho de cada invocação** ([plano 14](../../plans/14-audit-explained/README.md), D-01). A
+  linha `concluded` da invocação diz como ela terminou — `succeeded`, `failed`, `interrupted` ou
+  `refused` —, com a duração e o código de saída, **nunca** a saída da tool. Quem a entrega é o adapter
+  do motor, no desfecho canônico (`ToolOutcome`: status, duração, código de saída); o núcleo nunca vê um
+  hook. No Claude ([discovery 01 §15](../../discovery/01-descoberta-claude-agent-sdk.md#15--o-desfecho-de-cada-invocação-2026-12-05)):
+  `PostToolUse` → `succeeded`; `PostToolUseFailure` → `failed`, ou `interrupted` com `is_interrupt`, e o
+  código de saída do prefixo exato `Exit code N` do `error`, cujo texto é descartado;
+  `system/permission_denied` do stream (o `deny` de projeto, que não dispara hook de desfecho) e o hook
+  `PermissionDenied` → `refused`; o `interrupt()` da sessão → `interrupted` para cada invocação já
+  autorizada e sem desfecho, porque o CLI não dispara hook nenhum. Gravar o desfecho **registra e nunca
+  recusa**, e nunca derruba a sessão: a tool já rodou. A falha loga `error`, e o item aparece com
+  "desfecho não registrado". O dono de uma sessão que acabou de encerrar sai da própria linha `recorded`.
+  Porta do lado de `session`: `ToolOutcomeRecorder`, ao lado do `ToolInvocationRecorder`.
+- **O vínculo** (D-04): a linha `recorded`, a de desfecho e a de decisão gravam a pasta, a conversa
+  (`engine` + `conversation_id`) e o turno (`prompt_id`) em que nasceram; a `recorded` grava
+  `tracks_outcome = true`. A linha de decisão grava também o IP da conexão que respondeu — pelo endereço
+  TCP, e o `X-Forwarded-For` só quando o salto anterior é um proxy declarado em `RC_TRUSTED_PROXIES`
+  (D-06). O título da conversa **não** é gravado: é lido na hora, pela porta de `transcript`.
+- **A invocação como unidade** (D-02, D-05). A leitura nova não devolve linhas: devolve **invocações**,
+  as linhas de `(session_id, tool_use_id)` juntas — linha sem `tool_use_id` é uma invocação sozinha. A
+  âncora é a linha mais antiga que restou da invocação (a `recorded`, ou o que a retenção deixou), e o
+  estado é **derivado** na leitura:
+
+  | Eixo | Estados |
+  |---|---|
+  | decisão | `notAsked` (sem pergunta) · `awaiting` (pergunta pendente agora) · `allowed` · `denied` |
+  | desfecho | `succeeded` · `failed` · `interrupted` · `refused` (da linha `concluded`) · `notRun` (negada, sem desfecho) · `running` (sessão viva) · `notConcluded` (sessão encerrada antes do desfecho) · `notRecorded` (anterior à versão que grava o desfecho: `tracks_outcome` nulo) |
+
+  "Viva ou não" e "pergunta pendente" vêm de uma porta para `session` (`LiveSessionLookup`), nunca de
+  ler o registro de outro módulo por dentro — é o único caminho que acerta depois de um crash, quando
+  ninguém pôde gravar nada. A história da invocação sai na ordem lógica (registrada → decidida →
+  concluída), mesmo quando o desfecho chega antes da linha de decisão.
+- **A linha do tempo** (D-03): invocações e fatos de conta numa lista só, intercalados por momento,
+  com um cursor composto — o menor `seq` consumido de cada tabela. Cada metade continua sendo keyset da
+  sua tabela, então nada repete nem some; com relógio ajustado para trás, o que pode inverter é a ordem
+  de **apresentação** entre as duas fontes. Filtro que só invocações têm tira os eventos sozinho.
+- **Ordenar** (D-11): por momento (descendente, o padrão, ou ascendente), duração, `kind` e pasta. O
+  cursor é keyset `(chave, seq)` sob um **teto de `seq`** que a primeira página fixa e o cursor carrega:
+  as páginas seguintes só leem até ele, e a leitura é um retrato — escrita nova não entra no meio da
+  janela lida, chega pelo stream de trilha. Invocação sem a chave (sem desfecho, logo sem duração;
+  entrada antiga sem pasta) vai para o fim, nos dois sentidos. Ordenar por chave que só invocações têm
+  tira os eventos; momento ascendente os mantém. Cursor de uma ordenação reenviado com outra é
+  `INVALID_INPUT`.
+- **Tipo de evento novo** (B-06). Todo `kind` de `audit_events` é `<módulo>.<fato no passado>`, e
+  **nenhum** tem nome de motor — o de uma extensão é `engine.*`, com o motor no `details`. `details`
+  nunca leva conteúdo de arquivo, mensagem da conversa, tecla digitada nem segredo. E todo kind novo traz,
+  **na mesma entrega**, a explicação dele no registro de tipos do web (frase, ícone, vínculo): um teste
+  compara `AUDIT_EVENT_KINDS` do domínio com o registro e reprova o kind sem explicação. Tipo que a
+  versão não conhece aparece cru, com "esta versão não sabe explicar este tipo" — nunca some.
+- **HTTP — a trilha explicada** (Bearer; [plano 14](../../plans/14-audit-explained/F0-contract.md#b-03--contrato-http-das-rotas-novas-)).
+  Todas no `AuditQueryModule`, cada uma com schema em `packages/contracts/schema/http/`. Os filtros da
+  linha do tempo são os mesmos em todas que os aceitam: `types` (`invocations`, `events`, separados por
+  vírgula; os dois por padrão), `sessionId`, `folder`, `kind`, `tool` (o nome nativo, opaco, comparado
+  por igualdade), `decision` (`notAsked`, `allowed`, `denied`), `outcome` (`succeeded`, `failed`,
+  `interrupted`, `refused`, `none`), `q` (3 a 200 caracteres, literal), `from` (incluído), `to`
+  (excluído), `toolUseId`.
+
+  | Rota | `200` | Erros |
+  |---|---|---|
+  | `GET /audit/timeline` | `{ items[{ type, invocation?, event? }], nextCursor, head }` — mais o `sort` (`moment`·`duration`·`kind`·`folder`), `order` (`desc`·`asc`), `cursor` opaco e `limit` 1…100 (50); `head` é o ponto de onde o stream de trilha segue | `400` `INVALID_INPUT` (filtro, cursor, cursor de outra ordenação, `q` curto); `403` `FORBIDDEN` (sessão de outra pessoa) |
+  | `GET /audit/invocations/:id` | `{ invocation, steps[], links }` — `:id` é o ULID de qualquer linha da invocação | `400` id que não é ULID; `403`; `404` `AUDIT_ENTRY_NOT_FOUND`; `410` `AUDIT_ENTRY_PURGED` (D-07) |
+  | `GET /audit/invocations?sessionId&toolUseId` | o mesmo detalhe, pelo par — o que o "ver na trilha" usa | `400`; `403`; `404` (o par ainda não gravado) |
+  | `GET /audit/events/:id` | `{ event }` | os mesmos `400`/`403`/`404`/`410` |
+  | `GET /audit/summary` | `{ total, byDecision, byOutcome, running, byKind[], byFolder[], oldestAvailable, lastPurgeAt }` — só invocações, as mesmas que a lista traria com o mesmo filtro; nunca contagem de purga | `400`; `403` |
+  | `GET /audit/facets` | `{ sessions[{ sessionId, folder, title, conversation, firstAt, lastAt, count }], kinds[{ kind, count, tools[] }], folders[] }` — título lido do `transcript`; motor fora, sem título e sem erro | `400` |
+  | `GET /audit/invocations/:id/diff` | o diff de uma invocação `file.*`, na forma de `GET /sessions/:id/tools/:toolUseId/diff` | os do detalhe |
+  | `GET /audit/export` | o recorte como arquivo (F3, depois da ADR) | `400`; `403`; `422` `AUDIT_EXPORT_TOO_LARGE` |
+  | `GET/POST/PATCH/DELETE /audit/views` | as visões salvas do usuário, fora da trilha (D-10) | `404` `AUDIT_VIEW_NOT_FOUND`; `409` `AUDIT_VIEW_NAME_TAKEN`; `422` `AUDIT_VIEW_LIMIT_REACHED`; `403` |
+
+  `404` contra `410` (D-07): o ULID diz o momento em que a entrada foi cunhada; anterior ao maior
+  `cutoff` já purgado daquela trilha, é `410` — existiu e a retenção a levou —, senão `404`. A resposta
+  nunca diz **quantas** linhas a purga levou: `audit_purges` é da máquina inteira.
+- **O stream de trilha** (D-12): `audit.follow` no WebSocket, fora das sessões, escopado pelo usuário
+  do token — o quadro é só o aviso (`seq` e tipo), e a tela busca pela rota da lista. Ver
+  [05-websocket-protocol](../shared/05-websocket-protocol.md#a-trilha-ao-vivo--audit).
+- **A leitura consulta dois módulos**, por portas próprias e só de leitura: `transcript`
+  (`ConversationTitleLookup`, o título) e `session` (`LiveSessionLookup`, a sessão viva e a pergunta
+  pendente). `audit` continua **write-only para os outros**: ninguém que escreve recebe como ler.
+- **A consulta nunca devolve conteúdo de arquivo** lido pela tool de leitura — a trilha guarda o
+  caminho e a janela, e é isso que sai. É uma lista de permissão, não de negação, decidida pelo `kind`
+  e nunca pelo nome da ferramenta (`disclosedInput`): de um `file.read` saem só o `subject` (os
+  caminhos) e a janela que o adapter normaliza. Toda outra tool sai com o `input` exato. Vale em toda
+  rota — `/audit-entries`, a linha do tempo, o detalhe, a busca e a exportação.
 - **Retenção:** piso de **90 dias**, e o piso vive na trigger da tabela, não na intenção do
   código — ver [persistência](05-persistence.md#a-trilha-de-auditoria). A janela efetiva vem de
   configuração e só pode ser ≥ piso; valor abaixo **impede o processo de subir**.
