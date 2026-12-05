@@ -14,7 +14,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 
 ## Panorama
 
-**Última atualização:** 2026-11-30
+**Última atualização:** 2026-12-05
 
 ```
 00-bootstrap                    ████████████████████ 100%   ✅ concluído
@@ -72,7 +72,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [11 — Busca](11-search/README.md) | 4/4 | 25/25 | 137/173 | 8/8 | ✅ |
 | [12 — Terminal integrado](12-integrated-terminal/README.md) | 4/4 | 26/26 | 175/175 | 14/14 | ✅ |
 | [13 — Configuração do Claude](13-claude-settings/README.md) | 5/5 | 47/47 | 207/216 | 31/31 | ✅ |
-| [14 — Auditoria explicada](14-audit-explained/README.md) | 0/5 | 0/38 | 0/152 | 1/15 | 🔲 |
+| [14 — Auditoria explicada](14-audit-explained/README.md) | 0/5 | 0/38 | 0/162 | 15/15 | 🔲 |
 | [15 — Gestão de regras](15-rules-management/README.md) | 4/5 | 35/36 | 143/226 | 20/20 | ⛔ |
 | [16 — Uso e custo](16-usage-and-cost/README.md) | 5/5 | 33/33 | 123/123 | 38/38 | ✅ |
 | [17 — Dispositivos](17-devices/README.md) | 5/5 | 33/33 | 141/141 | 16/16 | ✅ |
@@ -89,7 +89,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
-| **Total** | **173/185** | **948/1009** | **3747/4098** | **673/695** | ⛔ |
+| **Total** | **173/185** | **948/1009** | **3747/4108** | **687/695** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -333,7 +333,6 @@ O que está em aberto **hoje** é a tabela gerada abaixo — uma linha por plano
 | Plano | Em aberto | Quantas |
 |---|---|---|
 | [10-mobile-chat-layout](10-mobile-chat-layout/decisions.md) | D-19 | 1 |
-| [14-audit-explained](14-audit-explained/decisions.md) | D-01…D-14 | 14 |
 | [19-distribution](19-distribution/decisions.md) | D-02, D-03, D-06…D-08 | 5 |
 <!-- open-decisions:end -->
 
@@ -385,6 +384,7 @@ Ciclo de validação é diário do plano, e fica **lá**, não aqui.
 
 | Data | O quê | Detalhe |
 |---|---|---|
+| 2026-12-05 | **Plano 14: as 14 decisões em aberto respondidas pelo usuário** | onze seguem a recomendação (desfecho na mesma tabela, invocação montada no backend, linha do tempo única, contexto híbrido com título lido na hora, `tracks_outcome`, `410` para o purgado, trigramas medidos, ferramenta pelo `kind`, visões no servidor, conversa pelo painel do 08 e pelo histórico até lá, exportação JSON Lines + CSV sem agendamento). Três mudam o plano: o IP de quem respondeu é gravado e mostrado (D-06); a lista ordena por duração, `kind`, pasta e momento ascendente, sob teto de `seq` (D-11); entradas novas chegam por stream WebSocket de trilha, mudança de contrato nas três pontas (D-12) |
 | 2026-11-29 | **Plano 29 — Fontes externas de marketplace concluído** (F0…F3, 11/11 tarefas, 49/49 cenários) | Um marketplace declarado instala também a entrada que aponta para outro repositório git (`url`, `git-subdir`, `github`): o backend busca raso, no `sha` que o catálogo fixa, sob `RC_PLUGIN_SOURCE_SCHEMES` (padrão `https`, aplicado à URL e ao `GIT_ALLOW_PROTOCOL` do `git`), e a tela diz a origem de cada entrada e, antes do clique, o repositório, a pasta e o commit; `npm`, `pip` e `command` seguem listados e nunca instalados, agora com o porquê. Nasceu de os catálogos da Anthropic terem só 62 de ~2 600 entradas instaláveis. O fechamento — `pnpm verify:full` — está no [diário do plano](29-marketplace-external-sources/progress.md) |
 | 2026-11-29 | **Plano 16 — Uso e custo concluído** (F0…F4, 33/33 tarefas, 123/123 cenários) | O custo de cada turno passa a ser o do turno — a diferença entre os acumulados por modelo do SDK, com linha de base por conversa que sobrevive à retomada in-place (D-01, D-02) — e é gravado (números, nunca texto); a tela "Uso e custo" responde quanto, onde e com o quê, com gráfico acessível em SVG próprio (D-26), tabelas, detalhe, export CSV e os limites da conta do Claude persistidos; orçamentos por usuário e pasta alertam uma vez por limiar e, se pedido, recusam novos turnos (`USAGE_BUDGET_EXCEEDED`), com push pelo barramento (D-34) e trilha antes de valer. Achados de passagem: o `UsageModule` sem `AuthModule` não subia (corrigido nos testes da F1) e o `PATCH` de orçamento lia tokens como dólares (D-38). O fechamento — `pnpm verify:full` verde nos onze portões, no segundo ciclo (o primeiro caiu no `statement_timeout` de uma carga de teste) — está no [diário do plano](16-usage-and-cost/progress.md) |
 | 2026-11-28 | **Plano 18 — Logs e diagnóstico concluído** (F0…F5, 44/44 tarefas, 149/149 cenários) | `pnpm verify:full` com os onze portões verdes (237/237 no e2e web) e `pnpm test:e2e:mobile` com só as falhas alheias de 13 · R-12. A tela de logs do backend (buffer em memória, redação na leitura, seguir ao vivo pelo `diag.logs.*`, a cadeia de um `traceId`, o nível sem prazo com as salvaguardas) e a de saúde (um item por check e por motor, a explicação e o "o que fazer", a sonda do Claude), no web e no app. Achados de passagem: o pool do banco não ouvia o próprio `error` — um banco reiniciado derrubava o backend (D-52) —, e o disco dava `fail` em toda instalação nova (D-69). As duas promessas do plano provadas pela porta do usuário: o segredo digitado num campo e num prompt não aparece na tela de logs, na cadeia nem na exportação (S-117), e o log do backend é só do operador (S-118); o seguir sob rajada com o `gap` e a sessão no mesmo socket no ritmo dela (S-119), o nível elevado com o `warn` no limiar curto do stack de teste e a volta, na trilha (S-120), os checks caindo um a um pela porta de teste do backend roteirizado, traduzidos (S-121), o ping, o celular, o axe, a ajuda e o link (S-122, S-123), a cadeia de um clique (S-124); no app, Logs ao vivo com a cadeia e a exportação, a explicação para quem não opera, e a saúde com um check caído e o ping (S-147, S-157). Ver o [diário do plano](18-logs-and-diagnostics/progress.md) |

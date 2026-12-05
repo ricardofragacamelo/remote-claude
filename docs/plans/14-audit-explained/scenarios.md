@@ -60,9 +60,11 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 | S-21 | entrada nova carrega a pasta, a conversa (`engine` + `conversation_id`) e o turno (`prompt_id`) em que nasceu | eq | integração | — | B-09 | ⬜ |
 | S-22 | sessão retomada **in-place** grava pasta e conversa na entrada — o caso que `session_origins` não cobre, porque a retomada in-place não escreve linha lá | est | integração | — | B-09 | ⬜ |
 | S-23 | entrada anterior à migration: a pasta vem de `session_origins` quando há linha, e sai "não registrada" quando não há | fron | integração | — | B-09 | ⬜ |
-| S-24 | decisão respondida pelo celular grava o aparelho; pela web, grava a origem sem aparelho | eq | integração | — | B-09 | ⬜ |
+| S-24 | decisão respondida pelo celular grava o aparelho e o IP; pela web, a origem e o IP, sem aparelho; `recorded` e `concluded` gravam IP nulo | eq | integração | — | B-09 | ⬜ |
 | S-25 | hook sem `prompt_id` (o SDK o omite antes do primeiro input) grava turno nulo, sem falhar a gravação | fron | unit | — | B-09 | ⬜ |
 | S-26 | o título da conversa **nunca** é gravado no Postgres → `lint:arch` (`transcript-is-never-persisted`) reprova quem tentar | err | unit | — | B-09 | ⬜ |
+| S-153 | o IP gravado é o da conexão: `X-Forwarded-For` é ignorado sem proxy declarado na configuração, e só o salto do proxy declarado vale com ele | fron | integração | — | B-09 | ⬜ |
+| S-154 | o detalhe da invocação mostra o aparelho e o IP de quem respondeu; a invocação de outra pessoa não chega à tela, e o IP com ela | eq | integração | `FORBIDDEN` | B-13 | ⬜ |
 
 ## A invocação como unidade — B-10
 
@@ -83,6 +85,10 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 | S-39 | cursor malformado, período que termina antes de começar, `limit` fora de 1…100, desfecho desconhecido | err | integração | `INVALID_INPUT` | B-10 | ⬜ |
 | S-40 | página que termina exatamente no último item devolve `nextCursor: null`, sem página vazia depois | fron | integração | — | B-10 | ⬜ |
 | S-41 | de uma invocação `file.read` saem só o `subject` (o caminho) e a janela que o adapter normaliza — a lista de permissão do plano 03, decidida pelo `kind`, vale nas rotas novas | eq | integração | — | B-10 | ⬜ |
+| S-155 | ordenar por duração, `kind`, pasta e momento ascendente, com escrita durante a leitura: sob o teto de `seq` da primeira página, nenhum item repete nem some, e o plano de execução de cada ordenação usa índice | conc | integração | — | B-10 | ⬜ |
+| S-156 | invocação sem a chave da ordenação (sem desfecho, logo sem duração; entrada antiga sem pasta) vai para o fim, nos dois sentidos | fron | integração | — | B-10 | ⬜ |
+| S-157 | cursor de uma ordenação reenviado com outra | err | integração | `INVALID_INPUT` | B-10 | ⬜ |
+| S-158 | ordenar por chave que só invocações têm tira os eventos da linha do tempo; momento ascendente os mantém, sob o mesmo teto | eq | integração | — | B-10 | ⬜ |
 
 ## Linha do tempo com os eventos — B-11
 
@@ -167,6 +173,7 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 | S-88 | a busca no input espera o usuário parar de digitar (uma requisição, não uma por tecla), e o termo curto avisa inline antes de enviar | fron | integração | — | B-20 | ⬜ |
 | S-89 | literal apresentável nas telas novas → `lint` e `i18n:check` reprovam | err | unit | — | B-17 | ⬜ |
 | S-90 | em tela estreita a lista vira cartões compactos com o mesmo conteúdo das colunas, sem scroll horizontal | fron | integração | — | B-19 | ⬜ |
+| S-159 | ordenar pelo cabeçalho vai para a URL e volta com ela; ordenar por outra chave que não o momento desliga o agrupamento, exceto pela mesma chave (pasta ou `kind`) | eq | integração | — | B-19 | ⬜ |
 
 ## Detalhe e endereço permanente na tela — B-21, B-22
 
@@ -198,8 +205,11 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-106 | entrada nova com a tela aberta mostra "N novas" sem mexer na rolagem; clicar insere no topo sem duplicar o que já estava | conc | integração | — | B-24 | ⬜ |
-| S-107 | aba do navegador oculta não consulta; ao voltar a ficar visível, consulta uma vez | est | unit | — | B-24 | ⬜ |
-| S-108 | com um filtro de período fechado no passado, não há consulta de novidades | fron | unit | — | B-24 | ⬜ |
+| S-107 | aba do navegador oculta cancela a assinatura do stream; ao voltar a ficar visível, reassina a partir do último `seq` recebido | est | unit | — | B-24 | ⬜ |
+| S-108 | com um filtro de período fechado no passado, a tela não assina o stream | fron | unit | — | B-24 | ⬜ |
+| S-160 | o stream de trilha só entrega avisos das entradas e eventos do usuário do token, e o quadro nunca carrega input | err | integração | — | B-24 | ⬜ |
+| S-161 | reassinatura com o último `seq` recebido reenvia o que faltou, sem perder nem duplicar; lacuna maior que o guardado responde "recarregue" | idem | integração | — | B-24 | ⬜ |
+| S-162 | os quadros novos do stream de trilha passam pelo schema do contrato nas três pontas: o decodificador do app os aceita sem a tela existir | eq | unit | — | B-24 | ⬜ |
 
 ## Usabilidade e ajuda da tela — B-25
 
@@ -293,7 +303,7 @@ O protocolo exige justificar dimensão vazia, não omiti-la.
 | A tela: dados, lista e filtros (B-17…B-20) | `idem` | aplicar o mesmo filtro duas vezes é a mesma URL, que o TanStack Query serve do cache; não há efeito a repetir |
 | Detalhe na tela (B-21, B-22) | `conc`, `idem` | o detalhe só lê; a corrida de filtro e resposta é a S-78, e copiar duas vezes não tem efeito a proteger |
 | Visões salvas (B-23) | `conc` | a única corrida que alcança um usuário é o duplo clique, tratado como idempotência (S-103); duas abas salvando nomes diferentes são duas visões legítimas |
-| Entradas novas (B-24) | `eq`, `err`, `idem` | a consulta de novidades é a mesma rota da lista (seus erros são os da S-85), e o que ela garante — não duplicar — é a S-106 |
+| Entradas novas (B-24) | — | as seis dimensões têm cenário desde que a [D-12](decisions.md#d-12--entradas-novas-com-a-tela-aberta) trocou a consulta pelo stream (S-106…S-108, S-160…S-162) |
 | Usabilidade e ajuda (B-25) | `est`, `conc`, `idem` | ajuda, tooltip e atalho são conteúdo e acessibilidade; as transições de foco estão na S-82 |
 | Eventos explicados (B-26) | `conc`, `idem` | a explicação é função pura do evento; a paginação que os traz é a S-43 |
 | Conversa, diff e regra (B-27…B-29) | `est`, `conc`, `idem` | leitura de coisa que já existe: o estado da regra é a S-118, e a leitura do transcript herda o cache e a coalescência do plano 04 |

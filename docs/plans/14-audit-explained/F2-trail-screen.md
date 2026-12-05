@@ -82,8 +82,11 @@ virada do horário de verão (S-80).
   negada · sem resposta) · desfecho (chip: concluiu · falhou · interrompida · em execução · não concluiu
   · não registrado) · duração · quando (relativo, absoluto no tooltip);
 - **agrupar** por sessão, turno (`prompt_id`), pasta ou `kind`, com cabeçalho de grupo e contagem; o grupo
-  que atravessa páginas continua o mesmo ao carregar mais (S-81). Ordem só por momento
-  ([D-11](decisions.md#d-11--ordenar-por-outra-coisa)), com "ir para data";
+  que atravessa páginas continua o mesmo ao carregar mais (S-81);
+- **ordenar** por momento (mais novo ou mais antigo primeiro), duração, `kind` e pasta
+  ([D-11](decisions.md#d-11--ordenar-por-outra-coisa)), pelo cabeçalho da coluna e na URL; ordenar por
+  outra chave que não o momento desliga o agrupamento, exceto pela mesma chave (S-159); "ir para data"
+  continua;
 - **teclado:** ↑/↓ e `j`/`k` movem, `Enter` abre o detalhe, `Esc` fecha e devolve o foco à linha, `/`
   foca a busca (S-82) — padrão ARIA de grid, testado com o axe;
 - **menu de contexto** da linha e as mesmas ações na command palette: copiar input, copiar link permanente,
@@ -143,9 +146,19 @@ visão **fora** da trilha — é preferência mutável, não fato.
 
 ### B-24 — Entradas novas com a tela aberta 🔲
 
-Pela D-12: consulta de novidades a cada 15 s só com a aba visível e só quando o período não está fechado
-no passado (S-107, S-108); aviso "N novas entradas" no topo, que não mexe na rolagem; clicar insere sem
-duplicar o que já estava (S-106).
+Pela [D-12](decisions.md#d-12--entradas-novas-com-a-tela-aberta): stream WebSocket de trilha, fora das
+sessões, com `seq` próprio. É mudança de contrato nas três pontas, na mesma entrega: o
+[05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md), o schema em
+`packages/contracts/schema/`, o gateway do backend, o cliente web e o decodificador do app (que aceita
+os quadros sem ter a tela — S-162).
+
+- assinatura escopada pelo usuário do token: só chegam as entradas e os eventos dele (S-160);
+- o quadro é só um aviso (`seq` da trilha e tipo), sem input; a tela busca pela rota da lista;
+- reassinatura com o último `seq` recebido reenvia o que faltou, sem perder nem duplicar; lacuna maior
+  que o guardado responde "recarregue" (S-161);
+- assina só com a aba visível e quando o período não está fechado no passado (S-107, S-108); aviso
+  "N novas entradas" no topo, que não mexe na rolagem; clicar recomeça a lista com um teto de `seq` novo,
+  sem duplicar o que já estava (S-106).
 
 ### B-25 — Usabilidade e ajuda da tela de auditoria 🔲
 
@@ -157,7 +170,7 @@ A task que o usuário pediu com todas as letras ("ajuda, o que faz, explicação
   [ADR-011](../../architecture/shared/00-decisions.md#adr-011--settingsources-project-obrigatório-e-auditoria-ancorada-no-hook-pretooluse),
   em palavras: nem toda tool passa por uma pergunta, e a trilha não pode perder as que não passam); a
   retenção de 90 dias e o que acontece depois; **o que não é gravado** — conteúdo de arquivo lido, saída
-  das tools, mensagens da conversa, o título da conversa —; por que a lista só ordena por momento; os
+  das tools, mensagens da conversa, o título da conversa —; **o que é gravado** de quem respondeu (o aparelho e o IP, pela D-06); por que a lista ordenada é um retrato até trazer as novas (D-11); os
   atalhos (S-109);
 - tooltip e nome acessível em todo controle só de ícone (S-110);
 - atalhos registrados na command palette e no editor de atalhos do plano 06 (S-111);
@@ -170,7 +183,7 @@ A task que o usuário pediu com todas as letras ("ajuda, o que faz, explicação
 
 ## Cenários cobertos
 
-S-72…S-114.
+S-72…S-114, S-159…S-162.
 
 ---
 

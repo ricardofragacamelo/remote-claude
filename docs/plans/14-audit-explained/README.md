@@ -82,9 +82,6 @@ agrupar no cliente corta invocações ao meio na paginação e torna impossível
   é o oposto do que a trilha garante.
 - **Alertas e relatórios sobre a trilha** ("algo incomum rodou") — continua fora pelo motivo do plano 03:
   precisa de linha de base do que é normal.
-- **Ordenar por duração, tool ou pasta** — a paginação por keyset da
-  [D-06 do plano 03](../03-rules-and-audit/decisions.md#d-06--paginar-sobre-o-tempo) não admite; o que o
-  usuário quer com isso é resolvido por agrupar e por "ir para data" ([D-11](decisions.md#d-11--ordenar-por-outra-coisa)).
 - **Criar e ajustar regras** — [plano 15](../15-rules-management/README.md); daqui a regra se **abre** e
   se **compara**.
 - **Gerir aparelhos** — [plano 17](../17-devices/README.md); daqui o aparelho que respondeu se abre.
@@ -126,23 +123,23 @@ Requisito → tarefa → documento normativo → cenários. **Nenhuma linha sem 
 | Tipo de evento novo de outro plano nunca aparece sem explicação | B-06, B-26 | [backend/03 · audit](../../architecture/backend/03-modules.md#audit) | S-05, S-46, S-115…S-118 |
 | O desfecho é gravado — status, duração, código de saída — e **nunca** a saída | B-08 | [backend/03 · audit](../../architecture/backend/03-modules.md#audit) | S-06…S-13, S-17…S-19 |
 | O append-only, o piso de 2160 horas e a purga continuam valendo depois da migration | B-07, B-38 | [backend/05 · a trilha](../../architecture/backend/05-persistence.md#a-trilha-de-auditoria) | S-14…S-16, S-20, S-151 |
-| Cada entrada diz a pasta, a conversa, o turno e o aparelho — gravados com ela, o título nunca | B-09 | [backend/05 · a trilha](../../architecture/backend/05-persistence.md#a-trilha-de-auditoria) | S-21…S-26 |
-| A invocação é uma unidade, com estado derivado e paginação que não pula nem repete | B-10 | [backend/03 · audit](../../architecture/backend/03-modules.md#audit) | S-27…S-37, S-39, S-40 |
+| Cada entrada diz a pasta, a conversa, o turno e o aparelho — gravados com ela, o título nunca | B-09 | [backend/05 · a trilha](../../architecture/backend/05-persistence.md#a-trilha-de-auditoria) | S-21…S-26, S-153 |
+| A invocação é uma unidade, com estado derivado e paginação que não pula nem repete | B-10 | [backend/03 · audit](../../architecture/backend/03-modules.md#audit) | S-27…S-37, S-39, S-40, S-155…S-158 |
 | A trilha de outra pessoa continua fora de alcance, em toda rota nova | B-10, B-13, B-31, B-38 | [04-errors-and-http](../../architecture/shared/04-errors-and-http.md#tabela-de-status-http) | S-38, S-47, S-57, S-87, S-102, S-134, S-150 |
 | Um `Read` nunca devolve conteúdo — na lista, na busca e na exportação | B-10, B-14, B-31 | [backend/03 · audit](../../architecture/backend/03-modules.md#audit) | S-41, S-65, S-131 |
 | Eventos de conta e invocações numa linha do tempo só | B-11 | [backend/03 · audit](../../architecture/backend/03-modules.md#audit) | S-42…S-48 |
 | O período se resume em números que batem com a lista, e os seletores têm de onde escolher | B-12 | [backend/03 · audit](../../architecture/backend/03-modules.md#audit) | S-49…S-55 |
-| Toda invocação tem um endereço que sobrevive — e diz quando a retenção a levou | B-13, B-22 | [04-errors-and-http](../../architecture/shared/04-errors-and-http.md#tabela-de-status-http) | S-56…S-62, S-94…S-97 |
+| Toda invocação tem um endereço que sobrevive — e diz quando a retenção a levou | B-13, B-22 | [04-errors-and-http](../../architecture/shared/04-errors-and-http.md#tabela-de-status-http) | S-56…S-62, S-94…S-97, S-154 |
 | Busca de texto em todo o input, com índice medido | B-14 | [backend/05](../../architecture/backend/05-persistence.md#convenções-de-schema) | S-63…S-67 |
 | Rotas novas logadas em `debug`, isoladas no lado de leitura, sem quebrar a rota antiga | B-15 | [03-logging](../../architecture/shared/03-logging.md#a-regra-do-io-em-debug) | S-68…S-71 |
 | Ferramentas com nome de gente, ícone e o assunto à vista, pelo `kind` — MCP inclusive | B-16 | [02-i18n](../../architecture/shared/02-i18n.md) | S-72…S-75 |
 | A tela é um link: filtros, agrupamento e item aberto na URL | B-17 | [web/04](../../architecture/web/04-state-and-data.md#a-url-é-estado) | S-76…S-78, S-89 |
 | Cabeçalho com propósito, resumo que filtra, presets de período | B-18 | [web/03](../../architecture/web/03-ui-system.md#trilha-de-auditoria) | S-79, S-80 |
-| Lista densa, agrupável, de teclado, com menu de contexto e sem scroll horizontal | B-19 | [web/03](../../architecture/web/03-ui-system.md#estados-de-tela--os-quatro-sempre) | S-81…S-83, S-85, S-86, S-90 |
+| Lista densa, agrupável, de teclado, com menu de contexto e sem scroll horizontal | B-19 | [web/03](../../architecture/web/03-ui-system.md#estados-de-tela--os-quatro-sempre) | S-81…S-83, S-85, S-86, S-90, S-159 |
 | Nenhum filtro pede um id | B-20 | [web/03](../../architecture/web/03-ui-system.md#trilha-de-auditoria) | S-84, S-87, S-88 |
 | O detalhe conta a história em frases e diz o que ela significa | B-21 | [web/03](../../architecture/web/03-ui-system.md#trilha-de-auditoria) | S-91…S-93, S-98 |
 | Visões salvas | B-23 | [web/04](../../architecture/web/04-state-and-data.md#onde-cada-estado-mora) | S-99…S-105 |
-| A tela aberta fica sabendo das entradas novas sem perder o lugar | B-24 | [web/04](../../architecture/web/04-state-and-data.md) | S-106…S-108 |
+| A tela aberta fica sabendo das entradas novas sem perder o lugar | B-24 | [web/04](../../architecture/web/04-state-and-data.md) · [shared/05](../../architecture/shared/05-websocket-protocol.md) | S-106…S-108, S-160…S-162 |
 | Ajuda de verdade, tooltips, atalhos, estados vazios que ensinam, acessibilidade | B-25, B-34 | [web/03 · acessibilidade](../../architecture/web/03-ui-system.md#acessibilidade--não-é-opcional) | S-109…S-114, S-139 |
 | Da invocação ao ponto exato da conversa | B-27 | [backend/03 · transcript](../../architecture/backend/03-modules.md#transcript) | S-119…S-122 |
 | O diff e a regra que respondeu, a partir da invocação | B-28, B-29 | [backend/03 · permission](../../architecture/backend/03-modules.md#permission) | S-123…S-126, S-152 |
@@ -184,7 +181,7 @@ web/src/
 └── app/                              /audit · /audit/invocations/$invocationId · /audit/events/$eventId
 
 e2e/{scenarios,specs}/                audit-outcomes · audit-screen · audit-events-export
-docs/architecture/                    backend/03 · backend/05 · web/03 · web/04 · shared/04 · ADR-019
+docs/architecture/                    backend/03 · backend/05 · web/03 · web/04 · shared/04 · shared/05 · ADR da exportação (B-30)
 docs/discovery/                       a seção do spike de desfecho
 ```
 

@@ -74,9 +74,9 @@ dele — a mesma precedência pura, sem uma segunda implementação no cliente.
 ### B-30 — ADR: exportar a trilha 🔲
 
 O [plano 03](../03-rules-and-audit/README.md) pôs a exportação fora com uma condição: vira ADR antes de
-virar task. A ADR-019 (em
-[00-decisions](../../architecture/shared/00-decisions.md); a numeração segue a ordem dos planos, e o 13
-abre a 018) registra a [D-14](decisions.md#d-14--exportar):
+virar task. A próxima ADR livre em
+[00-decisions](../../architecture/shared/00-decisions.md) (a 019 que este plano citava já foi usada;
+em 2026-12-05 a próxima seria a 026) registra a [D-14](decisions.md#d-14--exportar):
 o que sai (o recorte filtrado, com o input pela mesma lista de permissão da tela), o teto, a neutralização
 do CSV, que exportar é fato da trilha gravado antes do primeiro byte, e por que **não** há exportação
 agendada. O contrato de `GET /audit/export` em `backend/03` passa a citá-la (S-136).

@@ -87,6 +87,10 @@ Conforme D-04 e D-06:
   já grava qual aparelho respondeu, em `resolved_by_device_id` (parte do veredito, `0035`), como a
   [D-08 do 17](../17-devices/decisions.md#d-08--histórico-do-aparelho) decidiu — esta task decide se lê
   dali ou se ainda preenche `device_id`, para não haver duas colunas dizendo a mesma coisa;
+- a mesma linha de decisão grava o `ip` do cliente que respondeu, web ou celular
+  ([D-06](decisions.md#d-06--quem-e-de-onde)): o endereço da conexão, e `X-Forwarded-For` só atrás de
+  proxy declarado na configuração (S-153); `recorded` e `concluded` nascem no hook, sem cliente, e
+  gravam `null`;
 - retomada in-place grava a conversa certa na entrada, que é o caso que `session_origins` não cobre
   (S-22);
 - o título da conversa **não** é gravado — é o primeiro prompt, e `lint:arch` reprova quem tentar
@@ -100,6 +104,10 @@ Porta nova de leitura (`AuditInvocationReader`), ligada só ao `AuditQueryModule
 - **âncora**: a linha `recorded`, ou — quando a retenção levou parte da invocação — a mais antiga que
   restou (S-30); cursor keyset descendente sobre o `seq` da âncora, como a
   [D-06 do plano 03](../03-rules-and-audit/decisions.md#d-06--paginar-sobre-o-tempo) (S-34, S-35);
+- **ordenação** pela [D-11](decisions.md#d-11--ordenar-por-outra-coisa): momento (descendente, o padrão,
+  e ascendente), duração, `kind` e pasta, com cursor keyset `(chave, seq)` sob o **teto de `seq`**
+  fixado na primeira página (S-155); sem a chave vai para o fim (S-156); cursor de outra ordenação é
+  `400 INVALID_INPUT` (S-157); ordenar por chave só de invocação tira os eventos da linha do tempo (S-158);
 - **estado derivado**, pela D-05: esperando resposta · sem pergunta · decidida · em execução ·
   concluída (com `outcome`) · não concluiu (sessão encerrada) · desfecho não registrado (anterior);
   "viva ou não" vem de uma porta para `session` (`LiveSessionLookup`), nunca de ler o registro de
@@ -144,8 +152,8 @@ composto guarda o menor `seq` consumido de cada tabela (S-42, S-43). Cursor adul
 ### B-13 — Detalhe e endereço permanente 🔲
 
 - `GET /audit/invocations/:id`: a linha do tempo da invocação (cada linha com momento, o que foi, quem,
-  de onde) e os vínculos — regra (`ruleId` e escopo), sessão, pasta, conversa, turno, aparelho, `traceId`
-  (S-56). Busca também pelo par `sessionId` + `toolUseId`, que é o que o "ver na trilha" do workbench usa
+  de onde — o aparelho e o IP de quem respondeu, pela [D-06](decisions.md#d-06--quem-e-de-onde), S-154) e
+  os vínculos — regra (`ruleId` e escopo), sessão, pasta, conversa, turno, aparelho, `traceId` (S-56). Busca também pelo par `sessionId` + `toolUseId`, que é o que o "ver na trilha" do workbench usa
   (S-62);
 - `GET /audit/events/:id`, com os mesmos status (S-61);
 - `403 FORBIDDEN` de outra pessoa; `404 AUDIT_ENTRY_NOT_FOUND`; `410 AUDIT_ENTRY_PURGED` quando o momento
@@ -172,7 +180,7 @@ aspas são literais (S-66). A medição fica registrada no [progresso](progress.
 
 ## Cenários cobertos
 
-S-06…S-71.
+S-06…S-71, S-153…S-158.
 
 ---
 

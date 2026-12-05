@@ -22,13 +22,13 @@ autorizou ([03 · D-15](../03-rules-and-audit/decisions.md#d-15--a-correlação-
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-01 | Onde gravar o **desfecho** da invocação, e o que dele se grava | quais hooks disparam em cada desfecho e com que campos — o spike da B-01 mede; se o código de saída do `Bash` existe fora do texto do erro | B-02, B-07, B-08 | — | 🔲 |
-| D-02 | A invocação como unidade é montada no backend ou agrupada no cliente | nenhum técnico — é escolha de onde a paginação fica correta | B-03, B-10 | — | 🔲 |
-| D-03 | Uma linha do tempo única com `audit_events`, ou dois endpoints | se um cursor composto sobre duas sequências fica simples o bastante para testar | B-03, B-11 | — | 🔲 |
-| D-04 | De onde vêm a pasta, a conversa, o turno e o título de cada invocação | quanto custa ler títulos do SDK por página de facetas; quantas entradas antigas têm `session_origins` | B-02, B-07, B-09, B-12 | — | 🔲 |
-| D-05 | Como distinguir "anterior a esta versão", "em execução" e "não concluiu" numa invocação sem desfecho | nenhum técnico — é desenho | B-07, B-10 | — | 🔲 |
-| D-06 | O que a trilha diz sobre **quem** e **de onde** | se a resolução pelo celular sabe o aparelho no momento de gravar; se o IP vale o dado pessoal que é | B-09, B-21 | — | 🔲 |
-| D-07 | O que responde o endereço de uma invocação que a retenção removeu | se o ULID cunhado pelo domínio é confiável como momento da entrada | B-04, B-13 | — | 🔲 |
+| D-01 | Onde gravar o **desfecho** da invocação, e o que dele se grava | quais hooks disparam em cada desfecho e com que campos — o spike da B-01 mede; se o código de saída do `Bash` existe fora do texto do erro | B-02, B-07, B-08 | 2026-12-05 · (a) a mesma tabela: `audit_entries.decision` ganha `concluded`, com `outcome` (`succeeded` · `failed` · `interrupted` · `refused`), `duration_ms` e `exit_code` anuláveis, e input `'{}'` só nessa linha, por `CHECK`; grava-se status, duração e código de saída, nunca a saída. O `refused` pelo `PermissionDenied` e a origem do código de saída seguem o que a B-01 medir | ✅ |
+| D-02 | A invocação como unidade é montada no backend ou agrupada no cliente | nenhum técnico — é escolha de onde a paginação fica correta | B-03, B-10 | 2026-12-05 · no backend: a leitura pagina **invocações**, keyset descendente sobre o `seq` da âncora; `GET /audit-entries` continua igual (S-70) | ✅ |
+| D-03 | Uma linha do tempo única com `audit_events`, ou dois endpoints | se um cursor composto sobre duas sequências fica simples o bastante para testar | B-03, B-11 | 2026-12-05 · (a) endpoint único `GET /audit/timeline`, itens `invocation` \| `event`, cursor composto; `types=invocations` é a lista só de invocações | ✅ |
+| D-04 | De onde vêm a pasta, a conversa, o turno e o título de cada invocação | quanto custa ler títulos do SDK por página de facetas; quantas entradas antigas têm `session_origins` | B-02, B-07, B-09, B-12 | 2026-12-05 · (c) híbrido: entradas novas gravam `workspace_path`, `engine` + `conversation_id` e `prompt_id`; as antigas juntam `session_origins` por melhor esforço, com "pasta não registrada" quando falta; o título é lido do SDK na hora e nunca gravado | ✅ |
+| D-05 | Como distinguir "anterior a esta versão", "em execução" e "não concluiu" numa invocação sem desfecho | nenhum técnico — é desenho | B-07, B-10 | 2026-12-05 · `tracks_outcome` na linha `recorded` (`NULL` = anterior), e "em execução" × "não concluiu" derivado na leitura pela porta de sessão viva | ✅ |
+| D-06 | O que a trilha diz sobre **quem** e **de onde** | se a resolução pelo celular sabe o aparelho no momento de gravar; se o IP vale o dado pessoal que é | B-09, B-21 | 2026-12-05 · **contra a recomendação**: grava o `device_id` **e o `ip`** na linha de decisão. O IP aparece no detalhe da invocação, para não ser um campo que ninguém lê, e sai com a mesma retenção e purga da linha (ver a seção) | ✅ |
+| D-07 | O que responde o endereço de uma invocação que a retenção removeu | se o ULID cunhado pelo domínio é confiável como momento da entrada | B-04, B-13 | 2026-12-05 · `410 AUDIT_ENTRY_PURGED` quando o ULID é anterior ao maior `cutoff` purgado da trilha, `404 AUDIT_ENTRY_NOT_FOUND` quando não é; nunca a contagem da purga | ✅ |
 | D-15 | O plano nasce sobre o núcleo neutro do [plano 28](../28-agent-neutral-core/README.md)? | nenhum — as diretivas do 28 (isolamento, regras pelo dialeto, contrato canônico) valem para todo plano não executado | B-01…B-03, B-06…B-10, B-12, B-16, B-18…B-21, B-25…B-29, B-31 | 2026-10-10 · ajuste às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico), pedido do usuário: o spike B-01 e o hook de desfecho B-08 são do adapter `adapter/outbound/engines/claude/`, que entrega o desfecho canônico; B-02/B-07 gravam `engine` + `conversation_id` (e mantêm `prompt_id`, que é nosso) no lugar de `claude_session_id`; B-09 passa a `conversation`; B-10/B-31 decidem o `disclosedInput` pelo `kind` `file.read` e pelo `subject`; B-03/B-12/B-19/B-20 filtram e agrupam por `kind`; B-06/B-26 têm o registro de tipos neutro, com os kinds de extensão explicados por `web/src/engines/claude/`; B-16 deixa de ser um catálogo de ferramentas do Claude e explica por `kind`/`label`/`subject`; B-18/B-21/B-25 usam `{agent}`; B-27 usa `/transcripts/:engine/:id/messages`; B-28 tira o diff do backend (`GET /audit/invocations/:id/diff`); B-29 explica a regra pela descrição do `RuleDialect`. D-04, D-08, D-09 e D-13 reescritas no mesmo sentido. 2026-10-10 (revisão dos gaps do 28): três respostas do usuário no 28 foram contra a recomendação que o ajuste acima supôs. **Gramática canônica já** ([28 · D-11, D-18](../28-agent-neutral-core/decisions.md#f5--permissão-pelo-dialeto)): a B-29 mostra o padrão na gramática canônica (`shell(pnpm test:*)`) e a parte que casou vem do domínio de `permission` — parser, casamento e descrição —, não do `RuleDialect`, que só traduz; a regra desligada pela migração mostra o padrão antigo e o motivo (S-152); a frase de `permission.ruleGranted` na B-26 vem da mesma descrição. **Nenhum kind com nome de motor** ([28 · D-10](../28-agent-neutral-core/decisions.md#f6--extensões-isoladas)): a B-06 troca os `claude.*` de extensão por `engine.*` com o motor no payload (`engine.pluginAdded`, `engine.skillSourceToggled`, `engine.diagnosticsProbed`…), explicados pelo registro do núcleo com `{agent}` e, no que for de um motor só, por `web/src/engines/claude/`; as tabelas da extensão mantêm o prefixo `claude_`. **Todo o REST no pacote** ([28 · D-09](../28-agent-neutral-core/decisions.md#f1--porta-de-motor-e-conversa)): as rotas novas da B-03, `GET /audit/invocations/:id/diff` inclusive, nascem em `packages/contracts/schema/http/`, e o web as lê pelos tipos gerados | ✅ |
 
 ### D-01 — onde mora o desfecho
@@ -165,6 +165,15 @@ contexto do aparelho já está autenticado ali), e ligar ao histórico do aparel
 um campo que ninguém lê é um campo que vaza sem motivo. A história diz "aprovado **por você**, no
 celular «Pixel 8»" — sem inventar um nome que o sistema não tem.
 
+**Decidido (2026-12-05), contra a recomendação:** `device_id` **e** `ip`. O IP é o do cliente que
+respondeu à pergunta, gravado na linha de decisão (`allowed`/`denied`) pela web e pelo celular; as
+linhas `recorded` e `concluded` nascem no hook do agente, sem cliente, e o mantêm `null`. Para que o
+campo não seja gravado sem ser lido, o detalhe da invocação o mostra ao lado do aparelho (B-13, B-21).
+Ele vive o mesmo tempo que a linha: mesma retenção de 90 dias, mesma purga, e a leitura continua
+escopada por quem pergunta — ninguém vê o IP de outra pessoa. O IP vem do endereço da conexão que o
+backend já valida; um `X-Forwarded-For` só vale atrás de proxy declarado na configuração, nunca por
+confiança no cabeçalho. A ajuda (B-25) passa a dizer que o IP de quem respondeu é gravado.
+
 ### D-07 — a invocação que passou dos 90 dias
 
 Um endereço permanente vive mais que a linha: depois de 90 dias a purga a leva. Responder `404` diz
@@ -222,7 +231,7 @@ contra a recomendação que os itens acima supuseram. Onde contradizem, vale est
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-08 | Como buscar texto em **todo** o input | o tamanho de um índice de trigramas sobre inputs de `Write` com arquivos inteiros, e o tempo da busca com 100 mil linhas — não medidos | B-07, B-14 | — | 🔲 |
+| D-08 | Como buscar texto em **todo** o input | o tamanho de um índice de trigramas sobre inputs de `Write` com arquivos inteiros, e o tempo da busca com 100 mil linhas — não medidos | B-07, B-14 | 2026-12-05 · (a) `pg_trgm` com GIN sobre `input::text`, termo mínimo de 3 caracteres, medido antes na B-14; se o índice passar do tamanho da tabela, (b) `ILIKE` com teto e aviso | ✅ |
 
 ### D-08 — a busca no input
 
@@ -251,10 +260,10 @@ entra por migration, com o plano de reversão no topo, como o [backend/05](../..
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-09 | Onde mora o nome amigável de cada tool, e como aparece uma tool MCP | o que os planos 08 e 15 vão precisar do mesmo mapa | B-16 | — | 🔲 |
-| D-10 | Visões salvas: por visitante (navegador) ou do usuário no servidor | o que o [plano 06](../06-workbench/README.md) decide sobre preferências no servidor (D-10 e D-13 de lá) | B-23 | — | 🔲 |
-| D-11 | A lista ordena por outra coisa além do momento? | nenhum técnico — é o que a D-06 do plano 03 permite | B-19, B-20 | — | 🔲 |
-| D-12 | Como a tela aberta fica sabendo de entradas novas | se um stream WebSocket fora de sessão (com `seq` próprio) vale para esta tela | B-24 | — | 🔲 |
+| D-09 | Onde mora o nome amigável de cada tool, e como aparece uma tool MCP | o que os planos 08 e 15 vão precisar do mesmo mapa | B-16 | 2026-12-05 · só pelo `kind`: nenhum catálogo de ferramentas no web; a tabela por `kind` (ícone e campo à vista) e o `label` traduzido; MCP pelo `subject.server`/`subject.tool` | ✅ |
+| D-10 | Visões salvas: por visitante (navegador) ou do usuário no servidor | o que o [plano 06](../06-workbench/README.md) decide sobre preferências no servidor (D-10 e D-13 de lá) | B-23 | 2026-12-05 · no servidor, por usuário, fora da trilha: no store de preferências do plano 06 se existir, senão `audit_saved_views` com teto por usuário e `AUDIT_VIEW_*` | ✅ |
+| D-11 | A lista ordena por outra coisa além do momento? | nenhum técnico — é o que a D-06 do plano 03 permite | B-19, B-20 | 2026-12-05 · **contra a recomendação**: a lista ordena também por duração, `kind`, pasta e momento ascendente, com cursor keyset `(chave, seq)` sob um **teto de `seq`** fixado na primeira página — a D-06 do plano 03 continua valendo (ver a seção) | ✅ |
+| D-12 | Como a tela aberta fica sabendo de entradas novas | se um stream WebSocket fora de sessão (com `seq` próprio) vale para esta tela | B-24 | 2026-12-05 · **contra a recomendação**: stream WebSocket de trilha, fora das sessões, com `seq` próprio — mudança de contrato nas três pontas (ver a seção) | ✅ |
 
 ### D-09 — o nome amigável das tools
 
@@ -301,6 +310,29 @@ defeito.
 paginação. Agrupar (por sessão, turno, pasta, tool) é a outra metade do pedido, e mantém a ordem dentro
 de cada grupo (B-19). A ajuda diz por que não há "ordenar por".
 
+**Decidido (2026-12-05), contra a recomendação:** a lista ordena por **momento** (descendente, o
+padrão, e ascendente), **duração**, **`kind`** e **pasta**, sem reabrir a D-06 do plano 03:
+
+- o cursor é keyset sobre `(chave, seq)` — `seq` desempata, e as chaves são imutáveis depois de
+  gravadas (a duração é da linha `concluded`, a pasta e o `kind` da âncora);
+- a primeira página fixa um **teto de `seq`** (o maior visível naquele momento), que o cursor carrega;
+  as páginas seguintes só leem `seq ≤ teto`. A leitura é um retrato: escrita nova não entra no meio da
+  janela lida, porque não entra na lista — chega como "N novas" pelo stream da [D-12](#d-12--entradas-novas-com-a-tela-aberta),
+  e trazê-las recomeça a lista com um teto novo. Fica a mesma ressalva que a D-06 do 03 já aceita
+  para a transação em voo, que commita depois com `seq` menor;
+- invocação sem a chave (sem desfecho, logo sem duração; entrada antiga sem pasta) vai para o fim,
+  nos dois sentidos;
+- ordenar por chave que só invocações têm (duração, `kind`, pasta) tira os eventos da linha do tempo,
+  como os filtros da S-44; momento ascendente mantém os eventos, com o cursor composto da D-03 sob o
+  mesmo teto;
+- ordenar por outra chave que não o momento desliga o agrupamento, exceto agrupar pela mesma chave
+  (pasta ou `kind`) — grupo e ordem dizem a mesma coisa, e o grupo continua o mesmo ao carregar mais;
+- cursor de uma ordenação usado com outra é `400 INVALID_INPUT`, como o cursor adulterado;
+- cada ordenação ganha índice próprio, verificado pelo plano de execução com a fixture de 100 mil
+  linhas, como a B-10 já exige para os filtros.
+
+O "ir para data" fica, porque continua sendo o caminho mais curto para um ponto do passado.
+
 ### D-12 — entradas novas com a tela aberta
 
 A trilha cresce enquanto alguém a lê. Opções: consulta periódica leve (`GET /audit/timeline` com
@@ -312,14 +344,28 @@ sessões, e que seria mudança de contrato nas três pontas.
 fechado no passado (S-107, S-108), mostrando "N novas" sem mexer na rolagem. O ganho de um stream não
 paga a mudança de contrato para uma tela de consulta.
 
+**Decidido (2026-12-05), contra a recomendação:** stream WebSocket de trilha. É mudança de contrato:
+[05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md) e
+`packages/contracts/schema/` mudam na mesma entrega, com backend, web **e** mobile — o app não tem a
+tela, mas o decodificador dele aceita os quadros novos sem quebrar. O desenho:
+
+- assinatura **fora das sessões**, escopada pelo usuário do token: só chegam as entradas e os eventos
+  dele;
+- `seq` próprio do stream, e a reassinatura informa o último recebido — o backend reenvia o que
+  faltou, sem perder nem duplicar; lacuna maior que o que ele guarda responde "recarregue";
+- o quadro traz só o aviso (o `seq` da trilha e o tipo), nunca o input — a tela busca pela rota
+  da lista, que aplica a lista de permissão e o escopo;
+- a tela assina só com a aba visível e quando o período não está fechado no passado (S-107, S-108);
+  o aviso "N novas" não mexe na rolagem (S-106).
+
 ---
 
 ## F3 — Eventos e exportação
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| D-13 | Para onde leva "ir ao ponto exato da conversa" | se o [plano 08](../08-claude-panel/README.md) terá uma rota de conversa endereçável por `toolUseId` quando este plano chegar à F3 | B-27 | — | 🔲 |
-| D-14 | Exportar a trilha: formato, teto, se a exportação é auditada, e se há exportação agendada | a [ADR](../../architecture/shared/00-decisions.md) que o plano 03 exigiu antes de qualquer task de exportação | B-30, B-31, B-32 | — | 🔲 |
+| D-13 | Para onde leva "ir ao ponto exato da conversa" | se o [plano 08](../08-claude-panel/README.md) terá uma rota de conversa endereçável por `toolUseId` quando este plano chegar à F3 | B-27 | 2026-12-05 · os dois, nessa ordem: o painel do plano 08 quando existir, a tela de histórico até lá; `aroundToolUseId` no transcript, `INVALID_INPUT` quando o bloco não está lá | ✅ |
+| D-14 | Exportar a trilha: formato, teto, se a exportação é auditada, e se há exportação agendada | a [ADR](../../architecture/shared/00-decisions.md) que o plano 03 exigiu antes de qualquer task de exportação | B-30, B-31, B-32 | 2026-12-05 · JSON Lines e CSV do recorte filtrado; teto de 10 000 invocações (`AUDIT_EXPORT_TOO_LARGE`); CSV neutralizado contra fórmula; input pela lista de permissão da tela; `audit.exported` gravado antes do primeiro byte; **sem** exportação agendada. A ADR é a próxima livre em `00-decisions` — a 019 que o plano citava já foi usada (hoje seria a 026) | ✅ |
 
 ### D-13 — o ponto exato da conversa
 
@@ -353,7 +399,7 @@ células neutralizadas contra injeção de fórmula (S-130); o `Read` com a mesm
 tela (S-131). **Exportar é fato da trilha**: `audit.exported`, com o filtro e a contagem, gravado
 **antes** do primeiro byte — trilha indisponível não exporta (S-129). **Sem exportação agendada**: é um
 arquivo com a história inteira da máquina saindo sozinho, sem ninguém olhando, que é o contrário do que
-a trilha existe para garantir. A ADR-019 nasce na B-30.
+a trilha existe para garantir. A ADR nasce na B-30.
 
 ---
 
