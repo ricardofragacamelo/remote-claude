@@ -6,6 +6,7 @@
  */
 import './register';
 
+export { findFile } from './hooks/find-file';
 export { useFileFinder } from './hooks/useFileFinder';
 export type { FileFinder } from './hooks/useFileFinder';
 export { useTextSearch } from './hooks/useTextSearch';

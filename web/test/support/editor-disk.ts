@@ -237,9 +237,22 @@ export function fakeDisk(
     });
   };
 
+  // The locator the panel asks where a named file is (B-16): the disk's own files whose path has
+  // the query, the way the real one ranks the exact name among them.
+  const locate = (asked: URLSearchParams): Promise<unknown> => {
+    const query = asked.get('query') ?? '';
+    return Promise.resolve({
+      entries: [...files.keys()]
+        .filter((each) => each.startsWith(at('')) && each.includes(query))
+        .map((each) => ({ path: each.slice(at('').length), kind: 'file', positions: [] })),
+      truncated: null,
+      skipped: 0,
+    });
+  };
+
   const before = { get: previous(api.get), put: previous(api.put), post: previous(api.post) };
 
-  vi.spyOn(api, 'get').mockImplementation(async (route: string, options: RequestOptions = {}) => {
+  const getFile = async (route: string, options: RequestOptions = {}): Promise<unknown> => {
     const asked = searchOf(route);
 
     if (!route.startsWith('/files/') || asked.get('folder') !== folder) {
@@ -252,6 +265,13 @@ export function fakeDisk(
     await wait('GET');
 
     return route.startsWith('/files/tree') ? tree(path) : read(path, headers);
+  };
+
+  vi.spyOn(api, 'get').mockImplementation((route: string, options?: RequestOptions) => {
+    const asked = searchOf(route);
+    return route.startsWith('/search/files?') && asked.get('folder') === folder
+      ? locate(asked)
+      : getFile(route, options);
   });
 
   vi.spyOn(api, 'put').mockImplementation(

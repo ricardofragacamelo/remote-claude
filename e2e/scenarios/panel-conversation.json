@@ -30,6 +30,10 @@
     "heldTurn": "text-turn",
     "heldAnswer": "pong",
     "heldPrompt": "hold on [hold]",
-    "subagentRead": "Read \\S*notes\\.md"
+    "subagentRead": "Read \\S*notes\\.md",
+    "linkTurn": "multi-text-block-turn",
+    "linkedName": "notes.md",
+    "linkedPath": "docs/notes.md",
+    "linkedNotes": "Notes kept one folder down."
   }
 }

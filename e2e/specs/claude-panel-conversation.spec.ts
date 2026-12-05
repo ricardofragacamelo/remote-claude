@@ -12,7 +12,7 @@ import {
   toolRow,
   turnsEnded,
 } from '../fixtures/claude-panel';
-import { editorTab, literally } from '../fixtures/explorer';
+import { editorTab, literally, monacoShows } from '../fixtures/explorer';
 import { sessionsOpened, workbenchSuite } from '../fixtures/folder-tree';
 import { onWorkbenchOf, sessionInFolder } from '../fixtures/workbench';
 import { scenario } from '../scenarios';
@@ -53,6 +53,10 @@ const expected = rendered.expect as {
   heldTurn: string;
   heldAnswer: string;
   heldPrompt: string;
+  linkTurn: string;
+  linkedName: string;
+  linkedPath: string;
+  linkedNotes: string;
 };
 
 const suite = workbenchSuite(rendered.user);
@@ -172,4 +176,21 @@ test(`${rendered.id} — reloading in the middle of a turn comes back to the sam
   await expect(turnsEnded(page, 2)).toBeVisible();
   await expect(answered).toHaveCount(1);
   await expect(asked).toHaveCount(1);
+});
+
+test(`${rendered.id} — a bare name of a file in the answer opens the file wherever in the folder it is`, async ({
+  page,
+}) => {
+  // The answer names `notes.md`; the folder has it one directory down only — read from the root of
+  // the folder, the name is a file that is not there.
+  await sessionIn(page, { [expected.linkedPath]: expected.linkedNotes });
+
+  await recordedTurn(page, expected.linkTurn);
+  await messagesOn(page)
+    .last()
+    .getByRole('button', { name: expected.linkedName, exact: true })
+    .click();
+
+  await expect(editorTab(page, 1, new RegExp(`^${literally(expected.linkedName)}`))).toBeVisible();
+  await monacoShows(page, expected.linkedName, expected.linkedNotes);
 });

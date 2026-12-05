@@ -277,7 +277,10 @@ describe('the conversation of the panel', () => {
 
       await user.click(await screen.findByRole('link', { name: 'src/a.ts:3' }, SLOW));
 
-      expect(editorState().docs['src/a.ts']?.cursor).toEqual({ line: 3, column: 1 });
+      // The locator is asked first where the file is (the fake API knows of none), then it opens.
+      await waitFor(() => {
+        expect(editorState().docs['src/a.ts']?.cursor).toEqual({ line: 3, column: 1 });
+      });
     });
 
     it('leaves the panel where it was for a file that is gone — S-71', async () => {
@@ -321,7 +324,9 @@ describe('the conversation of the panel', () => {
 
       await user.click(await screen.findByRole('button', { name: 'src/a.ts' }, SLOW));
 
-      expect(editorState().docs['src/a.ts']).toBeDefined();
+      await waitFor(() => {
+        expect(editorState().docs['src/a.ts']).toBeDefined();
+      });
     });
 
     it('leaves a path out of the folder, and prose with a slash, as text — S-70', async () => {
