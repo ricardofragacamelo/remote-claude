@@ -164,8 +164,15 @@ class PermissionRequest extends Equatable {
   /// accidental touch is the accident this exists to prevent. And for every [PermissionScope] that
   /// persists, whatever the risk: "don't ask me again for ninety days" in one touch is the same
   /// accident, spread over three months (D-14).
+  ///
+  /// Never for a request that asks something beyond leave to run a tool — a question or a plan.
+  /// Their cards are the deliberate step (picking the answers, the mode to go on in), carry no
+  /// second one, and are answered only once: a plan arrives `destructive`, and arming it would leave
+  /// its card with every button off and nothing to confirm with.
   bool needsConfirmation(PermissionScope scope) =>
-      riskHint == RiskHint.destructive || scope.isPersisted;
+      interaction == null &&
+      plan == null &&
+      (riskHint == RiskHint.destructive || scope.isPersisted);
 
   /// What the person is asked to authorise, exactly.
   ///

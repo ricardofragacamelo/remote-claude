@@ -32,4 +32,26 @@ export class EndSessionPermissionsUseCase {
       await this.settlement.settle(request, PermissionRequest.expiry(at), { announce: true });
     }
   }
+
+  /**
+   * The agent loop let go of **one** question while its session lives on — the turn was
+   * interrupted, so the engine stopped waiting for the answer.
+   *
+   * Settled as the end of a session settles them, and for the same reason: nobody is going to
+   * answer it. Left pending, its card would stay on every screen until the deadline and take an
+   * answer that reaches no loop, while the session reads as waiting on a person.
+   *
+   * A request already settled, or never seen by this process, is left alone.
+   */
+  async abandon(requestId: string): Promise<void> {
+    const request = this.registry.find(requestId);
+
+    if (request === null || !request.isPending) {
+      return;
+    }
+
+    await this.settlement.settle(request, PermissionRequest.expiry(this.clock.now()), {
+      announce: true,
+    });
+  }
 }

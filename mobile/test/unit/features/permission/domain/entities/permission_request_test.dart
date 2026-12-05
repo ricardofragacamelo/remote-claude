@@ -4,6 +4,7 @@ import 'package:remote_claude/features/permission/domain/entities/permission_req
 import 'package:remote_claude/features/permission/domain/entities/plan_interaction.dart';
 
 import '../../../../../support/builders/permissions.dart';
+import '../../../../../support/builders/questions.dart';
 import '../../../../../support/builders/tools.dart';
 
 void main() {
@@ -54,6 +55,19 @@ void main() {
 
       expect(reading.needsConfirmation(PermissionScope.project), isTrue);
       expect(reading.needsConfirmation(PermissionScope.always), isTrue);
+    });
+
+    // A plan arrives destructive; its card has no second step, so arming it would leave every
+    // button off with nothing to confirm with.
+    test('is never asked of a plan or a question, whatever the risk', () {
+      final PermissionRequest planning = aPermissionRequest(
+        plan: const PlanInteraction(markdown: 'The plan'),
+      );
+      final PermissionRequest asking = aPermissionRequest(interaction: threeQuestions);
+
+      expect(planning.riskHint, RiskHint.destructive);
+      expect(planning.needsConfirmation(PermissionScope.once), isFalse);
+      expect(asking.needsConfirmation(PermissionScope.once), isFalse);
     });
 
     test('knows which scopes persist', () {

@@ -1,0 +1,11 @@
+{
+  "id": "28·S-62",
+  "title": "the phone approves the agent's plan in one tap — it arrives destructive, and its card has no second step",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "fixture": "plan-turn",
+    "questionId": "q1",
+    "question": "Describe only what's true (Recommended)",
+    "riskHint": "destructive"
+  }
+}

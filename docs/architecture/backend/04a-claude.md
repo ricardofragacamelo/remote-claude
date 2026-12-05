@@ -274,7 +274,10 @@ Quatro pontos que **não** são negociáveis:
 2. **Idempotência por `requestId`.** Depois de um gap de transporte, `query.reinitialize()`
    reentrega os requests pendentes. Resolver duas vezes = executar a tool duas vezes.
 3. **Timeout nega.** `defaultTo: 'deny'`. Silêncio nunca autoriza.
-4. **`options.signal`** é respeitado — o SDK cancela o pedido quando a sessão morre.
+4. **`options.signal`** é respeitado — o SDK cancela o pedido quando a sessão morre **ou quando o
+   turno é interrompido**. Nos dois casos o pedido é encerrado como recusa sem autor e anunciado
+   (`permission.resolved`), para o cartão sair de todas as telas e a sessão deixar de constar como
+   esperando alguém.
 
 O retorno é `{ behavior: 'allow' }` ou `{ behavior: 'deny', message }` — **sem**
 `updatedPermissions`, e isso é decisão, não omissão

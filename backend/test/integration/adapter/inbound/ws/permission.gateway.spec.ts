@@ -466,6 +466,23 @@ describe('the permission round trip', () => {
     });
   });
 
+  it('settles the question an interrupted turn let go of, well before its deadline', async () => {
+    const socket = await connect();
+    const { sessionId, request } = await askedAbout(socket);
+    const requestId = String(request.payload?.['requestId']);
+    const asked = Date.now();
+
+    // The CLI aborts the `canUseTool` call it was waiting on. Left pending, the card would stay on
+    // every screen until the deadline, taking an answer that reaches no loop.
+    socket.send(commandFrame('session.interrupt', { sessionId }));
+    const resolved = await until(socket, 'permission.resolved');
+
+    expect(Date.now() - asked).toBeLessThan(TIMEOUT_MS);
+    expect(resolved.payload).toMatchObject({ requestId, decision: 'deny', auto: true });
+    expect(resolved.payload?.['resolvedBy']).toBeUndefined();
+    expect(await history(requestId)).toMatchObject({ status: 'expired', decision: 'deny' });
+  });
+
   it('settles what is still open when the session is closed — S-58', async () => {
     const socket = await connect();
     const { sessionId, request } = await askedAbout(socket);

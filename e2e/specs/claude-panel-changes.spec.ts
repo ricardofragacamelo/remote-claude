@@ -7,6 +7,7 @@ import {
   allowOnce,
   cardFor,
   changesRegion,
+  interruptButton,
   modeChip,
   panelOf,
   recordedTurn,
@@ -181,4 +182,20 @@ test(`${changes.id} — in plan mode, approving the plan changes the mode and Cl
   }
   await expect(turnSummaries(page)).toHaveCount(summaries + 1);
   expect(contentOf(path.join(folder, expected.written))).not.toBeNull();
+});
+
+// An interrupted turn takes its open question off the screen at once — not when its deadline,
+// fifteen seconds on this stack, refuses it. Left open, the card took an answer that reached no
+// loop, and the session read as waiting on a person who had already answered.
+test('an interrupted turn takes its open question off the screen, long before its deadline', async ({
+  page,
+}) => {
+  await sessionWith(page, expected.planFiles);
+
+  await send(page, `plan it [fixture:${expected.planTurn}]`);
+  const question = panelOf(page).getByRole('listitem', { name: "Claude Code's question" });
+  await expect(question).toBeVisible();
+
+  await interruptButton(page).click();
+  await expect(question).toBeHidden({ timeout: 5_000 });
 });

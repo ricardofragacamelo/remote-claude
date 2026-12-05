@@ -386,6 +386,51 @@ void main() {
       expect(find.text(l10n.permissionPlanApprove), findsNothing);
     });
 
+    // The backend sends a plan as `destructive`. Its card has no second step: one tap on approve
+    // is the answer, and nothing is left armed with every button off.
+    testWidgets('a destructive plan is approved in one tap, as the backend sends it', (
+      WidgetTester tester,
+    ) async {
+      tall(tester);
+      await pumpQueue(tester);
+      await ask(
+        tester,
+        aPermissionRequest(
+          call: planCall(),
+          plan: const PlanInteraction(markdown: 'The plan'),
+          description: null,
+        ),
+      );
+
+      await tester.tap(find.text(l10n.permissionPlanApprove));
+      await tester.pumpAndSettle();
+
+      expect(repository.feed.answers.single.decision, PermissionDecision.allow);
+      expect(repository.feed.answers.single.scope, PermissionScope.once);
+    });
+
+    testWidgets('a destructive plan sent back keeps planning in one tap', (
+      WidgetTester tester,
+    ) async {
+      tall(tester);
+      await pumpQueue(tester);
+      await ask(
+        tester,
+        aPermissionRequest(
+          call: planCall(),
+          plan: const PlanInteraction(markdown: 'The plan'),
+          description: null,
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField), 'split step 2');
+      await tester.tap(find.text(l10n.permissionPlanKeepPlanning));
+      await tester.pumpAndSettle();
+
+      expect(repository.feed.answers.single.decision, PermissionDecision.deny);
+      expect(repository.feed.answers.single.reason, 'split step 2');
+    });
+
     testWidgets('a plan approved on a phone with no lock says why it did not leave', (
       WidgetTester tester,
     ) async {

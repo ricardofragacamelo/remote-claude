@@ -296,6 +296,49 @@ describe('PermissionBridge', () => {
       });
     });
 
+    it('settles the request it let go of, so no card is left asking — interrupted turn', async () => {
+      const pending = bridge.ask(question());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      aborts.abort();
+      await pending;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(harness.requests.settled).toEqual(['request-1']);
+      expect(harness.broadcaster.types).toContain('permission.resolved');
+      expect(harness.request.pendingFor(PERMISSION_SESSION)).toEqual([]);
+      // The session no longer reads as waiting on a person.
+      expect(broadcaster.events.at(-1)?.event).toEqual({
+        type: 'session.statusChanged',
+        payload: { status: 'running' },
+      });
+    });
+
+    it('settles a request opened after the signal fired, without saying anybody is asked', async () => {
+      await bridge.ask(question({ signal: AbortSignal.abort() }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(harness.requests.settled).toEqual(['request-1']);
+      expect(broadcaster.events.map((each) => each.event)).not.toContainEqual({
+        type: 'session.statusChanged',
+        payload: { status: 'waitingPermission' },
+      });
+    });
+
+    it('logs, rather than throwing, when settling the request it let go of fails', async () => {
+      const pending = bridge.ask(question());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      harness.requests.failWith = new Error('the database is gone');
+
+      aborts.abort();
+      await expect(pending).resolves.toMatchObject({ decision: 'deny' });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(log.lines.map((line) => line['msg'])).toContain(
+        'the permission request the agent loop let go of could not be settled',
+      );
+    });
+
     it('refuses without waiting when the signal has already fired', async () => {
       aborts.abort();
 
@@ -312,7 +355,9 @@ describe('PermissionBridge', () => {
     });
 
     it('logs, rather than throwing, when settling them fails', async () => {
-      await bridge.ask(question({ signal: AbortSignal.abort() }));
+      // A signal that never fires: the request is still open when the session goes.
+      void bridge.ask(question({ signal: new AbortController().signal }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.requests.failWith = new Error('the database is gone');
 
       bridge.forget(PERMISSION_SESSION);

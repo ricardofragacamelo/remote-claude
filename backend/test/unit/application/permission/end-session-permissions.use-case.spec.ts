@@ -65,6 +65,40 @@ describe('EndSessionPermissionsUseCase', () => {
     expect(harness.deadlineFailures).toHaveLength(2);
   });
 
+  describe('abandon — the loop let go of one question while the session lives on', () => {
+    it('refuses that question alone, and tells anybody holding its card', async () => {
+      await harness.endSession.abandon('request-1');
+
+      expect(harness.requests.settled).toEqual(['request-1']);
+      expect(harness.events.published.map((event) => event.request.resolution)).toEqual([
+        expect.objectContaining({ decision: 'deny', auto: true, resolvedBy: null }),
+      ]);
+      expect(harness.broadcaster.types).toEqual(['permission.resolved']);
+      expect(harness.registry.find('request-2')?.isPending).toBe(true);
+    });
+
+    it('disarms the deadline of that question only', async () => {
+      await harness.endSession.abandon('request-1');
+
+      expect(harness.scheduler.armed).toBe(1);
+    });
+
+    it('is a no-op on a question already settled', async () => {
+      await harness.endSession.abandon('request-1');
+      await harness.endSession.abandon('request-1');
+
+      expect(harness.requests.settled).toEqual(['request-1']);
+      expect(harness.broadcaster.types).toEqual(['permission.resolved']);
+    });
+
+    it('is a no-op on a question this process never saw', async () => {
+      await harness.endSession.abandon('nobody-asked-this');
+
+      expect(harness.requests.settled).toEqual([]);
+      expect(harness.broadcaster.types).toEqual([]);
+    });
+  });
+
   it('is safe on a session that left nothing behind', async () => {
     await harness.endSession.execute(PERMISSION_SESSION);
     await harness.endSession.execute(PERMISSION_SESSION);

@@ -772,6 +772,13 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
   private asks = 0;
 
   /**
+   * The `canUseTool` calls still waiting on an answer. The real CLI aborts them when the turn is
+   * interrupted — the transcript says "Request interrupted by user for tool use" — so `interrupt()`
+   * fires their signals too, and a fake that kept them unfired would hide a card left behind.
+   */
+  private readonly consulting = new Set<AbortController>();
+
+  /**
    * Fires the hooks and the callback the recording says this turn fired.
    *
    * In recorded order, and with the asymmetry intact: every tool reaches `PreToolUse`, only the
@@ -838,14 +845,17 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
     // turn's answer, and a revoked rule would look as if it still applied. The real SDK mints a
     // fresh one per call.
     const requestId = `${this.runId}-request-${String((this.asks += 1))}-${String(index)}`;
+    const asking = new AbortController();
+    this.consulting.add(asking);
     const result = await this.options.canUseTool?.(toolName, input as Record<string, unknown>, {
-      signal: new AbortController().signal,
+      signal: asking.signal,
       requestId,
       toolUseID: toolUseId,
       // What the CLI suggests leaving in its own settings — which the backend never reads (plan 03,
       // D-09; plan 28, S-132): every call carries one, so a test can prove it went nowhere.
       suggestions: [NATIVE_SUGGESTION],
     });
+    this.consulting.delete(asking);
     this.record.verdicts.push({ toolName, requestId, result });
   }
 
@@ -1008,6 +1018,11 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
     this.record.interrupts += 1;
     this.release?.();
     this.release = null;
+
+    for (const asking of this.consulting) {
+      asking.abort();
+    }
+    this.consulting.clear();
 
     return Promise.resolve(undefined);
   }

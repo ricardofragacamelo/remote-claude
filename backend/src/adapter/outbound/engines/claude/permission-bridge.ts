@@ -83,6 +83,13 @@ export class PermissionBridge implements SessionPermissionGate, AgentLoopRelease
     const answered = this.wait(question);
     const outcome = await this.asked(question);
 
+    if (outcome.kind !== 'settled' && question.signal.aborted) {
+      // The loop let go while the question was being written down: the abort found nothing to
+      // settle then, so it is settled now — and nobody is told the session waits on a person.
+      this.abandon(question);
+      return answered;
+    }
+
     if (outcome.kind === 'settled') {
       this.waiting.get(question.requestId)?.drop();
 
@@ -152,6 +159,19 @@ export class PermissionBridge implements SessionPermissionGate, AgentLoopRelease
           err: error,
         },
         'the pending permission requests of a closed session could not be settled',
+      );
+    });
+  }
+
+  /**
+   * Settles the one request whose loop let go — an interrupted turn — so that no card is left
+   * asking for an answer nobody waits for. Never rejects: the loop has already been released.
+   */
+  private abandon(question: PermissionQuestion): void {
+    this.endPermissions.abandon(question.requestId).catch((error: unknown) => {
+      this.logger.error(
+        { ...fieldsOf(question), err: error },
+        'the permission request the agent loop let go of could not be settled',
       );
     });
   }
@@ -236,7 +256,8 @@ export class PermissionBridge implements SessionPermissionGate, AgentLoopRelease
    * The promise the agent loop is held open by.
    *
    * `options.signal` is honoured, and it is honoured by **refusing**: the SDK fires it when the
-   * session dies, and a request whose session has gone is a question nobody will answer.
+   * session dies or the turn is interrupted, and a request whose loop has let go is a question
+   * nobody will answer. The request itself is settled too, so its card leaves every screen.
    */
   private wait(question: PermissionQuestion): Promise<PermissionVerdict> {
     return new Promise<PermissionVerdict>((resolve) => {
@@ -252,6 +273,7 @@ export class PermissionBridge implements SessionPermissionGate, AgentLoopRelease
 
       const onAbort = (): void => {
         release(ENDED);
+        this.abandon(question);
       };
 
       if (question.signal.aborted) {

@@ -3,7 +3,8 @@
 /// The same recorded turn the Playwright suite answers through the browser
 /// (`e2e/specs/structured-questions.spec.ts`), read from the same file in `e2e/scenarios/`: the phone
 /// answers it by the steps of its card and the answers leave as answers, by question; refuses it
-/// with a reason; and shows answered a question the browser answered.
+/// with a reason; and shows answered a question the browser answered. And the plan the agent
+/// presents after a question, approved on the phone in one tap (plan 28, `mobile-plan`).
 library;
 
 import 'package:flutter/material.dart';
@@ -150,5 +151,71 @@ void main() {
 
     await seeTheOtherAnswer(tester, app);
     expect(find.byType(AnsweredQuestions), findsOneWidget);
+  });
+
+  // Plan 28, B-20 — the agent's plan approved on the phone. The backend sends it `destructive`, and
+  // its card has no second step: one tap on approve is the answer. A card that armed the second
+  // step instead was left with every button off and nothing sent.
+  final E2eScenario planned = E2eScenario.named('mobile-plan');
+
+  bool isRequest(Map<String, Object?> frame) => frame['type'] == 'permission.requested';
+
+  testWidgets('${planned.id} — ${planned.title}', (WidgetTester tester) async {
+    final (SignedInApp app, BrowserSocket browser, String sessionId) = await watchingTheBrowser(
+      tester,
+      config,
+      planned,
+    );
+    late Map<String, Object?> plan;
+
+    final List<Map<String, Object?>> frames = await turnFromTheBrowser(
+      browser,
+      sessionId,
+      planned.text('fixture'),
+      whileRunning: () async {
+        // What the agent asks first is a question, answered in the browser to reach the plan.
+        final Map<String, Object?> question = await browser.waitFor(isRequest);
+        browser.respond(question, <String, Object?>{
+          'decision': 'allow',
+          'scope': 'once',
+          'answers': <Object?>[
+            <String, Object?>{
+              'questionId': planned.text('questionId'),
+              'selected': <Object?>[planned.text('question')],
+            },
+          ],
+        });
+
+        plan = await browser.waitFor(
+          (Map<String, Object?> frame) => isRequest(frame) && payloadOf(frame)['kind'] == 'plan',
+        );
+        final String requestId = payloadOf(plan)['requestId']! as String;
+        await pumpUntil(tester, () => app.queueOf(sessionId).cardOf(requestId) != null);
+
+        // One tap, and the answer leaves.
+        await app.robot(tester).openQuestions();
+        await tapOnScreen(tester, find.text(app.l10n.permissionPlanApprove));
+        await pumpUntil(tester, () => app.queueOf(sessionId).outcomeOf(requestId) != null);
+
+        // What the recording asks after the plan is not this test's: the e2e stack's short
+        // deadline refuses it, and the turn ends.
+      },
+    );
+
+    // The precondition of the regression: the plan is destructive, as the backend sends it.
+    expect(payloadOf(plan)['riskHint'], planned.text('riskHint'));
+
+    final Map<String, Object?> approved = payloadOf(
+      frames
+          .where(ofType('permission.resolved'))
+          .firstWhere(
+            (Map<String, Object?> frame) =>
+                payloadOf(frame)['requestId'] == payloadOf(plan)['requestId'],
+          ),
+    );
+    expect(
+      approved,
+      allOf(containsPair('decision', 'allow'), containsPair('resolvedFrom', 'mobile')),
+    );
   });
 }
