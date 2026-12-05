@@ -119,6 +119,16 @@ describe('the second layer: our pass of DOMPurify — S-56', () => {
   });
 });
 
+describe('an SVG DOMPurify cannot parse', () => {
+  it('draws nothing, rather than what nobody sanitized', async () => {
+    const { default: DOMPurify } = await import('dompurify');
+    const sanitize = vi.spyOn(DOMPurify, 'sanitize').mockReturnValueOnce(null as never);
+
+    expect(sanitizedSvg('<svg><text>x</text></svg>')).toBe('');
+    sanitize.mockRestore();
+  });
+});
+
 describe('the SVG as one image — S-58', () => {
   it('leaves the naming to the element around it: the root loses its own roles', () => {
     const doc = parsed(

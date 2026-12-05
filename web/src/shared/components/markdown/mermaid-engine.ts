@@ -115,6 +115,11 @@ export function sanitizedSvg(svg: string): string {
     RETURN_DOM_FRAGMENT: true,
   });
 
+  // What DOMPurify could not parse draws nothing: no SVG is safer than one nobody sanitized.
+  if (fragment === null) {
+    return '';
+  }
+
   for (const element of fragment.querySelectorAll('*')) {
     confined(element);
   }
