@@ -265,6 +265,32 @@ describe('the trail explained over HTTP', () => {
     expect((await get('/audit/invocations/not-an-id')).status).toBe(400);
   });
 
+  it('the diff of an edit comes from its recorded input, the file before unknown; a command has none — S-123', async () => {
+    const edit = await write({
+      decision: 'recorded',
+      toolUseId: 'tu-edit',
+      toolName: 'Edit',
+      toolKind: 'file.edit',
+      input: { file_path: '/srv/app/a.ts', old_string: 'one', new_string: 'two' },
+    });
+    const command = await write({ decision: 'recorded', toolUseId: 'tu-shell' });
+
+    const diff = await get(`/audit/invocations/${edit}/diff`);
+    const none = await get(`/audit/invocations/${command}/diff`);
+    const detail = await get(`/audit/invocations/${edit}`);
+
+    expect(diff.status).toBe(200);
+    expect(diff.body).toMatchObject({
+      path: '/srv/app/a.ts',
+      kind: 'file.edit',
+      scope: 'edit',
+      before: { state: 'unavailable', reason: 'noSnapshot' },
+    });
+    expect(none.status).toBe(422);
+    expect(none.body.error.code).toBe('DIFF_NOT_APPLICABLE');
+    expect(detail.body.sessionLive).toBe(false);
+  });
+
   it('a fact answers the same statuses — S-61', async () => {
     const db = harness.app.get<PersistenceContext>(PERSISTENCE_CONTEXT).db;
     await db.execute(

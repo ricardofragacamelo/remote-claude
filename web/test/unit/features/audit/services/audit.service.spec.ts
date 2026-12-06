@@ -6,6 +6,7 @@ import {
   fetchFacets,
   fetchInvocation,
   fetchInvocationByToolUse,
+  fetchInvocationDiff,
   fetchSummary,
   fetchTimeline,
   fetchViews,
@@ -86,11 +87,13 @@ describe('the audit service', () => {
     await fetchInvocation('a/b').catch(() => undefined);
     await fetchInvocationByToolUse('S1', 'tu 1').catch(() => undefined);
     await fetchEvent('e/1').catch(() => undefined);
+    await fetchInvocationDiff('a/b').catch(() => undefined);
 
     expect(get.mock.calls.map(([path]) => path)).toEqual([
       '/audit/invocations/a%2Fb',
       '/audit/invocations?sessionId=S1&toolUseId=tu+1',
       '/audit/events/e%2F1',
+      '/audit/invocations/a%2Fb/diff',
     ]);
   });
 

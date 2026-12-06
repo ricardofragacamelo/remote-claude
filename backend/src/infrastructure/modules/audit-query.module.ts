@@ -6,6 +6,7 @@ import {
   AUDIT_INVOCATION_READER,
   AUDIT_TRAIL_READER,
   AUDIT_VIEW_STORE,
+  ExportAuditUseCase,
   FollowAuditUseCase,
   ManageAuditViewsUseCase,
   CONVERSATION_TITLE_LOOKUP,
@@ -17,6 +18,7 @@ import {
   QueryAuditTimelineUseCase,
   QueryAuditTrailUseCase,
   QueryDeviceHistoryUseCase,
+  RecordAuditEventUseCase,
 } from '@application/audit';
 import type {
   AuditEventReader,
@@ -34,6 +36,7 @@ import type { Clock, IdGenerator } from '@domain/shared';
 import { ToolClassifiers } from '@application/engine';
 import { AuditController } from '@adapter/inbound/http/audit/audit.controller';
 import { AuditEventsController } from '@adapter/inbound/http/audit/audit-events.controller';
+import { AuditExportController } from '@adapter/inbound/http/audit/audit-export.controller';
 import { AuditTimelineController } from '@adapter/inbound/http/audit/audit-timeline.controller';
 import { AuditViewsController } from '@adapter/inbound/http/audit/audit-views.controller';
 import {
@@ -77,6 +80,7 @@ import { engineToolClassifierProviders } from './engines';
     AuditEventsController,
     AuditTimelineController,
     AuditViewsController,
+    AuditExportController,
     DeviceHistoryController,
   ],
   providers: [
@@ -92,6 +96,29 @@ import { engineToolClassifierProviders } from './engines';
       inject: [AUDIT_VIEW_STORE, ID_GENERATOR, CLOCK],
       useFactory: (store: AuditViewStore, ids: IdGenerator, clock: Clock) =>
         new ManageAuditViewsUseCase(store, ids, clock),
+    },
+    {
+      // The trail as a file (plan 14, B-31, ADR-026): it writes `audit.exported` through the
+      // writer `AuditModule` exports — the one use case of this module that writes to the trail.
+      provide: ExportAuditUseCase,
+      inject: [
+        AUDIT_INVOCATION_READER,
+        AUDIT_TRAIL_READER,
+        ToolClassifiers,
+        LIVE_SESSION_LOOKUP,
+        RecordAuditEventUseCase,
+        ID_GENERATOR,
+        CLOCK,
+      ],
+      useFactory: (
+        reader: AuditInvocationReader,
+        trail: AuditTrailReader,
+        classifiers: ToolClassifiers,
+        live: LiveSessionLookup,
+        facts: RecordAuditEventUseCase,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new ExportAuditUseCase({ reader, trail, classifiers, live, facts, ids, clock }),
     },
     {
       // The live trail (plan 14, B-24): exported to the gateway, which follows on the socket.

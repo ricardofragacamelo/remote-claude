@@ -21,6 +21,10 @@
       "items": {
         "$ref": "../definitions/audit-invocation-step.schema.json"
       }
+    },
+    "sessionLive": {
+      "type": "boolean",
+      "description": "Whether its session runs now — where the full diff, with the files around the call, still is (plan 14, B-28). Absent from an older server: read as not."
     }
   }
 }

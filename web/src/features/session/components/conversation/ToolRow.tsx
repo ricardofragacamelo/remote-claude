@@ -93,7 +93,8 @@ export function ToolRow({ tool, context }: ToolRowProps): React.JSX.Element {
   );
 
   return (
-    <li className="flex flex-col gap-1">
+    // The id marks the row for "open in the conversation", from the trail (plan 14, B-27).
+    <li className="flex flex-col gap-1" data-tool-use-id={tool.toolUseId}>
       <ToolLine
         tool={tool}
         text={text}
@@ -419,10 +420,9 @@ function ToolDetails({
       {tool.kind === 'agent' && <SubagentChildren tool={tool} context={context} />}
       {context.sessionId !== null && (
         <Link
-          to="/audit"
-          // The trail is still kept by the engine's own name of the tool (plan 28, F7): handed
-          // over as the filter, never read.
-          search={{ session: context.sessionId, tool: tool.origin.native }}
+          // The invocation itself, by the pair the card knows (plan 14, B-33, S-137).
+          to="/audit/calls/$sessionId/$toolUseId"
+          params={{ sessionId: context.sessionId, toolUseId: tool.toolUseId }}
           className="self-start text-ui-xs underline underline-offset-4"
         >
           {t('sessions.toolRow.trail')}

@@ -31,7 +31,7 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 | S-02 | o hook de desfecho de uma invocação cujo `PreToolUse` foi recusado (trilha indisponível) é observado e documentado: dispara ou não, e com que `tool_use_id` | est | integração | — | B-01 | ✅ |
 | S-03 | código novo sem linha no catálogo do `04-errors-and-http` **e** no `error-catalogue.ts` → o teste do catálogo reprova | err | unit | — | B-04 | ✅ |
 | S-04 | código novo sem `messageKey` em `en` **e** `pt-BR` → `i18n:check` reprova | err | unit | — | B-04 | ✅ |
-| S-05 | tipo de evento novo que outro plano acrescenta sem explicação registrada na tela → o teste do registro de tipos reprova (a lista do domínio e a do web são comparadas) — com o registro, na B-26 ([D-18](decisions.md#decididas-na-execução)) | err | unit | — | B-26 | ⬜ |
+| S-05 | tipo de evento novo que outro plano acrescenta sem explicação registrada na tela → o teste do registro de tipos reprova (a lista do domínio e a do web são comparadas) — com o registro, na B-26 ([D-18](decisions.md#decididas-na-execução)) | err | unit | — | B-26 | ✅ |
 
 ## Desfecho da invocação — B-07, B-08
 
@@ -226,47 +226,47 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-115 | cada tipo conhecido tem frase e vínculo: aparelho (tela de dispositivos), regra (`/rules/$ruleId`), retomada e fork (a conversa), desfazer (a lista de arquivos e o que aconteceu a cada um) | eq | unit | — | B-26 | ⬜ |
-| S-116 | tipo desconhecido vira frase genérica com o nome técnico e "esta versão não sabe explicar este tipo" | err | unit | — | B-26 | ⬜ |
-| S-117 | desfazer de cinquenta arquivos mostra os primeiros e "mais N", expansível | fron | unit | — | B-26 | ⬜ |
-| S-118 | regra aberta a partir de um evento, já revogada, mostra o estado — nunca página vazia | est | integração | — | B-26 | ⬜ |
+| S-115 | cada tipo conhecido tem frase e vínculo: aparelho (tela de dispositivos), regra (`/rules/$ruleId`), retomada e fork (a conversa), desfazer (a lista de arquivos e o que aconteceu a cada um) | eq | unit | — | B-26 | ✅ |
+| S-116 | tipo desconhecido vira frase genérica com o nome técnico e "esta versão não sabe explicar este tipo" | err | unit | — | B-26 | ✅ |
+| S-117 | desfazer de cinquenta arquivos mostra os primeiros e "mais N", expansível | fron | unit | — | B-26 | ✅ |
+| S-118 | regra aberta a partir de um evento, já revogada, mostra o estado — nunca página vazia | est | integração | — | B-26 | ✅ |
 
 ## Conversa, diff e regra — B-27…B-29
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-119 | "ir ao ponto da conversa" abre a conversa rolada até a mensagem que pediu a tool, destacada | eq | integração | — | B-27 | ⬜ |
-| S-120 | conversa que o SDK não acha mais (transcript apagado do disco) | err | integração | `NOT_FOUND` | B-27 | ⬜ |
-| S-121 | `aroundToolUseId` que não está no transcript | err | integração | `INVALID_INPUT` | B-27 | ⬜ |
-| S-122 | invocação sem conversa registrada (anterior à versão) não oferece o link e diz por quê | fron | unit | — | B-27 | ⬜ |
-| S-123 | o diff vem do backend (`GET /audit/invocations/:id/diff`), montado do input gravado: `file.edit` com `scope: edit`; `file.write` sem "antes" diz isso (`before.state: unavailable`) e, com a sessão viva, oferece o diff completo da rota da sessão; o web não lê campo do input | eq | unit | — | B-28 | ⬜ |
-| S-124 | comparar com a regra mostra o padrão na gramática canônica, o `subject` e a parte que casou, dita pelo backend pelo domínio de `permission` — o cliente não compara | eq | unit | — | B-29 | ⬜ |
-| S-125 | regra de sessão (nunca gravada) não oferece comparação, e diz por quê | fron | unit | — | B-29 | ⬜ |
-| S-126 | regra apontada que não existe | err | integração | `PERMISSION_RULE_NOT_FOUND` | B-29 | ⬜ |
-| S-152 | regra que a migração do plano 28 desligou: a comparação mostra o padrão antigo como texto e o motivo, sem a parte que casou, e diz por quê | fron | unit | — | B-29 | ⬜ |
+| S-119 | "ir ao ponto da conversa" abre a conversa rolada até a mensagem que pediu a tool, destacada | eq | integração | — | B-27 | ✅ |
+| S-120 | conversa que o SDK não acha mais (transcript apagado do disco) | err | integração | `NOT_FOUND` | B-27 | ✅ |
+| S-121 | `aroundToolUseId` que não está no transcript | err | integração | `INVALID_INPUT` | B-27 | ✅ |
+| S-122 | invocação sem conversa registrada (anterior à versão) não oferece o link e diz por quê | fron | unit | — | B-27 | ✅ |
+| S-123 | o diff vem do backend (`GET /audit/invocations/:id/diff`), montado do input gravado: `file.edit` com `scope: edit`; `file.write` sem "antes" diz isso (`before.state: unavailable`) e, com a sessão viva, oferece o diff completo da rota da sessão; o web não lê campo do input | eq | unit | — | B-28 | ✅ |
+| S-124 | comparar com a regra mostra o padrão na gramática canônica, o `subject` e a parte que casou, dita pelo backend pelo domínio de `permission` — o cliente não compara | eq | unit | — | B-29 | ✅ |
+| S-125 | regra de sessão (nunca gravada) não oferece comparação, e diz por quê | fron | unit | — | B-29 | ✅ |
+| S-126 | regra apontada que não existe | err | integração | `PERMISSION_RULE_NOT_FOUND` | B-29 | ✅ |
+| S-152 | regra que a migração do plano 28 desligou: a comparação mostra o padrão antigo como texto e o motivo, sem a parte que casou, e diz por quê | fron | unit | — | B-29 | ✅ |
 
 ## Exportação — B-30…B-32
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-127 | exportar o recorte filtrado em JSON Lines e em CSV traz exatamente as invocações que a lista traria | eq | integração | — | B-31 | ⬜ |
-| S-128 | recorte acima do teto | fron | integração | `AUDIT_EXPORT_TOO_LARGE` (novo, 422) | B-31 | ⬜ |
-| S-129 | a exportação grava `audit.exported` **antes** do primeiro byte; trilha indisponível não exporta | err | integração | `INTERNAL_ERROR` (`audit.error.unavailable`) | B-31 | ⬜ |
-| S-130 | célula CSV que começa com `=`, `+`, `-`, `@`, tab ou CR é neutralizada | err | unit | — | B-31 | ⬜ |
-| S-131 | no arquivo exportado, um `file.read` traz só o `subject` e a janela — a mesma lista de permissão da tela, pelo `kind` | eq | integração | — | B-31 | ⬜ |
-| S-132 | cliente que aborta o download no meio: o servidor para de ler, e o `audit.exported` já gravado diz o que foi pedido | conc | integração | — | B-31 | ⬜ |
-| S-133 | exportar o mesmo recorte duas vezes gera o mesmo conteúdo e **dois** `audit.exported` — cada exportação é um fato | idem | integração | — | B-31 | ⬜ |
-| S-134 | exportar com filtro pela sessão de outra pessoa | err | integração | `FORBIDDEN` | B-31 | ⬜ |
-| S-135 | a tela mostra, antes de exportar, quantas invocações o arquivo terá e o formato; acima do teto, sugere estreitar o filtro | eq | integração | — | B-32 | ⬜ |
-| S-136 | a ADR da exportação existe e é citada pelo contrato da rota → `docs:check` e revisão | eq | unit | — | B-30 | ⬜ |
+| S-127 | exportar o recorte filtrado em JSON Lines e em CSV traz exatamente as invocações que a lista traria | eq | integração | — | B-31 | ✅ |
+| S-128 | recorte acima do teto | fron | integração | `AUDIT_EXPORT_TOO_LARGE` (novo, 422) | B-31 | ✅ |
+| S-129 | a exportação grava `audit.exported` **antes** do primeiro byte; trilha indisponível não exporta | err | integração | `INTERNAL_ERROR` (`audit.error.unavailable`) | B-31 | ✅ |
+| S-130 | célula CSV que começa com `=`, `+`, `-`, `@`, tab ou CR é neutralizada | err | unit | — | B-31 | ✅ |
+| S-131 | no arquivo exportado, um `file.read` traz só o `subject` e a janela — a mesma lista de permissão da tela, pelo `kind` | eq | integração | — | B-31 | ✅ |
+| S-132 | cliente que aborta o download no meio: o servidor para de ler, e o `audit.exported` já gravado diz o que foi pedido | conc | integração | — | B-31 | ✅ |
+| S-133 | exportar o mesmo recorte duas vezes gera o mesmo conteúdo e **dois** `audit.exported` — cada exportação é um fato | idem | integração | — | B-31 | ✅ |
+| S-134 | exportar com filtro pela sessão de outra pessoa | err | integração | `FORBIDDEN` | B-31 | ✅ |
+| S-135 | a tela mostra, antes de exportar, quantas invocações o arquivo terá e o formato; acima do teto, sugere estreitar o filtro | eq | integração | — | B-32 | ✅ |
+| S-136 | a ADR da exportação existe e é citada pelo contrato da rota → `docs:check` e revisão | eq | unit | — | B-30 | ✅ |
 
 ## "Ver na trilha" e a ajuda do que a F3 acrescenta — B-33, B-34
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-137 | o link a partir de `(sessionId, toolUseId)` — card de tool do plano 08, detalhe de regra do 15, histórico de aparelho do 17 — abre a invocação certa | eq | integração | — | B-33 | ⬜ |
-| S-138 | par que ainda não foi gravado (o card é mais rápido que a trilha) | err | integração | `AUDIT_ENTRY_NOT_FOUND` | B-33 | ⬜ |
-| S-139 | a ajuda explica cada tipo de evento, o que a exportação contém e por que ela própria fica na trilha | eq | integração | — | B-34 | ⬜ |
+| S-137 | o link a partir de `(sessionId, toolUseId)` — card de tool do plano 08, detalhe de regra do 15, histórico de aparelho do 17 — abre a invocação certa | eq | integração | — | B-33 | ✅ |
+| S-138 | par que ainda não foi gravado (o card é mais rápido que a trilha) | err | integração | `AUDIT_ENTRY_NOT_FOUND` | B-33 | ✅ |
+| S-139 | a ajuda explica cada tipo de evento, o que a exportação contém e por que ela própria fica na trilha | eq | integração | — | B-34 | ✅ |
 
 ## E2E — B-35…B-38
 

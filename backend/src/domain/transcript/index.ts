@@ -16,7 +16,7 @@ export type {
   TranscriptActivity,
 } from './services/transcript-activity';
 export type { TranscriptAudience } from './services/transcript-visibility';
-export { pageFromTail, pageOfSessions } from './services/transcript-pages';
+export { pageAround, pageFromTail, pageOfSessions } from './services/transcript-pages';
 export { transcriptTail } from './services/transcript-tail';
 export type { TranscriptTail } from './services/transcript-tail';
 export { inferWorking } from './services/infer-working';
@@ -24,6 +24,7 @@ export { clipOutput } from './services/tool-output';
 export type { ToolOutput } from './services/tool-output';
 export type { Page, SessionListCursor } from './services/transcript-pages';
 export { TranscriptCursorStaleError } from './errors/transcript-cursor-stale.error';
+export { TranscriptToolUseUnknownError } from './errors/transcript-tool-use-unknown.error';
 export { TranscriptNotFoundError } from './errors/transcript-not-found.error';
 export { TranscriptTimeoutError } from './errors/transcript-timeout.error';
 export { TranscriptUnavailableError } from './errors/transcript-unavailable.error';

@@ -1137,3 +1137,53 @@ nomes de ferramenta, modos, ids de conversa e unidade de custo, com as convenç�
   [índice dos planos](../../plans/README.md#ordem-de-execução).
 
 Detalhes: [shared/12-engines.md](12-engines.md).
+
+---
+
+## ADR-026 — Exportar a trilha: o recorte filtrado, com teto, gravado antes do primeiro byte
+
+**Status:** aceita · 2026-12-06 · decisão do usuário na
+[D-14 do plano 14](../../plans/14-audit-explained/decisions.md#d-14--exportar) (2026-12-05), escrita
+na [B-30](../../plans/14-audit-explained/F3-events-and-export.md). Cumpre a condição que o
+[plano 03](../../plans/03-rules-and-audit/README.md) deixou: a exportação é superfície nova de
+vazamento, e vira ADR antes de virar task.
+
+**Contexto.** A trilha é o registro do que rodou nesta máquina: cada comando, cada caminho, e o input
+exato de cada chamada — o de um `Write` é um arquivo inteiro. Na tela, ela é lida aos pedaços e com
+a lista de permissão de cada `kind`; num arquivo, ela sai da máquina inteira de uma vez, para onde a
+pessoa levar. Pedir uma auditoria fora da tela (uma planilha, uma ferramenta) é legítimo; uma
+exportação descuidada é o vazamento que a trilha existe para evitar.
+
+**Decisão.**
+
+- **O que sai é o recorte que a lista traria** com o mesmo filtro (sessão, pasta, tipo, ferramenta,
+  decisão, desfecho, busca, período), lido página a página pelo mesmo leitor, escopado pelo dono —
+  nunca a trilha de outra pessoa (`403`). Cada invocação leva o input pela **mesma lista de permissão
+  da tela**: de um `file.read`, o `subject` e a janela, nunca o conteúdo lido.
+- **Dois formatos**: JSON Lines (para ferramenta) e CSV (para planilha), com as células que começam
+  com `=`, `+`, `-`, `@`, tab ou CR neutralizadas contra injeção de fórmula.
+- **Teto de 10 000 invocações por arquivo.** Contado antes; acima, `422 AUDIT_EXPORT_TOO_LARGE` com o
+  teto e a contagem, sem um byte enviado — a tela diz a contagem antes e sugere estreitar o filtro.
+- **Exportar é fato da trilha**: `audit.exported`, com o filtro e a contagem — nunca o conteúdo —,
+  gravado **antes** do primeiro byte. Trilha que não grava não exporta. Exportar duas vezes são dois
+  fatos.
+- **Sem exportação agendada.** Um arquivo com a história inteira da máquina saindo sozinho, sem
+  ninguém olhando, é o contrário do que a trilha existe para garantir. Exportar é um ato de uma
+  pessoa, na tela, uma vez.
+
+**Alternativas descartadas.**
+
+- **Exportação sem teto, assíncrona**, com um arquivo montado no servidor e baixado depois: o arquivo
+  ficaria parado no disco do backend, um segundo lugar com a trilha inteira, e a decisão de quanto sai
+  deixaria de ser visível a quem pede.
+- **Só CSV, ou só JSON**: a planilha e a ferramenta são os dois usos reais; um formato só empurra
+  conversões feitas fora, sem a neutralização.
+- **Não gravar a exportação** porque é uma leitura: `file.downloaded` já estabeleceu que tirar
+  conteúdo da máquina é o que a trilha conta ([plano 07 · F7](../../plans/07-explorer-and-editor/README.md)).
+
+**Consequências.**
+
+- `GET /audit/export` entra no contrato de [backend/03 · audit](../backend/03-modules.md#audit),
+  citando esta ADR; o registro de tipos de fato ganha `audit.exported`.
+- O arquivo exportado é tão sensível quanto a trilha: a ajuda da tela diz o que ele contém e por que a
+  própria exportação fica gravada.

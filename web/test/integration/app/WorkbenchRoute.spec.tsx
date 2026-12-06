@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/rea
 import { axe } from 'jest-axe';
 
 import { routeTree } from '@/app/router';
+import { useToolRevealStore } from '@/features/session/store/tool-reveal.store';
 import { workbenchLocation } from '@/app/workbench-location';
 import { useAuthStore } from '@/features/auth';
 import * as authService from '@/features/auth/services/auth.service';
@@ -85,6 +86,20 @@ describe('the workbench of one folder — B-16', () => {
       sockets.latest.receive(readyFrame);
     });
   }
+
+  it('asks the panel to show the call the address names in its conversation — plan 14, B-27', async () => {
+    useToolRevealStore.setState({ pending: null, missing: null });
+
+    mountAt(`${workbenchLocation({ folder: APP })}&conversation=claude%3Ac-1&around=tu-9`);
+
+    expect(await activeTab('app')).toBeVisible();
+    await waitFor(() =>
+      expect(useToolRevealStore.getState().pending).toEqual({
+        conversation: 'claude:c-1',
+        toolUseId: 'tu-9',
+      }),
+    );
+  });
 
   it('opens the folder of the URL, and records it as open', async () => {
     const { api } = mountAt(workbenchLocation({ folder: APP }));

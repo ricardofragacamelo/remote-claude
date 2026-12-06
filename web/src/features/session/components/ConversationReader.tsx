@@ -6,6 +6,7 @@ import { useConversationFollow } from '../hooks/useConversationFollow';
 import { useConversationHistory } from '../hooks/useConversationHistory';
 import type { ConversationHistory } from '../hooks/useConversationHistory';
 import { useResumeSession } from '../hooks/useResumeSession';
+import { useToolReveal } from '../hooks/useToolReveal';
 import type { ResumeControl } from '../hooks/useResumeSession';
 import type { ConversationSummary } from '../types/history';
 import { useScrollKeeper } from '../hooks/useScrollKeeper';
@@ -141,6 +142,7 @@ export function ConversationReader({
       {summary !== null && (
         <>
           <Origin summary={summary} />
+          <ToolReveal reference={read} history={history} />
 
           <LoadMore
             hasMore={history.hasEarlier}
@@ -161,6 +163,22 @@ export function ConversationReader({
       )}
     </ChatFrame>
   );
+}
+
+/** The tool call asked for from the trail: read back to, or — not in the conversation — said so. */
+function ToolReveal({
+  reference,
+  history,
+}: {
+  readonly reference: ConversationRef;
+  readonly history: ConversationHistory;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  return useToolReveal(reference, history) ? (
+    <p role="status" className="text-ui-sm text-muted-foreground">
+      {t('transcript.error.toolUseUnknown')}
+    </p>
+  ) : null;
 }
 
 /**

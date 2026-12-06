@@ -1,5 +1,5 @@
 import type { UserId } from '@domain/auth';
-import { pageFromTail, TranscriptNotFoundError } from '@domain/transcript';
+import { pageAround, pageFromTail, TranscriptNotFoundError } from '@domain/transcript';
 import type { Page, TranscriptMessage } from '@domain/transcript';
 import type { ConversationRef } from '@domain/engine';
 import type { TranscriptStore } from './ports/transcript-store.port';
@@ -16,6 +16,12 @@ export interface ReadTranscriptQuery {
   readonly before: string | null;
 
   readonly limit: number;
+
+  /**
+   * The tool call the page is asked around, instead of the tail or a cursor — what "open in the
+   * conversation" asks from the trail (plan 14, B-27). Absent for a page from the tail or a cursor.
+   */
+  readonly aroundToolUseId?: string | null;
 
   /**
    * The folder the caller already believes the conversation runs in, when it knows one — `null`
@@ -60,7 +66,11 @@ export class ReadTranscriptUseCase {
   async execute(query: ReadTranscriptQuery): Promise<TranscriptPage> {
     const session = await this.visible(query);
     const messages = await this.store.messages(session);
-    const page = pageFromTail(session.id.key, messages, query.before, query.limit);
+    const around = query.aroundToolUseId ?? null;
+    const page =
+      around === null
+        ? pageFromTail(session.id.key, messages, query.before, query.limit)
+        : pageAround(session.id.key, messages, around, query.limit);
 
     return {
       session,

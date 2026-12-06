@@ -129,6 +129,23 @@ export function toolDiffOf(facts: ToolDiffFacts): ToolDiff {
   return { ...head, scope: 'edit', before, after, hunks: snippetsOf(facts.change) };
 }
 
+/**
+ * The diff of a call as the trail recorded it, with nothing else (plan 14, B-28): the input says the
+ * change and nothing of the file around it. So the "before" is unknown — nothing was kept — and the
+ * hunks are the strings an edit replaced; a write says its whole "after" and no hunk. The trail never
+ * keeps a file: this is the recorded input, shown another way.
+ */
+export function recordedDiffOf(kind: ToolKind, change: EngineFileChange): ToolDiff {
+  return toolDiffOf({
+    kind,
+    change,
+    firstTouchInTurn: true,
+    lastWrite: false,
+    snapshot: { kind: 'missing' },
+    disk: { kind: 'other' },
+  });
+}
+
 /** The disk now, for the diff of a pending call. */
 export type PendingDisk =
   | { readonly kind: 'text'; readonly content: string }

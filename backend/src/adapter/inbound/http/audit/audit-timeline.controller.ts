@@ -6,6 +6,7 @@ import type {
   AuditInvocationDetailPayload,
   AuditSummaryPayload,
   AuditTimelinePagePayload,
+  ToolDiffPayload,
 } from '@remote-claude/contracts';
 
 import {
@@ -69,6 +70,15 @@ export class AuditTimelineController {
     @CurrentUser() userId: UserId,
   ): Promise<AuditInvocationDetailPayload> {
     return toInvocationDetailDto(await this.detail.invocation(userId, invocationId));
+  }
+
+  /** The diff of an invocation that wrote a file, from its recorded input (B-28, S-123). */
+  @Get('invocations/:invocationId/diff')
+  async diff(
+    @Param('invocationId', new ZodPipe(auditIdSchema)) invocationId: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<ToolDiffPayload> {
+    return this.detail.diff(userId, invocationId);
   }
 
   @Get('invocations')

@@ -1,5 +1,6 @@
 import type { TranscriptSession } from '../entities/transcript-session.entity';
 import { TranscriptCursorStaleError } from '../errors/transcript-cursor-stale.error';
+import { TranscriptToolUseUnknownError } from '../errors/transcript-tool-use-unknown.error';
 import type { TranscriptMessage } from '../value-objects/transcript-message.value-object';
 
 /** A slice of something longer, and where the next one starts — `null` on the last. */
@@ -80,6 +81,33 @@ export function pageFromTail(
   const first = items[0];
 
   return { items, next: start > 0 && first !== undefined ? first.id : null };
+}
+
+/**
+ * The page of a conversation around one tool call — what "open in the conversation" shows from the
+ * trail (plan 14, B-27, D-13): the message that started the call near the middle of the page, so what
+ * led to it and what came of it are both there. The cursor it hands out is the same as any page's.
+ *
+ * @throws {TranscriptToolUseUnknownError} no message of the conversation started that call (S-121)
+ */
+export function pageAround(
+  sessionId: string,
+  messages: readonly TranscriptMessage[],
+  toolUseId: string,
+  limit: number,
+): Page<TranscriptMessage, string> {
+  const at = messages.findIndex((message) =>
+    message.events.some(
+      (event) => event.type === 'tool.started' && event.payload['toolUseId'] === toolUseId,
+    ),
+  );
+
+  if (at === -1) {
+    throw new TranscriptToolUseUnknownError(sessionId, toolUseId);
+  }
+
+  const end = Math.min(messages.length, at + Math.ceil(limit / 2));
+  return pageFromTail(sessionId, messages, messages[end]?.id ?? null, limit);
 }
 
 /** `lastModified` descending, then the id descending: a total order, so a cursor is exact. */

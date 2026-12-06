@@ -31,6 +31,7 @@ export { AuditTrailForbiddenError } from './errors/audit-trail-forbidden.error';
 export { AuditEntryNotFoundError } from './errors/audit-entry-not-found.error';
 export { AuditEntryPurgedError } from './errors/audit-entry-purged.error';
 export { AuditExportTooLargeError } from './errors/audit-export-too-large.error';
+export { AuditExportUnrecordedError } from './errors/audit-export-unrecorded.error';
 export { AuditViewForbiddenError } from './errors/audit-view-forbidden.error';
 export {
   AuditViewLimitReachedError,

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { pageFromTail, pageOfSessions, TranscriptCursorStaleError } from '@domain/transcript';
+import {
+  pageAround,
+  pageFromTail,
+  pageOfSessions,
+  TranscriptCursorStaleError,
+  TranscriptToolUseUnknownError,
+} from '@domain/transcript';
 import {
   aTranscriptSession,
   conversationId,
@@ -124,5 +130,32 @@ describe('pageFromTail', () => {
       expect((error as TranscriptCursorStaleError).code).toBe('INVALID_INPUT');
       expect((error as TranscriptCursorStaleError).messageKey).toBe('transcript.error.cursorStale');
     }
+  });
+});
+
+describe('pageAround — plan 14, B-27', () => {
+  /** Ten messages, the fourth starting the tool call `tu-4`. */
+  const messages = someMessages(10).map((message, index) =>
+    index === 3
+      ? {
+          ...message,
+          events: [...message.events, { type: 'tool.started', payload: { toolUseId: 'tu-4' } }],
+        }
+      : message,
+  );
+
+  it('puts the message that started the call near the middle of the page — S-119', () => {
+    const page = pageAround('s', messages, 'tu-4', 4);
+
+    expect(page.items.map((message) => message.id)).toEqual(['m2', 'm3', 'm4', 'm5']);
+    expect(page.next).toBe('m2');
+  });
+
+  it('near the end, the page is the tail', () => {
+    expect(pageAround('s', messages, 'tu-4', 20).items).toHaveLength(10);
+  });
+
+  it('a call no message started is refused, never guessed — S-121', () => {
+    expect(() => pageAround('s', messages, 'tu-gone', 4)).toThrow(TranscriptToolUseUnknownError);
   });
 });

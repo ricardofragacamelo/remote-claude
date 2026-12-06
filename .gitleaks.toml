@@ -9,6 +9,9 @@ useDefault = true
 [allowlist]
 description = "Fixture secrets the suite writes on purpose, to prove a real one never comes back — never a credential of anything real"
 regexes = [
+  # backend/test/integration/adapter/inbound/http/audit-views-api.spec.ts — plan 14, S-103: the
+  # idempotency key a double click on "save view" sends twice. A made-up request key, not a secret.
+  '''key-12345678''',
   # e2e/scenarios/claude-settings-mcp.json — plan 13, B-42 (D-19's fixture MCP server's own env var,
   # round-tripped through `POST /engines/claude/mcp-servers` to prove it never appears in the
   # response, the trail or the screen; S-188).

@@ -93,6 +93,8 @@ export class FakeInvocationReader implements AuditInvocationReader {
     owed: [],
   };
   facetsAnswer: InvocationFacets = { sessions: [], tools: [] };
+  /** Pages answered in order, one per call, before `groups`/`more` are. */
+  pageAnswers: InvocationPage[] = [];
   readonly pages: InvocationPageRequest[] = [];
   readonly eventPages: EventPageRequest[] = [];
   readonly countFilters: InvocationFilter[] = [];
@@ -107,7 +109,9 @@ export class FakeInvocationReader implements AuditInvocationReader {
 
   page(request: InvocationPageRequest): Promise<InvocationPage> {
     this.pages.push(request);
-    return Promise.resolve({ groups: this.groups.slice(0, request.limit), more: this.more });
+    return Promise.resolve(
+      this.pageAnswers.shift() ?? { groups: this.groups.slice(0, request.limit), more: this.more },
+    );
   }
 
   lookup(): Promise<InvocationLookup> {

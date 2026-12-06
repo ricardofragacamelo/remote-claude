@@ -1,10 +1,12 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
 import type { AppError } from '@/shared/api/errors';
-import { logger } from '@/shared/logging/logger';
-import { saveFile } from '@/shared/lib/download';
+import { useFileExport } from '@/shared/hooks/useFileExport';
 import { exportLogs } from '../services/logs.service';
 import type { LogFilter } from '../types/logs';
+
+/** The line logged once a file of the log is saved. */
+const LOGGED = { op: 'diagnostics.export', message: 'logs exported' } as const;
 
 /** Where an export is. */
 export interface LogExport {
@@ -24,41 +26,17 @@ export interface LogExport {
  * is on its way does nothing.
  */
 export function useLogExport(filter: LogFilter): LogExport {
-  const [isExporting, setExporting] = useState(false);
-  const [saved, setSaved] = useState<string | null>(null);
-  const [error, setError] = useState<AppError | null>(null);
-  const busy = useRef(false);
   const latest = useRef(filter);
+  const file = useFileExport(exportLogs, LOGGED);
 
   useLayoutEffect(() => {
     latest.current = filter;
   });
 
+  const { run: exportNow } = file;
   const run = useCallback(() => {
-    if (busy.current) {
-      return;
-    }
+    exportNow(latest.current);
+  }, [exportNow]);
 
-    busy.current = true;
-    setExporting(true);
-    setError(null);
-    setSaved(null);
-
-    exportLogs(latest.current).then(
-      (file) => {
-        busy.current = false;
-        setExporting(false);
-        saveFile(file.blob, file.name);
-        setSaved(file.name);
-        logger.info({ op: 'diagnostics.export', file: file.name }, 'logs exported');
-      },
-      (refusal: AppError) => {
-        busy.current = false;
-        setExporting(false);
-        setError(refusal);
-      },
-    );
-  }, []);
-
-  return { isExporting, saved, error, run };
+  return { isExporting: file.exporting, saved: file.saved, error: file.error, run };
 }

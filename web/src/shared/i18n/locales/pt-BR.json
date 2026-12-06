@@ -854,7 +854,8 @@
       "viewNotFound": "Esta visão salva não existe mais. Abra a trilha e salve os filtros de novo, se ainda precisar deles.",
       "viewNameTaken": "Você já tem uma visão salva chamada “{{name}}”. Escolha outro nome, ou renomeie a antiga.",
       "viewLimitReached": "Você guarda no máximo {{limit}} visões salvas. Apague uma que não usa mais e salve esta.",
-      "viewForbidden": "Essa visão salva é de outra pessoa. Abra a trilha e salve a sua."
+      "viewForbidden": "Essa visão salva é de outra pessoa. Abra a trilha e salve a sua.",
+      "exportUnrecorded": "A exportação não pôde ser gravada na trilha de auditoria, então nada foi exportado. Tente de novo em instantes."
     },
     "help": {
       "what": "Cada ferramenta que o {{agent}} pediu para rodar nesta máquina, uma linha por invocação: o que pediu, quem ou o que deixou, e como terminou — com os fatos da sua conta (uma regra concedida, um celular aprovado, uma conversa retomada) no meio. Os filtros, o agrupamento e o item aberto ficam no endereço, então o que você vê é um link.",
@@ -873,7 +874,15 @@
       "answererHeading": "O que fica de quem respondeu",
       "answererBody": "Quem respondeu é sempre você: ninguém responde a pergunta de outra pessoa. A trilha guarda de onde você respondeu — a web ou o celular, e qual celular aprovado — e o endereço IP da conexão que respondeu. Ninguém mais o vê.",
       "sortingHeading": "Ordenar, e o retrato",
-      "sortingBody": "Ordenada por qualquer chave, a lista é um retrato do momento em que foi lida: linhas escritas depois nunca entram no meio do que você lê. Elas são avisadas no topo, e mostrá-las lê a lista de novo. Ordenar por outra chave desliga o agrupamento, a não ser que o grupo seja a mesma chave."
+      "sortingBody": "Ordenada por qualquer chave, a lista é um retrato do momento em que foi lida: linhas escritas depois nunca entram no meio do que você lê. Elas são avisadas no topo, e mostrá-las lê a lista de novo. Ordenar por outra chave desliga o agrupamento, a não ser que o grupo seja a mesma chave.",
+      "factsHeading": "Os fatos da conta",
+      "factsBody": "Entre as invocações, a trilha guarda o que você fez na sua conta e na sua máquina: celulares aprovados e revogados, regras concedidas e revogadas, conversas retomadas, desfazeres e os arquivos deles, arquivos que você escreveu pelo web, configurações do agente, terminais, orçamentos e exportações. Cada um diz o que aconteceu numa frase e leva aonde aconteceu — o celular, a regra no estado em que está agora, os arquivos de um desfazer. Um tipo que esta versão não conhece aparece com o nome técnico.",
+      "diffHeading": "O que uma chamada mudou",
+      "diffBody": "Para uma chamada que editou ou escreveu um arquivo, a trilha mostra a mudança a partir da chamada que gravou. Ela guarda a chamada, nunca os arquivos: o arquivo antes dela não é conhecido, então você vê o texto que uma edição substituiu, ou o texto inteiro que uma escrita escreveu. Enquanto a sessão ainda roda, o painel dela tem o diff inteiro.",
+      "rulesHeading": "Comparar com a regra",
+      "rulesBody": "Quando uma regra gravada respondeu, o detalhe mostra o padrão dela como está escrito e por que ela alcançou a chamada, nas palavras da própria regra — o servidor diz o que casou, a tela nunca adivinha. Uma regra da sessão só viveu enquanto a sessão rodava e nunca foi gravada, então não há com o que comparar.",
+      "exportingHeading": "Exportar a trilha",
+      "exportingBody": "Exportar leva a lista como está filtrada agora — até 10 000 invocações por arquivo — em CSV para planilha ou JSON Lines para ferramenta. O input de cada chamada vai como a tela mostra: inteiro, porque foi isso que rodou, e de uma leitura de arquivo nada além do caminho. O arquivo é tão sensível quanto a trilha, por isso a própria exportação fica gravada na trilha antes do primeiro byte sair."
     },
     "files": {
       "title": "Arquivos",
@@ -924,7 +933,8 @@
       "filterSession": "Só esta sessão",
       "filterTool": "Só esta ferramenta",
       "open": "Abrir",
-      "openRule": "Abrir a regra"
+      "openRule": "Abrir a regra",
+      "openConversation": "Abrir na conversa"
     },
     "column": {
       "decision": "Decisão",
@@ -940,7 +950,8 @@
       "copyLink": "Trilha: copiar o link do item aberto",
       "focusSearch": "Trilha: buscar na entrada",
       "next": "Trilha: próximo item",
-      "previous": "Trilha: item anterior"
+      "previous": "Trilha: item anterior",
+      "export": "Exportar a trilha"
     },
     "detail": {
       "address": "Respondido a partir do endereço {{ip}}.",
@@ -956,11 +967,15 @@
       "back": "Voltar à trilha",
       "purged": "Removida pela retenção de 90 dias. O que a trilha não guarda mais não volta.",
       "purgedTitle": "Removida pela retenção",
-      "close": "Fechar o detalhe"
+      "close": "Fechar o detalhe",
+      "noConversation": "Esta invocação foi gravada antes de a trilha guardar a conversa e a pasta dela: não há conversa para abrir."
     },
     "event": {
-      "fact": "Fato da conta · {{kind}}",
-      "title": "Fato da conta"
+      "title": "Fato da conta",
+      "openDevice": "Abrir o histórico deste celular",
+      "files": "Os arquivos deste desfazer",
+      "moreFiles": "E mais {{count}} arquivos.",
+      "openConversation": "Abrir a conversa"
     },
     "period": {
       "hour": "Última hora",
@@ -1136,6 +1151,90 @@
       "running": "A sessão está viva e a ferramenta ainda não terminou.",
       "notConcluded": "A sessão terminou — fechada, caída ou reiniciada — antes de a ferramenta dizer como acabou.",
       "notRecorded": "Rodou antes de esta versão gravar desfechos."
+    },
+    "eventKind": {
+      "deviceRegistered": "Um celular pediu para ser aprovado: «{{subject}}».",
+      "deviceApproved": "Você aprovou o celular «{{subject}}».",
+      "deviceRevoked": "O celular «{{subject}}» foi revogado: não responde mais nada.",
+      "deviceExpired": "O celular «{{subject}}» nunca foi aprovado, e o pedido expirou.",
+      "deviceRenamed": "Você renomeou o celular «{{subject}}».",
+      "devicePushTested": "Você testou as notificações do celular «{{subject}}».",
+      "ruleGranted": "Você deixou o {{agent}} rodar {{subject}} sem perguntar.",
+      "ruleRevoked": "Você revogou a regra {{subject}}: ela volta a perguntar.",
+      "ruleExpiryChanged": "Você mudou até quando vale a regra {{subject}}.",
+      "rulesExported": "Você exportou suas regras.",
+      "rulesImported": "Você importou regras.",
+      "sessionResumed": "Você continuou uma conversa da pasta {{subject}}.",
+      "sessionForked": "Você continuou uma conversa de {{subject}} numa cópia nova.",
+      "filesRewound": "Você desfez o que um turno escreveu em {{subject}}.",
+      "fileCreated": "Você criou {{subject}}.",
+      "fileWritten": "Você salvou {{subject}}.",
+      "fileMoved": "Você moveu {{subject}}.",
+      "fileCopied": "Você copiou {{subject}}.",
+      "fileDeleted": "Você apagou {{subject}}.",
+      "fileFailed": "Uma mudança sua em {{subject}} falhou.",
+      "fileDownloaded": "Você baixou {{subject}}.",
+      "fileRestored": "Você restaurou uma versão de {{subject}}.",
+      "defaultsChanged": "Você mudou os padrões do {{agent}}.",
+      "mcpServerAdded": "Você adicionou o servidor MCP {{subject}}.",
+      "mcpServerChanged": "Você alterou o servidor MCP {{subject}}.",
+      "mcpServerRemoved": "Você removeu o servidor MCP {{subject}}.",
+      "mcpServerToggled": "Você ligou ou desligou o servidor MCP {{subject}}.",
+      "mcpServerTested": "Você testou o servidor MCP {{subject}}.",
+      "mcpProjectServerApproved": "Você aprovou o servidor MCP do projeto {{subject}}.",
+      "mcpProjectServerRejected": "Você recusou o servidor MCP do projeto {{subject}}.",
+      "pluginAdded": "Você adicionou o plugin {{subject}} ao {{agent}}.",
+      "pluginUpdated": "Você atualizou o plugin {{subject}} do {{agent}}.",
+      "pluginToggled": "Você ligou ou desligou o plugin {{subject}} do {{agent}}.",
+      "pluginRemoved": "Você removeu o plugin {{subject}} do {{agent}}.",
+      "skillSourceToggled": "Você ligou ou desligou uma fonte de skills do {{agent}}: {{subject}}.",
+      "diagnosticsProbed": "Você verificou o {{agent}} nesta máquina.",
+      "terminalOpened": "Você abriu um terminal em {{subject}}.",
+      "terminalAttached": "Você voltou a um terminal em {{subject}}.",
+      "terminalClosed": "Um terminal em {{subject}} foi fechado.",
+      "logLevelChanged": "O nível do log do backend foi mudado.",
+      "logsExported": "O log do backend foi exportado.",
+      "budgetCreated": "Você criou um orçamento: {{subject}}.",
+      "budgetUpdated": "Você alterou um orçamento: {{subject}}.",
+      "budgetDeleted": "Você apagou um orçamento: {{subject}}.",
+      "exported": "Você exportou a trilha: {{subject}}.",
+      "unknown": "{{kind}} — esta versão não sabe explicar este tipo de fato."
+    },
+    "eventFile": {
+      "restore": "restaurado",
+      "delete": "apagado, porque não existia antes",
+      "preserve": "preservado: alterado à mão depois",
+      "unchanged": "já estava como era"
+    },
+    "diff": {
+      "title": "O que ela mudou",
+      "show": "Mostrar o que ela mudou",
+      "loading": "Lendo a mudança…",
+      "fromTrail": "Montado da chamada que a trilha gravou: a trilha guarda a chamada, nunca os arquivos, então o arquivo antes dela não é conhecido — só o que a chamada substituiu ou escreveu aparece.",
+      "label": "A mudança em {{path}}",
+      "openSession": "Abrir a sessão dela para o diff inteiro"
+    },
+    "rule": {
+      "title": "A regra que respondeu",
+      "loading": "Lendo a regra…",
+      "matched": "A regra respondeu porque alcança esta chamada: {{action}}.",
+      "noReach": "Esta regra não tem um alcance que esta versão saiba descrever.",
+      "sessionRule": "Uma regra da sessão respondeu: ela viveu na memória enquanto a sessão rodava e nunca foi gravada, então não há regra para comparar."
+    },
+    "export": {
+      "open": "Exportar",
+      "title": "Exportar a trilha",
+      "description": "As invocações da lista como ela está filtrada agora, com o input como a tela mostra. A própria exportação fica gravada na trilha.",
+      "format": "Formato",
+      "csv": "CSV — para planilha",
+      "jsonl": "JSON Lines — para ferramenta",
+      "counting": "Contando as invocações…",
+      "count": "O arquivo terá {{count}} invocações.",
+      "tooMany": "Este filtro tem {{count}} invocações, mais que as {{limit}} que um arquivo leva. Estreite o período ou filtre por pasta ou tipo, e exporte de novo.",
+      "saved": "Salvo como {{name}}.",
+      "close": "Fechar",
+      "confirm": "Exportar",
+      "exporting": "Exportando…"
     }
   },
   "devices": {
@@ -1695,7 +1794,8 @@
       "followLimit": "Há conversas demais sendo acompanhadas agora (no máximo {{limit}}). Esta continua legível, mas não vai se atualizar sozinha.",
       "followLiveHere": "Esta conversa está aberta numa sessão viva aqui. Abra essa sessão para vê-la enquanto anda.",
       "imageTypeUnsupported": "Esta imagem não pode ser mostrada aqui: {{mediaType}} não é um tipo que o servidor serve.",
-      "imageTooLarge": "Esta imagem é grande demais para ser mostrada aqui."
+      "imageTooLarge": "Esta imagem é grande demais para ser mostrada aqui.",
+      "toolUseUnknown": "Esta chamada não está mais na conversa em disco — ela pode ter sido compactada. Abra a conversa pelas mensagens mais recentes."
     },
     "list": {
       "untitled": "Conversa sem título"

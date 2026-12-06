@@ -139,4 +139,55 @@ describe('QueryAuditDetailUseCase', () => {
     reader.cutoff = new Date('2020-01-01T00:00:00.000Z');
     await expect(use(reader).event(OWNER, OLD_ID)).rejects.toBeInstanceOf(AuditEntryPurgedError);
   });
+
+  describe('the diff of an invocation, from its recorded input — B-28, S-123', () => {
+    const diffOf = (line: Parameters<typeof aLine>[1]) => {
+      const reader = new FakeInvocationReader();
+      reader.lookupAnswer = { found: 'mine', lines: [aLine(1, line)] };
+      return use(reader).diff(OWNER, OLD_ID);
+    };
+
+    it('an edit shows the strings it replaced, the file before unknown', async () => {
+      const diff = await diffOf({
+        decision: 'recorded',
+        toolName: 'Edit',
+        toolKind: 'file.edit',
+        input: { file_path: '/srv/app/a.ts', old_string: 'one', new_string: 'two' },
+      });
+
+      expect(diff).toMatchObject({
+        path: '/srv/app/a.ts',
+        kind: 'file.edit',
+        pending: false,
+        scope: 'edit',
+        before: { state: 'unavailable', reason: 'noSnapshot' },
+      });
+      expect(diff.hunks).toHaveLength(1);
+    });
+
+    it('a write says its whole content, and that nothing was kept from before', async () => {
+      const diff = await diffOf({
+        decision: 'recorded',
+        toolName: 'Write',
+        toolKind: null,
+        input: { file_path: '/srv/app/b.ts', content: 'export {};\n' },
+      });
+
+      expect(diff.kind).toBe('file.write');
+      expect(diff.before).toEqual({ state: 'unavailable', reason: 'noSnapshot' });
+      expect(diff.after).toEqual({ state: 'content', content: 'export {};\n' });
+    });
+
+    it('a call that changes no file is DIFF_NOT_APPLICABLE; somebody else`s, or none, as the detail', async () => {
+      await expect(diffOf({ decision: 'recorded' })).rejects.toMatchObject({
+        code: 'DIFF_NOT_APPLICABLE',
+      });
+
+      const reader = new FakeInvocationReader();
+      reader.lookupAnswer = { found: 'others' };
+      await expect(use(reader).diff(OWNER, OLD_ID)).rejects.toThrow(AuditTrailForbiddenError);
+      reader.lookupAnswer = { found: 'none' };
+      await expect(use(reader).diff(OWNER, OLD_ID)).rejects.toThrow(AuditEntryNotFoundError);
+    });
+  });
 });

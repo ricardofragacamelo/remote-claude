@@ -15,7 +15,7 @@ conversa, ao diff e à regra que a respondeu, sai da máquina como arquivo sob a
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-26 — Eventos na linha do tempo, explicados por tipo 🔲
+### B-26 — Eventos na linha do tempo, explicados por tipo ✅
 
 O **registro de tipos** do web que a [B-06](F0-contract.md) contratou: por `kind`, ícone, frase e vínculo.
 
@@ -33,7 +33,7 @@ que só um motor tem vem do registro de `web/src/engines/<motor>/`. Tipo desconh
 (S-116). Desfazer com muitos arquivos mostra os primeiros e "mais N" (S-117); regra revogada abre no
 estado dela (S-118).
 
-### B-27 — Ir ao ponto exato da conversa 🔲
+### B-27 — Ir ao ponto exato da conversa ✅
 
 Pela D-13. No backend, `GET /transcripts/:engine/:id/messages` (a rota da conversa como `{ engine, id }`,
 desde a F1 do [plano 28](../28-agent-neutral-core/F1-engine-port.md)) ganha `aroundToolUseId` — a página de mensagens em
@@ -45,7 +45,7 @@ conversa" leva ao painel do [plano 08](../08-claude-panel/README.md) quando ele 
 histórico até lá, rolada até a mensagem e com ela destacada (S-119). Invocação sem conversa registrada
 não oferece o link e diz por quê (S-122).
 
-### B-28 — O diff da invocação 🔲
+### B-28 — O diff da invocação ✅
 
 O diff é **do backend** ([D-15](decisions.md#d-15--o-núcleo-neutro-do-plano-28)): o web nunca lê
 `old_string`, `new_string` nem campo nenhum do input. `GET /audit/invocations/:id/diff` (B-03) responde
@@ -56,7 +56,7 @@ mesma regra pura `toolDiffOf`, sem ler disco: uma edição (`file.edit`) sai com
 sessão viva, "abrir diff completo" leva à rota da sessão, que tem o snapshot (S-123). O diff nunca é
 gravado: é o input, mostrado de outro jeito.
 
-### B-29 — Comparar com a regra que respondeu 🔲
+### B-29 — Comparar com a regra que respondeu ✅
 
 Na invocação respondida por uma regra gravada: o padrão da regra (`GET /permission-rules/:id`, que já
 existe; na gramática canônica, mostrado como está — `shell(pnpm test:*)`), o `subject` da invocação, e
@@ -71,7 +71,7 @@ oferece comparação e diz por quê (S-125); regra que não existe é `PERMISSIO
 Quando o [plano 15](../15-rules-management/README.md) entregar o `evaluate`, a explicação passa a vir
 dele — a mesma precedência pura, sem uma segunda implementação no cliente.
 
-### B-30 — ADR: exportar a trilha 🔲
+### B-30 — ADR: exportar a trilha ✅
 
 O [plano 03](../03-rules-and-audit/README.md) pôs a exportação fora com uma condição: vira ADR antes de
 virar task. A próxima ADR livre em
@@ -81,7 +81,7 @@ o que sai (o recorte filtrado, com o input pela mesma lista de permissão da tel
 do CSV, que exportar é fato da trilha gravado antes do primeiro byte, e por que **não** há exportação
 agendada. O contrato de `GET /audit/export` em `backend/03` passa a citá-la (S-136).
 
-### B-31 — Exportar: o backend 🔲
+### B-31 — Exportar: o backend ✅
 
 `GET /audit/export?format=jsonl|csv&<filtros da linha do tempo>`:
 
@@ -94,13 +94,13 @@ agendada. O contrato de `GET /audit/export` em `backend/03` passa a citá-la (S-
   com o `subject` e a janela, pelo mesmo `disclosedInput` por `kind` da B-10 (S-131); filtro pela sessão de outra pessoa é `403` (S-134);
 - exportar duas vezes é dois fatos (S-133); log de I/O com filtro, formato, contagem e duração.
 
-### B-32 — Exportar: a tela 🔲
+### B-32 — Exportar: a tela ✅
 
 Botão "Exportar" no cabeçalho e "Exportar seleção" no menu da lista: diálogo com o formato, a contagem que
 o arquivo terá (do resumo) e, acima do teto, a sugestão de estreitar o filtro em vez de um erro seco
 (S-135). O download é do navegador; a trilha mostra o `audit.exported` logo depois.
 
-### B-33 — "Ver na trilha" a partir de onde o usuário está 🔲
+### B-33 — "Ver na trilha" a partir de onde o usuário está ✅
 
 O link é um endereço estável — `/audit/invocations/$invocationId`, ou a busca por `sessionId` + `toolUseId`
 quando quem liga só sabe o par (S-137). Esta task entrega o endereço e o componente de link; os planos que
@@ -109,7 +109,7 @@ regra do [plano 15](../15-rules-management/README.md) ("últimas invocações re
 aparelho do [plano 17](../17-devices/README.md). Par que ainda não foi gravado — o card é mais rápido que a
 trilha — responde `404` e a tela oferece "tentar de novo" (S-138).
 
-### B-34 — Ajuda dos eventos, do diff, da regra e da exportação 🔲
+### B-34 — Ajuda dos eventos, do diff, da regra e da exportação ✅
 
 A gaveta de ajuda da B-25 ganha: cada tipo de evento em palavras; o que o diff mostra e o que não mostra
 (o `file.write` sem "antes"); o que a comparação com a regra quer dizer; o que o arquivo exportado contém, por

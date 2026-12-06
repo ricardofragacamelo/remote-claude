@@ -285,6 +285,8 @@ export class StartSessionUseCase {
           kind: 'session.forked',
           subjectId: id.id,
           subjectLabel: workspace.value,
+          // The engine of the conversation, so the trail can lead back to it (plan 14, B-26).
+          details: { engine: id.engine.value },
           at: session.openedAt,
         });
 
@@ -352,6 +354,8 @@ export class StartSessionUseCase {
         // The workspace, and never the summary: the summary is the first prompt, and nothing the
         // conversation said is copied into this database (S-28).
         subjectLabel: workspace.value,
+        // The engine of the conversation, so the trail can lead back to it (plan 14, B-26).
+        details: { engine: id.engine.value },
         at: session.openedAt,
       });
 

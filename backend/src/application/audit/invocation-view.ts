@@ -11,7 +11,7 @@ import { ConversationRef } from '@domain/engine';
 import type { CanonicalTool } from '@domain/engine';
 import type { PermissionOrigin, PermissionScope } from '@domain/permission';
 import type { LiveSessionLookup } from './ports/audit-lookups';
-import type { SessionOrigin } from './ports/audit-invocation.reader';
+import type { AuditInvocationReader, SessionOrigin } from './ports/audit-invocation.reader';
 
 /** The call of an invocation, as the client draws it — never the engine's name to decide by. */
 export type InvocationTool = Omit<CanonicalTool, 'changes'>;
@@ -186,4 +186,28 @@ function outcomeViewOf(invocation: Invocation): InvocationOutcomeView {
     exitCode: outcome.exitCode,
     at: concluded.at,
   };
+}
+
+/**
+ * Invocations turned into what the client sees, the ones older than the recorded folder placed by
+ * their session's origin — read once for all of them (the timeline, the export).
+ */
+export async function placedViews(
+  invocations: readonly Invocation[],
+  reader: Pick<AuditInvocationReader, 'originsOf'>,
+  viewing: InvocationViewing,
+): Promise<InvocationView[]> {
+  const unplaced = invocations.flatMap((invocation) =>
+    invocation.link.workspacePath === null ? [invocation.anchor.entry.sessionId.value] : [],
+  );
+  const origins: ReadonlyMap<string, SessionOrigin> =
+    unplaced.length === 0 ? new Map() : await reader.originsOf([...new Set(unplaced)]);
+
+  return invocations.map((invocation) =>
+    invocationView(
+      invocation,
+      viewing,
+      origins.get(invocation.anchor.entry.sessionId.value) ?? null,
+    ),
+  );
 }

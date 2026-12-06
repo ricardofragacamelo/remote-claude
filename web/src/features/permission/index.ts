@@ -17,6 +17,8 @@ export {
 } from './lib/rules-search';
 export type { RuleTab, RulesSearch } from './lib/rules-search';
 export { useRules, ruleQueryKey } from './hooks/useRules';
+export { useRule } from './hooks/useRule';
+export { actionText } from './lib/rule-sentence';
 export type { Rules } from './hooks/useRules';
 export { useRuleSummary } from './hooks/useRuleSummary';
 export { useRuleExpiryReminder } from './hooks/useRuleExpiryReminder';

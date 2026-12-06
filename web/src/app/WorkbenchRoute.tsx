@@ -1,16 +1,34 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 
 import { EditorLocation } from '@/features/editor';
 import { QuickOpenFolder, SearchLocation } from '@/features/search';
 import type { SearchLocationValue } from '@/features/search';
-import { PanelCommands, useActiveAgentName } from '@/features/session';
+import { PanelCommands, requestToolReveal, useActiveAgentName } from '@/features/session';
+import { parseConversationKey } from '@/shared/lib/conversation';
 import { TerminalCommands } from '@/features/terminal';
 import { FolderShell, Workbench } from '@/features/workbench';
 import { FolderGate } from '@/features/workspace';
 import { AgentSideBar } from './AgentSideBar';
 import { PanelLocation } from './PanelLocation';
 import { useOpenFolder } from './navigation';
+
+/** The tool call the address asks to show in its conversation, handed to the panel (plan 14, B-27). */
+function ToolRevealLocation({
+  conversation,
+  around,
+}: {
+  readonly conversation: string | undefined;
+  readonly around: string | undefined;
+}): null {
+  useEffect(() => {
+    const named = conversation === undefined ? null : parseConversationKey(conversation);
+    if (named !== null && around !== undefined) {
+      requestToolReveal(named, around);
+    }
+  }, [conversation, around]);
+  return null;
+}
 
 /**
  * `/workbench?folder=&file=&session=|conversation=` — the folder tabs, with the active one's folder in
@@ -81,6 +99,9 @@ export function WorkbenchRoute(): React.JSX.Element {
           folder,
           session: panel.session ?? undefined,
           conversation: panel.conversation ?? undefined,
+          // A call asked for is handed to the panel as the address is read; what the panel says
+          // after that is its own state, and the call goes from the address.
+          around: undefined,
         }),
         replace: true,
       });
@@ -100,6 +121,7 @@ export function WorkbenchRoute(): React.JSX.Element {
                 fileShown(folder.path, file);
               }}
             />
+            <ToolRevealLocation conversation={search.conversation} around={search.around} />
             <PanelLocation
               folder={folder.path}
               session={search.session}
@@ -140,6 +162,7 @@ export function WorkbenchRoute(): React.JSX.Element {
       panelShown,
       searchShown,
       search.conversation,
+      search.around,
       search.file,
       search.session,
       search.q,

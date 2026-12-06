@@ -89,6 +89,7 @@ export {
   fileChangeOf,
   firstCheckpoints,
   pendingDiffOf,
+  recordedDiffOf,
   toolDiffOf,
 } from './services/session-diff';
 export { isAsLeft } from './services/file-state';

@@ -616,6 +616,35 @@ describe('the transcript HTTP surface', () => {
       expect(seen).toEqual(eventKeys(whole.body));
     });
 
+    it('is asked around a tool call: the page holds the message that started it — plan 14, S-119', async () => {
+      const id = conversation(1, { turns: 6 });
+      const whole = await read(id, { limit: '100' });
+      const started = (whole.body.events as { type: string; payload: Record<string, unknown> }[])
+        .filter((event) => event.type === 'tool.started')
+        .map((event) => String(event.payload['toolUseId']));
+      const first = String(started[0]);
+
+      const response = await read(id, { aroundToolUseId: first, limit: '5' });
+
+      expect(response.status).toBe(200);
+      expect(eventKeys(response.body)).toContain(`tool.started:${first}`);
+      expect(response.body.nextCursor).toBeNull();
+    });
+
+    it('a tool call that is not in the conversation is 400; around and after a cursor at once too — S-121', async () => {
+      const id = conversation(1);
+
+      const unknown = await read(id, { aroundToolUseId: 'toolu_gone' });
+      const both = await read(id, { aroundToolUseId: 'toolu_gone', cursor: 'm1' });
+
+      expect(unknown.status).toBe(400);
+      expect(unknown.body.error).toMatchObject({
+        code: 'INVALID_INPUT',
+        messageKey: 'transcript.error.toolUseUnknown',
+      });
+      expect(both.status).toBe(400);
+    });
+
     it('answers the same page twice with the same content — S-07', async () => {
       const id = conversation(1, { turns: 3 });
       const first = await read(id, { limit: '5' });

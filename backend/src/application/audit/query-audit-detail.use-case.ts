@@ -8,7 +8,8 @@ import {
 import type { AuditDecision, InvocationLine, ToolOutcome } from '@domain/audit';
 import type { UserId } from '@domain/auth';
 import type { PermissionOrigin, PermissionScope } from '@domain/permission';
-import type { SessionId } from '@domain/session';
+import { diffableChangeOf, DiffNotApplicableError, recordedDiffOf } from '@domain/session';
+import type { SessionId, ToolDiff } from '@domain/session';
 import type { InvocationView } from './invocation-view';
 import { invocationOf, invocationView, verdictFields } from './invocation-view';
 import type {
@@ -42,6 +43,11 @@ export interface InvocationStep {
 export interface InvocationDetail {
   readonly invocation: InvocationView;
   readonly steps: readonly InvocationStep[];
+  /**
+   * Whether its session runs in this process now — where the full diff, with the files around the
+   * call, still is (plan 14, B-28, S-123).
+   */
+  readonly sessionLive: boolean;
 }
 
 /**
@@ -95,20 +101,55 @@ export class QueryAuditDetailUseCase {
     throw new AuditEntryNotFoundError(eventId);
   }
 
+  /**
+   * The diff of an invocation that wrote a file, from its recorded input alone (plan 14, B-28,
+   * S-123) — the same `403`/`404`/`410`, and `422` for a call that changes no file.
+   *
+   * @throws {DiffNotApplicableError} `422`
+   */
+  async diff(userId: UserId, entryId: string): Promise<ToolDiff> {
+    const lookup = await this.reader.lookup(userId, entryId);
+    const lines = await this.linesOf(lookup, entryId, () => this.purgedSince(entryId, 'entries'));
+    const invocation = invocationOf(lines, this.live);
+    const source = (invocation.recorded ?? invocation.decision ?? invocation.anchor).entry;
+    const tool = this.classifiers.classify(
+      invocation.link.engine,
+      source.toolName,
+      source.input.value,
+      invocation.link.workspacePath ?? '',
+    );
+    const kind = source.toolKind ?? tool.kind;
+    const change = diffableChangeOf(tool);
+
+    if (change === null) {
+      throw new DiffNotApplicableError(kind);
+    }
+    return recordedDiffOf(kind, change);
+  }
+
+  /** The lines of the invocation found — or the `403`, `410` or `404` of one that was not. */
+  private async linesOf(
+    lookup: InvocationLookup,
+    what: string,
+    purged: () => Promise<boolean>,
+  ): Promise<readonly InvocationLine[]> {
+    if (lookup.found === 'others') {
+      throw new AuditTrailForbiddenError(what);
+    }
+    if (lookup.found === 'none') {
+      throw (await purged()) ? new AuditEntryPurgedError(what) : new AuditEntryNotFoundError(what);
+    }
+    return lookup.lines;
+  }
+
   private async detailOf(
     userId: UserId,
     lookup: InvocationLookup,
     what: string,
     purged: boolean,
   ): Promise<InvocationDetail> {
-    if (lookup.found === 'others') {
-      throw new AuditTrailForbiddenError(what);
-    }
-    if (lookup.found === 'none') {
-      throw purged ? new AuditEntryPurgedError(what) : new AuditEntryNotFoundError(what);
-    }
-
-    const invocation = invocationOf(lookup.lines, this.live);
+    const lines = await this.linesOf(lookup, what, () => Promise.resolve(purged));
+    const invocation = invocationOf(lines, this.live);
     const sessionId = invocation.anchor.entry.sessionId.value;
     const origin =
       invocation.link.workspacePath === null
@@ -122,6 +163,7 @@ export class QueryAuditDetailUseCase {
         origin,
       ),
       steps: await Promise.all(invocation.steps.map((line) => this.stepOf(userId, line))),
+      sessionLive: this.live.isLive(sessionId),
     };
   }
 

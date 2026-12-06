@@ -160,6 +160,11 @@
       "method": "DELETE",
       "path": "/audit/views/:viewId",
       "reason": "void-returning handler (AuditViewsController#remove) — 204, no body (plan 14, B-23)"
+    },
+    {
+      "method": "GET",
+      "path": "/audit/export",
+      "reason": "a file download (JSON Lines or CSV), streamed — no JSON body to describe (plan 14, B-31, ADR-026)"
     }
   ]
 }

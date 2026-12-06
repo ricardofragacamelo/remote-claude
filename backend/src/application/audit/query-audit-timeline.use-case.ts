@@ -1,14 +1,13 @@
 import type { ToolClassifiers } from '@application/engine';
 import type { InvocationView } from './invocation-view';
 import { assertOwnSession } from './own-session';
-import { invocationOf, invocationView } from './invocation-view';
+import { invocationOf, placedViews } from './invocation-view';
 import type {
   AuditInvocationReader,
   InvocationFilter,
   InvocationGroup,
   InvocationPosition,
   InvocationSort,
-  SessionOrigin,
   SortOrder,
   TimelineEvent,
 } from './ports/audit-invocation.reader';
@@ -149,32 +148,23 @@ export class QueryAuditTimelineUseCase {
 
   /** Every group turned into what the client sees, the older lines placed by their origin. */
   private async viewed(items: readonly InterleavedItem[]): Promise<TimelineItem[]> {
-    const assembled = items.map((item) =>
-      item.type === 'event'
-        ? item
-        : { type: 'invocation' as const, invocation: invocationOf(item.group.lines, this.live) },
+    const invocations = items.flatMap((item) =>
+      item.type === 'event' ? [] : [invocationOf(item.group.lines, this.live)],
     );
-    const unplaced = assembled.flatMap((item) =>
-      item.type === 'invocation' && item.invocation.link.workspacePath === null
-        ? [item.invocation.anchor.entry.sessionId.value]
-        : [],
-    );
-    const origins: ReadonlyMap<string, SessionOrigin> =
-      unplaced.length === 0 ? new Map() : await this.invocations.originsOf([...new Set(unplaced)]);
-    const viewing = { classifiers: this.classifiers, live: this.live };
+    const views = await placedViews(invocations, this.invocations, {
+      classifiers: this.classifiers,
+      live: this.live,
+    });
+    let next = 0;
 
-    return assembled.map((item) =>
-      item.type === 'event'
-        ? item
-        : {
-            type: 'invocation',
-            invocation: invocationView(
-              item.invocation,
-              viewing,
-              origins.get(item.invocation.anchor.entry.sessionId.value) ?? null,
-            ),
-          },
-    );
+    return items.map((item) => {
+      if (item.type === 'event') {
+        return item;
+      }
+      const view = views[next] as InvocationView;
+      next += 1;
+      return { type: 'invocation', invocation: view };
+    });
   }
 }
 

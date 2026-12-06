@@ -11,6 +11,7 @@ export const AUDIT_SHORTCUT_COMMANDS = [
   'audit.closeDetail',
   'audit.copyLink',
   'audit.clearFilters',
+  'audit.export',
 ] as const;
 
 /** What the commands of the trail ask the screen for. */

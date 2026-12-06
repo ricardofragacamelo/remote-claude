@@ -328,6 +328,8 @@ describe('StartSessionUseCase', () => {
         userId: owner,
         subjectId: OURS,
         subjectLabel: '/srv/projects/app',
+        // The engine, so the trail can lead back to the conversation (plan 14, B-26).
+        details: { engine: 'claude' },
         at: now,
       });
       expect(spawnedWhenTrailed).toEqual([0, 1]);

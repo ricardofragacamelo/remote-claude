@@ -15,6 +15,8 @@ import { translator } from '../../support/render';
 import { aViewport } from '../../support/viewport';
 
 const t = translator('en');
+/** How the fact of the approved phone reads, in its row. */
+const PIXEL = t('audit.eventKind.deviceApproved', { subject: 'Pixel 8' });
 const session = {
   accessToken: 'a',
   userId: 'auth|42',
@@ -282,7 +284,17 @@ describe('the audit route', () => {
 
       await user.click(await screen.findByRole('button', { name: tr('help.panel.open') }));
 
-      for (const part of ['glossary', 'recordedFirst', 'retention', 'answerer']) {
+      // The facts, the diff, the rule and the export too — S-139.
+      for (const part of [
+        'glossary',
+        'recordedFirst',
+        'retention',
+        'answerer',
+        'facts',
+        'diff',
+        'rules',
+        'exporting',
+      ]) {
         expect(await screen.findByText(tr(`audit.help.${part}Heading`))).toBeVisible();
       }
     },
@@ -308,10 +320,10 @@ describe('the audit route', () => {
     const user = userEvent.setup();
     const mounted = mountAt('/audit');
 
-    await screen.findByText('Pixel 8');
+    await screen.findByText(PIXEL);
     const scroller = () => document.querySelector('[data-screen-scroll]') as HTMLElement;
     scroller().scrollTop = 240;
-    await user.click(screen.getByText('Pixel 8'));
+    await user.click(screen.getByText(PIXEL));
     await waitFor(() => expect(mounted.location().pathname).toBe('/audit/events/E1'));
     mounted.router.history.back();
     // Back on the list, it is where it was — S-97.
@@ -377,5 +389,112 @@ describe('the audit route', () => {
     await waitFor(() => expect(attempts).toBe(2));
     await user.click(screen.getByRole('button', { name: t('audit.detail.back') }));
     await waitFor(() => expect(mounted.location().pathname).toBe('/audit'));
+  });
+
+  it('from the page of an invocation, opens its conversation in the panel of its folder — S-119', async () => {
+    vi.spyOn(authService, 'renewSession').mockResolvedValue(session);
+    serve([], (path) =>
+      path.startsWith('/audit/invocations/') ? { invocation: ruled, steps: [] } : undefined,
+    );
+    const user = userEvent.setup();
+    const mounted = mountAt(`/audit/invocations/${AN_INVOCATION_ID}`);
+
+    await user.click(
+      await screen.findByRole('button', { name: t('audit.action.openConversation') }),
+    );
+
+    await waitFor(() => expect(mounted.location().pathname).toBe('/workbench'));
+    expect(mounted.location().search).toMatchObject({
+      folder: '/srv/app',
+      conversation: 'claude:c-1',
+      around: 'tu-1',
+    });
+  });
+
+  it('from the page of a fact of a phone, opens the phone on the devices screen — B-26', async () => {
+    vi.spyOn(authService, 'renewSession').mockResolvedValue(session);
+    serve([], (path) =>
+      path.startsWith('/audit/events/')
+        ? {
+            event: {
+              id: 'E1',
+              kind: 'device.approved',
+              subjectId: 'dev_1',
+              subjectLabel: 'Pixel 8',
+              details: {},
+              at: '2026-12-05T10:00:00.000Z',
+            },
+          }
+        : undefined,
+    );
+    const user = userEvent.setup();
+    const mounted = mountAt('/audit/events/E1');
+
+    await user.click(await screen.findByRole('button', { name: t('audit.event.openDevice') }));
+
+    await waitFor(() => expect(mounted.location().pathname).toBe('/devices'));
+    expect(mounted.location().search).toMatchObject({ device: 'dev_1', status: 'all' });
+  });
+
+  it('from the page of an invocation with its session live, opens the session — S-123', async () => {
+    vi.spyOn(authService, 'renewSession').mockResolvedValue(session);
+    const edit = anInvocation({ kind: 'file.write' });
+    serve([], (path) =>
+      path.startsWith('/audit/invocations/')
+        ? { invocation: edit, steps: [], sessionLive: true }
+        : undefined,
+    );
+    const user = userEvent.setup();
+    const mounted = mountAt(`/audit/invocations/${AN_INVOCATION_ID}`);
+
+    await user.click(await screen.findByRole('button', { name: t('audit.diff.openSession') }));
+
+    await waitFor(() => expect(mounted.location().pathname).toBe('/workbench'));
+    expect(mounted.location().search).toMatchObject({
+      folder: '/srv/app',
+      session: edit.sessionId,
+    });
+  });
+
+  it('opens the invocation of a tool card by its pair; a pair not written yet offers to try again — S-137, S-138', async () => {
+    vi.spyOn(authService, 'renewSession').mockResolvedValue(session);
+    let written = false;
+    serve([], (path) => {
+      if (path.startsWith('/audit/invocations?')) {
+        return written
+          ? { invocation: ruled, steps: [] }
+          : Promise.reject(new AppError('AUDIT_ENTRY_NOT_FOUND', 'audit.error.entryNotFound', 't'));
+      }
+      return undefined;
+    });
+    const user = userEvent.setup();
+    mountAt(`/audit/calls/${ruled.sessionId}/tu-1`);
+
+    expect(await screen.findByText(t('audit.error.entryNotFound'))).toBeVisible();
+    written = true;
+    await user.click(screen.getByRole('button', { name: t('common.action.retry') }));
+
+    expect(await screen.findByText(t('audit.detail.story'))).toBeVisible();
+    expect(api.get).toHaveBeenCalledWith(
+      `/audit/invocations?sessionId=${ruled.sessionId}&toolUseId=tu-1`,
+    );
+  });
+
+  it('an invocation alone, with no tool use, opens its conversation without a call to show', async () => {
+    vi.spyOn(authService, 'renewSession').mockResolvedValue(session);
+    serve([], (path) =>
+      path.startsWith('/audit/invocations/')
+        ? { invocation: { ...ruled, toolUseId: null }, steps: [] }
+        : undefined,
+    );
+    const user = userEvent.setup();
+    const mounted = mountAt(`/audit/invocations/${AN_INVOCATION_ID}`);
+
+    await user.click(
+      await screen.findByRole('button', { name: t('audit.action.openConversation') }),
+    );
+
+    await waitFor(() => expect(mounted.location().pathname).toBe('/workbench'));
+    expect(mounted.location().search).not.toHaveProperty('around');
   });
 });

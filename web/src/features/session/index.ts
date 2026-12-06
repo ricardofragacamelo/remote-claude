@@ -1,5 +1,6 @@
 /** Public surface of the `session` feature. */
 export { ConversationReader } from './components/ConversationReader';
+export { requestToolReveal } from './store/tool-reveal.store';
 export { registerSessionsView, SESSIONS_VIEW } from './components/sessions/registration';
 export { registerAgentChanges } from './register-changes';
 export { addTextToAgentContext, registerAgentContext } from './register-context';

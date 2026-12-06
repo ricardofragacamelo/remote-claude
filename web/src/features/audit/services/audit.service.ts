@@ -6,6 +6,7 @@ import {
   isAuditTimelinePagePayload,
   isAuditViewListPayload,
   isAuditViewResponsePayload,
+  isToolDiffPayload,
 } from '@remote-claude/contracts';
 import type {
   AuditEventDetailPayload,
@@ -15,10 +16,12 @@ import type {
   AuditTimelinePagePayload,
   AuditViewListPayload,
   AuditViewResponsePayload,
+  ToolDiffPayload,
 } from '@remote-claude/contracts';
 
 import { api } from '@/shared/api/api';
 import { checked } from '@/shared/api/checked';
+import { dispositionName } from '@/shared/lib/download';
 
 function withQuery(path: string, query: URLSearchParams): string {
   const text = query.toString();
@@ -85,6 +88,21 @@ export async function fetchInvocation(id: string): Promise<AuditInvocationDetail
   );
 }
 
+/**
+ * The diff of an invocation that wrote a file, from its recorded input — the file before it unknown
+ * (plan 14, B-28).
+ *
+ * @throws {import('@/shared/api/errors').AppError} `DIFF_NOT_APPLICABLE` (422) for a call that wrote
+ *   no file
+ */
+export async function fetchInvocationDiff(id: string): Promise<ToolDiffPayload> {
+  return checked(
+    await api.get<unknown>(`/audit/invocations/${encodeURIComponent(id)}/diff`),
+    isToolDiffPayload,
+    'audit-diff',
+  );
+}
+
 /** One invocation by the pair a tool card knows — what "see in the trail" opens (S-137). */
 export async function fetchInvocationByToolUse(
   sessionId: string,
@@ -133,4 +151,32 @@ export async function renameView(id: string, name: string): Promise<AuditViewRes
 
 export async function deleteView(id: string): Promise<void> {
   await api.delete(`/audit/views/${encodeURIComponent(id)}`);
+}
+
+/** The formats an export of the trail is written in (ADR-026). */
+export type AuditExportFormat = 'jsonl' | 'csv';
+
+/** A file of the trail, ready to save — named by the backend. */
+export interface AuditExportFile {
+  readonly blob: Blob;
+  readonly name: string;
+}
+
+/**
+ * The trail as a file (plan 14, B-32, ADR-026): the recorded export of the filter of the list.
+ *
+ * @throws {import('@/shared/api/errors').AppError} `AUDIT_EXPORT_TOO_LARGE` (422) past the ceiling,
+ *   `FORBIDDEN` (403), `INTERNAL_ERROR` when the trail could not record it
+ */
+export async function exportTrail(
+  query: URLSearchParams,
+  format: AuditExportFormat,
+): Promise<AuditExportFile> {
+  const params = new URLSearchParams(query);
+  params.set('format', format);
+  const response = await api.bytes(`/audit/export?${params.toString()}`);
+  return {
+    blob: response.blob,
+    name: dispositionName(response.header('content-disposition')) ?? `audit-trail.${format}`,
+  };
 }

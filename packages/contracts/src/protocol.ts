@@ -1996,6 +1996,8 @@ export interface AuditFacetsPayload {
 export interface AuditInvocationDetailPayload {
   readonly invocation: AuditInvocation;
   readonly steps: readonly AuditInvocationStep[];
+  /** Whether its session runs now — where the full diff, with the files around the call, still is (plan 14, B-28). Absent from an older server: read as not. */
+  readonly sessionLive?: boolean;
 }
 
 export interface AuditSummaryPayloadByDecision {
@@ -3231,7 +3233,7 @@ export interface ToolDiffPayloadHunksItem {
   readonly lines: readonly ToolDiffPayloadHunksItemLinesItem[];
 }
 
-/** `GET /sessions/:sessionId/tools/:toolUseId/diff`: the diff of one tool call of a live session — of what it did, or, while its permission request is pending, of what it would do, the disk now against the disk with the change applied (plan 28, B-17). Served for a call whose `changes` write one file; any other is `422 DIFF_NOT_APPLICABLE`. One side may be unknown, and the answer says which and why rather than inventing it. */
+/** `GET /sessions/:sessionId/tools/:toolUseId/diff` — and `GET /audit/invocations/:invocationId/diff`, from the recorded input alone, `before` unknown (plan 14, B-28): the diff of one tool call of a live session — of what it did, or, while its permission request is pending, of what it would do, the disk now against the disk with the change applied (plan 28, B-17). Served for a call whose `changes` write one file; any other is `422 DIFF_NOT_APPLICABLE`. One side may be unknown, and the answer says which and why rather than inventing it. */
 export interface ToolDiffPayload {
   /** The file, absolute. */
   readonly path: string;

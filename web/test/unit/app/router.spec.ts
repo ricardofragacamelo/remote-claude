@@ -356,6 +356,18 @@ describe('the folder of the workbench, read from the URL — plan 06, S-04', () 
     });
   });
 
+  it('keeps the call to show only with its conversation, and writes it into the address — plan 14, B-27', () => {
+    expect(
+      readWorkbenchSearch({ folder: '/srv/app', conversation: 'claude:c-1', around: 'tu-1' }),
+    ).toEqual({ folder: '/srv/app', conversation: 'claude:c-1', around: 'tu-1' });
+    expect(readWorkbenchSearch({ folder: '/srv/app', around: 'tu-1' })).toEqual({
+      folder: '/srv/app',
+    });
+    expect(
+      workbenchLocation({ folder: '/srv/app', conversation: 'claude:c-1', around: 'tu-1' }),
+    ).toBe('/workbench?folder=%2Fsrv%2Fapp&conversation=claude%3Ac-1&around=tu-1');
+  });
+
   it('is the workbench alone when no folder is named', () => {
     expect(workbenchLocation({})).toBe('/workbench');
   });

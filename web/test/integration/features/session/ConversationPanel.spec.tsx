@@ -489,16 +489,14 @@ describe('the conversation of the panel', () => {
       expect(screen.getByText(/^START/)).toBeInTheDocument();
     });
 
-    it('leads to the trail of the tool', async () => {
+    it('leads to the invocation in the trail, by the pair the card knows — plan 14, S-137', async () => {
       const user = userEvent.setup();
       show(bash('ls'));
 
       await user.click(await screen.findByRole('button', { name: /Shell: ls/ }));
 
       const link = screen.getByRole('link', { name: t('sessions.toolRow.trail') });
-      expect(link).toHaveAttribute('href', expect.stringContaining('/audit?'));
-      // The trail is kept by the engine's own name of the tool: handed over as the filter.
-      expect(link).toHaveAttribute('href', expect.stringContaining('tool=Bash'));
+      expect(link).toHaveAttribute('href', expect.stringMatching(/^\/audit\/calls\/[^/]+\/[^/]+$/));
     });
   });
 

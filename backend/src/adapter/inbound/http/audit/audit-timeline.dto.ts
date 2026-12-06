@@ -49,7 +49,8 @@ function listOf<const T extends readonly [string, ...string[]]>(values: T) {
 const instant = z.iso.datetime({ offset: true });
 
 /** The filters every reading of the trail takes (plan 14, B-03). */
-const filterFields = {
+/** The fields of the filter every reading of the trail takes — the list, the summary, the export. */
+export const auditFilterFields = {
   sessionId: z.string().regex(ULID).optional(),
   folder: z.string().min(1).max(4_096).optional(),
   kind: z
@@ -69,7 +70,7 @@ const filterFields = {
 };
 
 /** A window that ends before it starts is the client's mistake, and an empty page would hide it. */
-function periodInOrder(query: {
+export function periodInOrder(query: {
   readonly from?: string | undefined;
   readonly to?: string | undefined;
 }): boolean {
@@ -80,26 +81,29 @@ function periodInOrder(query: {
   );
 }
 
-const period = { path: ['to'], message: 'the period ends before it starts' };
+/** The refusal of a period that ends before it starts. */
+export const PERIOD_REFUSAL = { path: ['to'], message: 'the period ends before it starts' };
 
-export const auditFilterQuerySchema = z.object(filterFields).refine(periodInOrder, period);
+export const auditFilterQuerySchema = z
+  .object(auditFilterFields)
+  .refine(periodInOrder, PERIOD_REFUSAL);
 export type AuditFilterQuery = z.infer<typeof auditFilterQuerySchema>;
 
 export const auditTimelineQuerySchema = z
   .object({
-    ...filterFields,
+    ...auditFilterFields,
     types: listOf(['invocations', 'events']).optional(),
     sort: z.enum(INVOCATION_SORTS).optional(),
     order: z.enum(SORT_ORDERS).optional(),
     cursor: z.string().min(1).max(8_192).optional(),
     limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).optional(),
   })
-  .refine(periodInOrder, period);
+  .refine(periodInOrder, PERIOD_REFUSAL);
 export type AuditTimelineQuery = z.infer<typeof auditTimelineQuerySchema>;
 
 export const auditFacetsQuerySchema = z
   .object({ from: instant.optional(), to: instant.optional() })
-  .refine(periodInOrder, period);
+  .refine(periodInOrder, PERIOD_REFUSAL);
 export type AuditFacetsQuery = z.infer<typeof auditFacetsQuerySchema>;
 
 export const invocationByToolUseQuerySchema = z.object({
@@ -229,6 +233,7 @@ export function toInvocationDetailDto(detail: InvocationDetail): AuditInvocation
       at: step.at.toISOString(),
       outcome: step.outcome === null ? null : { ...step.outcome },
     })),
+    sessionLive: detail.sessionLive,
   };
 }
 

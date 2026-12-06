@@ -22,7 +22,7 @@ import { readUsageSearch } from '@/features/usage';
 import { AboutRoute } from './AboutRoute';
 import { AgentSettingsRoute } from './AgentSettingsRoute';
 import { App } from './App';
-import { AuditEventRoute, AuditInvocationRoute } from './AuditItemRoutes';
+import { AuditEventRoute, AuditInvocationRoute, AuditToolUseRoute } from './AuditItemRoutes';
 import { AuditRoute, readAuditSearch } from './AuditRoute';
 import { Callback } from './Callback';
 import { DevicesRoute } from './DevicesRoute';
@@ -88,6 +88,7 @@ const workbenchRoute = createRoute({
     file?: string | undefined;
     session?: string | undefined;
     conversation?: string | undefined;
+    around?: string | undefined;
     q?: string | undefined;
     isRegex?: boolean | undefined;
     caseSensitive?: boolean | undefined;
@@ -102,6 +103,7 @@ const workbenchRoute = createRoute({
       file,
       session,
       conversation,
+      around,
       q,
       isRegex,
       caseSensitive,
@@ -116,6 +118,7 @@ const workbenchRoute = createRoute({
       file,
       session,
       conversation,
+      around,
       q,
       isRegex,
       caseSensitive,
@@ -192,6 +195,13 @@ const auditInvocationRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/audit/invocations/$invocationId',
   component: AuditInvocationRoute,
+});
+
+/** One invocation by the pair a tool card knows (plan 14, B-33). */
+const auditToolUseRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/audit/calls/$sessionId/$toolUseId',
+  component: AuditToolUseRoute,
 });
 
 /** One fact of the account at its permanent address (plan 14, B-22). */
@@ -360,6 +370,7 @@ export const routeTree = rootRoute.addChildren([
     ruleRoute,
     auditRoute,
     auditInvocationRoute,
+    auditToolUseRoute,
     auditEventRoute,
     devicesRoute,
     diagnosticsRoute,

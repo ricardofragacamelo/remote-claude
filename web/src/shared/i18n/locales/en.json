@@ -854,7 +854,8 @@
       "viewNotFound": "This saved view no longer exists. Open the trail and save the filters again if you still need them.",
       "viewNameTaken": "You already have a saved view called “{{name}}”. Pick another name, or rename the old one.",
       "viewLimitReached": "You keep at most {{limit}} saved views. Delete one you no longer use, then save this one.",
-      "viewForbidden": "That saved view belongs to somebody else. Open the trail and save your own."
+      "viewForbidden": "That saved view belongs to somebody else. Open the trail and save your own.",
+      "exportUnrecorded": "The export could not be written to the audit trail, so nothing was exported. Try again in a moment."
     },
     "help": {
       "what": "Every tool {{agent}} asked to run on this machine, one line per invocation: what it asked, who or what allowed it, and how it ended — with the facts of your account (a rule granted, a phone approved, a conversation resumed) in between. Every filter, the grouping and the item open live in the address, so what you see is a link.",
@@ -873,7 +874,15 @@
       "answererHeading": "What is kept of who answered",
       "answererBody": "Who answered is always you: nobody answers somebody else's question. The trail keeps where you answered from — the web or the phone, and which approved phone — and the IP address of the connection that answered. Nobody else sees it.",
       "sortingHeading": "Sorting, and the snapshot",
-      "sortingBody": "Sorted by anything, the list is a snapshot of the moment it was read: lines written afterwards never slip into the middle of what you are reading. They are announced at the top, and showing them reads the list again. Sorting by another key turns the grouping off, unless the group is that same key."
+      "sortingBody": "Sorted by anything, the list is a snapshot of the moment it was read: lines written afterwards never slip into the middle of what you are reading. They are announced at the top, and showing them reads the list again. Sorting by another key turns the grouping off, unless the group is that same key.",
+      "factsHeading": "The facts of the account",
+      "factsBody": "Between the invocations, the trail keeps what you did to your account and your machine: phones approved and revoked, rules granted and revoked, conversations continued, undos and their files, files you wrote from the web, settings of the agent, terminals, budgets and exports. Each says what happened in a sentence, and leads to where it happened — the phone, the rule in whatever state it is now, the files of an undo. A kind this version does not know shows its technical name.",
+      "diffHeading": "What a call changed",
+      "diffBody": "For a call that edited or wrote a file, the trail shows the change from the call it recorded. It keeps the call, never the files: the file before it is not known, so you see the text an edit replaced, or the whole text a write wrote. While the session still runs, its panel has the full diff.",
+      "rulesHeading": "Comparing with the rule",
+      "rulesBody": "When a saved rule answered, the detail shows its pattern as it is written and why it reached the call, in the words of the rule itself — the server says what matched, the screen never guesses. A rule of the session lived only while the session ran and was never written, so there is nothing to compare with.",
+      "exportingHeading": "Exporting the trail",
+      "exportingBody": "Export takes the list as it is filtered now — up to 10 000 invocations per file — as CSV for a spreadsheet or JSON Lines for a tool. The input of each call goes as the screen shows it: whole, because that is what ran, and nothing more of a file read than its path. The file is as sensitive as the trail, so the export itself is recorded in the trail before the first byte leaves."
     },
     "files": {
       "title": "Files",
@@ -924,7 +933,8 @@
       "filterSession": "Only this session",
       "filterTool": "Only this tool",
       "open": "Open",
-      "openRule": "Open the rule"
+      "openRule": "Open the rule",
+      "openConversation": "Open in the conversation"
     },
     "column": {
       "decision": "Decision",
@@ -940,7 +950,8 @@
       "copyLink": "Audit trail: copy the link of the open item",
       "focusSearch": "Audit trail: search the input",
       "next": "Audit trail: next item",
-      "previous": "Audit trail: previous item"
+      "previous": "Audit trail: previous item",
+      "export": "Export the trail"
     },
     "detail": {
       "address": "Answered from the address {{ip}}.",
@@ -956,11 +967,15 @@
       "back": "Back to the trail",
       "purged": "Removed by the 90-day retention. What the trail no longer keeps does not come back.",
       "purgedTitle": "Removed by the retention",
-      "close": "Close the detail"
+      "close": "Close the detail",
+      "noConversation": "This invocation was recorded before the trail kept its conversation and its folder: there is no conversation to open."
     },
     "event": {
-      "fact": "Account fact · {{kind}}",
-      "title": "Account fact"
+      "title": "Account fact",
+      "openDevice": "Open the history of this phone",
+      "files": "The files of this undo",
+      "moreFiles": "And {{count}} more files.",
+      "openConversation": "Open the conversation"
     },
     "period": {
       "hour": "Last hour",
@@ -1136,6 +1151,90 @@
       "running": "Its session is alive and the tool has not finished yet.",
       "notConcluded": "Its session ended — closed, crashed or restarted — before the tool reported how it ended.",
       "notRecorded": "It ran before this version recorded outcomes."
+    },
+    "eventKind": {
+      "deviceRegistered": "A phone asked to be approved: «{{subject}}».",
+      "deviceApproved": "You approved the phone «{{subject}}».",
+      "deviceRevoked": "The phone «{{subject}}» was revoked: it no longer answers anything.",
+      "deviceExpired": "The phone «{{subject}}» was never approved, and its request expired.",
+      "deviceRenamed": "You renamed the phone «{{subject}}».",
+      "devicePushTested": "You tested the notifications of the phone «{{subject}}».",
+      "ruleGranted": "You let {{agent}} run {{subject}} without asking.",
+      "ruleRevoked": "You revoked the rule {{subject}}: it asks again.",
+      "ruleExpiryChanged": "You changed until when the rule {{subject}} holds.",
+      "rulesExported": "You exported your rules.",
+      "rulesImported": "You imported rules.",
+      "sessionResumed": "You continued a conversation of the folder {{subject}}.",
+      "sessionForked": "You continued a conversation of {{subject}} in a fresh copy.",
+      "filesRewound": "You undid what a turn wrote in {{subject}}.",
+      "fileCreated": "You created {{subject}}.",
+      "fileWritten": "You saved {{subject}}.",
+      "fileMoved": "You moved {{subject}}.",
+      "fileCopied": "You copied {{subject}}.",
+      "fileDeleted": "You deleted {{subject}}.",
+      "fileFailed": "A change you made to {{subject}} failed.",
+      "fileDownloaded": "You downloaded {{subject}}.",
+      "fileRestored": "You restored a version of {{subject}}.",
+      "defaultsChanged": "You changed the defaults of {{agent}}.",
+      "mcpServerAdded": "You added the MCP server {{subject}}.",
+      "mcpServerChanged": "You changed the MCP server {{subject}}.",
+      "mcpServerRemoved": "You removed the MCP server {{subject}}.",
+      "mcpServerToggled": "You switched the MCP server {{subject}} on or off.",
+      "mcpServerTested": "You tested the MCP server {{subject}}.",
+      "mcpProjectServerApproved": "You approved the project's MCP server {{subject}}.",
+      "mcpProjectServerRejected": "You rejected the project's MCP server {{subject}}.",
+      "pluginAdded": "You added the plugin {{subject}} to {{agent}}.",
+      "pluginUpdated": "You updated the plugin {{subject}} of {{agent}}.",
+      "pluginToggled": "You switched the plugin {{subject}} of {{agent}} on or off.",
+      "pluginRemoved": "You removed the plugin {{subject}} of {{agent}}.",
+      "skillSourceToggled": "You switched a source of skills of {{agent}} on or off: {{subject}}.",
+      "diagnosticsProbed": "You checked {{agent}} on this machine.",
+      "terminalOpened": "You opened a terminal in {{subject}}.",
+      "terminalAttached": "You went back to a terminal in {{subject}}.",
+      "terminalClosed": "A terminal in {{subject}} was closed.",
+      "logLevelChanged": "The level of the backend's log was changed.",
+      "logsExported": "The backend's log was exported.",
+      "budgetCreated": "You created a budget: {{subject}}.",
+      "budgetUpdated": "You changed a budget: {{subject}}.",
+      "budgetDeleted": "You deleted a budget: {{subject}}.",
+      "exported": "You exported the trail: {{subject}}.",
+      "unknown": "{{kind}} — this version does not know how to explain this kind of fact."
+    },
+    "eventFile": {
+      "restore": "put back",
+      "delete": "deleted, as it did not exist before",
+      "preserve": "kept: changed by hand since",
+      "unchanged": "already as it was"
+    },
+    "diff": {
+      "title": "What it changed",
+      "show": "Show what it changed",
+      "loading": "Reading the change…",
+      "fromTrail": "Built from the call the trail recorded: the trail keeps the call, never the files, so the file before it is not known — only what the call replaced or wrote is shown.",
+      "label": "The change to {{path}}",
+      "openSession": "Open its session for the whole diff"
+    },
+    "rule": {
+      "title": "The rule that answered",
+      "loading": "Reading the rule…",
+      "matched": "The rule answered because it reaches this call: {{action}}.",
+      "noReach": "This rule has no reach this version can describe.",
+      "sessionRule": "A rule of the session answered: it lived in memory while the session ran and was never written, so there is no rule to compare with."
+    },
+    "export": {
+      "open": "Export",
+      "title": "Export the trail",
+      "description": "The invocations of the list as it is filtered now, with their input as the screen shows it. The export itself is recorded in the trail.",
+      "format": "Format",
+      "csv": "CSV — for a spreadsheet",
+      "jsonl": "JSON Lines — for a tool",
+      "counting": "Counting the invocations…",
+      "count": "The file will have {{count}} invocations.",
+      "tooMany": "This filter has {{count}} invocations, more than the {{limit}} one file takes. Narrow the period or filter by folder or kind, and export again.",
+      "saved": "Saved as {{name}}.",
+      "close": "Close",
+      "confirm": "Export",
+      "exporting": "Exporting…"
     }
   },
   "devices": {
@@ -1695,7 +1794,8 @@
       "followLimit": "Too many conversations are being followed right now ({{limit}} at most). This one stays readable, but it will not update by itself.",
       "followLiveHere": "This conversation is open in a live session here. Open that session to see it as it goes.",
       "imageTypeUnsupported": "This image cannot be shown here: {{mediaType}} is not a type the server serves.",
-      "imageTooLarge": "This image is too large to show here."
+      "imageTooLarge": "This image is too large to show here.",
+      "toolUseUnknown": "This call is no longer in the conversation on disk — it may have been compacted. Open the conversation from its latest messages."
     },
     "list": {
       "untitled": "Untitled conversation"

@@ -11,6 +11,10 @@ export const AUDIT_HELP = {
   retention: 'audit-retention',
   answerer: 'audit-answerer',
   sorting: 'audit-sorting',
+  facts: 'audit-facts',
+  diff: 'audit-diff',
+  rules: 'audit-rules',
+  exporting: 'audit-exporting',
 } as const;
 
 /** Each part: its anchor, its heading's key and its body's key — literals, for the orphan check. */
@@ -22,6 +26,10 @@ const PARTS: readonly (readonly [string, string, string])[] = [
   [AUDIT_HELP.retention, 'audit.help.retentionHeading', 'audit.help.retentionBody'],
   [AUDIT_HELP.answerer, 'audit.help.answererHeading', 'audit.help.answererBody'],
   [AUDIT_HELP.sorting, 'audit.help.sortingHeading', 'audit.help.sortingBody'],
+  [AUDIT_HELP.facts, 'audit.help.factsHeading', 'audit.help.factsBody'],
+  [AUDIT_HELP.diff, 'audit.help.diffHeading', 'audit.help.diffBody'],
+  [AUDIT_HELP.rules, 'audit.help.rulesHeading', 'audit.help.rulesBody'],
+  [AUDIT_HELP.exporting, 'audit.help.exportingHeading', 'audit.help.exportingBody'],
 ];
 
 /**

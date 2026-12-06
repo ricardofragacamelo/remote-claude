@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
   AUDIT_SHORTCUT_COMMANDS,
   AuditScreen,
+  AuditExportButton,
   AuditViewsMenu,
   BudgetFacts,
   FileFacts,
@@ -14,6 +15,8 @@ import {
 import type { AuditSearch } from '@/features/audit';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 import { useShellShortcuts } from './screen-shortcuts';
+import { useOpenConversation, useOpenSession } from './useOpenConversation';
+import { useOpenDevice } from './useOpenDevice';
 import { useOpenRule } from './useOpenRule';
 
 export { readAuditSearch };
@@ -34,6 +37,9 @@ export function AuditRoute(): React.JSX.Element {
   const search = useSearch({ from: '/_frame/audit' });
   const navigate = useNavigate();
   const openRule = useOpenRule();
+  const openDevice = useOpenDevice();
+  const openConversation = useOpenConversation();
+  const openSession = useOpenSession();
   const shortcuts = useShellShortcuts(AUDIT_SHORTCUT_COMMANDS);
   const extra = useMemo(() => auditScreenHelp(t), [t]);
 
@@ -59,7 +65,12 @@ export function AuditRoute(): React.JSX.Element {
       help="audit.help"
       shortcuts={shortcuts}
       extra={extra}
-      actions={<AuditViewsMenu search={search} onSearch={onSearch} />}
+      actions={
+        <div className="flex items-center gap-2">
+          <AuditExportButton search={search} />
+          <AuditViewsMenu search={search} onSearch={onSearch} />
+        </div>
+      }
       wide
     >
       <div className="flex flex-col gap-8">
@@ -67,6 +78,9 @@ export function AuditRoute(): React.JSX.Element {
           search={search}
           onSearch={onSearch}
           onOpenRule={openRule}
+          onOpenDevice={openDevice}
+          onOpenConversation={openConversation}
+          onOpenSession={openSession}
           onOpenPage={openPage}
           linkOf={auditLinkOf}
         />

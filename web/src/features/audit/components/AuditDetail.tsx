@@ -1,8 +1,14 @@
-import { Copy, Link2, ScrollText } from 'lucide-react';
+import { Copy, Link2, MessagesSquare, ScrollText } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import type { AuditInvocationDetailPayload } from '@remote-claude/contracts';
+import type {
+  AuditInvocation,
+  AuditInvocationDetailPayload,
+  AuditInvocationStep,
+} from '@remote-claude/contracts';
+
+import type { ConversationRef } from '@/shared/lib/conversation';
 
 import { LearnMore } from '@/shared/components/LearnMore';
 import { Button } from '@/shared/components/ui/button';
@@ -10,9 +16,11 @@ import { AUDIT_HELP } from '../lib/audit-help';
 import { TraceLink } from '@/shared/components/TraceLink';
 import { useCopy } from '@/shared/hooks/useCopy';
 import { prettyJson } from '../lib/json-view';
-import { durationText, meaningOf, storyOf } from '../lib/story';
+import { decisionVariant, durationText, meaningOf, storyOf } from '../lib/story';
 import type { StoryBeat } from '../lib/story';
 import { ToolCell } from './AuditRowParts';
+import { InvocationDiff } from './InvocationDiff';
+import { RuleComparison } from './RuleComparison';
 
 export interface AuditDetailProps {
   readonly detail: AuditInvocationDetailPayload;
@@ -21,7 +29,23 @@ export interface AuditDetailProps {
   onOpenRule(ruleId: string): void;
   onFilterSession(sessionId: string): void;
   onFilterFolder(folder: string): void;
-  /** Opens the help at a section — what "learn more" of a meaning does (S-98). */
+  /** Opens the conversation the invocation ran in, at the call (B-27). */
+  onOpenConversation(target: ConversationTarget): void;
+  /** Opens its live session, where the whole diff is (B-28, S-123). */
+  onOpenSession(target: SessionTarget): void;
+}
+
+/** A live session of a folder — where "open its session" goes. */
+export interface SessionTarget {
+  readonly folder: string;
+  readonly sessionId: string;
+}
+
+/** Where "open in the conversation" goes: the folder, the conversation, and the call in it. */
+export interface ConversationTarget {
+  readonly folder: string;
+  readonly conversation: ConversationRef;
+  readonly toolUseId: string | null;
 }
 
 /** A beat of the story, in words, its instant in the reader's time. */
@@ -46,6 +70,8 @@ export function AuditDetail({
   onOpenRule,
   onFilterSession,
   onFilterFolder,
+  onOpenConversation,
+  onOpenSession,
 }: AuditDetailProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const { invocation, steps } = detail;
@@ -106,6 +132,17 @@ export function AuditDetail({
         </pre>
       </section>
 
+      <RuleSection invocation={invocation} decided={answered} />
+
+      <InvocationDiff
+        invocationId={invocation.id}
+        kind={invocation.kind}
+        sessionLive={detail.sessionLive === true && folder !== null}
+        onOpenSession={() =>
+          onOpenSession({ folder: String(folder), sessionId: invocation.sessionId })
+        }
+      />
+
       <section aria-labelledby="audit-links" className="flex flex-col gap-1">
         <h2 id="audit-links" className="font-ui text-ui-xs uppercase text-muted-foreground">
           {t('audit.detail.links')}
@@ -130,8 +167,59 @@ export function AuditDetail({
             </Button>
           )}
         </div>
+        <ConversationLink invocation={invocation} onOpen={onOpenConversation} />
         {invocation.traceId !== null && <TraceLink traceId={invocation.traceId} />}
       </section>
     </div>
   );
+}
+
+/**
+ * "Open in the conversation" — or why it is not offered: an invocation recorded before the trail kept
+ * its conversation and its folder has nowhere to go (S-122).
+ */
+function ConversationLink({
+  invocation,
+  onOpen,
+}: {
+  readonly invocation: AuditInvocation;
+  onOpen(target: ConversationTarget): void;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const { conversation, folder } = invocation;
+
+  if (conversation === null || folder === null) {
+    return <p className="text-ui-xs text-muted-foreground">{t('audit.detail.noConversation')}</p>;
+  }
+  return (
+    <Button
+      variant="outline"
+      className="self-start"
+      onClick={() => onOpen({ folder, conversation, toolUseId: invocation.toolUseId })}
+    >
+      <MessagesSquare aria-hidden className="size-3.5" />
+      {t('audit.action.openConversation')}
+    </Button>
+  );
+}
+
+/** The rule that answered, beside the call — when a rule answered (B-29). */
+function RuleSection({
+  invocation,
+  decided,
+}: {
+  readonly invocation: AuditInvocation;
+  readonly decided: AuditInvocationStep | undefined;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const byRule =
+    invocation.decision.ruleId !== null || decisionVariant(invocation, decided) === 'bySessionRule';
+  return byRule ? (
+    <section aria-labelledby="audit-rule" className="flex flex-col gap-1">
+      <h2 id="audit-rule" className="font-ui text-ui-xs uppercase text-muted-foreground">
+        {t('audit.rule.title')}
+      </h2>
+      <RuleComparison invocation={invocation} decided={decided} />
+    </section>
+  ) : null;
 }

@@ -60,6 +60,13 @@ export type { TimelineItem, TimelinePage, TimelineRequest } from './query-audit-
 export { QueryAuditDetailUseCase } from './query-audit-detail.use-case';
 export type { InvocationDetail, InvocationStep } from './query-audit-detail.use-case';
 export { QueryAuditSummaryUseCase } from './query-audit-summary.use-case';
+export { AUDIT_EXPORT_LIMIT, EXPORT_FORMATS, ExportAuditUseCase } from './export-audit.use-case';
+export type {
+  AuditExport,
+  ExportAuditCommand,
+  ExportAuditDeps,
+  ExportFormat,
+} from './export-audit.use-case';
 export type { AuditFacets, AuditSummary } from './query-audit-summary.use-case';
 export type {
   InvocationDecisionView,

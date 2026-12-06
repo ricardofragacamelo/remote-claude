@@ -9359,17 +9359,22 @@ class AuditInvocationDetailPayload {
   const AuditInvocationDetailPayload({
     required this.invocation,
     required this.steps,
+    this.sessionLive,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory AuditInvocationDetailPayload.fromJson(Map<String, Object?> json) => AuditInvocationDetailPayload(
         invocation: AuditInvocation.fromJson(json['invocation']! as Map<String, Object?>),
         steps: (json['steps']! as List<Object?>).map((item) => AuditInvocationStep.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        sessionLive: json['sessionLive'] as bool?,
       );
 
   final AuditInvocation invocation;
 
   final List<AuditInvocationStep> steps;
+
+  /// Whether its session runs now — where the full diff, with the files around the call, still is (plan 14, B-28). Absent from an older server: read as not.
+  final bool? sessionLive;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
@@ -9377,6 +9382,10 @@ class AuditInvocationDetailPayload {
       'invocation': invocation.toJson(),
       'steps': steps.map((item) => item.toJson()).toList(growable: false),
     };
+
+    if (sessionLive != null) {
+      json['sessionLive'] = sessionLive;
+    }
 
     return json;
   }
@@ -15425,7 +15434,7 @@ class ToolDiffPayloadHunksItem {
   }
 }
 
-/// `GET /sessions/:sessionId/tools/:toolUseId/diff`: the diff of one tool call of a live session — of what it did, or, while its permission request is pending, of what it would do, the disk now against the disk with the change applied (plan 28, B-17). Served for a call whose `changes` write one file; any other is `422 DIFF_NOT_APPLICABLE`. One side may be unknown, and the answer says which and why rather than inventing it.
+/// `GET /sessions/:sessionId/tools/:toolUseId/diff` — and `GET /audit/invocations/:invocationId/diff`, from the recorded input alone, `before` unknown (plan 14, B-28): the diff of one tool call of a live session — of what it did, or, while its permission request is pending, of what it would do, the disk now against the disk with the change applied (plan 28, B-17). Served for a call whose `changes` write one file; any other is `422 DIFF_NOT_APPLICABLE`. One side may be unknown, and the answer says which and why rather than inventing it.
 class ToolDiffPayload {
   const ToolDiffPayload({
     required this.path,

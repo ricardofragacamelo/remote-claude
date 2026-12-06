@@ -90,6 +90,25 @@ export const readTranscriptSchema = z.object({
 
 export type ReadTranscriptQueryDto = z.infer<typeof readTranscriptSchema>;
 
+/**
+ * A page of the conversation itself: the same query, and the tool call the page is asked around —
+ * "open in the conversation", from the trail (plan 14, B-27). Around a call, or after a cursor, never
+ * both.
+ */
+export const readMessagesSchema = readTranscriptSchema
+  .extend({
+    aroundToolUseId: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,128}$/)
+      .optional(),
+  })
+  .refine(
+    (query) => query.cursor === undefined || query.aroundToolUseId === undefined,
+    'a page is asked after a cursor or around a tool call, never both',
+  );
+
+export type ReadMessagesQueryDto = z.infer<typeof readMessagesSchema>;
+
 /** The cursor a listing handed out, as the use case takes it back. */
 export function toSessionListCursor(cursor: string | undefined): SessionListCursor | null {
   const match = cursor === undefined ? null : SESSION_CURSOR.exec(cursor);

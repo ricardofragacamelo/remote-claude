@@ -15,6 +15,8 @@ import { render, translator } from '../../../support/render';
 import { aViewport } from '../../../support/viewport';
 
 const t = translator('en');
+/** How the fact of the approved phone reads, in its row. */
+const PIXEL = t('audit.eventKind.deviceApproved', { subject: 'Pixel 8' });
 const ULID = AN_INVOCATION_ID;
 const SESSION = '01J0ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -80,11 +82,17 @@ function mount(search: AuditSearch = {}) {
   const onSearch = vi.fn();
   const onOpenRule = vi.fn();
   const onOpenPage = vi.fn();
+  const onOpenDevice = vi.fn();
+  const onOpenConversation = vi.fn();
+  const onOpenSession = vi.fn();
   const screenOf = (current: AuditSearch) => (
     <AuditScreen
       search={current}
       onSearch={onSearch}
       onOpenRule={onOpenRule}
+      onOpenDevice={onOpenDevice}
+      onOpenConversation={onOpenConversation}
+      onOpenSession={onOpenSession}
       onOpenPage={onOpenPage}
       linkOf={(id) => `https://rc.local/audit/invocations/${id}`}
     />
@@ -95,6 +103,9 @@ function mount(search: AuditSearch = {}) {
     onSearch,
     onOpenRule,
     onOpenPage,
+    onOpenDevice,
+    onOpenConversation,
+    onOpenSession,
     /** The same screen, with the search the URL now says. */
     searchAgain: (next: AuditSearch) => view.rerender(screenOf(next)),
   };
@@ -409,7 +420,7 @@ describe('the audit trail screen, acted on', () => {
     serve(() => page([{ type: 'event', event: EVENT }, { type: 'mystery' }]));
     const { onSearch } = mount();
 
-    await fromTheMenu('Pixel 8', t('audit.action.open'));
+    await fromTheMenu(PIXEL, t('audit.action.open'));
 
     expect(onSearch).toHaveBeenCalledWith({ open: `e:${EVENT.id}` }, { replace: true });
   });
@@ -419,7 +430,7 @@ describe('the audit trail screen, acted on', () => {
     serve(() => page([{ type: 'event', event: EVENT }]));
     const { unmount } = mount({ open: `e:${EVENT.id}` });
     const panel = await screen.findByRole('complementary', { name: t('audit.detail.title') });
-    expect(await within(panel).findByText('Pixel 8')).toBeInTheDocument();
+    expect(await within(panel).findByText(PIXEL)).toBeInTheDocument();
     unmount();
 
     mount({ open: 'e:01JF00000000000000000000E9' });
@@ -670,7 +681,7 @@ describe('the audit trail screen, acted on', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: write } });
     mount();
 
-    await fromTheMenu('Pixel 8', t('audit.action.copyLink'));
+    await fromTheMenu(PIXEL, t('audit.action.copyLink'));
 
     expect(write).toHaveBeenCalledWith(`https://rc.local/audit/invocations/e:${EVENT.id}`);
   });
@@ -734,5 +745,95 @@ describe('the audit trail screen, acted on', () => {
     );
     expect(screen.getByRole('status', { name: t('audit.list.loading') })).toBeInTheDocument();
     expect(screen.getByText(t('audit.detail.loading'))).toBeInTheDocument();
+  });
+
+  it('opens the conversation the invocation ran in, at the call; without one, says why — S-119, S-122', async () => {
+    aViewport('desktop');
+    serve(() => page([]), { '/audit/invocations/': { invocation: anInvocation(), steps: [] } });
+    const user = userEvent.setup();
+    const { onOpenConversation, unmount } = mount({ open: ULID });
+
+    await user.click(
+      await screen.findByRole('button', { name: t('audit.action.openConversation') }),
+    );
+    expect(onOpenConversation).toHaveBeenCalledWith({
+      folder: '/srv/app',
+      conversation: { engine: 'claude', id: 'c-1' },
+      toolUseId: 'tu-1',
+    });
+    unmount();
+
+    vi.restoreAllMocks();
+    serve(() => page([]), {
+      '/audit/invocations/': { invocation: anInvocation({ conversation: null }), steps: [] },
+    });
+    mount({ open: ULID });
+    expect(await screen.findByText(t('audit.detail.noConversation'))).toBeVisible();
+    expect(screen.queryByRole('button', { name: t('audit.action.openConversation') })).toBeNull();
+  });
+
+  it('shows what a call that wrote a file changed, from the trail, and opens its live session — S-123', async () => {
+    aViewport('desktop');
+    const edit = anInvocation({ kind: 'file.edit', subject: { paths: ['/srv/app/a.ts'] } });
+    let failing = true;
+    vi.spyOn(api, 'get').mockImplementation((path: string) => {
+      if (path.endsWith('/diff')) {
+        if (failing) {
+          failing = false;
+          return Promise.reject(
+            new AppError('SERVICE_UNAVAILABLE', 'common.error.unexpected', 't'),
+          );
+        }
+        return Promise.resolve({
+          path: '/srv/app/a.ts',
+          kind: 'file.edit',
+          pending: false,
+          scope: 'edit',
+          before: { state: 'unavailable', reason: 'noSnapshot' },
+          after: { state: 'unavailable', reason: 'laterWrite' },
+          hunks: [
+            {
+              id: 'h1',
+              oldStart: 1,
+              oldLines: 1,
+              newStart: 1,
+              newLines: 1,
+              lines: [
+                { kind: 'removed', text: 'one' },
+                { kind: 'added', text: 'two' },
+              ],
+            },
+          ],
+        });
+      }
+      if (path.startsWith('/audit/invocations/')) {
+        return Promise.resolve({ invocation: edit, steps: [], sessionLive: true });
+      }
+      return Promise.resolve(
+        path.startsWith('/audit/timeline') ? page([]) : (anEmptyTrail(path) ?? {}),
+      );
+    });
+    const user = userEvent.setup();
+    const { onOpenSession } = mount({ open: ULID });
+
+    await user.click(await screen.findByRole('button', { name: t('audit.diff.show') }));
+    await user.click(await screen.findByRole('button', { name: t('common.action.retry') }));
+    expect(await screen.findByText(t('audit.diff.fromTrail'))).toBeVisible();
+    expect(screen.getByText('two')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: t('audit.diff.openSession') }));
+
+    expect(onOpenSession).toHaveBeenCalledWith({
+      folder: '/srv/app',
+      sessionId: '01J0ABCDEFGHJKMNPQRSTVWXYZ',
+    });
+  });
+
+  it('a call that wrote no file offers no diff', async () => {
+    aViewport('desktop');
+    serve(() => page([]), { '/audit/invocations/': { invocation: anInvocation(), steps: [] } });
+    mount({ open: ULID });
+
+    await screen.findByText(t('audit.detail.story'));
+    expect(screen.queryByRole('button', { name: t('audit.diff.show') })).toBeNull();
   });
 });

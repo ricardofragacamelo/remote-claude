@@ -18,6 +18,7 @@ import {
   DEFAULT_PAGE_SIZE,
   engineSchema,
   listTranscriptsSchema,
+  readMessagesSchema,
   readTranscriptSchema,
   subagentToolSchema,
   toSessionListCursor,
@@ -29,6 +30,7 @@ import {
 } from './transcript.dto';
 import type {
   ListTranscriptsQueryDto,
+  ReadMessagesQueryDto,
   ReadTranscriptQueryDto,
   SubagentPageDto,
   ToolResultDto,
@@ -95,7 +97,7 @@ export class TranscriptController {
   read(
     @Param('engine', new ZodPipe(engineSchema)) engine: string,
     @Param('id', new ZodPipe(transcriptIdSchema)) id: string,
-    @Query(new ZodPipe(readTranscriptSchema)) query: ReadTranscriptQueryDto,
+    @Query(new ZodPipe(readMessagesSchema)) query: ReadMessagesQueryDto,
     @CurrentUser() userId: UserId,
   ): Promise<TranscriptPageDto> {
     return this.page(this.conversation(engine, id), query, userId);
@@ -135,10 +137,15 @@ export class TranscriptController {
 
   private async page(
     sessionId: ConversationRef,
-    query: ReadTranscriptQueryDto,
+    query: ReadMessagesQueryDto,
     userId: UserId,
   ): Promise<TranscriptPageDto> {
-    const page = await this.reading.execute({ userId, sessionId, ...paginationOf(query) });
+    const page = await this.reading.execute({
+      userId,
+      sessionId,
+      ...paginationOf(query),
+      aroundToolUseId: query.aroundToolUseId ?? null,
+    });
 
     return toTranscriptPageDto(page);
   }

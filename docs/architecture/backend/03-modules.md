@@ -1083,6 +1083,12 @@ módulo (duas buscas simultâneas por usuário).
   comportamento é o de sempre. O mesmo vale para `GET
   /transcripts/:engine/:id/subagents/:toolUseId/messages`.
 
+  `aroundToolUseId` (só nesta rota, nunca junto com `cursor`) pede a página **em volta** da
+  chamada de ferramenta: a mensagem que a começou fica perto do meio, e o `nextCursor` é o de
+  qualquer página — o "abrir na conversa" da trilha ([14 · B-27](../../plans/14-audit-explained/F3-events-and-export.md),
+  D-13). Chamada que não está no transcript é `400` `INVALID_INPUT`
+  (`transcript.error.toolUseUnknown`, S-121); com `cursor` junto, `400`.
+
   | Status | Quando |
   |---|---|
   | `200` `{ session, events: [...], nextCursor }` | as mensagens mais recentes, em ordem cronológica; a próxima página é o que veio **antes** |
@@ -1772,7 +1778,7 @@ Fora do `canUseTool`, da allowlist (além do `cwd`) e da trilha por comando — 
   | `GET /audit/summary` | `{ total, byDecision, byOutcome, running, byKind[], byFolder[], oldestAvailable, lastPurgeAt }` — só invocações, as mesmas que a lista traria com o mesmo filtro; nunca contagem de purga | `400`; `403` |
   | `GET /audit/facets` | `{ sessions[{ sessionId, folder, title, conversation, firstAt, lastAt, count }], kinds[{ kind, count, tools[] }], folders[] }` — título lido do `transcript`; motor fora, sem título e sem erro | `400` |
   | `GET /audit/invocations/:id/diff` | o diff de uma invocação `file.*`, na forma de `GET /sessions/:id/tools/:toolUseId/diff` | os do detalhe |
-  | `GET /audit/export` | o recorte como arquivo (F3, depois da ADR) | `400`; `403`; `422` `AUDIT_EXPORT_TOO_LARGE` |
+  | `GET /audit/export` | o recorte como arquivo — `format=jsonl\|csv` e os filtros da linha do tempo; até 10 000 invocações, o input pela lista de permissão da tela, CSV neutralizado, `audit.exported` gravado antes do primeiro byte ([ADR-026](../shared/00-decisions.md#adr-026--exportar-a-trilha-o-recorte-filtrado-com-teto-gravado-antes-do-primeiro-byte)) | `400`; `403`; `422` `AUDIT_EXPORT_TOO_LARGE` (`params.limit`, `params.count`); `500` `audit.error.unavailable` quando a trilha não grava |
   | `GET/POST/PATCH/DELETE /audit/views` | as visões salvas do usuário, fora da trilha (D-10) | `404` `AUDIT_VIEW_NOT_FOUND`; `409` `AUDIT_VIEW_NAME_TAKEN`; `422` `AUDIT_VIEW_LIMIT_REACHED`; `403` |
 
   `404` contra `410` (D-07): o ULID diz o momento em que a entrada foi cunhada; anterior ao maior

@@ -24,18 +24,26 @@ import type { AuditSearch } from '../lib/audit-search';
 import { isClosedInThePast, periodOf } from '../lib/period';
 import { prettyJson } from '../lib/json-view';
 import type { TimelineItem } from '../lib/timeline';
+import type { ConversationTarget, SessionTarget } from './AuditDetail';
 import { InvocationReading } from './AuditItemPages';
 import { AuditFilterBar } from './AuditFilterBar';
 import { AuditList, itemId, moveRowFocus, rowIdOf } from './AuditList';
 import type { AuditRowHandlers } from './AuditList';
 import { AuditSummaryCards } from './AuditSummaryCards';
-import { EventLine } from './EventLine';
+import { EventDetail } from './EventLine';
+import type { EventActions } from './EventLine';
 import { NewEntriesNotice } from './NewEntriesNotice';
 
 export interface AuditScreenProps {
   readonly search: AuditSearch;
   onSearch(next: AuditSearch, options?: { readonly replace?: boolean }): void;
   onOpenRule(ruleId: string): void;
+  /** Opens a phone the facts of the account name (B-26). */
+  onOpenDevice(deviceId: string): void;
+  /** Opens the conversation an invocation ran in, at the call (B-27). */
+  onOpenConversation(target: ConversationTarget): void;
+  /** Opens the live session of an invocation, where its whole diff is (B-28). */
+  onOpenSession(target: SessionTarget): void;
   /** Opens an item at its permanent address — the whole page, below `md` (B-22, S-97). */
   onOpenPage(id: string): void;
   /** The absolute link of an item's permanent address, for "copy link" (S-93). */
@@ -52,6 +60,9 @@ export function AuditScreen({
   search,
   onSearch,
   onOpenRule,
+  onOpenDevice,
+  onOpenConversation,
+  onOpenSession,
   onOpenPage,
   linkOf,
 }: AuditScreenProps): React.JSX.Element {
@@ -132,6 +143,9 @@ export function AuditScreen({
             search={search}
             onSearch={onSearch}
             onOpenRule={onOpenRule}
+            onOpenDevice={onOpenDevice}
+            onOpenConversation={onOpenConversation}
+            onOpenSession={onOpenSession}
             linkOf={linkOf}
             onClose={closeDetail}
           />
@@ -273,11 +287,17 @@ function OpenPanel({
   search,
   onSearch,
   onOpenRule,
+  onOpenDevice,
+  onOpenConversation,
+  onOpenSession,
   linkOf,
   onClose,
 }: ScreenActions & {
   readonly openId: string;
   readonly items: readonly TimelineItem[];
+  onOpenDevice(deviceId: string): void;
+  onOpenConversation(target: ConversationTarget): void;
+  onOpenSession(target: SessionTarget): void;
   onClose(): void;
 }): React.JSX.Element {
   const { t } = useTranslation();
@@ -296,13 +316,21 @@ function OpenPanel({
         </Button>
       </div>
       {event ? (
-        <OpenEvent id={openId.slice(2)} items={items} />
+        <OpenEvent
+          id={openId.slice(2)}
+          items={items}
+          onOpenDevice={onOpenDevice}
+          onOpenRule={onOpenRule}
+          onOpenConversation={onOpenConversation}
+        />
       ) : (
         <InvocationReading
           invocationId={openId}
           link={linkOf(openId)}
           onOpenRule={onOpenRule}
           onFilter={(filter) => onSearch({ ...search, ...filter })}
+          onOpenConversation={onOpenConversation}
+          onOpenSession={onOpenSession}
         />
       )}
     </SidePanel>
@@ -319,14 +347,15 @@ function withoutOpen(search: AuditSearch): AuditSearch {
 function OpenEvent({
   id,
   items,
-}: {
+  ...actions
+}: EventActions & {
   readonly id: string;
   readonly items: readonly TimelineItem[];
 }): React.JSX.Element {
   const { t } = useTranslation();
   const found = items.find((item) => item.type === 'event' && item.event.id === id);
   return found?.type === 'event' ? (
-    <EventLine event={found.event} />
+    <EventDetail event={found.event} {...actions} />
   ) : (
     <EmptyState
       title={t('audit.detail.eventGoneTitle')}
