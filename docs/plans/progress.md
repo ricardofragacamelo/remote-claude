@@ -17,37 +17,44 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 **Última atualização:** 2026-12-06
 
 ```
-00-bootstrap                    ████████████████████ 100%   ✅ concluído
-01-live-session                 ████████████████████ 100%   ✅ concluído
-02-mobile-approval              ████████████████████ 100%   ✅ concluído
-03-rules-and-audit              ████████████████████ 100%   ✅ concluído
-04-transcript-and-resume        ████████████████████ 100%   ✅ concluído
-05-hardening-operations         ████████████████████ 100%   ✅ concluído
-06-workbench                    ████████████████████ 100%   ✅ concluído
-07-explorer-and-editor          ████████████████████ 100%   ✅ concluído
-08-claude-panel                 ████████████████████ 100%   ✅ concluído
-09-chat-layout                  ████████████████████ 100%   ✅ concluído
-10-mobile-chat-layout           ████████████████████ 100%   ✅ concluído
-11-search                       ████████████████████ 100%   ✅ concluído
-12-integrated-terminal          ████████████████████ 100%   ✅ concluído
-13-claude-settings              ████████████████████ 100%   ✅ concluído
-14-audit-explained              ████████████████████ 100%   ✅ concluído
-15-rules-management             ███████████████████░  97%   ⛔ bloqueado
-16-usage-and-cost               ████████████████████ 100%   ✅ concluído
-17-devices                      ████████████████████ 100%   ✅ concluído
-18-logs-and-diagnostics         ████████████████████ 100%   ✅ concluído
-19-distribution                 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
-20-dev-public                   █████████████████░░░  86%   🔄 em andamento
-21-rich-previews                ████████████████████ 100%   ✅ concluído
-22-live-history                 ████████████████████ 100%   ✅ concluído
-23-fluid-permissions            ████████████████████ 100%   ✅ concluído
-24-structured-questions         ████████████████████ 100%   ✅ concluído
-25-mobile-file-browser          ████████████████████ 100%   ✅ concluído
-26-mobile-conversation-parity   ████████████████████ 100%   ✅ concluído
-27-conversation-losses          ████████████████████ 100%   ✅ concluído
-28-agent-neutral-core           ████████████████████ 100%   ✅ concluído
-29-marketplace-external-sources ████████████████████ 100%   ✅ concluído
-30-mobile-side-menu             ██████████████░░░░░░  71%   🔄 em andamento
+00-bootstrap                      ████████████████████ 100%   ✅ concluído
+01-live-session                   ████████████████████ 100%   ✅ concluído
+02-mobile-approval                ████████████████████ 100%   ✅ concluído
+03-rules-and-audit                ████████████████████ 100%   ✅ concluído
+04-transcript-and-resume          ████████████████████ 100%   ✅ concluído
+05-hardening-operations           ████████████████████ 100%   ✅ concluído
+06-workbench                      ████████████████████ 100%   ✅ concluído
+07-explorer-and-editor            ████████████████████ 100%   ✅ concluído
+08-claude-panel                   ████████████████████ 100%   ✅ concluído
+09-chat-layout                    ████████████████████ 100%   ✅ concluído
+10-mobile-chat-layout             ████████████████████ 100%   ✅ concluído
+11-search                         ████████████████████ 100%   ✅ concluído
+12-integrated-terminal            ████████████████████ 100%   ✅ concluído
+13-claude-settings                ████████████████████ 100%   ✅ concluído
+14-audit-explained                ████████████████████ 100%   ✅ concluído
+15-rules-management               ███████████████████░  97%   ⛔ bloqueado
+16-usage-and-cost                 ████████████████████ 100%   ✅ concluído
+17-devices                        ████████████████████ 100%   ✅ concluído
+18-logs-and-diagnostics           ████████████████████ 100%   ✅ concluído
+19-distribution                   ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+20-dev-public                     █████████████████░░░  86%   🔄 em andamento
+21-rich-previews                  ████████████████████ 100%   ✅ concluído
+22-live-history                   ████████████████████ 100%   ✅ concluído
+23-fluid-permissions              ████████████████████ 100%   ✅ concluído
+24-structured-questions           ████████████████████ 100%   ✅ concluído
+25-mobile-file-browser            ████████████████████ 100%   ✅ concluído
+26-mobile-conversation-parity     ████████████████████ 100%   ✅ concluído
+27-conversation-losses            ████████████████████ 100%   ✅ concluído
+28-agent-neutral-core             ████████████████████ 100%   ✅ concluído
+29-marketplace-external-sources   ████████████████████ 100%   ✅ concluído
+30-mobile-side-menu               ██████████████░░░░░░  71%   🔄 em andamento
+31-workflow-decisions             ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+32-workflow-engine                ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+33-workflow-run-exchange          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+34-workflow-chained-work          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+35-workflow-auto-answers          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+36-workflow-visual-editor         ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 ```
 
 ---
@@ -89,7 +96,14 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
-| **Total** | **178/185** | **986/1009** | **3909/4108** | **710/718** | ⛔ |
+| [31 — Caixa de decisões](31-workflow-decisions/README.md) | 0/5 | 0/22 | 0/104 | 26/26 | 🔲 |
+| [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 0/10 | 0/47 | 0/234 | 34/34 | 🔲 |
+| [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 0/6 | 0/30 | 0/154 | 20/21 | 🔲 |
+| [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 0/10 | 0/40 | 0/226 | 26/31 | 🔲 |
+| [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
+| [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
+| [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
+| **Total** | **178/236** | **986/1228** | **3909/5221** | **857/890** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -311,6 +325,13 @@ empacota o que todos eles entregam, e por isso é o último:
 | [28 — Núcleo neutro de agente](28-agent-neutral-core/README.md) | preparar o produto para vários agentes de código: toda mensagem que o web e o app consomem é canônica (`kind`, `label`, `origin`, `conversation { engine, id }`), quem interpreta o agente é o adapter dele, e o que é de um motor só mora em `engines/<motor>/` nas três pontas, conferido pelo lint e pelo `neutral:check`; roda entre a F1 e a F2 do 26 ([ordem](README.md#ordem-de-execução)) | 26 · F1 |
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | instalar, de um marketplace declarado, o plugin cuja entrada aponta para outro repositório git (`url`, `git-subdir`, `github`), fixado no `sha` do catálogo, sob uma política de URL de terceiro (esquemas por configuração, nenhum transporte além deles) e com a origem dita antes do clique — hoje só 62 das ~2 600 entradas dos catálogos da Anthropic instalam | 13 |
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | ter mais espaço na barra do app: as ações de uso raro das Pastas, da pasta, da sessão e do rascunho num menu lateral à esquerda, aberto pelo ☰ do começo da barra, e na barra só os arquivos | 10, 25 |
+| [31 — Caixa de decisões](31-workflow-decisions/README.md) | ver num lugar só, no web e no app, tudo o que espera uma decisão sua — pergunta, plano e permissão de qualquer sessão, e depois as decisões dos workflows —, com contexto, opções, recomendação e evidência, responder com um toque, e ser lembrado do que ficou esperando; o primeiro plano do [workflow de sessões](../discovery/02-workflow-de-sessoes.md) | 24, 28 |
+| [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | criar workflows em YAML, guardados no banco com versões e ativação, importá-los e exportá-los, e vê-los rodar sozinhos — disparados por um clique ou por um fato da sessão, abrindo sessões, avisando e pedindo decisões —, com limites, pausa, parada e o registro de cada execução, no web e no app | 31 |
+| [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | levar uma execução para fora — texto, pacote com logs e a versão que rodou, ou relatório em Markdown, também pelo celular — e trazer de volta, de outra máquina, como histórico somente leitura | 32 |
+| [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | entregar uma spec inteira em lotes, uma sessão por lote, verificada pelo comando do projeto, com correção, diagnóstico e remediação, pré-voo, perfis de autonomia, git e espera longa — disparado por um formulário, sem escrever YAML | 31, 32 |
+| [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | deixar um workflow responder as perguntas e os planos das sessões — por resposta fixa ou por uma sessão respondedora —, e o humano só quando ela não souber | 32, 34 |
+| [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | desenhar e editar o workflow num canvas sincronizado com o YAML, testar sem rodar, e acompanhar a execução no desenho do fluxo, com "retomar daqui" — no app, o desenho em somente leitura | 32; a F4 depois do 33 e do 34 |
+| [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | receber por email o resumo de uma execução, chamar um webhook permitido e disparar workflows por horário | 32, 33 |
 
 ---
 
@@ -334,6 +355,11 @@ O que está em aberto **hoje** é a tabela gerada abaixo — uma linha por plano
 |---|---|---|
 | [10-mobile-chat-layout](10-mobile-chat-layout/decisions.md) | D-19 | 1 |
 | [19-distribution](19-distribution/decisions.md) | D-02, D-03, D-06…D-08 | 5 |
+| [33-workflow-run-exchange](33-workflow-run-exchange/decisions.md) | D-19 | 1 |
+| [34-workflow-chained-work](34-workflow-chained-work/decisions.md) | D-01, D-02, D-11, D-12, D-24 | 5 |
+| [35-workflow-auto-answers](35-workflow-auto-answers/decisions.md) | D-17, D-25 | 2 |
+| [36-workflow-visual-editor](36-workflow-visual-editor/decisions.md) | D-02, D-04, D-07, D-12 | 4 |
+| [37-workflow-mail-webhook-schedule](37-workflow-mail-webhook-schedule/decisions.md) | D-06…D-16, D-18, D-21 | 13 |
 <!-- open-decisions:end -->
 
 Este é o recorte do que **trava** trabalho. A lista inteira, por fase e com o gap de
@@ -384,6 +410,7 @@ Ciclo de validação é diário do plano, e fica **lá**, não aqui.
 
 | Data | O quê | Detalhe |
 |---|---|---|
+| 2026-12-06 | **Planos 31…37 — Workflow de sessões criados** | a partir da [discovery 02](../discovery/02-workflow-de-sessoes.md), revista no mesmo dia por decisão do usuário: workflows e execuções **no banco**, com importação e exportação dos dois. Sete planos, 219 tarefas e 1 107 cenários: [31](31-workflow-decisions/README.md) caixa de decisões → [32](32-workflow-engine/README.md) motor e persistência → [33](33-workflow-run-exchange/README.md) exportar e importar execuções, [34](34-workflow-chained-work/README.md) trabalho encadeado (com o spike de estacionar na F0) e [36](36-workflow-visual-editor/README.md) editor e fluxo visual → [35](35-workflow-auto-answers/README.md) respostas automáticas e [37](37-workflow-mail-webhook-schedule/README.md) email, webhook e agendamento ([ordem](README.md#ordem-de-execução)). As decisões com recomendação na proposta foram tomadas no planejamento; ficaram abertas as que dependem de medida, de spike ou de escolha nova, cada uma bloqueando só a sua fase. ADRs 027…031 reservadas, uma por plano que abre ADR. Fora de todos: o gatilho `files.changed` (32 · D-09) |
 | 2026-12-06 | **Plano 14 — Auditoria explicada concluído** (F0…F4, 38/38 tarefas, 162/162 cenários) | A trilha lida como invocações e fatos: o desfecho de cada invocação medido (concluiu, falhou com o código de saída, interrompida, recusada, não executou), quem respondeu de qual aparelho e endereço, a linha do tempo com os fatos da conta, ordenável por momento, duração, tipo e pasta, com teto de `seq`; a tela de `/audit` refeita — resumo em cartões que filtram, filtros por seletor, lista com teclado e menu, a história em frases, endereço permanente, visões salvas e entradas novas por um stream WebSocket que só avisa (`audit.follow`); os fatos da conta explicados por tipo, a conversa no ponto exato da chamada (`aroundToolUseId`), o diff montado do input gravado, a comparação com a regra, a exportação JSON Lines/CSV ([ADR-026](../architecture/shared/00-decisions.md#adr-026--exportar-a-trilha-o-recorte-filtrado-com-teto-gravado-antes-do-primeiro-byte)) e o "ver na trilha" pelo par sessão + chamada. Achados de passagem: a oscilação de cobertura do `Markdown.tsx` corrigida na causa; o SDK falso ganhou `[hold:ran]` para o comando interrompido já rodando; o axe reprovou o chip vermelho e o input que rola sem foco. `pnpm verify:full` com os onze portões verdes (264/264 no e2e web) e o e2e mobile verde à parte (49/49). Ver o [diário do plano](14-audit-explained/progress.md) |
 | 2026-12-05 | **Plano 14: as 14 decisões em aberto respondidas pelo usuário** | onze seguem a recomendação (desfecho na mesma tabela, invocação montada no backend, linha do tempo única, contexto híbrido com título lido na hora, `tracks_outcome`, `410` para o purgado, trigramas medidos, ferramenta pelo `kind`, visões no servidor, conversa pelo painel do 08 e pelo histórico até lá, exportação JSON Lines + CSV sem agendamento). Três mudam o plano: o IP de quem respondeu é gravado e mostrado (D-06); a lista ordena por duração, `kind`, pasta e momento ascendente, sob teto de `seq` (D-11); entradas novas chegam por stream WebSocket de trilha, mudança de contrato nas três pontas (D-12) |
 | 2026-11-29 | **Plano 29 — Fontes externas de marketplace concluído** (F0…F3, 11/11 tarefas, 49/49 cenários) | Um marketplace declarado instala também a entrada que aponta para outro repositório git (`url`, `git-subdir`, `github`): o backend busca raso, no `sha` que o catálogo fixa, sob `RC_PLUGIN_SOURCE_SCHEMES` (padrão `https`, aplicado à URL e ao `GIT_ALLOW_PROTOCOL` do `git`), e a tela diz a origem de cada entrada e, antes do clique, o repositório, a pasta e o commit; `npm`, `pip` e `command` seguem listados e nunca instalados, agora com o porquê. Nasceu de os catálogos da Anthropic terem só 62 de ~2 600 entradas instaláveis. O fechamento — `pnpm verify:full` — está no [diário do plano](29-marketplace-external-sources/progress.md) |

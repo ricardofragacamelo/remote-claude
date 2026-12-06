@@ -46,6 +46,13 @@ Voltar para o [índice geral](../architecture/README.md).
 | 28 | [Núcleo neutro de agente](28-agent-neutral-core/README.md) | ✅ concluído | `pnpm verify:full`, `pnpm test:e2e:mobile` **e** `pnpm test:e2e:live` saem com código 0 |
 | 29 | [Fontes externas de marketplace](29-marketplace-external-sources/README.md) | ✅ concluído | `pnpm verify:full` sai com código 0 |
 | 30 | [Menu lateral no app](30-mobile-side-menu/README.md) | 🔄 em andamento | `pnpm verify:full` sai com código 0 |
+| 31 | [Caixa de decisões](31-workflow-decisions/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 32 | [Workflow: motor e persistência](32-workflow-engine/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 33 | [Exportar e importar execuções](33-workflow-run-exchange/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 34 | [Trabalho encadeado](34-workflow-chained-work/README.md) | 🔲 não iniciado | `pnpm verify:full`, `pnpm test:e2e:mobile` **e** `pnpm test:e2e:live` saem com código 0 |
+| 35 | [Respostas automáticas](35-workflow-auto-answers/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 36 | [Editor e fluxo visual](36-workflow-visual-editor/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 37 | [Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -90,8 +97,22 @@ anterior concluído.
 
 **Fora da ordem**, porque não dependem do 28 nem ele deles: o [11](11-search/README.md), o
 [12](12-integrated-terminal/README.md) (só nasce com o nome neutro na política do subprocesso), o
-[17](17-devices/README.md) e o [20](20-dev-public/README.md). A [discovery 02](../discovery/02-workflow-de-sessoes.md)
-(workflow), quando virar plano, começa depois do passo 2, já sobre o núcleo canônico.
+[17](17-devices/README.md) e o [20](20-dev-public/README.md).
+
+**O workflow de sessões** ([discovery 02](../discovery/02-workflow-de-sessoes.md)) virou os planos
+**31…37** em 2026-12-06, por pedido do usuário, todos já sobre o núcleo canônico (o passo 2 está
+concluído). A ordem entre eles é dependência:
+
+| # | Plano | Espera |
+|---|---|---|
+| W1 | [31 — Caixa de decisões](31-workflow-decisions/README.md) | — |
+| W2 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | W1 |
+| W3 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md), [34 — Trabalho encadeado](34-workflow-chained-work/README.md), [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | W2 — a F1…F3 do 36 só precisam do 32; a F4 dele (o fluxo com o estado da execução) espera o 34 e o 33 |
+| W4 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) (depois do 34) · [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) (depois do 33) | W3 |
+
+Eles não dependem dos planos ainda abertos (15, 19, 20, 30), com uma exceção declarada no 34: o
+pré-voo concede regras, e a tela de regras é do [15](15-rules-management/README.md). O
+[19](19-distribution/README.md) continua o último, e passa a empacotar também o workflow.
 
 Os passos com o mesmo número podem correr em qualquer ordem entre si. A dependência de cada plano
 também está no `README.md` dele (**Depende de**) e na coluna **Depende de** do

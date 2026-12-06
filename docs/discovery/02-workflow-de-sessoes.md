@@ -1,10 +1,19 @@
 # Proposta — Workflow de sessões
 
-**Estado:** rascunho, em discussão. Nenhum código escrito.
+**Estado:** **virou os planos 31…37 em 2026-12-06** (§21). Nenhum código escrito. Onde a proposta e
+um plano divergem, vale o plano, e a divergência está no `decisions.md` dele.
 **Criada em:** 2026-10-03, a partir de uma conversa com o usuário. Revisada no mesmo dia duas vezes:
 quando a execução autônoma de trabalho passou a ser o caso central, e quando ficou definido que (a)
 o motor **não conhece formato de tarefa nenhum** e (b) a **execução** também é um arquivo legível
 por humano, ao lado do arquivo do workflow.
+**Revisada em 2026-12-06**, por decisão do usuário: **workflows e execuções passam a morar no
+banco**, não em arquivos do projeto, e entram e saem da ferramenta por **importação e exportação**
+(§17). Os dois formatos de texto continuam — o do workflow, que o humano escreve, e o da execução,
+que o humano lê —, mas deixam de ser o lugar onde as coisas moram e passam a ser a forma como elas
+viajam. Ficaram para trás: o diretório `.remote-claude/` no projeto, a escrita atômica do arquivo da
+execução, o índice reconstruído a partir dos arquivos, o watcher e a entrada na lista de arquivos
+sensíveis. Entraram: versões do workflow guardadas pela ferramenta, importação e exportação de
+workflows e de execuções, e a execução importada como histórico somente leitura.
 **Destino:** servir de insumo para um ou mais planos em [docs/plans/](../plans/README.md). Esta
 proposta **não** é um plano: não tem fases com tarefas, nem critério de conclusão. O que ela fixa é
 o **quê** e o **porquê**, e lista o que ainda precisa ser decidido antes de virar plano.
@@ -29,9 +38,13 @@ Três restrições sobre a forma, ditas pelo usuário:
 - **o trabalho não segue o formato de tarefas deste repositório.** O usuário vai usar outros
   formatos — desenvolvimento orientado por specs (*spec-driven development*), por exemplo. O motor
   não pode depender de nenhum deles;
-- **o workflow é um arquivo** entendido e editado por um ser humano, com um **editor visual**;
-- **a execução do workflow é outro arquivo**, também legível por humano, com os detalhes do que
-  aconteceu.
+- **o workflow é um texto** entendido e editado por um ser humano, com um **editor visual**;
+- **a execução do workflow é registrada com os detalhes do que aconteceu**, legível por humano na
+  ferramenta e no arquivo exportado;
+- **workflows e execuções ficam no banco** (revisão de 2026-12-06), e **podem ser importados e
+  exportados** como arquivos: o workflow, para levá-lo a outra instalação, guardá-lo no git ou
+  escrevê-lo num editor qualquer; a execução, para anexá-la a um PR, arquivá-la antes da retenção ou
+  analisá-la em outra máquina.
 
 E os casos que vieram antes, que continuam valendo:
 
@@ -54,7 +67,8 @@ sem gambiarra. Também são a semente dos cenários de e2e.
 | **UC-02** | **Até concluir** | manual: a spec e o tamanho do lote ("2 fases por vez") | uma sessão nova lê a spec, implementa **o próximo lote pendente** e diz o que falta; o workflow repete até não faltar nada (ou até um teto) |
 | **UC-03** | **Work item** | manual: um texto, um arquivo ou um item de rastreador | uma sessão planejadora quebra o item em lotes; **o humano aprova a lista**; segue como o UC-01 |
 | **UC-04** | **Acompanhar e remediar de longe** | — | do celular: ver em que lote está, o que passou, o que falhou e por quê; responder uma decisão; aplicar uma remediação ("tentar de novo com esta orientação", "retomar do lote 3"); pausar, parar |
-| **UC-05** | **Ler uma execução depois** | — | abrir o arquivo da execução de ontem, no editor ou na ferramenta, e entender sem ajuda o que rodou, em que ordem, quanto custou, o que falhou e o que foi feito a respeito |
+| **UC-05** | **Ler uma execução depois** | — | abrir a execução de ontem na ferramenta — ou o arquivo exportado dela, em qualquer editor — e entender sem ajuda o que rodou, em que ordem, quanto custou, o que falhou e o que foi feito a respeito |
+| **UC-13** | **Levar e trazer** | manual | exportar um workflow e importá-lo em outra instalação (ou de volta, depois de editá-lo num editor qualquer); exportar uma execução como pacote para anexar a um PR ou arquivar antes da retenção; importar o pacote de outra máquina para ler, com o fluxo desenhado, sem poder retomá-la |
 | UC-06 | Revisão automática | a sessão terminou um turno dizendo que terminou | abre uma sessão revisora → se aprovado, notifica; senão, devolve os apontamentos |
 | UC-07 | Respostas padrão | o Claude perguntou (`AskUserQuestion`) "qual gerenciador de pacotes?" | responde `pnpm` sem incomodar ninguém |
 | UC-08 | Sessão conselheira | qualquer `AskUserQuestion` numa pasta | a pergunta vai para uma sessão "arquiteta"; se ela não souber, vai para o humano |
@@ -71,9 +85,11 @@ sem gambiarra. Também são a semente dos cenários de e2e.
    nem issue. Ele manda prompts, recebe saídas estruturadas e decide o próximo passo pelo que o
    workflow diz. Qualquer formato de trabalho — SDD, plano, lista de tarefas, um parágrafo — serve,
    porque quem o interpreta é o Claude, que já sabe ler todos.
-2. **Dois arquivos de texto, os dois legíveis**: o **workflow** (o que deve acontecer) e a
-   **execução** (o que aconteceu). Nenhum dos dois é um formato que só a ferramenta entende.
-3. **Ida e volta sem perda** no workflow: editar no canvas preserva comentários, ordem e formatação.
+2. **Dois formatos de texto, os dois legíveis**: o do **workflow** (o que deve acontecer) e o da
+   **execução** (o que aconteceu). Nenhum dos dois é um formato que só a ferramenta entende. **O
+   banco é onde eles moram; o arquivo é como eles entram e saem** (importação e exportação, §17).
+3. **Ida e volta sem perda** no workflow: editar no canvas preserva comentários, ordem e formatação,
+   e exportar e importar de volta devolve o mesmo texto.
 4. **Nada de código arbitrário.** Condições e templates são uma linguagem pequena e fechada.
 5. **Autônomo por padrão, com os pontos de decisão explícitos.** Quando o workflow para, é por um
    motivo que tem nome, e o motivo vira uma **decisão estruturada**.
@@ -103,9 +119,10 @@ sem gambiarra. Também são a semente dos cenários de e2e.
 | Slash commands no prompt | [05 §Slash commands](../architecture/shared/05-websocket-protocol.md#slash-commands) | ferramentas de SDD costumam se operar por slash commands do projeto; o prompt de um lote pode ser um deles |
 | Trilha de auditoria | módulo `audit` | o que foi decidido em nome do usuário, e por quem |
 | Jobs periódicos | [infrastructure/jobs/](../../backend/src/infrastructure/jobs/) | agendamento, lembretes de decisão, retenção de execuções |
-| Watcher (chokidar) | [chokidar-folder.watcher.ts](../../backend/src/adapter/outbound/filesystem/chokidar-folder.watcher.ts) | recarregar o workflow quando o arquivo muda |
-| Lib `yaml` (backend), Monaco (web) | `package.json` de cada ponta | ler e escrever YAML preservando comentários; painel de texto do editor |
-| Arquivos sensíveis | [sensitive-files.ts](../../backend/src/domain/files/services/sensitive-files.ts) | o arquivo de workflow entra nessa lista (§15.1) |
+| PostgreSQL, migrations versionadas | [backend/05](../architecture/backend/05-persistence.md) | onde moram workflows, versões e execuções (§17) |
+| Lib `yaml` (backend), Monaco (web) | `package.json` de cada ponta | ler e escrever YAML preservando comentários; painel de texto do editor; importação e exportação |
+| Seletor de arquivo e explorador | plano 07 (web), plano 25 (app) | importar um workflow que já está numa pasta do projeto, além do upload do aparelho |
+| Exportação com teto gravado antes do primeiro byte | [ADR-026](../architecture/shared/00-decisions.md#adr-026--exportar-a-trilha-o-recorte-filtrado-com-teto-gravado-antes-do-primeiro-byte) (trilha de auditoria) | o mesmo desenho para exportar várias execuções de uma vez |
 
 ### O que o SDK oferece (conferido na `0.3.277`)
 
@@ -140,9 +157,10 @@ sem gambiarra. Também são a semente dos cenários de e2e.
 ## 5. Modelo conceitual
 
 ```
- WORKFLOW  (arquivo .yaml, escrito por gente)          EXECUÇÃO  (arquivo .run.yaml, escrito pelo motor)
+ WORKFLOW  (YAML escrito por gente, no banco,         EXECUÇÃO  (registro no banco, escrito pelo motor;
+           versionado; entra e sai como .yaml)                   sai como .run.yaml ou pacote)
  ─────────────────────────────────────────────         ────────────────────────────────────────────────
- trigger    quando começa                               qual workflow, qual versão (hash), quem disparou
+ trigger    quando começa                               qual workflow, qual versão, quem disparou
  inputs     o que se pergunta no disparo                os inputs usados
  autonomy   quem decide o quê                           estado, posição atual, custo, duração
  limits     tetos                                       resumo legível do que aconteceu
@@ -155,10 +173,12 @@ sem gambiarra. Também são a semente dos cenários de e2e.
 
 | Termo | Significado |
 |---|---|
-| **Workflow** | a definição. Um arquivo YAML, um fluxo (§6). |
-| **Execução** (*run*) | uma vez que o workflow rodou, disparada por um evento. **Também é um arquivo** (§7). |
+| **Workflow** | a definição. Um texto YAML guardado no banco, um fluxo (§6). |
+| **Versão** | cada gravação de um workflow. Imutável, numerada, com o hash do conteúdo. Uma execução sempre aponta a versão que rodou (§17). |
+| **Execução** (*run*) | uma vez que o workflow rodou, disparada por um evento. Registrada no banco e legível como texto no formato da execução (§7). |
 | **Modelo** (*template*) | um workflow pronto, parametrizado, disparado por um formulário, sem tocar no YAML (§9.10). |
-| **Ativação** | o ato humano de ligar um workflow para uma versão exata do arquivo (hash) (§15.1). |
+| **Ativação** | o ato humano de ligar um workflow numa versão exata (§15.1). |
+| **Exportação** · **importação** | a saída e a entrada de workflows e execuções como arquivos (§17.3, §17.4). Uma execução importada é **histórico somente leitura**. |
 | **Gatilho** | o fato que inicia uma execução: evento de sessão, pergunta, horário, clique. |
 | **Passo** | uma ação com nome. Recebe o contexto, produz uma saída, diz qual o próximo. |
 | **Lote** | uma porção de trabalho entregue a uma sessão: um texto opaco para o motor ("fase 1 e 2", "task 3", "o próximo pendente"). Quem sabe o que ele significa é a sessão que lê a spec (§9.2). |
@@ -232,17 +252,22 @@ Os exemplos de trabalho encadeado estão no §9.8 e no §9.9.
 ### 6.2 Regras de legibilidade
 
 - **Os ids dos passos são nomes** escolhidos por quem escreve (`review`, `send-back`), nunca UUID.
-  São os mesmos nomes que aparecem no arquivo da execução (§7), e é isso que permite ler os dois
+  São os mesmos nomes que aparecem no registro da execução (§7), e é isso que permite ler os dois
   lado a lado.
 - **As arestas moram dentro do passo**, em `next`, não numa lista separada de nós e arestas.
 - **O primeiro passo da lista é o de entrada.**
 - **`next` omitido** = o passo seguinte da lista; `next: end` encerra com sucesso;
   `next: { fail: "motivo" }` encerra com falha.
 - **Duração legível** (`30s`, `5m`, `2h`); **caminho com `~`** é expandido.
-- **Comentários são bem-vindos** e sobrevivem a qualquer edição pelo canvas.
+- **Comentários são bem-vindos** e sobrevivem a qualquer edição pelo canvas, à gravação no banco
+  (que guarda o texto, não só a estrutura) e à exportação.
 - **O bloco `layout` vai sempre no fim**, é opcional e o motor o ignora.
 - **`format` é obrigatório desde o primeiro dia** (`remote-claude/workflow@1`): o formato vai mudar,
-  e um arquivo antigo precisa ser reconhecido como antigo, não como inválido.
+  e um texto antigo — numa versão guardada ou num arquivo importado — precisa ser reconhecido como
+  antigo, não como inválido.
+- **O texto não carrega identidade da instalação.** Nem id de banco, nem número de versão, nem
+  estado de ativação: isso é da instalação onde ele mora, e é o que deixa o mesmo arquivo ser
+  importado em qualquer outra (§17.4).
 
 ### 6.3 Campos de topo
 
@@ -258,7 +283,7 @@ Os exemplos de trabalho encadeado estão no §9.8 e no §9.9.
 | `git` | não | branch e commits da execução (§9.8). |
 | `verify` | não | o comando de verificação padrão dos lotes (§9.4). |
 | `notifyOn` | não | o que gera aviso (§10.4). |
-| `runs` | não | onde e por quanto tempo os arquivos de execução ficam (§7.5). |
+| `runs` | não | por quanto tempo as execuções ficam guardadas (§7.5). |
 | `steps` | sim | mapa ordenado de passos (§6.5). |
 | `layout` | não | posições no canvas. |
 
@@ -287,8 +312,8 @@ Nomes no padrão dos eventos de domínio: `<módulo>.<fato no passado>`.
 
 Todo passo tem `action`, e opcionalmente `next`, `timeout`, `maxVisits` (padrão 1),
 `onError` (`fail`·`continue`·`goto: <passo>`, padrão `fail`), `onExhausted` (quando `maxVisits`
-estoura; padrão `fail`) e `notes` (um texto livre para quem lê o arquivo, que aparece no canvas e
-no arquivo da execução).
+estoura; padrão `fail`) e `notes` (um texto livre para quem lê o workflow, que aparece no canvas e
+no registro da execução).
 
 #### Sessões
 
@@ -338,7 +363,7 @@ Interpolação `{{ expressão }}`, sem lógica:
   `foreach`), `iteration` (dentro de `repeat`), `run.id`, `run.handoffs`, `workflow.name`, `now`;
 - filtros fechados: `bullets`, `json`, `truncate(n)`, `lower`, `upper`, `default("x")`,
   `date("…")`, `summaries` (de uma lista de notas de passagem, só os resumos), `last`;
-- caminho inexistente é **erro de validação** quando é detectável no arquivo e **erro do passo**
+- caminho inexistente é **erro de validação** quando é detectável no texto e **erro do passo**
   em execução — nunca string vazia silenciosa;
 - nada de `if`, laço ou função. Precisou de lógica, é um passo com `next` e `when`.
 
@@ -360,7 +385,7 @@ when:
 ```
 
 Operadores: `equals`, `notEquals`, `in`, `contains`, `startsWith`, `matches`, `exists`, `isEmpty`,
-`lessThan`, `greaterThan`. O primeiro `when` verdadeiro, na ordem do arquivo, decide; um `next` sem
+`lessThan`, `greaterThan`. O primeiro `when` verdadeiro, na ordem do texto, decide; um `next` sem
 `when` é o "senão" e só pode ser o último. `matches` depende da D-09.
 
 ### 6.8 Saída estruturada
@@ -385,24 +410,31 @@ nota de passagem (§9.3).
 
 Estourar um teto **não apaga trabalho**: a execução para no ponto seguro seguinte (§11.2), fica
 `failed` com o erro `limitExceeded`, e a remediação oferece continuar com um teto maior. **O teto
-da instalação vale mesmo que o arquivo peça mais.** Ao atingir 80 % do custo, um aviso.
+da instalação vale mesmo que o workflow peça mais** — inclusive um importado de uma instalação com
+tetos maiores. Ao atingir 80 % do custo, um aviso.
 
 ### 6.10 Esquema e validação
 
 **Um JSON Schema por formato** — o do workflow e o da execução —, gerados de uma fonte só (como o
 contrato do WebSocket). O do workflow valida no backend (`400` com `details[]`), no Monaco (sublinha
-a linha) e no canvas (marca o nó). Mais uma **validação semântica** no backend: `goto` para passo
-inexistente, passo inalcançável, ação incompatível com o gatilho, template que referencia passo que
-não roda antes, ciclo sem `maxVisits`, `repeat` sem `until`, teto acima do da instalação,
-`email.send` sem email configurado.
+a linha), no canvas (marca o nó) e **na importação** (§17.4). O da execução valida a exportação nos
+testes e a importação de um pacote. Mais uma **validação semântica** do workflow no backend: `goto`
+para passo inexistente, passo inalcançável, ação incompatível com o gatilho, template que referencia
+passo que não roda antes, ciclo sem `maxVisits`, `repeat` sem `until`, teto acima do da instalação,
+`email.send` sem email configurado ou para destinatário não verificado **nesta** instalação,
+`webhook.call` fora da allowlist **desta** instalação, `workspace` fora da allowlist de raízes.
 
 ---
 
 ## 7. O formato da execução
 
-Cada execução é **um arquivo** — `<workflow>/<data>-<hora>-<id>.run.yaml` (§7.5) —, escrito pelo
-motor a cada transição, e lido pela ferramenta para desenhar o acompanhamento. É o registro do que
-aconteceu, para ser lido por gente: agora, enquanto roda, e daqui a três meses.
+Cada execução é **um registro no banco** (§17.2), escrito pelo motor a cada transição, numa
+transação, e lido pela ferramenta para desenhar o acompanhamento. É o registro do que aconteceu,
+para ser lido por gente: agora, enquanto roda, e daqui a três meses.
+
+O **formato da execução** (`remote-claude/run@1`) é a forma de texto desse registro. Não é onde ele
+mora: é o que a aba **Texto** mostra (§11.1), o que a **exportação** grava (§17.3) e o que a
+**importação** lê (§17.4). O exemplo abaixo é uma execução exportada.
 
 ### 7.1 Exemplo (UC-01, terminada com erro e remediada)
 
@@ -413,15 +445,15 @@ aconteceu, para ser lido por gente: agora, enquanto roda, e daqui a três meses.
 # Lotes 1 e 2 concluídos. O lote 3 falhou na verificação; remediado com uma
 # orientação às 16:05, concluído às 16:31. Lote 4 concluído. Sucesso.
 #
-# Este arquivo é escrito pelo remote-claude. Não o edite: a ferramenta não
-# relê mudanças feitas à mão, e a próxima transição as sobrescreveria.
+# Exportado pelo remote-claude em 04/10/2026 09:15. Importar este arquivo
+# cria uma execução somente leitura: ela é lida e desenhada, nunca retomada.
 # ───────────────────────────────────────────────────────────────────────────
 format: remote-claude/run@1
 id: run_7Kq2
 workflow:
   name: Implementar spec em lotes
-  file: .remote-claude/workflows/implementar-spec.yaml
-  version: sha256:3f9a1c…            # a versão exata que rodou
+  version: 7                         # a versão exata que rodou
+  hash: sha256:3f9a1c…               # o conteúdo dela; o texto vai no pacote (§17.3)
 trigger:
   on: manual
   by: Ricardo
@@ -499,7 +531,7 @@ steps:                               # cada passo executado, NA ORDEM em que rod
       summary: |
         FAIL src/upload/compress.test.ts
           ✕ comprime imagem acima de 2 MB para WebP
-      log: run_7Kq2/check-3-1.log
+      log: check-3-1                 # no pacote, logs/check-3-1.log
 
   - step: fix
     item: { index: 3, value: "fase 5" }
@@ -518,7 +550,7 @@ steps:                               # cada passo executado, NA ORDEM em que rod
         FAIL src/upload/compress.test.ts
           ✕ comprime imagem acima de 2 MB para WebP
           Expected: "image/webp"   Received: "image/jpeg"
-      log: run_7Kq2/check-3-3.log
+      log: check-3-3
       diagnosis:
         probableCause: A compressão usa o encoder JPEG padrão; a spec (3.2) pede WebP.
         confidence: high
@@ -576,57 +608,59 @@ remediations:
 - **`steps` é cronológico**, uma entrada por execução de passo — com `item` dentro de um `foreach`
   ou `repeat`, `attempt`/`visit` quando o passo rodou mais de uma vez. Ler de cima para baixo é ler
   a história.
-- **O cabeçalho em comentário é um resumo em português** (ou no idioma do usuário), regenerado a
-  cada transição: quem abre o arquivo entende o essencial nas primeiras linhas, sem rolar.
-- **`status` e `position` sempre no topo**: enquanto roda, o arquivo diz onde o fluxo está.
+- **O cabeçalho em comentário é um resumo em português** (ou no idioma de quem gera o texto),
+  montado a partir do registro: quem abre o texto entende o essencial nas primeiras linhas, sem
+  rolar. Na importação, o cabeçalho é ignorado — o resumo se remonta do conteúdo.
+- **`status` e `position` sempre no topo**: exportada enquanto roda, a execução diz onde o fluxo
+  estava naquele instante.
 - **Todo erro tem a mesma forma** (`kind`, `message`, `details`, `log`, `diagnosis`,
   `remediations`), em qualquer passo (§11.3).
 - **Horários legíveis** (`14:09:02 → 14:41:30 (32m28s)`) no corpo; o instante completo, com fuso,
   no topo. O schema aceita os dois e a ferramenta mostra no fuso de quem olha.
-- **O que é grande vai para arquivo ao lado**: logs de verificação e de diagnóstico ficam em
-  `<id>/…log`, referenciados por caminho relativo, com limite de tamanho por arquivo. O arquivo da
-  execução continua legível mesmo quando o `npm test` cuspiu 20 mil linhas.
+- **O que é grande fica à parte**: logs de verificação e de diagnóstico ficam numa tabela própria
+  (§17.2), com teto de tamanho por log (D-36), e o registro os referencia por nome (`check-3-1`). No
+  pacote exportado, viram `logs/<nome>.log`. O texto da execução continua legível mesmo quando o
+  `npm test` cuspiu 20 mil linhas.
 - **O que não entra**: a conversa inteira das sessões (fica no store do Claude, referenciada por
   `session.conversation`, e abre no painel), tokens, credenciais e conteúdo de arquivos.
 - **`format: remote-claude/run@1`**, versionado como o do workflow.
 
 ### 7.3 Quem escreve, e quando
 
-- **Só o motor escreve.** A cada transição de execução, passo, decisão ou remediação, ele regrava o
-  arquivo de forma atômica (escreve num temporário e renomeia), depois de registrar a transição no
-  banco (§17). Uma leitura no meio de uma escrita nunca vê meio arquivo.
-- **O arquivo não é relido pelo motor como entrada.** Editá-lo à mão não muda nada na execução, e
-  o cabeçalho diz isso. Se o motor encontra o arquivo diferente do que escreveu por último (hash),
-  registra um `warn`, guarda a versão alterada ao lado (`.edited`) e segue.
-- **Em execução, o banco coordena; o arquivo registra.** Concorrência, idempotência, espera e
-  decisões abertas precisam de transação, e isso é banco. O arquivo é a projeção legível, escrita
-  logo depois. **Terminada a execução, o arquivo é o registro completo**, e o banco guarda só o
-  índice para listar e buscar (§17). Um índice perdido se reconstrói lendo os arquivos.
+- **Só o motor escreve.** Cada transição de execução, passo, decisão ou remediação é gravada no
+  banco **numa transação**, junto com o que ela muda (estado, posição, custo, a linha nova da linha
+  do tempo). Não existe segunda escrita, nem projeção que possa ficar para trás: uma leitura vê a
+  execução antes ou depois da transição, nunca no meio.
+- **Ninguém edita uma execução.** Não há rota que altere o registro, e a importação nunca escreve por
+  cima de uma execução que existe (§17.4). O que muda uma execução são os controles e as remediações
+  (§11), e cada um vira uma entrada nova no registro.
+- **O banco é a fonte da verdade, do começo ao fim** (D-31). Concorrência, idempotência, espera e
+  decisões abertas precisam de transação, e a consulta (listar, filtrar, a caixa de decisões entre
+  execuções) precisa de índice — as duas coisas moram no mesmo lugar.
 
-### 7.4 Como a ferramenta usa o arquivo
+### 7.4 Como a ferramenta usa o registro
 
-O arquivo da execução é a mesma coisa que a tela mostra, em outra forma:
+O formato da execução e a tela são a mesma coisa em duas formas:
 
-- o **painel da execução** (§11.1) é o arquivo renderizado;
-- o **desenho do workflow com o estado de cada nó** (§16.4) cruza o arquivo do workflow com o da
-  execução pelos nomes de passo;
-- **"abrir como texto"** abre o `.run.yaml` no editor de arquivos que já existe, somente leitura;
-- **exportar** gera um Markdown do mesmo conteúdo (cabeçalho, resumo, linha do tempo, erros,
-  decisões) para colar num PR, numa issue, num email — a ação `email.send` com o resumo final usa
-  essa mesma renderização.
+- o **painel da execução** (§11.1) é o registro renderizado;
+- o **desenho do workflow com o estado de cada nó** (§16.4) cruza a versão do workflow que rodou com
+  o registro pelos nomes de passo;
+- a aba **Texto** mostra o registro no formato da execução, gerado na hora, somente leitura;
+- **exportar** grava esse texto, o pacote com os logs e a versão do workflow, ou um Markdown do
+  mesmo conteúdo (cabeçalho, resumo, linha do tempo, erros, decisões) para colar num PR, numa issue,
+  num email — a ação `email.send` com o resumo final usa essa mesma renderização (§17.3).
 
-### 7.5 Onde fica, e por quanto tempo
+### 7.5 Por quanto tempo
 
 | Campo (`runs:` no workflow) | Valores | Padrão |
 |---|---|---|
-| `runs.location` | `project` (`.remote-claude/runs/<workflow>/`) · `user` (pasta de dados do usuário) | `project`, ao lado do workflow (D-30) |
 | `runs.keep` | quantas execuções guardar por workflow, ou por quantos dias | 50 execuções |
-| `runs.commit` | `false` · `true` — versionar as execuções no git | `false`: a ferramenta cria um `.gitignore` em `.remote-claude/runs/` |
 
-O arquivo contém prompts, resumos e saídas de comando — conteúdo do projeto. Por isso o padrão
-**não** versiona as execuções: quem quiser o histórico no git liga `runs.commit` sabendo o que
-entra. A retenção é um job, como as outras da instalação, e apaga o arquivo e a pasta de logs
-juntos.
+O registro contém prompts, resumos e saídas de comando — conteúdo do projeto. A retenção é um job,
+como as outras da instalação, e apaga a execução, as decisões, as remediações e os logs dela numa
+transação. Execuções em andamento, pausadas ou esperando nunca são apagadas. Quem quiser guardar uma
+execução além da retenção **exporta o pacote** (§17.3): a tela da execução avisa, nos últimos dias,
+que ela vai sair. As execuções importadas seguem a mesma retenção, contadas à parte das nativas.
 
 ---
 
@@ -641,7 +675,8 @@ Um **módulo novo `workflow`** no backend, no padrão dos outros (domain ← app
 permission ──porta─────────► workflow ──porta──► notification  (push, central)
      audit ◄────────────────  workflow ──porta──► mail          (email, porta nova)
                                        ──porta──► command       (verificação, §9.4)
-                                       ──porta──► run-record    (o arquivo da execução, §7)
+                                       ──porta──► repositórios  (workflows, versões, execuções — §17)
+                                       ──porta──► troca         (ler e gerar os formatos de texto — §17.3)
 ```
 
 - `workflow` **escuta** o barramento e **chama** os outros por portas em
@@ -650,19 +685,24 @@ permission ──porta─────────► workflow ──porta──�
 - `permission` declara uma porta `QuestionResponder` que `workflow` implementa num adapter, e
   `workflow` nunca chama `permission` de volta — devolve a resposta pelo retorno da porta. É o que
   evita o ciclo `permission → workflow → session → permission`.
-- **A escrita do arquivo da execução é uma porta** (`RunRecordWriter`), com um adapter de sistema de
-  arquivos. O domínio monta o registro; o adapter o serializa em YAML e grava.
+- **A persistência é por portas de repositório** (`WorkflowRepository`, `WorkflowRunRepository`,
+  `DecisionRepository`), com adapters do banco, no padrão do [backend/05](../architecture/backend/05-persistence.md).
+  Cada transição é um método que grava tudo numa transação.
+- **A troca é outra porta** (`WorkflowExchangeCodec`): o domínio monta o registro e a definição; o
+  adapter os serializa nos formatos de texto e os lê de volta, com a lib `yaml`. Exportação e
+  importação são casos de uso da `application` que usam essa porta e os repositórios — o domínio não
+  sabe que YAML existe.
 - As regras novas entram no `dependency-cruiser` na mesma mudança.
 
 ### 8.2 Do evento à execução
 
 1. `session` publica no barramento os fatos-gatilho, com payload **do domínio**, não o evento WS.
-2. O motor mantém um índice dos workflows **ativos** por tipo de gatilho e casa o `where`.
+2. O motor mantém em memória um índice dos workflows **ativos** (a versão ativada de cada um) por
+   tipo de gatilho e casa o `where`. Ativar, desativar ou apagar um workflow atualiza o índice.
 3. Para cada workflow que casou: aplica `concurrency` e `maxRunsPerHour`, calcula a profundidade da
-   cadeia e cria a execução em `queued`, **na mesma transação** que grava a chave de idempotência
-   `(workflowId, eventId)`; em seguida, o primeiro arquivo da execução.
-4. Um executor tira a execução da fila, roda passo a passo e **grava cada transição antes de agir**
-   — no banco, depois no arquivo.
+   cadeia e cria a execução em `queued`, apontando a versão ativa, **na mesma transação** que grava a
+   chave de idempotência `(workflowId, eventId)`.
+4. Um executor tira a execução da fila, roda passo a passo e **grava cada transição antes de agir**.
 
 ### 8.3 Estados
 
@@ -684,11 +724,14 @@ passo:     pending ──► running ──► waiting ──► succeeded | fai
 ```
 
 **`failed` não é o fim obrigatório**: uma remediação (§11.3) leva a execução de volta a `running`,
-**no mesmo arquivo**. A história de um erro e de como ele foi resolvido fica num lugar só, que é o
+**no mesmo registro**. A história de um erro e de como ele foi resolvido fica num lugar só, que é o
 que se quer ler depois (UC-05).
 
 `waiting` não ocupa thread: a execução vira um registro de "o que eu espero", e o evento esperado a
 acorda.
+
+Uma execução **importada** (§17.4) não entra nesse diagrama: ela chega com o estado que tinha na
+origem, marcada como importada, e nenhum controle, remediação ou evento a tira dele.
 
 ### 8.4 Concorrência e idempotência
 
@@ -748,7 +791,7 @@ mínimo de interrupções e todas elas estruturadas.
  └───────────────────────────────────────────────────────────────────────────────────────┘
     │
     ▼
- VERIFICAÇÃO FINAL (opcional, outro comando) ──► RESUMO no arquivo da execução ──► aviso (+ email)
+ VERIFICAÇÃO FINAL (opcional, outro comando) ──► RESUMO no registro da execução ──► aviso (+ email)
 ```
 
 ### 9.2 O motor não conhece o formato do trabalho
@@ -800,7 +843,7 @@ needsDecision:                        # vira decisão estruturada (§10.1)
 ```
 
 A próxima sessão recebe no prompt os **resumos** das notas anteriores (filtro `summaries`), não a
-conversa delas. A nota inteira vai para o arquivo da execução (§7), onde é também o relatório de
+conversa delas. A nota inteira vai para o registro da execução (§7), onde é também o relatório de
 progresso que o humano lê.
 
 ### 9.4 Verificação pela evidência — `verify`
@@ -812,11 +855,11 @@ formulário de disparo — o motor não sabe nem precisa saber que portões o pr
    humano o autoriza** (o pré-voo propõe essa regra — §9.6). Comando sem regra não roda: vira uma
    decisão ("autorizar `npm test` neste projeto durante a execução?");
 2. lê o **código de saída** — é ele que decide `passed`, não o texto;
-3. guarda o log inteiro ao lado do arquivo da execução e um `summary` com as últimas linhas
+3. guarda o log no registro da execução, até o teto (D-36), e um `summary` com as últimas linhas
    relevantes (as linhas de falha, quando o formato do runner de teste é reconhecível; as últimas N
    linhas, senão).
 
-Um lote sem `verify` é aceito pela nota de passagem (`status: done`), e o arquivo da execução diz
+Um lote sem `verify` é aceito pela nota de passagem (`status: done`), e o registro da execução diz
 isso com todas as letras: "não verificado". É escolha do usuário, nunca o padrão dos modelos.
 
 A alternativa de uma sessão rodar o comando e o motor conferir na trilha (D-21) fica registrada; a
@@ -846,7 +889,7 @@ antes o que vai travar e transforma tudo numa **única rodada de decisões** no 
 
 O `review` é a versão agnóstica de "ler as decisões em aberto do plano": em vez de o motor saber
 onde um formato guarda as decisões, uma sessão lê o material e pergunta. As respostas entram no
-prompt de todos os lotes ("decisões tomadas antes de começar: …") e no arquivo da execução.
+prompt de todos os lotes ("decisões tomadas antes de começar: …") e no registro da execução.
 
 ### 9.7 Perfis de autonomia
 
@@ -1030,8 +1073,9 @@ item" — e cada um é um formulário gerado dos `inputs`:
 ```
 
 O seletor de spec é o seletor de arquivo/pasta que já existe. "Personalizar" copia o modelo para um
-arquivo do usuário, que abre no editor (§16) — o caminho de quem quer mudar o fluxo, não o de quem
-quer executá-lo. O app também dispara modelos: o formulário cabe no celular.
+workflow novo do usuário, inativo, que abre no editor (§16) — o caminho de quem quer mudar o fluxo,
+não o de quem quer executá-lo. Antes de o editor existir (plano E), o mesmo caminho é exportar o
+modelo, editá-lo onde quiser e importá-lo (§17.4). O app também dispara modelos: o formulário cabe no celular.
 
 ---
 
@@ -1089,7 +1133,7 @@ recommendation:
   why: "o diagnóstico encontrou a causa com confiança alta"
   confidence: high | medium | low
 evidence:
-  - { kind: verification, ref: run_7Kq2/check-3-3.log }
+  - { kind: verification, ref: check-3-3 }
   - { kind: diff,         ref: … }
   - { kind: session,      ref: ses_… }
   - { kind: file,         ref: specs/001-anexos/spec.md }
@@ -1107,7 +1151,8 @@ answeredFrom: web | mobile
 Tudo o que a UI precisa para ser **estruturada e fácil** está no objeto: opções com descrição e
 consequência, a recomendação com o porquê e a confiança, o texto pré-preenchido pelo diagnóstico,
 a evidência a um toque. Nenhuma decisão chega como "a sessão está esperando", sem dizer o quê. A
-decisão respondida vai, resumida, para o arquivo da execução (§7.1, `decisions`).
+decisão respondida fica no registro da execução, e o formato da execução a mostra resumida (§7.1,
+`decisions`).
 
 ### 10.3 A caixa de decisões
 
@@ -1202,7 +1247,7 @@ responder em 2 h, siga a recomendação". Escolha do usuário, nunca o padrão.
 
 ### 11.1 O painel da execução
 
-É o arquivo da execução (§7) renderizado, ao vivo:
+É o registro da execução (§7) renderizado, ao vivo:
 
 ```
 ┌─ Implementar spec em lotes · specs/001-anexos ──────────────── ● rodando ─┐
@@ -1226,19 +1271,25 @@ responder em 2 h, siga a recomendação". Escolha do usuário, nunca o padrão.
   (`session.attach`).
 - **Abas**:
   - **Fluxo** — o desenho do workflow com o estado de cada nó (§16.4);
-  - **Linha do tempo** — cada passo executado, na ordem, como no arquivo;
+  - **Linha do tempo** — cada passo executado, na ordem, como no registro;
   - **Notas** — as notas de passagem: o relatório legível do que foi feito;
   - **Decisões** — abertas e respondidas, com quem e de onde;
   - **Erros** — todos os erros da execução, os resolvidos inclusive, com diagnóstico e remediação
     aplicada;
   - **Commits**, **Custo** por lote;
-  - **Texto** — o `.run.yaml`, somente leitura, e o botão de exportar Markdown.
+  - **Texto** — o registro no formato da execução, somente leitura, e os botões de exportar
+    (texto, pacote, Markdown — §17.3).
 - **Resumo final**: terminada a execução, o painel vira o relatório — o que foi feito, pulado e
   por quê, decisões (do humano e do agente, separadas), erros e como foram resolvidos, custo,
   commits, e o diff do branch inteiro.
 
-A tela **Execuções** lista todas, com filtro por workflow, estado e período, as ativas no topo. A
-barra de status mostra um indicador de "workflow rodando" com o progresso.
+A tela **Execuções** lista todas, com filtro por workflow, estado, período e origem (nativa ou
+importada), as ativas no topo, e as ações **Importar** e **Exportar selecionadas**. A barra de
+status mostra um indicador de "workflow rodando" com o progresso.
+
+Uma execução **importada** abre no mesmo painel, com um selo "importada de «arquivo», em «data»" e
+sem os controles: as abas, o desenho e a exportação funcionam; pausar, remediar, orientar, assistir
+à sessão e abrir a conversa não — as sessões e as conversas são da máquina de origem.
 
 ### 11.2 Controles
 
@@ -1256,12 +1307,12 @@ barra de status mostra um indicador de "workflow rodando" com o progresso.
 | **Pausar tudo** | o interruptor global: pausa todas as execuções e para os gatilhos automáticos | fim do turno de cada uma |
 
 **Todos estão no app**, com confirmação nos destrutivos. Cada controle é um comando idempotente,
-com `ack` e evento de resultado, e cada um aplicado vira uma linha no arquivo da execução (quem, de
-onde, quando).
+com `ack` e evento de resultado, e cada um aplicado vira uma entrada no registro da execução (quem,
+de onde, quando).
 
 ### 11.3 Erros e remediação
 
-Todo erro, de qualquer passo, tem a mesma forma no arquivo e na tela:
+Todo erro, de qualquer passo, tem a mesma forma no registro, no texto exportado e na tela:
 
 ```yaml
 error:
@@ -1269,7 +1320,7 @@ error:
   message: "npm test saiu com código 1 em 3 tentativas seguidas"   # uma linha, para a lista
   details: |                          # o trecho que explica: a falha, a exceção, o motivo
     FAIL src/upload/compress.test.ts …
-  log: run_7Kq2/check-3-3.log         # o resto, ao lado
+  log: check-3-3                      # o resto, à parte (§7.2)
   diagnosis:                          # quando há diagnóstico (passo `diagnose` ou automático)
     probableCause: …
     confidence: high | medium | low
@@ -1292,7 +1343,7 @@ error:
 | `interrupted` | o backend reiniciou no meio | `resumeConversation` · `retry` · `stop` |
 | `noCapacity` | sem vaga de sessão na instalação | esperar · `retry` |
 | `deliveryFailed` | email, webhook ou push não entregou | `retry` · ignorar |
-| `definitionChanged` | o workflow mudou ou ficou inválido durante uma pausa | `resumeWithOldVersion` · `editAndResume` · `stop` |
+| `definitionChanged` | durante uma pausa, o workflow foi desativado, apagado, ou ganhou uma versão ativa nova | `resumeWithOldVersion` (a versão com que começou, que nunca é apagada enquanto uma execução a usa) · `editAndResume` · `stop` |
 
 **As remediações** — os verbos que a tela oferece como botões, e que o YAML pode restringir:
 
@@ -1306,7 +1357,7 @@ error:
 | `takeOver` | o humano assume a sessão; ao devolver, o motor verifica e segue |
 | `grantRuleAndRetry` | abre a concessão de regra já preenchida com o que foi negado; concedida, tenta de novo |
 | `raiseLimitAndContinue` | aumenta o teto que estourou e segue de onde parou |
-| `editAndResume` | abre o workflow no editor; salvo e reativado, a execução segue **na versão nova** a partir do passo escolhido — o arquivo da execução registra as duas versões e o ponto da troca |
+| `editAndResume` | abre o workflow no editor; salvo e reativado, a execução segue **na versão nova** a partir do passo escolhido — o registro da execução guarda as duas versões e o ponto da troca |
 | `stop` | encerra como `stopped`, guardando o feito |
 
 **O diagnóstico** é o que transforma "falhou" em "falhou por isto, e isto resolve". Um passo
@@ -1316,8 +1367,8 @@ lote e o diff, e pede saída estruturada: causa provável, evidência, confianç
 o texto da orientação. Ele **não corrige nada** — quem corrige é a remediação, escolhida pelo humano
 (ou, no perfil `autonomous`, aplicada uma vez sozinha quando a confiança é alta).
 
-Toda remediação aplicada vira uma entrada em `remediations` no arquivo da execução, com o resultado
-(`outcome`), e a execução volta a `running` no mesmo arquivo (§8.3).
+Toda remediação aplicada vira uma entrada em `remediations` no registro da execução, com o resultado
+(`outcome`), e a execução volta a `running` no mesmo registro (§8.3).
 
 ### 11.4 No celular
 
@@ -1331,10 +1382,13 @@ de ponta a ponta (D-05):
 - o **desenho do fluxo** com o estado de cada nó (somente leitura, com zoom e toque no nó);
 - **assistir à sessão** do lote corrente (o chat do app que já existe);
 - **disparar um modelo** (o formulário do §9.10);
-- o **interruptor global**.
+- o **interruptor global**;
+- **exportar uma execução** (Markdown ou pacote) pela folha de compartilhamento do sistema — para
+  mandar o relatório de um trabalho de dentro do celular.
 
-O que **não** está no app: editar o workflow e ativar uma versão nova (que pede ler um diff —
-§15.1). A remediação `editAndResume`, por isso, aparece no app como "abrir no web".
+O que **não** está no app: editar o workflow, ativar uma versão nova (que pede ler um diff —
+§15.1) e **importar** (que termina numa ativação, ou num histórico que se lê melhor em tela grande —
+D-38). A remediação `editAndResume`, por isso, aparece no app como "abrir no web".
 
 ---
 
@@ -1372,7 +1426,7 @@ passam a ser:
 
 Se a execução não responder, ou o respondedor não souber, a pergunta **vira decisão** (§10) —
 nunca é respondida por padrão. A resolução sai com `auto: true` e
-`resolvedBy: { kind: 'workflow', workflowId, runId }`, vai para a trilha e para o arquivo da
+`resolvedBy: { kind: 'workflow', workflowId, runId }`, vai para a trilha e para o registro da
 execução.
 
 ### 13.2 Resposta fixa (UC-07)
@@ -1432,7 +1486,7 @@ Reusa a central e o push (§10.4). Duas tensões com a regra atual:
   `workflow.itemDone`, `workflow.itemFailed`, `workflow.budgetWarning`, `workflow.runPaused`,
   `workflow.runFinished`, `workflow.runFailed`, `workflow.notify` —, com parâmetros de **metadado**
   (nome do workflow, rótulo do lote, contagens, custo, duração). `workflow.notify` aceita a
-  mensagem do usuário (o texto do arquivo dele), com limite de tamanho.
+  mensagem do usuário (o texto do workflow dele), com limite de tamanho.
 - **O push nunca leva conteúdo de conversa.** O título de uma decisão vinda de um
   `AskUserQuestion` **é** texto do Claude: o push leva workflow + lote + "precisa de uma decisão",
   e o título aparece depois de abrir (D-03). Em `notify`, a validação recusa interpolar campos de
@@ -1449,28 +1503,36 @@ Claude, e não vai.
 - **Destinatário restrito** aos emails verificados do próprio usuário. O mesmo para `webhook.call`,
   com allowlist de URLs.
 - **Conteúdo no corpo**: só com `includeContent: true` (D-03). O **resumo final** de uma execução —
-  a exportação em Markdown do arquivo da execução (§7.4) — é o caso que justifica a opção.
+  a exportação em Markdown do registro (§17.3) — é o caso que justifica a opção.
 - Retry com o mesmo desenho do push.
 
 ---
 
 ## 15. Segurança
 
-### 15.1 O arquivo de workflow é código que roda depois
+### 15.1 O workflow é código que roda depois
 
-Se o arquivo mora no projeto (D-04), **o próprio Claude pode escrevê-lo** — e uma execução de
-trabalho tem sessões escrevendo no projeto por horas. Por isso:
+Com o workflow no banco (D-04), **uma sessão do Claude não consegue escrevê-lo**: ele não está no
+projeto, e a sessão não tem credencial para a API. O mesmo vale para o registro das execuções — uma
+sessão não reescreve o que ela mesma fez. Isso tira de cena a entrada na lista de arquivos sensíveis
+que a versão em arquivo exigia.
 
-- o caminho dos workflows entra em [sensitive-files.ts](../../backend/src/domain/files/services/sensitive-files.ts):
-  escrita do Claude nele **sempre** pede permissão, inclusive com regra larga;
-- **ativação por hash**: um workflow só roda depois que um humano o ativa pela UI, e a ativação
-  grava o hash do conteúdo. **Qualquer** mudança desativa o workflow até alguém revisar o diff e
-  ativar de novo. "Salvar e reativar" num gesto só, no editor da ferramenta;
-- **uma execução roda a versão do hash com que começou**, mesmo que o arquivo mude no meio — a não
-  ser pela remediação `editAndResume`, que é explícita e fica registrada;
-- os **modelos que vêm com o produto** são confiáveis por construção (não moram no projeto);
-- os **arquivos de execução** também entram na lista de sensíveis: uma sessão não reescreve o
-  registro do que ela mesma fez.
+O risco que fica é o da **importação**: o arquivo importado pode ter sido escrito por qualquer um —
+por outra pessoa, ou por uma sessão do Claude dentro do repositório de onde ele veio. Por isso:
+
+- **ativação por versão**: um workflow só roda depois que um humano ativa uma versão exata pela UI.
+  Toda versão nova — salva no editor ou importada — **nasce inativa**; a versão ativa continua a
+  anterior até alguém revisar e ativar a nova. "Salvar e ativar" num gesto só, no editor;
+- **ativar mostra o que vai rodar**: o diff contra a versão ativa, ou o texto inteiro quando não há
+  versão ativa (o caso de todo workflow importado pela primeira vez), com as ações sensíveis em
+  destaque — `email.send`, `webhook.call`, `git.commit`, as pastas e o perfil de autonomia;
+- **importar nunca ativa** (§17.4), nem quando o workflow importado substitui um que estava ativo;
+- **uma execução roda a versão com que começou**, mesmo que uma versão nova seja ativada no meio — a
+  não ser pela remediação `editAndResume`, que é explícita e fica registrada;
+- os **modelos que vêm com o produto** são confiáveis por construção (vêm no código);
+- um workflow **exportado para dentro do projeto** (para guardá-lo no git, por exemplo) é só uma
+  cópia: a ferramenta não observa nem relê esse arquivo. Voltar com ele é importar, e importar cai
+  nas regras acima.
 
 ### 15.2 Injeção de prompt entre sessões
 
@@ -1495,6 +1557,27 @@ A saída de uma sessão vira entrada de outra, e num trabalho encadeado isso aco
 
 Toda ação passa pela allowlist de raízes. A worktree de uma execução (§9.8) é criada **dentro** de
 uma raiz permitida, ou a execução não começa.
+
+### 15.5 Importação é dado não confiável
+
+Um arquivo importado — workflow ou execução — é tratado como entrada de fora, sempre:
+
+- **validação estrita** pelo schema do formato (§6.10) antes de qualquer gravação; `format`
+  desconhecido ou de versão futura é recusado com o motivo, nunca "lido do jeito que der";
+- **tetos de tamanho** do arquivo, do texto de cada campo, do número de passos e de cada log; o
+  pacote compactado tem teto **descompactado** também, e entradas com caminho absoluto ou `..` são
+  recusadas;
+- **o texto vira dado, nunca markup**: resumos, diagnósticos, notas e logs de uma execução importada
+  se renderizam como texto, como os de uma nativa;
+- **o que aponta para fora é revalidado nesta instalação**: pastas contra a allowlist de raízes,
+  destinatários de email contra os verificados, URLs de webhook contra a allowlist. O que não passa
+  deixa o workflow salvo e inválido (D-16), com o campo marcado;
+- **uma execução importada nunca roda**: não retoma, não reabre conversa, não dispara gatilho
+  (`workflow.runFinished` não dispara por importação), não abre decisão e não conta no uso e custo
+  da instalação (D-35);
+- **a exportação avisa o que sai**: prompts, resumos, logs de comandos (que podem ter impresso um
+  segredo) e os nomes de quem decidiu. Tokens e credenciais nunca entram, porque nunca estão no
+  registro (§7.2).
 
 ---
 
@@ -1537,7 +1620,13 @@ uma raiz permitida, ou a execução não começa.
 - **Posição manual** vai para o bloco `layout`; "reorganizar" volta ao auto-layout.
 - **Testar** (*dry-run*): com inputs de exemplo, mostra o caminho que o fluxo faria, os lotes que
   rodaria e os prompts já interpolados, sem abrir sessão nem notificar.
-- **Edição concorrente**: `If-Match` na gravação; `409` com o diff se o arquivo mudou no disco.
+- **Salvar cria uma versão** (inativa, §15.1). Salvar sem mudança nenhuma não cria versão.
+- **Edição concorrente**: `If-Match` com a versão lida; `409` com o diff se outra aba ou outro
+  cliente salvou uma versão depois.
+- **Histórico de versões**: a lista (número, quando, quem, de onde veio — editor, importação,
+  modelo), o diff entre duas quaisquer, ativar uma anterior e "restaurar" (que cria uma versão nova
+  com aquele texto). A versão que alguma execução usou nunca é apagada.
+- **Importar** e **exportar** pelo menu do workflow (§17.3, §17.4).
 
 ### 16.3 Telas
 
@@ -1546,14 +1635,18 @@ uma raiz permitida, ou a execução não começa.
 | **Executar** — os modelos, com o formulário de disparo | ✔ | ✔ |
 | **Decisões** — a caixa (§10.3) | ✔ | ✔ |
 | **Execuções** — lista e painel (§11.1), com o fluxo, os erros e as remediações | ✔ | ✔ (vertical) |
+| Exportar execução — texto, pacote, Markdown | ✔ | ✔ (Markdown e pacote, pela folha de compartilhamento) |
+| Importar execução — pré-visualização e confirmação | ✔ | — |
 | **Workflows** — lista, estado de ativação, interruptor global | ✔ | ✔ (ligar/desligar) |
-| **Editor** — canvas + YAML | ✔ | — |
+| Importar e exportar workflows | ✔ | — |
+| **Editor** — canvas + YAML, histórico de versões | ✔ | — |
 | Selo na sessão — "aberta pelo workflow X, lote 3" com link para a execução | ✔ | ✔ |
 
 ### 16.4 O fluxo com o estado da execução
 
 A aba **Fluxo** do painel (e a tela do celular) é o desenho do workflow **na versão que rodou**,
-colorido pelo arquivo da execução — os dois cruzados pelo nome do passo:
+colorido pelo registro da execução — os dois cruzados pelo nome do passo. Numa execução importada,
+a versão que rodou vem no próprio pacote (§17.3), e o desenho sai igual:
 
 ```
   (manual) ──► preflight ✅ ──► ┌ para cada lote ─────────────────────────────┐
@@ -1568,7 +1661,7 @@ colorido pelo arquivo da execução — os dois cruzados pelo nome do passo:
 - **Cor por estado**: concluído, em andamento (pulsando), esperando humano, falhou, pulado, não
   executado. **Arestas percorridas** em destaque, com a contagem de vezes.
 - **Seletor de lote** no grupo `foreach`/`repeat`: o desenho mostra o caminho daquele lote.
-- **Clicar num nó** abre as execuções dele, como estão no arquivo: horário, duração, custo, prompt
+- **Clicar num nó** abre as execuções dele, como estão no registro: horário, duração, custo, prompt
   enviado, nota de passagem, verificação, erro com diagnóstico — e, se falhou, **as remediações
   como botões**, ali mesmo.
 - **"Retomar daqui"** (`resumeFrom`) num nó qualquer: a remediação mais direta para quem olha o
@@ -1578,28 +1671,111 @@ colorido pelo arquivo da execução — os dois cruzados pelo nome do passo:
 
 ---
 
-## 17. Persistência
+## 17. Persistência, importação e exportação
+
+### 17.1 Onde mora cada coisa
 
 | O quê | Onde | Por quê |
 |---|---|---|
-| Definição do workflow | arquivo `.yaml` (D-04) | é o texto que o humano lê e edita |
+| Definição do workflow | banco: o **texto YAML inteiro** de cada versão (D-04) | o texto, não só a estrutura, é o que preserva comentários, ordem e `layout` na ida e volta |
 | Modelos do produto | no código | confiáveis por construção |
-| **Registro da execução** | arquivo `.run.yaml` + pasta de logs (§7) | é o que o humano lê depois |
-| Estado vivo e coordenação | banco | transação, idempotência, espera, concorrência |
+| **Registro da execução** | banco, do começo ao fim (D-31) | transação, idempotência, espera, concorrência e consulta no mesmo lugar |
+| Logs de verificação e diagnóstico | banco, tabela própria, compactados, com teto (D-36) | o registro continua leve, e o log vai junto na exportação e na retenção |
+| Arquivos | **só na entrada e na saída**: importação e exportação | a ferramenta nunca observa nem relê um arquivo por conta própria |
 
-No banco, só o que precisa de transação ou de consulta:
+Com tudo no banco, **o backup da instalação passa a cobrir os workflows**, que antes o git do
+projeto cobria. Quem quiser os workflows também no git exporta para dentro do projeto (§17.3).
+
+### 17.2 Tabelas
 
 | Tabela | Conteúdo |
 |---|---|
-| `workflow_activations` | `user_id`, arquivo, `content_hash`, ativado em/por, desativado em, motivo |
-| `workflow_runs` | o **índice** das execuções: id, workflow, hash, gatilho, estado, posição, profundidade, execução pai, custo, começo, fim, caminho do arquivo |
-| `workflow_run_state` | o estado vivo da execução em andamento (passo, lote, visita, saídas que os próximos passos usam); apagado quando ela termina — daí em diante, o arquivo é o registro |
-| `workflow_decisions` | decisões **abertas** e o histórico recente (a caixa precisa consultar entre execuções) |
-| `workflow_trigger_keys` | `(workflow, event_id)` — idempotência |
+| `workflows` | `id`, `user_id`, nome (o da versão mais recente, para listar e buscar), versão ativa (ou nenhuma), criado em, apagado em — apagar é lógico enquanto alguma execução usa uma versão dele |
+| `workflow_versions` | `workflow_id` (vazio numa versão **avulsa**, §17.4), número, `source` (o YAML inteiro), `content_hash`, `format`, a forma já parseada (`jsonb`, para o motor não reparsear), válida ou não, os erros, a origem (`editor`·`import`·`template`·`restore`), o nome do arquivo importado, criada em e por. **Imutável** |
+| `workflow_activations` | o histórico: versão, ativada em e por, desativada em, motivo |
+| `workflow_runs` | `id`, workflow, versão, origem (`native`·`imported`), gatilho, estado, posição, profundidade, execução pai, inputs, autonomia, git, custo, resumo, começo, fim; numa importada, o id de origem, o hash do conteúdo importado, importada em e por, e o nome do arquivo |
+| `workflow_run_steps` | uma linha por execução de passo, na ordem (`seq`): passo, item, tentativa ou visita, estado, horários, custo, sessão, prompt, saída (a nota de passagem, a verificação), erro na forma do §11.3. É a linha do tempo, e é daqui que os templates leem as saídas dos passos anteriores |
+| `workflow_run_logs` | execução, nome (`check-3-1`), conteúdo compactado, tamanho original, se foi truncado |
+| `workflow_decisions` | todas as decisões, abertas e respondidas (o objeto do §10.2) — a caixa consulta entre execuções |
+| `workflow_remediations` | execução, erro (passo, item), ação, texto, quem, de onde, quando, resultado |
+| `workflow_trigger_keys` | `(workflow, event_id)` — idempotência do disparo |
 | `workflow_waits` | o que uma execução em `waiting` espera, e até quando |
 
-Um índice perdido se reconstrói lendo os arquivos de execução. O log de I/O nunca leva conteúdo: diz
-ids, estados e tamanhos. Migration versionada ([backend/05](../architecture/backend/05-persistence.md)).
+Restrição única `(user_id, origin_run_id, content_hash)` nas execuções importadas: é o que torna a
+importação idempotente. Migration versionada ([backend/05](../architecture/backend/05-persistence.md)).
+O log de I/O nunca leva conteúdo: diz ids, estados, tamanhos e contagens.
+
+### 17.3 Exportar
+
+| O quê | Arquivo | Conteúdo |
+|---|---|---|
+| Um workflow | `<nome>.yaml` (`remote-claude/workflow@1`) | o texto da versão escolhida — por padrão a ativa, ou a mais recente —, **byte a byte como está guardado**, comentários e `layout` inclusos |
+| Vários workflows | `.zip` | um `.yaml` por workflow, com nomes de arquivo derivados do `name`, sem colisão |
+| Uma execução, para ler | `<workflow>-<data>-<id>.run.yaml` (`remote-claude/run@1`) | o registro no formato da execução (§7.1), com os logs só referenciados |
+| Uma execução, completa | **pacote** `.zip` | `run.yaml`, `workflow.yaml` (a versão que rodou) e `logs/<nome>.log` — o suficiente para outra instalação ler e desenhar a execução |
+| Uma execução, para colar | `.md` | o relatório: cabeçalho, resumo, linha do tempo, erros, decisões (§7.4) |
+| Várias execuções | `.zip` de pacotes | com teto de quantidade e tamanho gravado antes do primeiro byte, como a exportação da trilha ([ADR-026](../architecture/shared/00-decisions.md#adr-026--exportar-a-trilha-o-recorte-filtrado-com-teto-gravado-antes-do-primeiro-byte)) |
+
+- **Exportar é ler.** Não muda nada, e não exige a execução terminada: exportada enquanto roda, sai
+  o instante, lido numa transação só, com o cabeçalho dizendo "em andamento".
+- **Para onde**: baixar no aparelho, ou gravar numa pasta da allowlist — o caminho de quem quer o
+  workflow versionado no git do projeto. Gravar numa pasta passa pelas mesmas regras de escrita do
+  explorador de arquivos.
+- **Ida e volta é um teste, não uma promessa**: exportar, importar e exportar de novo devolve o
+  mesmo texto — idêntico no workflow; na execução, idêntico fora o cabeçalho e os campos da
+  importação.
+- **Toda exportação vai para a trilha**: quem exportou o quê, em que formato, de onde. Sai conteúdo
+  do projeto, e a tela avisa antes (§15.5).
+
+### 17.4 Importar
+
+**Workflow** (web, D-38):
+
+1. **origem**: upload do aparelho, texto colado, ou um arquivo de uma pasta permitida pelo seletor
+   que já existe; um `.yaml`, ou um `.zip` com vários;
+2. **pré-visualização**, sem gravar nada: a validação (§6.10), o desenho do fluxo, os avisos —
+   pastas fora da allowlist, emails não verificados, URLs fora da allowlist, tetos acima dos da
+   instalação, formato antigo que será convertido (com o diff da conversão) — e, para cada workflow
+   do arquivo, o **destino**: workflow novo, ou versão nova de um que existe. A tela sugere o de
+   mesmo `name` (D-34);
+3. **confirmação**: grava a versão com origem `import` e o nome do arquivo, **inativa**, e
+   **inválida e marcada** se não passou na validação (D-16). O mesmo conteúdo da versão mais recente
+   do destino não cria versão: a tela diz que já estava lá;
+4. **ativar é outro gesto**, com a revisão do §15.1.
+
+**Execução** (web, D-38):
+
+1. **origem**: um pacote `.zip`, ou um `.run.yaml` sozinho — sem logs, que aparecem como "não
+   incluídos na exportação";
+2. **pré-visualização**: workflow, datas, estado, contagens, custo, tamanho;
+3. **confirmação**: cria uma execução **nova**, com id desta instalação, origem `imported` e o id de
+   origem guardado. A versão do workflow que veio no pacote reaproveita uma versão do usuário com o
+   mesmo hash, se houver; senão, é guardada como **versão avulsa** — não pertence a workflow
+   nenhum, não aparece na lista de workflows e não ativa, existe só para o desenho;
+4. **idempotência**: o mesmo pacote importado de novo (mesmo id de origem e mesmo conteúdo) responde
+   `409` apontando a execução que já existe. **Importar nunca escreve por cima** de uma execução;
+5. **o que chega congelado**: uma execução exportada em andamento chega com o estado daquele
+   instante, e a tela diz "estava em andamento quando foi exportada"; decisões abertas aparecem como
+   "abertas na origem" e não entram na caixa; sessões e conversas aparecem com o título, e "abrir a
+   conversa" só funciona se ela existir no store desta máquina (o caso de restaurar na mesma
+   máquina).
+
+A execução importada pertence a quem importou. Os nomes de quem disparou e decidiu vêm como texto da
+origem, e o selo do painel diz isso (§11.1).
+
+### 17.5 Formatos e compatibilidade
+
+- Dois formatos de texto, `remote-claude/workflow@1` e `remote-claude/run@1`, e o pacote, que é um
+  `.zip` identificado pelo `run.yaml` dentro dele. Cada formato tem o seu JSON Schema, gerado de uma
+  fonte só (§6.10) e publicado no repositório, para quem quiser gerar ou validar um arquivo fora da
+  ferramenta.
+- **A instalação lê a versão de formato dela e as anteriores, nunca uma futura.** Mudança que
+  quebra sobe o `@N` e vem com um conversor. Uma versão guardada num formato antigo continua
+  guardada como está (versão é imutável) e é lida pelo conversor; editá-la grava a versão nova já
+  no formato atual.
+- Os formatos são **do núcleo**: nenhum nome de motor neles. O que é do motor (o id da conversa)
+  entra como referência opaca, como no contrato canônico
+  ([12-engines](../architecture/shared/12-engines.md)).
 
 ---
 
@@ -1609,17 +1785,24 @@ ids, estados e tamanhos. Migration versionada ([backend/05](../architecture/back
 
 | Rota | Resposta |
 |---|---|
-| `GET /workflows` · `GET /workflows/:id` | lista; `{ yaml, revision, parsed, errors[], activation }` |
-| `PUT /workflows/:id` `If-Match` | salva; `409` se mudou no disco; inválido é salvo e marcado (D-16) |
+| `GET /workflows` · `GET /workflows/:id` | lista; `{ yaml, version, parsed, errors[], activation }` da versão mais recente |
+| `POST /workflows` `{ yaml }` | cria, com a versão 1 inativa; `201` |
+| `PUT /workflows/:id` `If-Match: <versão>` | salva uma versão nova, inativa; `409` com o diff se outra versão foi salva depois; inválido é salvo e marcado (D-16); conteúdo igual não cria versão (`200` com a mesma) |
+| `DELETE /workflows/:id` | apaga (lógico enquanto alguma execução usa uma versão dele); desativa antes; `204` |
+| `GET /workflows/:id/versions` · `GET /workflows/:id/versions/:n` · `POST /workflows/:id/versions/:n/restore` | o histórico, uma versão, restaurar (cria versão nova) |
 | `POST /workflows/validate` | valida sem salvar |
-| `POST /workflows/:id/activation` `{ contentHash }` · `DELETE …/activation` | ativa a versão lida; `409` se o hash não é o atual |
+| `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | ativa a versão revisada; `409` se o hash não é o daquela versão |
+| `GET /workflows/:id/export?version=` · `POST /workflows/export` `{ ids }` | um `.yaml` ou um `.zip` (§17.3) |
+| `POST /workflows/import` (multipart, ou `{ yaml }`) `?preview=true` | a pré-visualização (`200`, nada gravado) ou a importação (`201` com o que foi criado), com o destino de cada workflow; `400` com `details[]` se o arquivo não se lê como o formato; `413` acima do teto; `415` tipo de arquivo errado |
 | `GET /workflow-templates` | os modelos do produto, com o schema dos `inputs` |
 | `POST /workflows/:id/runs` · `POST /workflow-templates/:id/runs` `{ inputs, autonomy, limits }` | dispara; `202` com o id |
 | `POST /workflows/:id/dry-run` `{ inputs \| eventRef }` | simulação |
-| `GET /workflow-runs?workflow=&status=&cursor=` | o índice |
-| `GET /workflow-runs/:id` | o arquivo da execução, já parseado, mais o estado vivo |
-| `GET /workflow-runs/:id/record` · `GET /workflow-runs/:id/logs/:name` · `GET /workflow-runs/:id/export.md` | o `.run.yaml` cru, um log, a exportação |
-| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` | `202`; idempotente |
+| `GET /workflow-runs?workflow=&status=&origin=&cursor=` | a lista |
+| `GET /workflow-runs/:id` | o registro da execução, na forma do formato da execução |
+| `GET /workflow-runs/:id/logs/:name` | um log |
+| `GET /workflow-runs/:id/export?format=yaml\|bundle\|md` · `POST /workflow-runs/export` `{ ids }` | o texto, o pacote, o Markdown; vários num `.zip`, com teto gravado antes do primeiro byte (§17.3) |
+| `POST /workflow-runs/import` (multipart) `?preview=true` | a pré-visualização ou a importação (`201`); `409` com o id da execução que já existe se o pacote já foi importado; `400` · `413` · `415` como na importação de workflow |
+| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` | `202`; idempotente. Numa execução importada, este e todos os controles abaixo respondem `409` (`workflow.run.imported`) |
 | `POST /workflow-runs/:id/guidance` `{ text, target: current \| nextItem }` | orientar |
 | `POST /workflow-runs/:id/items/:index/{skip,retry,takeover,handback}` | controles por lote |
 | `POST /workflow-runs/:id/remediations` `{ error, action, text?, from? }` | aplica uma remediação; `409` se o erro já foi remediado |
@@ -1635,9 +1818,11 @@ e nas três pontas na mesma mudança:
 - comando `workflow.watch` `{ runId? }` / `workflow.unwatch` — uma **assinatura** (sem replay,
   `seq` próprio, como `workspace.watch`); sem `runId`, acompanha todas as execuções do usuário;
 - eventos `workflow.runUpdated`, `workflow.itemUpdated`, `workflow.stepUpdated`,
-  `workflow.errorRaised`, `workflow.remediationApplied`, `workflow.definitionChanged` — cada um
-  carrega o trecho do registro que mudou, na mesma forma do arquivo (§7), para o cliente aplicar
+  `workflow.errorRaised`, `workflow.remediationApplied`, `workflow.definitionChanged` (versão nova
+  salva, ativada, desativada ou workflow apagado — inclusive por importação) — cada um carrega o
+  trecho do registro que mudou, na mesma forma do formato da execução (§7), para o cliente aplicar
   sem reler tudo;
+- evento `workflow.runImported` — a lista de execuções de outra tela ganha a importada;
 - eventos `decision.opened`, `decision.answered`, `decision.superseded` — para **todas** as
   connections do usuário, porque a caixa é global;
 - `session.started` e a lista de sessões ganham `origin`, `workflowRunId?` e `item?`;
@@ -1650,21 +1835,24 @@ O cliente reconecta e relê a execução pelo REST, como a central de notificaç
 
 Toda mensagem de UI, de erro, de estado, de `kind` de erro e de remediação é `messageKey` +
 `params`, nos dois idiomas. O que o usuário escreve (nomes, rótulos de lote, orientações) e o que o
-Claude escreve (perguntas, resumos, diagnósticos) não é traduzido. O cabeçalho-resumo do arquivo
-da execução é gerado no idioma do usuário que disparou.
+Claude escreve (perguntas, resumos, diagnósticos) não é traduzido. O cabeçalho-resumo do texto da
+execução e o relatório em Markdown (também o corpo do `email.send`) são gerados no idioma de quem
+exporta (`Accept-Language`), pelo catálogo `i18next` que o backend já tem para o push. Isso amplia
+a linha "só push" do [02-i18n](../architecture/shared/02-i18n.md#implementação-por-ponta) para
+"push, exportação e email", e entra como decisão (D-39) no plano que fizer a exportação.
 
 ---
 
 ## 19. Observabilidade
 
 - log `debug` de cada borda nova: evento recebido, casamento de gatilho, transição de execução,
-  lote, passo e decisão, escrita do arquivo da execução, chamada a cada porta — com ids e estados,
-  sem conteúdo;
-- trilha de auditoria: ativação, disparo, controles e remediações (quem, de onde), toda decisão
-  respondida (pelo humano ou pelo agente), toda verificação, todo commit, todo email;
+  lote, passo e decisão, gravação no banco, importação e exportação (tamanho, contagens, resultado),
+  chamada a cada porta — com ids e estados, sem conteúdo;
+- trilha de auditoria: versão salva, ativação, importação e exportação (o quê, em que formato),
+  disparo, controles e remediações (quem, de onde), toda decisão respondida (pelo humano ou pelo
+  agente), toda verificação, todo commit, todo email;
 - o diagnóstico do [plano 18](../plans/18-logs-and-diagnostics/README.md) ganha as execuções ativas,
-  as decisões abertas, as conversas estacionadas e os arquivos de execução que não puderam ser
-  escritos.
+  as decisões abertas, as conversas estacionadas e as importações recusadas recentes, com o motivo.
 
 ---
 
@@ -1674,36 +1862,37 @@ Ponto de partida para os planos derivados, que enumeram a sua matriz antes de es
 
 | Dimensão | Cenários |
 |---|---|
-| **Equivalência** | cada gatilho e cada ação; as três maneiras de dizer os lotes (lista, `repeat`, planejador); os três perfis × cada origem de decisão (a tabela do §9.7 inteira); cada `kind` de erro × cada remediação oferecida; cada controle do §11.2; cada tipo de pergunta de decisão; resposta pelo web e pelo app; o mesmo modelo com specs de formatos diferentes (o motor não muda de comportamento) |
-| **Fronteira** | 0, 1 e muitos lotes; `remaining` vazio na primeira iteração; `maxIterations` e `maxVisits` no teto e um acima; custo cruzando 80 % e 100 % no meio de um turno; `holdFor` vencendo um instante antes e um depois da resposta; 4 perguntas × 4 opções; log de verificação acima do limite; arquivo de execução com centenas de passos |
-| **Erro** | YAML e schema inválidos; sessão que falha no meio; nota de passagem inválida; verificação sem regra; comando que não existe; respondedor fora das opções; diagnóstico que falha; SMTP fora do ar; pasta fora da allowlist; sem vaga de sessão; branch já existe; árvore suja; conversa estacionada que não reabre; disco cheio ao escrever o arquivo da execução; pasta de execuções sem permissão de escrita |
-| **Transição de estado** | todas as setas do §8.3 (execução, lote, passo), inclusive `failed → running` por remediação; pausar/parar/abortar em cada estado; arquivo do workflow alterado com execução em andamento; `editAndResume`; reinício do backend em cada estado; estacionar e reabrir; assumir e devolver; continuar uma execução parada; pular lote com dependentes |
-| **Concorrência** | duas execuções de trabalho na mesma pasta; humano e respondedor respondendo a mesma pergunta; a mesma decisão respondida no web e no app no mesmo instante; a mesma remediação aplicada em duas telas; "parar" em duas telas; leitura do arquivo da execução no meio de uma escrita; edição à mão do arquivo da execução durante a execução |
-| **Idempotência** | o mesmo evento reentregue; o mesmo controle, a mesma resposta, a mesma remediação repetidos; a mesma verificação reexecutada após reinício; `email.send` e commit não duplicam (chave por `execução + lote + passo + visita`); regravar o arquivo da execução sem transição nova não muda o conteúdo; reconstruir o índice a partir dos arquivos duas vezes |
+| **Equivalência** | cada gatilho e cada ação; as três maneiras de dizer os lotes (lista, `repeat`, planejador); os três perfis × cada origem de decisão (a tabela do §9.7 inteira); cada `kind` de erro × cada remediação oferecida; cada controle do §11.2; cada tipo de pergunta de decisão; resposta pelo web e pelo app; o mesmo modelo com specs de formatos diferentes (o motor não muda de comportamento); cada formato de exportação (workflow, vários workflows, texto da execução, pacote, Markdown, várias execuções); cada origem de importação (upload, texto colado, arquivo de pasta permitida) × cada destino (workflow novo, versão nova); execução nativa e importada em cada tela |
+| **Fronteira** | 0, 1 e muitos lotes; `remaining` vazio na primeira iteração; `maxIterations` e `maxVisits` no teto e um acima; custo cruzando 80 % e 100 % no meio de um turno; `holdFor` vencendo um instante antes e um depois da resposta; 4 perguntas × 4 opções; log de verificação no teto e um byte acima; execução com centenas de passos (painel, texto e pacote); arquivo importado no teto de tamanho e um acima; pacote no teto descompactado e um acima; `.zip` com 0, 1 e o máximo de workflows; exportar várias execuções no teto e uma acima |
+| **Erro** | YAML e schema inválidos; sessão que falha no meio; nota de passagem inválida; verificação sem regra; comando que não existe; respondedor fora das opções; diagnóstico que falha; SMTP fora do ar; pasta fora da allowlist; sem vaga de sessão; branch já existe; árvore suja; conversa estacionada que não reabre; banco indisponível no meio de uma transição; importação de YAML que não parseia, de `format` desconhecido ou futuro, de pacote corrompido, sem `run.yaml`, com caminho absoluto ou `..`, de tipo de arquivo errado; workflow importado com pasta fora da allowlist, email não verificado ou webhook fora da allowlist; exportar para uma pasta fora da allowlist; controle numa execução importada |
+| **Transição de estado** | todas as setas do §8.3 (execução, lote, passo), inclusive `failed → running` por remediação; pausar/parar/abortar em cada estado; versão nova salva e ativada com execução em andamento; workflow desativado ou apagado durante uma pausa; `editAndResume`; importado → inativo → ativado; versão nova importada sobre um workflow ativo (a ativa não muda); restaurar uma versão antiga; execução exportada em cada estado e importada (o estado chega congelado); retenção apagando execução terminada e preservando a em andamento; reinício do backend em cada estado; estacionar e reabrir; assumir e devolver; continuar uma execução parada; pular lote com dependentes |
+| **Concorrência** | duas execuções de trabalho na mesma pasta; humano e respondedor respondendo a mesma pergunta; a mesma decisão respondida no web e no app no mesmo instante; a mesma remediação aplicada em duas telas; "parar" em duas telas; duas abas salvando o mesmo workflow (`If-Match`); exportar uma execução no meio de uma transição (o instante é consistente); o mesmo pacote importado em duas abas ao mesmo tempo (uma execução só); ativar uma versão enquanto outra aba importa uma nova |
+| **Idempotência** | o mesmo evento reentregue; o mesmo controle, a mesma resposta, a mesma remediação repetidos; a mesma verificação reexecutada após reinício; `email.send` e commit não duplicam (chave por `execução + lote + passo + visita`); o mesmo pacote importado duas vezes (`409`, não duplica); o mesmo workflow importado sobre um destino que já tem aquele conteúdo (não cria versão); salvar sem mudança (não cria versão); exportar → importar → exportar devolve o mesmo texto |
 
 ---
 
-## 21. Fatiamento sugerido em planos
+## 21. Fatiamento em planos
 
-A ordem é de dependência. Cada um é um plano no formato normativo, criado por `pnpm plan new`.
+**Criados em 2026-12-06**, a partir deste fatiamento, ajustado ao que já existia: o
+[plano 24](../plans/24-structured-questions/README.md) já responde perguntas pela UI e o
+[plano 28](../plans/28-agent-neutral-core/README.md) já deu a pergunta e o plano como `interaction`
+canônica, então o antigo plano A ficou só com a caixa; a importação e a exportação de execuções
+viraram plano próprio; e o spike de estacionar virou a primeira fase do trabalho encadeado.
 
-| Plano | Escopo | Depende de |
-|---|---|---|
-| **A — Decisões estruturadas** | o objeto decisão, a caixa no web e no app, push e central para decisão; `AskUserQuestion` respondida pela UI (o veredito com `updatedInput`); `ExitPlanMode` migrado para a caixa. Útil sozinho: hoje o Claude pergunta e ninguém consegue responder direito | — |
-| **B — Motor e os dois formatos** | módulo `workflow`; formato do workflow v1 com schema e validação semântica; **formato da execução v1**, escrita atômica, índice e reconstrução; ativação por hash e arquivos sensíveis; fatos da sessão no barramento; gatilhos de sessão, `manual`, `workflow.runFinished`; ações de sessão, `notify`, `decision.request`, `wait`; estados, limites, controles básicos, interruptor global; REST e eventos WS; telas de lista e do painel da execução (sem o desenho) | A |
-| **C — Trabalho encadeado** | `foreach`, `repeat`, planejador; nota de passagem; `verify` com a porta `CommandRunner` e as regras; correção, `noProgress`, **erros, diagnóstico e remediações**; pré-voo (com `review`); perfis de autonomia; git; espera longa (depois do spike); lotes independentes durante a espera; os modelos; o painel completo e os controles por lote, no web e no app | B |
-| **D — Respostas automáticas** | `question.answer` e `plan.decide`, resposta fixa e respondedor, a porta `QuestionResponder` no `permission` | B (e C para os perfis) |
-| **E — Editor e fluxo visual** | canvas + Monaco sincronizados, formulário do nó, grupos, erros no nó, layout, dry-run; **o fluxo com o estado da execução** (§16.4), com "retomar daqui", no web e (somente leitura) no app | B |
-| **F — Email, webhook e agendamento** | `MailSender` (SMTP), `email.send` com a exportação da execução, `webhook.call`, gatilho `schedule` | B |
+| Era | Plano | Escopo | Depende de |
+|---|---|---|---|
+| A | [31 — Caixa de decisões](../plans/31-workflow-decisions/README.md) | o objeto decisão, a caixa no web e no app, push e lembretes, com as perguntas, os planos e as permissões pendentes das sessões como primeiras fontes | 24, 28 |
+| B | [32 — Workflow: motor e persistência](../plans/32-workflow-engine/README.md) | módulo `workflow`; formato `workflow@1`; banco com versões e ativação; importação e exportação de workflows; fatos da sessão no barramento e gatilhos; motor, estados, limites, controles, reinício; ações de sessão, `notify`, `decision.request`, `wait`; o formato `run@1` e a aba Texto; REST e WS; telas sem o desenho | 31 |
+| B (parte) | [33 — Exportar e importar execuções](../plans/33-workflow-run-exchange/README.md) | texto, pacote e Markdown; várias execuções com teto; importação somente leitura; retenção com aviso; exportar pelo app | 32 |
+| C | [34 — Trabalho encadeado](../plans/34-workflow-chained-work/README.md) | **F0: o spike de estacionar** (§10.5); nota de passagem; lotes; `verify`; correção, diagnóstico e remediações; pré-voo, perfis, git; espera longa; modelos; o painel completo | 31, 32 |
+| D | [35 — Respostas automáticas](../plans/35-workflow-auto-answers/README.md) | `QuestionResponder`, resposta fixa, respondedor, os perfis ligados a ele | 32, 34 |
+| E | [36 — Editor e fluxo visual](../plans/36-workflow-visual-editor/README.md) | canvas + YAML, dry-run, histórico de versões; o fluxo com o estado da execução | 32; a F4 depois do 33 e do 34 |
+| F | [37 — Email, webhook e agendamento](../plans/37-workflow-mail-webhook-schedule/README.md) | `MailSender`, `email.send`, `webhook.call`, gatilho `schedule` | 32, 33 |
 
-**A ordem C antes de E é uma recomendação** (D-26): o caso central se dispara por modelo, sem
-desenhar nada, e o acompanhamento já existe no painel da execução (lista de lotes, linha do tempo,
-erros e remediações). O desenho do fluxo — editor e acompanhamento visual — vem em seguida e reusa
-o mesmo arquivo. Se o acompanhamento **visual** for o que mais pesa, a parte de §16.4 pode subir
-para dentro de C.
-
-Antes de C, um **spike** de uma fase só, sem código de produto: estacionar e reabrir uma conversa no
-meio de um `tool_use` (§10.5). O resultado entra na [discovery](01-descoberta-claude-agent-sdk.md).
+A ordem entre eles está no [índice de planos](../plans/README.md#ordem-de-execução). **C antes de E
+continua sendo a recomendação** (D-26): o caso central se dispara por modelo, sem desenhar nada, e
+o acompanhamento já existe no painel da execução. Workflow próprio, até o editor existir, se escreve
+em qualquer editor e entra por importação.
 
 ---
 
@@ -1717,7 +1906,7 @@ documento, não decisão tomada.
 | D-01 | Um workflow pode aprovar **permissão de ferramenta**? | sim · por respondedor · não | **não**, em perfil nenhum; o pré-voo propõe as regras antes (§12) |
 | D-02 | Quem aprova as permissões de uma sessão aberta por workflow? | humano · só regras · respondedor | **por passo**; `rules-then-human` nos modelos de trabalho |
 | D-03 | **Conteúdo de conversa** em push, central e email? | nunca · só email, opt-in · sempre | push e central só com metadado e texto do usuário (rótulo do lote); email com conteúdo só com `includeContent` e destinatário verificado |
-| D-04 | **Onde mora** o arquivo de workflow? | projeto · pasta do usuário · banco | **projeto** (`.remote-claude/workflows/`) **e** pasta do usuário, com ativação por hash |
+| D-04 | **Onde mora** o workflow? | projeto · pasta do usuário · banco | **decidida pelo usuário em 2026-12-06: banco**, com o texto inteiro de cada versão, ativação por versão, e importação e exportação como a entrada e a saída (§17) |
 | D-05 | O que o **app** faz? | tudo · operar e decidir · só notificação | **operar, decidir e remediar**, com o fluxo em somente leitura; sem editar (§11.4) |
 | D-06 | **Email** por qual meio? | SMTP genérico · API de provedor | **SMTP genérico** |
 | D-07 | **Libs do editor** | React Flow + elkjs · outra · própria | **React Flow + elkjs**, com ADR; `monaco-yaml` ou equivalente |
@@ -1725,13 +1914,13 @@ documento, não decisão tomada.
 | D-09 | **Regex** em `matches` | RE2 · JS com limite · fora da v1 | **fora da v1**, ou RE2 se a dependência nativa couber na distribuição |
 | D-10 | **Paralelismo** | v1 · depois | **depois**: duas sessões escrevendo no mesmo working tree é o problema mais caro deste desenho |
 | D-11 | **Agendamento** com o backend desligado | catch-up · pular | **pular**, e registrar o horário perdido |
-| D-12 | **Retenção** das execuções | N por workflow · dias · para sempre | **50 por workflow**, configurável (`runs.keep`) |
+| D-12 | **Retenção** das execuções | N por workflow · dias · para sempre | **50 por workflow**, configurável (`runs.keep`); quem quer guardar além exporta o pacote (§7.5) |
 | D-13 | **Webhook** entra? | sim, com allowlist · não | **sim, no plano F** |
 | D-14 | `concurrency` padrão | `skip` · `queue` · `parallel` | **`skip`**; nos modelos de trabalho, **recusar** a segunda execução na mesma pasta sem worktree |
 | D-15 | **Respondedor** por workflow ou por pergunta? | `persistent` · `perQuestion` | os dois; **`persistent`** como padrão |
 | D-16 | **Salvar workflow inválido** | recusar · salvar e marcar | **salvar e marcar**; inválido nunca ativa |
 | D-17 | **Dois workflows** querendo responder a mesma pergunta | o primeiro · erro · nenhum | **nenhum**: vira decisão, e a UI aponta o conflito |
-| D-18 | **Nome do diretório** | `.remote-claude/` · `.claude/workflows/` | **`.remote-claude/`** — `.claude/` é da instalação do Claude Code |
+| D-18 | ~~**Nome do diretório**~~ | — | **obsoleta**: com o workflow no banco (D-04), não há diretório no projeto |
 | D-19 | **Como o motor sabe os lotes** | parser de formatos conhecidos · lista, `repeat` e planejador | **lista, `repeat` e planejador**, sem parser nenhum: o motor é agnóstico de formato (§9.2) |
 | D-20 | **Unidade de sessão** | uma por lote · uma para tudo | **uma por lote**; o tamanho do lote é escolha do usuário |
 | D-21 | **Como verificar** | o motor roda o comando sob as regras · uma sessão roda e a trilha confirma · confiar no relato | **o motor**, sob as regras, pelo código de saída (§9.4); relato nunca |
@@ -1742,10 +1931,17 @@ documento, não decisão tomada.
 | D-26 | **Ordem dos planos** | editor antes · trabalho encadeado antes | **trabalho encadeado (C) antes do editor (E)**, com a opção de subir o fluxo visual (§21) |
 | D-27 | **Seguir com lotes independentes** enquanto um espera | sim · não | **sim**, com a regra conservadora de dependência (§10.6) |
 | D-28 | **Quem pode responder** uma decisão | só o dono da execução · qualquer usuário com acesso à pasta | **só o dono** na v1 |
-| D-29 | **Formato do arquivo da execução** | YAML · Markdown com front matter · JSON | **YAML** (o mesmo do workflow, legível e parseável para o desenho), com exportação para Markdown (§7.4) |
-| D-30 | **Onde ficam as execuções** | no projeto, ignoradas pelo git · no projeto, versionadas · na pasta do usuário | **no projeto, ao lado do workflow, com `.gitignore`**; versionar é opt-in (`runs.commit`) |
-| D-31 | **Fonte da verdade** da execução | o arquivo · o banco · o banco em execução e o arquivo depois | **o banco coordena enquanto roda; o arquivo é o registro**, escrito a cada transição e completo ao fim (§7.3) |
+| D-29 | **Formato de texto da execução** | YAML · Markdown com front matter · JSON | **YAML** (o mesmo do workflow, legível e parseável para o desenho) — agora o formato da exportação e da importação, com o pacote e o Markdown ao lado (§17.3) |
+| D-30 | ~~**Onde ficam as execuções**~~ | — | **obsoleta**: no banco (D-04, D-31) |
+| D-31 | **Fonte da verdade** da execução | o arquivo · o banco · o banco em execução e o arquivo depois | **decidida em 2026-12-06: o banco, do começo ao fim** (§7.3); o arquivo só existe quando alguém exporta |
 | D-32 | **Diagnóstico automático** em todo erro escalado | sim · só com o passo `diagnose` · não | **sim nos modelos de trabalho**; nos workflows do usuário, só com o passo explícito |
+| D-33 | **Versões** do workflow | todas · as N últimas · só as usadas por execução | **todas**: são texto pequeno, e a que alguma execução usou não pode sair nunca |
+| D-34 | **Como a importação sabe o destino** | o usuário escolhe, com sugestão pelo `name` · id estável dentro do arquivo · sempre workflow novo | **o usuário escolhe, com sugestão pelo `name`**: id de banco no arquivo prenderia o texto a uma instalação (§6.2) |
+| D-35 | **Execução importada** conta no uso e custo (plano 16)? | sim · não · à parte | **não**: o custo já foi contado na origem; o painel mostra o custo dela, com o selo de importada |
+| D-36 | **Onde ficam os logs** de verificação e diagnóstico | banco, compactados, com teto · pasta de dados da instalação · não guardar | **banco, compactados, com teto por log** (proposta: 2 MiB, guardando começo e fim quando trunca); medir antes de fixar |
+| D-37 | **Pacote da execução** | `.zip` com `run.yaml`, `workflow.yaml` e `logs/` · um YAML só com tudo embutido · `.tar.gz` | **`.zip`**: abre em qualquer sistema, e o `run.yaml` continua legível sozinho |
+| D-38 | **Importar e exportar no app** | tudo · só exportar execução · nada | **só exportar execução** (Markdown e pacote, pela folha de compartilhamento); importar fica no web (§11.4) |
+| D-39 | **Idioma do texto gerado pelo backend** (cabeçalho, Markdown, email) | catálogo `i18next` do backend · sempre `en` · o cliente gera o Markdown | **o catálogo do backend**, ampliando o "só push" do [02-i18n](../architecture/shared/02-i18n.md) (§18) |
 
 ---
 
@@ -1761,6 +1957,8 @@ documento, não decisão tomada.
 - **comando de shell arbitrário** como passo: o motor só executa o comando de verificação, e só o
   que uma regra concedida pelo humano autoriza (D-21);
 - `git push`, pull request, merge — são do humano, a partir do resumo;
-- editar o arquivo da execução à mão como forma de controlar a execução (§7.3);
-- marketplace ou compartilhamento de workflows entre usuários;
-- versionamento de workflows dentro da ferramenta: quem versiona é o git (D-04).
+- editar o registro de uma execução — nem pela API, nem importando por cima dela (§7.3);
+- marketplace ou compartilhamento de workflows entre usuários dentro da ferramenta — exportar e
+  importar é o caminho manual;
+- sincronização automática com arquivos do projeto ou com o git: um workflow exportado para o
+  repositório é uma cópia, e voltar com ele é importar (§15.1).

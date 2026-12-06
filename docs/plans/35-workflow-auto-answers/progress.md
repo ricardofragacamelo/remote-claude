@@ -1,0 +1,128 @@
+# Plano 35 — Progresso
+
+Onde estamos, e o histórico de validação. O [plano](README.md) é o contrato; **este arquivo é
+o diário**. Não misture: plano que vira diário perde a função de contrato.
+
+Os contadores abaixo são recalculados por `pnpm plan progress`, que na mesma execução atualiza
+o [progresso geral](../progress.md). Não os mantenha à mão.
+
+---
+
+## Estado atual
+
+**Fase corrente:** nenhuma — plano não iniciado
+**Última atualização:** 2026-12-06
+**Bloqueios:** o plano começa com o [32 — Motor e persistência](../32-workflow-engine/README.md)
+concluído (F0…F3, F5, F6) e a F4 com o [34 — Trabalho encadeado](../34-workflow-chained-work/README.md)
+concluído. Decisões em aberto: [D-17](decisions.md#f3--sessão-respondedora) (bloqueia a B-14) e
+[D-25](decisions.md#f6--e2e) (bloqueia a B-25).
+
+```
+F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+```
+
+---
+
+## Tarefas
+
+🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada
+
+| Fase | Tarefas | Concluídas | Estado |
+|---|---|---|---|
+| [F0](F0-norms.md) | B-01…B-03 | 0/3 | 🔲 |
+| [F1](F1-answer-port.md) | B-04…B-08 | 0/5 | 🔲 |
+| [F2](F2-fixed-answer.md) | B-09…B-12 | 0/4 | 🔲 |
+| [F3](F3-responder.md) | B-13…B-16 | 0/4 | 🔲 |
+| [F4](F4-profiles.md) | B-17…B-20 | 0/4 | 🔲 |
+| [F5](F5-clients.md) | B-21…B-24 | 0/4 | 🔲 |
+| [F6](F6-e2e.md) | B-25…B-27 | 0/3 | 🔲 |
+| **Total** | **B-01…B-27** | **0/27** | 🔲 |
+
+---
+
+## Cenários
+
+| | Total | ⬜ | 🟡 | ✅ | ⛔ |
+|---|---|---|---|---|---|
+| [Matriz](scenarios.md) | 121 | 121 | 0 | 0 | 0 |
+
+---
+
+## Decisões
+
+Decisão em aberto impede **começar** a fase que depende dela — ver
+[decisions.md](decisions.md).
+
+| | Total | 🔲 | 🔄 | ✅ | ⛔ |
+|---|---|---|---|---|---|
+| [Decisões](decisions.md) | 25 | 2 | 0 | 23 | 0 |
+
+---
+
+## Histórico de validação
+
+Um registro por **ciclo**, conforme o
+[Estágio 3 do protocolo](../../architecture/shared/11-validation-protocol.md#estágio-3--loop-de-correção).
+
+| # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | *(sem ciclos ainda)* |
+
+---
+
+## Decisões tomadas durante a execução
+
+Decisão que altera o plano entra aqui **e** no documento normativo correspondente.
+
+| Data | Decisão | Motivo | Afetou |
+|---|---|---|---|
+| — | — | — | — |
+
+---
+
+## Escopo reduzido ou adiado
+
+Tirar coisa do escopo é decisão legítima; **omitir que tirou, não**.
+
+| Data | O que saiu | Por quê | Para onde foi |
+|---|---|---|---|
+| — | — | — | — |
+
+---
+
+## Riscos — acompanhamento
+
+Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
+
+| # | Risco | Estado | Observação |
+|---|---|---|---|
+| R-01 | Injeção de prompt pela pergunta, no respondedor | 🔲 aberto | — |
+| R-02 | Um revisor aprova um plano ruim | 🔲 aberto | — |
+| R-03 | O respondedor ocupa vaga de sessão e custa (ligado à D-17) | 🔲 aberto | — |
+| R-04 | Corrida entre o humano e o workflow no mesmo pedido | 🔲 aberto | — |
+| R-05 | Laço: a pergunta do respondedor dispara outro workflow | 🔲 aberto | — |
+| R-06 | O fake SDK não devolve saída estruturada (ligado à D-25) | 🔲 aberto | — |
+| R-07 | Os perfis do 34 mudam de forma antes da F4 | 🔲 aberto | — |
+| R-08 | O prazo da pergunta corre enquanto o workflow responde | 🔲 aberto | — |
+
+---
+
+## Como atualizar
+
+1. Ao **começar** uma fase: estado → 🔄 aqui e no [índice do plano](README.md#fases).
+2. Ao **concluir** uma tarefa: marque a task com ✅ no arquivo da fase e rode `pnpm plan progress`
+   — ele reescreve os contadores **deste** arquivo e os do [progresso geral](../progress.md).
+   Progresso de fase é registrado nos dois lugares, sempre.
+3. A cada **ciclo de correção**: uma linha no histórico de validação.
+4. Ao **concluir** uma fase: 🔄 → ✅, somente com `pnpm verify` verde.
+5. Ao **concluir o plano**, ou ao mover escopo para outro: uma linha no histórico do
+   [progresso geral](../progress.md) — é ele que responde em que pé o projeto está.
+6. Ao **bloquear**: ⛔ com o motivo, e escale — não fique em três ciclos sem progresso. Bloqueio
+   que impede uma fase de começar entra também na tabela de decisões em aberto do
+   [progresso geral](../progress.md).

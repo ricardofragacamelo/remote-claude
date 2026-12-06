@@ -17,7 +17,7 @@ fica no cabeçalho de cada documento; o da implementação, no plano que a absor
 | # | Discovery | Criada em | Plano | Implementação |
 |---|---|---|---|---|
 | 01 | [Como o backend fala com o Claude local (Agent SDK)](01-descoberta-claude-agent-sdk.md) | 2026-09-13 | [ADR-001](../architecture/shared/00-decisions.md#adr-001--claude-agent-sdk-não-cli-direto-nem-managed-agents) · planos [00](../plans/00-bootstrap/README.md)…[05](../plans/05-hardening-operations/README.md) | ✅ implementada |
-| 02 | [Workflow de sessões](02-workflow-de-sessoes.md) | 2026-10-03 | — | 🔲 rascunho, sem plano |
+| 02 | [Workflow de sessões](02-workflow-de-sessoes.md) | 2026-10-03 | planos [31](../plans/31-workflow-decisions/README.md)…[37](../plans/37-workflow-mail-webhook-schedule/README.md) | 🔲 planejada, não iniciada |
 | 03 | [Múltiplos motores de agente](03-multiplos-motores-de-agente.md) | 2026-10-03 | — | 🔲 rascunho, sem plano |
 | 04 | [Histórico ao vivo e fiel ao Claude Code](04-historico-ao-vivo-e-fiel.md) | 2026-10-04 | [22 — Histórico ao vivo](../plans/22-live-history/README.md) | ✅ implementada |
 | 05 | [Perguntas estruturadas (`AskUserQuestion`)](05-perguntas-estruturadas.md) | 2026-10-04 | [24 — Perguntas estruturadas](../plans/24-structured-questions/README.md) | ✅ implementada |

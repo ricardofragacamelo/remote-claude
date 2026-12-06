@@ -1,0 +1,72 @@
+# F5 — E2E
+
+Plano: [37 — Email, webhook e agendamento](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
+
+**Depende de:** [F4](F4-clients.md), e da [D-18](decisions.md#f5--e2e).
+**Entrega:** email, webhook e agendamento provados pela porta do usuário — o web e o app —, contra
+dublês do SMTP e do receptor de webhook no stack de e2e, sem rede de fora e sem esperar o relógio.
+
+---
+
+## Tarefas
+
+Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
+Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
+
+### B-18 — Dublês no stack 🔲
+
+Em `scripts/lib/stack.mjs`, ao lado do `pushProviderDouble`:
+
+- `mailProviderDouble`: um servidor SMTP em processo, em `localhost`, que guarda as mensagens
+  recebidas e as expõe ao teste; um modo que recusa (`550`) e um que não atende, para os cenários de
+  falha;
+- `webhookReceiverDouble`: um servidor HTTP em `127.0.0.1` que guarda as chamadas (método, caminho,
+  cabeçalhos, corpo) e responde o que o teste mandar (`200`, `500`, `302`, demora);
+- a allowlist do stack ganha uma entrada `webhooks:` para o receptor (`private: true`, `http` em
+  loopback) com um cabeçalho secreto lido de arquivo;
+- o helper da [D-18](decisions.md#f5--e2e), que grava `next_fire_at` (e, para o perdido,
+  `last_evaluated_at`) no passado, e o `RC_WORKFLOW_SCHEDULE_TICK_MS` curto do stack;
+- senha do SMTP e segredo do webhook do dublê na allowlist do gitleaks, no mesmo commit (R-09).
+
+### B-19 — E2E do web 🔲
+
+`e2e/specs/workflow-mail-webhook-schedule.spec.ts`, importando os workflows pelo caminho do
+[plano 32](../32-workflow-engine/README.md) (sem editor):
+
+- email de teste em Configurações chega ao dublê com o endereço do usuário do realm; o segundo
+  clique em menos de 30 s mostra o aviso de espera;
+- workflow `manual` com `email.send` e `includeContent: true` → o dublê recebe texto com o anexo
+  `.md`; o mesmo sem `includeContent` interpolando `summary` → importação marca inválido com o
+  motivo;
+- dublê recusando → a execução mostra `deliveryFailed` com `retry`; dublê volta, `retry` entrega;
+  `ignoreAndContinue` segue para o próximo passo;
+- `webhook.call` → o receptor recebe o corpo, o cabeçalho secreto e o `Idempotency-Key`; o `302` do
+  receptor não é seguido; URL fora da lista → inválido na importação;
+- agendamento: horário semeado no passado → a execução aparece, uma só, com `trigger: schedule`;
+  semeado com o backend "desligado" (`last_evaluated_at` antigo) → um perdido, com o motivo, na tela
+  e na central;
+- Configurações → Webhooks lista a entrada sem valor de cabeçalho.
+
+### B-20 — E2E do app 🔲
+
+No e2e do app (`pnpm test:e2e:mobile`):
+
+- o próximo horário e o perdido aparecem na lista de workflows;
+- uma execução com `deliveryFailed` mostra as duas remediações, e `retry` com o dublê de volta
+  conclui;
+- Configurações mostra o endereço em uso e manda o email de teste.
+
+---
+
+## Cenários cobertos
+
+S-104…S-114.
+
+---
+
+## Critério de conclusão
+
+```bash
+pnpm verify:full         # portões 1-11, sai com código 0
+pnpm test:e2e:mobile     # o e2e do app, que o verify:full não roda
+```

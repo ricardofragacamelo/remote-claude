@@ -1,0 +1,95 @@
+# F0 — Normas e contrato
+
+Plano: [37 — Email, webhook e agendamento](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
+
+**Depende de:** [plano 32](../32-workflow-engine/README.md) e [plano 33](../33-workflow-run-exchange/README.md)
+concluídos, e das decisões da [F0](decisions.md#f0--normas-e-contrato) (todas ✅).
+**Entrega:** as normas dizem o que é o canal de email, o webhook e o agendamento; a ADR registra o
+SMTP genérico; o contrato gerado carrega os campos novos igual em TypeScript e Dart; as variáveis
+novas estão no `.env.example` e no catálogo.
+
+**Por quê primeiro:** as três fases seguintes correm em paralelo entre si, e só podem fazê-lo se o
+contrato e os códigos de erro estiverem fixos antes — senão cada uma emenda o mesmo schema do
+plano 32 por um lado.
+
+---
+
+## Tarefas
+
+Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
+Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
+
+### B-01 — Normas e ADR 🔲
+
+Antes de emendar, conferir o que o [plano 32](../32-workflow-engine/README.md) entregou e onde
+(R-06): o registro de validadores por ação, o caminho de disparo com `eventId`, o gancho de
+ativação, e onde o idioma do disparo é gravado (D-21). O que faltar vira decisão nova neste plano.
+
+Emendas, cada uma apontando para a fase que a implementa:
+
+- [backend/03-modules](../../architecture/backend/03-modules.md): o módulo `mail` (porta
+  `MailSender`, adapter SMTP, `UserAddressBook`); a porta `WebhookCaller` do `workflow`; o job do
+  agendamento; quem chama quem — `workflow` chama `mail` por porta, nunca o contrário.
+- [04-errors-and-http](../../architecture/shared/04-errors-and-http.md): `SERVICE_UNAVAILABLE` para
+  email não configurado (o mesmo código do push), `MAIL_NO_ADDRESS` (`409`) para o usuário sem
+  endereço registrado, `RATE_LIMITED` com `params.scope: 'testMail'`, e os
+  `details[]` novos da validação do workflow (`recipientNotVerified`, `mailNotConfigured`,
+  `webhookNotAllowed`, `contentWithoutOptIn`, `scheduleInvalid`, `scheduleTooFrequent`).
+- [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md): o bloco `schedule` do
+  workflow (próximo, último, perdidos) no `GET` e no `workflow.definitionChanged`; o `kind`
+  `deliveryFailed` e a remediação `ignoreAndContinue` ([D-17](decisions.md#f0--normas-e-contrato))
+  nos eventos de execução.
+- [08-authentication](../../architecture/shared/08-authentication.md): o endereço verificado do token
+  passa a ser **guardado**, para um uso só — ser o destinatário do próprio usuário — e o que acontece
+  quando o provedor deixa de afirmá-lo ([D-07](decisions.md#f1--email)).
+- [00-decisions](../../architecture/shared/00-decisions.md): **ADR-031** (reservada em 2026-12-06 na reconciliação dos planos 31…37, pela ordem de execução: 32 → ADR-027, 33 → ADR-028, 36 → ADR-029, 35 → ADR-030, 37 → ADR-031) — "Email por SMTP genérico, só para o próprio usuário": a escolha (proposta
+  D-06), o destinatário restrito, o conteúdo por opção, e o que fica fora (API de provedor, HTML).
+- A proposta de workflow ganha, no §14, um apontamento para este plano.
+
+### B-02 — Contrato 🔲
+
+Em `packages/contracts/schema/`:
+
+- respostas novas: `mail-status` (`configured`, `address` — o endereço em uso ou nenhum —,
+  `lastTestAt`) e `webhook-allowlist` (rótulo, origem, prefixo de caminho, `private`, os **nomes** dos
+  cabeçalhos fixos, nunca os valores);
+- emendas nos schemas do plano 32: o bloco `schedule` no workflow (`cron`, `timezone`,
+  `nextFireAt`, `lastFiredAt`, `missed[]` com o horário e o motivo); o `deliveryFailed` no catálogo
+  de `kind` de erro, com `details` (`channel`: `mail`·`webhook`; `outcome`: `refused`·`unreachable`·`unknown`·`timeout`·`status`);
+  a remediação `ignoreAndContinue`; o schema das ações `email.send` e `webhook.call` e do gatilho
+  `schedule` no formato `workflow@1`.
+
+`pnpm contracts:generate`, `pnpm contracts:check` limpo; se algum frame type mudar, o
+`test/unit/contracts-guards.spec.mjs` da raiz acompanha. O schema das ações é o que o
+[plano 36](../36-workflow-visual-editor/README.md) usa para gerar o formulário do nó — por isso
+cada campo leva `description`.
+
+### B-03 — Variáveis de ambiente e textos 🔲
+
+No `.env.example`, cada uma com o comentário do que faz, e `pnpm env:docs` no mesmo commit (regra 13
+do AGENTS.md):
+
+- `RC_MAIL_SMTP_HOST`, `RC_MAIL_SMTP_PORT`, `RC_MAIL_SMTP_SECURITY` (`tls`·`starttls`·`none`, este só
+  aceito para `localhost` — o dublê do e2e), `RC_MAIL_SMTP_USER`, `RC_MAIL_SMTP_PASSWORD_FILE`,
+  `RC_MAIL_FROM`. Sem `RC_MAIL_SMTP_HOST`, o email está desligado e o boot segue.
+- `RC_WEBHOOK_TIMEOUT_MS` e `RC_WEBHOOK_MAX_RESPONSE_BYTES`, com padrão.
+- `RC_WORKFLOW_SCHEDULE_TICK_MS`, o intervalo do job (padrão 30 s; o stack de e2e usa um curto).
+
+As chaves de i18n e ARB são desenhadas aqui e **entram com o código que as usa** (lição do
+[plano 24 · D-33](../24-structured-questions/decisions.md#f0--normas-e-contrato)): as do push e da
+central na F1/F3, as do web e do app na F4. O `pnpm i18n:check` de cada fase prova que nenhuma ficou
+órfã.
+
+---
+
+## Cenários cobertos
+
+S-01…S-04.
+
+---
+
+## Critério de conclusão
+
+```bash
+pnpm verify
+```

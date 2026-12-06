@@ -1,0 +1,122 @@
+# Plano 34 — Decisões em aberto e gaps
+
+Toda decisão que este plano ainda não tomou, e todo gap que impede tomá-la. Existe para
+**facilitar a decisão** — e para que nenhuma seja tomada por omissão, que é como um plano acaba
+construído sobre uma resposta que ninguém deu.
+
+Plano: [README.md](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
+
+**Estado:** 🔲 aberta · 🔄 em análise · ✅ decidida · ⛔ travada por terceiro
+
+Decisão em aberto **não** impede planejar; impede **começar a fase** que depende dela.
+
+Os IDs são deste plano. Quando a decisão vem da
+[proposta de workflow](../../discovery/02-workflow-de-sessoes.md) (§22), o **Resultado** cita
+"proposta D-xx". As decididas no planejamento (2026-12-06) seguem a recomendação da proposta,
+conferida contra o código; ficam abertas só as que dependem do spike da F0 ou de uma medida.
+
+---
+
+## F0 — Spike do estacionamento
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-01 | **Como uma resposta volta a uma conversa estacionada**, para cada tipo de chamada pendente: pergunta, plano e permissão de ferramenta. A hipótese da proposta §10.5: a resposta entra como prompt ("Resposta à sua pergunta «…»: «…». Continue."); para a permissão de ferramenta, o prompt diz que foi aprovada e uma **licença de uso único** deixa passar a chamada repetida sem perguntar de novo | o que o CLI grava quando a sessão é interrompida com o `canUseTool` pendente (um `tool_use` sem `tool_result`? um resultado sintético?); se a conversa retomada fica legível pelo histórico (plano 22); se o agente refaz a chamada aprovada; o custo da retomada (cache) | F5 (B-23…B-26) | — | 🔲 |
+| D-02 | **Estacionar exige capacidade nova**, ou `resume` basta? | se o comportamento medido na D-01 é do motor Claude ou do protocolo de retomada em geral; o motor neutro de teste precisa declarar o mesmo | B-24 | — | 🔲 |
+| D-03 | Onde vive o roteiro do spike | — | B-01 | 2026-12-06, no planejamento: **como um cenário do gravador** `scripts/record-agent-sdk-fixtures.mjs` (regra 10 do AGENTS.md: o que se repete vira script), gravando as fixtures `park-*.json`; o resultado escrito na [discovery 01](../../discovery/01-descoberta-claude-agent-sdk.md), numa seção nova, e no [04a-claude](../../architecture/backend/04a-claude.md), seção da retomada. Nenhum código em `backend/src` | ✅ |
+
+## F1 — Nota de passagem e lotes
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-04 | Unidade de sessão | — | B-06, B-07 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-20) — **uma sessão nova por lote**; o tamanho do lote é escolha do usuário | ✅ |
+| D-05 | Como o motor sabe os lotes | — | B-06…B-08 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-19) — **lista, `repeat` e planejador**, sem parser de formato nenhum | ✅ |
+| D-06 | Forma da nota de passagem | — | B-04 | 2026-12-06, no planejamento: os campos do §9.3 — `status` (`done`·`partial`·`blocked`), `summary`, `filesChanged`, `decisionsTaken`, `remaining` (lista de texto, no vocabulário da spec), `openIssues`, `needsDecision` (1…4, na forma das perguntas da caixa). Fixa, igual para todo formato de trabalho | ✅ |
+| D-07 | Rótulo de lote no push | — | B-09 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-03) — **só o rótulo escrito pelo usuário** (no workflow ou no formulário) vai no push; o que vem do planejador ou de `remaining` é texto do agente e não vai. O lote guarda a origem do rótulo | ✅ |
+| D-08 | A lista do planejador passa sempre pelo humano | — | B-08 | 2026-12-06, no planejamento: **sim, em todo perfil** (§9.7: é uma das linhas que nunca saem do humano) | ✅ |
+
+## F2 — Verificação
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-09 | Quem verifica | — | B-11, B-12 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-21) — **o motor**, sob as regras, pelo código de saída; relato da sessão nunca | ✅ |
+| D-10 | Como o comando roda | — | B-10, B-11 | 2026-12-06, no planejamento: **a string exata, por `/bin/sh -c`, na pasta da execução**, autorizada pela mesma avaliação de uma chamada `shell` do agente (`EvaluatePermissionUseCase`, a gramática canônica e a análise de comando composto que já existem). Quebrar em argv recusaria `npm test -- --run` e `make check && npm run lint`, que os projetos usam; avaliar como o agente avalia é o que impede o motor de rodar o que o agente não poderia | ✅ |
+| D-11 | **Teto do log** de verificação e diagnóstico (proposta D-36) | quanto um `npm test` grande de verdade produz, medido no projeto de teste e no próprio repositório; quanto compacta | B-12 | 2026-12-06: ponto de partida **2 MiB por log, guardando começo e fim quando trunca** — a medida fixa o valor, e o plano [33](../33-workflow-run-exchange/README.md) o lê do mesmo lugar | 🔲 |
+| D-12 | "Autorizar durante a execução" | o teto de validade de regra do [plano 15](../15-rules-management/README.md) (`expiry-ceiling.ts`) cobre o `timeout` máximo de uma execução (48 h)? | B-11 | — a proposta: uma regra com validade até o fim da execução, revogada quando ela termina, com a origem gravada. Se o teto for menor, a renovação automática enquanto a execução vive é a alternativa | 🔲 |
+| D-13 | Quais saídas de teste o resumo reconhece | — | B-12 | 2026-12-06, no planejamento: **vitest/jest, pytest e `go test`** (as linhas de falha e o placar); qualquer outra, as últimas 40 linhas. Lista curta de propósito: reconhecer errado é pior que não reconhecer | ✅ |
+
+## F3 — Erros e remediação
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-14 | Diagnóstico automático em todo erro escalado | — | B-15 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-32) — **sim nos modelos do produto**; nos workflows do usuário, só com o passo `diagnose` explícito | ✅ |
+| D-15 | O que é "a mesma falha" para `noProgress` | — | B-14 | 2026-12-06, no planejamento: o **resumo da falha** (B-12) igual depois de normalizar números de duração, horários e caminhos temporários; e `remaining` cuja lista não encolhe em duas iterações seguidas | ✅ |
+| D-16 | `editAndResume` antes do editor do [plano 36](../36-workflow-visual-editor/README.md) | — | B-16 | 2026-12-06, no planejamento: **exportar o workflow, editar fora, importar como versão nova do mesmo workflow, ativar e retomar** a partir do passo escolhido; o registro guarda as duas versões e o ponto da troca. O 36 troca o caminho pelo editor, sem mudar a remediação | ✅ |
+| D-17 | O que acontece com a execução enquanto o humano assume (`takeOver`) | — | B-16 | 2026-12-06, no planejamento: a execução fica **`paused`**, a sessão do lote passa a ser conduzida pelo humano no painel que já existe, e **devolver** roda a verificação do lote antes de seguir | ✅ |
+
+## F4 — Pré-voo, autonomia e git
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-18 | Git padrão | — | B-20 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-22) — **branch próprio + commit por lote, sem push**; worktree opcional, desligada | ✅ |
+| D-19 | Duas execuções de trabalho na mesma pasta | — | B-20 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-14) — **recusar a segunda** sem worktree própria, com o erro dizendo qual execução ocupa a pasta | ✅ |
+| D-20 | Perfil de autonomia padrão | — | B-22 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-25) — **`balanced`** | ✅ |
+| D-21 | As linhas do perfil que dependem do respondedor, antes do [plano 35](../35-workflow-auto-answers/README.md) | — | B-22 | 2026-12-06, no planejamento: **valem "humano"** (perguntas e planos das sessões, `needsDecision` no `autonomous`); o perfil já guarda a escolha, e o 35 só liga o respondedor. A tela diz "respondido por você até o respondedor existir", sem prometer o que não faz | ✅ |
+| D-22 | Identidade do commit | — | B-20 | 2026-12-06, no planejamento: **a do git da pasta** (`user.name`/`user.email`), com um trailer `Workflow-Run: <id>` na mensagem. Sem identidade configurada, o pré-voo pergunta, em vez de inventar uma | ✅ |
+| D-23 | Estimativa de custo sem histórico | — | B-21 | 2026-12-06, no planejamento: **não estima**; a checagem `budget` diz "sem histórico para estimar" e segue. Com histórico, média de custo por lote das últimas 10 execuções do mesmo workflow; só avisa | ✅ |
+
+## F5 — Espera longa
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-24 | Espera longa (proposta D-23) | o resultado do spike (D-01, D-02) | F5 | a proposta: **segurar `holdFor` (10 min), depois estacionar**. Se o spike reprovar o estacionamento, o recuo é segurar a sessão até o `timeout` da execução, sem liberar a vaga | 🔲 |
+| D-25 | Prazo padrão de decisão de workflow | — | B-23 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-24) — **nenhum**, com os lembretes do [plano 31](../31-workflow-decisions/README.md); `deadline` + `onDeadline` só quando o workflow pede | ✅ |
+| D-26 | Seguir com lotes independentes | — | B-25 | 2026-12-06, no planejamento: segue a recomendação da proposta (D-27) — **sim**, com a regra conservadora: sem `dependsOn`, o lote seguinte depende do anterior | ✅ |
+| D-27 | Onde se configura o `holdFor` | — | B-23 | 2026-12-06, no planejamento: **`RC_WORKFLOW_HOLD_FOR_MS`** (padrão 600000), sobrescrito por `holdFor` no passo de sessão, limitado ao valor da instalação × 6. Variável nova: `.env.example` com comentário e `pnpm env:docs` | ✅ |
+
+## F6 — Modelos
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-28 | Texto dos modelos do produto (nome, descrição, rótulos dos `inputs`) | — | B-27, B-28 | 2026-12-06, no planejamento: o catálogo devolve **`titleKey`, `descriptionKey` e `labelKey`** por input, traduzidos pelo cliente (regra 2 do AGENTS.md); o YAML do modelo guarda as chaves. "Personalizar" materializa o texto no idioma de quem personaliza — dali em diante é texto do usuário | ✅ |
+| D-29 | Orçamento no disparo dos modelos | — | B-28 | 2026-12-06, no planejamento: **obrigatório quando o motor da execução informa custo** (`cost: 'usd'`); sem custo, o formulário esconde o campo e os tetos de sessões e de tempo continuam obrigatórios (proposta 03 §10.13, §6.9) | ✅ |
+
+## F7 — Web
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-30 | Onde se escolhe o ponto de `resumeFrom` sem o desenho do fluxo | — | B-32 | 2026-12-06, no planejamento: **na aba Linha do tempo**, por um seletor de passo e lote; o [plano 36](../36-workflow-visual-editor/README.md) acrescenta o "Retomar daqui" no nó | ✅ |
+| D-31 | Quem desenha na caixa as decisões de lista (lotes do planejador) e de remediação, e as evidências de log e diff | — | B-32, B-36 | 2026-12-06, no planejamento: **este plano estende a caixa do [31](../31-workflow-decisions/README.md)** com o tipo de pergunta `list` e as evidências `verification` e `diff`; são os primeiros consumidores. A remediação **não** é um tipo: é `single` com `needsText`/`prefill`, como o 31 decidiu (31 · D-04) — o que este plano acrescenta a ela é a consequência e a recomendação vindas do diagnóstico. Revista no mesmo dia, na reconciliação dos planos 31…37: a primeira redação criava um tipo `remediation` | ✅ |
+
+## F8 — App
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| — | nenhuma decisão em aberto: o que o app faz é a proposta D-05 e D-38, já decididas; a D-31 vale aqui também | — | — | — | — |
+
+## F9 — E2E
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| — | nenhuma decisão em aberto: os prazos curtos do e2e são variáveis de ambiente que já existem ou que a D-27 cria | — | — | — | — |
+
+---
+
+## Ao decidir
+
+1. Marque a linha com ✅ e preencha **Resultado**: a data, a escolha e o que ela muda.
+2. Atualize o documento normativo correspondente — ou abra uma
+   [ADR](../../architecture/shared/00-decisions.md), quando a decisão muda uma escolha de
+   arquitetura. Decisão registrada só aqui é decisão que o resto do repositório não conhece.
+3. Rode `pnpm plan progress`: o contador desta tabela sai daqui, no
+   [progresso do plano](progress.md) e no [progresso geral](../progress.md).
+4. Decisão que **bloqueia** fase sai da tabela de bloqueios do
+   [progresso geral](../progress.md) no mesmo momento.
+
+## Convenções
+
+- `D-nn` é sequencial **no plano inteiro** e nunca é reaproveitado — decisão descartada mantém
+  o número, com o motivo em **Resultado**.
+- Fase sem decisão em aberto **diz isso**, com uma linha própria. Silêncio não é ausência.
+- Decisão descoberta durante a execução entra aqui; a mudança que ela causou no plano vai para o
+  [progresso](progress.md). Uma é a escolha, a outra é o efeito.
