@@ -18,6 +18,7 @@ import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/connection/connection.dart';
 import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/files/files.dart';
+import 'package:remote_claude/features/decision/decision.dart';
 import 'package:remote_claude/features/permission/permission.dart';
 import 'package:remote_claude/features/session/session.dart';
 import 'package:remote_claude/features/transcript/transcript.dart';
@@ -206,6 +207,18 @@ GoRouter buildRouter(Ref ref) {
         path: rulesRoute,
         name: 'rules',
         builder: (BuildContext context, GoRouterState state) => const RulesPage(),
+      ),
+      GoRoute(
+        path: decisionsRoute,
+        name: 'decisions',
+        builder: (BuildContext context, GoRouterState state) => const DecisionInboxPage(),
+        routes: <RouteBase>[
+          GoRoute(
+            path: ':decisionId',
+            builder: (BuildContext context, GoRouterState state) =>
+                DecisionPage(decisionId: state.pathParameters['decisionId'] ?? ''),
+          ),
+        ],
       ),
       auditTrailPageRoute(),
       GoRoute(

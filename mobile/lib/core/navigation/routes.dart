@@ -114,6 +114,12 @@ const String requestParameter = 'request';
 String permissionRouteFor(String sessionId, String requestId) =>
     '${sessionRouteFor(sessionId)}/permissions/$requestId';
 
+/// The decision box (plan 31, B-17): everything that waits for the person.
+const String decisionsRoute = '/decisions';
+
+/// One decision by its link — what the push of a decision opens (plan 31, B-19).
+String decisionRouteFor(String decisionId) => '$decisionsRoute/${Uri.encodeComponent(decisionId)}';
+
 /// The conversations of the engine's store, one workspace at a time — the second level of the
 /// history ([04 · D-03](../../../../docs/plans/04-transcript-and-resume/decisions.md#d-03--a-forma-da-lista)).
 const String historyRoute = '/history';

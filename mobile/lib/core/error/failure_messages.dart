@@ -110,6 +110,18 @@ String translateFailure(
       return l10n.permissionErrorRuleNotFound;
     case 'permission.error.answersInvalid':
       return l10n.permissionErrorAnswersInvalid;
+    case 'decision.error.notFound':
+      return l10n.decisionErrorNotFound;
+    case 'decision.error.notOwned':
+      return l10n.decisionErrorNotOwned;
+    case 'decision.error.answerInvalid':
+      return l10n.decisionErrorAnswerInvalid;
+    case 'decision.error.alreadyAnswered':
+      return l10n.decisionErrorAlreadyAnswered;
+    case 'decision.error.gone':
+      return l10n.decisionErrorGone;
+    case 'decision.error.notAnswerableHere':
+      return l10n.decisionErrorNotAnswerableHere;
     default:
       return _groupedMessage(l10n, failure, agents);
   }

@@ -210,6 +210,17 @@ void main() {
       expect(written.withOp('push.opened').single['requestId'], 'request-3');
     });
 
+    test('S-88 · a tap on a decision opens the decision by its address, and is logged', () async {
+      final ProviderContainer container = build();
+      await container.read(pushControllerProvider.future);
+
+      gateway.openDecision('d 1');
+      await settle();
+
+      expect(container.read(deepLinkControllerProvider), '/decisions/d%201');
+      expect(written.withOp('push.opened').single['decisionId'], 'd 1');
+    });
+
     // Plan 17, F3 · S-128: the browser approved this phone; it asks, and stops saying pending.
     test('an approval of this phone asks where it stands, and is logged', () async {
       final ProviderContainer container = build(

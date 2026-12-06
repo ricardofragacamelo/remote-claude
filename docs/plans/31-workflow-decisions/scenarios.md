@@ -160,14 +160,14 @@ justamente o lugar onde duas telas respondem a mesma coisa.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-81 | o repositório lê a lista e a assinatura no app, com a mesma ordem do web | eq | unit | — | B-16 | ⬜ |
-| S-82 | a caixa no app mostra as decisões e o contador no menu | eq | integration | — | B-17 | ⬜ |
-| S-83 | o card do app: botões grandes, recomendada destacada, texto pré-preenchido editável, uma pergunta por passo | eq | integration | — | B-18 | ⬜ |
-| S-84 | o rascunho de uma decisão sobrevive a sair da tela e voltar | est | integration | — | B-18 | ⬜ |
-| S-85 | aparelho que não pode decidir vê o card só para leitura, com o motivo | err | integration | — | B-18 | ⬜ |
-| S-86 | uma projetada de permissão abre a tela da sessão com o card de permissão que já existe | eq | integration | — | B-18 | ⬜ |
-| S-87 | o toque no push abre a decisão; o app lê o estado antes de desenhar: aberta mostra o card, 409 mostra o desfecho, 410 mostra "retirada" | est | integration | — | B-19 | ⬜ |
-| S-88 | sem conexão ao responder → nada sai e o aviso aparece; ao reconectar, a caixa relê | err | integration | — | B-19 | ⬜ |
+| S-81 | o repositório lê a lista e a assinatura no app, com a mesma ordem do web | eq | unit | — | B-16 | ✅ |
+| S-82 | a caixa no app mostra as decisões e o contador no menu | eq | integration | — | B-17 | ✅ |
+| S-83 | o card do app: botões grandes, recomendada destacada, texto pré-preenchido editável, uma pergunta por passo | eq | integration | — | B-18 | ✅ |
+| S-84 | o rascunho de uma decisão sobrevive a sair da tela e voltar | est | integration | — | B-18 | ✅ |
+| S-85 | aparelho que não pode decidir vê o card só para leitura, com o motivo | err | integration | — | B-18 | ✅ |
+| S-86 | uma projetada de permissão abre a tela da sessão com o card de permissão que já existe | eq | integration | — | B-18 | ✅ |
+| S-87 | o toque no push abre a decisão; o app lê o estado antes de desenhar: aberta mostra o card, 409 mostra o desfecho, 410 mostra "retirada" | est | integration | — | B-19 | ✅ |
+| S-88 | sem conexão ao responder → nada sai e o aviso aparece; ao reconectar, a caixa relê | err | integration | — | B-19 | ✅ |
 
 ## E2E — B-20…B-22
 

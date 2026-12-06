@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F3 — Mobile (F0 e F1 fechadas juntas, [D-27](decisions.md#f0--normas-e-contrato); F2 fechada)
+**Fase corrente:** F4 — E2E (F0 e F1 fechadas juntas, [D-27](decisions.md#f0--normas-e-contrato); F2 e F3 fechadas)
 **Última atualização:** 2026-12-06
 **Bloqueios:** nenhum — as decisões estão todas fechadas (a D-19 tira a B-17 da espera do [plano 30](../30-mobile-side-menu/README.md)), e as dependências (24, 28, 14, 17) estão concluídas.
 
@@ -18,7 +18,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
-F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F3 ████████████████████ 100%   ✅ concluída
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -33,9 +33,9 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F0](F0-norms.md) | B-01…B-03 | 3/3 | ✅ |
 | [F1](F1-decision-backend.md) | B-04…B-11 | 8/8 | ✅ |
 | [F2](F2-web.md) | B-12…B-15 | 4/4 | ✅ |
-| [F3](F3-mobile.md) | B-16…B-19 | 0/4 | 🔲 |
+| [F3](F3-mobile.md) | B-16…B-19 | 4/4 | ✅ |
 | [F4](F4-e2e.md) | B-20…B-22 | 0/3 | 🔲 |
-| **Total** | **B-01…B-22** | **15/22** | 🔄 |
+| **Total** | **B-01…B-22** | **19/22** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 104 | 18 | 0 | 86 | 0 |
+| [Matriz](scenarios.md) | 104 | 10 | 0 | 94 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 32 | 0 | 0 | 32 | 0 |
+| [Decisões](decisions.md) | 34 | 0 | 0 | 34 | 0 |
 
 ---
 
@@ -71,6 +71,7 @@ Um registro por **ciclo**, conforme o
 | 4 | 2026-12-06 | F0+F1 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; cobertura em 1310 s) |
 | 5 | 2026-12-06 | F2 | 7 — coverage | `web/src/features/decisions/services/decision.service.ts` com 88,46 % de branches na suíte inteira: a recomendação sem `option` e a resposta lida sem texto nem "Outro" não tinham caso | um caso de unidade para os dois; o arquivo vai a 100 % | ✗ → ciclo 6 |
 | 6 | 2026-12-06 | F2 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; cobertura em 1312 s) |
+| 7 | 2026-12-06 | F3 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; cobertura em 1296 s) |
 
 ---
 

@@ -18,6 +18,7 @@ import 'package:remote_claude/core/widgets/help_button.dart';
 import 'package:remote_claude/core/widgets/loaded_view.dart';
 import 'package:remote_claude/core/widgets/section_heading.dart';
 import 'package:remote_claude/core/widgets/side_menu.dart';
+import 'package:remote_claude/features/decision/decision.dart';
 import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/device/device.dart';
@@ -46,6 +47,8 @@ class FoldersPage extends StatelessWidget {
             onTap: () =>
                 unawaited(showHelpSheet(context, l10n.foldersHelpBody(agentNameIn(context)))),
           ),
+          // Everything that waits for the person, with how many (plan 31, D-19).
+          const DecisionsMenuItem(),
           // The rules screen, one tap from where sessions start — as the list of roots had it.
           SideMenuItem(
             icon: const Icon(Icons.rule),
@@ -68,7 +71,7 @@ class FoldersPage extends StatelessWidget {
           const _SignOut(),
         ],
       ),
-      drawerButton: const DiagnosticsMenuButton(),
+      drawerButton: const DiagnosticsMenuButton(alsoLit: decisionsWaiting),
       body: const _Folders(),
     );
   }

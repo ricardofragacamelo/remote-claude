@@ -131,6 +131,7 @@ class PushController extends _$PushController {
       gateway.openings.listen(_onOpening),
       gateway.deviceApprovals.listen(_onDeviceApproved),
       gateway.testPushes.listen(_onTestPush),
+      gateway.decisionOpenings.listen(_onDecisionOpening),
     ];
 
     ref.onDispose(() {
@@ -187,6 +188,18 @@ class PushController extends _$PushController {
       op: LogOp.pushReceived,
       fields: <String, Object?>{'kind': 'test', 'deviceId': deviceId},
     );
+  }
+
+  /// The tap on a decision of the box (plan 31, B-19): it opens the decision, which the screen reads
+  /// from the server before drawing — it may have been answered elsewhere since.
+  void _onDecisionOpening(String decisionId) {
+    _log().info(
+      'push opened',
+      op: LogOp.pushOpened,
+      fields: <String, Object?>{'kind': 'decision', 'decisionId': decisionId},
+    );
+
+    ref.read(deepLinkControllerProvider.notifier).request(decisionRouteFor(decisionId));
   }
 
   /// The tap. It navigates, and it never renders from the payload.

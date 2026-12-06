@@ -197,10 +197,9 @@ void main() {
       );
       expect(
         tester
-            .widgetList<Badge>(
-              find.descendant(of: find.byType(Drawer), matching: find.byType(Badge)),
+            .widget<Badge>(
+              find.descendant(of: find.byType(DiagnosticsEntryIcon), matching: find.byType(Badge)),
             )
-            .single
             .isLabelVisible,
         isTrue,
       );

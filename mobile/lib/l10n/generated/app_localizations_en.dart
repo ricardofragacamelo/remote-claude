@@ -4086,4 +4086,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnosticsStatusBadgeBackend => 'The backend’s level is raised';
+
+  @override
+  String get decisionsTitle => 'Decisions';
+
+  @override
+  String get decisionsMenuEntry => 'Decisions';
+
+  @override
+  String decisionsBadge(int count) {
+    return '$count decisions waiting';
+  }
+
+  @override
+  String get decisionsHelpOpen => 'What is this?';
+
+  @override
+  String decisionsHelpBody(String agent) {
+    return 'The decision box gathers everything waiting for you: the questions, plans and permission requests of every live session, and the decisions a piece of work opened for you. First what holds a whole run, then the requests of the sessions by how soon they expire, then what holds one item, then the rest. A request of a session opens its own card, in its session; every other decision is answered here, one question at a time. A notification only says that something waits — never what it asks. $agent goes on once you answer.';
+  }
+
+  @override
+  String get decisionsLoading => 'Loading the decisions…';
+
+  @override
+  String get decisionsEmptyTitle => 'Nothing waits for you';
+
+  @override
+  String get decisionsEmptyBody =>
+      'When a session asks you something, shows a plan or asks for permission — or a piece of work needs your choice — it appears here, whatever screen you are on.';
+
+  @override
+  String get decisionsMissingTitle => 'This decision is not here';
+
+  @override
+  String get decisionsMissingBody =>
+      'It may have been answered or withdrawn long ago, or the link is wrong.';
+
+  @override
+  String decisionsGroupRun(int count) {
+    return 'Holding a run ($count)';
+  }
+
+  @override
+  String decisionsGroupSession(int count) {
+    return 'Sessions waiting for you ($count)';
+  }
+
+  @override
+  String decisionsGroupItem(int count) {
+    return 'Holding an item ($count)';
+  }
+
+  @override
+  String decisionsGroupOther(int count) {
+    return 'Other decisions ($count)';
+  }
+
+  @override
+  String get decisionsSourceQuestion => 'A question of a session';
+
+  @override
+  String get decisionsSourcePlan => 'A plan of a session';
+
+  @override
+  String get decisionsSourcePermission => 'A permission request of a session';
+
+  @override
+  String get decisionsCardRecommended => 'Recommended';
+
+  @override
+  String decisionsCardWhy(String why, String confidence) {
+    return 'Why: $why (confidence: $confidence)';
+  }
+
+  @override
+  String get decisionsCardConfidenceLow => 'low';
+
+  @override
+  String get decisionsCardConfidenceMedium => 'medium';
+
+  @override
+  String get decisionsCardConfidenceHigh => 'high';
+
+  @override
+  String get decisionsCardOther => 'Other answer';
+
+  @override
+  String get decisionsCardText => 'Your text';
+
+  @override
+  String get decisionsCardConfirmYes => 'Yes';
+
+  @override
+  String get decisionsCardConfirmNo => 'No';
+
+  @override
+  String get decisionsCardUnknownKind =>
+      'This version cannot show this kind of question. Answer it from another screen.';
+
+  @override
+  String get decisionsCardAnswer => 'Answer';
+
+  @override
+  String get decisionsCardAnswering => 'Answering…';
+
+  @override
+  String get decisionsCardOpenSession => 'Open the session';
+
+  @override
+  String decisionsCardProgress(int index, int count) {
+    return 'Question $index of $count';
+  }
+
+  @override
+  String get decisionsCardNext => 'Next';
+
+  @override
+  String get decisionsCardBack => 'Back';
+
+  @override
+  String get decisionsCardReadOnly =>
+      'This phone is not approved to decide. Approve it in the browser to answer from here.';
+
+  @override
+  String get decisionsOutcomeByYou => 'Answered by you.';
+
+  @override
+  String get decisionsOutcomeByYouOnWeb => 'Answered by you, in the browser.';
+
+  @override
+  String get decisionsOutcomeByDeadline => 'Answered by its deadline, with the recommendation.';
+
+  @override
+  String get decisionsOutcomeGoneSuperseded => 'Withdrawn: it no longer waits for an answer.';
+
+  @override
+  String get decisionsOutcomeGoneCancelled => 'Cancelled: it no longer waits for an answer.';
+
+  @override
+  String get decisionsOutcomeGoneExpired => 'Expired: its deadline passed with no answer.';
+
+  @override
+  String get decisionErrorNotFound => 'This decision is not here any more.';
+
+  @override
+  String get decisionErrorNotOwned => 'This decision is not yours to answer.';
+
+  @override
+  String get decisionErrorAnswerInvalid =>
+      'That answer does not fit the question. Check each one and send again.';
+
+  @override
+  String get decisionErrorAlreadyAnswered => 'This decision was already answered.';
+
+  @override
+  String get decisionErrorGone => 'This decision is no longer waiting for an answer.';
+
+  @override
+  String get decisionErrorNotAnswerableHere => 'This request is answered in its session.';
 }

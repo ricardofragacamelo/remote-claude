@@ -115,6 +115,20 @@ void main() {
   });
 
   // Plan 17, B-15 · S-74: the test names the device, and is never read as a request.
+  group('reading a decision of the box — plan 31, B-19', () {
+    test('names the decision of a tap, and nothing for another kind or an empty id', () {
+      expect(decisionFrom(<Object?, Object?>{'kind': 'decision', 'decisionId': 'd-1'}), 'd-1');
+      for (final Map<Object?, Object?> data in <Map<Object?, Object?>>[
+        <Object?, Object?>{'kind': 'decision'},
+        <Object?, Object?>{'kind': 'decision', 'decisionId': ''},
+        <Object?, Object?>{'kind': 'decisionResolved', 'decisionId': 'd-1'},
+      ]) {
+        expect(decisionFrom(data), isNull, reason: '$data');
+      }
+      expect(arrivalFrom(<Object?, Object?>{'kind': 'decision', 'decisionId': 'd-1'}), isNull);
+    });
+  });
+
   group('reading a test notification', () {
     test('names the device of a test', () {
       expect(testPushFrom(<Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'}), 'dev_1');
@@ -240,6 +254,7 @@ void main() {
       final Future<PushArrival> opening = gateway.openings.first;
       final Future<String> approval = gateway.deviceApprovals.first;
       final Future<String> tested = gateway.testPushes.first;
+      final Future<String> decision = gateway.decisionOpenings.first;
 
       await emit(name, <Object?>[
         <Object?, Object?>{
@@ -263,6 +278,11 @@ void main() {
           'kind': 'arrival',
           'data': <Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'},
         },
+        // A tap on a decision of the box (plan 31, B-19): read apart from a request's.
+        <Object?, Object?>{
+          'kind': 'opening',
+          'data': <Object?, Object?>{'kind': 'decision', 'decisionId': 'd-1'},
+        },
         // A tap on the test notification comes first, and is not the opening that goes anywhere.
         <Object?, Object?>{
           'kind': 'opening',
@@ -284,6 +304,7 @@ void main() {
       expect((await opening).sessionId, 's2');
       expect(await approval, 'dev_1');
       expect(await tested, 'dev_1');
+      expect(await decision, 'd-1');
     });
   });
 }

@@ -52,6 +52,10 @@ import 'package:remote_claude/features/auth/domain/usecases/sign_in.dart';
 import 'package:remote_claude/features/auth/domain/usecases/sign_out.dart';
 import 'package:remote_claude/features/device/data/datasources/device_api_data_source.dart';
 import 'package:remote_claude/features/audit/audit_providers.dart';
+import 'package:remote_claude/features/decision/data/datasources/decision_api_data_source.dart';
+import 'package:remote_claude/features/decision/data/datasources/decision_ws_data_source.dart';
+import 'package:remote_claude/features/decision/decision_providers.dart';
+import 'package:remote_claude/features/decision/domain/repositories/decision_repository.dart';
 import 'package:remote_claude/features/audit/data/datasources/audit_api_data_source.dart';
 import 'package:remote_claude/features/audit/domain/repositories/audit_repository.dart';
 import 'package:remote_claude/features/audit/domain/usecases/read_audit_trail.dart';
@@ -206,6 +210,12 @@ void main() {
     expect(container.read(readAuditTrailProvider), isA<ReadAuditTrail>());
   });
 
+  test('the decision feature assembles end to end', () {
+    expect(container.read(decisionApiDataSourceProvider), isA<DecisionApiDataSource>());
+    expect(container.read(decisionRepositoryProvider), isA<DecisionRepository>());
+    expect(container.read(decisionWsDataSourceProvider), isA<DecisionWsDataSource>());
+  });
+
   test('the session feature assembles end to end', () {
     expect(container.read(sessionWsDataSourceProvider), isA<SessionWsDataSource>());
     expect(container.read(sessionRepositoryProvider), isA<SessionRepository>());
@@ -325,6 +335,7 @@ void main() {
       logsRoute,
       agentRoute,
       rulesRoute,
+      decisionsRoute,
       auditTrailRoute,
       historyRoute,
       fileViewerRoute,

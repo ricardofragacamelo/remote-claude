@@ -6805,6 +6805,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backend’s level is raised'**
   String get diagnosticsStatusBadgeBackend;
+
+  /// Title of the decision box
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions'**
+  String get decisionsTitle;
+
+  /// The entry of the decision box in the side menu
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions'**
+  String get decisionsMenuEntry;
+
+  /// How many decisions wait
+  ///
+  /// In en, this message translates to:
+  /// **'{count} decisions waiting'**
+  String decisionsBadge(int count);
+
+  /// Opens the help of the decision box
+  ///
+  /// In en, this message translates to:
+  /// **'What is this?'**
+  String get decisionsHelpOpen;
+
+  /// Help of the decision box
+  ///
+  /// In en, this message translates to:
+  /// **'The decision box gathers everything waiting for you: the questions, plans and permission requests of every live session, and the decisions a piece of work opened for you. First what holds a whole run, then the requests of the sessions by how soon they expire, then what holds one item, then the rest. A request of a session opens its own card, in its session; every other decision is answered here, one question at a time. A notification only says that something waits — never what it asks. {agent} goes on once you answer.'**
+  String decisionsHelpBody(String agent);
+
+  /// While the box loads
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the decisions…'**
+  String get decisionsLoading;
+
+  /// The box is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waits for you'**
+  String get decisionsEmptyTitle;
+
+  /// What an empty box means
+  ///
+  /// In en, this message translates to:
+  /// **'When a session asks you something, shows a plan or asks for permission — or a piece of work needs your choice — it appears here, whatever screen you are on.'**
+  String get decisionsEmptyBody;
+
+  /// A link to a decision that is not there
+  ///
+  /// In en, this message translates to:
+  /// **'This decision is not here'**
+  String get decisionsMissingTitle;
+
+  /// Why a decision may be missing
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been answered or withdrawn long ago, or the link is wrong.'**
+  String get decisionsMissingBody;
+
+  /// Group of decisions that hold a run
+  ///
+  /// In en, this message translates to:
+  /// **'Holding a run ({count})'**
+  String decisionsGroupRun(int count);
+
+  /// Group of pending requests of sessions
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions waiting for you ({count})'**
+  String decisionsGroupSession(int count);
+
+  /// Group of decisions that hold an item
+  ///
+  /// In en, this message translates to:
+  /// **'Holding an item ({count})'**
+  String decisionsGroupItem(int count);
+
+  /// Group of the other decisions
+  ///
+  /// In en, this message translates to:
+  /// **'Other decisions ({count})'**
+  String decisionsGroupOther(int count);
+
+  /// A projected question
+  ///
+  /// In en, this message translates to:
+  /// **'A question of a session'**
+  String get decisionsSourceQuestion;
+
+  /// A projected plan
+  ///
+  /// In en, this message translates to:
+  /// **'A plan of a session'**
+  String get decisionsSourcePlan;
+
+  /// A projected permission request
+  ///
+  /// In en, this message translates to:
+  /// **'A permission request of a session'**
+  String get decisionsSourcePermission;
+
+  /// Marks the recommended option
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get decisionsCardRecommended;
+
+  /// Why the recommendation
+  ///
+  /// In en, this message translates to:
+  /// **'Why: {why} (confidence: {confidence})'**
+  String decisionsCardWhy(String why, String confidence);
+
+  /// Low confidence
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get decisionsCardConfidenceLow;
+
+  /// Medium confidence
+  ///
+  /// In en, this message translates to:
+  /// **'medium'**
+  String get decisionsCardConfidenceMedium;
+
+  /// High confidence
+  ///
+  /// In en, this message translates to:
+  /// **'high'**
+  String get decisionsCardConfidenceHigh;
+
+  /// The free answer field
+  ///
+  /// In en, this message translates to:
+  /// **'Other answer'**
+  String get decisionsCardOther;
+
+  /// The text field of a question
+  ///
+  /// In en, this message translates to:
+  /// **'Your text'**
+  String get decisionsCardText;
+
+  /// Yes of a confirm question
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get decisionsCardConfirmYes;
+
+  /// No of a confirm question
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get decisionsCardConfirmNo;
+
+  /// A kind of question this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'This version cannot show this kind of question. Answer it from another screen.'**
+  String get decisionsCardUnknownKind;
+
+  /// Sends the answer
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get decisionsCardAnswer;
+
+  /// While the answer goes
+  ///
+  /// In en, this message translates to:
+  /// **'Answering…'**
+  String get decisionsCardAnswering;
+
+  /// Opens the session that backs a decision
+  ///
+  /// In en, this message translates to:
+  /// **'Open the session'**
+  String get decisionsCardOpenSession;
+
+  /// Which question is on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Question {index} of {count}'**
+  String decisionsCardProgress(int index, int count);
+
+  /// Goes to the next question
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get decisionsCardNext;
+
+  /// Goes to the previous question
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get decisionsCardBack;
+
+  /// A phone that may not decide
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is not approved to decide. Approve it in the browser to answer from here.'**
+  String get decisionsCardReadOnly;
+
+  /// Answered from this or another phone
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by you.'**
+  String get decisionsOutcomeByYou;
+
+  /// Answered from the browser
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by you, in the browser.'**
+  String get decisionsOutcomeByYouOnWeb;
+
+  /// Answered by the deadline
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by its deadline, with the recommendation.'**
+  String get decisionsOutcomeByDeadline;
+
+  /// A withdrawn decision
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn: it no longer waits for an answer.'**
+  String get decisionsOutcomeGoneSuperseded;
+
+  /// A cancelled decision
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: it no longer waits for an answer.'**
+  String get decisionsOutcomeGoneCancelled;
+
+  /// An expired decision
+  ///
+  /// In en, this message translates to:
+  /// **'Expired: its deadline passed with no answer.'**
+  String get decisionsOutcomeGoneExpired;
+
+  /// DECISION_NOT_FOUND
+  ///
+  /// In en, this message translates to:
+  /// **'This decision is not here any more.'**
+  String get decisionErrorNotFound;
+
+  /// DECISION_NOT_OWNED
+  ///
+  /// In en, this message translates to:
+  /// **'This decision is not yours to answer.'**
+  String get decisionErrorNotOwned;
+
+  /// DECISION_ANSWER_INVALID
+  ///
+  /// In en, this message translates to:
+  /// **'That answer does not fit the question. Check each one and send again.'**
+  String get decisionErrorAnswerInvalid;
+
+  /// DECISION_ALREADY_ANSWERED
+  ///
+  /// In en, this message translates to:
+  /// **'This decision was already answered.'**
+  String get decisionErrorAlreadyAnswered;
+
+  /// DECISION_GONE
+  ///
+  /// In en, this message translates to:
+  /// **'This decision is no longer waiting for an answer.'**
+  String get decisionErrorGone;
+
+  /// DECISION_NOT_ANSWERABLE_HERE
+  ///
+  /// In en, this message translates to:
+  /// **'This request is answered in its session.'**
+  String get decisionErrorNotAnswerableHere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

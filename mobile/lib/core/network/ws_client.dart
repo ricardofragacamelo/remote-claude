@@ -477,6 +477,7 @@ class WsClient {
     commandAcceptedType,
     transcriptFollowingType,
     diagLogsFollowingType,
+    decisionFollowingType,
   };
 
   /// Keeps the `retryAfterSeconds` of a `RATE_LIMITED`, which is the whole point of that refusal:

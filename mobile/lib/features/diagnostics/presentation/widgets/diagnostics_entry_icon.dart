@@ -26,11 +26,20 @@ class DiagnosticsEntryIcon extends ConsumerWidget {
 /// The ☰ of a screen whose menu holds the entry: lit by the same mark, since the entry's icon is
 /// out of sight while the menu is closed (plan 30, S-10).
 class DiagnosticsMenuButton extends ConsumerWidget {
-  const DiagnosticsMenuButton({super.key});
+  const DiagnosticsMenuButton({super.key, this.alsoLit});
+
+  /// Another reason for the mark, from another entry of the same menu — the decisions waiting
+  /// (plan 31, D-19). The tooltip stays the diagnostics' when they lit it.
+  final bool Function(WidgetRef ref)? alsoLit;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SideMenuButton(
-    lit: ref.watch(backendLevelRaisedProvider),
-    litTooltip: AppLocalizations.of(context).diagnosticsStatusBadgeBackend,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool raised = ref.watch(backendLevelRaisedProvider);
+    final bool other = alsoLit?.call(ref) ?? false;
+
+    return SideMenuButton(
+      lit: raised || other,
+      litTooltip: raised ? AppLocalizations.of(context).diagnosticsStatusBadgeBackend : null,
+    );
+  }
 }

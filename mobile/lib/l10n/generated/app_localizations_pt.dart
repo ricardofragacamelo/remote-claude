@@ -4092,4 +4092,163 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diagnosticsStatusBadgeBackend => 'O nível do backend está elevado';
+
+  @override
+  String get decisionsTitle => 'Decisões';
+
+  @override
+  String get decisionsMenuEntry => 'Decisões';
+
+  @override
+  String decisionsBadge(int count) {
+    return '$count decisões esperando';
+  }
+
+  @override
+  String get decisionsHelpOpen => 'O que é isto?';
+
+  @override
+  String decisionsHelpBody(String agent) {
+    return 'A caixa de decisões reúne tudo o que espera por você: as perguntas, os planos e os pedidos de permissão de todas as sessões vivas, e as decisões que um trabalho abriu para você. Primeiro o que segura uma execução inteira, depois os pedidos das sessões pelo prazo mais curto, depois o que segura um item, depois o resto. Um pedido de uma sessão abre o card dele, na sessão; toda outra decisão se responde aqui, uma pergunta por vez. Uma notificação só diz que algo espera — nunca o que pergunta. O $agent segue quando você responde.';
+  }
+
+  @override
+  String get decisionsLoading => 'Carregando as decisões…';
+
+  @override
+  String get decisionsEmptyTitle => 'Nada espera por você';
+
+  @override
+  String get decisionsEmptyBody =>
+      'Quando uma sessão perguntar algo, mostrar um plano ou pedir permissão — ou um trabalho precisar da sua escolha — aparece aqui, em qualquer tela em que você estiver.';
+
+  @override
+  String get decisionsMissingTitle => 'Esta decisão não está aqui';
+
+  @override
+  String get decisionsMissingBody =>
+      'Ela pode ter sido respondida ou retirada há muito tempo, ou o link está errado.';
+
+  @override
+  String decisionsGroupRun(int count) {
+    return 'Segurando uma execução ($count)';
+  }
+
+  @override
+  String decisionsGroupSession(int count) {
+    return 'Sessões esperando você ($count)';
+  }
+
+  @override
+  String decisionsGroupItem(int count) {
+    return 'Segurando um item ($count)';
+  }
+
+  @override
+  String decisionsGroupOther(int count) {
+    return 'Outras decisões ($count)';
+  }
+
+  @override
+  String get decisionsSourceQuestion => 'Uma pergunta de uma sessão';
+
+  @override
+  String get decisionsSourcePlan => 'Um plano de uma sessão';
+
+  @override
+  String get decisionsSourcePermission => 'Um pedido de permissão de uma sessão';
+
+  @override
+  String get decisionsCardRecommended => 'Recomendada';
+
+  @override
+  String decisionsCardWhy(String why, String confidence) {
+    return 'Por quê: $why (confiança: $confidence)';
+  }
+
+  @override
+  String get decisionsCardConfidenceLow => 'baixa';
+
+  @override
+  String get decisionsCardConfidenceMedium => 'média';
+
+  @override
+  String get decisionsCardConfidenceHigh => 'alta';
+
+  @override
+  String get decisionsCardOther => 'Outra resposta';
+
+  @override
+  String get decisionsCardText => 'Seu texto';
+
+  @override
+  String get decisionsCardConfirmYes => 'Sim';
+
+  @override
+  String get decisionsCardConfirmNo => 'Não';
+
+  @override
+  String get decisionsCardUnknownKind =>
+      'Esta versão não sabe mostrar este tipo de pergunta. Responda de outra tela.';
+
+  @override
+  String get decisionsCardAnswer => 'Responder';
+
+  @override
+  String get decisionsCardAnswering => 'Respondendo…';
+
+  @override
+  String get decisionsCardOpenSession => 'Abrir a sessão';
+
+  @override
+  String decisionsCardProgress(int index, int count) {
+    return 'Pergunta $index de $count';
+  }
+
+  @override
+  String get decisionsCardNext => 'Próxima';
+
+  @override
+  String get decisionsCardBack => 'Voltar';
+
+  @override
+  String get decisionsCardReadOnly =>
+      'Este celular não está aprovado para decidir. Aprove-o no navegador para responder daqui.';
+
+  @override
+  String get decisionsOutcomeByYou => 'Respondida por você.';
+
+  @override
+  String get decisionsOutcomeByYouOnWeb => 'Respondida por você, no navegador.';
+
+  @override
+  String get decisionsOutcomeByDeadline => 'Respondida pelo prazo, com a recomendação.';
+
+  @override
+  String get decisionsOutcomeGoneSuperseded => 'Retirada: não espera mais uma resposta.';
+
+  @override
+  String get decisionsOutcomeGoneCancelled => 'Cancelada: não espera mais uma resposta.';
+
+  @override
+  String get decisionsOutcomeGoneExpired => 'Vencida: o prazo passou sem resposta.';
+
+  @override
+  String get decisionErrorNotFound => 'Esta decisão não está mais aqui.';
+
+  @override
+  String get decisionErrorNotOwned => 'Esta decisão não é sua para responder.';
+
+  @override
+  String get decisionErrorAnswerInvalid =>
+      'Essa resposta não serve para a pergunta. Confira cada uma e envie de novo.';
+
+  @override
+  String get decisionErrorAlreadyAnswered => 'Esta decisão já foi respondida.';
+
+  @override
+  String get decisionErrorGone => 'Esta decisão não espera mais uma resposta.';
+
+  @override
+  String get decisionErrorNotAnswerableHere => 'Este pedido se responde na sessão dele.';
 }

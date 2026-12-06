@@ -100,6 +100,10 @@ abstract interface class PushGateway {
   /// words were the notification's, and its tap only opens the app.
   Stream<String> get testPushes;
 
+  /// The id of a decision of the box, each time its notification is tapped (plan 31, B-19). It
+  /// carries nothing else: the screen reads the decision before drawing anything.
+  Stream<String> get decisionOpenings;
+
   /// Takes down whatever is showing for [requestId].
   Future<void> withdraw(String requestId);
 

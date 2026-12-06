@@ -41,6 +41,19 @@ const String deviceApprovedKind = 'deviceApproved';
 /// What the payload calls the test notification of the devices screen (plan 17, B-15).
 const String testPushKind = 'test';
 
+/// What the payload calls a decision of the box (plan 31, B-10).
+const String decisionKind = 'decision';
+
+/// The decision a tap names, or `null` when [data] is not a decision's — as defensive as
+/// [arrivalFrom], and for the same reason.
+String? decisionFrom(Map<Object?, Object?> data) {
+  final Object? decisionId = data['decisionId'];
+
+  return data['kind'] == decisionKind && decisionId is String && decisionId.isNotEmpty
+      ? decisionId
+      : null;
+}
+
 /// The device a message of [kind] names, or `null` when [data] is not one — as defensive as
 /// [arrivalFrom], and for the same reason.
 String? _deviceOf(Map<Object?, Object?> data, String kind) {
@@ -133,6 +146,11 @@ class PlatformPushGateway implements PushGateway {
 
   @override
   Stream<String> get testPushes => _devices(testPushFrom);
+
+  @override
+  Stream<String> get decisionOpenings => _of(
+    PushEventKind.opening,
+  ).map(decisionFrom).where((String? decisionId) => decisionId != null).cast<String>();
 
   @override
   Future<void> withdraw(String requestId) async {

@@ -16,6 +16,7 @@ object PushPayload {
     const val REQUEST_ID = "requestId"
     const val EXPIRES_AT = "expiresAt"
     const val DEVICE_ID = "deviceId"
+    const val DECISION_ID = "decisionId"
 
     /** What the payload calls a withdrawal — `withdrawalKind` on the Dart side. */
     const val WITHDRAWAL = "permissionResolved"
@@ -25,6 +26,12 @@ object PushPayload {
 
     /** What the payload calls the devices screen's test notification — `testPushKind` on the Dart side. */
     const val TEST = "test"
+
+    /** What the payload calls a decision of the box (plan 31) — `decisionKind` on the Dart side. */
+    const val DECISION = "decision"
+
+    /** The silent withdrawal of a decision that closed (plan 31, D-13). */
+    const val DECISION_RESOLVED = "decisionResolved"
 
     /** The event kinds the Dart side filters on — `PushEventKind`. */
     const val EVENT_TOKEN = "token"
@@ -38,6 +45,10 @@ object PushPayload {
     /** The kinds about the phone itself, rather than about a request. */
     private val DEVICE_KINDS = setOf(DEVICE_APPROVED, TEST)
 
+    /** The kinds about a decision of the box: the decision and nothing else crosses. */
+    private val DECISION_KINDS = setOf(DECISION, DECISION_RESOLVED)
+    private val DECISION_KEYS = listOf(KIND, DECISION_ID)
+
     /** How much of a token may reach a log line: the last six characters, never the whole. */
     private const val TOKEN_TAIL = 6
 
@@ -48,10 +59,10 @@ object PushPayload {
      * as a tap on a notification.
      */
     fun of(source: Map<String, String?>): Map<String, String>? {
-        val (keys, required) = if (source[KIND] in DEVICE_KINDS) {
-            DEVICE_KEYS to listOf(DEVICE_ID)
-        } else {
-            KEYS to REQUIRED
+        val (keys, required) = when (source[KIND]) {
+            in DEVICE_KINDS -> DEVICE_KEYS to listOf(DEVICE_ID)
+            in DECISION_KINDS -> DECISION_KEYS to listOf(DECISION_ID)
+            else -> KEYS to REQUIRED
         }
 
         if (required.any { source[it].isNullOrBlank() }) {
@@ -68,7 +79,8 @@ object PushPayload {
     fun isAboutDevice(payload: Map<String, String>): Boolean = payload[KIND] in DEVICE_KINDS
 
     /** Whether this message exists to take a notification down rather than show one. */
-    fun isWithdrawal(payload: Map<String, String>): Boolean = payload[KIND] == WITHDRAWAL
+    fun isWithdrawal(payload: Map<String, String>): Boolean =
+        payload[KIND] == WITHDRAWAL || payload[KIND] == DECISION_RESOLVED
 
     /**
      * The notification tag: the request, so a second delivery replaces the first (D-15) — or, for
@@ -78,6 +90,7 @@ object PushPayload {
     fun tagOf(payload: Map<String, String>): String = when (payload[KIND]) {
         DEVICE_APPROVED -> "device:${payload.getValue(DEVICE_ID)}"
         TEST -> "test:${payload.getValue(DEVICE_ID)}"
+        DECISION, DECISION_RESOLVED -> "decision:${payload.getValue(DECISION_ID)}"
         else -> payload.getValue(REQUEST_ID)
     }
 

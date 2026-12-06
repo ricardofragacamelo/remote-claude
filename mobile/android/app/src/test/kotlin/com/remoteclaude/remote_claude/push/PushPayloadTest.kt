@@ -55,6 +55,19 @@ class PushPayloadTest {
     }
 
     @Test
+    fun `a decision carries its id and nothing else, tagged by it, its close a silent withdrawal`() {
+        val decision = mapOf("kind" to "decision", "decisionId" to "d-1", "sessionId" to "s-1")
+        val resolved = mapOf("kind" to "decisionResolved", "decisionId" to "d-1")
+
+        assertEquals(mapOf("kind" to "decision", "decisionId" to "d-1"), PushPayload.of(decision))
+        assertEquals("decision:d-1", PushPayload.tagOf(PushPayload.of(decision)!!))
+        assertFalse(PushPayload.isWithdrawal(PushPayload.of(decision)!!))
+        assertTrue(PushPayload.isWithdrawal(PushPayload.of(resolved)!!))
+        assertEquals("decision:d-1", PushPayload.tagOf(PushPayload.of(resolved)!!))
+        assertNull(PushPayload.of(mapOf("kind" to "decision", "decisionId" to " ")))
+    }
+
+    @Test
     fun `the tag is the request`() {
         assertEquals("r-1", PushPayload.tagOf(complete))
     }

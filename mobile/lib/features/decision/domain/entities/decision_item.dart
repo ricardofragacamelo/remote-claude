@@ -1,0 +1,194 @@
+/// One decision of the box, as the app draws it (plan 31, B-16).
+///
+/// Named apart from the contract's `Decision`: the wire stops at the mapper, and the screens read
+/// this. A pending permission request of a session is projected into the same shape (D-02), with
+/// [sessionId] and [requestId] set and no [questions] — its card is the session's.
+library;
+
+import 'package:equatable/equatable.dart';
+
+/// Where a decision is.
+enum DecisionStatus { open, answered, superseded, cancelled, expired }
+
+/// The four kinds of question (D-04), and one this build does not know — shown, never answered here.
+enum DecisionQuestionKind { single, multi, confirm, text, unknown }
+
+/// One option of a choice.
+class DecisionOptionItem extends Equatable {
+  const DecisionOptionItem({
+    required this.id,
+    required this.label,
+    this.description,
+    this.consequence,
+    this.needsText = false,
+    this.prefill,
+  });
+
+  final String id;
+  final String label;
+  final String? description;
+
+  /// What choosing it sets in motion.
+  final String? consequence;
+
+  /// Choosing it asks for a text too.
+  final bool needsText;
+
+  /// What that text starts as, editable.
+  final String? prefill;
+
+  @override
+  List<Object?> get props => <Object?>[id, label, description, consequence, needsText, prefill];
+}
+
+/// What whoever opened the decision recommends for one question (D-22).
+class DecisionRecommendationItem extends Equatable {
+  const DecisionRecommendationItem({
+    required this.why,
+    required this.confidence,
+    this.option,
+    this.options = const <String>[],
+    this.text,
+  });
+
+  final String? option;
+  final List<String> options;
+  final String? text;
+  final String why;
+
+  /// `low`, `medium` or `high`.
+  final String confidence;
+
+  /// Whether [optionId] is what is recommended.
+  bool names(String optionId) => option == optionId || options.contains(optionId);
+
+  @override
+  List<Object?> get props => <Object?>[option, options, text, why, confidence];
+}
+
+/// One question of a decision.
+class DecisionQuestionItem extends Equatable {
+  const DecisionQuestionItem({
+    required this.id,
+    required this.prompt,
+    required this.kind,
+    this.options = const <DecisionOptionItem>[],
+    this.allowOther = false,
+    this.recommendation,
+  });
+
+  final String id;
+  final String prompt;
+  final DecisionQuestionKind kind;
+  final List<DecisionOptionItem> options;
+  final bool allowOther;
+  final DecisionRecommendationItem? recommendation;
+
+  @override
+  List<Object?> get props => <Object?>[id, prompt, kind, options, allowOther, recommendation];
+}
+
+/// The answer to one question, as it goes to the server.
+class DecisionAnswerItem extends Equatable {
+  const DecisionAnswerItem({
+    required this.questionId,
+    this.selected = const <String>[],
+    this.text,
+    this.other,
+  });
+
+  final String questionId;
+  final List<String> selected;
+  final String? text;
+  final String? other;
+
+  @override
+  List<Object?> get props => <Object?>[questionId, selected, text, other];
+}
+
+/// One decision of the box.
+class DecisionItem extends Equatable {
+  const DecisionItem({
+    required this.id,
+    required this.source,
+    required this.title,
+    required this.status,
+    required this.createdAt,
+    this.context,
+    this.questions = const <DecisionQuestionItem>[],
+    this.evidenceSessionId,
+    this.blocks,
+    this.deadline,
+    this.answeredByDeadline = false,
+    this.answeredFrom,
+    this.answeredAt,
+    this.closedReason,
+    this.sessionId,
+    this.requestId,
+  });
+
+  final String id;
+
+  /// Where it came from: `explicit`, or — projected — `question`, `plan`, `permission`.
+  final String source;
+  final String title;
+  final String? context;
+  final List<DecisionQuestionItem> questions;
+
+  /// The session that backs it, when one does — the evidence a tap opens.
+  final String? evidenceSessionId;
+
+  /// `run`, `item`, `session` or nothing — the groups of the box (D-15, D-25).
+  final String? blocks;
+  final DateTime? deadline;
+  final DecisionStatus status;
+  final bool answeredByDeadline;
+
+  /// `web` or `mobile`.
+  final String? answeredFrom;
+  final DateTime? answeredAt;
+  final String? closedReason;
+  final DateTime createdAt;
+
+  /// The live session of a projected request; `null` on an opened decision.
+  final String? sessionId;
+
+  /// The request a projected decision is.
+  final String? requestId;
+
+  /// Whether this is a pending request of a session rather than a decision of the box.
+  bool get isProjected => sessionId != null && requestId != null;
+
+  bool get isOpen => status == DecisionStatus.open;
+
+  @override
+  List<Object?> get props => <Object?>[
+    id,
+    source,
+    title,
+    context,
+    questions,
+    evidenceSessionId,
+    blocks,
+    deadline,
+    status,
+    answeredByDeadline,
+    answeredFrom,
+    answeredAt,
+    closedReason,
+    createdAt,
+    sessionId,
+    requestId,
+  ];
+}
+
+/// The box: what waits, in the server's order, and how many.
+class DecisionBox extends Equatable {
+  const DecisionBox({required this.items, required this.open});
+
+  final List<DecisionItem> items;
+  final int open;
+
+  @override
+  List<Object?> get props => <Object?>[items, open];
+}

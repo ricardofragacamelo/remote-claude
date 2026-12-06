@@ -83,6 +83,9 @@ abstract final class LogOp {
   /// carried — ids, counts and states, never what a line says (plan 18, B-37, R-02).
   static const String diagnosticsLogFollow = 'diag.logs.follow';
 
+  /// The decision box's follow, and its reads (plan 31, B-16).
+  static const String decisionFollow = 'decision.follow';
+
   /// The health of the installation read or checked again, and its rhythm — the status and how many
   /// items asked something, never their details (plan 18, B-43).
   static const String diagnosticsHealth = 'diagnostics.health';
