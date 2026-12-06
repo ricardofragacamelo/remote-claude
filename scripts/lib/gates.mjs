@@ -43,6 +43,15 @@ export const GATE_TIMEOUT_MS = 900_000;
 export const COVERAGE_GATE_TIMEOUT_MS = 1_800_000;
 
 /**
+ * How long the end-to-end gate may run: the stack up, the whole Playwright suite, the stack down.
+ *
+ * The suite alone took 14.5 minutes once plan 31 added its spec — past the fifteen the others have,
+ * and the gate was stopped with every test green (plan 31, cycle 10). The runner's own limit for the
+ * suite is thirty minutes (`runSuite` in `run-e2e-local.mjs`); the gate gets as long.
+ */
+export const E2E_GATE_TIMEOUT_MS = 1_800_000;
+
+/**
  * The gates for a workspace, as commands.
  *
  * Formatting, lint and duplication are repository-wide tools scoped to the workspace directory;
@@ -119,6 +128,7 @@ export function declaredScripts(rootDir, workspace) {
  * @property {'passed' | 'failed' | 'skipped'} state
  * @property {number} code
  * @property {number} durationMs
+ * @property {boolean} [timedOut] stopped at its ceiling — which says nothing about the code
  */
 
 /**
@@ -169,16 +179,19 @@ export function runGateList(rootDir, gates, report, isSkipped = () => false) {
     }
 
     const startedAt = Date.now();
+    const ceiling = gate.timeoutMs ?? GATE_TIMEOUT_MS;
     const result = runAttached(gate.command, gate.args, {
       cwd: gate.dir === undefined ? rootDir : path.join(rootDir, gate.dir),
-      timeoutMs: gate.timeoutMs ?? GATE_TIMEOUT_MS,
+      timeoutMs: ceiling,
     });
+    const durationMs = Date.now() - startedAt;
 
     const outcome = /** @type {GateOutcome} */ ({
       gate,
       state: result.code === 0 ? 'passed' : 'failed',
       code: result.code,
-      durationMs: Date.now() - startedAt,
+      durationMs,
+      timedOut: result.code !== 0 && durationMs >= ceiling,
     });
 
     outcomes.push(outcome);
@@ -228,7 +241,13 @@ export function repositoryGates(full) {
   return [
     ...fast,
     { number: 8, name: 'integration', command: 'pnpm', args: ['run', 'test:integration'] },
-    { number: 9, name: 'e2e', command: 'pnpm', args: ['run', 'test:e2e'] },
+    {
+      number: 9,
+      name: 'e2e',
+      command: 'pnpm',
+      args: ['run', 'test:e2e'],
+      timeoutMs: E2E_GATE_TIMEOUT_MS,
+    },
     { number: 10, name: 'security', command: 'pnpm', args: ['run', 'scan:security'] },
     {
       number: 11,

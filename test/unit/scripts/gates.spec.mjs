@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   COVERAGE_GATE_TIMEOUT_MS,
+  E2E_GATE_TIMEOUT_MS,
   GATE_TIMEOUT_MS,
   gatesFor,
   repositoryGates,
@@ -41,12 +42,16 @@ describe('repositoryGates', () => {
   });
 
   // Plan 25, D-28 — the coverage of four modules in a row outgrew the fifteen minutes of the others.
-  it('gives the coverage gate a ceiling of its own, and every other gate the common one', () => {
+  // Plan 31, cycle 10 — so did the whole Playwright suite with the stack around it.
+  it('gives the coverage and the e2e gates ceilings of their own, and every other gate the common one', () => {
+    /** @type {Record<string, number>} */
+    const own = { coverage: COVERAGE_GATE_TIMEOUT_MS, e2e: E2E_GATE_TIMEOUT_MS };
     for (const gate of repositoryGates(true)) {
       const ceiling = gate.timeoutMs ?? GATE_TIMEOUT_MS;
-      expect(ceiling).toBe(gate.name === 'coverage' ? COVERAGE_GATE_TIMEOUT_MS : GATE_TIMEOUT_MS);
+      expect(ceiling).toBe(own[gate.name] ?? GATE_TIMEOUT_MS);
     }
     expect(COVERAGE_GATE_TIMEOUT_MS).toBeGreaterThan(GATE_TIMEOUT_MS);
+    expect(E2E_GATE_TIMEOUT_MS).toBeGreaterThan(GATE_TIMEOUT_MS);
   });
 
   it('every gate is an npm script, so a person runs exactly what CI runs', () => {

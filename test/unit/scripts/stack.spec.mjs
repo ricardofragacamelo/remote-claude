@@ -781,7 +781,7 @@ describe('the limits stack of an e2e run — plan 05, S-82', () => {
   const ports = { postgres: 51_001, keycloak: 51_002, backend: 51_003, web: 51_004 };
   const limits = { backend: 51_005, web: 51_006 };
 
-  it('tightens exactly the six limits, to the numbers the scenarios are written against', () => {
+  it('tightens exactly the six limits, and switches the decision jobs off, to the numbers the scenarios are written against', () => {
     const env = limitsEnvironment(ports, limits);
 
     expect(LIMITS_STACK).toEqual({
@@ -791,8 +791,14 @@ describe('the limits stack of an e2e run — plan 05, S-82', () => {
       RC_WS_MAX_FRAMES_PER_SECOND: '20',
       RC_PERMISSION_TIMEOUT_MS: '60000',
       RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '60000',
+      RC_DECISION_TICK_MS: 'off',
     });
     expect(env).toMatchObject(LIMITS_STACK);
+  });
+
+  it('leaves the deadlines of the shared database to the main stack — 31·D-37', () => {
+    expect(ephemeralEnvironment(ports).RC_DECISION_TICK_MS).toBe('5000');
+    expect(limitsEnvironment(ports, limits).RC_DECISION_TICK_MS).toBe('off');
   });
 
   it('keeps the approval window at its ceiling on the main stack, and at its floor here — 17·S-141', () => {

@@ -25,7 +25,7 @@ export abstract class SweepJob extends PeriodicJob {
   protected constructor(
     scheduler: Scheduler,
     private readonly logger: Logger,
-    private readonly intervalMs: number,
+    private readonly intervalMs: number | null,
     private readonly description: SweepDescription,
   ) {
     super(scheduler);
@@ -53,8 +53,11 @@ export abstract class SweepJob extends PeriodicJob {
     }
   }
 
-  protected cadence(): JobCadence {
-    return { firstDelayMs: this.intervalMs, intervalMs: this.intervalMs };
+  /** `null` — switched off — when the interval is. */
+  protected cadence(): JobCadence | null {
+    return this.intervalMs === null
+      ? null
+      : { firstDelayMs: this.intervalMs, intervalMs: this.intervalMs };
   }
 
   protected run(): Promise<void> {

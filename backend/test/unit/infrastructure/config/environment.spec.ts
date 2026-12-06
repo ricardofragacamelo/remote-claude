@@ -39,6 +39,7 @@ const complete: RawEnvironment = {
   OIDC_ADDITIONAL_ISSUERS: '',
   RC_TRUSTED_PROXIES: '',
   RC_DECISION_REMINDERS: '30m,2h,8h',
+  RC_DECISION_TICK_MS: '60000',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -178,7 +179,7 @@ describe('loadConfig', () => {
       port: 3000,
       webOrigin: 'http://localhost:5173',
       databaseUrl: 'postgresql://u:p@localhost:5432/db',
-      decision: { reminderStepsMs: [1_800_000, 7_200_000, 28_800_000] },
+      decision: { reminderStepsMs: [1_800_000, 7_200_000, 28_800_000], tickMs: 60_000 },
       workspaceAllowlistFile: '/etc/remote-claude/workspaces.yaml',
       pidFile: null,
       session: {
@@ -1464,6 +1465,22 @@ describe('the reminders of a decision — plan 31, D-10', () => {
     ).toEqual([604_800_000]);
     for (const value of ['8d', '2h,30m', '30m,30m', '30', 'soon', '0m']) {
       expect(() => loadConfig(withChange({ RC_DECISION_REMINDERS: value }))).toThrow(
+        ConfigurationError,
+      );
+    }
+  });
+});
+
+describe('how often the box looks at its deadlines and reminders — plan 31, D-37', () => {
+  it('reads milliseconds, a minute when absent, and nothing when off', () => {
+    expect(loadConfig(withChange({ RC_DECISION_TICK_MS: '5000' })).decision.tickMs).toBe(5_000);
+    expect(loadConfig(withChange({ RC_DECISION_TICK_MS: undefined })).decision.tickMs).toBe(60_000);
+    expect(loadConfig(withChange({ RC_DECISION_TICK_MS: 'off' })).decision.tickMs).toBeNull();
+  });
+
+  it('refuses under a second, a fraction and a word that is not off', () => {
+    for (const value of ['999', '0', '1500.5', 'never']) {
+      expect(() => loadConfig(withChange({ RC_DECISION_TICK_MS: value }))).toThrow(
         ConfigurationError,
       );
     }

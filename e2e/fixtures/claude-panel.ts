@@ -179,6 +179,13 @@ export function modeChip(page: Page, mode?: string): Locator {
   });
 }
 
+/** Switches the session on screen to `mode` by its chip, and waits for the chip to say so. */
+export async function switchedTo(page: Page, mode: string): Promise<void> {
+  await modeChip(page).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${mode}`) }).click();
+  await expect(modeChip(page, mode)).toBeVisible();
+}
+
 /**
  * The chip of the model a session opened with — "Model: Sonnet" — of any model, or of the one
  * given: what `session.started` resolved, by a default of the screen or the installation's own

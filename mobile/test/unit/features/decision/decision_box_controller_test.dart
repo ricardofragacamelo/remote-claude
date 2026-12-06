@@ -7,12 +7,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/decision/domain/repositories/decision_feed.dart';
 import 'package:remote_claude/core/network/ws_client.dart';
 import 'package:remote_claude/features/decision/decision_providers.dart';
 import 'package:remote_claude/features/decision/domain/entities/decision_item.dart';
 import 'package:remote_claude/features/decision/presentation/providers/decision_box_controller.dart';
 
+import '../../../support/fakes/diagnostics_overrides.dart';
 import '../../../support/fakes/fake_decision_feed.dart';
 import '../../../support/fakes/fake_decision_repository.dart';
 
@@ -30,6 +32,7 @@ Future<void> _settle() => Future<void>.delayed(Duration.zero);
 void main() {
   late FakeDecisionRepository repo;
   late FakeDecisionFeed feed;
+  late StubAuth auth;
   late ProviderContainer container;
 
   setUp(() {
@@ -42,23 +45,50 @@ void main() {
         open: 2,
       );
     feed = FakeDecisionFeed();
+    auth = StubAuth(signedInAs('user-1'));
     container = ProviderContainer(
       overrides: <Override>[
         decisionRepositoryProvider.overrideWithValue(repo),
         decisionWsDataSourceProvider.overrideWithValue(feed),
+        authControllerProvider.overrideWith(() => auth),
       ],
     );
+    // Watched, as the menu's counter watches it: Riverpod pauses a provider nobody listens to.
+    container.listen(decisionBoxControllerProvider, (_, _) {});
   });
 
   tearDown(() => container.dispose());
 
   Future<DecisionBox> box() => container.read(decisionBoxControllerProvider.future);
 
+  test('signed out, the box is empty and follows nothing; the sign-in reads it — D-34', () async {
+    auth = StubAuth(null);
+    container.dispose();
+    container = ProviderContainer(
+      overrides: <Override>[
+        decisionRepositoryProvider.overrideWithValue(repo),
+        decisionWsDataSourceProvider.overrideWithValue(feed),
+        authControllerProvider.overrideWith(() => auth),
+      ],
+    );
+    container.listen(decisionBoxControllerProvider, (_, _) {});
+
+    expect((await box()).items, isEmpty);
+    await _settle();
+    expect(feed.follows, 0);
+
+    auth.become(signedInAs('user-1'));
+    await _settle();
+    expect((await box()).items.map((DecisionItem item) => item.id), <String>['run', 'rest']);
+    await _settle();
+    expect(feed.follows, 1);
+  });
+
   test('reads the box and follows it once the socket is ready — S-81', () async {
     expect((await box()).items.map((DecisionItem item) => item.id), <String>['run', 'rest']);
     await _settle();
     expect(feed.follows, 1);
-    expect(container.read(decisionCountProvider), 2);
+    expect(container.read(decisionCount), 2);
   });
 
   test('puts what opens at the end of its group, and takes out what closed', () async {

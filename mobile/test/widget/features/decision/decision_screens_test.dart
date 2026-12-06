@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/core/error/failure.dart';
 import 'package:remote_claude/core/logging/app_logger.dart';
 import 'package:remote_claude/core/logging/log_context.dart';
@@ -18,6 +19,7 @@ import 'package:remote_claude/features/decision/domain/entities/decision_item.da
 import 'package:remote_claude/features/device/device.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
+import '../../../support/fakes/diagnostics_overrides.dart';
 import '../../../support/fakes/fake_decision_feed.dart';
 import '../../../support/fakes/fake_decision_repository.dart';
 import '../../../support/fakes/recording_writer.dart';
@@ -73,6 +75,7 @@ void main() {
           ),
         ),
         decisionWsDataSourceProvider.overrideWithValue(feed),
+        authControllerProvider.overrideWith(() => StubAuth(signedInAs('user-1'))),
         deviceControllerAnswering(
           AsyncValue<RegisteredDevice?>.data(
             aRegisteredDevice(status: canDecide ? DeviceStatus.approved : DeviceStatus.pending),

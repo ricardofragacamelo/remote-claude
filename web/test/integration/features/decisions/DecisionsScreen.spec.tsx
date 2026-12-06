@@ -295,6 +295,26 @@ describe('the decision box — plan 31, F2', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps saying how each one ended when the batch emptied the box — D-14', async () => {
+    aBox([aDecisionPayload('d1'), aDecisionPayload('d2')]);
+    const user = userEvent.setup();
+    render(<DecisionsScreen onOpenSession={onOpenSession} />);
+
+    await user.click(
+      await screen.findByRole('button', { name: t('decisions.batch.action', { count: 2 }) }),
+    );
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: t('decisions.batch.confirm'),
+      }),
+    );
+
+    expect(await screen.findByText(t('decisions.empty.title'))).toBeInTheDocument();
+    expect(
+      screen.getByText(t('decisions.batchOutcome.answered', { title: 'Decision d2' })),
+    ).toBeInTheDocument();
+  });
+
   it('shows the answered ones folded, and opens the session of a request — B-13, B-14', async () => {
     aBox(
       [aProjectedPayload('r1')],

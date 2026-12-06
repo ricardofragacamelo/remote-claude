@@ -78,7 +78,7 @@ async function closedTurnOf(fixture: string, folder?: string): Promise<string> {
   return sessionId;
 }
 
-/** The invocations of a session, as the timeline lists them. */
+/** The invocations of a session, as the timeline lists them — none while it has no line yet. */
 async function invocationsOf(sessionId: string): Promise<
   readonly {
     id: string;
@@ -91,6 +91,12 @@ async function invocationsOf(sessionId: string): Promise<
     context().user,
     `/audit/timeline?${new URLSearchParams({ sessionId, types: 'invocations' }).toString()}`,
   );
+  // A session with no line on the trail yet reads as somebody else's (`own-session.ts`): nothing to
+  // list, for a poll to ask again — never a crash that ends the poll at its first look.
+  if (response.status === 403) {
+    return [];
+  }
+  expect(response.status).toBe(200);
   const page = (await response.json()) as {
     items: {
       invocation: {

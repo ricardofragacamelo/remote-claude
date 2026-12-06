@@ -22,18 +22,26 @@ Map<String, Object?> payloadOf(Map<String, Object?> frame) =>
 bool Function(Map<String, Object?>) ofType(String type) =>
     (Map<String, Object?> frame) => frame['type'] == type;
 
-/// The browser opens a session, and the phone opens it by its address — attached, watching.
-Future<(BrowserSocket, String)> openedInTheBrowser(
-  WidgetTester tester,
-  SignedInApp app,
-  BuildConfig config,
-) async {
+/// The browser opens a session the phone does not open — ended, and the socket closed, after the
+/// test.
+Future<(BrowserSocket, String)> aSessionOfTheBrowser(SignedInApp app, BuildConfig config) async {
   final BrowserSocket browser = await BrowserSocket.open(config, app.accessToken);
   final String sessionId = await browser.start(await app.browser.firstWorkspace());
   addTearDown(() async {
     await browser.closeSession(sessionId);
     await browser.close();
   });
+
+  return (browser, sessionId);
+}
+
+/// The browser opens a session, and the phone opens it by its address — attached, watching.
+Future<(BrowserSocket, String)> openedInTheBrowser(
+  WidgetTester tester,
+  SignedInApp app,
+  BuildConfig config,
+) async {
+  final (BrowserSocket browser, String sessionId) = await aSessionOfTheBrowser(app, config);
 
   app.container.read(routerProvider).go(sessionRouteFor(sessionId));
   await pumpUntil(tester, () => find.byType(SessionPage).evaluate().isNotEmpty);

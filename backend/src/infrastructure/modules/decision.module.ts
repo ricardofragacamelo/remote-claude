@@ -148,15 +148,23 @@ import { PermissionModule } from './permission.module';
     },
     {
       provide: DecisionDeadlineJob,
-      inject: [ExpireDecisionsUseCase, SCHEDULER, LOGGER],
-      useFactory: (expire: ExpireDecisionsUseCase, scheduler: Scheduler, logger: Logger) =>
-        new DecisionDeadlineJob(expire, scheduler, logger),
+      inject: [ExpireDecisionsUseCase, SCHEDULER, LOGGER, APP_CONFIG],
+      useFactory: (
+        expire: ExpireDecisionsUseCase,
+        scheduler: Scheduler,
+        logger: Logger,
+        config: AppConfig,
+      ) => new DecisionDeadlineJob(expire, scheduler, logger, config.decision.tickMs),
     },
     {
       provide: DecisionReminderJob,
-      inject: [RemindDecisionsUseCase, SCHEDULER, LOGGER],
-      useFactory: (remind: RemindDecisionsUseCase, scheduler: Scheduler, logger: Logger) =>
-        new DecisionReminderJob(remind, scheduler, logger),
+      inject: [RemindDecisionsUseCase, SCHEDULER, LOGGER, APP_CONFIG],
+      useFactory: (
+        remind: RemindDecisionsUseCase,
+        scheduler: Scheduler,
+        logger: Logger,
+        config: AppConfig,
+      ) => new DecisionReminderJob(remind, scheduler, logger, config.decision.tickMs),
     },
     {
       provide: DecisionPurgeJob,

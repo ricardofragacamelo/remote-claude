@@ -18,7 +18,7 @@ class DecisionsMenuItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final int count = ref.watch(decisionCountProvider);
+    final int count = ref.watch(decisionCount);
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return SideMenuItem(
@@ -35,4 +35,4 @@ class DecisionsMenuItem extends ConsumerWidget {
 }
 
 /// Whether the ☰ should light for the box: something waits.
-bool decisionsWaiting(WidgetRef ref) => ref.watch(decisionCountProvider) > 0;
+bool decisionsWaiting(WidgetRef ref) => ref.watch(decisionCount) > 0;

@@ -55,15 +55,13 @@ interface ListProps {
 function Waiting({ items, onOpenSession }: ListProps): React.JSX.Element {
   const { t } = useTranslation();
 
-  if (items.length === 0) {
-    return (
-      <EmptyState title={t('decisions.empty.title')} description={t('decisions.empty.body')} />
-    );
-  }
-
+  // The batch stays when it emptied the box: what it says of each decision is still to be read.
   return (
     <>
       <RecommendationBatch open={items} />
+      {items.length === 0 ? (
+        <EmptyState title={t('decisions.empty.title')} description={t('decisions.empty.body')} />
+      ) : null}
       {grouped(items).map(({ group, items: inGroup }) => (
         <section key={group} className="flex flex-col gap-2" aria-labelledby={`group-${group}`}>
           <h2 id={`group-${group}`} className="text-ui-sm font-medium text-muted-foreground">

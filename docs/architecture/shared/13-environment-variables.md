@@ -114,6 +114,7 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WS_MAX_ATTACHED_SESSIONS` | `16` | Sessions one connection may be attached to at once. |
 | `RC_TRUSTED_PROXIES` | *(empty)* | The reverse proxies whose `X-Forwarded-For` header names the client, as comma-separated IP addresses compared exactly. The trail records the IP of whoever answered a permission (plan 14, D-06): with this empty it is always the TCP peer, and a forwarded header is never believed — anybody can write one. Behind a proxy of yours, list it here and the last hop it added counts. |
 | `RC_DECISION_REMINDERS` | `30m,2h,8h` | When a decision of the box that blocks something, and that nobody has opened yet, is pushed to the phones again (plan 31, D-10): comma-separated steps after it opened, each a number and a unit (s, m, h, d), strictly increasing, none past 7d. Empty turns the reminders off. |
+| `RC_DECISION_TICK_MS` | `60000` | How often the backend looks at the deadlines and the reminders of the decision box, in milliseconds, at least 1000 (plan 31, D-37). Absent is a minute. `off` switches both jobs off — for a second backend over the same database, whose pass would announce what it closed on a bus no screen of the first one follows. |
 
 ## The Claude CLI's own configuration
 

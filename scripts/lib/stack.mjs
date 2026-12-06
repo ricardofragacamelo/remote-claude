@@ -230,6 +230,7 @@ export const E2E_POSTGRES = {
  * @property {string} RC_CONTEXT_MAX_BYTES
  * @property {string} RC_AUDIT_RETENTION_DAYS
  * @property {string} RC_AUDIT_PURGE_INTERVAL_MS
+ * @property {string} RC_DECISION_TICK_MS
  * @property {string} [CLAUDE_CONFIG_DIR]
  */
 
@@ -467,6 +468,10 @@ export function ephemeralEnvironment(ports, options = {}) {
     // The job itself is proved in the backend's own suites, at instants they choose.
     RC_AUDIT_RETENTION_DAYS: '90',
     RC_AUDIT_PURGE_INTERVAL_MS: 'off',
+
+    // Every five seconds, not every minute: the spec of the deadline (plan 31, S-97) waits for a pass
+    // with the screen open. The limits stack, over the same database, has the two jobs off.
+    RC_DECISION_TICK_MS: '5000',
   };
 }
 
@@ -501,6 +506,9 @@ export const LIMITS_STACK = {
   RC_WS_MAX_FRAMES_PER_SECOND: '20',
   RC_PERMISSION_TIMEOUT_MS: '60000',
   RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '60000',
+  // Off: the main stack's backend owns the deadlines of the shared database. A pass here would close a
+  // decision and announce it on this backend's bus, which no screen of the suite follows (31 · D-37).
+  RC_DECISION_TICK_MS: 'off',
 };
 
 /**

@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import type { SessionSetPermissionModePayload } from '@remote-claude/contracts';
 
 import { useClock } from '@/shared/hooks/useClock';
-import { answerFromAfar, extendFromAfar } from '../services/remote-answer.service';
+import { REMOTE_WAIT_MS, answerFromAfar, extendFromAfar } from '../services/remote-answer.service';
 import type { RemoteAnswerEnd } from '../services/remote-answer.service';
 import type { PermissionRequest, QuestionDraft } from '../types/permission';
 import type { PermissionQueue } from './usePermissionQueue';
@@ -16,6 +17,11 @@ export interface RemoteAnswer extends Pick<
   readonly remainingMs: number;
   /** How the last answer ended; `null` before any. */
   readonly end: RemoteAnswerEnd | null;
+  /**
+   * A plan was approved, to go on in `mode`: the mode is changed right behind the approval — the
+   * order the session's own screen keeps (plan 08, B-22).
+   */
+  onPlanApproved(mode: SessionSetPermissionModePayload['mode']): void;
 }
 
 /** What the agent is told when a person refuses from the decision box. */
@@ -28,8 +34,13 @@ const DECLINED_FROM_BOX = 'The user chose not to answer the question.';
  * Answers a request of a session that is not on screen, with the session's own card (plan 31, B-12):
  * the same handlers the queue of a session gives, attaching the session only to answer (D-26).
  */
-export function useRemoteAnswer(sessionId: string, request: PermissionRequest): RemoteAnswer {
+export function useRemoteAnswer(
+  sessionId: string,
+  request: PermissionRequest,
+  setMode?: (mode: SessionSetPermissionModePayload['mode']) => void,
+): RemoteAnswer {
   const [answering, setAnswering] = useState(false);
+  const planMode = useRef<SessionSetPermissionModePayload['mode'] | null>(null);
   const [end, setEnd] = useState<RemoteAnswerEnd | null>(null);
   const [drafts, setDrafts] = useState<Readonly<Record<string, QuestionDraft>>>({});
   const now = useClock(end === null);
@@ -37,13 +48,19 @@ export function useRemoteAnswer(sessionId: string, request: PermissionRequest): 
   const send = useCallback(
     (answer: Parameters<typeof answerFromAfar>[2]) => {
       setAnswering(true);
-      void answerFromAfar(sessionId, request.requestId, answer)
+      void answerFromAfar(sessionId, request.requestId, answer, REMOTE_WAIT_MS, () => {
+        const mode = planMode.current;
+        planMode.current = null;
+        if (mode !== null) {
+          setMode?.(mode);
+        }
+      })
         .then(setEnd)
         .finally(() => {
           setAnswering(false);
         });
     },
-    [sessionId, request.requestId],
+    [sessionId, request.requestId, setMode],
   );
 
   return {
@@ -58,6 +75,9 @@ export function useRemoteAnswer(sessionId: string, request: PermissionRequest): 
         reach: reach ?? null,
         answers: null,
       });
+    },
+    onPlanApproved: (mode) => {
+      planMode.current = mode;
     },
     extend: () => {
       void extendFromAfar(sessionId, request.requestId);

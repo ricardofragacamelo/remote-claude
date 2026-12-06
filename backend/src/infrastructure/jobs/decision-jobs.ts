@@ -11,7 +11,7 @@ import { SweepJob } from './sweep-job';
  * How often the deadlines and the reminders of the box are looked at: every minute — a deadline is a
  * promise to whoever opened the decision, and a minute late is the price of not holding a timer per
  * decision (plan 31, B-11). A deadline passed while the backend was down is applied on the first
- * pass after it comes back.
+ * pass after it comes back. `RC_DECISION_TICK_MS` changes it, or switches both jobs off (D-37).
  */
 export const DECISION_TICK_MS = 60_000;
 
@@ -24,7 +24,7 @@ export class DecisionDeadlineJob extends SweepJob {
     private readonly expire: ExpireDecisionsUseCase,
     scheduler: Scheduler,
     logger: Logger,
-    intervalMs: number = DECISION_TICK_MS,
+    intervalMs: number | null = DECISION_TICK_MS,
   ) {
     super(scheduler, logger, intervalMs, {
       op: 'decision.deadline',
@@ -45,7 +45,7 @@ export class DecisionReminderJob extends SweepJob {
     private readonly remind: RemindDecisionsUseCase,
     scheduler: Scheduler,
     logger: Logger,
-    intervalMs: number = DECISION_TICK_MS,
+    intervalMs: number | null = DECISION_TICK_MS,
   ) {
     super(scheduler, logger, intervalMs, {
       op: 'decision.reminder',

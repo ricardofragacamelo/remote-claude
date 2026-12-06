@@ -146,6 +146,7 @@ const decisionReminders = z
   .default('30m,2h,8h')
   .transform((value, context) => {
     const steps = value.trim() === '' ? [] : value.split(',').map((entry) => entry.trim());
+
     const ms = steps.map((step) => {
       const match = REMINDER_STEP.exec(step);
       return match === null
@@ -168,6 +169,17 @@ const decisionReminders = z
     }
     return ms;
   });
+
+/**
+ * How often the deadlines and the reminders of the box are looked at (plan 31, B-11, D-37): a whole
+ * number of milliseconds, at least one second, or `off`. Absent is the default, a minute. `off` is for
+ * a second backend over the same database — the e2e's limits stack —, where a pass that closed a
+ * decision would announce it on a bus no screen of the first backend follows.
+ */
+const decisionTick = z
+  .union([z.literal('off'), z.coerce.number().int().min(1_000)])
+  .default(60_000)
+  .transform((value) => (value === 'off' ? null : value));
 
 /** Whether no issuer is listed twice — with or without its trailing slash, it is the same one. */
 function distinctIssuers(issuers: readonly string[]): boolean {
@@ -414,6 +426,7 @@ export const environmentSchema = z.object({
   RC_WS_MAX_ATTACHED_SESSIONS: z.coerce.number().int().min(1),
   RC_TRUSTED_PROXIES: trustedProxies,
   RC_DECISION_REMINDERS: decisionReminders,
+  RC_DECISION_TICK_MS: decisionTick,
   // `0` is a deliberate sentinel for "no ceiling" — a session may run forever, at whatever it
   // costs — and is the only zero this schema accepts for a limit, stated once here rather than
   // read as an absence: a missing variable still refuses the boot, same as any other.
@@ -733,6 +746,8 @@ export interface AppConfig {
   readonly decision: {
     /** The reminder steps, in milliseconds after a decision opened, ascending (D-10). */
     readonly reminderStepsMs: readonly number[];
+    /** How often the deadlines and the reminders are looked at; `null` when the two are off. */
+    readonly tickMs: number | null;
   };
 
   /**
@@ -1055,6 +1070,7 @@ export function loadConfig(
     },
     decision: {
       reminderStepsMs: env.RC_DECISION_REMINDERS,
+      tickMs: env.RC_DECISION_TICK_MS,
     },
     push: {
       endpoint: env.RC_PUSH_ENDPOINT,

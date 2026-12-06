@@ -1,0 +1,38 @@
+{
+  "id": "31·S-89…S-97",
+  "title": "the decision box: a decision opened for the person answered by its recommendation and kept in the trail, the question and the plan of a live session answered from the box, two screens on one decision, every recommendation at once, the box by keyboard, and a deadline answering with the screen open",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "screen": "Decisions",
+    "question": "Which way should the release go?",
+    "recommended": "Ship it",
+    "other": "Hold it",
+    "why": "every check is green",
+    "answer": "Answer",
+    "answeredByYou": "Answered by you",
+    "answeredOnPhone": "Answered by you, on the phone",
+    "byDeadline": "Answered by its deadline",
+    "trail": "You answered a decision: ",
+    "batchAction": "Accept every recommendation",
+    "batchConfirm": "Answer them",
+    "answered": ": answered.",
+    "questionSource": "A question of a session",
+    "planSource": "A plan of a session",
+    "questionFixture": "question-turn",
+    "planFixture": "plan-turn",
+    "planQuestion": "Describe only what's true (Recommended)",
+    "planMode": "Read only",
+    "goOn": "asking before each edit",
+    "planAsksAfter": ["Write", "Bash"],
+    "sections": ["Usage", "License"],
+    "formatTab": "Format",
+    "format": "Tables & bullets",
+    "otherOption": "Other",
+    "otherText": "a friendly one",
+    "submit": "Send answers",
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+  }
+}

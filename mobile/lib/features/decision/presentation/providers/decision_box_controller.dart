@@ -4,6 +4,8 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/decision/decision_providers.dart';
 import 'package:remote_claude/features/decision/domain/entities/decision_item.dart';
 import 'package:remote_claude/features/decision/domain/repositories/decision_feed.dart';
@@ -44,6 +46,14 @@ class DecisionBoxController extends _$DecisionBoxController {
 
   @override
   Future<DecisionBox> build() async {
+    // Another person, another box — and none signed out: the box lives the app's whole life and is
+    // first built before the sign-in, when a read could only fail.
+    final String? who = ref.watch(
+      authControllerProvider.select((AsyncValue<AuthSession?> auth) => auth.value?.userId),
+    );
+    if (who == null) {
+      return const DecisionBox(items: <DecisionItem>[], open: 0);
+    }
     final DecisionFeed feed = ref.watch(decisionWsDataSourceProvider);
     final StreamSubscription<DecisionFeedUpdate> updates = feed.updates.listen(_onUpdate);
     final StreamSubscription<bool> readiness = feed.readiness.listen(
@@ -123,6 +133,9 @@ class DecisionBoxController extends _$DecisionBoxController {
   }
 }
 
-/// How many decisions wait — the counter of the menu (D-19); `0` while unknown.
-@Riverpod(keepAlive: true)
-int decisionCount(Ref ref) => ref.watch(decisionBoxControllerProvider).value?.open ?? 0;
+/// How many decisions wait — the counter of the menu (D-19); `0` while unknown. A selection of the box
+/// read by the widget itself: a provider in between, rebuilt by the sign-in while a widget first
+/// watches it, would mark the scope dirty in the middle of a build.
+final ProviderListenable<int> decisionCount = decisionBoxControllerProvider.select(
+  (AsyncValue<DecisionBox> box) => box.value?.open ?? 0,
+);

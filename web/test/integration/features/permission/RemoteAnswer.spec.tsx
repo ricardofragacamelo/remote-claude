@@ -250,3 +250,53 @@ describe('useRemoteAnswer — the handlers of the card of another session', () =
     });
   });
 });
+
+describe('useRemoteAnswer — a plan approved from afar changes the mode right behind it', () => {
+  it('sets the mode as soon as the approval left, and not when the request was gone', async () => {
+    const setMode = vi.fn();
+    const request = requestFromPayload(payload('r12'), '');
+    if (request === null) throw new Error('no request');
+    const { result } = renderHook(() => useRemoteAnswer('ses-12', request, setMode));
+
+    act(() => {
+      result.current.answer(request, 'allow', 'once');
+      result.current.onPlanApproved('acceptEdits');
+    });
+    await replay('ses-12', 'r12');
+    await waitFor(() => {
+      expect(socket.lastSent('permission.resolve')).toMatchObject({
+        payload: { requestId: 'r12' },
+      });
+    });
+    expect(setMode).toHaveBeenCalledWith('acceptEdits');
+    socket.receive({
+      v: 1,
+      id: 'srv-r12',
+      kind: 'event',
+      type: 'permission.resolved',
+      ts: AT,
+      sessionId: 'ses-12',
+      seq: 1,
+      payload: { requestId: 'r12', decision: 'allow', auto: false },
+    });
+    await waitFor(() => {
+      expect(result.current.end).toEqual({ kind: 'sent' });
+    });
+
+    const gone = requestFromPayload(payload('r13'), '');
+    if (gone === null) throw new Error('no request');
+    const second = renderHook(() => useRemoteAnswer('ses-13', gone, setMode));
+    act(() => {
+      second.result.current.answer(gone, 'allow', 'once');
+      second.result.current.onPlanApproved('ask');
+    });
+    await replay('ses-13', null);
+    await waitFor(
+      () => {
+        expect(second.result.current.end).toEqual({ kind: 'gone' });
+      },
+      { timeout: 15_000 },
+    );
+    expect(setMode).toHaveBeenCalledTimes(1);
+  }, 20_000);
+});

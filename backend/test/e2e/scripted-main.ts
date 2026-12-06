@@ -19,6 +19,7 @@ import { ScriptedTranscripts } from '../fakes/agent-sdk/scripted-transcripts';
 import { withTestEngine } from '../fakes/engine/compose';
 import { FailFirstPushSender } from '../fakes/fail-first-push';
 import { conversationsElsewhere, ELSEWHERE_PATH } from './conversations-elsewhere';
+import { DECISIONS_DOOR_PATH, decisionsDoor } from './decisions-door';
 import { DIAGNOSTICS_DOOR_PATH, diagnosticsDoor } from './diagnostics-door';
 import { PUSH_PROVIDER_PATH, pushProviderDouble } from './push-provider-double';
 
@@ -92,6 +93,9 @@ async function bootstrap(): Promise<void> {
   // The knobs of plan 18's suite (B-33, B-34): a burst of log, and the health's dependencies made to
   // answer as gone, one at a time — never a container of the stack stopped.
   app.use(DIAGNOSTICS_DOOR_PATH, diagnosticsDoor(app));
+  // The opener of plan 31's suite (B-20, B-21, D-35): decisions opened by `OpenDecisionUseCase`, the
+  // door the workflow of plan 32 will come in by — no workflow opens one yet.
+  app.use(DECISIONS_DOOR_PATH, decisionsDoor(app));
 
   await listen(app, port, ALL_INTERFACES);
 }

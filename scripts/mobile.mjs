@@ -281,6 +281,8 @@ const SHARED_BY_NAME = new Set([
   'questions',
   // Plan 27, F7 · B-25/B-26: the same conversation-losses roadmap, proved through both screens.
   'conversation-losses',
+  // Plan 31, F4 · B-20/B-21: the decision box, one wording for the browser and the phone.
+  'decision-inbox',
 ]);
 
 /**

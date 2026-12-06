@@ -173,13 +173,13 @@ justamente o lugar onde duas telas respondem a mesma coisa.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-89 | web: uma decisão semeada aparece na caixa; respondida com a recomendada, sai da caixa e aparece na trilha | eq | e2e | — | B-20 | ⬜ |
-| S-90 | web: a pergunta de uma sessão (fixture `question-turn`) aparece na caixa sem a sessão aberta; respondida pela caixa, o agente recebe as respostas | eq | e2e | — | B-20 | ⬜ |
-| S-91 | web: o plano de uma sessão (fixture `plan-turn`) aparece na caixa e é aprovado por ela | eq | e2e | — | B-20 | ⬜ |
-| S-92 | web, dois navegadores: a mesma decisão respondida num deles; o outro mostra "respondida por você" sem recarregar | conc | e2e | — | B-20 | ⬜ |
-| S-93 | web: "aceitar todas as recomendações" responde as três decisões semeadas depois da confirmação | eq | e2e | — | B-20 | ⬜ |
-| S-94 | web: a caixa passa no axe, com teclado só | eq | e2e | — | B-20 | ⬜ |
-| S-95 | app: uma decisão semeada aparece e é respondida; a caixa do web a tira | conc | e2e | — | B-21 | ⬜ |
-| S-96 | app: uma pergunta de sessão aparece na caixa do app e abre o card da sessão | eq | e2e | — | B-21 | ⬜ |
-| S-97 | web: uma decisão com prazo de 1 min e `onDeadline: recommended` vence com a tela aberta, e o card passa para "respondida pelo prazo" | est | e2e | — | B-20 | ⬜ |
-| S-98 | o `claude-panel-changes` e os specs de permissão e de perguntas existentes continuam verdes (a projeção não muda o fluxo da sessão) | eq | e2e | — | B-22 | ⬜ |
+| S-89 | web: uma decisão semeada aparece na caixa; respondida com a recomendada, sai da caixa e aparece na trilha | eq | e2e | — | B-20 | ✅ |
+| S-90 | web: a pergunta de uma sessão (fixture `question-turn`) aparece na caixa sem a sessão aberta; respondida pela caixa, o agente recebe as respostas | eq | e2e | — | B-20 | ✅ |
+| S-91 | web: o plano de uma sessão (fixture `plan-turn`) aparece na caixa e é aprovado por ela | eq | e2e | — | B-20 | ✅ |
+| S-92 | web, dois navegadores: a mesma decisão respondida num deles; o outro mostra "respondida por você" sem recarregar | conc | e2e | — | B-20 | ✅ |
+| S-93 | web: "aceitar todas as recomendações" responde as três decisões semeadas depois da confirmação | eq | e2e | — | B-20 | ✅ |
+| S-94 | web: a caixa passa no axe, com teclado só | eq | e2e | — | B-20 | ✅ |
+| S-95 | app: uma decisão semeada aparece e é respondida; a caixa do web a tira | conc | e2e | — | B-21 | ✅ |
+| S-96 | app: uma pergunta de sessão aparece na caixa do app e abre o card da sessão | eq | e2e | — | B-21 | ✅ |
+| S-97 | web: uma decisão com prazo de 1 min e `onDeadline: recommended` vence com a tela aberta, e o card passa para "respondida pelo prazo" | est | e2e | — | B-20 | ✅ |
+| S-98 | o `claude-panel-changes` e os specs de permissão e de perguntas existentes continuam verdes (a projeção não muda o fluxo da sessão) | eq | e2e | — | B-22 | ✅ |

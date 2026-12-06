@@ -29,7 +29,24 @@ export function reportOutcome(outcome) {
     return;
   }
 
+  if (outcome.timedOut === true) {
+    // Stopped, not failed: what it printed may stop mid-line, and nothing in it is the verdict.
+    fail(label, `stopped at its ceiling of ${String(Math.round(minutesOf(outcome)))} min`);
+    hint('the gate ran out of time — raise its ceiling in scripts/lib/gates.mjs, with why');
+    return;
+  }
+
   fail(label, `exit ${String(outcome.code)}`);
+}
+
+/**
+ * How long a gate ran, in minutes.
+ *
+ * @param {import('./gates.mjs').GateOutcome} outcome
+ * @returns {number}
+ */
+function minutesOf(outcome) {
+  return outcome.durationMs / 60_000;
 }
 
 /**

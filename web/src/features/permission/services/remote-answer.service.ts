@@ -105,12 +105,14 @@ function settled(
  * D-26). The session is attached **only for this**: long enough for the attach to replay the request
  * (the answer is a response to that frame) and for the session to settle it, and let go after, however
  * it ended. A box that stayed attached would silence the push of every new request of that session.
+ * `afterSent` runs the moment the answer left, still attached.
  */
 export async function answerFromAfar(
   sessionId: string,
   requestId: string,
   answer: Omit<Answer, 'requestId' | 'frameId'>,
   waitMs: number = REMOTE_WAIT_MS,
+  afterSent?: () => void,
 ): Promise<RemoteAnswerEnd> {
   const queue = permissionQueueOf(sessionId);
   const release = sessionAttachments.retain('permission', sessionId, () => intoQueue(sessionId));
@@ -122,8 +124,14 @@ export async function answerFromAfar(
       return { kind: 'gone' };
     }
     const left = sendAnswer(wsClient, { ...answer, requestId, frameId: request.frameId });
+    if (left === null) {
+      return { kind: 'offline' };
+    }
+    // Right behind the answer, as the session's own screen does: what follows it (the mode a plan
+    // goes on in) reaches the server before the agent's next request does.
+    afterSent?.();
 
-    return left === null ? { kind: 'offline' } : await settled(queue, requestId, left, waitMs);
+    return await settled(queue, requestId, left, waitMs);
   } finally {
     release();
     logger.debug(

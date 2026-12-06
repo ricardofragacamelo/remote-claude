@@ -229,12 +229,8 @@ class BackendAsBrowser {
   final Map<String, String> _user;
   final Dio _dio;
 
-  static Dio _authorized(BuildConfig build, String accessToken) => Dio(
-    BaseOptions(
-      baseUrl: talkingThrough(build).apiBaseUrl,
-      headers: <String, Object?>{'authorization': 'Bearer $accessToken'},
-    ),
-  );
+  static Dio _authorized(BuildConfig build, String accessToken) =>
+      backendAsThePerson(build, accessToken);
 
   /// The same backend, under a browser's recent sign-in — what approving asks for.
   Future<Dio> _approving() => _browser ??= _signedInBrowser();
@@ -698,3 +694,11 @@ Future<void> pumpUntil(
 
   await tester.pump();
 }
+
+/// The backend under the API of the stack, as a browser of the person signed in with [accessToken].
+Dio backendAsThePerson(BuildConfig build, String accessToken) => Dio(
+  BaseOptions(
+    baseUrl: talkingThrough(build).apiBaseUrl,
+    headers: <String, Object?>{'authorization': 'Bearer $accessToken'},
+  ),
+);

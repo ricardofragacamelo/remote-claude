@@ -12,6 +12,7 @@ import {
   panelOf,
   recordedTurn,
   send,
+  switchedTo,
   showChangesButton,
   turnSummaries,
 } from '../fixtures/claude-panel';
@@ -155,9 +156,7 @@ test(`${changes.id} — in plan mode, approving the plan changes the mode and Cl
 }) => {
   const folder = await sessionWith(page, expected.planFiles);
 
-  await modeChip(page).click();
-  await page.getByRole('menuitem', { name: new RegExp(`^${expected.planMode}`) }).click();
-  await expect(modeChip(page, expected.planMode)).toBeVisible();
+  await switchedTo(page, expected.planMode);
 
   const summaries = await turnSummaries(page).count();
   await send(page, `plan it [fixture:${expected.planTurn}]`);

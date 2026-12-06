@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — E2E (F0 e F1 fechadas juntas, [D-27](decisions.md#f0--normas-e-contrato); F2 e F3 fechadas)
+**Fase corrente:** nenhuma — plano concluído (F0 e F1 fechadas juntas, [D-27](decisions.md#f0--normas-e-contrato))
 **Última atualização:** 2026-12-06
 **Bloqueios:** nenhum — as decisões estão todas fechadas (a D-19 tira a B-17 da espera do [plano 30](../30-mobile-side-menu/README.md)), e as dependências (24, 28, 14, 17) estão concluídas.
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -34,8 +34,8 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-decision-backend.md) | B-04…B-11 | 8/8 | ✅ |
 | [F2](F2-web.md) | B-12…B-15 | 4/4 | ✅ |
 | [F3](F3-mobile.md) | B-16…B-19 | 4/4 | ✅ |
-| [F4](F4-e2e.md) | B-20…B-22 | 0/3 | 🔲 |
-| **Total** | **B-01…B-22** | **19/22** | 🔄 |
+| [F4](F4-e2e.md) | B-20…B-22 | 3/3 | ✅ |
+| **Total** | **B-01…B-22** | **22/22** | ✅ |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 104 | 10 | 0 | 94 | 0 |
+| [Matriz](scenarios.md) | 104 | 0 | 0 | 104 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 34 | 0 | 0 | 34 | 0 |
+| [Decisões](decisions.md) | 38 | 0 | 0 | 38 | 0 |
 
 ---
 
@@ -72,6 +72,12 @@ Um registro por **ciclo**, conforme o
 | 5 | 2026-12-06 | F2 | 7 — coverage | `web/src/features/decisions/services/decision.service.ts` com 88,46 % de branches na suíte inteira: a recomendação sem `option` e a resposta lida sem texto nem "Outro" não tinham caso | um caso de unidade para os dois; o arquivo vai a 100 % | ✗ → ciclo 6 |
 | 6 | 2026-12-06 | F2 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; cobertura em 1312 s) |
 | 7 | 2026-12-06 | F3 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; cobertura em 1296 s) |
+| 8 | 2026-12-06 | F4 (`verify:full`) | 7 — coverage | o S-118 do plano 08 (`session-changes.spec.ts`, ler um arquivo enquanto ele é renomeado 40 vezes) devolveu `403` numa das 20 leituras — o teste de tempo que já falhava sob carga (memória do projeto), fora do código deste plano, que não toca o backend de arquivos | nenhuma no código; o portão completo rodado de novo desde o portão 1 | ✗ → ciclo 9 |
+| 9 | 2026-12-06 | F4 (`verify:full`) | 9 — e2e | dois specs: o S-97 deste plano — o backend da pilha de limites, no mesmo banco, fechou a decisão pelo prazo e a anunciou no barramento dele, e a tela aberta nunca soube; e o S-149 do plano 14, cujo `invocationsOf` sondava a trilha antes de a sessão ter linha nela e quebrava no `403` ("de outra pessoa") em vez de sondar de novo | [D-37](decisions.md#f4--e2e): `RC_DECISION_TICK_MS`, `off` na pilha de limites e `5000` na principal; o ajudante do plano 14 lê o `403` da sessão ainda sem linha como "nada ainda". Os dois specs verdes sozinhos (17/17) | ✗ → ciclo 10 |
+| 10 | 2026-12-06 | F4 (`verify:full`) | 9 — e2e | o portão parado no teto de 15 min: rodado sozinho, o `pnpm test:e2e` deu **271/271** em 14,5 min de suíte; com a pilha em volta, passou do teto, e o `spawnSync` o matou antes de a suíte imprimir o relatório | [D-38](decisions.md#f4--e2e): teto de 30 min para o portão 9, e o portão parado no teto dito como tal | ✗ → ciclo 11 |
+| 11 | 2026-12-06 | F4 (`verify:full`) | 3 — types | o ajudante novo do `verify.mjs` sem o tipo do parâmetro no JSDoc | `@param` do `GateOutcome` | ✗ → ciclo 12 |
+| 12 | 2026-12-06 | F4 (`verify:full`) | — | — | — | ✅ `pnpm verify:full` verde, os onze portões (cobertura em 1318 s; e2e do web 271/271 em 902 s). O e2e do app à parte: 48/51 na primeira volta — o 17·S-116 (a permissão de push do emulador lida `denied`), o 28·S-125 (o rascunho com o nome padrão antes do catálogo) e o 05·S-79 (a corrida da renovação, já conhecida) —, os três verdes sozinhos (11/11) |
+| 13 | 2026-12-06 | F4 (`test:e2e:mobile`) | — | o e2e do app inteiro de novo: **50/51** — os dois deste plano (S-95, S-96) verdes nas duas voltas; caiu só o 28·S-125, que caiu também na primeira volta. Sozinho ele passa, e logo depois do `decision_inbox` passou em 2 de 3 voltas (a terceira nem começou: o emulador não subiu). O texto que o reprova é o placeholder do compositor com o nome **padrão** do agente ("Ask Claude Code…"), que o `ChatComposer` usa enquanto o `facts.engine` da sessão é `null` — código do plano 28 que este plano não toca | nenhuma: intermitente e fora do plano, registrado como o 05·S-79; fica para o dono do plano 28 | ⚠️ |
 
 ---
 

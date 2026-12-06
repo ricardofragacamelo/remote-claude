@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PermissionRequestCard, useRemoteAnswer } from '@/features/permission';
 import type { PermissionRequest } from '@/features/permission';
+import { useSetPermissionMode } from '@/features/session';
 import { DecisionEvidenceList } from './DecisionEvidenceList';
 import type { SessionOpener } from './DecisionEvidenceList';
 import type { Decision } from '../types/decision';
@@ -24,7 +25,7 @@ export function ProjectedDecisionCard({
   onOpenSession,
 }: ProjectedDecisionCardProps): React.JSX.Element {
   const { t } = useTranslation();
-  const remote = useRemoteAnswer(sessionId, request);
+  const remote = useRemoteAnswer(sessionId, request, useSetPermissionMode(sessionId));
   const end = remote.end;
 
   return (
@@ -32,18 +33,22 @@ export function ProjectedDecisionCard({
       className="flex flex-col gap-2"
       aria-label={t(`decisions.source.${sourceKey(decision.source)}`)}
     >
-      <PermissionRequestCard
-        request={remote.request}
-        remainingMs={remote.remainingMs}
-        onAnswer={remote.answer}
-        onExtend={remote.extend}
-        question={{
-          drafts: remote.drafts,
-          onDraft: remote.saveDraft,
-          onSubmit: remote.answerQuestion,
-          onDecline: remote.declineQuestion,
-        }}
-      />
+      {/* The session's cards are items of its list of requests: here, a list of one. */}
+      <ul className="list-none">
+        <PermissionRequestCard
+          request={remote.request}
+          remainingMs={remote.remainingMs}
+          onAnswer={remote.answer}
+          onExtend={remote.extend}
+          onPlanApproved={remote.onPlanApproved}
+          question={{
+            drafts: remote.drafts,
+            onDraft: remote.saveDraft,
+            onSubmit: remote.answerQuestion,
+            onDecline: remote.declineQuestion,
+          }}
+        />
+      </ul>
       <DecisionEvidenceList evidence={decision.evidence} onOpenSession={onOpenSession} />
       {end === null ? null : end.kind === 'refused' ? (
         <p role="alert" className="text-ui-sm text-destructive">

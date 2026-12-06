@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 import { runGateList } from '../../../scripts/lib/gates.mjs';
-import { reportVerdict } from '../../../scripts/lib/verify.mjs';
+import { reportOutcome, reportVerdict } from '../../../scripts/lib/verify.mjs';
 
 // Each gate spawns a real process; the default 5 s is a budget for pure functions.
 vi.setConfig({ testTimeout: 60_000 });
@@ -66,6 +66,26 @@ describe('runGateList', () => {
     expect(outcomes.map((outcome) => outcome.state)).toEqual(['skipped', 'passed']);
   });
 
+  it('tells a gate stopped at its ceiling from one that failed', () => {
+    const [stopped] = runGateList(
+      repoRoot,
+      [
+        {
+          number: 1,
+          name: 'slow',
+          command: process.execPath,
+          args: ['-e', 'setTimeout(() => {}, 10_000)'],
+          timeoutMs: 300,
+        },
+      ],
+      () => {},
+    );
+    const [failed] = runGateList(repoRoot, [gate(1, 'red', 1)], () => {});
+
+    expect(stopped).toMatchObject({ state: 'failed', timedOut: true });
+    expect(failed).toMatchObject({ state: 'failed', timedOut: false });
+  });
+
   it('times each gate, so the expensive one is visible', () => {
     const [outcome] = runGateList(repoRoot, [gate(1, 'a', 0)], () => {});
 
@@ -98,5 +118,30 @@ describe('reportVerdict', () => {
     );
 
     expect(reportVerdict(outcomes, green)).toBe(0);
+  });
+});
+
+describe('reportOutcome', () => {
+  it('says a gate stopped at its ceiling, and how to give it more', () => {
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    const errors = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    try {
+      reportOutcome({
+        gate: gate(9, 'e2e', 1),
+        state: 'failed',
+        code: 1,
+        durationMs: 1_800_000,
+        timedOut: true,
+      });
+      const said = [...write.mock.calls, ...errors.mock.calls]
+        .map(([text]) => String(text))
+        .join('');
+
+      expect(said).toContain('stopped at its ceiling of 30 min');
+      expect(said).toContain('raise its ceiling');
+    } finally {
+      write.mockRestore();
+      errors.mockRestore();
+    }
   });
 });
