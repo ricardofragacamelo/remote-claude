@@ -28,6 +28,14 @@ const row = {
   resolvedBy: null,
   resolvedFrom: null,
   resolvedByDeviceId: null,
+  outcome: null,
+  durationMs: null,
+  exitCode: null,
+  workspacePath: null,
+  engine: null,
+  conversationId: null,
+  promptId: null,
+  tracksOutcome: null,
   at,
   createdAt: at,
 };
@@ -226,5 +234,44 @@ describe('the audit entry mapper', () => {
     const exported = Object.keys({ toEntity, toRow });
 
     expect(exported).toEqual(['toEntity', 'toRow']);
+  });
+});
+
+describe('the outcome, the link and the marker of a line — plan 14, B-07', () => {
+  it('goes there and back through a concluded row', () => {
+    const concluded = {
+      ...row,
+      input: {},
+      decision: 'concluded',
+      outcome: 'failed',
+      durationMs: 12,
+      exitCode: 3,
+      workspacePath: '/srv/app',
+      engine: 'claude',
+      conversationId: 'c-1',
+      promptId: 'p-1',
+    };
+
+    const entity = toEntity(concluded);
+
+    expect(entity.outcome).toEqual({ status: 'failed', durationMs: 12, exitCode: 3 });
+    expect(entity.link).toEqual({
+      workspacePath: '/srv/app',
+      engine: 'claude',
+      conversationId: 'c-1',
+      promptId: 'p-1',
+    });
+    expect(toRow(entity, null)).toMatchObject({
+      outcome: 'failed',
+      durationMs: 12,
+      exitCode: 3,
+      workspacePath: '/srv/app',
+      tracksOutcome: null,
+    });
+  });
+
+  it('writes the marker on a recorded line that owes an outcome, and null otherwise', () => {
+    expect(toRow(toEntity({ ...row, tracksOutcome: true }), null).tracksOutcome).toBe(true);
+    expect(toRow(toEntity(row), null).tracksOutcome).toBeNull();
   });
 });

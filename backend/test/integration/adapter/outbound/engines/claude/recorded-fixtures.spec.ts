@@ -170,6 +170,7 @@ describe('the recorded fixtures of the Agent SDK', () => {
           {
             createQuery,
             recorder: { record: () => Promise.resolve() },
+            outcomes: { record: () => Promise.resolve() },
             journal: new RecordingJournal(),
             permissions: new StubPermissionGate(),
             limits: {

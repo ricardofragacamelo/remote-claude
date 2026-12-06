@@ -112,6 +112,7 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WS_MAX_FRAMES_PER_SECOND` | `20` | Frames a client may send per second. |
 | `RC_WS_MAX_FRAME_BYTES` | `65536` | Largest frame accepted, in bytes. Over it the frame is refused with PAYLOAD_TOO_LARGE. |
 | `RC_WS_MAX_ATTACHED_SESSIONS` | `16` | Sessions one connection may be attached to at once. |
+| `RC_TRUSTED_PROXIES` | *(empty)* | The reverse proxies whose `X-Forwarded-For` header names the client, as comma-separated IP addresses compared exactly. The trail records the IP of whoever answered a permission (plan 14, D-06): with this empty it is always the TCP peer, and a forwarded header is never believed — anybody can write one. Behind a proxy of yours, list it here and the last hop it added counts. |
 
 ## The Claude CLI's own configuration
 

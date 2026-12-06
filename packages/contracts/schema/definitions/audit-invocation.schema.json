@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/audit-invocation.json",
+  "title": "AuditInvocation",
+  "description": "One invocation of a tool, as the trail tells it — its lines put together: recorded, decided, concluded (plan 14, D-02). The client draws it by `kind`, never by the engine's name of the tool.",
+  "type": "object",
+  "required": [
+    "id",
+    "sessionId",
+    "toolUseId",
+    "kind",
+    "label",
+    "subject",
+    "origin",
+    "input",
+    "at",
+    "folder",
+    "folderRecorded",
+    "conversation",
+    "promptId",
+    "decision",
+    "outcome",
+    "partial",
+    "traceId"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The id of the anchor line — the permanent address of the invocation."
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "toolUseId": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "kind": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The canonical kind of the call — `shell`, `file.edit`, `mcp`."
+    },
+    "label": {
+      "$ref": "./tool-label.schema.json"
+    },
+    "subject": {
+      "$ref": "./tool-subject.schema.json"
+    },
+    "origin": {
+      "$ref": "./engine-origin.schema.json"
+    },
+    "input": {
+      "type": "object",
+      "description": "The exact input, opaque — except a `file.read`, which shows its path and window alone. Drawn as JSON, never read field by field."
+    },
+    "at": {
+      "type": "string",
+      "description": "When the anchor line was written."
+    },
+    "folder": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The folder the session ran in; `null` when neither the line nor the session's origin says it."
+    },
+    "folderRecorded": {
+      "type": "boolean",
+      "description": "Whether the folder was recorded with the line, or comes from the session's origin."
+    },
+    "conversation": {
+      "$ref": "./conversation-ref.schema.json",
+      "x-nullable": true
+    },
+    "promptId": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The turn, opaque."
+    },
+    "decision": {
+      "type": "object",
+      "required": ["state", "auto", "ruleId", "scope", "resolvedFrom", "deviceId", "at"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["notAsked", "awaiting", "allowed", "denied"]
+        },
+        "auto": {
+          "type": "boolean",
+          "x-nullable": true
+        },
+        "ruleId": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "scope": {
+          "type": "string",
+          "x-nullable": true,
+          "enum": ["once", "session", "project", "always"]
+        },
+        "resolvedFrom": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "`web` or `mobile` — where the answer came from."
+        },
+        "deviceId": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "The phone that answered, when one did."
+        },
+        "at": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "required": ["state", "durationMs", "exitCode", "at"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "failed",
+            "interrupted",
+            "refused",
+            "notRun",
+            "pending",
+            "running",
+            "notConcluded",
+            "notRecorded"
+          ]
+        },
+        "durationMs": {
+          "type": "integer",
+          "x-nullable": true
+        },
+        "exitCode": {
+          "type": "integer",
+          "x-nullable": true
+        },
+        "at": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "partial": {
+      "type": "boolean",
+      "description": "Part of it passed the ninety days: the recorded line is gone, and the rest stayed."
+    },
+    "traceId": {
+      "type": "string",
+      "x-nullable": true
+    }
+  }
+}

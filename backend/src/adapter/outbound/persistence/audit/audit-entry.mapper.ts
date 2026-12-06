@@ -1,5 +1,11 @@
 import { AuditEntry, ToolInput } from '@domain/audit';
-import type { AuditDecision, AuditVerdict } from '@domain/audit';
+import type {
+  AuditDecision,
+  AuditLink,
+  AuditVerdict,
+  ToolOutcome,
+  ToolOutcomeStatus,
+} from '@domain/audit';
 import { UserId } from '@domain/auth';
 import type { PermissionOrigin, PermissionScope } from '@domain/permission';
 import { SessionId } from '@domain/session';
@@ -22,7 +28,31 @@ export function toEntity(row: AuditRow): AuditEntry {
     origin: { deviceId: row.deviceId, ip: row.ip },
     at: row.at,
     verdict: verdictOf(row),
+    outcome: outcomeOf(row),
+    link: linkOf(row),
+    tracksOutcome: row.tracksOutcome === true,
   });
+}
+
+/** The outcome a `concluded` row carries, `null` on every other (plan 14, D-01). */
+function outcomeOf(row: AuditRow): ToolOutcome | null {
+  return row.outcome === null
+    ? null
+    : {
+        status: row.outcome as ToolOutcomeStatus,
+        durationMs: row.durationMs,
+        exitCode: row.exitCode,
+      };
+}
+
+/** Where the row was born — every field `null` on a row written before plan 14 (D-04). */
+export function linkOf(row: AuditRow): AuditLink {
+  return {
+    workspacePath: row.workspacePath,
+    engine: row.engine,
+    conversationId: row.conversationId,
+    promptId: row.promptId,
+  };
 }
 
 /**
@@ -74,6 +104,15 @@ export function toRow(entry: AuditEntry, traceId: string | null): AuditInsert {
     ip: snapshot.origin.ip,
     traceId,
     ...verdictColumns(snapshot.verdict),
+    outcome: snapshot.outcome?.status ?? null,
+    durationMs: snapshot.outcome?.durationMs ?? null,
+    exitCode: snapshot.outcome?.exitCode ?? null,
+    workspacePath: snapshot.link.workspacePath,
+    engine: snapshot.link.engine,
+    conversationId: snapshot.link.conversationId,
+    promptId: snapshot.link.promptId,
+    // `null`, never `false`, on every line but a `recorded` one that expects an outcome (CHECK).
+    tracksOutcome: snapshot.tracksOutcome ? true : null,
     at: snapshot.at,
   };
 }

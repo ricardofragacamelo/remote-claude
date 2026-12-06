@@ -73,7 +73,11 @@ export interface WsCommandContext {
    */
   readonly installId: string | null;
 
-  /** The socket's peer address, from the TCP connection itself — never a forwarded header. */
+  /**
+   * The client's address: the TCP peer's, or — only when that peer is a proxy declared in
+   * `RC_TRUSTED_PROXIES` — the last hop it added to `X-Forwarded-For` (plan 14, S-153). Never a
+   * forwarded header nobody vouched for.
+   */
   readonly remoteAddress: string | null;
 
   /**

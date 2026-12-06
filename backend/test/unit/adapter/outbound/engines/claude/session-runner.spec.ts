@@ -5,7 +5,12 @@ import {
   COMMANDS_TIMEOUT_MS,
   SessionRunner,
 } from '@adapter/outbound/engines/claude/session-runner';
-import type { AgentSessionStart, SessionEvent, ToolInvocation } from '@application/session';
+import type {
+  AgentSessionStart,
+  SessionEvent,
+  ToolInvocation,
+  ToolOutcomeReport,
+} from '@application/session';
 import type { SessionCloseReason } from '@domain/session';
 import { SessionId } from '@domain/session';
 import { ConversationRef } from '@domain/engine';
@@ -43,6 +48,7 @@ function runner(
   events: SessionEvent[];
   closed: SessionCloseReason[];
   recorded: ToolInvocation[];
+  outcomes: ToolOutcomeReport[];
   journal: RecordingJournal;
   record: ScriptRecord;
   log: RecordingLogger;
@@ -52,6 +58,7 @@ function runner(
   const events: SessionEvent[] = [];
   const closed: SessionCloseReason[] = [];
   const recorded: ToolInvocation[] = [];
+  const outcomes: ToolOutcomeReport[] = [];
   const log = new RecordingLogger();
   const journal = new RecordingJournal();
   const gate = new StubPermissionGate();
@@ -77,6 +84,12 @@ function runner(
           return Promise.resolve();
         },
       },
+      outcomes: {
+        record: (report) => {
+          outcomes.push(report);
+          return Promise.resolve();
+        },
+      },
       journal,
       permissions: gate,
       limits: { maxBudgetUsd: 10, maxTurns: 100, autoCompactEnabled: true, autoCompactWindow: 0 },
@@ -94,6 +107,7 @@ function runner(
     events,
     closed,
     recorded,
+    outcomes,
     journal,
     record,
     log,
@@ -107,6 +121,25 @@ function runner(
       }
     },
   };
+}
+
+/** Fires the `PostToolUseFailure` hook the runner registered, as the CLI would for a failed Write. */
+async function fireFailure(record: ScriptRecord): Promise<void> {
+  const hooks = record.options?.hooks?.PostToolUseFailure;
+  const hook = hooks?.[0]?.hooks[0];
+  if (hook === undefined) {
+    throw new Error('no PostToolUseFailure hook');
+  }
+  await hook(
+    {
+      hook_event_name: 'PostToolUseFailure',
+      tool_name: 'Write',
+      tool_input: { file_path: '/srv/projects/app/a.ts', content: 'x' },
+      error: 'disk full',
+    } as never,
+    'tu-x',
+    { signal: new AbortController().signal },
+  );
 }
 
 describe('SessionRunner', () => {
@@ -394,6 +427,7 @@ describe('SessionRunner', () => {
         {
           createQuery: scriptedSdk({ fixture: 'tool-turn' }).createQuery,
           recorder: failing,
+          outcomes: { record: () => Promise.resolve() },
           journal: new RecordingJournal(),
           permissions: new StubPermissionGate(),
           limits: {
@@ -594,13 +628,58 @@ describe('SessionRunner', () => {
       ]);
     });
 
-    it('registers a `PostToolUse` hook and none for `PostToolUseFailure`', () => {
+    it('registers `PostToolUseFailure` and `PermissionDenied` for the outcome alone — the journal never sees a failure (plan 14, B-08)', async () => {
       // A tool that failed did not change the file, and recording a hash there would create a
       // baseline the undo would later act on.
       harness.runner.run();
 
       expect(harness.record.options?.hooks?.PostToolUse).toHaveLength(1);
-      expect(harness.record.options?.hooks?.PostToolUseFailure).toBeUndefined();
+      expect(harness.record.options?.hooks?.PostToolUseFailure).toHaveLength(1);
+      expect(harness.record.options?.hooks?.PermissionDenied).toHaveLength(1);
+
+      await fireFailure(harness.record);
+      expect(harness.journal.results).toEqual([]);
+    });
+  });
+
+  describe('the outcome of each invocation — plan 14, B-08', () => {
+    it('reports what the recording measured: succeeded, then failed with the exit code — S-01, S-06, S-07, S-09', async () => {
+      const turn = runner({ fixture: 'outcome-turn' });
+      turn.runner.run();
+      turn.runner.prompt('do the work');
+      await turn.settle();
+
+      expect(
+        turn.outcomes.map((report) => [report.toolName, report.status, report.exitCode]),
+      ).toEqual([
+        ['Bash', 'succeeded', null],
+        ['Bash', 'failed', 3],
+        ['Read', 'failed', null],
+      ]);
+      expect(turn.outcomes.every((report) => report.durationMs !== null)).toBe(true);
+      expect(turn.outcomes[0]?.promptId).toEqual(expect.any(String));
+    });
+
+    it("the project's deny, from the stream, is refused; the one canUseTool denied has none — S-19, D-16", async () => {
+      const turn = runner({ fixture: 'outcome-refused-turn' });
+      turn.gate.answer({ decision: 'deny', reason: 'no', answers: null });
+      turn.runner.run();
+      turn.runner.prompt('do the work');
+      await turn.settle();
+
+      expect(turn.outcomes.map((report) => report.status)).toEqual(['refused']);
+    });
+
+    it('an interruption ends what was authorised and still running — S-08, D-16', async () => {
+      const turn = runner({ fixture: 'outcome-interrupt-turn' });
+      turn.runner.run();
+      turn.runner.prompt('do the work');
+      await turn.settle();
+
+      await turn.runner.interrupt();
+
+      expect(turn.outcomes.map((report) => report.status)).toEqual(['interrupted']);
+      expect(turn.record.interrupts).toBe(1);
     });
   });
 

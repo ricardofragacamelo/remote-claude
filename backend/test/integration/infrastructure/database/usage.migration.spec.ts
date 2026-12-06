@@ -121,7 +121,9 @@ describe('migration 0037 — usage and cost', () => {
   });
 
   it('takes every kind the domain knows — the CHECK and the list never drift apart', async () => {
-    for (const [index, kind] of AUDIT_EVENT_KINDS.entries()) {
+    // The kinds a later migration added are not this one's to take (plan 14, 0038).
+    const known = AUDIT_EVENT_KINDS.filter((kind) => kind !== 'audit.exported');
+    for (const [index, kind] of known.entries()) {
       await connection.pool.query(
         `INSERT INTO "audit_events" ("id", "user_id", "kind", "subject_id", "subject_label", "at")
          VALUES ($1, 'auth|owner', $2, 's', 's', $3)`,
@@ -131,7 +133,7 @@ describe('migration 0037 — usage and cost', () => {
     const rows = await connection.pool.query(
       `SELECT count(DISTINCT "kind")::int AS "kinds" FROM "audit_events" WHERE "id" LIKE '01JUSAGEEVERY%'`,
     );
-    expect(rows.rows[0]?.kinds).toBe(AUDIT_EVENT_KINDS.length);
+    expect(rows.rows[0]?.kinds).toBe(known.length);
   });
 
   it('has no column of free text beyond ids, a path, models and closed vocabularies — S-03', async () => {

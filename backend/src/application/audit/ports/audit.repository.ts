@@ -13,7 +13,13 @@ import type { AuditEntry } from '@domain/audit';
  * table's own trigger aborts both, so a method here would be an operation that cannot succeed.
  */
 export interface AuditRepository {
-  append(entry: AuditEntry): Promise<void>;
+  /**
+   * Writes one line.
+   *
+   * @returns the `seq` the line got, or `null` when the unique key absorbed it as a redelivery of a
+   *   line already written — what tells the live trail whether there is something new (plan 14, B-24)
+   */
+  append(entry: AuditEntry): Promise<number | null>;
 }
 
 export const AUDIT_REPOSITORY = Symbol('AuditRepository');

@@ -4,11 +4,29 @@ export type {
   AuditDecision,
   AuditEntryDraft,
   AuditEntrySnapshot,
+  AuditLink,
   AuditOrigin,
   AuditVerdict,
+  ToolOutcome,
+  ToolOutcomeStatus,
 } from './entities/audit-entry.entity';
-export { AUDIT_DECISIONS, isAuditDecision } from './entities/audit-entry.entity';
+export {
+  AUDIT_DECISIONS,
+  AUDIT_TRAIL_DECISIONS,
+  NO_LINK,
+  TOOL_OUTCOME_STATUSES,
+  isAuditDecision,
+} from './entities/audit-entry.entity';
 export { disclosedInput } from './services/disclosed-input';
+export { assembleInvocation } from './services/invocation';
+export type {
+  Invocation,
+  InvocationDecisionState,
+  InvocationLine,
+  InvocationLiveness,
+  InvocationOutcomeState,
+} from './services/invocation';
+export { isUlid, ulidInstant } from './services/ulid-instant';
 export { AuditTrailForbiddenError } from './errors/audit-trail-forbidden.error';
 export { AuditEntryNotFoundError } from './errors/audit-entry-not-found.error';
 export { AuditEntryPurgedError } from './errors/audit-entry-purged.error';

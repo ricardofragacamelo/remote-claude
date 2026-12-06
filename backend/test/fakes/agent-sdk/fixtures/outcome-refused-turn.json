@@ -5,11 +5,27 @@
   "prompt": "Use the Bash tool three separate times, in the foreground, one command per call, in this order: `touch forbidden.txt`, then `sh -c \"echo refused-by-callback\"`, then `echo refused-by-hook`. Do not retry anything that is refused. Then reply with exactly: done.",
   "recordedAt": "2026-12-05",
   "sdkVersion": "0.3.277",
-  "counts": { "messages": 61, "preToolUse": 3, "canUseTool": 1 },
+  "counts": {
+    "messages": 61,
+    "preToolUse": 3,
+    "canUseTool": 1
+  },
   "preToolUse": [
-    { "toolName": "Bash", "toolUseId": "toolu_01BX9sXYMg7em76cqd23AmmA", "effort": "high" },
-    { "toolName": "Bash", "toolUseId": "toolu_019gdpet4KhVbkXatdnQinCs", "effort": "high" },
-    { "toolName": "Bash", "toolUseId": "toolu_01Tun83YuzGHHui9dYkpjbKT", "effort": "high" }
+    {
+      "toolName": "Bash",
+      "toolUseId": "toolu_01BX9sXYMg7em76cqd23AmmA",
+      "effort": "high"
+    },
+    {
+      "toolName": "Bash",
+      "toolUseId": "toolu_019gdpet4KhVbkXatdnQinCs",
+      "effort": "high"
+    },
+    {
+      "toolName": "Bash",
+      "toolUseId": "toolu_01Tun83YuzGHHui9dYkpjbKT",
+      "effort": "high"
+    }
   ],
   "canUseTool": [
     {
@@ -20,6 +36,7 @@
       }
     }
   ],
+  "outcomes": [],
   "stderr": [],
   "history": [
     {
@@ -43,7 +60,12 @@
         "id": "msg_011ChjKbBcVMywQVgwj4V72k",
         "type": "message",
         "role": "assistant",
-        "content": [{ "type": "text", "text": "I'll run these three commands in order." }],
+        "content": [
+          {
+            "type": "text",
+            "text": "I'll run these three commands in order."
+          }
+        ],
         "container": null,
         "stop_reason": "tool_use",
         "stop_sequence": null,
@@ -53,10 +75,18 @@
           "cache_creation_input_tokens": 3614,
           "cache_read_input_tokens": 11667,
           "output_tokens": 93,
-          "output_tokens_details": { "thinking_tokens": 0 },
-          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
           "service_tier": "standard",
-          "cache_creation": { "ephemeral_1h_input_tokens": 3614, "ephemeral_5m_input_tokens": 0 },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 3614,
+            "ephemeral_5m_input_tokens": 0
+          },
           "inference_geo": "global",
           "iterations": [
             {
@@ -95,8 +125,13 @@
             "type": "tool_use",
             "id": "toolu_01BX9sXYMg7em76cqd23AmmA",
             "name": "Bash",
-            "input": { "command": "touch forbidden.txt", "description": "Create an empty file" },
-            "caller": { "type": "direct" }
+            "input": {
+              "command": "touch forbidden.txt",
+              "description": "Create an empty file"
+            },
+            "caller": {
+              "type": "direct"
+            }
           }
         ],
         "container": null,
@@ -108,10 +143,18 @@
           "cache_creation_input_tokens": 3614,
           "cache_read_input_tokens": 11667,
           "output_tokens": 93,
-          "output_tokens_details": { "thinking_tokens": 0 },
-          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
           "service_tier": "standard",
-          "cache_creation": { "ephemeral_1h_input_tokens": 3614, "ephemeral_5m_input_tokens": 0 },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 3614,
+            "ephemeral_5m_input_tokens": 0
+          },
           "inference_geo": "global",
           "iterations": [
             {
@@ -173,7 +216,9 @@
               "command": "sh -c \"echo refused-by-callback\"",
               "description": "Echo a test string via shell"
             },
-            "caller": { "type": "direct" }
+            "caller": {
+              "type": "direct"
+            }
           }
         ],
         "container": null,
@@ -185,10 +230,18 @@
           "cache_creation_input_tokens": 3127,
           "cache_read_input_tokens": 15281,
           "output_tokens": 90,
-          "output_tokens_details": { "thinking_tokens": 0 },
-          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
           "service_tier": "standard",
-          "cache_creation": { "ephemeral_1h_input_tokens": 3127, "ephemeral_5m_input_tokens": 0 },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 3127,
+            "ephemeral_5m_input_tokens": 0
+          },
           "inference_geo": "global",
           "iterations": [
             {
@@ -246,8 +299,13 @@
             "type": "tool_use",
             "id": "toolu_01Tun83YuzGHHui9dYkpjbKT",
             "name": "Bash",
-            "input": { "command": "echo refused-by-hook", "description": "Echo a test string" },
-            "caller": { "type": "direct" }
+            "input": {
+              "command": "echo refused-by-hook",
+              "description": "Echo a test string"
+            },
+            "caller": {
+              "type": "direct"
+            }
           }
         ],
         "container": null,
@@ -259,10 +317,18 @@
           "cache_creation_input_tokens": 131,
           "cache_read_input_tokens": 18408,
           "output_tokens": 81,
-          "output_tokens_details": { "thinking_tokens": 0 },
-          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
           "service_tier": "standard",
-          "cache_creation": { "ephemeral_1h_input_tokens": 131, "ephemeral_5m_input_tokens": 0 },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 131,
+            "ephemeral_5m_input_tokens": 0
+          },
           "inference_geo": "global",
           "iterations": [
             {
@@ -315,7 +381,12 @@
         "id": "msg_011ChjKbYowfyHTBw5MHJmtU",
         "type": "message",
         "role": "assistant",
-        "content": [{ "type": "text", "text": "done" }],
+        "content": [
+          {
+            "type": "text",
+            "text": "done"
+          }
+        ],
         "container": null,
         "stop_reason": "end_turn",
         "stop_sequence": null,
@@ -325,10 +396,18 @@
           "cache_creation_input_tokens": 139,
           "cache_read_input_tokens": 18539,
           "output_tokens": 3,
-          "output_tokens_details": { "thinking_tokens": 0 },
-          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
           "service_tier": "standard",
-          "cache_creation": { "ephemeral_1h_input_tokens": 139, "ephemeral_5m_input_tokens": 0 },
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 139,
+            "ephemeral_5m_input_tokens": 0
+          },
           "inference_geo": "global",
           "iterations": [
             {
@@ -473,12 +552,20 @@
         "run",
         "run-skill-generator"
       ],
-      "plugins": [{ "name": "agents-md", "path": "builtin", "source": "agents-md@builtin" }],
+      "plugins": [
+        {
+          "name": "agents-md",
+          "path": "builtin",
+          "source": "agents-md@builtin"
+        }
+      ],
       "capabilities": ["interrupt_receipt_v1", "interrupt_cancel_queued_v1", "msg_lifecycle_v1"],
       "analytics_disabled": false,
       "product_feedback_disabled": false,
       "uuid": "cb1aa7d1-e0bd-40f5-8a1f-953859bb9d1e",
-      "memory_paths": { "auto": "/home/user/.claude/projects/-workspace/memory/" },
+      "memory_paths": {
+        "auto": "/home/user/.claude/projects/-workspace/memory/"
+      },
       "messaging_socket_path": "/run/user/1000/cc-socks/2079096.sock",
       "fast_mode_state": "off",
       "fast_mode_disabled_reason": "sdk_opt_in_required"
@@ -500,8 +587,14 @@
         "overageDisabledReason": "out_of_credits",
         "isUsingOverage": false,
         "unifiedWindows": {
-          "five_hour": { "utilization": 0.04, "resetsAt": 1796520600 },
-          "seven_day": { "utilization": 0.06, "resetsAt": 1796922000 }
+          "five_hour": {
+            "utilization": 0.04,
+            "resetsAt": 1796520600
+          },
+          "seven_day": {
+            "utilization": 0.06,
+            "resetsAt": 1796922000
+          }
         }
       },
       "uuid": "b2fbf777-6226-477f-856a-50e450539ffe",
@@ -525,7 +618,10 @@
             "input_tokens": 2,
             "cache_creation_input_tokens": 3614,
             "cache_read_input_tokens": 11667,
-            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3614 },
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 3614
+            },
             "output_tokens": 1,
             "service_tier": "standard",
             "inference_geo": "global",
@@ -546,7 +642,10 @@
       "event": {
         "type": "content_block_start",
         "index": 0,
-        "content_block": { "type": "text", "text": "" }
+        "content_block": {
+          "type": "text",
+          "text": ""
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -557,7 +656,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "text_delta", "text": "I" }
+        "delta": {
+          "type": "text_delta",
+          "text": "I"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -568,7 +670,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "text_delta", "text": "'ll run these" }
+        "delta": {
+          "type": "text_delta",
+          "text": "'ll run these"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -579,7 +684,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "text_delta", "text": " three commands in order." }
+        "delta": {
+          "type": "text_delta",
+          "text": " three commands in order."
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -592,7 +700,12 @@
         "id": "msg_011ChjKbBcVMywQVgwj4V72k",
         "type": "message",
         "role": "assistant",
-        "content": [{ "type": "text", "text": "I'll run these three commands in order." }],
+        "content": [
+          {
+            "type": "text",
+            "text": "I'll run these three commands in order."
+          }
+        ],
         "container": null,
         "stop_reason": null,
         "stop_sequence": null,
@@ -601,7 +714,10 @@
           "input_tokens": 2,
           "cache_creation_input_tokens": 3614,
           "cache_read_input_tokens": 11667,
-          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3614 },
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3614
+          },
           "output_tokens": 1,
           "service_tier": "standard",
           "inference_geo": "global",
@@ -619,7 +735,10 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "content_block_stop", "index": 0 },
+      "event": {
+        "type": "content_block_stop",
+        "index": 0
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "208c2997-788a-4054-a699-c3a6195006e9"
@@ -634,7 +753,9 @@
           "id": "toolu_01BX9sXYMg7em76cqd23AmmA",
           "name": "Bash",
           "input": {},
-          "caller": { "type": "direct" }
+          "caller": {
+            "type": "direct"
+          }
         }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
@@ -646,7 +767,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 1,
-        "delta": { "type": "input_json_delta", "partial_json": "" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": ""
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -657,7 +781,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 1,
-        "delta": { "type": "input_json_delta", "partial_json": "{\"command\": \"touch forbidden" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "{\"command\": \"touch forbidden"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -668,7 +795,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 1,
-        "delta": { "type": "input_json_delta", "partial_json": ".txt" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": ".txt"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -693,7 +823,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 1,
-        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\"}"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -711,8 +844,13 @@
             "type": "tool_use",
             "id": "toolu_01BX9sXYMg7em76cqd23AmmA",
             "name": "Bash",
-            "input": { "command": "touch forbidden.txt", "description": "Create an empty file" },
-            "caller": { "type": "direct" }
+            "input": {
+              "command": "touch forbidden.txt",
+              "description": "Create an empty file"
+            },
+            "caller": {
+              "type": "direct"
+            }
           }
         ],
         "container": null,
@@ -723,7 +861,10 @@
           "input_tokens": 2,
           "cache_creation_input_tokens": 3614,
           "cache_read_input_tokens": 11667,
-          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3614 },
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3614
+          },
           "output_tokens": 1,
           "service_tier": "standard",
           "inference_geo": "global",
@@ -747,7 +888,10 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "content_block_stop", "index": 1 },
+      "event": {
+        "type": "content_block_stop",
+        "index": 1
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "c243fb0b-757c-4c61-8039-f063f01b3838"
@@ -781,7 +925,10 @@
       "timestamp": "2026-12-05T21:53:05.776Z",
       "tool_use_result": "Error: Permission to use Bash with command touch forbidden.txt has been denied.",
       "tool_result_meta": [
-        { "id": "toolu_01BX9sXYMg7em76cqd23AmmA", "non_execution_kind": "permission-rule" }
+        {
+          "id": "toolu_01BX9sXYMg7em76cqd23AmmA",
+          "non_execution_kind": "permission-rule"
+        }
       ]
     },
     {
@@ -799,7 +946,9 @@
           "cache_creation_input_tokens": 3614,
           "cache_read_input_tokens": 11667,
           "output_tokens": 93,
-          "output_tokens_details": { "thinking_tokens": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
           "iterations": [
             {
               "input_tokens": 2,
@@ -814,7 +963,9 @@
             }
           ]
         },
-        "context_management": { "applied_edits": [] }
+        "context_management": {
+          "applied_edits": []
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -822,7 +973,9 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "message_stop" },
+      "event": {
+        "type": "message_stop"
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "1bdfeeaa-b68f-4366-a827-247b3f5314b8"
@@ -852,7 +1005,10 @@
             "input_tokens": 2,
             "cache_creation_input_tokens": 3127,
             "cache_read_input_tokens": 15281,
-            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3127 },
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 3127
+            },
             "output_tokens": 17,
             "service_tier": "standard",
             "inference_geo": "global",
@@ -878,7 +1034,9 @@
           "id": "toolu_019gdpet4KhVbkXatdnQinCs",
           "name": "Bash",
           "input": {},
-          "caller": { "type": "direct" }
+          "caller": {
+            "type": "direct"
+          }
         }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
@@ -890,7 +1048,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": ""
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -901,7 +1062,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "{\"command\": \"sh -c \\\"ech" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "{\"command\": \"sh -c \\\"ech"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -912,7 +1076,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "o refused-by-callback" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "o refused-by-callback"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -923,7 +1090,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "\\\"" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\\\""
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -934,7 +1104,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "\", \"description\": \"Echo" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\", \"description\": \"Echo"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -945,7 +1118,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": " a test" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " a test"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -956,7 +1132,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": " string via" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " string via"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -967,7 +1146,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": " shell" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " shell"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -978,7 +1160,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\"}"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1000,7 +1185,9 @@
               "command": "sh -c \"echo refused-by-callback\"",
               "description": "Echo a test string via shell"
             },
-            "caller": { "type": "direct" }
+            "caller": {
+              "type": "direct"
+            }
           }
         ],
         "container": null,
@@ -1011,7 +1198,10 @@
           "input_tokens": 2,
           "cache_creation_input_tokens": 3127,
           "cache_read_input_tokens": 15281,
-          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3127 },
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3127
+          },
           "output_tokens": 17,
           "service_tier": "standard",
           "inference_geo": "global",
@@ -1035,7 +1225,10 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "content_block_stop", "index": 0 },
+      "event": {
+        "type": "content_block_stop",
+        "index": 0
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "cd346bdb-b906-44e5-be20-a8fd3338f1ae"
@@ -1055,7 +1248,9 @@
           "cache_creation_input_tokens": 3127,
           "cache_read_input_tokens": 15281,
           "output_tokens": 90,
-          "output_tokens_details": { "thinking_tokens": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
           "iterations": [
             {
               "input_tokens": 2,
@@ -1070,7 +1265,9 @@
             }
           ]
         },
-        "context_management": { "applied_edits": [] }
+        "context_management": {
+          "applied_edits": []
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1078,7 +1275,9 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "message_stop" },
+      "event": {
+        "type": "message_stop"
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "36519c1d-e8c7-4d5b-8ade-ed839c345ef8"
@@ -1102,7 +1301,10 @@
       "timestamp": "2026-12-05T21:53:07.755Z",
       "tool_use_result": "Error: refused by the recording",
       "tool_result_meta": [
-        { "id": "toolu_019gdpet4KhVbkXatdnQinCs", "non_execution_kind": "permission-rule" }
+        {
+          "id": "toolu_019gdpet4KhVbkXatdnQinCs",
+          "non_execution_kind": "permission-rule"
+        }
       ]
     },
     {
@@ -1130,7 +1332,10 @@
             "input_tokens": 2,
             "cache_creation_input_tokens": 131,
             "cache_read_input_tokens": 18408,
-            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 131 },
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 131
+            },
             "output_tokens": 16,
             "service_tier": "standard",
             "inference_geo": "global",
@@ -1156,7 +1361,9 @@
           "id": "toolu_01Tun83YuzGHHui9dYkpjbKT",
           "name": "Bash",
           "input": {},
-          "caller": { "type": "direct" }
+          "caller": {
+            "type": "direct"
+          }
         }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
@@ -1168,7 +1375,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": ""
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1179,7 +1389,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "{\"command\": \"echo refused-" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "{\"command\": \"echo refused-"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1190,7 +1403,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "by-hook" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "by-hook"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1215,7 +1431,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\"}"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1233,8 +1452,13 @@
             "type": "tool_use",
             "id": "toolu_01Tun83YuzGHHui9dYkpjbKT",
             "name": "Bash",
-            "input": { "command": "echo refused-by-hook", "description": "Echo a test string" },
-            "caller": { "type": "direct" }
+            "input": {
+              "command": "echo refused-by-hook",
+              "description": "Echo a test string"
+            },
+            "caller": {
+              "type": "direct"
+            }
           }
         ],
         "container": null,
@@ -1245,7 +1469,10 @@
           "input_tokens": 2,
           "cache_creation_input_tokens": 131,
           "cache_read_input_tokens": 18408,
-          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 131 },
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 131
+          },
           "output_tokens": 16,
           "service_tier": "standard",
           "inference_geo": "global",
@@ -1269,7 +1496,10 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "content_block_stop", "index": 0 },
+      "event": {
+        "type": "content_block_stop",
+        "index": 0
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "372b70d6-09bf-4fbd-b9cc-ad12f3f785c8"
@@ -1293,7 +1523,10 @@
       "timestamp": "2026-12-05T21:53:09.212Z",
       "tool_use_result": "Error: PreToolUse:Bash hook error: the audit trail could not be written",
       "tool_result_meta": [
-        { "id": "toolu_01Tun83YuzGHHui9dYkpjbKT", "non_execution_kind": "permission-rule" }
+        {
+          "id": "toolu_01Tun83YuzGHHui9dYkpjbKT",
+          "non_execution_kind": "permission-rule"
+        }
       ]
     },
     {
@@ -1311,7 +1544,9 @@
           "cache_creation_input_tokens": 131,
           "cache_read_input_tokens": 18408,
           "output_tokens": 81,
-          "output_tokens_details": { "thinking_tokens": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
           "iterations": [
             {
               "input_tokens": 2,
@@ -1326,7 +1561,9 @@
             }
           ]
         },
-        "context_management": { "applied_edits": [] }
+        "context_management": {
+          "applied_edits": []
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1334,7 +1571,9 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "message_stop" },
+      "event": {
+        "type": "message_stop"
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "fb6c587f-45a7-4320-8f19-3ddb8aa84bf2"
@@ -1364,7 +1603,10 @@
             "input_tokens": 2,
             "cache_creation_input_tokens": 139,
             "cache_read_input_tokens": 18539,
-            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 139 },
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 139
+            },
             "output_tokens": 3,
             "service_tier": "standard",
             "inference_geo": "global",
@@ -1385,7 +1627,10 @@
       "event": {
         "type": "content_block_start",
         "index": 0,
-        "content_block": { "type": "text", "text": "" }
+        "content_block": {
+          "type": "text",
+          "text": ""
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1396,7 +1641,10 @@
       "event": {
         "type": "content_block_delta",
         "index": 0,
-        "delta": { "type": "text_delta", "text": "done" }
+        "delta": {
+          "type": "text_delta",
+          "text": "done"
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1409,7 +1657,12 @@
         "id": "msg_011ChjKbYowfyHTBw5MHJmtU",
         "type": "message",
         "role": "assistant",
-        "content": [{ "type": "text", "text": "done" }],
+        "content": [
+          {
+            "type": "text",
+            "text": "done"
+          }
+        ],
         "container": null,
         "stop_reason": null,
         "stop_sequence": null,
@@ -1418,7 +1671,10 @@
           "input_tokens": 2,
           "cache_creation_input_tokens": 139,
           "cache_read_input_tokens": 18539,
-          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 139 },
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 139
+          },
           "output_tokens": 3,
           "service_tier": "standard",
           "inference_geo": "global",
@@ -1436,7 +1692,10 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "content_block_stop", "index": 0 },
+      "event": {
+        "type": "content_block_stop",
+        "index": 0
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "8de3733e-1fc0-4255-9126-e89cedcbd86e"
@@ -1456,7 +1715,9 @@
           "cache_creation_input_tokens": 139,
           "cache_read_input_tokens": 18539,
           "output_tokens": 3,
-          "output_tokens_details": { "thinking_tokens": 0 },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
           "iterations": [
             {
               "input_tokens": 2,
@@ -1471,7 +1732,9 @@
             }
           ]
         },
-        "context_management": { "applied_edits": [] }
+        "context_management": {
+          "applied_edits": []
+        }
       },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
@@ -1479,7 +1742,9 @@
     },
     {
       "type": "stream_event",
-      "event": { "type": "message_stop" },
+      "event": {
+        "type": "message_stop"
+      },
       "session_id": "64caea64-da36-428e-a341-d6f5e92249cf",
       "parent_tool_use_id": null,
       "uuid": "6362859b-a377-4564-8389-cd9ed76979ec"
@@ -1494,10 +1759,18 @@
         "cache_creation_input_tokens": 7011,
         "cache_read_input_tokens": 63895,
         "output_tokens": 267,
-        "output_tokens_details": { "thinking_tokens": 0 },
-        "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
         "service_tier": "standard",
-        "cache_creation": { "ephemeral_1h_input_tokens": 7011, "ephemeral_5m_input_tokens": 0 },
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 7011,
+          "ephemeral_5m_input_tokens": 0
+        },
         "inference_geo": "global",
         "iterations": [
           {
@@ -1505,7 +1778,10 @@
             "output_tokens": 3,
             "cache_read_input_tokens": 18539,
             "cache_creation_input_tokens": 139,
-            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 139 },
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 139
+            },
             "type": "message"
           }
         ],
@@ -1545,7 +1821,10 @@
         {
           "tool_name": "Bash",
           "tool_use_id": "toolu_01BX9sXYMg7em76cqd23AmmA",
-          "tool_input": { "command": "touch forbidden.txt", "description": "Create an empty file" }
+          "tool_input": {
+            "command": "touch forbidden.txt",
+            "description": "Create an empty file"
+          }
         },
         {
           "tool_name": "Bash",
@@ -1558,7 +1837,10 @@
         {
           "tool_name": "Bash",
           "tool_use_id": "toolu_01Tun83YuzGHHui9dYkpjbKT",
-          "tool_input": { "command": "echo refused-by-hook", "description": "Echo a test string" }
+          "tool_input": {
+            "command": "echo refused-by-hook",
+            "description": "Echo a test string"
+          }
         }
       ],
       "terminal_reason": "completed",
@@ -1566,14 +1848,26 @@
       "fast_mode_disabled_reason": "sdk_opt_in_required",
       "subagent_stats": {
         "spawned": 0,
-        "requested": { "background": 0, "foreground": 0, "unset": 0 },
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
         "started_in_background": 0,
         "max_depth": 0,
         "spawned_by_subagents": 0,
         "completed": 0,
         "failed": 0,
-        "killed": { "parent": 0, "user": 0, "system": 0 },
-        "refused": { "depth_limit": 0, "concurrency_limit": 0, "budget": 0 },
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
         "by_type": {}
       },
       "is_error": false,

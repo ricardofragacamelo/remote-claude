@@ -4,9 +4,10 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { RecordToolInvocationUseCase } from '@application/audit';
 import { answersPayload } from '@application/permission';
 import type { PermissionResolvedEvent } from '@application/permission';
-import { AGENT_LOOP_RELEASE } from '@application/session';
+import { AGENT_LOOP_RELEASE, SessionRegistry } from '@application/session';
 import type { AgentLoopRelease } from '@application/session';
 import { LOGGER, type Logger } from '@shared/logging/logger';
+import { linkOf } from '../session/pending-invocations';
 import { PERMISSION_RESOLVED } from './emitter-permission.events';
 
 /**
@@ -51,6 +52,7 @@ export class RecordDecisionOnResolved {
     @Inject(RecordToolInvocationUseCase)
     private readonly recordInvocation: RecordToolInvocationUseCase,
     @Inject(LOGGER) private readonly logger: Logger,
+    @Inject(SessionRegistry) private readonly registry: SessionRegistry,
   ) {}
 
   @OnEvent(PERMISSION_RESOLVED)
@@ -78,8 +80,12 @@ export class RecordDecisionOnResolved {
             ? request.input
             : { ...request.input, answers: answersPayload(resolution.answers) },
         decision: resolution.decision === 'allow' ? 'allowed' : 'denied',
-        origin: { deviceId: null, ip: null },
+        // The address of the connection that answered (plan 14, D-06); the device is the verdict's
+        // `resolvedByDeviceId`, and `device_id` stays null — one column says it (D-17).
+        origin: { deviceId: null, ip: resolution.resolvedFromAddress ?? null },
         at: resolution.at,
+        // The folder and the conversation of the session, written with the decision (D-04).
+        link: linkOf(this.registry.find(request.sessionId), null),
         // What the decision was, written with it: from the entry one reaches the request, the rule
         // that answered and whether anybody did — without reading another module's table (D-15).
         verdict: {

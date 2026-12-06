@@ -37,113 +37,113 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-06 | tool que conclui grava a linha de desfecho `succeeded`, com `durationMs` vindo do hook | eq | integração | — | B-08 | ⬜ |
-| S-07 | tool que falha grava `failed` — e **nenhum** texto do `error` do hook chega ao banco | eq | integração | — | B-08 | ⬜ |
-| S-08 | tool interrompida (`is_interrupt: true`) grava `interrupted`, distinta de `failed` | eq | integração | — | B-08 | ⬜ |
-| S-09 | `Bash` com saída ≠ 0 grava o código de saída quando a D-01 diz de onde ele vem, e `null` quando o SDK não o dá — nunca um número inventado | fron | unit | — | B-08 | ⬜ |
-| S-10 | `tool_response` e `error` com um segredo plantado não aparecem no banco, no log nem na resposta HTTP | err | integração | — | B-08 | ⬜ |
-| S-11 | falha ao gravar o desfecho não recusa nada nem encerra a sessão: a tool já rodou; loga `error` e o item mostra "desfecho não registrado" | err | integração | `INTERNAL_ERROR` (só no log) | B-08 | ⬜ |
-| S-12 | o mesmo desfecho entregue duas vezes (reentrega do SDK) grava **uma** linha — o índice único `(session_id, tool_use_id, decision)` segura | idem | integração | — | B-08 | ⬜ |
-| S-13 | o desfecho que chega **antes** da linha `allowed` (a decisão é gravada sem esperar) monta a mesma invocação, na ordem certa da história | conc | integração | — | B-08 | ⬜ |
-| S-14 | `UPDATE` numa linha de desfecho é recusado pela trigger, com o papel da aplicação | err | integração | `restrict_violation` do banco | B-07 | ⬜ |
-| S-15 | `DELETE` de linha de desfecho dentro de 2160 h é recusado pelo banco; fora, a purga apaga e `audit_purges` registra o lote | fron | integração | `restrict_violation` do banco | B-07 | ⬜ |
-| S-16 | a migration não reescreve linha: contagem, `seq` e conteúdo das linhas anteriores iguais antes e depois, e a trigger de `UPDATE` não dispara | est | integração | — | B-07 | ⬜ |
-| S-17 | `duration_ms` ausente (opcional no SDK) grava `null`; `0` grava `0` — as duas coisas não se confundem | fron | unit | — | B-08 | ⬜ |
-| S-18 | sessão encerrada entre a tool e o `PostToolUse` ainda grava o desfecho com o dono certo, não `unknown` | est | integração | — | B-08 | ⬜ |
-| S-19 | invocação que o CLI recusou sem passar pelo `canUseTool` (`deny` de projeto) tem um desfecho que diz isso, conforme a D-01 — não fica "em execução" para sempre | eq | integração | — | B-08 | ⬜ |
-| S-20 | as `CHECK` novas: só a linha de desfecho carrega `outcome`, e linha de desfecho não carrega veredito | err | integração | `check_violation` do banco | B-07 | ⬜ |
+| S-06 | tool que conclui grava a linha de desfecho `succeeded`, com `durationMs` vindo do hook | eq | integração | — | B-08 | ✅ |
+| S-07 | tool que falha grava `failed` — e **nenhum** texto do `error` do hook chega ao banco | eq | integração | — | B-08 | ✅ |
+| S-08 | tool interrompida (`is_interrupt: true`) grava `interrupted`, distinta de `failed` | eq | integração | — | B-08 | ✅ |
+| S-09 | `Bash` com saída ≠ 0 grava o código de saída quando a D-01 diz de onde ele vem, e `null` quando o SDK não o dá — nunca um número inventado | fron | unit | — | B-08 | ✅ |
+| S-10 | `tool_response` e `error` com um segredo plantado não aparecem no banco, no log nem na resposta HTTP | err | integração | — | B-08 | ✅ |
+| S-11 | falha ao gravar o desfecho não recusa nada nem encerra a sessão: a tool já rodou; loga `error` e o item mostra "desfecho não registrado" | err | integração | `INTERNAL_ERROR` (só no log) | B-08 | ✅ |
+| S-12 | o mesmo desfecho entregue duas vezes (reentrega do SDK) grava **uma** linha — o índice único `(session_id, tool_use_id, decision)` segura | idem | integração | — | B-08 | ✅ |
+| S-13 | o desfecho que chega **antes** da linha `allowed` (a decisão é gravada sem esperar) monta a mesma invocação, na ordem certa da história | conc | integração | — | B-08 | ✅ |
+| S-14 | `UPDATE` numa linha de desfecho é recusado pela trigger, com o papel da aplicação | err | integração | `restrict_violation` do banco | B-07 | ✅ |
+| S-15 | `DELETE` de linha de desfecho dentro de 2160 h é recusado pelo banco; fora, a purga apaga e `audit_purges` registra o lote | fron | integração | `restrict_violation` do banco | B-07 | ✅ |
+| S-16 | a migration não reescreve linha: contagem, `seq` e conteúdo das linhas anteriores iguais antes e depois, e a trigger de `UPDATE` não dispara | est | integração | — | B-07 | ✅ |
+| S-17 | `duration_ms` ausente (opcional no SDK) grava `null`; `0` grava `0` — as duas coisas não se confundem | fron | unit | — | B-08 | ✅ |
+| S-18 | sessão encerrada entre a tool e o `PostToolUse` ainda grava o desfecho com o dono certo, não `unknown` | est | integração | — | B-08 | ✅ |
+| S-19 | invocação que o CLI recusou sem passar pelo `canUseTool` (`deny` de projeto) tem um desfecho que diz isso, conforme a D-01 — não fica "em execução" para sempre | eq | integração | — | B-08 | ✅ |
+| S-20 | as `CHECK` novas: só a linha de desfecho carrega `outcome`, e linha de desfecho não carrega veredito | err | integração | `check_violation` do banco | B-07 | ✅ |
 
 ## Pasta, conversa, turno e aparelho — B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-21 | entrada nova carrega a pasta, a conversa (`engine` + `conversation_id`) e o turno (`prompt_id`) em que nasceu | eq | integração | — | B-09 | ⬜ |
-| S-22 | sessão retomada **in-place** grava pasta e conversa na entrada — o caso que `session_origins` não cobre, porque a retomada in-place não escreve linha lá | est | integração | — | B-09 | ⬜ |
-| S-23 | entrada anterior à migration: a pasta vem de `session_origins` quando há linha, e sai "não registrada" quando não há | fron | integração | — | B-09 | ⬜ |
-| S-24 | decisão respondida pelo celular grava o aparelho e o IP; pela web, a origem e o IP, sem aparelho; `recorded` e `concluded` gravam IP nulo | eq | integração | — | B-09 | ⬜ |
-| S-25 | hook sem `prompt_id` (o SDK o omite antes do primeiro input) grava turno nulo, sem falhar a gravação | fron | unit | — | B-09 | ⬜ |
-| S-26 | o título da conversa **nunca** é gravado no Postgres → `lint:arch` (`transcript-is-never-persisted`) reprova quem tentar | err | unit | — | B-09 | ⬜ |
-| S-153 | o IP gravado é o da conexão: `X-Forwarded-For` é ignorado sem proxy declarado na configuração, e só o salto do proxy declarado vale com ele | fron | integração | — | B-09 | ⬜ |
-| S-154 | o detalhe da invocação mostra o aparelho e o IP de quem respondeu; a invocação de outra pessoa não chega à tela, e o IP com ela | eq | integração | `FORBIDDEN` | B-13 | ⬜ |
+| S-21 | entrada nova carrega a pasta, a conversa (`engine` + `conversation_id`) e o turno (`prompt_id`) em que nasceu | eq | integração | — | B-09 | ✅ |
+| S-22 | sessão retomada **in-place** grava pasta e conversa na entrada — o caso que `session_origins` não cobre, porque a retomada in-place não escreve linha lá | est | integração | — | B-09 | ✅ |
+| S-23 | entrada anterior à migration: a pasta vem de `session_origins` quando há linha, e sai "não registrada" quando não há | fron | integração | — | B-09 | ✅ |
+| S-24 | decisão respondida pelo celular grava o aparelho e o IP; pela web, a origem e o IP, sem aparelho; `recorded` e `concluded` gravam IP nulo | eq | integração | — | B-09 | ✅ |
+| S-25 | hook sem `prompt_id` (o SDK o omite antes do primeiro input) grava turno nulo, sem falhar a gravação | fron | unit | — | B-09 | ✅ |
+| S-26 | o título da conversa **nunca** é gravado no Postgres → `lint:arch` (`transcript-is-never-persisted`) reprova quem tentar | err | unit | — | B-09 | ✅ |
+| S-153 | o IP gravado é o da conexão: `X-Forwarded-For` é ignorado sem proxy declarado na configuração, e só o salto do proxy declarado vale com ele | fron | integração | — | B-09 | ✅ |
+| S-154 | o detalhe da invocação mostra o aparelho e o IP de quem respondeu; a invocação de outra pessoa não chega à tela, e o IP com ela | eq | integração | `FORBIDDEN` | B-13 | ✅ |
 
 ## A invocação como unidade — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-27 | registrada → perguntada → aprovada → concluída vira **um** item, com a linha do tempo das quatro etapas | eq | integração | — | B-10 | ⬜ |
-| S-28 | invocação que ninguém foi perguntado (um `Read` que o CLI liberou) é um item com "sem pergunta" e o desfecho | eq | integração | — | B-10 | ⬜ |
-| S-29 | linhas sem `toolUseId` não se agrupam entre si: cada uma é um item | fron | integração | — | B-10 | ⬜ |
-| S-30 | parte da invocação passou da retenção (o registro saiu, o desfecho ficou) → o item aparece ancorado no que restou, marcado "parte do registro passou dos 90 dias" | fron | integração | — | B-10 | ⬜ |
-| S-31 | invocação anterior a esta versão: "desfecho não registrado — anterior a esta versão" | est | integração | — | B-10 | ⬜ |
-| S-32 | sem desfecho com a sessão viva → "em execução"; com a sessão encerrada → "não concluiu — a sessão terminou antes" | est | integração | — | B-10 | ⬜ |
-| S-33 | pergunta pendente → "esperando resposta", e o item muda de estado na próxima leitura quando alguém responde | est | integração | — | B-10 | ⬜ |
-| S-34 | escrita durante a leitura paginada não repete nem pula item — keyset descendente sobre o `seq` da âncora | conc | integração | — | B-10 | ⬜ |
-| S-35 | a mesma página pedida duas vezes, sem escrita no meio, devolve os mesmos itens na mesma ordem | idem | integração | — | B-10 | ⬜ |
-| S-36 | com 100 mil linhas, o plano de execução de cada combinação de filtro usa índice e para depois de `limit + 1` âncoras | fron | integração | — | B-10 | ⬜ |
-| S-37 | filtro por decisão **e** desfecho devolve só as invocações que têm as duas linhas | eq | integração | — | B-10 | ⬜ |
-| S-38 | filtro pela sessão de outra pessoa | err | integração | `FORBIDDEN` | B-10 | ⬜ |
-| S-39 | cursor malformado, período que termina antes de começar, `limit` fora de 1…100, desfecho desconhecido | err | integração | `INVALID_INPUT` | B-10 | ⬜ |
-| S-40 | página que termina exatamente no último item devolve `nextCursor: null`, sem página vazia depois | fron | integração | — | B-10 | ⬜ |
-| S-41 | de uma invocação `file.read` saem só o `subject` (o caminho) e a janela que o adapter normaliza — a lista de permissão do plano 03, decidida pelo `kind`, vale nas rotas novas | eq | integração | — | B-10 | ⬜ |
-| S-155 | ordenar por duração, `kind`, pasta e momento ascendente, com escrita durante a leitura: sob o teto de `seq` da primeira página, nenhum item repete nem some, e o plano de execução de cada ordenação usa índice | conc | integração | — | B-10 | ⬜ |
-| S-156 | invocação sem a chave da ordenação (sem desfecho, logo sem duração; entrada antiga sem pasta) vai para o fim, nos dois sentidos | fron | integração | — | B-10 | ⬜ |
-| S-157 | cursor de uma ordenação reenviado com outra | err | integração | `INVALID_INPUT` | B-10 | ⬜ |
-| S-158 | ordenar por chave que só invocações têm tira os eventos da linha do tempo; momento ascendente os mantém, sob o mesmo teto | eq | integração | — | B-10 | ⬜ |
+| S-27 | registrada → perguntada → aprovada → concluída vira **um** item, com a linha do tempo das quatro etapas | eq | integração | — | B-10 | ✅ |
+| S-28 | invocação que ninguém foi perguntado (um `Read` que o CLI liberou) é um item com "sem pergunta" e o desfecho | eq | integração | — | B-10 | ✅ |
+| S-29 | linhas sem `toolUseId` não se agrupam entre si: cada uma é um item | fron | integração | — | B-10 | ✅ |
+| S-30 | parte da invocação passou da retenção (o registro saiu, o desfecho ficou) → o item aparece ancorado no que restou, marcado "parte do registro passou dos 90 dias" | fron | integração | — | B-10 | ✅ |
+| S-31 | invocação anterior a esta versão: "desfecho não registrado — anterior a esta versão" | est | integração | — | B-10 | ✅ |
+| S-32 | sem desfecho com a sessão viva → "em execução"; com a sessão encerrada → "não concluiu — a sessão terminou antes" | est | integração | — | B-10 | ✅ |
+| S-33 | pergunta pendente → "esperando resposta", e o item muda de estado na próxima leitura quando alguém responde | est | integração | — | B-10 | ✅ |
+| S-34 | escrita durante a leitura paginada não repete nem pula item — keyset descendente sobre o `seq` da âncora | conc | integração | — | B-10 | ✅ |
+| S-35 | a mesma página pedida duas vezes, sem escrita no meio, devolve os mesmos itens na mesma ordem | idem | integração | — | B-10 | ✅ |
+| S-36 | com 100 mil linhas, o plano de execução de cada combinação de filtro usa índice e para depois de `limit + 1` âncoras | fron | integração | — | B-10 | ✅ |
+| S-37 | filtro por decisão **e** desfecho devolve só as invocações que têm as duas linhas | eq | integração | — | B-10 | ✅ |
+| S-38 | filtro pela sessão de outra pessoa | err | integração | `FORBIDDEN` | B-10 | ✅ |
+| S-39 | cursor malformado, período que termina antes de começar, `limit` fora de 1…100, desfecho desconhecido | err | integração | `INVALID_INPUT` | B-10 | ✅ |
+| S-40 | página que termina exatamente no último item devolve `nextCursor: null`, sem página vazia depois | fron | integração | — | B-10 | ✅ |
+| S-41 | de uma invocação `file.read` saem só o `subject` (o caminho) e a janela que o adapter normaliza — a lista de permissão do plano 03, decidida pelo `kind`, vale nas rotas novas | eq | integração | — | B-10 | ✅ |
+| S-155 | ordenar por duração, `kind`, pasta e momento ascendente, com escrita durante a leitura: sob o teto de `seq` da primeira página, nenhum item repete nem some, e o plano de execução de cada ordenação usa índice | conc | integração | — | B-10 | ✅ |
+| S-156 | invocação sem a chave da ordenação (sem desfecho, logo sem duração; entrada antiga sem pasta) vai para o fim, nos dois sentidos | fron | integração | — | B-10 | ✅ |
+| S-157 | cursor de uma ordenação reenviado com outra | err | integração | `INVALID_INPUT` | B-10 | ✅ |
+| S-158 | ordenar por chave que só invocações têm tira os eventos da linha do tempo; momento ascendente os mantém, sob o mesmo teto | eq | integração | — | B-10 | ✅ |
 
 ## Linha do tempo com os eventos — B-11
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-42 | eventos e invocações intercalados por momento numa página só, cada item com `type` | eq | integração | — | B-11 | ⬜ |
-| S-43 | cursor composto: escrita em qualquer das duas tabelas durante a leitura não repete nem pula item | conc | integração | — | B-11 | ⬜ |
-| S-44 | filtro que só invocações têm (tool, decisão, desfecho, busca) tira os eventos; `types=events` traz só eventos | eq | integração | — | B-11 | ⬜ |
-| S-45 | relógio ajustado para trás entre duas escritas: a ordem de apresentação pode inverter, e nenhum item some — declarado na ajuda | fron | integração | — | B-11 | ⬜ |
-| S-46 | linha de `audit_events` com um `kind` que esta versão não conhece sai com o `kind` cru, sem derrubar a página | err | unit | — | B-11 | ⬜ |
-| S-47 | evento de outra pessoa nunca aparece, nem com filtro de pasta que coincide | eq | integração | — | B-11 | ⬜ |
-| S-48 | cursor composto adulterado (uma metade válida, outra não) | err | integração | `INVALID_INPUT` | B-11 | ⬜ |
+| S-42 | eventos e invocações intercalados por momento numa página só, cada item com `type` | eq | integração | — | B-11 | ✅ |
+| S-43 | cursor composto: escrita em qualquer das duas tabelas durante a leitura não repete nem pula item | conc | integração | — | B-11 | ✅ |
+| S-44 | filtro que só invocações têm (tool, decisão, desfecho, busca) tira os eventos; `types=events` traz só eventos | eq | integração | — | B-11 | ✅ |
+| S-45 | relógio ajustado para trás entre duas escritas: a ordem de apresentação pode inverter, e nenhum item some — declarado na ajuda | fron | integração | — | B-11 | ✅ |
+| S-46 | linha de `audit_events` com um `kind` que esta versão não conhece sai com o `kind` cru, sem derrubar a página | err | unit | — | B-11 | ✅ |
+| S-47 | evento de outra pessoa nunca aparece, nem com filtro de pasta que coincide | eq | integração | — | B-11 | ✅ |
+| S-48 | cursor composto adulterado (uma metade válida, outra não) | err | integração | `INVALID_INPUT` | B-11 | ✅ |
 
 ## Resumo e facetas — B-12
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-49 | o resumo conta por decisão, desfecho, tool e pasta — e cada contagem é igual ao número de itens que a lista devolve com o mesmo filtro | eq | integração | — | B-12 | ⬜ |
-| S-50 | período sem nada devolve contagens zero, não erro nem `404` | fron | integração | — | B-12 | ⬜ |
-| S-51 | facetas trazem as sessões do período com pasta, título da conversa e data, e as tools vistas com contagem | eq | integração | — | B-12 | ⬜ |
-| S-52 | motor indisponível ao buscar títulos → as facetas saem sem título, com pasta e data; nada falha | err | integração | `AGENT_UNAVAILABLE` (plano 28) absorvido (só no log) | B-12 | ⬜ |
-| S-53 | cem pedidos simultâneos de facetas fazem **uma** leitura do SDK por pasta — cache e coalescência do `transcript` reaproveitados | conc | unit | — | B-12 | ⬜ |
-| S-54 | período maior que a retenção devolve o que existe e diz a data mais antiga disponível | fron | integração | — | B-12 | ⬜ |
-| S-55 | o resumo não expõe contagem de purga (que é da máquina inteira, de todos) — só a data da última | eq | integração | — | B-12 | ⬜ |
+| S-49 | o resumo conta por decisão, desfecho, tool e pasta — e cada contagem é igual ao número de itens que a lista devolve com o mesmo filtro | eq | integração | — | B-12 | ✅ |
+| S-50 | período sem nada devolve contagens zero, não erro nem `404` | fron | integração | — | B-12 | ✅ |
+| S-51 | facetas trazem as sessões do período com pasta, título da conversa e data, e as tools vistas com contagem | eq | integração | — | B-12 | ✅ |
+| S-52 | motor indisponível ao buscar títulos → as facetas saem sem título, com pasta e data; nada falha | err | integração | `AGENT_UNAVAILABLE` (plano 28) absorvido (só no log) | B-12 | ✅ |
+| S-53 | cem pedidos simultâneos de facetas fazem **uma** leitura do SDK por pasta — cache e coalescência do `transcript` reaproveitados | conc | unit | — | B-12 | ✅ |
+| S-54 | período maior que a retenção devolve o que existe e diz a data mais antiga disponível | fron | integração | — | B-12 | ✅ |
+| S-55 | o resumo não expõe contagem de purga (que é da máquina inteira, de todos) — só a data da última | eq | integração | — | B-12 | ✅ |
 
 ## Detalhe e endereço permanente — B-13
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-56 | o detalhe traz a linha do tempo inteira e os vínculos: regra, sessão, pasta, conversa, turno, aparelho e `traceId` | eq | integração | — | B-13 | ⬜ |
-| S-57 | invocação de outra pessoa | err | integração | `FORBIDDEN` | B-13 | ⬜ |
-| S-58 | id que nunca existiu | err | integração | `AUDIT_ENTRY_NOT_FOUND` (novo, 404) | B-13 | ⬜ |
-| S-59 | id cujo momento (o ULID) é anterior ao corte da última purga | fron | integração | `AUDIT_ENTRY_PURGED` (novo, 410) | B-13 | ⬜ |
-| S-60 | id que não é um ULID | err | integração | `INVALID_INPUT` | B-13 | ⬜ |
-| S-61 | evento pelo id responde os mesmos `403`/`404`/`410` da invocação | eq | integração | — | B-13 | ⬜ |
-| S-62 | a busca por `(sessionId, toolUseId)` resolve para a mesma invocação que o id — é o que o "ver na trilha" usa | idem | integração | — | B-13 | ⬜ |
+| S-56 | o detalhe traz a linha do tempo inteira e os vínculos: regra, sessão, pasta, conversa, turno, aparelho e `traceId` | eq | integração | — | B-13 | ✅ |
+| S-57 | invocação de outra pessoa | err | integração | `FORBIDDEN` | B-13 | ✅ |
+| S-58 | id que nunca existiu | err | integração | `AUDIT_ENTRY_NOT_FOUND` (novo, 404) | B-13 | ✅ |
+| S-59 | id cujo momento (o ULID) é anterior ao corte da última purga | fron | integração | `AUDIT_ENTRY_PURGED` (novo, 410) | B-13 | ✅ |
+| S-60 | id que não é um ULID | err | integração | `INVALID_INPUT` | B-13 | ✅ |
+| S-61 | evento pelo id responde os mesmos `403`/`404`/`410` da invocação | eq | integração | — | B-13 | ✅ |
+| S-62 | a busca por `(sessionId, toolUseId)` resolve para a mesma invocação que o id — é o que o "ver na trilha" usa | idem | integração | — | B-13 | ✅ |
 
 ## Busca no input — B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-63 | a busca acha o texto em qualquer campo do input: comando, caminho, padrão, URL, conteúdo de um `Write` | eq | integração | — | B-14 | ⬜ |
-| S-64 | termo com menos de três caracteres | fron | integração | `INVALID_INPUT` | B-14 | ⬜ |
-| S-65 | a busca não acha nada que a leitura não mostraria — resultado de `file.read` não é gravado, e o que fica fora do `subject` e da janela de um `file.read` não entra no texto buscado | eq | integração | — | B-14 | ⬜ |
-| S-66 | `%`, `_`, `\` e aspas no termo são literais, não curinga | fron | unit | — | B-14 | ⬜ |
-| S-67 | com a fixture grande, a busca usa o índice escolhido na D-08 (plano de execução verificado) e respeita o período | fron | integração | — | B-14 | ⬜ |
+| S-63 | a busca acha o texto em qualquer campo do input: comando, caminho, padrão, URL, conteúdo de um `Write` | eq | integração | — | B-14 | ✅ |
+| S-64 | termo com menos de três caracteres | fron | integração | `INVALID_INPUT` | B-14 | ✅ |
+| S-65 | a busca não acha nada que a leitura não mostraria — resultado de `file.read` não é gravado, e o que fica fora do `subject` e da janela de um `file.read` não entra no texto buscado | eq | integração | — | B-14 | ✅ |
+| S-66 | `%`, `_`, `\` e aspas no termo são literais, não curinga | fron | unit | — | B-14 | ✅ |
+| S-67 | com a fixture grande, a busca usa o índice escolhido na D-08 (plano de execução verificado) e respeita o período | fron | integração | — | B-14 | ✅ |
 
 ## Rotas e módulo — B-15
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-68 | cada rota nova loga entrada e saída em `debug` — filtros, contagem, duração —, sem o input de tool na linha de log | eq | integração | — | B-15 | ⬜ |
-| S-69 | rota nova sem credencial | err | integração | `UNAUTHENTICATED` | B-15 | ⬜ |
-| S-70 | `GET /audit-entries` continua respondendo exatamente como antes (compatibilidade com quem já o chama) | idem | integração | — | B-15 | ⬜ |
-| S-71 | nenhum módulo que **escreve** na trilha recebe os leitores novos → `lint:arch` reprova | err | unit | — | B-15 | ⬜ |
+| S-68 | cada rota nova loga entrada e saída em `debug` — filtros, contagem, duração —, sem o input de tool na linha de log | eq | integração | — | B-15 | ✅ |
+| S-69 | rota nova sem credencial | err | integração | `UNAUTHENTICATED` | B-15 | ✅ |
+| S-70 | `GET /audit-entries` continua respondendo exatamente como antes (compatibilidade com quem já o chama) | idem | integração | — | B-15 | ✅ |
+| S-71 | nenhum módulo que **escreve** na trilha recebe os leitores novos → `lint:arch` reprova | err | unit | — | B-15 | ✅ |
 
 ## A ferramenta pelo `kind` no web — B-16
 

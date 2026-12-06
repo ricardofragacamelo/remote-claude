@@ -1759,7 +1759,9 @@ Fora do `canUseTool`, da allowlist (além do `cwd`) e da trilha por comando — 
   vírgula; os dois por padrão), `sessionId`, `folder`, `kind`, `tool` (o nome nativo, opaco, comparado
   por igualdade), `decision` (`notAsked`, `allowed`, `denied`), `outcome` (`succeeded`, `failed`,
   `interrupted`, `refused`, `none`), `q` (3 a 200 caracteres, literal), `from` (incluído), `to`
-  (excluído), `toolUseId`.
+  (excluído), `toolUseId`, `ruleId` (as invocações que a regra respondeu — o "ver na trilha" da tela de
+  regras). Filtro que só invocações têm (`kind`, `tool`, `decision`, `outcome`, `q`, `toolUseId`,
+  `ruleId`) tira os eventos; ordenar pela duração usa o `at` da linha de desfecho para o período.
 
   | Rota | `200` | Erros |
   |---|---|---|

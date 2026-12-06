@@ -1709,14 +1709,15 @@ function lacksWhatItRequires(scenario, consulted, messages, outcomes = []) {
 }
 
 /**
- * The outcome hooks of a run, as the fixture keeps them — written only when the run fired any
- * (plan 14, B-01).
+ * The outcome hooks of a run, as the fixture keeps them (plan 14, B-01) — an empty list included:
+ * "none fired" is a measurement, and a replay must not mistake it for a recording made before the
+ * outcomes were kept.
  *
  * @param {unknown[]} outcomes
  * @param {string} cwd
  */
 function outcomesOf(outcomes, cwd) {
-  return outcomes.length === 0 ? {} : { outcomes: normalise(outcomes, cwd) };
+  return { outcomes: normalise(outcomes, cwd) };
 }
 
 /**

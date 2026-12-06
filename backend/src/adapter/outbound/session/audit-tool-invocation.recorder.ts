@@ -10,6 +10,7 @@ import type {
 import { AuditUnavailableError } from '@domain/audit';
 import { UserId } from '@domain/auth';
 import { LOGGER, type Logger } from '@shared/logging/logger';
+import { linkOf, PendingInvocations } from './pending-invocations';
 
 /**
  * The `PreToolUse` hook, joined to the audit trail.
@@ -42,6 +43,7 @@ export class AuditToolInvocationRecorder implements ToolInvocationRecorder {
     @Inject(SESSION_BROADCASTER) private readonly broadcaster: SessionBroadcaster,
     @Inject(LOGGER) private readonly logger: Logger,
     @Inject(SessionChangeMemory) private readonly changes: SessionChangeMemory,
+    @Inject(PendingInvocations) private readonly pending: PendingInvocations,
   ) {}
 
   /**
@@ -49,11 +51,13 @@ export class AuditToolInvocationRecorder implements ToolInvocationRecorder {
    */
   async record(invocation: ToolInvocation): Promise<void> {
     const live = this.registry.find(invocation.sessionId);
+    const userId = live?.session.ownerId ?? UNKNOWN_OWNER;
+    const link = linkOf(live, invocation.promptId);
 
     const outcome = await this.recordInvocation.execute({
       // The session knows its owner; the hook does not. Reading it here rather than threading it
       // through the engine keeps the adapter from inventing an identity when a session has gone.
-      userId: live?.session.ownerId ?? UNKNOWN_OWNER,
+      userId,
       sessionId: invocation.sessionId,
       toolUseId: invocation.toolUseId,
       toolName: invocation.toolName,
@@ -64,9 +68,16 @@ export class AuditToolInvocationRecorder implements ToolInvocationRecorder {
       decision: 'recorded',
       origin: { deviceId: null, ip: null },
       at: invocation.at,
+      // Where it was born, and that an outcome is owed (plan 14, D-04, D-05).
+      link,
+      tracksOutcome: true,
     });
 
     if (outcome === 'recorded') {
+      if (invocation.toolUseId !== null) {
+        this.pending.remember(invocation.sessionId, invocation.toolUseId, { userId, link });
+      }
+
       // Remembered once it is on the trail: the diff of a tool is made of the change the trail holds,
       // and the trail is write-only to everybody else (plan 08, B-25).
       if (live !== null && invocation.toolUseId !== null) {

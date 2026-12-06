@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/audit-invocation-detail.json",
+  "title": "AuditInvocationDetail",
+  "description": "`GET /audit/invocations/:id` and `GET /audit/invocations?sessionId&toolUseId`: one invocation and its whole story (plan 14, B-13).",
+  "x-kind": "http",
+  "x-type": "audit.invocation.detail",
+  "x-route": [
+    { "method": "GET", "path": "/audit/invocations/:invocationId" },
+    { "method": "GET", "path": "/audit/invocations" }
+  ],
+  "type": "object",
+  "required": ["invocation", "steps"],
+  "properties": {
+    "invocation": {
+      "$ref": "../definitions/audit-invocation.schema.json"
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "../definitions/audit-invocation-step.schema.json"
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import type { ToolClassifiers } from '@application/engine';
-import { AuditTrailForbiddenError, disclosedInput } from '@domain/audit';
+import { disclosedInput } from '@domain/audit';
+import { assertOwnSession } from './own-session';
 import type {
   AuditTrailPage,
   AuditTrailPageRequest,
@@ -39,12 +40,7 @@ export class QueryAuditTrailUseCase {
 
   /** @throws {AuditTrailForbiddenError} the session filtered by is somebody else's */
   async execute(request: AuditTrailPageRequest): Promise<DisclosedAuditPage> {
-    if (
-      request.sessionId !== null &&
-      (await this.trail.ownershipOf(request.sessionId, request.userId)) === 'others'
-    ) {
-      throw new AuditTrailForbiddenError(request.sessionId.value);
-    }
+    await assertOwnSession(this.trail, request.sessionId, request.userId);
 
     const page = await this.trail.page(request);
 

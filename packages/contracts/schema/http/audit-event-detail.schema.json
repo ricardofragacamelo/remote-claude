@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/audit-event-detail.json",
+  "title": "AuditEventDetail",
+  "description": "`GET /audit/events/:id`: one fact of the account, by its permanent address (plan 14, B-13).",
+  "x-kind": "http",
+  "x-type": "audit.event.detail",
+  "x-route": [{ "method": "GET", "path": "/audit/events/:eventId" }],
+  "type": "object",
+  "required": ["event"],
+  "properties": {
+    "event": {
+      "$ref": "../definitions/audit-event-fact.schema.json"
+    }
+  }
+}

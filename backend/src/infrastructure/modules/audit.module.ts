@@ -8,6 +8,7 @@ import {
   PurgeAuditTrailUseCase,
   RecordAuditEventUseCase,
   RecordToolInvocationUseCase,
+  RecordToolOutcomeUseCase,
 } from '@application/audit';
 import type { AuditEventRepository, AuditRepository } from '@application/audit';
 import { AUDIT_PURGE_STATUS } from '@application/diagnostics';
@@ -47,6 +48,12 @@ import { AUDIT_PURGE_INTERVAL, AuditPurgeJob } from '../jobs/audit-purge.job';
         new RecordToolInvocationUseCase(entries, ids),
     },
     {
+      provide: RecordToolOutcomeUseCase,
+      inject: [AUDIT_REPOSITORY, ID_GENERATOR],
+      useFactory: (entries: AuditRepository, ids: IdGenerator) =>
+        new RecordToolOutcomeUseCase(entries, ids),
+    },
+    {
       provide: RecordAuditEventUseCase,
       inject: [AUDIT_EVENT_REPOSITORY, ID_GENERATOR],
       useFactory: (events: AuditEventRepository, ids: IdGenerator) =>
@@ -74,6 +81,11 @@ import { AUDIT_PURGE_INTERVAL, AuditPurgeJob } from '../jobs/audit-purge.job';
     // read-only through the port; the purge itself stays exported to nobody.
     { provide: AUDIT_PURGE_STATUS, useExisting: AuditPurgeJob },
   ],
-  exports: [RecordToolInvocationUseCase, RecordAuditEventUseCase, AUDIT_PURGE_STATUS],
+  exports: [
+    RecordToolInvocationUseCase,
+    RecordToolOutcomeUseCase,
+    RecordAuditEventUseCase,
+    AUDIT_PURGE_STATUS,
+  ],
 })
 export class AuditModule {}

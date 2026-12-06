@@ -244,6 +244,30 @@ describe('the audit trail', () => {
     expect(await rows()).toHaveLength(1);
   });
 
+  it('writes one outcome however often it is redelivered, and says the second wrote nothing — plan 14, S-12', async () => {
+    const repo = repository();
+    const concluded = (id: string) =>
+      AuditEntry.record({
+        id,
+        userId: owner,
+        sessionId,
+        toolUseId: 'tu-out',
+        toolName: 'Bash',
+        input: {},
+        decision: 'concluded',
+        outcome: { status: 'succeeded', durationMs: 5, exitCode: null },
+        origin: { deviceId: null, ip: null },
+        at,
+      });
+
+    const first = await repo.append(concluded('01J0AUDIT00000000000000C1'));
+    const again = await repo.append(concluded('01J0AUDIT00000000000000C2'));
+
+    expect(first).toEqual(expect.any(Number));
+    expect(again).toBeNull();
+    expect((await rows()).filter((row) => row['tool_use_id'] === 'tu-out')).toHaveLength(1);
+  });
+
   it('keeps an invocation the SDK gave no id for, rather than dropping it', async () => {
     // A gap in the trail is worse than a duplicate, so the uniqueness is partial.
     const repo = repository();

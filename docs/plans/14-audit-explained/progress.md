@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F1 — Backend da trilha (F0 concluída em 2026-12-05)
+**Fase corrente:** F2 — Tela da trilha (F0 e F1 concluídas em 2026-12-05)
 **Última atualização:** 2026-12-05
 **Bloqueios:** nenhum. As dependências (planos 03, 06 e 28) estão concluídas, e as decisões D-01…D-14 foram respondidas em 2026-12-05.
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -31,11 +31,11 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-contract.md) | B-01…B-06 | 6/6 | ✅ |
-| [F1](F1-trail-backend.md) | B-07…B-15 | 0/9 | 🔲 |
+| [F1](F1-trail-backend.md) | B-07…B-15 | 9/9 | ✅ |
 | [F2](F2-trail-screen.md) | B-16…B-25 | 0/10 | 🔲 |
 | [F3](F3-events-and-export.md) | B-26…B-34 | 0/9 | 🔲 |
 | [F4](F4-e2e.md) | B-35…B-38 | 0/4 | 🔲 |
-| **Total** | **B-01…B-38** | **6/38** | 🔄 |
+| **Total** | **B-01…B-38** | **15/38** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 162 | 158 | 0 | 4 | 0 |
+| [Matriz](scenarios.md) | 162 | 86 | 0 | 76 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 19 | 0 | 0 | 19 | 0 |
+| [Decisões](decisions.md) | 23 | 0 | 0 | 23 | 0 |
 
 ---
 
@@ -66,6 +66,9 @@ Um registro por **ciclo**, conforme o
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-05 | F0 | 7 — cobertura | `node-pty.adapter.spec.ts` ("resizes the pty… `stty size`") esgotou o prazo de 3 s do próprio `waitFor`, com a máquina cheia do resto da cobertura — passa 3/3 sozinho; nada da F0 | o prazo padrão do `waitFor` daquele spec foi a 10 s: é um poll, e o prazo só pesa quando algo está errado | reinício do portão 1 — verde nos 7 portões (cobertura em 1292 s) |
+| 2 | 2026-12-05 | F1 | 7 — cobertura | `drizzle-audit-invocation.reader.spec.ts`: o `INSERT … generate_series` de 60 mil linhas passou dos 10 s do `statement_timeout` do pool (57014) com a cobertura inteira dividindo o banco — o mesmo padrão já registrado no plano 15 | as inserções da fixture grande vão em lotes de 10 mil linhas | reinício do portão 1 |
+| 3 | 2026-12-05 | F1 | 7 — cobertura | oito arquivos novos abaixo de 90 % em ramos ou funções: filtros por ferramenta, `toolUseId` e `ruleId` e a busca na ordenação por duração sem teste, a paginação que retoma dentro das invocações sem chave, e ramos defensivos que nunca acontecem (o agregado sem linha, o `min` nulo de um grupo) | testes para cada caso real; os ramos impossíveis saíram do código em vez de ganhar teste | reinício do portão 1 |
+| 4 | 2026-12-05 | F1 | 7 — cobertura | `push.flow.spec.ts` (S-61), que não foi tocado, esperou o push por 2 s com a suíte inteira sob cobertura e desistiu; sozinho, passa três vezes em três | o teto padrão do `waitFor` dos testes de integração sobe para 10 s — a espera termina quando o fato acontece, então só um teste que falha leva mais | reinício do portão 1 |
 
 ---
 
@@ -76,6 +79,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
 | 2026-10-10 | O plano nasce sobre o núcleo neutro do [plano 28](../28-agent-neutral-core/README.md): o que é do Claude no adapter `engines/claude/`, a conversa como `engine` + `conversation_id`, a ferramenta pelo `kind`/`label`/`subject`, o diff e o alcance da regra pelo backend, `{agent}` no texto ([D-15](decisions.md#d-15--o-núcleo-neutro-do-plano-28)). 2026-10-10 (revisão dos gaps do 28): a regra é a da gramática canônica, e a parte que casou vem do domínio de `permission`, não do `RuleDialect`; os kinds de extensão são `engine.*`, com o motor no payload, nunca `claude.*`; as rotas novas nascem em `packages/contracts/schema/http/` | pedido do usuário: ajustar os planos não executados às diretivas de isolamento, de regras e de canonicidade do 28 | README (dependência, rastreio, árvore); B-01…B-03, B-06…B-10, B-12, B-16…B-21, B-25…B-29, B-31, B-34; D-04, D-08, D-09, D-13; S-21, S-41, S-52, S-65, S-72…S-75, S-112, S-123, S-124, S-131. Na revisão: [28 · D-09, D-10, D-11, D-18](../28-agent-neutral-core/decisions.md#f5--permissão-pelo-dialeto) contra a recomendação que o ajuste supôs; README (dependência, rastreio, árvore); B-03, B-06, B-26, B-29; D-15; S-124; nasce S-152 |
+| 2026-12-05 | B-14 medida antes de escolher o índice: 100 mil linhas realistas, tabela 53 MB e índice de trigramas 16 MB; termo raro 2,5 ms pelo índice, termo comum 0,6 ms pelo índice do dono ([D-21](decisions.md#decididas-na-execução)) | a D-08 mandava medir antes | B-14 |
 | 2026-12-05 | As 14 decisões em aberto (D-01…D-14) respondidas pelo usuário: onze seguem a recomendação; três não — a D-06 grava também o IP de quem respondeu (mostrado no detalhe), a D-11 ordena por duração, `kind`, pasta e momento ascendente (keyset `(chave, seq)` sob teto de `seq`, sem reabrir a D-06 do 03), a D-12 troca a consulta de 15 s por um stream WebSocket de trilha | pedido do usuário | B-09, B-10, B-13, B-19, B-24, B-25, B-30; README (a ordenação sai do fora de escopo); S-24, S-107, S-108 reescritos e S-153…S-162 novos; a B-24 vira mudança de contrato nas três pontas |
 
 ---

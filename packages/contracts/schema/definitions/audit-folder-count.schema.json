@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/audit-folder-count.json",
+  "title": "AuditFolderCount",
+  "description": "How many invocations of a period ran in one folder — `null` for the ones neither the line nor the session's origin places (plan 14, B-12).",
+  "type": "object",
+  "required": ["folder", "count"],
+  "properties": {
+    "folder": { "type": "string", "x-nullable": true },
+    "count": { "type": "integer" }
+  }
+}

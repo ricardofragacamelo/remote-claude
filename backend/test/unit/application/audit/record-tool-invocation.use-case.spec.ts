@@ -18,13 +18,13 @@ class SwitchableTrail implements AuditRepository {
   readonly written: AuditEntry[] = [];
   failing = false;
 
-  append(entry: AuditEntry): Promise<void> {
+  append(entry: AuditEntry): Promise<number | null> {
     if (this.failing) {
       return Promise.reject(new Error('the database is gone'));
     }
 
     this.written.push(entry);
-    return Promise.resolve();
+    return Promise.resolve(this.written.length);
   }
 }
 

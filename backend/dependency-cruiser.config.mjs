@@ -141,6 +141,22 @@ export default {
       },
     },
     {
+      name: 'audit-readers-stay-in-the-query',
+      comment:
+        'The trail is write-only to every module that writes to it: everybody writes, nobody reads ' +
+        'from inside the flow. The reader of the trail as invocations is wired by `AuditQueryModule` ' +
+        'alone — a module that writes and could read would be a session deciding by what the trail ' +
+        'says. See docs/architecture/backend/03-modules.md#audit and plan 14, S-71.',
+      severity: 'error',
+      from: {
+        pathNot:
+          '^src/(infrastructure/modules/audit-query\\.module\\.ts|adapter/outbound/persistence/audit/)',
+      },
+      to: {
+        path: '^src/adapter/outbound/persistence/audit/drizzle-audit-invocation\\.reader\\.ts$',
+      },
+    },
+    {
       name: 'no-line-reader',
       comment:
         'Reading a file line by line is how a JSONL parser begins, and nothing in this backend ' +

@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 import type { AuditTrailPagePayload } from '@remote-claude/contracts';
 
-import { AUDIT_DECISIONS } from '@domain/audit';
+import { AUDIT_TRAIL_DECISIONS } from '@domain/audit';
+import type { AuditDecision } from '@domain/audit';
 import type { DisclosedAuditPage, DisclosedAuditRecord } from '@application/audit';
 
 /** How many entries a page holds when the client does not say, and the most it may ask for. */
@@ -57,7 +58,7 @@ export const auditTrailQuerySchema = z
       .regex(/^[a-z]+(?:\.[a-z]+)*$/)
       .max(64)
       .optional(),
-    decision: z.enum(AUDIT_DECISIONS).optional(),
+    decision: z.enum(AUDIT_TRAIL_DECISIONS).optional(),
     /** Inclusive. */
     from: z.iso.datetime({ offset: true }).optional(),
     /** Exclusive. */
@@ -94,7 +95,7 @@ export function toAuditEntryDto({
     toolName: entry.toolName,
     kind,
     input: disclosed,
-    decision: entry.decision,
+    decision: trailDecisionOf(entry.decision),
     at: entry.at.toISOString(),
     traceId,
     verdict:
@@ -109,6 +110,19 @@ export function toAuditEntryDto({
             resolvedFrom: verdict.resolvedFrom,
           },
   };
+}
+
+/**
+ * A decision as `/audit-entries` has always said it. The reader never brings an outcome line here
+ * (plan 14, S-70); one that arrived would be a bug of ours, and it is said, never relabelled.
+ *
+ * @throws {Error} on a `concluded` line
+ */
+export function trailDecisionOf(decision: AuditDecision): (typeof AUDIT_TRAIL_DECISIONS)[number] {
+  if (decision === 'concluded') {
+    throw new Error('an outcome line never reaches GET /audit-entries');
+  }
+  return decision;
 }
 
 /** The transport shape of a page. */

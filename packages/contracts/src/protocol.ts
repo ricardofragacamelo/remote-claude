@@ -143,6 +143,134 @@ export interface AuditEventFact {
   readonly at: string;
 }
 
+/** How many invocations of a period ran in one folder — `null` for the ones neither the line nor the session's origin places (plan 14, B-12). */
+export interface AuditFolderCount {
+  readonly folder: string | null;
+  readonly count: number;
+}
+
+export interface AuditInvocationStepOutcome {
+  readonly status: 'succeeded' | 'failed' | 'interrupted' | 'refused';
+  readonly durationMs: number | null;
+  readonly exitCode: number | null;
+}
+
+/** One line of an invocation's story, in the order of the story (plan 14, B-13). */
+export interface AuditInvocationStep {
+  readonly entryId: string;
+  readonly step: 'recorded' | 'allowed' | 'denied' | 'concluded';
+  readonly at: string;
+  readonly traceId: string | null;
+  /** A person answered — always the caller: nobody answers somebody else's question. */
+  readonly answeredByYou: boolean;
+  readonly deviceId: string | null;
+  /** The phone's name now — it can have been renamed. */
+  readonly deviceName: string | null;
+  /** The address of the connection that answered (plan 14, D-06). */
+  readonly ip: string | null;
+  /** How far the answer reaches — `null` on a line that is not a decision. */
+  readonly scope: 'once' | 'session' | 'project' | 'always' | null;
+  /** `web` or `mobile`: where the answer came from — `null` when nobody answered. */
+  readonly resolvedFrom: string | null;
+  /** The rule that answered, when one did. */
+  readonly ruleId: string | null;
+  /** The server answered, with nobody asked. */
+  readonly auto: boolean | null;
+  readonly outcome: AuditInvocationStepOutcome | null;
+}
+
+/** The label of a tool call, built by the backend from what the engine sent, which the client translates and never builds (plan 28, D-02). The adapter of the engine is the one that reads the call; a client that met an unknown `messageKey` shows the generic line. */
+export interface ToolLabel {
+  /** An i18n key of `sessions.tool.*`, one per way of labelling a kind — `sessions.tool.fileEdit`, `sessions.tool.searchIn`, `sessions.tool.other`. */
+  readonly messageKey: string;
+  /** The values the key interpolates, strings and numbers only: a path relative to the session's folder, the lines added and removed, the first line of a command, a pattern, a host, a query, a server and its tool, the engine's own name for a tool of kind `other`. */
+  readonly params: Readonly<Record<string, unknown>>;
+}
+
+/** What a tool call is about, normalised by the adapter of the engine so that a client reads it the same whatever engine made the call. Every field is optional, and a kind sets the ones it has: the paths of a `file.*`, the command of a `shell`, the pattern of a `search`, the URL of a `web.fetch`. */
+export interface ToolSubject {
+  /** The files the call reads or writes, absolute, as the engine gave them. */
+  readonly paths?: readonly string[];
+  /** The whole command line of a `shell` — what the IN of the row shows. */
+  readonly command?: string;
+  /** What a `search` looks for: the text or the glob. */
+  readonly pattern?: string;
+  /** The address a `web.fetch` reads. */
+  readonly url?: string;
+  /** What a `web.search` asks. */
+  readonly query?: string;
+  /** The MCP server of an `mcp` call. */
+  readonly server?: string;
+  /** The tool of that MCP server. */
+  readonly tool?: string;
+  /** What an `agent` was sent to do, in the words the model gave. */
+  readonly description?: string;
+}
+
+/** Which engine a call came from, and the engine's own name for it. Opaque text, for diagnosis and for the dialect of the rules: no client decides by it — it decides by the `kind` (ADR-025). */
+export interface EngineOrigin {
+  /** An `id` of `GET /engines`. */
+  readonly engine: string;
+  /** The name the engine gave the tool, exactly. */
+  readonly native: string;
+}
+
+/** Which conversation of which coding agent: the engine, and the id the conversation has in that engine's own store. It is not the `sessionId` of a live session, which names a subprocess and ends with it; this one outlives every session that ever continued it, and is what the history reads and a resume takes (ADR-025). */
+export interface ConversationRef {
+  /** The engine — an `id` of `GET /engines`. Opaque to the client, which never decides by it. */
+  readonly engine: string;
+  /** The id of the conversation in the engine's store, in the engine's own form — opaque. */
+  readonly id: string;
+}
+
+export interface AuditInvocationDecision {
+  readonly state: 'notAsked' | 'awaiting' | 'allowed' | 'denied';
+  readonly auto: boolean | null;
+  readonly ruleId: string | null;
+  readonly scope: 'once' | 'session' | 'project' | 'always' | null;
+  /** `web` or `mobile` — where the answer came from. */
+  readonly resolvedFrom: string | null;
+  /** The phone that answered, when one did. */
+  readonly deviceId: string | null;
+  readonly at: string | null;
+}
+
+export interface AuditInvocationOutcome {
+  readonly state: 'succeeded' | 'failed' | 'interrupted' | 'refused' | 'notRun' | 'pending' | 'running' | 'notConcluded' | 'notRecorded';
+  readonly durationMs: number | null;
+  readonly exitCode: number | null;
+  readonly at: string | null;
+}
+
+/** One invocation of a tool, as the trail tells it — its lines put together: recorded, decided, concluded (plan 14, D-02). The client draws it by `kind`, never by the engine's name of the tool. */
+export interface AuditInvocation {
+  /** The id of the anchor line — the permanent address of the invocation. */
+  readonly id: string;
+  readonly sessionId: string;
+  readonly toolUseId: string | null;
+  /** The canonical kind of the call — `shell`, `file.edit`, `mcp`. */
+  readonly kind: string;
+  readonly label: ToolLabel;
+  readonly subject: ToolSubject;
+  readonly origin: EngineOrigin;
+  /** The exact input, opaque — except a `file.read`, which shows its path and window alone. Drawn as JSON, never read field by field. */
+  readonly input: Readonly<Record<string, unknown>>;
+  /** When the anchor line was written. */
+  readonly at: string;
+  /** The folder the session ran in; `null` when neither the line nor the session's origin says it. */
+  readonly folder: string | null;
+  /** Whether the folder was recorded with the line, or comes from the session's origin. */
+  readonly folderRecorded: boolean;
+  readonly conversation: ConversationRef | null;
+  /** The turn, opaque. */
+  readonly promptId: string | null;
+  readonly decision: AuditInvocationDecision;
+  readonly outcome: AuditInvocationOutcome;
+  /** Part of it passed the ninety days: the recorded line is gone, and the rest stayed. */
+  readonly partial: boolean;
+  readonly traceId: string | null;
+}
+
 /** What was decided. `null` on a `recorded` entry, and on a decision written before the trail kept one. */
 export interface AuditTrailEntryVerdict {
   readonly requestId: string;
@@ -177,14 +305,6 @@ export interface ComponentVersion {
   readonly version: string | null;
   /** Set exactly when `version` is `null`. */
   readonly reason: 'notInstalled' | 'unreadable' | null;
-}
-
-/** Which conversation of which coding agent: the engine, and the id the conversation has in that engine's own store. It is not the `sessionId` of a live session, which names a subprocess and ends with it; this one outlives every session that ever continued it, and is what the history reads and a resume takes (ADR-025). */
-export interface ConversationRef {
-  /** The engine — an `id` of `GET /engines`. Opaque to the client, which never decides by it. */
-  readonly engine: string;
-  /** The id of the conversation in the engine's store, in the engine's own form — opaque. */
-  readonly id: string;
 }
 
 /** The instant and the outcome of the last push to this device; `null` before the first. */
@@ -278,14 +398,6 @@ export interface EngineCapabilities {
   readonly cost: 'usd' | 'none';
   /** The canonical modes the engine runs in — what the clients offer, and nothing else. One mode only hides the selector. */
   readonly permissionModes: readonly ('ask' | 'acceptEdits' | 'readOnly' | 'allowAll')[];
-}
-
-/** Which engine a call came from, and the engine's own name for it. Opaque text, for diagnosis and for the dialect of the rules: no client decides by it — it decides by the `kind` (ADR-025). */
-export interface EngineOrigin {
-  /** An `id` of `GET /engines`. */
-  readonly engine: string;
-  /** The name the engine gave the tool, exactly. */
-  readonly native: string;
 }
 
 /** What an available update to a plugin would change (plan 13, B-47; S-205) — names added or removed per category, and the hook count on each side. Never a line-level diff of any file. */
@@ -723,34 +835,6 @@ export interface ReadVersion {
   readonly version: string | null;
   /** Why there is no version — open-ended, unlike `ComponentVersion`'s. */
   readonly reason: string | null;
-}
-
-/** The label of a tool call, built by the backend from what the engine sent, which the client translates and never builds (plan 28, D-02). The adapter of the engine is the one that reads the call; a client that met an unknown `messageKey` shows the generic line. */
-export interface ToolLabel {
-  /** An i18n key of `sessions.tool.*`, one per way of labelling a kind — `sessions.tool.fileEdit`, `sessions.tool.searchIn`, `sessions.tool.other`. */
-  readonly messageKey: string;
-  /** The values the key interpolates, strings and numbers only: a path relative to the session's folder, the lines added and removed, the first line of a command, a pattern, a host, a query, a server and its tool, the engine's own name for a tool of kind `other`. */
-  readonly params: Readonly<Record<string, unknown>>;
-}
-
-/** What a tool call is about, normalised by the adapter of the engine so that a client reads it the same whatever engine made the call. Every field is optional, and a kind sets the ones it has: the paths of a `file.*`, the command of a `shell`, the pattern of a `search`, the URL of a `web.fetch`. */
-export interface ToolSubject {
-  /** The files the call reads or writes, absolute, as the engine gave them. */
-  readonly paths?: readonly string[];
-  /** The whole command line of a `shell` — what the IN of the row shows. */
-  readonly command?: string;
-  /** What a `search` looks for: the text or the glob. */
-  readonly pattern?: string;
-  /** The address a `web.fetch` reads. */
-  readonly url?: string;
-  /** What a `web.search` asks. */
-  readonly query?: string;
-  /** The MCP server of an `mcp` call. */
-  readonly server?: string;
-  /** The tool of that MCP server. */
-  readonly tool?: string;
-  /** What an `agent` was sent to do, in the words the model gave. */
-  readonly description?: string;
 }
 
 /** One event of the history: a frame of the live contract without its envelope — `{ type, payload }`, exactly as `message.completed`, `tool.started` and `tool.completed` arrive on the socket — so a client feeds the history and the live stream through one reducer. */
@@ -1806,11 +1890,103 @@ export interface WorkspaceWatchStoppedPayload {
   readonly reason: 'allowlistChanged' | 'folderDeleted' | 'systemLimit';
 }
 
+/** `GET /audit/events/:id`: one fact of the account, by its permanent address (plan 14, B-13). */
+export interface AuditEventDetailPayload {
+  readonly event: AuditEventFact;
+}
+
 /** `GET /audit-events`: the account facts, read — devices, rules, conversations, undos, file writes (plan 06, B-40; plan 07, B-17). */
 export interface AuditEventPagePayload {
   readonly events: readonly AuditEventFact[];
   /** Opaque to the client: send it back as `cursor`. `null` on the last page. */
   readonly nextCursor: string | null;
+}
+
+export interface AuditFacetsPayloadSessionsItem {
+  readonly sessionId: string;
+  readonly folder: string | null;
+  /** Read from the engine at the moment it is shown — never stored. */
+  readonly title: string | null;
+  readonly conversation: ConversationRef | null;
+  readonly firstAt: string;
+  readonly lastAt: string;
+  readonly count: number;
+}
+
+export interface AuditFacetsPayloadKindsItemToolsItem {
+  /** The engine's own name — opaque, shown as text. */
+  readonly native: string;
+  readonly engine: string | null;
+  readonly label: ToolLabel;
+  readonly count: number;
+}
+
+export interface AuditFacetsPayloadKindsItem {
+  readonly kind: string | null;
+  readonly count: number;
+  readonly tools: readonly AuditFacetsPayloadKindsItemToolsItem[];
+}
+
+/** `GET /audit/facets`: what the selectors of the trail offer — the sessions with folder, title and dates, the kinds and the tools seen, the folders (plan 14, B-12). No filter asks for an id. */
+export interface AuditFacetsPayload {
+  readonly sessions: readonly AuditFacetsPayloadSessionsItem[];
+  readonly kinds: readonly AuditFacetsPayloadKindsItem[];
+  readonly folders: readonly AuditFolderCount[];
+}
+
+/** `GET /audit/invocations/:id` and `GET /audit/invocations?sessionId&toolUseId`: one invocation and its whole story (plan 14, B-13). */
+export interface AuditInvocationDetailPayload {
+  readonly invocation: AuditInvocation;
+  readonly steps: readonly AuditInvocationStep[];
+}
+
+export interface AuditSummaryPayloadByDecision {
+  readonly notAsked: number;
+  readonly allowed: number;
+  readonly denied: number;
+}
+
+export interface AuditSummaryPayloadByOutcome {
+  readonly succeeded: number;
+  readonly failed: number;
+  readonly interrupted: number;
+  readonly refused: number;
+  readonly none: number;
+}
+
+export interface AuditSummaryPayloadByKindItem {
+  readonly kind: string | null;
+  readonly count: number;
+}
+
+/** `GET /audit/summary`: the counts of a period, of the same invocations the list brings with the same filter (plan 14, B-12). Never a count of what the purge took. */
+export interface AuditSummaryPayload {
+  readonly total: number;
+  readonly byDecision: AuditSummaryPayloadByDecision;
+  readonly byOutcome: AuditSummaryPayloadByOutcome;
+  /** Running now: owing an outcome, in a session alive. */
+  readonly running: number;
+  readonly byKind: readonly AuditSummaryPayloadByKindItem[];
+  readonly byFolder: readonly AuditFolderCount[];
+  /** The oldest line still kept — what the retention left. */
+  readonly oldestAvailable: string | null;
+  /** When the purge last took something — never how much. */
+  readonly lastPurgeAt: string | null;
+}
+
+export interface AuditTimelinePagePayloadItemsItem {
+  readonly type: 'invocation' | 'event';
+  readonly invocation?: AuditInvocation;
+  readonly event?: AuditEventFact;
+}
+
+/** `GET /audit/timeline`: invocations and account facts in one list (plan 14, D-03), or the invocations alone in another order (D-11). */
+export interface AuditTimelinePagePayload {
+  readonly items: readonly AuditTimelinePagePayloadItemsItem[];
+  /** Opaque: send it back as `cursor`, with the same sort. `null` on the last page. */
+  readonly nextCursor: string | null;
+  /** Opaque: the head of the trail this list was read at — what `audit.follow` follows from. */
+  readonly head: string;
 }
 
 /** `GET /audit-entries`: the caller's trail, newest first, one page at a time — "what ran on my machine, and who let it?" (plan 03). */
@@ -3274,22 +3450,37 @@ export const AGENT_MODEL_LIMITS = {
   supportedEffortLevels: { maxItems: 16 },
 } as const;
 
-/** The bounds the schema gives the fields of {@link ConversationRef}. */
-export const CONVERSATION_REF_LIMITS = {
-  engine: { maxLength: 32 },
-  id: { maxLength: 256 },
+/** The bounds the schema gives the fields of {@link ToolLabel}. */
+export const TOOL_LABEL_LIMITS = {
+  messageKey: { maxLength: 128 },
 } as const;
 
-/** The bounds the schema gives the fields of {@link EngineCapabilities}. */
-export const ENGINE_CAPABILITIES_LIMITS = {
-  effortLevels: { maxItems: 16 },
-  permissionModes: { maxItems: 16 },
+/** The bounds the schema gives the fields of {@link ToolSubject}. */
+export const TOOL_SUBJECT_LIMITS = {
+  paths: { maxItems: 256 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link EngineOrigin}. */
 export const ENGINE_ORIGIN_LIMITS = {
   engine: { maxLength: 32 },
   native: { maxLength: 256 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link ConversationRef}. */
+export const CONVERSATION_REF_LIMITS = {
+  engine: { maxLength: 32 },
+  id: { maxLength: 256 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditInvocation}. */
+export const AUDIT_INVOCATION_LIMITS = {
+  kind: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link EngineCapabilities}. */
+export const ENGINE_CAPABILITIES_LIMITS = {
+  effortLevels: { maxItems: 16 },
+  permissionModes: { maxItems: 16 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link EnginePluginManifestDiff}. */
@@ -3391,16 +3582,6 @@ export const QUESTION_ANSWER_LIMITS = {
   questionId: { maxLength: 8 },
   selected: { maxItems: 4 },
   other: { maxLength: 2000 },
-} as const;
-
-/** The bounds the schema gives the fields of {@link ToolLabel}. */
-export const TOOL_LABEL_LIMITS = {
-  messageKey: { maxLength: 128 },
-} as const;
-
-/** The bounds the schema gives the fields of {@link ToolSubject}. */
-export const TOOL_SUBJECT_LIMITS = {
-  paths: { maxItems: 256 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link UsageBudget}. */
@@ -3589,6 +3770,34 @@ export const WORKSPACE_FILES_CHANGED_PAYLOAD_CHANGES_ITEM_LIMITS = {
 /** The bounds the schema gives the fields of {@link AuditEventPagePayload}. */
 export const AUDIT_EVENT_PAGE_PAYLOAD_LIMITS = {
   events: { maxItems: 100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditFacetsPayloadKindsItem}. */
+export const AUDIT_FACETS_PAYLOAD_KINDS_ITEM_LIMITS = {
+  tools: { maxItems: 500 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditFacetsPayload}. */
+export const AUDIT_FACETS_PAYLOAD_LIMITS = {
+  sessions: { maxItems: 200 },
+  kinds: { maxItems: 64 },
+  folders: { maxItems: 1000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditInvocationDetailPayload}. */
+export const AUDIT_INVOCATION_DETAIL_PAYLOAD_LIMITS = {
+  steps: { maxItems: 4 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditSummaryPayload}. */
+export const AUDIT_SUMMARY_PAYLOAD_LIMITS = {
+  byKind: { maxItems: 64 },
+  byFolder: { maxItems: 1000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditTimelinePagePayload}. */
+export const AUDIT_TIMELINE_PAGE_PAYLOAD_LIMITS = {
+  items: { maxItems: 100 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link AuditTrailPagePayload}. */
@@ -4081,6 +4290,205 @@ export function isAuditEventFact(value: unknown): value is AuditEventFact {
 }
 
 /**
+ * Whether `value` carries every required field of {@link AuditFolderCount}. Unknown fields are accepted.
+ */
+export function isAuditFolderCount(value: unknown): value is AuditFolderCount {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['folder'], typeof record['folder'] === 'string'),
+    typeof record['count'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditInvocationStepOutcome}. Unknown fields are accepted.
+ */
+export function isAuditInvocationStepOutcome(value: unknown): value is AuditInvocationStepOutcome {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['status'] === 'string',
+    nullOr(record['durationMs'], typeof record['durationMs'] === 'number'),
+    nullOr(record['exitCode'], typeof record['exitCode'] === 'number'),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditInvocationStep}. Unknown fields are accepted.
+ */
+export function isAuditInvocationStep(value: unknown): value is AuditInvocationStep {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['entryId'] === 'string',
+    typeof record['step'] === 'string',
+    typeof record['at'] === 'string',
+    nullOr(record['traceId'], typeof record['traceId'] === 'string'),
+    typeof record['answeredByYou'] === 'boolean',
+    nullOr(record['deviceId'], typeof record['deviceId'] === 'string'),
+    nullOr(record['deviceName'], typeof record['deviceName'] === 'string'),
+    nullOr(record['ip'], typeof record['ip'] === 'string'),
+    nullOr(record['scope'], typeof record['scope'] === 'string'),
+    nullOr(record['resolvedFrom'], typeof record['resolvedFrom'] === 'string'),
+    nullOr(record['ruleId'], typeof record['ruleId'] === 'string'),
+    nullOr(record['auto'], typeof record['auto'] === 'boolean'),
+    nullOr(record['outcome'], isAuditInvocationStepOutcome(record['outcome'])),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link ToolLabel}. Unknown fields are accepted.
+ */
+export function isToolLabel(value: unknown): value is ToolLabel {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['messageKey'] === 'string',
+    isNonNullObject(record['params']),
+    withinMaxLength(record['messageKey'], 128),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link ToolSubject}. Unknown fields are accepted.
+ */
+export function isToolSubject(value: unknown): value is ToolSubject {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    withinMaxItems(record['paths'], 256),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link EngineOrigin}. Unknown fields are accepted.
+ */
+export function isEngineOrigin(value: unknown): value is EngineOrigin {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['engine'] === 'string',
+    typeof record['native'] === 'string',
+    withinMaxLength(record['engine'], 32),
+    withinMaxLength(record['native'], 256),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link ConversationRef}. Unknown fields are accepted.
+ */
+export function isConversationRef(value: unknown): value is ConversationRef {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['engine'] === 'string',
+    typeof record['id'] === 'string',
+    withinMaxLength(record['engine'], 32),
+    withinMaxLength(record['id'], 256),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditInvocationDecision}. Unknown fields are accepted.
+ */
+export function isAuditInvocationDecision(value: unknown): value is AuditInvocationDecision {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['state'] === 'string',
+    nullOr(record['auto'], typeof record['auto'] === 'boolean'),
+    nullOr(record['ruleId'], typeof record['ruleId'] === 'string'),
+    nullOr(record['scope'], typeof record['scope'] === 'string'),
+    nullOr(record['resolvedFrom'], typeof record['resolvedFrom'] === 'string'),
+    nullOr(record['deviceId'], typeof record['deviceId'] === 'string'),
+    nullOr(record['at'], typeof record['at'] === 'string'),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditInvocationOutcome}. Unknown fields are accepted.
+ */
+export function isAuditInvocationOutcome(value: unknown): value is AuditInvocationOutcome {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['state'] === 'string',
+    nullOr(record['durationMs'], typeof record['durationMs'] === 'number'),
+    nullOr(record['exitCode'], typeof record['exitCode'] === 'number'),
+    nullOr(record['at'], typeof record['at'] === 'string'),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditInvocation}. Unknown fields are accepted.
+ */
+export function isAuditInvocation(value: unknown): value is AuditInvocation {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['sessionId'] === 'string',
+    nullOr(record['toolUseId'], typeof record['toolUseId'] === 'string'),
+    typeof record['kind'] === 'string',
+    isToolLabel(record['label']),
+    isToolSubject(record['subject']),
+    isEngineOrigin(record['origin']),
+    isNonNullObject(record['input']),
+    typeof record['at'] === 'string',
+    nullOr(record['folder'], typeof record['folder'] === 'string'),
+    typeof record['folderRecorded'] === 'boolean',
+    nullOr(record['conversation'], isConversationRef(record['conversation'])),
+    nullOr(record['promptId'], typeof record['promptId'] === 'string'),
+    isAuditInvocationDecision(record['decision']),
+    isAuditInvocationOutcome(record['outcome']),
+    typeof record['partial'] === 'boolean',
+    nullOr(record['traceId'], typeof record['traceId'] === 'string'),
+    withinMaxLength(record['kind'], 64),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link AuditTrailEntryVerdict}. Unknown fields are accepted.
  */
 export function isAuditTrailEntryVerdict(value: unknown): value is AuditTrailEntryVerdict {
@@ -4137,24 +4545,6 @@ export function isComponentVersion(value: unknown): value is ComponentVersion {
   return [
     nullOr(record['version'], typeof record['version'] === 'string'),
     nullOr(record['reason'], typeof record['reason'] === 'string'),
-  ].every(Boolean);
-}
-
-/**
- * Whether `value` carries every required field of {@link ConversationRef}. Unknown fields are accepted.
- */
-export function isConversationRef(value: unknown): value is ConversationRef {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['engine'] === 'string',
-    typeof record['id'] === 'string',
-    withinMaxLength(record['engine'], 32),
-    withinMaxLength(record['id'], 256),
   ].every(Boolean);
 }
 
@@ -4257,24 +4647,6 @@ export function isEngineCapabilities(value: unknown): value is EngineCapabilitie
     Array.isArray(record['permissionModes']),
     withinMaxItems(record['effortLevels'], 16),
     withinMaxItems(record['permissionModes'], 16),
-  ].every(Boolean);
-}
-
-/**
- * Whether `value` carries every required field of {@link EngineOrigin}. Unknown fields are accepted.
- */
-export function isEngineOrigin(value: unknown): value is EngineOrigin {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['engine'] === 'string',
-    typeof record['native'] === 'string',
-    withinMaxLength(record['engine'], 32),
-    withinMaxLength(record['native'], 256),
   ].every(Boolean);
 }
 
@@ -4934,38 +5306,6 @@ export function isReadVersion(value: unknown): value is ReadVersion {
   return [
     nullOr(record['version'], typeof record['version'] === 'string'),
     nullOr(record['reason'], typeof record['reason'] === 'string'),
-  ].every(Boolean);
-}
-
-/**
- * Whether `value` carries every required field of {@link ToolLabel}. Unknown fields are accepted.
- */
-export function isToolLabel(value: unknown): value is ToolLabel {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['messageKey'] === 'string',
-    isNonNullObject(record['params']),
-    withinMaxLength(record['messageKey'], 128),
-  ].every(Boolean);
-}
-
-/**
- * Whether `value` carries every required field of {@link ToolSubject}. Unknown fields are accepted.
- */
-export function isToolSubject(value: unknown): value is ToolSubject {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    withinMaxItems(record['paths'], 256),
   ].every(Boolean);
 }
 
@@ -6764,6 +7104,21 @@ export function isWorkspaceWatchStoppedPayload(value: unknown): value is Workspa
 }
 
 /**
+ * Whether `value` carries every required field of {@link AuditEventDetailPayload}. Unknown fields are accepted.
+ */
+export function isAuditEventDetailPayload(value: unknown): value is AuditEventDetailPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    isAuditEventFact(record['event']),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link AuditEventPagePayload}. Unknown fields are accepted.
  */
 export function isAuditEventPagePayload(value: unknown): value is AuditEventPagePayload {
@@ -6777,6 +7132,209 @@ export function isAuditEventPagePayload(value: unknown): value is AuditEventPage
     Array.isArray(record['events']),
     nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
     withinMaxItems(record['events'], 100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditFacetsPayloadSessionsItem}. Unknown fields are accepted.
+ */
+export function isAuditFacetsPayloadSessionsItem(value: unknown): value is AuditFacetsPayloadSessionsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['sessionId'] === 'string',
+    nullOr(record['folder'], typeof record['folder'] === 'string'),
+    nullOr(record['title'], typeof record['title'] === 'string'),
+    nullOr(record['conversation'], isConversationRef(record['conversation'])),
+    typeof record['firstAt'] === 'string',
+    typeof record['lastAt'] === 'string',
+    typeof record['count'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditFacetsPayloadKindsItemToolsItem}. Unknown fields are accepted.
+ */
+export function isAuditFacetsPayloadKindsItemToolsItem(value: unknown): value is AuditFacetsPayloadKindsItemToolsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['native'] === 'string',
+    nullOr(record['engine'], typeof record['engine'] === 'string'),
+    isToolLabel(record['label']),
+    typeof record['count'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditFacetsPayloadKindsItem}. Unknown fields are accepted.
+ */
+export function isAuditFacetsPayloadKindsItem(value: unknown): value is AuditFacetsPayloadKindsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['kind'], typeof record['kind'] === 'string'),
+    typeof record['count'] === 'number',
+    Array.isArray(record['tools']),
+    withinMaxItems(record['tools'], 500),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditFacetsPayload}. Unknown fields are accepted.
+ */
+export function isAuditFacetsPayload(value: unknown): value is AuditFacetsPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['sessions']),
+    Array.isArray(record['kinds']),
+    Array.isArray(record['folders']),
+    withinMaxItems(record['sessions'], 200),
+    withinMaxItems(record['kinds'], 64),
+    withinMaxItems(record['folders'], 1000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditInvocationDetailPayload}. Unknown fields are accepted.
+ */
+export function isAuditInvocationDetailPayload(value: unknown): value is AuditInvocationDetailPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    isAuditInvocation(record['invocation']),
+    Array.isArray(record['steps']),
+    withinMaxItems(record['steps'], 4),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditSummaryPayloadByDecision}. Unknown fields are accepted.
+ */
+export function isAuditSummaryPayloadByDecision(value: unknown): value is AuditSummaryPayloadByDecision {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['notAsked'] === 'number',
+    typeof record['allowed'] === 'number',
+    typeof record['denied'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditSummaryPayloadByOutcome}. Unknown fields are accepted.
+ */
+export function isAuditSummaryPayloadByOutcome(value: unknown): value is AuditSummaryPayloadByOutcome {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['succeeded'] === 'number',
+    typeof record['failed'] === 'number',
+    typeof record['interrupted'] === 'number',
+    typeof record['refused'] === 'number',
+    typeof record['none'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditSummaryPayloadByKindItem}. Unknown fields are accepted.
+ */
+export function isAuditSummaryPayloadByKindItem(value: unknown): value is AuditSummaryPayloadByKindItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['kind'], typeof record['kind'] === 'string'),
+    typeof record['count'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditSummaryPayload}. Unknown fields are accepted.
+ */
+export function isAuditSummaryPayload(value: unknown): value is AuditSummaryPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['total'] === 'number',
+    isAuditSummaryPayloadByDecision(record['byDecision']),
+    isAuditSummaryPayloadByOutcome(record['byOutcome']),
+    typeof record['running'] === 'number',
+    Array.isArray(record['byKind']),
+    Array.isArray(record['byFolder']),
+    nullOr(record['oldestAvailable'], typeof record['oldestAvailable'] === 'string'),
+    nullOr(record['lastPurgeAt'], typeof record['lastPurgeAt'] === 'string'),
+    withinMaxItems(record['byKind'], 64),
+    withinMaxItems(record['byFolder'], 1000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditTimelinePagePayloadItemsItem}. Unknown fields are accepted.
+ */
+export function isAuditTimelinePagePayloadItemsItem(value: unknown): value is AuditTimelinePagePayloadItemsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['type'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditTimelinePagePayload}. Unknown fields are accepted.
+ */
+export function isAuditTimelinePagePayload(value: unknown): value is AuditTimelinePagePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['items']),
+    nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
+    typeof record['head'] === 'string',
+    withinMaxItems(record['items'], 100),
   ].every(Boolean);
 }
 

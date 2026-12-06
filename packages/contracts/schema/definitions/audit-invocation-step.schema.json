@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/audit-invocation-step.json",
+  "title": "AuditInvocationStep",
+  "description": "One line of an invocation's story, in the order of the story (plan 14, B-13).",
+  "type": "object",
+  "required": [
+    "entryId",
+    "step",
+    "at",
+    "traceId",
+    "answeredByYou",
+    "deviceId",
+    "deviceName",
+    "ip",
+    "scope",
+    "resolvedFrom",
+    "ruleId",
+    "auto",
+    "outcome"
+  ],
+  "properties": {
+    "entryId": {
+      "type": "string"
+    },
+    "step": {
+      "type": "string",
+      "enum": ["recorded", "allowed", "denied", "concluded"]
+    },
+    "at": {
+      "type": "string"
+    },
+    "traceId": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "answeredByYou": {
+      "type": "boolean",
+      "description": "A person answered — always the caller: nobody answers somebody else's question."
+    },
+    "deviceId": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "deviceName": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The phone's name now — it can have been renamed."
+    },
+    "ip": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The address of the connection that answered (plan 14, D-06)."
+    },
+    "scope": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "How far the answer reaches — `null` on a line that is not a decision.",
+      "enum": ["once", "session", "project", "always"]
+    },
+    "resolvedFrom": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "`web` or `mobile`: where the answer came from — `null` when nobody answered."
+    },
+    "ruleId": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The rule that answered, when one did."
+    },
+    "auto": {
+      "type": "boolean",
+      "x-nullable": true,
+      "description": "The server answered, with nobody asked."
+    },
+    "outcome": {
+      "type": "object",
+      "x-nullable": true,
+      "required": ["status", "durationMs", "exitCode"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["succeeded", "failed", "interrupted", "refused"]
+        },
+        "durationMs": {
+          "type": "integer",
+          "x-nullable": true
+        },
+        "exitCode": {
+          "type": "integer",
+          "x-nullable": true
+        }
+      }
+    }
+  }
+}

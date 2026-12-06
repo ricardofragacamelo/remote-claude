@@ -2,20 +2,44 @@ import { Module } from '@nestjs/common';
 
 import {
   AUDIT_EVENT_READER,
+  AUDIT_INVOCATION_READER,
   AUDIT_TRAIL_READER,
+  CONVERSATION_TITLE_LOOKUP,
+  DEVICE_NAME_LOOKUP,
+  LIVE_SESSION_LOOKUP,
+  QueryAuditDetailUseCase,
   QueryAuditEventsUseCase,
+  QueryAuditSummaryUseCase,
+  QueryAuditTimelineUseCase,
   QueryAuditTrailUseCase,
   QueryDeviceHistoryUseCase,
 } from '@application/audit';
-import type { AuditEventReader, AuditTrailReader } from '@application/audit';
+import type {
+  AuditEventReader,
+  AuditInvocationReader,
+  AuditTrailReader,
+  ConversationTitleLookup,
+  DeviceNameLookup,
+  LiveSessionLookup,
+} from '@application/audit';
 import { GetDeviceUseCase } from '@application/auth';
 import { ToolClassifiers } from '@application/engine';
 import { AuditController } from '@adapter/inbound/http/audit/audit.controller';
 import { AuditEventsController } from '@adapter/inbound/http/audit/audit-events.controller';
+import { AuditTimelineController } from '@adapter/inbound/http/audit/audit-timeline.controller';
+import {
+  AuthDeviceNameLookup,
+  RegistryLiveSessionLookup,
+  TranscriptConversationTitleLookup,
+} from '@adapter/outbound/audit/audit-lookups.adapter';
+import { DrizzleAuditInvocationReader } from '@adapter/outbound/persistence/audit/drizzle-audit-invocation.reader';
 import { DeviceHistoryController } from '@adapter/inbound/http/devices/device-history.controller';
 import { DrizzleAuditEventReader } from '@adapter/outbound/persistence/audit/drizzle-audit-event.reader';
 import { DrizzleAuditTrailReader } from '@adapter/outbound/persistence/audit/drizzle-audit-trail.reader';
 import { AuthModule } from './auth.module';
+import { PermissionModule } from './permission.module';
+import { SessionRegistryModule } from './session-registry.module';
+import { TranscriptModule } from './transcript.module';
 import { engineToolClassifierProviders } from './engines';
 
 /**
@@ -32,11 +56,59 @@ import { engineToolClassifierProviders } from './engines';
  *   device's approval. Putting the route there would be a cycle; putting it here is a leaf.
  */
 @Module({
-  imports: [AuthModule],
-  controllers: [AuditController, AuditEventsController, DeviceHistoryController],
+  // The reading of the trail asks `session` what is live and `transcript` for a title (plan 14,
+  // B-02) — read-only, here and nowhere that writes to the trail (S-71).
+  imports: [AuthModule, SessionRegistryModule, PermissionModule, TranscriptModule],
+  controllers: [
+    AuditController,
+    AuditEventsController,
+    AuditTimelineController,
+    DeviceHistoryController,
+  ],
   providers: [
     { provide: AUDIT_TRAIL_READER, useClass: DrizzleAuditTrailReader },
     { provide: AUDIT_EVENT_READER, useClass: DrizzleAuditEventReader },
+    { provide: AUDIT_INVOCATION_READER, useClass: DrizzleAuditInvocationReader },
+    { provide: LIVE_SESSION_LOOKUP, useClass: RegistryLiveSessionLookup },
+    { provide: CONVERSATION_TITLE_LOOKUP, useClass: TranscriptConversationTitleLookup },
+    { provide: DEVICE_NAME_LOOKUP, useClass: AuthDeviceNameLookup },
+    {
+      provide: QueryAuditTimelineUseCase,
+      inject: [AUDIT_INVOCATION_READER, AUDIT_TRAIL_READER, ToolClassifiers, LIVE_SESSION_LOOKUP],
+      useFactory: (
+        invocations: AuditInvocationReader,
+        trail: AuditTrailReader,
+        classifiers: ToolClassifiers,
+        live: LiveSessionLookup,
+      ) => new QueryAuditTimelineUseCase(invocations, trail, classifiers, live),
+    },
+    {
+      provide: QueryAuditDetailUseCase,
+      inject: [AUDIT_INVOCATION_READER, ToolClassifiers, LIVE_SESSION_LOOKUP, DEVICE_NAME_LOOKUP],
+      useFactory: (
+        invocations: AuditInvocationReader,
+        classifiers: ToolClassifiers,
+        live: LiveSessionLookup,
+        devices: DeviceNameLookup,
+      ) => new QueryAuditDetailUseCase(invocations, classifiers, live, devices),
+    },
+    {
+      provide: QueryAuditSummaryUseCase,
+      inject: [
+        AUDIT_INVOCATION_READER,
+        AUDIT_TRAIL_READER,
+        ToolClassifiers,
+        LIVE_SESSION_LOOKUP,
+        CONVERSATION_TITLE_LOOKUP,
+      ],
+      useFactory: (
+        invocations: AuditInvocationReader,
+        trail: AuditTrailReader,
+        classifiers: ToolClassifiers,
+        live: LiveSessionLookup,
+        titles: ConversationTitleLookup,
+      ) => new QueryAuditSummaryUseCase(invocations, trail, classifiers, live, titles),
+    },
     {
       provide: QueryAuditEventsUseCase,
       inject: [AUDIT_EVENT_READER],

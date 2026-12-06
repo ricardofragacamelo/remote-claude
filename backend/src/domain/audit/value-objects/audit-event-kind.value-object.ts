@@ -109,6 +109,8 @@ export const AUDIT_EVENT_KINDS = [
   'usage.budgetCreated',
   'usage.budgetUpdated',
   'usage.budgetDeleted',
+  // An export of the trail is a fact of it, written before the first byte (plan 14, D-14).
+  'audit.exported',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

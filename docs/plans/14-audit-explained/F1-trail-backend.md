@@ -23,7 +23,7 @@ produz uma tela que mente por omissão.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-07 — Migration: desfecho, vínculo, marcador de versão e índices 🔲
+### B-07 — Migration: desfecho, vínculo, marcador de versão e índices ✅
 
 Uma migration versionada nova (o número é o próximo livre; não se chuta), com o plano de reversão no
 topo, conforme D-01, D-04, D-05, D-08:
@@ -48,7 +48,7 @@ vale para as linhas novas porque vale para a tabela (S-14, S-15). A purga não m
 moram nas mesmas duas tabelas que ela já varre
 ([03 · D-20](../03-rules-and-audit/decisions.md#d-20--a-trilha-são-as-duas-tabelas)).
 
-### B-08 — O hook de desfecho 🔲
+### B-08 — O hook de desfecho ✅
 
 No runner do adapter do Claude (`adapter/outbound/engines/claude/`, onde a F1 do
 [plano 28](../28-agent-neutral-core/F1-engine-port.md) o pôs), junto do `PreToolUse` e **no mesmo lugar**
@@ -74,7 +74,7 @@ desfecho canônico, e o núcleo nunca vê um hook ([D-15](decisions.md#d-15--o-n
 O SDK falso (`backend/test/e2e/scripted-main.ts` e as fixtures) passa a disparar os hooks de desfecho
 que a B-01 mediu, na ordem medida — inclusive o desfecho que chega antes da linha de decisão (S-13).
 
-### B-09 — Pasta, conversa, turno e aparelho, gravados com a entrada 🔲
+### B-09 — Pasta, conversa, turno e aparelho, gravados com a entrada ✅
 
 Conforme D-04 e D-06:
 
@@ -96,7 +96,7 @@ Conforme D-04 e D-06:
 - o título da conversa **não** é gravado — é o primeiro prompt, e `lint:arch` reprova quem tentar
   (S-26).
 
-### B-10 — A invocação como unidade 🔲
+### B-10 — A invocação como unidade ✅
 
 Porta nova de leitura (`AuditInvocationReader`), ligada só ao `AuditQueryModule`, e o adapter Drizzle:
 
@@ -124,7 +124,7 @@ Porta nova de leitura (`AuditInvocationReader`), ligada só ao `AuditQueryModule
   como a B-14 do plano 03 fez: nenhuma varredura da tabela, e a página para depois de `limit + 1`
   âncoras (S-36).
 
-### B-11 — Os eventos e a linha do tempo unificada 🔲
+### B-11 — Os eventos e a linha do tempo unificada ✅
 
 Hoje nenhuma porta lê `audit_events`. Esta task cria a leitura (escopada por usuário, keyset sobre o
 `seq` de lá) e, pela D-03, a linha do tempo: cada página toma das duas cabeças por momento, e o cursor
@@ -137,7 +137,7 @@ composto guarda o menor `seq` consumido de cada tabela (S-42, S-43). Cursor adul
 - filtro de pasta alcança os eventos que têm pasta (`session.*` pelo `subject_label`,
   `session.filesRewound` também pelo `details`) e exclui os que não têm (aparelho, regra).
 
-### B-12 — Resumo e facetas 🔲
+### B-12 — Resumo e facetas ✅
 
 - `GET /audit/summary`: contagens do período e do filtro por decisão, desfecho, `kind` e pasta, **iguais**
   às que a lista devolveria (S-49); a data mais antiga disponível (retenção) e a data da última purga —
@@ -149,7 +149,7 @@ composto guarda o menor `seq` consumido de cada tabela (S-42, S-43). Cursor adul
   lido pela `ConversationRef` (`engine` + `conversation_id`), e o motor fora é o `AGENT_UNAVAILABLE` do
   plano 28.
 
-### B-13 — Detalhe e endereço permanente 🔲
+### B-13 — Detalhe e endereço permanente ✅
 
 - `GET /audit/invocations/:id`: a linha do tempo da invocação (cada linha com momento, o que foi, quem,
   de onde — o aparelho e o IP de quem respondeu, pela [D-06](decisions.md#d-06--quem-e-de-onde), S-154) e
@@ -159,14 +159,14 @@ composto guarda o menor `seq` consumido de cada tabela (S-42, S-43). Cursor adul
 - `403 FORBIDDEN` de outra pessoa; `404 AUDIT_ENTRY_NOT_FOUND`; `410 AUDIT_ENTRY_PURGED` quando o momento
   do ULID é anterior ao maior `cutoff` já purgado (D-07); `400` para id que não é ULID (S-57…S-60).
 
-### B-14 — Busca em todo o input 🔲
+### B-14 — Busca em todo o input ✅
 
 Conforme a D-08, **depois de medir**: o índice escolhido com a fixture de 100 mil linhas e inputs de
 `Write` realistas (tamanho do índice, tempo da busca, plano de execução — S-67). O texto buscado é o
 mesmo que a leitura mostraria (S-65); termo com menos de três caracteres é `400` (S-64); `%`, `_`, `\` e
 aspas são literais (S-66). A medição fica registrada no [progresso](progress.md).
 
-### B-15 — Rotas, módulo e log de I/O 🔲
+### B-15 — Rotas, módulo e log de I/O ✅
 
 - controllers e DTOs das rotas da B-03, validação na borda com o `ZodPipe`, erros pelo filtro de domínio;
 - tudo no `AuditQueryModule` — nenhum módulo que escreve na trilha recebe um leitor, e o `lint:arch`

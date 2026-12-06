@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/audit-summary.json",
+  "title": "AuditSummary",
+  "description": "`GET /audit/summary`: the counts of a period, of the same invocations the list brings with the same filter (plan 14, B-12). Never a count of what the purge took.",
+  "x-kind": "http",
+  "x-type": "audit.summary",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/audit/summary"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "total",
+    "byDecision",
+    "byOutcome",
+    "running",
+    "byKind",
+    "byFolder",
+    "oldestAvailable",
+    "lastPurgeAt"
+  ],
+  "properties": {
+    "total": {
+      "type": "integer"
+    },
+    "byDecision": {
+      "type": "object",
+      "required": ["notAsked", "allowed", "denied"],
+      "properties": {
+        "notAsked": {
+          "type": "integer"
+        },
+        "allowed": {
+          "type": "integer"
+        },
+        "denied": {
+          "type": "integer"
+        }
+      }
+    },
+    "byOutcome": {
+      "type": "object",
+      "required": ["succeeded", "failed", "interrupted", "refused", "none"],
+      "properties": {
+        "succeeded": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "interrupted": {
+          "type": "integer"
+        },
+        "refused": {
+          "type": "integer"
+        },
+        "none": {
+          "type": "integer"
+        }
+      }
+    },
+    "running": {
+      "type": "integer",
+      "description": "Running now: owing an outcome, in a session alive."
+    },
+    "byKind": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["kind", "count"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "byFolder": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../definitions/audit-folder-count.schema.json"
+      }
+    },
+    "oldestAvailable": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The oldest line still kept — what the retention left."
+    },
+    "lastPurgeAt": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "When the purge last took something — never how much."
+    }
+  }
+}

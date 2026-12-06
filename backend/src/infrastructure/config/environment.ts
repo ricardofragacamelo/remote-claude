@@ -112,6 +112,16 @@ const additionalIssuers = z
   .transform((value) => (value.trim() === '' ? [] : value.split(',').map((entry) => entry.trim())))
   .pipe(z.array(z.url({ protocol: /^https?$/ })));
 
+/**
+ * The reverse proxies whose `X-Forwarded-For` is believed (plan 14, D-06): comma-separated IP
+ * addresses, compared exactly. Empty is "none" — the address recorded is the TCP peer's, always.
+ */
+const trustedProxies = z
+  .string()
+  .default('')
+  .transform((value) => (value.trim() === '' ? [] : value.split(',').map((entry) => entry.trim())))
+  .pipe(z.array(z.union([z.ipv4(), z.ipv6()])));
+
 /** Whether no issuer is listed twice — with or without its trailing slash, it is the same one. */
 function distinctIssuers(issuers: readonly string[]): boolean {
   return new Set(issuers.map((issuer) => issuer.replace(/\/$/, ''))).size === issuers.length;
@@ -355,6 +365,7 @@ export const environmentSchema = z.object({
   RC_WS_MAX_FRAMES_PER_SECOND: z.coerce.number().int().min(1),
   RC_WS_MAX_FRAME_BYTES: z.coerce.number().int().min(1_024),
   RC_WS_MAX_ATTACHED_SESSIONS: z.coerce.number().int().min(1),
+  RC_TRUSTED_PROXIES: trustedProxies,
   // `0` is a deliberate sentinel for "no ceiling" — a session may run forever, at whatever it
   // costs — and is the only zero this schema accepts for a limit, stated once here rather than
   // read as an absence: a missing variable still refuses the boot, same as any other.
@@ -635,6 +646,12 @@ export interface AppConfig {
     readonly maxFramesPerSecond: number;
     readonly maxFrameBytes: number;
     readonly maxAttachedSessions: number;
+
+    /**
+     * The proxies whose `X-Forwarded-For` names the client (plan 14, D-06) — empty, the TCP peer is
+     * the client, and a header nobody vouched for is never read.
+     */
+    readonly trustedProxies: readonly string[];
   };
 
   /**
@@ -968,6 +985,7 @@ export function loadConfig(
       maxFramesPerSecond: env.RC_WS_MAX_FRAMES_PER_SECOND,
       maxFrameBytes: env.RC_WS_MAX_FRAME_BYTES,
       maxAttachedSessions: env.RC_WS_MAX_ATTACHED_SESSIONS,
+      trustedProxies: env.RC_TRUSTED_PROXIES,
     },
     permission: {
       timeoutMs: env.RC_PERMISSION_TIMEOUT_MS,

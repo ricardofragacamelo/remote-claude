@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/audit-facets.json",
+  "title": "AuditFacets",
+  "description": "`GET /audit/facets`: what the selectors of the trail offer — the sessions with folder, title and dates, the kinds and the tools seen, the folders (plan 14, B-12). No filter asks for an id.",
+  "x-kind": "http",
+  "x-type": "audit.facets",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/audit/facets"
+    }
+  ],
+  "type": "object",
+  "required": ["sessions", "kinds", "folders"],
+  "properties": {
+    "sessions": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["sessionId", "folder", "title", "conversation", "firstAt", "lastAt", "count"],
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "title": {
+            "type": "string",
+            "x-nullable": true,
+            "description": "Read from the engine at the moment it is shown — never stored."
+          },
+          "conversation": {
+            "$ref": "../definitions/conversation-ref.schema.json",
+            "x-nullable": true
+          },
+          "firstAt": {
+            "type": "string"
+          },
+          "lastAt": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "kinds": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["kind", "count", "tools"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "x-nullable": true
+          },
+          "count": {
+            "type": "integer"
+          },
+          "tools": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": ["native", "engine", "label", "count"],
+              "properties": {
+                "native": {
+                  "type": "string",
+                  "description": "The engine's own name — opaque, shown as text."
+                },
+                "engine": {
+                  "type": "string",
+                  "x-nullable": true
+                },
+                "label": {
+                  "$ref": "../definitions/tool-label.schema.json"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "folders": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../definitions/audit-folder-count.schema.json"
+      }
+    }
+  }
+}

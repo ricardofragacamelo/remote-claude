@@ -133,6 +133,12 @@ export type { SessionFileEvents } from './ports/session-file-events.port';
 export { SESSION_FILE_EVENTS } from './ports/session-file-events.port';
 export type { ToolInvocation, ToolInvocationRecorder } from './ports/tool-invocation.port';
 export { TOOL_INVOCATION_RECORDER } from './ports/tool-invocation.port';
+export type {
+  ReportedOutcomeStatus,
+  ToolOutcomeRecorder,
+  ToolOutcomeReport,
+} from './ports/tool-outcome.port';
+export { TOOL_OUTCOME_RECORDER } from './ports/tool-outcome.port';
 export { canonicalToolPayload, interactionPayload } from './canonical-tool-payload';
 export type { CanonicalToolPayload } from './canonical-tool-payload';
 export type { WorkspaceResolver } from './ports/workspace-resolver.port';

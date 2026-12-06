@@ -17,6 +17,9 @@ import { aPersistenceContext } from '../../../../../support/fakes/persistence-co
 import { RecordingLogger } from '../../../../../support/fakes/recording-logger';
 import { runWithTrace } from '@shared/logging/trace-context';
 
+/** The decisions `/audit-entries` shows, bound right after the owner (plan 14, S-70). */
+const DECISIONS_SHOWN = ['recorded', 'allowed', 'denied'];
+
 const owner = UserId.create('auth|owner');
 const stranger = UserId.create('auth|stranger');
 const session = SessionId.create('01J0ABCDEFGHJKMNPQRSTVWXYZ');
@@ -466,9 +469,11 @@ describe('reading the audit trail', () => {
       await aBigTrail();
       await reader().page(request({ from: minutes(-1_000), to: minutes(1) }));
 
-      // Parameters in the order the reader binds them: owner, from, to, limit.
+      // Parameters in the order the reader binds them: owner, the decisions the page shows (plan
+      // 14, S-70), from, to, limit.
       const nodes = await planOf(lastPageSql(), [
         owner.value,
+        ...DECISIONS_SHOWN,
         minutes(-1_000).toISOString(),
         minutes(1).toISOString(),
         51,
@@ -486,7 +491,13 @@ describe('reading the audit trail', () => {
       await aBigTrail();
       await reader().page(request({ toolName: 'Bash', before: 30_000 }));
 
-      const nodes = await planOf(lastPageSql(), [owner.value, 'Bash', 30_000, 51]);
+      const nodes = await planOf(lastPageSql(), [
+        owner.value,
+        ...DECISIONS_SHOWN,
+        'Bash',
+        30_000,
+        51,
+      ]);
 
       expect(scans(nodes).map((node) => node['Index Name'])).toContain(
         'audit_entries_user_id_seq_idx',
@@ -500,7 +511,12 @@ describe('reading the audit trail', () => {
       const target = SessionId.create('01J0SESS000000000000000042');
       await reader().page(request({ sessionId: target }));
 
-      const nodes = await planOf(lastPageSql(), [owner.value, target.value, 51]);
+      const nodes = await planOf(lastPageSql(), [
+        owner.value,
+        ...DECISIONS_SHOWN,
+        target.value,
+        51,
+      ]);
 
       expect(scans(nodes).map((node) => node['Node Type'])).not.toContain('Seq Scan');
       expect(scans(nodes).map((node) => node['Index Name'])).toContain(

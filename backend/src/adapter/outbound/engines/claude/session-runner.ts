@@ -20,6 +20,7 @@ import type {
   SessionFileJournal,
   SessionPermissionGate,
   ToolInvocationRecorder,
+  ToolOutcomeRecorder,
 } from '@application/session';
 import type { Scheduler } from '@application/shared';
 import type { Clock } from '@domain/shared';
@@ -55,6 +56,7 @@ import type { SessionLimits } from './sdk-options.factory';
 import { SdkMessageMapper } from './sdk-message.mapper';
 import type { UsageStart } from './sdk-message.mapper';
 import { clearTrustMark } from './trusted-directory';
+import { OutcomeTracker } from './outcome-tracker';
 
 /** How much of a prompt reaches the log. It can carry a secret, so it is cut, never redacted away. */
 const PROMPT_LOG_LIMIT = 2_048;
@@ -70,6 +72,9 @@ export const COMMANDS_TIMEOUT_MS = 10_000;
 export interface SessionRunnerDeps {
   readonly createQuery: QueryFactory;
   readonly recorder: ToolInvocationRecorder;
+
+  /** Who is told how each invocation ended (plan 14, B-08) — never refuses, never rejects. */
+  readonly outcomes: ToolOutcomeRecorder;
   readonly journal: SessionFileJournal;
 
   /** Who asks the human. `canUseTool` is this port, and the session stops until it answers. */
@@ -166,7 +171,11 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
   ) {
     this.sdkMode = sdkPermissionMode(start.permissionMode);
     this.mapper = new SdkMessageMapper(start.workspace.value, usageStartOf(start));
+    this.outcomes = new OutcomeTracker(start.sessionId, deps.outcomes, () => deps.clock.now());
   }
+
+  /** How each invocation of this session ended, as the CLI reports it (plan 14, B-08). */
+  private readonly outcomes: OutcomeTracker;
 
   /**
    * Opens the subprocess and starts consuming it.
@@ -245,8 +254,11 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
           // disk looked like before and after, and may never refuse anything.
           UserPromptSubmit: [{ hooks: [this.turnHook()] }],
           PostToolUse: [{ hooks: [this.resultHook()] }],
-          // Deliberately not registered for `PostToolUseFailure`: a tool that failed did not
-          // change the file, and recording a hash there would create a false baseline.
+          // The outcome alone — never the journal: a tool that failed did not change the file, and
+          // recording a hash there would create a false baseline. Neither ever refuses anything:
+          // the tool already ran (plan 14, B-08).
+          PostToolUseFailure: [{ hooks: [this.outcomeHook('failed')] }],
+          PermissionDenied: [{ hooks: [this.outcomeHook('refused')] }],
         },
       } satisfies Options,
     });
@@ -273,6 +285,8 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
   private canUseTool(): CanUseTool {
     return (toolName, input, options): Promise<PermissionResult> =>
       this.inTurn(async (): Promise<PermissionResult> => {
+        const toolUseId = options.toolUseID ?? null;
+        this.outcomes.asking(toolUseId, true);
         const verdict = await this.deps.permissions.ask({
           sessionId: this.start.sessionId,
           requestId: options.requestId,
@@ -292,6 +306,12 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
           },
           'canUseTool answered',
         );
+
+        if (verdict.decision === 'allow') {
+          this.outcomes.asking(toolUseId, false);
+        } else {
+          this.outcomes.denied(toolUseId);
+        }
 
         // An answered question goes back with its answers, in the SDK's shape — built here and
         // nowhere else (plan 24, B-09). Without them Claude reads "did not answer the questions".
@@ -327,6 +347,8 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
   }
 
   async interrupt(): Promise<void> {
+    // Before the CLI is told: it fires no outcome hook for what it stops (plan 14, D-16).
+    await this.outcomes.interrupted();
     await this.query?.interrupt();
   }
 
@@ -567,6 +589,7 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
   private onMessage(message: SDKMessage): void {
     const sessionId = this.start.sessionId.value;
     const mapped = this.mapper.read(message);
+    this.noteRefusal(message);
 
     this.deps.logger.debug(
       {
@@ -657,6 +680,22 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
    * itself (`usage.limited`, plan 27, B-09, only outside the normal state). The two read the same
    * message for two different screens.
    */
+  /**
+   * The project's own deny reaches the stream as `system/permission_denied` and fires no outcome
+   * hook (measured, discovery 01 §15): the invocation ends `refused` here (plan 14, D-16).
+   */
+  private noteRefusal(message: SDKMessage): void {
+    if (
+      message.type !== 'system' ||
+      !('subtype' in message) ||
+      message.subtype !== 'permission_denied'
+    ) {
+      return;
+    }
+
+    void this.outcomes.refused((message as { tool_use_id?: string }).tool_use_id);
+  }
+
   private noteRateLimit(message: SDKMessage): void {
     if (message.type !== 'rate_limit_event') {
       return;
@@ -704,6 +743,7 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
             promptId: hook.prompt_id ?? null,
             at: this.deps.clock.now(),
           });
+          this.owesAnOutcome(toolUseId, hook, tool);
         } catch (error) {
           this.deps.logger.error(
             {
@@ -746,6 +786,23 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
 
         return this.askWhenWider(hook) ?? { continue: true };
       });
+  }
+
+  /** A call the trail recorded owes an outcome from here on (plan 14, B-08). */
+  private owesAnOutcome(
+    toolUseId: string | undefined,
+    hook: { readonly tool_name?: string; readonly prompt_id?: string },
+    tool: CanonicalTool,
+  ): void {
+    if (toolUseId === undefined) {
+      return;
+    }
+
+    this.outcomes.opened(toolUseId, {
+      toolName: hook.tool_name ?? 'unknown',
+      tool,
+      promptId: hook.prompt_id ?? null,
+    });
   }
 
   /**
@@ -821,7 +878,7 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
    * a journal failure from stopping somebody's work.
    */
   private resultHook() {
-    return (input: unknown): Promise<HookJSONOutput> =>
+    return (input: unknown, toolUseId: string | undefined): Promise<HookJSONOutput> =>
       this.inTurn(async (): Promise<HookJSONOutput> => {
         const hook = input as { tool_name?: string; tool_input?: Record<string, unknown> };
         const tool = this.toolOf(hook);
@@ -830,6 +887,21 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
           await this.deps.journal.recordResult(this.journalScope(), path);
         }
 
+        await this.outcomes.succeeded(input, toolUseId);
+        return { continue: true };
+      });
+  }
+
+  /**
+   * `PostToolUseFailure` and `PermissionDenied`: the outcome, and nothing else — the journal never
+   * sees a failure (plan 14, B-08). Never refuses: the answer is always to go on.
+   */
+  private outcomeHook(kind: 'failed' | 'refused') {
+    return (input: unknown, toolUseId: string | undefined): Promise<HookJSONOutput> =>
+      this.inTurn(async (): Promise<HookJSONOutput> => {
+        await (kind === 'failed'
+          ? this.outcomes.failed(input, toolUseId)
+          : this.outcomes.refused((input as { tool_use_id?: string }).tool_use_id ?? toolUseId));
         return { continue: true };
       });
   }
@@ -895,6 +967,7 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
 
     this.closed = true;
     this.queue.close();
+    this.outcomes.forget();
 
     // Before the abort, so the questions are settled by the module that owns them rather than
     // only by the signal that releases our own promises. A request left pending is a row in the

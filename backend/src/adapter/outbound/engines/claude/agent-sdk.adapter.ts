@@ -4,6 +4,7 @@ import {
   SESSION_FILE_JOURNAL,
   SESSION_PERMISSION_GATE,
   TOOL_INVOCATION_RECORDER,
+  TOOL_OUTCOME_RECORDER,
 } from '@application/session';
 import type {
   AgentEnginePort,
@@ -13,6 +14,7 @@ import type {
   SessionFileJournal,
   SessionPermissionGate,
   ToolInvocationRecorder,
+  ToolOutcomeRecorder,
 } from '@application/session';
 import { CLOCK, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
@@ -63,6 +65,7 @@ export class AgentSdkClaudeSessionAdapter implements AgentEnginePort {
   constructor(
     @Inject(QUERY_FACTORY) private readonly createQuery: QueryFactory,
     @Inject(TOOL_INVOCATION_RECORDER) private readonly recorder: ToolInvocationRecorder,
+    @Inject(TOOL_OUTCOME_RECORDER) private readonly outcomes: ToolOutcomeRecorder,
     @Inject(SESSION_FILE_JOURNAL) private readonly journal: SessionFileJournal,
     @Inject(SESSION_PERMISSION_GATE) private readonly permissions: SessionPermissionGate,
     @Inject(SESSION_LIMITS) private readonly limits: SessionLimits,
@@ -114,6 +117,7 @@ export class AgentSdkClaudeSessionAdapter implements AgentEnginePort {
     const runner = new SessionRunner(input, {
       createQuery: this.createQuery,
       recorder: this.recorder,
+      outcomes: this.outcomes,
       journal: this.journal,
       permissions: this.permissions,
       limits: this.limits,

@@ -50,6 +50,7 @@ import {
   StartSessionUseCase,
   ToggleMcpServerUseCase,
   TOOL_INVOCATION_RECORDER,
+  TOOL_OUTCOME_RECORDER,
   WORKSPACE_RESOLVER,
   SESSION_CONFIGURATION_SOURCE,
   SESSION_EXTENSION_PATHS_SOURCE,
@@ -107,6 +108,8 @@ import { FileSnapshotStore } from '@adapter/outbound/checkpoint/file-snapshot.st
 import { DrizzleSessionFileRepository } from '@adapter/outbound/persistence/session/drizzle-session-file.repository';
 import { TranscriptModuleConversationSource } from '@adapter/outbound/session/transcript-module-conversation.source';
 import { AuditToolInvocationRecorder } from '@adapter/outbound/session/audit-tool-invocation.recorder';
+import { AuditToolOutcomeRecorder } from '@adapter/outbound/session/audit-tool-outcome.recorder';
+import { PendingInvocations } from '@adapter/outbound/session/pending-invocations';
 import { DiskSessionFileJournal } from '@adapter/outbound/session/disk-session-file.journal';
 import { EmitterSessionFileEvents } from '@adapter/outbound/session/emitter-session-file.events';
 import { RegistrySessionOwnership } from '@adapter/outbound/session/registry-session.ownership';
@@ -173,7 +176,9 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
     { provide: SESSION_CONFIGURATION_SOURCE, useClass: AgentSettingsModuleConfiguration },
     { provide: SESSION_MCP_SERVERS_SOURCE, useClass: McpModuleSessionMcpServers },
     ...engineSessionProviders,
+    PendingInvocations,
     { provide: TOOL_INVOCATION_RECORDER, useClass: AuditToolInvocationRecorder },
+    { provide: TOOL_OUTCOME_RECORDER, useClass: AuditToolOutcomeRecorder },
     DrizzleSessionFileRepository,
     {
       provide: FileSnapshotStore,

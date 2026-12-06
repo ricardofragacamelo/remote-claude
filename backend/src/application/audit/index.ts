@@ -1,6 +1,11 @@
 /** Public surface of the `audit` use cases. */
 export { RecordToolInvocationUseCase } from './record-tool-invocation.use-case';
 export type { AuditOutcome, RecordToolInvocationCommand } from './record-tool-invocation.use-case';
+export { RecordToolOutcomeUseCase } from './record-tool-outcome.use-case';
+export type {
+  RecordToolOutcomeCommand,
+  RecordToolOutcomeResult,
+} from './record-tool-outcome.use-case';
 export { RecordAuditEventUseCase } from './record-audit-event.use-case';
 export type { RecordAuditEventCommand } from './record-audit-event.use-case';
 export type { AuditRepository } from './ports/audit.repository';
@@ -50,3 +55,60 @@ export type {
   Exclusive,
 } from './ports/audit-retention.store';
 export { AUDIT_RETENTION_STORE } from './ports/audit-retention.store';
+export { QueryAuditTimelineUseCase } from './query-audit-timeline.use-case';
+export type { TimelineItem, TimelinePage, TimelineRequest } from './query-audit-timeline.use-case';
+export { QueryAuditDetailUseCase } from './query-audit-detail.use-case';
+export type { InvocationDetail, InvocationStep } from './query-audit-detail.use-case';
+export { QueryAuditSummaryUseCase } from './query-audit-summary.use-case';
+export type { AuditFacets, AuditSummary } from './query-audit-summary.use-case';
+export type {
+  InvocationDecisionView,
+  InvocationOutcomeView,
+  InvocationTool,
+  InvocationView,
+} from './invocation-view';
+export {
+  decodeHead,
+  decodeTimelineCursor,
+  encodeHead,
+  encodeTimelineCursor,
+} from './timeline-cursor';
+export type { CursorProblem, TimelineCursor, TimelineTypes } from './timeline-cursor';
+export {
+  AUDIT_INVOCATION_READER,
+  DECISION_FILTERS,
+  INVOCATION_SORTS,
+  OUTCOME_FILTERS,
+  SORT_ORDERS,
+} from './ports/audit-invocation.reader';
+export type {
+  AuditInvocationReader,
+  DecisionFilter,
+  EventFilter,
+  EventLookup,
+  EventPageRequest,
+  InvocationCounts,
+  InvocationFacets,
+  InvocationFilter,
+  InvocationGroup,
+  InvocationLookup,
+  InvocationPage,
+  InvocationPageRequest,
+  InvocationPosition,
+  InvocationSort,
+  OutcomeFilter,
+  SessionOrigin,
+  SortOrder,
+  TimelineEvent,
+  TrailName,
+} from './ports/audit-invocation.reader';
+export {
+  CONVERSATION_TITLE_LOOKUP,
+  DEVICE_NAME_LOOKUP,
+  LIVE_SESSION_LOOKUP,
+} from './ports/audit-lookups';
+export type {
+  ConversationTitleLookup,
+  DeviceNameLookup,
+  LiveSessionLookup,
+} from './ports/audit-lookups';

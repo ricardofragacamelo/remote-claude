@@ -42,6 +42,13 @@ export interface PermissionAnswer {
   readonly resolvedByDeviceId?: string;
 
   /**
+   * The address of the connection the answer came from, web or phone (plan 14, D-06) — absent when
+   * nobody answered. Like the device, it travels with the answer to the trail, and
+   * `permission_requests` does not keep it.
+   */
+  readonly resolvedFromAddress?: string;
+
+  /**
    * The server settled it with nobody answering.
    *
    * The deadline passed, a rule matched, or the session runs in Permitir tudo. Silence never

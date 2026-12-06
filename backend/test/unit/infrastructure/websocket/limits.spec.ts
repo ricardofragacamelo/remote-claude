@@ -8,7 +8,12 @@ import {
   wsSettingsFrom,
 } from '@infra/websocket/limits';
 
-const websocket = { maxFramesPerSecond: 20, maxFrameBytes: 65_536, maxAttachedSessions: 16 };
+const websocket = {
+  maxFramesPerSecond: 20,
+  maxFrameBytes: 65_536,
+  maxAttachedSessions: 16,
+  trustedProxies: [],
+};
 
 describe('the settings of the gateway — B-06', () => {
   it('takes the limits from configuration and the timings from the protocol', () => {

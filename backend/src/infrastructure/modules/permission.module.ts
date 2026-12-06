@@ -540,6 +540,8 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
               // Which phone, for its history (plan 17, D-08) — the device the handshake named,
               // already checked above; the browser is none.
               resolvedByDeviceId: device?.id ?? null,
+              // The connection's address, for the trail (plan 14, D-06): who answered, from where.
+              resolvedFromAddress: context.remoteAddress,
               watchesSession: (sessionId: SessionId) => context.isAttached(sessionId.value),
             });
           },

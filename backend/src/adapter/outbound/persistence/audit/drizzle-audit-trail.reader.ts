@@ -10,6 +10,7 @@ import type {
   RuleUsage,
   SessionTrailOwnership,
 } from '@application/audit';
+import { AUDIT_TRAIL_DECISIONS } from '@domain/audit';
 import type { UserId } from '@domain/auth';
 import type { SessionId } from '@domain/session';
 import { PERSISTENCE_CONTEXT } from '@infra/database/persistence-context';
@@ -183,6 +184,9 @@ export class DrizzleAuditTrailReader implements AuditTrailReader {
 function conditionsOf(request: AuditTrailPageRequest): SQL[] {
   const conditions: (SQL | null)[] = [
     eq(auditEntries.userId, request.userId.value),
+    // The outcome lines of plan 14 are read as part of an invocation, never as entries of their own:
+    // whoever reads this page reads exactly what it read before (S-70).
+    inArray(auditEntries.decision, AUDIT_TRAIL_DECISIONS),
     whenPresent(request.sessionId, (sessionId) => eq(auditEntries.sessionId, sessionId.value)),
     whenPresent(request.toolName, (toolName) => eq(auditEntries.toolName, toolName)),
     whenPresent(request.kind, (kind) => eq(auditEntries.toolKind, kind)),

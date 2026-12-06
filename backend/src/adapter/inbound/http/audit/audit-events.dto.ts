@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { AuditEventPagePayload } from '@remote-claude/contracts';
 
-import type { AuditEventPage, AuditEventRecord } from '@application/audit';
+import type { AuditEventPage, AuditEventRecord, TimelineEvent } from '@application/audit';
 import { pageQuery } from './audit.dto';
 
 /**
@@ -26,13 +26,23 @@ export type AuditEventsQuery = z.infer<typeof auditEventsQuerySchema>;
 export function toAuditEventDto({
   event,
 }: AuditEventRecord): AuditEventPagePayload['events'][number] {
+  return toEventFactDto(event);
+}
+
+/**
+ * One fact of the account as the client sees it — the same shape on every route that reads one
+ * (`/audit-events`, the timeline and the permanent address of plan 14), whatever its kind.
+ */
+export function toEventFactDto(
+  fact: Omit<TimelineEvent, 'seq'>,
+): AuditEventPagePayload['events'][number] {
   return {
-    id: event.id,
-    kind: event.kind,
-    subjectId: event.subjectId,
-    subjectLabel: event.subjectLabel,
-    details: event.details,
-    at: event.at.toISOString(),
+    id: fact.id,
+    kind: fact.kind,
+    subjectId: fact.subjectId,
+    subjectLabel: fact.subjectLabel,
+    details: fact.details === null ? null : { ...fact.details },
+    at: fact.at.toISOString(),
   };
 }
 

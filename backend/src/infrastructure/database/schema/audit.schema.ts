@@ -1,4 +1,13 @@
-import { boolean, check, index, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 import { desc, sql } from 'drizzle-orm';
 
 import { invocationColumns, keysetIndexes, trailColumns } from './columns';
@@ -50,6 +59,18 @@ export const auditEntries = pgTable(
     // The device the answer came from — part of the verdict, null on the browser's, on nobody's and
     // on every `recorded` entry (plan 17, D-08). No foreign key: the trail outlives the device row.
     resolvedByDeviceId: text('resolved_by_device_id'),
+    // How the invocation ended — on the `concluded` line only, never its output (plan 14, D-01).
+    outcome: text('outcome'),
+    durationMs: bigint('duration_ms', { mode: 'number' }),
+    exitCode: integer('exit_code'),
+    // Where it was born, written with the line (plan 14, D-04) — the conversation as plan 28's
+    // `ConversationRef`, never an engine's id in the name of a column.
+    workspacePath: text('workspace_path'),
+    engine: text('engine'),
+    conversationId: text('conversation_id'),
+    promptId: text('prompt_id'),
+    // On a `recorded` line written since outcomes exist: an outcome is expected (plan 14, D-05).
+    tracksOutcome: boolean('tracks_outcome'),
     ...trailColumns,
   },
   (table) => [
@@ -74,6 +95,26 @@ export const auditEntries = pgTable(
     index('audit_entries_resolved_by_device_id_seq_idx')
       .on(table.resolvedByDeviceId, desc(table.seq))
       .where(sql`${table.resolvedByDeviceId} IS NOT NULL`),
+    // The summary and the facets of a period (plan 14, B-12).
+    index('audit_entries_user_id_at_idx').on(table.userId, table.at),
+    // The folder filter and the sort by folder, both ways (plan 14, D-11).
+    index('audit_entries_user_id_workspace_path_seq_idx').on(
+      table.userId,
+      table.workspacePath,
+      table.seq,
+    ),
+    // The sort by kind, both ways — ascending in `seq`, so a backward scan is the descending sort.
+    index('audit_entries_user_id_tool_kind_asc_seq_idx').on(
+      table.userId,
+      table.toolKind,
+      table.seq,
+    ),
+    // The sort by duration walks the outcome lines alone.
+    index('audit_entries_user_id_duration_ms_seq_idx')
+      .on(table.userId, table.durationMs, table.seq)
+      .where(sql`${table.decision} = 'concluded'`),
+    // The search in the input: trigrams over the input as text (plan 14, D-08).
+    index('audit_entries_input_trgm_idx').using('gin', sql`(${table.input}::text) gin_trgm_ops`),
     // One record per invocation **per fact**. A redelivered tool call writes `recorded` again and
     // collides with the entry it repeats, so the trail never claims a command ran twice; a
     // permission decision about the same invocation is a different fact and gets its own row.
@@ -86,7 +127,25 @@ export const auditEntries = pgTable(
     ),
     check(
       'audit_entries_decision_known',
-      sql`${table.decision} IN ('recorded', 'allowed', 'denied')`,
+      sql`${table.decision} IN ('recorded', 'allowed', 'denied', 'concluded')`,
+    ),
+    check(
+      'audit_entries_outcome_known',
+      sql`${table.outcome} IS NULL OR ${table.outcome} IN ('succeeded', 'failed', 'interrupted', 'refused')`,
+    ),
+    // Only the outcome line carries an outcome, and it always does (plan 14, S-20).
+    check(
+      'audit_entries_outcome_only_concluded',
+      sql`(${table.decision} = 'concluded') = (${table.outcome} IS NOT NULL) AND (${table.decision} = 'concluded' OR (${table.durationMs} IS NULL AND ${table.exitCode} IS NULL))`,
+    ),
+    // The outcome line is a report, not a decision, and it does not repeat the input.
+    check(
+      'audit_entries_concluded_is_bare',
+      sql`${table.decision} <> 'concluded' OR (${table.input} = '{}'::jsonb AND ${table.requestId} IS NULL AND ${table.auto} IS NULL AND ${table.ruleId} IS NULL AND ${table.scope} IS NULL AND ${table.resolvedBy} IS NULL AND ${table.resolvedFrom} IS NULL AND ${table.resolvedByDeviceId} IS NULL)`,
+    ),
+    check(
+      'audit_entries_tracks_outcome_on_recorded',
+      sql`${table.tracksOutcome} IS NULL OR ${table.decision} = 'recorded'`,
     ),
     // The hook fires before anybody has voted, so its entry carries no verdict.
     check(

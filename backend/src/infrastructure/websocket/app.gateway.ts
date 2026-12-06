@@ -17,6 +17,7 @@ import { UnsupportedProtocolVersionError } from '@shared/errors/unsupported-prot
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { forLog, framePayloadForLog } from '@shared/logging/redact';
 import { runWithTrace } from '@shared/logging/trace-context';
+import { clientAddress } from './client-address';
 import { ConnectionRegistry } from './connection-registry';
 import type { Connection, Sendable } from './connection-registry';
 import { decodeFrame } from './frame-codec';
@@ -62,9 +63,13 @@ interface RawSocket extends Sendable {
   readyState: number;
 }
 
-/** The HTTP upgrade request `ws` hands over beside the socket — only its peer address is read. */
+/**
+ * The HTTP upgrade request `ws` hands over beside the socket — its peer address, and the
+ * `X-Forwarded-For` a declared proxy added (plan 14, S-153).
+ */
 interface PeerRequest {
   readonly socket?: { readonly remoteAddress?: string };
+  readonly headers?: { readonly 'x-forwarded-for'?: string | readonly string[] };
 }
 
 /** Timers a connection owns, cleared together when it goes away. */
@@ -124,7 +129,11 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const connection = this.registry.register(
       this.ids.next(),
       socket,
-      request?.socket?.remoteAddress ?? null,
+      clientAddress(
+        request?.socket?.remoteAddress ?? null,
+        request?.headers?.['x-forwarded-for'],
+        this.settings.trustedProxies,
+      ),
     );
     this.sockets.set(connection.id, socket);
     this.limiters.set(

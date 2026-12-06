@@ -158,6 +158,35 @@ describe('the Dependency Rule, as the build enforces it', () => {
     ).toBe(true);
   });
 
+  it('refuses the trail copying the title of a conversation — plan 14, S-26', async () => {
+    expect(
+      broke(
+        await violations(),
+        'transcript-is-never-persisted',
+        'adapter/outbound/persistence/audit/copies-the-title.ts',
+      ),
+    ).toBe(true);
+  });
+
+  it('refuses a module that writes to the trail receiving its reader, and lets the query wire it — plan 14, S-71', async () => {
+    const found = await violations();
+
+    expect(
+      broke(
+        found,
+        'audit-readers-stay-in-the-query',
+        'infrastructure/modules/session-reads-the-trail.module.ts',
+      ),
+    ).toBe(true);
+    expect(
+      broke(
+        found,
+        'audit-readers-stay-in-the-query',
+        'infrastructure/modules/audit-query.module.ts',
+      ),
+    ).toBe(false);
+  });
+
   it('lets the transcript read its own store, which is not persisting it', async () => {
     expect(
       broke(

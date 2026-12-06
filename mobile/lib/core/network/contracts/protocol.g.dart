@@ -817,6 +817,591 @@ class AuditEventFact {
   }
 }
 
+/// How many invocations of a period ran in one folder — `null` for the ones neither the line nor the session's origin places (plan 14, B-12).
+class AuditFolderCount {
+  const AuditFolderCount({
+    required this.folder,
+    required this.count,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditFolderCount.fromJson(Map<String, Object?> json) => AuditFolderCount(
+        folder: json['folder'] as String?,
+        count: json['count']! as int,
+      );
+
+  final String? folder;
+
+  final int count;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'folder': folder,
+      'count': count,
+    };
+
+    return json;
+  }
+}
+
+class AuditInvocationStepOutcome {
+  const AuditInvocationStepOutcome({
+    required this.status,
+    required this.durationMs,
+    required this.exitCode,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditInvocationStepOutcome.fromJson(Map<String, Object?> json) => AuditInvocationStepOutcome(
+        status: json['status']! as String,
+        durationMs: json['durationMs'] as int?,
+        exitCode: json['exitCode'] as int?,
+      );
+
+  final String status;
+
+  final int? durationMs;
+
+  final int? exitCode;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'status': status,
+      'durationMs': durationMs,
+      'exitCode': exitCode,
+    };
+
+    return json;
+  }
+}
+
+/// One line of an invocation's story, in the order of the story (plan 14, B-13).
+class AuditInvocationStep {
+  const AuditInvocationStep({
+    required this.entryId,
+    required this.step,
+    required this.at,
+    required this.traceId,
+    required this.answeredByYou,
+    required this.deviceId,
+    required this.deviceName,
+    required this.ip,
+    required this.scope,
+    required this.resolvedFrom,
+    required this.ruleId,
+    required this.auto,
+    required this.outcome,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditInvocationStep.fromJson(Map<String, Object?> json) => AuditInvocationStep(
+        entryId: json['entryId']! as String,
+        step: json['step']! as String,
+        at: json['at']! as String,
+        traceId: json['traceId'] as String?,
+        answeredByYou: json['answeredByYou']! as bool,
+        deviceId: json['deviceId'] as String?,
+        deviceName: json['deviceName'] as String?,
+        ip: json['ip'] as String?,
+        scope: json['scope'] as String?,
+        resolvedFrom: json['resolvedFrom'] as String?,
+        ruleId: json['ruleId'] as String?,
+        auto: json['auto'] as bool?,
+        outcome: json['outcome'] == null ? null : AuditInvocationStepOutcome.fromJson(json['outcome']! as Map<String, Object?>),
+      );
+
+  final String entryId;
+
+  final String step;
+
+  final String at;
+
+  final String? traceId;
+
+  /// A person answered — always the caller: nobody answers somebody else's question.
+  final bool answeredByYou;
+
+  final String? deviceId;
+
+  /// The phone's name now — it can have been renamed.
+  final String? deviceName;
+
+  /// The address of the connection that answered (plan 14, D-06).
+  final String? ip;
+
+  /// How far the answer reaches — `null` on a line that is not a decision.
+  final String? scope;
+
+  /// `web` or `mobile`: where the answer came from — `null` when nobody answered.
+  final String? resolvedFrom;
+
+  /// The rule that answered, when one did.
+  final String? ruleId;
+
+  /// The server answered, with nobody asked.
+  final bool? auto;
+
+  final AuditInvocationStepOutcome? outcome;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'entryId': entryId,
+      'step': step,
+      'at': at,
+      'traceId': traceId,
+      'answeredByYou': answeredByYou,
+      'deviceId': deviceId,
+      'deviceName': deviceName,
+      'ip': ip,
+      'scope': scope,
+      'resolvedFrom': resolvedFrom,
+      'ruleId': ruleId,
+      'auto': auto,
+      'outcome': outcome?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// The label of a tool call, built by the backend from what the engine sent, which the client translates and never builds (plan 28, D-02). The adapter of the engine is the one that reads the call; a client that met an unknown `messageKey` shows the generic line.
+class ToolLabel {
+  const ToolLabel({
+    required this.messageKey,
+    required this.params,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory ToolLabel.fromJson(Map<String, Object?> json) => ToolLabel(
+        messageKey: json['messageKey']! as String,
+        params: json['params']! as Map<String, Object?>,
+      );
+
+  /// An i18n key of `sessions.tool.*`, one per way of labelling a kind — `sessions.tool.fileEdit`, `sessions.tool.searchIn`, `sessions.tool.other`.
+  final String messageKey;
+
+  /// The values the key interpolates, strings and numbers only: a path relative to the session's folder, the lines added and removed, the first line of a command, a pattern, a host, a query, a server and its tool, the engine's own name for a tool of kind `other`.
+  final Map<String, Object?> params;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'messageKey': messageKey,
+      'params': params,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [ToolLabel].
+bool toolLabelLimitsHold(Map<String, Object?> json) {
+  if (json['messageKey'] is String && (json['messageKey']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What a tool call is about, normalised by the adapter of the engine so that a client reads it the same whatever engine made the call. Every field is optional, and a kind sets the ones it has: the paths of a `file.*`, the command of a `shell`, the pattern of a `search`, the URL of a `web.fetch`.
+class ToolSubject {
+  const ToolSubject({
+    this.paths,
+    this.command,
+    this.pattern,
+    this.url,
+    this.query,
+    this.server,
+    this.tool,
+    this.description,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory ToolSubject.fromJson(Map<String, Object?> json) => ToolSubject(
+        paths: json['paths'] == null ? null : (json['paths']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        command: json['command'] as String?,
+        pattern: json['pattern'] as String?,
+        url: json['url'] as String?,
+        query: json['query'] as String?,
+        server: json['server'] as String?,
+        tool: json['tool'] as String?,
+        description: json['description'] as String?,
+      );
+
+  /// The files the call reads or writes, absolute, as the engine gave them.
+  final List<String>? paths;
+
+  /// The whole command line of a `shell` — what the IN of the row shows.
+  final String? command;
+
+  /// What a `search` looks for: the text or the glob.
+  final String? pattern;
+
+  /// The address a `web.fetch` reads.
+  final String? url;
+
+  /// What a `web.search` asks.
+  final String? query;
+
+  /// The MCP server of an `mcp` call.
+  final String? server;
+
+  /// The tool of that MCP server.
+  final String? tool;
+
+  /// What an `agent` was sent to do, in the words the model gave.
+  final String? description;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+    };
+
+    if (paths != null) {
+      json['paths'] = paths;
+    }
+
+    if (command != null) {
+      json['command'] = command;
+    }
+
+    if (pattern != null) {
+      json['pattern'] = pattern;
+    }
+
+    if (url != null) {
+      json['url'] = url;
+    }
+
+    if (query != null) {
+      json['query'] = query;
+    }
+
+    if (server != null) {
+      json['server'] = server;
+    }
+
+    if (tool != null) {
+      json['tool'] = tool;
+    }
+
+    if (description != null) {
+      json['description'] = description;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [ToolSubject].
+bool toolSubjectLimitsHold(Map<String, Object?> json) {
+  if (json['paths'] is List<Object?> && (json['paths']! as List<Object?>).length > 256) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Which engine a call came from, and the engine's own name for it. Opaque text, for diagnosis and for the dialect of the rules: no client decides by it — it decides by the `kind` (ADR-025).
+class EngineOrigin {
+  const EngineOrigin({
+    required this.engine,
+    required this.native,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory EngineOrigin.fromJson(Map<String, Object?> json) => EngineOrigin(
+        engine: json['engine']! as String,
+        native: json['native']! as String,
+      );
+
+  /// An `id` of `GET /engines`.
+  final String engine;
+
+  /// The name the engine gave the tool, exactly.
+  final String native;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'engine': engine,
+      'native': native,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [EngineOrigin].
+bool engineOriginLimitsHold(Map<String, Object?> json) {
+  if (json['engine'] is String && (json['engine']! as String).length > 32) {
+    return false;
+  }
+
+  if (json['native'] is String && (json['native']! as String).length > 256) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Which conversation of which coding agent: the engine, and the id the conversation has in that engine's own store. It is not the `sessionId` of a live session, which names a subprocess and ends with it; this one outlives every session that ever continued it, and is what the history reads and a resume takes (ADR-025).
+class ConversationRef {
+  const ConversationRef({
+    required this.engine,
+    required this.id,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory ConversationRef.fromJson(Map<String, Object?> json) => ConversationRef(
+        engine: json['engine']! as String,
+        id: json['id']! as String,
+      );
+
+  /// The engine — an `id` of `GET /engines`. Opaque to the client, which never decides by it.
+  final String engine;
+
+  /// The id of the conversation in the engine's store, in the engine's own form — opaque.
+  final String id;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'engine': engine,
+      'id': id,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [ConversationRef].
+bool conversationRefLimitsHold(Map<String, Object?> json) {
+  if (json['engine'] is String && (json['engine']! as String).length > 32) {
+    return false;
+  }
+
+  if (json['id'] is String && (json['id']! as String).length > 256) {
+    return false;
+  }
+
+  return true;
+}
+
+class AuditInvocationDecision {
+  const AuditInvocationDecision({
+    required this.state,
+    required this.auto,
+    required this.ruleId,
+    required this.scope,
+    required this.resolvedFrom,
+    required this.deviceId,
+    required this.at,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditInvocationDecision.fromJson(Map<String, Object?> json) => AuditInvocationDecision(
+        state: json['state']! as String,
+        auto: json['auto'] as bool?,
+        ruleId: json['ruleId'] as String?,
+        scope: json['scope'] as String?,
+        resolvedFrom: json['resolvedFrom'] as String?,
+        deviceId: json['deviceId'] as String?,
+        at: json['at'] as String?,
+      );
+
+  final String state;
+
+  final bool? auto;
+
+  final String? ruleId;
+
+  final String? scope;
+
+  /// `web` or `mobile` — where the answer came from.
+  final String? resolvedFrom;
+
+  /// The phone that answered, when one did.
+  final String? deviceId;
+
+  final String? at;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'state': state,
+      'auto': auto,
+      'ruleId': ruleId,
+      'scope': scope,
+      'resolvedFrom': resolvedFrom,
+      'deviceId': deviceId,
+      'at': at,
+    };
+
+    return json;
+  }
+}
+
+class AuditInvocationOutcome {
+  const AuditInvocationOutcome({
+    required this.state,
+    required this.durationMs,
+    required this.exitCode,
+    required this.at,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditInvocationOutcome.fromJson(Map<String, Object?> json) => AuditInvocationOutcome(
+        state: json['state']! as String,
+        durationMs: json['durationMs'] as int?,
+        exitCode: json['exitCode'] as int?,
+        at: json['at'] as String?,
+      );
+
+  final String state;
+
+  final int? durationMs;
+
+  final int? exitCode;
+
+  final String? at;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'state': state,
+      'durationMs': durationMs,
+      'exitCode': exitCode,
+      'at': at,
+    };
+
+    return json;
+  }
+}
+
+/// One invocation of a tool, as the trail tells it — its lines put together: recorded, decided, concluded (plan 14, D-02). The client draws it by `kind`, never by the engine's name of the tool.
+class AuditInvocation {
+  const AuditInvocation({
+    required this.id,
+    required this.sessionId,
+    required this.toolUseId,
+    required this.kind,
+    required this.label,
+    required this.subject,
+    required this.origin,
+    required this.input,
+    required this.at,
+    required this.folder,
+    required this.folderRecorded,
+    required this.conversation,
+    required this.promptId,
+    required this.decision,
+    required this.outcome,
+    required this.partial,
+    required this.traceId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditInvocation.fromJson(Map<String, Object?> json) => AuditInvocation(
+        id: json['id']! as String,
+        sessionId: json['sessionId']! as String,
+        toolUseId: json['toolUseId'] as String?,
+        kind: json['kind']! as String,
+        label: ToolLabel.fromJson(json['label']! as Map<String, Object?>),
+        subject: ToolSubject.fromJson(json['subject']! as Map<String, Object?>),
+        origin: EngineOrigin.fromJson(json['origin']! as Map<String, Object?>),
+        input: json['input']! as Map<String, Object?>,
+        at: json['at']! as String,
+        folder: json['folder'] as String?,
+        folderRecorded: json['folderRecorded']! as bool,
+        conversation: json['conversation'] == null ? null : ConversationRef.fromJson(json['conversation']! as Map<String, Object?>),
+        promptId: json['promptId'] as String?,
+        decision: AuditInvocationDecision.fromJson(json['decision']! as Map<String, Object?>),
+        outcome: AuditInvocationOutcome.fromJson(json['outcome']! as Map<String, Object?>),
+        partial: json['partial']! as bool,
+        traceId: json['traceId'] as String?,
+      );
+
+  /// The id of the anchor line — the permanent address of the invocation.
+  final String id;
+
+  final String sessionId;
+
+  final String? toolUseId;
+
+  /// The canonical kind of the call — `shell`, `file.edit`, `mcp`.
+  final String kind;
+
+  final ToolLabel label;
+
+  final ToolSubject subject;
+
+  final EngineOrigin origin;
+
+  /// The exact input, opaque — except a `file.read`, which shows its path and window alone. Drawn as JSON, never read field by field.
+  final Map<String, Object?> input;
+
+  /// When the anchor line was written.
+  final String at;
+
+  /// The folder the session ran in; `null` when neither the line nor the session's origin says it.
+  final String? folder;
+
+  /// Whether the folder was recorded with the line, or comes from the session's origin.
+  final bool folderRecorded;
+
+  final ConversationRef? conversation;
+
+  /// The turn, opaque.
+  final String? promptId;
+
+  final AuditInvocationDecision decision;
+
+  final AuditInvocationOutcome outcome;
+
+  /// Part of it passed the ninety days: the recorded line is gone, and the rest stayed.
+  final bool partial;
+
+  final String? traceId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'sessionId': sessionId,
+      'toolUseId': toolUseId,
+      'kind': kind,
+      'label': label.toJson(),
+      'subject': subject.toJson(),
+      'origin': origin.toJson(),
+      'input': input,
+      'at': at,
+      'folder': folder,
+      'folderRecorded': folderRecorded,
+      'conversation': conversation?.toJson(),
+      'promptId': promptId,
+      'decision': decision.toJson(),
+      'outcome': outcome.toJson(),
+      'partial': partial,
+      'traceId': traceId,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditInvocation].
+bool auditInvocationLimitsHold(Map<String, Object?> json) {
+  if (json['kind'] is String && (json['kind']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
 /// What was decided. `null` on a `recorded` entry, and on a decision written before the trail kept one.
 class AuditTrailEntryVerdict {
   const AuditTrailEntryVerdict({
@@ -965,49 +1550,6 @@ class ComponentVersion {
 
     return json;
   }
-}
-
-/// Which conversation of which coding agent: the engine, and the id the conversation has in that engine's own store. It is not the `sessionId` of a live session, which names a subprocess and ends with it; this one outlives every session that ever continued it, and is what the history reads and a resume takes (ADR-025).
-class ConversationRef {
-  const ConversationRef({
-    required this.engine,
-    required this.id,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory ConversationRef.fromJson(Map<String, Object?> json) => ConversationRef(
-        engine: json['engine']! as String,
-        id: json['id']! as String,
-      );
-
-  /// The engine — an `id` of `GET /engines`. Opaque to the client, which never decides by it.
-  final String engine;
-
-  /// The id of the conversation in the engine's store, in the engine's own form — opaque.
-  final String id;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'engine': engine,
-      'id': id,
-    };
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [ConversationRef].
-bool conversationRefLimitsHold(Map<String, Object?> json) {
-  if (json['engine'] is String && (json['engine']! as String).length > 32) {
-    return false;
-  }
-
-  if (json['id'] is String && (json['id']! as String).length > 256) {
-    return false;
-  }
-
-  return true;
 }
 
 /// The instant and the outcome of the last push to this device; `null` before the first.
@@ -1342,49 +1884,6 @@ bool engineCapabilitiesLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['permissionModes'] is List<Object?> && (json['permissionModes']! as List<Object?>).length > 16) {
-    return false;
-  }
-
-  return true;
-}
-
-/// Which engine a call came from, and the engine's own name for it. Opaque text, for diagnosis and for the dialect of the rules: no client decides by it — it decides by the `kind` (ADR-025).
-class EngineOrigin {
-  const EngineOrigin({
-    required this.engine,
-    required this.native,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory EngineOrigin.fromJson(Map<String, Object?> json) => EngineOrigin(
-        engine: json['engine']! as String,
-        native: json['native']! as String,
-      );
-
-  /// An `id` of `GET /engines`.
-  final String engine;
-
-  /// The name the engine gave the tool, exactly.
-  final String native;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'engine': engine,
-      'native': native,
-    };
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [EngineOrigin].
-bool engineOriginLimitsHold(Map<String, Object?> json) {
-  if (json['engine'] is String && (json['engine']! as String).length > 32) {
-    return false;
-  }
-
-  if (json['native'] is String && (json['native']! as String).length > 256) {
     return false;
   }
 
@@ -3499,144 +3998,6 @@ class ReadVersion {
 
     return json;
   }
-}
-
-/// The label of a tool call, built by the backend from what the engine sent, which the client translates and never builds (plan 28, D-02). The adapter of the engine is the one that reads the call; a client that met an unknown `messageKey` shows the generic line.
-class ToolLabel {
-  const ToolLabel({
-    required this.messageKey,
-    required this.params,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory ToolLabel.fromJson(Map<String, Object?> json) => ToolLabel(
-        messageKey: json['messageKey']! as String,
-        params: json['params']! as Map<String, Object?>,
-      );
-
-  /// An i18n key of `sessions.tool.*`, one per way of labelling a kind — `sessions.tool.fileEdit`, `sessions.tool.searchIn`, `sessions.tool.other`.
-  final String messageKey;
-
-  /// The values the key interpolates, strings and numbers only: a path relative to the session's folder, the lines added and removed, the first line of a command, a pattern, a host, a query, a server and its tool, the engine's own name for a tool of kind `other`.
-  final Map<String, Object?> params;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'messageKey': messageKey,
-      'params': params,
-    };
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [ToolLabel].
-bool toolLabelLimitsHold(Map<String, Object?> json) {
-  if (json['messageKey'] is String && (json['messageKey']! as String).length > 128) {
-    return false;
-  }
-
-  return true;
-}
-
-/// What a tool call is about, normalised by the adapter of the engine so that a client reads it the same whatever engine made the call. Every field is optional, and a kind sets the ones it has: the paths of a `file.*`, the command of a `shell`, the pattern of a `search`, the URL of a `web.fetch`.
-class ToolSubject {
-  const ToolSubject({
-    this.paths,
-    this.command,
-    this.pattern,
-    this.url,
-    this.query,
-    this.server,
-    this.tool,
-    this.description,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory ToolSubject.fromJson(Map<String, Object?> json) => ToolSubject(
-        paths: json['paths'] == null ? null : (json['paths']! as List<Object?>).map((item) => item! as String).toList(growable: false),
-        command: json['command'] as String?,
-        pattern: json['pattern'] as String?,
-        url: json['url'] as String?,
-        query: json['query'] as String?,
-        server: json['server'] as String?,
-        tool: json['tool'] as String?,
-        description: json['description'] as String?,
-      );
-
-  /// The files the call reads or writes, absolute, as the engine gave them.
-  final List<String>? paths;
-
-  /// The whole command line of a `shell` — what the IN of the row shows.
-  final String? command;
-
-  /// What a `search` looks for: the text or the glob.
-  final String? pattern;
-
-  /// The address a `web.fetch` reads.
-  final String? url;
-
-  /// What a `web.search` asks.
-  final String? query;
-
-  /// The MCP server of an `mcp` call.
-  final String? server;
-
-  /// The tool of that MCP server.
-  final String? tool;
-
-  /// What an `agent` was sent to do, in the words the model gave.
-  final String? description;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-    };
-
-    if (paths != null) {
-      json['paths'] = paths;
-    }
-
-    if (command != null) {
-      json['command'] = command;
-    }
-
-    if (pattern != null) {
-      json['pattern'] = pattern;
-    }
-
-    if (url != null) {
-      json['url'] = url;
-    }
-
-    if (query != null) {
-      json['query'] = query;
-    }
-
-    if (server != null) {
-      json['server'] = server;
-    }
-
-    if (tool != null) {
-      json['tool'] = tool;
-    }
-
-    if (description != null) {
-      json['description'] = description;
-    }
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [ToolSubject].
-bool toolSubjectLimitsHold(Map<String, Object?> json) {
-  if (json['paths'] is List<Object?> && (json['paths']! as List<Object?>).length > 256) {
-    return false;
-  }
-
-  return true;
 }
 
 /// One event of the history: a frame of the live contract without its envelope — `{ type, payload }`, exactly as `message.completed`, `tool.started` and `tool.completed` arrive on the socket — so a client feeds the history and the live stream through one reducer.
@@ -8464,6 +8825,29 @@ class WorkspaceWatchStoppedPayload {
   }
 }
 
+/// `GET /audit/events/:id`: one fact of the account, by its permanent address (plan 14, B-13).
+class AuditEventDetailPayload {
+  const AuditEventDetailPayload({
+    required this.event,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditEventDetailPayload.fromJson(Map<String, Object?> json) => AuditEventDetailPayload(
+        event: AuditEventFact.fromJson(json['event']! as Map<String, Object?>),
+      );
+
+  final AuditEventFact event;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'event': event.toJson(),
+    };
+
+    return json;
+  }
+}
+
 /// `GET /audit-events`: the account facts, read — devices, rules, conversations, undos, file writes (plan 06, B-40; plan 07, B-17).
 class AuditEventPagePayload {
   const AuditEventPagePayload({
@@ -8496,6 +8880,482 @@ class AuditEventPagePayload {
 /// Whether [json] keeps within the bounds the schema gives [AuditEventPagePayload].
 bool auditEventPagePayloadLimitsHold(Map<String, Object?> json) {
   if (json['events'] is List<Object?> && (json['events']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+class AuditFacetsPayloadSessionsItem {
+  const AuditFacetsPayloadSessionsItem({
+    required this.sessionId,
+    required this.folder,
+    required this.title,
+    required this.conversation,
+    required this.firstAt,
+    required this.lastAt,
+    required this.count,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditFacetsPayloadSessionsItem.fromJson(Map<String, Object?> json) => AuditFacetsPayloadSessionsItem(
+        sessionId: json['sessionId']! as String,
+        folder: json['folder'] as String?,
+        title: json['title'] as String?,
+        conversation: json['conversation'] == null ? null : ConversationRef.fromJson(json['conversation']! as Map<String, Object?>),
+        firstAt: json['firstAt']! as String,
+        lastAt: json['lastAt']! as String,
+        count: json['count']! as int,
+      );
+
+  final String sessionId;
+
+  final String? folder;
+
+  /// Read from the engine at the moment it is shown — never stored.
+  final String? title;
+
+  final ConversationRef? conversation;
+
+  final String firstAt;
+
+  final String lastAt;
+
+  final int count;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'sessionId': sessionId,
+      'folder': folder,
+      'title': title,
+      'conversation': conversation?.toJson(),
+      'firstAt': firstAt,
+      'lastAt': lastAt,
+      'count': count,
+    };
+
+    return json;
+  }
+}
+
+class AuditFacetsPayloadKindsItemToolsItem {
+  const AuditFacetsPayloadKindsItemToolsItem({
+    required this.native,
+    required this.engine,
+    required this.label,
+    required this.count,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditFacetsPayloadKindsItemToolsItem.fromJson(Map<String, Object?> json) => AuditFacetsPayloadKindsItemToolsItem(
+        native: json['native']! as String,
+        engine: json['engine'] as String?,
+        label: ToolLabel.fromJson(json['label']! as Map<String, Object?>),
+        count: json['count']! as int,
+      );
+
+  /// The engine's own name — opaque, shown as text.
+  final String native;
+
+  final String? engine;
+
+  final ToolLabel label;
+
+  final int count;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'native': native,
+      'engine': engine,
+      'label': label.toJson(),
+      'count': count,
+    };
+
+    return json;
+  }
+}
+
+class AuditFacetsPayloadKindsItem {
+  const AuditFacetsPayloadKindsItem({
+    required this.kind,
+    required this.count,
+    required this.tools,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditFacetsPayloadKindsItem.fromJson(Map<String, Object?> json) => AuditFacetsPayloadKindsItem(
+        kind: json['kind'] as String?,
+        count: json['count']! as int,
+        tools: (json['tools']! as List<Object?>).map((item) => AuditFacetsPayloadKindsItemToolsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String? kind;
+
+  final int count;
+
+  final List<AuditFacetsPayloadKindsItemToolsItem> tools;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'kind': kind,
+      'count': count,
+      'tools': tools.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditFacetsPayloadKindsItem].
+bool auditFacetsPayloadKindsItemLimitsHold(Map<String, Object?> json) {
+  if (json['tools'] is List<Object?> && (json['tools']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /audit/facets`: what the selectors of the trail offer — the sessions with folder, title and dates, the kinds and the tools seen, the folders (plan 14, B-12). No filter asks for an id.
+class AuditFacetsPayload {
+  const AuditFacetsPayload({
+    required this.sessions,
+    required this.kinds,
+    required this.folders,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditFacetsPayload.fromJson(Map<String, Object?> json) => AuditFacetsPayload(
+        sessions: (json['sessions']! as List<Object?>).map((item) => AuditFacetsPayloadSessionsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        kinds: (json['kinds']! as List<Object?>).map((item) => AuditFacetsPayloadKindsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        folders: (json['folders']! as List<Object?>).map((item) => AuditFolderCount.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<AuditFacetsPayloadSessionsItem> sessions;
+
+  final List<AuditFacetsPayloadKindsItem> kinds;
+
+  final List<AuditFolderCount> folders;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'sessions': sessions.map((item) => item.toJson()).toList(growable: false),
+      'kinds': kinds.map((item) => item.toJson()).toList(growable: false),
+      'folders': folders.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditFacetsPayload].
+bool auditFacetsPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['sessions'] is List<Object?> && (json['sessions']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  if (json['kinds'] is List<Object?> && (json['kinds']! as List<Object?>).length > 64) {
+    return false;
+  }
+
+  if (json['folders'] is List<Object?> && (json['folders']! as List<Object?>).length > 1000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /audit/invocations/:id` and `GET /audit/invocations?sessionId&toolUseId`: one invocation and its whole story (plan 14, B-13).
+class AuditInvocationDetailPayload {
+  const AuditInvocationDetailPayload({
+    required this.invocation,
+    required this.steps,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditInvocationDetailPayload.fromJson(Map<String, Object?> json) => AuditInvocationDetailPayload(
+        invocation: AuditInvocation.fromJson(json['invocation']! as Map<String, Object?>),
+        steps: (json['steps']! as List<Object?>).map((item) => AuditInvocationStep.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final AuditInvocation invocation;
+
+  final List<AuditInvocationStep> steps;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'invocation': invocation.toJson(),
+      'steps': steps.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditInvocationDetailPayload].
+bool auditInvocationDetailPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['steps'] is List<Object?> && (json['steps']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  return true;
+}
+
+class AuditSummaryPayloadByDecision {
+  const AuditSummaryPayloadByDecision({
+    required this.notAsked,
+    required this.allowed,
+    required this.denied,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditSummaryPayloadByDecision.fromJson(Map<String, Object?> json) => AuditSummaryPayloadByDecision(
+        notAsked: json['notAsked']! as int,
+        allowed: json['allowed']! as int,
+        denied: json['denied']! as int,
+      );
+
+  final int notAsked;
+
+  final int allowed;
+
+  final int denied;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'notAsked': notAsked,
+      'allowed': allowed,
+      'denied': denied,
+    };
+
+    return json;
+  }
+}
+
+class AuditSummaryPayloadByOutcome {
+  const AuditSummaryPayloadByOutcome({
+    required this.succeeded,
+    required this.failed,
+    required this.interrupted,
+    required this.refused,
+    required this.none,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditSummaryPayloadByOutcome.fromJson(Map<String, Object?> json) => AuditSummaryPayloadByOutcome(
+        succeeded: json['succeeded']! as int,
+        failed: json['failed']! as int,
+        interrupted: json['interrupted']! as int,
+        refused: json['refused']! as int,
+        none: json['none']! as int,
+      );
+
+  final int succeeded;
+
+  final int failed;
+
+  final int interrupted;
+
+  final int refused;
+
+  final int none;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'succeeded': succeeded,
+      'failed': failed,
+      'interrupted': interrupted,
+      'refused': refused,
+      'none': none,
+    };
+
+    return json;
+  }
+}
+
+class AuditSummaryPayloadByKindItem {
+  const AuditSummaryPayloadByKindItem({
+    required this.kind,
+    required this.count,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditSummaryPayloadByKindItem.fromJson(Map<String, Object?> json) => AuditSummaryPayloadByKindItem(
+        kind: json['kind'] as String?,
+        count: json['count']! as int,
+      );
+
+  final String? kind;
+
+  final int count;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'kind': kind,
+      'count': count,
+    };
+
+    return json;
+  }
+}
+
+/// `GET /audit/summary`: the counts of a period, of the same invocations the list brings with the same filter (plan 14, B-12). Never a count of what the purge took.
+class AuditSummaryPayload {
+  const AuditSummaryPayload({
+    required this.total,
+    required this.byDecision,
+    required this.byOutcome,
+    required this.running,
+    required this.byKind,
+    required this.byFolder,
+    required this.oldestAvailable,
+    required this.lastPurgeAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditSummaryPayload.fromJson(Map<String, Object?> json) => AuditSummaryPayload(
+        total: json['total']! as int,
+        byDecision: AuditSummaryPayloadByDecision.fromJson(json['byDecision']! as Map<String, Object?>),
+        byOutcome: AuditSummaryPayloadByOutcome.fromJson(json['byOutcome']! as Map<String, Object?>),
+        running: json['running']! as int,
+        byKind: (json['byKind']! as List<Object?>).map((item) => AuditSummaryPayloadByKindItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        byFolder: (json['byFolder']! as List<Object?>).map((item) => AuditFolderCount.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        oldestAvailable: json['oldestAvailable'] as String?,
+        lastPurgeAt: json['lastPurgeAt'] as String?,
+      );
+
+  final int total;
+
+  final AuditSummaryPayloadByDecision byDecision;
+
+  final AuditSummaryPayloadByOutcome byOutcome;
+
+  /// Running now: owing an outcome, in a session alive.
+  final int running;
+
+  final List<AuditSummaryPayloadByKindItem> byKind;
+
+  final List<AuditFolderCount> byFolder;
+
+  /// The oldest line still kept — what the retention left.
+  final String? oldestAvailable;
+
+  /// When the purge last took something — never how much.
+  final String? lastPurgeAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'total': total,
+      'byDecision': byDecision.toJson(),
+      'byOutcome': byOutcome.toJson(),
+      'running': running,
+      'byKind': byKind.map((item) => item.toJson()).toList(growable: false),
+      'byFolder': byFolder.map((item) => item.toJson()).toList(growable: false),
+      'oldestAvailable': oldestAvailable,
+      'lastPurgeAt': lastPurgeAt,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditSummaryPayload].
+bool auditSummaryPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['byKind'] is List<Object?> && (json['byKind']! as List<Object?>).length > 64) {
+    return false;
+  }
+
+  if (json['byFolder'] is List<Object?> && (json['byFolder']! as List<Object?>).length > 1000) {
+    return false;
+  }
+
+  return true;
+}
+
+class AuditTimelinePagePayloadItemsItem {
+  const AuditTimelinePagePayloadItemsItem({
+    required this.type,
+    this.invocation,
+    this.event,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditTimelinePagePayloadItemsItem.fromJson(Map<String, Object?> json) => AuditTimelinePagePayloadItemsItem(
+        type: json['type']! as String,
+        invocation: json['invocation'] == null ? null : AuditInvocation.fromJson(json['invocation']! as Map<String, Object?>),
+        event: json['event'] == null ? null : AuditEventFact.fromJson(json['event']! as Map<String, Object?>),
+      );
+
+  final String type;
+
+  final AuditInvocation? invocation;
+
+  final AuditEventFact? event;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'type': type,
+    };
+
+    if (invocation != null) {
+      json['invocation'] = invocation?.toJson();
+    }
+
+    if (event != null) {
+      json['event'] = event?.toJson();
+    }
+
+    return json;
+  }
+}
+
+/// `GET /audit/timeline`: invocations and account facts in one list (plan 14, D-03), or the invocations alone in another order (D-11).
+class AuditTimelinePagePayload {
+  const AuditTimelinePagePayload({
+    required this.items,
+    required this.nextCursor,
+    required this.head,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditTimelinePagePayload.fromJson(Map<String, Object?> json) => AuditTimelinePagePayload(
+        items: (json['items']! as List<Object?>).map((item) => AuditTimelinePagePayloadItemsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        nextCursor: json['nextCursor'] as String?,
+        head: json['head']! as String,
+      );
+
+  final List<AuditTimelinePagePayloadItemsItem> items;
+
+  /// Opaque: send it back as `cursor`, with the same sort. `null` on the last page.
+  final String? nextCursor;
+
+  /// Opaque: the head of the trail this list was read at — what `audit.follow` follows from.
+  final String head;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'items': items.map((item) => item.toJson()).toList(growable: false),
+      'nextCursor': nextCursor,
+      'head': head,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditTimelinePagePayload].
+bool auditTimelinePagePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 100) {
     return false;
   }
 

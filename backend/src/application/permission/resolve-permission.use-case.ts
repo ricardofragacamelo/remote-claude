@@ -120,6 +120,9 @@ export class ResolvePermissionUseCase {
         ...(command.resolvedByDeviceId == null
           ? {}
           : { resolvedByDeviceId: command.resolvedByDeviceId }),
+        ...(command.resolvedFromAddress == null
+          ? {}
+          : { resolvedFromAddress: command.resolvedFromAddress }),
         auto: false,
         ...(answers === null ? {} : { answers }),
         at: this.clock.now(),

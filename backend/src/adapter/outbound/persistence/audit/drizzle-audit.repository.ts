@@ -34,8 +34,8 @@ import { toRow } from './audit-entry.mapper';
 export class DrizzleAuditRepository implements AuditRepository {
   constructor(@Inject(PERSISTENCE_CONTEXT) private readonly context: PersistenceContext) {}
 
-  async append(entry: AuditEntry): Promise<void> {
-    await runLogged(
+  async append(entry: AuditEntry): Promise<number | null> {
+    const inserted = await runLogged(
       this.context.logger,
       'audit.append',
       this.context.db
@@ -43,7 +43,11 @@ export class DrizzleAuditRepository implements AuditRepository {
         .values(toRow(entry, currentTraceId()))
         .onConflictDoNothing({
           target: [auditEntries.sessionId, auditEntries.toolUseId, auditEntries.decision],
-        }),
+        })
+        .returning({ seq: auditEntries.seq }),
     );
+
+    // Nothing comes back from a redelivery the unique key absorbed: there is no new line to tell.
+    return inserted[0]?.seq ?? null;
   }
 }

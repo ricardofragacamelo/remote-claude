@@ -27,12 +27,16 @@ import {
   PERMISSION_SESSION,
 } from '../../../../support/builders/permission.builder';
 import { FixedClock } from '../../../../support/fakes/fixed-clock';
+import { aRegistry } from '../../../../support/builders/session.builder';
 import { RecordingLogger } from '../../../../support/fakes/recording-logger';
 import { SequentialIds } from '../../../../support/fakes/sequential-ids';
 import { claudeTool } from '../../../../support/builders/tool.builder';
 
 /** A settled request, ready to be published on the bus. */
-function aResolvedEvent(decision: 'allow' | 'deny' = 'allow'): PermissionResolvedEvent {
+function aResolvedEvent(
+  decision: 'allow' | 'deny' = 'allow',
+  address: string | null = null,
+): PermissionResolvedEvent {
   const request = PermissionRequest.open({
     id: 'request-1',
     sessionId: PERMISSION_SESSION,
@@ -53,6 +57,7 @@ function aResolvedEvent(decision: 'allow' | 'deny' = 'allow'): PermissionResolve
     scope: 'once',
     resolvedBy: PERMISSION_OWNER,
     resolvedFrom: 'web',
+    ...(address === null ? {} : { resolvedFromAddress: address }),
     auto: false,
     at: PERMISSION_NOW,
   });
@@ -163,13 +168,15 @@ describe('the consumers of permission.resolved', () => {
   it('writes the decision to the trail, with who decided it — S-65', async () => {
     const written: AuditEntry[] = [];
     const record = new RecordToolInvocationUseCase(
-      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
       new SequentialIds(),
     );
 
-    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle(
-      aResolvedEvent('deny'),
-    );
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle(aResolvedEvent('deny'));
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(written).toHaveLength(1);
@@ -183,7 +190,7 @@ describe('the consumers of permission.resolved', () => {
   it('attributes an automatic refusal to the owner of the session, not to nobody', async () => {
     const written: AuditEntry[] = [];
     const record = new RecordToolInvocationUseCase(
-      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
       new SequentialIds(),
     );
     const request = PermissionRequest.open({
@@ -201,7 +208,11 @@ describe('the consumers of permission.resolved', () => {
     });
     request.resolve(PermissionRequest.expiry(PERMISSION_NOW));
 
-    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle({ request });
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle({ request });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(written[0]).toMatchObject({ decision: 'denied', userId: PERMISSION_OWNER });
@@ -220,11 +231,15 @@ describe('the consumers of permission.resolved', () => {
   it('writes what was decided with the entry: the request, who, and from where — S-81', async () => {
     const written: AuditEntry[] = [];
     const record = new RecordToolInvocationUseCase(
-      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
       new SequentialIds(),
     );
 
-    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle(aResolvedEvent());
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle(aResolvedEvent());
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(written[0]?.verdict).toEqual({
@@ -242,7 +257,7 @@ describe('the consumers of permission.resolved', () => {
   it('writes which device answered, when a phone did — plan 17, S-59', async () => {
     const written: AuditEntry[] = [];
     const record = new RecordToolInvocationUseCase(
-      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
       new SequentialIds(),
     );
     const event = aResolvedEvent();
@@ -270,7 +285,11 @@ describe('the consumers of permission.resolved', () => {
       at: PERMISSION_NOW,
     });
 
-    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle({
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle({
       ...event,
       request,
     });
@@ -285,7 +304,7 @@ describe('the consumers of permission.resolved', () => {
   it('writes the rule that answered, when a rule did — S-30, S-81', async () => {
     const written: AuditEntry[] = [];
     const record = new RecordToolInvocationUseCase(
-      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
       new SequentialIds(),
     );
     const request = PermissionRequest.open({
@@ -312,7 +331,11 @@ describe('the consumers of permission.resolved', () => {
       at: PERMISSION_NOW,
     });
 
-    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle({ request });
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle({ request });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(written[0]).toMatchObject({ decision: 'allowed' });
@@ -339,7 +362,11 @@ describe('the consumers of permission.resolved', () => {
     });
 
     expect(() => {
-      new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle({ request });
+      new RecordDecisionOnResolved(
+        record,
+        new RecordingLogger().logger,
+        aRegistry([]).registry,
+      ).handle({ request });
     }).not.toThrow();
   });
 
@@ -349,13 +376,35 @@ describe('the consumers of permission.resolved', () => {
       execute: () => Promise.reject(new Error('the use case blew up')),
     } as unknown as RecordToolInvocationUseCase;
 
-    new RecordDecisionOnResolved(throwing, log.logger).handle(aResolvedEvent());
+    new RecordDecisionOnResolved(throwing, log.logger, aRegistry([]).registry).handle(
+      aResolvedEvent(),
+    );
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     const line = log.lines.find(
       (entry) => entry['msg'] === 'the permission decision could not be written to the trail',
     );
     expect(line?.['err']).toMatchObject({ message: 'the use case blew up' });
+  });
+
+  it('writes the address of who answered and where the session runs — plan 14, S-24, D-06', async () => {
+    const written: AuditEntry[] = [];
+    const record = new RecordToolInvocationUseCase(
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
+      new SequentialIds(),
+    );
+    const answered = aResolvedEvent('allow', '198.51.100.7');
+
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle(answered);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(written[0]?.origin).toEqual({ deviceId: null, ip: '198.51.100.7' });
+    // The session already gone: the line knows nothing of its folder, and says so.
+    expect(written[0]?.link.workspacePath).toBeNull();
   });
 
   it('is loud when the trail refuses the decision', async () => {
@@ -365,7 +414,9 @@ describe('the consumers of permission.resolved', () => {
       new SequentialIds(),
     );
 
-    new RecordDecisionOnResolved(record, log.logger).handle(aResolvedEvent());
+    new RecordDecisionOnResolved(record, log.logger, aRegistry([]).registry).handle(
+      aResolvedEvent(),
+    );
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(log.lines.map((line) => line['msg'])).toContain(
@@ -424,11 +475,15 @@ describe('a question of Claude, once answered — plan 24, B-08', () => {
   it('writes what was answered on the decision of the trail — S-36', async () => {
     const written: AuditEntry[] = [];
     const record = new RecordToolInvocationUseCase(
-      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
       new SequentialIds(),
     );
 
-    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle(anAnsweredQuestion());
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle(anAnsweredQuestion());
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(written[0]?.decision).toBe('allowed');
@@ -441,13 +496,15 @@ describe('a question of Claude, once answered — plan 24, B-08', () => {
   it('writes a refused question with its input as it came', async () => {
     const written: AuditEntry[] = [];
     const record = new RecordToolInvocationUseCase(
-      { append: (entry) => (written.push(entry), Promise.resolve()) },
+      { append: (entry) => (written.push(entry), Promise.resolve(written.length)) },
       new SequentialIds(),
     );
 
-    new RecordDecisionOnResolved(record, new RecordingLogger().logger).handle(
-      anAnsweredQuestion(false),
-    );
+    new RecordDecisionOnResolved(
+      record,
+      new RecordingLogger().logger,
+      aRegistry([]).registry,
+    ).handle(anAnsweredQuestion(false));
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(written[0]?.input.value).not.toHaveProperty('answers');

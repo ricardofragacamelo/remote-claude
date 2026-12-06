@@ -39,4 +39,7 @@ export interface ResolvePermissionCommand extends Answerer {
    * (plan 17, D-08). Resolved from the connection's installation by `auth`, never sent by a client.
    */
   readonly resolvedByDeviceId?: string | null;
+
+  /** The address of the connection that answered (plan 14, D-06) — never sent by a client. */
+  readonly resolvedFromAddress?: string | null;
 }

@@ -37,6 +37,7 @@ const complete: RawEnvironment = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
   OIDC_ISSUER: 'http://localhost:8180/realms/remote-claude',
   OIDC_ADDITIONAL_ISSUERS: '',
+  RC_TRUSTED_PROXIES: '',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -190,7 +191,12 @@ describe('loadConfig', () => {
         defaults: { models: { claude: 'claude-sonnet-5' }, permissionMode: 'ask' },
       },
       engines: { enabled: [], default: null },
-      websocket: { maxFramesPerSecond: 20, maxFrameBytes: 65_536, maxAttachedSessions: 16 },
+      websocket: {
+        maxFramesPerSecond: 20,
+        maxFrameBytes: 65_536,
+        maxAttachedSessions: 16,
+        trustedProxies: [],
+      },
       permission: {
         timeoutMs: 120_000,
         questionTimeoutMs: 600_000,
@@ -1414,6 +1420,24 @@ describe('the configuration the repository ships — plan 08, B-42', () => {
 
     expect(Number(env['RC_WS_MAX_ATTACHED_SESSIONS'])).toBeGreaterThanOrEqual(
       Number(env['RC_SESSION_MAX_CONCURRENT']),
+    );
+  });
+});
+
+describe('the proxies whose forwarded header is believed — plan 14, D-06', () => {
+  it('reads comma-separated addresses, and none when empty or absent', () => {
+    expect(
+      loadConfig(withChange({ RC_TRUSTED_PROXIES: ' 10.0.0.1 , ::1' })).websocket.trustedProxies,
+    ).toEqual(['10.0.0.1', '::1']);
+    expect(loadConfig(withChange({ RC_TRUSTED_PROXIES: '' })).websocket.trustedProxies).toEqual([]);
+    expect(
+      loadConfig(withChange({ RC_TRUSTED_PROXIES: undefined })).websocket.trustedProxies,
+    ).toEqual([]);
+  });
+
+  it('refuses what is not an address', () => {
+    expect(() => loadConfig(withChange({ RC_TRUSTED_PROXIES: 'proxy.local' }))).toThrow(
+      ConfigurationError,
     );
   });
 });

@@ -30,7 +30,7 @@ class BreakableTrail implements AuditRepository {
 
   constructor(private readonly inner: AuditRepository) {}
 
-  append(entry: AuditEntry): Promise<void> {
+  append(entry: AuditEntry): Promise<number | null> {
     return this.failing
       ? Promise.reject(new Error('the database is gone'))
       : this.inner.append(entry);
@@ -164,7 +164,7 @@ describe('the audit trail of a live session', () => {
       user_id: string;
     }>(
       sql`SELECT "tool_name", "decision", "user_id" FROM "audit_entries"
-          WHERE "session_id" = ${sessionId} AND "decision" <> 'recorded'
+          WHERE "session_id" = ${sessionId} AND "decision" IN ('allowed', 'denied')
           ORDER BY "seq"`,
     );
 

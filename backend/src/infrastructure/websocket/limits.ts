@@ -49,6 +49,8 @@ export interface WsSettings {
   readonly maxFramesPerSecond: number;
   readonly maxFrameBytes: number;
   readonly maxAttachedSessions: number;
+  /** The proxies whose `X-Forwarded-For` names the client (plan 14, S-153). */
+  readonly trustedProxies: readonly string[];
   readonly replayBufferSize: number;
   readonly handshakeTimeoutMs: number;
   readonly reauthGraceMs: number;

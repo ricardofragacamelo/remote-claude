@@ -115,6 +115,7 @@ describe('AgentSdkClaudeSessionAdapter', () => {
     new AgentSdkClaudeSessionAdapter(
       scriptedSdk().createQuery,
       { record: () => Promise.resolve() },
+      { record: () => Promise.resolve() },
       new RecordingJournal(),
       new StubPermissionGate(),
       { maxBudgetUsd: 10, maxTurns: 100, autoCompactEnabled: true, autoCompactWindow: 0 },
@@ -162,6 +163,7 @@ describe('AgentSdkClaudeSessionAdapter', () => {
     const adapter = new AgentSdkClaudeSessionAdapter(
       scriptedSdk().createQuery,
       { record: () => Promise.resolve() },
+      { record: () => Promise.resolve() },
       new RecordingJournal(),
       new StubPermissionGate(),
       { maxBudgetUsd: 10, maxTurns: 100, autoCompactEnabled: true, autoCompactWindow: 0 },
@@ -199,6 +201,7 @@ describe('AgentSdkClaudeSessionAdapter', () => {
     const { createQuery, record } = scriptedSdk();
     const adapter = new AgentSdkClaudeSessionAdapter(
       createQuery,
+      { record: () => Promise.resolve() },
       { record: () => Promise.resolve() },
       new RecordingJournal(),
       new StubPermissionGate(),

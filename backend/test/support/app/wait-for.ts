@@ -17,7 +17,10 @@ export async function waitFor<T>(
   what: string,
   read: () => Promise<T>,
   holds: (value: T) => boolean,
-  timeoutMs = 2_000,
+  // Generous on purpose: a poll ends the moment the fact holds, so the ceiling only costs a test that
+  // fails — and two seconds were not enough for a loaded machine running the whole suite with
+  // coverage (plan 14, progress, cycle 4).
+  timeoutMs = 10_000,
 ): Promise<T> {
   const deadline = Date.now() + timeoutMs;
   let last: T = await read();
