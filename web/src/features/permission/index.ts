@@ -4,7 +4,15 @@ export { PermissionOutcomeLine } from './components/PermissionOutcomeLine';
 export { AnsweredQuestions } from './components/AnsweredQuestions';
 export type { QuestionEnd } from './components/AnsweredQuestions';
 export type { QuestionHandlers } from './components/PermissionRequestCard';
-export { asksQuestion, readAnswers, readInteraction } from './services/permission.service';
+export {
+  asksQuestion,
+  readAnswers,
+  readInteraction,
+  requestFromPayload,
+} from './services/permission.service';
+export { useRemoteAnswer } from './hooks/useRemoteAnswer';
+export type { RemoteAnswer } from './hooks/useRemoteAnswer';
+export type { RemoteAnswerEnd } from './services/remote-answer.service';
 export { RuleDetailPanel, RuleAlerts } from './components/RuleDetailPanel';
 export type { RuleDetailPanelProps } from './components/RuleDetailPanel';
 export { RulesScreen } from './components/RulesScreen';

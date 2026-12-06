@@ -31,6 +31,7 @@ describe('the global navigation — plan 06, S-89', () => {
   it("lists, in order, every screen there is, including an engine extension's own place", () => {
     expect(globalNavigation.entries().map((entry) => entry.id)).toEqual([
       'workbench',
+      'decisions',
       'audit',
       'rules',
       'devices',
@@ -69,6 +70,7 @@ describe('the global navigation — plan 06, S-89', () => {
 
     expect(order).toEqual([
       'workbench',
+      'decisions',
       'audit',
       'rules',
       'devices',
@@ -101,6 +103,7 @@ describe('the global navigation — plan 06, S-89', () => {
 
     expect(hrefs).toEqual([
       '/',
+      '/decisions',
       '/audit',
       '/rules',
       '/devices',

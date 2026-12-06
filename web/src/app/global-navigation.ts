@@ -1,6 +1,7 @@
 import {
   Activity,
   Coins,
+  Inbox,
   Info,
   LayoutPanelLeft,
   ListChecks,
@@ -14,6 +15,7 @@ import type { LucideIcon } from 'lucide-react';
 
 import type { Keybinding } from '@/features/commands';
 
+import { DecisionsNavBadge } from '@/features/decisions';
 import { DevicesNavBadge } from '@/features/devices';
 import { DiagnosticsNavBadge } from '@/features/diagnostics';
 import { RulesNavBadge } from '@/features/permission';
@@ -28,6 +30,7 @@ import type { Registry, RegistryEntry } from '@/shared/lib/registry';
  */
 export const NAVIGATION_POSITIONS = {
   workbench: 100,
+  decisions: 150,
   audit: 200,
   rules: 300,
   devices: 400,
@@ -99,6 +102,16 @@ const DECLARED: readonly NavigationEntry[] = [
         ? '/'
         : `/workbench?${new URLSearchParams({ folder: workbenchFolder }).toString()}`,
     sections: ['', 'workbench'],
+  },
+  {
+    // Everything waiting for the person, from every session (plan 31, D-17) — with how many wait.
+    id: 'decisions',
+    position: NAVIGATION_POSITIONS.decisions,
+    labelKey: 'decisions.navigation.entry',
+    icon: Inbox,
+    href: () => '/decisions',
+    sections: ['decisions'],
+    Badge: DecisionsNavBadge,
   },
   {
     id: 'audit',

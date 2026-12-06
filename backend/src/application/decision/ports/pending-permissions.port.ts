@@ -8,6 +8,8 @@ export interface PendingPermission {
   readonly requestId: string;
   readonly sessionId: string;
   readonly userId: string;
+  /** The folder of the session — what a screen opens it in; `null` when it has none. */
+  readonly folder: string | null;
   /** What it asks: a `question`, a `plan`, or leave to run a tool — `permission`. */
   readonly kind: 'question' | 'plan' | 'permission';
   readonly requestedAt: Date;

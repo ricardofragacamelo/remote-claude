@@ -48,7 +48,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 28-agent-neutral-core             ████████████████████ 100%   ✅ concluído
 29-marketplace-external-sources   ████████████████████ 100%   ✅ concluído
 30-mobile-side-menu               ██████████████░░░░░░  71%   🔄 em andamento
-31-workflow-decisions             ██████████░░░░░░░░░░  50%   🔄 em andamento
+31-workflow-decisions             ██████████████░░░░░░  68%   🔄 em andamento
 32-workflow-engine                ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 33-workflow-run-exchange          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 34-workflow-chained-work          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -96,14 +96,14 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [28 — Agent neutral core](28-agent-neutral-core/README.md) | 8/8 | 48/48 | 118/136 | 51/51 | ✅ |
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
-| [31 — Caixa de decisões](31-workflow-decisions/README.md) | 2/5 | 11/22 | 71/104 | 29/29 | 🔄 |
+| [31 — Caixa de decisões](31-workflow-decisions/README.md) | 3/5 | 15/22 | 86/104 | 32/32 | 🔄 |
 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 0/10 | 0/47 | 0/234 | 34/34 | 🔲 |
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 0/6 | 0/30 | 0/154 | 20/21 | 🔲 |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 0/10 | 0/40 | 0/226 | 26/31 | 🔲 |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **180/236** | **997/1228** | **3980/5221** | **860/893** | ⛔ |
+| **Total** | **181/236** | **1001/1228** | **3995/5221** | **863/896** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

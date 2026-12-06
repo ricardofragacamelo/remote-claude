@@ -3,7 +3,7 @@
 Plano: [31 — Caixa de decisões](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
 
 **Depende de:** [F1](F1-decision-backend.md), e das decisões da [F2](decisions.md#f2--web): D-17,
-D-18 e D-26 (✅).
+D-18 e D-26 (✅); as da execução, D-30 a D-32.
 **Entrega:** a caixa de decisões no web — a lista de tudo o que espera o usuário, de todas as
 sessões, com o card de cada tipo, o contador na navegação, o deep link e o lote de recomendações.
 
@@ -14,7 +14,7 @@ sessões, com o card de cada tipo, o contador na navegação, o deep link e o lo
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-12 — Serviço, estado e hook 🔲
+### B-12 — Serviço, estado e hook ✅
 
 Uma feature nova `web/src/features/decisions/`, na regra Component → Hook → Service → api
 ([web/01](../../architecture/web/01-architecture.md), [web/04](../../architecture/web/04-state-and-data.md)):
@@ -33,7 +33,7 @@ Uma feature nova `web/src/features/decisions/`, na regra Component → Hook → 
 Unit dos serviços, do store e dos hooks; o lint de arquitetura prova que nenhum componente chama
 service ou api (S-70).
 
-### B-13 — A caixa 🔲
+### B-13 — A caixa ✅
 
 A rota `/decisions` no `web/src/app/router.tsx`, com uma `DecisionsRoute.tsx` e uma entrada na
 navegação global (`web/src/app/global-navigation.ts`) com o contador de abertas (D-17):
@@ -44,7 +44,7 @@ navegação global (`web/src/app/global-navigation.ts`) com o contador de aberta
   ajuda);
 - as respondidas recentes, recolhidas, com quem respondeu e de onde.
 
-### B-14 — O card de decisão 🔲
+### B-14 — O card de decisão ✅
 
 `DecisionCard` em `web/src/features/decisions/components/`, com os tipos da D-04:
 
@@ -63,7 +63,7 @@ navegação global (`web/src/app/global-navigation.ts`) com o contador de aberta
 
 Testes de componente para cada tipo e cada desfecho (S-73…S-78).
 
-### B-15 — Deep link e lote 🔲
+### B-15 — Deep link e lote ✅
 
 - `/decisions/:id`: foca o card e marca vista (D-11); respondida mostra o desfecho; inexistente, a
   tela de não encontrada;

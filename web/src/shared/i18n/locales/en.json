@@ -5139,5 +5139,97 @@
       "gone": "This decision is no longer waiting for an answer.",
       "notAnswerableHere": "This request is answered in its session."
     }
+  },
+  "decisions": {
+    "navigation": {
+      "entry": "Decisions"
+    },
+    "screen": {
+      "title": "Decisions",
+      "purpose": "Everything waiting for you to decide — the questions, plans and permissions of every session, and the decisions your work opens — in one place.",
+      "loading": "Loading the decisions…",
+      "badge": "{{count}} decisions waiting"
+    },
+    "help": {
+      "what": "The decision box gathers everything waiting for you: the questions, plans and permission requests of every live session, even the ones you are not looking at, and the decisions a piece of work opened for you. Each one shows what it is about, the options, the recommended one with why, and what backs it. You answer here, from any screen, or from the phone.",
+      "states": "Waiting: nobody answered yet — first what holds a whole run, then the requests of the sessions by how soon they expire, then what holds one item, then the rest. Answered: by you, here or on the phone, or by its deadline with the recommendation. Withdrawn, cancelled or expired: it stopped waiting without an answer. A request of a session is answered in its session: answering here attaches to it only for that.",
+      "notRecorded": "Never in a notification: the title, the context or the options of a decision — the phone only says that something waits. The trail records who answered, from which device and address, and the options chosen — never a text you typed."
+    },
+    "empty": {
+      "title": "Nothing waits for you",
+      "body": "When a session asks you something, shows a plan or asks for permission — or a piece of work needs your choice — it appears here, whatever screen you are on."
+    },
+    "missing": {
+      "title": "This decision is not here",
+      "body": "It may have been answered or withdrawn long ago, or the link is wrong."
+    },
+    "group": {
+      "run": "Holding a run ({{count}})",
+      "session": "Sessions waiting for you ({{count}})",
+      "item": "Holding an item ({{count}})",
+      "other": "Other decisions ({{count}})"
+    },
+    "recent": {
+      "title": "Answered recently ({{count}})"
+    },
+    "source": {
+      "question": "A question of a session",
+      "plan": "A plan of a session",
+      "permission": "A permission request of a session"
+    },
+    "card": {
+      "recommended": "Recommended",
+      "why": "Why: {{why}} (confidence: {{confidence}})",
+      "consequence": "What it does: {{consequence}}",
+      "other": "Other answer",
+      "text": "Your text",
+      "unknownKind": "This version cannot show this kind of question. Answer it from another screen.",
+      "answer": "Answer",
+      "answering": "Answering…",
+      "evidence": "What backs it",
+      "evidenceRef": "{{kind}}: {{ref}}",
+      "openSession": "Open the session"
+    },
+    "outcome": {
+      "byYou": "Answered by you {{when}}.",
+      "byYouOnPhone": "Answered by you, on the phone, {{when}}.",
+      "byDeadline": "Answered by its deadline, with the recommendation, {{when}}.",
+      "superseded": "Withdrawn: it no longer waits for an answer.",
+      "cancelled": "Cancelled: it no longer waits for an answer.",
+      "expired": "Expired: its deadline passed with no answer."
+    },
+    "batch": {
+      "title": "Accept the recommendations",
+      "action": "Accept every recommendation ({{count}})",
+      "confirmTitle": "Answer {{count}} decisions with their recommendation?",
+      "confirmBody": "Each of these decisions is answered with what is recommended for each of its questions. The requests of the sessions are not included.",
+      "cancel": "Not now",
+      "confirm": "Answer them",
+      "running": "Answering…",
+      "results": "How each one ended"
+    },
+    "request": {
+      "sent": "Answered. The session goes on.",
+      "gone": "This request is no longer waiting: it was answered elsewhere, its deadline passed, or its session ended.",
+      "offline": "Not sent: the connection is down. Try again when it is back."
+    },
+    "confidence": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "confirm": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "batchOutcome": {
+      "answered": "{{title}}: answered.",
+      "alreadyAnswered": "{{title}}: already answered.",
+      "invalid": "{{title}}: its recommendation does not fit — answer it yourself.",
+      "gone": "{{title}}: no longer waiting.",
+      "notFound": "{{title}}: not found.",
+      "notRecommended": "{{title}}: not every question has a recommendation — answer it yourself.",
+      "notAnswerableHere": "{{title}}: answered in its session."
+    }
   }
 }

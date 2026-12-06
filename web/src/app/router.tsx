@@ -26,6 +26,7 @@ import { AuditEventRoute, AuditInvocationRoute, AuditToolUseRoute } from './Audi
 import { AuditRoute, readAuditSearch } from './AuditRoute';
 import type { AuditSearch } from '@/features/audit';
 import { Callback } from './Callback';
+import { DecisionRoute, DecisionsRoute } from './DecisionsRoute';
 import { DevicesRoute } from './DevicesRoute';
 import { DiagnosticsHealthRoute } from './DiagnosticsHealthRoute';
 import { DiagnosticsLogsRoute } from './DiagnosticsLogsRoute';
@@ -225,6 +226,20 @@ const auditEventRoute = createRoute({
   component: AuditEventRoute,
 });
 
+/** The decision box (plan 31, B-13, D-17): everything waiting for the person, from every session. */
+const decisionsRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/decisions',
+  component: DecisionsRoute,
+});
+
+/** One decision by its link — a push, the trail, a notification (plan 31, B-15). */
+const decisionRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/decisions/$decisionId',
+  component: DecisionRoute,
+});
+
 /**
  * The phones that may answer a permission request — a screen of its own, not a setting (B-29), with
  * its filters, order, open device and approval in the search (plan 17, B-16).
@@ -386,6 +401,8 @@ export const routeTree = rootRoute.addChildren([
     auditInvocationRoute,
     auditToolUseRoute,
     auditEventRoute,
+    decisionsRoute,
+    decisionRoute,
     devicesRoute,
     diagnosticsRoute,
     diagnosticsHealthRoute,

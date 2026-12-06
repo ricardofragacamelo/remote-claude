@@ -63,7 +63,10 @@ export function projectedView(
     title: '',
     context: null,
     questions: [],
-    evidence: [{ kind: 'session', ref: pending.sessionId }],
+    evidence: [
+      { kind: 'session', ref: pending.sessionId },
+      ...(pending.folder === null ? [] : [{ kind: 'folder', ref: pending.folder }]),
+    ],
     blocks: 'session',
     deadline: pending.expiresAt,
     onDeadline: null,

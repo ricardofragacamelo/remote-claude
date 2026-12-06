@@ -89,6 +89,7 @@ export function aPendingPermission(overrides: Partial<PendingPermission> = {}): 
     requestId: 'request-1',
     sessionId: '01J0ABCDEFGHJKMNPQRSTVWXYZ',
     userId: DECISION_OWNER.value,
+    folder: '/srv/app',
     kind: 'question',
     requestedAt: new Date('2026-12-06T11:59:00.000Z'),
     expiresAt: new Date('2026-12-06T12:05:00.000Z'),

@@ -111,10 +111,20 @@ const PERSISTED = new Set<string>(['project', 'always']);
 export function toRequest(frame: Envelope): PermissionRequest | null {
   const payload = frame.payload;
 
-  if (frame.type !== PERMISSION_FRAMES.requested || payload === undefined) {
-    return null;
-  }
+  return frame.type !== PERMISSION_FRAMES.requested || payload === undefined
+    ? null
+    : requestFromPayload(payload, frame.id);
+}
 
+/**
+ * The feature's model of a `permission.requested` payload, answered as a response to the frame
+ * `frameId` — empty when no frame delivered it yet: a pending request of another session, as the
+ * decision box reads it (plan 31, D-02), takes its frame when answering attaches the session (D-26).
+ */
+export function requestFromPayload(
+  payload: Readonly<Record<string, unknown>>,
+  frameId: string,
+): PermissionRequest | null {
   const required = readRequired(payload);
   const call = readToolCall(payload);
 
@@ -126,7 +136,7 @@ export function toRequest(frame: Envelope): PermissionRequest | null {
 
   return {
     requestId,
-    frameId: frame.id,
+    frameId,
     toolUseId: text(payload, 'toolUseId') ?? '',
     ...call,
     description: text(payload, 'description'),

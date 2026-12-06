@@ -140,21 +140,21 @@ justamente o lugar onde duas telas respondem a mesma coisa.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-68 | o serviço lê a lista, segue a assinatura e aplica `opened`/`answered`/`superseded` sem reler | eq | unit | — | B-12 | ⬜ |
-| S-69 | reconexão e foco relêem a lista pelo REST e refazem a assinatura; um evento com `seq` fora de ordem força a releitura | est | unit | — | B-12 | ⬜ |
-| S-70 | o componente não chama service nem api direto (lint de arquitetura do web) | eq | unit | — | B-12 | ⬜ |
-| S-71 | a caixa lista as decisões e as projetadas na ordem da D-15, e o contador da navegação mostra o total de abertas | eq | integration | — | B-13 | ⬜ |
-| S-72 | caixa vazia mostra o estado vazio, com a ajuda do que aparece ali | eq | integration | — | B-13 | ⬜ |
-| S-73 | o card `single` destaca a recomendada, com o porquê e a confiança; um clique nela e "Responder" envia | eq | integration | — | B-14 | ⬜ |
-| S-74 | a opção com `needsText` mostra o texto pré-preenchido, editável; com o texto apagado, "Responder" fica desabilitado | fron | integration | — | B-14 | ⬜ |
-| S-75 | com o foco no card, `2` escolhe a 2ª opção e `Enter` responde; com o foco fora, as teclas não fazem nada | eq | integration | — | B-14 | ⬜ |
-| S-76 | 409 ao responder → o card mostra "respondida por você, no celular, há 10 s" (ou por quem foi) | conc | integration | `DECISION_ALREADY_ANSWERED` | B-14 | ⬜ |
-| S-77 | 410 → o card mostra "retirada", com o motivo; erro de rede → o rascunho fica e o aviso aparece | err | integration | `DECISION_GONE` | B-14 | ⬜ |
-| S-78 | uma projetada de pergunta abre o card de pergunta que já existe; responder anexa a sessão e envia `permission.resolve` | eq | integration | — | B-14 | ⬜ |
-| S-103 | listar e mostrar a projetada não anexam sessão nenhuma; responder anexa, envia `permission.resolve` e desanexa — também quando a resposta falha (D-26) | est | integration | — | B-14 | ⬜ |
-| S-104 | o pedido vence entre o anexo e o envio → `410`, o card mostra "vencido" e a sessão é desanexada (D-26) | err | integration | `PERMISSION_REQUEST_EXPIRED` | B-14 | ⬜ |
-| S-79 | "Aceitar todas as recomendações" aparece só com duas ou mais abertas totalmente recomendadas (D-22), mostra a lista e pede confirmação; cancelar não envia nada | eq | integration | — | B-15 | ⬜ |
-| S-80 | `/decisions/:id` de uma aberta foca o card e marca vista; de uma respondida mostra o desfecho; de uma inexistente, a tela de não encontrada | eq | integration | `DECISION_NOT_FOUND` | B-15 | ⬜ |
+| S-68 | o serviço lê a lista, segue a assinatura e aplica `opened`/`answered`/`superseded` sem reler | eq | unit | — | B-12 | ✅ |
+| S-69 | reconexão e foco relêem a lista pelo REST e refazem a assinatura; um evento com `seq` fora de ordem força a releitura | est | unit | — | B-12 | ✅ |
+| S-70 | o componente não chama service nem api direto (lint de arquitetura do web) | eq | unit | — | B-12 | ✅ |
+| S-71 | a caixa lista as decisões e as projetadas na ordem da D-15, e o contador da navegação mostra o total de abertas | eq | integration | — | B-13 | ✅ |
+| S-72 | caixa vazia mostra o estado vazio, com a ajuda do que aparece ali | eq | integration | — | B-13 | ✅ |
+| S-73 | o card `single` destaca a recomendada, com o porquê e a confiança; um clique nela e "Responder" envia | eq | integration | — | B-14 | ✅ |
+| S-74 | a opção com `needsText` mostra o texto pré-preenchido, editável; com o texto apagado, "Responder" fica desabilitado | fron | integration | — | B-14 | ✅ |
+| S-75 | com o foco no card, `2` escolhe a 2ª opção e `Enter` responde; com o foco fora, as teclas não fazem nada | eq | integration | — | B-14 | ✅ |
+| S-76 | 409 ao responder → o card mostra "respondida por você, no celular, há 10 s" (ou por quem foi) | conc | integration | `DECISION_ALREADY_ANSWERED` | B-14 | ✅ |
+| S-77 | 410 → o card mostra "retirada", com o motivo; erro de rede → o rascunho fica e o aviso aparece | err | integration | `DECISION_GONE` | B-14 | ✅ |
+| S-78 | uma projetada de pergunta abre o card de pergunta que já existe; responder anexa a sessão e envia `permission.resolve` | eq | integration | — | B-14 | ✅ |
+| S-103 | listar e mostrar a projetada não anexam sessão nenhuma; responder anexa, envia `permission.resolve` e desanexa — também quando a resposta falha (D-26) | est | integration | — | B-14 | ✅ |
+| S-104 | o pedido vence entre o anexo e o envio → `410`, o card mostra "vencido" e a sessão é desanexada (D-26) | err | integration | `PERMISSION_REQUEST_EXPIRED` | B-14 | ✅ |
+| S-79 | "Aceitar todas as recomendações" aparece só com duas ou mais abertas totalmente recomendadas (D-22), mostra a lista e pede confirmação; cancelar não envia nada | eq | integration | — | B-15 | ✅ |
+| S-80 | `/decisions/:id` de uma aberta foca o card e marca vista; de uma respondida mostra o desfecho; de uma inexistente, a tela de não encontrada | eq | integration | `DECISION_NOT_FOUND` | B-15 | ✅ |
 
 ## Mobile — B-16…B-19
 

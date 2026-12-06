@@ -45,6 +45,7 @@ export function pendingPermissionOf(
     requestId: request.id,
     sessionId: request.sessionId.value,
     userId: request.userId.value,
+    folder: request.projectPath,
     kind: request.interaction?.kind ?? 'permission',
     requestedAt: request.requestedAt,
     expiresAt: request.expiresAt,

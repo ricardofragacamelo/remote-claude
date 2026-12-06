@@ -67,6 +67,7 @@ describe('the frame of the app — plan 06, B-18', () => {
         .map((each) => each.getAttribute('aria-label')),
     ).toEqual([
       t('navigation.entry.workbench'),
+      t('decisions.navigation.entry'),
       t('navigation.entry.audit'),
       t('navigation.entry.rules'),
       t('navigation.entry.devices'),

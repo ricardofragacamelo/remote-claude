@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/features/auth';
+import { CountBadge } from '@/shared/components/CountBadge';
 import { usePendingDevices } from '../hooks/usePendingDevices';
 
 /**
@@ -20,16 +21,7 @@ function Count(): React.JSX.Element | null {
   const { t } = useTranslation();
   const count = usePendingDevices().length;
 
-  if (count === 0) {
-    return null;
-  }
-
   return (
-    <span
-      className="inline-flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-ui-xs text-destructive-foreground"
-      aria-label={t('devices.badge.label', { count })}
-    >
-      {count}
-    </span>
+    <CountBadge count={count} label={t('devices.badge.label', { count })} tone="destructive" />
   );
 }

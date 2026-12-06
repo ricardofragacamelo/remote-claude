@@ -5139,5 +5139,97 @@
       "gone": "Esta decisão não espera mais uma resposta.",
       "notAnswerableHere": "Este pedido se responde na sessão dele."
     }
+  },
+  "decisions": {
+    "navigation": {
+      "entry": "Decisões"
+    },
+    "screen": {
+      "title": "Decisões",
+      "purpose": "Tudo o que espera você decidir — as perguntas, os planos e as permissões de todas as sessões, e as decisões que o seu trabalho abre — num lugar só.",
+      "loading": "Carregando as decisões…",
+      "badge": "{{count}} decisões esperando"
+    },
+    "help": {
+      "what": "A caixa de decisões reúne tudo o que espera por você: as perguntas, os planos e os pedidos de permissão de todas as sessões vivas, inclusive as que você não está olhando, e as decisões que um trabalho abriu para você. Cada uma mostra do que se trata, as opções, a recomendada com o porquê e o que a sustenta. Você responde aqui, de qualquer tela, ou do celular.",
+      "states": "Esperando: ninguém respondeu ainda — primeiro o que segura uma execução inteira, depois os pedidos das sessões pelo prazo mais curto, depois o que segura um item, depois o resto. Respondida: por você, aqui ou no celular, ou pelo prazo com a recomendação. Retirada, cancelada ou vencida: deixou de esperar sem resposta. Um pedido de uma sessão se responde na sessão dele: responder aqui se anexa a ela só para isso.",
+      "notRecorded": "Nunca numa notificação: o título, o contexto ou as opções de uma decisão — o celular só diz que algo espera. A trilha guarda quem respondeu, de que aparelho e endereço, e as opções escolhidas — nunca um texto que você digitou."
+    },
+    "empty": {
+      "title": "Nada espera por você",
+      "body": "Quando uma sessão perguntar algo, mostrar um plano ou pedir permissão — ou um trabalho precisar da sua escolha — aparece aqui, em qualquer tela em que você estiver."
+    },
+    "missing": {
+      "title": "Esta decisão não está aqui",
+      "body": "Ela pode ter sido respondida ou retirada há muito tempo, ou o link está errado."
+    },
+    "group": {
+      "run": "Segurando uma execução ({{count}})",
+      "session": "Sessões esperando você ({{count}})",
+      "item": "Segurando um item ({{count}})",
+      "other": "Outras decisões ({{count}})"
+    },
+    "recent": {
+      "title": "Respondidas recentemente ({{count}})"
+    },
+    "source": {
+      "question": "Uma pergunta de uma sessão",
+      "plan": "Um plano de uma sessão",
+      "permission": "Um pedido de permissão de uma sessão"
+    },
+    "card": {
+      "recommended": "Recomendada",
+      "why": "Por quê: {{why}} (confiança: {{confidence}})",
+      "consequence": "O que faz: {{consequence}}",
+      "other": "Outra resposta",
+      "text": "Seu texto",
+      "unknownKind": "Esta versão não sabe mostrar este tipo de pergunta. Responda de outra tela.",
+      "answer": "Responder",
+      "answering": "Respondendo…",
+      "evidence": "O que sustenta",
+      "evidenceRef": "{{kind}}: {{ref}}",
+      "openSession": "Abrir a sessão"
+    },
+    "outcome": {
+      "byYou": "Respondida por você {{when}}.",
+      "byYouOnPhone": "Respondida por você, no celular, {{when}}.",
+      "byDeadline": "Respondida pelo prazo, com a recomendação, {{when}}.",
+      "superseded": "Retirada: não espera mais uma resposta.",
+      "cancelled": "Cancelada: não espera mais uma resposta.",
+      "expired": "Vencida: o prazo passou sem resposta."
+    },
+    "batch": {
+      "title": "Aceitar as recomendações",
+      "action": "Aceitar todas as recomendações ({{count}})",
+      "confirmTitle": "Responder {{count}} decisões com a recomendação?",
+      "confirmBody": "Cada uma destas decisões é respondida com o que é recomendado para cada uma das suas perguntas. Os pedidos das sessões não entram.",
+      "cancel": "Agora não",
+      "confirm": "Responder",
+      "running": "Respondendo…",
+      "results": "Como cada uma terminou"
+    },
+    "request": {
+      "sent": "Respondido. A sessão segue.",
+      "gone": "Este pedido não espera mais: foi respondido em outro lugar, o prazo passou ou a sessão acabou.",
+      "offline": "Não enviado: a conexão caiu. Tente de novo quando ela voltar."
+    },
+    "confidence": {
+      "low": "baixa",
+      "medium": "média",
+      "high": "alta"
+    },
+    "confirm": {
+      "yes": "Sim",
+      "no": "Não"
+    },
+    "batchOutcome": {
+      "answered": "{{title}}: respondida.",
+      "alreadyAnswered": "{{title}}: já tinha sido respondida.",
+      "invalid": "{{title}}: a recomendação não serve — responda você.",
+      "gone": "{{title}}: não espera mais.",
+      "notFound": "{{title}}: não encontrada.",
+      "notRecommended": "{{title}}: nem toda pergunta tem recomendação — responda você.",
+      "notAnswerableHere": "{{title}}: se responde na sessão dela."
+    }
   }
 }

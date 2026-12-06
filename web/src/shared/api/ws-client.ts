@@ -58,6 +58,7 @@ const SUBSCRIPTION_ANSWERS: ReadonlySet<string> = new Set([
   'transcript.following',
   'diag.logs.following',
   'audit.following',
+  'decision.following',
 ]);
 
 /**

@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F2 — Web (F0 e F1 fechadas juntas, [D-27](decisions.md#f0--normas-e-contrato))
+**Fase corrente:** F3 — Mobile (F0 e F1 fechadas juntas, [D-27](decisions.md#f0--normas-e-contrato); F2 fechada)
 **Última atualização:** 2026-12-06
 **Bloqueios:** nenhum — as decisões estão todas fechadas (a D-19 tira a B-17 da espera do [plano 30](../30-mobile-side-menu/README.md)), e as dependências (24, 28, 14, 17) estão concluídas.
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -32,10 +32,10 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 |---|---|---|---|
 | [F0](F0-norms.md) | B-01…B-03 | 3/3 | ✅ |
 | [F1](F1-decision-backend.md) | B-04…B-11 | 8/8 | ✅ |
-| [F2](F2-web.md) | B-12…B-15 | 0/4 | 🔲 |
+| [F2](F2-web.md) | B-12…B-15 | 4/4 | ✅ |
 | [F3](F3-mobile.md) | B-16…B-19 | 0/4 | 🔲 |
 | [F4](F4-e2e.md) | B-20…B-22 | 0/3 | 🔲 |
-| **Total** | **B-01…B-22** | **11/22** | 🔄 |
+| **Total** | **B-01…B-22** | **15/22** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 104 | 33 | 0 | 71 | 0 |
+| [Matriz](scenarios.md) | 104 | 18 | 0 | 86 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 29 | 0 | 0 | 29 | 0 |
+| [Decisões](decisions.md) | 32 | 0 | 0 | 32 | 0 |
 
 ---
 
@@ -69,6 +69,8 @@ Um registro por **ciclo**, conforme o
 | 2 | 2026-12-06 | F0+F1 | 7 — coverage | dois motivos fora do código do plano: o `plan.mjs progress` reprovou este arquivo (a "Fase corrente" dizia "não iniciado" com 11 tarefas feitas) e o S-58 do `run-e2e-local` achou em `/tmp` a allowlist de um e2e interrompido às 06:49, antes desta sessão | "Fase corrente" escrita; as sobras do e2e antigo removidas de `/tmp` | ✗ → ciclo 3 |
 | 3 | 2026-12-06 | F0+F1 | 7 — coverage | os specs das migrations 0036 e 0037 enumeram os tipos da trilha e não conheciam o `decision.answered` (o 0037 reaplicado sobre a base com a linha dele recusava a própria CHECK); e o S-67 do plano 14 (o plano do `EXPLAIN` com cem mil linhas) mudava de execução para execução, porque o `ANALYZE` amostrava 30 mil das 100 mil linhas | o tipo novo nas listas de "tipos de migrations posteriores" dos dois specs; o setup do S-67 sobe o `statistics target` da coluna para 1000, e o `ANALYZE` lê a tabela inteira; e um spec da migration 0040 (todo tipo aceito, as CHECKs, idempotência) | ✗ → ciclo 4 |
 | 4 | 2026-12-06 | F0+F1 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; cobertura em 1310 s) |
+| 5 | 2026-12-06 | F2 | 7 — coverage | `web/src/features/decisions/services/decision.service.ts` com 88,46 % de branches na suíte inteira: a recomendação sem `option` e a resposta lida sem texto nem "Outro" não tinham caso | um caso de unidade para os dois; o arquivo vai a 100 % | ✗ → ciclo 6 |
+| 6 | 2026-12-06 | F2 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; cobertura em 1312 s) |
 
 ---
 

@@ -26,9 +26,21 @@ describe('reading the box (plan 31, B-07, B-08)', () => {
       source: 'plan',
       session: '01J0ABCDEFGHJKMNPQRSTVWXYZ',
       permissionRequestId: 'r1',
-      evidence: [{ kind: 'session', ref: '01J0ABCDEFGHJKMNPQRSTVWXYZ' }],
+      evidence: [
+        { kind: 'session', ref: '01J0ABCDEFGHJKMNPQRSTVWXYZ' },
+        { kind: 'folder', ref: '/srv/app' },
+      ],
     });
     expect(listing).toMatchObject({ open: 4, nextCursor: null });
+  });
+
+  it('leaves the folder out of the evidence of a request whose session has none', async () => {
+    const box = aDecisionBox();
+    box.pending.pending.push(aPendingPermission({ folder: null }));
+
+    expect((await box.read.open(DECISION_OWNER)).items[0]?.evidence).toEqual([
+      { kind: 'session', ref: '01J0ABCDEFGHJKMNPQRSTVWXYZ' },
+    ]);
   });
 
   it('never shows the decisions nor the requests of somebody else — S-40', async () => {
