@@ -1,6 +1,8 @@
 import { AuditEvent } from '@domain/audit';
 import type { AuditEventDraft } from '@domain/audit';
 import type { IdGenerator } from '@domain/shared';
+import { SILENT_FEED } from './ports/audit-feed';
+import type { AuditNotifier } from './ports/audit-feed';
 import type { AuditEventRepository } from './ports/audit-event.repository';
 
 /** Everything an event carries except its id, which this use case mints. */
@@ -18,6 +20,7 @@ export class RecordAuditEventUseCase {
   constructor(
     private readonly events: AuditEventRepository,
     private readonly ids: IdGenerator,
+    private readonly feed: AuditNotifier = SILENT_FEED,
   ) {}
 
   /**
@@ -27,7 +30,8 @@ export class RecordAuditEventUseCase {
   async execute(command: RecordAuditEventCommand): Promise<string> {
     const id = this.ids.next();
 
-    await this.events.append(AuditEvent.record({ ...command, id }));
+    const seq = await this.events.append(AuditEvent.record({ ...command, id }));
+    this.feed.publish(command.userId, { source: 'events', seq, change: 'new' });
 
     return id;
   }

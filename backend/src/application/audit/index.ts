@@ -102,6 +102,19 @@ export type {
   TimelineEvent,
   TrailName,
 } from './ports/audit-invocation.reader';
+export { AUDIT_FEED, InMemoryAuditFeed, SILENT_FEED } from './ports/audit-feed';
+export type { AuditFeed, AuditNotice, AuditNotifier } from './ports/audit-feed';
+export { AUDIT_FOLLOW_REPLAY, FollowAuditUseCase } from './follow-audit.use-case';
+export type {
+  AuditFollowing,
+  AuditFollowSink,
+  FollowAuditCommand,
+  TrailHead,
+} from './follow-audit.use-case';
+export { AUDIT_VIEW_LIMIT, ManageAuditViewsUseCase } from './manage-audit-views.use-case';
+export type { ChangeAuditView, SaveAuditView } from './manage-audit-views.use-case';
+export { AUDIT_VIEW_STORE } from './ports/audit-view.store';
+export type { AuditView, AuditViewStore, AuditViewWrite } from './ports/audit-view.store';
 export {
   CONVERSATION_TITLE_LOOKUP,
   DEVICE_NAME_LOOKUP,

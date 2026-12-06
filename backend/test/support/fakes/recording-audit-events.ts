@@ -13,7 +13,7 @@ export class RecordingAuditEvents implements AuditEventRepository {
 
   private attempts = 0;
 
-  append(event: AuditEvent): Promise<void> {
+  append(event: AuditEvent): Promise<number> {
     const attempt = this.attempts;
     this.attempts += 1;
 
@@ -26,7 +26,7 @@ export class RecordingAuditEvents implements AuditEventRepository {
     }
 
     this.appended.push(event);
-    return Promise.resolve();
+    return Promise.resolve(this.appended.length);
   }
 
   /** The kinds recorded, in order. The assertion most specs actually want. */

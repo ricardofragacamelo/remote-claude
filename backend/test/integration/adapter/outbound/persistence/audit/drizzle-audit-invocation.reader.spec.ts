@@ -467,6 +467,32 @@ describe('reading the trail as invocations', () => {
     expect(inside.events.map((event) => event.subjectLabel)).toEqual(['b']);
   });
 
+  it('says what was written past a head as notices: an invocation new, its lines updates — S-161', async () => {
+    const before = await reader().head(owner);
+    await invocation({
+      toolUseId: 'n',
+      decision: 'allowed',
+      outcome: { status: 'succeeded', durationMs: 1 },
+    });
+    await invocation({ toolUseId: 'theirs', userId: UserId.create('auth|somebody-else') });
+    await connection.db.execute(
+      sql`INSERT INTO "audit_events" ("id", "user_id", "kind", "subject_id", "subject_label", "at")
+          VALUES ('01JF0000000000000000000E31', ${owner.value}, 'device.approved', 's', 'a', ${second(10)})`,
+    );
+
+    const notices = await reader().noticesSince(owner, before, 10);
+    const limited = await reader().noticesSince(owner, before, 1);
+
+    expect(notices.map((notice) => [notice.source, notice.change])).toEqual([
+      ['entries', 'new'],
+      ['entries', 'updated'],
+      ['entries', 'updated'],
+      ['events', 'new'],
+    ]);
+    expect(limited.map((notice) => notice.source)).toEqual(['entries', 'events']);
+    expect(await reader().noticesSince(owner, await reader().head(owner), 10)).toEqual([]);
+  });
+
   it('the search finds no more than the reading shows: of a file.read, the path; never its contents — S-65', async () => {
     await write({
       decision: 'recorded',

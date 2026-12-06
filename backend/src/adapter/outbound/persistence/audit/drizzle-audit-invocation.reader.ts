@@ -1,9 +1,23 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, max, min, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  max,
+  min,
+  sql,
+} from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import type {
   AuditInvocationReader,
+  AuditNotice,
   EventLookup,
   EventPageRequest,
   InvocationCounts,
@@ -109,6 +123,44 @@ export class DrizzleAuditInvocationReader implements AuditInvocationReader {
     ]);
 
     return { entries: entries[0]?.seq ?? 0, events: events[0]?.seq ?? 0 };
+  }
+
+  async noticesSince(
+    userId: UserId,
+    after: { readonly entries: number; readonly events: number },
+    limit: number,
+  ): Promise<readonly AuditNotice[]> {
+    const [entries, events] = await Promise.all([
+      runLogged(
+        this.context.logger,
+        'audit.noticesSince.entries',
+        this.context.db
+          .select({ seq: auditEntries.seq, anchor: sql<boolean>`${isAnchor}` })
+          .from(auditEntries)
+          .where(and(eq(auditEntries.userId, userId.value), gt(auditEntries.seq, after.entries)))
+          .orderBy(asc(auditEntries.seq))
+          .limit(limit),
+      ),
+      runLogged(
+        this.context.logger,
+        'audit.noticesSince.events',
+        this.context.db
+          .select({ seq: auditEvents.seq })
+          .from(auditEvents)
+          .where(and(eq(auditEvents.userId, userId.value), gt(auditEvents.seq, after.events)))
+          .orderBy(asc(auditEvents.seq))
+          .limit(limit),
+      ),
+    ]);
+
+    return [
+      ...entries.map((row): AuditNotice => ({
+        source: 'entries',
+        seq: row.seq,
+        change: row.anchor ? 'new' : 'updated',
+      })),
+      ...events.map((row): AuditNotice => ({ source: 'events', seq: row.seq, change: 'new' })),
+    ];
   }
 
   async page(request: InvocationPageRequest): Promise<InvocationPage> {

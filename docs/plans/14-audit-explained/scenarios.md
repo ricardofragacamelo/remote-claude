@@ -149,78 +149,78 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-72 | cada `kind` canônico tem ícone e o assunto à vista (do `subject`), e o `label` do backend é traduzido em `en` e `pt-BR` — nenhum nome de ferramenta do Claude no web | eq | unit | — | B-16 | ⬜ |
-| S-73 | `kind: mcp` com `subject { server: github, tool: create_issue }` vira "create_issue, do servidor MCP github", com ícone de MCP — o cliente não decompõe `mcp__…` | eq | unit | — | B-16 | ⬜ |
-| S-74 | `kind` `other` ou desconhecido cai na linha genérica — o `label` do evento, o nome nativo (`origin.native`) só como texto, ícone genérico —, sem quebrar a linha | err | unit | — | B-16 | ⬜ |
-| S-75 | `subject` parcial (`mcp` sem `server`) cai no genérico; `subject` vazio mostra a entrada resumida (o `rawInput` como JSON, sem ler campo) | fron | unit | — | B-16 | ⬜ |
+| S-72 | cada `kind` canônico tem ícone e o assunto à vista (do `subject`), e o `label` do backend é traduzido em `en` e `pt-BR` — nenhum nome de ferramenta do Claude no web | eq | unit | — | B-16 | ✅ |
+| S-73 | `kind: mcp` com `subject { server: github, tool: create_issue }` vira "create_issue, do servidor MCP github", com ícone de MCP — o cliente não decompõe `mcp__…` | eq | unit | — | B-16 | ✅ |
+| S-74 | `kind` `other` ou desconhecido cai na linha genérica — o `label` do evento, o nome nativo (`origin.native`) só como texto, ícone genérico —, sem quebrar a linha | err | unit | — | B-16 | ✅ |
+| S-75 | `subject` parcial (`mcp` sem `server`) cai no genérico; `subject` vazio mostra a entrada resumida (o `rawInput` como JSON, sem ler campo) | fron | unit | — | B-16 | ✅ |
 
 ## A tela: dados, cabeçalho, lista e filtros — B-17…B-20
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-76 | os filtros, o agrupamento e o item aberto vivem na search: o link colado reproduz a tela, inclusive depois do login | eq | integração | — | B-17 | ⬜ |
-| S-77 | search malformada é descartada campo a campo, e a tela mostra o que consegue — nunca um erro que ninguém causou | err | unit | — | B-17 | ⬜ |
-| S-78 | filtro novo descarta a resposta que ainda chegava do anterior | conc | integração | — | B-17 | ⬜ |
-| S-79 | clicar num cartão do resumo aplica o filtro dele, e o chip do filtro aparece removível | est | integração | — | B-18 | ⬜ |
-| S-80 | presets (última hora, hoje, 7 dias, 30 dias) no fuso do navegador, com `from` incluído e `to` excluído; "hoje" na virada do horário de verão | fron | unit | — | B-18 | ⬜ |
-| S-81 | agrupado por sessão, o grupo que atravessa páginas continua o mesmo ao carregar mais — não abre um segundo cabeçalho | fron | integração | — | B-19 | ⬜ |
-| S-82 | teclado: ↑/↓ e `j`/`k` movem, `Enter` abre o detalhe, `Esc` fecha e devolve o foco à linha | est | integração | — | B-19 | ⬜ |
-| S-83 | menu de contexto da linha e command palette oferecem as mesmas ações (copiar input, copiar link, filtrar por esta sessão/tool/pasta, abrir conversa, abrir regra) | eq | integração | — | B-19 | ⬜ |
-| S-84 | o seletor de sessão mostra pasta + título + data, busca por texto, e nunca pede um id | eq | integração | — | B-20 | ⬜ |
-| S-85 | "carregar mais" que falha mantém o que já está na tela, com o erro e "tentar de novo" ao lado | err | integração | `NETWORK_UNREACHABLE` | B-19 | ⬜ |
-| S-86 | os quatro estados em cada região (resumo, lista, detalhe), com skeleton que mantém o layout | eq | integração | — | B-19 | ⬜ |
-| S-87 | filtro pela sessão de outra pessoa vindo da URL mostra o erro traduzido, com caminho de volta à trilha inteira | err | integração | `FORBIDDEN` | B-20 | ⬜ |
-| S-88 | a busca no input espera o usuário parar de digitar (uma requisição, não uma por tecla), e o termo curto avisa inline antes de enviar | fron | integração | — | B-20 | ⬜ |
-| S-89 | literal apresentável nas telas novas → `lint` e `i18n:check` reprovam | err | unit | — | B-17 | ⬜ |
-| S-90 | em tela estreita a lista vira cartões compactos com o mesmo conteúdo das colunas, sem scroll horizontal | fron | integração | — | B-19 | ⬜ |
-| S-159 | ordenar pelo cabeçalho vai para a URL e volta com ela; ordenar por outra chave que não o momento desliga o agrupamento, exceto pela mesma chave (pasta ou `kind`) | eq | integração | — | B-19 | ⬜ |
+| S-76 | os filtros, o agrupamento e o item aberto vivem na search: o link colado reproduz a tela, inclusive depois do login | eq | integração | — | B-17 | ✅ |
+| S-77 | search malformada é descartada campo a campo, e a tela mostra o que consegue — nunca um erro que ninguém causou | err | unit | — | B-17 | ✅ |
+| S-78 | filtro novo descarta a resposta que ainda chegava do anterior | conc | integração | — | B-17 | ✅ |
+| S-79 | clicar num cartão do resumo aplica o filtro dele, e o chip do filtro aparece removível | est | integração | — | B-18 | ✅ |
+| S-80 | presets (última hora, hoje, 7 dias, 30 dias) no fuso do navegador, com `from` incluído e `to` excluído; "hoje" na virada do horário de verão | fron | unit | — | B-18 | ✅ |
+| S-81 | agrupado por sessão, o grupo que atravessa páginas continua o mesmo ao carregar mais — não abre um segundo cabeçalho | fron | integração | — | B-19 | ✅ |
+| S-82 | teclado: ↑/↓ e `j`/`k` movem, `Enter` abre o detalhe, `Esc` fecha e devolve o foco à linha | est | integração | — | B-19 | ✅ |
+| S-83 | menu de contexto da linha e command palette oferecem as mesmas ações (copiar input, copiar link, filtrar por esta sessão/tool/pasta, abrir conversa, abrir regra) | eq | integração | — | B-19 | ✅ |
+| S-84 | o seletor de sessão mostra pasta + título + data, busca por texto, e nunca pede um id | eq | integração | — | B-20 | ✅ |
+| S-85 | "carregar mais" que falha mantém o que já está na tela, com o erro e "tentar de novo" ao lado | err | integração | `NETWORK_UNREACHABLE` | B-19 | ✅ |
+| S-86 | os quatro estados em cada região (resumo, lista, detalhe), com skeleton que mantém o layout | eq | integração | — | B-19 | ✅ |
+| S-87 | filtro pela sessão de outra pessoa vindo da URL mostra o erro traduzido, com caminho de volta à trilha inteira | err | integração | `FORBIDDEN` | B-20 | ✅ |
+| S-88 | a busca no input espera o usuário parar de digitar (uma requisição, não uma por tecla), e o termo curto avisa inline antes de enviar | fron | integração | — | B-20 | ✅ |
+| S-89 | literal apresentável nas telas novas → `lint` e `i18n:check` reprovam | err | unit | — | B-17 | ✅ |
+| S-90 | em tela estreita a lista vira cartões compactos com o mesmo conteúdo das colunas, sem scroll horizontal | fron | integração | — | B-19 | ✅ |
+| S-159 | ordenar pelo cabeçalho vai para a URL e volta com ela; ordenar por outra chave que não o momento desliga o agrupamento, exceto pela mesma chave (pasta ou `kind`) | eq | integração | — | B-19 | ✅ |
 
 ## Detalhe e endereço permanente na tela — B-21, B-22
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-91 | a história em frases cobre cada combinação: por regra, por regra de sessão, por pessoa, por ninguém a tempo, sem pergunta; concluiu, falhou, interrompida, com código de saída, sem desfecho, anterior à versão, em execução | eq | unit | — | B-21 | ⬜ |
-| S-92 | decisão gravada antes da `0009` (sem veredito) diz que a ligação não existe, em vez de inventá-la | fron | unit | — | B-21 | ⬜ |
-| S-93 | copiar input copia o JSON exato; copiar link copia o endereço permanente; os dois avisam que copiaram | eq | integração | — | B-21 | ⬜ |
-| S-94 | endereço permanente aberto deslogado volta ao mesmo item depois do login | est | integração | — | B-22 | ⬜ |
-| S-95 | endereço de invocação purgada mostra "removida pela retenção de 90 dias", com caminho para a trilha | err | integração | `AUDIT_ENTRY_PURGED` | B-22 | ⬜ |
-| S-96 | endereço de invocação inexistente mostra o erro com caminho para a trilha | err | integração | `AUDIT_ENTRY_NOT_FOUND` | B-22 | ⬜ |
-| S-97 | em tela pequena o detalhe abre em tela cheia, e voltar devolve a lista na mesma posição de rolagem | est | integração | — | B-22 | ⬜ |
-| S-98 | "o que isso significa" aparece para cada caso da história, com o "saiba mais" levando à seção certa da ajuda | eq | unit | — | B-21 | ⬜ |
+| S-91 | a história em frases cobre cada combinação: por regra, por regra de sessão, por pessoa, por ninguém a tempo, sem pergunta; concluiu, falhou, interrompida, com código de saída, sem desfecho, anterior à versão, em execução | eq | unit | — | B-21 | ✅ |
+| S-92 | decisão gravada antes da `0009` (sem veredito) diz que a ligação não existe, em vez de inventá-la | fron | unit | — | B-21 | ✅ |
+| S-93 | copiar input copia o JSON exato; copiar link copia o endereço permanente; os dois avisam que copiaram | eq | integração | — | B-21 | ✅ |
+| S-94 | endereço permanente aberto deslogado volta ao mesmo item depois do login | est | integração | — | B-22 | ✅ |
+| S-95 | endereço de invocação purgada mostra "removida pela retenção de 90 dias", com caminho para a trilha | err | integração | `AUDIT_ENTRY_PURGED` | B-22 | ✅ |
+| S-96 | endereço de invocação inexistente mostra o erro com caminho para a trilha | err | integração | `AUDIT_ENTRY_NOT_FOUND` | B-22 | ✅ |
+| S-97 | em tela pequena o detalhe abre em tela cheia, e voltar devolve a lista na mesma posição de rolagem | est | integração | — | B-22 | ✅ |
+| S-98 | "o que isso significa" aparece para cada caso da história, com o "saiba mais" levando à seção certa da ajuda | eq | unit | — | B-21 | ✅ |
 
 ## Visões salvas — B-23
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-99 | salvar uma visão guarda filtros e agrupamento; abri-la aplica os dois e põe o id dela na URL | eq | integração | — | B-23 | ⬜ |
-| S-100 | nome repetido | err | integração | `AUDIT_VIEW_NAME_TAKEN` (novo, 409) | B-23 | ⬜ |
-| S-101 | visão apagada aberta por link | err | integração | `AUDIT_VIEW_NOT_FOUND` (novo, 404) | B-23 | ⬜ |
-| S-102 | visão de outra pessoa | err | integração | `FORBIDDEN` | B-23 | ⬜ |
-| S-103 | duplo clique em salvar cria uma visão, não duas (chave de idempotência do pedido) | idem | integração | — | B-23 | ⬜ |
-| S-104 | acima do teto de visões por usuário | fron | integração | `AUDIT_VIEW_LIMIT_REACHED` (novo, 422) | B-23 | ⬜ |
-| S-105 | renomear e apagar pela lista de visões, com desfazer no aviso em vez de confirmação | est | integração | — | B-23 | ⬜ |
+| S-99 | salvar uma visão guarda filtros e agrupamento; abri-la aplica os dois e põe o id dela na URL | eq | integração | — | B-23 | ✅ |
+| S-100 | nome repetido | err | integração | `AUDIT_VIEW_NAME_TAKEN` (novo, 409) | B-23 | ✅ |
+| S-101 | visão apagada aberta por link | err | integração | `AUDIT_VIEW_NOT_FOUND` (novo, 404) | B-23 | ✅ |
+| S-102 | visão de outra pessoa | err | integração | `FORBIDDEN` | B-23 | ✅ |
+| S-103 | duplo clique em salvar cria uma visão, não duas (chave de idempotência do pedido) | idem | integração | — | B-23 | ✅ |
+| S-104 | acima do teto de visões por usuário | fron | integração | `AUDIT_VIEW_LIMIT_REACHED` (novo, 422) | B-23 | ✅ |
+| S-105 | renomear e apagar pela lista de visões, com desfazer no aviso em vez de confirmação | est | integração | — | B-23 | ✅ |
 
 ## Entradas novas com a tela aberta — B-24
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-106 | entrada nova com a tela aberta mostra "N novas" sem mexer na rolagem; clicar insere no topo sem duplicar o que já estava | conc | integração | — | B-24 | ⬜ |
-| S-107 | aba do navegador oculta cancela a assinatura do stream; ao voltar a ficar visível, reassina a partir do último `seq` recebido | est | unit | — | B-24 | ⬜ |
-| S-108 | com um filtro de período fechado no passado, a tela não assina o stream | fron | unit | — | B-24 | ⬜ |
-| S-160 | o stream de trilha só entrega avisos das entradas e eventos do usuário do token, e o quadro nunca carrega input | err | integração | — | B-24 | ⬜ |
-| S-161 | reassinatura com o último `seq` recebido reenvia o que faltou, sem perder nem duplicar; lacuna maior que o guardado responde "recarregue" | idem | integração | — | B-24 | ⬜ |
-| S-162 | os quadros novos do stream de trilha passam pelo schema do contrato nas três pontas: o decodificador do app os aceita sem a tela existir | eq | unit | — | B-24 | ⬜ |
+| S-106 | entrada nova com a tela aberta mostra "N novas" sem mexer na rolagem; clicar insere no topo sem duplicar o que já estava | conc | integração | — | B-24 | ✅ |
+| S-107 | aba do navegador oculta cancela a assinatura do stream; ao voltar a ficar visível, reassina a partir do último `seq` recebido | est | unit | — | B-24 | ✅ |
+| S-108 | com um filtro de período fechado no passado, a tela não assina o stream | fron | unit | — | B-24 | ✅ |
+| S-160 | o stream de trilha só entrega avisos das entradas e eventos do usuário do token, e o quadro nunca carrega input | err | integração | — | B-24 | ✅ |
+| S-161 | reassinatura com o último `seq` recebido reenvia o que faltou, sem perder nem duplicar; lacuna maior que o guardado responde "recarregue" | idem | integração | — | B-24 | ✅ |
+| S-162 | os quadros novos do stream de trilha passam pelo schema do contrato nas três pontas: o decodificador do app os aceita sem a tela existir | eq | unit | — | B-24 | ✅ |
 
 ## Usabilidade e ajuda da tela — B-25
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-109 | a gaveta de ajuda existe, traduzida em `en` e `pt-BR`, com glossário, o porquê do registro antes da decisão, a retenção de 90 dias e o que **não** é gravado | eq | integração | — | B-25 | ⬜ |
-| S-110 | todo controle só de ícone tem tooltip e nome acessível | eq | integração | — | B-25 | ⬜ |
-| S-111 | cada atalho da tela está na command palette e funciona pelo teclado | eq | integração | — | B-25 | ⬜ |
-| S-112 | estado vazio ensina o próximo passo: sem filtro, "abra uma pasta e peça algo ao `{agent}`"; com filtro, "limpar filtros" como ação | fron | integração | — | B-25 | ⬜ |
-| S-113 | axe sem violação na tela, com o detalhe e a ajuda abertos, nos dois temas | eq | integração | — | B-25 | ⬜ |
-| S-114 | mensagem de erro de cada código novo diz o que fazer, não só o que falhou | err | unit | `AUDIT_ENTRY_PURGED`, `AUDIT_EXPORT_TOO_LARGE` | B-25 | ⬜ |
+| S-109 | a gaveta de ajuda existe, traduzida em `en` e `pt-BR`, com glossário, o porquê do registro antes da decisão, a retenção de 90 dias e o que **não** é gravado | eq | integração | — | B-25 | ✅ |
+| S-110 | todo controle só de ícone tem tooltip e nome acessível | eq | integração | — | B-25 | ✅ |
+| S-111 | cada atalho da tela está na command palette e funciona pelo teclado | eq | integração | — | B-25 | ✅ |
+| S-112 | estado vazio ensina o próximo passo: sem filtro, "abra uma pasta e peça algo ao `{agent}`"; com filtro, "limpar filtros" como ação | fron | integração | — | B-25 | ✅ |
+| S-113 | axe sem violação na tela, com o detalhe e a ajuda abertos, nos dois temas | eq | integração | — | B-25 | ✅ |
+| S-114 | mensagem de erro de cada código novo diz o que fazer, não só o que falhou | err | unit | `AUDIT_ENTRY_PURGED`, `AUDIT_EXPORT_TOO_LARGE` | B-25 | ✅ |
 
 ## Eventos explicados — B-26
 

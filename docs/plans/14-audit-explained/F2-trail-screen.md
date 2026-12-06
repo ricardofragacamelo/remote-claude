@@ -34,7 +34,7 @@ colunas, chips de estado.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-16 — A ferramenta explicada pelo `kind` 🔲
+### B-16 — A ferramenta explicada pelo `kind` ✅
 
 Pela D-09, reescrita pela [D-15](decisions.md#d-15--o-núcleo-neutro-do-plano-28): **não** existe catálogo
 de ferramentas do Claude no web (nada de `web/src/shared/tools/` chaveado em `Bash`, `Read`, `Edit`…).
@@ -50,7 +50,7 @@ explicação a mais que só o Claude tenha é registrada por `web/src/engines/cl
 Funções puras, testadas em unit; os cards do [plano 08](../08-claude-panel/README.md) e o assistente do
 [plano 15](../15-rules-management/README.md) desenham pelo mesmo `kind`.
 
-### B-17 — Service, hooks e a search da URL 🔲
+### B-17 — Service, hooks e a search da URL ✅
 
 - `audit.service.ts` ganha as rotas da F1; hooks com TanStack Query — `useAuditTimeline` (infinita,
   cursor composto), `useAuditSummary`, `useAuditFacets`, `useAuditInvocation`, `useAuditEvent` —, chaves
@@ -62,7 +62,7 @@ Funções puras, testadas em unit; os cards do [plano 08](../08-claude-panel/REA
 - filtro novo descarta a resposta do anterior que ainda chegava (S-78);
 - toda chave nova em `en` e `pt-BR`, e literal apresentável reprovado por `lint` e `i18n:check` (S-89).
 
-### B-18 — Cabeçalho e o resumo do período 🔲
+### B-18 — Cabeçalho e o resumo do período ✅
 
 Na moldura de tela do plano 06: título, **uma linha de propósito** ("tudo o que o agente fez nesta
 máquina, e quem deixou" — sem nome de motor no texto do núcleo; quando o nome aparece, é `{agent}`), ações à direita (exportar — F3 —, visões, ajuda).
@@ -73,7 +73,7 @@ e o filtro aparece como chip removível (S-79). Presets de período à vista —
 30 dias, personalizado — no fuso do navegador, com `from` incluído e `to` excluído, e "hoje" certo na
 virada do horário de verão (S-80).
 
-### B-19 — A lista: colunas, agrupamento, teclado e menu de contexto 🔲
+### B-19 — A lista: colunas, agrupamento, teclado e menu de contexto ✅
 
 - **colunas:** ícone e rótulo pelo `kind` e pelo `label` (B-16) · **o assunto à vista** (o comando, o
   caminho, do `subject`),
@@ -96,7 +96,7 @@ virada do horário de verão (S-80).
 - abaixo de `md`, cada linha vira um cartão compacto com o mesmo conteúdo das colunas, sem scroll
   horizontal (S-90).
 
-### B-20 — Filtros por seletor, e a busca no input 🔲
+### B-20 — Filtros por seletor, e a busca no input ✅
 
 Nenhum filtro pede um id:
 
@@ -110,7 +110,7 @@ Nenhum filtro pede um id:
 - os filtros ativos aparecem como chips removíveis, com "limpar tudo";
 - sessão de outra pessoa vinda da URL → erro traduzido com caminho de volta à trilha inteira (S-87).
 
-### B-21 — O painel de detalhe: a história em frases 🔲
+### B-21 — O painel de detalhe: a história em frases ✅
 
 Painel lateral (em `md+`) com:
 
@@ -129,14 +129,14 @@ Painel lateral (em `md+`) com:
 - **"o que isso significa"**, um parágrafo por caso, escrito para quem não conhece o produto, com "saiba
   mais" que leva à seção certa da ajuda (S-98).
 
-### B-22 — Endereço permanente e tela cheia no celular 🔲
+### B-22 — Endereço permanente e tela cheia no celular ✅
 
 `/audit/invocations/$invocationId` e `/audit/events/$eventId`: o detalhe como página, com "voltar à
 trilha". Aberto deslogado, volta ao mesmo item depois do login (S-94); invocação purgada diz "removida pela
 retenção de 90 dias" (S-95); inexistente, o erro com caminho para a trilha (S-96). Em tela pequena, abrir
 um item da lista navega para o endereço permanente, e voltar devolve a lista na mesma posição (S-97).
 
-### B-23 — Visões salvas 🔲
+### B-23 — Visões salvas ✅
 
 Pela D-10: salvar o conjunto de filtros e agrupamento com um nome; lista de visões no cabeçalho;
 abrir põe `view=<id>` na URL e aplica (S-99); renomear e apagar pela lista, com **desfazer** no aviso em
@@ -144,7 +144,7 @@ vez de confirmação (S-105). Do lado do servidor (se a D-10 for servidor): as r
 códigos `AUDIT_VIEW_*` (S-100…S-102, S-104), idempotência do "salvar" por chave de pedido (S-103), e
 visão **fora** da trilha — é preferência mutável, não fato.
 
-### B-24 — Entradas novas com a tela aberta 🔲
+### B-24 — Entradas novas com a tela aberta ✅
 
 Pela [D-12](decisions.md#d-12--entradas-novas-com-a-tela-aberta): stream WebSocket de trilha, fora das
 sessões, com `seq` próprio. É mudança de contrato nas três pontas, na mesma entrega: o
@@ -160,7 +160,7 @@ os quadros sem ter a tela — S-162).
   "N novas entradas" no topo, que não mexe na rolagem; clicar recomeça a lista com um teto de `seq` novo,
   sem duplicar o que já estava (S-106).
 
-### B-25 — Usabilidade e ajuda da tela de auditoria 🔲
+### B-25 — Usabilidade e ajuda da tela de auditoria ✅
 
 A task que o usuário pediu com todas as letras ("ajuda, o que faz, explicação do que aconteceu"):
 

@@ -8,6 +8,7 @@ const int protocolVersion = 2;
 
 /// Every frame `type` the classes below cover.
 const List<String> frameTypes = <String>[
+  'audit.following',
   'command.accepted',
   'connection.ready',
   'diag.logs.following',
@@ -16,6 +17,8 @@ const List<String> frameTypes = <String>[
   'terminal.opened',
   'transcript.following',
   'workspace.watching',
+  'audit.follow',
+  'audit.unfollow',
   'connection.authenticate',
   'connection.reauthenticate',
   'diag.logs.follow',
@@ -48,6 +51,8 @@ const List<String> frameTypes = <String>[
   'transcript.unfollow',
   'workspace.unwatch',
   'workspace.watch',
+  'audit.appended',
+  'audit.reset',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',
@@ -85,6 +90,8 @@ const List<String> frameTypes = <String>[
 
 /// Every event's `type` that is screen state, never the conversation's timeline (plan 27, D-02).
 const List<String> silentEventTypes = <String>[
+  'audit.appended',
+  'audit.reset',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',
@@ -107,6 +114,12 @@ const List<String> silentEventTypes = <String>[
   'workspace.filesChanged',
   'workspace.watchStopped',
 ];
+
+/// `kind` of a audit.following frame.
+const String auditFollowingKind = 'ack';
+
+/// `type` of a audit.following frame.
+const String auditFollowingType = 'audit.following';
 
 /// `kind` of a command.accepted frame.
 const String commandAcceptedKind = 'ack';
@@ -155,6 +168,18 @@ const String workspaceWatchingKind = 'ack';
 
 /// `type` of a workspace.watching frame.
 const String workspaceWatchingType = 'workspace.watching';
+
+/// `kind` of a audit.follow frame.
+const String auditFollowKind = 'command';
+
+/// `type` of a audit.follow frame.
+const String auditFollowType = 'audit.follow';
+
+/// `kind` of a audit.unfollow frame.
+const String auditUnfollowKind = 'command';
+
+/// `type` of a audit.unfollow frame.
+const String auditUnfollowType = 'audit.unfollow';
 
 /// `kind` of a connection.authenticate frame.
 const String connectionAuthenticateKind = 'command';
@@ -347,6 +372,18 @@ const String workspaceWatchKind = 'command';
 
 /// `type` of a workspace.watch frame.
 const String workspaceWatchType = 'workspace.watch';
+
+/// `kind` of a audit.appended frame.
+const String auditAppendedKind = 'event';
+
+/// `type` of a audit.appended frame.
+const String auditAppendedType = 'audit.appended';
+
+/// `kind` of a audit.reset frame.
+const String auditResetKind = 'event';
+
+/// `type` of a audit.reset frame.
+const String auditResetType = 'audit.reset';
 
 /// `kind` of a diag.logs.appended frame.
 const String diagLogsAppendedKind = 'event';
@@ -1521,6 +1558,59 @@ class AuditTrailEntry {
 
     return json;
   }
+}
+
+/// A saved view of the trail: a name and the filters, grouping and sort it reopens (plan 14, D-10). A preference of the user, mutable, kept apart from the append-only trail.
+class AuditView {
+  const AuditView({
+    required this.id,
+    required this.name,
+    required this.filters,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditView.fromJson(Map<String, Object?> json) => AuditView(
+        id: json['id']! as String,
+        name: json['name']! as String,
+        filters: json['filters']! as Map<String, Object?>,
+        createdAt: json['createdAt']! as String,
+        updatedAt: json['updatedAt']! as String,
+      );
+
+  final String id;
+
+  final String name;
+
+  /// The search of `/audit` it reopens — open, as the screen writes it; the server checks only its size.
+  final Map<String, Object?> filters;
+
+  final String createdAt;
+
+  final String updatedAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'name': name,
+      'filters': filters,
+      'createdAt': createdAt,
+      'updatedAt': updatedAt,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditView].
+bool auditViewLimitsHold(Map<String, Object?> json) {
+  if (json['name'] is String && (json['name']! as String).length > 80) {
+    return false;
+  }
+
+  return true;
 }
 
 /// One component's version, for `GET /diag/versions` (plan 06, B-12; plan 28, B-37): the number, or `null` and a closed, stable reason — never a failure, because the screen exists precisely for when something is wrong.
@@ -4527,6 +4617,36 @@ class Workspace {
   }
 }
 
+/// The answer to `audit.follow`: the subscription, and the head it follows from.
+class AuditFollowingPayload {
+  const AuditFollowingPayload({
+    required this.followId,
+    required this.head,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditFollowingPayload.fromJson(Map<String, Object?> json) => AuditFollowingPayload(
+        followId: json['followId']! as String,
+        head: json['head']! as String,
+      );
+
+  /// What every frame of this subscription carries, and what `audit.unfollow` names.
+  final String followId;
+
+  /// Opaque: where the subscription starts.
+  final String head;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'head': head,
+    };
+
+    return json;
+  }
+}
+
 /// A command was accepted — not that it finished. The outcome arrives as an event; waiting on this ack for a result reintroduces request/response where the protocol chose a stream.
 class CommandAcceptedPayload {
   const CommandAcceptedPayload({
@@ -4871,6 +4991,66 @@ class WorkspaceWatchingPayload {
     final Map<String, Object?> json = <String, Object?>{
       'watchId': watchId,
       'workspacePath': workspacePath,
+    };
+
+    return json;
+  }
+}
+
+/// Follows the caller's own trail, live (plan 14, D-12): every line written after `after` is announced — never its content.
+class AuditFollowPayload {
+  const AuditFollowPayload({
+    this.after,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditFollowPayload.fromJson(Map<String, Object?> json) => AuditFollowPayload(
+        after: json['after'] as String?,
+      );
+
+  /// The opaque head a page of `GET /audit/timeline` returned; absent, from now on.
+  final String? after;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+    };
+
+    if (after != null) {
+      json['after'] = after;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditFollowPayload].
+bool auditFollowPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['after'] is String && (json['after']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Stops following the trail. Idempotent.
+class AuditUnfollowPayload {
+  const AuditUnfollowPayload({
+    required this.followId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditUnfollowPayload.fromJson(Map<String, Object?> json) => AuditUnfollowPayload(
+        followId: json['followId']! as String,
+      );
+
+  /// The subscription, as its ack named it.
+  final String followId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
     };
 
     return json;
@@ -6265,6 +6445,112 @@ class WorkspaceWatchPayload {
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'workspacePath': workspacePath,
+    };
+
+    return json;
+  }
+}
+
+class AuditAppendedPayloadNoticesItem {
+  const AuditAppendedPayloadNoticesItem({
+    required this.source,
+    required this.seq,
+    required this.change,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditAppendedPayloadNoticesItem.fromJson(Map<String, Object?> json) => AuditAppendedPayloadNoticesItem(
+        source: json['source']! as String,
+        seq: json['seq']! as int,
+        change: json['change']! as String,
+      );
+
+  final String source;
+
+  final int seq;
+
+  /// `new` opens an invocation or is a fact; `updated` is a decision or an outcome of one already listed.
+  final String change;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'source': source,
+      'seq': seq,
+      'change': change,
+    };
+
+    return json;
+  }
+}
+
+/// New lines of the caller's trail — only that they exist: the table, the `seq`, and whether they open an invocation or change one. Never an input, a command or a path (plan 14, D-12).
+class AuditAppendedPayload {
+  const AuditAppendedPayload({
+    required this.followId,
+    required this.notices,
+    required this.head,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditAppendedPayload.fromJson(Map<String, Object?> json) => AuditAppendedPayload(
+        followId: json['followId']! as String,
+        notices: (json['notices']! as List<Object?>).map((item) => AuditAppendedPayloadNoticesItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        head: json['head']! as String,
+      );
+
+  final String followId;
+
+  final List<AuditAppendedPayloadNoticesItem> notices;
+
+  /// Opaque: the head after these lines — what a reconnection follows from.
+  final String head;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'notices': notices.map((item) => item.toJson()).toList(growable: false),
+      'head': head,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditAppendedPayload].
+bool auditAppendedPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['notices'] is List<Object?> && (json['notices']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  return true;
+}
+
+/// More was written since `after` than a follow sends again: the client reloads the list and follows again from its new head.
+class AuditResetPayload {
+  const AuditResetPayload({
+    required this.followId,
+    required this.reason,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditResetPayload.fromJson(Map<String, Object?> json) => AuditResetPayload(
+        followId: json['followId']! as String,
+        reason: json['reason']! as String,
+      );
+
+  /// The follow that ended: nothing more comes for it.
+  final String followId;
+
+  /// `gap`: more lines to send again than a follow sends (500).
+  final String reason;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'reason': reason,
     };
 
     return json;
@@ -9394,6 +9680,44 @@ class AuditTrailPagePayload {
 /// Whether [json] keeps within the bounds the schema gives [AuditTrailPagePayload].
 bool auditTrailPagePayloadLimitsHold(Map<String, Object?> json) {
   if (json['entries'] is List<Object?> && (json['entries']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /audit/views`: the saved views of the caller, by name (plan 14, B-23).
+class AuditViewListPayload {
+  const AuditViewListPayload({
+    required this.views,
+    required this.limit,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory AuditViewListPayload.fromJson(Map<String, Object?> json) => AuditViewListPayload(
+        views: (json['views']! as List<Object?>).map((item) => AuditView.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        limit: json['limit']! as int,
+      );
+
+  final List<AuditView> views;
+
+  /// How many views a user keeps at most.
+  final int limit;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'views': views.map((item) => item.toJson()).toList(growable: false),
+      'limit': limit,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [AuditViewListPayload].
+bool auditViewListPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['views'] is List<Object?> && (json['views']! as List<Object?>).length > 50) {
     return false;
   }
 
@@ -16427,6 +16751,9 @@ bool permissionResolvePayloadLimitsHold(Map<String, Object?> json) {
 
   return true;
 }
+
+/// `POST /audit/views` and `PATCH /audit/views/:viewId`: one saved view of the trail (plan 14, B-23).
+typedef AuditViewResponsePayload = AuditView;
 
 /// `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10).
 typedef DevicePayload = Device;

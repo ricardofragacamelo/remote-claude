@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import type { Provider } from '@nestjs/common';
 
 import { WS_COMMAND_HANDLERS } from '@adapter/inbound/ws/ws-command';
 import type { WsCommandHandler } from '@adapter/inbound/ws/ws-command';
@@ -49,6 +50,11 @@ import {
   SocketLogFollowSinks,
 } from '@adapter/inbound/ws/diagnostics/socket-log-follow.sinks';
 import { SubscriptionRelease } from '@adapter/inbound/ws/subscription.release';
+import {
+  AuditFollowHandler,
+  auditUnfollowHandler,
+} from '@adapter/inbound/ws/audit/audit-follow.gateway-handler';
+import { FollowAuditUseCase } from '@application/audit';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
@@ -57,6 +63,7 @@ import { ConnectionRegistry } from '../websocket/connection-registry';
 import { FrameBuilder } from '../websocket/frame-builder';
 import { SessionHub } from '../websocket/session-hub';
 import { TerminalHub } from '../websocket/terminal-hub';
+import { AuditQueryModule } from './audit-query.module';
 import { AuthModule } from './auth.module';
 import { DiagModule } from './diag.module';
 import { DiagnosticsModule } from './diagnostics.module';
@@ -79,11 +86,45 @@ const DIAG_LOGS_UNFOLLOW_HANDLER = Symbol('diag.logs.unfollow handler');
 /** DI token of what lets go of the follows of the log of a socket that went. */
 const DIAG_LOGS_RELEASE = Symbol('diag.logs release');
 
+/** DI token of `audit.unfollow`, a plain contract command. */
+const AUDIT_UNFOLLOW_HANDLER = Symbol('audit.unfollow handler');
+
+/** DI token of what lets go of the follows of the trail of a socket that went. */
+const AUDIT_RELEASE = Symbol('audit release');
+
 /** DI tokens of the four `terminal.*` commands plain enough for `ContractCommandHandler`. */
 const TERMINAL_INPUT_HANDLER = Symbol('terminal.input handler');
 const TERMINAL_RESIZE_HANDLER = Symbol('terminal.resize handler');
 const TERMINAL_CLOSE_HANDLER = Symbol('terminal.close handler');
 const TERMINAL_DETACH_HANDLER = Symbol('terminal.detach handler');
+
+/** What lets go of the follows a socket that went held — of the log, or of the trail. */
+function followRelease(
+  provide: symbol,
+  follower: typeof FollowLogsUseCase | typeof FollowAuditUseCase,
+  op: string,
+  what: string,
+): Provider {
+  return {
+    provide,
+    inject: [ConnectionRegistry, follower, LOGGER],
+    useFactory: (
+      registry: ConnectionRegistry,
+      follows: Pick<FollowAuditUseCase, 'release'>,
+      logger: Logger,
+    ) =>
+      new SubscriptionRelease(
+        registry,
+        (connectionId) => follows.release(connectionId),
+        (connectionId, released) => {
+          logger.debug(
+            { op, layer: 'adapter', connectionId, released },
+            `${what} follows of a closed connection released`,
+          );
+        },
+      ),
+  };
+}
 
 /**
  * The gateway, and the table of commands it routes over.
@@ -102,6 +143,8 @@ const HANDLERS = [
   TRANSCRIPT_UNFOLLOW_HANDLER,
   DiagLogsFollowHandler,
   DIAG_LOGS_UNFOLLOW_HANDLER,
+  AuditFollowHandler,
+  AUDIT_UNFOLLOW_HANDLER,
   TerminalOpenHandler,
   TerminalAttachHandler,
   TERMINAL_INPUT_HANDLER,
@@ -112,6 +155,7 @@ const HANDLERS = [
 
 @Module({
   imports: [
+    AuditQueryModule,
     AuthModule,
     DiagModule,
     DiagnosticsModule,
@@ -277,23 +321,29 @@ const HANDLERS = [
       useFactory: (follower: FollowLogsUseCase, logger: Logger) =>
         diagLogsUnfollowHandler(follower, logger),
     },
+    // A socket that goes takes its follows of the log with it, and the server's ceiling gets the
+    // places back (S-128).
+    followRelease(DIAG_LOGS_RELEASE, FollowLogsUseCase, 'diag.logs.follow', 'log'),
     {
-      // A socket that goes takes its follows of the log with it, and the server's ceiling gets the
-      // places back (S-128).
-      provide: DIAG_LOGS_RELEASE,
-      inject: [ConnectionRegistry, FollowLogsUseCase, LOGGER],
-      useFactory: (registry: ConnectionRegistry, follower: FollowLogsUseCase, logger: Logger) =>
-        new SubscriptionRelease(
-          registry,
-          (connectionId) => follower.release(connectionId),
-          (connectionId, released) => {
-            logger.debug(
-              { op: 'diag.logs.follow', layer: 'adapter', connectionId, released },
-              'log follows of a closed connection released',
-            );
-          },
-        ),
+      // The live trail (plan 14, B-24): one numbered stream per follow, notices only.
+      provide: AuditFollowHandler,
+      inject: [FollowAuditUseCase, ConnectionRegistry, FrameBuilder, SessionHub, LOGGER],
+      useFactory: (
+        follower: FollowAuditUseCase,
+        registry: ConnectionRegistry,
+        frames: FrameBuilder,
+        hub: SessionHub,
+        logger: Logger,
+      ) => new AuditFollowHandler(follower, { registry, frames, hub, logger }),
     },
+    {
+      provide: AUDIT_UNFOLLOW_HANDLER,
+      inject: [FollowAuditUseCase, LOGGER],
+      useFactory: (follower: FollowAuditUseCase, logger: Logger) =>
+        auditUnfollowHandler(follower, logger),
+    },
+    // A socket that goes takes its follows of the trail with it (S-162).
+    followRelease(AUDIT_RELEASE, FollowAuditUseCase, 'audit.follow', 'trail'),
     {
       provide: WS_COMMAND_HANDLERS,
       inject: [...HANDLERS],

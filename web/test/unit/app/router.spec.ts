@@ -59,19 +59,19 @@ describe('the routes', () => {
 });
 
 describe('the filters of the trail, read from the URL', () => {
-  it('keeps every well-formed filter', () => {
+  it('keeps every well-formed filter, the names of an older link too (plan 14, B-17)', () => {
     expect(
       readAuditSearch({
-        sessionId: 'S1',
+        sessionId: '01J0ABCDEFGHJKMNPQRSTVWXYZ',
         toolName: 'Bash',
         decision: 'allowed',
         from: '2026-09-01T00:00:00.000Z',
         to: '2026-09-02T00:00:00.000Z',
       }),
     ).toEqual({
-      sessionId: 'S1',
-      toolName: 'Bash',
-      decision: 'allowed',
+      session: '01J0ABCDEFGHJKMNPQRSTVWXYZ',
+      tool: 'Bash',
+      decision: ['allowed'],
       from: '2026-09-01T00:00:00.000Z',
       to: '2026-09-02T00:00:00.000Z',
     });
@@ -84,7 +84,7 @@ describe('the filters of the trail, read from the URL', () => {
   });
 
   it('trims what it keeps', () => {
-    expect(readAuditSearch({ toolName: ' Bash ' })).toEqual({ toolName: 'Bash' });
+    expect(readAuditSearch({ toolName: ' Bash ' })).toEqual({ tool: 'Bash' });
   });
 });
 

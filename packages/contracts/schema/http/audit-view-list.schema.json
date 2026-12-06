@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/audit-view-list.json",
+  "title": "AuditViewList",
+  "description": "`GET /audit/views`: the saved views of the caller, by name (plan 14, B-23).",
+  "x-kind": "http",
+  "x-type": "audit.views",
+  "x-route": [{ "method": "GET", "path": "/audit/views" }],
+  "type": "object",
+  "required": ["views", "limit"],
+  "properties": {
+    "views": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "../definitions/audit-view.schema.json"
+      }
+    },
+    "limit": {
+      "type": "integer",
+      "description": "How many views a user keeps at most."
+    }
+  }
+}

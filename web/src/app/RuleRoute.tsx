@@ -46,7 +46,7 @@ export function RuleRoute(): React.JSX.Element {
   }, [navigate, search]);
 
   const onShowTrail = useCallback(() => {
-    void navigate({ to: '/audit', search: { ruleId } });
+    void navigate({ to: '/audit', search: { rule: ruleId } });
   }, [navigate, ruleId]);
 
   const onDuplicate = useCallback(

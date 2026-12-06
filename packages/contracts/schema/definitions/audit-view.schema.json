@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/audit-view.json",
+  "title": "AuditView",
+  "description": "A saved view of the trail: a name and the filters, grouping and sort it reopens (plan 14, D-10). A preference of the user, mutable, kept apart from the append-only trail.",
+  "type": "object",
+  "required": ["id", "name", "filters", "createdAt", "updatedAt"],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "filters": {
+      "type": "object",
+      "description": "The search of `/audit` it reopens — open, as the screen writes it; the server checks only its size."
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/audit-reset.json",
+  "title": "AuditReset",
+  "description": "More was written since `after` than a follow sends again: the client reloads the list and follows again from its new head.",
+  "x-kind": "event",
+  "x-type": "audit.reset",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["followId", "reason"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "The follow that ended: nothing more comes for it."
+    },
+    "reason": {
+      "type": "string",
+      "enum": ["gap"],
+      "description": "`gap`: more lines to send again than a follow sends (500)."
+    }
+  }
+}

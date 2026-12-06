@@ -12,6 +12,7 @@ import type {
   LiveSessionLookup,
   SessionOrigin,
   TimelineEvent,
+  AuditNotice,
 } from '@application/audit';
 import { AuditEntry } from '@domain/audit';
 import type { AuditEntryDraft, InvocationLine } from '@domain/audit';
@@ -98,6 +99,10 @@ export class FakeInvocationReader implements AuditInvocationReader {
 
   head(): Promise<{ entries: number; events: number }> {
     return Promise.resolve({ entries: 500, events: 70 });
+  }
+
+  noticesSince(): Promise<readonly AuditNotice[]> {
+    return Promise.resolve([]);
   }
 
   page(request: InvocationPageRequest): Promise<InvocationPage> {

@@ -76,7 +76,7 @@ describe('FileTrail', () => {
         {
           append: () => {
             appended += 1;
-            return appended === 1 ? Promise.resolve() : Promise.reject(new Error('gone now'));
+            return appended === 1 ? Promise.resolve(1) : Promise.reject(new Error('gone now'));
           },
         },
         new SequentialIds(),

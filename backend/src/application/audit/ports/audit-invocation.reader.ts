@@ -1,6 +1,7 @@
 import type { InvocationLine, ToolOutcomeStatus } from '@domain/audit';
 import type { UserId } from '@domain/auth';
 import type { SessionId } from '@domain/session';
+import type { AuditNotice } from './audit-feed';
 
 /** What the list can be sorted by (plan 14, D-11). */
 export const INVOCATION_SORTS = ['moment', 'duration', 'kind', 'folder'] as const;
@@ -170,6 +171,16 @@ export interface AuditInvocationReader {
   head(userId: UserId): Promise<{ readonly entries: number; readonly events: number }>;
 
   page(request: InvocationPageRequest): Promise<InvocationPage>;
+
+  /**
+   * What was written to the user's trails past a head, as notices — never the lines (plan 14, D-12):
+   * at most `limit` of each trail, in `seq` order, for a follow to send again what it missed.
+   */
+  noticesSince(
+    userId: UserId,
+    after: { readonly entries: number; readonly events: number },
+    limit: number,
+  ): Promise<readonly AuditNotice[]>;
 
   /** The invocation one of whose lines has this id, every line of it, read now. */
   lookup(userId: UserId, entryId: string): Promise<InvocationLookup>;

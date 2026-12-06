@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/audit-view.json",
+  "title": "AuditViewResponse",
+  "description": "`POST /audit/views` and `PATCH /audit/views/:viewId`: one saved view of the trail (plan 14, B-23).",
+  "x-kind": "http",
+  "x-type": "audit.view",
+  "x-route": [
+    { "method": "POST", "path": "/audit/views" },
+    { "method": "PATCH", "path": "/audit/views/:viewId" }
+  ],
+  "$ref": "../definitions/audit-view.schema.json"
+}

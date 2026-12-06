@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F2 — Tela da trilha (F0 e F1 concluídas em 2026-12-05)
+**Fase corrente:** F3 — Eventos explicados e exportação (F0, F1 e F2 concluídas em 2026-12-05)
 **Última atualização:** 2026-12-05
 **Bloqueios:** nenhum. As dependências (planos 03, 06 e 28) estão concluídas, e as decisões D-01…D-14 foram respondidas em 2026-12-05.
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -32,10 +32,10 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 |---|---|---|---|
 | [F0](F0-contract.md) | B-01…B-06 | 6/6 | ✅ |
 | [F1](F1-trail-backend.md) | B-07…B-15 | 9/9 | ✅ |
-| [F2](F2-trail-screen.md) | B-16…B-25 | 0/10 | 🔲 |
+| [F2](F2-trail-screen.md) | B-16…B-25 | 10/10 | ✅ |
 | [F3](F3-events-and-export.md) | B-26…B-34 | 0/9 | 🔲 |
 | [F4](F4-e2e.md) | B-35…B-38 | 0/4 | 🔲 |
-| **Total** | **B-01…B-38** | **15/38** | 🔄 |
+| **Total** | **B-01…B-38** | **25/38** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 162 | 86 | 0 | 76 | 0 |
+| [Matriz](scenarios.md) | 162 | 39 | 0 | 123 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 23 | 0 | 0 | 23 | 0 |
+| [Decisões](decisions.md) | 30 | 0 | 0 | 30 | 0 |
 
 ---
 
@@ -69,6 +69,12 @@ Um registro por **ciclo**, conforme o
 | 2 | 2026-12-05 | F1 | 7 — cobertura | `drizzle-audit-invocation.reader.spec.ts`: o `INSERT … generate_series` de 60 mil linhas passou dos 10 s do `statement_timeout` do pool (57014) com a cobertura inteira dividindo o banco — o mesmo padrão já registrado no plano 15 | as inserções da fixture grande vão em lotes de 10 mil linhas | reinício do portão 1 |
 | 3 | 2026-12-05 | F1 | 7 — cobertura | oito arquivos novos abaixo de 90 % em ramos ou funções: filtros por ferramenta, `toolUseId` e `ruleId` e a busca na ordenação por duração sem teste, a paginação que retoma dentro das invocações sem chave, e ramos defensivos que nunca acontecem (o agregado sem linha, o `min` nulo de um grupo) | testes para cada caso real; os ramos impossíveis saíram do código em vez de ganhar teste | reinício do portão 1 |
 | 4 | 2026-12-05 | F1 | 7 — cobertura | `push.flow.spec.ts` (S-61), que não foi tocado, esperou o push por 2 s com a suíte inteira sob cobertura e desistiu; sozinho, passa três vezes em três | o teto padrão do `waitFor` dos testes de integração sobe para 10 s — a espera termina quando o fato acontece, então só um teste que falha leva mais | reinício do portão 1 |
+| 5 | 2026-12-05 | F2 | 5 — duplicação | catorze clones novos: dentro da tela (as células de cabeçalho, o botão da linha, os chips, a leitura do detalhe no painel e na página, as duas consultas de uma visão), contra telas parecidas (os imports do serviço do log e do desfazer, os comandos dos aparelhos, o chip de filtro das regras, a rota do assistente de regra, o esquema do `diag.logs.reset`) e entre os dois gravadores da trilha | cada repetição virou uma peça só (`COLUMNS`, `RowButton`, `Chip`, `InvocationReading`, `firstWhere`, `AuditItemFrame`, `AUDIT_COMMANDS`, `AuditNotifier`); o que só se parecia por acaso mudou de forma | reinício do portão 1 |
+| 6 | 2026-12-05 | F2 | 7 — cobertura | `drizzle-audit-trail.reader.spec.ts` (S-28, do plano 03): o `INSERT … generate_series` de 40 mil linhas passou dos 10 s do `statement_timeout` com a suíte inteira sob cobertura — o mesmo padrão do ciclo 2, agora mais caro com o índice de trigramas da F1 | a fixture grande também vai em lotes de 10 mil linhas | reinício do portão 1 |
+| 7 | 2026-12-05 | F2 | 7 — cobertura | `useAuditDetail.ts` a 75 % em ramos (o `id` nulo que só o painel antigo passava) e `shared/lib/local-input.ts` a 85 %, que só o formulário apagado da trilha antiga exercitava | o hook recebe sempre um id; `localInputOf` ganhou o próprio teste de unidade | reinício do portão 1 |
+| 8 | 2026-12-06 | F2 | 7 — cobertura | `session-changes.spec.ts` (S-118 do plano 08), não tocado, falhou uma vez sob a suíte inteira; sozinho passa três vezes em três — o mesmo teste já registrado como não determinístico (vinte leituras HTTP reais contra quarenta reescritas concorrentes, sem margem ajustável) | nenhuma mudança de código | reinício do portão 1 |
+| 9 | 2026-12-06 | F2 | 7 — cobertura | `shared/components/markdown/Markdown.tsx`, não tocado, a 87,5 % em ramos — a oscilação já conhecida desse arquivo; a cobertura do web rodada sozinha passou inteira (6036 testes, nenhum limiar abaixo) | nenhuma mudança de código | reinício do portão 1 |
+| 10 | 2026-12-06 | F2 | 7 — cobertura | de novo `Markdown.tsx` a 87,5 % (28/32 ramos): os três ramos perdidos são o primeiro `if` de `Anchor` e de `Image` e o da imagem relativa. Os testes que os cobrem existem e passam; rodados sozinhos, com as specs que carregam o arquivo por `lazy()`, dão 96,87 % — a perda só aparece na suíte inteira | a escolha por tipo de URL saiu de dentro de `Anchor` e `Image` (que só rodam para um texto com link ou imagem) para uma tabela montada uma vez por host no `Markdown`, que todo render chama: os dois ficam sem ramo; 20 ramos no arquivo, 95 % sozinho | reinício do portão 1 |
 
 ---
 

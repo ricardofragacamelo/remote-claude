@@ -11,7 +11,7 @@ export class SwitchableAuditEvents implements AuditEventRepository {
 
   constructor(private readonly delegate: AuditEventRepository) {}
 
-  append(event: AuditEvent): Promise<void> {
+  append(event: AuditEvent): Promise<number> {
     return this.failure === null ? this.delegate.append(event) : Promise.reject(this.failure);
   }
 }

@@ -264,7 +264,7 @@ describe('the rules route', () => {
     await waitFor(() => {
       expect(mounted.path()).toBe('/audit');
     });
-    expect(mounted.search()).toMatchObject({ ruleId: 'rule_1' });
+    expect(mounted.search()).toMatchObject({ rule: 'rule_1' });
   });
 
   it('opens the wizard pre-filled, from the detail’s own "Duplicar" — B-30', async () => {

@@ -89,7 +89,7 @@ export function DeviceHistorySection({
                     <time dateTime={answer.at}>{instantOf(answer.at, i18n.language)}</time>
                     <Link
                       to="/audit"
-                      search={{ sessionId: answer.sessionId }}
+                      search={{ session: answer.sessionId }}
                       className="underline underline-offset-4"
                     >
                       {t('devices.history.openTrail')}

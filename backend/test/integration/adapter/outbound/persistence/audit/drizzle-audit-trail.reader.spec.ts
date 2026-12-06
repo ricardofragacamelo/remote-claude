@@ -421,18 +421,22 @@ describe('reading the audit trail', () => {
      * enough that a sequential scan is what the planner would pick if the indexes did not serve.
      */
     async function aBigTrail(): Promise<void> {
-      await connection.db.execute(sql`
-        INSERT INTO "audit_entries" ("id", "user_id", "session_id", "tool_name", "input", "decision", "at")
-        SELECT
-          'BIG' || lpad(n::text, 23, '0'),
-          CASE WHEN n % 2 = 0 THEN ${owner.value} ELSE ${stranger.value} END,
-          '01J0SESS' || lpad((n % 100)::text, 18, '0'),
-          CASE WHEN n % 3 = 0 THEN 'Read' ELSE 'Bash' END,
-          '{}'::jsonb,
-          CASE WHEN n % 5 = 0 THEN 'allowed' ELSE 'recorded' END,
-          ${T0.toISOString()}::timestamptz - (n || ' seconds')::interval
-        FROM generate_series(1, 40000) AS n
-      `);
+      // In batches: one statement of forty thousand rows can pass the pool's 10 s
+      // `statement_timeout` while the whole suite shares the database under coverage.
+      for (let from = 1; from <= 40_000; from += 10_000) {
+        await connection.db.execute(sql`
+          INSERT INTO "audit_entries" ("id", "user_id", "session_id", "tool_name", "input", "decision", "at")
+          SELECT
+            'BIG' || lpad(n::text, 23, '0'),
+            CASE WHEN n % 2 = 0 THEN ${owner.value} ELSE ${stranger.value} END,
+            '01J0SESS' || lpad((n % 100)::text, 18, '0'),
+            CASE WHEN n % 3 = 0 THEN 'Read' ELSE 'Bash' END,
+            '{}'::jsonb,
+            CASE WHEN n % 5 = 0 THEN 'allowed' ELSE 'recorded' END,
+            ${T0.toISOString()}::timestamptz - (n || ' seconds')::interval
+          FROM generate_series(${from}::int, ${from + 9_999}::int) AS n
+        `);
+      }
       await connection.db.execute(sql`ANALYZE "audit_entries"`);
     }
 

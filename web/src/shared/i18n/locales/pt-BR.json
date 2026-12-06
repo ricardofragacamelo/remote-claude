@@ -813,58 +813,37 @@
   },
   "audit": {
     "screen": {
-      "title": "O que rodou na sua máquina",
-      "purpose": "O que rodou na sua máquina sem perguntar — e quem ou o que disse sim."
+      "title": "Trilha de auditoria",
+      "purpose": "Tudo o que o {{agent}} fez nesta máquina — o que pediu para rodar, quem deixou e como terminou."
     },
     "list": {
-      "title": "Trilha de auditoria",
-      "description": "Toda tool que o {{agent}} usou nesta máquina, das mais novas para as mais antigas — inclusive as que ninguém foi perguntado.",
+      "title": "Invocações e fatos da conta",
       "loading": "Carregando a trilha…",
-      "emptyTitle": "Nada aqui",
-      "emptyDescription": "Nenhuma tool que corresponda a estes filtros rodou. Limpe-os para ver a trilha inteira.",
-      "loadMore": "Carregar entradas mais antigas",
-      "loadingMore": "Carregando entradas mais antigas…"
+      "emptyTitle": "Nada rodou ainda",
+      "emptyDescription": "Abra uma pasta no workbench e peça algo ao {{agent}}: cada ferramenta que ele usar aparece aqui.",
+      "loadMore": "Carregar mais antigas",
+      "loadingMore": "Carregando as mais antigas…",
+      "emptyFilteredTitle": "Nenhuma invocação com estes filtros",
+      "emptyFilteredDescription": "Nada na trilha casa com todos os filtros ao mesmo tempo. Limpe-os, ou afrouxe um."
     },
     "filter": {
-      "label": "Filtrar a trilha",
       "session": "Sessão",
-      "tool": "Tool",
-      "decision": "Decisão",
-      "anyDecision": "Qualquer decisão",
-      "from": "De (incluído)",
-      "to": "Até (excluído)",
-      "apply": "Aplicar filtros",
-      "clear": "Limpar filtros"
-    },
-    "decision": {
-      "recorded": "Registrada",
-      "allowed": "Permitida",
-      "denied": "Recusada"
-    },
-    "row": {
-      "label": "{{tool}} em {{at}}",
-      "unasked": "Ninguém foi perguntado",
-      "openRule": "Abrir a regra que permitiu",
-      "details": "Input exato e ligações",
-      "session": "Sessão",
-      "trace": "Trace",
-      "noTrace": "nenhum registrado",
-      "request": "Pedido",
-      "onlyThisSession": "Só esta sessão"
-    },
-    "verdict": {
-      "recorded": "Registrada no momento em que ia rodar, antes de qualquer decisão.",
-      "unknown": "Gravada antes de a trilha guardar como foi decidida.",
-      "byRule": "{{decision}} por uma das suas regras ({{scope}}), sem perguntar a ninguém.",
-      "bySessionRule": "{{decision}} por uma regra só daquela sessão. Ela acabou com a sessão, então não há o que abrir.",
-      "nobodyAnswered": "Ninguém respondeu a tempo, então foi recusada.",
-      "byPerson": "{{decision}} por {{who}}, pelo {{from}}.",
-      "somebody": "alguém"
-    },
-    "origin": {
-      "web": "web",
-      "mobile": "celular",
-      "unknown": "um lugar desconhecido"
+      "active": "Filtros aplicados",
+      "anyFolder": "Qualquer pasta",
+      "anyKind": "Qualquer tipo de ferramenta",
+      "anySession": "Qualquer sessão",
+      "clearAll": "Limpar filtros",
+      "folder": "Pasta",
+      "group": "Agrupar por",
+      "kind": "Tipo de ferramenta",
+      "period": "Período, decisão e desfecho",
+      "remove": "Remover o filtro {{filter}}",
+      "search": "Buscar na entrada — um comando, um caminho, uma URL",
+      "searchTooShort": "Digite pelo menos {{count}} caracteres para buscar.",
+      "sessionOption": "{{folder}} · {{title}} · {{date}}",
+      "sort": "Ordenar",
+      "untitled": "conversa sem título",
+      "chip": "{{filter}}: {{value}}"
     },
     "error": {
       "unavailable": "Não foi possível gravar a trilha de auditoria, então nada foi autorizado a rodar.",
@@ -874,12 +853,27 @@
       "exportTooLarge": "A exportação teria {{count}} invocações, mais que as {{limit}} que cabem num arquivo. Estreite o período ou filtre por pasta, e exporte de novo.",
       "viewNotFound": "Esta visão salva não existe mais. Abra a trilha e salve os filtros de novo, se ainda precisar deles.",
       "viewNameTaken": "Você já tem uma visão salva chamada “{{name}}”. Escolha outro nome, ou renomeie a antiga.",
-      "viewLimitReached": "Você guarda no máximo {{limit}} visões salvas. Apague uma que não usa mais e salve esta."
+      "viewLimitReached": "Você guarda no máximo {{limit}} visões salvas. Apague uma que não usa mais e salve esta.",
+      "viewForbidden": "Essa visão salva é de outra pessoa. Abra a trilha e salve a sua."
     },
     "help": {
-      "what": "A trilha de cada tool que o {{agent}} pediu para rodar, e como cada uma foi decidida: por uma regra que você concedeu, por uma pessoa, ou por ninguém a tempo. Os filtros moram no endereço, então uma trilha filtrada é um link que você pode guardar ou compartilhar.",
-      "states": "Uma entrada decidida por regra abre essa regra, mesmo depois de revogada. Uma entrada que ninguém respondeu a tempo foi recusada. Carregar mais acrescenta a página seguinte; uma falha ali mantém o que já está na tela, com o motivo ao lado.",
-      "notRecorded": "A trilha guarda o input exato de cada tool, nunca o conteúdo de um arquivo que uma tool leu: para uma leitura, guarda o caminho e o tamanho. Ela registra decisões, não a conversa."
+      "what": "Cada ferramenta que o {{agent}} pediu para rodar nesta máquina, uma linha por invocação: o que pediu, quem ou o que deixou, e como terminou — com os fatos da sua conta (uma regra concedida, um celular aprovado, uma conversa retomada) no meio. Os filtros, o agrupamento e o item aberto ficam no endereço, então o que você vê é um link.",
+      "states": "Os cartões contam o período e são filtros: um clique aplica, e o chip remove. Carregar mais traz linhas mais antigas; uma falha ali mantém o que está na tela. Linhas novas são avisadas no topo sem mexer na lista; mostrá-las recomeça a lista.",
+      "notRecorded": "A trilha nunca guarda o que uma ferramenta leu de um arquivo, o que uma ferramenta imprimiu, as mensagens da conversa nem o título dela — o título é lido do {{agent}} na hora. Ela guarda a entrada exata de cada ferramenta; de uma leitura de arquivo, só o caminho e a janela.",
+      "glossaryHeading": "As palavras da trilha",
+      "glossaryBody": "Registrada: gravada quando a ferramenta ia rodar. Perguntada: uma pergunta foi a você. Permitida ou negada: o que se decidiu. Sem resposta: ninguém respondeu a tempo. Automática: decidida sem perguntar — por uma regra ou pelo modo. Regra: uma permissão que você deu antes. Escopo: até onde uma resposta vale. Desfecho: como a ferramenta terminou. Turno: um prompt e tudo o que ele causou. Trace: o id que leva de uma linha ao log do mesmo momento.",
+      "recordedFirstHeading": "Por que o registro vem antes da decisão",
+      "recordedFirstBody": "Nem toda ferramenta passa por uma pergunta: ler um arquivo ou rodar um comando inofensivo não pergunta. A trilha é gravada quando cada ferramenta vai rodar, perguntada ou não, para que nenhuma se perca — e se a trilha não puder ser gravada, a ferramenta não roda.",
+      "decisionsHeading": "Como uma decisão é tomada",
+      "decisionsBody": "Por você, na web ou num celular aprovado; por uma regra que você concedeu, que abre mesmo depois de revogada; por uma regra de uma sessão só; pelo modo da sessão; ou por ninguém a tempo — e então é recusada, porque silêncio nunca permite.",
+      "outcomesHeading": "Como uma ferramenta termina",
+      "outcomesBody": "Concluiu, falhou (com o código de saída de um comando, quando há), interrompida, recusada pelas regras do próprio projeto, ou não executou porque foi negada. Sem desfecho: em execução, com a sessão viva; não concluiu, quando a sessão terminou antes; não registrado, antes desta versão.",
+      "retentionHeading": "Os 90 dias",
+      "retentionBody": "A trilha guarda pelo menos 90 dias, e o próprio banco recusa apagar algo mais novo. Linhas mais antigas são expurgadas, e o expurgo fica registrado. O endereço de uma invocação expurgada diz que a retenção a removeu — ela não volta.",
+      "answererHeading": "O que fica de quem respondeu",
+      "answererBody": "Quem respondeu é sempre você: ninguém responde a pergunta de outra pessoa. A trilha guarda de onde você respondeu — a web ou o celular, e qual celular aprovado — e o endereço IP da conexão que respondeu. Ninguém mais o vê.",
+      "sortingHeading": "Ordenar, e o retrato",
+      "sortingBody": "Ordenada por qualquer chave, a lista é um retrato do momento em que foi lida: linhas escritas depois nunca entram no meio do que você lê. Elas são avisadas no topo, e mostrá-las lê a lista de novo. Ordenar por outra chave desliga o agrupamento, a não ser que o grupo seja a mesma chave."
     },
     "files": {
       "title": "Arquivos",
@@ -921,6 +915,227 @@
       "created": "Orçamento criado",
       "updated": "Orçamento alterado",
       "deleted": "Orçamento apagado"
+    },
+    "action": {
+      "copyInput": "Copiar entrada",
+      "copyLink": "Copiar link",
+      "filterFolder": "Só esta pasta",
+      "filterKind": "Só este tipo de ferramenta",
+      "filterSession": "Só esta sessão",
+      "filterTool": "Só esta ferramenta",
+      "open": "Abrir",
+      "openRule": "Abrir a regra"
+    },
+    "column": {
+      "decision": "Decisão",
+      "duration": "Duração",
+      "folder": "Pasta",
+      "outcome": "Desfecho",
+      "tool": "Ferramenta",
+      "when": "Quando"
+    },
+    "command": {
+      "clearFilters": "Trilha: limpar os filtros",
+      "closeDetail": "Trilha: fechar o detalhe",
+      "copyLink": "Trilha: copiar o link do item aberto",
+      "focusSearch": "Trilha: buscar na entrada",
+      "next": "Trilha: próximo item",
+      "previous": "Trilha: item anterior"
+    },
+    "detail": {
+      "address": "Respondido a partir do endereço {{ip}}.",
+      "copied": "Copiado",
+      "eventGoneDescription": "Este fato não está mais na lista. Abra-o pelo link dele, ou recarregue a trilha.",
+      "eventGoneTitle": "Fora da lista",
+      "input": "Entrada exata",
+      "links": "Vínculos",
+      "loading": "Carregando a história…",
+      "meaning": "O que isso significa",
+      "story": "O que aconteceu",
+      "title": "Invocação",
+      "back": "Voltar à trilha",
+      "purged": "Removida pela retenção de 90 dias. O que a trilha não guarda mais não volta.",
+      "purgedTitle": "Removida pela retenção",
+      "close": "Fechar o detalhe"
+    },
+    "event": {
+      "fact": "Fato da conta · {{kind}}",
+      "title": "Fato da conta"
+    },
+    "period": {
+      "hour": "Última hora",
+      "today": "Hoje",
+      "custom": "Personalizado",
+      "days7": "7 dias",
+      "days30": "30 dias"
+    },
+    "group": {
+      "none": "Sem agrupar",
+      "session": "Sessão",
+      "turn": "Turno",
+      "folder": "Pasta",
+      "kind": "Tipo de ferramenta",
+      "events": "Fatos da conta",
+      "unknown": "Não registrado",
+      "count": "({{count}})"
+    },
+    "sort": {
+      "momentDesc": "Mais novas primeiro",
+      "momentAsc": "Mais antigas primeiro",
+      "durationDesc": "Mais demoradas primeiro",
+      "durationAsc": "Mais rápidas primeiro",
+      "kindDesc": "Tipo, de Z a A",
+      "kindAsc": "Tipo, de A a Z",
+      "folderDesc": "Pasta, de Z a A",
+      "folderAsc": "Pasta, de A a Z"
+    },
+    "live": {
+      "show": "Mostrar",
+      "stale": "A trilha mudou mais do que a lista consegue acompanhar.",
+      "added": "Entradas novas desde que a lista foi lida: {{count}}."
+    },
+    "row": {
+      "menu": "Ações desta entrada",
+      "noFolder": "pasta não registrada"
+    },
+    "summary": {
+      "label": "O período em números",
+      "total": "Invocações",
+      "notAsked": "Sem pergunta",
+      "asked": "Perguntadas",
+      "denied": "Negadas",
+      "failed": "Falharam",
+      "interrupted": "Interrompidas",
+      "running": "Em execução agora"
+    },
+    "tool": {
+      "mcp": "{{tool}}, do servidor MCP {{server}}",
+      "morePaths": "{{path}} e mais {{count}}"
+    },
+    "views": {
+      "title": "Visões",
+      "menu": "Visões salvas",
+      "save": "Salvar estes filtros como visão…",
+      "saved": "Salvas ({{count}} de {{limit}})",
+      "none": "Nenhuma visão salva ainda.",
+      "rename": "Renomear",
+      "delete": "Apagar",
+      "deleted": "A visão “{{name}}” foi apagada.",
+      "undo": "Desfazer",
+      "name": "Nome da visão",
+      "confirmSave": "Salvar",
+      "confirmRename": "Renomear",
+      "cancel": "Cancelar"
+    },
+    "story": {
+      "recorded": "Registrada às {{time}}, quando ia rodar.",
+      "partial": "Parte desta invocação passou dos 90 dias: o começo dela não existe mais."
+    },
+    "meaning": {
+      "partial": "A trilha guarda 90 dias; as linhas mais antigas desta invocação foram expurgadas."
+    },
+    "filterDecision": {
+      "notAsked": "Sem pergunta",
+      "allowed": "Permitidas",
+      "denied": "Negadas"
+    },
+    "filterOutcome": {
+      "succeeded": "Concluíram",
+      "failed": "Falharam",
+      "interrupted": "Interrompidas",
+      "refused": "Recusadas pelo projeto",
+      "none": "Sem desfecho"
+    },
+    "filterField": {
+      "q": "Busca",
+      "session": "Sessão",
+      "folder": "Pasta",
+      "kind": "Tipo",
+      "tool": "Ferramenta",
+      "rule": "Regra",
+      "decision": "Decisão",
+      "outcome": "Desfecho",
+      "preset": "Período",
+      "from": "De",
+      "to": "Até",
+      "types": "Mostrando"
+    },
+    "chipDecision": {
+      "notAsked": "Sem pergunta",
+      "awaiting": "Esperando resposta",
+      "allowedByYou": "Permitida por você",
+      "allowedByRule": "Por regra",
+      "allowedAuto": "Permitida pelo modo",
+      "denied": "Negada",
+      "unanswered": "Sem resposta"
+    },
+    "chipOutcome": {
+      "succeeded": "Concluiu",
+      "failed": "Falhou",
+      "interrupted": "Interrompida",
+      "refused": "Recusada",
+      "notRun": "Não executou",
+      "pending": "Ainda não rodou",
+      "running": "Em execução",
+      "notConcluded": "Não concluiu",
+      "notRecorded": "Não registrado"
+    },
+    "storyDecision": {
+      "notAsked": "Ninguém foi perguntado: o {{agent}} deixou rodar sozinho.",
+      "awaiting": "Esperando a sua resposta.",
+      "byRuleAllowed": "Permitida por uma regra sua, às {{time}}.",
+      "byRuleDenied": "Negada por uma regra sua, às {{time}}.",
+      "bySessionRuleAllowed": "Permitida por uma regra só daquela sessão, às {{time}}.",
+      "bySessionRuleDenied": "Negada por uma regra só daquela sessão, às {{time}}.",
+      "byModeAllowed": "Permitida sem perguntar, pelo modo da sessão, às {{time}}.",
+      "byModeDenied": "Negada sem perguntar, às {{time}}.",
+      "nobodyInTimeAllowed": "Permitida sem ninguém responder, às {{time}}.",
+      "nobodyInTimeDenied": "Ninguém respondeu a tempo, então foi recusada às {{time}}.",
+      "byYouPhoneAllowed": "Aprovada por você, no celular «{{device}}», às {{time}}.",
+      "byYouPhoneDenied": "Negada por você, no celular «{{device}}», às {{time}}.",
+      "byYouPhoneUnnamedAllowed": "Aprovada por você, pelo celular, às {{time}}.",
+      "byYouPhoneUnnamedDenied": "Negada por você, pelo celular, às {{time}}.",
+      "byYouWebAllowed": "Aprovada por você, pela web, às {{time}}.",
+      "byYouWebDenied": "Negada por você, pela web, às {{time}}.",
+      "unknownAllowed": "Permitida às {{time}} — gravada antes de a trilha guardar quem decidiu.",
+      "unknownDenied": "Negada às {{time}} — gravada antes de a trilha guardar quem decidiu."
+    },
+    "storyOutcome": {
+      "succeeded": "Executou e concluiu.",
+      "succeededTimed": "Executou em {{duration}} e concluiu.",
+      "failed": "Executou e falhou.",
+      "failedTimed": "Executou por {{duration}} e falhou.",
+      "interrupted": "Interrompida enquanto rodava.",
+      "interruptedTimed": "Interrompida depois de {{duration}}.",
+      "refused": "Recusada pelas regras do projeto antes de rodar.",
+      "notRun": "Não executou.",
+      "pending": "Ainda não rodou.",
+      "running": "Ainda em execução.",
+      "notConcluded": "Não concluiu — a sessão terminou antes.",
+      "notRecorded": "Desfecho não registrado — anterior a esta versão.",
+      "exitCode": "Saiu com código {{code}}."
+    },
+    "meaningDecision": {
+      "byRule": "Uma regra que você concedeu respondeu por você: comandos como este rodam sem perguntar até você revogá-la.",
+      "bySessionRule": "Você permitiu isso só para aquela sessão; a regra acabou com ela, então não há o que revogar agora.",
+      "byMode": "A sessão rodava num modo que permite ferramentas sem perguntar. Ninguém decidiu esta.",
+      "nobodyInTime": "Uma pergunta foi enviada e ninguém respondeu antes do prazo. Silêncio nunca permite nada, então foi recusada.",
+      "byYouPhone": "Você respondeu de um celular aprovado. Só você responde as perguntas das suas sessões.",
+      "byYouWeb": "Você respondeu pelo navegador. Só você responde as perguntas das suas sessões.",
+      "unknown": "Esta decisão foi gravada antes de a trilha guardar quem decidiu e como; o vínculo não é inventado.",
+      "notAsked": "Nem toda ferramenta precisa de pergunta — o {{agent}} lê arquivos e roda comandos inofensivos sozinho. A trilha registra todas igual, antes de rodarem.",
+      "awaiting": "O {{agent}} espera a sua resposta para rodar isto. Responda no workbench ou no celular."
+    },
+    "meaningOutcome": {
+      "succeeded": "A ferramenta rodou até o fim. A trilha guarda quanto demorou, nunca o que ela imprimiu.",
+      "failed": "A ferramenta rodou e acusou erro. A saída dela não fica aqui; a conversa a tem enquanto existir.",
+      "interrupted": "Alguém interrompeu o turno enquanto a ferramenta rodava.",
+      "refused": "Uma regra de negação do próprio projeto barrou antes de qualquer pergunta.",
+      "notRun": "Foi negada, então nunca rodou.",
+      "pending": "Espera uma decisão para poder rodar.",
+      "running": "A sessão está viva e a ferramenta ainda não terminou.",
+      "notConcluded": "A sessão terminou — fechada, caída ou reiniciada — antes de a ferramenta dizer como acabou.",
+      "notRecorded": "Rodou antes de esta versão gravar desfechos."
     }
   },
   "devices": {

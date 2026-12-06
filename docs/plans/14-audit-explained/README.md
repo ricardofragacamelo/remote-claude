@@ -101,7 +101,7 @@ verde.
 |---|---|---|---|---|
 | F0 | [Contrato](F0-contract.md) | o desfecho medido e o contrato nos documentos normativos | B-01…B-06 | ✅ |
 | F1 | [Backend da trilha](F1-trail-backend.md) | desfecho e vínculo gravados; invocação, linha do tempo, resumo, facetas, detalhe e busca | B-07…B-15 | ✅ |
-| F2 | [Tela da trilha](F2-trail-screen.md) | a tela que conta a história, com filtros por seletor, visões e ajuda | B-16…B-25 | 🔲 |
+| F2 | [Tela da trilha](F2-trail-screen.md) | a tela que conta a história, com filtros por seletor, visões e ajuda | B-16…B-25 | ✅ |
 | F3 | [Eventos e exportação](F3-events-and-export.md) | eventos explicados, conversa, diff, regra, exportação e "ver na trilha" | B-26…B-34 | 🔲 |
 | F4 | [E2E](F4-e2e.md) | a trilha explicada pela porta do usuário, e as garantias do plano 03 de novo | B-35…B-38 | 🔲 |
 

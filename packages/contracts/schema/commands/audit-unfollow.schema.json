@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/audit-unfollow.json",
+  "title": "AuditUnfollow",
+  "description": "Stops following the trail. Idempotent.",
+  "x-kind": "command",
+  "x-type": "audit.unfollow",
+  "type": "object",
+  "required": ["followId"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "The subscription, as its ack named it."
+    }
+  }
+}

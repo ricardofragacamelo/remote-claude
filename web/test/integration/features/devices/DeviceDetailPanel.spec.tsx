@@ -265,7 +265,7 @@ describe('the panel of a device — plan 17, B-18', () => {
 
     const links = within(panel).getAllByRole('link', { name: t('devices.history.openTrail') });
     expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute('href', '/audit?sessionId=ses_42');
+    expect(links[0]).toHaveAttribute('href', '/audit?session=ses_42');
 
     await user.click(within(panel).getByRole('button', { name: t('devices.history.loadMore') }));
     await waitFor(() => {
@@ -283,7 +283,7 @@ describe('the panel of a device — plan 17, B-18', () => {
     await waitFor(() => {
       expect(mounted.path()).toBe('/audit');
     });
-    expect(mounted.search()).toEqual({ sessionId: 'ses_42' });
+    expect(mounted.search()).toEqual({ session: 'ses_42' });
   });
 
   it('says so when no answer came from the device yet, and when its history could not be read', async () => {

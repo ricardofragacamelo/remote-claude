@@ -1,62 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
-import type { Envelope } from '@remote-claude/contracts';
 
 import { followLogs } from '@/features/diagnostics/services/log-follow.service';
 import type { LogFollowSubscriber } from '@/features/diagnostics/services/log-follow.service';
-import type { SubscriptionTransport } from '@/shared/api/socket-subscriptions';
-import type { ConnectionStatus } from '@/shared/api/ws-client';
+import { FakeSubscriptionTransport } from '../../../../support/fake-subscription-transport';
 import { anEntry } from '../../../../support/logs';
 
-const AT = '2026-11-28T12:00:00.000Z';
-
-/** A socket client a test drives: what it sent, and frames it is told arrived. */
-class FakeTransport implements SubscriptionTransport {
-  readonly sent: { type: string; payload: Readonly<Record<string, unknown>>; id: string }[] = [];
-  private status: ConnectionStatus = 'idle';
-  readonly listeners = new Set<(frame: Envelope) => void>();
-  readonly watchers = new Set<(status: ConnectionStatus) => void>();
-  private next = 0;
-
-  issue(type: string, payload: Readonly<Record<string, unknown>>): string | null {
-    if (this.status !== 'ready') return null;
-    this.next += 1;
-    const id = `cmd-${String(this.next)}`;
-    this.sent.push({ type, payload, id });
-    return id;
-  }
-
-  command(type: string, payload: Readonly<Record<string, unknown>>): boolean {
-    return this.issue(type, payload) !== null;
-  }
-
-  observe(listener: (frame: Envelope) => void): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-
-  onStatus(watcher: (status: ConnectionStatus) => void): () => void {
-    this.watchers.add(watcher);
-    watcher(this.status);
-    return () => this.watchers.delete(watcher);
-  }
-
-  move(status: ConnectionStatus): void {
-    this.status = status;
-    for (const watcher of [...this.watchers]) watcher(status);
-  }
-
-  receive(frame: Readonly<Record<string, unknown>>): void {
-    const whole = { v: 1, id: 'srv', kind: 'event', type: 'x', ts: AT, ...frame } as Envelope;
-    for (const listener of [...this.listeners]) listener(whole);
-  }
-
+/** The log's own frames, over the transport a test drives. */
+class FakeTransport extends FakeSubscriptionTransport {
   follows() {
-    return this.sent.filter((frame) => frame.type === 'diag.logs.follow');
+    return this.sentOf('diag.logs.follow');
   }
 
   unfollows() {
-    return this.sent.filter((frame) => frame.type === 'diag.logs.unfollow');
+    return this.sentOf('diag.logs.unfollow');
   }
 
   following(followId = 'l1', correlationId = this.follows().at(-1)?.id): void {

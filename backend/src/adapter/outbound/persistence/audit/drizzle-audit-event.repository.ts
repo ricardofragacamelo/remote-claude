@@ -19,11 +19,13 @@ import { toRow } from './audit-event.mapper';
 export class DrizzleAuditEventRepository implements AuditEventRepository {
   constructor(@Inject(PERSISTENCE_CONTEXT) private readonly context: PersistenceContext) {}
 
-  async append(event: AuditEvent): Promise<void> {
-    await runLogged(
+  async append(event: AuditEvent): Promise<number> {
+    const inserted = await runLogged(
       this.context.logger,
       'audit.appendEvent',
-      this.context.db.insert(auditEvents).values(toRow(event)),
+      this.context.db.insert(auditEvents).values(toRow(event)).returning({ seq: auditEvents.seq }),
     );
+    // One row comes back: the one written.
+    return inserted.reduce((_, row) => row.seq, 0);
   }
 }

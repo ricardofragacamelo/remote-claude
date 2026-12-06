@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/acks/audit-following.json",
+  "title": "AuditFollowing",
+  "description": "The answer to `audit.follow`: the subscription, and the head it follows from.",
+  "x-kind": "ack",
+  "x-type": "audit.following",
+  "type": "object",
+  "required": ["followId", "head"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "What every frame of this subscription carries, and what `audit.unfollow` names."
+    },
+    "head": {
+      "type": "string",
+      "description": "Opaque: where the subscription starts."
+    }
+  }
+}

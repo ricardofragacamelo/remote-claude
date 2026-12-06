@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/audit-appended.json",
+  "title": "AuditAppended",
+  "description": "New lines of the caller's trail — only that they exist: the table, the `seq`, and whether they open an invocation or change one. Never an input, a command or a path (plan 14, D-12).",
+  "x-kind": "event",
+  "x-type": "audit.appended",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["followId", "notices", "head"],
+  "properties": {
+    "followId": {
+      "type": "string"
+    },
+    "notices": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": ["source", "seq", "change"],
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": ["entries", "events"]
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "change": {
+            "type": "string",
+            "enum": ["new", "updated"],
+            "description": "`new` opens an invocation or is a fact; `updated` is a decision or an outcome of one already listed."
+          }
+        }
+      }
+    },
+    "head": {
+      "type": "string",
+      "description": "Opaque: the head after these lines — what a reconnection follows from."
+    }
+  }
+}

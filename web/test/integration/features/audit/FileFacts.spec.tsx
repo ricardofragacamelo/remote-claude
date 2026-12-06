@@ -9,6 +9,7 @@ import * as authService from '@/features/auth/services/auth.service';
 import { api } from '@/shared/api/api';
 import { AppError } from '@/shared/api/errors';
 import { mountApp } from '../../../support/app';
+import { anEmptyTrail } from '../../../support/audit-trail';
 import { render, translator } from '../../../support/render';
 
 const t = translator('en');
@@ -122,7 +123,7 @@ describe('a failure of the facts is theirs alone — S-197', () => {
       return Promise.resolve(
         path.startsWith('/audit-events')
           ? { events: [], nextCursor: null }
-          : { entries: [], nextCursor: null },
+          : (anEmptyTrail(path) ?? { entries: [], nextCursor: null }),
       );
     });
 

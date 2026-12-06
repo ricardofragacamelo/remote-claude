@@ -422,7 +422,7 @@ function ToolDetails({
           to="/audit"
           // The trail is still kept by the engine's own name of the tool (plan 28, F7): handed
           // over as the filter, never read.
-          search={{ sessionId: context.sessionId, toolName: tool.origin.native }}
+          search={{ session: context.sessionId, tool: tool.origin.native }}
           className="self-start text-ui-xs underline underline-offset-4"
         >
           {t('sessions.toolRow.trail')}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/audit-follow.json",
+  "title": "AuditFollow",
+  "description": "Follows the caller's own trail, live (plan 14, D-12): every line written after `after` is announced — never its content.",
+  "x-kind": "command",
+  "x-type": "audit.follow",
+  "type": "object",
+  "properties": {
+    "after": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The opaque head a page of `GET /audit/timeline` returned; absent, from now on."
+    }
+  }
+}

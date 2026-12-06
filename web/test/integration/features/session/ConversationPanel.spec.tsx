@@ -498,7 +498,7 @@ describe('the conversation of the panel', () => {
       const link = screen.getByRole('link', { name: t('sessions.toolRow.trail') });
       expect(link).toHaveAttribute('href', expect.stringContaining('/audit?'));
       // The trail is kept by the engine's own name of the tool: handed over as the filter.
-      expect(link).toHaveAttribute('href', expect.stringContaining('toolName=Bash'));
+      expect(link).toHaveAttribute('href', expect.stringContaining('tool=Bash'));
     });
   });
 

@@ -121,6 +121,11 @@ describe('the generated protocol surface', () => {
 
   it('lists every frame type of the contract', () => {
     expect([...FRAME_TYPES].sort()).toEqual([
+      'audit.appended',
+      'audit.follow',
+      'audit.following',
+      'audit.reset',
+      'audit.unfollow',
       'command.accepted',
       'connection.authenticate',
       'connection.ready',
@@ -892,6 +897,18 @@ describe('the live log', () => {
       'diag.logs.following',
       'diag.logs.appended',
       'diag.logs.reset',
+    ]) {
+      expect(FRAME_TYPES).toContain(type);
+    }
+  });
+
+  it('carries the live trail: two commands, an ack and two events — plan 14, S-160', () => {
+    for (const type of [
+      'audit.follow',
+      'audit.unfollow',
+      'audit.following',
+      'audit.appended',
+      'audit.reset',
     ]) {
       expect(FRAME_TYPES).toContain(type);
     }

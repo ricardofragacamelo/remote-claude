@@ -155,6 +155,11 @@
       "method": "GET",
       "path": "/usage/export.csv",
       "reason": "plan 16, B-10 — a CSV file in a stream, not a JSON payload: its columns are documented in docs/architecture/backend/03-modules.md#as-rotas-http-de-usage and checked by the export's own tests"
+    },
+    {
+      "method": "DELETE",
+      "path": "/audit/views/:viewId",
+      "reason": "void-returning handler (AuditViewsController#remove) — 204, no body (plan 14, B-23)"
     }
   ]
 }

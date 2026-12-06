@@ -8,7 +8,8 @@ import type { AuditEvent } from '@domain/audit';
  * own trigger aborts both, so either method would be an operation that cannot succeed.
  */
 export interface AuditEventRepository {
-  append(event: AuditEvent): Promise<void>;
+  /** @returns the `seq` the line took — what the live trail is told (plan 14, D-12). */
+  append(event: AuditEvent): Promise<number>;
 }
 
 export const AUDIT_EVENT_REPOSITORY = Symbol('AuditEventRepository');

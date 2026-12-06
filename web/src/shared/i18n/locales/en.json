@@ -813,58 +813,37 @@
   },
   "audit": {
     "screen": {
-      "title": "What ran on your machine",
-      "purpose": "What ran on your machine without asking you — and who or what said yes."
+      "title": "Audit trail",
+      "purpose": "Everything {{agent}} did on this machine — what it asked to run, who allowed it and how it ended."
     },
     "list": {
-      "title": "Audit trail",
-      "description": "Every tool {{agent}} used on this machine, newest first — including the ones nobody was asked about.",
+      "title": "Invocations and account facts",
       "loading": "Loading the trail…",
-      "emptyTitle": "Nothing here",
-      "emptyDescription": "No tool ran that matches these filters. Clear them to see the whole trail.",
+      "emptyTitle": "Nothing ran yet",
+      "emptyDescription": "Open a folder in the workbench and ask {{agent}} for something: every tool it uses shows up here.",
       "loadMore": "Load older entries",
-      "loadingMore": "Loading older entries…"
+      "loadingMore": "Loading older entries…",
+      "emptyFilteredTitle": "No invocation with these filters",
+      "emptyFilteredDescription": "Nothing in the trail matches every filter at once. Clear them, or loosen one."
     },
     "filter": {
-      "label": "Filter the trail",
       "session": "Session",
-      "tool": "Tool",
-      "decision": "Decision",
-      "anyDecision": "Any decision",
-      "from": "From (included)",
-      "to": "Until (excluded)",
-      "apply": "Apply filters",
-      "clear": "Clear filters"
-    },
-    "decision": {
-      "recorded": "Recorded",
-      "allowed": "Allowed",
-      "denied": "Refused"
-    },
-    "row": {
-      "label": "{{tool}} at {{at}}",
-      "unasked": "Nobody was asked",
-      "openRule": "Open the rule that allowed it",
-      "details": "Exact input and links",
-      "session": "Session",
-      "trace": "Trace",
-      "noTrace": "none recorded",
-      "request": "Request",
-      "onlyThisSession": "Only this session"
-    },
-    "verdict": {
-      "recorded": "Recorded as it was about to run, before any decision.",
-      "unknown": "Written before the trail kept how it was decided.",
-      "byRule": "{{decision}} by one of your rules ({{scope}}), without asking anybody.",
-      "bySessionRule": "{{decision}} by a rule for that session only. It ended with the session, so there is nothing left to open.",
-      "nobodyAnswered": "Nobody answered in time, so it was refused.",
-      "byPerson": "{{decision}} by {{who}}, from {{from}}.",
-      "somebody": "somebody"
-    },
-    "origin": {
-      "web": "the web",
-      "mobile": "the phone",
-      "unknown": "an unknown place"
+      "active": "Filters in effect",
+      "anyFolder": "Any folder",
+      "anyKind": "Any kind of tool",
+      "anySession": "Any session",
+      "clearAll": "Clear filters",
+      "folder": "Folder",
+      "group": "Group by",
+      "kind": "Kind of tool",
+      "period": "Period, decision and outcome",
+      "remove": "Remove the filter {{filter}}",
+      "search": "Search the input — a command, a path, a URL",
+      "searchTooShort": "Type at least {{count}} characters to search.",
+      "sessionOption": "{{folder}} · {{title}} · {{date}}",
+      "sort": "Sort",
+      "untitled": "untitled conversation",
+      "chip": "{{filter}}: {{value}}"
     },
     "error": {
       "unavailable": "The audit trail could not be written, so nothing was allowed to run.",
@@ -874,12 +853,27 @@
       "exportTooLarge": "The export would have {{count}} invocations, more than the {{limit}} one file takes. Narrow the period or filter by folder, and export again.",
       "viewNotFound": "This saved view no longer exists. Open the trail and save the filters again if you still need them.",
       "viewNameTaken": "You already have a saved view called “{{name}}”. Pick another name, or rename the old one.",
-      "viewLimitReached": "You keep at most {{limit}} saved views. Delete one you no longer use, then save this one."
+      "viewLimitReached": "You keep at most {{limit}} saved views. Delete one you no longer use, then save this one.",
+      "viewForbidden": "That saved view belongs to somebody else. Open the trail and save your own."
     },
     "help": {
-      "what": "The trail of every tool {{agent}} asked to run, and how each was decided: by a rule you granted, by a person, or by nobody in time. The filters live in the address, so a filtered trail is a link you can keep or share.",
-      "states": "An entry a rule decided opens that rule, even after it was revoked. An entry nobody answered in time was refused. Loading more adds the next page; a failure there keeps what is already on screen, with the reason beside it.",
-      "notRecorded": "The trail keeps the exact input of each tool, never the content of a file a tool read: for a read it keeps the path and the size. It records decisions, not the conversation."
+      "what": "Every tool {{agent}} asked to run on this machine, one line per invocation: what it asked, who or what allowed it, and how it ended — with the facts of your account (a rule granted, a phone approved, a conversation resumed) in between. Every filter, the grouping and the item open live in the address, so what you see is a link.",
+      "states": "The cards count the period and are filters: a click applies one, and its chip removes it. Loading more adds older lines; a failure there keeps what is on screen. New lines are announced at the top without moving the list; showing them starts the list again.",
+      "notRecorded": "The trail never keeps what a tool read from a file, what a tool printed, the messages of the conversation or its title — the title is read from {{agent}} when shown. It keeps the exact input of each tool; of a file read, the path and the window only.",
+      "glossaryHeading": "The words of the trail",
+      "glossaryBody": "Recorded: written as the tool was about to run. Asked: a question went to you. Allowed or denied: what was decided. No answer: nobody answered in time. Automatic: decided with nobody asked — by a rule or by the mode. Rule: a permission you granted ahead. Scope: how far an answer reaches. Outcome: how the tool ended. Turn: one prompt and everything it caused. Trace: the id that leads from a line to the log of the same moment.",
+      "recordedFirstHeading": "Why the record comes before the decision",
+      "recordedFirstBody": "Not every tool goes through a question: reading a file or running a harmless command does not ask. The trail is written as each tool is about to run, asked or not, so none of them goes missing — and if the trail cannot be written, the tool does not run.",
+      "decisionsHeading": "How a decision is taken",
+      "decisionsBody": "By you, on the web or on an approved phone; by a rule you granted, which opens even after it was revoked; by a rule of one session only; by the mode of the session; or by nobody in time — and then it is refused, because silence never allows.",
+      "outcomesHeading": "How a tool ends",
+      "outcomesBody": "Finished, failed (with the exit code of a command, when it has one), interrupted, refused by the project's own rules, or did not run because it was denied. Without an outcome: running, when its session is alive; did not finish, when the session ended first; not recorded, before this version.",
+      "retentionHeading": "The 90 days",
+      "retentionBody": "The trail keeps at least 90 days, and the database itself refuses to delete anything younger. Older lines are purged, and the purge is itself recorded. The address of a purged invocation says it was removed by the retention — it does not come back.",
+      "answererHeading": "What is kept of who answered",
+      "answererBody": "Who answered is always you: nobody answers somebody else's question. The trail keeps where you answered from — the web or the phone, and which approved phone — and the IP address of the connection that answered. Nobody else sees it.",
+      "sortingHeading": "Sorting, and the snapshot",
+      "sortingBody": "Sorted by anything, the list is a snapshot of the moment it was read: lines written afterwards never slip into the middle of what you are reading. They are announced at the top, and showing them reads the list again. Sorting by another key turns the grouping off, unless the group is that same key."
     },
     "files": {
       "title": "Files",
@@ -921,6 +915,227 @@
       "created": "Budget created",
       "updated": "Budget changed",
       "deleted": "Budget deleted"
+    },
+    "action": {
+      "copyInput": "Copy input",
+      "copyLink": "Copy link",
+      "filterFolder": "Only this folder",
+      "filterKind": "Only this kind of tool",
+      "filterSession": "Only this session",
+      "filterTool": "Only this tool",
+      "open": "Open",
+      "openRule": "Open the rule"
+    },
+    "column": {
+      "decision": "Decision",
+      "duration": "Took",
+      "folder": "Folder",
+      "outcome": "Outcome",
+      "tool": "Tool",
+      "when": "When"
+    },
+    "command": {
+      "clearFilters": "Audit trail: clear the filters",
+      "closeDetail": "Audit trail: close the detail",
+      "copyLink": "Audit trail: copy the link of the open item",
+      "focusSearch": "Audit trail: search the input",
+      "next": "Audit trail: next item",
+      "previous": "Audit trail: previous item"
+    },
+    "detail": {
+      "address": "Answered from the address {{ip}}.",
+      "copied": "Copied",
+      "eventGoneDescription": "This fact is no longer on the list. Open it from its link, or reload the trail.",
+      "eventGoneTitle": "Not on the list",
+      "input": "Exact input",
+      "links": "Links",
+      "loading": "Loading the story…",
+      "meaning": "What this means",
+      "story": "What happened",
+      "title": "Invocation",
+      "back": "Back to the trail",
+      "purged": "Removed by the 90-day retention. What the trail no longer keeps does not come back.",
+      "purgedTitle": "Removed by the retention",
+      "close": "Close the detail"
+    },
+    "event": {
+      "fact": "Account fact · {{kind}}",
+      "title": "Account fact"
+    },
+    "period": {
+      "hour": "Last hour",
+      "today": "Today",
+      "custom": "Custom",
+      "days7": "7 days",
+      "days30": "30 days"
+    },
+    "group": {
+      "none": "No grouping",
+      "session": "Session",
+      "turn": "Turn",
+      "folder": "Folder",
+      "kind": "Kind of tool",
+      "events": "Account facts",
+      "unknown": "Not recorded",
+      "count": "({{count}})"
+    },
+    "sort": {
+      "momentDesc": "Newest first",
+      "momentAsc": "Oldest first",
+      "durationDesc": "Longest first",
+      "durationAsc": "Shortest first",
+      "kindDesc": "Kind, Z to A",
+      "kindAsc": "Kind, A to Z",
+      "folderDesc": "Folder, Z to A",
+      "folderAsc": "Folder, A to Z"
+    },
+    "live": {
+      "show": "Show",
+      "stale": "The trail changed more than the list can follow.",
+      "added": "New entries since the list was read: {{count}}."
+    },
+    "row": {
+      "menu": "Actions of this entry",
+      "noFolder": "folder not recorded"
+    },
+    "summary": {
+      "label": "The period in numbers",
+      "total": "Invocations",
+      "notAsked": "Nobody asked",
+      "asked": "Asked",
+      "denied": "Denied",
+      "failed": "Failed",
+      "interrupted": "Interrupted",
+      "running": "Running now"
+    },
+    "tool": {
+      "mcp": "{{tool}}, from the MCP server {{server}}",
+      "morePaths": "{{path}} and {{count}} more"
+    },
+    "views": {
+      "title": "Views",
+      "menu": "Saved views",
+      "save": "Save these filters as a view…",
+      "saved": "Saved ({{count}} of {{limit}})",
+      "none": "No saved view yet.",
+      "rename": "Rename",
+      "delete": "Delete",
+      "deleted": "The view “{{name}}” was deleted.",
+      "undo": "Undo",
+      "name": "Name of the view",
+      "confirmSave": "Save",
+      "confirmRename": "Rename",
+      "cancel": "Cancel"
+    },
+    "story": {
+      "recorded": "Recorded at {{time}}, as it was about to run.",
+      "partial": "Part of this invocation passed the 90 days: what it started as is gone."
+    },
+    "meaning": {
+      "partial": "The trail keeps 90 days; the older lines of this invocation were purged."
+    },
+    "filterDecision": {
+      "notAsked": "Nobody asked",
+      "allowed": "Allowed",
+      "denied": "Denied"
+    },
+    "filterOutcome": {
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "interrupted": "Interrupted",
+      "refused": "Refused by the project",
+      "none": "No outcome"
+    },
+    "filterField": {
+      "q": "Search",
+      "session": "Session",
+      "folder": "Folder",
+      "kind": "Kind",
+      "tool": "Tool",
+      "rule": "Rule",
+      "decision": "Decision",
+      "outcome": "Outcome",
+      "preset": "Period",
+      "from": "From",
+      "to": "Until",
+      "types": "Showing"
+    },
+    "chipDecision": {
+      "notAsked": "Nobody asked",
+      "awaiting": "Waiting for you",
+      "allowedByYou": "Allowed by you",
+      "allowedByRule": "By a rule",
+      "allowedAuto": "Allowed by the mode",
+      "denied": "Denied",
+      "unanswered": "No answer"
+    },
+    "chipOutcome": {
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "interrupted": "Interrupted",
+      "refused": "Refused",
+      "notRun": "Did not run",
+      "pending": "Not run yet",
+      "running": "Running",
+      "notConcluded": "Did not finish",
+      "notRecorded": "Not recorded"
+    },
+    "storyDecision": {
+      "notAsked": "Nobody was asked: {{agent}} let it run by itself.",
+      "awaiting": "Waiting for your answer.",
+      "byRuleAllowed": "Allowed by one of your rules, at {{time}}.",
+      "byRuleDenied": "Denied by one of your rules, at {{time}}.",
+      "bySessionRuleAllowed": "Allowed by a rule of that session only, at {{time}}.",
+      "bySessionRuleDenied": "Denied by a rule of that session only, at {{time}}.",
+      "byModeAllowed": "Allowed with nobody asked, by the mode of the session, at {{time}}.",
+      "byModeDenied": "Denied with nobody asked, at {{time}}.",
+      "nobodyInTimeAllowed": "Allowed with nobody answering, at {{time}}.",
+      "nobodyInTimeDenied": "Nobody answered in time, so it was refused at {{time}}.",
+      "byYouPhoneAllowed": "Allowed by you, on the phone «{{device}}», at {{time}}.",
+      "byYouPhoneDenied": "Denied by you, on the phone «{{device}}», at {{time}}.",
+      "byYouPhoneUnnamedAllowed": "Allowed by you, on the phone, at {{time}}.",
+      "byYouPhoneUnnamedDenied": "Denied by you, on the phone, at {{time}}.",
+      "byYouWebAllowed": "Allowed by you, on the web, at {{time}}.",
+      "byYouWebDenied": "Denied by you, on the web, at {{time}}.",
+      "unknownAllowed": "Allowed at {{time}} — written before the trail kept who decided.",
+      "unknownDenied": "Denied at {{time}} — written before the trail kept who decided."
+    },
+    "storyOutcome": {
+      "succeeded": "Ran and finished.",
+      "succeededTimed": "Ran in {{duration}} and finished.",
+      "failed": "Ran and failed.",
+      "failedTimed": "Ran for {{duration}} and failed.",
+      "interrupted": "Interrupted while it ran.",
+      "interruptedTimed": "Interrupted after {{duration}}.",
+      "refused": "Refused by the rules of the project before it ran.",
+      "notRun": "It never ran.",
+      "pending": "It has not run yet.",
+      "running": "Still running.",
+      "notConcluded": "Did not finish — the session ended before it.",
+      "notRecorded": "Outcome not recorded — from before this version.",
+      "exitCode": "It exited with code {{code}}."
+    },
+    "meaningDecision": {
+      "byRule": "A rule you granted answered for you: commands like this one run without asking until you revoke it.",
+      "bySessionRule": "You allowed this for that session only; the rule ended with it, so there is nothing to revoke now.",
+      "byMode": "The session ran in a mode that allows tools without asking. Nobody decided this one.",
+      "nobodyInTime": "A question was sent and nobody answered before the deadline. Silence never allows anything, so it was refused.",
+      "byYouPhone": "You answered from an approved phone. Only you can answer the questions of your own sessions.",
+      "byYouWeb": "You answered from the browser. Only you can answer the questions of your own sessions.",
+      "unknown": "This decision was written before the trail kept who decided and how; the link is not invented.",
+      "notAsked": "Not every tool needs a question — {{agent}} reads files and runs harmless commands by itself. The trail records them all the same, before they run.",
+      "awaiting": "{{agent}} is waiting for your answer before it runs this. Answer it in the workbench or on the phone."
+    },
+    "meaningOutcome": {
+      "succeeded": "The tool ran to the end. The trail keeps how long it took, never what it printed.",
+      "failed": "The tool ran and reported an error. Its output is not kept here; the conversation has it while it exists.",
+      "interrupted": "Somebody stopped the turn while the tool ran.",
+      "refused": "A deny rule of the project itself stopped it before any question.",
+      "notRun": "It was denied, so it never ran.",
+      "pending": "It waits for a decision before it can run.",
+      "running": "Its session is alive and the tool has not finished yet.",
+      "notConcluded": "Its session ended — closed, crashed or restarted — before the tool reported how it ended.",
+      "notRecorded": "It ran before this version recorded outcomes."
     }
   },
   "devices": {

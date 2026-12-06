@@ -22,6 +22,7 @@ import { readUsageSearch } from '@/features/usage';
 import { AboutRoute } from './AboutRoute';
 import { AgentSettingsRoute } from './AgentSettingsRoute';
 import { App } from './App';
+import { AuditEventRoute, AuditInvocationRoute } from './AuditItemRoutes';
 import { AuditRoute, readAuditSearch } from './AuditRoute';
 import { Callback } from './Callback';
 import { DevicesRoute } from './DevicesRoute';
@@ -186,6 +187,20 @@ const auditRoute = createRoute({
   component: AuditRoute,
 });
 
+/** One invocation at its permanent address (plan 14, B-22): a link that survives the sign-in. */
+const auditInvocationRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/audit/invocations/$invocationId',
+  component: AuditInvocationRoute,
+});
+
+/** One fact of the account at its permanent address (plan 14, B-22). */
+const auditEventRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/audit/events/$eventId',
+  component: AuditEventRoute,
+});
+
 /**
  * The phones that may answer a permission request — a screen of its own, not a setting (B-29), with
  * its filters, order, open device and approval in the search (plan 17, B-16).
@@ -344,6 +359,8 @@ export const routeTree = rootRoute.addChildren([
     testCommandRoute,
     ruleRoute,
     auditRoute,
+    auditInvocationRoute,
+    auditEventRoute,
     devicesRoute,
     diagnosticsRoute,
     diagnosticsHealthRoute,

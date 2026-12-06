@@ -261,7 +261,7 @@
     },
     {
       "element": "audit.entryRow",
-      "web": "web/src/features/audit/components/AuditEntryRow.tsx",
+      "web": "web/src/features/audit/components/AuditList.tsx#AuditRow",
       "app": "mobile/lib/features/audit/presentation/widgets/audit_entry_tile.dart#AuditEntryTile",
       "appTest": "mobile/test/widget/features/audit/audit_entry_tile_test.dart",
       "state": "ok"

@@ -2,6 +2,8 @@ import { AuditEntry, AuditUnavailableError } from '@domain/audit';
 import type { AuditEntryDraft } from '@domain/audit';
 import type { SessionId } from '@domain/session';
 import type { IdGenerator } from '@domain/shared';
+import { SILENT_FEED } from './ports/audit-feed';
+import type { AuditFeed } from './ports/audit-feed';
 import type { AuditRepository } from './ports/audit.repository';
 
 /**
@@ -40,6 +42,7 @@ export class RecordToolInvocationUseCase {
   constructor(
     private readonly entries: AuditRepository,
     private readonly ids: IdGenerator,
+    private readonly feed: Pick<AuditFeed, 'publish'> = SILENT_FEED,
   ) {}
 
   /**
@@ -50,8 +53,9 @@ export class RecordToolInvocationUseCase {
   async execute(command: RecordToolInvocationCommand): Promise<AuditOutcome> {
     const session = command.sessionId.value;
 
+    let seq: number | null;
     try {
-      await this.entries.append(AuditEntry.record({ ...command, id: this.ids.next() }));
+      seq = await this.entries.append(AuditEntry.record({ ...command, id: this.ids.next() }));
     } catch (cause) {
       const consecutive = (this.failures.get(session) ?? 0) + 1;
       this.failures.set(session, consecutive);
@@ -65,6 +69,14 @@ export class RecordToolInvocationUseCase {
     // hiccups, not a trail that has stopped working.
     this.failures.delete(session);
     this.lastFailure = null;
+    // The live trail hears that a line was written — an invocation that starts, or a decision on one.
+    if (seq !== null) {
+      this.feed.publish(command.userId, {
+        source: 'entries',
+        seq,
+        change: command.decision === 'recorded' ? 'new' : 'updated',
+      });
+    }
 
     return 'recorded';
   }

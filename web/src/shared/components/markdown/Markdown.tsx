@@ -10,6 +10,7 @@ import { isDiagramFence } from './diagram';
 import { MermaidDiagram } from './MermaidDiagram';
 import { remarkClosedFences } from './remark-closed-fences';
 import { asText, kindOfUrl, safeUrl } from './safe-url';
+import type { UrlKind } from './safe-url';
 
 /** What a host is handed to draw an image of a relative path — loaded its own way. */
 export interface RelativeImageProps {
@@ -83,15 +84,26 @@ const TABLE = cn(
   '[&_th]:[overflow-wrap:anywhere] [&_tbody_tr:nth-child(even)]:bg-muted/40',
 );
 
-/** What the host said, read by the elements below — kept out of them so they never change. */
+/** How a link of the text is drawn, for one kind of URL. */
+type LinkDrawing = (url: string, children: ReactNode) => React.JSX.Element;
+
+/** How an image of the text is drawn, for one kind of URL. */
+type ImageDrawing = (url: string, alt: string) => React.JSX.Element;
+
+/**
+ * What the host said, read by the elements below — kept out of them so they never change.
+ *
+ * How each kind of URL is drawn is decided here, once per host, and not inside `Anchor` and `Image`:
+ * those two run only for a text with a link or an image, and the branches they held came out
+ * uncovered, now and then, in the coverage of the whole suite while their tests passed — never when
+ * run alone (plan 14, progress, cycles 9 and 10). A table read by kind leaves them no branch.
+ */
 interface Host {
-  readonly onRelativeLink?: MarkdownProps['onRelativeLink'] | undefined;
-  readonly relativeImage?: MarkdownProps['relativeImage'] | undefined;
+  readonly links: Readonly<Record<UrlKind, LinkDrawing>>;
+  readonly images: Readonly<Record<UrlKind, ImageDrawing>>;
   readonly renderCode?: MarkdownProps['renderCode'] | undefined;
   readonly renderInlineCode?: MarkdownProps['renderInlineCode'] | undefined;
 }
-
-const HostContext = createContext<Host>({});
 
 /** A link that leaves the app: a new tab, with the rel of every link of a text. */
 function OutsideLink({
@@ -108,36 +120,72 @@ function OutsideLink({
   );
 }
 
+/** A place in the same text, a refused URL, a path nobody resolves: its words, and no navigation. */
+const asWords: LinkDrawing = (_url, children) => <span>{children}</span>;
+const outside: LinkDrawing = (url, children) => <OutsideLink url={url}>{children}</OutsideLink>;
+const mail: LinkDrawing = (url, children) => <a href={url}>{children}</a>;
+
+/** How each kind of link is drawn: a relative one is the host's to follow, when it says how. */
+function linksOf(onRelativeLink: MarkdownProps['onRelativeLink']): Record<UrlKind, LinkDrawing> {
+  return {
+    web: outside,
+    mail,
+    anchor: asWords,
+    blocked: asWords,
+    relative:
+      onRelativeLink === undefined
+        ? asWords
+        : (url, children) => (
+            <a
+              href={url}
+              onClick={(event: MouseEvent) => {
+                event.preventDefault();
+                onRelativeLink(url);
+              }}
+            >
+              {children}
+            </a>
+          ),
+  };
+}
+
+/** A remote image, never fetched: a link to it, named by its alt text — or its URL, without one. */
+function RemoteImage({
+  url,
+  alt,
+}: {
+  readonly url: string;
+  readonly alt: string;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <OutsideLink url={url}>
+      {t('markdown.image.remote', { name: String([alt, url].find((text) => text !== '')) })}
+    </OutsideLink>
+  );
+}
+
+const altOnly: ImageDrawing = (_url, alt) => <span>{alt}</span>;
+
+/** How each kind of image is drawn: a relative one is the host's to load, when it says how. */
+function imagesOf(RelativeImage: MarkdownProps['relativeImage']): Record<UrlKind, ImageDrawing> {
+  return {
+    web: (url, alt) => <RemoteImage url={url} alt={alt} />,
+    mail: altOnly,
+    anchor: altOnly,
+    blocked: altOnly,
+    relative:
+      RelativeImage === undefined ? altOnly : (url, alt) => <RelativeImage src={url} alt={alt} />,
+  };
+}
+
+const HostContext = createContext<Host>({ links: linksOf(undefined), images: imagesOf(undefined) });
+
 /** A link of the text, as what its URL is lets it be. */
 function Anchor({ href, children }: ComponentProps<'a'>): React.JSX.Element {
-  const { onRelativeLink } = useContext(HostContext);
+  const { links } = useContext(HostContext);
   const url = asText(href);
-  const kind = kindOfUrl(url);
-
-  if (kind === 'web') {
-    return <OutsideLink url={url}>{children}</OutsideLink>;
-  }
-
-  if (kind === 'mail') {
-    return <a href={url}>{children}</a>;
-  }
-
-  if (kind === 'relative' && onRelativeLink !== undefined) {
-    return (
-      <a
-        href={url}
-        onClick={(event: MouseEvent) => {
-          event.preventDefault();
-          onRelativeLink(url);
-        }}
-      >
-        {children}
-      </a>
-    );
-  }
-
-  // A place in the same text, a refused URL, a path nobody resolves: its words, and no navigation.
-  return <span>{children}</span>;
+  return links[kindOfUrl(url)](url, children);
 }
 
 /**
@@ -209,25 +257,9 @@ function Table({ children }: ComponentProps<'table'>): React.JSX.Element {
 
 /** An image of the text: a remote one never loads — it becomes a link (08 · D-04). */
 function Image({ src, alt }: ComponentProps<'img'>): React.JSX.Element {
-  const { t } = useTranslation();
-  const { relativeImage: RelativeImage } = useContext(HostContext);
+  const { images } = useContext(HostContext);
   const url = asText(src);
-  const text = asText(alt);
-  const kind = kindOfUrl(url);
-
-  if (kind === 'web') {
-    return (
-      <OutsideLink url={url}>
-        {t('markdown.image.remote', { name: text === '' ? url : text })}
-      </OutsideLink>
-    );
-  }
-
-  if (kind === 'relative' && RelativeImage !== undefined) {
-    return <RelativeImage src={url} alt={text} />;
-  }
-
-  return <span>{text}</span>;
+  return images[kindOfUrl(url)](url, asText(alt));
 }
 
 /**
@@ -266,7 +298,12 @@ export function Markdown({
   remarkPlugins,
 }: MarkdownProps): React.JSX.Element {
   const host = useMemo<Host>(
-    () => ({ onRelativeLink, relativeImage, renderCode, renderInlineCode }),
+    () => ({
+      links: linksOf(onRelativeLink),
+      images: imagesOf(relativeImage),
+      renderCode,
+      renderInlineCode,
+    }),
     [onRelativeLink, relativeImage, renderCode, renderInlineCode],
   );
 

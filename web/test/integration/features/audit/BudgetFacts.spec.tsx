@@ -8,6 +8,7 @@ import { useAuthStore } from '@/features/auth';
 import * as authService from '@/features/auth/services/auth.service';
 import { api } from '@/shared/api/api';
 import { mountApp } from '../../../support/app';
+import { anEmptyTrail } from '../../../support/audit-trail';
 import { render, translator } from '../../../support/render';
 
 const t = translator('en');
@@ -123,7 +124,7 @@ describe('the changes to the usage budgets on /audit — plan 16, D-13, S-123', 
       return Promise.resolve(
         path.startsWith('/audit-events')
           ? { events: [], nextCursor: null }
-          : { entries: [], nextCursor: null },
+          : (anEmptyTrail(path) ?? { entries: [], nextCursor: null }),
       );
     });
 

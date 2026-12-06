@@ -6,6 +6,7 @@ export const PROTOCOL_VERSION = 2;
 
 /** Every `type` the generated frames cover, for exhaustiveness at the call site. */
 export const FRAME_TYPES = [
+  'audit.following',
   'command.accepted',
   'connection.ready',
   'diag.logs.following',
@@ -14,6 +15,8 @@ export const FRAME_TYPES = [
   'terminal.opened',
   'transcript.following',
   'workspace.watching',
+  'audit.follow',
+  'audit.unfollow',
   'connection.authenticate',
   'connection.reauthenticate',
   'diag.logs.follow',
@@ -46,6 +49,8 @@ export const FRAME_TYPES = [
   'transcript.unfollow',
   'workspace.unwatch',
   'workspace.watch',
+  'audit.appended',
+  'audit.reset',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',
@@ -298,6 +303,16 @@ export interface AuditTrailEntry {
   readonly traceId: string | null;
   /** What was decided. `null` on a `recorded` entry, and on a decision written before the trail kept one. */
   readonly verdict: AuditTrailEntryVerdict | null;
+}
+
+/** A saved view of the trail: a name and the filters, grouping and sort it reopens (plan 14, D-10). A preference of the user, mutable, kept apart from the append-only trail. */
+export interface AuditView {
+  readonly id: string;
+  readonly name: string;
+  /** The search of `/audit` it reopens — open, as the screen writes it; the server checks only its size. */
+  readonly filters: Readonly<Record<string, unknown>>;
+  readonly createdAt: string;
+  readonly updatedAt: string;
 }
 
 /** One component's version, for `GET /diag/versions` (plan 06, B-12; plan 28, B-37): the number, or `null` and a closed, stable reason — never a failure, because the screen exists precisely for when something is wrong. */
@@ -939,6 +954,14 @@ export interface Workspace {
   readonly lastUsedAt: string | null;
 }
 
+/** The answer to `audit.follow`: the subscription, and the head it follows from. */
+export interface AuditFollowingPayload {
+  /** What every frame of this subscription carries, and what `audit.unfollow` names. */
+  readonly followId: string;
+  /** Opaque: where the subscription starts. */
+  readonly head: string;
+}
+
 /** A command was accepted — not that it finished. The outcome arrives as an event; waiting on this ack for a result reintroduces request/response where the protocol chose a stream. */
 export interface CommandAcceptedPayload {
   /** `type` of the command being acknowledged. */
@@ -1027,6 +1050,18 @@ export interface WorkspaceWatchingPayload {
   readonly watchId: string;
   /** The real path of the folder being followed. */
   readonly workspacePath: string;
+}
+
+/** Follows the caller's own trail, live (plan 14, D-12): every line written after `after` is announced — never its content. */
+export interface AuditFollowPayload {
+  /** The opaque head a page of `GET /audit/timeline` returned; absent, from now on. */
+  readonly after?: string;
+}
+
+/** Stops following the trail. Idempotent. */
+export interface AuditUnfollowPayload {
+  /** The subscription, as its ack named it. */
+  readonly followId: string;
 }
 
 /** Who is connecting, for diagnostics and for the deprecation window. */
@@ -1319,6 +1354,29 @@ export interface WorkspaceUnwatchPayload {
 export interface WorkspaceWatchPayload {
   /** The open folder, absolute — the same value `session.start` takes, and the `folder` of the HTTP routes of the files. */
   readonly workspacePath: string;
+}
+
+export interface AuditAppendedPayloadNoticesItem {
+  readonly source: 'entries' | 'events';
+  readonly seq: number;
+  /** `new` opens an invocation or is a fact; `updated` is a decision or an outcome of one already listed. */
+  readonly change: 'new' | 'updated';
+}
+
+/** New lines of the caller's trail — only that they exist: the table, the `seq`, and whether they open an invocation or change one. Never an input, a command or a path (plan 14, D-12). */
+export interface AuditAppendedPayload {
+  readonly followId: string;
+  readonly notices: readonly AuditAppendedPayloadNoticesItem[];
+  /** Opaque: the head after these lines — what a reconnection follows from. */
+  readonly head: string;
+}
+
+/** More was written since `after` than a follow sends again: the client reloads the list and follows again from its new head. */
+export interface AuditResetPayload {
+  /** The follow that ended: nothing more comes for it. */
+  readonly followId: string;
+  /** `gap`: more lines to send again than a follow sends (500). */
+  readonly reason: 'gap';
 }
 
 /** A batch of new lines of the backend's log that match the subscription's filter — or, on the first frame, everything after the `afterCursor` it was followed from. The frame's `seq` belongs to the subscription, not to any session: monotonic per `followId`, from 1, and never replayed. A hole in it is a lost frame, and the client reads the page again and follows again rather than patching. Lines that left the buffer before they were sent, or that the connection could not drain, are counted in `gap` — the client draws a divider, never an invented line. */
@@ -1994,6 +2052,13 @@ export interface AuditTrailPagePayload {
   readonly entries: readonly AuditTrailEntry[];
   /** Opaque to the client: send it back as `cursor` for the next page. `null` on the last one. */
   readonly nextCursor: string | null;
+}
+
+/** `GET /audit/views`: the saved views of the caller, by name (plan 14, B-23). */
+export interface AuditViewListPayload {
+  readonly views: readonly AuditView[];
+  /** How many views a user keeps at most. */
+  readonly limit: number;
 }
 
 export interface ContextUsePayloadCategoriesItem {
@@ -3477,6 +3542,11 @@ export const AUDIT_INVOCATION_LIMITS = {
   kind: { maxLength: 64 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link AuditView}. */
+export const AUDIT_VIEW_LIMITS = {
+  name: { maxLength: 80 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link EngineCapabilities}. */
 export const ENGINE_CAPABILITIES_LIMITS = {
   effortLevels: { maxItems: 16 },
@@ -3616,6 +3686,11 @@ export const USAGE_TURN_LIMITS = {
   models: { maxItems: 32 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link AuditFollowPayload}. */
+export const AUDIT_FOLLOW_PAYLOAD_LIMITS = {
+  after: { maxLength: 64 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link DeviceRegisterPayload}. */
 export const DEVICE_REGISTER_PAYLOAD_LIMITS = {
   model: { maxLength: 100 },
@@ -3669,6 +3744,11 @@ export const TERMINAL_OPEN_PAYLOAD_LIMITS = {
 export const TERMINAL_RESIZE_PAYLOAD_LIMITS = {
   cols: { minimum: 2 },
   rows: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditAppendedPayload}. */
+export const AUDIT_APPENDED_PAYLOAD_LIMITS = {
+  notices: { maxItems: 500 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DiagLogsAppendedPayload}. */
@@ -3803,6 +3883,11 @@ export const AUDIT_TIMELINE_PAGE_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link AuditTrailPagePayload}. */
 export const AUDIT_TRAIL_PAGE_PAYLOAD_LIMITS = {
   entries: { maxItems: 100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link AuditViewListPayload}. */
+export const AUDIT_VIEW_LIST_PAYLOAD_LIMITS = {
+  views: { maxItems: 50 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link ContextUsePayloadCategoriesItem}. */
@@ -4529,6 +4614,26 @@ export function isAuditTrailEntry(value: unknown): value is AuditTrailEntry {
     typeof record['at'] === 'string',
     nullOr(record['traceId'], typeof record['traceId'] === 'string'),
     nullOr(record['verdict'], isAuditTrailEntryVerdict(record['verdict'])),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditView}. Unknown fields are accepted.
+ */
+export function isAuditView(value: unknown): value is AuditView {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['name'] === 'string',
+    isNonNullObject(record['filters']),
+    typeof record['createdAt'] === 'string',
+    typeof record['updatedAt'] === 'string',
+    withinMaxLength(record['name'], 80),
   ].every(Boolean);
 }
 
@@ -5494,6 +5599,22 @@ export function isWorkspace(value: unknown): value is Workspace {
 }
 
 /**
+ * Whether `value` carries every required field of {@link AuditFollowingPayload}. Unknown fields are accepted.
+ */
+export function isAuditFollowingPayload(value: unknown): value is AuditFollowingPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    typeof record['head'] === 'string',
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link CommandAcceptedPayload}. Unknown fields are accepted.
  */
 export function isCommandAcceptedPayload(value: unknown): value is CommandAcceptedPayload {
@@ -5646,6 +5767,36 @@ export function isWorkspaceWatchingPayload(value: unknown): value is WorkspaceWa
   return [
     typeof record['watchId'] === 'string',
     typeof record['workspacePath'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditFollowPayload}. Unknown fields are accepted.
+ */
+export function isAuditFollowPayload(value: unknown): value is AuditFollowPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    withinMaxLength(record['after'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditUnfollowPayload}. Unknown fields are accepted.
+ */
+export function isAuditUnfollowPayload(value: unknown): value is AuditUnfollowPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
   ].every(Boolean);
 }
 
@@ -6247,6 +6398,57 @@ export function isWorkspaceWatchPayload(value: unknown): value is WorkspaceWatch
 
   return [
     typeof record['workspacePath'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditAppendedPayloadNoticesItem}. Unknown fields are accepted.
+ */
+export function isAuditAppendedPayloadNoticesItem(value: unknown): value is AuditAppendedPayloadNoticesItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['source'] === 'string',
+    typeof record['seq'] === 'number',
+    typeof record['change'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditAppendedPayload}. Unknown fields are accepted.
+ */
+export function isAuditAppendedPayload(value: unknown): value is AuditAppendedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    Array.isArray(record['notices']),
+    typeof record['head'] === 'string',
+    withinMaxItems(record['notices'], 500),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditResetPayload}. Unknown fields are accepted.
+ */
+export function isAuditResetPayload(value: unknown): value is AuditResetPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    typeof record['reason'] === 'string',
   ].every(Boolean);
 }
 
@@ -7352,6 +7554,23 @@ export function isAuditTrailPagePayload(value: unknown): value is AuditTrailPage
     Array.isArray(record['entries']),
     nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
     withinMaxItems(record['entries'], 100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link AuditViewListPayload}. Unknown fields are accepted.
+ */
+export function isAuditViewListPayload(value: unknown): value is AuditViewListPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['views']),
+    typeof record['limit'] === 'number',
+    withinMaxItems(record['views'], 50),
   ].every(Boolean);
 }
 
@@ -10237,6 +10456,12 @@ export function isPermissionResolvePayload(value: unknown): value is PermissionR
   ].every(Boolean);
 }
 
+/** `POST /audit/views` and `PATCH /audit/views/:viewId`: one saved view of the trail (plan 14, B-23). */
+export type AuditViewResponsePayload = AuditView;
+
+/** Whether `value` is a {@link AuditViewResponsePayload}. */
+export const isAuditViewResponsePayload = isAuditView;
+
 /** `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10). */
 export type DevicePayload = Device;
 
@@ -10314,6 +10539,26 @@ export type UsageBudgetViewPayload = UsageBudget;
 
 /** Whether `value` is a {@link UsageBudgetViewPayload}. */
 export const isUsageBudgetViewPayload = isUsageBudget;
+
+/** The answer to `audit.follow`: the subscription, and the head it follows from. */
+export interface AuditFollowingFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'ack';
+  readonly type: 'audit.following';
+  readonly payload: AuditFollowingPayload;
+}
+
+/** Whether `value` is a {@link AuditFollowingFrame}. */
+export function isAuditFollowingFrame(value: unknown): value is AuditFollowingFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'ack' &&
+    value.type === 'audit.following' &&
+    isAuditFollowingPayload(value.payload)
+  );
+}
 
 /** A command was accepted — not that it finished. The outcome arrives as an event; waiting on this ack for a result reintroduces request/response where the protocol chose a stream. */
 export interface CommandAcceptedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
@@ -10472,6 +10717,46 @@ export function isWorkspaceWatchingFrame(value: unknown): value is WorkspaceWatc
     value.kind === 'ack' &&
     value.type === 'workspace.watching' &&
     isWorkspaceWatchingPayload(value.payload)
+  );
+}
+
+/** Follows the caller's own trail, live (plan 14, D-12): every line written after `after` is announced — never its content. */
+export interface AuditFollowFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'audit.follow';
+  readonly payload: AuditFollowPayload;
+}
+
+/** Whether `value` is a {@link AuditFollowFrame}. */
+export function isAuditFollowFrame(value: unknown): value is AuditFollowFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'audit.follow' &&
+    isAuditFollowPayload(value.payload)
+  );
+}
+
+/** Stops following the trail. Idempotent. */
+export interface AuditUnfollowFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'audit.unfollow';
+  readonly payload: AuditUnfollowPayload;
+}
+
+/** Whether `value` is a {@link AuditUnfollowFrame}. */
+export function isAuditUnfollowFrame(value: unknown): value is AuditUnfollowFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'audit.unfollow' &&
+    isAuditUnfollowPayload(value.payload)
   );
 }
 
@@ -11112,6 +11397,46 @@ export function isWorkspaceWatchFrame(value: unknown): value is WorkspaceWatchFr
     value.kind === 'command' &&
     value.type === 'workspace.watch' &&
     isWorkspaceWatchPayload(value.payload)
+  );
+}
+
+/** New lines of the caller's trail — only that they exist: the table, the `seq`, and whether they open an invocation or change one. Never an input, a command or a path (plan 14, D-12). */
+export interface AuditAppendedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'audit.appended';
+  readonly payload: AuditAppendedPayload;
+}
+
+/** Whether `value` is a {@link AuditAppendedFrame}. */
+export function isAuditAppendedFrame(value: unknown): value is AuditAppendedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'audit.appended' &&
+    isAuditAppendedPayload(value.payload)
+  );
+}
+
+/** More was written since `after` than a follow sends again: the client reloads the list and follows again from its new head. */
+export interface AuditResetFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'audit.reset';
+  readonly payload: AuditResetPayload;
+}
+
+/** Whether `value` is a {@link AuditResetFrame}. */
+export function isAuditResetFrame(value: unknown): value is AuditResetFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'audit.reset' &&
+    isAuditResetPayload(value.payload)
   );
 }
 
@@ -11777,6 +12102,8 @@ export function isPermissionResolveFrame(value: unknown): value is PermissionRes
 
 /** The payload of every event of the contract, by its `type`. */
 export interface EventPayloads {
+  'audit.appended': AuditAppendedPayload;
+  'audit.reset': AuditResetPayload;
   'diag.logs.appended': DiagLogsAppendedPayload;
   'diag.logs.reset': DiagLogsResetPayload;
   'diag.pong': DiagPongPayload;
@@ -11811,6 +12138,8 @@ export interface EventPayloads {
 
 /** Every event's `type` that is screen state, never the conversation's timeline (plan 27, D-02). */
 export const SILENT_EVENT_TYPES = [
+  'audit.appended',
+  'audit.reset',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',

@@ -1,6 +1,8 @@
 import { AuditEntry } from '@domain/audit';
 import type { AuditEntryDraft, ToolOutcome } from '@domain/audit';
 import type { IdGenerator } from '@domain/shared';
+import { SILENT_FEED } from './ports/audit-feed';
+import type { AuditNotifier } from './ports/audit-feed';
 import type { AuditRepository } from './ports/audit.repository';
 
 /** What recording one outcome needs: the invocation it ends, and how. */
@@ -29,6 +31,7 @@ export class RecordToolOutcomeUseCase {
   constructor(
     private readonly entries: AuditRepository,
     private readonly ids: IdGenerator,
+    private readonly feed: AuditNotifier = SILENT_FEED,
   ) {}
 
   async execute(command: RecordToolOutcomeCommand): Promise<RecordToolOutcomeResult> {
@@ -43,6 +46,9 @@ export class RecordToolOutcomeUseCase {
         }),
       );
 
+      if (seq !== null) {
+        this.feed.publish(command.userId, { source: 'entries', seq, change: 'updated' });
+      }
       return { written: true, seq };
     } catch (cause) {
       return { written: false, cause };
