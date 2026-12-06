@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano concluído em 2026-12-06 (F0…F2 em 2026-12-05, F3 e F4 em 2026-12-06); `pnpm verify:full` verde nos onze portões, 264/264 no e2e web
+**Fase corrente:** nenhuma — plano concluído em 2026-12-06 (F0…F2 em 2026-12-05, F3 e F4 em 2026-12-06); `pnpm verify:full` verde nos onze portões, 264/264 no e2e web; `pnpm test:e2e:mobile` verde à parte, 49/49 (a primeira execução foi interrompida com a sessão e deixou emulador e stack órfãos, removidos antes da segunda)
 **Última atualização:** 2026-12-06
 **Bloqueios:** nenhum. As dependências (planos 03, 06 e 28) estão concluídas, e as decisões D-01…D-14 foram respondidas em 2026-12-05.
 
