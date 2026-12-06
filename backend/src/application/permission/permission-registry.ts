@@ -1,5 +1,6 @@
 import type { PermissionRequest, PermissionRule } from '@domain/permission';
 import type { SessionId } from '@domain/session';
+import type { UserId } from '@domain/auth';
 import type { CancelScheduled } from '@application/shared';
 
 /**
@@ -38,6 +39,16 @@ export class PermissionRegistry {
   pendingFor(sessionId: SessionId): readonly PermissionRequest[] {
     return [...this.requests.values()].filter(
       (request) => request.isPending && request.sessionId.equals(sessionId),
+    );
+  }
+
+  /**
+   * The open questions of one person, across every session, oldest first — what the decision box
+   * projects (plan 31, B-07, D-02). A settled one is not here: the box shows what still waits.
+   */
+  pendingOfUser(userId: UserId): readonly PermissionRequest[] {
+    return [...this.requests.values()].filter(
+      (request) => request.isPending && request.userId.equals(userId),
     );
   }
 

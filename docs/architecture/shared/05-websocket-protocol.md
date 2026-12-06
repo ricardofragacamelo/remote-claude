@@ -137,6 +137,8 @@ Regras:
 | `diag.logs.unfollow` | `{ followId }` | para de acompanhar o log; idempotente |
 | `audit.follow` | `{ after? }` | passa a acompanhar a própria trilha, ao vivo — ver [A trilha ao vivo](#a-trilha-ao-vivo--audit) |
 | `audit.unfollow` | `{ followId }` | para de acompanhar a trilha; idempotente |
+| `decision.follow` | `{}` | passa a acompanhar a própria caixa de decisões, ao vivo — ver [A caixa de decisões](#a-caixa-de-decisões--decision) |
+| `decision.unfollow` | `{ followId }` | para de acompanhar a caixa; idempotente |
 | `permission.extend` | `{ requestId }` | estende o prazo do pedido pendente. O cliente **não** escolha o número: incremento e teto vêm da configuração do backend |
 | `permission.resolve` | *(é `response`, não command — ver abaixo)* | |
 
@@ -146,7 +148,8 @@ responde `session.attached { sessionId, replayed, oldestAvailableSeq, gap, conve
 — e `session.start` também, quando retoma uma conversa que **já está viva** para o chamador
 (ver [Retomada](#retomada)); `workspace.watch` responde `workspace.watching { watchId, workspacePath }`; `transcript.follow` responde
 `transcript.following { followId, conversation, activity }`; `diag.logs.follow` responde
-`diag.logs.following { followId }`; `audit.follow` responde `audit.following { followId, head }`.
+`diag.logs.following { followId }`; `audit.follow` responde `audit.following { followId, head }`;
+`decision.follow` responde `decision.following { followId }`.
 
 **Ordem garantida:** o `ack` sai antes de qualquer frame causado pelo comando. Um cliente nunca vê
 o resultado antes de saber que o comando foi aceito.
@@ -188,6 +191,9 @@ Normalizados a partir do `SDKMessage` do Agent SDK. **Nunca emita `SDKMessage` c
 | `diag.logs.reset` | calado | `{ followId, reason }` — `restarted`·`disabled` | o seguidor do log (plano 18) |
 | `audit.appended` | calado | `{ followId, notices[{ source, seq, change }], head }` — `source`: `entries`·`events`; `change`: `new`·`updated`. Só o aviso, nunca o input | o seguidor da trilha (plano 14) |
 | `audit.reset` | calado | `{ followId, reason }` — `gap`: faltou mais do que se reenvia; recarregue | o seguidor da trilha (plano 14) |
+| `decision.opened` | calado | `{ followId, decision }` — uma decisão passou a esperar: aberta, ou um pedido de permissão de uma sessão | o seguidor da caixa (plano 31) |
+| `decision.answered` | calado | `{ followId, decision }` — respondida por alguém, de qualquer tela, ou pelo prazo | o seguidor da caixa (plano 31) |
+| `decision.superseded` | calado | `{ followId, decision }` — deixou de esperar sem resposta: retirada, cancelada, vencida, ou o pedido projetado venceu ou a sessão acabou | o seguidor da caixa (plano 31) |
 | `error` | — | envelope de erro | qualquer falha |
 
 **Linha do tempo:** `conversa` muda o que a tela mostra como o que aconteceu na conversa — mensagem,
@@ -1008,6 +1014,44 @@ GET /audit/timeline?…                      → página + head: "a.4120.380"
 Nas três pontas na mesma entrega: `commands/audit-follow`, `commands/audit-unfollow`,
 `acks/audit-following`, `events/audit-appended`, `events/audit-reset`, os tipos TypeScript e Dart
 gerados, e a lista de frames do `contracts-guards.spec.mjs`.
+
+---
+
+## A caixa de decisões — `decision.*`
+
+As telas da caixa de decisões ([plano 31](../../plans/31-workflow-decisions/README.md)) — a lista e o
+contador da navegação — ficam sabendo do que passa a esperar, do que é respondido e do que é retirado
+pelo socket que já existe, fora das sessões. O protocolo **não** tem difusão por usuário, só por sessão
+e por assinatura ([31 · D-03](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)): quem
+não segue relê pelo REST (`GET /decisions`, [backend/03](../backend/03-modules.md#decision)) no foco e na
+reconexão, como a central de notificações.
+
+```text
+GET /decisions?status=open                    → a caixa
+→ command  decision.follow      {}
+← ack      decision.following   { followId: "d_01J…" }
+← event    decision.opened      seq 1  { followId, decision: { id: "01J…", status: "open", … } }
+← event    decision.answered    seq 2  { followId, decision: { id: "01J…", status: "answered", answeredFrom: "mobile", … } }
+← event    decision.superseded  seq 3  { followId, decision: { id: "permission:r_…", status: "superseded", … } }
+→ command  decision.unfollow    { followId }
+```
+
+- **Escopada pelo usuário do token.** Só chegam as decisões **dele**; nenhum frame nomeia a caixa de outro.
+- **A decisão inteira viaja** — a connection é autenticada e é do dono. Uma decisão **projetada** de
+  permissão traz `session`, `permissionRequestId` e o payload do `permission.requested` em `request`,
+  e **se responde pelo `permission.resolve`**, com a sessão anexada — só no momento de responder, e
+  desanexada depois ([31 · D-02, D-26](../../plans/31-workflow-decisions/decisions.md)). Seguir a caixa
+  **não** é observar a sessão: não silencia o push de permissão dela.
+- **Sem reenvio.** O que aconteceu antes da assinatura vem do REST. `seq` é do `followId`, começa em 1,
+  e um buraco nele é o cliente relendo a lista; reconexão é reler e reassinar.
+- **Tetos.** Assinaturas por connection (4); passar é `RATE_LIMITED` com `params.scope: 'decisionFollow'`.
+  A connection que cai solta as suas.
+- **O handler não loga conteúdo**: o `ws.outbound` dos três eventos loga o `followId`, o id e o estado.
+
+Nas três pontas na mesma entrega: `commands/decision-follow`, `commands/decision-unfollow`,
+`acks/decision-following`, `events/decision-opened`, `events/decision-answered`,
+`events/decision-superseded`, as definições `decision`, `decision-question` e `decision-answer`, os
+tipos TypeScript e Dart gerados, e a lista de frames do `contracts-guards.spec.mjs`.
 
 ---
 

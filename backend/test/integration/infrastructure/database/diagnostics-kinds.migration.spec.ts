@@ -23,6 +23,7 @@ const LATER_KINDS = new Set<string>([
   'usage.budgetUpdated',
   'usage.budgetDeleted',
   'audit.exported',
+  'decision.answered',
 ]);
 
 /** A fact of the trail, as `audit_events` takes one. */

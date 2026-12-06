@@ -22,6 +22,11 @@
       "title": "Orçamento de uso: {{threshold}} %",
       "day": "Seu orçamento diário de uso chegou a {{threshold}} % do limite.",
       "month": "Seu orçamento mensal de uso chegou a {{threshold}} % do limite."
+    },
+    "decision": {
+      "title": "Uma decisão espera por você",
+      "body": "Abra para ver o que ela pergunta e responder.",
+      "reminder": "Uma decisão ainda espera por você. Abra para responder."
     }
   }
 }

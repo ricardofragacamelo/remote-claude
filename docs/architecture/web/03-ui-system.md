@@ -891,6 +891,35 @@ dispositivos; "não perturbe" é por visitante.
   Não é notificação guardada: nada vai ao servidor, nada se limpa; a feature que o registra o desenha e
   ele some quando deixa de valer. Seguir um fecha o centro. Não entra na contagem do sino.
 
+### Caixa de decisões
+
+A rota `/decisions` (e `/decisions/:id`, o deep link) é a visão de **tudo** o que espera o usuário, de
+todas as sessões ([plano 31](../../plans/31-workflow-decisions/README.md),
+[D-17](../../plans/31-workflow-decisions/decisions.md#f2--web)); o cartão da sessão continua mostrando o
+pedido da sessão como sempre. A entrada da navegação global leva o **contador** de abertas, que segue a
+assinatura `decision.follow` enquanto o web está aberto e relê no foco e na reconexão.
+
+- **A ordem** é a do servidor (D-15, D-25): o que bloqueia uma execução, depois os pedidos das sessões
+  pelo prazo, depois o que bloqueia um item, depois o resto — agrupada pelo que bloqueia, com a origem
+  de cada uma. As respondidas recentes ficam recolhidas, com quem respondeu e de onde. Caixa vazia tem
+  o estado vazio **com a ajuda**: o que aparece ali e de onde vem.
+- **O card** (`DecisionCard`) desenha `single`, `multi`, `confirm` e `text`; a recomendada **de cada
+  pergunta** destacada, com o porquê e a confiança (D-22); o texto pré-preenchido editável, e
+  "Responder" desabilitado com o texto obrigatório vazio. A evidência é link quando o web sabe abri-la
+  (a sessão abre o painel da sessão) e texto quando não sabe.
+- **O pedido de uma sessão** na caixa **reusa** o card que a sessão mostra — `QuestionCard`,
+  `PlanApprovalCard`, `PermissionRequestCard` —, sem copiar componente. Responder anexa a sessão **só
+  no clique**, responde pelo `permission.resolve` e desanexa (D-26): uma caixa anexada calaria o push
+  dos pedidos novos daquela sessão.
+- **Atalhos só com o foco dentro do card** (D-18): números escolhem a opção, `Enter` responde. Atalho
+  global numa lista de decisões responderia a decisão errada.
+- **Os desfechos**: "respondida por você, no celular, há 10 s" (o `409` com o vencedor — o próprio
+  aparelho é sucesso, D-16), "retirada" com o motivo (`410`), "respondida pelo prazo", e o rascunho
+  mantido num erro de rede.
+- **"Aceitar todas as recomendações"** aparece com duas ou mais abertas totalmente recomendadas, mostra a
+  lista do que vai ser respondido e pede confirmação; o resultado volta para cada card (D-14). Os
+  pedidos das sessões não entram.
+
 ### Os registros — onde os planos seguintes encaixam
 
 A casca é o contrato de onde cada plano põe o que é dele. Registrar é declarar; a casca decide onde

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/decision-superseded.json",
+  "title": "DecisionSuperseded",
+  "description": "A decision stopped waiting without an answer: withdrawn or cancelled by whoever opened it, expired, or — projected — a request whose deadline passed or whose session ended. The whole decision travels: the connection is authenticated and is its owner's.",
+  "x-kind": "event",
+  "x-type": "decision.superseded",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["followId", "decision"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "The subscription, as `decision.following` named it."
+    },
+    "decision": {
+      "$ref": "../definitions/decision.schema.json",
+      "description": "The decision, as it is now: withdrawn, cancelled or expired — `closedReason` says why when whoever opened it did."
+    }
+  }
+}

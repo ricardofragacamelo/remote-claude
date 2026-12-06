@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/decision-opened.json",
+  "title": "DecisionOpened",
+  "description": "A decision is waiting for the caller — one opened, or a permission request of a session that started waiting (plan 31, B-09). The whole decision travels: the connection is authenticated and is its owner's.",
+  "x-kind": "event",
+  "x-type": "decision.opened",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["followId", "decision"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "The follow this frame belongs to — its `seq` counts the frames of this follow."
+    },
+    "decision": {
+      "$ref": "../definitions/decision.schema.json",
+      "description": "The decision, as it is now: open — or a request of a session that started waiting."
+    }
+  }
+}

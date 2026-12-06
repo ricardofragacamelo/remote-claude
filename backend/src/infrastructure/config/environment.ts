@@ -122,6 +122,53 @@ const trustedProxies = z
   .transform((value) => (value.trim() === '' ? [] : value.split(',').map((entry) => entry.trim())))
   .pipe(z.array(z.union([z.ipv4(), z.ipv6()])));
 
+/** One reminder step of `RC_DECISION_REMINDERS`: a number and a unit — `30m`, `2h`, `1d`. */
+const REMINDER_STEP = /^(\d{1,4})([smhd])$/;
+
+/** Milliseconds in each unit a reminder step may be written in. */
+const REMINDER_UNIT_MS: Readonly<Record<string, number>> = {
+  s: 1_000,
+  m: 60_000,
+  h: 3_600_000,
+  d: 86_400_000,
+};
+
+/** The latest a reminder may come after a decision opened: a week. */
+export const DECISION_REMINDER_CEILING_MS = 7 * 86_400_000;
+
+/**
+ * The reminders of a decision that waits, blocks something and nobody has seen (plan 31, D-10):
+ * comma-separated steps after it opened, each a number and a unit (`s`, `m`, `h`, `d`), strictly
+ * increasing, none past a week. Empty is "no reminders"; absent is the default, `30m,2h,8h`.
+ */
+const decisionReminders = z
+  .string()
+  .default('30m,2h,8h')
+  .transform((value, context) => {
+    const steps = value.trim() === '' ? [] : value.split(',').map((entry) => entry.trim());
+    const ms = steps.map((step) => {
+      const match = REMINDER_STEP.exec(step);
+      return match === null
+        ? Number.NaN
+        : Number(match[1]) * (REMINDER_UNIT_MS[match[2] ?? ''] ?? 0);
+    });
+    const valid = ms.every(
+      (step, index) =>
+        Number.isFinite(step) &&
+        step > 0 &&
+        step <= DECISION_REMINDER_CEILING_MS &&
+        (index === 0 || step > (ms[index - 1] ?? 0)),
+    );
+    if (!valid) {
+      context.addIssue({
+        code: 'custom',
+        message: 'steps like 30m,2h,8h — increasing, each at most 7d',
+      });
+      return z.NEVER;
+    }
+    return ms;
+  });
+
 /** Whether no issuer is listed twice — with or without its trailing slash, it is the same one. */
 function distinctIssuers(issuers: readonly string[]): boolean {
   return new Set(issuers.map((issuer) => issuer.replace(/\/$/, ''))).size === issuers.length;
@@ -366,6 +413,7 @@ export const environmentSchema = z.object({
   RC_WS_MAX_FRAME_BYTES: z.coerce.number().int().min(1_024),
   RC_WS_MAX_ATTACHED_SESSIONS: z.coerce.number().int().min(1),
   RC_TRUSTED_PROXIES: trustedProxies,
+  RC_DECISION_REMINDERS: decisionReminders,
   // `0` is a deliberate sentinel for "no ceiling" — a session may run forever, at whatever it
   // costs — and is the only zero this schema accepts for a limit, stated once here rather than
   // read as an absence: a missing variable still refuses the boot, same as any other.
@@ -679,6 +727,12 @@ export interface AppConfig {
     readonly ruleDenyMaxLifetimeMs: number;
     /** How long "undo" a revocation works with no second step — bounded by {@link RULE_RESTORE_WINDOW_CEILING_MS}. */
     readonly ruleRestoreWindowMs: number;
+  };
+
+  /** The decision box (plan 31). */
+  readonly decision: {
+    /** The reminder steps, in milliseconds after a decision opened, ascending (D-10). */
+    readonly reminderStepsMs: readonly number[];
   };
 
   /**
@@ -998,6 +1052,9 @@ export function loadConfig(
       ruleDenyDefaultLifetimeMs: env.RC_PERMISSION_RULE_DENY_DEFAULT_LIFETIME_MS,
       ruleDenyMaxLifetimeMs: env.RC_PERMISSION_RULE_DENY_MAX_LIFETIME_MS,
       ruleRestoreWindowMs: env.RC_PERMISSION_RULE_RESTORE_WINDOW_MS,
+    },
+    decision: {
+      reminderStepsMs: env.RC_DECISION_REMINDERS,
     },
     push: {
       endpoint: env.RC_PUSH_ENDPOINT,

@@ -5,6 +5,8 @@ export { NotifyBudgetAlertUseCase } from './notify-budget-alert.use-case';
 export type { BudgetAlertPush } from './notify-budget-alert.use-case';
 export type { DeviceApprovedOutcome } from './notify-device-approved.use-case';
 export { NotifyPermissionUseCase } from './notify-permission.use-case';
+export { NotifyDecisionUseCase } from './notify-decision.use-case';
+export type { DecisionNotifyOutcome, DecisionPush } from './notify-decision.use-case';
 export { SendTestPushUseCase } from './send-test-push.use-case';
 export type { SendTestPushCommand, TestPushDelivered } from './send-test-push.use-case';
 export { TEST_PUSH_INTERVAL_MS, TestPushThrottle } from './test-push-throttle';

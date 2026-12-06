@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/decision-page.json",
+  "title": "DecisionPage",
+  "description": "`GET /decisions?status=open|recent`: a page of the caller's decision box (plan 31, B-08). `open` — what is waiting, the projected permission requests included, in the order of D-15 and D-25; `recent` — the closed ones, newest first. `open` counts what is waiting, whatever the page.",
+  "x-kind": "http",
+  "x-type": "decisions.page",
+  "x-route": [{ "method": "GET", "path": "/decisions" }],
+  "type": "object",
+  "required": ["items", "open", "nextCursor"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "../definitions/decision.schema.json"
+      }
+    },
+    "open": {
+      "type": "integer"
+    },
+    "nextCursor": {
+      "type": "string",
+      "x-nullable": true
+    }
+  }
+}

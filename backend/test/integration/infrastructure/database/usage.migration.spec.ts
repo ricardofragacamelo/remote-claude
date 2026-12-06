@@ -122,7 +122,9 @@ describe('migration 0037 — usage and cost', () => {
 
   it('takes every kind the domain knows — the CHECK and the list never drift apart', async () => {
     // The kinds a later migration added are not this one's to take (plan 14, 0038).
-    const known = AUDIT_EVENT_KINDS.filter((kind) => kind !== 'audit.exported');
+    const known = AUDIT_EVENT_KINDS.filter(
+      (kind) => kind !== 'audit.exported' && kind !== 'decision.answered',
+    );
     for (const [index, kind] of known.entries()) {
       await connection.pool.query(
         `INSERT INTO "audit_events" ("id", "user_id", "kind", "subject_id", "subject_label", "at")

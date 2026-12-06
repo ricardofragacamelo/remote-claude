@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/acks/decision-following.json",
+  "title": "DecisionFollowing",
+  "description": "The answer to `decision.follow`: the subscription.",
+  "x-kind": "ack",
+  "x-type": "decision.following",
+  "type": "object",
+  "required": ["followId"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "What every frame of this subscription carries, and what `decision.unfollow` names."
+    }
+  }
+}

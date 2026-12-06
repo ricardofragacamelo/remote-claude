@@ -433,6 +433,33 @@ catálogo fechado que o domínio confere antes de gravar
 - Índices, cada um com a consulta que o justifica: `(user_id, seq DESC)` para as páginas,
   `created_at` para a purga, e o par único para a gravação idempotente.
 
+### A caixa de decisões
+
+`decisions` (migration `0040`) guarda as decisões **abertas por quem precisa da resposta**
+([plano 31](../../plans/31-workflow-decisions/README.md)). Os pedidos de permissão pendentes **não**
+estão aqui: são projetados do registro em memória na hora da leitura, e morrem com o processo, como o
+pedido ([31 · D-02](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)).
+
+- O `id` é um ULID cunhado pelo domínio. `(user_id, idempotency_key)` é único: quem abre com a mesma
+  chave recebe a mesma decisão, sem segunda linha nem segundo evento.
+- `questions`, `recommendation` (dentro de cada pergunta), `evidence`, `source_ref` e `answer` são
+  `jsonb` — a forma é do contrato, e o banco não a consulta por dentro, exceto o `source_ref ? 'runId'`
+  da retenção.
+- **Responder é atômico entre processos**: `UPDATE … SET status = 'answered' … WHERE id = ? AND status =
+  'open'`; nada atualizado → a mesma transação lê o vencedor. O job de prazo escreve pelo mesmo
+  predicado, e quem chegar primeiro vence.
+- `reminders_sent` é o número de degraus de lembrete já enviados, gravado **antes** do envio — um job
+  reiniciado nunca manda o mesmo degrau duas vezes.
+- `created_at` **não tem default**: é carimbado pelo relógio da aplicação, como o das notificações.
+- **Retenção** ([31 · D-12](../../plans/31-workflow-decisions/decisions.md#f1--backend)): 30 dias depois
+  de `closed_at` (respondida, retirada, cancelada ou vencida), por um job de hora em hora; a que tem
+  `source_ref ? 'runId'` sai com a execução, pela retenção das execuções (plano 33). Aberta nunca sai.
+- Nunca título, contexto, texto livre nem resposta no log: o I/O diz ids, estados e contagens.
+- Índices, cada um com a consulta que o justifica: `(user_id, status)` para a caixa e o contador,
+  `deadline` das abertas (parcial) para o job de prazo, `created_at` das abertas que bloqueiam e não
+  foram vistas (parcial) para o lembrete, `closed_at` (parcial) para a retenção e as recentes, e o
+  par único para a abertura idempotente.
+
 ### A trilha de auditoria
 
 A tabela de auditoria foge de duas convenções acima, e foge de propósito.

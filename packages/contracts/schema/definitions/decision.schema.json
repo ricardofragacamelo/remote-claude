@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/decision.json",
+  "title": "Decision",
+  "description": "Something waiting for the person to decide (plan 31): one of the decision box, opened by whoever needs the answer — or a pending permission request of a session, **projected** into the same shape (D-02), which carries `session`, `permissionRequestId` and the `request` and no `questions`, and is answered by `permission.resolve`, never by the routes of the box.",
+  "type": "object",
+  "required": [
+    "id",
+    "source",
+    "sourceRef",
+    "title",
+    "context",
+    "questions",
+    "evidence",
+    "blocks",
+    "deadline",
+    "onDeadline",
+    "status",
+    "answer",
+    "answeredBy",
+    "answeredFrom",
+    "answeredByDeviceId",
+    "answeredAt",
+    "closedReason",
+    "seenAt",
+    "createdAt",
+    "session",
+    "permissionRequestId",
+    "request"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "A ULID; `permission:<requestId>` on a projected one."
+    },
+    "source": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Where it came from: `explicit`, and — projected — `question`, `plan` or `permission`. Open: the workflow adds its own; a client that meets one it does not know draws the generic card."
+    },
+    "sourceRef": {
+      "type": "object",
+      "x-nullable": true,
+      "description": "Opaque to the box: what whoever opened it needs to find it again (an execution, a step, an item)."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Text to show. On a projected one, empty: the card is the request's, and draws its own title."
+    },
+    "context": {
+      "type": "string",
+      "maxLength": 20000,
+      "x-nullable": true,
+      "description": "What the person needs to know to decide, in markdown rendered safely."
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "./decision-question.schema.json"
+      },
+      "description": "One to four; empty on a projected one."
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "What backs the question: a session opens its panel; a `ref` the box does not know how to open is shown as text.",
+      "items": {
+        "type": "object",
+        "required": ["kind", "ref"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "blocks": {
+      "type": "string",
+      "enum": ["run", "item", "session"],
+      "x-nullable": true,
+      "description": "What waits for it — the order of the box (D-15, D-25). `session` only on a projected one."
+    },
+    "deadline": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "ISO-8601; `null` — no deadline, the default (D-09). On a projected one, the request's."
+    },
+    "onDeadline": {
+      "type": "string",
+      "enum": ["recommended", "stop"],
+      "x-nullable": true,
+      "description": "What the deadline does: answers with the recommendations, or leaves it `expired`."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["open", "answered", "superseded", "cancelled", "expired"]
+    },
+    "answer": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "./decision-answer.schema.json"
+      },
+      "description": "Empty until answered."
+    },
+    "answeredBy": {
+      "type": "string",
+      "enum": ["user", "deadline"],
+      "x-nullable": true,
+      "description": "A person, or the deadline with the recommendations (D-09)."
+    },
+    "answeredFrom": {
+      "type": "string",
+      "enum": ["web", "mobile"],
+      "x-nullable": true
+    },
+    "answeredByDeviceId": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "Which phone, when one answered — what lets a client recognise its own answer in a `DECISION_ALREADY_ANSWERED` (D-16)."
+    },
+    "answeredAt": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "closedReason": {
+      "type": "string",
+      "maxLength": 200,
+      "x-nullable": true,
+      "description": "Why it was withdrawn or cancelled, in the words of whoever opened it — a key or a short reason."
+    },
+    "seenAt": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "When a screen first opened it (D-11). A reminder only goes to one nobody has seen."
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "session": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The live session of a projected one — what answering attaches to (D-26)."
+    },
+    "permissionRequestId": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "request": {
+      "type": "object",
+      "x-nullable": true,
+      "description": "On a projected one: the `permission.requested` payload, word for word, as the session sends it — the card is that request's card."
+    }
+  }
+}

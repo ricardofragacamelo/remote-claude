@@ -145,8 +145,36 @@ export class PushMessage {
     });
   }
 
+  /**
+   * A decision of the box waits for the person (plan 31, B-10, D-05): its id for the deep link and
+   * the tag, and **nothing** of the decision — its title may be the agent's words. The words are
+   * ours and generic; a reminder says so (D-10).
+   */
+  static decision(target: PushTarget, decisionId: string, reminder: boolean): PushMessage {
+    return new PushMessage('decision', target, null, {
+      decisionId,
+      reminder: reminder ? 'true' : 'false',
+    });
+  }
+
+  /** The decision closed, however (D-13): silent, so the app takes down what it showed. */
+  static decisionResolved(target: PushTarget, decisionId: string): PushMessage {
+    return new PushMessage('decisionResolved', target, null, { decisionId });
+  }
+
+  /** The decision a message is about, or `null` for every other kind. */
+  get decisionId(): string | null {
+    return this.kind === 'decision' || this.kind === 'decisionResolved'
+      ? (this.params['decisionId'] ?? null)
+      : null;
+  }
+
   /** What the operating system replaces, and what the cancellation names. */
   get tag(): string {
+    const decisionId = this.decisionId;
+    if (decisionId !== null) {
+      return `decision:${decisionId}`;
+    }
     if (this.kind === 'test') {
       return `test:${this.target.deviceId}`;
     }
@@ -159,6 +187,6 @@ export class PushMessage {
 
   /** Whether this message is meant to be seen. The cancellation is not. */
   get isSilent(): boolean {
-    return this.kind === 'permissionResolved';
+    return this.kind === 'permissionResolved' || this.kind === 'decisionResolved';
   }
 }

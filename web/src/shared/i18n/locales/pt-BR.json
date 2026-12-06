@@ -1198,6 +1198,7 @@
       "budgetUpdated": "Você alterou um orçamento: {{subject}}.",
       "budgetDeleted": "Você apagou um orçamento: {{subject}}.",
       "exported": "Você exportou a trilha: {{subject}}.",
+      "decisionAnswered": "Você respondeu uma decisão: {{subject}}.",
       "unknown": "{{kind}} — esta versão não sabe explicar este tipo de fato."
     },
     "eventFile": {
@@ -5127,6 +5128,16 @@
       "label": "Gasto hoje: {{today}}. {{name}} em {{percent}} %, {{state}}. Abrir os orçamentos.",
       "percent": "{{percent}} %",
       "today": "Gasto hoje: {{today}}"
+    }
+  },
+  "decision": {
+    "error": {
+      "notFound": "Esta decisão não está mais aqui.",
+      "notOwned": "Esta decisão não é sua para responder.",
+      "answerInvalid": "Essa resposta não serve para a pergunta. Confira cada uma e envie de novo.",
+      "alreadyAnswered": "Esta decisão já foi respondida.",
+      "gone": "Esta decisão não espera mais uma resposta.",
+      "notAnswerableHere": "Este pedido se responde na sessão dele."
     }
   }
 }

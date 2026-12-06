@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/decision-batch-result.json",
+  "title": "DecisionBatchResult",
+  "description": "`POST /decisions/answer-batch`: how each decision of the batch ended, by id (plan 31, D-14) — each one on its own, never all or none.",
+  "x-kind": "http",
+  "x-type": "decisions.batchResult",
+  "x-route": [{ "method": "POST", "path": "/decisions/answer-batch" }],
+  "type": "object",
+  "required": ["outcomes"],
+  "properties": {
+    "outcomes": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["id", "outcome", "decision"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "alreadyAnswered",
+              "invalid",
+              "gone",
+              "notFound",
+              "notRecommended",
+              "notAnswerableHere"
+            ],
+            "description": "`answered` — by the recommendations; `alreadyAnswered` — somebody else first; `invalid` — the recommendations do not fit; `gone` — withdrawn, cancelled or expired; `notFound` — none of the caller's; `notRecommended` — a question without a recommendation (D-22); `notAnswerableHere` — a projected one (D-07)."
+          },
+          "decision": {
+            "$ref": "../definitions/decision.schema.json",
+            "x-nullable": true,
+            "description": "The decision as it is now; `null` on `notFound` and `notAnswerableHere`."
+          }
+        }
+      }
+    }
+  }
+}

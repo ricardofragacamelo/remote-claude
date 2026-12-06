@@ -9,6 +9,7 @@ export const FRAME_TYPES = [
   'audit.following',
   'command.accepted',
   'connection.ready',
+  'decision.following',
   'diag.logs.following',
   'session.attached',
   'terminal.attached',
@@ -19,6 +20,8 @@ export const FRAME_TYPES = [
   'audit.unfollow',
   'connection.authenticate',
   'connection.reauthenticate',
+  'decision.follow',
+  'decision.unfollow',
   'diag.logs.follow',
   'diag.logs.unfollow',
   'diag.ping',
@@ -51,6 +54,9 @@ export const FRAME_TYPES = [
   'workspace.watch',
   'audit.appended',
   'audit.reset',
+  'decision.answered',
+  'decision.opened',
+  'decision.superseded',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',
@@ -320,6 +326,101 @@ export interface ComponentVersion {
   readonly version: string | null;
   /** Set exactly when `version` is `null`. */
   readonly reason: 'notInstalled' | 'unreadable' | null;
+}
+
+/** The answer to one question of a decision, by its id (plan 31, B-04): the options chosen — `yes` or `no` on a `confirm` —, the text of a `text` question or of an option that needs one, and the free answer. */
+export interface DecisionAnswer {
+  readonly questionId: string;
+  /** The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given. */
+  readonly selected: readonly string[];
+  /** The text of a `text` question, or of the chosen option that needs one (D-23). Never blank. */
+  readonly text?: string;
+  /** The free answer ("Other"), on a question that accepts one. Never blank. */
+  readonly other?: string;
+}
+
+export interface DecisionQuestionOptionsItem {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string | null;
+  /** What choosing it sets in motion, said before anybody chooses. */
+  readonly consequence: string | null;
+  /** Choosing it asks for a text too — an instruction, a correction (a remediation, D-04). */
+  readonly needsText: boolean;
+  /** The text the screen starts that answer with, editable. */
+  readonly prefill: string | null;
+}
+
+/** What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure. */
+export interface DecisionQuestionRecommendation {
+  readonly option?: string;
+  readonly options?: readonly string[];
+  readonly text?: string;
+  readonly why: string;
+  readonly confidence: 'low' | 'medium' | 'high';
+}
+
+/** One question of a decision (plan 31, D-04): one choice, several choices, yes or no, or free text — with what it is offered, and the recommendation of whoever opened it, per question (D-22). Text to show, never markup. */
+export interface DecisionQuestion {
+  /** Stable within the decision, and what an answer names. */
+  readonly id: string;
+  readonly prompt: string;
+  /** `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options. */
+  readonly kind: 'single' | 'multi' | 'confirm' | 'text';
+  /** Two to four on `single` and `multi`; empty on `confirm` and `text`. */
+  readonly options: readonly DecisionQuestionOptionsItem[];
+  /** Whether a free answer ("Other") is accepted besides the options. */
+  readonly allowOther: boolean;
+  /** What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure. */
+  readonly recommendation: DecisionQuestionRecommendation | null;
+}
+
+export interface DecisionEvidenceItem {
+  readonly kind: string;
+  readonly ref: string;
+}
+
+/** Something waiting for the person to decide (plan 31): one of the decision box, opened by whoever needs the answer — or a pending permission request of a session, **projected** into the same shape (D-02), which carries `session`, `permissionRequestId` and the `request` and no `questions`, and is answered by `permission.resolve`, never by the routes of the box. */
+export interface Decision {
+  /** A ULID; `permission:<requestId>` on a projected one. */
+  readonly id: string;
+  /** Where it came from: `explicit`, and — projected — `question`, `plan` or `permission`. Open: the workflow adds its own; a client that meets one it does not know draws the generic card. */
+  readonly source: string;
+  /** Opaque to the box: what whoever opened it needs to find it again (an execution, a step, an item). */
+  readonly sourceRef: Readonly<Record<string, unknown>> | null;
+  /** Text to show. On a projected one, empty: the card is the request's, and draws its own title. */
+  readonly title: string;
+  /** What the person needs to know to decide, in markdown rendered safely. */
+  readonly context: string | null;
+  /** One to four; empty on a projected one. */
+  readonly questions: readonly DecisionQuestion[];
+  /** What backs the question: a session opens its panel; a `ref` the box does not know how to open is shown as text. */
+  readonly evidence: readonly DecisionEvidenceItem[];
+  /** What waits for it — the order of the box (D-15, D-25). `session` only on a projected one. */
+  readonly blocks: 'run' | 'item' | 'session' | null;
+  /** ISO-8601; `null` — no deadline, the default (D-09). On a projected one, the request's. */
+  readonly deadline: string | null;
+  /** What the deadline does: answers with the recommendations, or leaves it `expired`. */
+  readonly onDeadline: 'recommended' | 'stop' | null;
+  readonly status: 'open' | 'answered' | 'superseded' | 'cancelled' | 'expired';
+  /** Empty until answered. */
+  readonly answer: readonly DecisionAnswer[];
+  /** A person, or the deadline with the recommendations (D-09). */
+  readonly answeredBy: 'user' | 'deadline' | null;
+  readonly answeredFrom: 'web' | 'mobile' | null;
+  /** Which phone, when one answered — what lets a client recognise its own answer in a `DECISION_ALREADY_ANSWERED` (D-16). */
+  readonly answeredByDeviceId: string | null;
+  readonly answeredAt: string | null;
+  /** Why it was withdrawn or cancelled, in the words of whoever opened it — a key or a short reason. */
+  readonly closedReason: string | null;
+  /** When a screen first opened it (D-11). A reminder only goes to one nobody has seen. */
+  readonly seenAt: string | null;
+  readonly createdAt: string;
+  /** The live session of a projected one — what answering attaches to (D-26). */
+  readonly session: string | null;
+  readonly permissionRequestId: string | null;
+  /** On a projected one: the `permission.requested` payload, word for word, as the session sends it — the card is that request's card. */
+  readonly request: Readonly<Record<string, unknown>> | null;
 }
 
 /** The instant and the outcome of the last push to this device; `null` before the first. */
@@ -987,6 +1088,12 @@ export interface ConnectionReadyPayload {
   readonly limits: ConnectionReadyPayloadLimits;
 }
 
+/** The answer to `decision.follow`: the subscription. */
+export interface DecisionFollowingPayload {
+  /** What every frame of this subscription carries, and what `decision.unfollow` names. */
+  readonly followId: string;
+}
+
 /** Answer to `diag.logs.follow`: the caller is an operator, the filter and the cursor hold, and the lines will arrive as `diag.logs.appended` with this `followId`. Nothing of the subscription arrives before this ack. */
 export interface DiagLogsFollowingPayload {
   /** The subscription. Its events carry it, and `seq` is monotonic per `followId`, from 1. */
@@ -1086,6 +1193,15 @@ export interface ConnectionAuthenticatePayload {
 export interface ConnectionReauthenticatePayload {
   /** The renewed OIDC access token. */
   readonly token: string;
+}
+
+/** Follows the caller's own decision box, live (plan 31, D-03): every decision opened, answered or withdrawn from now on. What happened before is read from `GET /decisions` — there is no replay. */
+export type DecisionFollowPayload = Readonly<Record<string, never>>;
+
+/** Stops following the decision box. Idempotent. */
+export interface DecisionUnfollowPayload {
+  /** The subscription, as its ack named it. */
+  readonly followId: string;
 }
 
 /** What the app says about itself on `POST /devices`. It travels over HTTP rather than the socket — a device has to exist before it may decide anything, and the handshake already needs to know which device it is — but the payload is one contract in three languages all the same. */
@@ -1377,6 +1493,30 @@ export interface AuditResetPayload {
   readonly followId: string;
   /** `gap`: more lines to send again than a follow sends (500). */
   readonly reason: 'gap';
+}
+
+/** A decision was answered — by a person, from any screen, or by its deadline with the recommendations. The whole decision travels: the connection is authenticated and is its owner's. */
+export interface DecisionAnsweredPayload {
+  /** Which follow of this connection is told; an unknown one is a follow already let go. */
+  readonly followId: string;
+  /** The decision, as it is now: answered, with the answer and who gave it, from where and when. */
+  readonly decision: Decision;
+}
+
+/** A decision is waiting for the caller — one opened, or a permission request of a session that started waiting (plan 31, B-09). The whole decision travels: the connection is authenticated and is its owner's. */
+export interface DecisionOpenedPayload {
+  /** The follow this frame belongs to — its `seq` counts the frames of this follow. */
+  readonly followId: string;
+  /** The decision, as it is now: open — or a request of a session that started waiting. */
+  readonly decision: Decision;
+}
+
+/** A decision stopped waiting without an answer: withdrawn or cancelled by whoever opened it, expired, or — projected — a request whose deadline passed or whose session ended. The whole decision travels: the connection is authenticated and is its owner's. */
+export interface DecisionSupersededPayload {
+  /** The subscription, as `decision.following` named it. */
+  readonly followId: string;
+  /** The decision, as it is now: withdrawn, cancelled or expired — `closedReason` says why when whoever opened it did. */
+  readonly decision: Decision;
 }
 
 /** A batch of new lines of the backend's log that match the subscription's filter — or, on the first frame, everything after the `afterCursor` it was followed from. The frame's `seq` belongs to the subscription, not to any session: monotonic per `followId`, from 1, and never replayed. A hole in it is a lost frame, and the client reads the page again and follows again rather than patching. Lines that left the buffer before they were sent, or that the connection could not drain, are counted in `gap` — the client draws a divider, never an invented line. */
@@ -2087,6 +2227,26 @@ export interface ContextUsePayload {
   readonly percentage: number;
   /** What the window holds, by category. */
   readonly categories: readonly ContextUsePayloadCategoriesItem[];
+}
+
+export interface DecisionBatchResultPayloadOutcomesItem {
+  readonly id: string;
+  /** `answered` — by the recommendations; `alreadyAnswered` — somebody else first; `invalid` — the recommendations do not fit; `gone` — withdrawn, cancelled or expired; `notFound` — none of the caller's; `notRecommended` — a question without a recommendation (D-22); `notAnswerableHere` — a projected one (D-07). */
+  readonly outcome: 'answered' | 'alreadyAnswered' | 'invalid' | 'gone' | 'notFound' | 'notRecommended' | 'notAnswerableHere';
+  /** The decision as it is now; `null` on `notFound` and `notAnswerableHere`. */
+  readonly decision: Decision | null;
+}
+
+/** `POST /decisions/answer-batch`: how each decision of the batch ended, by id (plan 31, D-14) — each one on its own, never all or none. */
+export interface DecisionBatchResultPayload {
+  readonly outcomes: readonly DecisionBatchResultPayloadOutcomesItem[];
+}
+
+/** `GET /decisions?status=open|recent`: a page of the caller's decision box (plan 31, B-08). `open` — what is waiting, the projected permission requests included, in the order of D-15 and D-25; `recent` — the closed ones, newest first. `open` counts what is waiting, whatever the page. */
+export interface DecisionPagePayload {
+  readonly items: readonly Decision[];
+  readonly open: number;
+  readonly nextCursor: string | null;
 }
 
 export interface DefaultsViewPayloadEffectiveModel {
@@ -3549,6 +3709,56 @@ export const AUDIT_VIEW_LIMITS = {
   name: { maxLength: 80 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link DecisionAnswer}. */
+export const DECISION_ANSWER_LIMITS = {
+  questionId: { maxLength: 64 },
+  selected: { maxItems: 4 },
+  text: { maxLength: 20000 },
+  other: { maxLength: 2000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DecisionQuestionOptionsItem}. */
+export const DECISION_QUESTION_OPTIONS_ITEM_LIMITS = {
+  id: { maxLength: 64 },
+  label: { maxLength: 200 },
+  description: { maxLength: 1000 },
+  consequence: { maxLength: 1000 },
+  prefill: { maxLength: 20000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DecisionQuestionRecommendation}. */
+export const DECISION_QUESTION_RECOMMENDATION_LIMITS = {
+  option: { maxLength: 64 },
+  options: { maxItems: 4 },
+  text: { maxLength: 20000 },
+  why: { maxLength: 2000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DecisionQuestion}. */
+export const DECISION_QUESTION_LIMITS = {
+  id: { maxLength: 64 },
+  prompt: { maxLength: 2000 },
+  options: { maxItems: 4 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DecisionEvidenceItem}. */
+export const DECISION_EVIDENCE_ITEM_LIMITS = {
+  kind: { maxLength: 32 },
+  ref: { maxLength: 2000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link Decision}. */
+export const DECISION_LIMITS = {
+  id: { maxLength: 128 },
+  source: { maxLength: 64 },
+  title: { maxLength: 300 },
+  context: { maxLength: 20000 },
+  questions: { maxItems: 4 },
+  evidence: { maxItems: 20 },
+  answer: { maxItems: 4 },
+  closedReason: { maxLength: 200 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link EngineCapabilities}. */
 export const ENGINE_CAPABILITIES_LIMITS = {
   effortLevels: { maxItems: 16 },
@@ -3901,6 +4111,21 @@ export const CONTEXT_USE_PAYLOAD_CATEGORIES_ITEM_LIMITS = {
 /** The bounds the schema gives the fields of {@link ContextUsePayload}. */
 export const CONTEXT_USE_PAYLOAD_LIMITS = {
   categories: { maxItems: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DecisionBatchResultPayloadOutcomesItem}. */
+export const DECISION_BATCH_RESULT_PAYLOAD_OUTCOMES_ITEM_LIMITS = {
+  id: { maxLength: 128 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DecisionBatchResultPayload}. */
+export const DECISION_BATCH_RESULT_PAYLOAD_LIMITS = {
+  outcomes: { maxItems: 50 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link DecisionPagePayload}. */
+export const DECISION_PAGE_PAYLOAD_LIMITS = {
+  items: { maxItems: 200 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DeviceHistoryPayload}. */
@@ -4652,6 +4877,156 @@ export function isComponentVersion(value: unknown): value is ComponentVersion {
   return [
     nullOr(record['version'], typeof record['version'] === 'string'),
     nullOr(record['reason'], typeof record['reason'] === 'string'),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionAnswer}. Unknown fields are accepted.
+ */
+export function isDecisionAnswer(value: unknown): value is DecisionAnswer {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['questionId'] === 'string',
+    Array.isArray(record['selected']),
+    withinMaxLength(record['questionId'], 64),
+    withinMaxItems(record['selected'], 4),
+    withinMaxLength(record['text'], 20000),
+    withinMaxLength(record['other'], 2000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionQuestionOptionsItem}. Unknown fields are accepted.
+ */
+export function isDecisionQuestionOptionsItem(value: unknown): value is DecisionQuestionOptionsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['label'] === 'string',
+    nullOr(record['description'], typeof record['description'] === 'string'),
+    nullOr(record['consequence'], typeof record['consequence'] === 'string'),
+    typeof record['needsText'] === 'boolean',
+    nullOr(record['prefill'], typeof record['prefill'] === 'string'),
+    withinMaxLength(record['id'], 64),
+    withinMaxLength(record['label'], 200),
+    withinMaxLength(record['description'], 1000),
+    withinMaxLength(record['consequence'], 1000),
+    withinMaxLength(record['prefill'], 20000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionQuestionRecommendation}. Unknown fields are accepted.
+ */
+export function isDecisionQuestionRecommendation(value: unknown): value is DecisionQuestionRecommendation {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['why'] === 'string',
+    typeof record['confidence'] === 'string',
+    withinMaxLength(record['option'], 64),
+    withinMaxItems(record['options'], 4),
+    withinMaxLength(record['text'], 20000),
+    withinMaxLength(record['why'], 2000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionQuestion}. Unknown fields are accepted.
+ */
+export function isDecisionQuestion(value: unknown): value is DecisionQuestion {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['prompt'] === 'string',
+    typeof record['kind'] === 'string',
+    Array.isArray(record['options']),
+    typeof record['allowOther'] === 'boolean',
+    nullOr(record['recommendation'], isDecisionQuestionRecommendation(record['recommendation'])),
+    withinMaxLength(record['id'], 64),
+    withinMaxLength(record['prompt'], 2000),
+    withinMaxItems(record['options'], 4),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionEvidenceItem}. Unknown fields are accepted.
+ */
+export function isDecisionEvidenceItem(value: unknown): value is DecisionEvidenceItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['kind'] === 'string',
+    typeof record['ref'] === 'string',
+    withinMaxLength(record['kind'], 32),
+    withinMaxLength(record['ref'], 2000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link Decision}. Unknown fields are accepted.
+ */
+export function isDecision(value: unknown): value is Decision {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['source'] === 'string',
+    nullOr(record['sourceRef'], isNonNullObject(record['sourceRef'])),
+    typeof record['title'] === 'string',
+    nullOr(record['context'], typeof record['context'] === 'string'),
+    Array.isArray(record['questions']),
+    Array.isArray(record['evidence']),
+    nullOr(record['blocks'], typeof record['blocks'] === 'string'),
+    nullOr(record['deadline'], typeof record['deadline'] === 'string'),
+    nullOr(record['onDeadline'], typeof record['onDeadline'] === 'string'),
+    typeof record['status'] === 'string',
+    Array.isArray(record['answer']),
+    nullOr(record['answeredBy'], typeof record['answeredBy'] === 'string'),
+    nullOr(record['answeredFrom'], typeof record['answeredFrom'] === 'string'),
+    nullOr(record['answeredByDeviceId'], typeof record['answeredByDeviceId'] === 'string'),
+    nullOr(record['answeredAt'], typeof record['answeredAt'] === 'string'),
+    nullOr(record['closedReason'], typeof record['closedReason'] === 'string'),
+    nullOr(record['seenAt'], typeof record['seenAt'] === 'string'),
+    typeof record['createdAt'] === 'string',
+    nullOr(record['session'], typeof record['session'] === 'string'),
+    nullOr(record['permissionRequestId'], typeof record['permissionRequestId'] === 'string'),
+    nullOr(record['request'], isNonNullObject(record['request'])),
+    withinMaxLength(record['id'], 128),
+    withinMaxLength(record['source'], 64),
+    withinMaxLength(record['title'], 300),
+    withinMaxLength(record['context'], 20000),
+    withinMaxItems(record['questions'], 4),
+    withinMaxItems(record['evidence'], 20),
+    withinMaxItems(record['answer'], 4),
+    withinMaxLength(record['closedReason'], 200),
   ].every(Boolean);
 }
 
@@ -5667,6 +6042,21 @@ export function isConnectionReadyPayload(value: unknown): value is ConnectionRea
 }
 
 /**
+ * Whether `value` carries every required field of {@link DecisionFollowingPayload}. Unknown fields are accepted.
+ */
+export function isDecisionFollowingPayload(value: unknown): value is DecisionFollowingPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link DiagLogsFollowingPayload}. Unknown fields are accepted.
  */
 export function isDiagLogsFollowingPayload(value: unknown): value is DiagLogsFollowingPayload {
@@ -5847,6 +6237,32 @@ export function isConnectionReauthenticatePayload(value: unknown): value is Conn
 
   return [
     typeof record['token'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionFollowPayload}. Unknown fields are accepted.
+ */
+export function isDecisionFollowPayload(value: unknown): value is DecisionFollowPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionUnfollowPayload}. Unknown fields are accepted.
+ */
+export function isDecisionUnfollowPayload(value: unknown): value is DecisionUnfollowPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
   ].every(Boolean);
 }
 
@@ -6451,6 +6867,54 @@ export function isAuditResetPayload(value: unknown): value is AuditResetPayload 
   return [
     typeof record['followId'] === 'string',
     typeof record['reason'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionAnsweredPayload}. Unknown fields are accepted.
+ */
+export function isDecisionAnsweredPayload(value: unknown): value is DecisionAnsweredPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    isDecision(record['decision']),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionOpenedPayload}. Unknown fields are accepted.
+ */
+export function isDecisionOpenedPayload(value: unknown): value is DecisionOpenedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    isDecision(record['decision']),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionSupersededPayload}. Unknown fields are accepted.
+ */
+export function isDecisionSupersededPayload(value: unknown): value is DecisionSupersededPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['followId'] === 'string',
+    isDecision(record['decision']),
   ].every(Boolean);
 }
 
@@ -7612,6 +8076,58 @@ export function isContextUsePayload(value: unknown): value is ContextUsePayload 
     typeof record['percentage'] === 'number',
     Array.isArray(record['categories']),
     withinMaxItems(record['categories'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionBatchResultPayloadOutcomesItem}. Unknown fields are accepted.
+ */
+export function isDecisionBatchResultPayloadOutcomesItem(value: unknown): value is DecisionBatchResultPayloadOutcomesItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['outcome'] === 'string',
+    nullOr(record['decision'], isDecision(record['decision'])),
+    withinMaxLength(record['id'], 128),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionBatchResultPayload}. Unknown fields are accepted.
+ */
+export function isDecisionBatchResultPayload(value: unknown): value is DecisionBatchResultPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['outcomes']),
+    withinMaxItems(record['outcomes'], 50),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link DecisionPagePayload}. Unknown fields are accepted.
+ */
+export function isDecisionPagePayload(value: unknown): value is DecisionPagePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['items']),
+    typeof record['open'] === 'number',
+    nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
+    withinMaxItems(record['items'], 200),
   ].every(Boolean);
 }
 
@@ -10464,6 +10980,12 @@ export type AuditViewResponsePayload = AuditView;
 /** Whether `value` is a {@link AuditViewResponsePayload}. */
 export const isAuditViewResponsePayload = isAuditView;
 
+/** `GET /decisions/:id` — one decision, open or with how it ended; `POST /decisions/:id/answer` — the decision just answered (plan 31, B-08). */
+export type DecisionViewPayload = Decision;
+
+/** Whether `value` is a {@link DecisionViewPayload}. */
+export const isDecisionViewPayload = isDecision;
+
 /** `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10). */
 export type DevicePayload = Device;
 
@@ -10599,6 +11121,26 @@ export function isConnectionReadyFrame(value: unknown): value is ConnectionReady
     value.kind === 'ack' &&
     value.type === 'connection.ready' &&
     isConnectionReadyPayload(value.payload)
+  );
+}
+
+/** The answer to `decision.follow`: the subscription. */
+export interface DecisionFollowingFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'ack';
+  readonly type: 'decision.following';
+  readonly payload: DecisionFollowingPayload;
+}
+
+/** Whether `value` is a {@link DecisionFollowingFrame}. */
+export function isDecisionFollowingFrame(value: unknown): value is DecisionFollowingFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'ack' &&
+    value.type === 'decision.following' &&
+    isDecisionFollowingPayload(value.payload)
   );
 }
 
@@ -10799,6 +11341,46 @@ export function isConnectionReauthenticateFrame(value: unknown): value is Connec
     value.kind === 'command' &&
     value.type === 'connection.reauthenticate' &&
     isConnectionReauthenticatePayload(value.payload)
+  );
+}
+
+/** Follows the caller's own decision box, live (plan 31, D-03): every decision opened, answered or withdrawn from now on. What happened before is read from `GET /decisions` — there is no replay. */
+export interface DecisionFollowFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'decision.follow';
+  readonly payload: DecisionFollowPayload;
+}
+
+/** Whether `value` is a {@link DecisionFollowFrame}. */
+export function isDecisionFollowFrame(value: unknown): value is DecisionFollowFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'decision.follow' &&
+    isDecisionFollowPayload(value.payload)
+  );
+}
+
+/** Stops following the decision box. Idempotent. */
+export interface DecisionUnfollowFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'decision.unfollow';
+  readonly payload: DecisionUnfollowPayload;
+}
+
+/** Whether `value` is a {@link DecisionUnfollowFrame}. */
+export function isDecisionUnfollowFrame(value: unknown): value is DecisionUnfollowFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'decision.unfollow' &&
+    isDecisionUnfollowPayload(value.payload)
   );
 }
 
@@ -11439,6 +12021,66 @@ export function isAuditResetFrame(value: unknown): value is AuditResetFrame {
     value.kind === 'event' &&
     value.type === 'audit.reset' &&
     isAuditResetPayload(value.payload)
+  );
+}
+
+/** A decision was answered — by a person, from any screen, or by its deadline with the recommendations. The whole decision travels: the connection is authenticated and is its owner's. */
+export interface DecisionAnsweredFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'decision.answered';
+  readonly payload: DecisionAnsweredPayload;
+}
+
+/** Whether `value` is a {@link DecisionAnsweredFrame}. */
+export function isDecisionAnsweredFrame(value: unknown): value is DecisionAnsweredFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'decision.answered' &&
+    isDecisionAnsweredPayload(value.payload)
+  );
+}
+
+/** A decision is waiting for the caller — one opened, or a permission request of a session that started waiting (plan 31, B-09). The whole decision travels: the connection is authenticated and is its owner's. */
+export interface DecisionOpenedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'decision.opened';
+  readonly payload: DecisionOpenedPayload;
+}
+
+/** Whether `value` is a {@link DecisionOpenedFrame}. */
+export function isDecisionOpenedFrame(value: unknown): value is DecisionOpenedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'decision.opened' &&
+    isDecisionOpenedPayload(value.payload)
+  );
+}
+
+/** A decision stopped waiting without an answer: withdrawn or cancelled by whoever opened it, expired, or — projected — a request whose deadline passed or whose session ended. The whole decision travels: the connection is authenticated and is its owner's. */
+export interface DecisionSupersededFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'decision.superseded';
+  readonly payload: DecisionSupersededPayload;
+}
+
+/** Whether `value` is a {@link DecisionSupersededFrame}. */
+export function isDecisionSupersededFrame(value: unknown): value is DecisionSupersededFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'decision.superseded' &&
+    isDecisionSupersededPayload(value.payload)
   );
 }
 
@@ -12106,6 +12748,9 @@ export function isPermissionResolveFrame(value: unknown): value is PermissionRes
 export interface EventPayloads {
   'audit.appended': AuditAppendedPayload;
   'audit.reset': AuditResetPayload;
+  'decision.answered': DecisionAnsweredPayload;
+  'decision.opened': DecisionOpenedPayload;
+  'decision.superseded': DecisionSupersededPayload;
   'diag.logs.appended': DiagLogsAppendedPayload;
   'diag.logs.reset': DiagLogsResetPayload;
   'diag.pong': DiagPongPayload;
@@ -12142,6 +12787,9 @@ export interface EventPayloads {
 export const SILENT_EVENT_TYPES = [
   'audit.appended',
   'audit.reset',
+  'decision.answered',
+  'decision.opened',
+  'decision.superseded',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',

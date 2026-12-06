@@ -55,6 +55,11 @@ import {
   auditUnfollowHandler,
 } from '@adapter/inbound/ws/audit/audit-follow.gateway-handler';
 import { FollowAuditUseCase } from '@application/audit';
+import { FollowDecisionsUseCase } from '@application/decision';
+import {
+  DecisionFollowHandler,
+  decisionUnfollowHandler,
+} from '@adapter/inbound/ws/decision/decision-follow.gateway-handler';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
@@ -64,6 +69,7 @@ import { FrameBuilder } from '../websocket/frame-builder';
 import { SessionHub } from '../websocket/session-hub';
 import { TerminalHub } from '../websocket/terminal-hub';
 import { AuditQueryModule } from './audit-query.module';
+import { DecisionModule } from './decision.module';
 import { AuthModule } from './auth.module';
 import { DiagModule } from './diag.module';
 import { DiagnosticsModule } from './diagnostics.module';
@@ -92,6 +98,12 @@ const AUDIT_UNFOLLOW_HANDLER = Symbol('audit.unfollow handler');
 /** DI token of what lets go of the follows of the trail of a socket that went. */
 const AUDIT_RELEASE = Symbol('audit release');
 
+/** DI token of `decision.unfollow`, a plain contract command. */
+const DECISION_UNFOLLOW_HANDLER = Symbol('decision.unfollow handler');
+
+/** DI token of what lets go of the follows of the decision box of a socket that went. */
+const DECISION_RELEASE = Symbol('decision release');
+
 /** DI tokens of the four `terminal.*` commands plain enough for `ContractCommandHandler`. */
 const TERMINAL_INPUT_HANDLER = Symbol('terminal.input handler');
 const TERMINAL_RESIZE_HANDLER = Symbol('terminal.resize handler');
@@ -101,7 +113,7 @@ const TERMINAL_DETACH_HANDLER = Symbol('terminal.detach handler');
 /** What lets go of the follows a socket that went held — of the log, or of the trail. */
 function followRelease(
   provide: symbol,
-  follower: typeof FollowLogsUseCase | typeof FollowAuditUseCase,
+  follower: typeof FollowLogsUseCase | typeof FollowAuditUseCase | typeof FollowDecisionsUseCase,
   op: string,
   what: string,
 ): Provider {
@@ -145,6 +157,8 @@ const HANDLERS = [
   DIAG_LOGS_UNFOLLOW_HANDLER,
   AuditFollowHandler,
   AUDIT_UNFOLLOW_HANDLER,
+  DecisionFollowHandler,
+  DECISION_UNFOLLOW_HANDLER,
   TerminalOpenHandler,
   TerminalAttachHandler,
   TERMINAL_INPUT_HANDLER,
@@ -157,6 +171,7 @@ const HANDLERS = [
   imports: [
     AuditQueryModule,
     AuthModule,
+    DecisionModule,
     DiagModule,
     DiagnosticsModule,
     FilesModule,
@@ -344,6 +359,26 @@ const HANDLERS = [
     },
     // A socket that goes takes its follows of the trail with it (S-162).
     followRelease(AUDIT_RELEASE, FollowAuditUseCase, 'audit.follow', 'trail'),
+    {
+      // The live decision box (plan 31, B-09): one numbered stream per follow.
+      provide: DecisionFollowHandler,
+      inject: [FollowDecisionsUseCase, ConnectionRegistry, FrameBuilder, SessionHub, LOGGER],
+      useFactory: (
+        follower: FollowDecisionsUseCase,
+        registry: ConnectionRegistry,
+        frames: FrameBuilder,
+        hub: SessionHub,
+        logger: Logger,
+      ) => new DecisionFollowHandler(follower, { registry, frames, hub, logger }),
+    },
+    {
+      provide: DECISION_UNFOLLOW_HANDLER,
+      inject: [FollowDecisionsUseCase, LOGGER],
+      useFactory: (follower: FollowDecisionsUseCase, logger: Logger) =>
+        decisionUnfollowHandler(follower, logger),
+    },
+    // A socket that goes takes its follows of the box with it (S-55).
+    followRelease(DECISION_RELEASE, FollowDecisionsUseCase, 'decision.follow', 'decision box'),
     {
       provide: WS_COMMAND_HANDLERS,
       inject: [...HANDLERS],

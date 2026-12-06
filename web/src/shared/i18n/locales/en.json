@@ -1198,6 +1198,7 @@
       "budgetUpdated": "You changed a budget: {{subject}}.",
       "budgetDeleted": "You deleted a budget: {{subject}}.",
       "exported": "You exported the trail: {{subject}}.",
+      "decisionAnswered": "You answered a decision: {{subject}}.",
       "unknown": "{{kind}} — this version does not know how to explain this kind of fact."
     },
     "eventFile": {
@@ -5127,6 +5128,16 @@
       "label": "Spent today: {{today}}. {{name}} at {{percent}} %, {{state}}. Open the budgets.",
       "percent": "{{percent}} %",
       "today": "Spent today: {{today}}"
+    }
+  },
+  "decision": {
+    "error": {
+      "notFound": "This decision is not here any more.",
+      "notOwned": "This decision is not yours to answer.",
+      "answerInvalid": "That answer does not fit the question. Check each one and send again.",
+      "alreadyAnswered": "This decision was already answered.",
+      "gone": "This decision is no longer waiting for an answer.",
+      "notAnswerableHere": "This request is answered in its session."
     }
   }
 }

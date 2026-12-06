@@ -57,6 +57,15 @@ function typeExpression(type) {
  * @returns {string}
  */
 function emitInterface(declaration) {
+  // A payload with no field — a command that only names itself — is an empty record: an empty
+  // interface would accept any value at all, a string included, and the lint refuses it.
+  if (declaration.fields.length === 0) {
+    return [
+      ...comment(declaration.description, '', 'block'),
+      `export type ${declaration.name} = Readonly<Record<string, never>>;`,
+    ].join('\n');
+  }
+
   const lines = [
     ...comment(declaration.description, '', 'block'),
     `export interface ${declaration.name} {`,

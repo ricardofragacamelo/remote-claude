@@ -16,6 +16,9 @@ export const PUSH_KINDS = [
   'deviceApproved',
   'test',
   'budgetAlert',
+  // A decision of the box waits (plan 31, B-10) — and its silent withdrawal once it closed.
+  'decision',
+  'decisionResolved',
 ] as const;
 
 export type PushKind = (typeof PUSH_KINDS)[number];

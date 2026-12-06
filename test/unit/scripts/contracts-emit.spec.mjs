@@ -66,6 +66,25 @@ describe('emitTypeScript', () => {
     expect(typescript).toContain('readonly seq?: number;');
   });
 
+  it('declares a payload with no field as an empty record, never an empty interface', () => {
+    const named = buildModel(envelope, [
+      {
+        source: 'commands/box-follow.schema.json',
+        schema: {
+          title: 'BoxFollow',
+          'x-kind': 'command',
+          'x-type': 'box.follow',
+          type: 'object',
+          properties: {},
+        },
+      },
+    ]);
+    const emitted = emitTypeScript(named);
+
+    expect(emitted).toContain('export type BoxFollowPayload = Readonly<Record<string, never>>;');
+    expect(emitted).not.toContain('export interface BoxFollowPayload {');
+  });
+
   it('maps an object with no properties to an open record, keeping unknown payloads readable', () => {
     expect(typescript).toContain('readonly payload?: Readonly<Record<string, unknown>>;');
   });
@@ -112,6 +131,28 @@ describe('emitDart', () => {
   it('says it is generated, and how to regenerate it', () => {
     expect(dart).toContain('Do not edit');
     expect(dart).toContain('pnpm contracts:generate');
+  });
+
+  it('declares a payload with no field with an empty const constructor — Dart refuses `({})`', () => {
+    const named = buildModel(envelope, [
+      {
+        source: 'commands/box-follow.schema.json',
+        schema: {
+          title: 'BoxFollow',
+          'x-kind': 'command',
+          'x-type': 'box.follow',
+          type: 'object',
+          properties: {},
+        },
+      },
+    ]);
+    const emitted = emitDart(named);
+
+    expect(emitted).toContain('  const BoxFollowPayload();');
+    expect(emitted).toContain(
+      'factory BoxFollowPayload.fromJson(Map<String, Object?> json) => const BoxFollowPayload();',
+    );
+    expect(emitted).not.toContain('const BoxFollowPayload({');
   });
 
   it('declares an immutable class with a const constructor', () => {

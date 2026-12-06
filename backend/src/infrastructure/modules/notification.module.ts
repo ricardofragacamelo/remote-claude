@@ -8,6 +8,7 @@ import {
   NOTIFICATION_HISTORY_REPOSITORY,
   NotificationRegistry,
   NotifyBudgetAlertUseCase,
+  NotifyDecisionUseCase,
   NotifyDeviceApprovedUseCase,
   NotifyPermissionUseCase,
   PurgeNotificationsUseCase,
@@ -45,6 +46,7 @@ import {
 } from '@adapter/outbound/notification/permission-notification.listeners';
 import { NotifyOnDeviceApproved } from '@adapter/outbound/notification/device-notification.listener';
 import { PushOnBudgetAlert } from '@adapter/outbound/notification/budget-alert.listener';
+import { NotifyOnDecision } from '@adapter/outbound/notification/decision-notification.listener';
 import { RegistryDefaultEngineName } from '@adapter/outbound/notification/registry-default-engine.name';
 import { RegistryPushAudience } from '@adapter/outbound/notification/registry-push.audience';
 import { RepositoryPushTokenRegistry } from '@adapter/outbound/notification/repository-push-token.registry';
@@ -181,6 +183,17 @@ import { WebsocketModule } from './websocket.module';
       },
     },
     {
+      // The decisions of the box (plan 31, B-10): the same dispatcher and registry as a permission.
+      provide: NotifyDecisionUseCase,
+      inject: [PUSH_AUDIENCE, PushDispatcher, PUSH_TOKEN_REGISTRY, NotificationRegistry],
+      useFactory: (
+        audience: PushAudience,
+        dispatcher: PushDispatcher,
+        tokens: PushTokenRegistry,
+        registry: NotificationRegistry,
+      ) => new NotifyDecisionUseCase(audience, dispatcher, tokens, registry),
+    },
+    {
       provide: NotifyBudgetAlertUseCase,
       inject: [PUSH_AUDIENCE, PUSH_SENDER, PUSH_OUTCOMES],
       useFactory: (audience: PushAudience, sender: PushSender, outcomes: PushOutcomes) =>
@@ -232,6 +245,7 @@ import { WebsocketModule } from './websocket.module';
     CancelOnPermissionResolved,
     NotifyOnDeviceApproved,
     PushOnBudgetAlert,
+    NotifyOnDecision,
   ],
 })
 export class NotificationModule {}

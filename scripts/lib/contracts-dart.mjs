@@ -266,17 +266,26 @@ function emitClass(declaration) {
     (field) => `    ${field.required ? 'required ' : ''}this.${field.name},`,
   );
 
+  // A payload with no field — a command that only names itself — has no named parameters, and
+  // Dart refuses an empty pair of braces in a parameter list.
+  const empty = declaration.fields.length === 0;
   const lines = [
     ...comment(declaration.description, '', 'line'),
     `class ${declaration.name} {`,
-    `  const ${declaration.name}({`,
-    ...parameters,
-    '  });',
+    ...(empty
+      ? [`  const ${declaration.name}();`]
+      : [`  const ${declaration.name}({`, ...parameters, '  });']),
     '',
     `  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.`,
-    `  factory ${declaration.name}.fromJson(Map<String, Object?> json) => ${declaration.name}(`,
-    ...declaration.fields.map((field) => `        ${field.name}: ${readExpression(field)},`),
-    '      );',
+    ...(empty
+      ? [
+          `  factory ${declaration.name}.fromJson(Map<String, Object?> json) => const ${declaration.name}();`,
+        ]
+      : [
+          `  factory ${declaration.name}.fromJson(Map<String, Object?> json) => ${declaration.name}(`,
+          ...declaration.fields.map((field) => `        ${field.name}: ${readExpression(field)},`),
+          '      );',
+        ]),
     '',
   ];
 

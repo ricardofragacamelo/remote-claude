@@ -165,6 +165,11 @@
       "method": "GET",
       "path": "/audit/export",
       "reason": "a file download (JSON Lines or CSV), streamed — no JSON body to describe (plan 14, B-31, ADR-026)"
+    },
+    {
+      "method": "POST",
+      "path": "/decisions/:id/seen",
+      "reason": "void-returning handler (DecisionController#markSeen) — 204, no body (plan 31, D-11, D-24)"
     }
   ]
 }

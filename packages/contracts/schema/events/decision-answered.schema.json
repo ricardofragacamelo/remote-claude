@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/decision-answered.json",
+  "title": "DecisionAnswered",
+  "description": "A decision was answered — by a person, from any screen, or by its deadline with the recommendations. The whole decision travels: the connection is authenticated and is its owner's.",
+  "x-kind": "event",
+  "x-type": "decision.answered",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["followId", "decision"],
+  "properties": {
+    "followId": {
+      "type": "string",
+      "description": "Which follow of this connection is told; an unknown one is a follow already let go."
+    },
+    "decision": {
+      "$ref": "../definitions/decision.schema.json",
+      "description": "The decision, as it is now: answered, with the answer and who gave it, from where and when."
+    }
+  }
+}

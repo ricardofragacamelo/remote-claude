@@ -234,6 +234,28 @@ export default {
       to: { path: '^src/(domain|application)/session/' },
     },
     {
+      name: 'nobody-reaches-decision',
+      comment:
+        'The decision box is of the core, and the arrow points into it: whoever opens a decision ' +
+        'calls `OpenDecisionUseCase` from its own composition, and the answer goes back on the bus. ' +
+        'No other domain or use case imports `decision` — not `permission`, whose pending requests ' +
+        'the box projects through a port it declares, and not `notification`, which hears of a ' +
+        'decision on the bus. See docs/architecture/backend/03-modules.md#decision and plan 31, D-01.',
+      severity: 'error',
+      from: { path: '^src/(domain|application)/', pathNot: '^src/(domain|application)/decision/' },
+      to: { path: '^src/(domain|application)/decision/' },
+    },
+    {
+      name: 'decision-reads-permission-by-port',
+      comment:
+        'The box reads the pending permission requests through the `PendingPermissions` port it ' +
+        'declares, implemented by an adapter of its own — never by the registry itself, so its use ' +
+        'cases are tested without the permission module (plan 31, B-07).',
+      severity: 'error',
+      from: { path: '^src/(domain|application)/decision/' },
+      to: { path: '^src/(domain|application)/permission/' },
+    },
+    {
       name: 'child-process-is-isolated',
       comment:
         '`node:child_process` runs a program that is not the Claude Agent SDK, with input the ' +

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/decision-follow.json",
+  "title": "DecisionFollow",
+  "description": "Follows the caller's own decision box, live (plan 31, D-03): every decision opened, answered or withdrawn from now on. What happened before is read from `GET /decisions` — there is no replay.",
+  "x-kind": "command",
+  "x-type": "decision.follow",
+  "type": "object",
+  "properties": {}
+}

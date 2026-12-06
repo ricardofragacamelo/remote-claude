@@ -15,7 +15,7 @@ lembra, vence e apaga no tempo certo.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-04 — O domínio 🔲
+### B-04 — O domínio ✅
 
 Em `backend/src/domain/decision/`, sem framework:
 
@@ -40,7 +40,7 @@ Em `backend/src/domain/decision/`, sem framework:
 As regras do módulo entram no `dependency-cruiser` na mesma mudança: o `domain/decision` não
 importa nada de fora do domínio.
 
-### B-05 — Persistência 🔲
+### B-05 — Persistência ✅
 
 - migration nova em `backend/src/infrastructure/database/migrations/` (a próxima livre — hoje a
   última é `0039_audit_saved_views.sql`; conferir na hora), tabela `decisions`: `id`, `user_id`,
@@ -55,7 +55,7 @@ importa nada de fora do domínio.
   atualiza nada: é o que torna "a primeira vence" verdade também entre dois processos (S-22);
 - I/O logado em `debug` com ids, estado e contagens — nunca título, contexto ou resposta.
 
-### B-06 — Abrir, retirar e responder 🔲
+### B-06 — Abrir, retirar e responder ✅
 
 Em `backend/src/application/decision/`:
 
@@ -79,7 +79,7 @@ Em `backend/src/application/decision/`:
   aparelho e endereço, a opção escolhida — sem o texto livre (ele pode ser longo e é do usuário;
   fica no registro da decisão).
 
-### B-07 — A projeção dos pedidos de permissão 🔲
+### B-07 — A projeção dos pedidos de permissão ✅
 
 - `PermissionRegistry` (`backend/src/application/permission/permission-registry.ts`) ganha
   `pendingOfUser(userId)` — hoje só há `pendingFor(sessionId)`;
@@ -97,7 +97,7 @@ Em `backend/src/application/decision/`:
   o prazo e o fim da sessão de uma resposta humana, a distinção entra nele (é o `auto`/`resolvedBy`
   que o `permission.resolved` já leva).
 
-### B-08 — As rotas 🔲
+### B-08 — As rotas ✅
 
 Um controller em `backend/src/adapter/inbound/http/decision/`, com o `BearerAuthGuard`:
 
@@ -113,7 +113,7 @@ O corpo das respostas e as respostas devolvidas são marcados com `@OmitFromLog`
 notificações: o log de I/O diz ids, estados e contagens (S-49). Rotas documentadas no
 [backend/03](../../architecture/backend/03-modules.md) na mesma mudança.
 
-### B-09 — A assinatura WebSocket 🔲
+### B-09 — A assinatura WebSocket ✅
 
 Em `backend/src/adapter/inbound/ws/decision/`, no molde do
 `backend/src/adapter/inbound/ws/audit/audit-follow.gateway-handler.ts`: `decision.follow` abre uma
@@ -123,7 +123,7 @@ decisão inteira (a connection está autenticada e é do dono). Quem não segue 
 Seguir as decisões **não** é observar uma sessão: o `audience.isWatching` do push de permissão não
 conta essa assinatura (D-26).
 
-### B-10 — Push 🔲
+### B-10 — Push ✅
 
 `NotifyDecisionUseCase` em `backend/src/application/notification/`, ouvindo `decision.opened` e o
 fechamento: um push por decisão aberta para os aparelhos aprovados, pelo `PushDispatcher`, com tag
@@ -133,7 +133,7 @@ sair não manda nada (S-59). A projetada não passa por aqui.
 
 As chaves `push.decision.*` entram em `backend/src/shared/i18n/locales/{en,pt-BR}.json` nesta task.
 
-### B-11 — Lembretes, prazos e retenção 🔲
+### B-11 — Lembretes, prazos e retenção ✅
 
 Três jobs em `backend/src/infrastructure/jobs/`, no molde do `periodic-job.ts` e do `sweep-job.ts`:
 

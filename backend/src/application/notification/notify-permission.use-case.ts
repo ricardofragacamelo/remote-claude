@@ -1,10 +1,11 @@
 import { PushMessage } from '@domain/notification';
 import type { PermissionReference, PushTarget } from '@domain/notification';
-import type { Device, UserId } from '@domain/auth';
+import type { UserId } from '@domain/auth';
 import type { NotificationRegistry } from './notification-registry';
 import type { PushAudience } from './ports/push-audience.port';
 import type { PushTokenRegistry } from './ports/push-token-registry.port';
 import type { PushDispatcher } from './push-dispatcher';
+import { forgetRefused, reachable } from './push-targets';
 
 /** What announcing one question needs to know. Nothing about the tool's input is in here. */
 export interface NotifyPermissionCommand {
@@ -126,15 +127,8 @@ export class NotifyPermissionUseCase {
     return targets.length;
   }
 
-  /**
-   * Erases a token the provider refused, keeping the device approved.
-   *
-   * The token **as it was sent** goes with it, and the registry erases it only if it is still the
-   * device's: a rotation that arrived in the meantime keeps its new token (plan 17, S-07), and a
-   * device that has gone in the meantime matches nothing — which is not a failure either.
-   */
   private async forget(userId: UserId, target: PushTarget): Promise<void> {
-    await this.tokens.forget({ userId, deviceId: target.deviceId, token: target.token });
+    await forgetRefused(this.tokens, userId, target);
   }
 }
 
@@ -146,15 +140,4 @@ function announcementOf(requestId: string): string {
 /** The dispatch group of a request's withdrawal. Never stopped: it is the last word. */
 function withdrawalOf(requestId: string): string {
   return `${requestId}:withdraw`;
-}
-
-/** The approved devices that can actually be reached. A device with no token is not one. */
-function reachable(devices: readonly Device[]): PushTarget[] {
-  return devices.flatMap((device) => {
-    const token = device.pushToken;
-
-    return token === null
-      ? []
-      : [{ deviceId: device.id, token, locale: device.locale } satisfies PushTarget];
-  });
 }

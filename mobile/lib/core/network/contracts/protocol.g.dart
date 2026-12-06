@@ -11,6 +11,7 @@ const List<String> frameTypes = <String>[
   'audit.following',
   'command.accepted',
   'connection.ready',
+  'decision.following',
   'diag.logs.following',
   'session.attached',
   'terminal.attached',
@@ -21,6 +22,8 @@ const List<String> frameTypes = <String>[
   'audit.unfollow',
   'connection.authenticate',
   'connection.reauthenticate',
+  'decision.follow',
+  'decision.unfollow',
   'diag.logs.follow',
   'diag.logs.unfollow',
   'diag.ping',
@@ -53,6 +56,9 @@ const List<String> frameTypes = <String>[
   'workspace.watch',
   'audit.appended',
   'audit.reset',
+  'decision.answered',
+  'decision.opened',
+  'decision.superseded',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',
@@ -92,6 +98,9 @@ const List<String> frameTypes = <String>[
 const List<String> silentEventTypes = <String>[
   'audit.appended',
   'audit.reset',
+  'decision.answered',
+  'decision.opened',
+  'decision.superseded',
   'diag.logs.appended',
   'diag.logs.reset',
   'diag.pong',
@@ -132,6 +141,12 @@ const String connectionReadyKind = 'ack';
 
 /// `type` of a connection.ready frame.
 const String connectionReadyType = 'connection.ready';
+
+/// `kind` of a decision.following frame.
+const String decisionFollowingKind = 'ack';
+
+/// `type` of a decision.following frame.
+const String decisionFollowingType = 'decision.following';
 
 /// `kind` of a diag.logs.following frame.
 const String diagLogsFollowingKind = 'ack';
@@ -192,6 +207,18 @@ const String connectionReauthenticateKind = 'command';
 
 /// `type` of a connection.reauthenticate frame.
 const String connectionReauthenticateType = 'connection.reauthenticate';
+
+/// `kind` of a decision.follow frame.
+const String decisionFollowKind = 'command';
+
+/// `type` of a decision.follow frame.
+const String decisionFollowType = 'decision.follow';
+
+/// `kind` of a decision.unfollow frame.
+const String decisionUnfollowKind = 'command';
+
+/// `type` of a decision.unfollow frame.
+const String decisionUnfollowType = 'decision.unfollow';
 
 /// `kind` of a diag.logs.follow frame.
 const String diagLogsFollowKind = 'command';
@@ -384,6 +411,24 @@ const String auditResetKind = 'event';
 
 /// `type` of a audit.reset frame.
 const String auditResetType = 'audit.reset';
+
+/// `kind` of a decision.answered frame.
+const String decisionAnsweredKind = 'event';
+
+/// `type` of a decision.answered frame.
+const String decisionAnsweredType = 'decision.answered';
+
+/// `kind` of a decision.opened frame.
+const String decisionOpenedKind = 'event';
+
+/// `type` of a decision.opened frame.
+const String decisionOpenedType = 'decision.opened';
+
+/// `kind` of a decision.superseded frame.
+const String decisionSupersededKind = 'event';
+
+/// `type` of a decision.superseded frame.
+const String decisionSupersededType = 'decision.superseded';
 
 /// `kind` of a diag.logs.appended frame.
 const String diagLogsAppendedKind = 'event';
@@ -1640,6 +1685,514 @@ class ComponentVersion {
 
     return json;
   }
+}
+
+/// The answer to one question of a decision, by its id (plan 31, B-04): the options chosen — `yes` or `no` on a `confirm` —, the text of a `text` question or of an option that needs one, and the free answer.
+class DecisionAnswer {
+  const DecisionAnswer({
+    required this.questionId,
+    required this.selected,
+    this.text,
+    this.other,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionAnswer.fromJson(Map<String, Object?> json) => DecisionAnswer(
+        questionId: json['questionId']! as String,
+        selected: (json['selected']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        text: json['text'] as String?,
+        other: json['other'] as String?,
+      );
+
+  final String questionId;
+
+  /// The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given.
+  final List<String> selected;
+
+  /// The text of a `text` question, or of the chosen option that needs one (D-23). Never blank.
+  final String? text;
+
+  /// The free answer ("Other"), on a question that accepts one. Never blank.
+  final String? other;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'questionId': questionId,
+      'selected': selected,
+    };
+
+    if (text != null) {
+      json['text'] = text;
+    }
+
+    if (other != null) {
+      json['other'] = other;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionAnswer].
+bool decisionAnswerLimitsHold(Map<String, Object?> json) {
+  if (json['questionId'] is String && (json['questionId']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['selected'] is List<Object?> && (json['selected']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['text'] is String && (json['text']! as String).length > 20000) {
+    return false;
+  }
+
+  if (json['other'] is String && (json['other']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
+class DecisionQuestionOptionsItem {
+  const DecisionQuestionOptionsItem({
+    required this.id,
+    required this.label,
+    required this.description,
+    required this.consequence,
+    required this.needsText,
+    required this.prefill,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionQuestionOptionsItem.fromJson(Map<String, Object?> json) => DecisionQuestionOptionsItem(
+        id: json['id']! as String,
+        label: json['label']! as String,
+        description: json['description'] as String?,
+        consequence: json['consequence'] as String?,
+        needsText: json['needsText']! as bool,
+        prefill: json['prefill'] as String?,
+      );
+
+  final String id;
+
+  final String label;
+
+  final String? description;
+
+  /// What choosing it sets in motion, said before anybody chooses.
+  final String? consequence;
+
+  /// Choosing it asks for a text too — an instruction, a correction (a remediation, D-04).
+  final bool needsText;
+
+  /// The text the screen starts that answer with, editable.
+  final String? prefill;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'label': label,
+      'description': description,
+      'consequence': consequence,
+      'needsText': needsText,
+      'prefill': prefill,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionQuestionOptionsItem].
+bool decisionQuestionOptionsItemLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['label'] is String && (json['label']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['description'] is String && (json['description']! as String).length > 1000) {
+    return false;
+  }
+
+  if (json['consequence'] is String && (json['consequence']! as String).length > 1000) {
+    return false;
+  }
+
+  if (json['prefill'] is String && (json['prefill']! as String).length > 20000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure.
+class DecisionQuestionRecommendation {
+  const DecisionQuestionRecommendation({
+    this.option,
+    this.options,
+    this.text,
+    required this.why,
+    required this.confidence,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionQuestionRecommendation.fromJson(Map<String, Object?> json) => DecisionQuestionRecommendation(
+        option: json['option'] as String?,
+        options: json['options'] == null ? null : (json['options']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        text: json['text'] as String?,
+        why: json['why']! as String,
+        confidence: json['confidence']! as String,
+      );
+
+  final String? option;
+
+  final List<String>? options;
+
+  final String? text;
+
+  final String why;
+
+  final String confidence;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'why': why,
+      'confidence': confidence,
+    };
+
+    if (option != null) {
+      json['option'] = option;
+    }
+
+    if (options != null) {
+      json['options'] = options;
+    }
+
+    if (text != null) {
+      json['text'] = text;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionQuestionRecommendation].
+bool decisionQuestionRecommendationLimitsHold(Map<String, Object?> json) {
+  if (json['option'] is String && (json['option']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['text'] is String && (json['text']! as String).length > 20000) {
+    return false;
+  }
+
+  if (json['why'] is String && (json['why']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// One question of a decision (plan 31, D-04): one choice, several choices, yes or no, or free text — with what it is offered, and the recommendation of whoever opened it, per question (D-22). Text to show, never markup.
+class DecisionQuestion {
+  const DecisionQuestion({
+    required this.id,
+    required this.prompt,
+    required this.kind,
+    required this.options,
+    required this.allowOther,
+    required this.recommendation,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionQuestion.fromJson(Map<String, Object?> json) => DecisionQuestion(
+        id: json['id']! as String,
+        prompt: json['prompt']! as String,
+        kind: json['kind']! as String,
+        options: (json['options']! as List<Object?>).map((item) => DecisionQuestionOptionsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        allowOther: json['allowOther']! as bool,
+        recommendation: json['recommendation'] == null ? null : DecisionQuestionRecommendation.fromJson(json['recommendation']! as Map<String, Object?>),
+      );
+
+  /// Stable within the decision, and what an answer names.
+  final String id;
+
+  final String prompt;
+
+  /// `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options.
+  final String kind;
+
+  /// Two to four on `single` and `multi`; empty on `confirm` and `text`.
+  final List<DecisionQuestionOptionsItem> options;
+
+  /// Whether a free answer ("Other") is accepted besides the options.
+  final bool allowOther;
+
+  /// What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure.
+  final DecisionQuestionRecommendation? recommendation;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'prompt': prompt,
+      'kind': kind,
+      'options': options.map((item) => item.toJson()).toList(growable: false),
+      'allowOther': allowOther,
+      'recommendation': recommendation?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionQuestion].
+bool decisionQuestionLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['prompt'] is String && (json['prompt']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  return true;
+}
+
+class DecisionEvidenceItem {
+  const DecisionEvidenceItem({
+    required this.kind,
+    required this.ref,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionEvidenceItem.fromJson(Map<String, Object?> json) => DecisionEvidenceItem(
+        kind: json['kind']! as String,
+        ref: json['ref']! as String,
+      );
+
+  final String kind;
+
+  final String ref;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'kind': kind,
+      'ref': ref,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionEvidenceItem].
+bool decisionEvidenceItemLimitsHold(Map<String, Object?> json) {
+  if (json['kind'] is String && (json['kind']! as String).length > 32) {
+    return false;
+  }
+
+  if (json['ref'] is String && (json['ref']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Something waiting for the person to decide (plan 31): one of the decision box, opened by whoever needs the answer — or a pending permission request of a session, **projected** into the same shape (D-02), which carries `session`, `permissionRequestId` and the `request` and no `questions`, and is answered by `permission.resolve`, never by the routes of the box.
+class Decision {
+  const Decision({
+    required this.id,
+    required this.source,
+    required this.sourceRef,
+    required this.title,
+    required this.context,
+    required this.questions,
+    required this.evidence,
+    required this.blocks,
+    required this.deadline,
+    required this.onDeadline,
+    required this.status,
+    required this.answer,
+    required this.answeredBy,
+    required this.answeredFrom,
+    required this.answeredByDeviceId,
+    required this.answeredAt,
+    required this.closedReason,
+    required this.seenAt,
+    required this.createdAt,
+    required this.session,
+    required this.permissionRequestId,
+    required this.request,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory Decision.fromJson(Map<String, Object?> json) => Decision(
+        id: json['id']! as String,
+        source: json['source']! as String,
+        sourceRef: json['sourceRef'] as Map<String, Object?>?,
+        title: json['title']! as String,
+        context: json['context'] as String?,
+        questions: (json['questions']! as List<Object?>).map((item) => DecisionQuestion.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        evidence: (json['evidence']! as List<Object?>).map((item) => DecisionEvidenceItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        blocks: json['blocks'] as String?,
+        deadline: json['deadline'] as String?,
+        onDeadline: json['onDeadline'] as String?,
+        status: json['status']! as String,
+        answer: (json['answer']! as List<Object?>).map((item) => DecisionAnswer.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        answeredBy: json['answeredBy'] as String?,
+        answeredFrom: json['answeredFrom'] as String?,
+        answeredByDeviceId: json['answeredByDeviceId'] as String?,
+        answeredAt: json['answeredAt'] as String?,
+        closedReason: json['closedReason'] as String?,
+        seenAt: json['seenAt'] as String?,
+        createdAt: json['createdAt']! as String,
+        session: json['session'] as String?,
+        permissionRequestId: json['permissionRequestId'] as String?,
+        request: json['request'] as Map<String, Object?>?,
+      );
+
+  /// A ULID; `permission:<requestId>` on a projected one.
+  final String id;
+
+  /// Where it came from: `explicit`, and — projected — `question`, `plan` or `permission`. Open: the workflow adds its own; a client that meets one it does not know draws the generic card.
+  final String source;
+
+  /// Opaque to the box: what whoever opened it needs to find it again (an execution, a step, an item).
+  final Map<String, Object?>? sourceRef;
+
+  /// Text to show. On a projected one, empty: the card is the request's, and draws its own title.
+  final String title;
+
+  /// What the person needs to know to decide, in markdown rendered safely.
+  final String? context;
+
+  /// One to four; empty on a projected one.
+  final List<DecisionQuestion> questions;
+
+  /// What backs the question: a session opens its panel; a `ref` the box does not know how to open is shown as text.
+  final List<DecisionEvidenceItem> evidence;
+
+  /// What waits for it — the order of the box (D-15, D-25). `session` only on a projected one.
+  final String? blocks;
+
+  /// ISO-8601; `null` — no deadline, the default (D-09). On a projected one, the request's.
+  final String? deadline;
+
+  /// What the deadline does: answers with the recommendations, or leaves it `expired`.
+  final String? onDeadline;
+
+  final String status;
+
+  /// Empty until answered.
+  final List<DecisionAnswer> answer;
+
+  /// A person, or the deadline with the recommendations (D-09).
+  final String? answeredBy;
+
+  final String? answeredFrom;
+
+  /// Which phone, when one answered — what lets a client recognise its own answer in a `DECISION_ALREADY_ANSWERED` (D-16).
+  final String? answeredByDeviceId;
+
+  final String? answeredAt;
+
+  /// Why it was withdrawn or cancelled, in the words of whoever opened it — a key or a short reason.
+  final String? closedReason;
+
+  /// When a screen first opened it (D-11). A reminder only goes to one nobody has seen.
+  final String? seenAt;
+
+  final String createdAt;
+
+  /// The live session of a projected one — what answering attaches to (D-26).
+  final String? session;
+
+  final String? permissionRequestId;
+
+  /// On a projected one: the `permission.requested` payload, word for word, as the session sends it — the card is that request's card.
+  final Map<String, Object?>? request;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'source': source,
+      'sourceRef': sourceRef,
+      'title': title,
+      'context': context,
+      'questions': questions.map((item) => item.toJson()).toList(growable: false),
+      'evidence': evidence.map((item) => item.toJson()).toList(growable: false),
+      'blocks': blocks,
+      'deadline': deadline,
+      'onDeadline': onDeadline,
+      'status': status,
+      'answer': answer.map((item) => item.toJson()).toList(growable: false),
+      'answeredBy': answeredBy,
+      'answeredFrom': answeredFrom,
+      'answeredByDeviceId': answeredByDeviceId,
+      'answeredAt': answeredAt,
+      'closedReason': closedReason,
+      'seenAt': seenAt,
+      'createdAt': createdAt,
+      'session': session,
+      'permissionRequestId': permissionRequestId,
+      'request': request,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [Decision].
+bool decisionLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['source'] is String && (json['source']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['title'] is String && (json['title']! as String).length > 300) {
+    return false;
+  }
+
+  if (json['context'] is String && (json['context']! as String).length > 20000) {
+    return false;
+  }
+
+  if (json['questions'] is List<Object?> && (json['questions']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['evidence'] is List<Object?> && (json['evidence']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  if (json['answer'] is List<Object?> && (json['answer']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['closedReason'] is String && (json['closedReason']! as String).length > 200) {
+    return false;
+  }
+
+  return true;
 }
 
 /// The instant and the outcome of the last push to this device; `null` before the first.
@@ -4746,6 +5299,30 @@ class ConnectionReadyPayload {
   }
 }
 
+/// The answer to `decision.follow`: the subscription.
+class DecisionFollowingPayload {
+  const DecisionFollowingPayload({
+    required this.followId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionFollowingPayload.fromJson(Map<String, Object?> json) => DecisionFollowingPayload(
+        followId: json['followId']! as String,
+      );
+
+  /// What every frame of this subscription carries, and what `decision.unfollow` names.
+  final String followId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+    };
+
+    return json;
+  }
+}
+
 /// Answer to `diag.logs.follow`: the caller is an operator, the filter and the cursor hold, and the lines will arrive as `diag.logs.appended` with this `followId`. Nothing of the subscription arrives before this ack.
 class DiagLogsFollowingPayload {
   const DiagLogsFollowingPayload({
@@ -5148,6 +5725,46 @@ class ConnectionReauthenticatePayload {
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'token': token,
+    };
+
+    return json;
+  }
+}
+
+/// Follows the caller's own decision box, live (plan 31, D-03): every decision opened, answered or withdrawn from now on. What happened before is read from `GET /decisions` — there is no replay.
+class DecisionFollowPayload {
+  const DecisionFollowPayload();
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionFollowPayload.fromJson(Map<String, Object?> json) => const DecisionFollowPayload();
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+    };
+
+    return json;
+  }
+}
+
+/// Stops following the decision box. Idempotent.
+class DecisionUnfollowPayload {
+  const DecisionUnfollowPayload({
+    required this.followId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionUnfollowPayload.fromJson(Map<String, Object?> json) => DecisionUnfollowPayload(
+        followId: json['followId']! as String,
+      );
+
+  /// The subscription, as its ack named it.
+  final String followId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
     };
 
     return json;
@@ -6551,6 +7168,96 @@ class AuditResetPayload {
     final Map<String, Object?> json = <String, Object?>{
       'followId': followId,
       'reason': reason,
+    };
+
+    return json;
+  }
+}
+
+/// A decision was answered — by a person, from any screen, or by its deadline with the recommendations. The whole decision travels: the connection is authenticated and is its owner's.
+class DecisionAnsweredPayload {
+  const DecisionAnsweredPayload({
+    required this.followId,
+    required this.decision,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionAnsweredPayload.fromJson(Map<String, Object?> json) => DecisionAnsweredPayload(
+        followId: json['followId']! as String,
+        decision: Decision.fromJson(json['decision']! as Map<String, Object?>),
+      );
+
+  /// Which follow of this connection is told; an unknown one is a follow already let go.
+  final String followId;
+
+  /// The decision, as it is now: answered, with the answer and who gave it, from where and when.
+  final Decision decision;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'decision': decision.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// A decision is waiting for the caller — one opened, or a permission request of a session that started waiting (plan 31, B-09). The whole decision travels: the connection is authenticated and is its owner's.
+class DecisionOpenedPayload {
+  const DecisionOpenedPayload({
+    required this.followId,
+    required this.decision,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionOpenedPayload.fromJson(Map<String, Object?> json) => DecisionOpenedPayload(
+        followId: json['followId']! as String,
+        decision: Decision.fromJson(json['decision']! as Map<String, Object?>),
+      );
+
+  /// The follow this frame belongs to — its `seq` counts the frames of this follow.
+  final String followId;
+
+  /// The decision, as it is now: open — or a request of a session that started waiting.
+  final Decision decision;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'decision': decision.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// A decision stopped waiting without an answer: withdrawn or cancelled by whoever opened it, expired, or — projected — a request whose deadline passed or whose session ended. The whole decision travels: the connection is authenticated and is its owner's.
+class DecisionSupersededPayload {
+  const DecisionSupersededPayload({
+    required this.followId,
+    required this.decision,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionSupersededPayload.fromJson(Map<String, Object?> json) => DecisionSupersededPayload(
+        followId: json['followId']! as String,
+        decision: Decision.fromJson(json['decision']! as Map<String, Object?>),
+      );
+
+  /// The subscription, as `decision.following` named it.
+  final String followId;
+
+  /// The decision, as it is now: withdrawn, cancelled or expired — `closedReason` says why when whoever opened it did.
+  final Decision decision;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'followId': followId,
+      'decision': decision.toJson(),
     };
 
     return json;
@@ -9849,6 +10556,123 @@ class ContextUsePayload {
 /// Whether [json] keeps within the bounds the schema gives [ContextUsePayload].
 bool contextUsePayloadLimitsHold(Map<String, Object?> json) {
   if (json['categories'] is List<Object?> && (json['categories']! as List<Object?>).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+class DecisionBatchResultPayloadOutcomesItem {
+  const DecisionBatchResultPayloadOutcomesItem({
+    required this.id,
+    required this.outcome,
+    required this.decision,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionBatchResultPayloadOutcomesItem.fromJson(Map<String, Object?> json) => DecisionBatchResultPayloadOutcomesItem(
+        id: json['id']! as String,
+        outcome: json['outcome']! as String,
+        decision: json['decision'] == null ? null : Decision.fromJson(json['decision']! as Map<String, Object?>),
+      );
+
+  final String id;
+
+  /// `answered` — by the recommendations; `alreadyAnswered` — somebody else first; `invalid` — the recommendations do not fit; `gone` — withdrawn, cancelled or expired; `notFound` — none of the caller's; `notRecommended` — a question without a recommendation (D-22); `notAnswerableHere` — a projected one (D-07).
+  final String outcome;
+
+  /// The decision as it is now; `null` on `notFound` and `notAnswerableHere`.
+  final Decision? decision;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'outcome': outcome,
+      'decision': decision?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionBatchResultPayloadOutcomesItem].
+bool decisionBatchResultPayloadOutcomesItemLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `POST /decisions/answer-batch`: how each decision of the batch ended, by id (plan 31, D-14) — each one on its own, never all or none.
+class DecisionBatchResultPayload {
+  const DecisionBatchResultPayload({
+    required this.outcomes,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionBatchResultPayload.fromJson(Map<String, Object?> json) => DecisionBatchResultPayload(
+        outcomes: (json['outcomes']! as List<Object?>).map((item) => DecisionBatchResultPayloadOutcomesItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<DecisionBatchResultPayloadOutcomesItem> outcomes;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'outcomes': outcomes.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionBatchResultPayload].
+bool decisionBatchResultPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['outcomes'] is List<Object?> && (json['outcomes']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /decisions?status=open|recent`: a page of the caller's decision box (plan 31, B-08). `open` — what is waiting, the projected permission requests included, in the order of D-15 and D-25; `recent` — the closed ones, newest first. `open` counts what is waiting, whatever the page.
+class DecisionPagePayload {
+  const DecisionPagePayload({
+    required this.items,
+    required this.open,
+    required this.nextCursor,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory DecisionPagePayload.fromJson(Map<String, Object?> json) => DecisionPagePayload(
+        items: (json['items']! as List<Object?>).map((item) => Decision.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        open: json['open']! as int,
+        nextCursor: json['nextCursor'] as String?,
+      );
+
+  final List<Decision> items;
+
+  final int open;
+
+  final String? nextCursor;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'items': items.map((item) => item.toJson()).toList(growable: false),
+      'open': open,
+      'nextCursor': nextCursor,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [DecisionPagePayload].
+bool decisionPagePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 200) {
     return false;
   }
 
@@ -16763,6 +17587,9 @@ bool permissionResolvePayloadLimitsHold(Map<String, Object?> json) {
 
 /// `POST /audit/views` and `PATCH /audit/views/:viewId`: one saved view of the trail (plan 14, B-23).
 typedef AuditViewResponsePayload = AuditView;
+
+/// `GET /decisions/:id` — one decision, open or with how it ended; `POST /decisions/:id/answer` — the decision just answered (plan 31, B-08).
+typedef DecisionViewPayload = Decision;
 
 /// `POST /devices`, `GET /devices/:deviceId`, `PATCH /devices/:deviceId`, `POST /devices/:deviceId/approval` and `DELETE /devices/:deviceId/approval`: one device, as the client sees it — the same shape as one entry of `DeviceList.devices`, named again rather than declared twice (plan 28, B-48; plan 17, B-09, B-10).
 typedef DevicePayload = Device;

@@ -22,6 +22,11 @@
       "title": "Usage budget: {{threshold}} %",
       "day": "Your daily usage budget reached {{threshold}} % of its limit.",
       "month": "Your monthly usage budget reached {{threshold}} % of its limit."
+    },
+    "decision": {
+      "title": "A decision is waiting for you",
+      "body": "Open to see what it asks and answer.",
+      "reminder": "A decision is still waiting for you. Open to answer."
     }
   }
 }

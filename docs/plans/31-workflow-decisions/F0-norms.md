@@ -15,7 +15,7 @@ TypeScript e Dart; as chaves de texto estão desenhadas.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — Emendar as normas 🔲
+### B-01 — Emendar as normas ✅
 
 Antes de qualquer código, os documentos normativos dizem o que este plano vai construir:
 
@@ -43,7 +43,7 @@ A forma do objeto decisão segue o [§10.2 da proposta](../../discovery/02-workf
 com os tipos da D-04. Os campos que só o workflow preenche (`sourceRef.runId`, `step`, `item`) são
 opcionais e opacos para o `decision`: o [plano 32](../32-workflow-engine/README.md) os preenche.
 
-### B-02 — O contrato 🔲
+### B-02 — O contrato ✅
 
 Em `packages/contracts/schema/`:
 
@@ -64,7 +64,7 @@ Em `packages/contracts/schema/`:
 entram na lista do `test/unit/contracts-guards.spec.mjs` da raiz, e o `vitest` da raiz e o
 typecheck rodam antes do `pnpm verify` — é onde uma mudança de contrato costuma quebrar primeiro.
 
-### B-03 — Chaves de texto 🔲
+### B-03 — Chaves de texto ✅
 
 As chaves de `en` e `pt-BR` desenhadas aqui, em três lugares: o push no backend
 (`push.decision.title`, `push.decision.body`, `push.decision.reminder`), o web (a caixa, o card, os
@@ -75,6 +75,20 @@ As chaves **entram com o código que as usa** — as do push na F1, as do web na
 —, porque chave declarada e não usada é órfã para o `pnpm i18n:check` (lição do
 [plano 24, D-33](../24-structured-questions/decisions.md)). A B-03 fecha com a lista desenhada e
 guardada neste arquivo; o `i18n:check` do fim de cada fase prova que nenhuma ficou órfã.
+
+**A lista desenhada** (2026-12-06). As do push e as de erro entraram com a F1 — os erros são
+`messageKey` que o backend manda, e o `i18n:check` exige a tradução no web desde que o código existe;
+as da tela entram com a F2 (web) e a F3 (app, em ARB, pelo mapa de `scripts/i18n-shared.json`):
+
+| Onde | Chaves | Entra em |
+|---|---|---|
+| backend (push) | `push.decision.title`, `push.decision.body`, `push.decision.reminder` — frases nossas, sem nada da decisão ([D-28](decisions.md#f0--normas-e-contrato)) | F1 |
+| web (erros) | `decision.error.notFound`, `.notOwned`, `.answerInvalid`, `.alreadyAnswered`, `.gone`, `.notAnswerableHere` | F1 |
+| web (trilha) | `audit.eventKind.decisionAnswered` — o fato novo da trilha, explicado na tela de auditoria | F1 |
+| web (tela) | `decisions.title`, `decisions.nav`, `decisions.help.*` (o que aparece ali e de onde vem), `decisions.empty.*`, `decisions.group.{run,session,item,other}`, `decisions.recent.*`, `decisions.card.*` (recomendada, porquê, confiança, consequência, responder, "Outro", texto, evidência), `decisions.outcome.*` (respondida por você / por outro aparelho / pelo prazo, retirada, cancelada, vencida, erro de rede), `decisions.batch.*` (aceitar recomendações, a lista, confirmar) | F2 |
+| app | as mesmas da tela do web, em camelCase (`decisionsTitle`, …), e as de erro em `failure_messages.dart` | F3 |
+
+Nenhuma com nome de motor: onde a frase fala do agente, é `{{agent}}` / `{agent}`.
 
 ---
 

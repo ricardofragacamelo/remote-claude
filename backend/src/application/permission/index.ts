@@ -18,7 +18,7 @@ export { EndSessionPermissionsUseCase } from './end-session-permissions.use-case
 export { DescribePermissionUseCase } from './describe-permission.use-case';
 export { PermissionRuleBook } from './permission-rule-book';
 export type { RuleLookup, RuleLookupFailureReporter } from './permission-rule-book';
-export { answersPayload } from './permission-payloads';
+export { answersPayload, requestedPayload } from './permission-payloads';
 export type { AnswerPayload } from './permission-payloads';
 export { GrantPermissionRuleUseCase } from './grant-permission-rule.use-case';
 export { RevokePermissionRuleUseCase } from './revoke-permission-rule.use-case';

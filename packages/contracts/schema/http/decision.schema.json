@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/decision.json",
+  "title": "DecisionView",
+  "description": "`GET /decisions/:id` — one decision, open or with how it ended; `POST /decisions/:id/answer` — the decision just answered (plan 31, B-08).",
+  "x-kind": "http",
+  "x-type": "decisions.decision",
+  "x-route": [
+    { "method": "GET", "path": "/decisions/:id" },
+    { "method": "POST", "path": "/decisions/:id/answer" }
+  ],
+  "$ref": "../definitions/decision.schema.json"
+}

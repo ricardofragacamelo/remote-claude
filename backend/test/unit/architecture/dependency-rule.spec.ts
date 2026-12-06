@@ -238,6 +238,26 @@ describe('the Dependency Rule, as the build enforces it', () => {
     ).toBe(true);
   });
 
+  it('refuses the core reaching `decision`, even through its barrel — plan 31, D-01', async () => {
+    expect(
+      broke(
+        await violations(),
+        'nobody-reaches-decision',
+        'application/notification/reaches-decision.ts',
+      ),
+    ).toBe(true);
+  });
+
+  it('refuses `decision` reaching `permission` itself rather than by its port — plan 31, B-07', async () => {
+    expect(
+      broke(
+        await violations(),
+        'decision-reads-permission-by-port',
+        'application/decision/reaches-permission.ts',
+      ),
+    ).toBe(true);
+  });
+
   it('refuses the engine settings reaching `session`, even through its barrel — plan 28, B-36', async () => {
     expect(
       broke(

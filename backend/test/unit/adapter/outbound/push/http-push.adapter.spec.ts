@@ -440,3 +440,42 @@ describe("the provider's Retry-After", () => {
     expect(retryAfterOf(header, now)).toBeNull();
   });
 });
+
+describe('a decision of the box — plan 31, B-10', () => {
+  it('carries the decision and words of ours, never what it asks — S-57', async () => {
+    await sender().send(PushMessage.decision(target, 'dec-1', false));
+
+    expect(provider.message).toEqual({
+      token: target.token,
+      notification: {
+        title: 'Uma decisão espera por você',
+        body: 'Abra para ver o que ela pergunta e responder.',
+      },
+      data: { kind: 'decision', decisionId: 'dec-1' },
+      android: { priority: 'high', notification: { tag: 'decision:dec-1' } },
+    });
+    expect(logger.withOp('push.send').at(-1)).toMatchObject({
+      requestId: 'dec-1',
+      kind: 'decision',
+    });
+  });
+
+  it('says it is still waiting on a reminder — D-10', async () => {
+    await sender().send(PushMessage.decision(target, 'dec-1', true));
+
+    expect(provider.message['notification']).toEqual({
+      title: 'Uma decisão espera por você',
+      body: 'Uma decisão ainda espera por você. Abra para responder.',
+    });
+  });
+
+  it('withdraws it silently, by the decision — S-58', async () => {
+    await sender().send(PushMessage.decisionResolved(target, 'dec-1'));
+
+    expect(provider.message).toEqual({
+      token: target.token,
+      data: { kind: 'decisionResolved', decisionId: 'dec-1' },
+      android: { priority: 'high' },
+    });
+  });
+});

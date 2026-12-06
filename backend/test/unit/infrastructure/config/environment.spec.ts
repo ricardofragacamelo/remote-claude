@@ -38,6 +38,7 @@ const complete: RawEnvironment = {
   OIDC_ISSUER: 'http://localhost:8180/realms/remote-claude',
   OIDC_ADDITIONAL_ISSUERS: '',
   RC_TRUSTED_PROXIES: '',
+  RC_DECISION_REMINDERS: '30m,2h,8h',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -177,6 +178,7 @@ describe('loadConfig', () => {
       port: 3000,
       webOrigin: 'http://localhost:5173',
       databaseUrl: 'postgresql://u:p@localhost:5432/db',
+      decision: { reminderStepsMs: [1_800_000, 7_200_000, 28_800_000] },
       workspaceAllowlistFile: '/etc/remote-claude/workspaces.yaml',
       pidFile: null,
       session: {
@@ -1439,5 +1441,31 @@ describe('the proxies whose forwarded header is believed — plan 14, D-06', () 
     expect(() => loadConfig(withChange({ RC_TRUSTED_PROXIES: 'proxy.local' }))).toThrow(
       ConfigurationError,
     );
+  });
+});
+
+describe('the reminders of a decision — plan 31, D-10', () => {
+  it('reads the steps in every unit, the default when absent, and none when empty', () => {
+    expect(
+      loadConfig(withChange({ RC_DECISION_REMINDERS: ' 45s, 30m ,2h,1d' })).decision
+        .reminderStepsMs,
+    ).toEqual([45_000, 1_800_000, 7_200_000, 86_400_000]);
+    expect(
+      loadConfig(withChange({ RC_DECISION_REMINDERS: undefined })).decision.reminderStepsMs,
+    ).toEqual([1_800_000, 7_200_000, 28_800_000]);
+    expect(loadConfig(withChange({ RC_DECISION_REMINDERS: '' })).decision.reminderStepsMs).toEqual(
+      [],
+    );
+  });
+
+  it('accepts a week, and refuses past it, a step out of order, a repeated one and a malformed one', () => {
+    expect(
+      loadConfig(withChange({ RC_DECISION_REMINDERS: '7d' })).decision.reminderStepsMs,
+    ).toEqual([604_800_000]);
+    for (const value of ['8d', '2h,30m', '30m,30m', '30', 'soon', '0m']) {
+      expect(() => loadConfig(withChange({ RC_DECISION_REMINDERS: value }))).toThrow(
+        ConfigurationError,
+      );
+    }
   });
 });

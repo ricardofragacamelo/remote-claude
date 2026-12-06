@@ -746,6 +746,12 @@ describe('reading the trail as invocations', () => {
             FROM generate_series(${from}::int, ${to}::int) AS n`);
       }
       await connection.db.execute(sql`ALTER TABLE "audit_entries" ENABLE TRIGGER USER`);
+      // A sample of the whole table (target 1000 reads 300 000 rows, more than are here): with the
+      // default target the planner's estimate for a rare term depends on which 30 000 rows the
+      // sample drew, and the plan S-67 asserts changed from run to run under the coverage suite.
+      await connection.db.execute(
+        sql`ALTER TABLE "audit_entries" ALTER COLUMN "input" SET STATISTICS 1000`,
+      );
       await connection.db.execute(sql`ANALYZE "audit_entries"`);
       keepRows = true;
     }, 120_000);

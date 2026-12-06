@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/decision-answer.json",
+  "title": "DecisionAnswer",
+  "description": "The answer to one question of a decision, by its id (plan 31, B-04): the options chosen — `yes` or `no` on a `confirm` —, the text of a `text` question or of an option that needs one, and the free answer.",
+  "type": "object",
+  "required": ["questionId", "selected"],
+  "properties": {
+    "questionId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "selected": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string"
+      },
+      "description": "The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given."
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "The text of a `text` question, or of the chosen option that needs one (D-23). Never blank."
+    },
+    "other": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The free answer (\"Other\"), on a question that accepts one. Never blank."
+    }
+  }
+}

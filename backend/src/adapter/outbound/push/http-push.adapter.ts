@@ -115,6 +115,11 @@ export class HttpPushSender implements PushSender {
    * notification saying the first one is over, which is worse than the one it was withdrawing.
    */
   private body(message: PushMessage): Readonly<Record<string, unknown>> {
+    const decisionId = message.decisionId;
+    if (decisionId !== null) {
+      return this.decisionBody(message, decisionId);
+    }
+
     const reference = message.reference;
 
     if (reference === null) {
@@ -142,22 +147,35 @@ export class HttpPushSender implements PushSender {
     };
 
     if (message.isSilent) {
-      return { token: message.target.token, data, android: { priority: 'high' } };
+      return silently(message, data);
     }
 
-    const text =
+    return shown(
+      message,
+      data,
       message.subject === 'question'
         ? this.text.question(message.target.locale.value, message.params)
-        : this.text.permission(message.target.locale.value, message.params);
+        : this.text.permission(message.target.locale.value, message.params),
+    );
+  }
 
-    return {
-      token: message.target.token,
-      notification: { title: text.title, body: text.body },
-      data,
-      // One notification per request: the tag is the request, so a second delivery of the same
-      // question replaces the first rather than stacking beside it (D-15).
-      android: { priority: 'high', notification: { tag: message.tag } },
-    };
+  /**
+   * A decision of the box (plan 31, B-10): the decision's id for the deep link and the tag, and
+   * nothing of what it asks (D-05). Its withdrawal is silent, like a permission's.
+   */
+  private decisionBody(
+    message: PushMessage,
+    decisionId: string,
+  ): Readonly<Record<string, unknown>> {
+    const data = { kind: message.kind, decisionId };
+
+    return message.isSilent
+      ? silently(message, data)
+      : shown(
+          message,
+          data,
+          this.text.decision(message.target.locale.value, message.params['reminder'] === 'true'),
+        );
   }
 
   /** The credentials, read once. A file that cannot be read is re-read on the next attempt. */
@@ -193,7 +211,7 @@ export class HttpPushSender implements PushSender {
       layer: 'adapter',
       module: 'notification',
       kind: message.kind,
-      requestId: message.reference?.requestId ?? null,
+      requestId: message.reference?.requestId ?? message.decisionId,
       deviceId: message.target.deviceId,
       pushTokenTail: message.target.token.slice(-TOKEN_TAIL),
       delivery,
@@ -209,6 +227,31 @@ export class HttpPushSender implements PushSender {
       this.logger.warn(line, 'push not delivered');
     }
   }
+}
+
+/** A message the phone acts on without showing anything: the data, and no words. */
+function silently(
+  message: PushMessage,
+  data: Readonly<Record<string, string>>,
+): Readonly<Record<string, unknown>> {
+  return { token: message.target.token, data, android: { priority: 'high' } };
+}
+
+/**
+ * A message the phone shows. One notification per subject: the tag is the request — or the
+ * decision —, so a second delivery replaces the first rather than stacking beside it (D-15).
+ */
+function shown(
+  message: PushMessage,
+  data: Readonly<Record<string, string>>,
+  text: { readonly title: string; readonly body: string },
+): Readonly<Record<string, unknown>> {
+  return {
+    token: message.target.token,
+    notification: { title: text.title, body: text.body },
+    data,
+    android: { priority: 'high', notification: { tag: message.tag } },
+  };
 }
 
 /** What a status means: delivered, the token gone, refused for good, or worth another try. */

@@ -93,8 +93,8 @@ si.
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Normas e contrato](F0-norms.md) | normas emendadas, contrato gerado em TS e Dart, chaves desenhadas | B-01…B-03 | 🔲 |
-| F1 | [Backend](F1-decision-backend.md) | domínio, tabela, casos de uso, projeção, rotas, assinatura, push, jobs, trilha | B-04…B-11 | 🔲 |
+| F0 | [Normas e contrato](F0-norms.md) | normas emendadas, contrato gerado em TS e Dart, chaves desenhadas | B-01…B-03 | ✅ |
+| F1 | [Backend](F1-decision-backend.md) | domínio, tabela, casos de uso, projeção, rotas, assinatura, push, jobs, trilha | B-04…B-11 | ✅ |
 | F2 | [Web](F2-web.md) | serviço e hook, a caixa, o card, deep link e lote | B-12…B-15 | 🔲 |
 | F3 | [Mobile](F3-mobile.md) | dados e controller, a caixa no menu, o card, a chegada pelo push | B-16…B-19 | 🔲 |
 | F4 | [E2E](F4-e2e.md) | tudo acima pela porta do usuário, no web e no app | B-20…B-22 | 🔲 |

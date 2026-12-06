@@ -1,12 +1,18 @@
 import type { ConnectionRegistry } from '@infra/websocket/connection-registry';
 import type { FrameBuilder } from '@infra/websocket/frame-builder';
 import type { SessionHub } from '@infra/websocket/session-hub';
+import type { Logger } from '@shared/logging/logger';
 
 /** What a subscription's stream needs to reach its socket. */
 export interface StreamTransport {
   readonly registry: ConnectionRegistry;
   readonly frames: FrameBuilder;
   readonly hub: Pick<SessionHub, 'deliver'>;
+}
+
+/** A stream's transport, with the log its follows write to. */
+export interface LoggedStreamTransport extends StreamTransport {
+  readonly logger: Logger;
 }
 
 /**

@@ -8,6 +8,7 @@ import {
   FileX,
   Gauge,
   History,
+  Inbox,
   KeyRound,
   ListRestart,
   Plug,
@@ -92,6 +93,7 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     'usage.budgetUpdated': kind(Wallet, 'audit.eventKind.budgetUpdated'),
     'usage.budgetDeleted': kind(Wallet, 'audit.eventKind.budgetDeleted'),
     'audit.exported': kind(ScrollText, 'audit.eventKind.exported'),
+    'decision.answered': kind(Inbox, 'audit.eventKind.decisionAnswered'),
   }),
 );
 

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/decision-question.json",
+  "title": "DecisionQuestion",
+  "description": "One question of a decision (plan 31, D-04): one choice, several choices, yes or no, or free text — with what it is offered, and the recommendation of whoever opened it, per question (D-22). Text to show, never markup.",
+  "type": "object",
+  "required": ["id", "prompt", "kind", "options", "allowOther", "recommendation"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Stable within the decision, and what an answer names."
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["single", "multi", "confirm", "text"],
+      "description": "`single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options."
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "Two to four on `single` and `multi`; empty on `confirm` and `text`.",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "description", "consequence", "needsText", "prefill"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "x-nullable": true
+          },
+          "consequence": {
+            "type": "string",
+            "maxLength": 1000,
+            "x-nullable": true,
+            "description": "What choosing it sets in motion, said before anybody chooses."
+          },
+          "needsText": {
+            "type": "boolean",
+            "description": "Choosing it asks for a text too — an instruction, a correction (a remediation, D-04)."
+          },
+          "prefill": {
+            "type": "string",
+            "maxLength": 20000,
+            "x-nullable": true,
+            "description": "The text the screen starts that answer with, editable."
+          }
+        }
+      }
+    },
+    "allowOther": {
+      "type": "boolean",
+      "description": "Whether a free answer (\"Other\") is accepted besides the options."
+    },
+    "recommendation": {
+      "type": "object",
+      "x-nullable": true,
+      "description": "What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure.",
+      "required": ["why", "confidence"],
+      "properties": {
+        "option": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "why": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        }
+      }
+    }
+  }
+}

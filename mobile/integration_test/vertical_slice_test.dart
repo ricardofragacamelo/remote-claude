@@ -35,8 +35,8 @@ import 'support/side_menu_robot.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  final BuildConfig config = e2eConfig();
   final E2eScenario scenario = E2eScenario.named('vertical-ping');
+  final BuildConfig config = e2eConfig();
 
   testWidgets('${scenario.id} — ${scenario.title}', (WidgetTester tester) async {
     final ProviderContainer container = e2eContainer(config, scenario);

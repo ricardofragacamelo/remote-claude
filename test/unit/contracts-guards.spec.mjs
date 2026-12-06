@@ -10,6 +10,8 @@ import {
   isWorkspaceWatchingPayload,
   isConnectionAuthenticateFrame,
   isDeviceRegisterPayload,
+  isDecision,
+  isDecisionQuestion,
   DEVICE_REGISTER_PAYLOAD_LIMITS,
   isConnectionReadyFrame,
   isDiagLogsAppendedPayload,
@@ -130,6 +132,12 @@ describe('the generated protocol surface', () => {
       'connection.authenticate',
       'connection.ready',
       'connection.reauthenticate',
+      'decision.answered',
+      'decision.follow',
+      'decision.following',
+      'decision.opened',
+      'decision.superseded',
+      'decision.unfollow',
       'diag.logs.appended',
       'diag.logs.follow',
       'diag.logs.following',
@@ -900,6 +908,67 @@ describe('the live log', () => {
     ]) {
       expect(FRAME_TYPES).toContain(type);
     }
+  });
+
+  it('carries the decision box: two commands, an ack and three events — plan 31, S-04', () => {
+    for (const type of [
+      'decision.follow',
+      'decision.unfollow',
+      'decision.following',
+      'decision.opened',
+      'decision.answered',
+      'decision.superseded',
+    ]) {
+      expect(FRAME_TYPES).toContain(type);
+    }
+  });
+
+  it('bounds a decision: four questions of four options, never five — plan 31, S-02', () => {
+    const question = (/** @type {number} */ options) => ({
+      id: 'q',
+      prompt: 'Which way?',
+      kind: 'single',
+      options: Array.from({ length: options }, (_, index) => ({
+        id: `o${index}`,
+        label: `Option ${index}`,
+        description: null,
+        consequence: null,
+        needsText: false,
+        prefill: null,
+      })),
+      allowOther: false,
+      recommendation: { option: 'o0', why: 'safest', confidence: 'high' },
+    });
+    const decision = (/** @type {unknown[]} */ questions, title = 'Pick one') => ({
+      id: '01J',
+      source: 'explicit',
+      sourceRef: null,
+      title,
+      context: null,
+      questions,
+      evidence: [],
+      blocks: 'run',
+      deadline: null,
+      onDeadline: null,
+      status: 'open',
+      answer: [],
+      answeredBy: null,
+      answeredFrom: null,
+      answeredByDeviceId: null,
+      answeredAt: null,
+      closedReason: null,
+      seenAt: null,
+      createdAt: '2026-12-06T10:00:00.000Z',
+      session: null,
+      permissionRequestId: null,
+      request: null,
+    });
+
+    expect(isDecisionQuestion(question(4))).toBe(true);
+    expect(isDecisionQuestion(question(5))).toBe(false);
+    expect(isDecision(decision([1, 2, 3, 4].map(() => question(4))))).toBe(true);
+    expect(isDecision(decision([1, 2, 3, 4, 5].map(() => question(2))))).toBe(false);
+    expect(isDecision(decision([question(2)], 'x'.repeat(301)))).toBe(false);
   });
 
   it('carries the live trail: two commands, an ack and two events — plan 14, S-160', () => {

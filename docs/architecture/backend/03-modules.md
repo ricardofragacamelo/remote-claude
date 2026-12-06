@@ -20,7 +20,8 @@ Voltar para o [índice do backend](README.md).
 | `session` | Ciclo de vida da sessão do Claude: start, prompt, interrupt, close, streaming | Persistir transcript histórico |
 | `permission` | Requests de permissão, regras persistidas, resolução, timeout | Executar a tool · registrar a trilha (é `audit`) |
 | `transcript` | Histórico: listar sessões, carregar mensagens, retomar | Sessão viva |
-| `notification` | Push para device quando ninguém está online | Decidir se algo merece notificação (quem decide é `permission`) |
+| `notification` | Push para device quando ninguém está online | Decidir se algo merece notificação (quem decide é `permission`, e o `decision`) |
+| `decision` | A caixa de decisões: tudo o que espera o usuário decidir — a decisão aberta por quem precisa da resposta (`OpenDecisionUseCase`), guardada em `decisions`, e os pedidos de permissão pendentes das sessões **projetados** na mesma forma, lidos do registro na hora; responder, lote, "vista", lembretes, prazo e retenção ([plano 31](../../plans/31-workflow-decisions/README.md)) | Responder um pedido de permissão (é `permission`, pelo `permission.resolve` — [31 · D-02](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)) · saber quem a abriu ou o que fazer com a resposta (é de quem abriu, pela porta `DecisionEvents`) · o push (é `notification`, pelo barramento) |
 | `diag` | O ping de ponta a ponta (`diag.ping`), a fatia vertical do bootstrap, e as versões da instalação para a tela "Sobre" | Prova de vida para o script de partida (é `health`) · o log do backend e a saúde da instalação (é `diagnostics`) |
 | `health` | `GET /health`, sem autenticação: a prova de vida que o script de partida e quem publica o serviço consultam — `{ status, database }`, `503` com `Retry-After` quando o banco não responde | O relatório detalhado da instalação (é `diagnostics`, autenticado e filtrado por papel) · autorizar nada |
 | `diagnostics` | O backend lendo o próprio log: guardar em memória as linhas do `pino` e consultá-las com redação na leitura, rastreio por `traceId`, o seguir ao vivo (`diag.logs.*`), exportação e o nível em execução — só para o **operador**; e a saúde da instalação, item por item, pelo registro de checks ([plano 18](../../plans/18-logs-and-diagnostics/README.md)) | O log do web e do app, que fica em cada cliente ([03-logging](../shared/03-logging.md#por-quê-o-mesmo-schema-nas-três-pontas)) · a prova de vida pública (é `health`) · o ping (é `diag`) · decidir quem é operador (é `auth`) |
@@ -132,6 +133,19 @@ e `files` já usam, para o shell nascer na pasta aberta e só nela); **`terminal
 abrir, reanexar, fechar, nunca as teclas (D-03). Ele não fala com `session`: a aba Saída do painel lê
 `tool.progress` pelo `kind: 'shell'` do contrato canônico, do lado do cliente, não por import.
 
+`decision` ([plano 31](../../plans/31-workflow-decisions/README.md)) é do **núcleo**, não do workflow
+([31 · D-01](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)): a caixa serve às
+sessões sem workflow nenhum, e quem abre decisões (o `workflow` dos planos 32 e 34) chama o
+`OpenDecisionUseCase` — a seta vai **para** o `decision`, nunca sai dele para quem o usa. Dele saem:
+**`decision → permission`** (só leitura, porta `PendingPermissions`: os pedidos pendentes do usuário,
+pelo `PermissionRegistry`, já no formato do `permission.requested` — a projeção da D-02), **`decision →
+auth`** (porta `DecisionDeviceFence`: a mesma cerca do aparelho do `permission.resolve`, D-06) e
+**`decision → audit`** (escrita: `decision.answered`). O `notification` fica sabendo de uma decisão
+**pelo barramento** (`decision.opened`, `decision.answered`, `decision.superseded`), sem import; os pedidos de permissão chegam ao
+`decision` também pelo barramento (`permission.requested`, `permission.resolved`), que o adapter dele
+escuta para avisar as telas. Nenhum módulo do núcleo importa o `decision`: a regra
+`nobody-reaches-decision` do `dependency-cruiser` o recusa.
+
 `usage` ([plano 16](../../plans/16-usage-and-cost/README.md)) fica **a jusante** do `session`:
 **`session → usage`** por duas portas que o `session` declara em `application/session/ports/` —
 `UsageRecorder` (a sessão entrega o turno terminado, com o uso canônico que o adapter do motor
@@ -164,6 +178,10 @@ Quando A precisa reagir a um fato de B sem acoplar, use evento de domínio inter
 permission.resolved  ──► audit grava
                      ──► notification cancela push pendente
                      ──► session destrava o loop do Agent SDK
+                     ──► decision avisa as telas que seguem a caixa
+decision.opened      ──► notification manda o push da decisão; o seguidor da caixa avisa as telas
+decision.answered    ──► notification retira o push; quem abriu fica sabendo da resposta
+decision.superseded  ──► notification retira o push
 ```
 
 Evento de domínio é `<módulo>.<fato no passado>`, igual ao evento WS. Ver
@@ -1217,6 +1235,10 @@ módulo (duas buscas simultâneas por usuário).
   Notificação nova de um plano seguinte entra no catálogo na mesma mudança que a traduz
   ([06 · D-19](../../plans/06-workbench/decisions.md#d-19--o-catálogo-de-chaves-das-notificações)).
   Os `params` ficam fora do log de I/O também na borda HTTP: a rota os marca com `@OmitFromLog`.
+- **A decisão da caixa** ([plano 31](../../plans/31-workflow-decisions/README.md)) chega pelo
+  barramento (`decision.opened`, `decision.answered`, `decision.superseded`), pelo `NotifyDecisionUseCase` — ver a seção
+  [`decision`](#decision). A regra de "alguém observa a sessão" **não** vale para ela: a decisão não é
+  de uma sessão (D-13).
 - **Regras:** só notifica quando **nenhuma** connection do usuário está observando a sessão;
   push de permissão traz `expiresAt` e é cancelado quando a permissão resolve; payload já
   vai **traduzido**, no `Device.locale` — é a única exceção da regra de i18n
@@ -1284,6 +1306,60 @@ módulo (duas buscas simultâneas por usuário).
   ela quebrada é pior que fora do ar; push é melhor esforço ao lado de um prazo que não é, e um
   backend que não subisse porque ninguém configurou notificação trocaria o produto por uma das
   suas conveniências ([02 · D-20](../../plans/02-mobile-approval/decisions.md#d-20--onde-vive-o-segredo-e-o-que-ele-não-pode-derrubar)).
+
+### `decision`
+
+A caixa de decisões ([plano 31](../../plans/31-workflow-decisions/README.md)). Uma decisão tem de uma a
+quatro perguntas — `single`, `multi`, `confirm`, `text` ([D-04](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)) —,
+cada uma com a **sua** recomendação ([D-22](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)),
+e as setas `open → answered | superseded | cancelled | expired`; nada sai de um estado final.
+
+- **Duas origens, uma forma** ([D-02](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)).
+  A decisão **aberta** por quem precisa da resposta mora na tabela `decisions` e é aberta pelo
+  `OpenDecisionUseCase`, idempotente pela chave que quem abre dá. O pedido de permissão pendente de uma
+  sessão (pergunta, plano, ferramenta) é **projetado**: lido do `PermissionRegistry` na hora, com o id
+  `permission:<requestId>`, o `source` pelo `interaction.kind` (`question`, `plan`) ou `permission`, e o
+  payload do `permission.requested` em `request` — nunca o nome da ferramenta, nunca o input fora do
+  payload que a sessão já manda. A projetada **não** se responde pelas rotas daqui: o cliente anexa a
+  sessão e responde com `permission.resolve`, só no momento de responder
+  ([D-26](../../plans/31-workflow-decisions/decisions.md#f2--web)), e a rota devolve
+  `409 DECISION_NOT_ANSWERABLE_HERE` com `params.route = 'permission.resolve'` (D-07). A projeção
+  some num reinício, como o pedido.
+- **A primeira resposta vence**, também entre processos: responder é um `UPDATE … WHERE status = 'open'`
+  na mesma transação que lê o vencedor quando nada mudou. A segunda resposta é `409
+  DECISION_ALREADY_ANSWERED` com quem, de onde, de que aparelho e quando em `details` — nunca um
+  segundo evento; o cliente que lê o próprio aparelho trata como sucesso (D-16).
+- **Quem responde**: só o dono, e só de um aparelho que pode decidir — a cerca do `permission.resolve`
+  (`ResolveDeviceUseCase.ensureCanDecide`, D-06). O navegador responde; aparelho só registrado, não.
+- **A ordem da caixa** (D-15, D-25): o que bloqueia uma execução (`blocks: run`), depois as projetadas
+  pelo prazo mais curto, depois as `blocks: item`, depois o resto; a mais antiga primeiro em cada grupo.
+- **"Vista"** é o `seenAt`, gravado quando um cliente abre a decisão (D-11); numa projetada, `204` sem
+  efeito e sem consulta (D-24).
+- **Prazo** (D-09): nenhum por padrão. `onDeadline: recommended` responde com a recomendação de cada
+  pergunta (autor `deadline`) e só vale numa decisão **totalmente recomendada**; `stop` a deixa
+  `expired`. O job de prazo escreve pelo mesmo `UPDATE … WHERE status = 'open'` da resposta humana.
+- **Lembretes** (D-10): os degraus de `RC_DECISION_REMINDERS` (padrão `30m,2h,8h`), só para decisão
+  aberta, que bloqueia algo e que ninguém viu; o degrau é gravado antes do envio.
+- **Retenção** (D-12): 30 dias depois de fechada; a de uma execução de workflow (`sourceRef.runId`) sai
+  com a execução. Aberta nunca sai.
+- **As telas sabem pela assinatura** `decision.follow` (D-03, [05-websocket-protocol](../shared/05-websocket-protocol.md#a-caixa-de-decisões--decision)),
+  não por difusão; quem não segue relê pelo REST no foco e na reconexão. Seguir a caixa **não** é
+  observar uma sessão: não silencia o push de permissão (D-26).
+- **Push** (D-05, D-13): um por decisão aberta, para os aparelhos aprovados, tag `decision:<id>`,
+  `data = { kind: 'decision', decisionId }`, com título e corpo **genéricos** (`push.decision.*`) — o
+  título de uma decisão pode ser texto do agente. Retirado pela tag quando ela fecha. A projetada não
+  gera push: o de permissão continua o único.
+- **Trilha**: `decision.answered` — quem, de que aparelho e endereço, as opções escolhidas; nunca o
+  texto livre.
+- **Log**: ids, estados e contagens; nunca título, contexto, texto livre nem respostas (`@OmitFromLog`).
+
+| Rota | Resposta | Erros |
+|---|---|---|
+| `GET /decisions?status=open\|recent&cursor=` | `200` `{ items[Decision], open, nextCursor }` — `open` na ordem acima, com as projetadas (sem cursor: a caixa inteira, até 200); `recent` as fechadas, a mais nova primeiro, paginadas (`DecisionPage`) | `400 INVALID_INPUT` (`status` ou `cursor` fora do formato), `401` |
+| `GET /decisions/:id` | `200` a decisão, aberta ou com o desfecho — também uma projetada | `401`, `403 DECISION_NOT_OWNED`, `404 DECISION_NOT_FOUND` |
+| `POST /decisions/:id/answer` `{ answers[{ questionId, selected[], text?, other? }] }` | `200` a decisão respondida | `400 INVALID_INPUT`, `401`, `403 DECISION_NOT_OWNED` · `DEVICE_NOT_REGISTERED` · `DEVICE_REVOKED`, `404 DECISION_NOT_FOUND`, `409 DECISION_ALREADY_ANSWERED` · `DECISION_NOT_ANSWERABLE_HERE`, `410 DECISION_GONE` (`params.reason`), `422 DECISION_ANSWER_INVALID` |
+| `POST /decisions/:id/seen` | `204`, idempotente; numa projetada, sem efeito | `401`, `403 DECISION_NOT_OWNED`, `404 DECISION_NOT_FOUND` |
+| `POST /decisions/answer-batch` `{ ids[] }` | `200` `{ outcomes[{ id, outcome, decision }] }` — cada uma pela recomendação de cada pergunta, independente das outras (D-14) | `400 INVALID_INPUT` (vazio, acima de 50), `401`, `403 DEVICE_*` |
 
 ### `diag`
 

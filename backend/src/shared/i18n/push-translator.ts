@@ -93,6 +93,21 @@ export class PushTranslator {
         };
   }
 
+  /**
+   * A decision of the box waits (plan 31, D-05) — words of ours, never the decision's; a reminder
+   * says it is still waiting (D-10).
+   */
+  decision(locale: string, reminder: boolean): PushText {
+    const language = languageOf(locale);
+
+    return {
+      title: this.instance.t('push.decision.title', { lng: language }),
+      body: reminder
+        ? this.instance.t('push.decision.reminder', { lng: language })
+        : this.instance.t('push.decision.body', { lng: language }),
+    };
+  }
+
   /** The phone may decide now (plan 17, F3) — in its language, with the same fallback. */
   deviceApproved(locale: string): PushText {
     const language = languageOf(locale);

@@ -1,5 +1,6 @@
 import type { UserId } from '@domain/auth';
 import type { IdGenerator } from '@domain/shared';
+import { FollowBook } from '@application/shared';
 import type { AuditFeed, AuditNotice } from './ports/audit-feed';
 import type { AuditInvocationReader } from './ports/audit-invocation.reader';
 import { encodeHead } from './timeline-cursor';
@@ -55,7 +56,7 @@ interface Subscription {
  * follows live, so nothing is lost and nothing comes twice (S-161).
  */
 export class FollowAuditUseCase {
-  private readonly subscriptions = new Map<string, Subscription>();
+  private readonly subscriptions = new FollowBook<Subscription>();
 
   constructor(
     private readonly reader: Pick<AuditInvocationReader, 'head' | 'noticesSince'>,
@@ -69,11 +70,11 @@ export class FollowAuditUseCase {
 
   /** How many follows a connection holds — what the ceiling of the handler counts. */
   followedBy(connectionId: string): number {
-    return [...this.subscriptions.values()].filter((s) => s.connectionId === connectionId).length;
+    return this.subscriptions.followedBy(connectionId);
   }
 
   get count(): number {
-    return this.subscriptions.size;
+    return this.subscriptions.count;
   }
 
   async follow(command: FollowAuditCommand): Promise<AuditFollowing> {
@@ -86,7 +87,7 @@ export class FollowAuditUseCase {
       head,
       waiting: command.after === null ? null : [],
     };
-    this.subscriptions.set(subscription.followId, subscription);
+    this.subscriptions.add(subscription);
 
     return {
       followId: subscription.followId,
@@ -97,24 +98,12 @@ export class FollowAuditUseCase {
 
   /** Whether the follow was the connection's and is gone now. */
   unfollow(connectionId: string, followId: string): boolean {
-    const subscription = this.subscriptions.get(followId);
-    if (subscription?.connectionId !== connectionId) {
-      return false;
-    }
-    this.subscriptions.delete(followId);
-    return true;
+    return this.subscriptions.unfollow(connectionId, followId);
   }
 
   /** Every follow of a connection that closed, released. */
   release(connectionId: string): number {
-    let released = 0;
-    for (const subscription of [...this.subscriptions.values()]) {
-      if (subscription.connectionId === connectionId) {
-        this.subscriptions.delete(subscription.followId);
-        released += 1;
-      }
-    }
-    return released;
+    return this.subscriptions.release(connectionId);
   }
 
   private async replay(subscription: Subscription, after: TrailHead | null): Promise<void> {
@@ -129,7 +118,7 @@ export class FollowAuditUseCase {
     );
     if (missed.length > AUDIT_FOLLOW_REPLAY) {
       subscription.sink.reset(subscription.followId, 'gap');
-      this.subscriptions.delete(subscription.followId);
+      this.subscriptions.drop(subscription.followId);
       return;
     }
 
@@ -142,7 +131,7 @@ export class FollowAuditUseCase {
   }
 
   private announce(userId: UserId, notice: AuditNotice): void {
-    for (const subscription of this.subscriptions.values()) {
+    for (const subscription of this.subscriptions.all()) {
       if (subscription.userId.value !== userId.value) {
         continue;
       }

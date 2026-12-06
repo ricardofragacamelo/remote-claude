@@ -3,6 +3,7 @@ export { auditEntries } from './audit.schema';
 export { auditEvents } from './audit-events.schema';
 export { auditPurges } from './audit-purges.schema';
 export { auditSavedViews } from './audit-views.schema';
+export { decisions } from './decisions.schema';
 export { devices } from './auth.schema';
 export { agentDefaults } from './agent-settings.schema';
 export { mcpProjectApprovals, mcpServerSecrets, mcpServers } from './mcp.schema';
