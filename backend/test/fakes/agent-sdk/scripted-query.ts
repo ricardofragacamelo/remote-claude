@@ -74,7 +74,13 @@ function firstToolCallIn(messages: readonly SDKMessage[]): number {
 }
 
 /** `[hold]`, the way a prompt asks for a turn that does not finish until it is interrupted. */
-const HOLD_TAG = /\[hold\]/i;
+const HOLD_TAG = /\[hold(?::ran)?\]/i;
+
+/**
+ * `[hold:ran]`: the same, held **past** the hooks — the tool authorised and running, its outcome not
+ * yet in — where `[hold]` holds the turn as the tool is announced (plan 14, B-35, S-149).
+ */
+const HOLD_RAN_TAG = /\[hold:ran\]/i;
 
 /** `[fixture:tool-turn]`, the way a prompt asks for a particular recording. */
 const FIXTURE_TAG = /\[fixture:([a-z0-9-]+)\]/i;
@@ -549,7 +555,7 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
       return { value: undefined, done: true };
     }
 
-    const ready = this.pending.shift() ?? (await this.resumed()) ?? (await this.pastTheHooks());
+    const ready = this.pending.shift() ?? (await this.afterTheAnnouncedTool());
     if (ready !== undefined) {
       return { value: ready, done: false };
     }
@@ -570,6 +576,17 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
 
     const first = this.pending.shift();
     return first === undefined ? { value: undefined, done: true } : { value: first, done: false };
+  }
+
+  /**
+   * What comes once the messages up to the tool call are taken: the hooks, then a held turn waiting
+   * to be interrupted — or, held as the tool is announced, the wait first.
+   */
+  private async afterTheAnnouncedTool(): Promise<SDKMessage | undefined> {
+    if (this.holdsPastTheHooks) {
+      return (await this.pastTheHooks()) ?? (await this.resumed());
+    }
+    return (await this.resumed()) ?? (await this.pastTheHooks());
   }
 
   /**
@@ -641,6 +658,7 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
 
     await this.fire('UserPromptSubmit', { prompt, prompt_id: this.promptId });
 
+    this.holdsPastTheHooks = HOLD_RAN_TAG.test(prompt);
     this.queueReplay(HOLD_TAG.test(prompt));
   }
 
@@ -680,6 +698,9 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
 
   /** What a held turn is keeping back until it is interrupted. */
   private holding: SDKMessage[] = [];
+
+  /** Whether a held turn is held past its hooks (`[hold:ran]`) rather than as its tool is announced. */
+  private holdsPastTheHooks = false;
 
   /** Whether this turn still owes its hooks. */
   private hooksPending = false;

@@ -15,9 +15,8 @@ import {
 import type { AuditSearch } from '@/features/audit';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 import { useShellShortcuts } from './screen-shortcuts';
-import { useOpenConversation, useOpenSession } from './useOpenConversation';
-import { useOpenDevice } from './useOpenDevice';
-import { useOpenRule } from './useOpenRule';
+import { useOpenSession } from './useOpenConversation';
+import { useEventActions } from './useInvocationActions';
 
 export { readAuditSearch };
 
@@ -36,9 +35,7 @@ export function AuditRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const search = useSearch({ from: '/_frame/audit' });
   const navigate = useNavigate();
-  const openRule = useOpenRule();
-  const openDevice = useOpenDevice();
-  const openConversation = useOpenConversation();
+  const events = useEventActions();
   const openSession = useOpenSession();
   const shortcuts = useShellShortcuts(AUDIT_SHORTCUT_COMMANDS);
   const extra = useMemo(() => auditScreenHelp(t), [t]);
@@ -77,9 +74,9 @@ export function AuditRoute(): React.JSX.Element {
         <AuditScreen
           search={search}
           onSearch={onSearch}
-          onOpenRule={openRule}
-          onOpenDevice={openDevice}
-          onOpenConversation={openConversation}
+          onOpenRule={events.onOpenRule}
+          onOpenDevice={events.onOpenDevice}
+          onOpenConversation={events.onOpenConversation}
           onOpenSession={openSession}
           onOpenPage={openPage}
           linkOf={auditLinkOf}

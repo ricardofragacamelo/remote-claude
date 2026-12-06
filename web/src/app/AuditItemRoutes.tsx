@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -11,10 +11,7 @@ import {
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 import { auditLinkOf } from './AuditRoute';
 import { useShellShortcuts } from './screen-shortcuts';
-import { useInvocationActions } from './useInvocationActions';
-import { useOpenConversation } from './useOpenConversation';
-import { useOpenDevice } from './useOpenDevice';
-import { useOpenRule } from './useOpenRule';
+import { useEventActions, useInvocationActions } from './useInvocationActions';
 
 /** The frame of an item's page: its title, and the trail's own purpose and help. */
 function AuditItemFrame({
@@ -65,20 +62,12 @@ export function AuditInvocationRoute(): React.JSX.Element {
 export function AuditEventRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const { eventId } = useParams({ from: '/_frame/audit/events/$eventId' });
-  const navigate = useNavigate();
-  const openRule = useOpenRule();
-  const openDevice = useOpenDevice();
-  const openConversation = useOpenConversation();
+  const { onBack } = useInvocationActions();
+  const actions = useEventActions();
 
   return (
     <AuditItemFrame title={t('audit.event.title')}>
-      <AuditEventPage
-        eventId={eventId}
-        onBack={() => void navigate({ to: '/audit' })}
-        onOpenDevice={openDevice}
-        onOpenRule={openRule}
-        onOpenConversation={openConversation}
-      />
+      <AuditEventPage eventId={eventId} onBack={onBack} {...actions} />
     </AuditItemFrame>
   );
 }

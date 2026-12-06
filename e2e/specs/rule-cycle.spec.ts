@@ -10,6 +10,7 @@ import {
   workspaceFor,
 } from '../fixtures/live-session';
 import { callApi } from '../fixtures/api';
+import { openTheRuleOf } from '../fixtures/audit';
 import { environment } from '../fixtures/environment';
 import {
   expectRanUnasked,
@@ -132,9 +133,9 @@ test(`${trail.id} — ${trail.title}`, async ({ page }) => {
   const expected = trail.expect as {
     toolName: string;
     decision: string;
-    unasked: string;
     byRule: string;
     openRule: string;
+    detail: string;
     revokedStatus: string;
   };
   const { socket, sessionId } = await openedSession();
@@ -172,13 +173,15 @@ test(`${trail.id} — ${trail.title}`, async ({ page }) => {
 
   // The screen, from a link to this session's allowed writes, opened signed out.
   const query = new URLSearchParams({ sessionId, decision: expected.decision }).toString();
-  await openSignedIn(page, trail.user, `/audit?${query}`);
+  // Signed in first: the trail reads the link's search and writes it back in its own names.
+  await openSignedIn(page, trail.user, '/audit');
+  await page.goto(`/audit?${query}`);
 
-  const row = page.getByRole('listitem').filter({ hasText: expected.unasked });
+  // One row per invocation (plan 14): the write a rule answered, by its chip; its story, beside the
+  // list, leads to the rule.
+  const row = page.getByRole('row').filter({ hasText: expected.byRule });
   await expect(row).toHaveCount(1);
-  await expect(row.getByText(expected.byRule)).toBeVisible();
-
-  await row.getByRole('button', { name: expected.openRule }).click();
+  await openTheRuleOf(page, row, expected);
   await page.waitForURL(`**/rules/${rule.id}*`);
   // The validity cell's own sentence for a revoked rule (`rules.row.revokedOn`) carries the date
   // in the middle of it, so this is a substring match, never `exact` — the state it explains is

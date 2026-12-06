@@ -109,7 +109,7 @@ test(`17·S-118 — an answer given from a phone shows among that phone's answer
 
   await toTheTrail.click();
   await page.waitForURL((url) => url.pathname === '/audit');
-  expect(new URL(page.url()).searchParams.get('sessionId')).toBe(sessionId);
+  expect(new URL(page.url()).searchParams.get('session')).toBe(sessionId);
   await expect(page.getByRole('heading', { name: 'What ran on your machine' })).toBeVisible();
 
   // The other phone of the same person answered nothing, and its history says so.

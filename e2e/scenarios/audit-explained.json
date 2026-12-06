@@ -1,0 +1,27 @@
+{
+  "id": "14·S-140",
+  "title": "the trail explained: every invocation whole, the facts of the account, the conversation, the export",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "stranger": { "username": "approver", "password": "approver" },
+    "failedCommand": "exit 3",
+    "detail": "Invocation",
+    "failed": "Failed",
+    "interrupted": "Interrupted",
+    "byYou": "Allowed by you",
+    "exitCode": "It exited with code 3.",
+    "failedStory": "^Ran for .+ and failed\\.$",
+    "help": "Help for this screen",
+    "copied": "Copied",
+    "back": "Back to the trail",
+    "openConversation": "Open in the conversation",
+    "openRule": "Open the rule",
+    "revokedStatus": "It no longer answers anything.",
+    "putBack": "put back",
+    "exportOpen": "Export",
+    "exportCsv": "CSV — for a spreadsheet",
+    "csvHeader": "at,id,sessionId,folder,kind,tool,decision,outcome,durationMs,exitCode,input",
+    "forbidden": "That session belongs to somebody else, so its trail is not yours to read.",
+    "purgedTitle": "Removed by the retention"
+  }
+}

@@ -10,8 +10,8 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — E2E (F0, F1 e F2 concluídas em 2026-12-05; F3 em 2026-12-06)
-**Última atualização:** 2026-12-05
+**Fase corrente:** nenhuma — plano concluído em 2026-12-06 (F0…F2 em 2026-12-05, F3 e F4 em 2026-12-06); `pnpm verify:full` verde nos onze portões, 264/264 no e2e web
+**Última atualização:** 2026-12-06
 **Bloqueios:** nenhum. As dependências (planos 03, 06 e 28) estão concluídas, e as decisões D-01…D-14 foram respondidas em 2026-12-05.
 
 ```
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -34,8 +34,8 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-trail-backend.md) | B-07…B-15 | 9/9 | ✅ |
 | [F2](F2-trail-screen.md) | B-16…B-25 | 10/10 | ✅ |
 | [F3](F3-events-and-export.md) | B-26…B-34 | 9/9 | ✅ |
-| [F4](F4-e2e.md) | B-35…B-38 | 0/4 | 🔲 |
-| **Total** | **B-01…B-38** | **34/38** | 🔄 |
+| [F4](F4-e2e.md) | B-35…B-38 | 4/4 | ✅ |
+| **Total** | **B-01…B-38** | **38/38** | ✅ |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 162 | 12 | 0 | 150 | 0 |
+| [Matriz](scenarios.md) | 162 | 0 | 0 | 162 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 35 | 0 | 0 | 35 | 0 |
+| [Decisões](decisions.md) | 38 | 0 | 0 | 38 | 0 |
 
 ---
 
@@ -77,6 +77,9 @@ Um registro por **ciclo**, conforme o
 | 10 | 2026-12-06 | F2 | 7 — cobertura | de novo `Markdown.tsx` a 87,5 % (28/32 ramos): os três ramos perdidos são o primeiro `if` de `Anchor` e de `Image` e o da imagem relativa. Os testes que os cobrem existem e passam; rodados sozinhos, com as specs que carregam o arquivo por `lazy()`, dão 96,87 % — a perda só aparece na suíte inteira | a escolha por tipo de URL saiu de dentro de `Anchor` e `Image` (que só rodam para um texto com link ou imagem) para uma tabela montada uma vez por host no `Markdown`, que todo render chama: os dois ficam sem ramo; 20 ramos no arquivo, 95 % sozinho | reinício do portão 1 |
 | 11 | 2026-12-06 | F3 | 3 — tipos | o teste da raiz que compara os tipos de fato do domínio com o registro do web (S-05) deixava sem tipo o parâmetro do seu `read` — o `tsc` da raiz confere os `.mjs` pelo JSDoc | `@param {string}` no JSDoc | reinício do portão 1 |
 | 12 | 2026-12-06 | F3 | 7 — cobertura | o portão de segredos (`gitleaks` sobre o histórico) leu como chave de API a chave de idempotência inventada `key-12345678` do teste das visões salvas (S-103), já no commit da F2 | o valor exato entra na lista de permissão do `.gitleaks.toml`, comentado | reinício do portão 1 |
+| 13 | 2026-12-06 | F4 (`verify:full`) | 7 — cobertura | o teste da raiz que roda `pnpm plan progress` sobre todos os planos (`cli.spec.mjs`) reprovou: com 38/38 tarefas e 162/162 cenários, o plano conta como concluído, e o histórico do progresso geral não tinha a linha "Plano 14 … concluído" | a linha entra no histórico | reinício do portão 1 |
+| 14 | 2026-12-06 | F4 (`verify:full`) | 8 — integração | `shell-integration.spec.ts` (plano 12, S-118), não tocado: um zsh de verdade não respondeu dentro dos 5 s da espera do próprio teste com a suíte de integração inteira rodando; sozinho, passa três vezes em três | o teto da espera sobe para 15 s — ela termina quando a saída aparece | reinício do portão 1 |
+| 15 | 2026-12-06 | F4 (`verify:full`) | 7 — cobertura | de novo `session-changes.spec.ts` (S-118 do plano 08), o teste não determinístico do ciclo 8: uma das vinte leituras concorrentes rejeitou, e o `allSettled` só dizia "rejected". Seis cópias em paralelo, sozinhas, passaram as seis | a asserção passa a dizer o motivo da leitura que falhou, para a próxima vez não ser cega; nenhuma outra mudança | reinício do portão 1 |
 
 ---
 

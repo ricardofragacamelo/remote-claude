@@ -63,9 +63,11 @@ test(`${routes.id} — ${routes.title}: the screens that stay`, async ({ page })
     await expect(
       page.getByRole('heading', { level: 1, name: 'What ran on your machine' }),
     ).toBeVisible();
-    const filters = page.getByRole('form', { name: 'Filter the trail' });
-    await expect(filters.getByLabel('Session')).toHaveValue(sessionId);
-    await expect(filters.getByLabel('Tool')).toHaveValue('Write');
+    // An older link, by the names the trail had before plan 14: the same filters, now as the chips
+    // that remove them.
+    const filters = page.getByRole('list', { name: 'Filters in effect' });
+    await expect(filters.getByText(`Session: ${sessionId}`)).toBeVisible();
+    await expect(filters.getByText('Tool: Write')).toBeVisible();
   } finally {
     if (rule !== undefined) {
       await revokeQuietly(context().user, rule.id);

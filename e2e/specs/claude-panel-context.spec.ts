@@ -137,12 +137,8 @@ test(`${context.id} — a file chosen with @, one dragged from the explorer and 
   await page.goto(
     `/audit?${new URLSearchParams({ sessionId, toolName: expected.readTool }).toString()}`,
   );
-  await expect(
-    page
-      .getByRole('listitem')
-      .filter({ hasText: expected.readTool })
-      .filter({ hasText: 'notes.md' }),
-  ).not.toHaveCount(0);
+  // One row per invocation of the trail (plan 14): the read of the file, by its path.
+  await expect(page.getByRole('row').filter({ hasText: 'notes.md' })).not.toHaveCount(0);
 });
 
 test(`${context.id} — / lists the skill of the project with its badge, and choosing it fires it (S-259)`, async ({

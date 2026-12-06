@@ -35,10 +35,14 @@ interface InvocationProps {
 /** How a chip stands out: a refusal or a failure, something still running, or neither. */
 type ChipTone = 'danger' | 'active' | 'plain';
 
+/**
+ * A border says the tone, never a tinted background: the red on its own tint fell under 4.5:1 at the
+ * size of a chip (axe, plan 14, S-143).
+ */
 const TONE_CLASSES: Readonly<Record<ChipTone, string>> = {
-  danger: 'bg-destructive/10 text-destructive',
-  active: 'bg-primary/10 text-primary',
-  plain: 'bg-muted text-foreground',
+  danger: 'border border-destructive text-destructive',
+  active: 'border border-primary text-primary',
+  plain: 'border border-border text-foreground',
 };
 
 /** The outcomes that stand out; every other one is plain. */

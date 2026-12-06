@@ -24,6 +24,7 @@ import { AgentSettingsRoute } from './AgentSettingsRoute';
 import { App } from './App';
 import { AuditEventRoute, AuditInvocationRoute, AuditToolUseRoute } from './AuditItemRoutes';
 import { AuditRoute, readAuditSearch } from './AuditRoute';
+import type { AuditSearch } from '@/features/audit';
 import { Callback } from './Callback';
 import { DevicesRoute } from './DevicesRoute';
 import { DiagnosticsHealthRoute } from './DiagnosticsHealthRoute';
@@ -186,7 +187,20 @@ const testCommandRoute = createRoute({
 const auditRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/audit',
-  validateSearch: readAuditSearch,
+  // The names of an older link (`sessionId`, `toolName`, `ruleId`) are read as the new ones and
+  // dropped: the router keeps the keys a validation leaves out, and the address would carry both.
+  validateSearch: (
+    search: Readonly<Record<string, unknown>>,
+  ): AuditSearch & {
+    readonly sessionId?: undefined;
+    readonly toolName?: undefined;
+    readonly ruleId?: undefined;
+  } => ({
+    ...readAuditSearch(search),
+    sessionId: undefined,
+    toolName: undefined,
+    ruleId: undefined,
+  }),
   component: AuditRoute,
 });
 

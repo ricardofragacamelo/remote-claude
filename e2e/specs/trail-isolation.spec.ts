@@ -64,11 +64,9 @@ test(`${otherUser.id} — ${otherUser.title}`, async ({ browser, page }) => {
   expect(own.entries.some((entry) => entry.sessionId === sessionId)).toBe(false);
 
   // And through the screen, from the link a person would be sent.
-  await openSignedIn(
-    page,
-    expected.stranger,
-    `/audit?${new URLSearchParams({ sessionId }).toString()}`,
-  );
+  // Signed in first: the trail reads the link's search and writes it back in its own names.
+  await openSignedIn(page, expected.stranger, '/audit');
+  await page.goto(`/audit?${new URLSearchParams({ sessionId }).toString()}`);
   await expect(page.getByText(expected.message)).toBeVisible();
 });
 

@@ -542,7 +542,10 @@ describe('what a session changed on disk', () => {
         writes,
       ]);
       const reads = settled.status === 'fulfilled' ? settled.value : [];
-      expect(settled.status).toBe('fulfilled');
+      // Why a read failed, when one did — `allSettled` alone says only "rejected".
+      expect(settled.status, settled.status === 'rejected' ? String(settled.reason) : '').toBe(
+        'fulfilled',
+      );
 
       for (const read of reads) {
         expect([...versions, '{"debug": true}\n']).toContain(read.now.content);

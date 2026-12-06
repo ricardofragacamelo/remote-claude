@@ -105,8 +105,12 @@ class Shell {
     }
   }
 
-  /** Types `line` and waits until `marker` shows up in what the shell wrote. */
-  async run(line: string, marker: string, timeoutMs = 5_000): Promise<void> {
+  /**
+   * Types `line` and waits until `marker` shows up in what the shell wrote. The ceiling is generous:
+   * the wait ends the moment the marker shows, and a real shell under the whole integration suite
+   * took longer than five seconds to answer once (plan 14, progress, cycle 14).
+   */
+  async run(line: string, marker: string, timeoutMs = 15_000): Promise<void> {
     this.handle.write(line);
     const deadline = Date.now() + timeoutMs;
     while (!this.output.includes(marker)) {

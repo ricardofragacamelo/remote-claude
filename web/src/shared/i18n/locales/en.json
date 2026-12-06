@@ -813,7 +813,7 @@
   },
   "audit": {
     "screen": {
-      "title": "Audit trail",
+      "title": "What ran on your machine",
       "purpose": "Everything {{agent}} did on this machine — what it asked to run, who allowed it and how it ended."
     },
     "list": {

@@ -125,7 +125,10 @@ export function AuditDetail({
           </Button>
         </div>
         <pre
-          className="max-h-64 overflow-auto rounded bg-muted p-2 font-mono text-ui-xs"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a long input scrolls inside its box, and a region that scrolls must be reachable by keyboard (WCAG 2.1.1, axe scrollable-region-focusable; plan 14, S-143)
+          tabIndex={0}
+          aria-labelledby="audit-input"
+          className="max-h-64 overflow-auto rounded bg-muted p-2 font-mono text-ui-xs focus-visible:outline-2 focus-visible:outline-ring"
           data-audit-input
         >
           {input}

@@ -272,18 +272,18 @@ Códigos novos, acrescentados ao catálogo pela [B-04](F0-contract.md): `AUDIT_E
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-140 | prompt → `Bash` pede permissão → aprovado no web → sai com código 1: a trilha conta a história inteira, em frases, no detalhe | eq | e2e | — | B-36 | ⬜ |
-| S-141 | filtrar pela sessão pelo seletor, agrupar por turno, abrir o detalhe pelo teclado, copiar o link, recarregar → o mesmo item aberto | est | e2e | — | B-36 | ⬜ |
-| S-142 | viewport de celular: lista em cartões, detalhe em tela cheia, voltar à mesma posição | eq | e2e | — | B-36 | ⬜ |
-| S-143 | axe na tela com o detalhe e a ajuda abertos | eq | e2e | — | B-36 | ⬜ |
-| S-144 | visão salva sobrevive à recarga e a um segundo navegador do mesmo usuário | idem | e2e | — | B-36 | ⬜ |
-| S-145 | desfazer arquivos numa sessão → o evento aparece na linha do tempo com os arquivos | eq | e2e | — | B-37 | ⬜ |
-| S-146 | conceder e revogar uma regra → dois eventos, e a regra abre deles no estado certo | est | e2e | — | B-37 | ⬜ |
-| S-147 | da invocação à conversa, no ponto exato | eq | e2e | — | B-37 | ⬜ |
-| S-148 | exportar CSV → o arquivo baixado tem as linhas do recorte, e `audit.exported` aparece na trilha | eq | e2e | — | B-37 | ⬜ |
-| S-149 | interromper um `Bash` em execução → desfecho "interrompida" | est | e2e | — | B-35 | ⬜ |
-| S-150 | endereço permanente da invocação de outra pessoa mostra o erro traduzido | err | e2e | `FORBIDDEN` | B-38 | ⬜ |
-| S-151 | invocação purgada (fixture antiga + `pnpm db purge`) → a tela mostra a retenção, pelo endereço permanente | err | e2e | `AUDIT_ENTRY_PURGED` | B-38 | ⬜ |
+| S-140 | prompt → `Bash` pede permissão → aprovado no web → sai com código 1: a trilha conta a história inteira, em frases, no detalhe | eq | e2e | — | B-36 | ✅ |
+| S-141 | filtrar pela sessão pelo seletor, agrupar por turno, abrir o detalhe pelo teclado, copiar o link, recarregar → o mesmo item aberto | est | e2e | — | B-36 | ✅ |
+| S-142 | viewport de celular: lista em cartões, detalhe em tela cheia, voltar à mesma posição | eq | e2e | — | B-36 | ✅ |
+| S-143 | axe na tela com o detalhe e a ajuda abertos | eq | e2e | — | B-36 | ✅ |
+| S-144 | visão salva sobrevive à recarga e a um segundo navegador do mesmo usuário | idem | e2e | — | B-36 | ✅ |
+| S-145 | desfazer arquivos numa sessão → o evento aparece na linha do tempo com os arquivos | eq | e2e | — | B-37 | ✅ |
+| S-146 | conceder e revogar uma regra → dois eventos, e a regra abre deles no estado certo | est | e2e | — | B-37 | ✅ |
+| S-147 | da invocação à conversa, no ponto exato | eq | e2e | — | B-37 | ✅ |
+| S-148 | exportar CSV → o arquivo baixado tem as linhas do recorte, e `audit.exported` aparece na trilha | eq | e2e | — | B-37 | ✅ |
+| S-149 | interromper um `Bash` em execução → desfecho "interrompida" | est | e2e | — | B-35 | ✅ |
+| S-150 | endereço permanente da invocação de outra pessoa mostra o erro traduzido | err | e2e | `FORBIDDEN` | B-38 | ✅ |
+| S-151 | invocação purgada (fixture antiga + `pnpm db purge`) → a tela mostra a retenção, pelo endereço permanente | err | e2e | `AUDIT_ENTRY_PURGED` | B-38 | ✅ |
 ---
 
 ## Dimensões sem cenário — justificativa

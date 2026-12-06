@@ -813,7 +813,7 @@
   },
   "audit": {
     "screen": {
-      "title": "Trilha de auditoria",
+      "title": "O que rodou na sua máquina",
       "purpose": "Tudo o que o {{agent}} fez nesta máquina — o que pediu para rodar, quem deixou e como terminou."
     },
     "list": {
