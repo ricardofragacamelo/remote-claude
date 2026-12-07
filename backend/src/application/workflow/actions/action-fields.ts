@@ -87,6 +87,7 @@ function triggerSession(run: StoredRun): StepSession | null {
             ? (conversation as { engine: string; id: string })
             : null,
         title: null,
+        workspace: typeof subject['workspace'] === 'string' ? subject['workspace'] : null,
       }
     : null;
 }

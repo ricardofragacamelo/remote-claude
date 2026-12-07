@@ -17,6 +17,8 @@ export interface RunStepRecord {
     readonly id: string;
     readonly conversation: { readonly engine: string; readonly id: string } | null;
     readonly title: string | null;
+    /** The folder it runs in — what opens it in its panel (plan 32, B-38); absent when unknown. */
+    readonly workspace?: string | null;
   } | null;
   readonly prompt: string | null;
   readonly output: Readonly<Record<string, unknown>> | null;

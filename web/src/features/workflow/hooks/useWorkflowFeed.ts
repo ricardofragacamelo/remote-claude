@@ -1,0 +1,39 @@
+import { useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
+import { sharedHolder } from '@/shared/lib/shared-holder';
+import { workflowKeys } from '../lib/workflow-keys';
+import { watchWorkflows } from '../services/workflow-watch.service';
+import { applyRemediation, applyRun, applyStep, reloadAll } from './workflow-cache';
+
+/** The one watch of the runs, shared by every screen that wants them live. */
+const retain = sharedHolder((client: QueryClient) =>
+  watchWorkflows({
+    onRun: (run) => {
+      applyRun(client, run);
+    },
+    onStep: (runId, step) => {
+      applyStep(client, runId, step);
+    },
+    onRemediation: (runId, remediation) => {
+      applyRemediation(client, runId, remediation);
+    },
+    onDefinition: () => {
+      void client.invalidateQueries({ queryKey: workflowKeys.list() });
+    },
+    onStale: () => {
+      reloadAll(client);
+    },
+  }),
+);
+
+/**
+ * Keeps the runs live while the caller is up — the screens, the status bar — with **one** watch
+ * however many hold it (B-35).
+ */
+export function useWorkflowFeed(): void {
+  const client = useQueryClient();
+
+  useEffect(() => retain(client), [client]);
+}

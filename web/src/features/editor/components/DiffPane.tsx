@@ -4,13 +4,12 @@ import { useTranslation } from 'react-i18next';
 
 import { useCodeEditorEngine } from '../hooks/useCodeEditorEngine';
 import { useDiffContent } from '../hooks/useDiffContent';
-import { useDiffView } from '../hooks/useDiffView';
-import { usePreferences } from '../hooks/useEditor';
+
 import { baseName } from '../lib/paths';
-import { viewOptionsOf } from '../lib/view-options';
-import type { CodeEditorEngine, DiffContent } from '../types/code-editor';
+import type { DiffContent } from '../types/code-editor';
 import type { DiffSide } from '../types/editor';
 import { PaneError } from './PaneError';
+import { TextDiffHost } from './TextDiff';
 import { PaneLoading } from './PaneLoading';
 
 export interface DiffPaneProps {
@@ -87,28 +86,11 @@ export function DiffPane({ folder, left, right }: DiffPaneProps): React.JSX.Elem
         <span>{modifiedLabel}</span>
         <span className="text-muted-foreground">{t('editor.diff.readOnly')}</span>
       </p>
-      <DiffHost
+      <TextDiffHost
         engine={engine}
         content={diff}
         label={t('editor.diff.label', { left: originalLabel, right: modifiedLabel })}
       />
     </div>
   );
-}
-
-interface DiffHostProps {
-  readonly engine: CodeEditorEngine;
-  readonly content: DiffContent;
-  readonly label: string;
-}
-
-function DiffHost({ engine, content, label }: DiffHostProps): React.JSX.Element {
-  const { preferences } = usePreferences();
-  const options = useMemo(
-    () => viewOptionsOf(preferences, { label, light: false, readOnly: true, indentation: null }),
-    [preferences, label],
-  );
-  const ref = useDiffView(engine, content, options);
-
-  return <div ref={ref} className="min-h-0 min-w-0 flex-1 overflow-hidden" />;
 }

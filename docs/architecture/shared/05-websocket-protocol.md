@@ -1086,6 +1086,12 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
   (`RATE_LIMITED` além). `workflow.unwatch` é idempotente; a connection que cai solta as suas
   ([32 · D-56](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 - **O handler não loga conteúdo**: ids, estados e o `watchId`.
+- A sessão de um passo (`step.session`) leva `workspace`, a pasta em que roda — o painel abre a
+  sessão nela; ausente ou `null` quando não se sabe ([32 · D-63](../../plans/32-workflow-engine/decisions.md#f7--web)).
+- **O web assina uma vez só, sem `runId`**, para o app inteiro: uma assinatura por connection é o
+  que faz de um buraco no `seq` um frame perdido. Parar antes do `workflow.watching` espera o ack para
+  mandar o `workflow.unwatch` — nenhuma assinatura órfã fica no servidor
+  ([32 · D-65](../../plans/32-workflow-engine/decisions.md#f7--web)).
 
 Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow-unwatch`,
 `acks/workflow-watching`, os cinco `events/workflow-*`, as definições `workflow-run-*`, o formato

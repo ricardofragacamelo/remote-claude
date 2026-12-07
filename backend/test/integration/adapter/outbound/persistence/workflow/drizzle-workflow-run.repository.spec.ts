@@ -66,6 +66,10 @@ describe('DrizzleWorkflowRunRepository', () => {
           session: { id: 's1', conversation: { engine: 'claude', id: 'c1' }, title: 't' },
           cost: '0.25',
         }),
+        aStep(2, {
+          status: 'pending',
+          session: { id: 's2', conversation: null, title: null, workspace: '/srv/app' },
+        }),
       ],
       wait: { kind: 'decision', reference: 'd1', until: null },
       decision: { decisionId: 'd1', stepSeq: 1, step: 'tell', itemIndex: null },
@@ -97,8 +101,10 @@ describe('DrizzleWorkflowRunRepository', () => {
           session: { id: 's1', conversation: { engine: 'claude', id: 'c1' } },
           cost: '0.250000000',
         },
+        { seq: 2, session: { id: 's2', workspace: '/srv/app' } },
       ],
     });
+    expect(after?.steps[0]?.session?.workspace).toBeNull();
   });
 
   it('leaves the run where it was when the timeline is refused — S-54', async () => {

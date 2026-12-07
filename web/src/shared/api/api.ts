@@ -52,7 +52,10 @@ export interface RequestOptions {
 }
 
 /** What a read of bytes may name: the preconditions and the range, the signal, the language. */
-export type BytesOptions = Pick<RequestOptions, 'headers' | 'locale' | 'signal'>;
+export type BytesOptions = Pick<
+  RequestOptions,
+  'headers' | 'locale' | 'signal' | 'method' | 'body'
+>;
 
 /** What a streamed `POST` may name — a body, and the signal that cancels a superseded one. */
 export type NdjsonOptions = Pick<RequestOptions, 'locale' | 'signal'>;

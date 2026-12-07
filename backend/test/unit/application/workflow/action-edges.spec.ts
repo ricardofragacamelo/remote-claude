@@ -118,7 +118,13 @@ describe('the fields of a step — plan 32, B-26', () => {
         run({ trigger: { on: 'x', data: { session: { id: 's1', conversation: 'c' } } } }),
         's1',
       ),
-    ).toEqual({ id: 's1', conversation: null, title: null });
+    ).toEqual({ id: 's1', conversation: null, title: null, workspace: null });
+    expect(
+      runSession(
+        run({ trigger: { on: 'x', data: { session: { id: 's1', workspace: '/srv/app' } } } }),
+        's1',
+      ),
+    ).toMatchObject({ id: 's1', workspace: '/srv/app' });
     expect(
       runSession(run({ trigger: { on: 'x', data: { session: { id: 's2' } } } }), 's1'),
     ).toBeNull();

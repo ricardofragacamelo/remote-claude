@@ -1,0 +1,139 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { Button } from '@/shared/components/ui/button';
+import { FilterSelect } from '@/shared/components/FilterSelect';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { LoadStatus } from '@/shared/components/LoadStatus';
+import { useWorkflowRuns } from '../hooks/useWorkflowRuns';
+import { useWorkflows } from '../hooks/useWorkflows';
+import { keyOf, RUN_STATUS_KEYS } from '../lib/labels';
+import { durationText } from '../lib/run-state';
+
+export interface RunsScreenProps {
+  onOpenRun(runId: string): void;
+}
+
+/** How far back the list looks. */
+const PERIODS = { day: 86_400_000, week: 7 * 86_400_000, all: Number.POSITIVE_INFINITY } as const;
+type Period = keyof typeof PERIODS;
+
+/**
+ * The runs of the user (plan 32, B-37): by workflow, state and period, the active ones on top, and a
+ * new one appearing as it starts, without reading again (S-197, S-198).
+ */
+export function RunsScreen({ onOpenRun }: RunsScreenProps): React.JSX.Element {
+  const { t, i18n } = useTranslation();
+  const [workflowId, setWorkflowId] = useState('');
+  const [status, setStatus] = useState('');
+  const [period, setPeriod] = useState<Period>('all');
+  // When the person chose the period — the list counts back from then, not from every render.
+  const [chosenAt, setChosenAt] = useState(() => Date.now());
+  const workflows = useWorkflows();
+  const page = useWorkflowRuns({
+    workflowId: workflowId === '' ? undefined : workflowId,
+    status: status === '' ? undefined : status,
+  });
+  const since = chosenAt - PERIODS[period];
+  const runs = page.runs.filter(
+    (run) => run.startedAt === null || Date.parse(run.startedAt) >= since,
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <RunFilters
+        filters={[
+          {
+            label: t('workflow.runs.workflow'),
+            value: workflowId,
+            options: [
+              { value: '', label: t('workflow.runs.anyWorkflow') },
+              ...(workflows.list?.items ?? []).map((item) => ({
+                value: item.id,
+                label: item.name,
+              })),
+            ],
+            onChange: setWorkflowId,
+          },
+          {
+            label: t('workflow.runs.status'),
+            value: status,
+            options: [
+              { value: '', label: t('workflow.runs.anyStatus') },
+              ...Object.entries(RUN_STATUS_KEYS).map(([value, key]) => ({ value, label: t(key) })),
+            ],
+            onChange: setStatus,
+          },
+          {
+            label: t('workflow.runs.period'),
+            value: period,
+            options: [
+              { value: 'day', label: t('workflow.runs.day') },
+              { value: 'week', label: t('workflow.runs.week') },
+              { value: 'all', label: t('workflow.runs.all') },
+            ],
+            onChange: (value) => {
+              setPeriod(value as Period);
+              setChosenAt(Date.now());
+            },
+          },
+        ]}
+      />
+      {page.error !== null || page.isLoading ? (
+        <LoadStatus
+          isLoading={page.isLoading}
+          error={page.error}
+          loadingLabel={t('workflow.runs.loading')}
+          onRetry={page.retry}
+          rows={3}
+        />
+      ) : runs.length === 0 ? (
+        <EmptyState title={t('workflow.runs.empty')} description={t('workflow.runs.emptyHelp')} />
+      ) : (
+        <ul aria-label={t('workflow.runs.caption')} className="flex flex-col gap-1 text-ui-sm">
+          {runs.map((run) => (
+            <li key={run.id} className="flex flex-wrap items-center gap-3">
+              <Button variant="outline" onClick={() => onOpenRun(run.id)}>
+                {run.workflowName}
+              </Button>
+              <span data-status={run.status}>
+                {t(keyOf(RUN_STATUS_KEYS, run.status, 'workflow.runStatus.unknown'))}
+              </span>
+              <span>
+                {run.startedAt === null
+                  ? t('workflow.runs.notStarted')
+                  : new Intl.DateTimeFormat(i18n.language, {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    }).format(new Date(run.startedAt))}
+              </span>
+              <span>{durationText(run.durationMs)}</span>
+              <span>
+                {t('workflow.runs.cost', { amount: run.cost.amount, unit: run.cost.unit })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+interface RunFilter {
+  /** Translated. */
+  readonly label: string;
+  readonly value: string;
+  readonly options: readonly { readonly value: string; readonly label: string }[];
+  onChange(value: string): void;
+}
+
+/** The filters of the list, side by side — each a select of its own. */
+function RunFilters({ filters }: { readonly filters: readonly RunFilter[] }): React.JSX.Element {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {filters.map((filter) => (
+        <FilterSelect key={filter.label} {...filter} />
+      ))}
+    </div>
+  );
+}

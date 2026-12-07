@@ -5,3 +5,4 @@
 export { registerExplorer } from './components/registration';
 export { ExplorerView } from './components/ExplorerView';
 export { explorerStore } from './store/explorer.store';
+export { saveByLink } from './lib/save-blob';

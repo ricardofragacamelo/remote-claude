@@ -5336,6 +5336,239 @@
       "noCapacity": "Não havia vaga para mais uma sessão nesta máquina.",
       "deliveryFailed": "O aviso não pôde ser entregue.",
       "definitionChanged": "Este passo não roda nesta instalação como o workflow foi escrito ({{action}})."
+    },
+    "navigation": {
+      "entry": "Workflows"
+    },
+    "screen": {
+      "title": "Workflows",
+      "purpose": "Os workflows desta instalação — ligue e desligue, execute, importe e exporte."
+    },
+    "runsScreen": {
+      "title": "Execuções de workflows",
+      "purpose": "Todas as execuções de todos os workflows, das mais novas para as mais antigas — abra uma para acompanhá-la passo a passo."
+    },
+    "help": {
+      "what": "Um workflow é um arquivo de texto (remote-claude/workflow@1) que diz o que {{agent}} faz, em que ordem e quando. Só a versão ativa de um workflow executa: salvar ou importar uma versão nova não muda nada até você ativá-la, depois de ler o que mudou. Exportar baixa o texto; importar lê um .yaml ou um .zip deles, mostra o que é cada arquivo antes de salvar qualquer coisa e deixa você escolher se vira um workflow novo ou uma versão nova de um que você já tem.",
+      "states": "Ativo: os gatilhos dele iniciam execuções. Inativo: nada o inicia. Pendente: há uma versão mais nova que a ativa, esperando revisão. Inválido: a última versão tem erros — \"Por quê?\" mostra quais. Pausar todos os workflows segura as execuções novas numa fila e para as que estão rodando no próximo passo; retomar deixa que sigam.",
+      "notRecorded": "O texto de um workflow fica nesta instalação, nunca é enviado a lugar algum. Ativar, importar, exportar e pausar entram na trilha de auditoria, com quem fez e de onde."
+    },
+    "runsHelp": {
+      "what": "Uma execução é uma vez em que um workflow foi realizado: o que a iniciou, cada passo com seu prompt, saída e custo, as decisões que pediu e os erros que encontrou. Uma execução segue a versão do workflow que estava ativa quando começou.",
+      "states": "Na fila: esperando a vez. Executando: um passo está em andamento. Aguardando: uma decisão, um turno de {{agent}} ou um horário. Pausada: segurada por você ou pela chave dos workflows. Concluída, Falhou, Parada, Interrompida: como terminou. Um erro que oferece saída a mostra como botões; o que você escolher é aplicado uma vez só, mesmo que seja escolhido no celular ao mesmo tempo.",
+      "notRecorded": "O texto de uma execução pode ser baixado como remote-claude/run@1. Controles, orientações e soluções entram na trilha de auditoria; o texto que você manda como orientação vai para {{agent}} e fica na execução."
+    },
+    "list": {
+      "caption": "Workflows",
+      "actions": "Ações",
+      "activate": "Ativar",
+      "deactivate": "Desativar",
+      "empty": "Nenhum workflow ainda",
+      "emptyHelp": "Escreva um, ou importe um .yaml ou um .zip deles.",
+      "export": "Exportar",
+      "exportSelected": "Exportar selecionados ({{count}})",
+      "exportTo": "Salvar numa pasta",
+      "import": "Importar",
+      "lastRun": "Última execução",
+      "loading": "Carregando workflows…",
+      "name": "Nome",
+      "neverRan": "Nunca executou",
+      "new": "Novo workflow",
+      "run": "Executar",
+      "select": "Selecionar",
+      "selectOne": "Selecionar {{name}}",
+      "state": "Estado",
+      "why": "Por quê?"
+    },
+    "state": {
+      "active": "Ativo",
+      "inactive": "Inativo",
+      "invalid": "Inválido",
+      "pending": "Versão nova para revisar"
+    },
+    "switch": {
+      "cancel": "Cancelar",
+      "confirm": "Pausar todos",
+      "description": "As execuções em andamento ({{count}}) param no próximo passo, e as novas esperam numa fila até você retomar.",
+      "pause": "Pausar todos os workflows",
+      "resume": "Retomar workflows ({{held}} aguardando)",
+      "title": "Pausar todos os workflows?"
+    },
+    "activation": {
+      "activeSide": "Versão ativa",
+      "cancel": "Cancelar",
+      "close": "Fechar",
+      "confirm": "Ativar a versão {{version}}",
+      "description": "Leia o que esta versão faz antes que ela comece a executar.",
+      "invalid": "Esta versão tem erros e não pode ser ativada:",
+      "line": "Linha {{line}}",
+      "loading": "Lendo as versões…",
+      "newSide": "Versão nova",
+      "nothingSensitive": "Nada aqui concede autonomia, sessões, avisos, pastas ou agentes.",
+      "sensitive": "O que merece leitura atenta",
+      "text": "Texto da versão",
+      "title": "Ativar {{name}}"
+    },
+    "badge": {
+      "opened": "Aberta pelo workflow {{name}}",
+      "unnamed": "Aberta por um workflow"
+    },
+    "control": {
+      "abort": "Abortar",
+      "continue": "Continuar",
+      "pause": "Pausar",
+      "resume": "Retomar",
+      "stop": "Parar",
+      "unknown": "Ação desconhecida"
+    },
+    "abort": {
+      "cancel": "Continuar executando",
+      "confirm": "Abortar execução",
+      "description": "O passo em andamento é interrompido agora, e a execução termina como parada. Isso não pode ser desfeito.",
+      "title": "Abortar esta execução?"
+    },
+    "exportTo": {
+      "cancel": "Cancelar",
+      "confirm": "Salvar",
+      "description": "Grave o texto deste workflow num arquivo de uma das suas pastas.",
+      "exists": "Já existe um arquivo com este nome. Substituir?",
+      "noWorkspace": "Escolha uma pasta",
+      "path": "Caminho dentro da pasta",
+      "replace": "Substituir o arquivo",
+      "title": "Salvar {{name}} numa pasta",
+      "workspace": "Pasta"
+    },
+    "import": {
+      "cancel": "Cancelar",
+      "confirm": "Importar",
+      "description": "Nada é salvo até você confirmar: veja antes o que é cada arquivo.",
+      "file": "Arquivo (.yaml ou .zip)",
+      "fileName": "{{file}} — {{name}}",
+      "files": "Arquivos a importar",
+      "folder": "De uma pasta",
+      "invalid": "{{count}} erro(s) — é salvo, mas não pode ser ativado",
+      "new": "Um workflow novo",
+      "noWorkspace": "Escolha uma pasta",
+      "paste": "Colar",
+      "path": "Caminho do arquivo dentro da pasta",
+      "preview": "Ver o que é",
+      "same": "mesmo texto da última versão",
+      "target": "Vira",
+      "text": "Texto do workflow",
+      "title": "Importar workflows",
+      "upload": "Enviar arquivo",
+      "valid": "Válido",
+      "warnings": "{{count}} aviso(s)",
+      "workspace": "Pasta"
+    },
+    "run": {
+      "cancel": "Cancelar",
+      "choose": "Escolha…",
+      "confirm": "Executar",
+      "description": "Preencha o que este workflow pede para começar.",
+      "example": "Por exemplo: {{example}}",
+      "no": "Não",
+      "noFolder": "Escolha uma pasta",
+      "noInputs": "Este workflow não pede nada: começa como está.",
+      "required": "{{label}} (obrigatório)",
+      "title": "Executar {{name}}",
+      "yes": "Sim"
+    },
+    "runs": {
+      "all": "Todo o período",
+      "anyStatus": "Qualquer status",
+      "anyWorkflow": "Qualquer workflow",
+      "caption": "Execuções",
+      "cost": "{{amount}} {{unit}}",
+      "day": "Últimas 24 horas",
+      "empty": "Nenhuma execução aqui",
+      "emptyHelp": "As execuções aparecem aqui quando um workflow começa — pelo gatilho ou por \"Executar\".",
+      "loading": "Carregando execuções…",
+      "notStarted": "Não iniciada",
+      "period": "Período",
+      "status": "Status",
+      "week": "Últimos 7 dias",
+      "workflow": "Workflow"
+    },
+    "runStatus": {
+      "failed": "Falhou",
+      "interrupted": "Interrompida",
+      "paused": "Pausada",
+      "queued": "Na fila",
+      "running": "Executando",
+      "stopped": "Parada",
+      "succeeded": "Concluída",
+      "unknown": "Desconhecido",
+      "waiting": "Aguardando"
+    },
+    "stepStatus": {
+      "cancelled": "Cancelado",
+      "failed": "Falhou",
+      "pending": "Pendente",
+      "running": "Executando",
+      "skipped": "Pulado",
+      "succeeded": "Concluído",
+      "unknown": "Desconhecido",
+      "waiting": "Aguardando"
+    },
+    "remediation": {
+      "raiseLimitAndContinue": "Aumentar o limite e continuar",
+      "resumeConversation": "Retomar a conversa",
+      "resumeWithOldVersion": "Seguir com a versão antiga",
+      "retry": "Tentar de novo",
+      "stop": "Parar a execução",
+      "unknown": "Solução desconhecida"
+    },
+    "panel": {
+      "appliedMobile": "Aplicado pelo celular: {{action}}",
+      "appliedWeb": "Aplicado pela web: {{action}}",
+      "cost": "Custo",
+      "decisionAnswered": "{{title}} — respondida {{from}}",
+      "decisions": "Decisões",
+      "decisionWaiting": "{{title}} — aguardando resposta",
+      "duration": "Duração",
+      "errors": "Erros",
+      "fromMobile": "pelo celular",
+      "fromWeb": "pela web",
+      "guidance": "Orientação para o passo em andamento",
+      "guide": "Enviar orientação",
+      "loading": "Carregando a execução…",
+      "noDecisions": "Esta execução não pediu nenhuma decisão.",
+      "noErrors": "Nenhum erro nesta execução.",
+      "noSteps": "Nenhum passo começou ainda.",
+      "output": "Saída",
+      "prompt": "Prompt",
+      "purpose": "Cada passo desta execução, conforme acontece — acompanhe, oriente, pare.",
+      "spent": "Gasto",
+      "spentOf": "{{amount}} de {{budget}} {{unit}}",
+      "spentOnly": "{{amount}} {{unit}}",
+      "status": "Status",
+      "step": "#{{seq}} {{step}} — {{status}}",
+      "stepCost": "{{step}}: {{amount}} {{unit}}",
+      "text": "Texto",
+      "textLoading": "Carregando o texto da execução…",
+      "timeline": "Linha do tempo",
+      "title": "Execução de workflow",
+      "waiting": "Aguardando",
+      "waitingCount": "{{count}} decisão(ões)",
+      "watch": "Acompanhar a sessão"
+    },
+    "status": {
+      "label": "Execuções de workflow em andamento: {{count}}, a mais nova de {{name}}",
+      "short": "{{count}} executando · {{step}}"
+    },
+    "activationKind": {
+      "allow": "Aprova sozinho",
+      "autonomy": "Permissões",
+      "engine": "Agente",
+      "folder": "Pasta",
+      "notify": "Aviso",
+      "session": "Sessão"
+    },
+    "runRule": {
+      "required": "Preencha este campo.",
+      "type": "Este valor não é do tipo que este campo aceita.",
+      "unknown": "Este campo não é um dos que este workflow pede."
     }
   }
 }

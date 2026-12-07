@@ -102,6 +102,12 @@
           "type": "string",
           "maxLength": 500,
           "x-nullable": true
+        },
+        "workspace": {
+          "type": "string",
+          "maxLength": 4096,
+          "x-nullable": true,
+          "description": "The folder the session runs in — what opens it in the panel of its folder (plan 32, B-38). Absent on a record written before it."
         }
       },
       "x-nullable": true

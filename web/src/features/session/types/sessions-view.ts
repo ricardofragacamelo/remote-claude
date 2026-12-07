@@ -26,6 +26,9 @@ export interface LiveSessionSummary {
 
   /** How many questions it is waiting on a person for. */
   readonly pendingPermissions: number;
+
+  /** The run of a workflow that opened it (plan 32, B-39) — `null` for one a person opened. */
+  readonly workflowRunId: string | null;
 }
 
 /** A page of the conversations of a folder, as the history lists them. */

@@ -21,8 +21,9 @@ import {
 } from '../../../support/history';
 import { aLiveSocket, hubEvent } from '../../../support/live-socket';
 import type { LiveSocket } from '../../../support/live-socket';
-import { render, translator } from '../../../support/render';
+import { render, renderRouted, translator } from '../../../support/render';
 import { aRefusal, routeApi } from '../../../support/session-tools';
+import { aRun } from '../../../support/workflow-runs';
 
 const t = translator('en');
 const LIVE = '01J0LIVE0000000000000000AA';
@@ -757,5 +758,33 @@ describe('help and accessibility — plan 08, B-13', () => {
     await waitFor(() => {
       expect(get).toHaveBeenCalledWith(`${HISTORY_PATH}&includeSubfolders=true`);
     });
+  });
+});
+
+/** A session a workflow opened — plan 32, B-39. */
+describe('the row of a session a workflow opened', () => {
+  it('says "opened by the workflow X" by its run, with the way to the run — S-206', async () => {
+    routeApi({
+      ...aFolder(),
+      [LIVE_PATH]: [{ sessions: [aLiveDto({ workflowRunId: 'run-7' })] }],
+      '/workflow-runs/run-7': [
+        aRun('run-7', { workflow: { id: 'wf', name: 'Nightly', version: 1, hash: 'h' } }),
+      ],
+    });
+    renderRouted(<SessionsView folder={WORKSPACE} />);
+
+    const row = (await screen.findByText('Live one')).closest('li') as HTMLElement;
+    const badge = await within(row).findByRole('link', {
+      name: t('workflow.badge.opened', { name: 'Nightly' }),
+    });
+    expect(badge).toHaveAttribute('href', '/workflows/runs/run-7');
+  });
+
+  it('has no badge on a session a person opened — S-206', async () => {
+    routeApi(aFolder());
+    renderRouted(<SessionsView folder={WORKSPACE} />);
+
+    const row = (await screen.findByText('Live one')).closest('li') as HTMLElement;
+    expect(within(row).queryByRole('link')).toBeNull();
   });
 });

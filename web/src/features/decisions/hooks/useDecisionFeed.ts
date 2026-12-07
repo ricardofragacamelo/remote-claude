@@ -2,32 +2,21 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { sharedHolder } from '@/shared/lib/shared-holder';
 import { followDecisions } from '../services/decision-follow.service';
 import { applyChange, reloadBox } from './decision-cache';
 
 /** The one follow of the box, shared by every screen that wants it live. */
-let holders = 0;
-let stop: (() => void) | null = null;
-
-function retain(client: QueryClient): () => void {
-  holders += 1;
-  stop ??= followDecisions({
+const retain = sharedHolder((client: QueryClient) =>
+  followDecisions({
     onChange: (change, decision) => {
       applyChange(client, change, decision);
     },
     onStale: () => {
       reloadBox(client);
     },
-  });
-
-  return () => {
-    holders -= 1;
-    if (holders === 0) {
-      stop?.();
-      stop = null;
-    }
-  };
-}
+  }),
+);
 
 /**
  * Keeps the box live while the caller is up — the screen, the counter of the navigation — with

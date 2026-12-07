@@ -111,6 +111,24 @@ describe('fetchLiveSessions — plan 08, B-07', () => {
     expect((await fetchLiveSessions(WORKSPACE))[0]?.resumedFrom).toEqual(conversationRef(EDITOR));
   });
 
+  it('reads the run of a workflow that opened a session, and none for one a person opened — plan 32, B-39', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({
+      sessions: [
+        aLiveDto({ workflowRunId: 'run-1' }),
+        aLiveDto({ workflowRunId: '' }),
+        aLiveDto({ workflowRunId: 7 }),
+        aLiveDto(),
+      ],
+    });
+
+    expect((await fetchLiveSessions(WORKSPACE)).map((live) => live.workflowRunId)).toEqual([
+      'run-1',
+      null,
+      null,
+      null,
+    ]);
+  });
+
   it.each(['sessionId', 'conversation', 'workspacePath', 'status'])(
     'drops a row without %s, and an answer without a list is an empty one',
     async (field) => {

@@ -121,6 +121,7 @@ function toLiveSession(value: unknown): LiveSessionSummary[] {
       startedAt: readText(value, 'startedAt') ?? '',
       openedFrom: readText(value, 'openedFrom') === 'mobile' ? 'mobile' : 'web',
       pendingPermissions: typeof pending === 'number' ? pending : 0,
+      workflowRunId: readText(value, 'workflowRunId'),
     },
   ];
 }

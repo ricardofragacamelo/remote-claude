@@ -557,10 +557,13 @@ describe('a question of Claude, over the socket', () => {
       const reconnected = await connect();
       reconnected.send(commandFrame('session.attach', { sessionId }));
       await until(reconnected, 'session.attached');
-      expect((await until(reconnected, 'permission.requested')).payload).toMatchObject({
-        requestId,
-        interaction: { kind: 'question' },
-      });
+      // Under load the session may have asked its next thing (a plan) before the attach: the replay
+      // carries every open request, so the question is looked for by its id, not by its place.
+      let republished = await until(reconnected, 'permission.requested');
+      while (republished.payload?.['requestId'] !== requestId) {
+        republished = await until(reconnected, 'permission.requested');
+      }
+      expect(republished.payload).toMatchObject({ requestId, interaction: { kind: 'question' } });
 
       answer(first, requestId, {
         decision: 'allow',

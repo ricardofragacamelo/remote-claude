@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
+  Workflow,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -31,6 +32,7 @@ import type { Registry, RegistryEntry } from '@/shared/lib/registry';
 export const NAVIGATION_POSITIONS = {
   workbench: 100,
   decisions: 150,
+  workflows: 175,
   audit: 200,
   rules: 300,
   devices: 400,
@@ -112,6 +114,14 @@ const DECLARED: readonly NavigationEntry[] = [
     href: () => '/decisions',
     sections: ['decisions'],
     Badge: DecisionsNavBadge,
+  },
+  {
+    id: 'workflows',
+    position: NAVIGATION_POSITIONS.workflows,
+    labelKey: 'workflow.navigation.entry',
+    icon: Workflow,
+    href: () => '/workflows',
+    sections: ['workflows'],
   },
   {
     id: 'audit',

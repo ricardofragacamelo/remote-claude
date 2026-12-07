@@ -498,6 +498,9 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
   respondeu ou o prazo venceu ([32 · D-50, D-55](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 - A migration `0044` acrescenta à mesma `CHECK` `workflow.exported`, `workflow.imported` e
   `workflow.importRefused` — a troca na trilha ([32 · B-34](../../plans/32-workflow-engine/F6-exchange.md)).
+- A migration `0045` acrescenta `workflow_run_steps.session_workspace` — a pasta em que a sessão do
+  passo roda, o que o "Assistir" do painel da execução abre; `NULL` num passo sem sessão e nos
+  escritos antes dela ([32 · D-63](../../plans/32-workflow-engine/decisions.md#f7--web)).
 - Ler uma execução inteira (o cabeçalho, a linha do tempo, as remediações, as decisões e a espera) é
   uma transação `repeatable read` só de leitura: uma transição no meio é vista inteira ou nada (S-161).
 - Nunca o texto do workflow, prompt, saída nem conteúdo de arquivo no log: o I/O diz ids, estados,

@@ -39,6 +39,19 @@ export const editorFake = {
     <section aria-label="open-editors" data-folder={folder} />
   ),
   EditorLocation: () => null,
+  // The read-only diff of two texts a feature holds — a workflow's version against the active one
+  // (plan 32, D-32): drawn as two labelled blocks a test can read.
+  TextDiff: (props: {
+    readonly original: string;
+    readonly modified: string;
+    readonly originalLabel: string;
+    readonly modifiedLabel: string;
+  }) => (
+    <div data-testid="text-diff">
+      <pre aria-label={props.originalLabel}>{props.original}</pre>
+      <pre aria-label={props.modifiedLabel}>{props.modified}</pre>
+    </div>
+  ),
 };
 
 /** The file of the active editor tab, as the editor would say it. */

@@ -5336,6 +5336,239 @@
       "noCapacity": "There was no room for another session on this machine.",
       "deliveryFailed": "The notice could not be delivered.",
       "definitionChanged": "This step cannot run in this installation as the workflow was written ({{action}})."
+    },
+    "navigation": {
+      "entry": "Workflows"
+    },
+    "screen": {
+      "title": "Workflows",
+      "purpose": "The workflows of this installation — turn them on and off, run them, import and export them."
+    },
+    "runsScreen": {
+      "title": "Workflow runs",
+      "purpose": "Every run of every workflow, newest first — open one to follow it step by step."
+    },
+    "help": {
+      "what": "A workflow is a text file (remote-claude/workflow@1) that says what {{agent}} does, in which order and when. Only the active version of a workflow runs: saving or importing a new version does nothing until you activate it, after reading what changed. Export downloads the text; import reads a .yaml or a .zip of them, shows what each file is before anything is saved, and lets you choose whether it becomes a new workflow or a new version of one you have.",
+      "states": "Active: its triggers start runs. Inactive: nothing starts it. Pending: there is a newer version than the active one, waiting to be reviewed. Invalid: the latest version has errors — \"Why?\" shows them. Pausing all workflows holds new runs in a queue and stops the ones running at their next step; resuming lets them go on.",
+      "notRecorded": "The text of a workflow is kept in this installation, never sent anywhere. Activating, importing, exporting and pausing are written to the audit trail, with who did it and from where."
+    },
+    "runsHelp": {
+      "what": "A run is one time a workflow was carried out: what started it, each step with its prompt, output and cost, the decisions it asked for and the errors it met. A run follows the version of the workflow that was active when it started.",
+      "states": "Queued: waiting for its turn. Running: a step is in progress. Waiting: for a decision, a turn of {{agent}} or a set time. Paused: held by you or by the workflow switch. Succeeded, Failed, Stopped, Interrupted: how it ended. An error that offers a way out shows it as buttons; what you choose is applied once, even if it is chosen on the phone at the same time.",
+      "notRecorded": "The text of a run can be downloaded as remote-claude/run@1. Controls, guidance and remedies are written to the audit trail; the text you send as guidance goes to {{agent}} and stays in the run."
+    },
+    "list": {
+      "caption": "Workflows",
+      "actions": "Actions",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "empty": "No workflows yet",
+      "emptyHelp": "Write one, or import a .yaml or a .zip of them.",
+      "export": "Export",
+      "exportSelected": "Export selected ({{count}})",
+      "exportTo": "Save in a folder",
+      "import": "Import",
+      "lastRun": "Last run",
+      "loading": "Loading workflows…",
+      "name": "Name",
+      "neverRan": "Never ran",
+      "new": "New workflow",
+      "run": "Run",
+      "select": "Select",
+      "selectOne": "Select {{name}}",
+      "state": "State",
+      "why": "Why?"
+    },
+    "state": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "invalid": "Invalid",
+      "pending": "New version to review"
+    },
+    "switch": {
+      "cancel": "Cancel",
+      "confirm": "Pause all",
+      "description": "Runs in progress ({{count}}) stop at their next step, and new runs wait in a queue until you resume.",
+      "pause": "Pause all workflows",
+      "resume": "Resume workflows ({{held}} waiting)",
+      "title": "Pause every workflow?"
+    },
+    "activation": {
+      "activeSide": "Active version",
+      "cancel": "Cancel",
+      "close": "Close",
+      "confirm": "Activate version {{version}}",
+      "description": "Read what this version does before it starts running.",
+      "invalid": "This version has errors and cannot be activated:",
+      "line": "Line {{line}}",
+      "loading": "Reading the versions…",
+      "newSide": "New version",
+      "nothingSensitive": "Nothing here hands out autonomy, sessions, notices, folders or agents.",
+      "sensitive": "What deserves a careful read",
+      "text": "Text of the version",
+      "title": "Activate {{name}}"
+    },
+    "badge": {
+      "opened": "Opened by the workflow {{name}}",
+      "unnamed": "Opened by a workflow"
+    },
+    "control": {
+      "abort": "Abort",
+      "continue": "Continue",
+      "pause": "Pause",
+      "resume": "Resume",
+      "stop": "Stop",
+      "unknown": "Unknown action"
+    },
+    "abort": {
+      "cancel": "Keep running",
+      "confirm": "Abort run",
+      "description": "The step in progress is cut off now, and the run ends as stopped. This cannot be undone.",
+      "title": "Abort this run?"
+    },
+    "exportTo": {
+      "cancel": "Cancel",
+      "confirm": "Save",
+      "description": "Write the text of this workflow to a file in one of your folders.",
+      "exists": "A file with this name is already there. Replace it?",
+      "noWorkspace": "Choose a folder",
+      "path": "Path inside the folder",
+      "replace": "Replace the file",
+      "title": "Save {{name}} in a folder",
+      "workspace": "Folder"
+    },
+    "import": {
+      "cancel": "Cancel",
+      "confirm": "Import",
+      "description": "Nothing is saved until you confirm: first see what each file is.",
+      "file": "File (.yaml or .zip)",
+      "fileName": "{{file}} — {{name}}",
+      "files": "Files to import",
+      "folder": "From a folder",
+      "invalid": "{{count}} error(s) — it is saved, but cannot be activated",
+      "new": "A new workflow",
+      "noWorkspace": "Choose a folder",
+      "paste": "Paste",
+      "path": "Path of the file inside the folder",
+      "preview": "See what it is",
+      "same": "same text as the latest version",
+      "target": "Becomes",
+      "text": "Text of the workflow",
+      "title": "Import workflows",
+      "upload": "Upload",
+      "valid": "Valid",
+      "warnings": "{{count}} warning(s)",
+      "workspace": "Folder"
+    },
+    "run": {
+      "cancel": "Cancel",
+      "choose": "Choose…",
+      "confirm": "Run",
+      "description": "Fill in what this workflow asks for to start.",
+      "example": "For example: {{example}}",
+      "no": "No",
+      "noFolder": "Choose a folder",
+      "noInputs": "This workflow asks for nothing: it starts as it is.",
+      "required": "{{label}} (required)",
+      "title": "Run {{name}}",
+      "yes": "Yes"
+    },
+    "runs": {
+      "all": "All time",
+      "anyStatus": "Any status",
+      "anyWorkflow": "Any workflow",
+      "caption": "Runs",
+      "cost": "{{amount}} {{unit}}",
+      "day": "Last 24 hours",
+      "empty": "No runs here",
+      "emptyHelp": "Runs appear here once a workflow starts — by its trigger or by \"Run\".",
+      "loading": "Loading runs…",
+      "notStarted": "Not started",
+      "period": "Period",
+      "status": "Status",
+      "week": "Last 7 days",
+      "workflow": "Workflow"
+    },
+    "runStatus": {
+      "failed": "Failed",
+      "interrupted": "Interrupted",
+      "paused": "Paused",
+      "queued": "Queued",
+      "running": "Running",
+      "stopped": "Stopped",
+      "succeeded": "Succeeded",
+      "unknown": "Unknown",
+      "waiting": "Waiting"
+    },
+    "stepStatus": {
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "pending": "Pending",
+      "running": "Running",
+      "skipped": "Skipped",
+      "succeeded": "Succeeded",
+      "unknown": "Unknown",
+      "waiting": "Waiting"
+    },
+    "remediation": {
+      "raiseLimitAndContinue": "Raise the limit and continue",
+      "resumeConversation": "Resume the conversation",
+      "resumeWithOldVersion": "Go on with the old version",
+      "retry": "Try again",
+      "stop": "Stop the run",
+      "unknown": "Unknown remedy"
+    },
+    "panel": {
+      "appliedMobile": "Applied from the phone: {{action}}",
+      "appliedWeb": "Applied from the web: {{action}}",
+      "cost": "Cost",
+      "decisionAnswered": "{{title}} — answered from {{from}}",
+      "decisions": "Decisions",
+      "decisionWaiting": "{{title}} — waiting for an answer",
+      "duration": "Duration",
+      "errors": "Errors",
+      "fromMobile": "the phone",
+      "fromWeb": "the web",
+      "guidance": "Guidance for the step in progress",
+      "guide": "Send guidance",
+      "loading": "Loading the run…",
+      "noDecisions": "This run asked for no decision.",
+      "noErrors": "No errors in this run.",
+      "noSteps": "No step has started yet.",
+      "output": "Output",
+      "prompt": "Prompt",
+      "purpose": "Every step of this run, as it happens — follow it, steer it, stop it.",
+      "spent": "Spent",
+      "spentOf": "{{amount}} of {{budget}} {{unit}}",
+      "spentOnly": "{{amount}} {{unit}}",
+      "status": "Status",
+      "step": "#{{seq}} {{step}} — {{status}}",
+      "stepCost": "{{step}}: {{amount}} {{unit}}",
+      "text": "Text",
+      "textLoading": "Loading the text of the run…",
+      "timeline": "Timeline",
+      "title": "Workflow run",
+      "waiting": "Waiting",
+      "waitingCount": "{{count}} decision(s)",
+      "watch": "Watch the session"
+    },
+    "status": {
+      "label": "Workflow runs in progress: {{count}}, the newest of {{name}}",
+      "short": "{{count}} running · {{step}}"
+    },
+    "activationKind": {
+      "allow": "Approves on its own",
+      "autonomy": "Permissions",
+      "engine": "Agent",
+      "folder": "Folder",
+      "notify": "Notice",
+      "session": "Session"
+    },
+    "runRule": {
+      "required": "Fill in this field.",
+      "type": "This value is not of the type this field takes.",
+      "unknown": "This field is not one this workflow asks for."
     }
   }
 }

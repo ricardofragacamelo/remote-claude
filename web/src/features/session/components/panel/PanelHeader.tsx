@@ -1,6 +1,8 @@
 import { FileDiff, History, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { WorkflowSessionBadge } from '@/features/workflow';
+
 import { folderTabStore } from '@/features/workbench';
 import { IconButton } from '@/shared/components/IconButton';
 import { useIsDesktop } from '@/shared/hooks/useMediaQuery';
@@ -8,6 +10,7 @@ import { useAgentPanel } from '../../hooks/useAgentPanel';
 import { sessionShownIn } from '../../hooks/usePanelTabs';
 import type { PanelTabs } from '../../hooks/usePanelTabs';
 import { useSessionChanges } from '../../hooks/useSessionChanges';
+import { useSessionRun } from '../../hooks/useSessionRun';
 import { useSessionHeader } from '../../hooks/useSessionHeader';
 import { SESSIONS_VIEW } from '../sessions/registration';
 import { McpIndicator } from './McpIndicator';
@@ -85,9 +88,11 @@ function SessionActions({
   onOpenRules?: (() => void) | undefined;
 }): React.JSX.Element {
   const session = useSessionHeader(sessionId);
+  const runId = useSessionRun(folder, sessionId);
 
   return (
     <>
+      {runId !== null && <WorkflowSessionBadge runId={runId} />}
       <ChangesToggle folder={folder} sessionId={sessionId} />
       <McpIndicator sessionId={sessionId} />
       <StatusDot session={session} />

@@ -1,5 +1,7 @@
 import { Smartphone, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+
+import { WorkflowSessionBadge } from '@/features/workflow';
 import type { TFunction } from 'i18next';
 
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -144,6 +146,7 @@ export function LiveSessionRow({
         <span className="flex items-center gap-2 text-ui-xs text-muted-foreground">
           {session.openedFrom === 'mobile' && <Smartphone className="size-3" aria-hidden />}
           {t(`sessions.openedFrom.${session.openedFrom}`)}
+          {session.workflowRunId !== null && <WorkflowSessionBadge runId={session.workflowRunId} />}
           {session.pendingPermissions > 0 && (
             <span className="flex items-center gap-1 font-ui-strong text-warning">
               <TriangleAlert className="size-3" aria-hidden />

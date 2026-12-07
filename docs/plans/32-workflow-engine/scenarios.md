@@ -392,49 +392,49 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-185 | o hook de workflows lista, ativa e desativa pelo serviço, com cache invalidado depois de cada mudança | eq | unit | — | B-35 | ⬜ |
-| S-186 | o hook da execução aplica `workflow.stepUpdated` no estado sem reler tudo, e relê pelo REST depois de reconectar | est | unit | — | B-35 | ⬜ |
-| S-187 | um evento de outra execução não muda o painel aberto | conc | unit | — | B-35 | ⬜ |
+| S-185 | o hook de workflows lista, ativa e desativa pelo serviço, com cache invalidado depois de cada mudança | eq | unit | — | B-35 | ✅ |
+| S-186 | o hook da execução aplica `workflow.stepUpdated` no estado sem reler tudo, e relê pelo REST depois de reconectar | est | unit | — | B-35 | ✅ |
+| S-187 | um evento de outra execução não muda o painel aberto | conc | unit | — | B-35 | ✅ |
 
 ## Web — Workflows — B-36
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-188 | a lista mostra nome, estado (ativo, inativo, inválido, versão nova pendente) e o interruptor global | eq | integration | — | B-36 | ⬜ |
-| S-189 | ativar sem versão ativa mostra o texto inteiro; com versão ativa, o diff contra ela, com as ações sensíveis em destaque — `permissions: auto` e cada item da lista `allow` entre elas | eq | integration | — | B-36 | ⬜ |
-| S-190 | ativar uma versão inválida não é oferecido; o motivo aparece com os erros | err | integration | — | B-36 | ⬜ |
-| S-191 | a importação mostra a pré-visualização, o destino sugerido e os avisos, e só grava no "Importar" | eq | integration | — | B-36 | ⬜ |
-| S-192 | a importação recusada mostra a mensagem do `messageKey` (`422`, `413`, `415`) sem perder o que foi escolhido | err | integration | — | B-36 | ⬜ |
-| S-193 | o interruptor global pede confirmação ao ligar e diz quantas execuções vai pausar | eq | integration | — | B-36 | ⬜ |
-| S-194 | toda string vem do catálogo, nos dois idiomas, e a tela passa no axe | eq | integration | — | B-36 | ⬜ |
+| S-188 | a lista mostra nome, estado (ativo, inativo, inválido, versão nova pendente) e o interruptor global | eq | integration | — | B-36 | ✅ |
+| S-189 | ativar sem versão ativa mostra o texto inteiro; com versão ativa, o diff contra ela, com as ações sensíveis em destaque — `permissions: auto` e cada item da lista `allow` entre elas | eq | integration | — | B-36 | ✅ |
+| S-190 | ativar uma versão inválida não é oferecido; o motivo aparece com os erros | err | integration | — | B-36 | ✅ |
+| S-191 | a importação mostra a pré-visualização, o destino sugerido e os avisos, e só grava no "Importar" | eq | integration | — | B-36 | ✅ |
+| S-192 | a importação recusada mostra a mensagem do `messageKey` (`422`, `413`, `415`) sem perder o que foi escolhido | err | integration | — | B-36 | ✅ |
+| S-193 | o interruptor global pede confirmação ao ligar e diz quantas execuções vai pausar | eq | integration | — | B-36 | ✅ |
+| S-194 | toda string vem do catálogo, nos dois idiomas, e a tela passa no axe | eq | integration | — | B-36 | ✅ |
 
 ## Web — disparo e lista — B-37
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-195 | o formulário de disparo é gerado dos `inputs`: texto, número, lista, caminho com o seletor de pasta, padrão e exemplo | eq | integration | — | B-37 | ⬜ |
-| S-196 | o disparo com erro de validação marca os campos do `details[]` | err | integration | — | B-37 | ⬜ |
-| S-197 | a lista de execuções filtra por workflow, estado e período, com as ativas no topo | eq | integration | — | B-37 | ⬜ |
-| S-198 | uma execução nova aparece na lista ao vivo, sem recarregar | est | integration | — | B-37 | ⬜ |
+| S-195 | o formulário de disparo é gerado dos `inputs`: texto, número, lista, caminho com o seletor de pasta, padrão e exemplo | eq | integration | — | B-37 | ✅ |
+| S-196 | o disparo com erro de validação marca os campos do `details[]` | err | integration | — | B-37 | ✅ |
+| S-197 | a lista de execuções filtra por workflow, estado e período, com as ativas no topo | eq | integration | — | B-37 | ✅ |
+| S-198 | uma execução nova aparece na lista ao vivo, sem recarregar | est | integration | — | B-37 | ✅ |
 
 ## Web — o painel — B-38
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-199 | o cabeçalho mostra estado, duração, custo contra o orçamento e decisões abertas, e anda ao vivo | eq | integration | — | B-38 | ⬜ |
-| S-200 | a aba Linha do tempo mostra cada passo na ordem, com expandir para prompt, saída e erro | eq | integration | — | B-38 | ⬜ |
-| S-201 | a aba Erros mostra o erro com as remediações como botões; aplicar uma desabilita os botões até o resultado | est | integration | — | B-38 | ⬜ |
-| S-202 | a aba Texto mostra o `run@1` em somente leitura | eq | integration | — | B-38 | ⬜ |
-| S-203 | os controles aparecem conforme o estado (pausar só em `running`, retomar só em `paused`), e abortar pede confirmação | est | integration | — | B-38 | ⬜ |
-| S-204 | a remediação aplicada em outra tela atualiza os botões aqui, com "aplicada por você, no celular" | conc | integration | — | B-38 | ⬜ |
-| S-205 | "Assistir" abre a sessão corrente no painel do agente que já existe | eq | integration | — | B-38 | ⬜ |
+| S-199 | o cabeçalho mostra estado, duração, custo contra o orçamento e decisões abertas, e anda ao vivo | eq | integration | — | B-38 | ✅ |
+| S-200 | a aba Linha do tempo mostra cada passo na ordem, com expandir para prompt, saída e erro | eq | integration | — | B-38 | ✅ |
+| S-201 | a aba Erros mostra o erro com as remediações como botões; aplicar uma desabilita os botões até o resultado | est | integration | — | B-38 | ✅ |
+| S-202 | a aba Texto mostra o `run@1` em somente leitura | eq | integration | — | B-38 | ✅ |
+| S-203 | os controles aparecem conforme o estado (pausar só em `running`, retomar só em `paused`), e abortar pede confirmação | est | integration | — | B-38 | ✅ |
+| S-204 | a remediação aplicada em outra tela atualiza os botões aqui, com "aplicada por você, no celular" | conc | integration | — | B-38 | ✅ |
+| S-205 | "Assistir" abre a sessão corrente no painel do agente que já existe | eq | integration | — | B-38 | ✅ |
 
 ## Web — selo e indicador — B-39
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-206 | uma sessão aberta por workflow mostra "aberta pelo workflow X" com o link para a execução, na lista e no painel | eq | integration | — | B-39 | ⬜ |
-| S-207 | a barra de status mostra o indicador de "workflow rodando" enquanto há execução ativa, e some quando a última termina | est | integration | — | B-39 | ⬜ |
+| S-206 | uma sessão aberta por workflow mostra "aberta pelo workflow X" com o link para a execução, na lista e no painel | eq | integration | — | B-39 | ✅ |
+| S-207 | a barra de status mostra o indicador de "workflow rodando" enquanto há execução ativa, e some quando a última termina | est | integration | — | B-39 | ✅ |
 
 ## App — dados — B-40
 

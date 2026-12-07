@@ -9,6 +9,7 @@ import { aLiveSocket } from '../../support/live-socket';
 import type { LiveSocket } from '../../support/live-socket';
 import { translator } from '../../support/render';
 import { openWorkbench } from '../../support/workbench';
+import { aRun } from '../../support/workflow-runs';
 import { aTab, aTabServer, projects } from '../../support/workspace-api';
 
 const t = translator('en');
@@ -34,8 +35,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** The sessions and the history of A, as the backend answers them. */
-function answers(path: string): unknown {
+/** The sessions and the history of A, as the backend answers them — the live one opened by [workflowRunId]'s run when there is one. */
+function answers(path: string, workflowRunId: string | null = null): unknown {
+  if (workflowRunId !== null && path === `/workflow-runs/${workflowRunId}`) {
+    return aRun(workflowRunId, { workflow: { id: 'wf', name: 'Nightly', version: 1, hash: 'h' } });
+  }
   if (path.startsWith('/sessions?')) {
     return {
       sessions: [
@@ -50,6 +54,7 @@ function answers(path: string): unknown {
           startedAt: new Date().toISOString(),
           openedFrom: 'web',
           pendingPermissions: 0,
+          workflowRunId,
         },
       ],
     };
@@ -82,12 +87,15 @@ function claude(): Promise<HTMLElement> {
   return screen.findByRole('complementary', { name: AGENT_NAME });
 }
 
-function open(search: { session?: string; conversation?: string } = {}) {
+function open(
+  search: { session?: string; conversation?: string } = {},
+  workflowRunId: string | null = null,
+) {
   live = aLiveSocket();
   const mounted = openWorkbench(
     A,
     aTabServer([aTab(A)]),
-    { other: (path) => listedEngines(path) ?? answers(path) },
+    { other: (path) => listedEngines(path) ?? answers(path, workflowRunId) },
     search,
   );
   live.connect();
@@ -213,6 +221,20 @@ describe('the link of a session and of a conversation', () => {
 
     await waitFor(() => {
       expect(mounted.search()).toMatchObject({ folder: A, session: LIVE });
+    });
+  });
+
+  it('says a session a workflow opened is one, in its panel, and leads to the run — plan 32, S-206', async () => {
+    const user = userEvent.setup();
+    const mounted = open({ session: LIVE }, 'run-7');
+
+    const badge = await within(await claude()).findByRole('link', {
+      name: t('workflow.badge.opened', { name: 'Nightly' }),
+    });
+    await user.click(badge);
+
+    await waitFor(() => {
+      expect(mounted.path()).toBe('/workflows/runs/run-7');
     });
   });
 });

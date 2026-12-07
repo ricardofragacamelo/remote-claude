@@ -7,8 +7,8 @@ import {
 } from '@remote-claude/contracts';
 
 import { wsClient } from '@/shared/api/ws';
+import { openNumberedStream } from '@/shared/api/numbered-stream';
 import type { SubscriptionTransport } from '@/shared/api/socket-subscriptions';
-import { logger } from '@/shared/logging/logger';
 import type { Decision } from '../types/decision';
 import { toDecision } from './decision.service';
 
@@ -49,73 +49,26 @@ export function followDecisions(
   listener: DecisionFeedListener,
   transport: SubscriptionTransport = wsClient,
 ): () => void {
-  let asked: string | null = null;
-  let followId: string | null = null;
-  let lastSeq = 0;
-  let followedBefore = false;
-
-  const ask = (): void => {
-    followId = null;
-    lastSeq = 0;
-    asked = transport.issue('decision.follow', {});
-    logger.debug({ op: 'decision.follow' }, 'decision box follow requested');
-  };
-
-  const acknowledged = (frame: Envelope): boolean => {
-    if (
-      frame.type !== 'decision.following' ||
-      frame.correlationId !== asked ||
-      !isDecisionFollowingPayload(frame.payload)
-    ) {
-      return false;
-    }
-    asked = null;
-    followId = frame.payload.followId;
-    if (followedBefore) {
-      listener.onStale();
-    }
-    followedBefore = true;
-    return true;
-  };
-
-  const changed = (frame: Envelope): void => {
-    const change = EVENTS[frame.type];
-    const event = change === undefined ? null : payloadOf(frame);
-    if (change === undefined || event === null || event.followId !== followId) {
-      return;
-    }
-
-    const seq = frame.seq ?? 0;
-    const inOrder = seq === lastSeq + 1;
-    lastSeq = seq;
-    if (inOrder) {
-      listener.onChange(change, event.decision);
-    } else {
-      logger.info({ op: 'decision.follow', seq }, 'decision box follow lost a frame');
-      listener.onStale();
-    }
-  };
-
-  const stopFrames = transport.observe((frame) => {
-    if (!acknowledged(frame)) {
-      changed(frame);
-    }
-  });
-
-  const stopStatus = transport.onStatus((status) => {
-    if (status === 'ready' && asked === null && followId === null) {
-      ask();
-    } else if (status !== 'ready') {
-      followId = null;
-      asked = null;
-    }
-  });
-
-  return () => {
-    if (followId !== null) {
-      transport.command('decision.unfollow', { followId });
-    }
-    stopFrames();
-    stopStatus();
-  };
+  return openNumberedStream(
+    {
+      open: 'decision.follow',
+      close: 'decision.unfollow',
+      idField: 'followId',
+      acknowledgement: (frame) =>
+        frame.type === 'decision.following' && isDecisionFollowingPayload(frame.payload)
+          ? frame.payload.followId
+          : null,
+      eventOf: (frame) =>
+        EVENTS[frame.type] === undefined ? null : (payloadOf(frame)?.followId ?? null),
+      onEvent: (frame) => {
+        // Only a frame `eventOf` read as one of the box's gets here.
+        const event = payloadOf(frame) as { decision: Decision };
+        listener.onChange(EVENTS[frame.type] as DecisionChange, event.decision);
+      },
+      onStale: () => {
+        listener.onStale();
+      },
+    },
+    transport,
+  );
 }

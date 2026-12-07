@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F7 — Web
+**Fase corrente:** F8 — Mobile
 **Última atualização:** 2026-12-07
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
@@ -22,7 +22,7 @@ F3 ████████████████████ 100%   ✅ concl
 F4 ████████████████████ 100%   ✅ concluída
 F5 ████████████████████ 100%   ✅ concluída
 F6 ████████████████████ 100%   ✅ concluída
-F7 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F7 ████████████████████ 100%   ✅ concluída
 F8 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -42,10 +42,10 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F4](F4-engine.md) | B-19…B-24 | 6/6 | ✅ |
 | [F5](F5-actions-and-controls.md) | B-25…B-30 | 6/6 | ✅ |
 | [F6](F6-exchange.md) | B-31…B-34 | 4/4 | ✅ |
-| [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
+| [F7](F7-web.md) | B-35…B-39 | 5/5 | ✅ |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **35/48** | 🔄 |
+| **Total** | **B-01…B-48** | **40/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 49 | 0 | 210 | 0 |
+| [Matriz](scenarios.md) | 259 | 26 | 0 | 233 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 62 | 0 | 0 | 62 | 0 |
+| [Decisões](decisions.md) | 67 | 0 | 0 | 67 | 0 |
 
 ---
 
@@ -99,6 +99,12 @@ Um registro por **ciclo**, conforme o
 | 22 | 2026-12-07 | F6 | 7 · cobertura (backend) | `import-upload.reader`, `files-module.workflow-files` e `zip.workflow-archives` abaixo de 90 %: uma checagem de nome inalcançável (o `yauzl` recusa antes) e bordas sem teste | a checagem removida (o motivo vem do erro do `yauzl`), testes de entrada com método desconhecido, dados corrompidos, parte multipart extra e corpo cortado | reinício do portão 1 |
 | 23 | 2026-12-07 | F6 | 6 · unit | o corpo multipart cortado também emite o erro pela parte do arquivo, que ninguém escutava — um erro não tratado no vitest | o leitor escuta o erro da parte e recusa uma vez só | reinício do portão 1 |
 | 24 | 2026-12-07 | F6 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 406 s) |
+| 25 | 2026-12-07 | F7 | 1 · formatação | `web/src/shared/api/api.ts` fora do Prettier depois de `BytesOptions` ganhar `method` e `body` | `prettier --write` | reinício do portão 1 |
+| 26 | 2026-12-07 | F7 | 3 · tipos | o teste de integração do repositório de execuções lia `after.steps` sem checar o `null` que a transição pode devolver | `after?.steps` | reinício do portão 1 |
+| 27 | 2026-12-07 | F7 | 6 · unit | `global-navigation.spec.ts` (plano 06) fixa a lista exata da navegação, sem a entrada nova `workflows` | a lista, os `href` e as seções acesas com `/workflows` | reinício do portão 1 |
+| 28 | 2026-12-07 | F7 | 7 · cobertura (integração do backend) | `question.gateway.spec.ts` S-42 (plano 31): sob carga a sessão falsa já pediu o plano seguinte antes do `session.attach`, e o reenvio traz os dois pedidos abertos — o teste pegava o primeiro | o teste procura a pergunta pelo `requestId`, não pela ordem | reinício do portão 1 |
+| 29 | 2026-12-07 | F7 | 7 · cobertura (web) | `AppFrame.spec.tsx` S-89 (plano 06) lista as entradas da navegação sem `workflows` | a entrada na lista | reinício do portão 1 |
+| 30 | 2026-12-07 | F7 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 424 s) |
 
 ---
 

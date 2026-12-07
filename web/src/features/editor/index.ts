@@ -9,6 +9,8 @@
 import './register';
 
 export { EditorLocation } from './components/EditorLocation';
+export { TextDiff } from './components/TextDiff';
+export type { TextDiffProps } from './components/TextDiff';
 export type { EditorLocationProps } from './components/EditorLocation';
 export { OpenEditors } from './components/OpenEditors';
 export { heldFile, reloadFromDisk as reloadFile } from './hooks/documents';

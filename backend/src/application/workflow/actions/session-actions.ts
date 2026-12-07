@@ -194,6 +194,7 @@ export class SessionStartAction implements ActionHandler {
       id: opened.sessionId,
       conversation: opened.conversation,
       title: textField(context, 'title'),
+      workspace,
     };
     await this.sessions.prompt(session.id, run.userId, prompt);
     return afterPrompt(session, waitForOf(context), prompt);

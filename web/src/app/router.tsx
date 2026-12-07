@@ -27,6 +27,7 @@ import { AuditRoute, readAuditSearch } from './AuditRoute';
 import type { AuditSearch } from '@/features/audit';
 import { Callback } from './Callback';
 import { DecisionRoute, DecisionsRoute } from './DecisionsRoute';
+import { RunRoute, RunsRoute, WorkflowsRoute } from './WorkflowsRoute';
 import { DevicesRoute } from './DevicesRoute';
 import { DiagnosticsHealthRoute } from './DiagnosticsHealthRoute';
 import { DiagnosticsLogsRoute } from './DiagnosticsLogsRoute';
@@ -240,6 +241,27 @@ const decisionRoute = createRoute({
   component: DecisionRoute,
 });
 
+/** The workflows of the user (plan 32, B-36): list, review and turn on, import, export, run. */
+const workflowsRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/workflows',
+  component: WorkflowsRoute,
+});
+
+/** The runs of the user, live (plan 32, B-37). */
+const workflowRunsRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/workflows/runs',
+  component: RunsRoute,
+});
+
+/** One run, its panel (plan 32, B-38) — what a push, the badge of a session and the list open. */
+const workflowRunRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/workflows/runs/$runId',
+  component: RunRoute,
+});
+
 /**
  * The phones that may answer a permission request — a screen of its own, not a setting (B-29), with
  * its filters, order, open device and approval in the search (plan 17, B-16).
@@ -402,6 +424,9 @@ export const routeTree = rootRoute.addChildren([
     auditToolUseRoute,
     auditEventRoute,
     decisionsRoute,
+    workflowsRoute,
+    workflowRunsRoute,
+    workflowRunRoute,
     decisionRoute,
     devicesRoute,
     diagnosticsRoute,

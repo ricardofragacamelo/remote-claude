@@ -5965,6 +5965,7 @@ class WorkflowRunStepSession {
     required this.id,
     required this.conversation,
     required this.title,
+    this.workspace,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -5972,6 +5973,7 @@ class WorkflowRunStepSession {
         id: json['id']! as String,
         conversation: json['conversation'] == null ? null : ConversationRef.fromJson(json['conversation']! as Map<String, Object?>),
         title: json['title'] as String?,
+        workspace: json['workspace'] as String?,
       );
 
   final String id;
@@ -5980,6 +5982,9 @@ class WorkflowRunStepSession {
 
   final String? title;
 
+  /// The folder the session runs in — what opens it in the panel of its folder (plan 32, B-38). Absent on a record written before it.
+  final String? workspace;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -5987,6 +5992,10 @@ class WorkflowRunStepSession {
       'conversation': conversation?.toJson(),
       'title': title,
     };
+
+    if (workspace != null) {
+      json['workspace'] = workspace;
+    }
 
     return json;
   }
@@ -5999,6 +6008,10 @@ bool workflowRunStepSessionLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['title'] is String && (json['title']! as String).length > 500) {
+    return false;
+  }
+
+  if (json['workspace'] is String && (json['workspace']! as String).length > 4096) {
     return false;
   }
 

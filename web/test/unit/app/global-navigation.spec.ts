@@ -32,6 +32,7 @@ describe('the global navigation — plan 06, S-89', () => {
     expect(globalNavigation.entries().map((entry) => entry.id)).toEqual([
       'workbench',
       'decisions',
+      'workflows',
       'audit',
       'rules',
       'devices',
@@ -71,6 +72,7 @@ describe('the global navigation — plan 06, S-89', () => {
     expect(order).toEqual([
       'workbench',
       'decisions',
+      'workflows',
       'audit',
       'rules',
       'devices',
@@ -104,6 +106,7 @@ describe('the global navigation — plan 06, S-89', () => {
     expect(hrefs).toEqual([
       '/',
       '/decisions',
+      '/workflows',
       '/audit',
       '/rules',
       '/devices',
@@ -143,6 +146,8 @@ describe('the place a path belongs to — plan 06, S-90', () => {
   it.each([
     ['/', 'workbench'],
     ['/workbench', 'workbench'],
+    ['/workflows', 'workflows'],
+    ['/workflows/runs/run_1', 'workflows'],
     ['/audit', 'audit'],
     ['/rules', 'rules'],
     ['/rules/rule_1', 'rules'],

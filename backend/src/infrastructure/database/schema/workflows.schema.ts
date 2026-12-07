@@ -158,6 +158,8 @@ export const workflowRunSteps = pgTable(
     sessionId: text('session_id'),
     conversation: jsonb('conversation').$type<Record<string, unknown>>(),
     sessionTitle: text('session_title'),
+    /** The folder the session runs in (plan 32, B-38, migration 0045) — `NULL` when unknown. */
+    sessionWorkspace: text('session_workspace'),
     prompt: text('prompt'),
     output: jsonb('output').$type<Record<string, unknown>>(),
     error: jsonb('error').$type<Record<string, unknown>>(),

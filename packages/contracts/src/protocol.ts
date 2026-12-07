@@ -1188,6 +1188,8 @@ export interface WorkflowRunStepSession {
   readonly id: string;
   readonly conversation: ConversationRef | null;
   readonly title: string | null;
+  /** The folder the session runs in — what opens it in the panel of its folder (plan 32, B-38). Absent on a record written before it. */
+  readonly workspace?: string | null;
 }
 
 /** One execution of a step, in the order it ran (proposal §7.2): the name the workflow gives it, the batch and the visit when there are, what it asked, what it gave back and how it ended. */
@@ -4460,6 +4462,7 @@ export const WORKFLOW_RUN_STEP_ITEM_LIMITS = {
 export const WORKFLOW_RUN_STEP_SESSION_LIMITS = {
   id: { maxLength: 128 },
   title: { maxLength: 500 },
+  workspace: { maxLength: 4096 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunStep}. */
@@ -7033,6 +7036,7 @@ export function isWorkflowRunStepSession(value: unknown): value is WorkflowRunSt
     nullOr(record['title'], typeof record['title'] === 'string'),
     withinMaxLength(record['id'], 128),
     withinMaxLength(record['title'], 500),
+    withinMaxLength(record['workspace'], 4096),
   ].every(Boolean);
 }
 

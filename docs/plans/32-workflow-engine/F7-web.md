@@ -21,7 +21,7 @@ api ([web/01-architecture](../../architecture/web/01-architecture.md)). Ler
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-35 — Serviços e hooks 🔲
+### B-35 — Serviços e hooks ✅
 
 `services/` sobre o `api` com os tipos gerados do contrato; `hooks/` `useWorkflows`,
 `useWorkflowVersions`, `useWorkflowImport`, `useWorkflowRuns`, `useWorkflowRun`, `useRunControls`
@@ -29,7 +29,7 @@ e `useWorkflowWatch` (a assinatura `workflow.watch`, no molde de `features/audit
 os eventos se aplicam no estado sem reler tudo, e a reconexão relê pelo REST (S-185…S-187).
 Logs estruturados (`pino`) em `debug` em cada chamada, sem conteúdo.
 
-### B-36 — A tela Workflows 🔲
+### B-36 — A tela Workflows ✅
 
 Rota nova no `web/src/app/router.tsx`, entrada no `ActivityBar`:
 
@@ -47,14 +47,14 @@ Rota nova no `web/src/app/router.tsx`, entrada no `ActivityBar`:
 - **exportar**: um, vários (seleção), ou para uma pasta, com o "substituir" do `409 FILE_EXISTS`;
 - toda string pelo catálogo, nos dois idiomas, e a tela passa no axe (S-194).
 
-### B-37 — Disparo manual e lista de execuções 🔲
+### B-37 — Disparo manual e lista de execuções ✅
 
 - O formulário de disparo gerado dos `inputs` (texto, número, lista, caminho com o seletor de pasta
   que já existe, padrão e exemplo), com os erros do `details[]` nos campos (S-195, S-196).
 - A tela **Execuções**: filtros por workflow, estado e período, as ativas no topo, e as novas
   aparecendo ao vivo (S-197, S-198).
 
-### B-38 — O painel da execução 🔲
+### B-38 — O painel da execução ✅
 
 O §11.1 da proposta, sem a aba Fluxo (36), sem as abas Notas e Commits e sem as linhas por lote
 (34):
@@ -68,7 +68,7 @@ O §11.1 da proposta, sem a aba Fluxo (36), sem as abas Notas e Commits e sem as
   tela atualiza os botões com "aplicada por você, no celular" (S-204);
 - "Assistir" abre a sessão corrente no painel do agente que já existe (S-205).
 
-### B-39 — Selo da sessão e indicador 🔲
+### B-39 — Selo da sessão e indicador ✅
 
 - Na lista de sessões e no painel do agente, "aberta pelo workflow X" com o link para a execução
   (S-206) — pelo `origin`/`workflowRunId` do `session.started`, nunca pelo título.

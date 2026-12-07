@@ -99,6 +99,7 @@ function toStep(row: StepRow): RunStepRecord {
             id: row.sessionId,
             conversation: row.conversation as { engine: string; id: string } | null,
             title: row.sessionTitle,
+            workspace: row.sessionWorkspace,
           },
     prompt: row.prompt,
     output: row.output,
@@ -108,16 +109,17 @@ function toStep(row: StepRow): RunStepRecord {
   };
 }
 
-/** The session of a step, as its three columns. */
+/** The session of a step, as its four columns. */
 function sessionColumns(step: RunStepRecord) {
   const session = step.session;
   if (session === null) {
-    return { sessionId: null, conversation: null, sessionTitle: null };
+    return { sessionId: null, conversation: null, sessionTitle: null, sessionWorkspace: null };
   }
   return {
     sessionId: session.id,
     conversation: session.conversation === null ? null : { ...session.conversation },
     sessionTitle: session.title,
+    sessionWorkspace: session.workspace ?? null,
   };
 }
 

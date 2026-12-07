@@ -19,6 +19,7 @@ import {
   useUsageRefresh,
 } from '@/features/usage';
 import { statusBarItems } from '@/features/workbench';
+import { WorkflowStatusItem } from '@/features/workflow';
 import { FolderDialogHost } from '@/features/workspace';
 import { useRegistry } from '@/shared/hooks/useRegistry';
 import { commandHosts } from './command-hosts';
@@ -99,6 +100,18 @@ export function ShellHosts(): React.JSX.Element {
         side: 'right',
         position: 320,
         component: BudgetStatusItem,
+      }),
+    [],
+  );
+
+  // A workflow running, wherever the person is (plan 32, B-39, S-207).
+  useEffect(
+    () =>
+      statusBarItems.register({
+        id: 'workflow.running',
+        side: 'left',
+        position: 400,
+        component: WorkflowStatusItem,
       }),
     [],
   );
