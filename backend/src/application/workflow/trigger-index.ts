@@ -50,6 +50,14 @@ export class TriggerIndex {
     return this.byId.get(workflowId) ?? null;
   }
 
+  /** The active workflow of [userId] called [name] — what a `workflow.run` step names (B-28). */
+  named(userId: string, name: string): IndexedWorkflow | null {
+    return (
+      [...this.byId.values()].find((entry) => entry.userId === userId && entry.name === name) ??
+      null
+    );
+  }
+
   private put(active: ActiveWorkflow): void {
     const parsed = active.version.parsed;
     if (!active.version.valid || parsed === null) {

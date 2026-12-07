@@ -1381,7 +1381,9 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   (escrita), `workspace` (a allowlist de raízes), `files` (gravar e ler na troca) e o observador de
   pastas. **`session` e `permission` não importam `workflow`**: a sessão publica fatos (porta
   `SessionFacts`), e a política de permissão de uma sessão aberta por workflow chega ao `permission`
-  como dado da sessão (`approvalPolicy`, `sessionAllow`) — o `permission` não sabe de onde veio.
+  como dado da sessão (`SessionApproval`: a `policy` `human`·`rulesOnly` e a lista `allow`, congelada
+  ao abrir) — o `permission` não sabe de onde veio
+  ([32 · D-50](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 - **O banco é a fonte da verdade** (D-19): uma transição de execução é um método do repositório que
   grava numa transação o estado, a posição, o custo, a linha nova da linha do tempo e, quando há, a
   espera e a remediação. Concorrência pela `row_version`; um executor por execução pela fila do
@@ -1395,6 +1397,17 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   vez, 100 % interrompe a sessão e falha a execução com `limitExceeded`. No boot, o que esperava uma
   decisão, um tempo, uma vaga ou uma execução filha continua esperando; o que perdeu a sessão fica
   `interrupted` — nada retoma sozinho (D-21).
+- **As ações** (B-25…B-28): `session.start`/`prompt`/`interrupt`/`close` pela porta
+  `WorkflowSessions` (os casos de uso do `session`; sem vaga, o passo espera `capacity` e tenta de
+  novo a cada sessão que fecha), `decision.request` pela `DecisionDesk`, `wait` (tempo, ou condição
+  olhada a cada 30 s), `workflow.run` pela admissão com o `parentRunId`, e `notify` — registrado
+  pelo `notification`, que aponta para o `workflow`. A saída estruturada chega pelo fato do turno e é
+  conferida de novo do lado de cá ([32 · D-48…D-54](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
+- **Os controles** (B-29): pausar e parar esperam o fim do passo em curso (`position.hold`); abortar é
+  imediato; continuar retoma uma parada; o interruptor global pausa e retoma só o que ele pausou.
+  Cada controle é uma entrada da execução e um `workflow.controlled` da trilha (D-55).
+- **Ao vivo** (B-30): a assinatura `workflow.watch` entrega cada transição às telas que assistem; sem
+  replay — o cliente relê por `GET /workflow-runs/:id` (D-56).
 - **Erros e remediações** (B-23): todo erro tem a forma do §11.3 da proposta (`kind`, `messageKey`
   + `params`, `details`, `remediations`, `open`), e as remediações oferecidas saem de uma tabela do
   domínio, estreitadas pelo passo e pelo motor (`resumeConversation` só com `resume`); `stop` sempre.
@@ -1428,10 +1441,10 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
 | `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL`, `429 RATE_LIMITED` (`scope: workflowRuns`) |
-| `GET /workflow-runs?workflow=&status=&cursor=` | `200` `WorkflowRunPage` | `400`, `401` |
+| `GET /workflow-runs?workflowId=&status=&cursor=&limit=` | `200` `WorkflowRunPage`, as do usuário, mais nova primeiro | `400`, `401` |
 | `GET /workflow-runs/:id` | `200` o registro na forma do `run@1` | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
 | `GET /workflow-runs/:id/text` | `200` `text/yaml`, o registro no formato `run@1`, sem cabeçalho (D-29) | `401`, `404` |
-| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` · `PATCH …/limits` | `202` `WorkflowRunControl`, idempotente | `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` |
+| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` `{ text, target: 'current' }` · `PATCH …/limits` `{ maxCostUsd?, timeout?, maxSessions? }` | `202` `WorkflowRunControl` — `applied: false` quando já estava nesse estado | `400 INVALID_INPUT` (um limite passa o teto da instalação), `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` (o controle não vale no estado; orientar sem sessão viva) |
 | `POST /workflow-runs/:id/remediations` `{ error, action, text?, value? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`) |
 | `GET /workflows/:id/export?version=` · `POST /workflows/export { ids }` | `200` o `.yaml` byte a byte, ou um `.zip` | `401`, `404` |
 | `POST /workflows/:id/export-to` `{ workspace, path }` `If-Match?` | `200` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` |

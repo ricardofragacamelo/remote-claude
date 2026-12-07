@@ -74,7 +74,7 @@ describe('what the engine says — plan 32, B-24', () => {
     const changed: unknown[] = [];
     emitter.on(WORKFLOW_RUN_CHANGED, (run) => changed.push(run));
     const events = new BusRunEvents(emitter, log.logger);
-    events.transitioned(RUN, 'running', 'ended');
+    events.transitioned(RUN, 'running', 'ended', { steps: [1], remediation: false });
     events.acting(RUN, 'a', 'notify');
     events.acted(RUN, 'a', 'succeeded');
 
@@ -87,7 +87,7 @@ describe('what the engine says — plan 32, B-24', () => {
       steps: 0,
     });
     expect(JSON.stringify(log.lines)).not.toContain('never logged');
-    expect(changed).toEqual([RUN]);
+    expect(changed).toEqual([{ run: RUN, steps: [1], remediation: false }]);
   });
 
   it('puts the end on the bus with ids only, and a notice for the notification module — S-122', () => {
@@ -189,6 +189,7 @@ describe('what the executor hears on the bus — plan 32, B-19…B-21', () => {
         calls.push(['wake', runId, fact.kind, fact.reference]),
         Promise.resolve(true)
       ),
+      capacityFreed: () => (calls.push(['capacity']), Promise.resolve()),
     } as unknown as WorkflowRunExecutor;
     const log = new RecordingLogger();
     return { listeners: new WorkflowRunListeners(executor, log.logger), calls, log };
@@ -211,7 +212,14 @@ describe('what the executor hears on the bus — plan 32, B-19…B-21', () => {
     eventId: 'e1',
     at: AT,
     session: subject(workflowRunId),
-    turn: { turnId: 't1', outcome: 'success', costUsd, durationMs: 10, structured: null },
+    turn: {
+      turnId: 't1',
+      outcome: 'success',
+      costUsd,
+      durationMs: 10,
+      structured: null,
+      outputInvalid: false,
+    },
     lastMessage: 'pronto',
   });
 
@@ -234,6 +242,7 @@ describe('what the executor hears on the bus — plan 32, B-19…B-21', () => {
       ['wake', 'run-1', 'turn', 's1'],
       ['wake', 'run-2', 'turn', 's1'],
       ['wake', 'run-1', 'close', 's1'],
+      ['capacity'],
     ]);
     expect(WORKFLOW_RUN_ADMITTED).toBe('workflow.runAdmitted');
   });
@@ -248,7 +257,8 @@ describe('what the executor hears on the bus — plan 32, B-19…B-21', () => {
       session: subject(null),
       reason: 'x',
     });
-    expect(calls).toEqual([]);
+    // Any session that closed gave a slot back, a run's or not (S-132).
+    expect(calls).toEqual([['capacity']]);
 
     const failing = new WorkflowRunListeners(
       { recordCost: () => Promise.reject(new Error('db')) } as unknown as WorkflowRunExecutor,
@@ -262,7 +272,7 @@ describe('what the executor hears on the bus — plan 32, B-19…B-21', () => {
 describe('the notices of the runs, sent — plan 32, B-24', () => {
   it('reads who watches from the registry of the workflows — S-121', () => {
     const watchers = new WorkflowRunWatchers();
-    watchers.watch('c1', 'auth|owner', 'run-1');
+    watchers.watch('c1', 'w1', 'auth|owner', 'run-1');
     const audience = new WatchersRunAudience(watchers);
 
     expect(audience.isWatchingRun('auth|owner', 'run-1')).toBe(true);

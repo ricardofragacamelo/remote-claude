@@ -75,6 +75,7 @@ export { RULE_FINDING_KINDS, analyzeRules } from './services/rule-analysis';
 export type { AnalyzableRule, RuleFinding, RuleFindingKind } from './services/rule-analysis';
 export { ruleEtag } from './services/rule-etag';
 export { commandsOf } from './services/shell-syntax';
+export { sessionAllowFor } from './services/session-allow';
 export type { RuleQuestion } from './services/rule-precedence';
 export {
   PERMISSION_SCOPES,

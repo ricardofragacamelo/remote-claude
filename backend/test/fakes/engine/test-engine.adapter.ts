@@ -6,7 +6,7 @@ import type {
   AgentSessionStart,
   EngineSelfDescription,
 } from '@application/session';
-import { ConversationRef, EngineId } from '@domain/engine';
+import { ConversationRef, EngineCapabilityUnavailableError, EngineId } from '@domain/engine';
 import type { EngineCapabilities } from '@domain/engine';
 import { TEST_CAPABILITIES } from './test-capabilities';
 import { TEST_ENGINE, TEST_ENGINE_DISPLAY_NAME, TEST_ENGINE_VERSION } from './test-engine';
@@ -74,6 +74,11 @@ export class TestEngineAdapter implements AgentEnginePort {
   }
 
   start(input: AgentSessionStart): Promise<AgentSessionHandle> {
+    // An engine without `structuredOutput` refuses a schema, as any honest engine would (S-127) —
+    // the core asks the capability first, so this is never reached from it.
+    if (input.outputSchema != null && !this.capabilities.structuredOutput) {
+      return Promise.reject(new EngineCapabilityUnavailableError(TEST_ENGINE, 'structuredOutput'));
+    }
     // Synchronous, like Claude's own `start()`: there is nothing here that could need a promise, and
     // the signature stays one so a future, slower engine does not change every caller.
     return Promise.resolve(

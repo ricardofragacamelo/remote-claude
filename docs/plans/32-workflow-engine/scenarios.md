@@ -188,7 +188,7 @@ de erro decididos em [decisions.md](decisions.md).
 | S-88 | dois workflows casando o mesmo evento criam duas execuções, uma para cada | conc | integration | — | B-18 | ✅ |
 | S-252 | `concurrency: parallel, maxParallel: 2`: três eventos seguidos põem duas execuções em `running` e descartam o terceiro, contado; o manual acima do limite dá `409` com `params.maxParallel` (D-17) | conc | integration | `WORKFLOW_ALREADY_RUNNING` | B-18 | ✅ |
 | S-253 | `maxParallel: 1` se comporta como `skip`; `maxParallel` acima de `RC_WORKFLOW_MAX_PARALLEL` é erro com `params.ceiling`; `maxParallel` com `concurrency` que não é `parallel` é erro de validação | fron | unit | — | B-18 | ✅ |
-| S-254 | duas execuções paralelas abrem sessões próprias, o lock por `run_id` não as serializa, e as sessões das duas contam no teto da instalação — a terceira sessão sem vaga espera com `noCapacity` | conc | integration | — | B-18 | ⬜ |
+| S-254 | duas execuções paralelas abrem sessões próprias, o lock por `run_id` não as serializa, e as sessões das duas contam no teto da instalação — a terceira sessão sem vaga espera com `noCapacity` | conc | integration | — | B-18 | ✅ |
 | S-255 | pausado, o 21º disparo do mesmo workflow é descartado e contado, e o manual dá `409` com `params.max`; um disparo guardado há mais de 24 h é descartado no esvaziamento e pela varredura | fron | integration | `WORKFLOW_HELD_QUEUE_FULL` | B-18 | ✅ |
 | S-256 | despausar esvazia a fila por ordem de chegada, cada disparo passando de novo pela admissão: com `skip`, só o primeiro roda e os outros são descartados e contados; `maxRunsPerHour` vale | est | integration | — | B-18 | ✅ |
 | S-257 | o mesmo `eventId` guardado duas vezes vira um disparo só; despausar duas vezes (duas telas) esvazia uma vez | idem | integration | — | B-18 | ✅ |
@@ -275,72 +275,72 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-123 | o dialeto curto (`text`, `number`, `boolean`, `enum`, `list`, `object`) vira o JSON Schema esperado | eq | unit | — | B-25 | ⬜ |
-| S-124 | o adapter do Claude passa o schema como `outputFormat` do `query()`, e o `structured_output` do resultado chega como `structured` no turno concluído | eq | integration | — | B-25 | ⬜ |
-| S-125 | a saída que não valida contra o schema falha o passo com `invalidOutput` e o campo que falhou | err | integration | — | B-25 | ⬜ |
-| S-126 | `error_max_structured_output_retries` do SDK vira `invalidOutput` com `retry` oferecido | err | integration | — | B-25 | ⬜ |
-| S-127 | o motor de teste sem `structuredOutput` recusa `outputSchema` no início da sessão, e o núcleo nunca o pede (capacidade antes) | err | unit | — | B-25 | ⬜ |
+| S-123 | o dialeto curto (`text`, `number`, `boolean`, `enum`, `list`, `object`) vira o JSON Schema esperado | eq | unit | — | B-25 | ✅ |
+| S-124 | o adapter do Claude passa o schema como `outputFormat` do `query()`, e o `structured_output` do resultado chega como `structured` no turno concluído | eq | integration | — | B-25 | ✅ |
+| S-125 | a saída que não valida contra o schema falha o passo com `invalidOutput` e o campo que falhou | err | integration | — | B-25 | ✅ |
+| S-126 | `error_max_structured_output_retries` do SDK vira `invalidOutput` com `retry` oferecido | err | integration | — | B-25 | ✅ |
+| S-127 | o motor de teste sem `structuredOutput` recusa `outputSchema` no início da sessão, e o núcleo nunca o pede (capacidade antes) | err | unit | — | B-25 | ✅ |
 
 ## Ações de sessão — B-26
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-128 | `session.start` com `waitFor: turn` abre a sessão, manda o prompt interpolado e devolve `sessionId`, `conversation`, `text`, `structured` e `costUsd` | eq | integration | — | B-26 | ⬜ |
-| S-129 | `closeAfter: true` fecha a sessão depois da saída; `false` a deixa viva para um `session.prompt` seguinte | est | integration | — | B-26 | ⬜ |
-| S-130 | `waitFor: close` espera a sessão encerrar; `waitFor: none` segue na hora | eq | integration | — | B-26 | ⬜ |
-| S-131 | `session.prompt` numa sessão que não é da execução, nem do gatilho, falha com `sessionFailed` | err | integration | — | B-26 | ⬜ |
-| S-132 | sem vaga de sessão na instalação, o passo fica `waiting` com `noCapacity` e começa quando uma vaga abre | fron | integration | — | B-26 | ⬜ |
-| S-133 | a sessão do passo termina com erro do motor e o passo falha com `sessionFailed`, com o motivo canônico | err | integration | — | B-26 | ⬜ |
+| S-128 | `session.start` com `waitFor: turn` abre a sessão, manda o prompt interpolado e devolve `sessionId`, `conversation`, `text`, `structured` e `costUsd` | eq | integration | — | B-26 | ✅ |
+| S-129 | `closeAfter: true` fecha a sessão depois da saída; `false` a deixa viva para um `session.prompt` seguinte | est | integration | — | B-26 | ✅ |
+| S-130 | `waitFor: close` espera a sessão encerrar; `waitFor: none` segue na hora | eq | integration | — | B-26 | ✅ |
+| S-131 | `session.prompt` numa sessão que não é da execução, nem do gatilho, falha com `sessionFailed` | err | integration | — | B-26 | ✅ |
+| S-132 | sem vaga de sessão na instalação, o passo fica `waiting` com `noCapacity` e começa quando uma vaga abre | fron | integration | — | B-26 | ✅ |
+| S-133 | a sessão do passo termina com erro do motor e o passo falha com `sessionFailed`, com o motivo canônico | err | integration | — | B-26 | ✅ |
 
 ## Políticas de permissão — B-27
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-134 | `ask-human`: o pedido vai às telas e ao push, como numa sessão normal | eq | integration | — | B-27 | ⬜ |
-| S-135 | `rules-then-human`: o que uma regra autoriza roda sem perguntar; o resto vira pedido, visível na caixa de decisões do 31 | eq | integration | — | B-27 | ⬜ |
-| S-136 | `rules-only`: o que nenhuma regra autoriza é negado na hora, sem pedido, e o agente lê o motivo canônico | eq | integration | — | B-27 | ⬜ |
-| S-137 | `read-only`: a sessão abre no modo `readOnly` e uma escrita é negada pelo gate | eq | integration | — | B-27 | ⬜ |
-| S-138 | não há rota, comando nem porta pela qual uma execução resolva um pedido de permissão **já publicado** (D-23) — o teste procura e não acha; a única aprovação do workflow é a lista `allow`, avaliada antes do pedido existir | err | unit | — | B-27 | ⬜ |
-| S-139 | um humano mudando o modo de permissão de uma sessão de workflow pela tela continua podendo; a política do passo não volta sozinha | est | integration | — | B-27 | ⬜ |
-| S-239 | `auto` com `allow: [{ kind: file.edit, under: src/ }]`: editar `src/a.ts` roda sem pedido; editar `docs/a.md` vira pedido, como em `rules-then-human` | eq | integration | — | B-27 | ⬜ |
-| S-240 | `allow: [{ kind: shell, command: "pnpm test*" }]` aprova `pnpm test --filter web`, mas não `pnpm test && rm -rf build` nem `pnpm test \| sh`: cada parte do comando composto precisa casar | fron | integration | — | B-27 | ⬜ |
-| S-242 | `src/../secrets/key` e um caminho absoluto fora do `workspace` não casam `under: src/` depois de normalizados | err | integration | — | B-27 | ⬜ |
-| S-243 | ativar uma versão nova com outra lista `allow` não muda a das sessões que já rodam; a próxima sessão aberta usa a nova | est | integration | — | B-27 | ⬜ |
-| S-244 | cada aprovação da lista entra **uma** vez na trilha, como decisão da política da sessão, com a execução e o passo; a sessão em `readOnly` nega a escrita mesmo com a lista | idem | integration | — | B-27 | ⬜ |
+| S-134 | `ask-human`: o pedido vai às telas e ao push, como numa sessão normal | eq | integration | — | B-27 | ✅ |
+| S-135 | `rules-then-human`: o que uma regra autoriza roda sem perguntar; o resto vira pedido, visível na caixa de decisões do 31 | eq | integration | — | B-27 | ✅ |
+| S-136 | `rules-only`: o que nenhuma regra autoriza é negado na hora, sem pedido, e o agente lê o motivo canônico | eq | integration | — | B-27 | ✅ |
+| S-137 | `read-only`: a sessão abre no modo `readOnly` e uma escrita é negada pelo gate | eq | integration | — | B-27 | ✅ |
+| S-138 | não há rota, comando nem porta pela qual uma execução resolva um pedido de permissão **já publicado** (D-23) — o teste procura e não acha; a única aprovação do workflow é a lista `allow`, avaliada antes do pedido existir | err | unit | — | B-27 | ✅ |
+| S-139 | um humano mudando o modo de permissão de uma sessão de workflow pela tela continua podendo; a política do passo não volta sozinha | est | integration | — | B-27 | ✅ |
+| S-239 | `auto` com `allow: [{ kind: file.edit, under: src/ }]`: editar `src/a.ts` roda sem pedido; editar `docs/a.md` vira pedido, como em `rules-then-human` | eq | integration | — | B-27 | ✅ |
+| S-240 | `allow: [{ kind: shell, command: "pnpm test*" }]` aprova `pnpm test --filter web`, mas não `pnpm test && rm -rf build` nem `pnpm test \| sh`: cada parte do comando composto precisa casar | fron | integration | — | B-27 | ✅ |
+| S-242 | `src/../secrets/key` e um caminho absoluto fora do `workspace` não casam `under: src/` depois de normalizados | err | integration | — | B-27 | ✅ |
+| S-243 | ativar uma versão nova com outra lista `allow` não muda a das sessões que já rodam; a próxima sessão aberta usa a nova | est | integration | — | B-27 | ✅ |
+| S-244 | cada aprovação da lista entra **uma** vez na trilha, como decisão da política da sessão, com a execução e o passo; a sessão em `readOnly` nega a escrita mesmo com a lista | idem | integration | — | B-27 | ✅ |
 
 ## Aviso, decisão, espera e sub-rotina — B-28
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-140 | `notify` com `severity` e `channels: [center, push]` entrega na central e no push, e devolve `delivered` | eq | integration | — | B-28 | ⬜ |
-| S-141 | `decision.request` abre uma decisão pelo 31, deixa a execução `waiting` e a acorda com a resposta, `by` e `from` | est | integration | — | B-28 | ⬜ |
-| S-142 | a decisão respondida duas vezes (web e app) acorda a execução uma vez só | conc | integration | — | B-28 | ⬜ |
-| S-143 | `wait: { for: 5m }` espera cinco minutos; `wait: { until, timeout }` acorda com a condição ou falha no prazo | eq | unit | — | B-28 | ⬜ |
-| S-144 | `workflow.run` roda o filho com os `inputs`, a profundidade + 1, e devolve as saídas dele | eq | integration | — | B-28 | ⬜ |
-| S-145 | `workflow.run` de um workflow inativo, ou acima do `maxDepth`, falha o passo | err | integration | — | B-28 | ⬜ |
+| S-140 | `notify` com `severity` e `channels: [center, push]` entrega na central e no push, e devolve `delivered` | eq | integration | — | B-28 | ✅ |
+| S-141 | `decision.request` abre uma decisão pelo 31, deixa a execução `waiting` e a acorda com a resposta, `by` e `from` | est | integration | — | B-28 | ✅ |
+| S-142 | a decisão respondida duas vezes (web e app) acorda a execução uma vez só | conc | integration | — | B-28 | ✅ |
+| S-143 | `wait: { for: 5m }` espera cinco minutos; `wait: { until, timeout }` acorda com a condição ou falha no prazo | eq | unit | — | B-28 | ✅ |
+| S-144 | `workflow.run` roda o filho com os `inputs`, a profundidade + 1, e devolve as saídas dele | eq | integration | — | B-28 | ✅ |
+| S-145 | `workflow.run` de um workflow inativo, ou acima do `maxDepth`, falha o passo | err | integration | — | B-28 | ✅ |
 
 ## Controles — B-29
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-146 | pausar deixa a sessão corrente terminar o turno e não começa o próximo passo; retomar continua dali | est | integration | — | B-29 | ⬜ |
-| S-147 | parar fecha como `stopped` no ponto seguro; `continue` de uma parada retoma do passo onde ela parou | est | integration | — | B-29 | ⬜ |
-| S-148 | abortar interrompe a sessão agora e para; o passo corrente fica `cancelled` | est | integration | — | B-29 | ⬜ |
-| S-149 | orientar com `target: current` entra como prompt na sessão corrente (na fila, se ela estiver no meio de um turno) | eq | integration | — | B-29 | ⬜ |
-| S-150 | pausar e parar chegando juntos de duas telas: a execução termina em um estado coerente, e cada tela recebe o resultado | conc | integration | — | B-29 | ⬜ |
-| S-151 | pausar uma execução já pausada responde `202` sem gravar nada; retomar uma terminada dá `409` | idem | integration | `WORKFLOW_RUN_STATE_CONFLICT` | B-29 | ⬜ |
-| S-152 | `PATCH /workflow-runs/:id/limits` aumenta o orçamento dentro do teto; acima do teto dá `400` | fron | integration | `INVALID_INPUT` | B-29 | ⬜ |
-| S-153 | o interruptor global pausa todas as execuções do usuário no fim do turno de cada uma | est | integration | — | B-29 | ⬜ |
+| S-146 | pausar deixa a sessão corrente terminar o turno e não começa o próximo passo; retomar continua dali | est | integration | — | B-29 | ✅ |
+| S-147 | parar fecha como `stopped` no ponto seguro; `continue` de uma parada retoma do passo onde ela parou | est | integration | — | B-29 | ✅ |
+| S-148 | abortar interrompe a sessão agora e para; o passo corrente fica `cancelled` | est | integration | — | B-29 | ✅ |
+| S-149 | orientar com `target: current` entra como prompt na sessão corrente (na fila, se ela estiver no meio de um turno) | eq | integration | — | B-29 | ✅ |
+| S-150 | pausar e parar chegando juntos de duas telas: a execução termina em um estado coerente, e cada tela recebe o resultado | conc | integration | — | B-29 | ✅ |
+| S-151 | pausar uma execução já pausada responde `202` sem gravar nada; retomar uma terminada dá `409` | idem | integration | `WORKFLOW_RUN_STATE_CONFLICT` | B-29 | ✅ |
+| S-152 | `PATCH /workflow-runs/:id/limits` aumenta o orçamento dentro do teto; acima do teto dá `400` | fron | integration | `INVALID_INPUT` | B-29 | ✅ |
+| S-153 | o interruptor global pausa todas as execuções do usuário no fim do turno de cada uma | est | integration | — | B-29 | ✅ |
 
 ## Assinatura ao vivo — B-30
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-154 | `workflow.watch { runId }` recebe `workflow.runUpdated` e `workflow.stepUpdated` a cada transição, com `seq` próprio e o trecho do registro na forma do `run@1` | eq | integration | — | B-30 | ⬜ |
-| S-155 | `workflow.watch` sem `runId` acompanha todas as execuções do usuário, e nada de outra pessoa | eq | integration | — | B-30 | ⬜ |
-| S-156 | `workflow.watch` de uma execução de outro usuário é recusado | err | integration | `FORBIDDEN` | B-30 | ⬜ |
-| S-157 | depois de reconectar, o cliente relê pelo REST e não recebe replay (assinatura sem replay, como `workspace.watch`) | est | integration | — | B-30 | ⬜ |
-| S-158 | `workflow.unwatch` duas vezes não erra; a assinatura acaba na primeira | idem | integration | — | B-30 | ⬜ |
+| S-154 | `workflow.watch { runId }` recebe `workflow.runUpdated` e `workflow.stepUpdated` a cada transição, com `seq` próprio e o trecho do registro na forma do `run@1` | eq | integration | — | B-30 | ✅ |
+| S-155 | `workflow.watch` sem `runId` acompanha todas as execuções do usuário, e nada de outra pessoa | eq | integration | — | B-30 | ✅ |
+| S-156 | `workflow.watch` de uma execução de outro usuário é recusado | err | integration | `FORBIDDEN` | B-30 | ✅ |
+| S-157 | depois de reconectar, o cliente relê pelo REST e não recebe replay (assinatura sem replay, como `workspace.watch`) | est | integration | — | B-30 | ✅ |
+| S-158 | `workflow.unwatch` duas vezes não erra; a assinatura acaba na primeira | idem | integration | — | B-30 | ✅ |
 
 ## O codec do `run@1` — B-31
 

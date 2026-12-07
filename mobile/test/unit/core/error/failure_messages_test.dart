@@ -77,6 +77,7 @@ void main() {
         <String, String Function(AppLocalizations)>{
           'workflow.error.notFound': (AppLocalizations l) => l.workflowErrorNotFound,
           'workflow.error.runNotFound': (AppLocalizations l) => l.workflowErrorRunNotFound,
+          'workflow.error.runForbidden': (AppLocalizations l) => l.workflowErrorRunForbidden,
           'workflow.error.changed': (AppLocalizations l) => l.workflowErrorChanged,
           'workflow.error.invalid': (AppLocalizations l) => l.workflowErrorInvalid,
           'workflow.error.notActive': (AppLocalizations l) => l.workflowErrorNotActive,

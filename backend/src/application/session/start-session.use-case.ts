@@ -1,6 +1,6 @@
 import type { RecordAuditEventUseCase } from '@application/audit';
 import type { NoticeStore } from '@application/notice';
-import { AgentUnavailableError, hasCapability } from '@domain/engine';
+import { AgentUnavailableError, hasCapability, requireCapability } from '@domain/engine';
 import type { ConversationRef, EngineCapabilities } from '@domain/engine';
 import type { SessionFactRecorder } from './session-fact-recorder';
 import type { Clock, IdGenerator } from '@domain/shared';
@@ -184,6 +184,7 @@ export class StartSessionUseCase {
   async execute(command: StartSessionCommand): Promise<StartedSession> {
     const workspace = await this.workspaces.resolve(command.workspacePath, command.userId);
     this.refuseEffortTheEngineLacks(command);
+    this.refuseSchemaTheEngineLacks(command);
     this.refuseUnsupportedEffort(command, workspace);
 
     if (command.resumeFrom === null) {
@@ -213,6 +214,19 @@ export class StartSessionUseCase {
 
     if (command.effort != null && !engine.capabilities.effortLevels.includes(command.effort)) {
       throw new EffortUnsupportedError(command.effort, this.modelOf(command));
+    }
+  }
+
+  /**
+   * A schema asked of an engine without `structuredOutput` is refused before anything is spawned
+   * (plan 32, S-127): the capability comes first, and the engine is never asked.
+   *
+   * @throws {import('@domain/engine').EngineCapabilityUnavailableError}
+   */
+  private refuseSchemaTheEngineLacks(command: StartSessionCommand): void {
+    if (command.outputSchema != null) {
+      const engine = this.engines.require(this.engineNamedBy(command));
+      requireCapability(engine.engine.value, engine.capabilities, 'structuredOutput');
     }
   }
 
@@ -412,6 +426,7 @@ export class StartSessionUseCase {
       openedAt: this.clock.now(),
       openedFrom: command.openedFrom,
       ...(command.startedBy === undefined ? {} : { startedBy: command.startedBy }),
+      ...(command.approval === undefined ? {} : { approval: command.approval }),
     });
     this.registry.reserve();
 
@@ -431,6 +446,7 @@ export class StartSessionUseCase {
         thinking: applied.thinking,
         outputStyle: applied.outputStyle,
         fallbackModel: applied.fallbackModel,
+        outputSchema: command.outputSchema ?? null,
         skills: applied.skills,
         forkAt,
         extensionPaths,
@@ -596,12 +612,14 @@ export class StartSessionUseCase {
     conversation: SessionConversation,
     usage: EngineTurnUsage,
   ): void {
+    // What the turn gave back against the session's schema rides on its fact (plan 32, D-25).
+    this.facts?.turnUsed(session, usage);
     if (this.usage === null) {
       return;
     }
 
     void this.usage.record({
-      ...usage,
+      ...countedOf(usage),
       userId: session.ownerId.value,
       sessionId: session.id.value,
       engine: conversation.ref.engine.value,
@@ -751,6 +769,21 @@ function joined(live: LiveSession): StartedSession {
     capabilities: live.handle.capabilities,
     joined: true,
     applied: { effort: null, outputStyle: null, defaultsFrom: 'installation' },
+  };
+}
+
+/** What a turn used and cost, without what it gave back — the usage keeps counts, never output. */
+function countedOf(usage: EngineTurnUsage): Omit<EngineTurnUsage, 'structured' | 'outputInvalid'> {
+  return {
+    turnId: usage.turnId,
+    durationMs: usage.durationMs,
+    durationApiMs: usage.durationApiMs,
+    numTurns: usage.numTurns,
+    outcome: usage.outcome,
+    cost: usage.cost,
+    costBasis: usage.costBasis,
+    models: usage.models,
+    baseline: usage.baseline,
   };
 }
 

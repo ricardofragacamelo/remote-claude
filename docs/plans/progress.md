@@ -49,7 +49,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 29-marketplace-external-sources   ████████████████████ 100%   ✅ concluído
 30-mobile-side-menu               ██████████████░░░░░░  71%   🔄 em andamento
 31-workflow-decisions             ████████████████████ 100%   ✅ concluído
-32-workflow-engine                ██████████░░░░░░░░░░  52%   🔄 em andamento
+32-workflow-engine                █████████████░░░░░░░  65%   🔄 em andamento
 33-workflow-run-exchange          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 34-workflow-chained-work          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 35-workflow-auto-answers          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -97,13 +97,13 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
 | [31 — Caixa de decisões](31-workflow-decisions/README.md) | 5/5 | 22/22 | 104/104 | 38/38 | ✅ |
-| [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 5/10 | 25/48 | 142/259 | 47/47 | 🔄 |
+| [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 6/10 | 31/48 | 184/259 | 57/57 | 🔄 |
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 0/6 | 0/30 | 0/154 | 20/21 | 🔲 |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 0/10 | 0/40 | 0/226 | 26/31 | 🔲 |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **188/236** | **1033/1229** | **4155/5246** | **882/915** | ⛔ |
+| **Total** | **189/236** | **1039/1229** | **4197/5246** | **892/925** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

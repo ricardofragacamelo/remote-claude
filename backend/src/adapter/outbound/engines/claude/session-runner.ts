@@ -219,6 +219,7 @@ export class SessionRunner implements AgentSessionHandle, EngineControl {
       thinking: this.start.thinking ?? null,
       outputStyle: this.start.outputStyle ?? null,
       fallbackModel: this.start.fallbackModel ?? null,
+      outputSchema: this.start.outputSchema,
       skills: this.start.skills,
       forkAt: this.start.forkAt ?? null,
       pluginPaths: this.pluginPaths(),

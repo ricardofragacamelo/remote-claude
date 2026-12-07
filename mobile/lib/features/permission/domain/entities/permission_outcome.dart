@@ -8,9 +8,11 @@ import 'package:remote_claude/features/permission/domain/entities/question.dart'
 /// Which client answered, as far as the backend can honestly tell.
 enum AnswerOrigin { web, mobile, unknown }
 
-/// What answered a request nobody was asked about: a rule, Permitir tudo (plan 23, B-17), or the
-/// session's read-only mode, which refuses every call that changes something (plan 28, B-26).
-enum AnswerVia { rule, allowAll, readOnly }
+/// What answered a request nobody was asked about: a rule, Permitir tudo (plan 23, B-17), the
+/// session's read-only mode, which refuses every call that changes something (plan 28, B-26), or the
+/// policy a workflow opened the session with — its list approved in advance, or rules alone with
+/// nobody to ask (plan 32, B-27).
+enum AnswerVia { rule, allowAll, readOnly, sessionPolicy, rulesOnly }
 
 /// The settlement of one request.
 ///

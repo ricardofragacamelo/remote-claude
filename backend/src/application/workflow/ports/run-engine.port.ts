@@ -35,9 +35,16 @@ export interface RunNotice {
  * Where the engine says what happened — the log, the bus and the notices (plan 32, B-24). Callbacks,
  * because `application/` has no logger and none of these may hold the run: each is fire and forget.
  */
+/** What a transition touched, beyond the head: the entries it wrote, and whether it applied a control. */
+export interface RunTouched {
+  /** The `seq` of each entry of the timeline it added or settled. */
+  readonly steps: readonly number[];
+  readonly remediation: boolean;
+}
+
 export interface RunEvents {
-  /** A transition was written: from [from] to what [run] is now. */
-  transitioned(run: StoredRun, from: RunStatus, reason: string): void;
+  /** A transition was written: from [from] to what [run] is now, and what it touched. */
+  transitioned(run: StoredRun, from: RunStatus, reason: string, touched: RunTouched): void;
   /** A handler is called, and what it came to. */
   acting(run: StoredRun, step: string, action: string): void;
   acted(run: StoredRun, step: string, outcome: string): void;
@@ -54,7 +61,11 @@ export interface RunEvents {
  * (`workflow.controlled`) come with them, in F5.
  */
 export type WorkflowTrailKind =
-  'workflow.activated' | 'workflow.deactivated' | 'workflow.triggered' | 'workflow.remediated';
+  | 'workflow.activated'
+  | 'workflow.deactivated'
+  | 'workflow.triggered'
+  | 'workflow.remediated'
+  | 'workflow.controlled';
 
 /** One fact for the trail: who, about what, and the metadata — never a prompt or a text. */
 export interface WorkflowTrailEntry {

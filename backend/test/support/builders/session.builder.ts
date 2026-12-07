@@ -17,6 +17,7 @@ import type {
   PromptExtras,
   SessionClient,
   SessionInitialization,
+  SessionApproval,
   SessionStarter,
   SlashCommand,
 } from '@domain/session';
@@ -65,6 +66,7 @@ export function aSession(
     openedAt?: Date;
     openedFrom?: SessionClient;
     startedBy?: SessionStarter;
+    approval?: SessionApproval;
   } = {},
 ): Session {
   return Session.open({
@@ -75,8 +77,19 @@ export function aSession(
     permissionMode: overrides.permissionMode ?? 'ask',
     openedAt: overrides.openedAt ?? OPENED_AT,
     openedFrom: overrides.openedFrom ?? 'web',
-    ...(overrides.startedBy === undefined ? {} : { startedBy: overrides.startedBy }),
+    ...whoAndWhat(overrides),
   });
+}
+
+/** Who opened the session and what it approved in advance — each only when the test says so. */
+function whoAndWhat(overrides: { startedBy?: SessionStarter; approval?: SessionApproval }): {
+  startedBy?: SessionStarter;
+  approval?: SessionApproval;
+} {
+  return {
+    ...(overrides.startedBy === undefined ? {} : { startedBy: overrides.startedBy }),
+    ...(overrides.approval === undefined ? {} : { approval: overrides.approval }),
+  };
 }
 
 /** Every capability a session can have — what a session of the product had before ADR-025. */

@@ -5,15 +5,21 @@ import { SESSION_CLOSED_FACT, SESSION_TURN_COMPLETED_FACT } from '@application/s
 import type { SessionFact } from '@application/shared';
 import { WorkflowRunExecutor } from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
+import type { DecisionView } from '@application/decision';
+import { WORKFLOW_DECISION_SOURCE } from '@application/workflow';
+import { DECISION_ANSWERED, DECISION_SUPERSEDED } from '../decision/emitter-decision.events';
+import { WORKFLOW_RUN_FINISHED } from './run-engine.adapters';
+import type { WorkflowRunFinishedEvent } from './run-engine.adapters';
 import { WORKFLOW_RUN_ADMITTED } from './workflow-observers';
 
 type TurnFact = Extract<SessionFact, { name: typeof SESSION_TURN_COMPLETED_FACT }>;
 type ClosedFact = Extract<SessionFact, { name: typeof SESSION_CLOSED_FACT }>;
 
 /**
- * What the executor hears on the bus (plan 32, B-19…B-21): a run admitted, and the facts of the
- * sessions a run opened — the cost of a turn, the turn a step waits for, the close of its session. A
- * fact of a session no run opened is not the engine's. A failure here is logged and stays here.
+ * What the executor hears on the bus (plan 32, B-19…B-21, B-26, B-28): a run admitted; the facts of
+ * the sessions a run opened — the cost of a turn, the turn a step waits for, the close of its session
+ * —; a slot given back; the answer of a decision a run opened; the end of a child run. A fact of a
+ * session no run opened is not the engine's. A failure here is logged and stays here.
  */
 @Injectable()
 export class WorkflowRunListeners {
@@ -41,6 +47,8 @@ export class WorkflowRunListeners {
           outcome: fact.turn.outcome,
           durationMs: fact.turn.durationMs,
           structured: fact.turn.structured,
+          outputInvalid: fact.turn.outputInvalid,
+          costUsd: fact.turn.costUsd,
           lastMessage: fact.lastMessage,
         },
       });
@@ -54,6 +62,54 @@ export class WorkflowRunListeners {
         kind: 'close',
         reference: fact.session.id,
         data: { reason: fact.reason },
+      });
+    });
+    // Any session that closed gave a slot back: the runs waiting for one try again (S-132).
+    await this.guarded('*', 'capacity', () => this.executor.capacityFreed());
+  }
+
+  /** A decision a run opened was answered — or its deadline closed it (S-141, S-142). */
+  @OnEvent(DECISION_ANSWERED)
+  async onDecisionAnswered(decision: DecisionView): Promise<void> {
+    await this.ofDecision(decision);
+  }
+
+  @OnEvent(DECISION_SUPERSEDED)
+  async onDecisionSuperseded(decision: DecisionView): Promise<void> {
+    await this.ofDecision(decision);
+  }
+
+  /** A child run ended: the `workflow.run` step of its parent goes on (S-144). */
+  @OnEvent(WORKFLOW_RUN_FINISHED)
+  async onRunFinished(event: WorkflowRunFinishedEvent): Promise<void> {
+    const parent = event.parentRunId;
+    if (parent === null) {
+      return;
+    }
+    await this.guarded(parent, 'run', async () => {
+      await this.executor.wake(parent, {
+        kind: 'run',
+        reference: event.runId,
+        data: { status: event.status },
+      });
+    });
+  }
+
+  private async ofDecision(decision: DecisionView): Promise<void> {
+    const runId = decision.sourceRef?.['runId'];
+    if (decision.source !== WORKFLOW_DECISION_SOURCE || typeof runId !== 'string') {
+      return;
+    }
+    await this.guarded(runId, 'decision', async () => {
+      await this.executor.wake(runId, {
+        kind: 'decision',
+        reference: decision.id,
+        data: {
+          status: decision.status,
+          answers: decision.answer,
+          by: decision.answeredBy,
+          from: decision.answeredFrom,
+        },
       });
     });
   }

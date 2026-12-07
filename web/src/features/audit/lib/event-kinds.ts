@@ -100,6 +100,7 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     'workflow.deactivated': kind(Workflow, 'audit.eventKind.workflowDeactivated'),
     'workflow.triggered': kind(Workflow, 'audit.eventKind.workflowTriggered'),
     'workflow.remediated': kind(Wrench, 'audit.eventKind.workflowRemediated'),
+    'workflow.controlled': kind(Workflow, 'audit.eventKind.workflowControlled'),
   }),
 );
 

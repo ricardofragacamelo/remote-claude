@@ -185,7 +185,7 @@ export function engineHarness(options: { ceilings?: typeof CEILINGS } = {}) {
     options.ceilings ?? CEILINGS,
     { record: (entry) => Promise.resolve(void trail.push(entry)) },
   );
-  const recovery = new WorkflowBootRecovery(base.runs, executor);
+  const recovery = new WorkflowBootRecovery(base.runs, executor, base.clock);
 
   /** A workflow of [text] turned on and run by hand, taken as far as it goes. */
   async function run(text: string, inputs: Record<string, unknown> = {}): Promise<string> {

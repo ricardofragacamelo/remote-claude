@@ -120,6 +120,9 @@ export const AUDIT_EVENT_KINDS = [
   'workflow.deactivated',
   'workflow.triggered',
   'workflow.remediated',
+  // A run controlled by its owner (plan 32, B-29): paused, resumed, stopped, aborted, continued,
+  // guided or given new limits — who, from where; never the text of a guidance.
+  'workflow.controlled',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

@@ -20,6 +20,7 @@ import {
   PERMISSION_REQUEST_REPOSITORY,
   PERMISSION_RULE_REPOSITORY,
   PermissionAutoAnswer,
+  SessionApprovalPolicy,
   PermissionDeadlines,
   PermissionRegistry,
   PermissionRuleBook,
@@ -431,6 +432,7 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
         PERMISSION_EVENTS,
         CLOCK,
         PERMISSION_SETTINGS,
+        PermissionSettlement,
       ],
       useFactory: (
         registry: PermissionRegistry,
@@ -441,6 +443,7 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
         events: PermissionEvents,
         clock: Clock,
         settings: PermissionSettings,
+        settlement: PermissionSettlement,
       ) =>
         new RequestPermissionUseCase(
           registry,
@@ -451,6 +454,7 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
           events,
           clock,
           settings,
+          new SessionApprovalPolicy(settlement),
         ),
     },
     {

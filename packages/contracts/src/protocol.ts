@@ -1146,6 +1146,12 @@ export interface WorkflowRunError {
   readonly open: boolean;
 }
 
+/** A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits. */
+export interface WorkflowRunPositionHold {
+  readonly kind: 'pause' | 'stop';
+  readonly by: 'person' | 'switch';
+}
+
 /** Where a run that has not finished is: the step, its entry in the timeline, the batch and the attempt, and since when. */
 export interface WorkflowRunPosition {
   readonly step: string;
@@ -1155,6 +1161,8 @@ export interface WorkflowRunPosition {
   readonly attempt: number;
   /** ISO-8601. */
   readonly since: string;
+  /** A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits. */
+  readonly hold?: WorkflowRunPositionHold | null;
 }
 
 /** A remediation or a control applied to a run — who, from where, when, and how it went (proposal §11.2, §11.3). */
@@ -2010,8 +2018,8 @@ export interface PermissionResolvedPayload {
   readonly resolvedFrom?: 'web' | 'mobile';
   /** The tool call the request was about, when the engine named one — what lets a screen say the decision on that tool's line. A request a rule settles is never put to anybody, so this is the only place that line learns it (plan 10, B-20). Matching is still by `requestId`. */
   readonly toolUseId?: string;
-  /** Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), or a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26). Absent when a human answered or the deadline passed. */
-  readonly via?: 'rule' | 'allowAll' | 'readOnly';
+  /** Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26), a call the list of a session opened by a workflow approved in advance (`sessionPolicy`), or a call refused because that session runs on rules alone, with nobody to ask (`rulesOnly`, plan 32, B-27). Absent when a human answered or the deadline passed. */
+  readonly via?: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly';
   /** What the person answered, when the request was a question and the decision `allow` — what lets another screen show the question answered, and the tool's line say what was chosen. */
   readonly answers?: readonly QuestionAnswer[];
 }
@@ -2386,7 +2394,8 @@ export interface TurnCompletedPayload {
 export interface WorkflowDefinitionChangedPayload {
   /** A watch of every run of the caller — only those hear of the workflows. */
   readonly watchId: string;
-  readonly workflowId: string;
+  /** The workflow that changed — `null` for the global switch (`paused`, `resumed`), which is every workflow's. */
+  readonly workflowId: string | null;
   readonly change: 'saved' | 'activated' | 'deactivated' | 'deleted' | 'paused' | 'resumed';
   readonly version: number | null;
 }
@@ -3475,7 +3484,7 @@ export interface PermissionStatePayload {
   /** Present when `status` is `resolved` and the engine named a tool call. */
   readonly toolUseId?: string;
   /** Present when `status` is `resolved` and nobody was asked. */
-  readonly via?: 'rule' | 'allowAll' | 'readOnly';
+  readonly via?: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly';
   /** Present when `status` is `resolved`, the request was a question and the decision `allow`. */
   readonly answers?: readonly PermissionStatePayloadAnswersItem[];
   /** Present when `status` is `resolved` and the request was a question — the phone a push opened draws it with what was answered. */
@@ -4064,7 +4073,7 @@ export interface WorkflowPausePayload {
   readonly held: number;
 }
 
-/** The answer (`202`) of a control or a remediation of a run (plan 32, B-23, B-29): the state it is in now, and whether this call changed anything — the same control repeated in the same state changes nothing. */
+/** The answer (`202`) of a control or a remediation of a run (plan 32, B-23, B-29): the state it is in now, and whether this call changed anything — the same control repeated in the same state changes nothing. `:control` is `pause`, `resume`, `stop`, `abort` or `continue`; a control that does not apply to the state of the run is `409 WORKFLOW_RUN_STATE_CONFLICT`. */
 export interface WorkflowRunControlPayload {
   /** The run as it is now. */
   readonly run: WorkflowRunSummary;
@@ -6926,6 +6935,22 @@ export function isWorkflowRunError(value: unknown): value is WorkflowRunError {
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowRunPositionHold}. Unknown fields are accepted.
+ */
+export function isWorkflowRunPositionHold(value: unknown): value is WorkflowRunPositionHold {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['kind'] === 'string',
+    typeof record['by'] === 'string',
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowRunPosition}. Unknown fields are accepted.
  */
 export function isWorkflowRunPosition(value: unknown): value is WorkflowRunPosition {
@@ -9144,7 +9169,7 @@ export function isWorkflowDefinitionChangedPayload(value: unknown): value is Wor
 
   return [
     typeof record['watchId'] === 'string',
-    typeof record['workflowId'] === 'string',
+    nullOr(record['workflowId'], typeof record['workflowId'] === 'string'),
     typeof record['change'] === 'string',
     nullOr(record['version'], typeof record['version'] === 'number'),
     withinMaxLength(record['watchId'], 64),

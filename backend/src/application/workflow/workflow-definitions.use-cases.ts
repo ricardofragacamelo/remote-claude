@@ -21,7 +21,7 @@ import type {
 } from './ports/workflow.repository';
 import type { WorkflowCheckResult, WorkflowValidator } from './validate-workflow';
 import type { HeldTriggers } from './held-triggers';
-import type { WorkflowActivations } from './ports/workflow-activations.port';
+import type { WorkflowActivations, WorkflowChanges } from './ports/workflow-activations.port';
 import type { WorkflowTrail, WorkflowTrailEntry } from './ports/run-engine.port';
 
 /** The longest name a list shows of a workflow — the schema's own bound (§6.3). */
@@ -50,6 +50,12 @@ interface Prepared {
   readonly version: NewVersion;
 }
 
+/** The runs of a user, as the global switch pauses and lets go of them (plan 32, B-29). */
+export interface RunSwitchboard {
+  pauseAll(userId: string): Promise<number>;
+  resumeAll(userId: string): Promise<number>;
+}
+
 /**
  * The definitions of the workflows (plan 32, B-14): create, save, read, list, restore, validate,
  * activate, deactivate, delete, and the global switch.
@@ -72,6 +78,10 @@ export class WorkflowDefinitions {
     private readonly held: HeldTriggers | null = null,
     // The account trail: an activation and a deactivation are facts of it (B-24, S-118).
     private readonly trail: WorkflowTrail | null = null,
+    // The runs the switch pauses and lets go on (B-29, S-153).
+    private readonly runs: RunSwitchboard | null = null,
+    // Where a change of a workflow is said, for the screens watching every run (B-30).
+    private readonly changes: WorkflowChanges | null = null,
   ) {}
 
   /** A new workflow, its version 1 inactive (B-14). */
@@ -82,10 +92,12 @@ export class WorkflowDefinitions {
     fileName: string | null = null,
   ): Promise<StoredWorkflow> {
     const prepared = await this.prepare(userId, text, origin, fileName);
-    return this.workflows.create(
+    const created = await this.workflows.create(
       { id: this.ids.next(), userId, name: prepared.name },
       prepared.version,
     );
+    this.changes?.changed(userId, created.id, 'saved', created.latest.number);
+    return created;
   }
 
   /**
@@ -118,6 +130,9 @@ export class WorkflowDefinitions {
         outcome.current.number,
         lineDiff(outcome.current.source, text),
       );
+    }
+    if (outcome.kind === 'created') {
+      this.changes?.changed(userId, workflowId, 'saved', outcome.workflow.latest.number);
     }
     return { workflow: outcome.workflow, created: outcome.kind === 'created' };
   }
@@ -214,6 +229,7 @@ export class WorkflowDefinitions {
     });
     await this.activations?.changed(workflowId);
     await this.record(workflow, 'workflow.activated', { version: number });
+    this.changes?.changed(userId, workflowId, 'activated', number);
     return this.read(workflowId, userId);
   }
 
@@ -231,6 +247,7 @@ export class WorkflowDefinitions {
       await this.record(workflow, 'workflow.deactivated', {
         version: workflow.active?.version ?? null,
       });
+      this.changes?.changed(userId, workflowId, 'deactivated', workflow.active?.version ?? null);
     }
     return this.read(workflowId, userId);
   }
@@ -257,6 +274,7 @@ export class WorkflowDefinitions {
     await this.workflows.deactivate(workflowId, now, userId, 'deleted');
     await this.forget(workflowId);
     await this.workflows.remove(workflowId, now);
+    this.changes?.changed(userId, workflowId, 'deleted', null);
   }
 
   /** A workflow turned off: its held triggers go, and the triggers and folders hear of it (S-259). */
@@ -265,15 +283,22 @@ export class WorkflowDefinitions {
     await this.activations?.changed(workflowId);
   }
 
-  /** The global switch (D-15); repeating it changes nothing (S-65). */
+  /**
+   * The global switch (D-15); repeating it changes nothing (S-65). On, every run of the user pauses at
+   * its safe point (S-153); off, what it paused goes on, and the held triggers are admitted.
+   */
   async setPaused(
     userId: string,
     paused: boolean,
   ): Promise<{ readonly paused: boolean; readonly held: number }> {
     await this.workflows.setPaused(userId, paused, this.clock.now());
-    if (!paused) {
+    if (paused) {
+      await this.runs?.pauseAll(userId);
+    } else {
+      await this.runs?.resumeAll(userId);
       await this.held?.drain(userId);
     }
+    this.changes?.changed(userId, null, paused ? 'paused' : 'resumed', null);
     return { paused, held: await this.workflows.heldCount(userId) };
   }
 

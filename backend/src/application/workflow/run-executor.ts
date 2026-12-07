@@ -40,14 +40,16 @@ import type {
 import type { RunEvents, RunNoticeKind, RunSessions } from './ports/run-engine.port';
 import {
   entryAt,
+  holdOf,
   maxVisitsOf,
   nextSeq,
   positionIn,
   positionOf,
   scopeOf,
   visitOf,
+  withHold,
 } from './run-scope';
-import type { RunPosition } from './run-scope';
+import type { RunHold, RunPosition } from './run-scope';
 
 /** How many moves one drive makes before it lets go — a bound no workflow within its visits reaches. */
 const DRIVE_GUARD = 1_000;
@@ -378,15 +380,47 @@ export class WorkflowRunExecutor {
       waitingFor: outcome.wait.kind,
     };
     const started = entry.startedAt ?? this.clock.now();
-    await this.write(run, definition, 'stepWaiting', {
+    const wakeAt = outcome.wait.wakeAt ?? null;
+    const timeoutAt = step.timeoutMs === null ? null : new Date(started.getTime() + step.timeoutMs);
+    const after = await this.write(run, definition, 'stepWaiting', {
       status: 'waiting',
       steps: [waiting],
       wait: {
         kind: outcome.wait.kind,
         reference: outcome.wait.reference,
-        until: step.timeoutMs === null ? null : new Date(started.getTime() + step.timeoutMs),
+        // A time waited for is the wait's own end; any other wait ends at the step's deadline.
+        until: outcome.wait.kind === 'time' ? wakeAt : timeoutAt,
       },
+      ...(outcome.decision === undefined ? {} : { decision: outcome.decision }),
     });
+    if (after !== null && wakeAt !== null) {
+      this.armWake(after, entry.seq, wakeAt);
+    }
+  }
+
+  /**
+   * The look a waiting step takes by itself at [at] (S-143): the end of a time, the next look at a
+   * condition — armed again after a restart (S-107).
+   */
+  armWake(run: StoredRun, seq: number, at: Date): void {
+    const wait = run.wait;
+    if (wait === null) {
+      return;
+    }
+    const fact: WaitFact = { kind: wait.kind, reference: wait.reference, data: {} };
+    this.arm(wakeKey(run.id, seq), at.getTime() - this.clock.now().getTime(), () => {
+      this.unattended(run.id, this.wake(run.id, fact));
+    });
+  }
+
+  /**
+   * A slot of the installation opened (S-132, S-254): every run waiting for one tries again, in turn —
+   * the one that gets it goes on, the others wait again.
+   */
+  async capacityFreed(): Promise<void> {
+    for (const runId of await this.runs.waitingFor('capacity')) {
+      await this.wake(runId, { kind: 'capacity', reference: null, data: {} });
+    }
   }
 
   /** A failure, through `onError` (S-94): the run fails with the error open, or goes on with it closed. */
@@ -457,12 +491,11 @@ export class WorkflowRunExecutor {
     if (target.kind === 'step') {
       const position = positionOf(target.step, nextSeq(run, steps), 1, now);
       const after = await this.write(run, definition, reason, {
-        status: 'running',
         steps,
-        position,
         wait: null,
+        ...heldAt(holdOf(run), position, now),
       });
-      return after !== null;
+      return after?.status === 'running';
     }
     const ending: RunTransition =
       target.kind === 'end'
@@ -538,7 +571,10 @@ export class WorkflowRunExecutor {
     }
     const resume = handler.resume;
     const holder: Holder = { run };
-    return this.guarded(() => resume(this.contextOf(holder, definition, step, entry, null), fact));
+    // Called on its handler: a class keeps its collaborators on `this`.
+    return this.guarded(() =>
+      resume.call(handler, this.contextOf(holder, definition, step, entry, null), fact),
+    );
   }
 
   /**
@@ -640,7 +676,10 @@ export class WorkflowRunExecutor {
     if (after === null) {
       return null;
     }
-    this.events.transitioned(after, run.status, reason);
+    this.events.transitioned(after, run.status, reason, {
+      steps: (change.steps ?? []).map((entry) => entry.seq),
+      remediation: change.remediation !== undefined,
+    });
     if (after.status !== run.status) {
       this.reached(run, after, definition);
     }
@@ -802,6 +841,25 @@ export class WorkflowRunExecutor {
   }
 }
 
+/**
+ * Where a run goes at the safe point between two steps (§11.2, S-146, S-147): on, or — when a control
+ * waits for this point — paused there, keeping who paused it, or stopped there, to be continued from
+ * the next step.
+ */
+function heldAt(
+  hold: RunHold | null,
+  position: Readonly<Record<string, unknown>>,
+  now: Date,
+): RunTransition {
+  if (hold?.kind === 'pause') {
+    return { status: 'paused', position: withHold(position, hold) };
+  }
+  if (hold?.kind === 'stop') {
+    return { status: 'stopped', position, finishedAt: now };
+  }
+  return { status: 'running', position };
+}
+
 /** Whether [run] waits for [fact]: what it names, of the same kind — or the close of the session a turn was due from. */
 function waitsFor(run: StoredRun, fact: WaitFact): boolean {
   const wait = run.wait;
@@ -851,4 +909,8 @@ function runKey(runId: string): string {
 
 function stepKey(runId: string, seq: number): string {
   return `${runId}:step:${String(seq)}`;
+}
+
+function wakeKey(runId: string, seq: number): string {
+  return `${runId}:wake:${String(seq)}`;
 }

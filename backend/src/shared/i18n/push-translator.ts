@@ -113,11 +113,14 @@ export class PushTranslator {
       workflow: params['workflow'] ?? '',
       steps: params['steps'] ?? '0',
     };
+    const title = this.instance.t('push.workflow.title', values);
+    const message = params['message'];
+    if (message !== undefined) {
+      // A `notify` step: the owner's own words, which they chose to send to the phone (B-28).
+      return { title, body: this.instance.t('push.workflow.notify', { ...values, message }) };
+    }
     const body = WORKFLOW_BODIES[params['notice'] ?? ''] ?? 'push.workflow.runFinished';
-    return {
-      title: this.instance.t('push.workflow.title', values),
-      body: this.instance.t(body, values),
-    };
+    return { title, body: this.instance.t(body, values) };
   }
 
   /**

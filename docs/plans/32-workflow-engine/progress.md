@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F5 — Ações e controles
+**Fase corrente:** F6 — Troca
 **Última atualização:** 2026-12-07
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
@@ -20,7 +20,7 @@ F1 ████████████████████ 100%   ✅ concl
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
 F4 ████████████████████ 100%   ✅ concluída
-F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F5 ████████████████████ 100%   ✅ concluída
 F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F7 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F8 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -40,12 +40,12 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F2](F2-persistence.md) | B-11…B-14 | 4/4 | ✅ |
 | [F3](F3-triggers.md) | B-15…B-18, B-48 | 5/5 | ✅ |
 | [F4](F4-engine.md) | B-19…B-24 | 6/6 | ✅ |
-| [F5](F5-actions-and-controls.md) | B-25…B-30 | 0/6 | 🔲 |
+| [F5](F5-actions-and-controls.md) | B-25…B-30 | 6/6 | ✅ |
 | [F6](F6-exchange.md) | B-31…B-34 | 0/4 | 🔲 |
 | [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **25/48** | 🔄 |
+| **Total** | **B-01…B-48** | **31/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 117 | 0 | 142 | 0 |
+| [Matriz](scenarios.md) | 259 | 75 | 0 | 184 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 47 | 0 | 0 | 47 | 0 |
+| [Decisões](decisions.md) | 57 | 0 | 0 | 57 | 0 |
 
 ---
 
@@ -91,6 +91,10 @@ Um registro por **ciclo**, conforme o
 | 14 | 2026-12-07 | F4 | 7 · cobertura (integração e backend) | os testes de migration antigos (`diagnostics-kinds`, `usage`, `decisions`) regravam todos os tipos de auditoria e esbarraram na CHECK da 0042; e `run-executor.ts` em 87,6 % de branches | os três testes excluem os tipos `workflow.*` que nasceram depois deles; `run-executor-edges.spec.ts` cobre as bordas (handler ausente, escrita perdida, limite de sessões, prazo de passo já vencido) — 92,57 % | reinício do portão 1 |
 | 15 | 2026-12-07 | F4 | 7 · cobertura (backend) | `push-message.entity.ts` em 88,88 % de branches: os `?? ''` da tag do aviso `workflowRun` nunca caem | a tag montada com `join(':')`, sem ramo | reinício do portão 1 |
 | 16 | 2026-12-07 | F4 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 385 s) |
+| 17 | 2026-12-07 | F5 | 5 · duplicação | três clones: a checagem de número/booleano/texto (inputs de execução e saída estruturada), a resposta automática em nome do dono (modo, só-leitura e a política da sessão) e o construtor do handler `workflow.watch` igual ao de `workspace.watch` | `scalarHolds` no domínio, `ownerAnswer` no `permission`, dependências agrupadas no handler | reinício do portão 1 |
+| 18 | 2026-12-07 | F5 | 7 · cobertura (integração do backend) | `session-changes.spec.ts` S-118 (plano 07): o teste de carga sem margem ajustável, fora deste plano | nenhuma — passa isolado (23/23) | reinício do portão 1 |
+| 19 | 2026-12-07 | F5 | 7 · cobertura (backend) | ramos abaixo de 90 % em `session-actions`, `flow-actions`, `action-fields`, `workflow-run.record` e `workflow-run.controller`: `?? ''` defensivos de campos que o formato exige e bordas sem teste | `requiredText`/`requiredRaw` (falham o passo com `MissingFieldError`), `action-edges.spec.ts`, bordas do `run@1` e o filtro por `workflowId` na listagem | reinício do portão 1 |
+| 20 | 2026-12-07 | F5 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 386 s) |
 
 ---
 
@@ -125,11 +129,11 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-03 | O modelo não devolve a saída no schema | 🔲 aberto | — |
 | R-04 | O 31 ainda não existe, e a `OpenDecision` pode mudar | 🔲 aberto | — |
 | R-05 | Fatos da sessão disparando workflows em laço | 🔲 aberto | — |
-| R-06 | Executor e controle concorrendo pela mesma execução | 🔄 mitigado em parte | F4: uma fila por execução no processo (`exclusive`) e a transição guardada por `row_version` (D-40); a remediação passa pela mesma fila. Os controles de pausa e retomada chegam na F5 |
+| R-06 | Executor e controle concorrendo pela mesma execução | ✅ mitigado | F4: uma fila por execução no processo (`exclusive`) e a transição guardada por `row_version` (D-40). F5: os controles e o interruptor global passam pela mesma fila; pausa e parada esperam o ponto seguro (D-55), e dois controles juntos terminam coerentes (S-150) |
 | R-07 | Arquivo importado hostil | 🔲 aberto | — |
 | R-08 | Sessões de workflow ocupando as vagas da instalação | 🔲 aberto | — |
 | R-09 | Outra sessão na mesma árvore rodando `verify` | 🔲 aberto | — |
-| R-10 | Aprovação automática larga demais (perfil `auto`) | 🔲 aberto | — |
+| R-10 | Aprovação automática larga demais (perfil `auto`) | 🔄 mitigado | F5: a lista exige escopo por item, cada parte de um comando composto precisa casar, o caminho é normalizado e precisa ficar na pasta, a lista congela ao abrir e o `readOnly` vence (D-50, S-240, S-242…S-244) |
 | R-11 | Observadores de pasta esgotando os watches do sistema | 🔲 aberto | — |
 | R-12 | A fila da pausa disparando uma rajada ao despausar | 🔲 aberto | — |
 

@@ -4,10 +4,16 @@ import { RecordAuditEventUseCase } from '@application/audit';
 import {
   EngineRegistry,
   ModelCatalog,
+  SessionFactRecorder,
   SessionRegistry,
   StartSessionUseCase,
 } from '@application/session';
-import type { SessionConfigurationSource, StartSessionCommand } from '@application/session';
+import type {
+  SessionConfigurationSource,
+  StartSessionCommand,
+  UsageRecorder,
+} from '@application/session';
+import type { SessionFactDraft } from '@application/shared';
 import { UserId } from '@domain/auth';
 import {
   EffortUnsupportedError,
@@ -924,6 +930,110 @@ describe('StartSessionUseCase', () => {
         await expect(named('max')).rejects.toThrow(EffortUnsupportedError);
         await expect(named('low')).resolves.toBeDefined();
         expect(other.starts).toHaveLength(1);
+      });
+    });
+  });
+
+  describe('structured output and the policy of a workflow — plan 32, B-25, B-27', () => {
+    const SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' } } };
+    const launch = (
+      overrides: Partial<StartSessionCommand>,
+      usage: UsageRecorder | null = null,
+      facts: SessionFactRecorder | null = null,
+    ) =>
+      new StartSessionUseCase(
+        workspaces,
+        registry,
+        new EngineRegistry([claude], 'claude'),
+        broadcaster,
+        clock,
+        ids,
+        defaults,
+        { origins },
+        {
+          conversations,
+          trail: new RecordAuditEventUseCase(trail, new SequentialIds('01J0AUD0000000000000000')),
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        usage,
+        null,
+        facts,
+      ).execute({
+        workspacePath: '/srv/projects/app',
+        model: null,
+        permissionMode: null,
+        resumeFrom: null,
+        userId: owner,
+        openedFrom: 'web',
+        ...overrides,
+      });
+
+    it('refuses a schema the engine cannot answer, before anything is spawned — S-127', async () => {
+      claude.capabilities = { ...ALL_CAPABILITIES, structuredOutput: false };
+
+      await expect(launch({ outputSchema: SCHEMA })).rejects.toMatchObject({
+        code: 'ENGINE_CAPABILITY_UNAVAILABLE',
+      });
+      expect(claude.starts).toEqual([]);
+      await expect(launch({ outputSchema: null })).resolves.toBeDefined();
+    });
+
+    it('hands the engine the schema, and the session the approval it opened with', async () => {
+      claude.capabilities = { ...ALL_CAPABILITIES, structuredOutput: true };
+      const approval = {
+        policy: 'rulesOnly' as const,
+        allow: [{ kind: 'shell', under: null, command: 'ls' }],
+      };
+      const started = await launch({ outputSchema: SCHEMA, approval });
+
+      expect(claude.starts[0]?.outputSchema).toEqual(SCHEMA);
+      expect(started.session.approval).toEqual(approval);
+      await launch({});
+      expect(claude.starts[1]?.outputSchema).toBeNull();
+    });
+
+    it('records the counts of a turn without its output, and hands the output to the facts', async () => {
+      claude.capabilities = { ...ALL_CAPABILITIES, structuredOutput: true };
+      const recorded: unknown[] = [];
+      const published: SessionFactDraft[] = [];
+      const facts = new SessionFactRecorder({ publish: (fact) => published.push(fact) }, clock);
+      await launch(
+        { outputSchema: SCHEMA },
+        {
+          record: (turn) => Promise.resolve(void recorded.push(turn)),
+          baselineOf: () => Promise.resolve(null),
+        },
+        facts,
+      );
+      const start = claude.starts[0];
+      start?.onTurnUsage?.({
+        turnId: 't1',
+        durationMs: 1,
+        durationApiMs: null,
+        numTurns: 1,
+        outcome: 'completed',
+        cost: null,
+        costBasis: 'exact',
+        models: [],
+        baseline: null,
+        structured: { ok: true },
+        outputInvalid: false,
+      });
+      start?.onEvent({
+        type: 'turn.completed',
+        payload: { turnId: 't1', outcome: 'completed', usage: {}, durationMs: 1 },
+      } as never);
+
+      expect(recorded[0]).not.toHaveProperty('structured');
+      expect(recorded[0]).not.toHaveProperty('outputInvalid');
+      expect(recorded[0]).toMatchObject({ turnId: 't1', numTurns: 1 });
+      expect(published.at(-1)).toMatchObject({
+        name: 'session.turnCompleted',
+        turn: { structured: { ok: true }, outputInvalid: false },
       });
     });
   });

@@ -39,7 +39,12 @@ export type {
   TriggerKey,
   WorkflowRunRepository,
 } from './ports/workflow-run.repository';
-export { WORKFLOW_REPOSITORY, WORKFLOW_RUN_REPOSITORY } from './tokens';
+export {
+  WORKFLOW_REPOSITORY,
+  WORKFLOW_RUN_REPOSITORY,
+  WORKFLOW_SESSIONS,
+  DECISION_DESK,
+} from './tokens';
 export { effectiveLimits, RATE_RETRY_SECONDS, WorkflowAdmission } from './admission';
 export type { AdmissionOutcome, DiscardReason, HeldQueueSettings, ManualRun } from './admission';
 export { Activations, DEFAULT_DEBOUNCE_MS, FolderTriggers, MAX_CHANGES } from './folder-triggers';
@@ -56,9 +61,12 @@ export { checkedInputs, WorkflowManualRuns } from './workflow-runs.use-cases';
 export type { ManualRunStarted } from './workflow-runs.use-cases';
 export type {
   AdmissionObserver,
+  DefinitionChange,
   WorkflowActivations,
+  WorkflowChanges,
   WorkflowNotices,
 } from './ports/workflow-activations.port';
+export { DEFINITION_CHANGES } from './ports/workflow-activations.port';
 export type { FolderChange, FolderWatch, FolderWatcher } from './ports/folder-watcher.port';
 export { WorkflowActionRegistry, RunLimitReachedError } from './ports/workflow-action.port';
 export type {
@@ -74,6 +82,7 @@ export type {
   RunNotice,
   RunNoticeKind,
   RunSessions,
+  RunTouched,
   WorkflowTrail,
   WorkflowTrailEntry,
   WorkflowTrailKind,
@@ -84,5 +93,60 @@ export type { RemediationOutcome, RemediationRequest } from './run-remediations'
 export { WorkflowBootRecovery } from './boot-recovery';
 export type { RecoveryReport } from './boot-recovery';
 export { WorkflowRunWatchers } from './run-watchers';
-export { entryAt, positionIn, positionOf, scopeOf } from './run-scope';
-export type { RunPosition } from './run-scope';
+export type { RunWatch } from './run-watchers';
+export { entryAt, holdOf, positionIn, positionOf, scopeOf, withHold } from './run-scope';
+export type { RunHold, RunPosition } from './run-scope';
+export {
+  PERMISSION_PROFILES,
+  WorkflowSessionNoCapacityError,
+} from './ports/workflow-sessions.port';
+export type {
+  OpenedWorkflowSession,
+  PermissionProfile,
+  WorkflowAllowItem,
+  WorkflowSessionOpening,
+  WorkflowSessions,
+} from './ports/workflow-sessions.port';
+export {
+  NOTIFY_CHANNELS,
+  NOTIFY_MESSAGE_MAX,
+  NOTIFY_SEVERITIES,
+} from './ports/workflow-notifier.port';
+export type {
+  NotifyChannel,
+  NotifySeverity,
+  WorkflowMessage,
+  WorkflowNotifier,
+} from './ports/workflow-notifier.port';
+export { WORKFLOW_DECISION_SOURCE } from './ports/decision-desk.port';
+export type {
+  DecisionDesk,
+  RunDecisionFact,
+  WorkflowDecisionRequest,
+} from './ports/decision-desk.port';
+export {
+  SessionControlAction,
+  SessionPromptAction,
+  SessionStartAction,
+} from './actions/session-actions';
+export {
+  CONDITION_LOOK_MS,
+  DecisionRequestAction,
+  NotifyAction,
+  WaitAction,
+  WorkflowRunAction,
+} from './actions/flow-actions';
+export { RUN_CONTROLS, WorkflowRunControls } from './run-controls';
+export type { ControlCaller, ControlOutcome, LimitChanges, RunControl } from './run-controls';
+export { WorkflowRunReads } from './workflow-run-reads';
+export type { RunRecord } from './workflow-run-reads';
+export {
+  entrySession,
+  MissingFieldError,
+  rawText,
+  recordField,
+  requiredRaw,
+  requiredText,
+  runSession,
+  textField,
+} from './actions/action-fields';

@@ -11,6 +11,7 @@ import {
   ListRuleHistoryUseCase,
   ListRuleInvocationsUseCase,
   PermissionAutoAnswer,
+  SessionApprovalPolicy,
   PermissionDeadlines,
   PermissionRegistry,
   PermissionRuleBook,
@@ -25,7 +26,7 @@ import {
 import type { PermissionSettings } from '@application/permission';
 import { UserId } from '@domain/auth';
 import type { CanonicalTool } from '@domain/engine';
-import type { PermissionMode } from '@domain/session';
+import type { PermissionMode, SessionApproval } from '@domain/session';
 import { SessionId } from '@domain/session';
 import { FixedClock } from '../fakes/fixed-clock';
 import { InMemoryAuditEventReader } from '../fakes/in-memory-audit-event.reader';
@@ -189,6 +190,7 @@ export function aPermissionModule(
       events,
       clock,
       settings,
+      new SessionApprovalPolicy(settlement),
     ),
     applyMode: new ApplyPermissionModeUseCase(registry, autoAnswer, clock),
     resolve: new ResolvePermissionUseCase(registry, settlement, grant, clock),
@@ -247,6 +249,8 @@ interface QuestionOverrides {
   permissionMode?: PermissionMode;
   /** The call as the core reads it, for a kind Claude's classifier never builds — Claude's by default. */
   tool?: CanonicalTool;
+  /** What the session approved in advance (plan 32, B-27) — nothing, and a person to ask, by default. */
+  approval?: SessionApproval;
 }
 
 /** The call a question is about, as the engine names it and as the core reads it (plan 28, B-16). */
@@ -270,5 +274,6 @@ export function aPermissionQuestion(overrides: QuestionOverrides = {}) {
     permissionMode: overrides.permissionMode ?? 'ask',
     toolUseId: overrides.toolUseId === undefined ? 'toolu-1' : overrides.toolUseId,
     ...callOf(overrides),
+    ...(overrides.approval === undefined ? {} : { approval: overrides.approval }),
   };
 }

@@ -1,5 +1,5 @@
 import type { RunErrorDraft, WaitKind, WorkflowDefinition, WorkflowStep } from '@domain/workflow';
-import type { RunStepRecord, StoredRun } from './workflow-run.repository';
+import type { RunDecisionLink, RunStepRecord, StoredRun } from './workflow-run.repository';
 
 /** The session a step opened, as the timeline keeps it. */
 export type StepSession = NonNullable<RunStepRecord['session']>;
@@ -44,7 +44,17 @@ export type ActionOutcome =
     }
   | {
       readonly kind: 'waiting';
-      readonly wait: { readonly kind: WaitKind; readonly reference: string | null };
+      readonly wait: {
+        readonly kind: WaitKind;
+        readonly reference: string | null;
+        /**
+         * When the step looks again by itself — the end of a `wait: { for }`, the next look at a
+         * `wait: { until }` (S-143) — or absent, for a step that only a fact wakes.
+         */
+        readonly wakeAt?: Date | null;
+      };
+      /** The decision of the box the step opened, linked to the run (D-27). */
+      readonly decision?: RunDecisionLink;
       readonly session?: StepSession | null;
       /** The prompt it sent — kept in the timeline, never in a log. */
       readonly prompt?: string | null;
@@ -90,6 +100,16 @@ export class WorkflowActionRegistry {
       throw new Error(`the action ${handler.action} has a handler already`);
     }
     this.handlers.set(handler.action, handler);
+  }
+
+  /**
+   * Puts [handler] in place of the one its action has — what a suite scripts the engine with against
+   * the real application. @returns the one it replaced
+   */
+  replace(handler: ActionHandler): ActionHandler | null {
+    const previous = this.handlers.get(handler.action) ?? null;
+    this.handlers.set(handler.action, handler);
+    return previous;
   }
 
   handlerOf(action: string): ActionHandler | null {

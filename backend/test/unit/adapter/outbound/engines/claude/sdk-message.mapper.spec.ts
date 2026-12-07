@@ -538,6 +538,26 @@ describe('the SDK message mapper', () => {
       },
     );
 
+    it('hands the structured output of a turn to its usage, never to the wire — plan 32, S-124', () => {
+      const mapper = new SdkMessageMapper('');
+      const given = mapper.read({
+        ...result('r-1', 'success', 0.1),
+        structured_output: { verdict: 'ok' },
+      } as SDKMessage);
+      const notObject = new SdkMessageMapper('').read({
+        ...result('r-2', 'success', 0.1),
+        structured_output: 'just text',
+      } as SDKMessage);
+      const gaveUp = new SdkMessageMapper('').read(
+        result('r-3', 'error_max_structured_output_retries', 0.1),
+      );
+
+      expect(given.turnUsage).toMatchObject({ structured: { verdict: 'ok' } });
+      expect(JSON.stringify(given.events)).not.toContain('verdict');
+      expect(notObject.turnUsage).not.toHaveProperty('structured');
+      expect(gaveUp.turnUsage).toMatchObject({ structured: null, outputInvalid: true });
+    });
+
     it("charges a turn only its own spend, never the whole conversation's running total — S-163, plan 16 D-02, S-20", () => {
       const mapper = new SdkMessageMapper('');
 

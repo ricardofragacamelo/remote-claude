@@ -29,7 +29,14 @@ function turn(lastMessage: string, session = subject(), eventId = 'e1'): Trigger
     eventId,
     at: WORKFLOW_NOW,
     session,
-    turn: { turnId: 't', outcome: 'completed', costUsd: null, durationMs: 1, structured: null },
+    turn: {
+      turnId: 't',
+      outcome: 'completed',
+      costUsd: null,
+      durationMs: 1,
+      structured: null,
+      outputInvalid: false,
+    },
     lastMessage,
   });
 }

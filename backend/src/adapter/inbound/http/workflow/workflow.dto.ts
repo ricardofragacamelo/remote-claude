@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { RUN_STATUSES } from '@domain/workflow';
+
 /** The longest text of a workflow a route takes (plan 32, D-30): 256 KiB. */
 export const WORKFLOW_TEXT_MAX = 262_144;
 
@@ -62,3 +64,40 @@ export const remediationSchema = z
   .strict();
 
 export type RemediationDto = z.infer<typeof remediationSchema>;
+
+/** A control of a run, by its path (plan 32, B-29). */
+export const runControlSchema = z.enum(['pause', 'resume', 'stop', 'abort', 'continue']);
+
+/** `POST /workflow-runs/:id/guidance`: the text, for the session in course (`nextItem` is plan 34's). */
+export const guidanceSchema = z
+  .object({
+    text: z.string().trim().min(1).max(4_000),
+    target: z.literal('current'),
+  })
+  .strict();
+
+export type GuidanceDto = z.infer<typeof guidanceSchema>;
+
+/** `PATCH /workflow-runs/:id/limits`: at least one, each within the installation's ceiling. */
+export const runLimitsSchema = z
+  .object({
+    maxCostUsd: z.number().positive().optional(),
+    timeout: z.union([z.number().int().positive(), z.string().min(1).max(32)]).optional(),
+    maxSessions: z.number().int().positive().optional(),
+  })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, { message: 'at least one limit' });
+
+export type RunLimitsDto = z.infer<typeof runLimitsSchema>;
+
+/** `GET /workflow-runs`: the caller's runs, newest first — of one workflow, in one state. */
+export const runListSchema = z
+  .object({
+    workflowId: z.string().min(1).max(128).optional(),
+    status: z.enum(RUN_STATUSES).optional(),
+    cursor: z.string().min(1).max(256).optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+  })
+  .strict();
+
+export type RunListDto = z.infer<typeof runListSchema>;

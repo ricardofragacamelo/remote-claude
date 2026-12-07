@@ -1,5 +1,6 @@
 import { PermissionRequest, classifyRisk } from '@domain/permission';
 import type { PermissionResolution } from '@domain/permission';
+import { ASK_A_PERSON } from '@domain/session';
 import type { SessionId } from '@domain/session';
 import type { Clock } from '@domain/shared';
 import type { RequestPermissionCommand } from './commands/request-permission.command';
@@ -11,6 +12,7 @@ import type { PermissionAutoAnswer } from './permission-auto-answer';
 import type { PermissionDeadlines } from './permission-deadlines';
 import type { PermissionRegistry } from './permission-registry';
 import type { PermissionSettings } from './permission-settings';
+import type { SessionApprovalPolicy } from './session-approval-policy';
 
 /** Either the question is already answered, or it is now on somebody's screen. */
 export type PermissionOutcome =
@@ -48,6 +50,9 @@ export class RequestPermissionUseCase {
     private readonly events: PermissionEvents,
     private readonly clock: Clock,
     private readonly settings: PermissionSettings,
+    // What the session's own policy answers before a question is published (plan 32, B-27) — `null`
+    // only in a caller that never wires one.
+    private readonly policy: SessionApprovalPolicy | null = null,
   ) {}
 
   async execute(command: RequestPermissionCommand): Promise<PermissionOutcome> {
@@ -88,6 +93,12 @@ export class RequestPermissionUseCase {
     // The mode as it is **now** — it can change while the session runs, and Permitir tudo switched
     // off has to stop answering at the very next tool.
     if (await this.autoAnswer.tryAnswer(request, command.permissionMode, now)) {
+      return outcomeOf(request);
+    }
+
+    // After the rules and the mode, before the card (plan 32, B-27): the list the session approved
+    // in advance, or the refusal of a session with nobody to ask.
+    if (await this.policy?.tryAnswer(request, command.approval ?? ASK_A_PERSON, now)) {
       return outcomeOf(request);
     }
 

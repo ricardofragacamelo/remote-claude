@@ -164,3 +164,59 @@ describe('the facts of a session — plan 32, B-15', () => {
     expect(published.map((fact) => fact.name)).toEqual(['session.started']);
   });
 });
+
+describe('the structured output of a turn — plan 32, B-25, D-25', () => {
+  const usage = (turnId: string, extra: Record<string, unknown>) =>
+    ({
+      turnId,
+      durationMs: 1,
+      durationApiMs: null,
+      numTurns: null,
+      outcome: 'completed',
+      cost: null,
+      costBasis: 'exact',
+      models: [],
+      baseline: null,
+      ...extra,
+    }) as never;
+  const completed = (turnId: string) =>
+    ({
+      type: 'turn.completed',
+      payload: { turnId, outcome: 'completed', usage: {}, durationMs: 1 },
+    }) as never;
+
+  it('says what the turn gave back against the schema, on the fact of that turn only — S-124', () => {
+    const { published, recorder: facts } = recorder();
+    const session = aSession();
+    facts.started(session, aConversation());
+
+    facts.turnUsed(session, usage('turn-1', { structured: { verdict: 'ok' } }));
+    facts.observed(session, completed('turn-1'));
+    expect(published.at(-1)).toMatchObject({
+      turn: { structured: { verdict: 'ok' }, outputInvalid: false },
+    });
+
+    facts.turnUsed(session, usage('turn-old', { structured: { verdict: 'stale' } }));
+    facts.observed(session, completed('turn-2'));
+    expect(published.at(-1)).toMatchObject({ turn: { structured: null, outputInvalid: false } });
+
+    facts.turnUsed(session, usage('turn-3', { outputInvalid: true }));
+    facts.observed(session, completed('turn-3'));
+    expect(published.at(-1)).toMatchObject({ turn: { structured: null, outputInvalid: true } });
+  });
+
+  it('keeps nothing of a session it never saw start, nor after it closed', () => {
+    const { published, recorder: facts } = recorder();
+    const session = aSession();
+    facts.turnUsed(session, usage('turn-1', { structured: { a: 1 } }));
+    facts.started(session, aConversation());
+    facts.observed(session, completed('turn-1'));
+    expect(published.at(-1)).toMatchObject({ turn: { structured: null } });
+
+    facts.turnUsed(session, usage('turn-2', { structured: { a: 2 } }));
+    facts.closed(session, 'completed');
+    facts.started(session, aConversation());
+    facts.observed(session, completed('turn-2'));
+    expect(published.at(-1)).toMatchObject({ turn: { structured: null } });
+  });
+});

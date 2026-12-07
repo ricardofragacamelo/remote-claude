@@ -247,6 +247,45 @@ void main() {
     expect(find.text(l10n.permissionOutcomeRefusedByRule), findsNothing);
   });
 
+  for (final (
+        String name,
+        PermissionDecision decision,
+        AnswerVia via,
+        String Function(AppLocalizations) words,
+      )
+      in <(String, PermissionDecision, AnswerVia, String Function(AppLocalizations))>[
+        (
+          'the list of a workflow approved it',
+          PermissionDecision.allow,
+          AnswerVia.sessionPolicy,
+          (AppLocalizations l) => l.permissionOutcomeAllowedBySessionPolicy,
+        ),
+        (
+          'a session on rules alone refused it',
+          PermissionDecision.deny,
+          AnswerVia.rulesOnly,
+          (AppLocalizations l) => l.permissionRefusedRulesOnly,
+        ),
+      ]) {
+    testWidgets('plan 32 · B-27 · $name, and says so', (WidgetTester tester) async {
+      await pumpQueue(tester);
+      await ask(tester, aPermissionRequest());
+
+      repository.feed.emit(
+        settled(
+          'request-1',
+          decision: decision,
+          auto: true,
+          origin: AnswerOrigin.unknown,
+          via: via,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(words(l10n)), findsOneWidget);
+    });
+  }
+
   testWidgets('plan 23 · S-91 · the reach chosen on the card leaves with the yes, past the lock', (
     WidgetTester tester,
   ) async {

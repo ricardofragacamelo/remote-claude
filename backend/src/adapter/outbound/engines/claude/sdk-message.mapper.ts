@@ -1148,7 +1148,22 @@ function turnUsageOf(
     costBasis: delta.basis,
     models: delta.models,
     baseline: baselineToJson(delta.nextBaseline),
+    ...structuredOf(message),
   };
+}
+
+/**
+ * What a turn of a session opened with a schema gave back (plan 32, D-25): the object of
+ * `structured_output`, or the canonical `outputInvalid` when the SDK gave up retrying it.
+ */
+function structuredOf(
+  message: Extract<SDKMessage, { type: 'result' }>,
+): Pick<EngineTurnUsage, 'structured' | 'outputInvalid'> {
+  if (message.subtype === 'error_max_structured_output_retries') {
+    return { structured: null, outputInvalid: true };
+  }
+  const output = 'structured_output' in message ? message.structured_output : undefined;
+  return isPlainObject(output) ? { structured: output } : {};
 }
 
 /** [value] when it is a count, else `null`. */

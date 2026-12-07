@@ -39,18 +39,21 @@ describe('migration 0042 — the trail of the workflows', () => {
     await database.stop();
   });
 
+  // The kinds that came after it (0043 and on) are not this migration's to accept.
+  const known = AUDIT_EVENT_KINDS.filter((kind) => kind !== 'workflow.controlled');
+
   it('takes every kind of the trail the domain knows, the workflows included', async () => {
-    for (const [index, kind] of AUDIT_EVENT_KINDS.entries()) {
+    for (const [index, kind] of known.entries()) {
       await event(`01JWFT0EVENT${String(index).padStart(14, '0')}`, kind);
     }
 
     const kinds = await query(`SELECT count(DISTINCT "kind") AS "count" FROM "audit_events"`);
-    expect(Number(kinds.rows[0]?.count)).toBe(AUDIT_EVENT_KINDS.length);
+    expect(Number(kinds.rows[0]?.count)).toBe(known.length);
     expect(AUDIT_EVENT_KINDS).toContain('workflow.remediated');
   });
 
   it('refuses a kind of the workflows it does not know', async () => {
-    await expect(event('01JWFT0EVENTBAD00000000000', 'workflow.controlled')).rejects.toThrow(
+    await expect(event('01JWFT0EVENTBAD00000000000', 'workflow.imagined')).rejects.toThrow(
       /audit_events_kind_known/,
     );
   });

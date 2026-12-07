@@ -8,6 +8,7 @@ import {
   WorkflowActionRegistry,
   WorkflowBootRecovery,
   WorkflowRunExecutor,
+  WorkflowRunControls,
   WorkflowRunRemediations,
   WorkflowRunWatchers,
   HeldTriggers,
@@ -20,15 +21,34 @@ import {
   WorkflowManualRuns,
   WorkflowTriggers,
   WorkflowValidator,
+  WORKFLOW_SESSIONS,
+  DECISION_DESK,
+  WorkflowRunReads,
+  SessionStartAction,
+  SessionPromptAction,
+  SessionControlAction,
+  DecisionRequestAction,
+  WaitAction,
+  WorkflowRunAction,
 } from '@application/workflow';
 import type {
+  DecisionDesk,
+  WorkflowSessions,
   RunEvents,
   WorkflowInstallation,
   WorkflowRepository,
   WorkflowRunRepository,
   WorkflowTrail,
 } from '@application/workflow';
-import { EngineRegistry, SessionRegistry } from '@application/session';
+import {
+  CloseSessionUseCase,
+  EngineRegistry,
+  InterruptSessionUseCase,
+  PromptSessionUseCase,
+  SessionRegistry,
+  StartSessionUseCase,
+} from '@application/session';
+import { OpenDecisionUseCase, ReadDecisionsUseCase } from '@application/decision';
 import { CLOCK, ID_GENERATOR, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
 import { ResolveWorkspaceUseCase } from '@application/workspace';
@@ -41,6 +61,8 @@ import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schem
 import { ChokidarWorkflowFolderWatcher } from '@adapter/outbound/workflow/chokidar-folder.watcher';
 import { EngineRegistryWorkflowInstallation } from '@adapter/outbound/workflow/engine-registry.workflow-installation';
 import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matcher';
+import { DecisionModuleDecisionDesk } from '@adapter/outbound/workflow/decision-module.decision-desk';
+import { SessionModuleWorkflowSessions } from '@adapter/outbound/workflow/session-module.workflow-sessions';
 import {
   AuditWorkflowTrail,
   BusRunEvents,
@@ -64,6 +86,7 @@ import {
 } from '../jobs/workflow-jobs';
 import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
+import { DecisionModule } from './decision.module';
 import { SessionModule } from './session.module';
 import { WorkspaceModule } from './workspace.module';
 
@@ -77,7 +100,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
  * imports it.
  */
 @Module({
-  imports: [AuditModule, AuthModule, SessionModule, WorkspaceModule],
+  imports: [AuditModule, AuthModule, DecisionModule, SessionModule, WorkspaceModule],
   controllers: [WorkflowController, WorkflowRunController],
   providers: [
     { provide: WORKFLOW_REPOSITORY, useClass: DrizzleWorkflowRepository },
@@ -201,6 +224,8 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         FolderTriggers,
         HeldTriggers,
         AuditWorkflowTrail,
+        WorkflowRunControls,
+        BusWorkflowNotices,
       ],
       useFactory: (
         workflows: WorkflowRepository,
@@ -211,6 +236,8 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         folders: FolderTriggers,
         held: HeldTriggers,
         trail: WorkflowTrail,
+        controls: WorkflowRunControls,
+        changes: BusWorkflowNotices,
       ) =>
         new WorkflowDefinitions(
           workflows,
@@ -220,6 +247,8 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           new Activations(index, [folders]),
           held,
           trail,
+          controls,
+          changes,
         ),
     },
     {
@@ -245,8 +274,86 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     BusRunEvents,
     AuditWorkflowTrail,
     { provide: WorkflowRunWatchers, useFactory: () => new WorkflowRunWatchers() },
-    // The handlers of the actions: the ones of plan 32 come with F5; plans 34, 35 and 37 add theirs.
-    { provide: WorkflowActionRegistry, useFactory: () => new WorkflowActionRegistry() },
+    {
+      provide: WORKFLOW_SESSIONS,
+      inject: [
+        StartSessionUseCase,
+        PromptSessionUseCase,
+        InterruptSessionUseCase,
+        CloseSessionUseCase,
+        SessionRegistry,
+        EngineRegistry,
+        LOGGER,
+      ],
+      useFactory: (
+        starting: StartSessionUseCase,
+        prompting: PromptSessionUseCase,
+        interrupting: InterruptSessionUseCase,
+        closing: CloseSessionUseCase,
+        registry: SessionRegistry,
+        engines: EngineRegistry,
+        logger: Logger,
+      ): WorkflowSessions =>
+        new SessionModuleWorkflowSessions(
+          starting,
+          prompting,
+          interrupting,
+          closing,
+          registry,
+          engines,
+          logger,
+        ),
+    },
+    {
+      provide: DECISION_DESK,
+      inject: [OpenDecisionUseCase, ReadDecisionsUseCase, LOGGER],
+      useFactory: (
+        opening: OpenDecisionUseCase,
+        reading: ReadDecisionsUseCase,
+        logger: Logger,
+      ): DecisionDesk => new DecisionModuleDecisionDesk(opening, reading, logger),
+    },
+    {
+      provide: WorkflowRunReads,
+      inject: [WORKFLOW_RUN_REPOSITORY, WORKFLOW_REPOSITORY, DECISION_DESK],
+      useFactory: (
+        runs: WorkflowRunRepository,
+        workflows: WorkflowRepository,
+        desk: DecisionDesk,
+      ) => new WorkflowRunReads(runs, workflows, desk),
+    },
+    // The handlers of the actions of plan 32 (F5) — `notify` is registered by `notification`, which
+    // the arrow points from; plans 34, 35 and 37 add theirs.
+    {
+      provide: WorkflowActionRegistry,
+      inject: [
+        WORKFLOW_SESSIONS,
+        DECISION_DESK,
+        TriggerIndex,
+        WorkflowAdmission,
+        WORKFLOW_RUN_REPOSITORY,
+        INSTALLATION,
+        CLOCK,
+      ],
+      useFactory: (
+        sessions: WorkflowSessions,
+        desk: DecisionDesk,
+        index: TriggerIndex,
+        admission: WorkflowAdmission,
+        runs: WorkflowRunRepository,
+        installation: WorkflowInstallation,
+        clock: Clock,
+      ) =>
+        new WorkflowActionRegistry([
+          new SessionStartAction(sessions),
+          new SessionPromptAction(sessions),
+          new SessionControlAction('session.interrupt', sessions),
+          new SessionControlAction('session.close', sessions),
+          new DecisionRequestAction(desk, clock),
+          new WaitAction(clock, installation.matcher),
+          new WorkflowRunAction(index, admission, runs),
+        ]),
+    },
     {
       provide: WorkflowRunExecutor,
       inject: [
@@ -302,10 +409,40 @@ const INSTALLATION = Symbol('WorkflowInstallation');
       ) => new WorkflowRunRemediations(runs, executor, ids, clock, config.workflow.ceilings, trail),
     },
     {
+      provide: WorkflowRunControls,
+      inject: [
+        WORKFLOW_RUN_REPOSITORY,
+        WorkflowRunExecutor,
+        WORKFLOW_SESSIONS,
+        ID_GENERATOR,
+        CLOCK,
+        APP_CONFIG,
+        AuditWorkflowTrail,
+      ],
+      useFactory: (
+        runs: WorkflowRunRepository,
+        executor: WorkflowRunExecutor,
+        sessions: WorkflowSessions,
+        ids: IdGenerator,
+        clock: Clock,
+        config: AppConfig,
+        trail: WorkflowTrail,
+      ) =>
+        new WorkflowRunControls(
+          runs,
+          executor,
+          sessions,
+          ids,
+          clock,
+          config.workflow.ceilings,
+          trail,
+        ),
+    },
+    {
       provide: WorkflowBootRecovery,
-      inject: [WORKFLOW_RUN_REPOSITORY, WorkflowRunExecutor],
-      useFactory: (runs: WorkflowRunRepository, executor: WorkflowRunExecutor) =>
-        new WorkflowBootRecovery(runs, executor),
+      inject: [WORKFLOW_RUN_REPOSITORY, WorkflowRunExecutor, CLOCK],
+      useFactory: (runs: WorkflowRunRepository, executor: WorkflowRunExecutor, clock: Clock) =>
+        new WorkflowBootRecovery(runs, executor, clock),
     },
     WorkflowRunListeners,
     {

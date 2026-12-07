@@ -43,6 +43,17 @@ describe('buildSdkOptions', () => {
     });
   });
 
+  it('asks for the output against the schema of a workflow’s step, and only then — plan 32, B-25', () => {
+    const schema = { type: 'object', properties: { ok: { type: 'boolean' } } };
+
+    expect(buildSdkOptions({ ...input(), outputSchema: schema }).outputFormat).toEqual({
+      type: 'json_schema',
+      schema,
+    });
+    expect(buildSdkOptions({ ...input(), outputSchema: null }).outputFormat).toBeUndefined();
+    expect(buildSdkOptions(input()).outputFormat).toBeUndefined();
+  });
+
   it('runs in the workspace, which is what `cwd` means here', () => {
     expect(buildSdkOptions(input()).cwd).toBe('/srv/projects/app');
   });

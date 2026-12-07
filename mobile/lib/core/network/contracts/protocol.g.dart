@@ -5736,6 +5736,34 @@ bool workflowRunErrorLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits.
+class WorkflowRunPositionHold {
+  const WorkflowRunPositionHold({
+    required this.kind,
+    required this.by,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunPositionHold.fromJson(Map<String, Object?> json) => WorkflowRunPositionHold(
+        kind: json['kind']! as String,
+        by: json['by']! as String,
+      );
+
+  final String kind;
+
+  final String by;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'kind': kind,
+      'by': by,
+    };
+
+    return json;
+  }
+}
+
 /// Where a run that has not finished is: the step, its entry in the timeline, the batch and the attempt, and since when.
 class WorkflowRunPosition {
   const WorkflowRunPosition({
@@ -5744,6 +5772,7 @@ class WorkflowRunPosition {
     required this.item,
     required this.attempt,
     required this.since,
+    this.hold,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -5753,6 +5782,7 @@ class WorkflowRunPosition {
         item: json['item'] as int?,
         attempt: json['attempt']! as int,
         since: json['since']! as String,
+        hold: json['hold'] == null ? null : WorkflowRunPositionHold.fromJson(json['hold']! as Map<String, Object?>),
       );
 
   final String step;
@@ -5767,6 +5797,9 @@ class WorkflowRunPosition {
   /// ISO-8601.
   final String since;
 
+  /// A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits.
+  final WorkflowRunPositionHold? hold;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -5776,6 +5809,10 @@ class WorkflowRunPosition {
       'attempt': attempt,
       'since': since,
     };
+
+    if (hold != null) {
+      json['hold'] = hold?.toJson();
+    }
 
     return json;
   }
@@ -9923,7 +9960,7 @@ class PermissionResolvedPayload {
   /// The tool call the request was about, when the engine named one — what lets a screen say the decision on that tool's line. A request a rule settles is never put to anybody, so this is the only place that line learns it (plan 10, B-20). Matching is still by `requestId`.
   final String? toolUseId;
 
-  /// Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), or a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26). Absent when a human answered or the deadline passed.
+  /// Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26), a call the list of a session opened by a workflow approved in advance (`sessionPolicy`), or a call refused because that session runs on rules alone, with nobody to ask (`rulesOnly`, plan 32, B-27). Absent when a human answered or the deadline passed.
   final String? via;
 
   /// What the person answered, when the request was a question and the decision `allow` — what lets another screen show the question answered, and the tool's line say what was chosen.
@@ -11663,7 +11700,7 @@ class WorkflowDefinitionChangedPayload {
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory WorkflowDefinitionChangedPayload.fromJson(Map<String, Object?> json) => WorkflowDefinitionChangedPayload(
         watchId: json['watchId']! as String,
-        workflowId: json['workflowId']! as String,
+        workflowId: json['workflowId'] as String?,
         change: json['change']! as String,
         version: json['version'] as int?,
       );
@@ -11671,7 +11708,8 @@ class WorkflowDefinitionChangedPayload {
   /// A watch of every run of the caller — only those hear of the workflows.
   final String watchId;
 
-  final String workflowId;
+  /// The workflow that changed — `null` for the global switch (`paused`, `resumed`), which is every workflow's.
+  final String? workflowId;
 
   final String change;
 
@@ -20018,7 +20056,7 @@ bool workflowPausePayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// The answer (`202`) of a control or a remediation of a run (plan 32, B-23, B-29): the state it is in now, and whether this call changed anything — the same control repeated in the same state changes nothing.
+/// The answer (`202`) of a control or a remediation of a run (plan 32, B-23, B-29): the state it is in now, and whether this call changed anything — the same control repeated in the same state changes nothing. `:control` is `pause`, `resume`, `stop`, `abort` or `continue`; a control that does not apply to the state of the run is `409 WORKFLOW_RUN_STATE_CONFLICT`.
 class WorkflowRunControlPayload {
   const WorkflowRunControlPayload({
     required this.run,

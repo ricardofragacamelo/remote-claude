@@ -47,6 +47,8 @@ export const NOTIFICATION_CATALOGUE: readonly NotificationKind[] = [
   { messageKey: 'notification.workflow.budget80', params: ['workflow', 'steps'] },
   // The folder a `files.changed` watches went away; it is watched again when it is back (B-48).
   { messageKey: 'notification.workflow.watchLost', params: ['folder'] },
+  // What a `notify` step says, in its owner's own words (plan 32, B-28).
+  { messageKey: 'notification.workflow.notify', params: ['workflow', 'message'] },
 ];
 
 /** One kind of notification: its key, and the names of the parameters it interpolates. */

@@ -1,0 +1,105 @@
+import { interpolate } from '@domain/workflow';
+import type { WorkflowStep } from '@domain/workflow';
+import type { ActionContext, StepSession } from '../ports/workflow-action.port';
+import type { StoredRun } from '../ports/workflow-run.repository';
+
+/** The field [name] of the step, as written — a string, or `null` when it is not one. */
+export function rawText(step: WorkflowStep, name: string): string | null {
+  const value = step.fields[name];
+  return typeof value === 'string' ? value : null;
+}
+
+/**
+ * The field [name] of the step with its templates filled from the run (§6.6) — `null` when the step
+ * does not write it.
+ *
+ * @throws {import('@domain/workflow').TemplateValueMissingError} a path the run does not have: the
+ *   step fails, never with an empty string
+ */
+export function textField(context: ActionContext, name: string): string | null {
+  const raw = rawText(context.step, name);
+  return raw === null ? null : interpolate(raw, context.scope);
+}
+
+/**
+ * A field the format requires of the step — [textField], or the step is not one this engine wrote.
+ *
+ * @throws {Error} the field is absent: the step fails, with the cause in its error
+ */
+export function requiredText(context: ActionContext, name: string): string {
+  const value = textField(context, name);
+  if (value === null) {
+    throw new MissingFieldError(context.step.name, name);
+  }
+  return value;
+}
+
+/** A field the format requires of the step, as written. @throws {Error} as {@link requiredText} */
+export function requiredRaw(step: WorkflowStep, name: string): string {
+  const value = rawText(step, name);
+  if (value === null) {
+    throw new MissingFieldError(step.name, name);
+  }
+  return value;
+}
+
+/** A step without a field the format requires of it — a definition this engine never validated. */
+export class MissingFieldError extends Error {
+  constructor(step: string, field: string) {
+    super(`step ${step} has no ${field}`);
+    this.name = 'MissingFieldError';
+  }
+}
+
+/** The field [name] of the step as a record, or `null`. */
+export function recordField(
+  step: WorkflowStep,
+  name: string,
+): Readonly<Record<string, unknown>> | null {
+  const value = step.fields[name];
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Readonly<Record<string, unknown>>)
+    : null;
+}
+
+/** The session the step's own entry keeps — the one it opened or drove. */
+export function entrySession(context: ActionContext): StepSession | null {
+  return context.run.steps.find((entry) => entry.seq === context.seq)?.session ?? null;
+}
+
+/** The session that triggered the run, when a fact of a session did. */
+function triggerSession(run: StoredRun): StepSession | null {
+  const data = run.trigger['data'];
+  const session =
+    typeof data === 'object' && data !== null
+      ? (data as Readonly<Record<string, unknown>>)['session']
+      : undefined;
+  if (typeof session !== 'object' || session === null) {
+    return null;
+  }
+  const subject = session as Readonly<Record<string, unknown>>;
+  const conversation = subject['conversation'];
+  return typeof subject['id'] === 'string'
+    ? {
+        id: subject['id'],
+        conversation:
+          typeof conversation === 'object' && conversation !== null
+            ? (conversation as { engine: string; id: string })
+            : null,
+        title: null,
+      }
+    : null;
+}
+
+/**
+ * The session [sessionId] when it is the run's — one a step of it opened, or the one whose fact
+ * started it (S-131) — or `null`: a run never drives a session that is not its own.
+ */
+export function runSession(run: StoredRun, sessionId: string): StepSession | null {
+  const opened = run.steps.find((entry) => entry.session?.id === sessionId)?.session ?? null;
+  if (opened !== null) {
+    return opened;
+  }
+  const trigger = triggerSession(run);
+  return trigger?.id === sessionId ? trigger : null;
+}

@@ -35,7 +35,8 @@
       "runStopped": "A run was stopped, after {{steps}} steps.",
       "runFinished": "A run finished: {{steps}} steps.",
       "runFailed": "A run failed after {{steps}} steps. Open it to choose what to do.",
-      "budget80": "A run used 80 % of its cost limit."
+      "budget80": "A run used 80 % of its cost limit.",
+      "notify": "{{message}}"
     }
   }
 }

@@ -15,6 +15,21 @@ export interface WorkflowRunNoticePush {
   readonly steps: number;
 }
 
+/** What a `notify` step sends its owner (plan 32, B-28): their own words, where they asked. */
+export interface WorkflowStepMessage {
+  readonly userId: UserId;
+  readonly runId: string;
+  /** The entry of the step — one message per entry, however often it is sent. */
+  readonly seq: number;
+  readonly workflowName: string;
+  readonly message: string;
+  readonly severity: 'info' | 'success' | 'warning' | 'error';
+  readonly channels: readonly ('center' | 'push')[];
+}
+
+/** How long a step's message is on a phone: the lock screen shows a line, not a page. */
+const PUSH_MESSAGE_MAX = 200;
+
 /** Whether a screen of the user is watching a run right now (plan 32, B-30). */
 export interface RunAudience {
   isWatchingRun(userId: string, runId: string): boolean;
@@ -61,25 +76,73 @@ export class NotifyWorkflowRunUseCase {
     if (this.watchers.isWatchingRun(notice.userId.value, notice.runId)) {
       return { kept: true, pushed: 0, silenced: true };
     }
-    const targets = reachable(await this.audience.approvedDevices(notice.userId));
+    const pushed = await this.push(notice.userId, {
+      runId: notice.runId,
+      kind: notice.kind,
+      workflow: notice.workflowName,
+      steps: notice.steps,
+    });
+    return { kept: true, pushed, silenced: false };
+  }
+
+  /**
+   * A `notify` step's message (plan 32, B-28, S-140): kept in the centre when it asks for it — once per
+   * entry of the step —, and pushed when it asks for the phone, unless a screen of the owner watches
+   * the run. A success is news to the centre, which knows info, warning and error.
+   *
+   * @returns the channels it reached
+   */
+  async message(step: WorkflowStepMessage): Promise<readonly ('center' | 'push')[]> {
+    const reached: ('center' | 'push')[] = [];
+    if (step.channels.includes('center')) {
+      await this.record.execute({
+        userId: step.userId,
+        clientId: `workflow-${step.runId}-notify-${String(step.seq)}`,
+        severity: step.severity === 'success' ? 'info' : step.severity,
+        messageKey: 'notification.workflow.notify',
+        params: { workflow: step.workflowName, message: step.message },
+        count: 1,
+      });
+      reached.push('center');
+    }
+    if (step.channels.includes('push') && (await this.pushMessage(step)) > 0) {
+      reached.push('push');
+    }
+    return reached;
+  }
+
+  private async pushMessage(step: WorkflowStepMessage): Promise<number> {
+    if (this.watchers.isWatchingRun(step.userId.value, step.runId)) {
+      return 0;
+    }
+    return this.push(step.userId, {
+      runId: step.runId,
+      kind: `notify-${String(step.seq)}`,
+      workflow: step.workflowName,
+      steps: 0,
+      message: step.message.slice(0, PUSH_MESSAGE_MAX),
+    });
+  }
+
+  /** [notice] to every approved phone of [userId] — how many it went to. */
+  private async push(
+    userId: UserId,
+    notice: Parameters<typeof PushMessage.workflowRun>[1],
+  ): Promise<number> {
+    const targets = reachable(await this.audience.approvedDevices(userId));
     await Promise.all(
       targets.map((target) =>
         this.dispatcher.dispatch({
           key: `workflow:${notice.runId}:${notice.kind}`,
           requestId: notice.runId,
-          userId: notice.userId,
-          message: PushMessage.workflowRun(target, {
-            runId: notice.runId,
-            kind: notice.kind,
-            workflow: notice.workflowName,
-            steps: notice.steps,
-          }),
+          userId,
+          message: PushMessage.workflowRun(target, notice),
           deadline: null,
-          onTokenRejected: () => forgetRefused(this.tokens, notice.userId, target),
+          onTokenRejected: () => forgetRefused(this.tokens, userId, target),
         }),
       ),
     );
-    return { kept: true, pushed: targets.length, silenced: false };
+    return targets.length;
   }
 
   /**

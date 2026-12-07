@@ -1,6 +1,6 @@
 import type { WorkflowRunPosition, WorkflowRunSummary } from '@remote-claude/contracts';
 
-import { positionIn } from '@application/workflow';
+import { holdOf, positionIn } from '@application/workflow';
 import type { StoredRunHead } from '@application/workflow';
 
 /** The position of a run as the contract says it — `null` once it ended. */
@@ -10,12 +10,15 @@ function positionPayload(run: StoredRunHead): WorkflowRunPosition | null {
     return null;
   }
   const since = run.position?.['since'];
+  const hold = holdOf(run);
   return {
     step: position.step,
     seq: position.seq,
     item: null,
     attempt: position.attempt,
     since: typeof since === 'string' ? since : (run.startedAt ?? run.createdAt).toISOString(),
+    // A pause or a stop waiting for the safe point, or who paused it (B-29).
+    ...(hold === null ? {} : { hold }),
   };
 }
 

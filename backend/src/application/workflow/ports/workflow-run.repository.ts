@@ -159,4 +159,6 @@ export interface WorkflowRunRepository {
   oldestQueued(workflowId: string): Promise<string | null>;
   /** Every run still in the engine's hands, oldest first — what the boot recovers (B-22). */
   activeRuns(): Promise<readonly StoredRunHead[]>;
+  /** The runs waiting for [kind], oldest wait first — a slot that opened (S-132). */
+  waitingFor(kind: WaitKind): Promise<readonly string[]>;
 }

@@ -742,6 +742,24 @@ describe('the permission queue', () => {
       expect(screen.getByText(t('permission.outcome.readOnly'))).toBeInTheDocument();
     });
 
+    it.each([
+      ['allow', 'sessionPolicy', 'permission.outcome.sessionPolicy'],
+      ['deny', 'rulesOnly', 'permission.outcome.rulesOnly'],
+      ['deny', 'sessionPolicy', 'permission.outcome.ruleDenied'],
+      ['allow', 'readOnly', 'permission.outcome.rule'],
+      ['allow', 'rulesOnly', 'permission.outcome.rule'],
+    ])(
+      'says the policy of a workflow’s session answered it (%s via %s) — plan 32, B-27',
+      (decision, via, key) => {
+        render(<Requests sessionId={SESSION} />);
+        connect();
+        ask();
+        settle({ decision, via });
+
+        expect(screen.getByText(t(key))).toBeInTheDocument();
+      },
+    );
+
     it('reads a refusal by Permitir tudo, which never refuses, as a rule`s', () => {
       render(<Requests sessionId={SESSION} />);
       connect();

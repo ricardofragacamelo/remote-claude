@@ -44,6 +44,12 @@ export const permissionRequests = pgTable(
     /** The rule that answered, when one did. No foreign key: a `session` rule is never stored. */
     ruleId: text('rule_id'),
     /**
+     * Why nobody was asked, when nobody was (plan 32, B-27, migration 0043): a rule, Permitir tudo,
+     * the read-only gate, or the policy of a workflow's session. `NULL` when a person answered or
+     * the deadline passed, and on a row written before it.
+     */
+    via: text('via'),
+    /**
      * What the person answered to a question — by question, the labels and the free answer apart.
      * `NULL` on every other request, and on a row written before `0019` (plan 24, D-12).
      */
@@ -72,6 +78,10 @@ export const permissionRequests = pgTable(
     check(
       'permission_requests_decision_known',
       sql`${table.decision} IS NULL OR ${table.decision} IN ('allow', 'deny')`,
+    ),
+    check(
+      'permission_requests_via_known',
+      sql`${table.via} IS NULL OR ${table.via} IN ('rule', 'allowAll', 'readOnly', 'sessionPolicy', 'rulesOnly')`,
     ),
     check(
       'permission_requests_risk_hint_known',

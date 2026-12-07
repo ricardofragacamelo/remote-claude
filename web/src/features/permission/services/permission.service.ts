@@ -385,8 +385,16 @@ export function toOutcome(frame: Envelope): PermissionOutcome | null {
 }
 
 /** What answered without asking, as far as this build knows it. Anything else is no answer at all. */
+const VIAS: readonly NonNullable<PermissionOutcome['via']>[] = [
+  'rule',
+  'allowAll',
+  'readOnly',
+  'sessionPolicy',
+  'rulesOnly',
+];
+
 function viaOf(value: string | null): PermissionOutcome['via'] {
-  return value === 'rule' || value === 'allowAll' || value === 'readOnly' ? value : null;
+  return VIAS.find((via) => via === value) ?? null;
 }
 
 /** The new deadline of a `permission.extended` frame, or `null` when it is not one. */

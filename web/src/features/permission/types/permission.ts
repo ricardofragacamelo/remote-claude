@@ -178,7 +178,7 @@ export interface PermissionOutcome {
    * What answered when nobody was asked: a rule, Permitir tudo, or a read-only session, which refuses
    * every call that changes something (plan 28, B-26). `null` otherwise.
    */
-  readonly via: 'rule' | 'allowAll' | 'readOnly' | null;
+  readonly via: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly' | null;
 
   /** Who answered, when somebody did. */
   readonly resolvedBy: string | null;

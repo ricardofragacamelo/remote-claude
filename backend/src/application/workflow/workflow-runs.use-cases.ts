@@ -6,6 +6,7 @@ import {
   WorkflowNotActiveError,
   WorkflowNotFoundError,
   WorkflowRunRateLimitedError,
+  scalarHolds,
 } from '@domain/workflow';
 import type { WorkflowInput, WorkflowInputProblem } from '@domain/workflow';
 import { RATE_RETRY_SECONDS } from './admission';
@@ -23,16 +24,12 @@ export interface ManualRunStarted {
 /** Whether [value] is what an input of [type] takes. */
 function fits(type: string, value: unknown, options: readonly string[]): boolean {
   switch (type) {
-    case 'number':
-      return typeof value === 'number' && Number.isFinite(value);
-    case 'boolean':
-      return typeof value === 'boolean';
     case 'list':
       return Array.isArray(value) && value.every((item) => typeof item === 'string');
     case 'enum':
       return typeof value === 'string' && options.includes(value);
     default:
-      return typeof value === 'string';
+      return scalarHolds(type, value);
   }
 }
 

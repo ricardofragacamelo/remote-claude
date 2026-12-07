@@ -358,6 +358,20 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
     return rows.map(toHead);
   }
 
+  async waitingFor(kind: WaitKind): Promise<readonly string[]> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflowRun.waitingFor',
+      this.context.db
+        .select({ id: workflowWaits.runId })
+        .from(workflowWaits)
+        .innerJoin(workflowRuns, eq(workflowRuns.id, workflowWaits.runId))
+        .where(and(eq(workflowWaits.kind, kind), eq(workflowRuns.status, 'waiting')))
+        .orderBy(asc(workflowRuns.createdAt), asc(workflowRuns.id)),
+    );
+    return rows.map((row) => row.id);
+  }
+
   private async writeParts(tx: Transaction, runId: string, change: RunTransition): Promise<void> {
     for (const step of change.steps ?? []) {
       const row = stepRow(runId, step);

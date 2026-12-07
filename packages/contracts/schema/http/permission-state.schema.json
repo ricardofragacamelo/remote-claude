@@ -49,7 +49,7 @@
     },
     "via": {
       "type": "string",
-      "enum": ["rule", "allowAll", "readOnly"],
+      "enum": ["rule", "allowAll", "readOnly", "sessionPolicy", "rulesOnly"],
       "description": "Present when `status` is `resolved` and nobody was asked."
     },
     "answers": {

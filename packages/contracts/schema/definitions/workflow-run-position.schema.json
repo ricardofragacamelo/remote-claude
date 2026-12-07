@@ -27,6 +27,22 @@
     "since": {
       "type": "string",
       "description": "ISO-8601."
+    },
+    "hold": {
+      "type": "object",
+      "required": ["kind", "by"],
+      "description": "A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["pause", "stop"]
+        },
+        "by": {
+          "type": "string",
+          "enum": ["person", "switch"]
+        }
+      },
+      "x-nullable": true
     }
   }
 }

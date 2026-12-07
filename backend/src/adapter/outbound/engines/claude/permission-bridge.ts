@@ -130,6 +130,8 @@ export class PermissionBridge implements SessionPermissionGate, AgentLoopRelease
         // the session runs. A session already forgotten reads as `readOnly`, where no `allow` answers.
         projectPath: live?.session.workspace.value ?? null,
         permissionMode: live?.session.permissionMode ?? 'readOnly',
+        // What the session approved in advance when it opened (plan 32, B-27).
+        ...(live === null ? {} : { approval: live.session.approval }),
         toolUseId: question.toolUseId,
         toolName: question.toolName,
         input: question.input,
@@ -312,15 +314,33 @@ const ENDED: PermissionVerdict = { decision: 'deny', reason: SESSION_ENDED, answ
 function verdictOf(resolution: PermissionResolution, toolName: string): PermissionVerdict {
   return {
     decision: resolution.decision,
-    // The deadline's refusal carries no reason, because nobody gave one. Claude still needs a
-    // sentence to work with, and this is the only place it can honestly be supplied.
-    reason: resolution.reason ?? (resolution.decision === 'deny' ? silenceFor(toolName) : null),
+    // The deadline's refusal carries no reason, because nobody gave one; nor does the refusal of a
+    // session with nobody to ask (plan 32, D-26). Claude still needs a sentence to work with, and
+    // this is the only place it can honestly be supplied.
+    reason:
+      resolution.reason ??
+      (resolution.decision === 'deny' ? refusalFor(resolution, toolName) : null),
     answers: resolution.answers ?? null,
   };
 }
 
 /** The tool with which Claude stops and asks the person something (plan 24). */
 const QUESTION_TOOL = 'AskUserQuestion';
+
+/**
+ * What Claude reads of a refusal with no reason: the policy of the session (D-26), or the silence of
+ * the deadline.
+ */
+function refusalFor(resolution: PermissionResolution, toolName: string): string {
+  return resolution.via === 'rulesOnly' ? DENIED_BY_POLICY : silenceFor(toolName);
+}
+
+/**
+ * What a session that runs on rules alone says of a call none of them allows (plan 32, D-26) —
+ * English and technical, for the model to propose something else; nobody will be asked.
+ */
+const DENIED_BY_POLICY =
+  'denied by the policy of this session: it runs only what a permission rule already allows, and nobody will be asked';
 
 /** What the silence of the deadline says to Claude: of a question, that it was not answered. */
 function silenceFor(toolName: string): string {

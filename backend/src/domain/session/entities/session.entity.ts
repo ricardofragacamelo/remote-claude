@@ -10,6 +10,8 @@ import { canTransition } from '../value-objects/session-status.value-object';
 import type { SessionStatus } from '../value-objects/session-status.value-object';
 import { HUMAN_STARTER } from '../value-objects/session-starter.value-object';
 import type { SessionStarter } from '../value-objects/session-starter.value-object';
+import { ASK_A_PERSON } from '../value-objects/session-approval.value-object';
+import type { SessionApproval } from '../value-objects/session-approval.value-object';
 
 /**
  * Why a session ended. The contract carries the same six.
@@ -40,6 +42,8 @@ export interface SessionOpening {
   readonly openedFrom: SessionClient;
   /** Who opened it — a person when absent (plan 32, B-16). */
   readonly startedBy?: SessionStarter;
+  /** What it has approved in advance — nothing, and a person to ask, when absent (plan 32, B-27). */
+  readonly approval?: SessionApproval;
 }
 
 /**
@@ -74,6 +78,8 @@ export class Session {
     private lastActivity: Date,
     /** Who opened it: a person, or a run of a workflow (plan 32, B-16). */
     readonly startedBy: SessionStarter,
+    /** What it approved in advance, fixed at the opening (plan 32, B-27, S-243). */
+    readonly approval: SessionApproval,
   ) {}
 
   /** A session that has been asked for and whose subprocess is not up yet. */
@@ -90,6 +96,7 @@ export class Session {
       null,
       opening.openedAt,
       opening.startedBy ?? HUMAN_STARTER,
+      opening.approval ?? ASK_A_PERSON,
     );
   }
 

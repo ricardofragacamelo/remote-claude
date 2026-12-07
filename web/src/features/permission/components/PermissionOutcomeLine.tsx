@@ -36,11 +36,25 @@ const AUTOMATIC_REFUSALS: Readonly<Record<NonNullable<PermissionOutcome['via']> 
     readOnly: 'permission.outcome.readOnly',
     rule: 'permission.outcome.ruleDenied',
     allowAll: 'permission.outcome.ruleDenied',
+    sessionPolicy: 'permission.outcome.ruleDenied',
+    rulesOnly: 'permission.outcome.rulesOnly',
   };
+
+/** Who answered yes in advance: Permitir tudo, the list of a workflow's session (plan 32, B-27), or a rule. */
+const AUTOMATIC_APPROVALS: Readonly<
+  Record<NonNullable<PermissionOutcome['via']> | 'none', string>
+> = {
+  none: 'permission.outcome.rule',
+  readOnly: 'permission.outcome.rule',
+  rule: 'permission.outcome.rule',
+  allowAll: 'permission.outcome.allowAll',
+  sessionPolicy: 'permission.outcome.sessionPolicy',
+  rulesOnly: 'permission.outcome.rule',
+};
 
 /**
  * A decision nobody made: the deadline's refusal, a read-only session's refusal (plan 28, B-26),
- * Permitir tudo's yes, or a rule's answer — and an automatic yes this build cannot name reads as a
+ * Permitir tudo's yes, the policy of a workflow's session (plan 32, B-27), or a rule's answer — and an automatic yes this build cannot name reads as a
  * rule, the sentence there was before the mode existed (plan 23, S-81, S-82).
  */
 function automaticSentence(outcome: PermissionOutcome, t: TFunction): string {
@@ -48,7 +62,7 @@ function automaticSentence(outcome: PermissionOutcome, t: TFunction): string {
     return t(AUTOMATIC_REFUSALS[outcome.via ?? 'none']);
   }
 
-  return t(outcome.via === 'allowAll' ? 'permission.outcome.allowAll' : 'permission.outcome.rule');
+  return t(AUTOMATIC_APPROVALS[outcome.via ?? 'none']);
 }
 
 /**

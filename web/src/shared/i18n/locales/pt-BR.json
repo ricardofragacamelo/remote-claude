@@ -589,7 +589,8 @@
       "runFinished": "{{workflow}}: uma execução terminou — {{steps}} passos.",
       "runFailed": "{{workflow}}: uma execução falhou depois de {{steps}} passos.",
       "budget80": "{{workflow}}: uma execução usou 80 % do teto de custo.",
-      "watchLost": "Uma pasta que um workflow observa sumiu: {{folder}}. Ela volta a ser observada quando voltar."
+      "watchLost": "Uma pasta que um workflow observa sumiu: {{folder}}. Ela volta a ser observada quando voltar.",
+      "notify": "{{workflow}}: {{message}}"
     }
   },
   "permission": {
@@ -723,7 +724,9 @@
       "ruleDenied": "Recusado por uma regra sua",
       "somebody": "alguém",
       "allowAll": "Aprovado automaticamente — Permitir tudo",
-      "readOnly": "Recusado: a sessão é só leitura"
+      "readOnly": "Recusado: a sessão é só leitura",
+      "sessionPolicy": "Permitido automaticamente — aprovado de antemão pelo workflow",
+      "rulesOnly": "Recusado: a sessão roda só com as suas regras, sem ninguém para perguntar"
     },
     "question": {
       "label": "Pergunta do {{agent}}",
@@ -1212,7 +1215,8 @@
       "workflowActivated": "Você ativou um workflow: {{subject}}.",
       "workflowDeactivated": "Você desativou um workflow: {{subject}}.",
       "workflowTriggered": "Você rodou um workflow à mão: {{subject}}.",
-      "workflowRemediated": "Você escolheu o que uma execução de workflow faz depois de um erro: {{subject}}."
+      "workflowRemediated": "Você escolheu o que uma execução de workflow faz depois de um erro: {{subject}}.",
+      "workflowControlled": "Você controlou uma execução de workflow (pausou, retomou, parou, abortou, orientou ou mudou os limites): {{subject}}."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -5295,6 +5299,7 @@
       "patternInvalid": "Este padrão não é suportado: sem retrovisor e sem lookaround.",
       "patternTooLong": "Este padrão passa de {{max}} caracteres.",
       "remediationStale": "Este erro já foi tratado em outra tela.",
+      "runForbidden": "Essa execução é de outra pessoa.",
       "runNotFound": "Esta execução não existe.",
       "runStateConflict": "Esta execução não aceita isso no estado em que está agora.",
       "stepNameDuplicate": "Há mais de um passo chamado {{step}}.",

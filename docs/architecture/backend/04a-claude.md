@@ -508,7 +508,13 @@ O `sdk-options.factory.ts` o monta a partir do `AgentSessionStart.outputSchema`;
 `sdk-message.mapper.ts` lê o `structured_output` do `result` e o entrega como `structured` do turno
 concluído. O `result` com `subtype: 'error_max_structured_output_retries'` — o modelo esgotou as
 tentativas de devolver no schema — vira o motivo canônico que o workflow traduz em `invalidOutput`.
+O que o turno devolveu vai no uso do turno (`EngineTurnUsage.structured`, `outputInvalid`), nunca no
+`turn.completed` do WS ([32 · D-48](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 Nada disso sai de `engines/claude/`.
+
+A recusa de uma sessão que roda só com as regras (`via: rulesOnly`, plano 32 · D-26) chega à ponte
+sem motivo; a `permission-bridge.ts` escreve a frase que o Claude lê — em inglês técnico, para ele
+propor outra coisa, sabendo que ninguém será perguntado.
 
 ### Uso e custo — o que o `result` diz
 

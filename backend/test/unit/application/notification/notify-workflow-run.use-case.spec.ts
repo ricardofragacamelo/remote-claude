@@ -114,3 +114,59 @@ describe('a folder a workflow watches, gone — plan 32, B-48, S-247', () => {
     expect(sender.sent).toEqual([]);
   });
 });
+
+describe('the message of a notify step — plan 32, B-28, S-140', () => {
+  const message = (
+    overrides: Partial<Parameters<NotifyWorkflowRunUseCase['message']>[0]> = {},
+  ) => ({
+    userId: deviceOwner,
+    runId: 'run-1',
+    seq: 2,
+    workflowName: 'Revisar',
+    message: 'pronto para revisão',
+    severity: 'success' as const,
+    channels: ['center', 'push'] as const,
+    ...overrides,
+  });
+
+  it('keeps it in the centre, success as news, and pushes the owner’s words', async () => {
+    const reached = await notify([phone]).message(message());
+
+    expect(reached).toEqual(['center', 'push']);
+    expect(
+      history.entries.map((entry) => [entry.messageKey, entry.params, entry.severity]),
+    ).toEqual([
+      [
+        'notification.workflow.notify',
+        { workflow: 'Revisar', message: 'pronto para revisão' },
+        'info',
+      ],
+    ]);
+    expect(sender.sent[0]?.params).toMatchObject({
+      runId: 'run-1',
+      notice: 'notify-2',
+      message: 'pronto para revisão',
+    });
+  });
+
+  it('cuts a long message on the phone, and keeps the severity it had', async () => {
+    await notify([phone]).message(
+      message({ message: 'x'.repeat(500), severity: 'warning', channels: ['center', 'push'] }),
+    );
+
+    expect(history.entries[0]?.severity).toBe('warning');
+    expect(sender.sent[0]?.params['message']).toHaveLength(200);
+  });
+
+  it('goes only where the step asks, and not to a phone while the run is watched', async () => {
+    expect(await notify([phone]).message(message({ channels: ['center'] }))).toEqual(['center']);
+    expect(sender.sent).toEqual([]);
+
+    watching = true;
+    expect(await notify([phone]).message(message({ channels: ['push'] }))).toEqual([]);
+    watching = false;
+    expect(await notify([]).message(message({ channels: ['push'] }))).toEqual([]);
+    expect(await notify([phone]).message(message({ channels: ['push'] }))).toEqual(['push']);
+    expect(history.entries).toHaveLength(1);
+  });
+});

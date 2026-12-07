@@ -175,6 +175,11 @@ import { PermissionModule } from './permission.module';
     ProjectPermissionRequests,
     AnnounceDecisions,
   ],
-  exports: [OpenDecisionUseCase, CloseDecisionUseCase, FollowDecisionsUseCase],
+  exports: [
+    OpenDecisionUseCase,
+    CloseDecisionUseCase,
+    FollowDecisionsUseCase,
+    ReadDecisionsUseCase,
+  ],
 })
 export class DecisionModule {}

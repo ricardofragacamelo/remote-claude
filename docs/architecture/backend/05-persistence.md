@@ -492,6 +492,10 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 - A migration `0042` acrescenta à `CHECK` de `audit_events` os quatro fatos da trilha do workflow:
   `workflow.activated`, `workflow.deactivated`, `workflow.triggered` e `workflow.remediated`
   ([32 · B-24](../../plans/32-workflow-engine/F4-engine.md#b-24--trilha-log-e-avisos-)).
+- A migration `0043` acrescenta `workflow.controlled` à mesma `CHECK` e a coluna
+  `permission_requests.via` — por que ninguém foi perguntado: `rule`, `allowAll`, `readOnly`, ou a
+  política da sessão aberta por um workflow (`sessionPolicy`, `rulesOnly`); `NULL` quando uma pessoa
+  respondeu ou o prazo venceu ([32 · D-50, D-55](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 - Nunca o texto do workflow, prompt, saída nem conteúdo de arquivo no log: o I/O diz ids, estados,
   tamanhos e contagens.
 

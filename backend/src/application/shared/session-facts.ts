@@ -55,6 +55,8 @@ export type SessionFactDraft =
         readonly durationMs: number;
         /** The structured output of the turn, when the session was opened with a schema (plan 32, D-25). */
         readonly structured: Readonly<Record<string, unknown>> | null;
+        /** The engine gave up producing an output the schema accepts (plan 32, D-25). */
+        readonly outputInvalid: boolean;
       };
       /** The text the agent ended the turn with — what a `where` reads; never in a log. */
       readonly lastMessage: string | null;

@@ -589,7 +589,8 @@
       "runFinished": "{{workflow}}: a run finished — {{steps}} steps.",
       "runFailed": "{{workflow}}: a run failed after {{steps}} steps.",
       "budget80": "{{workflow}}: a run used 80 % of its cost limit.",
-      "watchLost": "A folder a workflow watches went away: {{folder}}. It is watched again when it is back."
+      "watchLost": "A folder a workflow watches went away: {{folder}}. It is watched again when it is back.",
+      "notify": "{{workflow}}: {{message}}"
     }
   },
   "permission": {
@@ -723,7 +724,9 @@
       "ruleDenied": "Refused by one of your rules",
       "somebody": "somebody",
       "allowAll": "Allowed automatically — Allow everything",
-      "readOnly": "Refused: the session is read-only"
+      "readOnly": "Refused: the session is read-only",
+      "sessionPolicy": "Allowed automatically — approved in advance by the workflow",
+      "rulesOnly": "Refused: the session runs on your rules alone, with nobody to ask"
     },
     "question": {
       "label": "{{agent}}'s question",
@@ -1212,7 +1215,8 @@
       "workflowActivated": "You turned on a workflow: {{subject}}.",
       "workflowDeactivated": "You turned off a workflow: {{subject}}.",
       "workflowTriggered": "You ran a workflow by hand: {{subject}}.",
-      "workflowRemediated": "You chose what a run of a workflow does after an error: {{subject}}."
+      "workflowRemediated": "You chose what a run of a workflow does after an error: {{subject}}.",
+      "workflowControlled": "You controlled a run of a workflow (paused, resumed, stopped, aborted, guided or new limits): {{subject}}."
     },
     "eventFile": {
       "restore": "put back",
@@ -5295,6 +5299,7 @@
       "patternInvalid": "This pattern is not supported: no backreferences and no lookarounds.",
       "patternTooLong": "This pattern is longer than {{max}} characters.",
       "remediationStale": "This error was already handled on another screen.",
+      "runForbidden": "That run belongs to somebody else.",
       "runNotFound": "This run does not exist.",
       "runStateConflict": "This run cannot do that in the state it is in now.",
       "stepNameDuplicate": "There is more than one step called {{step}}.",

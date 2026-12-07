@@ -13,6 +13,11 @@ export type {
 export { SessionId } from './value-objects/session-id.value-object';
 export { depthOf, HUMAN_STARTER } from './value-objects/session-starter.value-object';
 export type { SessionStarter } from './value-objects/session-starter.value-object';
+export { ASK_A_PERSON } from './value-objects/session-approval.value-object';
+export type {
+  SessionAllowItem,
+  SessionApproval,
+} from './value-objects/session-approval.value-object';
 export {
   PERMISSION_MODES,
   canonicalPermissionMode,

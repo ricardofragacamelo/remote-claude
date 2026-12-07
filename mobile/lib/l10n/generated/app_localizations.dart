@@ -1257,6 +1257,18 @@ abstract class AppLocalizations {
   /// **'Refused: the session is read-only'**
   String get permissionRefusedReadOnly;
 
+  /// The list a workflow opened the session with approved the call (sessionPolicy)
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed automatically — approved in advance by the workflow.'**
+  String get permissionOutcomeAllowedBySessionPolicy;
+
+  /// The session a workflow opened runs on rules alone (rulesOnly) and no rule allowed the call
+  ///
+  /// In en, this message translates to:
+  /// **'Refused: the session runs on your rules alone, with nobody to ask'**
+  String get permissionRefusedRulesOnly;
+
   /// Allow everything (allowAll) answered — the session runs without asking
   ///
   /// In en, this message translates to:
@@ -7087,6 +7099,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This workflow does not exist.'**
   String get workflowErrorNotFound;
+
+  /// FORBIDDEN on a run of somebody else
+  ///
+  /// In en, this message translates to:
+  /// **'That run belongs to somebody else.'**
+  String get workflowErrorRunForbidden;
 
   /// WORKFLOW_RUN_NOT_FOUND
   ///

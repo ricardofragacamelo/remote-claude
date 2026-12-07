@@ -2,7 +2,7 @@ import type { SessionFactSubject } from '@application/shared';
 import type { Clock } from '@domain/shared';
 import { depthOf } from '@domain/session';
 import type { Session, SessionCloseReason } from '@domain/session';
-import type { SessionConversation, SessionEvent } from './ports/agent-engine.port';
+import type { EngineTurnUsage, SessionConversation, SessionEvent } from './ports/agent-engine.port';
 import type { SessionFacts } from './ports/session-facts.port';
 
 /** The text blocks of a message, joined — what an agent said, without its thinking. */
@@ -42,6 +42,10 @@ export class SessionFactRecorder {
   private readonly subjects = new Map<string, SessionFactSubject>();
   private readonly lastMessages = new Map<string, string>();
   private readonly kinds = new Map<string, string>();
+  private readonly outputs = new Map<
+    string,
+    Pick<EngineTurnUsage, 'turnId' | 'structured' | 'outputInvalid'>
+  >();
 
   constructor(
     private readonly facts: SessionFacts,
@@ -75,6 +79,16 @@ export class SessionFactRecorder {
         this.turnCompleted(subject, event.payload);
         return;
       default:
+    }
+  }
+
+  /**
+   * What a turn gave back against the session's schema (plan 32, D-25) — handed over before the
+   * `turn.completed` of the same turn, and said in its fact.
+   */
+  turnUsed(session: Session, usage: EngineTurnUsage): void {
+    if (this.subjects.has(session.id.value)) {
+      this.outputs.set(session.id.value, usage);
     }
   }
 
@@ -112,6 +126,9 @@ export class SessionFactRecorder {
   ): void {
     const lastMessage = this.lastMessages.get(subject.id) ?? null;
     this.lastMessages.delete(subject.id);
+    const output = this.outputs.get(subject.id);
+    this.outputs.delete(subject.id);
+    const ofThisTurn = output?.turnId === payload.turnId ? output : undefined;
     this.facts.publish({
       name: 'session.turnCompleted',
       at: this.clock.now(),
@@ -121,7 +138,8 @@ export class SessionFactRecorder {
         outcome: payload.outcome,
         costUsd: payload.costUsd ?? null,
         durationMs: payload.durationMs,
-        structured: null,
+        structured: ofThisTurn?.structured ?? null,
+        outputInvalid: ofThisTurn?.outputInvalid ?? false,
       },
       lastMessage,
     });
@@ -130,6 +148,7 @@ export class SessionFactRecorder {
   private forget(sessionId: string): void {
     this.subjects.delete(sessionId);
     this.lastMessages.delete(sessionId);
+    this.outputs.delete(sessionId);
     for (const key of [...this.kinds.keys()]) {
       if (key.startsWith(`${sessionId}:`)) {
         this.kinds.delete(key);

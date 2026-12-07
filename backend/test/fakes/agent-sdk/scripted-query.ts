@@ -188,6 +188,14 @@ export interface ScriptOptions {
   readonly extraMessages?: readonly unknown[];
 
   /**
+   * What a session opened with an `outputFormat` gives back at the end of each turn (plan 32, B-25):
+   * the object, put in the `result` as `structured_output`, or `'retriesExhausted'` — the result
+   * becomes `error_max_structured_output_retries`, as the CLI gives up. Ignored without an
+   * `outputFormat`, as the real SDK never says one there.
+   */
+  readonly structuredOutput?: Readonly<Record<string, unknown>> | 'retriesExhausted';
+
+  /**
    * What `supportedCommands()` answers instead of the recorded catalogue: a narrower installation,
    * or an error to throw — the CLI failing to list, or never answering at all (`'hang'`).
    */
@@ -413,6 +421,31 @@ function asTurnOf(fixture: AgentSdkFixture, conversationId: string, turn: number
   }
 
   return JSON.parse(text) as AgentSdkFixture;
+}
+
+/**
+ * [messages] with the structured output of [output] in their `result` (plan 32, B-25) — or the
+ * result turned into the CLI giving up on it. Unchanged without one.
+ */
+function structuredIn(
+  messages: readonly SDKMessage[],
+  output: ScriptOptions['structuredOutput'],
+): SDKMessage[] {
+  return messages.map((message): SDKMessage => {
+    if (output === undefined || message.type !== 'result' || message.subtype !== 'success') {
+      return message;
+    }
+    if (output === 'retriesExhausted') {
+      return {
+        ...message,
+        result: undefined,
+        subtype: 'error_max_structured_output_retries',
+        is_error: true,
+        errors: ['the output did not match the schema'],
+      } as SDKMessage;
+    }
+    return { ...message, structured_output: { ...output } };
+  });
 }
 
 /** The recorder's name for the throwaway directory a recording ran in, as a whole path segment. */
@@ -676,10 +709,10 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
    *   nothing arriving, which is exactly the case `session.interrupt` exists for.
    */
   private queueReplay(held: boolean): void {
-    const replay = [
-      ...this.fixture.messages,
-      ...((this.script.extraMessages ?? []) as SDKMessage[]),
-    ];
+    const replay = structuredIn(
+      [...this.fixture.messages, ...((this.script.extraMessages ?? []) as SDKMessage[])],
+      this.options.outputFormat === undefined ? undefined : this.script.structuredOutput,
+    );
     const split = firstToolCallIn(replay);
 
     const body = held ? replay.slice(0, -1) : replay;

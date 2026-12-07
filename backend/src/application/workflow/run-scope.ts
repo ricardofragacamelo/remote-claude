@@ -28,6 +28,41 @@ export function positionOf(
   };
 }
 
+/**
+ * A control waiting for the safe point (§11.2): a pause or a stop asked while a step is in course —
+ * and, once paused, who paused it (the global switch resumes only what it paused). `by` is a person
+ * or the switch.
+ */
+export interface RunHold {
+  readonly kind: 'pause' | 'stop';
+  readonly by: 'person' | 'switch';
+}
+
+/** The control [run] holds, or `null`. */
+export function holdOf(run: Pick<StoredRun, 'position'>): RunHold | null {
+  const hold = run.position?.['hold'];
+  if (typeof hold !== 'object' || hold === null) {
+    return null;
+  }
+  const raw = hold as Readonly<Record<string, unknown>>;
+  return (raw['kind'] === 'pause' || raw['kind'] === 'stop') &&
+    (raw['by'] === 'person' || raw['by'] === 'switch')
+    ? { kind: raw['kind'], by: raw['by'] }
+    : null;
+}
+
+/** [position] with [hold] — or without one, for `null`. */
+export function withHold(
+  position: Readonly<Record<string, unknown>> | null,
+  hold: RunHold | null,
+): Readonly<Record<string, unknown>> | null {
+  if (position === null) {
+    return null;
+  }
+  const rest = Object.fromEntries(Object.entries(position).filter(([key]) => key !== 'hold'));
+  return hold === null ? rest : { ...rest, hold: { ...hold } };
+}
+
 /** The position [run] keeps — `null` when it has none, or one the engine did not write. */
 export function positionIn(run: Pick<StoredRun, 'position'>): RunPosition | null {
   const raw = run.position;

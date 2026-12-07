@@ -69,6 +69,11 @@ function costFromInputs(template: string, inputs: Readonly<Record<string, unknow
   }
 }
 
+/** What a run starts with: the inputs of a click, of a parent's `workflow.run` step, or none. */
+function inputsOf(fact: TriggerFact, manual: ManualRun | null): Readonly<Record<string, unknown>> {
+  return manual?.inputs ?? fact.inputs ?? {};
+}
+
 /** The run a fact admitted becomes, in `queued`, one deeper in the chain than what started it. */
 function newRun(
   runId: string,
@@ -93,9 +98,9 @@ function newRun(
       eventId: fact.eventId,
       data: { ...fact.data },
     },
-    inputs: manual?.inputs ?? {},
+    inputs: inputsOf(fact, manual),
     depth: fact.depth + 1,
-    parentRunId: null,
+    parentRunId: fact.parentRunId ?? null,
     limits,
     costUnit: 'usd',
     locale: null,
@@ -133,7 +138,7 @@ export class WorkflowAdmission {
       return this.hold(entry, fact, manual);
     }
 
-    const inputs = manual?.inputs ?? {};
+    const inputs = inputsOf(fact, manual);
     const limits = effectiveLimits(entry.definition.limits, this.ceilings, inputs);
     const refusal = await this.refusal(entry, fact, limits);
     if (refusal !== null) {

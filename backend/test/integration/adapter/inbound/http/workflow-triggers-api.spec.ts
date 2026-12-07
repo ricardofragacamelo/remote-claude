@@ -209,7 +209,14 @@ describe('the triggers of the workflows', () => {
         item: null,
         depth: 0,
       },
-      turn: { turnId: 't', outcome: 'completed', costUsd: null, durationMs: 1, structured: null },
+      turn: {
+        turnId: 't',
+        outcome: 'completed',
+        costUsd: null,
+        durationMs: 1,
+        structured: null,
+        outputInvalid: false,
+      },
       lastMessage,
     });
 

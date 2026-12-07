@@ -32,12 +32,15 @@ String outcomeSentence(AppLocalizations l10n, PermissionOutcome outcome) {
 }
 
 /// Decided by the server with nobody answering, and not the deadline: Permitir tudo, when the server
-/// says so (plan 23, S-93), the read-only mode (plan 28, B-26), or a rule — of this session, this
+/// says so (plan 23, S-93), the read-only mode (plan 28, B-26), the policy of a workflow's session
+/// (plan 32, B-27), or a rule — of this session, this
 /// project or every project. The event does not say which rule, so the sentence does not either.
 String _automaticSentence(AppLocalizations l10n, AnswerVia? via, {required bool allowed}) =>
     switch ((allowed, via)) {
       (true, AnswerVia.allowAll) => l10n.permissionOutcomeAllowedByAllowAll,
+      (true, AnswerVia.sessionPolicy) => l10n.permissionOutcomeAllowedBySessionPolicy,
       (false, AnswerVia.readOnly) => l10n.permissionRefusedReadOnly,
+      (false, AnswerVia.rulesOnly) => l10n.permissionRefusedRulesOnly,
       (true, _) => l10n.permissionOutcomeAllowedByRule,
       (false, _) => l10n.permissionOutcomeRefusedByRule,
     };

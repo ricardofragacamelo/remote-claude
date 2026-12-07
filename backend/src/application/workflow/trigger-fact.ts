@@ -17,6 +17,10 @@ export interface TriggerFact {
   readonly workflowId?: string;
   /** What reaches `trigger.*`. */
   readonly data: Readonly<Record<string, unknown>>;
+  /** The run whose `workflow.run` step started this one (plan 32, B-28) — absent for any other. */
+  readonly parentRunId?: string;
+  /** The inputs a `workflow.run` step gave its child, checked against what it declares. */
+  readonly inputs?: Readonly<Record<string, unknown>>;
 }
 
 /** The fields of the fact that reach `trigger.*`, by its name (proposal §6.4). */

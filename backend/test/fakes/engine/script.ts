@@ -42,11 +42,26 @@ export interface ScriptedTurn {
    * `session.interrupt` ends it (the contract suite's own interrupt scenario, S-120).
    */
   readonly holds?: boolean;
+
+  /**
+   * What the turn gives back against the session's schema (plan 32, B-25) — an object, or
+   * `'invalid'` for an engine that gave up producing one. Said only in a session opened with a
+   * schema, as the real engine does.
+   */
+  readonly structured?: Readonly<Record<string, unknown>> | 'invalid';
 }
 
 /** A turn of [steps], held when [holds] — `false` unless a test says otherwise. */
 export function turn(steps: readonly ScriptedStep[], holds = false): ScriptedTurn {
   return { steps, holds };
+}
+
+/** A turn of [steps] that gives back [structured] against the session's schema (plan 32, B-25). */
+export function structuredTurn(
+  steps: readonly ScriptedStep[],
+  structured: Readonly<Record<string, unknown>> | 'invalid',
+): ScriptedTurn {
+  return { steps, structured };
 }
 
 /**

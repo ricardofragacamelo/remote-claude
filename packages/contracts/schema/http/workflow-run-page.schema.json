@@ -5,6 +5,12 @@
   "description": "`GET /workflow-runs`: the caller's runs, the active ones first, then the newest (plan 32, B-37).",
   "x-kind": "http",
   "x-type": "workflowRuns.page",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflow-runs"
+    }
+  ],
   "type": "object",
   "required": ["items", "nextCursor"],
   "properties": {

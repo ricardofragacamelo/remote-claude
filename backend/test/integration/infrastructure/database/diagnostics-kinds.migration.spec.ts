@@ -27,6 +27,7 @@ const LATER_KINDS = new Set<string>([
   'workflow.activated',
   'workflow.deactivated',
   'workflow.triggered',
+  'workflow.controlled',
   'workflow.remediated',
 ]);
 

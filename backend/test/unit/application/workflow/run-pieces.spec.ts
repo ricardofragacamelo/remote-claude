@@ -72,23 +72,29 @@ describe('the position and the scope of a run', () => {
 describe('the screens watching runs — plan 32, B-24, S-121', () => {
   it('knows who watches one run or all of theirs, until they stop or go', () => {
     const watchers = new WorkflowRunWatchers();
-    watchers.watch('c1', 'u1', 'r1');
-    watchers.watch('c1', 'u1', 'r1');
-    watchers.watch('c2', 'u2', null);
+    watchers.watch('c1', 'w1', 'u1', 'r1');
+    watchers.watch('c2', 'w2', 'u2', null);
 
     expect(watchers.isWatching('u1', 'r1')).toBe(true);
     expect(watchers.isWatching('u1', 'r2')).toBe(false);
     expect(watchers.isWatching('u2', 'anything')).toBe(true);
     expect(watchers.isWatching('u3', 'r1')).toBe(false);
+    expect(watchers.watchesOf('u2', 'r9')).toEqual([
+      { connectionId: 'c2', watchId: 'w2', userId: 'u2', runId: null },
+    ]);
     expect(watchers.size).toBe(2);
 
-    watchers.watch('c1', 'u1', 'r2');
-    watchers.unwatch('c1', 'r1');
+    watchers.watch('c1', 'w3', 'u1', 'r2');
+    expect(watchers.countOf('c1')).toBe(2);
+    expect(watchers.unwatch('c1', 'w1')).toBe(true);
+    expect(watchers.unwatch('c1', 'w1')).toBe(false);
     expect(watchers.isWatching('u1', 'r1')).toBe(false);
     expect(watchers.isWatching('u1', 'r2')).toBe(true);
-    watchers.unwatch('c1', 'r2');
-    watchers.unwatch('c9', 'r2');
-    watchers.drop('c2');
+    expect(watchers.unwatch('c1', 'w3')).toBe(true);
+    expect(watchers.countOf('c1')).toBe(0);
+    expect(watchers.unwatch('c9', 'w3')).toBe(false);
+    expect(watchers.drop('c2')).toBe(1);
+    expect(watchers.drop('c2')).toBe(0);
     expect(watchers.size).toBe(0);
   });
 });

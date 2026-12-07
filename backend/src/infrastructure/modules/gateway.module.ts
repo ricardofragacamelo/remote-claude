@@ -55,6 +55,13 @@ import {
   auditUnfollowHandler,
 } from '@adapter/inbound/ws/audit/audit-follow.gateway-handler';
 import { FollowAuditUseCase } from '@application/audit';
+import { WORKFLOW_RUN_REPOSITORY } from '@application/workflow';
+import type { WorkflowRunRepository } from '@application/workflow';
+import {
+  WorkflowWatchHandler,
+  WorkflowWatchHub,
+  workflowUnwatchHandler,
+} from '@adapter/inbound/ws/workflow/workflow-watch.gateway-handler';
 import { FollowDecisionsUseCase } from '@application/decision';
 import {
   DecisionFollowHandler,
@@ -69,6 +76,7 @@ import { FrameBuilder } from '../websocket/frame-builder';
 import { SessionHub } from '../websocket/session-hub';
 import { TerminalHub } from '../websocket/terminal-hub';
 import { AuditQueryModule } from './audit-query.module';
+import { WorkflowModule } from './workflow.module';
 import { DecisionModule } from './decision.module';
 import { AuthModule } from './auth.module';
 import { DiagModule } from './diag.module';
@@ -103,6 +111,12 @@ const DECISION_UNFOLLOW_HANDLER = Symbol('decision.unfollow handler');
 
 /** DI token of what lets go of the follows of the decision box of a socket that went. */
 const DECISION_RELEASE = Symbol('decision release');
+
+/** DI token of `workflow.unwatch`, a plain contract command. */
+const WORKFLOW_UNWATCH_HANDLER = Symbol('workflow.unwatch handler');
+
+/** DI token of what lets go of the watches of runs of a socket that went. */
+const WORKFLOW_RELEASE = Symbol('workflow release');
 
 /** DI tokens of the four `terminal.*` commands plain enough for `ContractCommandHandler`. */
 const TERMINAL_INPUT_HANDLER = Symbol('terminal.input handler');
@@ -159,6 +173,8 @@ const HANDLERS = [
   AUDIT_UNFOLLOW_HANDLER,
   DecisionFollowHandler,
   DECISION_UNFOLLOW_HANDLER,
+  WorkflowWatchHandler,
+  WORKFLOW_UNWATCH_HANDLER,
   TerminalOpenHandler,
   TerminalAttachHandler,
   TERMINAL_INPUT_HANDLER,
@@ -180,6 +196,7 @@ const HANDLERS = [
     TerminalModule,
     TranscriptModule,
     WebsocketModule,
+    WorkflowModule,
   ],
   providers: [
     TerminalOpenHandler,
@@ -379,6 +396,35 @@ const HANDLERS = [
     },
     // A socket that goes takes its follows of the box with it (S-55).
     followRelease(DECISION_RELEASE, FollowDecisionsUseCase, 'decision.follow', 'decision box'),
+    // The live runs (plan 32, B-30): one numbered stream per connection, every watch on it.
+    WorkflowWatchHub,
+    {
+      provide: WorkflowWatchHandler,
+      inject: [WorkflowWatchHub, WORKFLOW_RUN_REPOSITORY, LOGGER],
+      useFactory: (hub: WorkflowWatchHub, runs: WorkflowRunRepository, logger: Logger) =>
+        new WorkflowWatchHandler({ hub, runs, logger }),
+    },
+    {
+      provide: WORKFLOW_UNWATCH_HANDLER,
+      inject: [WorkflowWatchHub, LOGGER],
+      useFactory: (hub: WorkflowWatchHub, logger: Logger) => workflowUnwatchHandler(hub, logger),
+    },
+    {
+      // A socket that goes takes its watches of runs with it.
+      provide: WORKFLOW_RELEASE,
+      inject: [ConnectionRegistry, WorkflowWatchHub, LOGGER],
+      useFactory: (registry: ConnectionRegistry, hub: WorkflowWatchHub, logger: Logger) =>
+        new SubscriptionRelease(
+          registry,
+          (connectionId) => hub.release(connectionId),
+          (connectionId, released) => {
+            logger.debug(
+              { op: 'workflow.watch', layer: 'adapter', connectionId, released },
+              'run watches of a closed connection released',
+            );
+          },
+        ),
+    },
     {
       provide: WS_COMMAND_HANDLERS,
       inject: [...HANDLERS],

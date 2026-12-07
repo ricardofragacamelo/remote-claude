@@ -26,3 +26,29 @@ export interface WorkflowNotices {
   /** The folder a `files.changed` watches went away; it is watched again when it comes back (S-247). */
   watchLost(userId: string, workflowId: string, folder: string): void;
 }
+
+/** What changed in a workflow of a user (plan 32, B-30): what a watch of every run of theirs hears. */
+export const DEFINITION_CHANGES = [
+  'saved',
+  'activated',
+  'deactivated',
+  'deleted',
+  'paused',
+  'resumed',
+] as const;
+
+export type DefinitionChange = (typeof DEFINITION_CHANGES)[number];
+
+/** Where a change of a workflow is said — the screens watching every run hear it. */
+export interface WorkflowChanges {
+  /**
+   * @param workflowId `null` for the global switch, which is every workflow's
+   * @param version the version saved or activated — `null` when the change names none
+   */
+  changed(
+    userId: string,
+    workflowId: string | null,
+    change: DefinitionChange,
+    version: number | null,
+  ): void;
+}

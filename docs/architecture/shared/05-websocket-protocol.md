@@ -1078,8 +1078,13 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
   pessoa é `FORBIDDEN`.
 - **Cada evento leva o trecho do registro na forma do `run@1`** — a linha do tempo, o erro, a
   remediação, o cabeçalho da execução —, para o cliente aplicar sem reler.
-- **Sem reenvio.** `seq` é do `watchId`, começa em 1; um buraco é o cliente relendo pelo REST.
-  `workflow.unwatch` é idempotente; a connection que cai solta as suas.
+- **A cada transição**: `runUpdated` (o resumo), `stepUpdated` de cada entrada que ela escreveu,
+  `errorRaised` das que ficaram com erro aberto e `remediationApplied` quando aplicou um controle ou
+  uma remediação. O `workflowId` de `definitionChanged` é `null` para o interruptor global.
+- **Sem reenvio.** `seq` é da connection — uma numeração para todas as assinaturas de workflow dela —,
+  começa em 1; um buraco é o cliente relendo pelo REST. Até 8 assinaturas por connection
+  (`RATE_LIMITED` além). `workflow.unwatch` é idempotente; a connection que cai solta as suas
+  ([32 · D-56](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 - **O handler não loga conteúdo**: ids, estados e o `watchId`.
 
 Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow-unwatch`,

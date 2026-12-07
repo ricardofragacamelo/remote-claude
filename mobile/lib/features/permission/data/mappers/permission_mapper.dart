@@ -197,6 +197,8 @@ PermissionOutcome? permissionOutcomeFrom(Map<String, Object?> payload) {
     'rule' => AnswerVia.rule,
     'allowAll' => AnswerVia.allowAll,
     'readOnly' => AnswerVia.readOnly,
+    'sessionPolicy' => AnswerVia.sessionPolicy,
+    'rulesOnly' => AnswerVia.rulesOnly,
     _ => null,
   };
 

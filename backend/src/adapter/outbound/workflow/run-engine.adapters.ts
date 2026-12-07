@@ -7,6 +7,7 @@ import type {
   RunEvents,
   RunNotice,
   RunSessions,
+  RunTouched,
   StoredRun,
   WorkflowInstallation,
   WorkflowTrail,
@@ -22,6 +23,11 @@ export const WORKFLOW_RUN_FINISHED = 'workflow.runFinished';
 
 /** A transition of a run on the bus — what the live channel of F5 hears. */
 export const WORKFLOW_RUN_CHANGED = 'workflow.runChanged';
+
+/** What `workflow.runChanged` carries: the run as it is now, and what the transition touched. */
+export interface WorkflowRunChangedEvent extends RunTouched {
+  readonly run: StoredRun;
+}
 
 /** A notice a workflow asked for (`notifyOn`), on the bus — the notification module's to send. */
 export const WORKFLOW_RUN_NOTICE = 'workflow.runNotice';
@@ -61,12 +67,13 @@ export class BusRunEvents implements RunEvents {
     @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
-  transitioned(run: StoredRun, from: RunStatus, reason: string): void {
+  transitioned(run: StoredRun, from: RunStatus, reason: string, touched: RunTouched): void {
     this.logger.debug(
       { op: 'workflow.transition', layer: 'application', ...described(run), from, reason },
       'a run moved',
     );
-    this.emitter.emit(WORKFLOW_RUN_CHANGED, run);
+    const event: WorkflowRunChangedEvent = { run, ...touched };
+    this.emitter.emit(WORKFLOW_RUN_CHANGED, event);
   }
 
   acting(run: StoredRun, step: string, action: string): void {

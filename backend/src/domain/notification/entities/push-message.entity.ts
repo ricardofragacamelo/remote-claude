@@ -174,6 +174,8 @@ export class PushMessage {
       readonly kind: string;
       readonly workflow: string;
       readonly steps: number;
+      /** The owner's own words, from a `notify` step (plan 32, B-28) — absent on a notice of ours. */
+      readonly message?: string;
     },
   ): PushMessage {
     return new PushMessage('workflowRun', target, null, {
@@ -181,6 +183,7 @@ export class PushMessage {
       notice: notice.kind,
       workflow: notice.workflow,
       steps: String(notice.steps),
+      ...(notice.message === undefined ? {} : { message: notice.message }),
     });
   }
 

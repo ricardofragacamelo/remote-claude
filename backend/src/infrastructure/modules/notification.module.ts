@@ -1,3 +1,4 @@
+import { NotificationWorkflowNotifier } from '@adapter/outbound/notification/workflow-notifier.adapter';
 import { Module } from '@nestjs/common';
 
 import {
@@ -218,6 +219,7 @@ import { WorkflowModule } from './workflow.module';
       ) => new NotifyWorkflowRunUseCase(record, audience, watchers, dispatcher, tokens),
     },
     NotifyOnWorkflowRun,
+    NotificationWorkflowNotifier,
     {
       provide: NotifyBudgetAlertUseCase,
       inject: [PUSH_AUDIENCE, PUSH_SENDER, PUSH_OUTCOMES],

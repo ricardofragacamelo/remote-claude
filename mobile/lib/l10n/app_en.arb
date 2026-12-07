@@ -554,6 +554,10 @@
   "permissionRefusedReadOnly": "Refused: the session is read-only",
   "@permissionRefusedReadOnly": { "description": "The server refused a call that changes something because the session runs in the mode readOnly" },
 
+  "permissionOutcomeAllowedBySessionPolicy": "Allowed automatically — approved in advance by the workflow.",
+  "@permissionOutcomeAllowedBySessionPolicy": {"description": "The list a workflow opened the session with approved the call (sessionPolicy)"},
+  "permissionRefusedRulesOnly": "Refused: the session runs on your rules alone, with nobody to ask",
+  "@permissionRefusedRulesOnly": {"description": "The session a workflow opened runs on rules alone (rulesOnly) and no rule allowed the call"},
   "permissionOutcomeAllowedByAllowAll": "Allowed by Allow everything, without asking anybody.",
   "@permissionOutcomeAllowedByAllowAll": {"description": "Allow everything (allowAll) answered — the session runs without asking"},
 
@@ -2793,6 +2797,8 @@
   "@decisionErrorNotAnswerableHere": {"description": "DECISION_NOT_ANSWERABLE_HERE"},
   "workflowErrorNotFound": "This workflow does not exist.",
   "@workflowErrorNotFound": {"description": "WORKFLOW_NOT_FOUND"},
+  "workflowErrorRunForbidden": "That run belongs to somebody else.",
+  "@workflowErrorRunForbidden": {"description": "FORBIDDEN on a run of somebody else"},
   "workflowErrorRunNotFound": "This run does not exist.",
   "@workflowErrorRunNotFound": {"description": "WORKFLOW_RUN_NOT_FOUND"},
   "workflowErrorChanged": "Another version of this workflow was saved meanwhile.",

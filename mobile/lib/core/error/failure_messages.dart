@@ -126,6 +126,8 @@ String translateFailure(
       return l10n.workflowErrorNotFound;
     case 'workflow.error.runNotFound':
       return l10n.workflowErrorRunNotFound;
+    case 'workflow.error.runForbidden':
+      return l10n.workflowErrorRunForbidden;
     case 'workflow.error.changed':
       return l10n.workflowErrorChanged;
     case 'workflow.error.invalid':

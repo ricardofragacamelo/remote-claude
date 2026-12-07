@@ -693,6 +693,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get permissionRefusedReadOnly => 'Recusado: a sessão é só leitura';
 
   @override
+  String get permissionOutcomeAllowedBySessionPolicy =>
+      'Permitido automaticamente — aprovado de antemão pelo workflow.';
+
+  @override
+  String get permissionRefusedRulesOnly =>
+      'Recusado: a sessão roda só com as suas regras, sem ninguém para perguntar';
+
+  @override
   String get permissionOutcomeAllowedByAllowAll =>
       'Permitido pelo Permitir tudo, sem perguntar a ninguém.';
 
@@ -4254,6 +4262,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workflowErrorNotFound => 'Este workflow não existe.';
+
+  @override
+  String get workflowErrorRunForbidden => 'Essa execução é de outra pessoa.';
 
   @override
   String get workflowErrorRunNotFound => 'Esta execução não existe.';

@@ -14,6 +14,7 @@ type SettlementColumns = Pick<
   | 'resolvedFrom'
   | 'auto'
   | 'ruleId'
+  | 'via'
   | 'answers'
   | 'resolvedAt'
 >;
@@ -27,6 +28,7 @@ const UNSETTLED: SettlementColumns = {
   resolvedFrom: null,
   auto: null,
   ruleId: null,
+  via: null,
   answers: null,
   resolvedAt: null,
 };
@@ -73,6 +75,7 @@ function settlementOf(resolution: PermissionResolution | null): SettlementColumn
     resolvedFrom: resolution.resolvedFrom,
     auto: resolution.auto,
     ruleId: resolution.ruleId ?? null,
+    via: resolution.via ?? null,
     // As the contract carries them — what the history of a session hands a screen as it is.
     answers: resolution.answers === undefined ? null : answersPayload(resolution.answers),
     resolvedAt: resolution.at,

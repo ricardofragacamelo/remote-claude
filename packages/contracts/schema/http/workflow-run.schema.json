@@ -5,5 +5,11 @@
   "description": "`GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02).",
   "x-kind": "http",
   "x-type": "workflowRuns.detail",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflow-runs/:id"
+    }
+  ],
   "$ref": "../formats/run.schema.json"
 }

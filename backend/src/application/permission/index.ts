@@ -9,6 +9,7 @@ export type { SettlementOptions } from './settle-permission';
 export type { PermissionSettings } from './permission-settings';
 export { RequestPermissionUseCase } from './request-permission.use-case';
 export { PermissionAutoAnswer } from './permission-auto-answer';
+export { SessionApprovalPolicy } from './session-approval-policy';
 export { ApplyPermissionModeUseCase } from './apply-permission-mode.use-case';
 export type { PermissionOutcome } from './request-permission.use-case';
 export { ResolvePermissionUseCase } from './resolve-permission.use-case';

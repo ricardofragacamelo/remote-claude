@@ -17,8 +17,12 @@ export type PermissionOrigin = 'web' | 'mobile';
 /** Whether a request is still blocking the agent loop, and how it stopped. */
 export type PermissionRequestStatus = 'pending' | 'resolved' | 'expired';
 
-/** What answered a request nobody was asked about. */
-export type PermissionVia = 'rule' | 'allowAll' | 'readOnly';
+/**
+ * What answered a request nobody was asked about: a rule, Permitir tudo, the read-only gate — or the
+ * policy the session opened with (plan 32, B-27): its list approved in advance (`sessionPolicy`), or
+ * nobody to ask (`rulesOnly`).
+ */
+export type PermissionVia = 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly';
 
 /** How a request was settled. */
 export interface PermissionAnswer {

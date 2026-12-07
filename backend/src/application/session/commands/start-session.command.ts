@@ -1,5 +1,11 @@
 import type { UserId } from '@domain/auth';
-import type { EffortLevel, PermissionMode, SessionClient, SessionStarter } from '@domain/session';
+import type {
+  EffortLevel,
+  PermissionMode,
+  SessionApproval,
+  SessionClient,
+  SessionStarter,
+} from '@domain/session';
 
 /**
  * Input of `StartSessionUseCase`.
@@ -39,6 +45,18 @@ export interface StartSessionCommand {
 
   /** The client that asked: a browser, or the app — said in the list of live sessions. */
   readonly openedFrom: SessionClient;
+
+  /**
+   * The JSON Schema every turn's output is given back against — a step of a workflow that asked for
+   * structured output (plan 32, D-25); absent or `null` for any other session.
+   */
+  readonly outputSchema?: Readonly<Record<string, unknown>> | null;
+
+  /**
+   * What the session approves in advance — who answers what no rule does, and the calls approved
+   * without asking (plan 32, B-27). Nothing, and a person to ask, when absent.
+   */
+  readonly approval?: SessionApproval;
 
   /** Who opens it — a run of a workflow, through its bridge (plan 32, B-16); a person when absent. */
   readonly startedBy?: SessionStarter;

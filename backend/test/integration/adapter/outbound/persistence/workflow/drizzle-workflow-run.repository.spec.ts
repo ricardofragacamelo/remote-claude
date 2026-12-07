@@ -242,6 +242,29 @@ describe('DrizzleWorkflowRunRepository', () => {
     expect(after?.limits).toEqual({ maxDepth: 3, maxSessions: 4 });
   });
 
+  it('finds the runs waiting for a slot, oldest first, and no other — S-132', async () => {
+    const slot = await queued();
+    const decision = await queued();
+    const gone = await queued();
+    await runs.transition(slot.id, 1, {
+      status: 'waiting',
+      wait: { kind: 'capacity', reference: null, until: null },
+    });
+    await runs.transition(decision.id, 1, {
+      status: 'waiting',
+      wait: { kind: 'decision', reference: 'd-1', until: null },
+    });
+    await runs.transition(gone.id, 1, {
+      status: 'waiting',
+      wait: { kind: 'capacity', reference: null, until: null },
+    });
+    await runs.transition(gone.id, 2, { status: 'stopped' });
+
+    expect(await runs.waitingFor('capacity')).toEqual([slot.id]);
+    expect(await runs.waitingFor('decision')).toEqual([decision.id]);
+    expect(await runs.waitingFor('time')).toEqual([]);
+  });
+
   it('answers null for a run that does not exist', async () => {
     expect(await runs.transition('nope', 1, { status: 'running' })).toBeNull();
   });

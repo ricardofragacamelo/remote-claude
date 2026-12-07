@@ -1,5 +1,10 @@
+import type { Clock } from '@domain/shared';
 import type { WaitKind } from '@domain/workflow';
-import type { StoredRunHead, WorkflowRunRepository } from './ports/workflow-run.repository';
+import type {
+  StoredRun,
+  StoredRunHead,
+  WorkflowRunRepository,
+} from './ports/workflow-run.repository';
 import { stepAtPosition } from './run-executor';
 import type { WorkflowRunExecutor } from './run-executor';
 
@@ -30,6 +35,7 @@ export class WorkflowBootRecovery {
   constructor(
     private readonly runs: WorkflowRunRepository,
     private readonly executor: WorkflowRunExecutor,
+    private readonly clock: Clock,
   ) {}
 
   async recover(): Promise<RecoveryReport> {
@@ -41,6 +47,19 @@ export class WorkflowBootRecovery {
       }
     }
     return report;
+  }
+
+  /**
+   * The look a waiting step takes by itself, armed again (S-143): a time at its end; a condition, and
+   * a slot — every session died with the process, so there is room now —, at once.
+   */
+  private armWake(run: StoredRun, seq: number): void {
+    const wait = run.wait;
+    if (wait?.kind === 'time' && wait.until !== null) {
+      this.executor.armWake(run, seq, wait.until);
+    } else if (wait?.kind === 'condition' || wait?.kind === 'capacity') {
+      this.executor.armWake(run, seq, this.clock.now());
+    }
   }
 
   private async recoverOne(head: StoredRunHead): Promise<keyof RecoveryReport | null> {
@@ -61,6 +80,7 @@ export class WorkflowBootRecovery {
       const at = stepAtPosition(loaded);
       if (at !== null) {
         this.executor.armStepDeadline(run, at.step, at.entry);
+        this.armWake(run, at.entry.seq);
       }
       return 'waiting';
     }

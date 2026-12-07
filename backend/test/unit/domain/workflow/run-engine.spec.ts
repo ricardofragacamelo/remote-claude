@@ -44,12 +44,13 @@ function step(next: WorkflowStep['next']): WorkflowStep {
 }
 
 describe('the state machine of a run — plan 32, B-19', () => {
-  it('allows the moves of §8.3, and nothing out of succeeded or stopped', () => {
+  it('allows the moves of §8.3: nothing out of succeeded, and a stopped run only continued', () => {
     expect(canMoveRun('queued', 'running')).toBe(true);
     expect(canMoveRun('failed', 'running')).toBe(true);
     expect(canMoveRun('waiting', 'succeeded')).toBe(true);
     expect(RUN_TRANSITIONS.succeeded).toEqual([]);
-    expect(RUN_TRANSITIONS.stopped).toEqual([]);
+    // Plan 32, B-29, S-147: `continue` takes a stopped run up where it stopped.
+    expect(RUN_TRANSITIONS.stopped).toEqual(['running']);
     expect(Object.keys(RUN_TRANSITIONS).sort()).toEqual([...RUN_STATUSES].sort());
   });
 

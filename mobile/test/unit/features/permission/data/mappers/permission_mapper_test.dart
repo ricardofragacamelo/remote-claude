@@ -774,6 +774,19 @@ void main() {
       expect(refused?.auto, isTrue);
     });
 
+    test('plan 32 · B-27 · reads the policy of a workflow’s session as its own channels', () {
+      AnswerVia? viaOf(String via) => permissionOutcomeFrom(<String, Object?>{
+        'requestId': 'req-1',
+        'decision': 'allow',
+        'auto': true,
+        'resolvedBy': 'auth|owner',
+        'via': via,
+      })?.via;
+
+      expect(viaOf('sessionPolicy'), AnswerVia.sessionPolicy);
+      expect(viaOf('rulesOnly'), AnswerVia.rulesOnly);
+    });
+
     test('an automatic refusal with no author and no reason is still the deadline', () {
       final PermissionOutcome? expired = permissionOutcomeFrom(<String, Object?>{
         'requestId': 'req-1',

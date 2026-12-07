@@ -1,5 +1,5 @@
 import type { UserId } from '@domain/auth';
-import type { PermissionMode, SessionId } from '@domain/session';
+import type { PermissionMode, SessionApproval, SessionId } from '@domain/session';
 import type { CanonicalTool } from '@domain/engine';
 
 /** One invocation the engine is holding its loop open for. */
@@ -27,4 +27,10 @@ export interface RequestPermissionCommand {
    * and to the trail alone.
    */
   readonly tool: CanonicalTool;
+
+  /**
+   * What the session approved in advance when it opened (plan 32, B-27) — a person to ask, and
+   * nothing approved, when absent.
+   */
+  readonly approval?: SessionApproval;
 }

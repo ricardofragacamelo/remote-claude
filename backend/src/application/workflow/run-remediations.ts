@@ -39,7 +39,7 @@ export interface RemediationOutcome {
 }
 
 /** The ceiling of each limit a `raiseLimitAndContinue` may raise, from the installation's. */
-function ceilingOf(limit: string, ceilings: WorkflowCeilings): number {
+export function ceilingOf(limit: string, ceilings: WorkflowCeilings): number {
   const table: Record<string, number> = {
     maxCostUsd: ceilings.maxCostUsd ?? Number.POSITIVE_INFINITY,
     timeout: ceilings.timeoutMs,
@@ -50,14 +50,14 @@ function ceilingOf(limit: string, ceilings: WorkflowCeilings): number {
 }
 
 /** The key a limit has in the run's `limits`. */
-const LIMIT_KEYS: Readonly<Record<string, string>> = {
+export const LIMIT_KEYS: Readonly<Record<string, string>> = {
   maxCostUsd: 'maxCostUsd',
   timeout: 'timeoutMs',
   maxSessions: 'maxSessions',
 };
 
 /** The value asked for, as a number — a duration for `timeout`. `null` when it is none. */
-function valueOf(limit: string, value: number | string | undefined): number | null {
+export function valueOf(limit: string, value: number | string | undefined): number | null {
   if (typeof value === 'number') {
     return Number.isFinite(value) && value > 0 ? value : null;
   }

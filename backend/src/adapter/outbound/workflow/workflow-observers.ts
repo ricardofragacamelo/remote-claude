@@ -1,7 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
-import type { AdmissionObserver, WorkflowNotices } from '@application/workflow';
+import type {
+  AdmissionObserver,
+  DefinitionChange,
+  WorkflowChanges,
+  WorkflowNotices,
+} from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 
 /** A run created in `queued`, on the bus — the executor takes it (plan 32, B-19). */
@@ -66,16 +71,42 @@ export class LoggingAdmissionObserver implements AdmissionObserver {
   }
 }
 
+/** A workflow of a user changed, on the bus (plan 32, B-30). */
+export const WORKFLOW_DEFINITION_CHANGED = 'workflow.definitionChanged';
+
+/** What `workflow.definitionChanged` carries on the bus. */
+export interface WorkflowDefinitionChangedEvent {
+  readonly userId: string;
+  readonly workflowId: string | null;
+  readonly change: DefinitionChange;
+  readonly version: number | null;
+}
+
 /**
  * What the owner of a workflow is told outside a run: a watched folder that went away is logged at
  * `warn` and put on the bus, where the notices hear of it (plan 32, B-48, S-247).
  */
 @Injectable()
-export class BusWorkflowNotices implements WorkflowNotices {
+export class BusWorkflowNotices implements WorkflowNotices, WorkflowChanges {
   constructor(
     @Inject(EventEmitter2) private readonly emitter: EventEmitter2,
     @Inject(LOGGER) private readonly logger: Logger,
   ) {}
+
+  /** A workflow of [userId] changed (B-30) — for the screens watching every run of theirs. */
+  changed(
+    userId: string,
+    workflowId: string | null,
+    change: DefinitionChange,
+    version: number | null,
+  ): void {
+    const event: WorkflowDefinitionChangedEvent = { userId, workflowId, change, version };
+    this.logger.debug(
+      { op: 'workflow.definition', layer: 'adapter', workflowId, change, version },
+      'a workflow changed',
+    );
+    this.emitter.emit(WORKFLOW_DEFINITION_CHANGED, event);
+  }
 
   watchLost(userId: string, workflowId: string, folder: string): void {
     this.logger.warn(

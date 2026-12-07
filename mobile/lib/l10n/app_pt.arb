@@ -274,6 +274,8 @@
   "permissionOutcomeRefusedByRule": "Negado por uma das suas regras, sem perguntar a ninguém.",
   "permissionRefusedReadOnly": "Recusado: a sessão é só leitura",
 
+  "permissionOutcomeAllowedBySessionPolicy": "Permitido automaticamente — aprovado de antemão pelo workflow.",
+  "permissionRefusedRulesOnly": "Recusado: a sessão roda só com as suas regras, sem ninguém para perguntar",
   "permissionOutcomeAllowedByAllowAll": "Permitido pelo Permitir tudo, sem perguntar a ninguém.",
 
   "permissionReachLabel": "Alcance",
@@ -1412,6 +1414,7 @@
   "decisionErrorGone": "Esta decisão não espera mais uma resposta.",
   "decisionErrorNotAnswerableHere": "Este pedido se responde na sessão dele.",
   "workflowErrorNotFound": "Este workflow não existe.",
+  "workflowErrorRunForbidden": "Essa execução é de outra pessoa.",
   "workflowErrorRunNotFound": "Esta execução não existe.",
   "workflowErrorChanged": "Outra versão deste workflow foi salva nesse meio-tempo.",
   "workflowErrorInvalid": "Esta versão tem erros e não pode ser ativada.",

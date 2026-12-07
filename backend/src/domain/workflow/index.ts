@@ -111,3 +111,11 @@ export type {
   RunErrorKind,
 } from './value-objects/run-error.value-object';
 export { addCost, reached } from './services/cost';
+export {
+  jsonSchemaOf,
+  OUTPUT_TYPES,
+  outputMismatch,
+  scalarHolds,
+  typeOf as outputTypeOf,
+} from './services/output-schema';
+export type { OutputMismatch, OutputType } from './services/output-schema';

@@ -92,6 +92,15 @@ export interface EngineTurnUsage {
   readonly costBasis: CostBasis;
   readonly models: readonly UsageTurnModel[];
   readonly baseline: Readonly<Record<string, unknown>> | null;
+
+  /**
+   * The object the turn gave back against the session's `outputSchema` (plan 32, D-25) — absent or
+   * `null` for a session opened without one, or a turn that gave none. Never on the wire.
+   */
+  readonly structured?: Readonly<Record<string, unknown>> | null;
+
+  /** The engine gave up producing an output the schema accepts — the canonical `invalidOutput`. */
+  readonly outputInvalid?: boolean;
 }
 
 export interface AgentSessionStart {
@@ -120,6 +129,12 @@ export interface AgentSessionStart {
 
   /** The model used when the main one is overloaded — `null` for none. */
   readonly fallbackModel?: string | null;
+
+  /**
+   * The JSON Schema each turn's output is given back against (plan 32, D-25) — `null` or absent for
+   * a session without one. Asked only of an engine with the `structuredOutput` capability.
+   */
+  readonly outputSchema?: Readonly<Record<string, unknown>> | null;
 
   /**
    * Where a fork for an edit-and-resend starts (plan 08, D-19): the conversation is kept up to and

@@ -2,6 +2,7 @@ import { answeredByMode, refusedByMode } from '@domain/permission';
 import type { PermissionRequest } from '@domain/permission';
 import type { PermissionMode } from '@domain/session';
 import type { PermissionRuleBook } from './permission-rule-book';
+import { ownerAnswer } from './owner-answer';
 import type { PermissionSettlement } from './settle-permission';
 
 /**
@@ -48,16 +49,7 @@ export class PermissionAutoAnswer {
       // Before the rules: no `allow`, however wide, changes anything in a read-only session (B-26).
       await this.settlement.settle(
         request,
-        {
-          decision: 'deny',
-          reason: READ_ONLY,
-          scope: 'once',
-          resolvedBy: request.userId,
-          resolvedFrom: null,
-          auto: true,
-          via: 'readOnly',
-          at: now,
-        },
+        ownerAnswer(request, 'deny', 'readOnly', now, READ_ONLY),
         { announce: true },
       );
 
@@ -106,20 +98,9 @@ export class PermissionAutoAnswer {
     if (lookup.kind === 'none' && answeredByMode(mode, request.tool.kind)) {
       // The owner is the author: they switched the mode on, and the record says so. `once`,
       // because the mode leaves no rule behind — switching it off stops it at the next tool.
-      await this.settlement.settle(
-        request,
-        {
-          decision: 'allow',
-          reason: null,
-          scope: 'once',
-          resolvedBy: request.userId,
-          resolvedFrom: null,
-          auto: true,
-          via: 'allowAll',
-          at: now,
-        },
-        { announce: true },
-      );
+      await this.settlement.settle(request, ownerAnswer(request, 'allow', 'allowAll', now), {
+        announce: true,
+      });
 
       return true;
     }

@@ -747,6 +747,11 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
   ],
   exports: [
     ...Object.values(SESSION_HANDLERS),
+    // What a run of a workflow opens and drives its sessions by (plan 32, B-26).
+    StartSessionUseCase,
+    PromptSessionUseCase,
+    InterruptSessionUseCase,
+    CloseSessionUseCase,
     RegistrySessionOwnership,
     SessionRegistryModule,
     EngineRegistry,

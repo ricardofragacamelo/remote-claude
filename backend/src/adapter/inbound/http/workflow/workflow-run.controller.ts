@@ -1,17 +1,45 @@
-import type { WorkflowRunControlPayload } from '@remote-claude/contracts';
+import type {
+  WorkflowRun,
+  WorkflowRunControlPayload,
+  WorkflowRunPagePayload,
+} from '@remote-claude/contracts';
 
-import { Body, Controller, HttpCode, Inject, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 
 import { CLOCK } from '@application/shared';
-import { WorkflowRunRemediations } from '@application/workflow';
+import {
+  WorkflowRunControls,
+  WorkflowRunReads,
+  WorkflowRunRemediations,
+} from '@application/workflow';
+import type { ControlOutcome, RunControl } from '@application/workflow';
 import type { UserId } from '@domain/auth';
 import type { Clock } from '@domain/shared';
 import { CallingDevice } from '../devices/calling-device';
 import { BearerAuthGuard, CurrentUser } from '../auth/bearer.guard';
 import { ZodPipe } from '@shared/validation/zod.pipe';
 import { OmitFromLog } from '@shared/logging/omit-from-log.decorator';
-import { remediationSchema, runIdSchema } from './workflow.dto';
-import type { RemediationDto } from './workflow.dto';
+import {
+  guidanceSchema,
+  remediationSchema,
+  runControlSchema,
+  runIdSchema,
+  runLimitsSchema,
+  runListSchema,
+} from './workflow.dto';
+import type { GuidanceDto, RemediationDto, RunLimitsDto, RunListDto } from './workflow.dto';
+import { toRunRecord } from './workflow-run.record';
 import { toRunSummary } from './workflow-run.payload';
 
 /**
@@ -24,8 +52,36 @@ import { toRunSummary } from './workflow-run.payload';
 export class WorkflowRunController {
   constructor(
     @Inject(WorkflowRunRemediations) private readonly remediations: WorkflowRunRemediations,
+    @Inject(WorkflowRunControls) private readonly controls: WorkflowRunControls,
+    @Inject(WorkflowRunReads) private readonly reads: WorkflowRunReads,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
+
+  /** The caller's runs, newest first (B-30) — what a screen reads, and reads again after reconnecting. */
+  @Get()
+  async list(
+    @Query(new ZodPipe(runListSchema)) query: RunListDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunPagePayload> {
+    const page = await this.reads.page({
+      userId: userId.value,
+      ...(query.workflowId === undefined ? {} : { workflowId: query.workflowId }),
+      ...(query.status === undefined ? {} : { status: query.status }),
+      cursor: query.cursor ?? null,
+      limit: query.limit,
+    });
+    const now = this.clock.now();
+    return { items: page.items.map((run) => toRunSummary(run, now)), nextCursor: page.nextCursor };
+  }
+
+  /** One run, whole, as run@1 (S-157): `404` for somebody else's, as for one that does not exist. */
+  @Get(':id')
+  async read(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRun> {
+    return toRunRecord(await this.reads.one(id, userId.value), this.clock.now());
+  }
 
   /**
    * A remediation of an open error (S-112…S-117): `202` with the run as it is now; `409` when the
@@ -47,8 +103,66 @@ export class WorkflowRunController {
       action: body.action,
       ...(body.value === undefined ? {} : { value: body.value }),
       text: body.text ?? null,
-      from: installId === null ? 'web' : 'mobile',
+      from: this.caller(id, userId, installId).from,
     });
+    return { run: toRunSummary(outcome.run, this.clock.now()), applied: outcome.applied };
+  }
+
+  /**
+   * Orientation for the session in course (S-149): `202`; `409` when no session of the run is live.
+   * The text never reaches the I/O log, nor the trail.
+   */
+  @Post(':id/guidance')
+  @HttpCode(202)
+  @OmitFromLog('text')
+  async guide(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @Body(new ZodPipe(guidanceSchema)) body: GuidanceDto,
+    @CallingDevice() installId: string | null,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunControlPayload> {
+    return this.answer(await this.controls.guide(this.caller(id, userId, installId), body.text));
+  }
+
+  /** New limits while the run goes (S-152): `202`; `400` past the installation's ceiling. */
+  @Patch(':id/limits')
+  @HttpCode(202)
+  async limits(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @Body(new ZodPipe(runLimitsSchema)) body: RunLimitsDto,
+    @CallingDevice() installId: string | null,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunControlPayload> {
+    const changes = Object.fromEntries(
+      Object.entries(body).filter(([, value]) => value !== undefined),
+    );
+    return this.answer(await this.controls.setLimits(this.caller(id, userId, installId), changes));
+  }
+
+  /**
+   * Pause, resume, stop, abort, continue (S-146…S-151): `202` with the run as it is now — `applied:
+   * false` when it was in that state already —; `409` when the control does not apply to its state.
+   */
+  @Post(':id/:control')
+  @HttpCode(202)
+  async control(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @Param('control', new ZodPipe(runControlSchema)) control: RunControl,
+    @CallingDevice() installId: string | null,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunControlPayload> {
+    return this.answer(await this.controls.apply(this.caller(id, userId, installId), control));
+  }
+
+  private caller(
+    runId: string,
+    userId: UserId,
+    installId: string | null,
+  ): { runId: string; userId: string; from: 'web' | 'mobile' } {
+    return { runId, userId: userId.value, from: installId === null ? 'web' : 'mobile' };
+  }
+
+  private answer(outcome: ControlOutcome): WorkflowRunControlPayload {
     return { run: toRunSummary(outcome.run, this.clock.now()), applied: outcome.applied };
   }
 }

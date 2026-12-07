@@ -157,4 +157,17 @@ describe('the words of a notice of a run — plan 32, B-24', () => {
     const text = translator.workflowRun('fr', {});
     expect(text).toEqual({ title: 'Workflow: ', body: 'A run finished: 0 steps.' });
   });
+
+  it('says the owner’s own words of a notify step, as written — plan 32, B-28', () => {
+    for (const locale of ['en', 'pt-BR']) {
+      expect(
+        translator.workflowRun(locale, {
+          notice: 'notify-3',
+          workflow: 'Revisar',
+          steps: '0',
+          message: 'pronto <b>agora</b> & já',
+        }).body,
+      ).toBe('pronto <b>agora</b> & já');
+    }
+  });
 });

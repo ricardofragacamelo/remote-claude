@@ -13,3 +13,4 @@ export * from './workflow-watch-limit.error';
 export * from './workflow-version-required.error';
 export * from './workflow-inputs-invalid.error';
 export * from './workflow-run-rate-limited.error';
+export * from './workflow-run-forbidden.error';

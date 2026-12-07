@@ -55,6 +55,9 @@ export interface SdkOptionsInput {
   /** The model used when the main one is overloaded — never equal to it, the domain says. */
   readonly fallbackModel?: string | null;
 
+  /** The JSON Schema the turns answer against (plan 32, D-25) — absent for a session without one. */
+  readonly outputSchema?: Readonly<Record<string, unknown>> | null | undefined;
+
   /**
    * Where a fork for an edit-and-resend starts (plan 08, D-19) — absent for any other session. The
    * conversation must be a fork: `resumedFrom` is the one sent again, `claudeSessionId` the new one.
@@ -185,10 +188,16 @@ export function buildSdkOptions(input: SdkOptionsInput): Options {
     ...(input.model === null ? {} : { model: input.model }),
     ...(input.effort == null ? {} : { effort: input.effort }),
     ...(input.fallbackModel == null ? {} : { fallbackModel: input.fallbackModel }),
+    ...outputOptions(input.outputSchema),
     ...(input.skills === undefined ? {} : { skills: [...input.skills] }),
     ...conversationOptions(input.conversation),
     ...forkOptions(input.forkAt),
   };
+}
+
+/** The schema the turns answer against, as the SDK takes it (plan 32, D-25) — nothing without one. */
+function outputOptions(schema: SdkOptionsInput['outputSchema']): Pick<Options, 'outputFormat'> {
+  return schema == null ? {} : { outputFormat: { type: 'json_schema', schema: { ...schema } } };
 }
 
 /**

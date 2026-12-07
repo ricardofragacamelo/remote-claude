@@ -57,7 +57,7 @@ const waitTurn = (reference: string): ActionOutcome => ({
 /**
  * The engine against the real application — the executor over PostgreSQL, the bus, the trail, the
  * notices and the route of the remediations (plan 32, B-19…B-24). The actions are a scripted
- * handler in the real registry: the ones of plan 32 come with F5.
+ * handler put in place of `notify` in the real registry.
  */
 describe('the engine of the workflows', () => {
   let database: DisposablePostgres;
@@ -65,6 +65,7 @@ describe('the engine of the workflows', () => {
   let harness: TestApp;
   let token: string;
   let notify: ScriptedNotify;
+  let original: ActionHandler | null;
 
   beforeAll(async () => {
     database = await startPostgres();
@@ -72,10 +73,13 @@ describe('the engine of the workflows', () => {
     harness = await startTestApp(database.url, identity);
     token = await identity.accessToken({ subject: SUBJECT });
     notify = new ScriptedNotify();
-    harness.app.get(WorkflowActionRegistry).register(notify);
+    original = harness.app.get(WorkflowActionRegistry).replace(notify);
   });
 
   afterAll(async () => {
+    if (original !== null) {
+      harness.app.get(WorkflowActionRegistry).replace(original);
+    }
     await harness.close();
     await identity.stop();
     await database.stop();
@@ -348,7 +352,7 @@ describe('the engine of the workflows', () => {
 
   it('says nothing of a push while a screen watches the run, keeping it in the centre — S-121', async () => {
     const watchers = harness.app.get(WorkflowRunWatchers);
-    watchers.watch('connection-1', SUBJECT, null);
+    watchers.watch('connection-1', 'watch-1', SUBJECT, null);
     try {
       const runId = await start(flow(TWO, 'notifyOn: [runFinished]'));
       await settled(runId, 'succeeded');

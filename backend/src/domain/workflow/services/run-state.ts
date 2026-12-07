@@ -13,7 +13,8 @@ export const RUN_TRANSITIONS: Readonly<Record<RunStatus, readonly RunStatus[]>> 
   interrupted: ['running', 'failed', 'stopped'],
   failed: ['running', 'stopped'],
   succeeded: [],
-  stopped: [],
+  // A stopped run can be continued from where it stopped (§11.2; plan 32, B-29, S-147).
+  stopped: ['running'],
 };
 
 /** Where one execution of a step may go from each state. Settled entries never move again. */

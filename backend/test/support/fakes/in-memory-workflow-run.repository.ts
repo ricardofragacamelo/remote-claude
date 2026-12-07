@@ -10,6 +10,7 @@ import type {
   WorkflowRunRepository,
 } from '@application/workflow';
 import { isRunActive } from '@domain/workflow';
+import type { WaitKind } from '@domain/workflow';
 
 /** The runs in memory — the admission's tests, without a database. */
 export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
@@ -120,6 +121,14 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
 
   activeRuns(): Promise<readonly StoredRunHead[]> {
     return Promise.resolve([...this.runs.values()].filter((run) => isRunActive(run.status)));
+  }
+
+  waitingFor(kind: WaitKind): Promise<readonly string[]> {
+    return Promise.resolve(
+      [...this.runs.values()]
+        .filter((run) => run.status === 'waiting' && run.wait?.kind === kind)
+        .map((run) => run.id),
+    );
   }
 
   /** Puts [run] as it is — a test that starts from a state. */

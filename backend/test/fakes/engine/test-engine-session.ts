@@ -176,8 +176,35 @@ export class TestEngineSession implements AgentSessionHandle {
     }
 
     if (!this.closed) {
-      this.emitTurnCompleted(turnId);
+      this.emitTurnUsage(turnId, scripted.structured);
+      this.emitTurnCompleted(turnId, scripted.structured === 'invalid' ? 'failed' : 'completed');
     }
+  }
+
+  /**
+   * What the turn gave back against the session's schema, before its `turn.completed` — as the real
+   * engine's adapter hands it (plan 32, B-25). Nothing for a session opened without one.
+   */
+  private emitTurnUsage(
+    turnId: string,
+    structured: Readonly<Record<string, unknown>> | 'invalid' | undefined,
+  ): void {
+    if (this.start.outputSchema == null) {
+      return;
+    }
+    this.start.onTurnUsage?.({
+      turnId,
+      durationMs: 0,
+      durationApiMs: null,
+      numTurns: null,
+      outcome: structured === 'invalid' ? 'failed' : 'completed',
+      cost: null,
+      costBasis: 'exact',
+      models: [],
+      baseline: null,
+      structured: structured === 'invalid' ? null : (structured ?? null),
+      outputInvalid: structured === 'invalid',
+    });
   }
 
   /** Runs one tool step: audited first, then gated, then reported — in that order, always. */
@@ -273,10 +300,10 @@ export class TestEngineSession implements AgentSessionHandle {
     } as SessionEvent);
   }
 
-  private emitTurnCompleted(turnId: string): void {
+  private emitTurnCompleted(turnId: string, outcome: 'completed' | 'failed'): void {
     this.start.onEvent({
       type: 'turn.completed',
-      payload: { turnId, usage: {}, durationMs: 0 },
+      payload: { turnId, usage: {}, durationMs: 0, outcome },
     } as SessionEvent);
   }
 

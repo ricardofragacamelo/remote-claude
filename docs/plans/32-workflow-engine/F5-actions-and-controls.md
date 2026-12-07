@@ -17,7 +17,7 @@ os controles da execução funcionam e chegam ao vivo pela assinatura `workflow.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-25 — Saída estruturada pela porta de motor 🔲
+### B-25 — Saída estruturada pela porta de motor ✅
 
 - O dialeto curto do §6.8 da proposta (`text`, `number`, `boolean`, `enum`, `list`, `object`) vira
   JSON Schema no domínio (S-123).
@@ -35,7 +35,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   devolve `structured_output` de uma fixture; o motor de teste
   (`backend/test/fakes/engine/test-engine.ts`) ganha a capacidade configurável.
 
-### B-26 — As ações de sessão 🔲
+### B-26 — As ações de sessão ✅
 
 Porta `WorkflowSessions` em `application/workflow/ports/`, com adapter que chama o `session` pelas
 portas e casos de uso dele (`start-session.use-case.ts`, `drive-session.use-cases.ts`,
@@ -50,7 +50,7 @@ portas e casos de uso dele (`start-session.use-case.ts`, `drive-session.use-case
 - sem vaga na instalação (`SESSION_LIMIT_REACHED`), o passo espera vaga com `noCapacity` (S-132);
 - falha do motor vira `sessionFailed` com o motivo canônico (S-133).
 
-### B-27 — As políticas de permissão 🔲
+### B-27 — As políticas de permissão ✅
 
 Os cinco valores de [D-08](decisions.md#f1--o-formato-do-workflow), aplicados pelo `permission`,
 que **não** sabe de workflow: a sessão carrega uma política de aprovação
@@ -84,7 +84,7 @@ resolver um pedido de permissão de ferramenta — e um pedido já publicado nun
 ([D-23](decisions.md#f5--ações-e-controles), S-138). O humano mudando o modo pela tela continua
 podendo (S-139).
 
-### B-28 — `notify`, `decision.request`, `wait` e `workflow.run` 🔲
+### B-28 — `notify`, `decision.request`, `wait` e `workflow.run` ✅
 
 - `notify` (`message`, `severity`, `channels`): pela porta de notificação, com a chave
   `workflow.notify` e o texto do usuário com limite de tamanho (S-140).
@@ -99,7 +99,7 @@ podendo (S-139).
   [B-18](F3-triggers.md#b-18--a-admissão-), espera o fim e devolve as saídas (S-144); inativo ou
   acima do `maxDepth` falha o passo (S-145).
 
-### B-29 — Os controles 🔲
+### B-29 — Os controles ✅
 
 `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}`, `POST /workflow-runs/:id/guidance
 { text, target: 'current' }` (o `nextItem` é do 34), `PATCH /workflow-runs/:id/limits` — cada um
@@ -117,7 +117,7 @@ Controle inválido para o estado é `409 WORKFLOW_RUN_STATE_CONFLICT`; o mesmo c
 mesmo estado é `202` sem efeito (S-151). Dois controles concorrentes terminam num estado coerente
 (S-150). O interruptor global pausa todas as execuções do dono (S-153).
 
-### B-30 — A assinatura `workflow.watch` 🔲
+### B-30 — A assinatura `workflow.watch` ✅
 
 Handler em `adapter/inbound/ws/workflow/`, no molde do `audit-follow.gateway-handler.ts` (assinatura
 sem replay, `seq` próprio, liberação na desconexão — `subscription.release.ts`):

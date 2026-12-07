@@ -214,6 +214,29 @@ describe('PermissionBridge', () => {
     });
   });
 
+  it('tells Claude what the policy of a workflow’s session refused, and nobody is asked — plan 32, D-26', async () => {
+    const strict = aSession({
+      ownerId: PERMISSION_OWNER.value,
+      approval: { policy: 'rulesOnly', allow: [] },
+    });
+    strict.observe('idle');
+    const ruled = new PermissionBridge(
+      harness.request,
+      harness.endSession,
+      harness.applyMode,
+      aRegistry([strict]).registry,
+      broadcaster,
+      log.logger,
+    );
+
+    await expect(ruled.ask(question())).resolves.toEqual({
+      decision: 'deny',
+      reason:
+        'denied by the policy of this session: it runs only what a permission rule already allows, and nobody will be asked',
+      answers: null,
+    });
+  });
+
   describe('a question of Claude — plan 24', () => {
     const asking = (): PermissionQuestion =>
       question({

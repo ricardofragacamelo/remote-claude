@@ -53,6 +53,7 @@ describe('the permission request mapper', () => {
       resolvedFrom: null,
       auto: null,
       ruleId: null,
+      via: null,
       answers: null,
       extensionsUsed: 0,
       requestedAt: PERMISSION_NOW,

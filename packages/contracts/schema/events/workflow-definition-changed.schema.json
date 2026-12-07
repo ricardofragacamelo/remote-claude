@@ -16,7 +16,9 @@
     },
     "workflowId": {
       "type": "string",
-      "maxLength": 128
+      "maxLength": 128,
+      "x-nullable": true,
+      "description": "The workflow that changed — `null` for the global switch (`paused`, `resumed`), which is every workflow's."
     },
     "change": {
       "type": "string",
