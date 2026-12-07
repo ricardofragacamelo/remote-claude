@@ -5,6 +5,12 @@
   "description": "`POST /workflows/import` (`201`): what was saved — every version inactive, invalid and marked when it did not pass (plan 32, B-33).",
   "x-kind": "http",
   "x-type": "workflows.import",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows/import"
+    }
+  ],
   "type": "object",
   "required": ["imported"],
   "properties": {

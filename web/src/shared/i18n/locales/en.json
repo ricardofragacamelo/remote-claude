@@ -1216,7 +1216,10 @@
       "workflowDeactivated": "You turned off a workflow: {{subject}}.",
       "workflowTriggered": "You ran a workflow by hand: {{subject}}.",
       "workflowRemediated": "You chose what a run of a workflow does after an error: {{subject}}.",
-      "workflowControlled": "You controlled a run of a workflow (paused, resumed, stopped, aborted, guided or new limits): {{subject}}."
+      "workflowControlled": "You controlled a run of a workflow (paused, resumed, stopped, aborted, guided or new limits): {{subject}}.",
+      "workflowExported": "You exported a workflow: {{subject}}.",
+      "workflowImported": "You imported workflows from {{subject}}.",
+      "workflowImportRefused": "An import of workflows from {{subject}} was refused."
     },
     "eventFile": {
       "restore": "put back",
@@ -5277,6 +5280,7 @@
       "globInvalid": "{{glob}} must stay inside the watched folder.",
       "gotoUnknown": "There is no step called {{step}}.",
       "heldQueueFull": "Workflows are paused, and this one already has {{max}} runs waiting. Resume the workflows first.",
+      "importMediaType": "This is not a workflow file: send a .yaml, or a .zip of them.",
       "importUnsupported": "This file cannot be read as a workflow.",
       "inputsInvalid": "Some inputs of this run are missing or of the wrong type.",
       "invalid": "Version {{version}} has {{errors}} errors and cannot be activated. Fix them and save a new version.",

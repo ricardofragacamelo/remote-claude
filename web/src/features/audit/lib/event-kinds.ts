@@ -101,6 +101,9 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     'workflow.triggered': kind(Workflow, 'audit.eventKind.workflowTriggered'),
     'workflow.remediated': kind(Wrench, 'audit.eventKind.workflowRemediated'),
     'workflow.controlled': kind(Workflow, 'audit.eventKind.workflowControlled'),
+    'workflow.exported': kind(Workflow, 'audit.eventKind.workflowExported'),
+    'workflow.imported': kind(Workflow, 'audit.eventKind.workflowImported'),
+    'workflow.importRefused': kind(Workflow, 'audit.eventKind.workflowImportRefused'),
   }),
 );
 

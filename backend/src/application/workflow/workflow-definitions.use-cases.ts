@@ -309,17 +309,10 @@ export class WorkflowDefinitions {
     fileName: string | null,
   ): Promise<Prepared> {
     const check = await this.validator.check(text, userId);
-    const refusal = REFUSALS[check.format];
-    const name = check.raw?.['name'];
-    if (refusal !== null) {
-      throw new WorkflowImportUnsupportedError(refusal, fileName);
-    }
-    if (typeof name !== 'string' || name.trim() === '') {
-      throw new WorkflowImportUnsupportedError('notWorkflow', fileName);
-    }
+    const name = nameOrRefusal(check, fileName);
 
     return {
-      name: name.trim().slice(0, NAME_MAX),
+      name,
       version: {
         id: this.ids.next(),
         source: text,
@@ -336,6 +329,24 @@ export class WorkflowDefinitions {
       },
     };
   }
+}
+
+/**
+ * The name of the workflow [check] read — or the refusal of a text that is not one we read at all
+ * (D-04): not YAML, another format, no name.
+ *
+ * @throws {WorkflowImportUnsupportedError}
+ */
+export function nameOrRefusal(check: WorkflowCheckResult, fileName: string | null): string {
+  const refusal = REFUSALS[check.format];
+  const name = check.raw?.['name'];
+  if (refusal !== null) {
+    throw new WorkflowImportUnsupportedError(refusal, fileName);
+  }
+  if (typeof name !== 'string' || name.trim() === '') {
+    throw new WorkflowImportUnsupportedError('notWorkflow', fileName);
+  }
+  return name.trim().slice(0, NAME_MAX);
 }
 
 /** What the form of a manual run and the panel draw of a valid version (S-58): trigger, inputs, steps. */

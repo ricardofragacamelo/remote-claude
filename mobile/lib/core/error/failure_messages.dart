@@ -148,6 +148,8 @@ String translateFailure(
       return l10n.workflowErrorRemediationStale;
     case 'workflow.error.importUnsupported':
       return l10n.workflowErrorImportUnsupported;
+    case 'workflow.error.importMediaType':
+      return l10n.workflowErrorImportMediaType;
     default:
       return _groupedMessage(l10n, failure, agents);
   }

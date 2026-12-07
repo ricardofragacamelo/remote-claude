@@ -6,7 +6,7 @@ import { AUDIT_RETENTION_FLOOR_DAYS } from '@domain/audit';
 import { PERMISSION_MODES, canonicalPermissionMode } from '@domain/session';
 import type { PermissionMode } from '@domain/session';
 import { parseDuration } from '@domain/workflow';
-import type { WorkflowCeilings } from '@domain/workflow';
+import type { WorkflowCeilings, WorkflowImportLimits } from '@domain/workflow';
 import type { FileLimits, HistoryLimits, TransferLimits, WatchSettings } from '@application/files';
 import type { AttachmentLimits, ComposerLimits } from '@application/session';
 import type { FollowSettings } from '@application/transcript';
@@ -476,6 +476,26 @@ export const environmentSchema = z.object({
   RC_WORKFLOW_MAX_WATCHERS: z.coerce.number().int().min(0).max(1_000).default(20),
   RC_WORKFLOW_HELD_MAX: z.coerce.number().int().min(1).max(1_000).default(20),
   RC_WORKFLOW_HELD_TTL: workflowDuration('24h'),
+  RC_WORKFLOW_IMPORT_MAX_FILE_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(16_777_216)
+    .default(262_144),
+  RC_WORKFLOW_IMPORT_MAX_ENTRIES: z.coerce.number().int().min(1).max(1_000).default(100),
+  RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(268_435_456)
+    .default(2_097_152),
+  RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(1_073_741_824)
+    .default(8_388_608),
+  RC_WORKFLOW_IMPORT_MAX_ALIASES: z.coerce.number().int().min(0).max(100_000).default(1_000),
   // `0` is a deliberate sentinel for "no ceiling" — a session may run forever, at whatever it
   // costs — and is the only zero this schema accepts for a limit, stated once here rather than
   // read as an absence: a missing variable still refuses the boot, same as any other.
@@ -798,6 +818,8 @@ export interface AppConfig {
     readonly maxWatchers: number;
     /** How many triggers one workflow may hold while the global switch is on, and for how long. */
     readonly held: { readonly max: number; readonly ttlMs: number };
+    /** What an import reads at most (D-30) — past it the file is refused, before anything is kept. */
+    readonly imports: WorkflowImportLimits;
   };
 
   /** The decision box (plan 31). */
@@ -1139,6 +1161,13 @@ export function loadConfig(
       },
       maxWatchers: env.RC_WORKFLOW_MAX_WATCHERS,
       held: { max: env.RC_WORKFLOW_HELD_MAX, ttlMs: env.RC_WORKFLOW_HELD_TTL },
+      imports: {
+        fileBytes: env.RC_WORKFLOW_IMPORT_MAX_FILE_BYTES,
+        entries: env.RC_WORKFLOW_IMPORT_MAX_ENTRIES,
+        zipBytes: env.RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES,
+        unzippedBytes: env.RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES,
+        aliases: env.RC_WORKFLOW_IMPORT_MAX_ALIASES,
+      },
     },
     decision: {
       reminderStepsMs: env.RC_DECISION_REMINDERS,

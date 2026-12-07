@@ -5,6 +5,12 @@
   "description": "`POST /workflows/:id/export-to`: the file written into an allowed folder, and its tag for the next write (plan 32, B-32).",
   "x-kind": "http",
   "x-type": "workflows.exported",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows/:id/export-to"
+    }
+  ],
   "type": "object",
   "required": ["path", "etag"],
   "properties": {

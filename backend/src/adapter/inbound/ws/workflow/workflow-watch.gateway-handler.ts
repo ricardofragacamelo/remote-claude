@@ -18,8 +18,8 @@ import { WORKFLOW_RUN_CHANGED } from '@adapter/outbound/workflow/run-engine.adap
 import type { WorkflowRunChangedEvent } from '@adapter/outbound/workflow/run-engine.adapters';
 import { WORKFLOW_DEFINITION_CHANGED } from '@adapter/outbound/workflow/workflow-observers';
 import type { WorkflowDefinitionChangedEvent } from '@adapter/outbound/workflow/workflow-observers';
-import { toRunError, toRunRemediation, toRunStep } from '../../http/workflow/workflow-run.record';
-import { toRunSummary } from '../../http/workflow/workflow-run.payload';
+import { toRunError, toRunRemediation, toRunStep } from '@application/workflow';
+import { toRunSummary } from '@application/workflow';
 import { ContractCommandHandler } from '../contract-command.gateway-handler';
 import { payloadOf } from '../frame-payload';
 import { NumberedStream } from '../numbered-stream';

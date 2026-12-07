@@ -346,47 +346,47 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-159 | o registro de uma execução terminada sai como o exemplo do §7.1 (sem o cabeçalho em comentário, D-29) e valida no schema `run@1` | eq | unit | — | B-31 | ⬜ |
-| S-160 | uma execução com 500 passos gera o texto em menos de 1 s e com os passos na ordem de `seq` | fron | integration | — | B-31 | ⬜ |
-| S-161 | `GET /workflow-runs/:id/text` no meio de uma transição devolve o estado antes ou depois, nunca misturado | conc | integration | — | B-31 | ⬜ |
-| S-162 | o texto nunca leva token, credencial nem conteúdo de arquivo, mesmo que uma saída de sessão cite um (só o que o registro guarda) | err | unit | — | B-31 | ⬜ |
+| S-159 | o registro de uma execução terminada sai como o exemplo do §7.1 (sem o cabeçalho em comentário, D-29) e valida no schema `run@1` | eq | unit | — | B-31 | ✅ |
+| S-160 | uma execução com 500 passos gera o texto em menos de 1 s e com os passos na ordem de `seq` | fron | integration | — | B-31 | ✅ |
+| S-161 | `GET /workflow-runs/:id/text` no meio de uma transição devolve o estado antes ou depois, nunca misturado | conc | integration | — | B-31 | ✅ |
+| S-162 | o texto nunca leva token, credencial nem conteúdo de arquivo, mesmo que uma saída de sessão cite um (só o que o registro guarda) | err | unit | — | B-31 | ✅ |
 
 ## Exportar workflows — B-32
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-163 | exportar um workflow devolve `<nome>.yaml` com o texto da versão ativa, byte a byte | eq | integration | — | B-32 | ⬜ |
-| S-164 | `?version=1` exporta a versão 1; sem versão ativa, sai a mais recente | eq | integration | — | B-32 | ⬜ |
-| S-165 | exportar três workflows dá um `.zip` com três `.yaml`; dois com o mesmo `name` saem com sufixo, sem colisão | fron | integration | — | B-32 | ⬜ |
-| S-166 | exportar para uma pasta permitida grava o arquivo; para fora da allowlist dá `403` | err | integration | `WORKSPACE_NOT_ALLOWED` | B-32 | ⬜ |
-| S-167 | exportar para uma pasta onde o arquivo já existe dá `409` com o `currentEtag`; com o `If-Match` dele, substitui (D-31) | conc | integration | `FILE_EXISTS` | B-32 | ⬜ |
-| S-168 | exportar e importar de volta como versão nova do mesmo workflow não cria versão (o texto é o mesmo) | idem | integration | — | B-32 | ⬜ |
+| S-163 | exportar um workflow devolve `<nome>.yaml` com o texto da versão ativa, byte a byte | eq | integration | — | B-32 | ✅ |
+| S-164 | `?version=1` exporta a versão 1; sem versão ativa, sai a mais recente | eq | integration | — | B-32 | ✅ |
+| S-165 | exportar três workflows dá um `.zip` com três `.yaml`; dois com o mesmo `name` saem com sufixo, sem colisão | fron | integration | — | B-32 | ✅ |
+| S-166 | exportar para uma pasta permitida grava o arquivo; para fora da allowlist dá `403` | err | integration | `WORKSPACE_NOT_ALLOWED` | B-32 | ✅ |
+| S-167 | exportar para uma pasta onde o arquivo já existe dá `409` com o `currentEtag`; com o `If-Match` dele, substitui (D-31) | conc | integration | `FILE_EXISTS` | B-32 | ✅ |
+| S-168 | exportar e importar de volta como versão nova do mesmo workflow não cria versão (o texto é o mesmo) | idem | integration | — | B-32 | ✅ |
 
 ## Importar workflows — B-33
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-169 | `?preview=true` com um `.yaml` válido devolve a validação, os avisos e o destino sugerido, e não grava nada | eq | integration | — | B-33 | ⬜ |
-| S-170 | importar como workflow novo cria a versão 1 com origem `import` e o nome do arquivo, **inativa** | eq | integration | — | B-33 | ⬜ |
-| S-171 | importar como versão nova de um workflow **ativo** cria a versão nova inativa e mantém a ativa | est | integration | — | B-33 | ⬜ |
-| S-172 | a pré-visualização sugere como destino o workflow de mesmo `name`; sem nenhum, sugere "novo" | eq | integration | — | B-33 | ⬜ |
-| S-173 | texto colado, upload e arquivo de uma pasta permitida chegam ao mesmo resultado | eq | integration | — | B-33 | ⬜ |
-| S-174 | um `.zip` com três workflows, um deles inválido, importa os três, o inválido marcado (D-10) | eq | integration | — | B-33 | ⬜ |
-| S-175 | `.yaml` de 256 KiB é aceito; um byte acima dá `413` | fron | integration | `PAYLOAD_TOO_LARGE` | B-33 | ⬜ |
-| S-176 | `.zip` acima de 8 MiB **descompactado**, mesmo com 2 KiB compactado, é recusado ao descompactar, sem gravar nada | err | integration | `PAYLOAD_TOO_LARGE` | B-33 | ⬜ |
-| S-177 | entrada do `.zip` com caminho absoluto ou `..` recusa o arquivo inteiro | err | integration | `WORKFLOW_IMPORT_UNSUPPORTED` | B-33 | ⬜ |
-| S-178 | YAML com 1 001 aliases (bomba de alias) é recusado antes de expandir | err | unit | `WORKFLOW_IMPORT_UNSUPPORTED` | B-33 | ⬜ |
-| S-179 | arquivo que não é YAML, `format` desconhecido e `format` futuro dão `422` com `params.reason` | err | integration | `WORKFLOW_IMPORT_UNSUPPORTED` | B-33 | ⬜ |
-| S-180 | arquivo `.pdf` enviado como workflow dá `415` | err | integration | `UNSUPPORTED_MEDIA_TYPE` | B-33 | ⬜ |
-| S-181 | workflow importado com pasta fora da allowlist ou motor não registrado é salvo inválido, com o campo marcado e o aviso na pré-visualização | err | integration | — | B-33 | ⬜ |
-| S-182 | o mesmo arquivo importado duas vezes sobre o mesmo destino cria uma versão só, e a segunda diz que já estava lá | idem | integration | — | B-33 | ⬜ |
+| S-169 | `?preview=true` com um `.yaml` válido devolve a validação, os avisos e o destino sugerido, e não grava nada | eq | integration | — | B-33 | ✅ |
+| S-170 | importar como workflow novo cria a versão 1 com origem `import` e o nome do arquivo, **inativa** | eq | integration | — | B-33 | ✅ |
+| S-171 | importar como versão nova de um workflow **ativo** cria a versão nova inativa e mantém a ativa | est | integration | — | B-33 | ✅ |
+| S-172 | a pré-visualização sugere como destino o workflow de mesmo `name`; sem nenhum, sugere "novo" | eq | integration | — | B-33 | ✅ |
+| S-173 | texto colado, upload e arquivo de uma pasta permitida chegam ao mesmo resultado | eq | integration | — | B-33 | ✅ |
+| S-174 | um `.zip` com três workflows, um deles inválido, importa os três, o inválido marcado (D-10) | eq | integration | — | B-33 | ✅ |
+| S-175 | `.yaml` de 256 KiB é aceito; um byte acima dá `413` | fron | integration | `PAYLOAD_TOO_LARGE` | B-33 | ✅ |
+| S-176 | `.zip` acima de 8 MiB **descompactado**, mesmo com 2 KiB compactado, é recusado ao descompactar, sem gravar nada | err | integration | `PAYLOAD_TOO_LARGE` | B-33 | ✅ |
+| S-177 | entrada do `.zip` com caminho absoluto ou `..` recusa o arquivo inteiro | err | integration | `WORKFLOW_IMPORT_UNSUPPORTED` | B-33 | ✅ |
+| S-178 | YAML com 1 001 aliases (bomba de alias) é recusado antes de expandir | err | unit | `WORKFLOW_IMPORT_UNSUPPORTED` | B-33 | ✅ |
+| S-179 | arquivo que não é YAML, `format` desconhecido e `format` futuro dão `422` com `params.reason` | err | integration | `WORKFLOW_IMPORT_UNSUPPORTED` | B-33 | ✅ |
+| S-180 | arquivo `.pdf` enviado como workflow dá `415` | err | integration | `UNSUPPORTED_MEDIA_TYPE` | B-33 | ✅ |
+| S-181 | workflow importado com pasta fora da allowlist ou motor não registrado é salvo inválido, com o campo marcado e o aviso na pré-visualização | err | integration | — | B-33 | ✅ |
+| S-182 | o mesmo arquivo importado duas vezes sobre o mesmo destino cria uma versão só, e a segunda diz que já estava lá | idem | integration | — | B-33 | ✅ |
 
 ## Troca na trilha — B-34
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-183 | exportar e importar viram linhas da trilha com quem, o quê, o formato e de onde | eq | integration | — | B-34 | ⬜ |
-| S-184 | uma importação recusada também vira linha, com o motivo, e entra no diagnóstico das importações recusadas recentes | err | integration | — | B-34 | ⬜ |
+| S-183 | exportar e importar viram linhas da trilha com quem, o quê, o formato e de onde | eq | integration | — | B-34 | ✅ |
+| S-184 | uma importação recusada também vira linha, com o motivo, e entra no diagnóstico das importações recusadas recentes | err | integration | — | B-34 | ✅ |
 
 ## Web — dados — B-35
 

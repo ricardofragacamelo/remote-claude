@@ -50,6 +50,11 @@ const complete: RawEnvironment = {
   RC_WORKFLOW_MAX_WATCHERS: '20',
   RC_WORKFLOW_HELD_MAX: '20',
   RC_WORKFLOW_HELD_TTL: '24h',
+  RC_WORKFLOW_IMPORT_MAX_FILE_BYTES: '262144',
+  RC_WORKFLOW_IMPORT_MAX_ENTRIES: '100',
+  RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES: '2097152',
+  RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES: '8388608',
+  RC_WORKFLOW_IMPORT_MAX_ALIASES: '1000',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -223,6 +228,13 @@ describe('loadConfig', () => {
         },
         maxWatchers: 20,
         held: { max: 20, ttlMs: 86_400_000 },
+        imports: {
+          fileBytes: 262_144,
+          entries: 100,
+          zipBytes: 2_097_152,
+          unzippedBytes: 8_388_608,
+          aliases: 1_000,
+        },
       },
       permission: {
         timeoutMs: 120_000,
@@ -1508,6 +1520,11 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
       RC_WORKFLOW_MAX_WATCHERS: undefined,
       RC_WORKFLOW_HELD_MAX: undefined,
       RC_WORKFLOW_HELD_TTL: undefined,
+      RC_WORKFLOW_IMPORT_MAX_FILE_BYTES: undefined,
+      RC_WORKFLOW_IMPORT_MAX_ENTRIES: undefined,
+      RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES: undefined,
+      RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES: undefined,
+      RC_WORKFLOW_IMPORT_MAX_ALIASES: undefined,
     });
 
     expect(loadConfig(absent).workflow).toEqual({
@@ -1523,7 +1540,28 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
       },
       maxWatchers: 20,
       held: { max: 20, ttlMs: 24 * 3_600_000 },
+      imports: {
+        fileBytes: 262_144,
+        entries: 100,
+        zipBytes: 2_097_152,
+        unzippedBytes: 8_388_608,
+        aliases: 1_000,
+      },
     });
+  });
+
+  it('reads the ceilings of an import of workflows, and refuses one below a kibibyte — D-30', () => {
+    const config = loadConfig(
+      withChange({
+        RC_WORKFLOW_IMPORT_MAX_FILE_BYTES: '4096',
+        RC_WORKFLOW_IMPORT_MAX_ALIASES: '0',
+      }),
+    );
+
+    expect(config.workflow.imports).toMatchObject({ fileBytes: 4_096, aliases: 0 });
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES: '10' }))).toThrow(
+      /RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES/,
+    );
   });
 
   it('reads a cost ceiling in US$, and durations as written', () => {

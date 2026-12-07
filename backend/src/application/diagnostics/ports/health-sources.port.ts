@@ -102,6 +102,13 @@ export interface WorkflowCensus {
       readonly reason: string;
       readonly at: string;
     }[];
+    /** The imports of workflows refused lately, newest first — whose, from where, why (B-34). */
+    readonly refusedImports: readonly {
+      readonly userId: string;
+      readonly from: string;
+      readonly reason: string;
+      readonly at: string;
+    }[];
   }>;
 }
 export const WORKFLOW_CENSUS = Symbol('WorkflowCensus');

@@ -2799,6 +2799,8 @@
   "@workflowErrorNotFound": {"description": "WORKFLOW_NOT_FOUND"},
   "workflowErrorRunForbidden": "That run belongs to somebody else.",
   "@workflowErrorRunForbidden": {"description": "FORBIDDEN on a run of somebody else"},
+  "workflowErrorImportMediaType": "This is not a workflow file: send a .yaml, or a .zip of them.",
+  "@workflowErrorImportMediaType": {"description": "UNSUPPORTED_MEDIA_TYPE of a workflow import"},
   "workflowErrorRunNotFound": "This run does not exist.",
   "@workflowErrorRunNotFound": {"description": "WORKFLOW_RUN_NOT_FOUND"},
   "workflowErrorChanged": "Another version of this workflow was saved meanwhile.",

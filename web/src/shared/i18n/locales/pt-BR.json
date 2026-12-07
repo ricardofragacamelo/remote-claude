@@ -1216,7 +1216,10 @@
       "workflowDeactivated": "Você desativou um workflow: {{subject}}.",
       "workflowTriggered": "Você rodou um workflow à mão: {{subject}}.",
       "workflowRemediated": "Você escolheu o que uma execução de workflow faz depois de um erro: {{subject}}.",
-      "workflowControlled": "Você controlou uma execução de workflow (pausou, retomou, parou, abortou, orientou ou mudou os limites): {{subject}}."
+      "workflowControlled": "Você controlou uma execução de workflow (pausou, retomou, parou, abortou, orientou ou mudou os limites): {{subject}}.",
+      "workflowExported": "Você exportou um workflow: {{subject}}.",
+      "workflowImported": "Você importou workflows de {{subject}}.",
+      "workflowImportRefused": "Uma importação de workflows de {{subject}} foi recusada."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -5277,6 +5280,7 @@
       "globInvalid": "{{glob}} precisa ficar dentro da pasta observada.",
       "gotoUnknown": "Não existe passo chamado {{step}}.",
       "heldQueueFull": "Os workflows estão pausados, e este já tem {{max}} execuções esperando. Retome os workflows primeiro.",
+      "importMediaType": "Isto não é um arquivo de workflow: envie um .yaml, ou um .zip deles.",
       "importUnsupported": "Este arquivo não se lê como um workflow.",
       "inputsInvalid": "Alguns campos desta execução estão faltando ou com o tipo errado.",
       "invalid": "A versão {{version}} tem {{errors}} erros e não pode ser ativada. Corrija e salve uma versão nova.",

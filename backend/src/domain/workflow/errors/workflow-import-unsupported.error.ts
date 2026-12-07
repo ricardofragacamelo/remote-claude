@@ -6,6 +6,8 @@ export const WORKFLOW_IMPORT_REFUSALS = [
   'unknownFormat',
   'futureFormat',
   'notWorkflow',
+  // An entry of a `.zip` with an absolute path or `..` (S-177): the whole file is refused.
+  'unsafeEntry',
 ] as const;
 
 export type WorkflowImportRefusal = (typeof WORKFLOW_IMPORT_REFUSALS)[number];

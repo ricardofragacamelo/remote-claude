@@ -40,7 +40,15 @@ describe('migration 0042 — the trail of the workflows', () => {
   });
 
   // The kinds that came after it (0043 and on) are not this migration's to accept.
-  const known = AUDIT_EVENT_KINDS.filter((kind) => kind !== 'workflow.controlled');
+  const known = AUDIT_EVENT_KINDS.filter(
+    (kind) =>
+      ![
+        'workflow.controlled',
+        'workflow.exported',
+        'workflow.imported',
+        'workflow.importRefused',
+      ].includes(kind),
+  );
 
   it('takes every kind of the trail the domain knows, the workflows included', async () => {
     for (const [index, kind] of known.entries()) {

@@ -8,6 +8,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   Inject,
   Param,
@@ -39,8 +40,8 @@ import {
   runListSchema,
 } from './workflow.dto';
 import type { GuidanceDto, RemediationDto, RunLimitsDto, RunListDto } from './workflow.dto';
-import { toRunRecord } from './workflow-run.record';
-import { toRunSummary } from './workflow-run.payload';
+import { toRunRecord } from '@application/workflow';
+import { toRunSummary } from '@application/workflow';
 
 /**
  * The runs of the workflows (plan 32, B-23). Every route is the caller's and only theirs: a run of
@@ -81,6 +82,16 @@ export class WorkflowRunController {
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowRun> {
     return toRunRecord(await this.reads.one(id, userId.value), this.clock.now());
+  }
+
+  /** The record as `run@1` text, without the header of plan 33 (B-31, D-29): `404` as `read`. */
+  @Get(':id/text')
+  @Header('content-type', 'text/yaml; charset=utf-8')
+  async text(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<string> {
+    return this.reads.text(id, userId.value);
   }
 
   /**

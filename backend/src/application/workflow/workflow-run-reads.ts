@@ -1,19 +1,11 @@
+import type { Clock } from '@domain/shared';
 import { WorkflowRunNotFoundError } from '@domain/workflow';
-import type { DecisionDesk, RunDecisionFact } from './ports/decision-desk.port';
+import type { WorkflowExchangeCodec } from './ports/workflow-exchange.port';
+import { toRunRecord } from './run-record';
+import type { RunRecord } from './run-record';
+import type { DecisionDesk } from './ports/decision-desk.port';
 import type { WorkflowRepository } from './ports/workflow.repository';
-import type {
-  RunListQuery,
-  RunPage,
-  StoredRun,
-  WorkflowRunRepository,
-} from './ports/workflow-run.repository';
-
-/** A run as its record shows it: the run, the hash of the version that ran, its decisions. */
-export interface RunRecord {
-  readonly run: StoredRun;
-  readonly hash: string;
-  readonly decisions: readonly RunDecisionFact[];
-}
+import type { RunListQuery, RunPage, WorkflowRunRepository } from './ports/workflow-run.repository';
 
 /**
  * What a screen reads of the runs (plan 32, B-30): a page of them, and one whole — what a client
@@ -25,7 +17,17 @@ export class WorkflowRunReads {
     private readonly runs: WorkflowRunRepository,
     private readonly workflows: WorkflowRepository,
     private readonly desk: DecisionDesk,
+    private readonly codec: WorkflowExchangeCodec,
+    private readonly clock: Clock,
   ) {}
+
+  /**
+   * The record of one run as `run@1` text (B-31, D-29) — what the tab Text shows, without the header
+   * plan 33 adds. @throws {WorkflowRunNotFoundError} none of the caller's
+   */
+  async text(runId: string, userId: string): Promise<string> {
+    return this.codec.runText(toRunRecord(await this.one(runId, userId), this.clock.now()));
+  }
 
   /** @throws {WorkflowRunNotFoundError} none of the caller's */
   async one(runId: string, userId: string): Promise<RunRecord> {

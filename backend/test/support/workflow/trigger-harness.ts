@@ -167,6 +167,7 @@ export function triggerHarness(
     watcher,
     scheduler,
     definitions,
+    validator,
     manual,
     discarded,
     lost,

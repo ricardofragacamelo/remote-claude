@@ -123,6 +123,11 @@ export const AUDIT_EVENT_KINDS = [
   // A run controlled by its owner (plan 32, B-29): paused, resumed, stopped, aborted, continued,
   // guided or given new limits — who, from where; never the text of a guidance.
   'workflow.controlled',
+  // The exchange of workflows (plan 32, B-34): what went out, in what format, to where; what came in
+  // and how it ended; and an import refused, with why — never the text of a workflow.
+  'workflow.exported',
+  'workflow.imported',
+  'workflow.importRefused',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

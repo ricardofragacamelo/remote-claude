@@ -130,6 +130,11 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WORKFLOW_MAX_WATCHERS` | `20` | How many folders the workflows of the installation may watch at once with `files.changed` (D-09). Each is an operating-system watch that lives with no screen open; 0 turns the trigger off. |
 | `RC_WORKFLOW_HELD_MAX` | `20` | While the global switch pauses the workflows, their triggers wait in a queue (D-18): at most this many per workflow, each for at most this long — lifting the switch never sets off a burst. |
 | `RC_WORKFLOW_HELD_TTL` | `24h` | How long a held trigger waits for the switch to be lifted, as a duration — past it, it is dropped. |
+| `RC_WORKFLOW_IMPORT_MAX_FILE_BYTES` | `262144` | The largest `.yaml` a workflow import reads, in bytes (plan 32, D-30); one byte more is `413`. |
+| `RC_WORKFLOW_IMPORT_MAX_ENTRIES` | `100` | The most entries a `.zip` of workflows may have; past it the whole file is refused. |
+| `RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES` | `2097152` | The largest `.zip` of workflows, compressed, in bytes. |
+| `RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES` | `8388608` | The most a `.zip` of workflows may expand to, in bytes — counted while it is read, never trusted from the zip's own headers: a small file that expands without end is refused before it is kept. |
+| `RC_WORKFLOW_IMPORT_MAX_ALIASES` | `1000` | The most YAML aliases one workflow may expand; past it the text is a resource attack, not a workflow. |
 
 ## The Claude CLI's own configuration
 

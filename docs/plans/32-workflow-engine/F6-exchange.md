@@ -19,7 +19,7 @@ A troca de **execuções** (exportar o pacote, o Markdown, várias; importar com
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-31 — O codec do `run@1` 🔲
+### B-31 — O codec do `run@1` ✅
 
 Porta `WorkflowExchangeCodec` em `application/workflow/ports/`, adapter em
 `adapter/outbound/workflow/` com a lib `yaml` (proposta §8.1: o domínio monta o registro, o adapter
@@ -35,7 +35,7 @@ serializa):
 
 A leitura `run@1` → registro (o caminho da importação) é do 33.
 
-### B-32 — Exportar workflows 🔲
+### B-32 — Exportar workflows ✅
 
 - `GET /workflows/:id/export?version=`: `<nome>.yaml`, o `source` da versão byte a byte — a ativa por
   padrão, ou a mais recente (S-163, S-164).
@@ -47,7 +47,7 @@ A leitura `run@1` → registro (o caminho da importação) é do 33.
   `409 FILE_EXISTS` sem `If-Match` ([D-31](decisions.md#f6--troca), S-167). A ferramenta não observa
   nem relê o arquivo gravado (§15.1 da proposta).
 
-### B-33 — Importar workflows 🔲
+### B-33 — Importar workflows ✅
 
 `POST /workflows/import` (multipart com um `.yaml` ou `.zip`, ou `{ yaml }`, ou
 `{ workspace, path }` de uma pasta permitida, lido pela porta do `files`) com `?preview=true`:
@@ -67,7 +67,7 @@ A leitura `run@1` → registro (o caminho da importação) é do 33.
 As três origens chegam ao mesmo caso de uso (S-173). Importar nunca ativa, nem quando o destino
 estava ativo (§15.1).
 
-### B-34 — A troca na trilha 🔲
+### B-34 — A troca na trilha ✅
 
 Exportar (o quê, em que formato, para onde) e importar (o arquivo, o resultado, o motivo da recusa)
 viram linhas da trilha (S-183, S-184). As importações recusadas recentes entram no diagnóstico do

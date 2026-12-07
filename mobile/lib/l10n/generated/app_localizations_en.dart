@@ -4261,6 +4261,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workflowErrorRunForbidden => 'That run belongs to somebody else.';
 
   @override
+  String get workflowErrorImportMediaType =>
+      'This is not a workflow file: send a .yaml, or a .zip of them.';
+
+  @override
   String get workflowErrorRunNotFound => 'This run does not exist.';
 
   @override

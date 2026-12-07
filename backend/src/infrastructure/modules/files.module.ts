@@ -345,6 +345,6 @@ const TRANSFER_PROVIDERS = [
         new RestoreHistoryEntryUseCase(writing, store, history),
     },
   ],
-  exports: [SaveFileUseCase, ReadFileUseCase, FolderWatches],
+  exports: [SaveFileUseCase, ReadFileUseCase, CreateEntryUseCase, FolderWatches],
 })
 export class FilesModule {}

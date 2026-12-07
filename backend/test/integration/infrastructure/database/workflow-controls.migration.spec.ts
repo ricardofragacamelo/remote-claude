@@ -44,8 +44,13 @@ describe('migration 0043 — the controls of a run and the channel of a request'
     await database.stop();
   });
 
+  // The kinds that came after it (0044 and on) are not this migration's to accept.
+  const known = AUDIT_EVENT_KINDS.filter(
+    (kind) => !['workflow.exported', 'workflow.imported', 'workflow.importRefused'].includes(kind),
+  );
+
   it('takes every kind of the trail the domain knows, workflow.controlled included', async () => {
-    for (const [index, kind] of AUDIT_EVENT_KINDS.entries()) {
+    for (const [index, kind] of known.entries()) {
       await query(
         `INSERT INTO "audit_events" ("id", "user_id", "kind", "subject_id", "subject_label", "at")
          VALUES ($1, 'auth|owner', $2, 's', 'l', now())`,

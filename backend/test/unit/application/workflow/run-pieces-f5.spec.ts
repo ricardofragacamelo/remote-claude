@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  holdOf,
   toRunError,
   toRunRecord,
   toRunStep,
-} from '@adapter/inbound/http/workflow/workflow-run.record';
-import { holdOf, WorkflowRunReads, withHold } from '@application/workflow';
+  WorkflowRunReads,
+  withHold,
+} from '@application/workflow';
 import type { DefinitionChange, StoredRun } from '@application/workflow';
 import { WorkflowRunNotFoundError } from '@domain/workflow';
+import { YamlRunCodec } from '@adapter/outbound/workflow/yaml-run.codec';
 import { WORKFLOW_NOW, WORKFLOW_OWNER, aStep } from '../../../support/builders/workflow.builder';
 import { settle } from '../../../support/workflow/engine-harness';
 import { actionsHarness, FakeDesk, steps } from '../../../support/workflow/actions-harness';
@@ -67,7 +70,7 @@ describe('what a screen reads of the runs — plan 32, B-30', () => {
     const runId = await h.run(
       steps('  ask:\n    action: decision.request\n    title: T\n    questions: [{ prompt: Q }]\n'),
     );
-    const reads = new WorkflowRunReads(h.runs, h.workflows, h.desk);
+    const reads = new WorkflowRunReads(h.runs, h.workflows, h.desk, new YamlRunCodec(), h.clock);
     const record = await reads.one(runId, WORKFLOW_OWNER);
 
     expect(record.hash).toMatch(/^sha256:/);
@@ -81,6 +84,8 @@ describe('what a screen reads of the runs — plan 32, B-30', () => {
       h.runs,
       { versionById: () => Promise.resolve(null) } as never,
       new FakeDesk(),
+      new YamlRunCodec(),
+      h.clock,
     );
     expect((await unknownVersion.one(runId, WORKFLOW_OWNER)).hash).toBe('');
   });

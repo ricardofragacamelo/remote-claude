@@ -1415,6 +1415,7 @@
   "decisionErrorNotAnswerableHere": "Este pedido se responde na sessão dele.",
   "workflowErrorNotFound": "Este workflow não existe.",
   "workflowErrorRunForbidden": "Essa execução é de outra pessoa.",
+  "workflowErrorImportMediaType": "Isto não é um arquivo de workflow: envie um .yaml, ou um .zip deles.",
   "workflowErrorRunNotFound": "Esta execução não existe.",
   "workflowErrorChanged": "Outra versão deste workflow foi salva nesse meio-tempo.",
   "workflowErrorInvalid": "Esta versão tem erros e não pode ser ativada.",

@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F6 — Troca
+**Fase corrente:** F7 — Web
 **Última atualização:** 2026-12-07
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
@@ -21,7 +21,7 @@ F2 ████████████████████ 100%   ✅ concl
 F3 ████████████████████ 100%   ✅ concluída
 F4 ████████████████████ 100%   ✅ concluída
 F5 ████████████████████ 100%   ✅ concluída
-F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F6 ████████████████████ 100%   ✅ concluída
 F7 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F8 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -41,11 +41,11 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F3](F3-triggers.md) | B-15…B-18, B-48 | 5/5 | ✅ |
 | [F4](F4-engine.md) | B-19…B-24 | 6/6 | ✅ |
 | [F5](F5-actions-and-controls.md) | B-25…B-30 | 6/6 | ✅ |
-| [F6](F6-exchange.md) | B-31…B-34 | 0/4 | 🔲 |
+| [F6](F6-exchange.md) | B-31…B-34 | 4/4 | ✅ |
 | [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **31/48** | 🔄 |
+| **Total** | **B-01…B-48** | **35/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 75 | 0 | 184 | 0 |
+| [Matriz](scenarios.md) | 259 | 49 | 0 | 210 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 57 | 0 | 0 | 57 | 0 |
+| [Decisões](decisions.md) | 62 | 0 | 0 | 62 | 0 |
 
 ---
 
@@ -95,6 +95,10 @@ Um registro por **ciclo**, conforme o
 | 18 | 2026-12-07 | F5 | 7 · cobertura (integração do backend) | `session-changes.spec.ts` S-118 (plano 07): o teste de carga sem margem ajustável, fora deste plano | nenhuma — passa isolado (23/23) | reinício do portão 1 |
 | 19 | 2026-12-07 | F5 | 7 · cobertura (backend) | ramos abaixo de 90 % em `session-actions`, `flow-actions`, `action-fields`, `workflow-run.record` e `workflow-run.controller`: `?? ''` defensivos de campos que o formato exige e bordas sem teste | `requiredText`/`requiredRaw` (falham o passo com `MissingFieldError`), `action-edges.spec.ts`, bordas do `run@1` e o filtro por `workflowId` na listagem | reinício do portão 1 |
 | 20 | 2026-12-07 | F5 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 386 s) |
+| 21 | 2026-12-07 | F6 | 6 · unit | dois testes antigos fixam listas exatas: as variáveis que o backend lê (sem as cinco `RC_WORKFLOW_IMPORT_*`) e os motivos de recusa da importação (sem `unsafeEntry`) | as listas atualizadas, a das variáveis em ordem alfabética | reinício do portão 1 |
+| 22 | 2026-12-07 | F6 | 7 · cobertura (backend) | `import-upload.reader`, `files-module.workflow-files` e `zip.workflow-archives` abaixo de 90 %: uma checagem de nome inalcançável (o `yauzl` recusa antes) e bordas sem teste | a checagem removida (o motivo vem do erro do `yauzl`), testes de entrada com método desconhecido, dados corrompidos, parte multipart extra e corpo cortado | reinício do portão 1 |
+| 23 | 2026-12-07 | F6 | 6 · unit | o corpo multipart cortado também emite o erro pela parte do arquivo, que ninguém escutava — um erro não tratado no vitest | o leitor escuta o erro da parte e recusa uma vez só | reinício do portão 1 |
+| 24 | 2026-12-07 | F6 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 406 s) |
 
 ---
 
@@ -130,7 +134,7 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-04 | O 31 ainda não existe, e a `OpenDecision` pode mudar | 🔲 aberto | — |
 | R-05 | Fatos da sessão disparando workflows em laço | 🔲 aberto | — |
 | R-06 | Executor e controle concorrendo pela mesma execução | ✅ mitigado | F4: uma fila por execução no processo (`exclusive`) e a transição guardada por `row_version` (D-40). F5: os controles e o interruptor global passam pela mesma fila; pausa e parada esperam o ponto seguro (D-55), e dois controles juntos terminam coerentes (S-150) |
-| R-07 | Arquivo importado hostil | 🔲 aberto | — |
+| R-07 | Arquivo importado hostil | ✅ mitigado | F6: tetos em `RC_WORKFLOW_IMPORT_*`, o tamanho descompactado contado ao descompactar, entradas com `..` ou absolutas recusando o arquivo inteiro, a bomba de aliases recusada antes de expandir, e nada gravado quando um arquivo é recusado (D-61, S-175…S-180) |
 | R-08 | Sessões de workflow ocupando as vagas da instalação | 🔲 aberto | — |
 | R-09 | Outra sessão na mesma árvore rodando `verify` | 🔲 aberto | — |
 | R-10 | Aprovação automática larga demais (perfil `auto`) | 🔄 mitigado | F5: a lista exige escopo por item, cada parte de um comando composto precisa casar, o caminho é normalizado e precisa ficar na pasta, a lista congela ao abrir e o `readOnly` vence (D-50, S-240, S-242…S-244) |

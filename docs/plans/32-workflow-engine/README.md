@@ -104,7 +104,7 @@ verde. A exceção declarada: **F7 e F8** dependem só da F6, e podem correr em 
 | F3 | [Gatilhos](F3-triggers.md) | fatos da sessão no barramento, origem `workflow`, índice de gatilhos, disparo manual, admissão, `files.changed` | B-15…B-18, B-48 | ✅ |
 | F4 | [O motor](F4-engine.md) | executor, estados, esperas, limites e custo, reinício, erros e remediações genéricas, avisos | B-19…B-24 | ✅ |
 | F5 | [Ações e controles](F5-actions-and-controls.md) | `structuredOutput`, ações de sessão e de aviso, políticas de permissão, controles, `workflow.watch` | B-25…B-30 | ✅ |
-| F6 | [Troca](F6-exchange.md) | codec do `run@1`, exportar e importar workflows | B-31…B-34 | 🔲 |
+| F6 | [Troca](F6-exchange.md) | codec do `run@1`, exportar e importar workflows | B-31…B-34 | ✅ |
 | F7 | [Web](F7-web.md) | Workflows, disparo, Execuções, painel, controles, selo | B-35…B-39 | 🔲 |
 | F8 | [Mobile](F8-mobile.md) | os mesmos no app, painel vertical | B-40…B-43 | 🔲 |
 | F9 | [E2E](F9-e2e.md) | tudo acima pela porta do usuário, no web e no app | B-44…B-47 | 🔲 |

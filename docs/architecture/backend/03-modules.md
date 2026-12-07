@@ -1424,6 +1424,13 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   `(workflowId, eventId)` na mesma transação que cria a execução.
 - **Permissões das sessões** (D-08, D-23): `ask-human`, `rules-then-human`, `rules-only`,
   `read-only` e `auto`. Só o `auto` aprova sozinho, e só o que casa a lista `allow`.
+- **A troca** (B-31…B-34): o registro de uma execução é montado na aplicação (`toRunRecord`) e
+  escrito pelo codec (`YamlRunCodec`, o `run@1` sem cabeçalho, com os horários de cada passo em
+  comentário); a leitura de uma execução é uma transação só (`repeatable read`). Exportar e importar
+  passam pela `WorkflowExchange`: o `files` pela porta `WorkflowFiles`, o `.zip` pela
+  `WorkflowArchives` (`yazl` e `yauzl`, o tamanho contado ao descompactar), os tetos de
+  `RC_WORKFLOW_IMPORT_*`; cada importação, exportação e recusa na trilha, e as recusas recentes no
+  check `workflows` ([32 · D-58…D-62](../../plans/32-workflow-engine/decisions.md#f6--troca)).
 - **Log**: ids, estados, contagens e tamanhos; nunca o texto do workflow, prompts, saídas nem o
   conteúdo de um arquivo importado.
 - **Trilha**: versão salva, importação e exportação, ativação, disparo, controles, remediações e cada
@@ -1447,7 +1454,7 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` `{ text, target: 'current' }` · `PATCH …/limits` `{ maxCostUsd?, timeout?, maxSessions? }` | `202` `WorkflowRunControl` — `applied: false` quando já estava nesse estado | `400 INVALID_INPUT` (um limite passa o teto da instalação), `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` (o controle não vale no estado; orientar sem sessão viva) |
 | `POST /workflow-runs/:id/remediations` `{ error, action, text?, value? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`) |
 | `GET /workflows/:id/export?version=` · `POST /workflows/export { ids }` | `200` o `.yaml` byte a byte, ou um `.zip` | `401`, `404` |
-| `POST /workflows/:id/export-to` `{ workspace, path }` `If-Match?` | `200` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` |
+| `POST /workflows/:id/export-to` `{ workspace, path, ifMatch?, version? }` | `201` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` (`params.currentEtag`) |
 | `POST /workflows/import?preview=` (multipart, `{ yaml }` ou `{ workspace, path }`) | `200` `WorkflowImportPreview`, ou `201` `WorkflowImportResult` | `400`, `401`, `413`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` (`params.reason`) |
 
 A assinatura `workflow.watch` está no [05-websocket-protocol](../shared/05-websocket-protocol.md#o-workflow--workflow).

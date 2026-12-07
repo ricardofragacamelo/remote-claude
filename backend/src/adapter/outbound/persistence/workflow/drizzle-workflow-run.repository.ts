@@ -223,17 +223,27 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
     }
   }
 
+  /**
+   * The whole run, in one snapshot: the head, the timeline, what was applied and what it waits for
+   * are read in one repeatable-read transaction — a transition in between is seen whole or not at
+   * all, never half (S-161).
+   */
   async read(runId: string, userId: string | null): Promise<StoredRun | null> {
     const owner = userId === null ? undefined : eq(workflowRuns.userId, userId);
-    const [row] = await runLogged(
-      this.context.logger,
-      'workflowRun.read',
-      this.context.db
-        .select()
-        .from(workflowRuns)
-        .where(and(eq(workflowRuns.id, runId), owner)),
+    return this.context.db.transaction(
+      async (tx) => {
+        const [row] = await runLogged(
+          this.context.logger,
+          'workflowRun.read',
+          tx
+            .select()
+            .from(workflowRuns)
+            .where(and(eq(workflowRuns.id, runId), owner)),
+        );
+        return row === undefined ? null : this.assemble(tx, row);
+      },
+      { isolationLevel: 'repeatable read', accessMode: 'read only' },
     );
-    return row === undefined ? null : this.assemble(this.context.db, row);
   }
 
   async transition(

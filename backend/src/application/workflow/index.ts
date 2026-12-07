@@ -44,6 +44,7 @@ export {
   WORKFLOW_RUN_REPOSITORY,
   WORKFLOW_SESSIONS,
   DECISION_DESK,
+  WORKFLOW_EXCHANGE_CODEC,
 } from './tokens';
 export { effectiveLimits, RATE_RETRY_SECONDS, WorkflowAdmission } from './admission';
 export type { AdmissionOutcome, DiscardReason, HeldQueueSettings, ManualRun } from './admission';
@@ -139,7 +140,7 @@ export {
 export { RUN_CONTROLS, WorkflowRunControls } from './run-controls';
 export type { ControlCaller, ControlOutcome, LimitChanges, RunControl } from './run-controls';
 export { WorkflowRunReads } from './workflow-run-reads';
-export type { RunRecord } from './workflow-run-reads';
+export type { RunRecord } from './run-record';
 export {
   entrySession,
   MissingFieldError,
@@ -150,3 +151,22 @@ export {
   runSession,
   textField,
 } from './actions/action-fields';
+export { toRunError, toRunRecord, toRunRemediation, toRunStep, toRunSummary } from './run-record';
+export type { WorkflowExchangeCodec } from './ports/workflow-exchange.port';
+export { fileNameOf, WorkflowExchange } from './workflow-exchange.use-cases';
+export type {
+  ExportedFile,
+  ImportOutcome,
+  ImportPreview,
+  ImportSource,
+  ImportTargets,
+  RefusedImport,
+} from './workflow-exchange.use-cases';
+export type {
+  ArchiveEntry,
+  ArchiveLimits,
+  WorkflowArchives,
+  WorkflowFiles,
+  WorkflowFileToWrite,
+  WorkflowFileWritten,
+} from './ports/workflow-files.port';

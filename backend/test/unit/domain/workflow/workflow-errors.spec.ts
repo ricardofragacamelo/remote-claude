@@ -102,12 +102,13 @@ describe('the errors of the workflow — plan 32, S-05', () => {
     expect(new WorkflowNotFoundError('w1').params).toEqual({});
   });
 
-  it('refuses a file for one of four reasons — D-04', () => {
+  it('refuses a file for one of four reasons — D-04 — and a zip with an entry that leaves it — D-61', () => {
     expect(WORKFLOW_IMPORT_REFUSALS).toEqual([
       'notYaml',
       'unknownFormat',
       'futureFormat',
       'notWorkflow',
+      'unsafeEntry',
     ]);
   });
 });

@@ -150,3 +150,26 @@ export function resolveLimits(
   };
   return { limits, issues };
 }
+
+/** What an import of workflows reads at most (plan 32, D-30) — past any of these, it reads nothing. */
+export interface WorkflowImportLimits {
+  /** The largest `.yaml`, in bytes. */
+  readonly fileBytes: number;
+  /** The most entries of a `.zip`. */
+  readonly entries: number;
+  /** The largest `.zip`, compressed. */
+  readonly zipBytes: number;
+  /** The most a `.zip` expands to — counted as it is read. */
+  readonly unzippedBytes: number;
+  /** The most YAML aliases one document expands. */
+  readonly aliases: number;
+}
+
+/** The ceilings of D-30, as the installation ships them. */
+export const DEFAULT_IMPORT_LIMITS: WorkflowImportLimits = {
+  fileBytes: 262_144,
+  entries: 100,
+  zipBytes: 2_097_152,
+  unzippedBytes: 8_388_608,
+  aliases: 1_000,
+};

@@ -101,3 +101,60 @@ export const runListSchema = z
   .strict();
 
 export type RunListDto = z.infer<typeof runListSchema>;
+
+/** `POST /workflows/export`: the workflows to put in one `.zip`. */
+export const exportManySchema = z
+  .object({ ids: z.array(workflowIdSchema).min(1).max(100) })
+  .strict();
+
+export type ExportManyDto = z.infer<typeof exportManySchema>;
+
+/** `POST /workflows/:id/export-to`: where in an allowed folder, and the version of what it replaces. */
+export const exportToSchema = z
+  .object({
+    workspace: z.string().min(1).max(4_096),
+    path: z.string().min(1).max(4_096),
+    ifMatch: z.string().min(1).max(200).optional(),
+    version: z.number().int().min(1).max(1_000_000).optional(),
+  })
+  .strict();
+
+export type ExportToDto = z.infer<typeof exportToSchema>;
+
+/** `?version=` of an export, and `?preview=` of an import. */
+export const exportQuerySchema = z
+  .object({ version: z.coerce.number().int().min(1).max(1_000_000).optional() })
+  .strict();
+
+export const importQuerySchema = z
+  .object({ preview: z.enum(['true', 'false']).default('false') })
+  .strict();
+
+/** Where each file goes — a workflow of the user, or `new` (D-28). */
+const targetsSchema = z.record(
+  z.string().min(1).max(255),
+  z.union([workflowIdSchema, z.literal('new')]),
+);
+
+/** `POST /workflows/import` in JSON: a pasted text, or a file of an allowed folder. */
+export const importBodySchema = z.union([
+  z
+    .object({
+      yaml: z.string().min(1).max(16_777_216),
+      fileName: z.string().min(1).max(255).optional(),
+      targets: targetsSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      workspace: z.string().min(1).max(4_096),
+      path: z.string().min(1).max(4_096),
+      targets: targetsSchema.optional(),
+    })
+    .strict(),
+]);
+
+export type ImportBodyDto = z.infer<typeof importBodySchema>;
+
+/** The `targets` field of a multipart import, as the JSON it carries. */
+export const importTargetsSchema = targetsSchema;

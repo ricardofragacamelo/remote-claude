@@ -7106,6 +7106,12 @@ abstract class AppLocalizations {
   /// **'That run belongs to somebody else.'**
   String get workflowErrorRunForbidden;
 
+  /// UNSUPPORTED_MEDIA_TYPE of a workflow import
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a workflow file: send a .yaml, or a .zip of them.'**
+  String get workflowErrorImportMediaType;
+
   /// WORKFLOW_RUN_NOT_FOUND
   ///
   /// In en, this message translates to:

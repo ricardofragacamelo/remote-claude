@@ -61,7 +61,7 @@ import { EngineHealthCheck } from '@adapter/outbound/health/engines.check';
 import { LogBufferHealthCheck, LogLevelHealthCheck } from '@adapter/outbound/health/log.checks';
 import { nodeProcessReader, ProcessHealthCheck } from '@adapter/outbound/health/process.check';
 import { ResourceGaugeHealthCheck } from '@adapter/outbound/health/resource-gauge.check';
-import { WORKFLOW_RUN_REPOSITORY } from '@application/workflow';
+import { WORKFLOW_RUN_REPOSITORY, WorkflowExchange } from '@application/workflow';
 import type { WorkflowRunRepository } from '@application/workflow';
 import { FolderWatchesGauge, TerminalsGauge } from '@adapter/outbound/health/resource.gauges';
 import { WorkflowsHealthCheck } from '@adapter/outbound/health/workflows.check';
@@ -133,10 +133,11 @@ import { WorkspaceModule } from './workspace.module';
     { provide: GATEWAY_CENSUS, useExisting: ConnectionRegistry },
     {
       provide: WORKFLOW_CENSUS,
-      inject: [WORKFLOW_RUN_REPOSITORY, LoggingAdmissionObserver],
+      inject: [WORKFLOW_RUN_REPOSITORY, LoggingAdmissionObserver, WorkflowExchange],
       useFactory: (
         runs: WorkflowRunRepository,
         admission: LoggingAdmissionObserver,
+        exchange: WorkflowExchange,
       ): WorkflowCensus => ({
         census: async () => ({
           active: (await runs.activeRuns()).map((run) => ({
@@ -145,6 +146,10 @@ import { WorkspaceModule } from './workspace.module';
           })),
           discards: admission.discards(),
           recent: admission.recentDiscards(),
+          refusedImports: exchange.recentRefusals().map((refusal) => ({
+            ...refusal,
+            at: refusal.at.toISOString(),
+          })),
         }),
       }),
     },

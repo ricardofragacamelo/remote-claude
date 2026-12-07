@@ -16,7 +16,7 @@ import {
   WatchersRunAudience,
 } from '@adapter/outbound/notification/workflow-run-notice.listener';
 import { WorkflowsHealthCheck } from '@adapter/outbound/health/workflows.check';
-import { toRunSummary } from '@adapter/inbound/http/workflow/workflow-run.payload';
+import { toRunSummary } from '@application/workflow';
 import type { RecordAuditEventUseCase } from '@application/audit';
 import type { NotifyWorkflowRunUseCase } from '@application/notification';
 import { SessionRegistry } from '@application/session';
@@ -349,6 +349,11 @@ describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', (
           ],
           discards: { rate: 2, depth: 1 },
           recent: [{ workflowId: 'w', reason: 'rate', at: AT.toISOString() }],
+          refusedImports: [
+            { userId: 'u1', from: 'upload', reason: 'unsafeEntry', at: AT.toISOString() },
+            { userId: 'u3', from: 'text', reason: 'notYaml', at: AT.toISOString() },
+            { userId: 'u3', from: 'folder', reason: 'mediaType', at: AT.toISOString() },
+          ],
         }),
     });
     const outcome = await check.run();
@@ -357,9 +362,15 @@ describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', (
       status: 'ok',
       messageKey: 'diagnostics.check.workflows',
       params: { active: 3, discarded: 3 },
-      operator: { details: { discards: { rate: 2, depth: 1 } } },
+      operator: { details: { discards: { rate: 2, depth: 1 }, refusedImports: 3 } },
     });
-    expect(outcome.owned?.get('u1')).toEqual({ details: { mine: 2 } });
+    expect(outcome.owned?.get('u1')).toEqual({
+      details: {
+        mine: 2,
+        refusedImports: [{ from: 'upload', reason: 'unsafeEntry', at: AT.toISOString() }],
+      },
+    });
+    expect(outcome.owned?.get('u3')?.details?.['refusedImports']).toHaveLength(2);
   });
 
   it('draws the head of a run as the contract says it, running or ended', () => {

@@ -24,6 +24,7 @@ import {
   WORKFLOW_SESSIONS,
   DECISION_DESK,
   WorkflowRunReads,
+  WorkflowExchange,
   SessionStartAction,
   SessionPromptAction,
   SessionControlAction,
@@ -49,6 +50,7 @@ import {
   StartSessionUseCase,
 } from '@application/session';
 import { OpenDecisionUseCase, ReadDecisionsUseCase } from '@application/decision';
+import { CreateEntryUseCase, ReadFileUseCase, SaveFileUseCase } from '@application/files';
 import { CLOCK, ID_GENERATOR, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
 import { ResolveWorkspaceUseCase } from '@application/workspace';
@@ -62,6 +64,13 @@ import { ChokidarWorkflowFolderWatcher } from '@adapter/outbound/workflow/chokid
 import { EngineRegistryWorkflowInstallation } from '@adapter/outbound/workflow/engine-registry.workflow-installation';
 import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matcher';
 import { DecisionModuleDecisionDesk } from '@adapter/outbound/workflow/decision-module.decision-desk';
+import { YamlRunCodec } from '@adapter/outbound/workflow/yaml-run.codec';
+import { FilesModuleWorkflowFiles } from '@adapter/outbound/workflow/files-module.workflow-files';
+import { ZipWorkflowArchives } from '@adapter/outbound/workflow/zip.workflow-archives';
+import {
+  WORKFLOW_IMPORT_LIMITS,
+  WorkflowExchangeController,
+} from '@adapter/inbound/http/workflow/workflow-exchange.controller';
 import { SessionModuleWorkflowSessions } from '@adapter/outbound/workflow/session-module.workflow-sessions';
 import {
   AuditWorkflowTrail,
@@ -87,6 +96,7 @@ import {
 import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
 import { DecisionModule } from './decision.module';
+import { FilesModule } from './files.module';
 import { SessionModule } from './session.module';
 import { WorkspaceModule } from './workspace.module';
 
@@ -100,8 +110,8 @@ const INSTALLATION = Symbol('WorkflowInstallation');
  * imports it.
  */
 @Module({
-  imports: [AuditModule, AuthModule, DecisionModule, SessionModule, WorkspaceModule],
-  controllers: [WorkflowController, WorkflowRunController],
+  imports: [AuditModule, AuthModule, DecisionModule, FilesModule, SessionModule, WorkspaceModule],
+  controllers: [WorkflowController, WorkflowRunController, WorkflowExchangeController],
   providers: [
     { provide: WORKFLOW_REPOSITORY, useClass: DrizzleWorkflowRepository },
     { provide: WORKFLOW_RUN_REPOSITORY, useClass: DrizzleWorkflowRunRepository },
@@ -119,10 +129,14 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     },
     {
       provide: WorkflowValidator,
-      inject: [INSTALLATION, ResolveWorkspaceUseCase],
-      useFactory: (installation: WorkflowInstallation, workspaces: ResolveWorkspaceUseCase) =>
+      inject: [INSTALLATION, ResolveWorkspaceUseCase, APP_CONFIG],
+      useFactory: (
+        installation: WorkflowInstallation,
+        workspaces: ResolveWorkspaceUseCase,
+        config: AppConfig,
+      ) =>
         new WorkflowValidator(
-          new YamlWorkflowSourceReader(),
+          new YamlWorkflowSourceReader(config.workflow.imports.aliases),
           new AjvWorkflowSchema(),
           installation,
           new WorkspaceModuleWorkflowWorkspaces(workspaces),
@@ -315,12 +329,13 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     },
     {
       provide: WorkflowRunReads,
-      inject: [WORKFLOW_RUN_REPOSITORY, WORKFLOW_REPOSITORY, DECISION_DESK],
+      inject: [WORKFLOW_RUN_REPOSITORY, WORKFLOW_REPOSITORY, DECISION_DESK, CLOCK],
       useFactory: (
         runs: WorkflowRunRepository,
         workflows: WorkflowRepository,
         desk: DecisionDesk,
-      ) => new WorkflowRunReads(runs, workflows, desk),
+        clock: Clock,
+      ) => new WorkflowRunReads(runs, workflows, desk, new YamlRunCodec(), clock),
     },
     // The handlers of the actions of plan 32 (F5) — `notify` is registered by `notification`, which
     // the arrow points from; plans 34, 35 and 37 add theirs.
@@ -409,6 +424,48 @@ const INSTALLATION = Symbol('WorkflowInstallation');
       ) => new WorkflowRunRemediations(runs, executor, ids, clock, config.workflow.ceilings, trail),
     },
     {
+      provide: WORKFLOW_IMPORT_LIMITS,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => config.workflow.imports,
+    },
+    {
+      provide: WorkflowExchange,
+      inject: [
+        WORKFLOW_REPOSITORY,
+        WorkflowDefinitions,
+        WorkflowValidator,
+        CreateEntryUseCase,
+        SaveFileUseCase,
+        ReadFileUseCase,
+        APP_CONFIG,
+        CLOCK,
+        AuditWorkflowTrail,
+        LOGGER,
+      ],
+      useFactory: (
+        workflows: WorkflowRepository,
+        definitions: WorkflowDefinitions,
+        validator: WorkflowValidator,
+        creating: CreateEntryUseCase,
+        saving: SaveFileUseCase,
+        reading: ReadFileUseCase,
+        config: AppConfig,
+        clock: Clock,
+        trail: WorkflowTrail,
+        logger: Logger,
+      ) =>
+        new WorkflowExchange(
+          workflows,
+          definitions,
+          validator,
+          new FilesModuleWorkflowFiles(creating, saving, reading, logger),
+          new ZipWorkflowArchives(),
+          config.workflow.imports,
+          clock,
+          trail,
+        ),
+    },
+    {
       provide: WorkflowRunControls,
       inject: [
         WORKFLOW_RUN_REPOSITORY,
@@ -479,6 +536,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     WorkflowDefinitions,
     TriggerIndex,
     WorkflowTriggers,
+    WorkflowExchange,
   ],
 })
 export class WorkflowModule {}

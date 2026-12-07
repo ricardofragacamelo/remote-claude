@@ -8,6 +8,7 @@ export type {
 } from './value-objects/workflow-issue.value-object';
 export {
   CONCURRENCY_MODES,
+  DEFAULT_IMPORT_LIMITS,
   DEFAULT_LIMITS,
   DEFAULT_MAX_VISITS,
   resolveLimits,
@@ -15,6 +16,7 @@ export {
 export type {
   ConcurrencyMode,
   WorkflowCeilings,
+  WorkflowImportLimits,
   WorkflowLimits,
 } from './value-objects/workflow-limits.value-object';
 export type {
