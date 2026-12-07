@@ -41,8 +41,14 @@ Validar a estrutura crua contra o `workflow.schema.json` da [B-02](F0-norms.md#b
 
 - YAML ilegível (S-12), `format` desconhecido ou futuro (S-13) — reconhecidos **antes** do schema,
   para nunca ler "do jeito que der";
-- ação e gatilho desconhecidos com o nome ([D-07](decisions.md#f1--o-formato-do-workflow), S-14,
-  S-15); campo a mais (S-16);
+- ação e gatilho que a proposta não conhece: `workflow.error.unknownAction`/`unknownTrigger` com o
+  nome (S-14, S-15); campo a mais (S-16);
+- ação e gatilho que o schema conhece mas esta instalação ainda não executa
+  ([D-07](decisions.md#f1--o-formato-do-workflow)): `workflow.error.actionUnavailable`/
+  `triggerUnavailable` com `params.action` (ou `trigger`) e `params.plan`, o plano que os traz
+  (S-237). A disponibilidade vem do registro de ações e do índice de gatilhos — não do schema —, e a
+  ativação revalida: a versão salva inválida só por indisponibilidade ativa quando o executor chega
+  (S-238);
 - todos os erros de uma vez, na ordem do texto (S-17).
 
 As chaves `workflow.error.*` entram no catálogo do backend que os clientes traduzem (o backend
@@ -61,7 +67,13 @@ delimitador escapado (S-22).
 ### B-08 — Condições 🔲
 
 `domain/workflow/services/condition.ts`: mapa *caminho → operador* com `all`, `any`, `not`,
-operadores do §6.7 sem `matches` ([D-06](decisions.md#f1--o-formato-do-workflow), S-27). Tipos
+os operadores do §6.7 **com** `matches` ([D-06](decisions.md#f1--o-formato-do-workflow)). O
+`matches` roda num motor de semântica RE2 — tempo linear, sem backtracking — atrás da porta
+`PatternMatcher` (o domínio não conhece a lib), com um adapter puro em JS (`re2js`), sem dependência
+nativa, para não pesar na distribuição do [plano 19](../19-distribution/README.md). A validação
+compila o padrão: o que o RE2 não aceita (retrovisor, lookaround) é
+`workflow.error.patternInvalid`, e o padrão tem teto de 512 caracteres (S-27, S-235); um padrão
+catastrófico para regex com backtracking roda em tempo linear (S-236). Tipos
 incompatíveis e caminho ausente são falsos e logados, nunca exceção (S-28). A ordem de `next` é a do
 texto, e o "senão" só pode ser o último (S-26).
 
@@ -80,7 +92,13 @@ texto, e o "senão" só pode ser o último (S-26).
   `workflow` declara a dele) (S-37);
 - `notify` que interpola campo de conteúdo (S-38);
 - `permissions` obrigatório e com os valores de [D-08](decisions.md#f1--o-formato-do-workflow)
-  (S-39);
+  (S-39); `allow` só com `auto`, e `auto` só com `allow` não vazio; cada item com um `kind`
+  canônico conhecido e um escopo obrigatório (`under` para os `file.*`, `command` para `shell`),
+  normalizado e dentro do `workspace` do passo; `kind` cujo alvo o motor não extrai é erro
+  ([D-23](decisions.md#f5--ações-e-controles), S-241);
+- `files.changed`: `workspace` na allowlist, `paths` (glob) válidos, `debounce` entre 1 s e 60 s
+  ([D-09](decisions.md#f1--o-formato-do-workflow), S-247);
+- `maxParallel` só com `concurrency: parallel` (S-253);
 - ação incompatível com o gatilho (`session.start` sob `permission.requested`, S-80).
 - **nomes de passo únicos no workflow inteiro**, sub-fluxos dos planos seguintes (`foreach`,
   `repeat`) inclusive, no padrão `[a-z][a-z0-9-]*`; `$trigger`, `$end` e `$fail` são reservados para
@@ -92,7 +110,9 @@ O resultado é `{ valid, errors[], warnings[] }`. Inválido é salvo e marcado
 ### B-10 — Limites, padrões e tetos 🔲
 
 Os padrões do §6.9 da proposta no domínio; os tetos da instalação como variáveis
-`RC_WORKFLOW_*` ([D-22](decisions.md#f4--o-motor)), validadas em
+`RC_WORKFLOW_*` ([D-22](decisions.md#f4--o-motor)) — mais as quatro que as decisões revistas
+trouxeram: `RC_WORKFLOW_MAX_PARALLEL` (10), `RC_WORKFLOW_MAX_WATCHERS` (20),
+`RC_WORKFLOW_HELD_MAX` (20) e `RC_WORKFLOW_HELD_TTL` (24h) —, validadas em
 `backend/src/infrastructure/config/environment.ts` com zod, como as `RC_SESSION_*`, e levadas ao
 domínio num `WorkflowCeilings`. Cada variável com comentário no `.env.example` e entrada pelo
 `pnpm env:docs` (AGENTS.md, regra 13). Acima do teto é erro de validação com `params.ceiling`
@@ -105,7 +125,7 @@ checagem de pasta pela porta real (S-37).
 
 ## Cenários cobertos
 
-S-07…S-43, S-234.
+S-07…S-43, S-234, S-235…S-238, S-241.
 
 ---
 

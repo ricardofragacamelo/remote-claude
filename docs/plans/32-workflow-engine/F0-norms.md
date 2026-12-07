@@ -21,7 +21,11 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   workflow e execução no banco, o texto YAML guardado inteiro em versões imutáveis, arquivos só na
   importação e exportação ([D-01](decisions.md#f0--normas-e-contrato)). Cita a decisão do usuário
   (proposta D-04, D-31) e o que ela descartou (o diretório no projeto, a escrita atômica do arquivo
-  da execução, o índice reconstruído a partir dos arquivos).
+  da execução, o índice reconstruído a partir dos arquivos). A mesma ADR registra a outra escolha de
+  fronteira do plano, também do usuário e divergente da proposta D-01: o perfil `auto` e a lista
+  `allow` ([D-08](decisions.md#f1--o-formato-do-workflow), [D-23](decisions.md#f5--ações-e-controles))
+  — o único jeito de um workflow aprovar ferramenta, avaliado pelo `permission` antes de o pedido
+  existir, por `kind` canônico e escopo, com cada aprovação na trilha.
 - [backend/03-modules](../../architecture/backend/03-modules.md): o módulo `workflow` no catálogo, as
   fronteiras do §8.1 da proposta (escuta o barramento; chama `session`, `notification`, `decision`,
   `audit` por portas próprias em `application/workflow/ports/`; `session` e `permission` não
@@ -32,15 +36,27 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - [04-errors-and-http](../../architecture/shared/04-errors-and-http.md): os códigos de S-05, com o
   status de [D-03](decisions.md#f0--normas-e-contrato) e [D-04](decisions.md#f0--normas-e-contrato),
   e o `RATE_LIMITED` com `params.scope: 'workflowRuns'`.
+- [12-engines](../../architecture/shared/12-engines.md): a lista `allow` casa o `kind` canônico e o
+  **alvo canônico** do pedido (o caminho de um `file.*`, o comando de um `shell`) que o adapter do
+  motor já extrai para as regras; um `kind` cujo alvo o motor não extrai não pode ter escopo, e a
+  validação o recusa.
 
 ### B-02 — Os schemas dos formatos 🔲
 
 Em `packages/contracts/schema/formats/` ([D-02](decisions.md#f0--normas-e-contrato)):
 `workflow.schema.json` (`remote-claude/workflow@1`) e `run.schema.json` (`remote-claude/run@1`),
-pelo gerador de sempre (`pnpm contracts:generate`). O `workflow@1` conhece só o que este plano
-executa ([D-07](decisions.md#f1--o-formato-do-workflow)): os campos de topo do §6.3 da proposta,
-`engine` opcional no topo e no passo, os gatilhos e as ações da F3 e da F5, `permissions` com os
-quatro valores de [D-08](decisions.md#f1--o-formato-do-workflow). O `run@1` segue o §7.1 da
+pelo gerador de sempre (`pnpm contracts:generate`). O `workflow@1` **nasce inteiro**
+([D-07](decisions.md#f1--o-formato-do-workflow)): os campos de topo do §6.3 da proposta, `engine`
+opcional no topo e no passo, **todos** os gatilhos do §6.4 (`files.changed` e `schedule`
+inclusive) e **todas** as ações do §6.5 — as que este plano executa e as do 34 (`foreach`,
+`repeat`, `verify`, `preflight`, `diagnose` e o resto do trabalho encadeado), do 35
+(`question.answer`, `plan.decide`) e do 37 (`email.send`, `webhook.call`) —, `permissions` com os
+cinco valores de [D-08](decisions.md#f1--o-formato-do-workflow), `allow` no `session.start`,
+`concurrency` com `parallel` e `maxParallel` ([D-17](decisions.md#f3--gatilhos)). Cada ação e
+campo leva `description`, que o catálogo do [plano 36](../36-workflow-visual-editor/README.md) usa.
+O schema diz **o que existe**; o que esta instalação executa é a outra metade, e vem do registro de
+ações da [B-19](F4-engine.md#b-19--o-executor-e-a-máquina-de-estados-) (a validação da
+[B-06](F1-format.md#b-06--o-schema-e-os-erros-com-posição-)). O `run@1` segue o §7.1 da
 proposta, com `conversation { engine, id }` em vez do id de conversa do motor e o custo com a
 unidade (`cost: { amount, unit }`), como pede o §10.13 da proposta de múltiplos motores.
 

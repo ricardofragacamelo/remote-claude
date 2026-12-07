@@ -32,6 +32,7 @@ da sequência — hoje a última é `0039_audit_saved_views.sql`), schema Drizzl
 | `workflow_trigger_keys` | único `(workflow_id, event_id)` |
 | `workflow_waits` | `run_id`, o que espera (`turn`·`close`·`decision`·`time`·`capacity`·`run`), a referência, `until` |
 | `workflow_settings` | `user_id`, `paused` ([D-15](decisions.md#f2--persistência)) |
+| `workflow_held_triggers` | a fila da pausa ([D-18](decisions.md#f3--gatilhos)): `id`, `user_id`, `workflow_id`, `event_id`, o fato (`jsonb`), `manual` (quem disparou, e os `inputs`), `received_at`, `expires_at`. Único `(workflow_id, event_id)`; cascata ao apagar o workflow |
 | `workflow_run_logs` | `run_id`, `name` (`check-3-1`), `content` (compactado), `original_size`, `truncated` — **vazia neste plano**: quem escreve é o 34 (`verify`, `diagnose`, com o teto da proposta D-36), quem lê é o 33 (pacote) ([D-14](decisions.md#f2--persistência)) |
 
 Os logs entram só como tabela vazia, com o repositório e a remoção em cascata ([D-14](decisions.md#f2--persistência)); a origem `imported` e os
@@ -72,7 +73,8 @@ contrato da [B-03](F0-norms.md#b-03--o-contrato-rest-e-ws-):
   confere que o hash é o daquela versão (`409 WORKFLOW_ACTIVATION_STALE`, S-61) e que ela é válida
   (`409 WORKFLOW_INVALID`, S-62); a ativação entra no histórico (S-60);
 - `POST /workflows/validate`;
-- `PUT /workflows/pause { paused }`.
+- `PUT /workflows/pause { paused }`; despausar devolve quantos disparos da fila vão rodar, e o
+  esvaziamento é da [B-18](F3-triggers.md#b-18--a-admissão-).
 
 Restaurar uma versão (`POST …/versions/:n/restore`) é da UI do 36, mas a rota é trivial sobre o
 salvar e entra aqui, com o mesmo teste de "mesmo conteúdo não cria versão".

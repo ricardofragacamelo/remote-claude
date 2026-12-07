@@ -23,10 +23,10 @@ de erro decididos em [decisions.md](decisions.md).
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-01 | a ADR, backend/03 (módulo `workflow` e as fronteiras), backend/05 (as tabelas) e o 04 (os códigos novos) existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ⬜ |
-| S-02 | o schema `workflow@1` aceita os exemplos do §6.1 e do §13.2 da proposta reduzidos às ações deste plano, e recusa `format` ausente, `steps` vazio e um passo sem `action` | eq | unit | `INVALID_INPUT` | B-02 | ⬜ |
+| S-02 | o schema `workflow@1` aceita os exemplos do §6.1 e do §13.2 da proposta **inteiros** — com as ações do 34, do 35 e do 37 (D-07) —, e recusa `format` ausente, `steps` vazio e um passo sem `action` | eq | unit | `INVALID_INPUT` | B-02 | ⬜ |
 | S-03 | o schema `run@1` aceita um registro com um passo de cada estado e recusa `status` fora da lista do §8.3; os tipos gerados saem iguais em TS e Dart (`pnpm contracts:check`) | eq | unit | — | B-02 | ⬜ |
 | S-04 | as respostas REST e os frames `workflow.watch`/`workflow.unwatch` e `workflow.*Updated` saem iguais em TS e Dart; os frames novos estão no `contracts-guards.spec.mjs` da raiz | eq | unit | — | B-03 | ⬜ |
-| S-05 | os códigos `WORKFLOW_NOT_FOUND`, `WORKFLOW_RUN_NOT_FOUND`, `WORKFLOW_CHANGED`, `WORKFLOW_INVALID`, `WORKFLOW_NOT_ACTIVE`, `WORKFLOW_PAUSED`, `WORKFLOW_ALREADY_RUNNING`, `WORKFLOW_ACTIVATION_STALE`, `WORKFLOW_RUN_STATE_CONFLICT`, `WORKFLOW_REMEDIATION_STALE`, `WORKFLOW_IMPORT_UNSUPPORTED` estão no catálogo das três pontas, com o status do 04 | eq | unit | — | B-03 | ⬜ |
+| S-05 | os códigos `WORKFLOW_NOT_FOUND`, `WORKFLOW_RUN_NOT_FOUND`, `WORKFLOW_CHANGED`, `WORKFLOW_INVALID`, `WORKFLOW_NOT_ACTIVE`, `WORKFLOW_HELD_QUEUE_FULL`, `WORKFLOW_WATCH_LIMIT`, `WORKFLOW_ALREADY_RUNNING`, `WORKFLOW_ACTIVATION_STALE`, `WORKFLOW_RUN_STATE_CONFLICT`, `WORKFLOW_REMEDIATION_STALE`, `WORKFLOW_IMPORT_UNSUPPORTED` estão no catálogo das três pontas, com o status do 04 | eq | unit | — | B-03 | ⬜ |
 | S-06 | `structuredOutput` está em `EngineCapabilities`, no `GET /engines` e no `session.started`; o adapter do Claude a declara `true` e o motor de teste, configurável | eq | unit | — | B-04 | ⬜ |
 
 ## A leitura do texto — B-05
@@ -45,10 +45,12 @@ de erro decididos em [decisions.md](decisions.md).
 |---|---|---|---|---|---|---|
 | S-12 | um texto que não é YAML (tabulação misturada, chave duplicada) dá um erro com linha e coluna, e nenhuma definição | err | unit | — | B-06 | ⬜ |
 | S-13 | `format: remote-claude/workflow@2` é "formato futuro"; `format: outra-coisa@1` é "formato desconhecido"; os dois nunca são lidos "do jeito que der" | err | unit | — | B-06 | ⬜ |
-| S-14 | ação desconhecida (`action: foreach` neste plano) é `workflow.error.unknownAction` com `params.action` e a linha | err | unit | — | B-06 | ⬜ |
-| S-15 | gatilho desconhecido (`on: schedule`, `on: files.changed`) é `workflow.error.unknownTrigger` com `params.trigger` | err | unit | — | B-06 | ⬜ |
+| S-14 | ação que a proposta não conhece (`action: frobnicate`) é `workflow.error.unknownAction` com `params.action` e a linha | err | unit | — | B-06 | ⬜ |
+| S-15 | gatilho que a proposta não conhece (`on: nope`) é `workflow.error.unknownTrigger` com `params.trigger` | err | unit | — | B-06 | ⬜ |
 | S-16 | campo a mais num passo é erro, apontado na linha dele; o `layout` no fim é aceito e ignorado pelo motor | eq | unit | — | B-06 | ⬜ |
 | S-17 | 20 erros no mesmo texto voltam todos em `errors[]`, cada um com `path`, `line`, `column` e `messageKey`, na ordem do texto | fron | unit | — | B-06 | ⬜ |
+| S-237 | ação que o schema conhece mas esta instalação não executa (`action: email.send` antes do 37, `on: schedule`) é `workflow.error.actionUnavailable`/`triggerUnavailable` com o nome e `params.plan`; o workflow é salvo inválido e não ativa (D-07) | err | unit | `WORKFLOW_INVALID` | B-06 | ⬜ |
+| S-238 | uma versão salva inválida só por indisponibilidade ativa depois que o executor da ação é registrado (o teste registra um falso): a ativação revalida contra a instalação de agora | est | integration | — | B-06 | ⬜ |
 
 ## Templates — B-07
 
@@ -68,8 +70,10 @@ de erro decididos em [decisions.md](decisions.md).
 | S-24 | cada operador (`equals`, `notEquals`, `in`, `contains`, `startsWith`, `exists`, `isEmpty`, `lessThan`, `greaterThan`) dá verdadeiro e falso num par de exemplos | eq | unit | — | B-08 | ⬜ |
 | S-25 | `all`, `any` e `not` aninhados como no §6.7 avaliam como a tabela-verdade | eq | unit | — | B-08 | ⬜ |
 | S-26 | o primeiro `when` verdadeiro, na ordem do texto, decide; um `next` sem `when` que não é o último é erro de validação | est | unit | — | B-08 | ⬜ |
-| S-27 | `matches` é recusado com `workflow.error.operatorUnavailable` (D-06) | err | unit | — | B-08 | ⬜ |
+| S-27 | `matches: "^fix(\\(.+\\))?:"` dá verdadeiro e falso num par de exemplos; um padrão que o RE2 não aceita (`(a)\\1`, `(?=x)`) é `workflow.error.patternInvalid` na validação (D-06) | eq | unit | — | B-08 | ⬜ |
 | S-28 | `lessThan` entre texto e número, e caminho ausente em `equals`, são falsos e logados em `debug` — nunca exceção | fron | unit | — | B-08 | ⬜ |
+| S-235 | padrão com 512 caracteres é aceito; com 513, `workflow.error.patternTooLong` com `params.max` | fron | unit | — | B-08 | ⬜ |
+| S-236 | `matches: "(a+)+$"` contra 100 000 `a` seguidos de `!` termina em tempo linear (abaixo de 100 ms na máquina de teste), falso | fron | unit | — | B-08 | ⬜ |
 
 ## Validação semântica — B-09
 
@@ -85,14 +89,15 @@ de erro decididos em [decisions.md](decisions.md).
 | S-36 | `engine` que não está registrado na instalação é erro com `params.engine` | err | unit | — | B-09 | ⬜ |
 | S-37 | `workspace` fora da allowlist de raízes é erro com o campo marcado, e o workflow é salvo inválido | err | integration | — | B-09 | ⬜ |
 | S-38 | `notify` que interpola `text`, `lastMessage`, `summary` ou `details` é erro (D-03 da proposta: o push não leva conteúdo) | err | unit | — | B-09 | ⬜ |
-| S-39 | `permissions` ausente num `session.start` é erro (D-24); `permissions: plan` é erro com a sugestão `read-only` (D-08) | err | unit | — | B-09 | ⬜ |
+| S-39 | `permissions` ausente num `session.start` é erro (D-24); `permissions: plan` é erro com a sugestão `read-only` (D-08); os cinco valores, `auto` inclusive, são aceitos | err | unit | — | B-09 | ⬜ |
 | S-234 | dois passos com o mesmo nome — no topo, ou um no topo e outro dentro de um sub-fluxo — é erro com os dois campos marcados; nome fora de `[a-z][a-z0-9-]*` (como `$end`) é erro | err | unit | `WORKFLOW_INVALID` | B-09 | ⬜ |
+| S-241 | `allow` sem `permissions: auto`, `auto` sem `allow` ou com a lista vazia, item sem escopo, `kind` desconhecido, `under` fora do `workspace` do passo e `kind` cujo alvo o motor não extrai são erros com o campo marcado (D-23) | err | unit | — | B-09 | ⬜ |
 
 ## Limites e tetos — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-40 | sem `limits`, valem os padrões do §6.9 (`maxDepth` 3, `maxRunsPerHour` 10, `timeout` 30m, `maxCostUsd` 2.00, `maxSessions` 10, `concurrency` skip, `maxVisits` 1) | eq | unit | — | B-10 | ⬜ |
+| S-40 | sem `limits`, valem os padrões do §6.9 (`maxDepth` 3, `maxRunsPerHour` 10, `timeout` 30m, `maxCostUsd` 2.00, `maxSessions` 10, `concurrency` skip, `maxParallel` 3, `maxVisits` 1) | eq | unit | — | B-10 | ⬜ |
 | S-41 | `maxSessions: 200` com o teto em 200 é aceito; `201` é erro "acima do teto da instalação" com `params.ceiling` | fron | unit | — | B-10 | ⬜ |
 | S-42 | `RC_WORKFLOW_MAX_DEPTH=0`, negativo ou não numérico derruba o boot com a variável no erro; ausente usa o padrão | err | unit | — | B-10 | ⬜ |
 | S-43 | as variáveis `RC_WORKFLOW_*` têm comentário no `.env.example` e entrada no catálogo gerado (`pnpm env:docs` sem diff) | eq | unit | — | B-10 | ⬜ |
@@ -176,11 +181,31 @@ de erro decididos em [decisions.md](decisions.md).
 | S-81 | `concurrency: skip` com uma execução rodando descarta o evento; o disparo manual dá `409` | conc | integration | `WORKFLOW_ALREADY_RUNNING` | B-18 | ⬜ |
 | S-82 | `concurrency: queue` põe a segunda execução em `queued` e a começa quando a primeira termina | est | integration | — | B-18 | ⬜ |
 | S-83 | `maxRunsPerHour: 2`: o terceiro evento na mesma hora é descartado e contado; o manual dá `429` com `retryAfterSeconds` | fron | integration | `RATE_LIMITED` | B-18 | ⬜ |
-| S-84 | uma sessão aberta pelo workflow A não dispara o workflow B, que tem `session.origin` padrão (`human`) | eq | integration | — | B-18 | ⬜ |
-| S-85 | com `session.origin: any`, a cadeia A → B → C → D para na profundidade `maxDepth: 3`, e a quarta é descartada com o motivo logado | fron | integration | — | B-18 | ⬜ |
-| S-86 | com o interruptor global ligado, o evento é descartado (D-18) e o manual dá `409` | est | integration | `WORKFLOW_PAUSED` | B-18 | ⬜ |
+| S-84 | uma sessão aberta pelo workflow A dispara o workflow B, que tem `session.origin` padrão (`any`, D-16), com a profundidade + 1; com `origin: human`, não dispara | eq | integration | — | B-18 | ⬜ |
+| S-85 | com o `session.origin` padrão, a cadeia A → B → C → D para na profundidade `maxDepth: 3`, e a quarta é descartada com o motivo logado | fron | integration | — | B-18 | ⬜ |
+| S-86 | com o interruptor global ligado, o evento vai para a fila da pausa e nenhuma execução nasce (D-18); o manual responde `202 { held: true }` | est | integration | — | B-18 | ⬜ |
 | S-87 | o mesmo `eventId` entregue duas vezes cria uma execução só | idem | integration | — | B-18 | ⬜ |
 | S-88 | dois workflows casando o mesmo evento criam duas execuções, uma para cada | conc | integration | — | B-18 | ⬜ |
+| S-252 | `concurrency: parallel, maxParallel: 2`: três eventos seguidos põem duas execuções em `running` e descartam o terceiro, contado; o manual acima do limite dá `409` com `params.maxParallel` (D-17) | conc | integration | `WORKFLOW_ALREADY_RUNNING` | B-18 | ⬜ |
+| S-253 | `maxParallel: 1` se comporta como `skip`; `maxParallel` acima de `RC_WORKFLOW_MAX_PARALLEL` é erro com `params.ceiling`; `maxParallel` com `concurrency` que não é `parallel` é erro de validação | fron | unit | — | B-18 | ⬜ |
+| S-254 | duas execuções paralelas abrem sessões próprias, o lock por `run_id` não as serializa, e as sessões das duas contam no teto da instalação — a terceira sessão sem vaga espera com `noCapacity` | conc | integration | — | B-18 | ⬜ |
+| S-255 | pausado, o 21º disparo do mesmo workflow é descartado e contado, e o manual dá `409` com `params.max`; um disparo guardado há mais de 24 h é descartado no esvaziamento e pela varredura | fron | integration | `WORKFLOW_HELD_QUEUE_FULL` | B-18 | ⬜ |
+| S-256 | despausar esvazia a fila por ordem de chegada, cada disparo passando de novo pela admissão: com `skip`, só o primeiro roda e os outros são descartados e contados; `maxRunsPerHour` vale | est | integration | — | B-18 | ⬜ |
+| S-257 | o mesmo `eventId` guardado duas vezes vira um disparo só; despausar duas vezes (duas telas) esvazia uma vez | idem | integration | — | B-18 | ⬜ |
+| S-258 | um evento que chega enquanto a fila esvazia entra depois dos guardados | conc | integration | — | B-18 | ⬜ |
+| S-259 | desativar ou apagar um workflow durante a pausa descarta os disparos guardados dele; ativar outra versão faz os guardados rodarem com a versão ativa no esvaziamento | est | integration | — | B-18 | ⬜ |
+
+## O gatilho `files.changed` — B-48
+
+| ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
+|---|---|---|---|---|---|---|
+| S-245 | criar, alterar e apagar arquivos sob a pasta observada, casando `paths`, dispara **uma** execução depois do debounce, com `changes[]` (`path` relativo, `change`) | eq | integration | — | B-48 | ⬜ |
+| S-246 | 500 mudanças em 5 s viram um fato só; acima de 1 000 caminhos, os primeiros e `truncated: true`; mudanças em `.git`, `node_modules` e no que o `.gitignore` ignora não disparam | fron | integration | — | B-48 | ⬜ |
+| S-247 | `workspace` fora da allowlist e `debounce` fora de 1 s…60 s são erros de validação; a pasta que some com o workflow ativo derruba o observador, avisa o dono (`workflowWatchLost`), loga em `warn`, e ele volta quando a pasta volta | err | integration | — | B-48 | ⬜ |
+| S-248 | ativar o 21º workflow `files.changed` com `RC_WORKFLOW_MAX_WATCHERS=20` dá `409` com `params.max`, e nada é observado | fron | integration | `WORKFLOW_WATCH_LIMIT` | B-48 | ⬜ |
+| S-249 | ativar liga o observador, desativar e apagar o desligam, outra versão troca o filtro — sem reiniciar; no boot, os ativos voltam a ser observados | est | integration | — | B-48 | ⬜ |
+| S-250 | a sessão aberta pela execução edita a pasta observada: com `concurrency: skip`, a mudança dela não começa outra execução enquanto a primeira roda, e `maxRunsPerHour` corta o laço | conc | integration | — | B-48 | ⬜ |
+| S-251 | sem nenhuma tela conectada, a mudança na pasta dispara o workflow do mesmo jeito | eq | integration | — | B-48 | ⬜ |
 
 ## O executor — B-19
 
@@ -275,8 +300,13 @@ de erro decididos em [decisions.md](decisions.md).
 | S-135 | `rules-then-human`: o que uma regra autoriza roda sem perguntar; o resto vira pedido, visível na caixa de decisões do 31 | eq | integration | — | B-27 | ⬜ |
 | S-136 | `rules-only`: o que nenhuma regra autoriza é negado na hora, sem pedido, e o agente lê o motivo canônico | eq | integration | — | B-27 | ⬜ |
 | S-137 | `read-only`: a sessão abre no modo `readOnly` e uma escrita é negada pelo gate | eq | integration | — | B-27 | ⬜ |
-| S-138 | não há rota, comando nem porta pela qual uma execução resolva um pedido de permissão de ferramenta (D-23) — o teste procura e não acha | err | unit | — | B-27 | ⬜ |
+| S-138 | não há rota, comando nem porta pela qual uma execução resolva um pedido de permissão **já publicado** (D-23) — o teste procura e não acha; a única aprovação do workflow é a lista `allow`, avaliada antes do pedido existir | err | unit | — | B-27 | ⬜ |
 | S-139 | um humano mudando o modo de permissão de uma sessão de workflow pela tela continua podendo; a política do passo não volta sozinha | est | integration | — | B-27 | ⬜ |
+| S-239 | `auto` com `allow: [{ kind: file.edit, under: src/ }]`: editar `src/a.ts` roda sem pedido; editar `docs/a.md` vira pedido, como em `rules-then-human` | eq | integration | — | B-27 | ⬜ |
+| S-240 | `allow: [{ kind: shell, command: "pnpm test*" }]` aprova `pnpm test --filter web`, mas não `pnpm test && rm -rf build` nem `pnpm test \| sh`: cada parte do comando composto precisa casar | fron | integration | — | B-27 | ⬜ |
+| S-242 | `src/../secrets/key` e um caminho absoluto fora do `workspace` não casam `under: src/` depois de normalizados | err | integration | — | B-27 | ⬜ |
+| S-243 | ativar uma versão nova com outra lista `allow` não muda a das sessões que já rodam; a próxima sessão aberta usa a nova | est | integration | — | B-27 | ⬜ |
+| S-244 | cada aprovação da lista entra **uma** vez na trilha, como decisão da política da sessão, com a execução e o passo; a sessão em `readOnly` nega a escrita mesmo com a lista | idem | integration | — | B-27 | ⬜ |
 
 ## Aviso, decisão, espera e sub-rotina — B-28
 
@@ -371,7 +401,7 @@ de erro decididos em [decisions.md](decisions.md).
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-188 | a lista mostra nome, estado (ativo, inativo, inválido, versão nova pendente) e o interruptor global | eq | integration | — | B-36 | ⬜ |
-| S-189 | ativar sem versão ativa mostra o texto inteiro; com versão ativa, o diff contra ela, com as ações sensíveis em destaque | eq | integration | — | B-36 | ⬜ |
+| S-189 | ativar sem versão ativa mostra o texto inteiro; com versão ativa, o diff contra ela, com as ações sensíveis em destaque — `permissions: auto` e cada item da lista `allow` entre elas | eq | integration | — | B-36 | ⬜ |
 | S-190 | ativar uma versão inválida não é oferecido; o motivo aparece com os erros | err | integration | — | B-36 | ⬜ |
 | S-191 | a importação mostra a pré-visualização, o destino sugerido e os avisos, e só grava no "Importar" | eq | integration | — | B-36 | ⬜ |
 | S-192 | a importação recusada mostra a mensagem do `messageKey` (`422`, `413`, `415`) sem perder o que foi escolhido | err | integration | — | B-36 | ⬜ |
@@ -450,7 +480,7 @@ de erro decididos em [decisions.md](decisions.md).
 | S-225 | web: um passo com saída inválida mostra o erro `invalidOutput`; `retry` leva ao sucesso | err | e2e | — | B-45 | ⬜ |
 | S-226 | web: salvar duas vezes em duas abas — a segunda recebe o diff do `412` | conc | e2e | — | B-45 | ⬜ |
 | S-227 | web: exportar o workflow e importar de volta não cria versão | idem | e2e | — | B-45 | ⬜ |
-| S-228 | web: o interruptor global impede o disparo manual com a mensagem traduzida | err | e2e | — | B-45 | ⬜ |
+| S-228 | web: com o interruptor global ligado, o disparo manual avisa, traduzido, que ficou na fila; despausar o roda | est | e2e | — | B-45 | ⬜ |
 | S-229 | app: ver a lista de execuções, abrir uma em andamento e acompanhar até o fim | eq | e2e | — | B-46 | ⬜ |
 | S-230 | app: pausar e retomar pelo painel vertical | est | e2e | — | B-46 | ⬜ |
 | S-231 | app: disparar manualmente pelo formulário | eq | e2e | — | B-46 | ⬜ |

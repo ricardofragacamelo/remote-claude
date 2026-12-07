@@ -43,7 +43,7 @@ portas e casos de uso dele (`start-session.use-case.ts`, `drive-session.use-case
 ([backend/03 §Fronteiras](../../architecture/backend/03-modules.md)):
 
 - `session.start` (`workspace`, `prompt`, `engine?`, `model?`, `effort?`, `permissions`,
-  `output.schema?`, `waitFor`, `closeAfter`, `resume?`): abre com a origem `workflow` (B-16), manda
+  `allow?`, `output.schema?`, `waitFor`, `closeAfter`, `resume?`): abre com a origem `workflow` (B-16), manda
   o prompt interpolado e devolve `sessionId`, `conversation`, `text`, `structured`, `cost` (S-128…S-130);
 - `session.prompt` só numa sessão da execução ou do gatilho (S-131); `session.interrupt` e
   `session.close`;
@@ -52,9 +52,12 @@ portas e casos de uso dele (`start-session.use-case.ts`, `drive-session.use-case
 
 ### B-27 — As políticas de permissão 🔲
 
-Os quatro valores de [D-08](decisions.md#f1--o-formato-do-workflow), aplicados pelo `permission`,
+Os cinco valores de [D-08](decisions.md#f1--o-formato-do-workflow), aplicados pelo `permission`,
 que **não** sabe de workflow: a sessão carrega uma política de aprovação
-(`approvalPolicy: 'human' | 'rulesOnly'`) no início, junto do modo de permissão.
+(`approvalPolicy: 'human' | 'rulesOnly'`) e, no perfil `auto`, uma lista de aprovação da sessão
+(`sessionAllow: { kind, under?, command? }[]`) no início, junto do modo de permissão. Para o
+`permission`, é uma lista genérica de "o que esta sessão já tem aprovado"; quem a escreve é a ponte
+do workflow.
 
 | `permissions` | Modo | Política | Efeito |
 |---|---|---|---|
@@ -62,12 +65,24 @@ que **não** sabe de workflow: a sessão carrega uma política de aprovação
 | `rules-then-human` | o da sessão | `human` | o que as regras autorizam roda; o resto vira pedido, que aparece na caixa do 31 (S-135). A espera longa é do 34 |
 | `rules-only` | o da sessão | `rulesOnly` | o que as regras não autorizam é negado na hora, com o motivo canônico `deniedByPolicy` que o adapter traduz para o agente ([D-26](decisions.md#f5--ações-e-controles)) (S-136) |
 | `read-only` | `readOnly` | `rulesOnly` | escrita negada pelo gate (S-137) |
+| `auto` | o da sessão | `human` + `sessionAllow` | o que casa a lista `allow` roda sem perguntar; o resto segue como `rules-then-human` ([D-23](decisions.md#f5--ações-e-controles)) (S-239, S-240) |
+
+**O perfil `auto`.** A lista é avaliada **depois das regras e antes de publicar o pedido** — o
+pedido que ela aprova nunca chega a existir para a tela, e o que ela não aprova segue o caminho
+normal. O casamento usa o `kind` canônico do pedido e o alvo canônico que o adapter já extrai para
+as regras: `under` casa o caminho **normalizado** (sem `..`, dentro do `workspace`, S-242); `command`
+casa o comando em glob, e um comando composto (`a && b`, `a; b`, pipe) só passa se **cada** parte
+casar — a mesma divisão das regras do plano 15 (S-240). A lista é congelada na abertura da sessão:
+uma versão nova do workflow não muda as sessões que já rodam (S-243). Cada aprovação vai para a
+trilha como decisão da política da sessão, com a origem `workflow`, a execução e o passo (S-244), e
+o `readOnly` do gate vence a lista.
 
 O passo novo entra no `RequestPermissionUseCase`
 (`backend/src/application/permission/request-permission.use-case.ts`), depois das regras e antes de
-publicar o pedido. **Nenhuma rota, comando ou porta** deixa uma execução resolver um pedido de
-permissão de ferramenta ([D-23](decisions.md#f5--ações-e-controles), S-138). O humano mudando o
-modo pela tela continua podendo (S-139).
+publicar o pedido. Fora da lista `allow`, **nenhuma rota, comando ou porta** deixa uma execução
+resolver um pedido de permissão de ferramenta — e um pedido já publicado nunca é respondido por ela
+([D-23](decisions.md#f5--ações-e-controles), S-138). O humano mudando o modo pela tela continua
+podendo (S-139).
 
 ### B-28 — `notify`, `decision.request`, `wait` e `workflow.run` 🔲
 
@@ -122,7 +137,7 @@ Testes: unit para o dialeto, as políticas e a tabela de controles; integration 
 
 ## Cenários cobertos
 
-S-123…S-158.
+S-123…S-158, S-239, S-240, S-242…S-244.
 
 ---
 

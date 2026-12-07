@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-06
+**Última atualização:** 2026-12-07
 **Bloqueios:** a F5 espera o [plano 31 — Caixa de decisões](../31-workflow-decisions/README.md) concluído (a `OpenDecision` e a caixa). F0…F4 podem começar antes.
 
 ```
@@ -38,14 +38,14 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F0](F0-norms.md) | B-01…B-04 | 0/4 | 🔲 |
 | [F1](F1-format.md) | B-05…B-10 | 0/6 | 🔲 |
 | [F2](F2-persistence.md) | B-11…B-14 | 0/4 | 🔲 |
-| [F3](F3-triggers.md) | B-15…B-18 | 0/4 | 🔲 |
+| [F3](F3-triggers.md) | B-15…B-18, B-48 | 0/5 | 🔲 |
 | [F4](F4-engine.md) | B-19…B-24 | 0/6 | 🔲 |
 | [F5](F5-actions-and-controls.md) | B-25…B-30 | 0/6 | 🔲 |
 | [F6](F6-exchange.md) | B-31…B-34 | 0/4 | 🔲 |
 | [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-47** | **0/47** | 🔲 |
+| **Total** | **B-01…B-48** | **0/48** | 🔲 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 234 | 234 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 259 | 259 | 0 | 0 | 0 |
 
 ---
 
@@ -85,7 +85,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-06 | As 32 decisões tomadas no planejamento apresentadas ao usuário, uma a uma; 24 confirmadas, oito mudadas: D-06 (`matches` com RE2), D-07 (o schema nasce inteiro), D-08 e D-23 (perfil `auto` com a lista `allow`), D-09 (`files.changed` entra), D-16 (`origin: any` por padrão), D-17 (`parallel` com `maxParallel`) e D-18 (a fila da pausa) | decisão do usuário, antes de qualquer fase começar | tarefa nova B-48 (F3); B-01, B-02, B-06, B-08, B-09, B-10, B-11, B-14, B-17, B-18 e B-27 emendadas; cenários S-235…S-259 novos e S-02, S-05, S-14, S-15, S-27, S-39, S-40, S-84, S-85, S-86, S-138, S-189 e S-228 revistos; R-05 revisto e R-10…R-12 novos; quatro variáveis novas (`RC_WORKFLOW_MAX_PARALLEL`, `_MAX_WATCHERS`, `_HELD_MAX`, `_HELD_TTL`); `WORKFLOW_PAUSED` sai e entram `WORKFLOW_HELD_QUEUE_FULL` e `WORKFLOW_WATCH_LIMIT`. Fora do plano: 34 (README), 35 (README, F2, D-09), 36 (F1, catálogo com `available`) e 37 (F0) |
 
 ---
 
@@ -114,6 +114,9 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-07 | Arquivo importado hostil | 🔲 aberto | — |
 | R-08 | Sessões de workflow ocupando as vagas da instalação | 🔲 aberto | — |
 | R-09 | Outra sessão na mesma árvore rodando `verify` | 🔲 aberto | — |
+| R-10 | Aprovação automática larga demais (perfil `auto`) | 🔲 aberto | — |
+| R-11 | Observadores de pasta esgotando os watches do sistema | 🔲 aberto | — |
+| R-12 | A fila da pausa disparando uma rajada ao despausar | 🔲 aberto | — |
 
 ---
 

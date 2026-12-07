@@ -53,11 +53,14 @@ Em `packages/contracts/schema/`:
 - respostas novas: `mail-status` (`configured`, `address` — o endereço em uso ou nenhum —,
   `lastTestAt`) e `webhook-allowlist` (rótulo, origem, prefixo de caminho, `private`, os **nomes** dos
   cabeçalhos fixos, nunca os valores);
+- o schema das ações `email.send` e `webhook.call` e do gatilho `schedule` já nasce no 32
+  ([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)), recusado como
+  `actionUnavailable`/`triggerUnavailable` até aqui: esta fase confere a forma contra o que o plano
+  implementa e a emenda, de forma aditiva, onde mudar;
 - emendas nos schemas do plano 32: o bloco `schedule` no workflow (`cron`, `timezone`,
   `nextFireAt`, `lastFiredAt`, `missed[]` com o horário e o motivo); o `deliveryFailed` no catálogo
   de `kind` de erro, com `details` (`channel`: `mail`·`webhook`; `outcome`: `refused`·`unreachable`·`unknown`·`timeout`·`status`);
-  a remediação `ignoreAndContinue`; o schema das ações `email.send` e `webhook.call` e do gatilho
-  `schedule` no formato `workflow@1`.
+  a remediação `ignoreAndContinue`.
 
 `pnpm contracts:generate`, `pnpm contracts:check` limpo; se algum frame type mudar, o
 `test/unit/contracts-guards.spec.mjs` da raiz acompanha. O schema das ações é o que o

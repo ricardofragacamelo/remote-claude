@@ -18,8 +18,10 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-09 — As ações no formato e na validação 🔲
 
-No schema de `workflow@1` do [32](../32-workflow-engine/README.md), aditivo
-([D-09](decisions.md#f2--resposta-fixa)), e no catálogo de ações dele:
+No schema de `workflow@1` do [32](../32-workflow-engine/README.md), que já conhece as duas ações
+([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)) — aqui elas ganham o
+executor e saem de `actionUnavailable`; se a forma de um campo mudar ao implementar, a emenda é
+aditiva ([D-09](decisions.md#f2--resposta-fixa)):
 
 - `question.answer`: exatamente um de `answers` (mapa `header` ou `q1…q4` → rótulo, lista de
   rótulos, ou `{ other }` — [D-10](decisions.md#f2--resposta-fixa), [D-13](decisions.md#f2--resposta-fixa)),
@@ -51,8 +53,10 @@ Regras novas na validação semântica do 32 (`400` com `details[]` no salvar e 
 - lê o índice de workflows **ativos** do 32 pelos gatilhos `session.questionAsked` e
   `session.planProposed`, e casa o `where` com o pedido (pasta, origem da sessão, `header` das
   perguntas, texto do plano), na versão ativa;
-- considera só os workflows do **dono** da sessão ([D-08](decisions.md#f1--a-porta-de-resposta)) e,
-  por padrão, só sessões de `origin: human` (o padrão de gatilho do 32 — laço, proposta §15.3);
+- considera só os workflows do **dono** da sessão ([D-08](decisions.md#f1--a-porta-de-resposta)) e
+  respeita o `session.origin` do `where` — padrão `any`
+  ([32 · D-16](../32-workflow-engine/decisions.md#f3--gatilhos)) —, sem reivindicar acima do
+  `maxDepth` da cadeia (o laço, proposta §15.3);
 - filtra os que **têm** ação de resposta alcançável a partir do gatilho; os que só notificam seguem
   pelo barramento ([D-12](decisions.md#f2--resposta-fixa));
 - **um** casou → cria a execução em `queued` com a chave de idempotência `(workflowId, requestId)`

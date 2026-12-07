@@ -70,10 +70,14 @@ Este plano fecha isso sem abrir o que não pode abrir:
 ### Não entra
 
 - **Aprovar permissão de ferramenta** — nem por resposta fixa, nem por respondedor, em perfil
-  nenhum (proposta D-01). É das regras ([plano 15](../15-rules-management/README.md)) e do pré-voo
-  ([34](../34-workflow-chained-work/README.md)).
-- **O motor de workflow, os gatilhos e o formato** — do [32](../32-workflow-engine/README.md). Este
-  plano acrescenta duas ações ao catálogo e uma regra à validação semântica.
+  nenhum (proposta D-01). É das regras ([plano 15](../15-rules-management/README.md)), do pré-voo
+  ([34](../34-workflow-chained-work/README.md)) e da lista `allow` do perfil `auto` do
+  [32](../32-workflow-engine/decisions.md#f5--ações-e-controles) (32 · D-23), que vale só na sessão
+  que o próprio workflow abriu.
+- **O motor de workflow, os gatilhos e o formato** — do [32](../32-workflow-engine/README.md), que
+  já traz o schema de `question.answer` e `plan.decide`
+  ([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)). Este plano registra o
+  executor das duas ações e acrescenta as regras dela à validação semântica.
 - **Os perfis em si, a nota de passagem e `needsDecision`** — do [34](../34-workflow-chained-work/README.md).
   Aqui só se liga o que eles deixaram "humano até o 35".
 - **A caixa de decisões** — do [31](../31-workflow-decisions/README.md). Ela já mostra o pedido
@@ -178,7 +182,7 @@ fixar; se ela for outra, vale a dele.
 | R-02 | **Um revisor aprova um plano ruim.** Mitigação: aprovar o plano não aprova ferramenta — cada chamada continua passando pelas regras e pelo humano; a aprovação fica na trilha e no registro da execução, com o motivo | **aberto** |
 | R-03 | **O respondedor ocupa vaga de sessão e custa.** Um `persistent` por workflow, perguntas em fila, teto global de respondedores ([D-17](decisions.md#f3--sessão-respondedora)), custo somado à execução. Ligado à D-17, em aberto | **aberto** |
 | R-04 | **Corrida entre o humano e o workflow.** Os dois resolvem o mesmo `requestId`; vale a primeira que chega ao `PermissionRegistry`, como entre dois clientes hoje. Cenários S-24, S-25 | **aberto** |
-| R-05 | **Laço**: o respondedor é uma sessão, e as perguntas dele disparariam outro workflow. Mitigação: sessão de `origin: workflow` não é reivindicada por gatilho de `origin: human` (padrão do 32), e a pergunta do próprio respondedor é recusada com motivo ([D-15](decisions.md#f3--sessão-respondedora)) | **aberto** |
+| R-05 | **Laço**: o respondedor é uma sessão, e as perguntas dele disparariam outro workflow. Mitigação: o padrão de gatilho do 32 passou a `origin: any` ([32 · D-16](../32-workflow-engine/decisions.md#f3--gatilhos)), então a barreira é a profundidade — a sessão do respondedor herda a da execução, e a reivindicação acima do `maxDepth` não acontece —; a pergunta do próprio respondedor é recusada com motivo ([D-15](decisions.md#f3--sessão-respondedora)); e quem quer cortar na raiz escreve `origin: human` no `where` | **aberto** |
 | R-06 | **O fake SDK não sabe devolver saída estruturada.** O respondedor depende dela, e o e2e dele também. A capacidade é do 32; a fixture gravada é a [D-25](decisions.md#f6--e2e), em aberto | **aberto** |
 | R-07 | **Os perfis do 34 mudam de forma** antes desta F4. Mitigação: a F4 só começa com o 34 concluído e relê a tabela dele | **aberto** |
 | R-08 | **O prazo da pergunta corre enquanto o workflow responde**, e o humano receberia a pergunta com o relógio quase vencido. Mitigação: o prazo humano só arma na devolução; enquanto o workflow responde, vale o prazo do respondedor ([D-04](decisions.md#f1--a-porta-de-resposta)) | **aberto** |

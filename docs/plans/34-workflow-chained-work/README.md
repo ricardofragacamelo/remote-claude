@@ -17,7 +17,10 @@ pnpm test:e2e:live       # o lote com a nota de passagem, contra o agente real (
 decisão, a caixa, o `OpenDecision`, o push e os lembretes) e
 [plano 32 — Motor e persistência](../32-workflow-engine/README.md) (o módulo `workflow`, os
 formatos `workflow@1` e `run@1`, o banco, o motor, a capacidade `structuredOutput`, os controles e
-as remediações genéricas, as telas sem desenho). Usa, sem mudar, o que já existe dos planos
+as remediações genéricas, as telas sem desenho). O schema das ações deste plano já nasce no 32
+([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)), recusado como
+`actionUnavailable` até aqui: este plano registra o executor de cada ação no registro do 32, e só
+emenda o schema — de forma aditiva — se a forma de um campo mudar ao implementá-lo. Usa, sem mudar, o que já existe dos planos
 [03](../03-rules-and-audit/README.md), [15](../15-rules-management/README.md) (avaliar e conceder
 regra — ver R-09), [16](../16-usage-and-cost/README.md) (custo),
 [07](../07-explorer-and-editor/README.md) e [25](../25-mobile-file-browser/README.md) (seletores de

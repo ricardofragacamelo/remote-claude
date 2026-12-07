@@ -58,7 +58,9 @@ Integration: S-20…S-26.
 `application/workflow/action-catalog.ts` deriva, do JSON Schema do `workflow@1` (o do plano 32,
 fonte única), a lista das ações com os campos, tipos, obrigatórios, enums, tetos, se é contêiner e a
 capacidade de motor exigida ([D-06](decisions.md#f0--normas-adr-e-contrato)). `GET /workflow-actions`
-serve o catálogo; o rótulo e a ajuda de cada ação e campo são chaves
+serve o catálogo, e cada ação leva `available` — o schema do 32 conhece todas desde o começo
+([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)), e a paleta mostra a que
+esta instalação ainda não executa desabilitada, com o plano que a traz; o rótulo e a ajuda de cada ação e campo são chaves
 (`workflow.action.<ação>.label`, `….help`, `workflow.field.<campo>.label`, `….help`), que entram
 agora em `en` e `pt-BR` no web e no app, com o mapa compartilhado.
 
