@@ -93,6 +93,30 @@ void main() {
     },
   );
 
+  test(
+    'plan 32 · S-218 · a session a workflow opened names its run; one a person opened, none',
+    () {
+      SessionOpened opened(Map<String, Object?> extra) =>
+          read(
+                frame(
+                  kind: 'event',
+                  type: 'session.started',
+                  sessionId: 'session-1',
+                  seq: 1,
+                  payload: <String, Object?>{'sessionId': 'session-1', ...extra},
+                ),
+              )!
+              as SessionOpened;
+
+      expect(
+        opened(<String, Object?>{'origin': 'workflow', 'workflowRunId': 'run-1'}).workflowRunId,
+        'run-1',
+      );
+      expect(opened(<String, Object?>{'origin': 'human'}).workflowRunId, isNull);
+      expect(opened(<String, Object?>{'workflowRunId': 7}).workflowRunId, isNull);
+    },
+  );
+
   test('reads each status the contract carries', () {
     const Map<String, SessionStatus> known = <String, SessionStatus>{
       'starting': SessionStatus.starting,

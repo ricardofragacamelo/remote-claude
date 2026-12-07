@@ -21,6 +21,9 @@ SessionOrigin _originFrom(Object? raw) => switch (raw) {
   _ => SessionOrigin.unknown,
 };
 
+/// The run of a workflow that opened the session, or `null` when a person did (plan 32, B-43).
+String? _runOf(Object? runId) => runId is String && runId.isNotEmpty ? runId : null;
+
 /// One live session, or `null` when [entry] is not one. A status or an origin this build does not
 /// know is kept as unknown: the session runs whether or not this build has a word for it.
 LiveSessionSummary? liveSessionFrom(Object? entry) {
@@ -49,6 +52,7 @@ LiveSessionSummary? liveSessionFrom(Object? entry) {
     startedAt: started.toUtc(),
     openedFrom: _originFrom(entry['openedFrom']),
     pendingPermissions: pending is int && pending > 0 ? pending : 0,
+    workflowRunId: _runOf(entry['workflowRunId']),
   );
 }
 

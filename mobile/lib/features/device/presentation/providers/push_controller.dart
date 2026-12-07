@@ -132,6 +132,7 @@ class PushController extends _$PushController {
       gateway.deviceApprovals.listen(_onDeviceApproved),
       gateway.testPushes.listen(_onTestPush),
       gateway.decisionOpenings.listen(_onDecisionOpening),
+      gateway.workflowRunOpenings.listen(_onWorkflowRunOpening),
     ];
 
     ref.onDispose(() {
@@ -200,6 +201,18 @@ class PushController extends _$PushController {
     );
 
     ref.read(deepLinkControllerProvider.notifier).request(decisionRouteFor(decisionId));
+  }
+
+  /// The tap on a notice of a run (plan 32, B-43, S-219): it opens the run, which the screen reads
+  /// from the server before drawing — it may have moved on since.
+  void _onWorkflowRunOpening(String runId) {
+    _log().info(
+      'push opened',
+      op: LogOp.pushOpened,
+      fields: <String, Object?>{'kind': 'workflowRun', 'runId': runId},
+    );
+
+    ref.read(deepLinkControllerProvider.notifier).request(workflowRunRouteFor(runId));
   }
 
   /// The tap. It navigates, and it never renders from the payload.

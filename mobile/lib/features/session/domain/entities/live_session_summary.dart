@@ -21,6 +21,7 @@ class LiveSessionSummary extends Equatable {
     required this.startedAt,
     required this.openedFrom,
     required this.pendingPermissions,
+    this.workflowRunId,
   });
 
   final String sessionId;
@@ -40,6 +41,9 @@ class LiveSessionSummary extends Equatable {
   /// How many questions of it wait for somebody.
   final int pendingPermissions;
 
+  /// The run of a workflow that opened it, when one did (plan 32, B-43).
+  final String? workflowRunId;
+
   @override
   List<Object?> get props => <Object?>[
     sessionId,
@@ -50,6 +54,7 @@ class LiveSessionSummary extends Equatable {
     startedAt,
     openedFrom,
     pendingPermissions,
+    workflowRunId,
   ];
 }
 

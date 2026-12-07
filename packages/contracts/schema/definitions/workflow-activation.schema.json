@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-activation.json",
+  "title": "WorkflowActivation",
+  "description": "One time a version of a workflow was turned on (plan 32, B-14): which version, its text by hash, when and by whom.",
+  "type": "object",
+  "required": ["version", "contentHash", "activatedAt", "activatedBy"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "contentHash": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "activatedAt": {
+      "type": "string"
+    },
+    "activatedBy": {
+      "type": "string",
+      "maxLength": 200
+    }
+  }
+}

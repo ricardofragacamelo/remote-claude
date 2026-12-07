@@ -137,8 +137,11 @@ export class HttpPushSender implements PushSender {
         data: {
           kind: message.kind,
           deviceId: message.target.deviceId,
-          // The run a notice of a workflow opens (plan 32, B-24); nothing else of it.
-          ...(message.kind === 'workflowRun' ? { runId: message.params['runId'] ?? '' } : {}),
+          // The run a notice of a workflow opens (plan 32, B-24), and which notice it is — what the
+          // app tags it by, as the tag above does; nothing else of it.
+          ...(message.kind === 'workflowRun'
+            ? { runId: message.params['runId'] ?? '', notice: message.params['notice'] ?? '' }
+            : {}),
         },
         android: {
           priority: 'high',

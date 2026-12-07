@@ -303,16 +303,20 @@ void main() {
           engine: anEngine,
           capabilities: capabilitiesJson(),
           model: 'model-a',
+          workflowRunId: 'run-1',
         ),
       ),
     );
     await settle();
+    expect(read(container).conversation.facts.workflowRunId, 'run-1');
     repository.emit(const StreamGap());
     await settle();
 
     final SessionFacts facts = read(container).conversation.facts;
     expect(facts.engine, anEngine);
     expect(facts.capabilities, someCapabilities);
+    // And the run of a workflow that opened it stays its run (plan 32, S-218).
+    expect(facts.workflowRunId, 'run-1');
     // Everything else the opening said went with the buffer.
     expect(facts.model, isNull);
   });

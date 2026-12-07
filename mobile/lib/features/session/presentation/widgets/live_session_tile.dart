@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:remote_claude/core/widgets/date_and_time.dart';
 import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/features/session/domain/entities/live_session_summary.dart';
+import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 /// The word for [status] — the web's words, so both ends say the same thing.
@@ -45,6 +46,7 @@ class LiveSessionTile extends StatelessWidget {
       SessionOrigin.unknown => null,
     };
     final Color warning = Theme.of(context).colorScheme.tertiary;
+    final String? runId = session.workflowRunId;
 
     return ListTile(
       leading: Icon(session.openedFrom == SessionOrigin.web ? Icons.computer : Icons.phone_android),
@@ -55,6 +57,8 @@ class LiveSessionTile extends StatelessWidget {
           Text(l10n.folderSessionStarted(dateAndTime(context, session.startedAt))),
           if (below != null) Text(l10n.folderSessionBelow(below)),
           if (origin != null) Text(origin),
+          // Opened by a workflow: which, and the way to its run (plan 32, S-218).
+          if (runId != null) WorkflowSessionBadge(runId: runId),
           if (session.pendingPermissions > 0)
             Row(
               children: <Widget>[

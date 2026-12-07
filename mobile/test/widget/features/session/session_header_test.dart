@@ -15,10 +15,13 @@ import 'package:remote_claude/core/navigation/routes.dart';
 import 'package:remote_claude/core/widgets/agent_names.dart';
 import 'package:remote_claude/features/session/presentation/widgets/session_help.dart';
 import 'package:remote_claude/features/session/session.dart';
+import 'package:remote_claude/features/workflow/workflow_providers.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 import '../../../support/builders/conversations.dart';
 import '../../../support/builders/frames.dart';
+import '../../../support/fakes/fake_workflow_feed.dart';
+import '../../../support/fakes/fake_workflow_repository.dart';
 import '../../../support/fakes/recording_writer.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/session_screen.dart';
@@ -525,5 +528,25 @@ void main() {
       expect(find.text(pt.sessionHelpTitle), findsOneWidget);
       expect(find.text(pt.sessionHelpActions(pt.engineNameFallback)), findsOneWidget);
     });
+  });
+
+  // Plan 32, S-218: a session a workflow opened says which, under the bar, with the way to the run.
+  testWidgets('S-218 · a session a workflow opened shows the badge of its run', (
+    WidgetTester tester,
+  ) async {
+    await screen.pump(
+      tester,
+      extra: <Override>[
+        workflowRepositoryProvider.overrideWithValue(FakeWorkflowRepository()),
+        workflowWsDataSourceProvider.overrideWithValue(FakeWorkflowFeed()),
+      ],
+    );
+    expect(find.text(l10n.workflowBadgeOpened('nightly')), findsNothing);
+
+    await emit(
+      tester,
+      sessionStarted(sessionId: 'session-1', engine: anEngine, workflowRunId: 'run-1', seq: 2),
+    );
+    expect(find.text(l10n.workflowBadgeOpened('nightly')), findsOneWidget);
   });
 }

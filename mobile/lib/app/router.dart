@@ -19,6 +19,7 @@ import 'package:remote_claude/features/connection/connection.dart';
 import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/files/files.dart';
 import 'package:remote_claude/features/decision/decision.dart';
+import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/features/permission/permission.dart';
 import 'package:remote_claude/features/session/session.dart';
 import 'package:remote_claude/features/transcript/transcript.dart';
@@ -77,6 +78,36 @@ GoRoute fileViewerPageRoute() => GoRoute(
       line: int.tryParse(query[viewerLineParameter] ?? ''),
     );
   },
+);
+
+/// The workflows (plan 32, F8): the list, the runs and one run under it — so "back" from a run a push
+/// opened lands on the runs —, and a run by hand of one workflow.
+GoRoute workflowPageRoute() => GoRoute(
+  path: workflowsRoute,
+  name: 'workflows',
+  builder: (BuildContext context, GoRouterState state) => const WorkflowsPage(),
+  routes: <RouteBase>[
+    // The runs before the workflow id, so `runs` is never read as one.
+    GoRoute(
+      path: 'runs',
+      name: 'workflow-runs',
+      builder: (BuildContext context, GoRouterState state) => const WorkflowRunsPage(),
+      routes: <RouteBase>[
+        GoRoute(
+          path: ':runId',
+          name: 'workflow-run',
+          builder: (BuildContext context, GoRouterState state) =>
+              WorkflowRunPage(runId: state.pathParameters['runId'] ?? ''),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: ':workflowId/run',
+      name: 'workflow-start',
+      builder: (BuildContext context, GoRouterState state) =>
+          ManualRunPage(workflowId: state.pathParameters['workflowId'] ?? ''),
+    ),
+  ],
 );
 
 /// The trail of a live session's calls of one kind — the tool card's own "Trail" link (plan 26,
@@ -220,6 +251,7 @@ GoRouter buildRouter(Ref ref) {
           ),
         ],
       ),
+      workflowPageRoute(),
       auditTrailPageRoute(),
       GoRoute(
         path: historyRoute,

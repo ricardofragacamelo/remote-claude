@@ -104,6 +104,11 @@ abstract interface class PushGateway {
   /// carries nothing else: the screen reads the decision before drawing anything.
   Stream<String> get decisionOpenings;
 
+  /// The id of a run of a workflow, each time the notification of one of its notices is tapped — it
+  /// finished, failed, paused, or reached most of its budget (plan 32, B-43). It carries nothing
+  /// else: the run's screen reads the run before drawing anything.
+  Stream<String> get workflowRunOpenings;
+
   /// Takes down whatever is showing for [requestId].
   Future<void> withdraw(String requestId);
 

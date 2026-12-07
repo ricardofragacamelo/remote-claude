@@ -128,6 +128,7 @@ describe('DrizzleWorkflowRepository', () => {
 
   it('activates, replaces and deactivates, keeping the history', async () => {
     const workflow = await created();
+    expect((await repository.find(workflow.id, WORKFLOW_OWNER))?.lastActivation).toBeNull();
     await repository.saveVersion(workflow.id, 1, 'Avisar', aVersion(workflowSource('dois')));
     await repository.activate(workflow.id, {
       id: anId(),
@@ -154,7 +155,10 @@ describe('DrizzleWorkflowRepository', () => {
     expect(
       await repository.deactivate(workflow.id, WORKFLOW_NOW, WORKFLOW_OWNER, 'deactivated'),
     ).toBe(false);
-    expect((await repository.find(workflow.id, WORKFLOW_OWNER))?.active).toBeNull();
+    const off = await repository.find(workflow.id, WORKFLOW_OWNER);
+    expect(off?.active).toBeNull();
+    // What may be turned on again without a review: the version last on (D-34, D-68).
+    expect(off?.lastActivation).toMatchObject({ version: 2, contentHash: 'h2' });
     const rows = await connection.pool.query(
       `SELECT version, reason FROM workflow_activations WHERE workflow_id = $1 ORDER BY version`,
       [workflow.id],

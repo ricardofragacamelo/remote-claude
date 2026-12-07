@@ -104,6 +104,7 @@ class SessionFacts extends Equatable {
     this.resumedFrom,
     this.engine,
     this.capabilities,
+    this.workflowRunId,
   });
 
   /// The folder it runs in — where resuming it has to run too.
@@ -125,6 +126,9 @@ class SessionFacts extends Equatable {
   /// What its engine can do, as `session.started` declared it — kept, not acted on yet (plan 28, B-13).
   final EngineCapabilities? capabilities;
 
+  /// The run of a workflow that opened it, when one did — what its badge links to (plan 32, B-43).
+  final String? workflowRunId;
+
   @override
   List<Object?> get props => <Object?>[
     workspacePath,
@@ -134,6 +138,7 @@ class SessionFacts extends Equatable {
     resumedFrom,
     engine,
     capabilities,
+    workflowRunId,
   ];
 }
 
@@ -464,6 +469,7 @@ class Conversation extends Equatable {
     resumedFrom: opened.resumedFrom ?? facts.resumedFrom,
     engine: opened.engine ?? facts.engine,
     capabilities: opened.capabilities ?? facts.capabilities,
+    workflowRunId: opened.workflowRunId ?? facts.workflowRunId,
   );
 
   /// The session moved. A turn that starts here is timed from this instant, and one that stops

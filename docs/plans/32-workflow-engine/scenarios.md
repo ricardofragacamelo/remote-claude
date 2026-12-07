@@ -440,33 +440,33 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-208 | o repositório do app lê workflows e execuções e aplica os eventos da assinatura no controller | eq | unit | — | B-40 | ⬜ |
-| S-209 | voltar do segundo plano relê a execução aberta pelo REST | est | unit | — | B-40 | ⬜ |
+| S-208 | o repositório do app lê workflows e execuções e aplica os eventos da assinatura no controller | eq | unit | — | B-40 | ✅ |
+| S-209 | voltar do segundo plano relê a execução aberta pelo REST | est | unit | — | B-40 | ✅ |
 
 ## App — Workflows — B-41
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-210 | a lista mostra os workflows e o estado; desligar pede confirmação | eq | integration | — | B-41 | ⬜ |
-| S-211 | religar só aparece para a versão que já esteve ativa; uma versão nunca ativada mostra "revise no web" (D-34) | est | integration | — | B-41 | ⬜ |
-| S-212 | o interruptor global funciona do app e reflete o que o web mudou | conc | integration | — | B-41 | ⬜ |
+| S-210 | a lista mostra os workflows e o estado; desligar pede confirmação | eq | integration | — | B-41 | ✅ |
+| S-211 | religar só aparece para a versão que já esteve ativa; uma versão nunca ativada mostra "revise no web" (D-34) | est | integration | — | B-41 | ✅ |
+| S-212 | o interruptor global funciona do app e reflete o que o web mudou | conc | integration | — | B-41 | ✅ |
 
 ## App — execuções — B-42
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-213 | a lista de execuções e o painel vertical mostram estado, duração, custo e a linha do tempo | eq | integration | — | B-42 | ⬜ |
-| S-214 | os controles e as remediações funcionam do app, com confirmação nos destrutivos | eq | integration | — | B-42 | ⬜ |
-| S-215 | o disparo manual pelo formulário gerado dos `inputs` cabe numa tela de celular | eq | integration | — | B-42 | ⬜ |
-| S-216 | uma remediação já aplicada no web mostra o `409` traduzido e atualiza a tela | conc | integration | — | B-42 | ⬜ |
-| S-217 | textos nos dois idiomas, pelo ARB | eq | unit | — | B-42 | ⬜ |
+| S-213 | a lista de execuções e o painel vertical mostram estado, duração, custo e a linha do tempo | eq | integration | — | B-42 | ✅ |
+| S-214 | os controles e as remediações funcionam do app, com confirmação nos destrutivos | eq | integration | — | B-42 | ✅ |
+| S-215 | o disparo manual pelo formulário gerado dos `inputs` cabe numa tela de celular | eq | integration | — | B-42 | ✅ |
+| S-216 | uma remediação já aplicada no web mostra o `409` traduzido e atualiza a tela | conc | integration | — | B-42 | ✅ |
+| S-217 | textos nos dois idiomas, pelo ARB | eq | unit | — | B-42 | ✅ |
 
 ## App — selo e push — B-43
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-218 | o selo da sessão aberta por workflow aparece no chat do app, com o link para a execução | eq | integration | — | B-43 | ⬜ |
-| S-219 | tocar no push de `runFinished` ou `runFailed` abre a execução certa | est | integration | — | B-43 | ⬜ |
+| S-218 | o selo da sessão aberta por workflow aparece no chat do app, com o link para a execução | eq | integration | — | B-43 | ✅ |
+| S-219 | tocar no push de `runFinished` ou `runFailed` abre a execução certa | est | integration | — | B-43 | ✅ |
 
 ## E2E — B-44…B-47
 

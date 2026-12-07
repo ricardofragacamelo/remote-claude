@@ -68,6 +68,43 @@ class PushPayloadTest {
     }
 
     @Test
+    fun `a run's notice carries the run and the notice, tagged by both, on the device channel`() {
+        val notice = mapOf(
+            "kind" to "workflowRun",
+            "runId" to "run-1",
+            "notice" to "runFailed",
+            "deviceId" to "dev-1",
+            "workflow" to "nightly",
+            "steps" to "3",
+            "message" to "the owner's words",
+        )
+        val payload = PushPayload.of(notice)!!
+
+        assertEquals(mapOf("kind" to "workflowRun", "runId" to "run-1", "notice" to "runFailed"), payload)
+        assertEquals("workflow:run-1:runFailed", PushPayload.tagOf(payload))
+        assertFalse(PushPayload.isWithdrawal(payload))
+        assertFalse(PushPayload.isAboutDevice(payload))
+        assertTrue(PushPayload.onDeviceChannel(payload))
+    }
+
+    @Test
+    fun `a run's notice needs its run, and without the notice its tag still names the run`() {
+        val bare = PushPayload.of(mapOf("kind" to "workflowRun", "runId" to "run-1", "deviceId" to "dev-1"))!!
+
+        assertEquals(mapOf("kind" to "workflowRun", "runId" to "run-1"), bare)
+        assertEquals("workflow:run-1:", PushPayload.tagOf(bare))
+        assertNull(PushPayload.of(mapOf("kind" to "workflowRun", "runId" to " ")))
+        assertNull(PushPayload.of(mapOf("kind" to "workflowRun", "notice" to "runFinished")))
+    }
+
+    @Test
+    fun `only the phone's own messages and a run's notice go on the device channel`() {
+        assertTrue(PushPayload.onDeviceChannel(mapOf("kind" to "deviceApproved", "deviceId" to "d")))
+        assertTrue(PushPayload.onDeviceChannel(mapOf("kind" to "test", "deviceId" to "d")))
+        assertFalse(PushPayload.onDeviceChannel(complete))
+    }
+
+    @Test
     fun `the tag is the request`() {
         assertEquals("r-1", PushPayload.tagOf(complete))
     }

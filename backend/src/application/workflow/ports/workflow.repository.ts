@@ -43,6 +43,8 @@ export interface StoredWorkflow {
   readonly updatedAt: Date;
   readonly latest: StoredVersion;
   readonly active: ActivationRecord | null;
+  /** The most recent activation, current or ended — what may be turned on again unreviewed (D-68). */
+  readonly lastActivation: ActivationRecord | null;
 }
 
 /** One workflow in the list. */

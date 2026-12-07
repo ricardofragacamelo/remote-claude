@@ -4310,4 +4310,458 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diagnosticsCheckHelpWorkflows =>
       'How many runs of workflows are in course — running, waiting, paused or interrupted — and how many triggers were refused by a limit (the rate, the depth, the concurrency) since the backend started. Only informative: a refusal is a limit doing its work.';
+
+  @override
+  String get workflowsMenuEntry => 'Workflows';
+
+  @override
+  String get workflowsTitle => 'Workflows';
+
+  @override
+  String get workflowsHelpOpen => 'What is this?';
+
+  @override
+  String workflowsHelpBody(String agent) {
+    return 'A workflow is a text that says what $agent does, in which order and when. Only its active version runs. Here you see each workflow and its state: active, inactive, invalid, or a new version waiting for review. From the phone you turn a workflow off, turn on again the version that was already active, run it by hand and pause or resume them all. A version that was never active is read and turned on on the web, where its text and its changes can be reviewed.';
+  }
+
+  @override
+  String get workflowsLoading => 'Loading workflows…';
+
+  @override
+  String get workflowsEmptyTitle => 'No workflow yet';
+
+  @override
+  String get workflowsEmptyBody =>
+      'Workflows are written and imported on the web; once one is there, it shows here.';
+
+  @override
+  String get workflowsRunsAction => 'Runs';
+
+  @override
+  String get workflowsStateActive => 'Active';
+
+  @override
+  String workflowsStatePending(int version) {
+    return 'Version $version waits for review';
+  }
+
+  @override
+  String get workflowsStateInactive => 'Inactive';
+
+  @override
+  String get workflowsStateInvalid => 'Invalid';
+
+  @override
+  String workflowsLastRun(String status) {
+    return 'Last run: $status';
+  }
+
+  @override
+  String get workflowsNeverRan => 'Never ran';
+
+  @override
+  String get workflowsSwitchOn => 'Workflows are on';
+
+  @override
+  String workflowsSwitchOff(int held) {
+    return 'Workflows are paused — $held runs waiting';
+  }
+
+  @override
+  String get workflowsPauseAll => 'Pause all';
+
+  @override
+  String get workflowsResumeAll => 'Resume all';
+
+  @override
+  String get workflowsPauseTitle => 'Pause all workflows?';
+
+  @override
+  String workflowsPauseBody(int count) {
+    return 'The runs in course ($count) stop at their next step, and new ones wait in a queue until you resume.';
+  }
+
+  @override
+  String get workflowsCancel => 'Cancel';
+
+  @override
+  String get workflowsSheetLoading => 'Reading the workflow…';
+
+  @override
+  String get workflowsRun => 'Run';
+
+  @override
+  String get workflowsDeactivate => 'Turn off';
+
+  @override
+  String workflowsDeactivateTitle(String name) {
+    return 'Turn $name off?';
+  }
+
+  @override
+  String get workflowsDeactivateBody =>
+      'Its triggers stop starting runs; the runs in course go on. The same version can be turned on again from here.';
+
+  @override
+  String workflowsReactivate(int version) {
+    return 'Turn version $version on again';
+  }
+
+  @override
+  String workflowsReactivateTitle(String name) {
+    return 'Turn $name on again?';
+  }
+
+  @override
+  String workflowsReactivateBody(int version) {
+    return 'Version $version was already reviewed and active; its triggers start runs again.';
+  }
+
+  @override
+  String get workflowsReactivateConfirm => 'Turn on';
+
+  @override
+  String get workflowsReviewOnWeb =>
+      'Review it on the web: a version that was never active is read and turned on there, where its text and its changes can be seen.';
+
+  @override
+  String get workflowsOpenLastRun => 'Open the last run';
+
+  @override
+  String get workflowRunsTitle => 'Workflow runs';
+
+  @override
+  String workflowRunsHelpBody(String agent) {
+    return 'A run is one time a workflow was carried out: each step with its prompt, its output and its cost, the decisions it asked for and the errors it met. The ones in course come first; open one to follow it step by step, pause, stop or answer an error. A run follows the version of the workflow that was active when it began, and $agent works in the sessions it opens.';
+  }
+
+  @override
+  String get workflowRunsLoading => 'Loading runs…';
+
+  @override
+  String get workflowRunsEmptyTitle => 'No runs here';
+
+  @override
+  String get workflowRunsEmptyBody =>
+      'Runs appear here when a workflow starts — by its trigger or by Run.';
+
+  @override
+  String get workflowRunsNotStarted => 'Not started';
+
+  @override
+  String workflowRunsStarted(String when) {
+    return 'Started $when';
+  }
+
+  @override
+  String workflowRunCost(String amount, String unit) {
+    return '$amount $unit';
+  }
+
+  @override
+  String workflowRunCostOf(String amount, String budget, String unit) {
+    return '$amount of $budget $unit';
+  }
+
+  @override
+  String workflowDurationHours(String hours, String minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String workflowDurationMinutes(String minutes, String seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String workflowDurationSeconds(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get workflowRunStatusQueued => 'Queued';
+
+  @override
+  String get workflowRunStatusRunning => 'Running';
+
+  @override
+  String get workflowRunStatusWaiting => 'Waiting';
+
+  @override
+  String get workflowRunStatusPaused => 'Paused';
+
+  @override
+  String get workflowRunStatusSucceeded => 'Succeeded';
+
+  @override
+  String get workflowRunStatusFailed => 'Failed';
+
+  @override
+  String get workflowRunStatusStopped => 'Stopped';
+
+  @override
+  String get workflowRunStatusInterrupted => 'Interrupted';
+
+  @override
+  String get workflowRunStatusUnknown => 'Unknown';
+
+  @override
+  String get workflowStepStatusPending => 'Pending';
+
+  @override
+  String get workflowStepStatusRunning => 'Running';
+
+  @override
+  String get workflowStepStatusWaiting => 'Waiting';
+
+  @override
+  String get workflowStepStatusSucceeded => 'Succeeded';
+
+  @override
+  String get workflowStepStatusFailed => 'Failed';
+
+  @override
+  String get workflowStepStatusSkipped => 'Skipped';
+
+  @override
+  String get workflowStepStatusCancelled => 'Cancelled';
+
+  @override
+  String get workflowStepStatusUnknown => 'Unknown';
+
+  @override
+  String get workflowControlPause => 'Pause';
+
+  @override
+  String get workflowControlResume => 'Resume';
+
+  @override
+  String get workflowControlStop => 'Stop';
+
+  @override
+  String get workflowControlAbort => 'Abort';
+
+  @override
+  String get workflowControlContinue => 'Continue';
+
+  @override
+  String get workflowAbortTitle => 'Abort this run?';
+
+  @override
+  String get workflowAbortBody =>
+      'The step in course is interrupted now, and the run ends as stopped. This cannot be undone.';
+
+  @override
+  String get workflowStopTitle => 'Stop this run?';
+
+  @override
+  String get workflowStopBody => 'The run ends at its next safe point, and no further step starts.';
+
+  @override
+  String get workflowKeepRunning => 'Keep running';
+
+  @override
+  String get workflowRemediationRetry => 'Try again';
+
+  @override
+  String get workflowRemediationStop => 'Stop the run';
+
+  @override
+  String get workflowRemediationRaiseLimit => 'Raise the limit and continue';
+
+  @override
+  String get workflowRemediationResumeConversation => 'Resume the conversation';
+
+  @override
+  String get workflowRemediationOldVersion => 'Go on with the old version';
+
+  @override
+  String get workflowRemediationUnknown => 'Unknown remedy';
+
+  @override
+  String get workflowRunTitle => 'Workflow run';
+
+  @override
+  String workflowRunHelpBody(String agent) {
+    return 'Each step of this run, as it happens. The controls follow its state: pause only while it runs, resume only while paused; stop and abort ask first. An error shows what it offers as buttons; the one you choose is applied once, even if another screen chooses at the same time — then this screen says so and reads the run again. The sessions $agent works in are in the timeline.';
+  }
+
+  @override
+  String get workflowRunLoading => 'Loading the run…';
+
+  @override
+  String get workflowRunStatus => 'Status';
+
+  @override
+  String get workflowRunDuration => 'Duration';
+
+  @override
+  String get workflowRunSpent => 'Spent';
+
+  @override
+  String workflowRunWaiting(int count) {
+    return '$count decisions waiting';
+  }
+
+  @override
+  String get workflowRunTimeline => 'Timeline';
+
+  @override
+  String get workflowRunNoSteps => 'No step started yet.';
+
+  @override
+  String workflowRunStep(int seq, String step, String status) {
+    return '#$seq $step — $status';
+  }
+
+  @override
+  String get workflowRunPrompt => 'Prompt';
+
+  @override
+  String get workflowRunOutput => 'Output';
+
+  @override
+  String get workflowRunErrors => 'Errors';
+
+  @override
+  String get workflowRunNoErrors => 'No error in this run.';
+
+  @override
+  String get workflowRunDecisions => 'Decisions';
+
+  @override
+  String get workflowRunNoDecisions => 'This run asked for no decision.';
+
+  @override
+  String workflowRunDecisionWaiting(String title) {
+    return '$title — waiting for an answer';
+  }
+
+  @override
+  String workflowRunDecisionAnsweredWeb(String title) {
+    return '$title — answered on the web';
+  }
+
+  @override
+  String workflowRunDecisionAnsweredMobile(String title) {
+    return '$title — answered on the phone';
+  }
+
+  @override
+  String workflowRunAppliedWeb(String action) {
+    return 'Applied on the web: $action';
+  }
+
+  @override
+  String workflowRunAppliedMobile(String action) {
+    return 'Applied on the phone: $action';
+  }
+
+  @override
+  String get workflowRunErrorSessionFailed =>
+      'The session of this step ended with a failure or dropped.';
+
+  @override
+  String get workflowRunErrorInvalidOutput =>
+      'What the agent answered did not have the shape this step asks for.';
+
+  @override
+  String get workflowRunErrorPermissionDenied =>
+      'A tool was denied, and the session could not go on.';
+
+  @override
+  String workflowRunErrorLimitExceeded(String limit, String max) {
+    return 'The run reached its limit ($limit: $max).';
+  }
+
+  @override
+  String get workflowRunErrorTimeout => 'This step ran past its time.';
+
+  @override
+  String get workflowRunErrorInterrupted => 'The backend restarted in the middle of this step.';
+
+  @override
+  String get workflowRunErrorNoCapacity =>
+      'There was no room for one more session on this machine.';
+
+  @override
+  String get workflowRunErrorDeliveryFailed => 'The notice could not be delivered.';
+
+  @override
+  String workflowRunErrorDefinitionChanged(String action) {
+    return 'This step does not run on this installation as the workflow was written ($action).';
+  }
+
+  @override
+  String get workflowRunErrorUnknown =>
+      'This step ended with an error this version of the app does not know.';
+
+  @override
+  String workflowStartTitle(String name) {
+    return 'Run $name';
+  }
+
+  @override
+  String workflowStartHelpBody(String agent) {
+    return 'A run by hand starts the active version of this workflow now, with what you fill in here — never a newer version still waiting for review. A field left empty takes its default. If the workflows are paused, the run waits in the queue until they are resumed. $agent works in the sessions the run opens.';
+  }
+
+  @override
+  String get workflowStartLoading => 'Reading what it asks for…';
+
+  @override
+  String get workflowStartDescription => 'Fill in what this workflow asks for to start.';
+
+  @override
+  String get workflowStartNoInputs => 'This workflow asks for nothing: it starts as it is.';
+
+  @override
+  String workflowStartRequired(String label) {
+    return '$label (required)';
+  }
+
+  @override
+  String workflowStartExample(String example) {
+    return 'For example: $example';
+  }
+
+  @override
+  String get workflowStartChoose => 'Choose…';
+
+  @override
+  String get workflowStartYes => 'Yes';
+
+  @override
+  String get workflowStartNo => 'No';
+
+  @override
+  String get workflowStartPathHint => 'The path of a folder on the machine';
+
+  @override
+  String get workflowStartListHint => 'One per line';
+
+  @override
+  String get workflowStartConfirm => 'Run';
+
+  @override
+  String get workflowStartHeld =>
+      'The workflows are paused: this run waits in the queue until they are resumed.';
+
+  @override
+  String get workflowRuleRequired => 'This is required.';
+
+  @override
+  String get workflowRuleType => 'This is not the kind of value this field takes.';
+
+  @override
+  String get workflowRuleUnknown => 'This workflow does not ask for this.';
+
+  @override
+  String workflowBadgeOpened(String name) {
+    return 'Opened by the workflow $name';
+  }
+
+  @override
+  String get workflowBadgeUnnamed => 'Opened by a workflow';
 }

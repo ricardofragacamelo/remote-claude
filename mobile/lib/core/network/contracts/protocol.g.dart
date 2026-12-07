@@ -5202,6 +5202,61 @@ bool usageTurnLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// One time a version of a workflow was turned on (plan 32, B-14): which version, its text by hash, when and by whom.
+class WorkflowActivation {
+  const WorkflowActivation({
+    required this.version,
+    required this.contentHash,
+    required this.activatedAt,
+    required this.activatedBy,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowActivation.fromJson(Map<String, Object?> json) => WorkflowActivation(
+        version: json['version']! as int,
+        contentHash: json['contentHash']! as String,
+        activatedAt: json['activatedAt']! as String,
+        activatedBy: json['activatedBy']! as String,
+      );
+
+  final int version;
+
+  final String contentHash;
+
+  final String activatedAt;
+
+  final String activatedBy;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'version': version,
+      'contentHash': contentHash,
+      'activatedAt': activatedAt,
+      'activatedBy': activatedBy,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowActivation].
+bool workflowActivationLimitsHold(Map<String, Object?> json) {
+  if (json['version'] is int && (json['version']! as int) < 1) {
+    return false;
+  }
+
+  if (json['contentHash'] is String && (json['contentHash']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['activatedBy'] is String && (json['activatedBy']! as String).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
 /// One problem the validation of a workflow found (plan 32, B-06, B-09): where it is — the path in the text and, when the text has it, the line and the column — and what it is, as a key and its parameters the client translates. An error keeps the workflow from being activated; a warning does not.
 class WorkflowIssue {
   const WorkflowIssue({
@@ -20219,67 +20274,14 @@ bool workflowVersionListPayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-class WorkflowDetailPayloadActive {
-  const WorkflowDetailPayloadActive({
-    required this.version,
-    required this.contentHash,
-    required this.activatedAt,
-    required this.activatedBy,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory WorkflowDetailPayloadActive.fromJson(Map<String, Object?> json) => WorkflowDetailPayloadActive(
-        version: json['version']! as int,
-        contentHash: json['contentHash']! as String,
-        activatedAt: json['activatedAt']! as String,
-        activatedBy: json['activatedBy']! as String,
-      );
-
-  final int version;
-
-  final String contentHash;
-
-  final String activatedAt;
-
-  final String activatedBy;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'version': version,
-      'contentHash': contentHash,
-      'activatedAt': activatedAt,
-      'activatedBy': activatedBy,
-    };
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [WorkflowDetailPayloadActive].
-bool workflowDetailPayloadActiveLimitsHold(Map<String, Object?> json) {
-  if (json['version'] is int && (json['version']! as int) < 1) {
-    return false;
-  }
-
-  if (json['contentHash'] is String && (json['contentHash']! as String).length > 128) {
-    return false;
-  }
-
-  if (json['activatedBy'] is String && (json['activatedBy']! as String).length > 200) {
-    return false;
-  }
-
-  return true;
-}
-
-/// One workflow (plan 32, B-14): its latest version, the active one, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating.
+/// One workflow (plan 32, B-14): its latest version, the active one, the last one turned on, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating.
 class WorkflowDetailPayload {
   const WorkflowDetailPayload({
     required this.id,
     required this.name,
     required this.latest,
     required this.active,
+    required this.lastActivation,
     required this.outline,
   });
 
@@ -20288,7 +20290,8 @@ class WorkflowDetailPayload {
         id: json['id']! as String,
         name: json['name']! as String,
         latest: WorkflowVersion.fromJson(json['latest']! as Map<String, Object?>),
-        active: json['active'] == null ? null : WorkflowDetailPayloadActive.fromJson(json['active']! as Map<String, Object?>),
+        active: json['active'] == null ? null : WorkflowActivation.fromJson(json['active']! as Map<String, Object?>),
+        lastActivation: json['lastActivation'] == null ? null : WorkflowActivation.fromJson(json['lastActivation']! as Map<String, Object?>),
         outline: json['outline'] == null ? null : WorkflowOutline.fromJson(json['outline']! as Map<String, Object?>),
       );
 
@@ -20298,7 +20301,11 @@ class WorkflowDetailPayload {
 
   final WorkflowVersion latest;
 
-  final WorkflowDetailPayloadActive? active;
+  /// The activation in force, or `null` while the workflow is off.
+  final WorkflowActivation? active;
+
+  /// The most recent activation, current or ended — the version that was last turned on, which the app may turn on again without a review (plan 32, D-34, D-68). `null` for a workflow never activated.
+  final WorkflowActivation? lastActivation;
 
   /// `null` while the latest version is invalid.
   final WorkflowOutline? outline;
@@ -20310,6 +20317,7 @@ class WorkflowDetailPayload {
       'name': name,
       'latest': latest.toJson(),
       'active': active?.toJson(),
+      'lastActivation': lastActivation?.toJson(),
       'outline': outline?.toJson(),
     };
 

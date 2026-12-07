@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/workflow.json",
   "title": "WorkflowDetail",
-  "description": "One workflow (plan 32, B-14): its latest version, the active one, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating.",
+  "description": "One workflow (plan 32, B-14): its latest version, the active one, the last one turned on, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating.",
   "x-kind": "http",
   "x-type": "workflows.detail",
   "x-route": [
@@ -28,7 +28,7 @@
     }
   ],
   "type": "object",
-  "required": ["id", "name", "latest", "active", "outline"],
+  "required": ["id", "name", "latest", "active", "lastActivation", "outline"],
   "properties": {
     "id": {
       "type": "string",
@@ -42,26 +42,14 @@
       "$ref": "../definitions/workflow-version.schema.json"
     },
     "active": {
-      "type": "object",
-      "required": ["version", "contentHash", "activatedAt", "activatedBy"],
-      "properties": {
-        "version": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "contentHash": {
-          "type": "string",
-          "maxLength": 128
-        },
-        "activatedAt": {
-          "type": "string"
-        },
-        "activatedBy": {
-          "type": "string",
-          "maxLength": 200
-        }
-      },
-      "x-nullable": true
+      "$ref": "../definitions/workflow-activation.schema.json",
+      "x-nullable": true,
+      "description": "The activation in force, or `null` while the workflow is off."
+    },
+    "lastActivation": {
+      "$ref": "../definitions/workflow-activation.schema.json",
+      "x-nullable": true,
+      "description": "The most recent activation, current or ended — the version that was last turned on, which the app may turn on again without a review (plan 32, D-34, D-68). `null` for a workflow never activated."
     },
     "outline": {
       "$ref": "../definitions/workflow-outline.schema.json",

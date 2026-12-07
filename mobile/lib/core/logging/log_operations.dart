@@ -86,6 +86,16 @@ abstract final class LogOp {
   /// The decision box's follow, and its reads (plan 31, B-16).
   static const String decisionFollow = 'decision.follow';
 
+  /// The watch of the runs of the workflows: the watch and unwatch sent, the type and `seq` of each
+  /// frame, a lost frame — ids and numbers, never what a step said (plan 32, B-40). The same `op`
+  /// the backend logs the subscription with.
+  static const String workflowWatch = 'workflow.watch';
+
+  /// What the person did to a workflow or a run from the phone — turned it on or off, paused them
+  /// all, ran one, a control or a remediation — and how it ended: ids and verbs, never inputs
+  /// (plan 32, B-41, B-42).
+  static const String workflowChange = 'workflow.change';
+
   /// The health of the installation read or checked again, and its rhythm — the status and how many
   /// items asked something, never their details (plan 18, B-43).
   static const String diagnosticsHealth = 'diagnostics.health';

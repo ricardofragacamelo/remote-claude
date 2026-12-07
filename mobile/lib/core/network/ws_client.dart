@@ -478,6 +478,8 @@ class WsClient {
     transcriptFollowingType,
     diagLogsFollowingType,
     decisionFollowingType,
+    // The ack of the one watch of the runs of the workflows (plan 32, B-40).
+    workflowWatchingType,
   };
 
   /// Keeps the `retryAfterSeconds` of a `RATE_LIMITED`, which is the whole point of that refusal:

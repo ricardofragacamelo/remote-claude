@@ -129,6 +129,22 @@ void main() {
     });
   });
 
+  group('reading a notice of a run — plan 32, B-43', () {
+    test('names the run of a tap, and nothing for another kind or an empty id', () {
+      expect(workflowRunFrom(<Object?, Object?>{'kind': 'workflowRun', 'runId': 'run-1'}), 'run-1');
+      for (final Map<Object?, Object?> data in <Map<Object?, Object?>>[
+        <Object?, Object?>{'kind': 'workflowRun'},
+        <Object?, Object?>{'kind': 'workflowRun', 'runId': ''},
+        <Object?, Object?>{'kind': 'workflowRun', 'runId': 7},
+        <Object?, Object?>{'kind': 'decision', 'runId': 'run-1'},
+      ]) {
+        expect(workflowRunFrom(data), isNull, reason: '$data');
+      }
+      expect(arrivalFrom(<Object?, Object?>{'kind': 'workflowRun', 'runId': 'run-1'}), isNull);
+      expect(decisionFrom(<Object?, Object?>{'kind': 'workflowRun', 'runId': 'run-1'}), isNull);
+    });
+  });
+
   group('reading a test notification', () {
     test('names the device of a test', () {
       expect(testPushFrom(<Object?, Object?>{'kind': 'test', 'deviceId': 'dev_1'}), 'dev_1');
@@ -255,6 +271,7 @@ void main() {
       final Future<String> approval = gateway.deviceApprovals.first;
       final Future<String> tested = gateway.testPushes.first;
       final Future<String> decision = gateway.decisionOpenings.first;
+      final Future<String> run = gateway.workflowRunOpenings.first;
 
       await emit(name, <Object?>[
         <Object?, Object?>{
@@ -283,6 +300,15 @@ void main() {
           'kind': 'opening',
           'data': <Object?, Object?>{'kind': 'decision', 'decisionId': 'd-1'},
         },
+        // A tap on a notice of a run (plan 32, B-43): read apart from the others.
+        <Object?, Object?>{
+          'kind': 'opening',
+          'data': <Object?, Object?>{
+            'kind': 'workflowRun',
+            'runId': 'run-1',
+            'notice': 'runFailed',
+          },
+        },
         // A tap on the test notification comes first, and is not the opening that goes anywhere.
         <Object?, Object?>{
           'kind': 'opening',
@@ -305,6 +331,7 @@ void main() {
       expect(await approval, 'dev_1');
       expect(await tested, 'dev_1');
       expect(await decision, 'd-1');
+      expect(await run, 'run-1');
     });
   });
 }

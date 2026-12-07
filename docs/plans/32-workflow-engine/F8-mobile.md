@@ -23,19 +23,19 @@ antes de começar. A entrada fica no menu lateral do plano 30.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-40 — Dados e controllers 🔲
+### B-40 — Dados e controllers ✅
 
 Datasource REST e WS com os tipos Dart gerados do contrato, repositório, e controllers Riverpod que
 aplicam os eventos da assinatura sem reler tudo (S-208) e releem ao voltar do segundo plano (S-209).
 Log estruturado (`logging` + JSON) em `debug`, sem conteúdo.
 
-### B-41 — Workflows no app 🔲
+### B-41 — Workflows no app ✅
 
 A lista com nome e estado; desligar com confirmação (S-210); religar **só** a versão que já esteve
 ativa, e "revise no web" para uma versão nunca ativada ([D-34](decisions.md#f8--mobile), S-211); o
 interruptor global, que reflete o que o web mudou (S-212).
 
-### B-42 — Execuções, painel vertical e disparo 🔲
+### B-42 — Execuções, painel vertical e disparo ✅
 
 - A lista de execuções e o painel vertical: estado, duração, custo, linha do tempo, decisões e
   erros (S-213).
@@ -44,7 +44,7 @@ interruptor global, que reflete o que o web mudou (S-212).
 - O disparo manual pelo formulário gerado dos `inputs`, que cabe numa tela de celular (S-215).
 - Textos pelo ARB, nos dois idiomas (S-217).
 
-### B-43 — Selo e deep link 🔲
+### B-43 — Selo e deep link ✅
 
 O selo "aberta pelo workflow X" no chat do app, com o link para a execução (S-218); tocar no push de
 `runFinished`, `runFailed`, `runPaused` ou `budget80` abre a execução certa (S-219), pelo mesmo

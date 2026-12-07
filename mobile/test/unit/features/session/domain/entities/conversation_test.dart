@@ -651,6 +651,15 @@ void main() {
       expect(after.facts.workspacePath, '/w');
     });
 
+    test('plan 32 · S-218 · the run of a workflow that opened it is kept by a later opening', () {
+      final Conversation after = applyAll(<SessionEvent>[
+        const SessionOpened(1, 'session-1', workflowRunId: 'run-1'),
+        const SessionOpened(2, 'session-1'),
+      ]);
+
+      expect(after.facts.workflowRunId, 'run-1');
+    });
+
     test('keeps the status, what the last turn cost, and how it ended', () {
       final Conversation after = applyAll(<SessionEvent>[
         const SessionStatusReported(1, SessionStatus.thinking),

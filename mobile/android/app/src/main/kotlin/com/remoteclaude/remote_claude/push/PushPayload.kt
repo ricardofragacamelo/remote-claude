@@ -8,7 +8,9 @@ package com.remoteclaude.remote_claude.push
  * handed to Dart: the Dart side reads defensively, but it should not have to (S-19, S-20).
  *
  * Two messages are not about a request: [DEVICE_APPROVED] (plan 17, F3) and [TEST] (plan 17, B-15),
- * which carry the device and nothing else. What a payload must carry depends on its kind.
+ * which carry the device and nothing else. A notice of a run of a workflow, [WORKFLOW_RUN] (plan 32,
+ * B-43), carries the run and the notice, and nothing of what the run did. What a payload must carry
+ * depends on its kind.
  */
 object PushPayload {
     const val KIND = "kind"
@@ -17,6 +19,8 @@ object PushPayload {
     const val EXPIRES_AT = "expiresAt"
     const val DEVICE_ID = "deviceId"
     const val DECISION_ID = "decisionId"
+    const val RUN_ID = "runId"
+    const val NOTICE = "notice"
 
     /** What the payload calls a withdrawal — `withdrawalKind` on the Dart side. */
     const val WITHDRAWAL = "permissionResolved"
@@ -32,6 +36,12 @@ object PushPayload {
 
     /** The silent withdrawal of a decision that closed (plan 31, D-13). */
     const val DECISION_RESOLVED = "decisionResolved"
+
+    /**
+     * What the payload calls a notice of a run of a workflow (plan 32, B-24) — `workflowRunKind` on
+     * the Dart side.
+     */
+    const val WORKFLOW_RUN = "workflowRun"
 
     /** The event kinds the Dart side filters on — `PushEventKind`. */
     const val EVENT_TOKEN = "token"
@@ -49,6 +59,13 @@ object PushPayload {
     private val DECISION_KINDS = setOf(DECISION, DECISION_RESOLVED)
     private val DECISION_KEYS = listOf(KIND, DECISION_ID)
 
+    /**
+     * What crosses of a run's notice: the run the tap opens, and the notice the tag names (absent
+     * when the backend did not send it). Never the workflow's name, the steps nor the owner's message:
+     * they were the notification's words, and the screen reads the run from the server.
+     */
+    private val WORKFLOW_KEYS = listOf(KIND, RUN_ID, NOTICE)
+
     /** How much of a token may reach a log line: the last six characters, never the whole. */
     private const val TOKEN_TAIL = 6
 
@@ -62,6 +79,7 @@ object PushPayload {
         val (keys, required) = when (source[KIND]) {
             in DEVICE_KINDS -> DEVICE_KEYS to listOf(DEVICE_ID)
             in DECISION_KINDS -> DECISION_KEYS to listOf(DECISION_ID)
+            WORKFLOW_RUN -> WORKFLOW_KEYS to listOf(RUN_ID)
             else -> KEYS to REQUIRED
         }
 
@@ -78,6 +96,13 @@ object PushPayload {
      */
     fun isAboutDevice(payload: Map<String, String>): Boolean = payload[KIND] in DEVICE_KINDS
 
+    /**
+     * Whether this message goes on the device channel: the phone's own, and a run's notice — the
+     * channel the backend names for it when the library shows it on its own.
+     */
+    fun onDeviceChannel(payload: Map<String, String>): Boolean =
+        isAboutDevice(payload) || payload[KIND] == WORKFLOW_RUN
+
     /** Whether this message exists to take a notification down rather than show one. */
     fun isWithdrawal(payload: Map<String, String>): Boolean =
         payload[KIND] == WITHDRAWAL || payload[KIND] == DECISION_RESOLVED
@@ -91,6 +116,8 @@ object PushPayload {
         DEVICE_APPROVED -> "device:${payload.getValue(DEVICE_ID)}"
         TEST -> "test:${payload.getValue(DEVICE_ID)}"
         DECISION, DECISION_RESOLVED -> "decision:${payload.getValue(DECISION_ID)}"
+        // One per run and notice, the backend's `workflow:<runId>:<notice>`.
+        WORKFLOW_RUN -> "workflow:${payload.getValue(RUN_ID)}:${payload[NOTICE].orEmpty()}"
         else -> payload.getValue(REQUEST_ID)
     }
 

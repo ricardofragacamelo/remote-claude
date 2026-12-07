@@ -13,6 +13,7 @@ import { outlineOf } from '@application/workflow';
 import type {
   LocatedIssue,
   StoredVersion,
+  ActivationRecord,
   StoredWorkflow,
   WorkflowCheckResult,
   WorkflowList,
@@ -73,20 +74,25 @@ export function toVersionPayload(version: StoredVersion): WorkflowVersion {
   };
 }
 
+/** An activation as the detail carries it. */
+function activationPayload(activation: ActivationRecord | null): WorkflowDetailPayload['active'] {
+  return activation === null
+    ? null
+    : {
+        version: activation.version,
+        contentHash: activation.contentHash,
+        activatedAt: activation.activatedAt.toISOString(),
+        activatedBy: activation.activatedBy,
+      };
+}
+
 export function toDetailPayload(workflow: StoredWorkflow): WorkflowDetailPayload {
   return {
     id: workflow.id,
     name: workflow.name,
     latest: toVersionPayload(workflow.latest),
-    active:
-      workflow.active === null
-        ? null
-        : {
-            version: workflow.active.version,
-            contentHash: workflow.active.contentHash,
-            activatedAt: workflow.active.activatedAt.toISOString(),
-            activatedBy: workflow.active.activatedBy,
-          },
+    active: activationPayload(workflow.active),
+    lastActivation: activationPayload(workflow.lastActivation),
     outline: outline(workflow.latest),
   };
 }

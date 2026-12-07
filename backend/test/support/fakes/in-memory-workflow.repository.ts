@@ -17,6 +17,7 @@ interface Entry {
   name: string;
   versions: StoredVersion[];
   active: ActivationRecord | null;
+  last: ActivationRecord | null;
   deleted: boolean;
   readonly createdAt: Date;
   updatedAt: Date;
@@ -36,6 +37,7 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
       ...workflow,
       versions: [{ ...version, workflowId: workflow.id, number: 1 }],
       active: null,
+      last: null,
       deleted: false,
       createdAt: version.createdAt,
       updatedAt: version.createdAt,
@@ -109,12 +111,14 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
   }
 
   activate(workflowId: string, activation: { id: string } & ActivationRecord): Promise<void> {
-    (this.entries.get(workflowId) as Entry).active = {
+    const entry = this.entries.get(workflowId) as Entry;
+    entry.active = {
       version: activation.version,
       contentHash: activation.contentHash,
       activatedAt: activation.activatedAt,
       activatedBy: activation.activatedBy,
     };
+    entry.last = entry.active;
     return Promise.resolve();
   }
 
@@ -230,6 +234,7 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
       updatedAt: entry.updatedAt,
       latest: entry.versions.at(-1) as StoredVersion,
       active: entry.active,
+      lastActivation: entry.last,
     };
   }
 }

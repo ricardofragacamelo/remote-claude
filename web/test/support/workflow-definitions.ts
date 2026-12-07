@@ -104,7 +104,15 @@ export function aDetail(
   latest: WorkflowVersion,
   overrides: Partial<WorkflowDetailPayload> = {},
 ): WorkflowDetailPayload {
-  return { id, name: id, latest, active: null, outline: latest.check.outline, ...overrides };
+  return {
+    id,
+    name: id,
+    latest,
+    active: null,
+    lastActivation: null,
+    outline: latest.check.outline,
+    ...overrides,
+  };
 }
 
 /** What `active` says of a version turned on. */

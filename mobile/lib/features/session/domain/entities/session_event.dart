@@ -51,6 +51,7 @@ final class SessionOpened extends SessionEvent {
     this.model,
     this.permissionMode,
     this.commandId,
+    this.workflowRunId,
   });
 
   final String sessionId;
@@ -83,6 +84,9 @@ final class SessionOpened extends SessionEvent {
   /// that asked tells its own session from one another command opened on the same socket (S-22).
   final String? commandId;
 
+  /// The run of a workflow that opened it — `null` for one a person opened (plan 32, B-43).
+  final String? workflowRunId;
+
   @override
   List<Object?> get props => <Object?>[
     seq,
@@ -95,6 +99,7 @@ final class SessionOpened extends SessionEvent {
     model,
     permissionMode,
     commandId,
+    workflowRunId,
   ];
 }
 

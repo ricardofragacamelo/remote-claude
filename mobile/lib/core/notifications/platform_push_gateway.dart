@@ -44,6 +44,17 @@ const String testPushKind = 'test';
 /// What the payload calls a decision of the box (plan 31, B-10).
 const String decisionKind = 'decision';
 
+/// What the payload calls a notice of a run of a workflow (plan 32, B-24).
+const String workflowRunKind = 'workflowRun';
+
+/// The run a tap names, or `null` when [data] is not a run's notice — as defensive as
+/// [arrivalFrom], and for the same reason.
+String? workflowRunFrom(Map<Object?, Object?> data) {
+  final Object? runId = data['runId'];
+
+  return data['kind'] == workflowRunKind && runId is String && runId.isNotEmpty ? runId : null;
+}
+
 /// The decision a tap names, or `null` when [data] is not a decision's — as defensive as
 /// [arrivalFrom], and for the same reason.
 String? decisionFrom(Map<Object?, Object?> data) {
@@ -151,6 +162,11 @@ class PlatformPushGateway implements PushGateway {
   Stream<String> get decisionOpenings => _of(
     PushEventKind.opening,
   ).map(decisionFrom).where((String? decisionId) => decisionId != null).cast<String>();
+
+  @override
+  Stream<String> get workflowRunOpenings => _of(
+    PushEventKind.opening,
+  ).map(workflowRunFrom).where((String? runId) => runId != null).cast<String>();
 
   @override
   Future<void> withdraw(String requestId) async {

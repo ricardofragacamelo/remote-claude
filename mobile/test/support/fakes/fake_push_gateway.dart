@@ -13,6 +13,7 @@ class FakePushGateway implements PushGateway {
   final StreamController<String> _approvals = StreamController<String>.broadcast();
   final StreamController<String> _tests = StreamController<String>.broadcast();
   final StreamController<String> _decisions = StreamController<String>.broadcast();
+  final StreamController<String> _runs = StreamController<String>.broadcast();
 
   /// What [permission] answers.
   PushPermission current = PushPermission.notAsked;
@@ -67,6 +68,9 @@ class FakePushGateway implements PushGateway {
   Stream<String> get decisionOpenings => _decisions.stream;
 
   @override
+  Stream<String> get workflowRunOpenings => _runs.stream;
+
+  @override
   Future<void> withdraw(String requestId) async => withdrawn.add(requestId);
 
   @override
@@ -93,6 +97,9 @@ class FakePushGateway implements PushGateway {
   /// A tap on the notification of the decision [decisionId].
   void openDecision(String decisionId) => _decisions.add(decisionId);
 
+  /// A tap on the notification of a notice of the run [runId] (plan 32, B-43).
+  void openWorkflowRun(String runId) => _runs.add(runId);
+
   /// Closes every stream.
   Future<void> dispose() async {
     await _tokens.close();
@@ -100,6 +107,8 @@ class FakePushGateway implements PushGateway {
     await _openings.close();
     await _approvals.close();
     await _tests.close();
+    await _decisions.close();
+    await _runs.close();
   }
 }
 

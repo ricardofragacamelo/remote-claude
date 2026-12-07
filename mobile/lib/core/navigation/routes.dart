@@ -120,6 +120,20 @@ const String decisionsRoute = '/decisions';
 /// One decision by its link — what the push of a decision opens (plan 31, B-19).
 String decisionRouteFor(String decisionId) => '$decisionsRoute/${Uri.encodeComponent(decisionId)}';
 
+/// The workflows of the person (plan 32, B-41).
+const String workflowsRoute = '/workflows';
+
+/// The runs of the workflows, the active ones first (plan 32, B-42).
+const String workflowRunsRoute = '/workflows/runs';
+
+/// One run — what a session it opened links to, and what the push of a run opens (plan 32, B-43).
+/// Nested under the runs, so "back" lands on them.
+String workflowRunRouteFor(String runId) => '$workflowRunsRoute/${Uri.encodeComponent(runId)}';
+
+/// A run by hand of one workflow, from its active version (plan 32, B-42).
+String workflowStartRouteFor(String workflowId) =>
+    '$workflowsRoute/${Uri.encodeComponent(workflowId)}/run';
+
 /// The conversations of the engine's store, one workspace at a time — the second level of the
 /// history ([04 · D-03](../../../../docs/plans/04-transcript-and-resume/decisions.md#d-03--a-forma-da-lista)).
 const String historyRoute = '/history';

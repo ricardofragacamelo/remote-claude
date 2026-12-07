@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F8 — Mobile
+**Fase corrente:** F9 — E2E
 **Última atualização:** 2026-12-07
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
@@ -23,7 +23,7 @@ F4 ████████████████████ 100%   ✅ concl
 F5 ████████████████████ 100%   ✅ concluída
 F6 ████████████████████ 100%   ✅ concluída
 F7 ████████████████████ 100%   ✅ concluída
-F8 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F8 ████████████████████ 100%   ✅ concluída
 F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -43,9 +43,9 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F5](F5-actions-and-controls.md) | B-25…B-30 | 6/6 | ✅ |
 | [F6](F6-exchange.md) | B-31…B-34 | 4/4 | ✅ |
 | [F7](F7-web.md) | B-35…B-39 | 5/5 | ✅ |
-| [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
+| [F8](F8-mobile.md) | B-40…B-43 | 4/4 | ✅ |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **40/48** | 🔄 |
+| **Total** | **B-01…B-48** | **44/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 26 | 0 | 233 | 0 |
+| [Matriz](scenarios.md) | 259 | 14 | 0 | 245 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 67 | 0 | 0 | 67 | 0 |
+| [Decisões](decisions.md) | 74 | 0 | 0 | 74 | 0 |
 
 ---
 
@@ -105,6 +105,7 @@ Um registro por **ciclo**, conforme o
 | 28 | 2026-12-07 | F7 | 7 · cobertura (integração do backend) | `question.gateway.spec.ts` S-42 (plano 31): sob carga a sessão falsa já pediu o plano seguinte antes do `session.attach`, e o reenvio traz os dois pedidos abertos — o teste pegava o primeiro | o teste procura a pergunta pelo `requestId`, não pela ordem | reinício do portão 1 |
 | 29 | 2026-12-07 | F7 | 7 · cobertura (web) | `AppFrame.spec.tsx` S-89 (plano 06) lista as entradas da navegação sem `workflows` | a entrada na lista | reinício do portão 1 |
 | 30 | 2026-12-07 | F7 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 424 s) |
+| 31 | 2026-12-07 | F8 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 410 s), de primeira — antes do portão, o `lint:dup` local achou 16 clones em Dart e um no schema, desfeitos por extração (`SocketFeed`, `LiveRead`, `WorkflowScreen`, a definição `workflow-activation`) |
 
 ---
 

@@ -52,6 +52,7 @@ import 'package:remote_claude/features/session/presentation/widgets/session_stri
 import 'package:remote_claude/features/session/presentation/widgets/status_chip.dart';
 import 'package:remote_claude/features/session/presentation/widgets/tool_label.dart';
 import 'package:remote_claude/features/session/presentation/widgets/working_indicator.dart';
+import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 /// The live session screen.
@@ -145,6 +146,7 @@ class _SessionPageState extends ConsumerState<SessionPage>
     final ConnectionStatus connection = connectionOf(ref.watch(connectionStatusProvider));
     final PermissionQueue questions = ref.watch(permissionQueueControllerProvider(_sessionId));
     final String? folder = session.conversation.facts.workspacePath;
+    final String? workflowRunId = session.conversation.facts.workflowRunId;
     // Only with the capability, and only once a server was named: with neither, the title row has
     // exactly the one child it always had, not an empty widget beside it (D-32, S-215).
     final bool showMcpChip =
@@ -188,6 +190,8 @@ class _SessionPageState extends ConsumerState<SessionPage>
           ),
           const DeviceStatusLine(),
           const PushReachLine(),
+          // Opened by a workflow: which, and the way to its run (plan 32, S-218).
+          if (workflowRunId != null) WorkflowSessionBadge(runId: workflowRunId),
         ],
         body: SessionBody(
           session: session,

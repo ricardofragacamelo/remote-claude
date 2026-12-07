@@ -236,6 +236,7 @@ SessionEvent _opened(_Frame frame) {
           model: _text(payload, 'model'),
           permissionMode: canonicalPermissionMode(_text(payload, 'permissionMode')),
           commandId: frame.commandId,
+          workflowRunId: _text(payload, 'workflowRunId'),
         );
 }
 

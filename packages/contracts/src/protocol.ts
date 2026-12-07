@@ -1056,6 +1056,14 @@ export interface UsageTurn {
   readonly models: readonly UsageTurnModelsItem[];
 }
 
+/** One time a version of a workflow was turned on (plan 32, B-14): which version, its text by hash, when and by whom. */
+export interface WorkflowActivation {
+  readonly version: number;
+  readonly contentHash: string;
+  readonly activatedAt: string;
+  readonly activatedBy: string;
+}
+
 /** One problem the validation of a workflow found (plan 32, B-06, B-09): where it is — the path in the text and, when the text has it, the line and the column — and what it is, as a key and its parameters the client translates. An error keeps the workflow from being activated; a warning does not. */
 export interface WorkflowIssue {
   /** The field, as a dotted path from the top of the text (`steps.review.permissions`); empty for the whole text. */
@@ -4102,19 +4110,15 @@ export interface WorkflowVersionListPayload {
   readonly activeVersion: number | null;
 }
 
-export interface WorkflowDetailPayloadActive {
-  readonly version: number;
-  readonly contentHash: string;
-  readonly activatedAt: string;
-  readonly activatedBy: string;
-}
-
-/** One workflow (plan 32, B-14): its latest version, the active one, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating. */
+/** One workflow (plan 32, B-14): its latest version, the active one, the last one turned on, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating. */
 export interface WorkflowDetailPayload {
   readonly id: string;
   readonly name: string;
   readonly latest: WorkflowVersion;
-  readonly active: WorkflowDetailPayloadActive | null;
+  /** The activation in force, or `null` while the workflow is off. */
+  readonly active: WorkflowActivation | null;
+  /** The most recent activation, current or ended — the version that was last turned on, which the app may turn on again without a review (plan 32, D-34, D-68). `null` for a workflow never activated. */
+  readonly lastActivation: WorkflowActivation | null;
   /** `null` while the latest version is invalid. */
   readonly outline: WorkflowOutline | null;
 }
@@ -4369,6 +4373,13 @@ export const USAGE_TOTALS_LIMITS = {
 export const USAGE_TURN_LIMITS = {
   durationMs: { minimum: 0 },
   models: { maxItems: 32 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowActivation}. */
+export const WORKFLOW_ACTIVATION_LIMITS = {
+  version: { minimum: 1 },
+  contentHash: { maxLength: 128 },
+  activatedBy: { maxLength: 200 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowIssue}. */
@@ -5251,13 +5262,6 @@ export const WORKFLOW_RUN_STARTED_PAYLOAD_LIMITS = {
 export const WORKFLOW_VERSION_LIST_PAYLOAD_LIMITS = {
   items: { maxItems: 10000 },
   activeVersion: { minimum: 1 },
-} as const;
-
-/** The bounds the schema gives the fields of {@link WorkflowDetailPayloadActive}. */
-export const WORKFLOW_DETAIL_PAYLOAD_ACTIVE_LIMITS = {
-  version: { minimum: 1 },
-  contentHash: { maxLength: 128 },
-  activatedBy: { maxLength: 200 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowDetailPayload}. */
@@ -6749,6 +6753,27 @@ export function isUsageTurn(value: unknown): value is UsageTurn {
     Array.isArray(record['models']),
     atLeast(record['durationMs'], 0),
     withinMaxItems(record['models'], 32),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowActivation}. Unknown fields are accepted.
+ */
+export function isWorkflowActivation(value: unknown): value is WorkflowActivation {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['version'] === 'number',
+    typeof record['contentHash'] === 'string',
+    typeof record['activatedAt'] === 'string',
+    typeof record['activatedBy'] === 'string',
+    atLeast(record['version'], 1),
+    withinMaxLength(record['contentHash'], 128),
+    withinMaxLength(record['activatedBy'], 200),
   ].every(Boolean);
 }
 
@@ -12692,27 +12717,6 @@ export function isWorkflowVersionListPayload(value: unknown): value is WorkflowV
 }
 
 /**
- * Whether `value` carries every required field of {@link WorkflowDetailPayloadActive}. Unknown fields are accepted.
- */
-export function isWorkflowDetailPayloadActive(value: unknown): value is WorkflowDetailPayloadActive {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['version'] === 'number',
-    typeof record['contentHash'] === 'string',
-    typeof record['activatedAt'] === 'string',
-    typeof record['activatedBy'] === 'string',
-    atLeast(record['version'], 1),
-    withinMaxLength(record['contentHash'], 128),
-    withinMaxLength(record['activatedBy'], 200),
-  ].every(Boolean);
-}
-
-/**
  * Whether `value` carries every required field of {@link WorkflowDetailPayload}. Unknown fields are accepted.
  */
 export function isWorkflowDetailPayload(value: unknown): value is WorkflowDetailPayload {
@@ -12726,7 +12730,8 @@ export function isWorkflowDetailPayload(value: unknown): value is WorkflowDetail
     typeof record['id'] === 'string',
     typeof record['name'] === 'string',
     isWorkflowVersion(record['latest']),
-    nullOr(record['active'], isWorkflowDetailPayloadActive(record['active'])),
+    nullOr(record['active'], isWorkflowActivation(record['active'])),
+    nullOr(record['lastActivation'], isWorkflowActivation(record['lastActivation'])),
     nullOr(record['outline'], isWorkflowOutline(record['outline'])),
     withinMaxLength(record['id'], 128),
     withinMaxLength(record['name'], 120),

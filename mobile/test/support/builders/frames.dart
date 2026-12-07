@@ -109,6 +109,7 @@ String sessionStarted({
   String? engine,
   Map<String, Object?>? capabilities,
   String workspacePath = '/tmp/work',
+  String? workflowRunId,
 }) => frame(
   kind: 'event',
   type: 'session.started',
@@ -124,6 +125,7 @@ String sessionStarted({
     'capabilities': ?capabilities,
     'model': ?model,
     'permissionMode': ?permissionMode,
+    'workflowRunId': ?workflowRunId,
   },
 );
 

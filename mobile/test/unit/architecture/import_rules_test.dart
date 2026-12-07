@@ -47,6 +47,17 @@ const Map<String, String> violations = <String, String>{
       "import 'package:remote_claude/features/workspace/workspace.dart';\n",
   'lib/features/files/presentation/_arch_files_reaches_permission.dart':
       "import 'package:remote_claude/features/permission/domain/entities/permission_queue.dart';\n",
+  // Plan 32, F8: the workflows, reached through their barrel, and reaching neither feature that
+  // opens them.
+  'lib/features/workflow/domain/_arch_workflow_inside.dart': 'const int archWorkflow = 0;\n',
+  'lib/features/session/presentation/pages/_arch_session_reaches_workflow.dart':
+      "import 'package:remote_claude/features/workflow/domain/_arch_workflow_inside.dart';\n",
+  'lib/features/workspace/presentation/pages/_arch_workspace_reaches_workflow.dart':
+      "import 'package:remote_claude/features/workflow/domain/_arch_workflow_inside.dart';\n",
+  'lib/features/workflow/presentation/_arch_workflow_knows_session.dart':
+      "import 'package:remote_claude/features/session/session.dart';\n",
+  'lib/features/workflow/presentation/_arch_workflow_knows_workspace.dart':
+      "import 'package:remote_claude/features/workspace/workspace.dart';\n",
   // Plan 28, B-40 (S-116): `engines/` is empty, and the rules refuse the import all the same — an
   // extension written into it, reached by the core, by a feature, and by another extension.
   'lib/engines/other/_arch_engine_inside.dart': 'const int archEngine = 0;\n',
@@ -77,6 +88,11 @@ const Map<String, String> expectedRules = <String, String>{
   '_arch_files_knows_session.dart': 'files_never_imports_session',
   '_arch_files_knows_workspace.dart': 'files_never_imports_workspace',
   '_arch_files_reaches_permission.dart': 'no_cross_feature_internals_permission_from_files',
+  // The workflows are reached through their barrel, and reach neither screen they open from.
+  '_arch_session_reaches_workflow.dart': 'no_cross_feature_internals_workflow_from_session',
+  '_arch_workspace_reaches_workflow.dart': 'no_cross_feature_internals_workflow_from_workspace',
+  '_arch_workflow_knows_session.dart': 'workflow_never_imports_session',
+  '_arch_workflow_knows_workspace.dart': 'workflow_never_imports_workspace',
   // The three rings of ADR-025, with `engines/` empty (S-116).
   '_arch_core_knows_engines.dart': 'core_cannot_import_engines',
   '_arch_feature_knows_engines.dart': 'features_cannot_import_engines',

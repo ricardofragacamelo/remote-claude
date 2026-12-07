@@ -330,6 +330,7 @@ describe('the notice of a run of a workflow — plan 32, B-24', () => {
       kind: 'workflowRun',
       deviceId: 'dev_1',
       runId: 'run-1',
+      notice: 'runFinished',
     });
     const android = provider.message['android'] as Record<string, Record<string, string>>;
     expect(android['notification']?.['tag']).toBe('workflow:run-1:runFinished');

@@ -63,7 +63,7 @@ object PushNotifications {
         }
 
         val tag = PushPayload.tagOf(payload)
-        val channel = if (PushPayload.isAboutDevice(payload)) R.string.device_channel_id else R.string.push_channel_id
+        val channel = if (PushPayload.onDeviceChannel(payload)) R.string.device_channel_id else R.string.push_channel_id
         val notification = NotificationCompat.Builder(context, context.getString(channel))
             .setSmallIcon(context.applicationInfo.icon)
             .setContentTitle(title)

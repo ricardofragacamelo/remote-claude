@@ -4,9 +4,8 @@
 library;
 
 import 'package:remote_claude/features/decision/domain/repositories/decision_feed.dart';
-import 'package:remote_claude/core/logging/logger_provider.dart';
 import 'package:remote_claude/core/network/api_client_provider.dart';
-import 'package:remote_claude/core/network/ws_client_provider.dart';
+import 'package:remote_claude/core/network/socket_feed.dart';
 import 'package:remote_claude/features/decision/data/datasources/decision_api_data_source.dart';
 import 'package:remote_claude/features/decision/data/datasources/decision_ws_data_source.dart';
 import 'package:remote_claude/features/decision/data/repositories/decision_repository_impl.dart';
@@ -27,11 +26,5 @@ DecisionRepository decisionRepository(Ref ref) =>
 
 /// The box's edge of the socket — one per connection, gone with it.
 @Riverpod(keepAlive: true)
-DecisionFeed decisionWsDataSource(Ref ref) {
-  final DecisionWsDataSource source = DecisionWsDataSource(
-    ref.watch(wsClientProvider),
-    logger: ref.watch(appLoggerProvider),
-  );
-  ref.onDispose(source.dispose);
-  return source;
-}
+DecisionFeed decisionWsDataSource(Ref ref) =>
+    socketFeedOf<DecisionWsDataSource>(ref, DecisionWsDataSource.new);

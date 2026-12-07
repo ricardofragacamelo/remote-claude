@@ -362,6 +362,8 @@ class LiveSessionController extends _$LiveSessionController {
               facts: SessionFacts(
                 engine: _live.facts.engine,
                 capabilities: _live.facts.capabilities,
+                // And who opened it: the run of a workflow stays its run (plan 32, B-43).
+                workflowRunId: _live.facts.workflowRunId,
               ),
             );
         _history = const <SessionEvent>[];

@@ -1,0 +1,211 @@
+/// The parts of a run's screen, one under the other — the vertical version of the web's panel
+/// (plan 32, B-42, S-213): the head, then the errors with their remediations, the timeline and the
+/// decisions, each a section that says so when it has nothing.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:remote_claude/core/theme/app_theme.dart';
+import 'package:remote_claude/core/widgets/note_line.dart';
+import 'package:remote_claude/core/widgets/section_heading.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/presentation/workflow_words.dart';
+import 'package:remote_claude/l10n/generated/app_localizations.dart';
+
+/// One fact of the head: what it is, and what it says now.
+Widget _fact(TextTheme text, String label, String value) => ListTile(
+  dense: true,
+  title: Text(label, style: text.labelMedium),
+  subtitle: Text(value, style: text.bodyLarge),
+);
+
+/// The head of the run, as it is now: its state, how long, what it spent and what waits.
+class RunHead extends StatelessWidget {
+  const RunHead({required this.run, super.key});
+
+  final WorkflowRun run;
+
+  @override
+  Widget build(BuildContext context) {
+    final RunSummary summary = run.summary;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TextTheme text = Theme.of(context).textTheme;
+    final String duration = durationText(l10n, summary.durationMs);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Tokens.spaceMd, Tokens.spaceMd, Tokens.spaceMd, 0),
+          child: Text(summary.workflowName, style: text.titleLarge),
+        ),
+        _fact(text, l10n.workflowRunStatus, runStatusText(l10n, summary.status)),
+        if (duration.isNotEmpty) _fact(text, l10n.workflowRunDuration, duration),
+        _fact(text, l10n.workflowRunSpent, costText(l10n, summary.cost)),
+        if (run.waiting > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Tokens.spaceMd),
+            child: NoteLine(l10n.workflowRunWaiting(run.waiting)),
+          ),
+      ],
+    );
+  }
+}
+
+/// Under the head: the errors, each with what it offers as large buttons — held while one is applied
+/// (S-214) and saying who applied one, here or on the web (S-216) —, the timeline and the decisions.
+class RunBody extends StatelessWidget {
+  const RunBody({required this.run, required this.onRemedy, super.key});
+
+  final WorkflowRun run;
+
+  /// Applies a remediation to the error of an entry; `null` while one is on its way.
+  final void Function(int errorSeq, String action)? onRemedy;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final void Function(int errorSeq, String action)? remedy = onRemedy;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _Section(
+          title: l10n.workflowRunErrors,
+          none: l10n.workflowRunNoErrors,
+          children: <Widget>[
+            for (final RunStep step in run.failed)
+              _ErrorCard(
+                step: step,
+                applied: run.appliedTo(step.seq),
+                onChoose: remedy == null ? null : (String action) => remedy(step.seq, action),
+              ),
+          ],
+        ),
+        _Section(
+          title: l10n.workflowRunTimeline,
+          none: l10n.workflowRunNoSteps,
+          children: <Widget>[for (final RunStep step in run.steps) _StepTile(step: step)],
+        ),
+        _Section(
+          title: l10n.workflowRunDecisions,
+          none: l10n.workflowRunNoDecisions,
+          children: <Widget>[
+            for (final RunDecision decision in run.decisions)
+              ListTile(title: Text(_decisionText(l10n, decision))),
+          ],
+        ),
+      ],
+    );
+  }
+
+  String _decisionText(AppLocalizations l10n, RunDecision decision) {
+    if (!decision.answered) {
+      return l10n.workflowRunDecisionWaiting(decision.title);
+    }
+    return decision.from == 'mobile'
+        ? l10n.workflowRunDecisionAnsweredMobile(decision.title)
+        : l10n.workflowRunDecisionAnsweredWeb(decision.title);
+  }
+}
+
+/// A heading, then [children] — or the line that says there is nothing.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.none, required this.children});
+
+  final String title;
+  final String none;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      SectionHeading(title),
+      if (children.isEmpty) ListTile(title: Text(none)) else ...children,
+    ],
+  );
+}
+
+/// One error: what went wrong, what was applied to it, and what it offers.
+class _ErrorCard extends StatelessWidget {
+  const _ErrorCard({required this.step, required this.applied, required this.onChoose});
+
+  final RunStep step;
+  final RunRemediation? applied;
+
+  /// Chooses one of its remediations; `null` while one is on its way.
+  final ValueChanged<String>? onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final RunError error = step.error!;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TextTheme text = Theme.of(context).textTheme;
+    final RunRemediation? done = applied;
+    final String? details = error.details;
+    final ValueChanged<String>? choose = onChoose;
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: Tokens.spaceMd, vertical: Tokens.spaceSm),
+      child: Padding(
+        padding: const EdgeInsets.all(Tokens.spaceMd),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Tokens.spaceSm,
+          children: <Widget>[
+            Text(step.step, style: text.labelLarge),
+            Text(runErrorText(l10n, error), style: text.bodyLarge),
+            if (details != null) SelectableText(details),
+            if (done != null) Semantics(liveRegion: true, child: Text(_appliedText(l10n, done))),
+            if (error.open)
+              for (final String action in error.remediations)
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  onPressed: choose == null ? null : () => choose(action),
+                  child: Text(remediationText(l10n, action)),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _appliedText(AppLocalizations l10n, RunRemediation done) {
+    final String action = remediationText(l10n, done.action);
+    return done.from == 'mobile'
+        ? l10n.workflowRunAppliedMobile(action)
+        : l10n.workflowRunAppliedWeb(action);
+  }
+}
+
+/// One entry of the timeline, opened for its prompt, its output and its error.
+class _StepTile extends StatelessWidget {
+  const _StepTile({required this.step});
+
+  final RunStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final RunError? error = step.error;
+
+    return ExpansionTile(
+      key: ValueKey<int>(step.seq),
+      title: Text(l10n.workflowRunStep(step.seq, step.step, stepStatusText(l10n, step.status))),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      childrenPadding: const EdgeInsets.fromLTRB(Tokens.spaceMd, 0, Tokens.spaceMd, Tokens.spaceMd),
+      children: <Widget>[
+        ..._block(context, l10n.workflowRunPrompt, step.prompt),
+        ..._block(context, l10n.workflowRunOutput, step.output),
+        if (error != null) NoteLine(runErrorText(l10n, error)),
+      ],
+    );
+  }
+
+  List<Widget> _block(BuildContext context, String title, String? text) => text == null
+      ? const <Widget>[]
+      : <Widget>[
+          Text(title, style: Theme.of(context).textTheme.labelLarge),
+          SelectableText(text, style: const TextStyle(fontFamily: 'monospace')),
+        ];
+}

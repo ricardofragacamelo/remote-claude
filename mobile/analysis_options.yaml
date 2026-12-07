@@ -129,6 +129,26 @@ import_lint:
       from: "package:remote_claude/features/permission/**"
       except: ["package:remote_claude/features/permission/permission.dart"]
 
+    # The workflows (plan 32, F8) are reached from the session — the badge of a session a run opened —
+    # and from the side menu of the folders, each through the barrel; and they know neither: a screen
+    # of theirs imported back would be the cycle these rules refuse.
+    no_cross_feature_internals_workflow_from_session:
+      target: "package:remote_claude/features/session/**"
+      from: "package:remote_claude/features/workflow/**"
+      except: ["package:remote_claude/features/workflow/workflow.dart"]
+    no_cross_feature_internals_workflow_from_workspace:
+      target: "package:remote_claude/features/workspace/**"
+      from: "package:remote_claude/features/workflow/**"
+      except: ["package:remote_claude/features/workflow/workflow.dart"]
+    workflow_never_imports_session:
+      target: "package:remote_claude/features/workflow/**"
+      from: "package:remote_claude/features/session/**"
+      except: []
+    workflow_never_imports_workspace:
+      target: "package:remote_claude/features/workflow/**"
+      from: "package:remote_claude/features/workspace/**"
+      except: []
+
     # The arrow points at `core/`, always. `core/` knowing a feature is a cycle waiting to be
     # written.
     core_cannot_import_features:

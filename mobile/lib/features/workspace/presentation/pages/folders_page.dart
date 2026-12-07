@@ -23,6 +23,7 @@ import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/device/device.dart';
 import 'package:remote_claude/features/session/session.dart';
+import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/features/workspace/domain/entities/folder.dart';
 import 'package:remote_claude/features/workspace/presentation/providers/folders_home_controller.dart';
 import 'package:remote_claude/features/workspace/presentation/widgets/folder_actions.dart';
@@ -49,6 +50,8 @@ class FoldersPage extends StatelessWidget {
           ),
           // Everything that waits for the person, with how many (plan 31, D-19).
           const DecisionsMenuItem(),
+          // The workflows and their runs (plan 32, B-41).
+          const WorkflowsMenuItem(),
           // The rules screen, one tap from where sessions start — as the list of roots had it.
           SideMenuItem(
             icon: const Icon(Icons.rule),

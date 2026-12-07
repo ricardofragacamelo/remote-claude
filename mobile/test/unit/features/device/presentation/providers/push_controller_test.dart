@@ -221,6 +221,21 @@ void main() {
       expect(written.withOp('push.opened').single['decisionId'], 'd 1');
     });
 
+    test(
+      'S-219 · a tap on a notice of a run opens the run by its address, and is logged',
+      () async {
+        final ProviderContainer container = build();
+        await container.read(pushControllerProvider.future);
+
+        gateway.openWorkflowRun('run 1');
+        await settle();
+
+        expect(container.read(deepLinkControllerProvider), '/workflows/runs/run%201');
+        expect(written.withOp('push.opened').single['runId'], 'run 1');
+        expect(written.withOp('push.opened').single['kind'], 'workflowRun');
+      },
+    );
+
     // Plan 17, F3 · S-128: the browser approved this phone; it asks, and stops saying pending.
     test('an approval of this phone asks where it stands, and is logged', () async {
       final ProviderContainer container = build(

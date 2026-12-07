@@ -7195,6 +7195,768 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How many runs of workflows are in course — running, waiting, paused or interrupted — and how many triggers were refused by a limit (the rate, the depth, the concurrency) since the backend started. Only informative: a refusal is a limit doing its work.'**
   String get diagnosticsCheckHelpWorkflows;
+
+  /// Plan 32, F8 — Side-menu entry of the workflows (plan 32, B-41)
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get workflowsMenuEntry;
+
+  /// Plan 32, F8 — Title of the workflows screen
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get workflowsTitle;
+
+  /// Plan 32, F8 — Opens the help of a workflow screen
+  ///
+  /// In en, this message translates to:
+  /// **'What is this?'**
+  String get workflowsHelpOpen;
+
+  /// Plan 32, F8 — Help of the workflows screen
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow is a text that says what {agent} does, in which order and when. Only its active version runs. Here you see each workflow and its state: active, inactive, invalid, or a new version waiting for review. From the phone you turn a workflow off, turn on again the version that was already active, run it by hand and pause or resume them all. A version that was never active is read and turned on on the web, where its text and its changes can be reviewed.'**
+  String workflowsHelpBody(String agent);
+
+  /// Plan 32, F8 — While the workflows load
+  ///
+  /// In en, this message translates to:
+  /// **'Loading workflows…'**
+  String get workflowsLoading;
+
+  /// Plan 32, F8 — No workflow
+  ///
+  /// In en, this message translates to:
+  /// **'No workflow yet'**
+  String get workflowsEmptyTitle;
+
+  /// Plan 32, F8 — What an empty list means
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows are written and imported on the web; once one is there, it shows here.'**
+  String get workflowsEmptyBody;
+
+  /// Plan 32, F8 — Opens the runs of the workflows
+  ///
+  /// In en, this message translates to:
+  /// **'Runs'**
+  String get workflowsRunsAction;
+
+  /// Plan 32, F8 — A workflow whose latest version is active
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get workflowsStateActive;
+
+  /// Plan 32, F8 — A newer version waits for review
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} waits for review'**
+  String workflowsStatePending(int version);
+
+  /// Plan 32, F8 — A workflow with nothing active
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get workflowsStateInactive;
+
+  /// Plan 32, F8 — A workflow whose latest version has errors
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid'**
+  String get workflowsStateInvalid;
+
+  /// Plan 32, F8 — The last run of a workflow
+  ///
+  /// In en, this message translates to:
+  /// **'Last run: {status}'**
+  String workflowsLastRun(String status);
+
+  /// Plan 32, F8 — A workflow that never ran
+  ///
+  /// In en, this message translates to:
+  /// **'Never ran'**
+  String get workflowsNeverRan;
+
+  /// Plan 32, F8 — The global switch is on
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows are on'**
+  String get workflowsSwitchOn;
+
+  /// Plan 32, F8 — The global switch is off
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows are paused — {held} runs waiting'**
+  String workflowsSwitchOff(int held);
+
+  /// Plan 32, F8 — Turns the global switch off
+  ///
+  /// In en, this message translates to:
+  /// **'Pause all'**
+  String get workflowsPauseAll;
+
+  /// Plan 32, F8 — Turns the global switch on again
+  ///
+  /// In en, this message translates to:
+  /// **'Resume all'**
+  String get workflowsResumeAll;
+
+  /// Plan 32, F8 — Asks before the global switch
+  ///
+  /// In en, this message translates to:
+  /// **'Pause all workflows?'**
+  String get workflowsPauseTitle;
+
+  /// Plan 32, F8 — What pausing all does
+  ///
+  /// In en, this message translates to:
+  /// **'The runs in course ({count}) stop at their next step, and new ones wait in a queue until you resume.'**
+  String workflowsPauseBody(int count);
+
+  /// Plan 32, F8 — Leaves a question as it was
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get workflowsCancel;
+
+  /// Plan 32, F8 — While a workflow's sheet loads
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the workflow…'**
+  String get workflowsSheetLoading;
+
+  /// Plan 32, F8 — Runs a workflow by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get workflowsRun;
+
+  /// Plan 32, F8 — Turns a workflow off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get workflowsDeactivate;
+
+  /// Plan 32, F8 — Asks before turning a workflow off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {name} off?'**
+  String workflowsDeactivateTitle(String name);
+
+  /// Plan 32, F8 — What turning a workflow off does
+  ///
+  /// In en, this message translates to:
+  /// **'Its triggers stop starting runs; the runs in course go on. The same version can be turned on again from here.'**
+  String get workflowsDeactivateBody;
+
+  /// Plan 32, F8 — Turns the version that was active on again (D-34)
+  ///
+  /// In en, this message translates to:
+  /// **'Turn version {version} on again'**
+  String workflowsReactivate(int version);
+
+  /// Plan 32, F8 — Asks before turning a workflow on again
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {name} on again?'**
+  String workflowsReactivateTitle(String name);
+
+  /// Plan 32, F8 — What turning a version on again does
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} was already reviewed and active; its triggers start runs again.'**
+  String workflowsReactivateBody(int version);
+
+  /// Plan 32, F8 — Confirms turning a version on again
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get workflowsReactivateConfirm;
+
+  /// Plan 32, F8 — Why the phone does not turn on a version never active (D-34)
+  ///
+  /// In en, this message translates to:
+  /// **'Review it on the web: a version that was never active is read and turned on there, where its text and its changes can be seen.'**
+  String get workflowsReviewOnWeb;
+
+  /// Plan 32, F8 — Opens the last run of a workflow
+  ///
+  /// In en, this message translates to:
+  /// **'Open the last run'**
+  String get workflowsOpenLastRun;
+
+  /// Plan 32, F8 — Title of the runs screen
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow runs'**
+  String get workflowRunsTitle;
+
+  /// Plan 32, F8 — Help of the runs screen
+  ///
+  /// In en, this message translates to:
+  /// **'A run is one time a workflow was carried out: each step with its prompt, its output and its cost, the decisions it asked for and the errors it met. The ones in course come first; open one to follow it step by step, pause, stop or answer an error. A run follows the version of the workflow that was active when it began, and {agent} works in the sessions it opens.'**
+  String workflowRunsHelpBody(String agent);
+
+  /// Plan 32, F8 — While the runs load
+  ///
+  /// In en, this message translates to:
+  /// **'Loading runs…'**
+  String get workflowRunsLoading;
+
+  /// Plan 32, F8 — No run
+  ///
+  /// In en, this message translates to:
+  /// **'No runs here'**
+  String get workflowRunsEmptyTitle;
+
+  /// Plan 32, F8 — What an empty list of runs means
+  ///
+  /// In en, this message translates to:
+  /// **'Runs appear here when a workflow starts — by its trigger or by Run.'**
+  String get workflowRunsEmptyBody;
+
+  /// Plan 32, F8 — A run that has not started
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get workflowRunsNotStarted;
+
+  /// Plan 32, F8 — When a run started
+  ///
+  /// In en, this message translates to:
+  /// **'Started {when}'**
+  String workflowRunsStarted(String when);
+
+  /// Plan 32, F8 — What a run spent
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {unit}'**
+  String workflowRunCost(String amount, String unit);
+
+  /// Plan 32, F8 — What a run spent, against its budget
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of {budget} {unit}'**
+  String workflowRunCostOf(String amount, String budget, String unit);
+
+  /// Plan 32, F8 — A duration of hours
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String workflowDurationHours(String hours, String minutes);
+
+  /// Plan 32, F8 — A duration of minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m {seconds}s'**
+  String workflowDurationMinutes(String minutes, String seconds);
+
+  /// Plan 32, F8 — A duration of seconds
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String workflowDurationSeconds(String seconds);
+
+  /// Plan 32, F8 — A run waiting its turn
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get workflowRunStatusQueued;
+
+  /// Plan 32, F8 — A run in course
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get workflowRunStatusRunning;
+
+  /// Plan 32, F8 — A run waiting
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get workflowRunStatusWaiting;
+
+  /// Plan 32, F8 — A paused run
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get workflowRunStatusPaused;
+
+  /// Plan 32, F8 — A run that ended well
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get workflowRunStatusSucceeded;
+
+  /// Plan 32, F8 — A run that failed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get workflowRunStatusFailed;
+
+  /// Plan 32, F8 — A stopped run
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get workflowRunStatusStopped;
+
+  /// Plan 32, F8 — An interrupted run
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get workflowRunStatusInterrupted;
+
+  /// Plan 32, F8 — A status this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get workflowRunStatusUnknown;
+
+  /// Plan 32, F8 — A step not started
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get workflowStepStatusPending;
+
+  /// Plan 32, F8 — A step in course
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get workflowStepStatusRunning;
+
+  /// Plan 32, F8 — A waiting step
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get workflowStepStatusWaiting;
+
+  /// Plan 32, F8 — A step that ended well
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get workflowStepStatusSucceeded;
+
+  /// Plan 32, F8 — A step that failed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get workflowStepStatusFailed;
+
+  /// Plan 32, F8 — A skipped step
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get workflowStepStatusSkipped;
+
+  /// Plan 32, F8 — A cancelled step
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get workflowStepStatusCancelled;
+
+  /// Plan 32, F8 — A step status this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get workflowStepStatusUnknown;
+
+  /// Plan 32, F8 — Pauses a run
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get workflowControlPause;
+
+  /// Plan 32, F8 — Resumes a run
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get workflowControlResume;
+
+  /// Plan 32, F8 — Stops a run
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get workflowControlStop;
+
+  /// Plan 32, F8 — Aborts a run
+  ///
+  /// In en, this message translates to:
+  /// **'Abort'**
+  String get workflowControlAbort;
+
+  /// Plan 32, F8 — Continues a stopped run
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get workflowControlContinue;
+
+  /// Plan 32, F8 — Asks before aborting
+  ///
+  /// In en, this message translates to:
+  /// **'Abort this run?'**
+  String get workflowAbortTitle;
+
+  /// Plan 32, F8 — What aborting does
+  ///
+  /// In en, this message translates to:
+  /// **'The step in course is interrupted now, and the run ends as stopped. This cannot be undone.'**
+  String get workflowAbortBody;
+
+  /// Plan 32, F8 — Asks before stopping
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this run?'**
+  String get workflowStopTitle;
+
+  /// Plan 32, F8 — What stopping does
+  ///
+  /// In en, this message translates to:
+  /// **'The run ends at its next safe point, and no further step starts.'**
+  String get workflowStopBody;
+
+  /// Plan 32, F8 — Leaves the run as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Keep running'**
+  String get workflowKeepRunning;
+
+  /// Plan 32, F8 — Remediation: retry
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get workflowRemediationRetry;
+
+  /// Plan 32, F8 — Remediation: stop
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the run'**
+  String get workflowRemediationStop;
+
+  /// Plan 32, F8 — Remediation: raise the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Raise the limit and continue'**
+  String get workflowRemediationRaiseLimit;
+
+  /// Plan 32, F8 — Remediation: resume the conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Resume the conversation'**
+  String get workflowRemediationResumeConversation;
+
+  /// Plan 32, F8 — Remediation: the old version
+  ///
+  /// In en, this message translates to:
+  /// **'Go on with the old version'**
+  String get workflowRemediationOldVersion;
+
+  /// Plan 32, F8 — A remediation this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown remedy'**
+  String get workflowRemediationUnknown;
+
+  /// Plan 32, F8 — Title of a run's screen
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow run'**
+  String get workflowRunTitle;
+
+  /// Plan 32, F8 — Help of a run's screen
+  ///
+  /// In en, this message translates to:
+  /// **'Each step of this run, as it happens. The controls follow its state: pause only while it runs, resume only while paused; stop and abort ask first. An error shows what it offers as buttons; the one you choose is applied once, even if another screen chooses at the same time — then this screen says so and reads the run again. The sessions {agent} works in are in the timeline.'**
+  String workflowRunHelpBody(String agent);
+
+  /// Plan 32, F8 — While a run loads
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the run…'**
+  String get workflowRunLoading;
+
+  /// Plan 32, F8 — The status of a run
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get workflowRunStatus;
+
+  /// Plan 32, F8 — The duration of a run
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get workflowRunDuration;
+
+  /// Plan 32, F8 — What a run spent
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get workflowRunSpent;
+
+  /// Plan 32, F8 — How many decisions of a run wait
+  ///
+  /// In en, this message translates to:
+  /// **'{count} decisions waiting'**
+  String workflowRunWaiting(int count);
+
+  /// Plan 32, F8 — The steps of a run
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get workflowRunTimeline;
+
+  /// Plan 32, F8 — A run with no step
+  ///
+  /// In en, this message translates to:
+  /// **'No step started yet.'**
+  String get workflowRunNoSteps;
+
+  /// Plan 32, F8 — One step of the timeline
+  ///
+  /// In en, this message translates to:
+  /// **'#{seq} {step} — {status}'**
+  String workflowRunStep(int seq, String step, String status);
+
+  /// Plan 32, F8 — What a step asked
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt'**
+  String get workflowRunPrompt;
+
+  /// Plan 32, F8 — What a step answered
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get workflowRunOutput;
+
+  /// Plan 32, F8 — The errors of a run
+  ///
+  /// In en, this message translates to:
+  /// **'Errors'**
+  String get workflowRunErrors;
+
+  /// Plan 32, F8 — A run with no error
+  ///
+  /// In en, this message translates to:
+  /// **'No error in this run.'**
+  String get workflowRunNoErrors;
+
+  /// Plan 32, F8 — The decisions of a run
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions'**
+  String get workflowRunDecisions;
+
+  /// Plan 32, F8 — A run with no decision
+  ///
+  /// In en, this message translates to:
+  /// **'This run asked for no decision.'**
+  String get workflowRunNoDecisions;
+
+  /// Plan 32, F8 — A decision that waits
+  ///
+  /// In en, this message translates to:
+  /// **'{title} — waiting for an answer'**
+  String workflowRunDecisionWaiting(String title);
+
+  /// Plan 32, F8 — A decision answered on the web
+  ///
+  /// In en, this message translates to:
+  /// **'{title} — answered on the web'**
+  String workflowRunDecisionAnsweredWeb(String title);
+
+  /// Plan 32, F8 — A decision answered on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'{title} — answered on the phone'**
+  String workflowRunDecisionAnsweredMobile(String title);
+
+  /// Plan 32, F8 — A remediation applied on the web
+  ///
+  /// In en, this message translates to:
+  /// **'Applied on the web: {action}'**
+  String workflowRunAppliedWeb(String action);
+
+  /// Plan 32, F8 — A remediation applied on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Applied on the phone: {action}'**
+  String workflowRunAppliedMobile(String action);
+
+  /// Plan 32, F8 — Run error: sessionFailed
+  ///
+  /// In en, this message translates to:
+  /// **'The session of this step ended with a failure or dropped.'**
+  String get workflowRunErrorSessionFailed;
+
+  /// Plan 32, F8 — Run error: invalidOutput
+  ///
+  /// In en, this message translates to:
+  /// **'What the agent answered did not have the shape this step asks for.'**
+  String get workflowRunErrorInvalidOutput;
+
+  /// Plan 32, F8 — Run error: permissionDenied
+  ///
+  /// In en, this message translates to:
+  /// **'A tool was denied, and the session could not go on.'**
+  String get workflowRunErrorPermissionDenied;
+
+  /// Plan 32, F8 — Run error: limitExceeded
+  ///
+  /// In en, this message translates to:
+  /// **'The run reached its limit ({limit}: {max}).'**
+  String workflowRunErrorLimitExceeded(String limit, String max);
+
+  /// Plan 32, F8 — Run error: timeout
+  ///
+  /// In en, this message translates to:
+  /// **'This step ran past its time.'**
+  String get workflowRunErrorTimeout;
+
+  /// Plan 32, F8 — Run error: interrupted
+  ///
+  /// In en, this message translates to:
+  /// **'The backend restarted in the middle of this step.'**
+  String get workflowRunErrorInterrupted;
+
+  /// Plan 32, F8 — Run error: noCapacity
+  ///
+  /// In en, this message translates to:
+  /// **'There was no room for one more session on this machine.'**
+  String get workflowRunErrorNoCapacity;
+
+  /// Plan 32, F8 — Run error: deliveryFailed
+  ///
+  /// In en, this message translates to:
+  /// **'The notice could not be delivered.'**
+  String get workflowRunErrorDeliveryFailed;
+
+  /// Plan 32, F8 — Run error: definitionChanged
+  ///
+  /// In en, this message translates to:
+  /// **'This step does not run on this installation as the workflow was written ({action}).'**
+  String workflowRunErrorDefinitionChanged(String action);
+
+  /// Plan 32, F8 — A run error this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'This step ended with an error this version of the app does not know.'**
+  String get workflowRunErrorUnknown;
+
+  /// Plan 32, F8 — Title of a run by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Run {name}'**
+  String workflowStartTitle(String name);
+
+  /// Plan 32, F8 — Help of a run by hand
+  ///
+  /// In en, this message translates to:
+  /// **'A run by hand starts the active version of this workflow now, with what you fill in here — never a newer version still waiting for review. A field left empty takes its default. If the workflows are paused, the run waits in the queue until they are resumed. {agent} works in the sessions the run opens.'**
+  String workflowStartHelpBody(String agent);
+
+  /// Plan 32, F8 — While the form of a run loads
+  ///
+  /// In en, this message translates to:
+  /// **'Reading what it asks for…'**
+  String get workflowStartLoading;
+
+  /// Plan 32, F8 — What the form of a run is
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in what this workflow asks for to start.'**
+  String get workflowStartDescription;
+
+  /// Plan 32, F8 — A run with no input
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow asks for nothing: it starts as it is.'**
+  String get workflowStartNoInputs;
+
+  /// Plan 32, F8 — A required input
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (required)'**
+  String workflowStartRequired(String label);
+
+  /// Plan 32, F8 — The example of an input
+  ///
+  /// In en, this message translates to:
+  /// **'For example: {example}'**
+  String workflowStartExample(String example);
+
+  /// Plan 32, F8 — No choice made yet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose…'**
+  String get workflowStartChoose;
+
+  /// Plan 32, F8 — Yes
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get workflowStartYes;
+
+  /// Plan 32, F8 — No
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get workflowStartNo;
+
+  /// Plan 32, F8 — Hint of a folder input
+  ///
+  /// In en, this message translates to:
+  /// **'The path of a folder on the machine'**
+  String get workflowStartPathHint;
+
+  /// Plan 32, F8 — Hint of a list input
+  ///
+  /// In en, this message translates to:
+  /// **'One per line'**
+  String get workflowStartListHint;
+
+  /// Plan 32, F8 — Starts the run
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get workflowStartConfirm;
+
+  /// Plan 32, F8 — A run held by the global switch
+  ///
+  /// In en, this message translates to:
+  /// **'The workflows are paused: this run waits in the queue until they are resumed.'**
+  String get workflowStartHeld;
+
+  /// Plan 32, F8 — A required input left empty
+  ///
+  /// In en, this message translates to:
+  /// **'This is required.'**
+  String get workflowRuleRequired;
+
+  /// Plan 32, F8 — An input of the wrong type
+  ///
+  /// In en, this message translates to:
+  /// **'This is not the kind of value this field takes.'**
+  String get workflowRuleType;
+
+  /// Plan 32, F8 — An input the workflow does not have
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow does not ask for this.'**
+  String get workflowRuleUnknown;
+
+  /// Plan 32, F8 — A session a workflow opened (S-218)
+  ///
+  /// In en, this message translates to:
+  /// **'Opened by the workflow {name}'**
+  String workflowBadgeOpened(String name);
+
+  /// Plan 32, F8 — A session a workflow opened, its name unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Opened by a workflow'**
+  String get workflowBadgeUnnamed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

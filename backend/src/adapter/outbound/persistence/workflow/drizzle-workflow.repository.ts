@@ -517,22 +517,30 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
   }
 
   private async assemble(reader: Reader, row: WorkflowRow): Promise<StoredWorkflow> {
+    // The most recent activation: the current one while it is open, and the last turned on once
+    // it closed — a new one always closes the one before (D-68).
     const [latest, [activation]] = await Promise.all([
       this.latest(reader, row.id),
       runLogged(
         this.context.logger,
-        'workflow.activation.current',
+        'workflow.activation.last',
         reader
           .select()
           .from(workflowActivations)
-          .where(
-            and(
-              eq(workflowActivations.workflowId, row.id),
-              isNull(workflowActivations.deactivatedAt),
-            ),
-          ),
+          .where(eq(workflowActivations.workflowId, row.id))
+          .orderBy(desc(workflowActivations.activatedAt), desc(workflowActivations.id))
+          .limit(1),
       ),
     ]);
+    const last =
+      activation === undefined
+        ? null
+        : {
+            version: activation.version,
+            contentHash: activation.contentHash,
+            activatedAt: activation.activatedAt,
+            activatedBy: activation.activatedBy,
+          };
     return {
       id: row.id,
       userId: row.userId,
@@ -540,15 +548,8 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       latest,
-      active:
-        activation === undefined
-          ? null
-          : {
-              version: activation.version,
-              contentHash: activation.contentHash,
-              activatedAt: activation.activatedAt,
-              activatedBy: activation.activatedBy,
-            },
+      active: activation?.deactivatedAt === null ? last : null,
+      lastActivation: last,
     };
   }
 }

@@ -54,6 +54,18 @@ void main() {
     expect(liveSessionFrom(row(mode: 7))?.permissionMode, isEmpty);
   });
 
+  test('plan 32 · S-218 · a session a workflow opened names its run', () {
+    expect(
+      liveSessionFrom(<String, Object?>{...row(), 'workflowRunId': 'run-1'})?.workflowRunId,
+      'run-1',
+    );
+    expect(
+      liveSessionFrom(<String, Object?>{...row(), 'workflowRunId': ''})?.workflowRunId,
+      isNull,
+    );
+    expect(liveSessionFrom(row())?.workflowRunId, isNull);
+  });
+
   test('S-153 · an empty folder is an answer, not a failure', () {
     expect(liveSessionsFrom(<String, Object?>{'sessions': <Object?>[]}), isEmpty);
   });
