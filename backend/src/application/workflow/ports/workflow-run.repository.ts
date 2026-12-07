@@ -1,0 +1,150 @@
+import type { RunStatus, StepStatus, WaitKind } from '@domain/workflow';
+
+/** One execution of a step, as the timeline keeps it (proposal §7.2). */
+export interface RunStepRecord {
+  readonly seq: number;
+  readonly step: string;
+  readonly action: string;
+  readonly item: { readonly index: number; readonly value: string } | null;
+  readonly visit: number;
+  readonly attempt: number;
+  readonly status: StepStatus;
+  readonly startedAt: Date | null;
+  readonly finishedAt: Date | null;
+  /** A decimal string, in the unit of the run. */
+  readonly cost: string | null;
+  readonly session: {
+    readonly id: string;
+    readonly conversation: { readonly engine: string; readonly id: string } | null;
+    readonly title: string | null;
+  } | null;
+  readonly prompt: string | null;
+  readonly output: Readonly<Record<string, unknown>> | null;
+  /** The error in the shape of §11.3. */
+  readonly error: Readonly<Record<string, unknown>> | null;
+  readonly guidance: string | null;
+  readonly waitingFor: WaitKind | null;
+}
+
+/** A control or a remediation applied to a run — who, from where, when, and how it went. */
+export interface RunRemediationRecord {
+  readonly id: string;
+  readonly errorSeq: number | null;
+  readonly action: string;
+  readonly text: string | null;
+  readonly by: string;
+  readonly from: string | null;
+  readonly at: Date;
+  readonly outcome: 'applied' | 'succeeded' | 'failed' | null;
+}
+
+/** A decision of the box a run opened, and the step that opened it (D-13). */
+export interface RunDecisionLink {
+  readonly decisionId: string;
+  readonly stepSeq: number;
+  readonly step: string;
+  readonly itemIndex: number | null;
+}
+
+/** What a run in `waiting` waits for, and until when (B-20). */
+export interface RunWait {
+  readonly kind: WaitKind;
+  readonly reference: string | null;
+  readonly until: Date | null;
+}
+
+/** A run about to be created, in `queued`. */
+export interface NewRun {
+  readonly id: string;
+  readonly userId: string;
+  readonly workflowId: string | null;
+  readonly versionId: string;
+  readonly version: number;
+  readonly workflowName: string;
+  readonly trigger: Readonly<Record<string, unknown>>;
+  readonly inputs: Readonly<Record<string, unknown>>;
+  readonly depth: number;
+  readonly parentRunId: string | null;
+  readonly limits: Readonly<Record<string, unknown>>;
+  readonly costUnit: string;
+  readonly locale: string | null;
+  readonly createdAt: Date;
+}
+
+/** The head of a run: what a list shows, without its timeline. */
+export interface StoredRunHead extends NewRun {
+  readonly origin: 'native' | 'imported';
+  readonly status: RunStatus;
+  readonly position: Readonly<Record<string, unknown>> | null;
+  readonly costAmount: string;
+  readonly sessions: number;
+  readonly summary: string | null;
+  readonly startedAt: Date | null;
+  readonly finishedAt: Date | null;
+  /** What a transition names to say it read this state (S-56). */
+  readonly rowVersion: number;
+}
+
+/** A whole run: its head, its timeline in order of `seq`, what was applied to it, what it opened. */
+export interface StoredRun extends StoredRunHead {
+  readonly steps: readonly RunStepRecord[];
+  readonly remediations: readonly RunRemediationRecord[];
+  readonly decisions: readonly RunDecisionLink[];
+  readonly wait: RunWait | null;
+}
+
+/**
+ * What one transition writes (B-13): the fields of the head it changes, the entries of the timeline
+ * it adds or settles (by `seq`), the wait it sets (`null` clears it) and what it applied.
+ */
+export interface RunTransition {
+  readonly status?: RunStatus;
+  readonly position?: Readonly<Record<string, unknown>> | null;
+  readonly costAmount?: string;
+  readonly sessions?: number;
+  readonly summary?: string | null;
+  readonly startedAt?: Date;
+  readonly finishedAt?: Date | null;
+  readonly steps?: readonly RunStepRecord[];
+  readonly wait?: RunWait | null;
+  readonly remediation?: RunRemediationRecord;
+  readonly decision?: RunDecisionLink;
+}
+
+/** The key of a trigger: the same event never starts two runs of one workflow (S-57, S-87). */
+export interface TriggerKey {
+  readonly workflowId: string;
+  readonly eventId: string;
+}
+
+/** What a page of runs is asked for: whose, which, and from where. */
+export interface RunListQuery {
+  readonly userId: string;
+  readonly workflowId?: string;
+  readonly status?: RunStatus;
+  readonly cursor: string | null;
+  readonly limit: number;
+}
+
+/** A page of runs, newest first. */
+export interface RunPage {
+  readonly items: readonly StoredRunHead[];
+  readonly nextCursor: string | null;
+}
+
+/**
+ * The runs, in the database from start to end (plan 32, B-13, D-19). A transition is one method,
+ * one transaction: a reader sees a run before or after it, never in the middle (§7.3).
+ */
+export interface WorkflowRunRepository {
+  /** A run in `queued`, with its trigger key in the same transaction — `duplicate` when the key was there. */
+  create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate'>;
+  /** The whole run, when it is [userId]'s — or anybody's, for the engine (`null` [userId]). */
+  read(runId: string, userId: string | null): Promise<StoredRun | null>;
+  /**
+   * Applies [change] if the run is still at [rowVersion]; the run as it is after, or `null` when
+   * another transition got there first — the caller reads it again (S-56).
+   */
+  transition(runId: string, rowVersion: number, change: RunTransition): Promise<StoredRun | null>;
+  list(query: RunListQuery): Promise<RunPage>;
+}

@@ -132,6 +132,11 @@ describe('DrizzleSessionOriginRepository', () => {
       // The conversation as plan 28 names it (engine, conversation_id) — the primary key.
       'engine',
       'conversation_id',
+      // Who opened it — a person or a run of a workflow — and how deep the chain is (plan 32, B-16).
+      'origin_kind',
+      'workflow_run_id',
+      'item_index',
+      'depth',
     ]);
   });
 

@@ -1,0 +1,182 @@
+import type {
+  WorkflowDetailPayload,
+  WorkflowListPayload,
+  WorkflowPausePayload,
+  WorkflowValidationPayload,
+  WorkflowVersionDetailPayload,
+  WorkflowVersionListPayload,
+} from '@remote-claude/contracts';
+
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
+
+import { WorkflowDefinitions } from '@application/workflow';
+import type { UserId } from '@domain/auth';
+import { WorkflowVersionRequiredError } from '@domain/workflow';
+import { InputValidationError } from '@shared/errors/input-validation.error';
+import { OmitFromLog } from '@shared/logging/omit-from-log.decorator';
+import { ZodPipe } from '@shared/validation/zod.pipe';
+import { BearerAuthGuard, CurrentUser } from '../auth/bearer.guard';
+import {
+  activationSchema,
+  pauseSchema,
+  versionNumberSchema,
+  versionOfIfMatch,
+  workflowIdSchema,
+  workflowTextSchema,
+} from './workflow.dto';
+import type { ActivationDto, PauseDto, WorkflowTextDto } from './workflow.dto';
+import {
+  toCheckPayload,
+  toDetailPayload,
+  toListPayload,
+  toVersionListPayload,
+  toVersionPayload,
+} from './workflow.payload';
+
+/**
+ * The definitions of the workflows (plan 32, B-14). Every route is the caller's and only theirs: a
+ * workflow of somebody else answers `404`, as one that does not exist (S-59). The text of a workflow
+ * never reaches the I/O log.
+ */
+@Controller('workflows')
+@UseGuards(BearerAuthGuard)
+export class WorkflowController {
+  constructor(@Inject(WorkflowDefinitions) private readonly definitions: WorkflowDefinitions) {}
+
+  @Get()
+  async list(@CurrentUser() userId: UserId): Promise<WorkflowListPayload> {
+    return toListPayload(await this.definitions.list(userId.value));
+  }
+
+  /** A new workflow, version 1, inactive — invalid is saved and marked (D-10). */
+  @Post()
+  @OmitFromLog('yaml')
+  async create(
+    @Body(new ZodPipe(workflowTextSchema)) body: WorkflowTextDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowDetailPayload> {
+    return toDetailPayload(await this.definitions.create(userId.value, body.yaml));
+  }
+
+  /** What the validation finds, with nothing saved (S-66). */
+  @Post('validate')
+  @HttpCode(200)
+  @OmitFromLog('yaml')
+  async validate(
+    @Body(new ZodPipe(workflowTextSchema)) body: WorkflowTextDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowValidationPayload> {
+    return toCheckPayload(await this.definitions.validate(userId.value, body.yaml));
+  }
+
+  /** The global switch (D-15). */
+  @Put('pause')
+  async pause(
+    @Body(new ZodPipe(pauseSchema)) body: PauseDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowPausePayload> {
+    return this.definitions.setPaused(userId.value, body.paused);
+  }
+
+  @Get(':id')
+  async read(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowDetailPayload> {
+    return toDetailPayload(await this.definitions.read(id, userId.value));
+  }
+
+  /** The next version — `If-Match` names the one the client read (D-03, S-49, S-51). */
+  @Put(':id')
+  @OmitFromLog('yaml')
+  async save(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @Body(new ZodPipe(workflowTextSchema)) body: WorkflowTextDto,
+    @Headers('if-match') ifMatch: string | undefined,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowDetailPayload> {
+    const expected = versionOfIfMatch(ifMatch);
+    if (expected === undefined) {
+      throw new InputValidationError([{ field: 'If-Match', rule: 'version' }]);
+    }
+    if (expected === null) {
+      throw new WorkflowVersionRequiredError(id);
+    }
+    return toDetailPayload(
+      (await this.definitions.save(id, userId.value, body.yaml, expected)).workflow,
+    );
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<void> {
+    await this.definitions.remove(id, userId.value);
+  }
+
+  @Get(':id/versions')
+  async versions(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowVersionListPayload> {
+    const { versions, active } = await this.definitions.versions(id, userId.value);
+    return toVersionListPayload(versions, active);
+  }
+
+  @Get(':id/versions/:number')
+  async version(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @Param('number', new ZodPipe(versionNumberSchema)) number: number,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowVersionDetailPayload> {
+    return toVersionPayload(await this.definitions.version(id, userId.value, number));
+  }
+
+  /** Version [number] again, as the next one (§18). */
+  @Post(':id/versions/:number/restore')
+  @HttpCode(200)
+  async restore(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @Param('number', new ZodPipe(versionNumberSchema)) number: number,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowDetailPayload> {
+    return toDetailPayload((await this.definitions.restore(id, userId.value, number)).workflow);
+  }
+
+  /** Turns on the version reviewed — the hash of its text says which (S-60…S-62). */
+  @Post(':id/activation')
+  @HttpCode(200)
+  async activate(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @Body(new ZodPipe(activationSchema)) body: ActivationDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowDetailPayload> {
+    return toDetailPayload(
+      await this.definitions.activate(id, userId.value, body.version, body.contentHash),
+    );
+  }
+
+  /** Turns it off; twice is `204` both times, and the second writes nothing (S-64). */
+  @Delete(':id/activation')
+  @HttpCode(204)
+  async deactivate(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<void> {
+    await this.definitions.deactivate(id, userId.value);
+  }
+}

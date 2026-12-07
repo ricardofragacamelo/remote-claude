@@ -54,7 +54,7 @@ export type {
   ConditionOutcome,
   PatternMatcher,
 } from './services/condition';
-export { buildDefinition } from './services/build-definition';
+export { buildDefinition, inputsOf } from './services/build-definition';
 export type { DefinitionContext } from './services/build-definition';
 export { FlowGraph, namedTargets, targetsOf } from './services/flow-graph';
 export {
@@ -72,3 +72,13 @@ export type {
 } from './services/availability';
 export { formatOf, WORKFLOW_FORMAT } from './services/format';
 export type { FormatVerdict } from './services/format';
+export { contentHashOf } from './services/content-hash';
+export { lineDiff } from './services/text-diff';
+export {
+  isRunActive,
+  RUN_STATUSES,
+  SETTLED_RUN_STATUSES,
+  STEP_STATUSES,
+  WAIT_KINDS,
+} from './value-objects/run-status.value-object';
+export type { RunStatus, StepStatus, WaitKind } from './value-objects/run-status.value-object';

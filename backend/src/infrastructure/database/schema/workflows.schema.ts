@@ -1,0 +1,295 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  customType,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+
+/**
+ * The tables of the workflows (plan 32, B-11, migration `0041`): definitions with immutable
+ * versions, activations, runs with their timeline, and what the engine keeps between transitions.
+ * Each mirrors its `CREATE TABLE`; the comments of the migration say why each constraint is there.
+ */
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+
+const instant = (name: string) => timestamp(name, { withTimezone: true });
+
+/** The id of a row and the person it is of — every table of a person's workflows starts with these. */
+const owned = () => ({
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+});
+
+export const workflows = pgTable(
+  'workflows',
+  {
+    ...owned(),
+    name: text('name').notNull(),
+    activeVersion: integer('active_version'),
+    createdAt: instant('created_at').notNull(),
+    updatedAt: instant('updated_at').notNull(),
+    deletedAt: instant('deleted_at'),
+  },
+  (table) => [
+    index('workflows_user_id_idx')
+      .on(table.userId, table.updatedAt.desc())
+      .where(sql`${table.deletedAt} IS NULL`),
+  ],
+);
+
+export const workflowVersions = pgTable(
+  'workflow_versions',
+  {
+    id: text('id').primaryKey(),
+    workflowId: text('workflow_id').references(() => workflows.id, { onDelete: 'cascade' }),
+    number: integer('number').notNull(),
+    source: text('source').notNull(),
+    contentHash: text('content_hash').notNull(),
+    format: text('format').notNull(),
+    parsed: jsonb('parsed').$type<Record<string, unknown>>(),
+    valid: boolean('valid').notNull(),
+    errors: jsonb('errors').$type<unknown[]>().notNull(),
+    warnings: jsonb('warnings').$type<unknown[]>().notNull(),
+    origin: text('origin').notNull(),
+    importedFileName: text('imported_file_name'),
+    createdAt: instant('created_at').notNull(),
+    createdBy: text('created_by').notNull(),
+  },
+  (table) => [
+    uniqueIndex('workflow_versions_workflow_id_number_key').on(table.workflowId, table.number),
+    check('workflow_versions_number_positive', sql`${table.number} >= 1`),
+    check(
+      'workflow_versions_origin_known',
+      sql`${table.origin} IN ('editor', 'import', 'template', 'restore')`,
+    ),
+  ],
+);
+
+export const workflowActivations = pgTable(
+  'workflow_activations',
+  {
+    id: text('id').primaryKey(),
+    workflowId: text('workflow_id')
+      .notNull()
+      .references(() => workflows.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    contentHash: text('content_hash').notNull(),
+    activatedAt: instant('activated_at').notNull(),
+    activatedBy: text('activated_by').notNull(),
+    deactivatedAt: instant('deactivated_at'),
+    deactivatedBy: text('deactivated_by'),
+    reason: text('reason'),
+  },
+  (table) => [
+    index('workflow_activations_workflow_id_idx').on(table.workflowId, table.activatedAt.desc()),
+  ],
+);
+
+export const workflowRuns = pgTable(
+  'workflow_runs',
+  {
+    ...owned(),
+    workflowId: text('workflow_id').references(() => workflows.id, { onDelete: 'set null' }),
+    versionId: text('version_id')
+      .notNull()
+      .references(() => workflowVersions.id),
+    version: integer('version').notNull(),
+    workflowName: text('workflow_name').notNull(),
+    origin: text('origin').notNull(),
+    trigger: jsonb('trigger').$type<Record<string, unknown>>().notNull(),
+    inputs: jsonb('inputs').$type<Record<string, unknown>>().notNull(),
+    status: text('status').notNull(),
+    position: jsonb('position').$type<Record<string, unknown>>(),
+    depth: integer('depth').notNull(),
+    parentRunId: text('parent_run_id'),
+    limits: jsonb('limits').$type<Record<string, unknown>>().notNull(),
+    costAmount: numeric('cost_amount', { precision: 20, scale: 9 }).notNull().default('0'),
+    costUnit: text('cost_unit').notNull(),
+    sessions: integer('sessions').notNull().default(0),
+    summary: text('summary'),
+    locale: text('locale'),
+    createdAt: instant('created_at').notNull(),
+    startedAt: instant('started_at'),
+    finishedAt: instant('finished_at'),
+    rowVersion: integer('row_version').notNull().default(1),
+  },
+  (table) => [
+    index('workflow_runs_user_id_idx').on(table.userId, table.createdAt.desc(), table.id.desc()),
+    index('workflow_runs_workflow_id_idx').on(table.workflowId, table.status),
+    index('workflow_runs_active_idx')
+      .on(table.status)
+      .where(sql`${table.status} IN ('queued', 'running', 'waiting', 'paused', 'interrupted')`),
+    check(
+      'workflow_runs_status_known',
+      sql`${table.status} IN ('queued', 'running', 'waiting', 'paused', 'succeeded', 'failed', 'stopped', 'interrupted')`,
+    ),
+    check('workflow_runs_origin_known', sql`${table.origin} IN ('native', 'imported')`),
+    check('workflow_runs_depth_range', sql`${table.depth} >= 0`),
+  ],
+);
+
+export const workflowRunSteps = pgTable(
+  'workflow_run_steps',
+  {
+    runId: text('run_id')
+      .notNull()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    seq: integer('seq').notNull(),
+    step: text('step').notNull(),
+    action: text('action').notNull(),
+    itemIndex: integer('item_index'),
+    itemValue: text('item_value'),
+    visit: integer('visit').notNull(),
+    attempt: integer('attempt').notNull(),
+    status: text('status').notNull(),
+    startedAt: instant('started_at'),
+    finishedAt: instant('finished_at'),
+    costAmount: numeric('cost_amount', { precision: 20, scale: 9 }),
+    sessionId: text('session_id'),
+    conversation: jsonb('conversation').$type<Record<string, unknown>>(),
+    sessionTitle: text('session_title'),
+    prompt: text('prompt'),
+    output: jsonb('output').$type<Record<string, unknown>>(),
+    error: jsonb('error').$type<Record<string, unknown>>(),
+    guidance: text('guidance'),
+    waitingFor: text('waiting_for'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.runId, table.seq] }),
+    index('workflow_run_steps_session_id_idx')
+      .on(table.sessionId)
+      .where(sql`${table.sessionId} IS NOT NULL`),
+    check(
+      'workflow_run_steps_status_known',
+      sql`${table.status} IN ('pending', 'running', 'waiting', 'succeeded', 'failed', 'skipped', 'cancelled')`,
+    ),
+    check('workflow_run_steps_seq_positive', sql`${table.seq} >= 1`),
+  ],
+);
+
+export const workflowRemediations = pgTable(
+  'workflow_remediations',
+  {
+    id: text('id').primaryKey(),
+    runId: text('run_id')
+      .notNull()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    errorSeq: integer('error_seq'),
+    action: text('action').notNull(),
+    text: text('text'),
+    by: text('by').notNull(),
+    from: text('from'),
+    at: instant('at').notNull(),
+    outcome: text('outcome'),
+  },
+  (table) => [
+    index('workflow_remediations_run_id_idx').on(table.runId, table.at),
+    check(
+      'workflow_remediations_outcome_known',
+      sql`${table.outcome} IS NULL OR ${table.outcome} IN ('applied', 'succeeded', 'failed')`,
+    ),
+  ],
+);
+
+export const workflowRunDecisions = pgTable(
+  'workflow_run_decisions',
+  {
+    decisionId: text('decision_id').primaryKey(),
+    runId: text('run_id')
+      .notNull()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    stepSeq: integer('step_seq').notNull(),
+    step: text('step').notNull(),
+    itemIndex: integer('item_index'),
+  },
+  (table) => [index('workflow_run_decisions_run_id_idx').on(table.runId)],
+);
+
+export const workflowTriggerKeys = pgTable(
+  'workflow_trigger_keys',
+  {
+    workflowId: text('workflow_id').notNull(),
+    eventId: text('event_id').notNull(),
+    runId: text('run_id')
+      .notNull()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    createdAt: instant('created_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.workflowId, table.eventId] })],
+);
+
+export const workflowWaits = pgTable(
+  'workflow_waits',
+  {
+    runId: text('run_id')
+      .primaryKey()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    reference: text('reference'),
+    until: instant('until'),
+  },
+  (table) => [
+    index('workflow_waits_until_idx')
+      .on(table.until)
+      .where(sql`${table.until} IS NOT NULL`),
+    index('workflow_waits_reference_idx')
+      .on(table.kind, table.reference)
+      .where(sql`${table.reference} IS NOT NULL`),
+    check(
+      'workflow_waits_kind_known',
+      sql`${table.kind} IN ('turn', 'close', 'decision', 'time', 'capacity', 'run', 'condition')`,
+    ),
+  ],
+);
+
+export const workflowRunLogs = pgTable(
+  'workflow_run_logs',
+  {
+    runId: text('run_id')
+      .notNull()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    content: bytea('content').notNull(),
+    originalSize: integer('original_size').notNull(),
+    truncated: boolean('truncated').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.runId, table.name] })],
+);
+
+export const workflowSettings = pgTable('workflow_settings', {
+  userId: text('user_id').primaryKey(),
+  paused: boolean('paused').notNull(),
+  updatedAt: instant('updated_at').notNull(),
+});
+
+export const workflowHeldTriggers = pgTable(
+  'workflow_held_triggers',
+  {
+    ...owned(),
+    workflowId: text('workflow_id')
+      .notNull()
+      .references(() => workflows.id, { onDelete: 'cascade' }),
+    eventId: text('event_id').notNull(),
+    fact: jsonb('fact').$type<Record<string, unknown>>().notNull(),
+    manual: jsonb('manual').$type<Record<string, unknown>>(),
+    receivedAt: instant('received_at').notNull(),
+    expiresAt: instant('expires_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('workflow_held_triggers_workflow_id_event_id_key').on(
+      table.workflowId,
+      table.eventId,
+    ),
+    index('workflow_held_triggers_user_id_idx').on(table.userId, table.receivedAt),
+  ],
+);

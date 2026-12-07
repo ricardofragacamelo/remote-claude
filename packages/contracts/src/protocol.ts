@@ -1071,7 +1071,7 @@ export interface WorkflowIssue {
 
 export interface WorkflowOutlineInputsItem {
   readonly name: string;
-  readonly type: 'text' | 'number' | 'boolean' | 'enum' | 'list';
+  readonly type: 'text' | 'number' | 'boolean' | 'enum' | 'list' | 'path';
   readonly label: string;
   /** The default, as text — a list as JSON. */
   readonly defaultValue: string | null;

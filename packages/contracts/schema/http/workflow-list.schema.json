@@ -5,6 +5,12 @@
   "description": "`GET /workflows`: the caller's workflows, and the global switch — whether every workflow of theirs is paused, and how many triggers wait for it to be lifted (plan 32, D-15, D-18).",
   "x-kind": "http",
   "x-type": "workflows.list",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflows"
+    }
+  ],
   "type": "object",
   "required": ["items", "paused", "held"],
   "properties": {

@@ -170,6 +170,16 @@
       "method": "POST",
       "path": "/decisions/:id/seen",
       "reason": "void-returning handler (DecisionController#markSeen) — 204, no body (plan 31, D-11, D-24)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflows/:id",
+      "reason": "void-returning handler (WorkflowController#remove) — 204, no body (plan 32, B-14)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflows/:id/activation",
+      "reason": "void-returning handler (WorkflowController#deactivate) — 204, no body, twice the same (plan 32, S-64)"
     }
   ]
 }

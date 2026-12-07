@@ -5293,6 +5293,7 @@
       "unknownFormat": "This text is not a workflow of this tool ({{format}}).",
       "unknownTrigger": "{{trigger}} is not a trigger workflows know.",
       "unreachable": "No path reaches the step {{step}}.",
+      "versionRequired": "Reload this workflow and save again: it changed since you opened it.",
       "watchLimit": "This installation watches at most {{max}} folders. Deactivate another folder workflow first.",
       "workspaceNotAllowed": "{{workspace}} is not a folder you can open here."
     },

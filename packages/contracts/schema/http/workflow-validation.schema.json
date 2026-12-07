@@ -5,5 +5,11 @@
   "description": "`POST /workflows/validate`: what the validation finds in a text, against this installation, with nothing saved (plan 32, B-14).",
   "x-kind": "http",
   "x-type": "workflows.validation",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows/validate"
+    }
+  ],
   "$ref": "../definitions/workflow-check.schema.json"
 }

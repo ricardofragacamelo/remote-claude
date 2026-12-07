@@ -1,0 +1,195 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { DrizzleWorkflowRepository } from '@adapter/outbound/persistence/workflow/drizzle-workflow.repository';
+import { DrizzleWorkflowRunRepository } from '@adapter/outbound/persistence/workflow/drizzle-workflow-run.repository';
+import { openDatabase } from '@infra/database/connection';
+import type { DatabaseConnection } from '@infra/database/connection';
+import { migrate } from '@infra/database/migrator';
+import {
+  WORKFLOW_NOW,
+  WORKFLOW_OWNER,
+  WORKFLOW_STRANGER,
+  aRun,
+  aStep,
+  aVersion,
+  anId,
+} from '../../../../../support/builders/workflow.builder';
+import { startPostgres } from '../../../../../support/containers/postgres';
+import type { DisposablePostgres } from '../../../../../support/containers/postgres';
+import { aPersistenceContext } from '../../../../../support/fakes/persistence-context';
+
+/**
+ * `workflow_runs` and what hangs on it, against a real PostgreSQL (plan 32, B-13): a transition is
+ * one transaction, guarded by `row_version`, and the key of a trigger goes in with its run.
+ */
+describe('DrizzleWorkflowRunRepository', () => {
+  let database: DisposablePostgres;
+  let connection: DatabaseConnection;
+  let runs: DrizzleWorkflowRunRepository;
+  let workflowId: string;
+  let versionId: string;
+
+  beforeAll(async () => {
+    database = await startPostgres();
+    connection = openDatabase(database.url);
+    await migrate(connection.pool);
+    runs = new DrizzleWorkflowRunRepository(aPersistenceContext(connection.db));
+    const workflow = await new DrizzleWorkflowRepository(aPersistenceContext(connection.db)).create(
+      { id: anId(), userId: WORKFLOW_OWNER, name: 'Avisar' },
+      aVersion(),
+    );
+    workflowId = workflow.id;
+    versionId = workflow.latest.id;
+  });
+
+  afterAll(async () => {
+    await connection.pool.end();
+    await database.stop();
+  });
+
+  async function queued() {
+    const run = aRun(workflowId, versionId);
+    expect(await runs.create(run, null)).toBe('created');
+    return run;
+  }
+
+  it('writes the state, the position, the cost and the new entry in one transition — S-53', async () => {
+    const run = await queued();
+    const after = await runs.transition(run.id, 1, {
+      status: 'running',
+      position: { step: 'tell', seq: 1, item: null, attempt: 1, since: WORKFLOW_NOW.toISOString() },
+      costAmount: '0.25',
+      sessions: 1,
+      startedAt: WORKFLOW_NOW,
+      steps: [
+        aStep(1, {
+          session: { id: 's1', conversation: { engine: 'claude', id: 'c1' }, title: 't' },
+          cost: '0.25',
+        }),
+      ],
+      wait: { kind: 'decision', reference: 'd1', until: null },
+      decision: { decisionId: 'd1', stepSeq: 1, step: 'tell', itemIndex: null },
+      remediation: {
+        id: anId(),
+        errorSeq: null,
+        action: 'pause',
+        text: null,
+        by: WORKFLOW_OWNER,
+        from: 'web',
+        at: WORKFLOW_NOW,
+        outcome: 'applied',
+      },
+    });
+
+    expect(after).toMatchObject({
+      status: 'running',
+      costAmount: '0.250000000',
+      sessions: 1,
+      rowVersion: 2,
+      position: { step: 'tell' },
+      wait: { kind: 'decision', reference: 'd1' },
+      decisions: [{ decisionId: 'd1', stepSeq: 1 }],
+      remediations: [{ action: 'pause', from: 'web' }],
+      steps: [
+        {
+          seq: 1,
+          status: 'running',
+          session: { id: 's1', conversation: { engine: 'claude', id: 'c1' } },
+          cost: '0.250000000',
+        },
+      ],
+    });
+  });
+
+  it('leaves the run where it was when the timeline is refused — S-54', async () => {
+    const run = await queued();
+
+    await expect(
+      runs.transition(run.id, 1, { status: 'running', steps: [aStep(0)] }),
+    ).rejects.toThrow();
+    expect(await runs.read(run.id, null)).toMatchObject({
+      status: 'queued',
+      rowVersion: 1,
+      steps: [],
+    });
+  });
+
+  it('reads the timeline in the order of seq, with visits and attempts, settling an entry in place — S-55', async () => {
+    const run = await queued();
+    await runs.transition(run.id, 1, {
+      status: 'running',
+      steps: [aStep(2, { step: 'b' }), aStep(1, { step: 'a' })],
+    });
+    const after = await runs.transition(run.id, 2, {
+      steps: [
+        aStep(1, { step: 'a', status: 'succeeded', finishedAt: WORKFLOW_NOW }),
+        aStep(3, { step: 'a', visit: 2, attempt: 2, item: { index: 0, value: 'lote' } }),
+      ],
+      wait: null,
+    });
+
+    expect(
+      after?.steps.map((step) => [step.seq, step.step, step.status, step.visit, step.attempt]),
+    ).toEqual([
+      [1, 'a', 'succeeded', 1, 1],
+      [2, 'b', 'running', 1, 1],
+      [3, 'a', 'running', 2, 2],
+    ]);
+    expect(after?.steps[2]?.item).toEqual({ index: 0, value: 'lote' });
+    expect(after?.wait).toBeNull();
+  });
+
+  it('lets one of two transitions from the same version pass, and refuses the other — S-56', async () => {
+    const run = await queued();
+    const [first, second] = await Promise.all([
+      runs.transition(run.id, 1, { status: 'running' }),
+      runs.transition(run.id, 1, { status: 'paused' }),
+    ]);
+
+    expect([first, second].filter((outcome) => outcome !== null)).toHaveLength(1);
+    expect((await runs.read(run.id, null))?.rowVersion).toBe(2);
+  });
+
+  it('refuses the same key twice, with no second run — S-57', async () => {
+    const one = aRun(workflowId, versionId);
+    const two = aRun(workflowId, versionId);
+
+    expect(await runs.create(one, { workflowId, eventId: 'evt-1' })).toBe('created');
+    expect(await runs.create(two, { workflowId, eventId: 'evt-1' })).toBe('duplicate');
+    expect(await runs.read(two.id, null)).toBeNull();
+    await expect(runs.create(one, null)).resolves.toBe('duplicate');
+  });
+
+  it('reads only the owner’s, and pages the list newest first, by workflow and state', async () => {
+    const run = await queued();
+    expect(await runs.read(run.id, WORKFLOW_STRANGER)).toBeNull();
+    expect(await runs.read(run.id, WORKFLOW_OWNER)).not.toBeNull();
+
+    const later = aRun(workflowId, versionId, {
+      createdAt: new Date(WORKFLOW_NOW.getTime() + 60_000),
+    });
+    await runs.create(later, null);
+    const first = await runs.list({ userId: WORKFLOW_OWNER, workflowId, cursor: null, limit: 1 });
+    expect(first.items.map((item) => item.id)).toEqual([later.id]);
+    expect(first.nextCursor).not.toBeNull();
+    const second = await runs.list({
+      userId: WORKFLOW_OWNER,
+      workflowId,
+      cursor: first.nextCursor,
+      limit: 100,
+    });
+    expect(second.items.some((item) => item.id === later.id)).toBe(false);
+    expect(second.nextCursor).toBeNull();
+    expect(
+      (await runs.list({ userId: WORKFLOW_OWNER, status: 'interrupted', cursor: null, limit: 10 }))
+        .items,
+    ).toEqual([]);
+    expect((await runs.list({ userId: WORKFLOW_STRANGER, cursor: null, limit: 10 })).items).toEqual(
+      [],
+    );
+  });
+
+  it('answers null for a run that does not exist', async () => {
+    expect(await runs.transition('nope', 1, { status: 'running' })).toBeNull();
+  });
+});

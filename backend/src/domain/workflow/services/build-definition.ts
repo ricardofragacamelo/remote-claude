@@ -164,7 +164,8 @@ function fallback(raw: unknown): FallbackRule {
   return raw === 'continue' ? 'continue' : 'fail';
 }
 
-function inputsOf(raw: unknown): WorkflowInput[] {
+/** The parameters of a manual run a text declares, in its order (§6.3). */
+export function inputsOf(raw: unknown): WorkflowInput[] {
   return Object.entries(isRecord(raw) ? raw : {}).map(([name, spec]) => {
     const input = spec as Raw;
     return {

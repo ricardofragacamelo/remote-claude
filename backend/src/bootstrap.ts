@@ -9,6 +9,7 @@ import { ShutdownSignal } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 
 import { MAX_IMPORT_BYTES } from '@application/permission';
+import { WORKFLOW_TEXT_MAX } from '@adapter/inbound/http/workflow/workflow.dto';
 import { APP_CONFIG, type AppConfig } from '@infra/config/environment';
 import { ENGINE_ENVIRONMENT_FIXUPS } from '@infra/modules/engines';
 import { LOGGER, type Logger } from '@shared/logging/logger';
@@ -91,6 +92,14 @@ export function configureApp(app: INestApplication): number {
     '/permission-rules/import',
     function permissionRuleImportBodyParser(request: unknown, response: unknown, next: () => void) {
       importJson(request as never, response as never, next);
+    },
+  );
+  // A workflow's text is up to 256 KiB (plan 32, D-30), JSON-escaped in its body.
+  const workflowJson = json({ limit: WORKFLOW_TEXT_MAX * 2 });
+  app.use(
+    '/workflows',
+    function workflowBodyParser(request: unknown, response: unknown, next: () => void) {
+      workflowJson(request as never, response as never, next);
     },
   );
   app.enableCors({ origin: config.webOrigin, credentials: true });

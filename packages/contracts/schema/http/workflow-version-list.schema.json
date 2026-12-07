@@ -5,6 +5,12 @@
   "description": "`GET /workflows/:id/versions`: every version, newest first, without its text.",
   "x-kind": "http",
   "x-type": "workflows.versions",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflows/:id/versions"
+    }
+  ],
   "type": "object",
   "required": ["items", "activeVersion"],
   "properties": {

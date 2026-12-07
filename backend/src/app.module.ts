@@ -17,6 +17,7 @@ import { GatewayModule } from '@infra/modules/gateway.module';
 import { HealthModule } from '@infra/modules/health.module';
 import { LifecycleModule } from '@infra/modules/lifecycle.module';
 import { DecisionModule } from '@infra/modules/decision.module';
+import { WorkflowModule } from '@infra/modules/workflow.module';
 import { NotificationModule } from '@infra/modules/notification.module';
 import { PlatformModule } from '@infra/modules/platform.module';
 import { DiagModule } from '@infra/modules/diag.module';
@@ -59,6 +60,7 @@ import { WorkspaceModule } from '@infra/modules/workspace.module';
     // What only one engine has: each extension's module, registered by the composition.
     ...ENGINE_MODULES,
     SessionModule,
+    WorkflowModule,
     TranscriptModule,
     GatewayModule,
     LifecycleModule,

@@ -1,4 +1,5 @@
-import { index, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, index, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /**
  * That **we** opened a conversation of an engine: `session_origins`.
@@ -25,8 +26,17 @@ export const sessionOrigins = pgTable(
     userId: text('user_id').notNull(),
     workspacePath: text('workspace_path').notNull(),
     openedAt: timestamp('opened_at', { withTimezone: true }).notNull(),
+    /** Who opened it: a person, or a run of a workflow (plan 32, B-16). Old rows read as a person. */
+    originKind: text('origin_kind').notNull().default('human'),
+    /** The run that opened it, when a workflow did. */
+    workflowRunId: text('workflow_run_id'),
+    /** The batch of that run, inside a `foreach` or a `repeat` (plan 34). */
+    itemIndex: integer('item_index'),
+    /** How deep the chain of runs is — 0 for a session a person opened. */
+    depth: integer('depth').notNull().default(0),
   },
   (table) => [
+    check('session_origins_origin_kind_known', sql`${table.originKind} IN ('human', 'workflow')`),
     primaryKey({ name: 'session_origins_pkey', columns: [table.engine, table.conversationId] }),
     index('session_origins_session_id_idx').on(table.sessionId),
   ],

@@ -5,6 +5,28 @@
   "description": "One workflow (plan 32, B-14): its latest version, the active one, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating.",
   "x-kind": "http",
   "x-type": "workflows.detail",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows"
+    },
+    {
+      "method": "GET",
+      "path": "/workflows/:id"
+    },
+    {
+      "method": "PUT",
+      "path": "/workflows/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/workflows/:id/activation"
+    },
+    {
+      "method": "POST",
+      "path": "/workflows/:id/versions/:number/restore"
+    }
+  ],
   "type": "object",
   "required": ["id", "name", "latest", "active", "outline"],
   "properties": {

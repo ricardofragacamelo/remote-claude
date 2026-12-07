@@ -100,7 +100,7 @@ verde. A exceção declarada: **F7 e F8** dependem só da F6, e podem correr em 
 |---|---|---|---|---|
 | F0 | [Normas e contrato](F0-norms.md) | ADR; backend/03, backend/05, 04, 05, 12-engines emendados; schemas de formato, REST e WS gerados | B-01…B-04 | ✅ |
 | F1 | [O formato do workflow](F1-format.md) | leitura com o texto preservado, schema, template, condição, validação semântica, tetos | B-05…B-10 | ✅ |
-| F2 | [Persistência](F2-persistence.md) | tabelas, repositórios, versões, ativação, interruptor global, rotas de definição | B-11…B-14 | 🔲 |
+| F2 | [Persistência](F2-persistence.md) | tabelas, repositórios, versões, ativação, interruptor global, rotas de definição | B-11…B-14 | ✅ |
 | F3 | [Gatilhos](F3-triggers.md) | fatos da sessão no barramento, origem `workflow`, índice de gatilhos, disparo manual, admissão, `files.changed` | B-15…B-18, B-48 | 🔲 |
 | F4 | [O motor](F4-engine.md) | executor, estados, esperas, limites e custo, reinício, erros e remediações genéricas, avisos | B-19…B-24 | 🔲 |
 | F5 | [Ações e controles](F5-actions-and-controls.md) | `structuredOutput`, ações de sessão e de aviso, políticas de permissão, controles, `workflow.watch` | B-25…B-30 | 🔲 |

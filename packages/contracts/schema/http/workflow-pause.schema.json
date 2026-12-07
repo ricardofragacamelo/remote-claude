@@ -5,6 +5,12 @@
   "description": "`PUT /workflows/pause`: the global switch as it is now, and how many held triggers lifting it will run (plan 32, D-18).",
   "x-kind": "http",
   "x-type": "workflows.pause",
+  "x-route": [
+    {
+      "method": "PUT",
+      "path": "/workflows/pause"
+    }
+  ],
   "type": "object",
   "required": ["paused", "held"],
   "properties": {

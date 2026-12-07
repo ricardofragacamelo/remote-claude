@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F2 — Persistência
+**Fase corrente:** F3 — Gatilhos
 **Última atualização:** 2026-12-07
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -37,7 +37,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 |---|---|---|---|
 | [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-format.md) | B-05…B-10 | 6/6 | ✅ |
-| [F2](F2-persistence.md) | B-11…B-14 | 0/4 | 🔲 |
+| [F2](F2-persistence.md) | B-11…B-14 | 4/4 | ✅ |
 | [F3](F3-triggers.md) | B-15…B-18, B-48 | 0/5 | 🔲 |
 | [F4](F4-engine.md) | B-19…B-24 | 0/6 | 🔲 |
 | [F5](F5-actions-and-controls.md) | B-25…B-30 | 0/6 | 🔲 |
@@ -45,7 +45,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **10/48** | 🔄 |
+| **Total** | **B-01…B-48** | **14/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 212 | 0 | 47 | 0 |
+| [Matriz](scenarios.md) | 259 | 187 | 0 | 72 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 37 | 0 | 0 | 37 | 0 |
+| [Decisões](decisions.md) | 38 | 0 | 0 | 38 | 0 |
 
 ---
 
@@ -81,6 +81,11 @@ Um registro por **ciclo**, conforme o
 | 4 | 2026-12-07 | F0 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 327 s, perto do teto de 30 min) |
 | 5 | 2026-12-07 | F1 | 7 · cobertura (integração do backend) | `session-changes.spec.ts` S-118 (plano 07): o teste sem margem ajustável da família de carga, fora deste plano | nenhuma — passa isolado (2/2), como a memória do projeto registra | reinício do portão 1 |
 | 6 | 2026-12-07 | F1 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
+| 7 | 2026-12-07 | F2 | 5 · duplicação | colunas `id`/`user_id` repetidas nas tabelas do workflow (e iguais às de `audit_saved_views`), a assinatura de `list` repetida entre porta e adapter, e as entradas do formulário montadas duas vezes (domínio e esboço) | `owned()` no schema, `RunListQuery` e o `inputsOf` do domínio reaproveitado no esboço | reinício do portão 1 |
+| 8 | 2026-12-07 | F2 | 7 · cobertura (integração do backend) | `drizzle-session-origin.repository.spec.ts` fixa as colunas de `session_origins`, e a B-11 acrescentou as quatro da origem | o teste ganha `origin_kind`, `workflow_run_id`, `item_index` e `depth` — ainda procedência, nunca conteúdo | reinício do portão 1 |
+| 9 | 2026-12-07 | F2 | 7 · cobertura (backend) | `workflows.schema.ts` em 70 % de linhas e 56 % de funções: os índices, as checagens e as chaves estrangeiras do Drizzle são funções que só rodam quando alguém lê a configuração da tabela | `workflows.schema.spec.ts` lê a configuração de cada tabela (nomes, cascatas, índices, checagens, `bytea`), como o teste do schema do MCP | reinício do portão 1 |
+| 10 | 2026-12-07 | F2 | 7 · cobertura (integração do backend) | `session-changes.spec.ts` S-118 de novo — o teste de carga sem margem ajustável, fora deste plano | nenhuma — passa isolado | reinício do portão 1 |
+| 11 | 2026-12-07 | F2 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
 
 ---
 

@@ -10,3 +10,4 @@ export * from './workflow-remediation-stale.error';
 export * from './workflow-run-not-found.error';
 export * from './workflow-run-state-conflict.error';
 export * from './workflow-watch-limit.error';
+export * from './workflow-version-required.error';

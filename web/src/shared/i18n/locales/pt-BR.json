@@ -5293,6 +5293,7 @@
       "unknownFormat": "Este texto não é um workflow desta ferramenta ({{format}}).",
       "unknownTrigger": "{{trigger}} não é um gatilho que os workflows conhecem.",
       "unreachable": "Nenhum caminho chega ao passo {{step}}.",
+      "versionRequired": "Recarregue este workflow e salve de novo: ele mudou desde que você o abriu.",
       "watchLimit": "Esta instalação observa no máximo {{max}} pastas. Desative outro workflow de pasta antes.",
       "workspaceNotAllowed": "{{workspace}} não é uma pasta que você pode abrir aqui."
     },

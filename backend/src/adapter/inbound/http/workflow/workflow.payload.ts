@@ -1,0 +1,124 @@
+import type {
+  WorkflowCheck,
+  WorkflowDetailPayload,
+  WorkflowListPayload,
+  WorkflowOutline,
+  WorkflowSummary,
+  WorkflowVersion,
+  WorkflowVersionHead,
+  WorkflowVersionListPayload,
+} from '@remote-claude/contracts';
+
+import { outlineOf } from '@application/workflow';
+import type {
+  LocatedIssue,
+  StoredVersion,
+  StoredWorkflow,
+  WorkflowCheckResult,
+  WorkflowList,
+} from '@application/workflow';
+
+/** The `on` of the trigger a version says — what a list shows. */
+function triggerOf(version: StoredVersion): string {
+  const trigger = version.parsed?.['trigger'];
+  const on =
+    typeof trigger === 'object' && trigger !== null
+      ? (trigger as Record<string, unknown>)['on']
+      : undefined;
+  return typeof on === 'string' ? on : '';
+}
+
+function issues(found: readonly LocatedIssue[]): WorkflowCheck['errors'] {
+  return found.map((issue) => ({ ...issue, params: { ...issue.params } }));
+}
+
+/** The outline as the contract says it (the `type` of an input is one the schema took). */
+function outline(version: Pick<StoredVersion, 'valid' | 'parsed'>): WorkflowOutline | null {
+  return outlineOf(version) as WorkflowOutline | null;
+}
+
+/** What the validation found, as the contract says it. */
+export function toCheckPayload(check: WorkflowCheckResult): WorkflowCheck {
+  return {
+    valid: check.valid,
+    errors: issues(check.errors),
+    warnings: issues(check.warnings),
+    outline: check.valid && check.raw !== null ? outline({ valid: true, parsed: check.raw }) : null,
+  };
+}
+
+export function toVersionHead(version: StoredVersion): WorkflowVersionHead {
+  return {
+    number: version.number,
+    contentHash: version.contentHash,
+    valid: version.valid,
+    origin: version.origin,
+    importedFileName: version.importedFileName,
+    createdAt: version.createdAt.toISOString(),
+    createdBy: version.createdBy,
+  };
+}
+
+export function toVersionPayload(version: StoredVersion): WorkflowVersion {
+  return {
+    head: toVersionHead(version),
+    source: version.source,
+    format: version.format,
+    check: {
+      valid: version.valid,
+      errors: issues(version.errors),
+      warnings: issues(version.warnings),
+      outline: outline(version),
+    },
+  };
+}
+
+export function toDetailPayload(workflow: StoredWorkflow): WorkflowDetailPayload {
+  return {
+    id: workflow.id,
+    name: workflow.name,
+    latest: toVersionPayload(workflow.latest),
+    active:
+      workflow.active === null
+        ? null
+        : {
+            version: workflow.active.version,
+            contentHash: workflow.active.contentHash,
+            activatedAt: workflow.active.activatedAt.toISOString(),
+            activatedBy: workflow.active.activatedBy,
+          },
+    outline: outline(workflow.latest),
+  };
+}
+
+export function toListPayload(list: WorkflowList): WorkflowListPayload {
+  return {
+    items: list.items.map((item): WorkflowSummary => ({
+      id: item.id,
+      name: item.name,
+      trigger: triggerOf(item.latest),
+      latestVersion: item.latest.number,
+      activeVersion: item.active?.number ?? null,
+      valid: item.latest.valid,
+      activeValid: item.active?.valid ?? null,
+      lastRun:
+        item.lastRun === null
+          ? null
+          : {
+              id: item.lastRun.id,
+              status: item.lastRun.status,
+              startedAt: item.lastRun.startedAt?.toISOString() ?? null,
+            },
+      updatedAt: item.updatedAt.toISOString(),
+    })),
+    paused: list.paused,
+    held: list.held,
+  };
+}
+
+export function toVersionListPayload(
+  versions: readonly StoredVersion[],
+  active: number | null,
+): WorkflowVersionListPayload {
+  return { items: versions.map(toVersionHead), activeVersion: active };
+}

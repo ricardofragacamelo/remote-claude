@@ -14,7 +14,7 @@ transação; as rotas de definição, versão, ativação, validação e interru
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-11 — Tabelas e migration 🔲
+### B-11 — Tabelas e migration ✅
 
 Migration nova e versionada em `backend/src/infrastructure/database/migrations/` (o próximo número
 da sequência — hoje a última é `0039_audit_saved_views.sql`), schema Drizzle em
@@ -39,7 +39,7 @@ Os logs entram só como tabela vazia, com o repositório e a remoção em cascat
 campos de importação de execução entram no 33. A tabela `session_origins` ganha `origin_kind`,
 `workflow_run_id`, `item_index` e `depth` — o uso é da [B-16](F3-triggers.md#b-16--a-origem-da-sessão-).
 
-### B-12 — Workflows e versões 🔲
+### B-12 — Workflows e versões ✅
 
 Portas `WorkflowRepository` em `application/workflow/ports/`, adapter Drizzle em
 `adapter/outbound/persistence/workflow/`, no molde dos de `usage/` (com `runLogged` do
@@ -52,7 +52,7 @@ Portas `WorkflowRepository` em `application/workflow/ports/`, adapter Drizzle em
   ([D-03](decisions.md#f0--normas-e-contrato), S-49); ausente, `428` (S-51);
 - apagar é lógico enquanto uma execução usa uma versão dele (S-52).
 
-### B-13 — Execuções no banco 🔲
+### B-13 — Execuções no banco ✅
 
 `WorkflowRunRepository`: **uma transição é um método**, que grava numa transação o estado, a
 posição, o custo, a linha nova de `workflow_run_steps` (com o próximo `seq`) e, quando há, a espera
@@ -60,7 +60,7 @@ e a remediação (S-53, S-54). Concorrência por `row_version` (S-56). A chave d
 mesma transação que cria a execução (S-57) — é o que torna o disparo idempotente
 (proposta §8.2, passo 3).
 
-### B-14 — Casos de uso e rotas de definição 🔲
+### B-14 — Casos de uso e rotas de definição ✅
 
 Em `application/workflow/`: criar (pelo texto), salvar versão, listar, ler, versões, validar,
 ativar, desativar, apagar, interruptor global. Rotas em `adapter/inbound/http/workflow/`, com o

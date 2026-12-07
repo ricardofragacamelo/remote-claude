@@ -5,5 +5,11 @@
   "description": "`GET /workflows/:id/versions/:n`: one version, with its text.",
   "x-kind": "http",
   "x-type": "workflows.version",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflows/:id/versions/:number"
+    }
+  ],
   "$ref": "../definitions/workflow-version.schema.json"
 }

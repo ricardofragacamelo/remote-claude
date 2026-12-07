@@ -25,5 +25,19 @@ export {
   usageTurnModels,
   usageTurns,
 } from './usage.schema';
+export {
+  workflowActivations,
+  workflowHeldTriggers,
+  workflowRemediations,
+  workflowRunDecisions,
+  workflowRunLogs,
+  workflowRunSteps,
+  workflowRuns,
+  workflowSettings,
+  workflowTriggerKeys,
+  workflowVersions,
+  workflowWaits,
+  workflows,
+} from './workflows.schema';
 export { workspaces } from './workspace.schema';
 export { workspaceFolders } from './workspace-folders.schema';

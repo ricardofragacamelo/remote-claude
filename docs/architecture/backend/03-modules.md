@@ -1410,7 +1410,7 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `DELETE /workflows/:id` | `204`; desativa antes; lógico enquanto uma execução usa uma versão dele | `401`, `404` |
 | `GET /workflows/:id/versions` · `GET /workflows/:id/versions/:n` · `POST …/versions/:n/restore` | as versões, uma com o texto, restaurar (versão nova) | `401`, `404` |
 | `POST /workflows/validate` `{ yaml }` | `200` `WorkflowValidation`, sem gravar | `400`, `401`, `413` |
-| `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail` | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
+| `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
 | `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL`, `429 RATE_LIMITED` (`scope: workflowRuns`) |
 | `GET /workflow-runs?workflow=&status=&cursor=` | `200` `WorkflowRunPage` | `400`, `401` |

@@ -34,7 +34,7 @@ de erro decididos em [decisions.md](decisions.md).
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-07 | o YAML do §6.1 é lido numa definição com o gatilho, os limites e os passos na ordem do texto; o primeiro passo é o de entrada | eq | unit | — | B-05 | ✅ |
-| S-08 | o texto guardado é **byte a byte** o recebido: comentários, linhas em branco, aspas e a ordem das chaves sobrevivem à leitura e à gravação | idem | unit | — | B-05 | ⬜ |
+| S-08 | o texto guardado é **byte a byte** o recebido: comentários, linhas em branco, aspas e a ordem das chaves sobrevivem à leitura e à gravação | idem | unit | — | B-05 | ✅ |
 | S-09 | `next` omitido aponta o passo seguinte; `next: end` encerra com sucesso; `next: { fail: "motivo" }` encerra com falha; o último passo sem `next` encerra com sucesso | eq | unit | — | B-05 | ✅ |
 | S-10 | duração `30s`, `5m`, `2h`, `1h30m` vira milissegundos; `0s`, `-5m`, `5x` e `999999h` são erro com o caminho do campo | fron | unit | `INVALID_INPUT` | B-05 | ✅ |
 | S-11 | `~/projects/app` é expandido para o home do usuário do backend; `~outro/x` é recusado | err | unit | `INVALID_INPUT` | B-05 | ✅ |
@@ -50,7 +50,7 @@ de erro decididos em [decisions.md](decisions.md).
 | S-16 | campo a mais num passo é erro, apontado na linha dele; o `layout` no fim é aceito e ignorado pelo motor | eq | unit | — | B-06 | ✅ |
 | S-17 | 20 erros no mesmo texto voltam todos em `errors[]`, cada um com `path`, `line`, `column` e `messageKey`, na ordem do texto | fron | unit | — | B-06 | ✅ |
 | S-237 | ação que o schema conhece mas esta instalação não executa (`action: email.send` antes do 37, `on: schedule`) é `workflow.error.actionUnavailable`/`triggerUnavailable` com o nome e `params.plan`; o workflow é salvo inválido e não ativa (D-07) | err | unit | `WORKFLOW_INVALID` | B-06 | ✅ |
-| S-238 | uma versão salva inválida só por indisponibilidade ativa depois que o executor da ação é registrado (o teste registra um falso): a ativação revalida contra a instalação de agora | est | integration | — | B-06 | ⬜ |
+| S-238 | uma versão salva inválida só por indisponibilidade ativa depois que o executor da ação é registrado (o teste registra um falso): a ativação revalida contra a instalação de agora | est | integration | — | B-06 | ✅ |
 
 ## Templates — B-07
 
@@ -106,44 +106,44 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-44 | a migration sobe num banco vazio e num banco com os dados de todas as migrations anteriores; as restrições (`CHECK` de estado, únicos de versão e de chave de gatilho) existem | eq | integration | — | B-11 | ⬜ |
-| S-45 | apagar um usuário apaga os workflows dele em cascata; apagar uma execução apaga passos, remediações e vínculos de decisão | est | integration | — | B-11 | ⬜ |
+| S-44 | a migration sobe num banco vazio e num banco com os dados de todas as migrations anteriores; as restrições (`CHECK` de estado, únicos de versão e de chave de gatilho) existem | eq | integration | — | B-11 | ✅ |
+| S-45 | apagar um workflow apaga as versões e ativações dele em cascata; apagar uma execução apaga passos, remediações, esperas e vínculos de decisão (não há tabela de usuário para cascatear — D-38) | est | integration | — | B-11 | ✅ |
 
 ## Workflows e versões — B-12
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-46 | criar grava a versão 1, inativa, com o texto, o hash, a forma parseada e a origem | eq | integration | — | B-12 | ⬜ |
-| S-47 | salvar um texto diferente cria a versão 2; a 1 continua igual, byte a byte | est | integration | — | B-12 | ⬜ |
-| S-48 | salvar o mesmo texto da versão mais recente não cria versão e devolve a mesma | idem | integration | — | B-12 | ⬜ |
-| S-49 | salvar com `If-Match: 1` quando a mais recente é a 2 dá `412` com `params.currentVersion: 2` e o diff | conc | integration | `WORKFLOW_CHANGED` | B-12 | ⬜ |
-| S-50 | duas gravações simultâneas com `If-Match: 1`: uma cria a versão 2, a outra recebe `412`; nunca duas versões 2 | conc | integration | `WORKFLOW_CHANGED` | B-12 | ⬜ |
-| S-51 | salvar sem `If-Match` dá `428` | err | integration | `PRECONDITION_REQUIRED` | B-12 | ⬜ |
-| S-52 | apagar um workflow com execuções é lógico: some da lista, as versões que elas usaram continuam legíveis pela execução | est | integration | — | B-12 | ⬜ |
+| S-46 | criar grava a versão 1, inativa, com o texto, o hash, a forma parseada e a origem | eq | integration | — | B-12 | ✅ |
+| S-47 | salvar um texto diferente cria a versão 2; a 1 continua igual, byte a byte | est | integration | — | B-12 | ✅ |
+| S-48 | salvar o mesmo texto da versão mais recente não cria versão e devolve a mesma | idem | integration | — | B-12 | ✅ |
+| S-49 | salvar com `If-Match: 1` quando a mais recente é a 2 dá `412` com `params.currentVersion: 2` e o diff | conc | integration | `WORKFLOW_CHANGED` | B-12 | ✅ |
+| S-50 | duas gravações simultâneas com `If-Match: 1`: uma cria a versão 2, a outra recebe `412`; nunca duas versões 2 | conc | integration | `WORKFLOW_CHANGED` | B-12 | ✅ |
+| S-51 | salvar sem `If-Match` dá `428` | err | integration | `PRECONDITION_REQUIRED` | B-12 | ✅ |
+| S-52 | apagar um workflow com execuções é lógico: some da lista, as versões que elas usaram continuam legíveis pela execução | est | integration | — | B-12 | ✅ |
 
 ## Execuções no banco — B-13
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-53 | uma transição grava o estado da execução, a posição, o custo e a linha nova da linha do tempo na mesma transação | eq | integration | — | B-13 | ⬜ |
-| S-54 | uma falha no meio da transação (banco recusa a linha do passo) não deixa o estado da execução avançado | err | integration | — | B-13 | ⬜ |
-| S-55 | a linha do tempo volta na ordem de `seq`, com `visit` e `attempt` quando o passo rodou mais de uma vez | eq | integration | — | B-13 | ⬜ |
-| S-56 | duas transições da mesma execução com a mesma versão da linha: uma passa, a outra é recusada e relê | conc | integration | — | B-13 | ⬜ |
-| S-57 | a chave `(workflowId, eventId)` repetida é recusada pelo banco, sem segunda execução | idem | integration | — | B-13 | ⬜ |
+| S-53 | uma transição grava o estado da execução, a posição, o custo e a linha nova da linha do tempo na mesma transação | eq | integration | — | B-13 | ✅ |
+| S-54 | uma falha no meio da transação (banco recusa a linha do passo) não deixa o estado da execução avançado | err | integration | — | B-13 | ✅ |
+| S-55 | a linha do tempo volta na ordem de `seq`, com `visit` e `attempt` quando o passo rodou mais de uma vez | eq | integration | — | B-13 | ✅ |
+| S-56 | duas transições da mesma execução com a mesma versão da linha: uma passa, a outra é recusada e relê | conc | integration | — | B-13 | ✅ |
+| S-57 | a chave `(workflowId, eventId)` repetida é recusada pelo banco, sem segunda execução | idem | integration | — | B-13 | ✅ |
 
 ## Rotas de definição — B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-58 | `GET /workflows` lista os do usuário com nome, versão mais recente, versão ativa, válido e o estado do interruptor global | eq | integration | — | B-14 | ⬜ |
-| S-59 | `GET /workflows/:id` de outra pessoa dá `404` (não revela que existe) | err | integration | `WORKFLOW_NOT_FOUND` | B-14 | ⬜ |
-| S-60 | ativar a versão 2 com o `contentHash` dela liga o workflow; a ativação entra no histórico com quem e quando | est | integration | — | B-14 | ⬜ |
-| S-61 | ativar com um `contentHash` que não é o da versão dá `409` | conc | integration | `WORKFLOW_ACTIVATION_STALE` | B-14 | ⬜ |
-| S-62 | ativar uma versão inválida dá `409` | err | integration | `WORKFLOW_INVALID` | B-14 | ⬜ |
-| S-63 | salvar uma versão nova de um workflow ativo não muda a versão ativa (§15.1) | est | integration | — | B-14 | ⬜ |
-| S-64 | desativar duas vezes responde `204` as duas, e a segunda não grava nada no histórico | idem | integration | — | B-14 | ⬜ |
-| S-65 | `PUT /workflows/pause { paused: true }` liga o interruptor; repetir não muda nada; `false` desliga | idem | integration | — | B-14 | ⬜ |
-| S-66 | `POST /workflows/validate` devolve os erros e avisos sem gravar nada | eq | integration | — | B-14 | ⬜ |
+| S-58 | `GET /workflows` lista os do usuário com nome, versão mais recente, versão ativa, válido e o estado do interruptor global | eq | integration | — | B-14 | ✅ |
+| S-59 | `GET /workflows/:id` de outra pessoa dá `404` (não revela que existe) | err | integration | `WORKFLOW_NOT_FOUND` | B-14 | ✅ |
+| S-60 | ativar a versão 2 com o `contentHash` dela liga o workflow; a ativação entra no histórico com quem e quando | est | integration | — | B-14 | ✅ |
+| S-61 | ativar com um `contentHash` que não é o da versão dá `409` | conc | integration | `WORKFLOW_ACTIVATION_STALE` | B-14 | ✅ |
+| S-62 | ativar uma versão inválida dá `409` | err | integration | `WORKFLOW_INVALID` | B-14 | ✅ |
+| S-63 | salvar uma versão nova de um workflow ativo não muda a versão ativa (§15.1) | est | integration | — | B-14 | ✅ |
+| S-64 | desativar duas vezes responde `204` as duas, e a segunda não grava nada no histórico | idem | integration | — | B-14 | ✅ |
+| S-65 | `PUT /workflows/pause { paused: true }` liga o interruptor; repetir não muda nada; `false` desliga | idem | integration | — | B-14 | ✅ |
+| S-66 | `POST /workflows/validate` devolve os erros e avisos sem gravar nada | eq | integration | — | B-14 | ✅ |
 
 ## Fatos da sessão — B-15
 

@@ -1,0 +1,429 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+
+import type {
+  ActivationRecord,
+  LocatedIssue,
+  NewVersion,
+  RemovalOutcome,
+  SaveOutcome,
+  StoredVersion,
+  StoredWorkflow,
+  VersionOrigin,
+  WorkflowListing,
+  WorkflowRepository,
+} from '@application/workflow';
+import { PERSISTENCE_CONTEXT } from '@infra/database/persistence-context';
+import type { PersistenceContext } from '@infra/database/persistence-context';
+import type { Database } from '@infra/database/connection';
+import {
+  workflowActivations,
+  workflowHeldTriggers,
+  workflowRuns,
+  workflowSettings,
+  workflowVersions,
+  workflows,
+} from '@infra/database/schema';
+import { runLogged } from '../query-logging';
+
+type VersionRow = typeof workflowVersions.$inferSelect;
+type WorkflowRow = typeof workflows.$inferSelect;
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+type Reader = Database | Transaction;
+
+function toVersion(row: VersionRow): StoredVersion {
+  return {
+    id: row.id,
+    workflowId: row.workflowId,
+    number: row.number,
+    source: row.source,
+    contentHash: row.contentHash,
+    format: row.format,
+    parsed: row.parsed,
+    valid: row.valid,
+    errors: row.errors as LocatedIssue[],
+    warnings: row.warnings as LocatedIssue[],
+    origin: row.origin as VersionOrigin,
+    importedFileName: row.importedFileName,
+    createdAt: row.createdAt,
+    createdBy: row.createdBy,
+  };
+}
+
+function versionRow(workflowId: string, number: number, version: NewVersion) {
+  return {
+    id: version.id,
+    workflowId,
+    number,
+    source: version.source,
+    contentHash: version.contentHash,
+    format: version.format,
+    parsed: version.parsed === null ? null : { ...version.parsed },
+    valid: version.valid,
+    errors: [...version.errors],
+    warnings: [...version.warnings],
+    origin: version.origin,
+    importedFileName: version.importedFileName,
+    createdAt: version.createdAt,
+    createdBy: version.createdBy,
+  };
+}
+
+/**
+ * The workflows of each person, in PostgreSQL (plan 32, B-12).
+ *
+ * A version is never updated: saving locks the row of the workflow (`FOR UPDATE`) and writes the
+ * next number in the same transaction, so two saves of the same version race and only one passes
+ * (S-50). The log says ids, numbers and counts: never a text, a name or an error.
+ */
+@Injectable()
+export class DrizzleWorkflowRepository implements WorkflowRepository {
+  constructor(@Inject(PERSISTENCE_CONTEXT) private readonly context: PersistenceContext) {}
+
+  async create(
+    workflow: { readonly id: string; readonly userId: string; readonly name: string },
+    version: NewVersion,
+  ): Promise<StoredWorkflow> {
+    const now = version.createdAt;
+    await this.context.db.transaction(async (tx) => {
+      await runLogged(
+        this.context.logger,
+        'workflow.insert',
+        tx.insert(workflows).values({ ...workflow, createdAt: now, updatedAt: now }),
+      );
+      await runLogged(
+        this.context.logger,
+        'workflow.version.insert',
+        tx.insert(workflowVersions).values(versionRow(workflow.id, 1, version)),
+      );
+    });
+    return (await this.find(workflow.id, workflow.userId)) as StoredWorkflow;
+  }
+
+  async find(workflowId: string, userId: string): Promise<StoredWorkflow | null> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflow.find',
+      this.context.db
+        .select()
+        .from(workflows)
+        .where(
+          and(
+            eq(workflows.id, workflowId),
+            eq(workflows.userId, userId),
+            isNull(workflows.deletedAt),
+          ),
+        ),
+    );
+    return row === undefined ? null : this.assemble(this.context.db, row);
+  }
+
+  async list(userId: string): Promise<readonly WorkflowListing[]> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflow.list',
+      this.context.db
+        .select()
+        .from(workflows)
+        .where(and(eq(workflows.userId, userId), isNull(workflows.deletedAt)))
+        .orderBy(desc(workflows.updatedAt)),
+    );
+    if (rows.length === 0) {
+      return [];
+    }
+
+    const ids = rows.map((row) => row.id);
+    const versions = await runLogged(
+      this.context.logger,
+      'workflow.list.versions',
+      this.context.db
+        .select()
+        .from(workflowVersions)
+        .where(inArray(workflowVersions.workflowId, ids))
+        .orderBy(desc(workflowVersions.number)),
+    );
+    const runs = await runLogged(
+      this.context.logger,
+      'workflow.list.lastRuns',
+      this.context.db
+        .selectDistinctOn([workflowRuns.workflowId], {
+          workflowId: workflowRuns.workflowId,
+          id: workflowRuns.id,
+          status: workflowRuns.status,
+          startedAt: workflowRuns.startedAt,
+        })
+        .from(workflowRuns)
+        .where(inArray(workflowRuns.workflowId, ids))
+        .orderBy(workflowRuns.workflowId, desc(workflowRuns.createdAt)),
+    );
+
+    return rows.map((row) => {
+      const own = versions.filter((version) => version.workflowId === row.id);
+      const active = own.find((version) => version.number === row.activeVersion);
+      const lastRun = runs.find((run) => run.workflowId === row.id);
+      return {
+        id: row.id,
+        name: row.name,
+        latest: toVersion(own[0] as VersionRow),
+        active: active === undefined ? null : toVersion(active),
+        lastRun:
+          lastRun === undefined
+            ? null
+            : { id: lastRun.id, status: lastRun.status, startedAt: lastRun.startedAt },
+        updatedAt: row.updatedAt,
+      };
+    });
+  }
+
+  async versions(workflowId: string): Promise<readonly StoredVersion[]> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflow.versions',
+      this.context.db
+        .select()
+        .from(workflowVersions)
+        .where(eq(workflowVersions.workflowId, workflowId))
+        .orderBy(desc(workflowVersions.number)),
+    );
+    return rows.map(toVersion);
+  }
+
+  async version(workflowId: string, number: number): Promise<StoredVersion | null> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflow.version',
+      this.context.db
+        .select()
+        .from(workflowVersions)
+        .where(
+          and(eq(workflowVersions.workflowId, workflowId), eq(workflowVersions.number, number)),
+        ),
+    );
+    return row === undefined ? null : toVersion(row);
+  }
+
+  async saveVersion(
+    workflowId: string,
+    expected: number | null,
+    name: string,
+    version: NewVersion,
+  ): Promise<SaveOutcome> {
+    return this.context.db.transaction(async (tx) => {
+      const [locked] = await runLogged(
+        this.context.logger,
+        'workflow.lock',
+        tx.select().from(workflows).where(eq(workflows.id, workflowId)).for('update'),
+      );
+      const latest = await this.latest(tx, workflowId);
+      if (expected !== null && latest.number !== expected) {
+        return { kind: 'stale', current: latest } as const;
+      }
+      if (latest.contentHash === version.contentHash) {
+        return {
+          kind: 'unchanged',
+          workflow: await this.assemble(tx, locked as WorkflowRow),
+        } as const;
+      }
+
+      await runLogged(
+        this.context.logger,
+        'workflow.version.insert',
+        tx.insert(workflowVersions).values(versionRow(workflowId, latest.number + 1, version)),
+      );
+      const [updated] = await runLogged(
+        this.context.logger,
+        'workflow.touch',
+        tx
+          .update(workflows)
+          .set({ name, updatedAt: version.createdAt })
+          .where(eq(workflows.id, workflowId))
+          .returning(),
+      );
+      return {
+        kind: 'created',
+        workflow: await this.assemble(tx, updated as WorkflowRow),
+      } as const;
+    });
+  }
+
+  async activate(
+    workflowId: string,
+    activation: { readonly id: string } & ActivationRecord,
+  ): Promise<void> {
+    await this.context.db.transaction(async (tx) => {
+      await this.closeActivation(
+        tx,
+        workflowId,
+        activation.activatedAt,
+        activation.activatedBy,
+        'replaced',
+      );
+      await runLogged(
+        this.context.logger,
+        'workflow.activation.insert',
+        tx.insert(workflowActivations).values({ ...activation, workflowId }),
+      );
+      await runLogged(
+        this.context.logger,
+        'workflow.activate',
+        tx
+          .update(workflows)
+          .set({ activeVersion: activation.version })
+          .where(eq(workflows.id, workflowId)),
+      );
+    });
+  }
+
+  async deactivate(workflowId: string, at: Date, by: string, reason: string): Promise<boolean> {
+    return this.context.db.transaction(async (tx) => {
+      const closed = await this.closeActivation(tx, workflowId, at, by, reason);
+      if (closed) {
+        await runLogged(
+          this.context.logger,
+          'workflow.deactivate',
+          tx.update(workflows).set({ activeVersion: null }).where(eq(workflows.id, workflowId)),
+        );
+      }
+      return closed;
+    });
+  }
+
+  async remove(workflowId: string, at: Date): Promise<RemovalOutcome> {
+    const [used] = await runLogged(
+      this.context.logger,
+      'workflow.runCount',
+      this.context.db
+        .select({ runs: count() })
+        .from(workflowRuns)
+        .where(eq(workflowRuns.workflowId, workflowId)),
+    );
+    if ((used?.runs ?? 0) > 0) {
+      await runLogged(
+        this.context.logger,
+        'workflow.hide',
+        this.context.db
+          .update(workflows)
+          .set({ deletedAt: at })
+          .where(eq(workflows.id, workflowId)),
+      );
+      return 'hidden';
+    }
+    await runLogged(
+      this.context.logger,
+      'workflow.delete',
+      this.context.db.delete(workflows).where(eq(workflows.id, workflowId)),
+    );
+    return 'deleted';
+  }
+
+  async paused(userId: string): Promise<boolean> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflow.settings',
+      this.context.db.select().from(workflowSettings).where(eq(workflowSettings.userId, userId)),
+    );
+    return row?.paused ?? false;
+  }
+
+  async setPaused(userId: string, paused: boolean, at: Date): Promise<void> {
+    await runLogged(
+      this.context.logger,
+      'workflow.settings.upsert',
+      this.context.db
+        .insert(workflowSettings)
+        .values({ userId, paused, updatedAt: at })
+        .onConflictDoUpdate({
+          target: workflowSettings.userId,
+          set: { paused, updatedAt: at },
+          setWhere: sql`${workflowSettings.paused} IS DISTINCT FROM ${paused}`,
+        }),
+    );
+  }
+
+  async heldCount(userId: string): Promise<number> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflow.held.count',
+      this.context.db
+        .select({ held: count() })
+        .from(workflowHeldTriggers)
+        .where(eq(workflowHeldTriggers.userId, userId)),
+    );
+    return row?.held ?? 0;
+  }
+
+  /** Ends the open activation of the workflow; whether there was one. */
+  private async closeActivation(
+    tx: Transaction,
+    workflowId: string,
+    at: Date,
+    by: string,
+    reason: string,
+  ): Promise<boolean> {
+    const closed = await runLogged(
+      this.context.logger,
+      'workflow.activation.close',
+      tx
+        .update(workflowActivations)
+        .set({ deactivatedAt: at, deactivatedBy: by, reason })
+        .where(
+          and(
+            eq(workflowActivations.workflowId, workflowId),
+            isNull(workflowActivations.deactivatedAt),
+          ),
+        )
+        .returning({ id: workflowActivations.id }),
+    );
+    return closed.length > 0;
+  }
+
+  private async latest(reader: Reader, workflowId: string): Promise<StoredVersion> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflow.version.latest',
+      reader
+        .select()
+        .from(workflowVersions)
+        .where(eq(workflowVersions.workflowId, workflowId))
+        .orderBy(desc(workflowVersions.number))
+        .limit(1),
+    );
+    return toVersion(row as VersionRow);
+  }
+
+  private async assemble(reader: Reader, row: WorkflowRow): Promise<StoredWorkflow> {
+    const [latest, [activation]] = await Promise.all([
+      this.latest(reader, row.id),
+      runLogged(
+        this.context.logger,
+        'workflow.activation.current',
+        reader
+          .select()
+          .from(workflowActivations)
+          .where(
+            and(
+              eq(workflowActivations.workflowId, row.id),
+              isNull(workflowActivations.deactivatedAt),
+            ),
+          ),
+      ),
+    ]);
+    return {
+      id: row.id,
+      userId: row.userId,
+      name: row.name,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      latest,
+      active:
+        activation === undefined
+          ? null
+          : {
+              version: activation.version,
+              contentHash: activation.contentHash,
+              activatedAt: activation.activatedAt,
+              activatedBy: activation.activatedBy,
+            },
+    };
+  }
+}
