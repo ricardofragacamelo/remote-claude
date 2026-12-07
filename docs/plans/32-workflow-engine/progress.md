@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — O motor
+**Fase corrente:** F5 — Ações e controles
 **Última atualização:** 2026-12-07
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F7 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -39,13 +39,13 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-format.md) | B-05…B-10 | 6/6 | ✅ |
 | [F2](F2-persistence.md) | B-11…B-14 | 4/4 | ✅ |
 | [F3](F3-triggers.md) | B-15…B-18, B-48 | 5/5 | ✅ |
-| [F4](F4-engine.md) | B-19…B-24 | 0/6 | 🔲 |
+| [F4](F4-engine.md) | B-19…B-24 | 6/6 | ✅ |
 | [F5](F5-actions-and-controls.md) | B-25…B-30 | 0/6 | 🔲 |
 | [F6](F6-exchange.md) | B-31…B-34 | 0/4 | 🔲 |
 | [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **19/48** | 🔄 |
+| **Total** | **B-01…B-48** | **25/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 151 | 0 | 108 | 0 |
+| [Matriz](scenarios.md) | 259 | 117 | 0 | 142 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 39 | 0 | 0 | 39 | 0 |
+| [Decisões](decisions.md) | 47 | 0 | 0 | 47 | 0 |
 
 ---
 
@@ -87,6 +87,10 @@ Um registro por **ciclo**, conforme o
 | 10 | 2026-12-07 | F2 | 7 · cobertura (integração do backend) | `session-changes.spec.ts` S-118 de novo — o teste de carga sem margem ajustável, fora deste plano | nenhuma — passa isolado | reinício do portão 1 |
 | 11 | 2026-12-07 | F2 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
 | 12 | 2026-12-07 | F3 | — | — | — | ✅ `pnpm verify` verde (portões 1–7), de primeira |
+| 13 | 2026-12-07 | F4 | 5 · duplicação | seis clones: as três contagens do repositório de execuções, os imports dos dois controllers, os dois ouvintes de fato de sessão, os dois `.catch` do executor e o `forget` copiado do aviso de decisão | um `count(operation, condition)` privado no repositório, imports reordenados, `ofRun` nos ouvintes, `unattended` no executor e o `forgetRefused` chamado em linha | reinício do portão 1 |
+| 14 | 2026-12-07 | F4 | 7 · cobertura (integração e backend) | os testes de migration antigos (`diagnostics-kinds`, `usage`, `decisions`) regravam todos os tipos de auditoria e esbarraram na CHECK da 0042; e `run-executor.ts` em 87,6 % de branches | os três testes excluem os tipos `workflow.*` que nasceram depois deles; `run-executor-edges.spec.ts` cobre as bordas (handler ausente, escrita perdida, limite de sessões, prazo de passo já vencido) — 92,57 % | reinício do portão 1 |
+| 15 | 2026-12-07 | F4 | 7 · cobertura (backend) | `push-message.entity.ts` em 88,88 % de branches: os `?? ''` da tag do aviso `workflowRun` nunca caem | a tag montada com `join(':')`, sem ramo | reinício do portão 1 |
+| 16 | 2026-12-07 | F4 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 385 s) |
 
 ---
 
@@ -121,7 +125,7 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-03 | O modelo não devolve a saída no schema | 🔲 aberto | — |
 | R-04 | O 31 ainda não existe, e a `OpenDecision` pode mudar | 🔲 aberto | — |
 | R-05 | Fatos da sessão disparando workflows em laço | 🔲 aberto | — |
-| R-06 | Executor e controle concorrendo pela mesma execução | 🔲 aberto | — |
+| R-06 | Executor e controle concorrendo pela mesma execução | 🔄 mitigado em parte | F4: uma fila por execução no processo (`exclusive`) e a transição guardada por `row_version` (D-40); a remediação passa pela mesma fila. Os controles de pausa e retomada chegam na F5 |
 | R-07 | Arquivo importado hostil | 🔲 aberto | — |
 | R-08 | Sessões de workflow ocupando as vagas da instalação | 🔲 aberto | — |
 | R-09 | Outra sessão na mesma árvore rodando `verify` | 🔲 aberto | — |

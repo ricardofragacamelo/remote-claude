@@ -55,6 +55,7 @@ export {
   GATEWAY_CENSUS,
   IDENTITY_PROBE,
   SESSION_CENSUS,
+  WORKFLOW_CENSUS,
 } from './ports/health-sources.port';
 export type {
   AllowlistInspection,
@@ -68,4 +69,5 @@ export type {
   MigrationLedger,
   PushConfiguration,
   SessionCensus,
+  WorkflowCensus,
 } from './ports/health-sources.port';

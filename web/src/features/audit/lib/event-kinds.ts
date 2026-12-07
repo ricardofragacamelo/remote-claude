@@ -19,6 +19,8 @@ import {
   SquareTerminal,
   Undo2,
   Wallet,
+  Workflow,
+  Wrench,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -94,6 +96,10 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     'usage.budgetDeleted': kind(Wallet, 'audit.eventKind.budgetDeleted'),
     'audit.exported': kind(ScrollText, 'audit.eventKind.exported'),
     'decision.answered': kind(Inbox, 'audit.eventKind.decisionAnswered'),
+    'workflow.activated': kind(Workflow, 'audit.eventKind.workflowActivated'),
+    'workflow.deactivated': kind(Workflow, 'audit.eventKind.workflowDeactivated'),
+    'workflow.triggered': kind(Workflow, 'audit.eventKind.workflowTriggered'),
+    'workflow.remediated': kind(Wrench, 'audit.eventKind.workflowRemediated'),
   }),
 );
 

@@ -35,6 +35,12 @@ type StepRow = typeof workflowRunSteps.$inferSelect;
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 type Reader = Database | Transaction;
 
+/** The states of a run still in the engine's hands. */
+const ACTIVE: readonly RunStatus[] = ['queued', 'running', 'waiting', 'paused', 'interrupted'];
+
+/** The states of a run that started and has not ended — what a queue waits on. */
+const STARTED: readonly RunStatus[] = ['running', 'waiting', 'paused', 'interrupted'];
+
 /** The code PostgreSQL answers a broken unique constraint with. */
 const UNIQUE_VIOLATION = '23505';
 
@@ -161,6 +167,9 @@ function headChange(
   }
   if (change.position !== undefined) {
     set['position'] = change.position === null ? null : { ...change.position };
+  }
+  if (change.limits !== undefined) {
+    set['limits'] = { ...change.limits };
   }
   return set as Partial<typeof workflowRuns.$inferInsert>;
 }
@@ -291,33 +300,62 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
     };
   }
 
-  async countCreatedSince(workflowId: string, since: Date): Promise<number> {
+  countCreatedSince(workflowId: string, since: Date): Promise<number> {
+    return this.count(
+      'workflowRun.countSince',
+      and(eq(workflowRuns.workflowId, workflowId), gte(workflowRuns.createdAt, since)),
+    );
+  }
+
+  activeCount(workflowId: string): Promise<number> {
+    return this.count(
+      'workflowRun.activeCount',
+      and(eq(workflowRuns.workflowId, workflowId), inArray(workflowRuns.status, [...ACTIVE])),
+    );
+  }
+
+  startedCount(workflowId: string): Promise<number> {
+    return this.count(
+      'workflowRun.startedCount',
+      and(eq(workflowRuns.workflowId, workflowId), inArray(workflowRuns.status, [...STARTED])),
+    );
+  }
+
+  /** How many runs [condition] picks. */
+  private async count(operation: string, condition: SQL | undefined): Promise<number> {
     const [row] = await runLogged(
       this.context.logger,
-      'workflowRun.countSince',
-      this.context.db
-        .select({ runs: count() })
-        .from(workflowRuns)
-        .where(and(eq(workflowRuns.workflowId, workflowId), gte(workflowRuns.createdAt, since))),
+      operation,
+      this.context.db.select({ runs: count() }).from(workflowRuns).where(condition),
     );
     return (row as { runs: number }).runs;
   }
 
-  async activeCount(workflowId: string): Promise<number> {
+  async oldestQueued(workflowId: string): Promise<string | null> {
     const [row] = await runLogged(
       this.context.logger,
-      'workflowRun.activeCount',
+      'workflowRun.oldestQueued',
       this.context.db
-        .select({ runs: count() })
+        .select({ id: workflowRuns.id })
         .from(workflowRuns)
-        .where(
-          and(
-            eq(workflowRuns.workflowId, workflowId),
-            inArray(workflowRuns.status, ['queued', 'running', 'waiting', 'paused', 'interrupted']),
-          ),
-        ),
+        .where(and(eq(workflowRuns.workflowId, workflowId), eq(workflowRuns.status, 'queued')))
+        .orderBy(asc(workflowRuns.createdAt), asc(workflowRuns.id))
+        .limit(1),
     );
-    return (row as { runs: number }).runs;
+    return row?.id ?? null;
+  }
+
+  async activeRuns(): Promise<readonly StoredRunHead[]> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflowRun.active',
+      this.context.db
+        .select()
+        .from(workflowRuns)
+        .where(inArray(workflowRuns.status, [...ACTIVE]))
+        .orderBy(asc(workflowRuns.createdAt), asc(workflowRuns.id)),
+    );
+    return rows.map(toHead);
   }
 
   private async writeParts(tx: Transaction, runId: string, change: RunTransition): Promise<void> {

@@ -19,6 +19,8 @@ export const PUSH_KINDS = [
   // A decision of the box waits (plan 31, B-10) — and its silent withdrawal once it closed.
   'decision',
   'decisionResolved',
+  // A run of a workflow asked for a notice (`notifyOn`, plan 32, B-24): its name and counts only.
+  'workflowRun',
 ] as const;
 
 export type PushKind = (typeof PUSH_KINDS)[number];

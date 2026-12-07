@@ -27,6 +27,15 @@
       "title": "A decision is waiting for you",
       "body": "Open to see what it asks and answer.",
       "reminder": "A decision is still waiting for you. Open to answer."
+    },
+    "workflow": {
+      "title": "Workflow: {{workflow}}",
+      "runStarted": "A run started.",
+      "runPaused": "A run is paused, after {{steps}} steps.",
+      "runStopped": "A run was stopped, after {{steps}} steps.",
+      "runFinished": "A run finished: {{steps}} steps.",
+      "runFailed": "A run failed after {{steps}} steps. Open it to choose what to do.",
+      "budget80": "A run used 80 % of its cost limit."
     }
   }
 }

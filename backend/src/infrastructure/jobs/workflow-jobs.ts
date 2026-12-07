@@ -1,6 +1,11 @@
 import type { OnApplicationBootstrap } from '@nestjs/common';
 
-import type { FolderTriggers, HeldTriggers, TriggerIndex } from '@application/workflow';
+import type {
+  FolderTriggers,
+  HeldTriggers,
+  TriggerIndex,
+  WorkflowBootRecovery,
+} from '@application/workflow';
 import type { Scheduler } from '@application/shared';
 import type { Logger } from '@shared/logging/logger';
 import { SweepJob } from './sweep-job';
@@ -46,5 +51,24 @@ export class WorkflowTriggersBoot implements OnApplicationBootstrap {
   async onApplicationBootstrap(): Promise<void> {
     await this.index.load();
     this.folders.startAll();
+  }
+}
+
+/**
+ * The runs the backend had in its hands come back with it (plan 32, B-22): what waited goes on
+ * waiting, what lost its session becomes `interrupted` — nothing resumes by itself (D-21).
+ */
+export class WorkflowRunsBoot implements OnApplicationBootstrap {
+  constructor(
+    private readonly recovery: WorkflowBootRecovery,
+    private readonly logger: Logger,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    const report = await this.recovery.recover();
+    this.logger.info(
+      { op: 'workflow.recovery', layer: 'infrastructure', ...report },
+      'the runs of the workflows were recovered',
+    );
   }
 }

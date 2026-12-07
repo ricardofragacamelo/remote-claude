@@ -4283,4 +4283,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workflowErrorImportUnsupported => 'This file cannot be read as a workflow.';
+
+  @override
+  String diagnosticsCheckWorkflows(String active, String discarded) {
+    return '$active workflow runs in course; $discarded triggers refused since the backend started.';
+  }
+
+  @override
+  String get diagnosticsCheckTitleWorkflows => 'Workflow runs';
+
+  @override
+  String get diagnosticsCheckHelpWorkflows =>
+      'How many runs of workflows are in course — running, waiting, paused or interrupted — and how many triggers were refused by a limit (the rate, the depth, the concurrency) since the backend started. Only informative: a refusal is a limit doing its work.';
 }

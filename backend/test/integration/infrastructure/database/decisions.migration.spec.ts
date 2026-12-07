@@ -79,8 +79,10 @@ describe('migration 0040 — the decision box', () => {
     await database.stop();
   });
 
-  it('takes every kind of the trail the domain knows, decision.answered included', async () => {
-    for (const [index, kind] of AUDIT_EVENT_KINDS.entries()) {
+  it('takes every kind of the trail the domain knew, decision.answered included', async () => {
+    // The kinds of the workflows came with 0042 (plan 32); its own spec checks them.
+    const known = AUDIT_EVENT_KINDS.filter((kind) => !kind.startsWith('workflow.'));
+    for (const [index, kind] of known.entries()) {
       await query(
         `INSERT INTO "audit_events" ("id", "user_id", "kind", "subject_id", "subject_label", "at")
          VALUES ($1, 'auth|owner', $2, 's', 'l', now())`,
@@ -89,7 +91,7 @@ describe('migration 0040 — the decision box', () => {
     }
 
     const kinds = await query(`SELECT count(DISTINCT "kind") AS "count" FROM "audit_events"`);
-    expect(Number(kinds.rows[0]?.count)).toBe(AUDIT_EVENT_KINDS.length);
+    expect(Number(kinds.rows[0]?.count)).toBe(known.length);
   });
 
   it('refuses a status, a blocks, an onDeadline, an author or a channel it does not know', async () => {

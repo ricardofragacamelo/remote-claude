@@ -24,6 +24,10 @@ const LATER_KINDS = new Set<string>([
   'usage.budgetDeleted',
   'audit.exported',
   'decision.answered',
+  'workflow.activated',
+  'workflow.deactivated',
+  'workflow.triggered',
+  'workflow.remediated',
 ]);
 
 /** A fact of the trail, as `audit_events` takes one. */

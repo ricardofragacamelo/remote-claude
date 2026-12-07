@@ -22,6 +22,7 @@ import type {
 import type { WorkflowCheckResult, WorkflowValidator } from './validate-workflow';
 import type { HeldTriggers } from './held-triggers';
 import type { WorkflowActivations } from './ports/workflow-activations.port';
+import type { WorkflowTrail, WorkflowTrailEntry } from './ports/run-engine.port';
 
 /** The longest name a list shows of a workflow — the schema's own bound (§6.3). */
 const NAME_MAX = 120;
@@ -69,6 +70,8 @@ export class WorkflowDefinitions {
     private readonly activations: WorkflowActivations | null = null,
     // The queue of the global switch, drained when it is lifted (D-18).
     private readonly held: HeldTriggers | null = null,
+    // The account trail: an activation and a deactivation are facts of it (B-24, S-118).
+    private readonly trail: WorkflowTrail | null = null,
   ) {}
 
   /** A new workflow, its version 1 inactive (B-14). */
@@ -210,15 +213,41 @@ export class WorkflowDefinitions {
       activatedBy: userId,
     });
     await this.activations?.changed(workflowId);
+    await this.record(workflow, 'workflow.activated', { version: number });
     return this.read(workflowId, userId);
   }
 
   /** Turns the workflow off; twice is once, with nothing written the second time (S-64). */
   async deactivate(workflowId: string, userId: string): Promise<StoredWorkflow> {
-    await this.read(workflowId, userId);
-    await this.workflows.deactivate(workflowId, this.clock.now(), userId, 'deactivated');
+    const workflow = await this.read(workflowId, userId);
+    const changed = await this.workflows.deactivate(
+      workflowId,
+      this.clock.now(),
+      userId,
+      'deactivated',
+    );
     await this.forget(workflowId);
+    if (changed) {
+      await this.record(workflow, 'workflow.deactivated', {
+        version: workflow.active?.version ?? null,
+      });
+    }
     return this.read(workflowId, userId);
+  }
+
+  private async record(
+    workflow: StoredWorkflow,
+    kind: WorkflowTrailEntry['kind'],
+    details: WorkflowTrailEntry['details'],
+  ): Promise<void> {
+    await this.trail?.record({
+      userId: workflow.userId,
+      kind,
+      subjectId: workflow.id,
+      subjectLabel: workflow.name,
+      details,
+      at: this.clock.now(),
+    });
   }
 
   /** Deactivates, then deletes — only hidden while a run uses one of its versions (S-52). */

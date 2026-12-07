@@ -74,7 +74,7 @@ export class FakeFolderWatcher implements FolderWatcher {
   }
 }
 
-class Counter {
+export class Counter {
   private n = 0;
   next(): string {
     this.n += 1;
@@ -102,6 +102,7 @@ export function triggerHarness(
   const discarded: { workflowId: string; eventId: string; reason: string }[] = [];
   const lost: { userId: string; workflowId: string; folder: string }[] = [];
   const index = new TriggerIndex(workflows, installation);
+  const admitted: string[] = [];
   const admission = new WorkflowAdmission(
     workflows,
     runs,
@@ -109,7 +110,10 @@ export function triggerHarness(
     clock,
     CEILINGS,
     { max: options.heldMax ?? 20, ttlMs: options.heldTtlMs ?? 86_400_000 },
-    { discarded: (workflowId, eventId, reason) => discarded.push({ workflowId, eventId, reason }) },
+    {
+      discarded: (workflowId, eventId, reason) => discarded.push({ workflowId, eventId, reason }),
+      admitted: (_workflowId, runId) => admitted.push(runId),
+    },
   );
   const triggers = new WorkflowTriggers(index, admission, matcher);
   const held = new HeldTriggers(workflows, index, admission, clock);
@@ -150,6 +154,8 @@ export function triggerHarness(
   }
 
   return {
+    installation,
+    ids,
     clock,
     workflows,
     runs,

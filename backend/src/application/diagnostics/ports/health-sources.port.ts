@@ -88,3 +88,20 @@ export const AUDIT_PURGE_STATUS = Symbol('AuditPurgeStatus');
 export interface LogTeeFailures {
   readonly failures: number;
 }
+
+/** The runs of the workflows in the engine's hands, and what the admission refused (plan 32, B-24). */
+export interface WorkflowCensus {
+  census(): Promise<{
+    /** The owner and the state of each active run. */
+    readonly active: readonly { readonly userId: string; readonly status: string }[];
+    /** The triggers refused since the backend started, by reason. */
+    readonly discards: Readonly<Record<string, number>>;
+    /** The newest refusals. */
+    readonly recent: readonly {
+      readonly workflowId: string;
+      readonly reason: string;
+      readonly at: string;
+    }[];
+  }>;
+}
+export const WORKFLOW_CENSUS = Symbol('WorkflowCensus');

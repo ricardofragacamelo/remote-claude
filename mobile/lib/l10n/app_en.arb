@@ -2814,5 +2814,11 @@
   "workflowErrorRemediationStale": "This error was already handled on another screen.",
   "@workflowErrorRemediationStale": {"description": "WORKFLOW_REMEDIATION_STALE"},
   "workflowErrorImportUnsupported": "This file cannot be read as a workflow.",
-  "@workflowErrorImportUnsupported": {"description": "WORKFLOW_IMPORT_UNSUPPORTED"}
+  "@workflowErrorImportUnsupported": {"description": "WORKFLOW_IMPORT_UNSUPPORTED"},
+  "diagnosticsCheckWorkflows": "{active} workflow runs in course; {discarded} triggers refused since the backend started.",
+  "@diagnosticsCheckWorkflows": {"description": "Plan 32, F4 — the engine of the workflows", "placeholders": {"active": {"type": "String"}, "discarded": {"type": "String"}}},
+  "diagnosticsCheckTitleWorkflows": "Workflow runs",
+  "@diagnosticsCheckTitleWorkflows": {"description": "Plan 32, F4 — the engine of the workflows"},
+  "diagnosticsCheckHelpWorkflows": "How many runs of workflows are in course — running, waiting, paused or interrupted — and how many triggers were refused by a limit (the rate, the depth, the concurrency) since the backend started. Only informative: a refusal is a limit doing its work.",
+  "@diagnosticsCheckHelpWorkflows": {"description": "Plan 32, F4 — the engine of the workflows"}
 }

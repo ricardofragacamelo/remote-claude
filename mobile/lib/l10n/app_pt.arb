@@ -1422,5 +1422,11 @@
   "workflowErrorActivationStale": "Esta não é a versão que você revisou.",
   "workflowErrorRunStateConflict": "Esta execução não aceita isso no estado em que está agora.",
   "workflowErrorRemediationStale": "Este erro já foi tratado em outra tela.",
-  "workflowErrorImportUnsupported": "Este arquivo não se lê como um workflow."
+  "workflowErrorImportUnsupported": "Este arquivo não se lê como um workflow.",
+  "diagnosticsCheckWorkflows": "{active} execuções de workflow em curso; {discarded} disparos recusados desde que o backend subiu.",
+  "@diagnosticsCheckWorkflows": {"description": "Plan 32, F4 — the engine of the workflows", "placeholders": {"active": {"type": "String"}, "discarded": {"type": "String"}}},
+  "diagnosticsCheckTitleWorkflows": "Execuções de workflow",
+  "@diagnosticsCheckTitleWorkflows": {"description": "Plan 32, F4 — the engine of the workflows"},
+  "diagnosticsCheckHelpWorkflows": "Quantas execuções de workflow estão em curso — rodando, esperando, pausadas ou interrompidas — e quantos disparos foram recusados por um limite (a taxa, a profundidade, a concorrência) desde que o backend subiu. Só informativo: uma recusa é um limite fazendo o trabalho dele.",
+  "@diagnosticsCheckHelpWorkflows": {"description": "Plan 32, F4 — the engine of the workflows"}
 }

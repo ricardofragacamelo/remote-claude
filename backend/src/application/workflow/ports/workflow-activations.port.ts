@@ -17,6 +17,8 @@ export interface WorkflowActivations {
 /** Where a run that could not be admitted is said — counted and logged, never silent (B-18). */
 export interface AdmissionObserver {
   discarded(workflowId: string, eventId: string, reason: string): void;
+  /** A run was created in `queued` — the executor takes it from there (B-19). */
+  admitted(workflowId: string, runId: string): void;
 }
 
 /** What the owner of a workflow is told outside a run (plan 32, B-48). */

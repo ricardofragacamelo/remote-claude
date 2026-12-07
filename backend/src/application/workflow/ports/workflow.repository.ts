@@ -106,6 +106,8 @@ export interface WorkflowRepository {
   /** Every version, newest first. */
   versions(workflowId: string): Promise<readonly StoredVersion[]>;
   version(workflowId: string, number: number): Promise<StoredVersion | null>;
+  /** The version a run pinned, by its id — deleted workflow or not (§18). */
+  versionById(versionId: string): Promise<StoredVersion | null>;
   /**
    * [version] as the next one, unless [expected] — the number the client read — is no longer the
    * latest, or the text is the latest's already. `null` [expected]: whatever the latest is.

@@ -32,6 +32,16 @@ export type PushTextParams = Readonly<Record<string, string>>;
  * Built once and reused: `i18next` compiles its interpolation, and a fresh instance per
  * notification would do that work again for every device of every request.
  */
+/** The sentence of each notice of a run (plan 32, B-24) — written out, as every key of push. */
+const WORKFLOW_BODIES: Readonly<Record<string, string>> = {
+  runStarted: 'push.workflow.runStarted',
+  runPaused: 'push.workflow.runPaused',
+  runStopped: 'push.workflow.runStopped',
+  runFinished: 'push.workflow.runFinished',
+  runFailed: 'push.workflow.runFailed',
+  budget80: 'push.workflow.budget80',
+};
+
 export class PushTranslator {
   private readonly instance: i18n;
 
@@ -91,6 +101,23 @@ export class PushTranslator {
           title: this.instance.t('push.budget.title', values),
           body: this.instance.t('push.budget.day', values),
         };
+  }
+
+  /**
+   * A run of a workflow reached what its `notifyOn` asked for (plan 32, B-24): the workflow's name
+   * and the count of steps, in words of ours.
+   */
+  workflowRun(locale: string, params: Readonly<Record<string, string>>): PushText {
+    const values = {
+      lng: languageOf(locale),
+      workflow: params['workflow'] ?? '',
+      steps: params['steps'] ?? '0',
+    };
+    const body = WORKFLOW_BODIES[params['notice'] ?? ''] ?? 'push.workflow.runFinished';
+    return {
+      title: this.instance.t('push.workflow.title', values),
+      body: this.instance.t(body, values),
+    };
   }
 
   /**

@@ -8,6 +8,7 @@ import {
   NOTIFICATION_HISTORY_REPOSITORY,
   NotificationRegistry,
   NotifyBudgetAlertUseCase,
+  NotifyWorkflowRunUseCase,
   NotifyDecisionUseCase,
   NotifyDeviceApprovedUseCase,
   NotifyPermissionUseCase,
@@ -47,6 +48,10 @@ import {
 import { NotifyOnDeviceApproved } from '@adapter/outbound/notification/device-notification.listener';
 import { PushOnBudgetAlert } from '@adapter/outbound/notification/budget-alert.listener';
 import { NotifyOnDecision } from '@adapter/outbound/notification/decision-notification.listener';
+import {
+  NotifyOnWorkflowRun,
+  WatchersRunAudience,
+} from '@adapter/outbound/notification/workflow-run-notice.listener';
 import { RegistryDefaultEngineName } from '@adapter/outbound/notification/registry-default-engine.name';
 import { RegistryPushAudience } from '@adapter/outbound/notification/registry-push.audience';
 import { RepositoryPushTokenRegistry } from '@adapter/outbound/notification/repository-push-token.registry';
@@ -64,6 +69,7 @@ import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
 import { SessionModule } from './session.module';
 import { WebsocketModule } from './websocket.module';
+import { WorkflowModule } from './workflow.module';
 
 /**
  * The `notification` module: how somebody who is not at the browser finds out — and the history of
@@ -83,7 +89,7 @@ import { WebsocketModule } from './websocket.module';
  * device's test notification (plan 17, B-12), whose route sits under `/devices` but is served here.
  */
 @Module({
-  imports: [AuditModule, AuthModule, SessionModule, WebsocketModule],
+  imports: [AuditModule, AuthModule, SessionModule, WebsocketModule, WorkflowModule],
   controllers: [NotificationController, DeviceTestPushController],
   providers: [
     { provide: DEFAULT_ENGINE_NAME, useClass: RegistryDefaultEngineName },
@@ -193,6 +199,25 @@ import { WebsocketModule } from './websocket.module';
         registry: NotificationRegistry,
       ) => new NotifyDecisionUseCase(audience, dispatcher, tokens, registry),
     },
+    WatchersRunAudience,
+    {
+      provide: NotifyWorkflowRunUseCase,
+      inject: [
+        RecordNotificationUseCase,
+        PUSH_AUDIENCE,
+        WatchersRunAudience,
+        PushDispatcher,
+        PUSH_TOKEN_REGISTRY,
+      ],
+      useFactory: (
+        record: RecordNotificationUseCase,
+        audience: PushAudience,
+        watchers: WatchersRunAudience,
+        dispatcher: PushDispatcher,
+        tokens: PushTokenRegistry,
+      ) => new NotifyWorkflowRunUseCase(record, audience, watchers, dispatcher, tokens),
+    },
+    NotifyOnWorkflowRun,
     {
       provide: NotifyBudgetAlertUseCase,
       inject: [PUSH_AUDIENCE, PUSH_SENDER, PUSH_OUTCOMES],

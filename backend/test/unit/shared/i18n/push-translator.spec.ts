@@ -126,3 +126,35 @@ describe('the alert of a budget', () => {
     expect(`${text.title} ${text.body}`).not.toMatch(/claude|\$/i);
   });
 });
+
+describe('the words of a notice of a run — plan 32, B-24', () => {
+  const translator = new PushTranslator();
+
+  it('says the workflow and the count, for every notice, in both languages — S-120', () => {
+    expect(
+      translator.workflowRun('en', { notice: 'runFailed', workflow: 'Revisar', steps: '2' }),
+    ).toEqual({
+      title: 'Workflow: Revisar',
+      body: 'A run failed after 2 steps. Open it to choose what to do.',
+    });
+    for (const notice of [
+      'runStarted',
+      'runPaused',
+      'runStopped',
+      'runFinished',
+      'runFailed',
+      'budget80',
+    ]) {
+      for (const locale of ['en', 'pt-BR']) {
+        const text = translator.workflowRun(locale, { notice, workflow: 'W', steps: '1' });
+        expect(`${text.title} ${text.body}`).not.toContain('{{');
+        expect(text.body).not.toBe(`push.workflow.${notice}`);
+      }
+    }
+  });
+
+  it('falls back to the end of a run, and to no name, without a placeholder left', () => {
+    const text = translator.workflowRun('fr', {});
+    expect(text).toEqual({ title: 'Workflow: ', body: 'A run finished: 0 steps.' });
+  });
+});

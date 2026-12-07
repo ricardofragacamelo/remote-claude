@@ -68,6 +68,8 @@ final Map<String, Said> checkSentences = <String, Said>{
       l10n.diagnosticsCheckTerminals(_p(p, 'count'), _p(p, 'limit')),
   'diagnostics.check.terminalsAtLimit': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsCheckTerminalsAtLimit(_p(p, 'limit')),
+  'diagnostics.check.workflows': (AppLocalizations l10n, Map<String, String> p) =>
+      l10n.diagnosticsCheckWorkflows(_p(p, 'active'), _p(p, 'discarded')),
   'diagnostics.reason.checkTimeout': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsReasonCheckTimeout,
   'diagnostics.reason.checkCrashed': (AppLocalizations l10n, Map<String, String> p) =>
@@ -189,6 +191,10 @@ coreChecks =
       'terminals': (
         (AppLocalizations l10n) => l10n.diagnosticsCheckTitleTerminals,
         (AppLocalizations l10n) => l10n.diagnosticsCheckHelpTerminals,
+      ),
+      'workflows': (
+        (AppLocalizations l10n) => l10n.diagnosticsCheckTitleWorkflows,
+        (AppLocalizations l10n) => l10n.diagnosticsCheckHelpWorkflows,
       ),
       'engine': (
         (AppLocalizations l10n) => l10n.diagnosticsCheckTitleEngine(l10n.diagnosticsHelpAnyAgent),

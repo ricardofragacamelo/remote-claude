@@ -37,6 +37,16 @@ export const NOTIFICATION_CATALOGUE: readonly NotificationKind[] = [
     messageKey: 'notification.usage.budgetAlert',
     params: ['period', 'threshold', 'spent', 'limit'],
   },
+  // Plan 32, B-24: what a run of a workflow asked to be told of (`notifyOn`) — its name and how many
+  // steps ran, never what a step said.
+  { messageKey: 'notification.workflow.runStarted', params: ['workflow', 'steps'] },
+  { messageKey: 'notification.workflow.runPaused', params: ['workflow', 'steps'] },
+  { messageKey: 'notification.workflow.runStopped', params: ['workflow', 'steps'] },
+  { messageKey: 'notification.workflow.runFinished', params: ['workflow', 'steps'] },
+  { messageKey: 'notification.workflow.runFailed', params: ['workflow', 'steps'] },
+  { messageKey: 'notification.workflow.budget80', params: ['workflow', 'steps'] },
+  // The folder a `files.changed` watches went away; it is watched again when it is back (B-48).
+  { messageKey: 'notification.workflow.watchLost', params: ['folder'] },
 ];
 
 /** One kind of notification: its key, and the names of the parameters it interpolates. */

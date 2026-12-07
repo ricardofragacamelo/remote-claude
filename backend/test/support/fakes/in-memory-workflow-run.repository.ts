@@ -2,8 +2,10 @@ import type {
   NewRun,
   RunListQuery,
   RunPage,
+  RunStepRecord,
   RunTransition,
   StoredRun,
+  StoredRunHead,
   TriggerKey,
   WorkflowRunRepository,
 } from '@application/workflow';
@@ -48,14 +50,27 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
     );
   }
 
+  /** How many transitions were written — what a test of "one executor" counts. */
+  transitions = 0;
+
   transition(runId: string, rowVersion: number, change: RunTransition): Promise<StoredRun | null> {
     const run = this.runs.get(runId);
     if (run === undefined || run.rowVersion !== rowVersion) {
       return Promise.resolve(null);
     }
+    this.transitions += 1;
+    const { steps, wait, remediation, decision, ...head } = change;
     const next: StoredRun = {
       ...run,
-      ...(change.status === undefined ? {} : { status: change.status }),
+      ...Object.fromEntries(Object.entries(head).filter(([, value]) => value !== undefined)),
+      steps: upserted(run.steps, steps ?? []),
+      wait: wait === undefined ? run.wait : wait,
+      remediations:
+        remediation === undefined ? run.remediations : [...run.remediations, remediation],
+      decisions:
+        decision === undefined || run.decisions.some((d) => d.decisionId === decision.decisionId)
+          ? run.decisions
+          : [...run.decisions, decision],
       rowVersion: rowVersion + 1,
     };
     this.runs.set(runId, next);
@@ -87,6 +102,31 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
     );
   }
 
+  startedCount(workflowId: string): Promise<number> {
+    return Promise.resolve(
+      [...this.runs.values()].filter(
+        (run) =>
+          run.workflowId === workflowId && isRunActive(run.status) && run.status !== 'queued',
+      ).length,
+    );
+  }
+
+  oldestQueued(workflowId: string): Promise<string | null> {
+    const queued = [...this.runs.values()]
+      .filter((run) => run.workflowId === workflowId && run.status === 'queued')
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    return Promise.resolve(queued[0]?.id ?? null);
+  }
+
+  activeRuns(): Promise<readonly StoredRunHead[]> {
+    return Promise.resolve([...this.runs.values()].filter((run) => isRunActive(run.status)));
+  }
+
+  /** Puts [run] as it is — a test that starts from a state. */
+  put(run: StoredRun): void {
+    this.runs.set(run.id, run);
+  }
+
   /** Moves a run to [status] — what the executor of F4 does, for a test that needs a run finished. */
   settle(runId: string, status: StoredRun['status']): void {
     const run = this.runs.get(runId);
@@ -94,4 +134,16 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
       this.runs.set(runId, { ...run, status });
     }
   }
+}
+
+/** [steps] with [changed] written over them by `seq`, in order. */
+function upserted(
+  steps: readonly RunStepRecord[],
+  changed: readonly RunStepRecord[],
+): readonly RunStepRecord[] {
+  const bySeq = new Map(steps.map((step) => [step.seq, step]));
+  for (const step of changed) {
+    bySeq.set(step.seq, step);
+  }
+  return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
 }

@@ -581,6 +581,15 @@
     },
     "usage": {
       "budgetAlert": "Orçamento {{period}} de uso: {{threshold}} % — {{spent}} de {{limit}}."
+    },
+    "workflow": {
+      "runStarted": "{{workflow}}: uma execução começou.",
+      "runPaused": "{{workflow}}: uma execução está pausada, depois de {{steps}} passos.",
+      "runStopped": "{{workflow}}: uma execução foi parada, depois de {{steps}} passos.",
+      "runFinished": "{{workflow}}: uma execução terminou — {{steps}} passos.",
+      "runFailed": "{{workflow}}: uma execução falhou depois de {{steps}} passos.",
+      "budget80": "{{workflow}}: uma execução usou 80 % do teto de custo.",
+      "watchLost": "Uma pasta que um workflow observa sumiu: {{folder}}. Ela volta a ser observada quando voltar."
     }
   },
   "permission": {
@@ -1199,7 +1208,11 @@
       "budgetDeleted": "Você apagou um orçamento: {{subject}}.",
       "exported": "Você exportou a trilha: {{subject}}.",
       "decisionAnswered": "Você respondeu uma decisão: {{subject}}.",
-      "unknown": "{{kind}} — esta versão não sabe explicar este tipo de fato."
+      "unknown": "{{kind}} — esta versão não sabe explicar este tipo de fato.",
+      "workflowActivated": "Você ativou um workflow: {{subject}}.",
+      "workflowDeactivated": "Você desativou um workflow: {{subject}}.",
+      "workflowTriggered": "Você rodou um workflow à mão: {{subject}}.",
+      "workflowRemediated": "Você escolheu o que uma execução de workflow faz depois de um erro: {{subject}}."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -2526,7 +2539,8 @@
       "engineUnavailable": "{{agent}} está indisponível nesta instalação.",
       "watchers": "{{count}} pastas observadas para mudanças.",
       "terminals": "{{count}} de {{limit}} terminais abertos.",
-      "terminalsAtLimit": "Todos os terminais que esta instalação permite estão abertos ({{limit}})."
+      "terminalsAtLimit": "Todos os terminais que esta instalação permite estão abertos ({{limit}}).",
+      "workflows": "{{active}} execuções de workflow em curso; {{discarded}} disparos recusados desde que o backend subiu."
     },
     "checkTitle": {
       "process": "O processo do backend",
@@ -2544,7 +2558,8 @@
       "watchers": "Pastas observadas",
       "terminals": "Terminais",
       "engine": "{{agent}}",
-      "unknown": "Verificação {{id}}"
+      "unknown": "Verificação {{id}}",
+      "workflows": "Execuções de workflow"
     },
     "checkHelp": {
       "process": "Se o backend roda bem: a versão dele, a do Node, há quanto tempo está no ar, a memória e o atraso do event loop. Importa porque todo o resto depende dele. Aviso: está lento ou quase sem memória — feche sessões que não usa mais, e reinicie-o se continuar assim.",
@@ -2561,7 +2576,8 @@
       "audit": "Se a trilha de auditoria está sendo podada para a janela de retenção. Uma falha é aviso: quem opera a encontra nos logs.",
       "watchers": "Quantas pastas estão sendo observadas para mudanças no disco, para os exploradores abertos. Só informativo.",
       "terminals": "Quantos terminais estão abertos, contra o máximo que esta instalação permite. Ausente quando o terminal está desligado.",
-      "engine": "Para cada agente que esta instalação usa: se está instalado e roda, a versão, e se tem login. Falhando: o item diz como instalá-lo ou fazer login nele, na máquina."
+      "engine": "Para cada agente que esta instalação usa: se está instalado e roda, a versão, e se tem login. Falhando: o item diz como instalá-lo ou fazer login nele, na máquina.",
+      "workflows": "Quantas execuções de workflow estão em curso — rodando, esperando, pausadas ou interrompidas — e quantos disparos foram recusados por um limite (a taxa, a profundidade, a concorrência) desde que o backend subiu. Só informativo: uma recusa é um limite fazendo o trabalho dele."
     },
     "browser": {
       "title": "Este navegador",
@@ -5300,6 +5316,17 @@
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele."
+    },
+    "runError": {
+      "sessionFailed": "A sessão deste passo terminou com falha ou caiu.",
+      "invalidOutput": "O que o agente respondeu não tinha a forma que este passo pede.",
+      "permissionDenied": "Uma ferramenta foi negada, e a sessão não conseguiu seguir.",
+      "limitExceeded": "A execução chegou ao limite ({{limit}}: {{max}}).",
+      "timeout": "Este passo passou do tempo dele.",
+      "interrupted": "O backend reiniciou no meio deste passo.",
+      "noCapacity": "Não havia vaga para mais uma sessão nesta máquina.",
+      "deliveryFailed": "O aviso não pôde ser entregue.",
+      "definitionChanged": "Este passo não roda nesta instalação como o workflow foi escrito ({{action}})."
     }
   }
 }

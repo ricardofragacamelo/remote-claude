@@ -5,6 +5,12 @@
   "description": "The answer (`202`) of a control or a remediation of a run (plan 32, B-23, B-29): the state it is in now, and whether this call changed anything — the same control repeated in the same state changes nothing.",
   "x-kind": "http",
   "x-type": "workflowRuns.control",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflow-runs/:id/remediations"
+    }
+  ],
   "type": "object",
   "required": ["run", "applied"],
   "properties": {

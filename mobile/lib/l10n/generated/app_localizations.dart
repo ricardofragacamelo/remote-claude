@@ -7153,6 +7153,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This file cannot be read as a workflow.'**
   String get workflowErrorImportUnsupported;
+
+  /// Plan 32, F4 — the engine of the workflows
+  ///
+  /// In en, this message translates to:
+  /// **'{active} workflow runs in course; {discarded} triggers refused since the backend started.'**
+  String diagnosticsCheckWorkflows(String active, String discarded);
+
+  /// Plan 32, F4 — the engine of the workflows
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow runs'**
+  String get diagnosticsCheckTitleWorkflows;
+
+  /// Plan 32, F4 — the engine of the workflows
+  ///
+  /// In en, this message translates to:
+  /// **'How many runs of workflows are in course — running, waiting, paused or interrupted — and how many triggers were refused by a limit (the rate, the depth, the concurrency) since the backend started. Only informative: a refusal is a limit doing its work.'**
+  String get diagnosticsCheckHelpWorkflows;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

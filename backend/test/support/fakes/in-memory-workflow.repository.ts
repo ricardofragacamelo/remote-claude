@@ -78,6 +78,16 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
     );
   }
 
+  versionById(versionId: string): Promise<StoredVersion | null> {
+    for (const entry of this.entries.values()) {
+      const found = entry.versions.find((version) => version.id === versionId);
+      if (found !== undefined) {
+        return Promise.resolve(found);
+      }
+    }
+    return Promise.resolve(null);
+  }
+
   saveVersion(
     workflowId: string,
     expected: number | null,

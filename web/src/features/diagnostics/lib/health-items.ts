@@ -23,6 +23,7 @@ export const CORE_CHECKS: Readonly<Record<string, readonly [title: string, help:
   audit: ['diagnostics.checkTitle.audit', 'diagnostics.checkHelp.audit'],
   watchers: ['diagnostics.checkTitle.watchers', 'diagnostics.checkHelp.watchers'],
   terminals: ['diagnostics.checkTitle.terminals', 'diagnostics.checkHelp.terminals'],
+  workflows: ['diagnostics.checkTitle.workflows', 'diagnostics.checkHelp.workflows'],
   engine: ['diagnostics.checkTitle.engine', 'diagnostics.checkHelp.engine'],
 };
 

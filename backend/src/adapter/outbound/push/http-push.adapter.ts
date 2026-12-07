@@ -101,6 +101,9 @@ export class HttpPushSender implements PushSender {
     if (message.kind === 'budgetAlert') {
       return this.text.budgetAlert(locale, message.params);
     }
+    if (message.kind === 'workflowRun') {
+      return this.text.workflowRun(locale, message.params);
+    }
     return message.kind === 'test' ? this.text.test(locale) : this.text.deviceApproved(locale);
   }
 
@@ -131,7 +134,12 @@ export class HttpPushSender implements PushSender {
       return {
         token: message.target.token,
         notification: { title: text.title, body: text.body },
-        data: { kind: message.kind, deviceId: message.target.deviceId },
+        data: {
+          kind: message.kind,
+          deviceId: message.target.deviceId,
+          // The run a notice of a workflow opens (plan 32, B-24); nothing else of it.
+          ...(message.kind === 'workflowRun' ? { runId: message.params['runId'] ?? '' } : {}),
+        },
         android: {
           priority: 'high',
           notification: { tag: message.tag, channel_id: DEVICE_STATUS_CHANNEL },

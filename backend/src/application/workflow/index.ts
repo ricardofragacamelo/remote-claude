@@ -60,3 +60,29 @@ export type {
   WorkflowNotices,
 } from './ports/workflow-activations.port';
 export type { FolderChange, FolderWatch, FolderWatcher } from './ports/folder-watcher.port';
+export { WorkflowActionRegistry, RunLimitReachedError } from './ports/workflow-action.port';
+export type {
+  ActionContext,
+  ActionHandler,
+  ActionOutcome,
+  StepSession,
+  WaitFact,
+} from './ports/workflow-action.port';
+export { RUN_NOTICE_KINDS } from './ports/run-engine.port';
+export type {
+  RunEvents,
+  RunNotice,
+  RunNoticeKind,
+  RunSessions,
+  WorkflowTrail,
+  WorkflowTrailEntry,
+  WorkflowTrailKind,
+} from './ports/run-engine.port';
+export { WorkflowRunExecutor } from './run-executor';
+export { WorkflowRunRemediations } from './run-remediations';
+export type { RemediationOutcome, RemediationRequest } from './run-remediations';
+export { WorkflowBootRecovery } from './boot-recovery';
+export type { RecoveryReport } from './boot-recovery';
+export { WorkflowRunWatchers } from './run-watchers';
+export { entryAt, positionIn, positionOf, scopeOf } from './run-scope';
+export type { RunPosition } from './run-scope';

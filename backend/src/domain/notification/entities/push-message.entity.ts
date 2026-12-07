@@ -162,6 +162,28 @@ export class PushMessage {
     return new PushMessage('decisionResolved', target, null, { decisionId });
   }
 
+  /**
+   * A run of a workflow reached what its `notifyOn` asked to be told of (plan 32, B-24, S-120): the
+   * run for the deep link and the tag, the workflow's name and how many steps ran — never what a
+   * step said. One per run and notice: the tag is both.
+   */
+  static workflowRun(
+    target: PushTarget,
+    notice: {
+      readonly runId: string;
+      readonly kind: string;
+      readonly workflow: string;
+      readonly steps: number;
+    },
+  ): PushMessage {
+    return new PushMessage('workflowRun', target, null, {
+      runId: notice.runId,
+      notice: notice.kind,
+      workflow: notice.workflow,
+      steps: String(notice.steps),
+    });
+  }
+
   /** The decision a message is about, or `null` for every other kind. */
   get decisionId(): string | null {
     return this.kind === 'decision' || this.kind === 'decisionResolved'
@@ -180,6 +202,10 @@ export class PushMessage {
     }
     if (this.kind === 'budgetAlert') {
       return `budget:${this.params['alertId'] ?? ''}`;
+    }
+    if (this.kind === 'workflowRun') {
+      // Both are always set by `workflowRun`; joined, a missing one would still be a tag.
+      return ['workflow', this.params['runId'], this.params['notice']].join(':');
     }
 
     return this.reference === null ? `device:${this.target.deviceId}` : this.reference.requestId;

@@ -204,6 +204,15 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
     return row === undefined ? null : toVersion(row);
   }
 
+  async versionById(versionId: string): Promise<StoredVersion | null> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflow.versionById',
+      this.context.db.select().from(workflowVersions).where(eq(workflowVersions.id, versionId)),
+    );
+    return row === undefined ? null : toVersion(row);
+  }
+
   async saveVersion(
     workflowId: string,
     expected: number | null,

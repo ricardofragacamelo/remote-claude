@@ -43,3 +43,9 @@ export type {
 export { NOTIFICATION_HISTORY_REPOSITORY } from './ports/notification-history.repository';
 export type { DefaultEngineName } from './ports/default-engine-name.port';
 export { DEFAULT_ENGINE_NAME } from './ports/default-engine-name.port';
+export { NotifyWorkflowRunUseCase } from './notify-workflow-run.use-case';
+export type {
+  RunAudience,
+  WorkflowRunNoticeOutcome,
+  WorkflowRunNoticePush,
+} from './notify-workflow-run.use-case';

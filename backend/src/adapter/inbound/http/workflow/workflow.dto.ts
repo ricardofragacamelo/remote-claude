@@ -44,3 +44,21 @@ export const manualRunSchema = z
   .strict();
 
 export type ManualRunDto = z.infer<typeof manualRunSchema>;
+
+/** The id of a run in a route. */
+export const runIdSchema = workflowIdSchema;
+
+/**
+ * A remediation of an error of a run (B-23): the entry the error is on, the verb, a text when the
+ * verb takes one, and the new ceiling of a `raiseLimitAndContinue` — a number, or a duration.
+ */
+export const remediationSchema = z
+  .object({
+    error: z.number().int().min(1).max(1_000_000),
+    action: z.string().min(1).max(64),
+    text: z.string().max(4_000).optional(),
+    value: z.union([z.number().positive(), z.string().min(1).max(32)]).optional(),
+  })
+  .strict();
+
+export type RemediationDto = z.infer<typeof remediationSchema>;

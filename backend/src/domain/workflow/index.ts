@@ -82,3 +82,32 @@ export {
   WAIT_KINDS,
 } from './value-objects/run-status.value-object';
 export type { RunStatus, StepStatus, WaitKind } from './value-objects/run-status.value-object';
+export {
+  assertRunMove,
+  assertStepMove,
+  canMoveRun,
+  IllegalTransitionError,
+  RUN_TRANSITIONS,
+  STEP_TRANSITIONS,
+} from './services/run-state';
+export { fallbackOf, nextOf } from './services/next-step';
+export type { FallbackDecision, NextResolution } from './services/next-step';
+export {
+  closedError,
+  DEFAULT_REMEDIATIONS,
+  offeredRemediations,
+  PLAN_32_REMEDIATIONS,
+  RUN_ERROR_KINDS,
+  RUN_ERROR_MESSAGES,
+  runError,
+  runErrorOf,
+} from './value-objects/run-error.value-object';
+export type {
+  ExceededLimit,
+  Remediation,
+  RemediationContext,
+  RunError,
+  RunErrorDraft,
+  RunErrorKind,
+} from './value-objects/run-error.value-object';
+export { addCost, reached } from './services/cost';

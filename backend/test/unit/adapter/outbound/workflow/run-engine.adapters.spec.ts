@@ -1,0 +1,393 @@
+import { describe, expect, it } from 'vitest';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+import {
+  AuditWorkflowTrail,
+  BusRunEvents,
+  RegistryRunSessions,
+  WORKFLOW_RUN_CHANGED,
+  WORKFLOW_RUN_FINISHED,
+  WORKFLOW_RUN_NOTICE,
+} from '@adapter/outbound/workflow/run-engine.adapters';
+import { WorkflowRunListeners } from '@adapter/outbound/workflow/workflow-run.listeners';
+import { WORKFLOW_RUN_ADMITTED } from '@adapter/outbound/workflow/workflow-observers';
+import {
+  NotifyOnWorkflowRun,
+  WatchersRunAudience,
+} from '@adapter/outbound/notification/workflow-run-notice.listener';
+import { WorkflowsHealthCheck } from '@adapter/outbound/health/workflows.check';
+import { toRunSummary } from '@adapter/inbound/http/workflow/workflow-run.payload';
+import type { RecordAuditEventUseCase } from '@application/audit';
+import type { NotifyWorkflowRunUseCase } from '@application/notification';
+import { SessionRegistry } from '@application/session';
+import { WorkflowRunWatchers } from '@application/workflow';
+import type {
+  StoredRun,
+  WaitFact,
+  WorkflowInstallation,
+  WorkflowRunExecutor,
+} from '@application/workflow';
+import {
+  aConversation,
+  aSession,
+  RecordingHandle,
+} from '../../../../support/builders/session.builder';
+import { FixedClock } from '../../../../support/fakes/fixed-clock';
+import { RecordingLogger } from '../../../../support/fakes/recording-logger';
+
+const AT = new Date('2026-12-07T10:00:00.000Z');
+
+const RUN = {
+  id: 'run-1',
+  userId: 'auth|owner',
+  workflowId: 'wf-1',
+  versionId: 'v-1',
+  version: 1,
+  workflowName: 'Revisar',
+  origin: 'native',
+  trigger: { on: 'manual' },
+  inputs: { secret: 'never logged' },
+  status: 'succeeded',
+  position: null,
+  depth: 0,
+  parentRunId: null,
+  limits: { maxCostUsd: '2.00' },
+  costAmount: '0.5',
+  costUnit: 'usd',
+  sessions: 1,
+  summary: null,
+  locale: null,
+  createdAt: AT,
+  startedAt: AT,
+  finishedAt: new Date(AT.getTime() + 5_000),
+  rowVersion: 3,
+  steps: [],
+  remediations: [],
+  decisions: [],
+  wait: null,
+} as unknown as StoredRun;
+
+describe('what the engine says — plan 32, B-24', () => {
+  it('logs each move in debug with ids, states and sizes, and nothing of the inputs — S-119', () => {
+    const log = new RecordingLogger();
+    const emitter = new EventEmitter2();
+    const changed: unknown[] = [];
+    emitter.on(WORKFLOW_RUN_CHANGED, (run) => changed.push(run));
+    const events = new BusRunEvents(emitter, log.logger);
+    events.transitioned(RUN, 'running', 'ended');
+    events.acting(RUN, 'a', 'notify');
+    events.acted(RUN, 'a', 'succeeded');
+
+    const lines = [...log.withOp('workflow.transition'), ...log.withOp('workflow.action')];
+    expect(lines.map((line) => line.level)).toEqual(['debug', 'debug', 'debug']);
+    expect(lines[0]).toMatchObject({
+      runId: 'run-1',
+      from: 'running',
+      status: 'succeeded',
+      steps: 0,
+    });
+    expect(JSON.stringify(log.lines)).not.toContain('never logged');
+    expect(changed).toEqual([RUN]);
+  });
+
+  it('puts the end on the bus with ids only, and a notice for the notification module — S-122', () => {
+    const log = new RecordingLogger();
+    const emitter = new EventEmitter2();
+    const heard: unknown[] = [];
+    emitter.on(WORKFLOW_RUN_FINISHED, (event) => heard.push(event));
+    emitter.on(WORKFLOW_RUN_NOTICE, (notice) => heard.push(notice));
+    const events = new BusRunEvents(emitter, log.logger);
+    events.finished(RUN);
+    events.notice({
+      kind: 'runFinished',
+      runId: 'run-1',
+      userId: 'auth|owner',
+      workflowName: 'W',
+      steps: 2,
+    });
+    events.crashed('run-1', new Error('boom'));
+
+    expect(heard[0]).toEqual({
+      runId: 'run-1',
+      userId: 'auth|owner',
+      workflowId: 'wf-1',
+      status: 'succeeded',
+      depth: 0,
+      parentRunId: null,
+    });
+    expect(heard[1]).toMatchObject({ kind: 'runFinished' });
+    expect(log.withOp('workflow.executor')[0]?.level).toBe('warn');
+  });
+
+  it('interrupts a live session of a run, and knows which engines resume', async () => {
+    const registry = new SessionRegistry(10, new FixedClock(AT));
+    const session = aSession();
+    const handle = new RecordingHandle();
+    registry.add({ session, handle, conversation: aConversation() });
+    const installation = {
+      engines: () =>
+        new Map([
+          ['claude', { resume: true }],
+          ['other', { resume: false }],
+        ]),
+    } as unknown as WorkflowInstallation;
+    const log = new RecordingLogger();
+    const sessions = new RegistryRunSessions(registry, installation, log.logger);
+
+    await sessions.interrupt(session.id.value);
+    await sessions.interrupt('gone');
+    await sessions.interrupt('01JDZZZZZZZZZZZZZZZZZZZZZZ');
+
+    expect(handle.interrupts).toBe(1);
+    expect(sessions.canResume('claude')).toBe(true);
+    expect(sessions.canResume('other')).toBe(false);
+    expect(sessions.canResume('unknown')).toBe(false);
+    expect(log.withOp('workflow.session.interrupt').map((line) => line['live'])).toEqual([
+      true,
+      undefined,
+      false,
+      false,
+    ]);
+  });
+
+  it('writes the facts of the workflows in the account trail — S-118', async () => {
+    const written: unknown[] = [];
+    const trail = new AuditWorkflowTrail({
+      execute: (command: unknown) => (written.push(command), Promise.resolve('e1')),
+    } as unknown as RecordAuditEventUseCase);
+    await trail.record({
+      userId: 'auth|owner',
+      kind: 'workflow.triggered',
+      subjectId: 'wf-1',
+      subjectLabel: 'Revisar',
+      details: { from: 'mobile' },
+      at: AT,
+    });
+
+    expect(written).toMatchObject([
+      {
+        kind: 'workflow.triggered',
+        subjectId: 'wf-1',
+        subjectLabel: 'Revisar',
+        details: { from: 'mobile' },
+        at: AT,
+      },
+    ]);
+  });
+});
+
+describe('what the executor hears on the bus — plan 32, B-19…B-21', () => {
+  function heard() {
+    const calls: unknown[] = [];
+    const executor = {
+      kick: (runId: string) => calls.push(['kick', runId]),
+      recordCost: (runId: string, sessionId: string, amount: string) => (
+        calls.push(['cost', runId, sessionId, amount]),
+        Promise.resolve()
+      ),
+      wake: (runId: string, fact: WaitFact) => (
+        calls.push(['wake', runId, fact.kind, fact.reference]),
+        Promise.resolve(true)
+      ),
+    } as unknown as WorkflowRunExecutor;
+    const log = new RecordingLogger();
+    return { listeners: new WorkflowRunListeners(executor, log.logger), calls, log };
+  }
+
+  const subject = (workflowRunId: string | null) => ({
+    id: 's1',
+    userId: 'auth|owner',
+    workspace: '/w',
+    engine: 'claude',
+    conversation: null,
+    origin: 'workflow' as const,
+    workflowRunId,
+    item: null,
+    depth: 1,
+  });
+
+  const turn = (workflowRunId: string | null, costUsd: string | null) => ({
+    name: 'session.turnCompleted' as const,
+    eventId: 'e1',
+    at: AT,
+    session: subject(workflowRunId),
+    turn: { turnId: 't1', outcome: 'success', costUsd, durationMs: 10, structured: null },
+    lastMessage: 'pronto',
+  });
+
+  it('kicks a run admitted, and hands the cost and the turn of a session of a run over', async () => {
+    const { listeners, calls } = heard();
+    listeners.onAdmitted('run-1');
+    await listeners.onTurn(turn('run-1', '0.25'));
+    await listeners.onTurn(turn('run-2', null));
+    await listeners.onClosed({
+      name: 'session.closed',
+      eventId: 'e2',
+      at: AT,
+      session: subject('run-1'),
+      reason: 'crashed',
+    });
+
+    expect(calls).toEqual([
+      ['kick', 'run-1'],
+      ['cost', 'run-1', 's1', '0.25'],
+      ['wake', 'run-1', 'turn', 's1'],
+      ['wake', 'run-2', 'turn', 's1'],
+      ['wake', 'run-1', 'close', 's1'],
+    ]);
+    expect(WORKFLOW_RUN_ADMITTED).toBe('workflow.runAdmitted');
+  });
+
+  it('ignores a fact of a session no run opened, and logs a failure without throwing', async () => {
+    const { listeners, calls, log } = heard();
+    await listeners.onTurn(turn(null, '1'));
+    await listeners.onClosed({
+      name: 'session.closed',
+      eventId: 'e2',
+      at: AT,
+      session: subject(null),
+      reason: 'x',
+    });
+    expect(calls).toEqual([]);
+
+    const failing = new WorkflowRunListeners(
+      { recordCost: () => Promise.reject(new Error('db')) } as unknown as WorkflowRunExecutor,
+      log.logger,
+    );
+    await expect(failing.onTurn(turn('run-1', '1'))).resolves.toBeUndefined();
+    expect(log.withOp('workflow.fact').some((line) => line.level === 'warn')).toBe(true);
+  });
+});
+
+describe('the notices of the runs, sent — plan 32, B-24', () => {
+  it('reads who watches from the registry of the workflows — S-121', () => {
+    const watchers = new WorkflowRunWatchers();
+    watchers.watch('c1', 'auth|owner', 'run-1');
+    const audience = new WatchersRunAudience(watchers);
+
+    expect(audience.isWatchingRun('auth|owner', 'run-1')).toBe(true);
+    expect(audience.isWatchingRun('auth|owner', 'run-2')).toBe(false);
+  });
+
+  it('hands a notice to the use case without waiting, and logs what came of it', async () => {
+    const log = new RecordingLogger();
+    const told: unknown[] = [];
+    const ok = new NotifyOnWorkflowRun(
+      {
+        execute: (push: unknown) => (
+          told.push(push),
+          Promise.resolve({ kept: true, pushed: 1, silenced: false })
+        ),
+      } as unknown as NotifyWorkflowRunUseCase,
+      log.logger,
+    );
+    ok.handle({
+      kind: 'runFailed',
+      runId: 'run-1',
+      userId: 'auth|owner',
+      workflowName: 'W',
+      steps: 2,
+    });
+    const failing = new NotifyOnWorkflowRun(
+      { execute: () => Promise.reject(new Error('down')) } as unknown as NotifyWorkflowRunUseCase,
+      log.logger,
+    );
+    failing.handle({
+      kind: 'runFailed',
+      runId: 'run-2',
+      userId: 'auth|owner',
+      workflowName: 'W',
+      steps: 2,
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(told).toHaveLength(1);
+    expect(log.withOp('push.send').map((line) => line.level)).toEqual(['debug', 'warn']);
+  });
+
+  it('tells the owner of a folder lost, and logs a failure to', async () => {
+    const log = new RecordingLogger();
+    const lost: unknown[] = [];
+    const ok = new NotifyOnWorkflowRun(
+      {
+        watchLost: (...args: unknown[]) => (lost.push(args), Promise.resolve()),
+      } as unknown as NotifyWorkflowRunUseCase,
+      log.logger,
+    );
+    ok.lost({ userId: 'auth|owner', workflowId: 'wf-1', folder: '/srv/app' });
+    const failing = new NotifyOnWorkflowRun(
+      { watchLost: () => Promise.reject(new Error('db')) } as unknown as NotifyWorkflowRunUseCase,
+      log.logger,
+    );
+    failing.lost({ userId: 'auth|owner', workflowId: 'wf-2', folder: '/srv/x' });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(lost).toHaveLength(1);
+    expect(log.withOp('notification.record').map((line) => line.level)).toEqual(['debug', 'warn']);
+  });
+});
+
+describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', () => {
+  it('says the active runs and the refusals; each user their own runs, the operator the reasons', async () => {
+    const check = new WorkflowsHealthCheck({
+      census: () =>
+        Promise.resolve({
+          active: [
+            { userId: 'u1', status: 'running' },
+            { userId: 'u1', status: 'waiting' },
+            { userId: 'u2', status: 'queued' },
+          ],
+          discards: { rate: 2, depth: 1 },
+          recent: [{ workflowId: 'w', reason: 'rate', at: AT.toISOString() }],
+        }),
+    });
+    const outcome = await check.run();
+
+    expect(outcome).toMatchObject({
+      status: 'ok',
+      messageKey: 'diagnostics.check.workflows',
+      params: { active: 3, discarded: 3 },
+      operator: { details: { discards: { rate: 2, depth: 1 } } },
+    });
+    expect(outcome.owned?.get('u1')).toEqual({ details: { mine: 2 } });
+  });
+
+  it('draws the head of a run as the contract says it, running or ended', () => {
+    expect(toRunSummary(RUN, AT)).toEqual({
+      id: 'run-1',
+      workflowId: 'wf-1',
+      workflowName: 'Revisar',
+      version: 1,
+      status: 'succeeded',
+      trigger: 'manual',
+      startedAt: AT.toISOString(),
+      finishedAt: new Date(AT.getTime() + 5_000).toISOString(),
+      cost: { amount: '0.5', unit: 'usd', budget: '2.00' },
+      position: null,
+      origin: 'native',
+      sessions: 1,
+      durationMs: 5_000,
+    });
+    const running = toRunSummary(
+      {
+        ...RUN,
+        status: 'running',
+        finishedAt: null,
+        limits: {},
+        trigger: {},
+        position: { step: 'a', seq: 2, attempt: 1 },
+      },
+      new Date(AT.getTime() + 1_000),
+    );
+    expect(running).toMatchObject({
+      durationMs: 1_000,
+      trigger: '',
+      cost: { budget: null },
+      position: { step: 'a', seq: 2, item: null, attempt: 1, since: AT.toISOString() },
+    });
+    expect(toRunSummary({ ...RUN, startedAt: null, finishedAt: null }, AT).durationMs).toBeNull();
+    expect(
+      toRunSummary({ ...RUN, position: { step: 'a', seq: 1, since: 'then' } }, AT).position?.since,
+    ).toBe('then');
+  });
+});

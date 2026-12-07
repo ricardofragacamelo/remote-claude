@@ -4,21 +4,56 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { AdmissionObserver, WorkflowNotices } from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 
+/** A run created in `queued`, on the bus — the executor takes it (plan 32, B-19). */
+export const WORKFLOW_RUN_ADMITTED = 'workflow.runAdmitted';
+
+/** How many refusals the diagnostic lists, the newest. */
+export const RECENT_DISCARDS = 20;
+
+/** One refusal of the admission, as the diagnostic lists it. */
+export interface RecentDiscard {
+  readonly workflowId: string;
+  readonly reason: string;
+  readonly at: string;
+}
+
 /** The name on the bus of a watched folder that went away (plan 32, B-48). */
 export const WORKFLOW_WATCH_LOST = 'workflow.watchLost';
 
 /**
  * Every run the admission refused, logged and counted by reason (plan 32, B-18) — never silent; the
- * diagnostics of plan 18 read the counts. The log says the workflow, the event and the reason.
+ * diagnostics of plan 18 read the counts and the newest ones. The log says the workflow, the event
+ * and the reason. A run admitted goes on the bus, for the executor.
  */
 @Injectable()
 export class LoggingAdmissionObserver implements AdmissionObserver {
   private readonly counts = new Map<string, number>();
+  private readonly recent: RecentDiscard[] = [];
 
-  constructor(@Inject(LOGGER) private readonly logger: Logger) {}
+  constructor(
+    @Inject(LOGGER) private readonly logger: Logger,
+    @Inject(EventEmitter2) private readonly emitter: EventEmitter2,
+  ) {}
+
+  admitted(workflowId: string, runId: string): void {
+    this.logger.debug(
+      { op: 'workflow.admission', layer: 'adapter', workflowId, runId, outcome: 'created' },
+      'a trigger became a run',
+    );
+    this.emitter.emit(WORKFLOW_RUN_ADMITTED, runId);
+  }
+
+  /** The newest refusals, newest first. */
+  recentDiscards(): readonly RecentDiscard[] {
+    return [...this.recent].reverse();
+  }
 
   discarded(workflowId: string, eventId: string, reason: string): void {
     this.counts.set(reason, (this.counts.get(reason) ?? 0) + 1);
+    this.recent.push({ workflowId, reason, at: new Date().toISOString() });
+    if (this.recent.length > RECENT_DISCARDS) {
+      this.recent.shift();
+    }
     this.logger.debug(
       { op: 'workflow.admission', layer: 'adapter', workflowId, eventId, reason },
       'a trigger was not admitted',

@@ -145,9 +145,11 @@ export class WorkflowAdmission {
       newRun(runId, entry, fact, manual, limits, this.clock.now()),
       { workflowId: entry.workflowId, eventId: fact.eventId },
     );
-    return created === 'created'
-      ? { kind: 'created', runId }
-      : this.discard(entry, fact, 'duplicate', 1);
+    if (created === 'duplicate') {
+      return this.discard(entry, fact, 'duplicate', 1);
+    }
+    this.observer.admitted(entry.workflowId, runId);
+    return { kind: 'created', runId };
   }
 
   /** The first limit the run passes, or `null`. */

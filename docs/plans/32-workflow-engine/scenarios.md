@@ -211,65 +211,65 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-89 | `queued → running → succeeded` num fluxo de dois passos com `next` omitido | est | unit | — | B-19 | ⬜ |
-| S-90 | `next: { fail: "x" }` leva a `failed` com o motivo no registro | est | unit | — | B-19 | ⬜ |
-| S-91 | o `when` verdadeiro escolhe o `goto`; o "senão" é o último | eq | unit | — | B-19 | ⬜ |
-| S-92 | `goto` para trás com `maxVisits: 3` roda o passo três vezes e, na quarta, segue o `onExhausted` | fron | unit | — | B-19 | ⬜ |
-| S-93 | `onExhausted` ausente leva a `failed` com `limitExceeded`, `params.limit: maxVisits` | err | unit | — | B-19 | ⬜ |
-| S-94 | `onError: continue` segue para o próximo; `onError: { goto: x }` vai para `x`; o padrão `fail` falha a execução | eq | unit | — | B-19 | ⬜ |
-| S-95 | cada passo executado vira uma linha da linha do tempo, com início, fim, estado e saída | eq | integration | — | B-19 | ⬜ |
-| S-96 | o executor grava a transição **antes** de agir: uma falha ao abrir a sessão deixa o passo `failed`, nunca `pending` com a sessão aberta | err | integration | — | B-19 | ⬜ |
-| S-97 | uma execução por vez em cada executor: duas chamadas para a mesma execução não rodam o mesmo passo duas vezes (advisory lock) | conc | integration | — | B-19 | ⬜ |
+| S-89 | `queued → running → succeeded` num fluxo de dois passos com `next` omitido | est | unit | — | B-19 | ✅ |
+| S-90 | `next: { fail: "x" }` leva a `failed` com o motivo no registro | est | unit | — | B-19 | ✅ |
+| S-91 | o `when` verdadeiro escolhe o `goto`; o "senão" é o último | eq | unit | — | B-19 | ✅ |
+| S-92 | `goto` para trás com `maxVisits: 3` roda o passo três vezes e, na quarta, segue o `onExhausted` | fron | unit | — | B-19 | ✅ |
+| S-93 | `onExhausted` ausente leva a `failed` com `limitExceeded`, `params.limit: maxVisits` | err | unit | — | B-19 | ✅ |
+| S-94 | `onError: continue` segue para o próximo; `onError: { goto: x }` vai para `x`; o padrão `fail` falha a execução | eq | unit | — | B-19 | ✅ |
+| S-95 | cada passo executado vira uma linha da linha do tempo, com início, fim, estado e saída | eq | integration | — | B-19 | ✅ |
+| S-96 | o executor grava a transição **antes** de agir: uma falha ao abrir a sessão deixa o passo `failed`, nunca `pending` com a sessão aberta | err | integration | — | B-19 | ✅ |
+| S-97 | uma execução por vez em cada executor: duas chamadas para a mesma execução não rodam o mesmo passo duas vezes (advisory lock) | conc | integration | — | B-19 | ✅ |
 
 ## Esperas e prazos — B-20
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-98 | uma execução esperando o fim de um turno fica `waiting`, com a espera no banco, sem timer nem promessa pendurada | est | integration | — | B-20 | ⬜ |
-| S-99 | o fato esperado acorda a execução no passo certo | est | integration | — | B-20 | ⬜ |
-| S-100 | `timeout: 30s` de um passo vence no instante (scheduler falso) e o passo falha com `timeout` | fron | unit | — | B-20 | ⬜ |
-| S-101 | o fato chega no mesmo instante em que o prazo vence: só um vence, e o outro é ignorado | conc | unit | — | B-20 | ⬜ |
+| S-98 | uma execução esperando o fim de um turno fica `waiting`, com a espera no banco, sem timer nem promessa pendurada | est | integration | — | B-20 | ✅ |
+| S-99 | o fato esperado acorda a execução no passo certo | est | integration | — | B-20 | ✅ |
+| S-100 | `timeout: 30s` de um passo vence no instante (scheduler falso) e o passo falha com `timeout` | fron | unit | — | B-20 | ✅ |
+| S-101 | o fato chega no mesmo instante em que o prazo vence: só um vence, e o outro é ignorado | conc | unit | — | B-20 | ✅ |
 
 ## Limites e custo — B-21
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-102 | o custo de cada turno das sessões da execução soma no total e no passo | eq | integration | — | B-21 | ⬜ |
-| S-103 | cruzar 80 % do `maxCostUsd` gera um aviso uma vez só, mesmo com vários turnos acima | idem | integration | — | B-21 | ⬜ |
-| S-104 | cruzar 100 % no meio de um turno interrompe a sessão e deixa a execução `failed` com `limitExceeded`; o feito fica | fron | integration | — | B-21 | ⬜ |
-| S-105 | o `timeout` da execução vence e ela para no ponto seguro, com `limitExceeded`, `params.limit: timeout` | fron | integration | — | B-21 | ⬜ |
-| S-106 | `maxSessions: 2` recusa a terceira sessão com `limitExceeded` antes de abri-la | fron | integration | — | B-21 | ⬜ |
+| S-102 | o custo de cada turno das sessões da execução soma no total e no passo | eq | integration | — | B-21 | ✅ |
+| S-103 | cruzar 80 % do `maxCostUsd` gera um aviso uma vez só, mesmo com vários turnos acima | idem | integration | — | B-21 | ✅ |
+| S-104 | cruzar 100 % no meio de um turno interrompe a sessão e deixa a execução `failed` com `limitExceeded`; o feito fica | fron | integration | — | B-21 | ✅ |
+| S-105 | o `timeout` da execução vence e ela para no ponto seguro, com `limitExceeded`, `params.limit: timeout` | fron | integration | — | B-21 | ✅ |
+| S-106 | `maxSessions: 2` recusa a terceira sessão com `limitExceeded` antes de abri-la | fron | integration | — | B-21 | ✅ |
 
 ## Reinício do backend — B-22
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-107 | uma execução esperando decisão ou prazo antes de reiniciar continua esperando depois, e o prazo é recalculado do que restava | est | integration | — | B-22 | ⬜ |
-| S-108 | uma execução cuja sessão morreu com o processo fica `interrupted`, com o erro `interrupted` e as remediações `resumeConversation` (se o motor tem `resume`), `retry` e `stop` | est | integration | — | B-22 | ⬜ |
-| S-109 | com um motor sem `resume`, a remediação `resumeConversation` não é oferecida | eq | unit | — | B-22 | ⬜ |
-| S-110 | reiniciar duas vezes seguidas não duplica o erro nem as remediações | idem | integration | — | B-22 | ⬜ |
+| S-107 | uma execução esperando decisão ou prazo antes de reiniciar continua esperando depois, e o prazo é recalculado do que restava | est | integration | — | B-22 | ✅ |
+| S-108 | uma execução cuja sessão morreu com o processo fica `interrupted`, com o erro `interrupted` e as remediações `resumeConversation` (se o motor tem `resume`), `retry` e `stop` | est | integration | — | B-22 | ✅ |
+| S-109 | com um motor sem `resume`, a remediação `resumeConversation` não é oferecida | eq | unit | — | B-22 | ✅ |
+| S-110 | reiniciar duas vezes seguidas não duplica o erro nem as remediações | idem | integration | — | B-22 | ✅ |
 
 ## Erros e remediações genéricas — B-23
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-111 | todo erro tem `kind`, `message` (por `messageKey`), `details`, `remediations`, em qualquer passo | eq | unit | — | B-23 | ⬜ |
-| S-112 | `retry` roda de novo o passo que falhou, igual, e a execução volta a `running` no mesmo registro | est | integration | — | B-23 | ⬜ |
-| S-113 | `raiseLimitAndContinue` com um teto acima do da instalação é recusado; dentro dele, segue de onde parou | fron | integration | `INVALID_INPUT` | B-23 | ⬜ |
-| S-114 | `resumeConversation` reabre a conversa da sessão que caiu, com o prompt de retomada, em vez de abrir outra | est | integration | — | B-23 | ⬜ |
-| S-115 | `stop` fecha como `stopped`, guardando o feito | est | integration | — | B-23 | ⬜ |
-| S-116 | aplicar uma remediação que o erro não oferece, ou num erro já remediado, dá `409` com quem remediou | err | integration | `WORKFLOW_REMEDIATION_STALE` | B-23 | ⬜ |
-| S-117 | a mesma remediação aplicada em duas telas no mesmo instante: uma vale, a outra recebe `409` | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-23 | ⬜ |
+| S-111 | todo erro tem `kind`, `message` (por `messageKey`), `details`, `remediations`, em qualquer passo | eq | unit | — | B-23 | ✅ |
+| S-112 | `retry` roda de novo o passo que falhou, igual, e a execução volta a `running` no mesmo registro | est | integration | — | B-23 | ✅ |
+| S-113 | `raiseLimitAndContinue` com um teto acima do da instalação é recusado; dentro dele, segue de onde parou | fron | integration | `INVALID_INPUT` | B-23 | ✅ |
+| S-114 | `resumeConversation` reabre a conversa da sessão que caiu, com o prompt de retomada, em vez de abrir outra | est | integration | — | B-23 | ✅ |
+| S-115 | `stop` fecha como `stopped`, guardando o feito | est | integration | — | B-23 | ✅ |
+| S-116 | aplicar uma remediação que o erro não oferece, ou num erro já remediado, dá `409` com quem remediou | err | integration | `WORKFLOW_REMEDIATION_STALE` | B-23 | ✅ |
+| S-117 | a mesma remediação aplicada em duas telas no mesmo instante: uma vale, a outra recebe `409` | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-23 | ✅ |
 
 ## Trilha, log e avisos — B-24
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-118 | ativação, disparo, controle e remediação viram linhas da trilha com quem e de onde | eq | integration | — | B-24 | ⬜ |
-| S-119 | cada borda nova loga em `debug` com ids, estados e tamanhos, e nenhum prompt, saída ou texto do workflow (asserção no log capturado) | eq | integration | — | B-24 | ⬜ |
-| S-120 | `notifyOn: [runFinished, runFailed]` manda push e central no fim, com o nome do workflow e a contagem, sem conteúdo | eq | integration | — | B-24 | ⬜ |
-| S-121 | com uma tela do usuário assistindo à execução, o push não vai (regra do módulo de notificação) | est | integration | — | B-24 | ⬜ |
-| S-122 | o fim de uma execução publica `workflow.runFinished` no barramento uma vez só, mesmo com a transição relida | idem | integration | — | B-24 | ⬜ |
+| S-118 | ativação, disparo, controle e remediação viram linhas da trilha com quem e de onde | eq | integration | — | B-24 | ✅ |
+| S-119 | cada borda nova loga em `debug` com ids, estados e tamanhos, e nenhum prompt, saída ou texto do workflow (asserção no log capturado) | eq | integration | — | B-24 | ✅ |
+| S-120 | `notifyOn: [runFinished, runFailed]` manda push e central no fim, com o nome do workflow e a contagem, sem conteúdo | eq | integration | — | B-24 | ✅ |
+| S-121 | com uma tela do usuário assistindo à execução, o push não vai (regra do módulo de notificação) | est | integration | — | B-24 | ✅ |
+| S-122 | o fim de uma execução publica `workflow.runFinished` no barramento uma vez só, mesmo com a transição relida | idem | integration | — | B-24 | ✅ |
 
 ## Saída estruturada — B-25
 

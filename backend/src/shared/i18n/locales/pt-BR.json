@@ -27,6 +27,15 @@
       "title": "Uma decisão espera por você",
       "body": "Abra para ver o que ela pergunta e responder.",
       "reminder": "Uma decisão ainda espera por você. Abra para responder."
+    },
+    "workflow": {
+      "title": "Workflow: {{workflow}}",
+      "runStarted": "Uma execução começou.",
+      "runPaused": "Uma execução está pausada, depois de {{steps}} passos.",
+      "runStopped": "Uma execução foi parada, depois de {{steps}} passos.",
+      "runFinished": "Uma execução terminou: {{steps}} passos.",
+      "runFailed": "Uma execução falhou depois de {{steps}} passos. Abra para escolher o que fazer.",
+      "budget80": "Uma execução usou 80 % do teto de custo."
     }
   }
 }

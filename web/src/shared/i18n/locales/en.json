@@ -581,6 +581,15 @@
     },
     "usage": {
       "budgetAlert": "{{period}} usage budget: {{threshold}} % — {{spent}} of {{limit}}."
+    },
+    "workflow": {
+      "runStarted": "{{workflow}}: a run started.",
+      "runPaused": "{{workflow}}: a run is paused, after {{steps}} steps.",
+      "runStopped": "{{workflow}}: a run was stopped, after {{steps}} steps.",
+      "runFinished": "{{workflow}}: a run finished — {{steps}} steps.",
+      "runFailed": "{{workflow}}: a run failed after {{steps}} steps.",
+      "budget80": "{{workflow}}: a run used 80 % of its cost limit.",
+      "watchLost": "A folder a workflow watches went away: {{folder}}. It is watched again when it is back."
     }
   },
   "permission": {
@@ -1199,7 +1208,11 @@
       "budgetDeleted": "You deleted a budget: {{subject}}.",
       "exported": "You exported the trail: {{subject}}.",
       "decisionAnswered": "You answered a decision: {{subject}}.",
-      "unknown": "{{kind}} — this version does not know how to explain this kind of fact."
+      "unknown": "{{kind}} — this version does not know how to explain this kind of fact.",
+      "workflowActivated": "You turned on a workflow: {{subject}}.",
+      "workflowDeactivated": "You turned off a workflow: {{subject}}.",
+      "workflowTriggered": "You ran a workflow by hand: {{subject}}.",
+      "workflowRemediated": "You chose what a run of a workflow does after an error: {{subject}}."
     },
     "eventFile": {
       "restore": "put back",
@@ -2526,7 +2539,8 @@
       "engineUnavailable": "{{agent}} is unavailable on this installation.",
       "watchers": "{{count}} folders watched for changes.",
       "terminals": "{{count}} of {{limit}} terminals open.",
-      "terminalsAtLimit": "Every terminal this installation allows is open ({{limit}})."
+      "terminalsAtLimit": "Every terminal this installation allows is open ({{limit}}).",
+      "workflows": "{{active}} workflow runs in course; {{discarded}} triggers refused since the backend started."
     },
     "checkTitle": {
       "process": "The backend process",
@@ -2544,7 +2558,8 @@
       "watchers": "Watched folders",
       "terminals": "Terminals",
       "engine": "{{agent}}",
-      "unknown": "Check {{id}}"
+      "unknown": "Check {{id}}",
+      "workflows": "Workflow runs"
     },
     "checkHelp": {
       "process": "Whether the backend runs well: its version, Node’s, how long it has been up, its memory and how late its event loop answers. It matters because everything else waits on it. Warning: it is slow or nearly out of memory — close sessions you no longer need, and restart it if it stays that way.",
@@ -2561,7 +2576,8 @@
       "audit": "Whether the audit trail is being cut back to its retention window. A failure is a warning: whoever operates finds it in the logs.",
       "watchers": "How many folders are being watched for changes on disk, for the explorers that are open. Only informative.",
       "terminals": "How many terminals are open, against the most this installation allows. Absent when the terminal is off.",
-      "engine": "For each agent this installation drives: whether it is installed and runs, its version, and whether it is signed in. Failing: the item says how to install it or sign in to it, on the machine."
+      "engine": "For each agent this installation drives: whether it is installed and runs, its version, and whether it is signed in. Failing: the item says how to install it or sign in to it, on the machine.",
+      "workflows": "How many runs of workflows are in course — running, waiting, paused or interrupted — and how many triggers were refused by a limit (the rate, the depth, the concurrency) since the backend started. Only informative: a refusal is a limit doing its work."
     },
     "browser": {
       "title": "This browser",
@@ -5300,6 +5316,17 @@
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it."
+    },
+    "runError": {
+      "sessionFailed": "The session of this step ended with a failure or fell.",
+      "invalidOutput": "What the agent answered did not have the form this step asks for.",
+      "permissionDenied": "A tool was denied, and the session could not go on.",
+      "limitExceeded": "The run reached its limit ({{limit}}: {{max}}).",
+      "timeout": "This step took longer than its time limit.",
+      "interrupted": "The backend restarted in the middle of this step.",
+      "noCapacity": "There was no room for another session on this machine.",
+      "deliveryFailed": "The notice could not be delivered.",
+      "definitionChanged": "This step cannot run in this installation as the workflow was written ({{action}})."
     }
   }
 }

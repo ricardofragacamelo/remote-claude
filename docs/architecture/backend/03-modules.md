@@ -1384,8 +1384,23 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   como dado da sessão (`approvalPolicy`, `sessionAllow`) — o `permission` não sabe de onde veio.
 - **O banco é a fonte da verdade** (D-19): uma transição de execução é um método do repositório que
   grava numa transação o estado, a posição, o custo, a linha nova da linha do tempo e, quando há, a
-  espera e a remediação. Concorrência pela `row_version`; um executor por execução pelo advisory lock
-  do `run_id`.
+  espera e a remediação. Concorrência pela `row_version`; um executor por execução pela fila do
+  `run_id` no processo — o trabalho numa execução (o passo, o fato, o prazo, o custo, a remediação)
+  roda um de cada vez —, e entre processos a `row_version` deixa o segundo sem o que gravar
+  ([32 · D-40](../../plans/32-workflow-engine/decisions.md#f4--o-motor)).
+- **O motor** (B-19…B-22): o `WorkflowRunExecutor` grava a transição **antes** de agir e chama, por
+  `action`, o `ActionHandler` do `WorkflowActionRegistry` — o ponto de extensão dos planos 34, 35 e
+  37. Uma espera é uma linha de `workflow_waits`, e o único timer é o prazo, no `Scheduler`. O custo
+  de cada turno de uma sessão da execução soma no passo e na execução; 80 % do teto é avisado uma
+  vez, 100 % interrompe a sessão e falha a execução com `limitExceeded`. No boot, o que esperava uma
+  decisão, um tempo, uma vaga ou uma execução filha continua esperando; o que perdeu a sessão fica
+  `interrupted` — nada retoma sozinho (D-21).
+- **Erros e remediações** (B-23): todo erro tem a forma do §11.3 da proposta (`kind`, `messageKey`
+  + `params`, `details`, `remediations`, `open`), e as remediações oferecidas saem de uma tabela do
+  domínio, estreitadas pelo passo e pelo motor (`resumeConversation` só com `resume`); `stop` sempre.
+- **Avisos** (`notifyOn`): o `workflow` publica `workflow.runNotice` no barramento; o `notification`
+  guarda na central e manda o push (`workflowRun`), salvo quando uma tela do dono assiste à execução.
+  O fim de uma execução sai uma vez em `workflow.runFinished`.
 - **Versões imutáveis**: salvar cria a próxima; o mesmo conteúdo não cria versão; `If-Match` com o
   número lido, `412 WORKFLOW_CHANGED` com o diff quando outra foi salva, `428` sem o cabeçalho.
   Inválido é salvo e marcado, e nunca ativa (`409 WORKFLOW_INVALID`).
@@ -1417,7 +1432,7 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `GET /workflow-runs/:id` | `200` o registro na forma do `run@1` | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
 | `GET /workflow-runs/:id/text` | `200` `text/yaml`, o registro no formato `run@1`, sem cabeçalho (D-29) | `401`, `404` |
 | `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` · `PATCH …/limits` | `202` `WorkflowRunControl`, idempotente | `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` |
-| `POST /workflow-runs/:id/remediations` `{ error, action, text? }` | `202` `WorkflowRunControl` | `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` |
+| `POST /workflow-runs/:id/remediations` `{ error, action, text?, value? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`) |
 | `GET /workflows/:id/export?version=` · `POST /workflows/export { ids }` | `200` o `.yaml` byte a byte, ou um `.zip` | `401`, `404` |
 | `POST /workflows/:id/export-to` `{ workspace, path }` `If-Match?` | `200` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` |
 | `POST /workflows/import?preview=` (multipart, `{ yaml }` ou `{ workspace, path }`) | `200` `WorkflowImportPreview`, ou `201` `WorkflowImportResult` | `400`, `401`, `413`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` (`params.reason`) |

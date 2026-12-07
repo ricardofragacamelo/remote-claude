@@ -101,6 +101,8 @@ export interface RunTransition {
   readonly status?: RunStatus;
   readonly position?: Readonly<Record<string, unknown>> | null;
   readonly costAmount?: string;
+  /** The limits after a `raiseLimitAndContinue` (S-113). */
+  readonly limits?: Readonly<Record<string, unknown>>;
   readonly sessions?: number;
   readonly summary?: string | null;
   readonly startedAt?: Date;
@@ -151,4 +153,10 @@ export interface WorkflowRunRepository {
   countCreatedSince(workflowId: string, since: Date): Promise<number>;
   /** How many runs of [workflowId] are still in the engine's hands — `concurrency` (S-81, S-252). */
   activeCount(workflowId: string): Promise<number>;
+  /** How many runs of [workflowId] have started and not ended — what `concurrency: queue` waits on. */
+  startedCount(workflowId: string): Promise<number>;
+  /** The run of [workflowId] that has waited in `queued` the longest, when there is one. */
+  oldestQueued(workflowId: string): Promise<string | null>;
+  /** Every run still in the engine's hands, oldest first — what the boot recovers (B-22). */
+  activeRuns(): Promise<readonly StoredRunHead[]>;
 }

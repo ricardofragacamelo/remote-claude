@@ -11,6 +11,7 @@ import type { WorkflowInput, WorkflowInputProblem } from '@domain/workflow';
 import { RATE_RETRY_SECONDS } from './admission';
 import type { AdmissionOutcome, ManualRun, WorkflowAdmission } from './admission';
 import type { WorkflowRepository } from './ports/workflow.repository';
+import type { WorkflowTrail } from './ports/run-engine.port';
 import type { TriggerIndex } from './trigger-index';
 
 /** What a manual run answers (`202`): the run, or the trigger held by the global switch (D-18). */
@@ -81,6 +82,8 @@ export class WorkflowManualRuns {
     private readonly admission: WorkflowAdmission,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    // The account trail: who ran it by hand, from where (B-24, S-118).
+    private readonly trail: WorkflowTrail | null = null,
   ) {}
 
   /**
@@ -116,7 +119,21 @@ export class WorkflowManualRuns {
       },
       { by: userId, from, inputs: checked },
     );
-    return answer(workflowId, outcome);
+    const started = answer(workflowId, outcome);
+    await this.trail?.record({
+      userId,
+      kind: 'workflow.triggered',
+      subjectId: workflowId,
+      subjectLabel: entry.name,
+      details: {
+        from,
+        runId: started.runId,
+        held: started.held,
+        inputs: Object.keys(checked).length,
+      },
+      at: this.clock.now(),
+    });
+    return started;
   }
 }
 

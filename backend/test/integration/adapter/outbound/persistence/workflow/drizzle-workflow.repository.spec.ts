@@ -187,6 +187,8 @@ describe('DrizzleWorkflowRepository', () => {
       lastRun: { id: run.id, status: 'queued' },
     });
     expect(await repository.version(workflow.id, 9)).toBeNull();
+    expect((await repository.versionById(workflow.latest.id))?.number).toBe(1);
+    expect(await repository.versionById('nope')).toBeNull();
   });
 
   it('only hides a workflow a run uses, and deletes one nobody used — S-52', async () => {

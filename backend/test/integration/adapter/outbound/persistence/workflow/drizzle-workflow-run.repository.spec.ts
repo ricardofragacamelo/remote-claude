@@ -208,6 +208,40 @@ describe('DrizzleWorkflowRunRepository', () => {
     expect(await runs.activeCount(workflow.id)).toBe(1);
   });
 
+  it('says what a queue waits on, which run waited longest, and every run still in the engine’s hands — B-19, B-22', async () => {
+    const workflow = await new DrizzleWorkflowRepository(aPersistenceContext(connection.db)).create(
+      { id: anId(), userId: WORKFLOW_OWNER, name: 'Fila' },
+      aVersion(),
+    );
+    const first = aRun(workflow.id, workflow.latest.id, {
+      createdAt: new Date(WORKFLOW_NOW.getTime() - 2_000),
+    });
+    const second = aRun(workflow.id, workflow.latest.id, {
+      createdAt: new Date(WORKFLOW_NOW.getTime() - 1_000),
+    });
+    await runs.create(first, null);
+    await runs.create(second, null);
+
+    expect(await runs.startedCount(workflow.id)).toBe(0);
+    expect(await runs.oldestQueued(workflow.id)).toBe(first.id);
+    await runs.transition(first.id, 1, { status: 'running' });
+    expect(await runs.startedCount(workflow.id)).toBe(1);
+    expect(await runs.oldestQueued(workflow.id)).toBe(second.id);
+    await runs.transition(second.id, 1, { status: 'stopped' });
+    expect(await runs.oldestQueued(workflow.id)).toBeNull();
+
+    const active = (await runs.activeRuns()).map((run) => run.id);
+    expect(active).toContain(first.id);
+    expect(active).not.toContain(second.id);
+  });
+
+  it('writes the limits a remediation raised — S-113', async () => {
+    const run = await queued();
+    const after = await runs.transition(run.id, 1, { limits: { maxDepth: 3, maxSessions: 4 } });
+
+    expect(after?.limits).toEqual({ maxDepth: 3, maxSessions: 4 });
+  });
+
   it('answers null for a run that does not exist', async () => {
     expect(await runs.transition('nope', 1, { status: 'running' })).toBeNull();
   });

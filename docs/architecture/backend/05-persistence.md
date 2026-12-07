@@ -487,6 +487,11 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
   de `workflow_run_steps` e, quando há, a espera e a remediação; a concorrência é pela `row_version`.
   Uma leitura vê a execução antes ou depois de uma transição, nunca no meio.
 - A chave do gatilho é gravada **na mesma transação** que cria a execução.
+- Os limites que uma remediação aumenta (`raiseLimitAndContinue`) são gravados em `limits` na mesma
+  transição que fecha o erro; as visitas aumentadas de um passo ficam em `limits.visits.<passo>`.
+- A migration `0042` acrescenta à `CHECK` de `audit_events` os quatro fatos da trilha do workflow:
+  `workflow.activated`, `workflow.deactivated`, `workflow.triggered` e `workflow.remediated`
+  ([32 · B-24](../../plans/32-workflow-engine/F4-engine.md#b-24--trilha-log-e-avisos-)).
 - Nunca o texto do workflow, prompt, saída nem conteúdo de arquivo no log: o I/O diz ids, estados,
   tamanhos e contagens.
 

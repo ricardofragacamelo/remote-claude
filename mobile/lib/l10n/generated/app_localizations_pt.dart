@@ -4290,4 +4290,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workflowErrorImportUnsupported => 'Este arquivo não se lê como um workflow.';
+
+  @override
+  String diagnosticsCheckWorkflows(String active, String discarded) {
+    return '$active execuções de workflow em curso; $discarded disparos recusados desde que o backend subiu.';
+  }
+
+  @override
+  String get diagnosticsCheckTitleWorkflows => 'Execuções de workflow';
+
+  @override
+  String get diagnosticsCheckHelpWorkflows =>
+      'Quantas execuções de workflow estão em curso — rodando, esperando, pausadas ou interrompidas — e quantos disparos foram recusados por um limite (a taxa, a profundidade, a concorrência) desde que o backend subiu. Só informativo: uma recusa é um limite fazendo o trabalho dele.';
 }

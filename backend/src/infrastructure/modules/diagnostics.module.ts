@@ -12,6 +12,7 @@ import {
   IDENTITY_PROBE,
   RunHealthChecksUseCase,
   SESSION_CENSUS,
+  WORKFLOW_CENSUS,
   ExportLogsUseCase,
   FollowLogsUseCase,
   LOG_FOLLOW_FRAMES_PER_SECOND,
@@ -35,6 +36,7 @@ import type {
   LogStore,
   OperatorPolicy,
   SessionCensus,
+  WorkflowCensus,
 } from '@application/diagnostics';
 import { FolderWatches } from '@application/files';
 import { DATABASE_PROBE } from '@application/health';
@@ -59,7 +61,11 @@ import { EngineHealthCheck } from '@adapter/outbound/health/engines.check';
 import { LogBufferHealthCheck, LogLevelHealthCheck } from '@adapter/outbound/health/log.checks';
 import { nodeProcessReader, ProcessHealthCheck } from '@adapter/outbound/health/process.check';
 import { ResourceGaugeHealthCheck } from '@adapter/outbound/health/resource-gauge.check';
+import { WORKFLOW_RUN_REPOSITORY } from '@application/workflow';
+import type { WorkflowRunRepository } from '@application/workflow';
 import { FolderWatchesGauge, TerminalsGauge } from '@adapter/outbound/health/resource.gauges';
+import { WorkflowsHealthCheck } from '@adapter/outbound/health/workflows.check';
+import { LoggingAdmissionObserver } from '@adapter/outbound/workflow/workflow-observers';
 import {
   GatewayHealthCheck,
   PushHealthCheck,
@@ -86,6 +92,7 @@ import { HealthModule } from './health.module';
 import { SessionModule } from './session.module';
 import { TerminalModule } from './terminal.module';
 import { WebsocketModule } from './websocket.module';
+import { WorkflowModule } from './workflow.module';
 import { WorkspaceModule } from './workspace.module';
 
 /**
@@ -107,6 +114,7 @@ import { WorkspaceModule } from './workspace.module';
     SessionModule,
     TerminalModule,
     WebsocketModule,
+    WorkflowModule,
     WorkspaceModule,
   ],
   controllers: [DiagnosticsController, HealthReportController],
@@ -123,6 +131,23 @@ import { WorkspaceModule } from './workspace.module';
       }),
     },
     { provide: GATEWAY_CENSUS, useExisting: ConnectionRegistry },
+    {
+      provide: WORKFLOW_CENSUS,
+      inject: [WORKFLOW_RUN_REPOSITORY, LoggingAdmissionObserver],
+      useFactory: (
+        runs: WorkflowRunRepository,
+        admission: LoggingAdmissionObserver,
+      ): WorkflowCensus => ({
+        census: async () => ({
+          active: (await runs.activeRuns()).map((run) => ({
+            userId: run.userId,
+            status: run.status,
+          })),
+          discards: admission.discards(),
+          recent: admission.recentDiscards(),
+        }),
+      }),
+    },
     {
       // Every check of the installation (plan 18, B-25…B-27): the core's, one per enabled engine
       // with what its extension adds, and the gauges of the modules that hold something open.
@@ -146,6 +171,7 @@ import { WorkspaceModule } from './workspace.module';
         ENGINE_HEALTH_EXTENSIONS,
         CLOCK,
         APP_CONFIG,
+        WORKFLOW_CENSUS,
       ],
       useFactory: async (
         database: DatabaseProbe,
@@ -166,6 +192,7 @@ import { WorkspaceModule } from './workspace.module';
         extensions: readonly EngineHealthExtension[],
         clock: Clock,
         config: AppConfig,
+        workflows: WorkflowCensus,
       ): Promise<readonly HealthCheck[]> => [
         new ProcessHealthCheck(nodeProcessReader()),
         new DatabaseHealthCheck(database),
@@ -182,6 +209,7 @@ import { WorkspaceModule } from './workspace.module';
         ...(await engineChecks(engines, extensions)),
         new ResourceGaugeHealthCheck(new FolderWatchesGauge(watches)),
         new ResourceGaugeHealthCheck(new TerminalsGauge(terminals, terminalAllowlist)),
+        new WorkflowsHealthCheck(workflows),
       ],
     },
     {

@@ -310,6 +310,32 @@ describe('the alert of a budget — plan 16, B-25', () => {
   });
 });
 
+// Plan 32, B-24: a notice a run of a workflow asked for.
+describe('the notice of a run of a workflow — plan 32, B-24', () => {
+  it('says the name and the count in the device language, with the run to open and nothing else — S-120', async () => {
+    await sender().send(
+      PushMessage.workflowRun(target, {
+        runId: 'run-1',
+        kind: 'runFinished',
+        workflow: 'Revisar',
+        steps: 3,
+      }),
+    );
+
+    expect(provider.message['notification']).toEqual({
+      title: 'Workflow: Revisar',
+      body: 'Uma execução terminou: 3 passos.',
+    });
+    expect(provider.message['data']).toEqual({
+      kind: 'workflowRun',
+      deviceId: 'dev_1',
+      runId: 'run-1',
+    });
+    const android = provider.message['android'] as Record<string, Record<string, string>>;
+    expect(android['notification']?.['tag']).toBe('workflow:run-1:runFinished');
+  });
+});
+
 describe('when it does not work', () => {
   const question = (): PushMessage =>
     PushMessage.permissionRequested(target, reference, { toolName: 'Bash' });

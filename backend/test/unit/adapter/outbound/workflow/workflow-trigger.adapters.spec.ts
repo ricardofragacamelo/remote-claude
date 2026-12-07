@@ -4,6 +4,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   BusWorkflowNotices,
   LoggingAdmissionObserver,
+  RECENT_DISCARDS,
+  WORKFLOW_RUN_ADMITTED,
   WORKFLOW_WATCH_LOST,
 } from '@adapter/outbound/workflow/workflow-observers';
 import { WorkflowTriggerListeners } from '@adapter/outbound/workflow/workflow-trigger.listeners';
@@ -109,15 +111,36 @@ describe('the facts of the bus, heard by the triggers — plan 32, B-17', () => 
 });
 
 describe('what is said of a trigger refused and of a folder lost — plan 32, B-18, B-48', () => {
-  it('counts the runs refused by reason, logging each', () => {
+  it('counts the runs refused by reason, logging each, and keeps the newest for the diagnostic', () => {
     const log = new RecordingLogger();
-    const observer = new LoggingAdmissionObserver(log.logger);
+    const observer = new LoggingAdmissionObserver(log.logger, new EventEmitter2());
     observer.discarded('w1', 'e1', 'rate');
     observer.discarded('w1', 'e2', 'rate');
     observer.discarded('w2', 'e3', 'depth');
 
     expect(observer.discards()).toEqual({ rate: 2, depth: 1 });
     expect(log.withOp('workflow.admission')).toHaveLength(3);
+    expect(observer.recentDiscards().map((discard) => discard.reason)).toEqual([
+      'depth',
+      'rate',
+      'rate',
+    ]);
+    for (let index = 0; index < RECENT_DISCARDS; index += 1) {
+      observer.discarded('w3', `x${String(index)}`, 'concurrency');
+    }
+    expect(observer.recentDiscards()).toHaveLength(RECENT_DISCARDS);
+    expect(observer.recentDiscards()[0]?.workflowId).toBe('w3');
+  });
+
+  it('puts a run admitted on the bus, for the executor — B-19', () => {
+    const emitter = new EventEmitter2();
+    const heard: unknown[] = [];
+    emitter.on(WORKFLOW_RUN_ADMITTED, (runId) => heard.push(runId));
+    const log = new RecordingLogger();
+    new LoggingAdmissionObserver(log.logger, emitter).admitted('w1', 'r1');
+
+    expect(heard).toEqual(['r1']);
+    expect(log.withOp('workflow.admission')[0]).toMatchObject({ runId: 'r1' });
   });
 
   it('puts a lost folder on the bus, logged at warn, and survives a listener that fails', () => {

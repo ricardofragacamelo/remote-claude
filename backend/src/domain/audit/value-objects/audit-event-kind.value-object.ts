@@ -114,6 +114,12 @@ export const AUDIT_EVENT_KINDS = [
   // A person answering a decision of the box (plan 31, B-06): who, from which device and address,
   // the options chosen — never a text.
   'decision.answered',
+  // The workflows (plan 32, B-24): a version turned on and off, a run started by hand — who, from
+  // where —, and a remediation applied to a run. Ids, names and counts; never a prompt or an input.
+  'workflow.activated',
+  'workflow.deactivated',
+  'workflow.triggered',
+  'workflow.remediated',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

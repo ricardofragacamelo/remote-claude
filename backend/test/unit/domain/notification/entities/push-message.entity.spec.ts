@@ -163,3 +163,28 @@ describe('PushMessage.budgetAlert — plan 16, B-25', () => {
     expect(alert(undefined as unknown as string).tag).toBe('budget:');
   });
 });
+
+describe('PushMessage.workflowRun — plan 32, B-24', () => {
+  const notice = (runId: string, kind: string): PushMessage =>
+    PushMessage.workflowRun(target, { runId, kind, workflow: 'Revisar', steps: 4 });
+
+  it('carries the run, the notice, the name and the count — nothing a step said — S-120', () => {
+    const message = notice('run-1', 'runFinished');
+
+    expect(message.kind).toBe('workflowRun');
+    expect(message.reference).toBeNull();
+    expect(message.params).toEqual({
+      runId: 'run-1',
+      notice: 'runFinished',
+      workflow: 'Revisar',
+      steps: '4',
+    });
+    expect(message.isSilent).toBe(false);
+    expect(message.decisionId).toBeNull();
+  });
+
+  it('is tagged by the run and the notice: one of each, never stacked', () => {
+    expect(notice('run-1', 'runFinished').tag).toBe('workflow:run-1:runFinished');
+    expect(notice('run-1', 'runFinished').tag).not.toBe(notice('run-1', 'runStarted').tag);
+  });
+});
