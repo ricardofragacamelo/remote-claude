@@ -15,7 +15,7 @@ Dart; a capacidade `structuredOutput` na norma do núcleo.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — A ADR e as normas do backend 🔲
+### B-01 — A ADR e as normas do backend ✅
 
 - **ADR-027** (reservada em 2026-12-06 na reconciliação dos planos 31…37, pela ordem de execução: 32 → ADR-027, 33 → ADR-028, 36 → ADR-029, 35 → ADR-030, 37 → ADR-031) em [00-decisions](../../architecture/shared/00-decisions.md):
   workflow e execução no banco, o texto YAML guardado inteiro em versões imutáveis, arquivos só na
@@ -41,7 +41,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   motor já extrai para as regras; um `kind` cujo alvo o motor não extrai não pode ter escopo, e a
   validação o recusa.
 
-### B-02 — Os schemas dos formatos 🔲
+### B-02 — Os schemas dos formatos ✅
 
 Em `packages/contracts/schema/formats/` ([D-02](decisions.md#f0--normas-e-contrato)):
 `workflow.schema.json` (`remote-claude/workflow@1`) e `run.schema.json` (`remote-claude/run@1`),
@@ -64,7 +64,7 @@ O gerador talvez não tenha o que o schema do workflow precisa (mapa ordenado de
 de `all`/`any`/`not`); o que faltar entra no gerador, com teste, como o `minItems` do plano 24
 (24 · D-28).
 
-### B-03 — O contrato REST e WS 🔲
+### B-03 — O contrato REST e WS ✅
 
 - REST, em `packages/contracts/schema/http/`: as rotas da F2, F3, F5 e F6 (o §18 da proposta, sem as
   de execução importada, que são do 33), com a forma de cada resposta. `GET /workflow-runs/:id`
@@ -78,7 +78,7 @@ de `all`/`any`/`not`); o que faltar entra no gerador, com teste, como o `minItem
 - Os frames novos entram no `test/unit/contracts-guards.spec.mjs` da raiz, e o root vitest roda
   antes do `pnpm verify`.
 
-### B-04 — A capacidade `structuredOutput` 🔲
+### B-04 — A capacidade `structuredOutput` ✅
 
 [12-engines](../../architecture/shared/12-engines.md) e a tabela de capacidades: o agente devolve,
 ao fim do turno, um objeto validado contra um schema dado no início da sessão

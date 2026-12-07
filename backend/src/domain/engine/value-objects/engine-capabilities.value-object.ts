@@ -44,6 +44,12 @@ export interface EngineCapabilities {
   readonly mcp: boolean;
   /** The conversation can be compacted on request. */
   readonly compaction: boolean;
+  /**
+   * At the end of a turn the agent gives back an object validated against a schema given when the
+   * session opened (plan 32, B-04) — what a workflow step reads. Per session, never per turn: the
+   * schema is fixed at the start (plan 32, D-25).
+   */
+  readonly structuredOutput: boolean;
   /** What a turn costs is reported, and in which unit. */
   readonly cost: 'usd' | 'none';
   /** The modes of permission the engine runs in. */

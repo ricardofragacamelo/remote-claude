@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-step-updated.json",
+  "title": "WorkflowStepUpdated",
+  "description": "An entry of the timeline of a run was added or changed, in the shape of `run@1`.",
+  "x-kind": "event",
+  "x-type": "workflow.stepUpdated",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["watchId", "runId", "step"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The watch told of the timeline."
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The run whose timeline changed."
+    },
+    "step": {
+      "$ref": "../definitions/workflow-run-step.schema.json"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-summary.json",
+  "title": "WorkflowSummary",
+  "description": "One workflow in the list (plan 32, B-36): its latest version, the active one, and whether a new version waits for review.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "trigger",
+    "latestVersion",
+    "activeVersion",
+    "valid",
+    "activeValid",
+    "lastRun",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "trigger": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The `on` of the latest version."
+    },
+    "latestVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "activeVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "x-nullable": true
+    },
+    "valid": {
+      "type": "boolean",
+      "description": "Whether the latest version is valid."
+    },
+    "activeValid": {
+      "type": "boolean",
+      "description": "Whether the active version is still valid here — `null` with none active.",
+      "x-nullable": true
+    },
+    "lastRun": {
+      "type": "object",
+      "required": ["id", "status", "startedAt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "A state of `run@1`."
+        },
+        "startedAt": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "x-nullable": true
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  }
+}

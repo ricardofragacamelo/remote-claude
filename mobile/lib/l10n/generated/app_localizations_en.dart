@@ -4245,4 +4245,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decisionErrorNotAnswerableHere => 'This request is answered in its session.';
+
+  @override
+  String get workflowErrorNotFound => 'This workflow does not exist.';
+
+  @override
+  String get workflowErrorRunNotFound => 'This run does not exist.';
+
+  @override
+  String get workflowErrorChanged => 'Another version of this workflow was saved meanwhile.';
+
+  @override
+  String get workflowErrorInvalid => 'This version has errors and cannot be activated.';
+
+  @override
+  String get workflowErrorNotActive => 'This workflow is not active.';
+
+  @override
+  String get workflowErrorAlreadyRunning =>
+      'This workflow is already running as many times as it allows.';
+
+  @override
+  String get workflowErrorHeldQueueFull =>
+      'Workflows are paused, and this one has too many runs waiting.';
+
+  @override
+  String get workflowErrorWatchLimit => 'This installation watches no more folders.';
+
+  @override
+  String get workflowErrorActivationStale => 'This is not the version you reviewed.';
+
+  @override
+  String get workflowErrorRunStateConflict => 'This run cannot do that in the state it is in now.';
+
+  @override
+  String get workflowErrorRemediationStale => 'This error was already handled on another screen.';
+
+  @override
+  String get workflowErrorImportUnsupported => 'This file cannot be read as a workflow.';
 }

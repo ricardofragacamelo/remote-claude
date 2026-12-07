@@ -43,6 +43,7 @@ Map<String, Object?> capabilitiesJson([
   'contextUse': true,
   'mcp': true,
   'compaction': true,
+  'structuredOutput': true,
   'cost': 'usd',
   'permissionModes': <Object?>['ask', 'acceptEdits', 'readOnly', 'allowAll'],
   ...overrides,

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow.json",
+  "title": "WorkflowDetail",
+  "description": "One workflow (plan 32, B-14): its latest version, the active one, and the outline of the latest when it is valid. The answer of reading, creating, saving, restoring, activating and deactivating.",
+  "x-kind": "http",
+  "x-type": "workflows.detail",
+  "type": "object",
+  "required": ["id", "name", "latest", "active", "outline"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "latest": {
+      "$ref": "../definitions/workflow-version.schema.json"
+    },
+    "active": {
+      "type": "object",
+      "required": ["version", "contentHash", "activatedAt", "activatedBy"],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contentHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "activatedAt": {
+          "type": "string"
+        },
+        "activatedBy": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "x-nullable": true
+    },
+    "outline": {
+      "$ref": "../definitions/workflow-outline.schema.json",
+      "x-nullable": true,
+      "description": "`null` while the latest version is invalid."
+    }
+  }
+}

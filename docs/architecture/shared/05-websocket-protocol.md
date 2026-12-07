@@ -163,7 +163,7 @@ Normalizados a partir do `SDKMessage` do Agent SDK. **Nunca emita `SDKMessage` c
 
 | `type` | Linha do tempo | Payload | Origem no SDK |
 |---|---|---|---|
-| `session.started` | calado | `{ sessionId, workspacePath, model, permissionMode, engine, conversation, resumedFrom?, capabilities, effort?, outputStyle?, defaultsFrom? }` — `engine` é o motor da sessão, `capabilities` o que ela sabe fazer (o cliente esconde o que falta, [12-engines](12-engines.md#capacidades)); `defaultsFrom` diz de onde veio o modelo que a sessão usa: `client`·`folder`·`user`·`installation` ([plano 13 · B-15](../../plans/13-claude-settings/F1-models-and-modes.md#b-15--aplicar-no-sessionstart-)) | `system:init` |
+| `session.started` | calado | `{ sessionId, workspacePath, model, permissionMode, engine, conversation, resumedFrom?, capabilities, effort?, outputStyle?, defaultsFrom?, origin?, workflowRunId?, item? }` — `origin` diz quem a abriu (`human`·`workflow`; ausente, uma pessoa), `workflowRunId` e `item` a execução e o lote quando foi um workflow ([plano 32 · B-16](../../plans/32-workflow-engine/F3-triggers.md#b-16--a-origem-da-sessão-)); `engine` é o motor da sessão, `capabilities` o que ela sabe fazer (o cliente esconde o que falta, [12-engines](12-engines.md#capacidades)); `defaultsFrom` diz de onde veio o modelo que a sessão usa: `client`·`folder`·`user`·`installation` ([plano 13 · B-15](../../plans/13-claude-settings/F1-models-and-modes.md#b-15--aplicar-no-sessionstart-)) | `system:init` |
 | `session.mcpStatusChanged` | calado | `{ servers: [{ name, status, source, toolCount, error? }] }` — a lista inteira, sempre; `status` `connected`·`failed`·`needs-auth`·`pending`·`disabled`; `source` `ours`·`project`·`plugin`·`other`, lido do `source` do SDK, nunca do nome; `error` redigido. Evento **da sessão**, com o `seq` dela: depois que os servidores compostos chegam ao CLI, depois de cada comando que mudou algo, e quando um servidor é desligado por ter saído do store ou sido desligado lá (apertar vale já) | derivado de `mcpServerStatus()` |
 | `session.statusChanged` | calado | `{ status }` — `idle`·`thinking`·`running`·`waitingPermission`·`closed` | derivado |
 | `message.delta` | conversa | `{ messageId, delta, blockType?, parentToolUseId? }` — `blockType`: `text`·`thinking` | `stream_event` |
@@ -1052,6 +1052,40 @@ Nas três pontas na mesma entrega: `commands/decision-follow`, `commands/decisio
 `acks/decision-following`, `events/decision-opened`, `events/decision-answered`,
 `events/decision-superseded`, as definições `decision`, `decision-question` e `decision-answer`, os
 tipos TypeScript e Dart gerados, e a lista de frames do `contracts-guards.spec.mjs`.
+
+---
+
+## O workflow — `workflow.*`
+
+As telas de workflows e execuções ([plano 32](../../plans/32-workflow-engine/README.md)) acompanham uma
+execução — ou todas as do usuário, e as mudanças dos workflows dele — por **assinatura**, no socket que
+já existe, no molde da trilha ao vivo. Quem não assina relê pelo REST (`GET /workflow-runs/:id`,
+[backend/03](../backend/03-modules.md#workflow)) no foco e na reconexão.
+
+```text
+GET /workflow-runs/run_01J…                     → o registro, na forma do run@1
+→ command  workflow.watch               { runId: "run_01J…" }
+← ack      workflow.watching            { watchId: "w_01J…" }
+← event    workflow.stepUpdated         seq 1  { watchId, runId, step: { seq: 3, step: "review", status: "running", … } }
+← event    workflow.runUpdated          seq 2  { watchId, run: { id, status: "waiting", position: { step: "ask", … }, … } }
+← event    workflow.errorRaised         seq 3  { watchId, runId, seq: 4, error: { kind: "invalidOutput", … } }
+← event    workflow.remediationApplied  seq 4  { watchId, runId, remediation: { action: "retry", by, from: "web", … } }
+→ command  workflow.unwatch             { watchId }
+```
+
+- **Com `runId`, uma execução; sem, todas do usuário**, e também `workflow.definitionChanged` (versão
+  salva ou importada, ativada, desativada, workflow apagado, interruptor global). A execução de outra
+  pessoa é `FORBIDDEN`.
+- **Cada evento leva o trecho do registro na forma do `run@1`** — a linha do tempo, o erro, a
+  remediação, o cabeçalho da execução —, para o cliente aplicar sem reler.
+- **Sem reenvio.** `seq` é do `watchId`, começa em 1; um buraco é o cliente relendo pelo REST.
+  `workflow.unwatch` é idempotente; a connection que cai solta as suas.
+- **O handler não loga conteúdo**: ids, estados e o `watchId`.
+
+Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow-unwatch`,
+`acks/workflow-watching`, os cinco `events/workflow-*`, as definições `workflow-run-*`, o formato
+`formats/run.schema.json`, os tipos TypeScript e Dart gerados, e a lista de frames do
+`contracts-guards.spec.mjs`.
 
 ---
 

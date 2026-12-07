@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-run-updated.json",
+  "title": "WorkflowRunUpdated",
+  "description": "The head of a run changed — its state, position, cost, sessions (plan 32, B-30). It carries what a list and the head of the panel draw, so the client applies it without reading again.",
+  "x-kind": "event",
+  "x-type": "workflow.runUpdated",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["watchId", "run"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The watch that follows this run, or every run of the caller."
+    },
+    "run": {
+      "$ref": "../definitions/workflow-run-summary.schema.json"
+    }
+  }
+}

@@ -707,14 +707,21 @@ describe('reading the trail as invocations', () => {
   });
 
   describe('with a hundred thousand lines', () => {
+    /**
+     * Rows per statement. 10 000 with a Write's input each still passed the pool's 10 s
+     * `statement_timeout` once, under the whole coverage run (plan 32, F0, cycle 2): a quarter of it
+     * keeps every statement far from the limit, for the same rows in the end.
+     */
+    const BATCH = 2_500;
+
     beforeAll(async () => {
       // Lines of two users and many sessions, with outcomes and inputs as big as a Write — the plans
       // are only honest once the trail stopped being small (R-04).
       await connection.db.execute(sql`ALTER TABLE "audit_entries" DISABLE TRIGGER USER`);
       // In batches: one statement of tens of thousands of rows can pass the pool's 10 s
       // statement_timeout when the whole coverage run shares the database (F1, cycle 1).
-      for (let from = 1; from <= 60_000; from += 10_000) {
-        const to = from + 9_999;
+      for (let from = 1; from <= 60_000; from += BATCH) {
+        const to = from + BATCH - 1;
         await connection.db.execute(sql`
           INSERT INTO "audit_entries" ("id", "user_id", "session_id", "tool_use_id", "tool_name", "tool_kind",
                                        "input", "decision", "at", "workspace_path", "tracks_outcome")
@@ -732,8 +739,8 @@ describe('reading the trail as invocations', () => {
       }
       // In batches: one statement of tens of thousands of rows can pass the pool's 10 s
       // statement_timeout when the whole coverage run shares the database (F1, cycle 1).
-      for (let from = 1; from <= 40_000; from += 10_000) {
-        const to = from + 9_999;
+      for (let from = 1; from <= 40_000; from += BATCH) {
+        const to = from + BATCH - 1;
         await connection.db.execute(sql`
           INSERT INTO "audit_entries" ("id", "user_id", "session_id", "tool_use_id", "tool_name", "tool_kind",
                                        "input", "decision", "at", "workspace_path", "outcome", "duration_ms")

@@ -7,6 +7,7 @@ import type {
   EngineSelfDescription,
 } from '@application/session';
 import { ConversationRef, EngineId } from '@domain/engine';
+import type { EngineCapabilities } from '@domain/engine';
 import { TEST_CAPABILITIES } from './test-capabilities';
 import { TEST_ENGINE, TEST_ENGINE_DISPLAY_NAME, TEST_ENGINE_VERSION } from './test-engine';
 import { testEngineSecurityContract } from './security-contract';
@@ -33,13 +34,17 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
  */
 export class TestEngineAdapter implements AgentEnginePort {
   readonly engine = EngineId.create(TEST_ENGINE);
-  readonly capabilities = TEST_CAPABILITIES;
   readonly security = testEngineSecurityContract();
 
   constructor(
     private readonly deps: TestEngineSessionDeps,
     private readonly script: TestEngineScript = TEST_SCRIPTS,
     private readonly defaultTurn: string = 'text-turn',
+    /**
+     * What it can do — fewer than Claude by default; a test turns one on, as the workflow's suites
+     * do with `structuredOutput` (plan 32, B-04).
+     */
+    readonly capabilities: EngineCapabilities = TEST_CAPABILITIES,
   ) {}
 
   /**
@@ -55,7 +60,7 @@ export class TestEngineAdapter implements AgentEnginePort {
       reason: null,
       version: TEST_ENGINE_VERSION,
       authenticated: null,
-      capabilities: TEST_CAPABILITIES,
+      capabilities: this.capabilities,
       components: { binary: { version: TEST_ENGINE_VERSION, reason: null }, library: null },
     });
   }
@@ -71,6 +76,8 @@ export class TestEngineAdapter implements AgentEnginePort {
   start(input: AgentSessionStart): Promise<AgentSessionHandle> {
     // Synchronous, like Claude's own `start()`: there is nothing here that could need a promise, and
     // the signature stays one so a future, slower engine does not change every caller.
-    return Promise.resolve(new TestEngineSession(input, this.deps, this.script, this.defaultTurn));
+    return Promise.resolve(
+      new TestEngineSession(input, this.deps, this.script, this.defaultTurn, this.capabilities),
+    );
   }
 }

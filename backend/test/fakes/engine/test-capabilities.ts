@@ -36,6 +36,8 @@ import { PERMISSION_MODES } from '@domain/session';
  * - `contextUse: false` — explicitly off ("sem contexto").
  * - `mcp: false` — no server to report, and no fixture pretends one connected.
  * - `compaction: false` — explicitly off ("sem compactação").
+ * - `structuredOutput: false` — off by default, so the core is seen never to ask an engine for it
+ *   without the capability (plan 32, S-127); a test that needs it turns it on.
  * - `cost: 'none'` — explicitly off ("sem custo em US$").
  * - `permissionModes: PERMISSION_MODES` — every canonical mode. The fake never itself branches on
  *   the session's mode — that is `SessionPermissionGate`'s job, the same port Claude's adapter calls
@@ -59,6 +61,7 @@ export const TEST_CAPABILITIES: EngineCapabilities = {
   contextUse: false,
   mcp: false,
   compaction: false,
+  structuredOutput: false,
   cost: 'none',
   permissionModes: PERMISSION_MODES,
 };

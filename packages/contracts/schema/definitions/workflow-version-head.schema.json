@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-version-head.json",
+  "title": "WorkflowVersionHead",
+  "description": "What says one version of a workflow apart, without its text: the number, the hash, whether it is valid, where it came from, when and by whom.",
+  "type": "object",
+  "required": [
+    "number",
+    "contentHash",
+    "valid",
+    "origin",
+    "importedFileName",
+    "createdAt",
+    "createdBy"
+  ],
+  "properties": {
+    "number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "contentHash": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "`sha256:` and the hash of `source`."
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "origin": {
+      "type": "string",
+      "enum": ["editor", "import", "template", "restore"]
+    },
+    "importedFileName": {
+      "type": "string",
+      "maxLength": 255,
+      "x-nullable": true
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "createdBy": {
+      "type": "string",
+      "maxLength": 200
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-import-preview.json",
+  "title": "WorkflowImportPreview",
+  "description": "`POST /workflows/import?preview=true`: what importing would do, with nothing saved (plan 32, B-33) — each workflow of the file, its validation against this installation, and the destination suggested by its `name` (D-28).",
+  "x-kind": "http",
+  "x-type": "workflows.importPreview",
+  "type": "object",
+  "required": ["files"],
+  "properties": {
+    "files": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["fileName", "name", "check", "suggested", "sameAsLatest"],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "x-nullable": true
+          },
+          "check": {
+            "$ref": "../definitions/workflow-check.schema.json"
+          },
+          "suggested": {
+            "type": "object",
+            "required": ["workflowId", "name"],
+            "properties": {
+              "workflowId": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "x-nullable": true
+          },
+          "sameAsLatest": {
+            "type": "boolean",
+            "description": "The suggested destination already has exactly this text as its latest version."
+          }
+        }
+      }
+    }
+  }
+}

@@ -31,6 +31,7 @@ const NONE: EngineCapabilities = {
   contextUse: false,
   mcp: false,
   compaction: false,
+  structuredOutput: false,
   cost: 'none',
   permissionModes: [],
 };

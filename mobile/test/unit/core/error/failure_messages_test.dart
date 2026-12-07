@@ -71,6 +71,39 @@ void main() {
     }
   });
 
+  // Plan 32, S-05: the refusals of the workflows, said in words in both languages.
+  test('every refusal of the workflows has its own sentence, in English and in Portuguese', () {
+    final Map<String, String Function(AppLocalizations)> keys =
+        <String, String Function(AppLocalizations)>{
+          'workflow.error.notFound': (AppLocalizations l) => l.workflowErrorNotFound,
+          'workflow.error.runNotFound': (AppLocalizations l) => l.workflowErrorRunNotFound,
+          'workflow.error.changed': (AppLocalizations l) => l.workflowErrorChanged,
+          'workflow.error.invalid': (AppLocalizations l) => l.workflowErrorInvalid,
+          'workflow.error.notActive': (AppLocalizations l) => l.workflowErrorNotActive,
+          'workflow.error.alreadyRunning': (AppLocalizations l) => l.workflowErrorAlreadyRunning,
+          'workflow.error.heldQueueFull': (AppLocalizations l) => l.workflowErrorHeldQueueFull,
+          'workflow.error.watchLimit': (AppLocalizations l) => l.workflowErrorWatchLimit,
+          'workflow.error.activationStale': (AppLocalizations l) => l.workflowErrorActivationStale,
+          'workflow.error.runStateConflict': (AppLocalizations l) =>
+              l.workflowErrorRunStateConflict,
+          'workflow.error.remediationStale': (AppLocalizations l) =>
+              l.workflowErrorRemediationStale,
+          'workflow.error.importUnsupported': (AppLocalizations l) =>
+              l.workflowErrorImportUnsupported,
+        };
+
+    for (final MapEntry<String, String Function(AppLocalizations)> entry in keys.entries) {
+      for (final AppLocalizations l10n in <AppLocalizations>[en, pt]) {
+        expect(
+          translateFailure(l10n, ServerFailure(code: 'X', messageKey: entry.key, traceId: 't')),
+          entry.value(l10n),
+          reason: entry.key,
+        );
+      }
+    }
+    expect(en.workflowErrorNotFound, isNot(pt.workflowErrorNotFound));
+  });
+
   // S-21 of plan 03 — a failed revocation is said in words, not as a code.
   test('a rule that is gone by the time it is revoked has its own sentence', () {
     expect(

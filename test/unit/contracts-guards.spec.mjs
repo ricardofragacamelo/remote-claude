@@ -12,6 +12,7 @@ import {
   isDeviceRegisterPayload,
   isDecision,
   isDecisionQuestion,
+  isSessionStartedPayload,
   DEVICE_REGISTER_PAYLOAD_LIMITS,
   isConnectionReadyFrame,
   isDiagLogsAppendedPayload,
@@ -202,6 +203,14 @@ describe('the generated protocol surface', () => {
       'transcript.reset',
       'transcript.unfollow',
       'turn.completed',
+      'workflow.definitionChanged',
+      'workflow.errorRaised',
+      'workflow.remediationApplied',
+      'workflow.runUpdated',
+      'workflow.stepUpdated',
+      'workflow.unwatch',
+      'workflow.watch',
+      'workflow.watching',
       'workspace.filesChanged',
       'workspace.unwatch',
       'workspace.watch',
@@ -969,6 +978,60 @@ describe('the live log', () => {
     expect(isDecision(decision([1, 2, 3, 4].map(() => question(4))))).toBe(true);
     expect(isDecision(decision([1, 2, 3, 4, 5].map(() => question(2))))).toBe(false);
     expect(isDecision(decision([question(2)], 'x'.repeat(301)))).toBe(false);
+  });
+
+  it('carries the workflow watch: two commands, an ack and five events — plan 32, S-04', () => {
+    for (const type of [
+      'workflow.watch',
+      'workflow.unwatch',
+      'workflow.watching',
+      'workflow.runUpdated',
+      'workflow.stepUpdated',
+      'workflow.errorRaised',
+      'workflow.remediationApplied',
+      'workflow.definitionChanged',
+    ]) {
+      expect(FRAME_TYPES).toContain(type);
+    }
+  });
+
+  it('carries the origin of a session — plan 32, S-04', () => {
+    const started = {
+      sessionId: 's1',
+      workspacePath: '/w',
+      model: 'm',
+      permissionMode: 'ask',
+      engine: 'claude',
+      conversation: { engine: 'claude', id: 'c1' },
+      capabilities: {
+        resume: true,
+        fork: 'whole',
+        history: true,
+        images: true,
+        promptWhileBusy: true,
+        questions: true,
+        planApproval: true,
+        taskList: true,
+        subagents: true,
+        thinking: true,
+        slashCommands: true,
+        modelSwitch: true,
+        effortLevels: [],
+        contextUse: true,
+        mcp: true,
+        compaction: true,
+        cost: 'usd',
+        permissionModes: ['ask'],
+        structuredOutput: true,
+      },
+    };
+
+    expect(isSessionStartedPayload(started)).toBe(true);
+    expect(
+      isSessionStartedPayload({ ...started, origin: 'workflow', workflowRunId: 'r1', item: 2 }),
+    ).toBe(true);
+    expect(isSessionStartedPayload({ ...started, item: -1 })).toBe(false);
+    expect(isSessionStartedPayload({ ...started, workflowRunId: 'r'.repeat(129) })).toBe(false);
   });
 
   it('carries the live trail: two commands, an ack and two events — plan 14, S-160', () => {

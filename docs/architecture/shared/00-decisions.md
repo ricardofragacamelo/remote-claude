@@ -1187,3 +1187,67 @@ exportação descuidada é o vazamento que a trilha existe para evitar.
   citando esta ADR; o registro de tipos de fato ganha `audit.exported`.
 - O arquivo exportado é tão sensível quanto a trilha: a ajuda da tela diz o que ele contém e por que a
   própria exportação fica gravada.
+
+---
+
+## ADR-027 — Workflows e execuções no banco, com aprovação só pela lista `allow` do perfil `auto`
+
+**Status:** aceita · 2026-12-06 · decisões do usuário na revisão da
+[proposta de workflow](../../discovery/02-workflow-de-sessoes.md) (proposta D-04, D-31) e nas
+perguntas do [plano 32](../../plans/32-workflow-engine/decisions.md) (D-08, D-23), escrita na
+[B-01](../../plans/32-workflow-engine/F0-norms.md).
+
+**Contexto.** Um workflow encadeia sessões do agente, decisões humanas e avisos: é código que roda
+depois, sem ninguém olhando. Duas escolhas de fronteira decidem o que ele pode estragar. Onde ele
+mora — a proposta original o guardava em arquivo no projeto, onde uma sessão do agente poderia
+reescrevê-lo — e o que ele pode aprovar sozinho — a proposta dizia "nunca uma ferramenta".
+
+**Decisão.**
+
+- **Workflow e execução moram no banco, do começo ao fim**, num módulo `workflow` novo do núcleo
+  ([backend/03 · workflow](../backend/03-modules.md#workflow)). Cada versão guarda o **texto YAML
+  inteiro**, imutável, com o hash — comentários, ordem e `layout` sobrevivem à ida e volta. O
+  registro da execução é escrito só pelo motor, uma transição por transação. **Arquivos só na
+  entrada e na saída**: importar e exportar; a ferramenta nunca observa nem relê o arquivo que
+  exportou.
+- **Toda versão nasce inativa** — salva, importada ou restaurada — e só roda depois que uma pessoa
+  ativa aquela versão exata, vendo o texto ou o diff contra a ativa. Uma execução roda a versão com
+  que começou.
+- **Um workflow só aprova ferramenta numa sessão que ele abriu com `permissions: auto`, e só o que
+  casa a lista `allow` daquele passo.** Cada item é um `kind` canônico com escopo obrigatório —
+  `under` (um caminho dentro da pasta do passo) para os `file.*`, `command` (um glob) para `shell` —,
+  nunca o nome de uma ferramenta do motor. A lista é avaliada pelo módulo `permission`, que não
+  conhece workflow, **depois das regras e antes de o pedido existir**: o que ela aprova nunca vira
+  pedido, e o que ela não aprova segue como `rules-then-human`. Um comando composto só passa se
+  cada parte casar; o caminho é normalizado antes; o `readOnly` vence a lista; a lista congela na
+  abertura da sessão. **Nenhuma rota, comando ou porta** deixa uma execução responder um pedido já
+  publicado.
+- **Cada aprovação pela lista vai para a trilha**, como decisão da política da sessão, com a
+  execução e o passo — a mesma trilha que diz quem aprovou o resto.
+
+**Alternativas descartadas.**
+
+- **O workflow em arquivo no projeto**, relido quando muda (a primeira proposta): uma sessão do
+  agente escreveria o próprio workflow, e a lista de arquivos sensíveis teria de protegê-lo. Também
+  descartados a escrita atômica do arquivo da execução e o índice reconstruído a partir dos arquivos:
+  transação, idempotência e consulta moram melhor num lugar só.
+- **Nunca aprovar ferramenta** (proposta D-01): fiel, mas força cada execução sem pessoa por perto
+  a passar pelas regras permanentes do [plano 15](../../plans/15-rules-management/README.md) — uma
+  autorização que sobra depois da execução. A lista `allow` vale só na sessão que o próprio workflow
+  abriu, e só enquanto ela vive.
+- **A lista pelo nome da ferramenta do motor**, ou pelo dialeto das regras: prenderia o workflow a
+  um motor, contra a [ADR-025](#adr-025--núcleo-neutro-de-agente-extensões-isoladas-por-motor-nas-três-pontas).
+- **O workflow respondendo o pedido publicado**, pela mesma porta das telas: abriria um segundo
+  caminho de resposta, que a cerca de "quem observa a sessão" não vê.
+
+**Consequências.**
+
+- O módulo `workflow` escuta o barramento e chama `session`, `permission`, `decision`,
+  `notification` e `audit` por portas próprias; `session` e `permission` não o importam. As regras
+  entram no `dependency-cruiser`.
+- As tabelas do workflow ([backend/05](../backend/05-persistence.md)) entram por migration
+  versionada; o backup da instalação passa a cobrir os workflows.
+- A tela de ativação destaca `permissions: auto` e cada item da lista `allow` como ações sensíveis,
+  ao lado das pastas, do motor e dos avisos.
+- O formato do workflow (`remote-claude/workflow@1`) e o da execução (`remote-claude/run@1`) são do
+  núcleo, sem nome de motor, e têm JSON Schema em `packages/contracts/schema/formats/`.

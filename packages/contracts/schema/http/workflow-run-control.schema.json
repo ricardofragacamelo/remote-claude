@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run-control.json",
+  "title": "WorkflowRunControl",
+  "description": "The answer (`202`) of a control or a remediation of a run (plan 32, B-23, B-29): the state it is in now, and whether this call changed anything — the same control repeated in the same state changes nothing.",
+  "x-kind": "http",
+  "x-type": "workflowRuns.control",
+  "type": "object",
+  "required": ["run", "applied"],
+  "properties": {
+    "run": {
+      "$ref": "../definitions/workflow-run-summary.schema.json",
+      "description": "The run as it is now."
+    },
+    "applied": {
+      "type": "boolean",
+      "description": "Whether this call changed anything."
+    }
+  }
+}

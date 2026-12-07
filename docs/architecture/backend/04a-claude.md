@@ -499,6 +499,17 @@ A última linha é a regra de sobrevivência: variante nova em atualização do 
 crash. O `smoke-live`, [sob demanda](../shared/06-testing-strategy.md), é quem avisa que
 apareceu algo novo para mapear.
 
+### Saída estruturada — `outputFormat`
+
+A capacidade `structuredOutput` ([12-engines](../shared/12-engines.md#capacidades), plano 32 · B-04,
+B-25) é, no Claude, o `outputFormat: { type: 'json_schema', schema }` do `query()` — opção da sessão
+inteira, nunca de um turno ([32 · D-25](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
+O `sdk-options.factory.ts` o monta a partir do `AgentSessionStart.outputSchema`; o
+`sdk-message.mapper.ts` lê o `structured_output` do `result` e o entrega como `structured` do turno
+concluído. O `result` com `subtype: 'error_max_structured_output_retries'` — o modelo esgotou as
+tentativas de devolver no schema — vira o motivo canônico que o workflow traduz em `invalidOutput`.
+Nada disso sai de `engines/claude/`.
+
 ### Uso e custo — o que o `result` diz
 
 Medido nas fixtures reais do SDK `0.3.277` (`effort-turn`, `compact-turn`, `task-subagent-turn`;

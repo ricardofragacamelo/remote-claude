@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-outline.json",
+  "title": "WorkflowOutline",
+  "description": "What a screen needs of a valid version without reading YAML (plan 32, B-37): the trigger, the inputs the form of a manual run asks, and the steps in the order of the text.",
+  "type": "object",
+  "required": ["trigger", "inputs", "steps"],
+  "properties": {
+    "trigger": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "label", "defaultValue", "options", "mandatory", "example"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": ["text", "number", "boolean", "enum", "list"]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "defaultValue": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "The default, as text — a list as JSON.",
+            "x-nullable": true
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string"
+            }
+          },
+          "mandatory": {
+            "type": "boolean",
+            "description": "Whether the form refuses to run without it."
+          },
+          "example": {
+            "type": "string",
+            "maxLength": 500,
+            "x-nullable": true
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": ["name", "action"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  }
+}

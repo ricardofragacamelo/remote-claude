@@ -748,6 +748,16 @@ describe('buildModel with a message that aliases a definition', () => {
     expect(model.messages[0]).toMatchObject({ name: 'Thing', payload: 'ThingPayload' });
   });
 
+  it('aliases a format as well — the record of a run is the answer of a route (plan 32, D-35)', () => {
+    const model = buildModel(
+      envelope(),
+      [aliasMessage({ $ref: '../formats/answer.schema.json' })],
+      [{ ...definition({}), source: 'formats/answer.schema.json' }],
+    );
+
+    expect(model.aliases).toEqual([{ name: 'ThingPayload', of: 'Answer', description: '' }]);
+  });
+
   it('carries the message’s own description onto the alias', () => {
     const model = buildModel(
       envelope(),

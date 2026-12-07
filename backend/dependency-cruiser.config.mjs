@@ -256,6 +256,30 @@ export default {
       to: { path: '^src/(domain|application)/permission/' },
     },
     {
+      name: 'nobody-reaches-workflow',
+      comment:
+        'The workflow listens to the bus and calls the other modules by ports of its own; no other ' +
+        'domain or use case imports it — not `session`, which publishes facts, and not `permission`, ' +
+        'which reads the policy of a session as data of the session (ADR-027, plan 32). See ' +
+        'docs/architecture/backend/03-modules.md#workflow.',
+      severity: 'error',
+      from: { path: '^src/(domain|application)/', pathNot: '^src/(domain|application)/workflow/' },
+      to: { path: '^src/(domain|application)/workflow/' },
+    },
+    {
+      name: 'workflow-reaches-others-by-port',
+      comment:
+        'The workflow calls `session`, `permission`, `decision`, `notification`, `audit`, ' +
+        '`workspace` and `files` through ports it declares in `application/workflow/ports/`, ' +
+        'implemented by adapters of its own (plan 32, proposal §8.1): its use cases are tested ' +
+        'without any of them, and none of their changes reaches its domain.',
+      severity: 'error',
+      from: { path: '^src/(domain|application)/workflow/' },
+      to: {
+        path: '^src/(domain|application)/(session|permission|decision|notification|audit|workspace|files|transcript|usage)/',
+      },
+    },
+    {
       name: 'child-process-is-isolated',
       comment:
         '`node:child_process` runs a program that is not the Claude Agent SDK, with input the ' +

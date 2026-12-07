@@ -10,12 +10,12 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
+**Fase corrente:** F1 — O formato do workflow
 **Última atualização:** 2026-12-07
-**Bloqueios:** a F5 espera o [plano 31 — Caixa de decisões](../31-workflow-decisions/README.md) concluído (a `OpenDecision` e a caixa). F0…F4 podem começar antes.
+**Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
 F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -35,7 +35,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-norms.md) | B-01…B-04 | 0/4 | 🔲 |
+| [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-format.md) | B-05…B-10 | 0/6 | 🔲 |
 | [F2](F2-persistence.md) | B-11…B-14 | 0/4 | 🔲 |
 | [F3](F3-triggers.md) | B-15…B-18, B-48 | 0/5 | 🔲 |
@@ -45,7 +45,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **0/48** | 🔲 |
+| **Total** | **B-01…B-48** | **4/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 259 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 259 | 253 | 0 | 6 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 34 | 0 | 0 | 34 | 0 |
+| [Decisões](decisions.md) | 36 | 0 | 0 | 36 | 0 |
 
 ---
 
@@ -75,7 +75,10 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-12-07 | F0 | 5 · duplicação | os schemas novos repetiam blocos inteiros (o enum de estado, custo, posição, validação, a cabeça da versão) e os dois listadores de `contracts-io.mjs` eram cópias; e o clone das jobs da caixa do 31 (`decision-jobs.ts`), que este acréscimo empurrou acima do limiar 0 | definições compartilhadas (`workflow-run-cost`, `-position`, `workflow-check`, `workflow-version-head`), `run-control` passa a levar o `WorkflowRunSummary`, `schemasIn` comum, e uma base `DecisionSweepJob` para as três jobs da caixa | reinício do portão 1 |
+| 2 | 2026-12-07 | F0 | 7 · cobertura (integração do backend) | `drizzle-audit-invocation.reader.spec.ts` (plano 14): o lote de 10 000 linhas com o input de um Write passou do `statement_timeout` de 10 s do pool sob a suíte inteira — a família de carga conhecida, fora deste plano | lotes de 2 500 linhas (`BATCH`), as mesmas 100 000 no fim; passa isolado | reinício do portão 1 |
+| 3 | 2026-12-07 | F0 | 7 · cobertura (app) | `failure_messages.dart` em 85,5 % de linhas: os doze casos `workflow.error.*` da D-36 entraram sem teste | teste das doze frases, em inglês e português, contra a tradução da chave | reinício do portão 1 |
+| 4 | 2026-12-07 | F0 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 327 s, perto do teto de 30 min) |
 
 ---
 

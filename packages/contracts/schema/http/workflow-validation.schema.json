@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-validation.json",
+  "title": "WorkflowValidation",
+  "description": "`POST /workflows/validate`: what the validation finds in a text, against this installation, with nothing saved (plan 32, B-14).",
+  "x-kind": "http",
+  "x-type": "workflows.validation",
+  "$ref": "../definitions/workflow-check.schema.json"
+}

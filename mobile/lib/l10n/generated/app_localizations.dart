@@ -7081,6 +7081,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This request is answered in its session.'**
   String get decisionErrorNotAnswerableHere;
+
+  /// WORKFLOW_NOT_FOUND
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow does not exist.'**
+  String get workflowErrorNotFound;
+
+  /// WORKFLOW_RUN_NOT_FOUND
+  ///
+  /// In en, this message translates to:
+  /// **'This run does not exist.'**
+  String get workflowErrorRunNotFound;
+
+  /// WORKFLOW_CHANGED
+  ///
+  /// In en, this message translates to:
+  /// **'Another version of this workflow was saved meanwhile.'**
+  String get workflowErrorChanged;
+
+  /// WORKFLOW_INVALID
+  ///
+  /// In en, this message translates to:
+  /// **'This version has errors and cannot be activated.'**
+  String get workflowErrorInvalid;
+
+  /// WORKFLOW_NOT_ACTIVE
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow is not active.'**
+  String get workflowErrorNotActive;
+
+  /// WORKFLOW_ALREADY_RUNNING
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow is already running as many times as it allows.'**
+  String get workflowErrorAlreadyRunning;
+
+  /// WORKFLOW_HELD_QUEUE_FULL
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows are paused, and this one has too many runs waiting.'**
+  String get workflowErrorHeldQueueFull;
+
+  /// WORKFLOW_WATCH_LIMIT
+  ///
+  /// In en, this message translates to:
+  /// **'This installation watches no more folders.'**
+  String get workflowErrorWatchLimit;
+
+  /// WORKFLOW_ACTIVATION_STALE
+  ///
+  /// In en, this message translates to:
+  /// **'This is not the version you reviewed.'**
+  String get workflowErrorActivationStale;
+
+  /// WORKFLOW_RUN_STATE_CONFLICT
+  ///
+  /// In en, this message translates to:
+  /// **'This run cannot do that in the state it is in now.'**
+  String get workflowErrorRunStateConflict;
+
+  /// WORKFLOW_REMEDIATION_STALE
+  ///
+  /// In en, this message translates to:
+  /// **'This error was already handled on another screen.'**
+  String get workflowErrorRemediationStale;
+
+  /// WORKFLOW_IMPORT_UNSUPPORTED
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be read as a workflow.'**
+  String get workflowErrorImportUnsupported;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

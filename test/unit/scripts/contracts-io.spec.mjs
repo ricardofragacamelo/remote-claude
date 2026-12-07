@@ -6,8 +6,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   DEFINITIONS,
+  FORMATS,
   SCHEMA_DIR,
   definitionSchemas,
+  formatSchemas,
   drift,
   messageSchemas,
   targets,
@@ -88,6 +90,26 @@ describe('definitionSchemas', () => {
     temporary.push(root);
 
     expect(definitionSchemas(root)).toEqual([]);
+  });
+});
+
+describe('formatSchemas — plan 32, D-35', () => {
+  it('reads the record of a run, and leaves out the format a person writes', () => {
+    const found = formatSchemas(repoRoot);
+
+    expect(found).toContain(`${SCHEMA_DIR}/${FORMATS}/run.schema.json`);
+    expect(found).not.toContain(`${SCHEMA_DIR}/${FORMATS}/workflow.schema.json`);
+  });
+
+  it('never lists a format as a message', () => {
+    expect(messageSchemas(repoRoot).filter((found) => found.includes(`/${FORMATS}/`))).toEqual([]);
+  });
+
+  it('finds none in a tree that has no formats', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rc-contracts-'));
+    temporary.push(root);
+
+    expect(formatSchemas(root)).toEqual([]);
   });
 });
 

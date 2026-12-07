@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-remediation-applied.json",
+  "title": "WorkflowRemediationApplied",
+  "description": "A remediation or a control was applied to a run — who, from where, and how it went.",
+  "x-kind": "event",
+  "x-type": "workflow.remediationApplied",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["watchId", "runId", "remediation"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The watch told of the remediation."
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The run remedied or controlled."
+    },
+    "remediation": {
+      "$ref": "../definitions/workflow-run-remediation.schema.json"
+    }
+  }
+}

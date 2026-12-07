@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run.json",
+  "title": "WorkflowRunDetail",
+  "description": "`GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02).",
+  "x-kind": "http",
+  "x-type": "workflowRuns.detail",
+  "$ref": "../formats/run.schema.json"
+}

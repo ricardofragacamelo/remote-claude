@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run-page.json",
+  "title": "WorkflowRunPage",
+  "description": "`GET /workflow-runs`: the caller's runs, the active ones first, then the newest (plan 32, B-37).",
+  "x-kind": "http",
+  "x-type": "workflowRuns.page",
+  "type": "object",
+  "required": ["items", "nextCursor"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "../definitions/workflow-run-summary.schema.json"
+      }
+    },
+    "nextCursor": {
+      "type": "string",
+      "maxLength": 200,
+      "x-nullable": true
+    }
+  }
+}

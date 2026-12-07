@@ -22,12 +22,12 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | a ADR, backend/03 (módulo `workflow` e as fronteiras), backend/05 (as tabelas) e o 04 (os códigos novos) existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ⬜ |
-| S-02 | o schema `workflow@1` aceita os exemplos do §6.1 e do §13.2 da proposta **inteiros** — com as ações do 34, do 35 e do 37 (D-07) —, e recusa `format` ausente, `steps` vazio e um passo sem `action` | eq | unit | `INVALID_INPUT` | B-02 | ⬜ |
-| S-03 | o schema `run@1` aceita um registro com um passo de cada estado e recusa `status` fora da lista do §8.3; os tipos gerados saem iguais em TS e Dart (`pnpm contracts:check`) | eq | unit | — | B-02 | ⬜ |
-| S-04 | as respostas REST e os frames `workflow.watch`/`workflow.unwatch` e `workflow.*Updated` saem iguais em TS e Dart; os frames novos estão no `contracts-guards.spec.mjs` da raiz | eq | unit | — | B-03 | ⬜ |
-| S-05 | os códigos `WORKFLOW_NOT_FOUND`, `WORKFLOW_RUN_NOT_FOUND`, `WORKFLOW_CHANGED`, `WORKFLOW_INVALID`, `WORKFLOW_NOT_ACTIVE`, `WORKFLOW_HELD_QUEUE_FULL`, `WORKFLOW_WATCH_LIMIT`, `WORKFLOW_ALREADY_RUNNING`, `WORKFLOW_ACTIVATION_STALE`, `WORKFLOW_RUN_STATE_CONFLICT`, `WORKFLOW_REMEDIATION_STALE`, `WORKFLOW_IMPORT_UNSUPPORTED` estão no catálogo das três pontas, com o status do 04 | eq | unit | — | B-03 | ⬜ |
-| S-06 | `structuredOutput` está em `EngineCapabilities`, no `GET /engines` e no `session.started`; o adapter do Claude a declara `true` e o motor de teste, configurável | eq | unit | — | B-04 | ⬜ |
+| S-01 | a ADR, backend/03 (módulo `workflow` e as fronteiras), backend/05 (as tabelas) e o 04 (os códigos novos) existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ✅ |
+| S-02 | o schema `workflow@1` aceita os exemplos do §6.1 e do §13.2 da proposta **inteiros** — com as ações do 34, do 35 e do 37 (D-07) —, e recusa `format` ausente, `steps` vazio e um passo sem `action` | eq | unit | `INVALID_INPUT` | B-02 | ✅ |
+| S-03 | o schema `run@1` aceita um registro com um passo de cada estado e recusa `status` fora da lista do §8.3; os tipos gerados saem iguais em TS e Dart (`pnpm contracts:check`) | eq | unit | — | B-02 | ✅ |
+| S-04 | as respostas REST e os frames `workflow.watch`/`workflow.unwatch` e `workflow.*Updated` saem iguais em TS e Dart; os frames novos estão no `contracts-guards.spec.mjs` da raiz | eq | unit | — | B-03 | ✅ |
+| S-05 | os códigos `WORKFLOW_NOT_FOUND`, `WORKFLOW_RUN_NOT_FOUND`, `WORKFLOW_CHANGED`, `WORKFLOW_INVALID`, `WORKFLOW_NOT_ACTIVE`, `WORKFLOW_HELD_QUEUE_FULL`, `WORKFLOW_WATCH_LIMIT`, `WORKFLOW_ALREADY_RUNNING`, `WORKFLOW_ACTIVATION_STALE`, `WORKFLOW_RUN_STATE_CONFLICT`, `WORKFLOW_REMEDIATION_STALE`, `WORKFLOW_IMPORT_UNSUPPORTED` estão no catálogo das três pontas, com o status do 04 | eq | unit | — | B-03 | ✅ |
+| S-06 | `structuredOutput` está em `EngineCapabilities`, no `GET /engines` e no `session.started`; o adapter do Claude a declara `true` e o motor de teste, configurável | eq | unit | — | B-04 | ✅ |
 
 ## A leitura do texto — B-05
 

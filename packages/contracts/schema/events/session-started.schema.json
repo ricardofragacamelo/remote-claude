@@ -62,6 +62,23 @@
       "type": "string",
       "enum": ["client", "folder", "user", "installation"],
       "description": "Where the model the session runs with came from: what the client sent in `session.start`, the default of the nearest folder, the user's default, or the installation's — a default that went stale falls back to it (plan 13, B-15)."
+    },
+    "origin": {
+      "type": "string",
+      "enum": ["human", "workflow"],
+      "description": "Who opened it: a person, or a workflow (plan 32, B-16). Absent from an older server: a person."
+    },
+    "workflowRunId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The run that opened it, when a workflow did.",
+      "x-nullable": true
+    },
+    "item": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The batch of that run, inside a `foreach` or a `repeat` (plan 34).",
+      "x-nullable": true
     }
   }
 }

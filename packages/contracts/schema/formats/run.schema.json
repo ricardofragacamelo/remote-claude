@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/formats/run.json",
+  "title": "WorkflowRun",
+  "description": "`remote-claude/run@1` — the record of a run, as JSON (plan 32, B-02; proposal §7). The answer of `GET /workflow-runs/:id` is this shape; its text form (the Text tab, the export of plan 33) is the same content in YAML. The names of the steps are the workflow's, and the timeline is chronological, one entry per execution of a step.",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "workflow",
+    "trigger",
+    "inputs",
+    "status",
+    "position",
+    "startedAt",
+    "finishedAt",
+    "durationMs",
+    "cost",
+    "sessions",
+    "depth",
+    "parentRunId",
+    "limits",
+    "summary",
+    "counts",
+    "steps",
+    "decisions",
+    "remediations",
+    "origin"
+  ],
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "remote-claude/run@1"
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "workflow": {
+      "type": "object",
+      "required": ["id", "name", "version", "hash"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "x-nullable": true
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hash": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "`sha256:` and the hash of the text of the version that ran."
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "required": ["on", "by", "from", "at", "eventId", "data"],
+      "properties": {
+        "on": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "by": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Who started it, for a manual run.",
+          "x-nullable": true
+        },
+        "from": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "`web`, `mobile` — a manual run; `null` for an event.",
+          "x-nullable": true
+        },
+        "at": {
+          "type": "string"
+        },
+        "eventId": {
+          "type": "string",
+          "maxLength": 128,
+          "x-nullable": true
+        },
+        "data": {
+          "type": "object",
+          "description": "What the trigger brought: the session, the turn, the changes — metadata, never the conversation."
+        }
+      }
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "waiting",
+        "paused",
+        "succeeded",
+        "failed",
+        "stopped",
+        "interrupted"
+      ]
+    },
+    "position": {
+      "$ref": "../definitions/workflow-run-position.schema.json",
+      "x-nullable": true
+    },
+    "startedAt": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "When the first step started."
+    },
+    "finishedAt": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "When the run reached `succeeded`, `failed` or `stopped`."
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true,
+      "description": "From the start to the end, or to now while it runs."
+    },
+    "cost": {
+      "$ref": "../definitions/workflow-run-cost.schema.json"
+    },
+    "sessions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parentRunId": {
+      "type": "string",
+      "maxLength": 128,
+      "x-nullable": true
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "maxDepth",
+        "maxRunsPerHour",
+        "timeoutMs",
+        "maxCostUsd",
+        "maxSessions",
+        "concurrency",
+        "maxParallel",
+        "maxVisits"
+      ],
+      "properties": {
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxRunsPerHour": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxCostUsd": {
+          "type": "string",
+          "maxLength": 32,
+          "x-nullable": true
+        },
+        "maxSessions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "concurrency": {
+          "type": "string",
+          "enum": ["skip", "queue", "parallel"]
+        },
+        "maxParallel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxVisits": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 20000,
+      "x-nullable": true
+    },
+    "counts": {
+      "type": "object",
+      "required": ["steps", "decisions", "remediations", "errors"],
+      "properties": {
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decisions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remediations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "$ref": "../definitions/workflow-run-step.schema.json"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../definitions/workflow-run-decision.schema.json"
+      }
+    },
+    "remediations": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../definitions/workflow-run-remediation.schema.json"
+      }
+    },
+    "origin": {
+      "type": "string",
+      "enum": ["native", "imported"],
+      "description": "`imported` arrives with plan 33."
+    }
+  }
+}

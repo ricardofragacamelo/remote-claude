@@ -460,6 +460,36 @@ pedido ([31 · D-02](../../plans/31-workflow-decisions/decisions.md#f0--normas-e
   foram vistas (parcial) para o lembrete, `closed_at` (parcial) para a retenção e as recentes, e o
   par único para a abertura idempotente.
 
+### Os workflows
+
+As tabelas do módulo `workflow` ([plano 32](../../plans/32-workflow-engine/README.md),
+[ADR-027](../shared/00-decisions.md#adr-027--workflows-e-execuções-no-banco-com-aprovação-só-pela-lista-allow-do-perfil-auto)),
+numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistence.md):
+
+| Tabela | O que guarda |
+|---|---|
+| `workflows` | o workflow do usuário: o `name` da versão mais recente (para listar), a versão ativa ou nenhuma, criado em, apagado em |
+| `workflow_versions` | cada versão: o **texto YAML inteiro** (`source`), o `content_hash`, o formato, a forma parseada (`jsonb`), válida ou não, os erros e avisos (`jsonb`), a origem (`editor`·`import`·`template`·`restore`), o nome do arquivo importado, criada em e por. Único `(workflow_id, number)`; `workflow_id` anulável (a versão avulsa do plano 33) |
+| `workflow_activations` | o histórico de ativações: versão, ativada em e por, desativada em, motivo |
+| `workflow_runs` | a execução: workflow, versão, origem, gatilho (`jsonb`), estado (`CHECK` com os oito do §8.3), posição, profundidade, execução pai, inputs, limites efetivos, custo (`amount`, `unit`), resumo, idioma, começo, fim, `row_version` |
+| `workflow_run_steps` | a linha do tempo: uma linha por execução de passo, na ordem (`seq`), com o passo, o lote, a visita e a tentativa, o estado, os horários, o custo, a sessão e a conversa, o prompt, a saída e o erro (`jsonb`, a forma do §11.3) |
+| `workflow_remediations` | cada controle e remediação aplicados: o erro, a ação, o texto, quem, de onde, quando, o resultado |
+| `workflow_run_decisions` | o vínculo com a decisão do `decision`: a decisão, a execução, o passo e o lote ([32 · D-13](../../plans/32-workflow-engine/decisions.md#f2--persistência)) — o `decision` não conhece o workflow |
+| `workflow_trigger_keys` | único `(workflow_id, event_id)`: o disparo idempotente |
+| `workflow_waits` | o que uma execução em `waiting` espera, e até quando |
+| `workflow_held_triggers` | a fila da pausa global ([32 · D-18](../../plans/32-workflow-engine/decisions.md#f3--gatilhos)): o fato guardado, até quando vale; único `(workflow_id, event_id)` |
+| `workflow_settings` | o interruptor global, por usuário |
+| `workflow_run_logs` | os logs de verificação e diagnóstico, compactados — vazia no plano 32; quem escreve é o 34 |
+
+- **Uma versão não se altera**: não há `UPDATE` de `workflow_versions`; salvar cria a próxima numa
+  transação que lê a mais recente com trava de linha.
+- **Uma transição de execução é uma transação**, que grava o estado, a posição, o custo, a linha nova
+  de `workflow_run_steps` e, quando há, a espera e a remediação; a concorrência é pela `row_version`.
+  Uma leitura vê a execução antes ou depois de uma transição, nunca no meio.
+- A chave do gatilho é gravada **na mesma transação** que cria a execução.
+- Nunca o texto do workflow, prompt, saída nem conteúdo de arquivo no log: o I/O diz ids, estados,
+  tamanhos e contagens.
+
 ### A trilha de auditoria
 
 A tabela de auditoria foge de duas convenções acima, e foge de propósito.

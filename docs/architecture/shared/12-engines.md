@@ -114,6 +114,24 @@ como motor único, nada some da tela.
 Pedir uma capacidade que o motor não tem é `ENGINE_CAPABILITY_UNAVAILABLE` (409), nunca 500
 ([04-errors-and-http](04-errors-and-http.md)).
 
+**`structuredOutput`** ([plano 32 · B-04](../../plans/32-workflow-engine/F0-norms.md#b-04--a-capacidade-structuredoutput-)):
+ao fim do turno, o agente devolve um objeto validado contra um schema dado **na abertura da sessão**
+— por sessão, nunca por turno ([32 · D-25](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
+É o que um passo de workflow lê. A porta recebe o schema em `AgentSessionStart.outputSchema` (só se
+a sessão tem a capacidade) e entrega o objeto no evento interno do turno concluído (`structured`),
+que **não** vai para o WebSocket; o motor de workflow valida o objeto de novo, do lado de cá. No
+Claude, é o `outputFormat` do `query()` ([04a-claude](../backend/04a-claude.md)).
+
+### A lista `allow` do perfil `auto`
+
+Um workflow aprova ferramenta só numa sessão que ele abriu com `permissions: auto`, e só o que casa a
+lista `allow` do passo ([ADR-027](00-decisions.md#adr-027--workflows-e-execuções-no-banco-com-aprovação-só-pela-lista-allow-do-perfil-auto)).
+Cada item é um **`kind` canônico** e um escopo, nunca o nome de uma ferramenta: `under` para os
+`file.*` (um caminho dentro da pasta do passo), `command` para `shell` (um glob). O casamento usa o
+`kind` do pedido e o **alvo canônico** que o adapter do motor já extrai para as regras — o caminho de
+um `file.*`, o comando de um `shell`. Um `kind` cujo alvo o motor não extrai não pode ter escopo, e a
+validação do workflow o recusa.
+
 ---
 
 ## O portão de neutralidade

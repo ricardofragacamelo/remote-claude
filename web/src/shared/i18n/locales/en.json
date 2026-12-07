@@ -5231,5 +5231,21 @@
       "notRecommended": "{{title}}: not every question has a recommendation — answer it yourself.",
       "notAnswerableHere": "{{title}}: answered in its session."
     }
+  },
+  "workflow": {
+    "error": {
+      "notFound": "This workflow does not exist.",
+      "runNotFound": "This run does not exist.",
+      "changed": "Another version of this workflow was saved after you opened it (version {{currentVersion}}). Review the differences before saving.",
+      "invalid": "Version {{version}} has {{errors}} errors and cannot be activated. Fix them and save a new version.",
+      "notActive": "This workflow is not active. Activate a version before running it.",
+      "alreadyRunning": "This workflow is already running as many times as it allows ({{maxParallel}}).",
+      "heldQueueFull": "Workflows are paused, and this one already has {{max}} runs waiting. Resume the workflows first.",
+      "watchLimit": "This installation watches at most {{max}} folders. Deactivate another folder workflow first.",
+      "activationStale": "Version {{version}} is not the text you reviewed. Review it again before activating.",
+      "runStateConflict": "This run cannot do that in the state it is in now.",
+      "remediationStale": "This error was already handled on another screen.",
+      "importUnsupported": "This file cannot be read as a workflow."
+    }
   }
 }

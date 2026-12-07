@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-definition-changed.json",
+  "title": "WorkflowDefinitionChanged",
+  "description": "A workflow of the caller changed — a version saved or imported, activated, deactivated, or the workflow deleted. Only for a watch of every run.",
+  "x-kind": "event",
+  "x-type": "workflow.definitionChanged",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["watchId", "workflowId", "change", "version"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "A watch of every run of the caller — only those hear of the workflows."
+    },
+    "workflowId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "change": {
+      "type": "string",
+      "enum": ["saved", "activated", "deactivated", "deleted", "paused", "resumed"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "x-nullable": true
+    }
+  }
+}

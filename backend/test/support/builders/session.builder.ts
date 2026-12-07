@@ -94,6 +94,7 @@ export const ALL_CAPABILITIES: EngineCapabilities = {
   contextUse: true,
   mcp: true,
   compaction: true,
+  structuredOutput: true,
   cost: 'usd',
   permissionModes: ['ask', 'acceptEdits', 'readOnly', 'allowAll'],
 };

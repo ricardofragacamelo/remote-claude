@@ -230,9 +230,10 @@ function resolveType(source, name, schema, collector) {
 
 /**
  * Where a `$ref` may point: a file of `definitions/`, from a message (`../definitions/…`) or from
- * another definition (`./…`, or the bare name).
+ * another definition (`./…`, or the bare name) — or a format of `formats/` the generator reads, the
+ * record of a run being the answer of a route (plan 32, D-35).
  */
-const DEFINITION_REF = /^(?:\.\.\/definitions\/|\.\/)?([a-z0-9-]+\.schema\.json)$/;
+const DEFINITION_REF = /^(?:\.\.\/(?:definitions|formats)\/|\.\/)?([a-z0-9-]+\.schema\.json)$/;
 
 /**
  * A shape written once and used by several messages — the answers to a question travel in the

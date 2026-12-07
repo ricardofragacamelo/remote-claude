@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-error.json",
+  "title": "WorkflowRunError",
+  "description": "An error of a run, in the one shape every step uses (proposal §11.3; plan 32, B-23): its kind from the catalogue, the message as a key the client translates, what explains it, and the remediations offered.",
+  "type": "object",
+  "required": [
+    "kind",
+    "messageKey",
+    "params",
+    "details",
+    "log",
+    "diagnosis",
+    "remediations",
+    "open"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "`sessionFailed`, `invalidOutput`, `permissionDenied`, `limitExceeded`, `timeout`, `interrupted`, `noCapacity`, `deliveryFailed`, `definitionChanged` — and the ones plan 34 adds. Open: a kind the client does not know is drawn generically."
+    },
+    "messageKey": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "params": {
+      "type": "object"
+    },
+    "details": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "The excerpt that explains it — text, never markup.",
+      "x-nullable": true
+    },
+    "log": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The name of a log of the run, when there is one (plan 34).",
+      "x-nullable": true
+    },
+    "diagnosis": {
+      "type": "object",
+      "description": "A diagnosis, when one ran (plan 34).",
+      "x-nullable": true
+    },
+    "remediations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string"
+      },
+      "description": "The remediations offered, in order."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Whether it still waits for a remediation."
+    }
+  }
+}

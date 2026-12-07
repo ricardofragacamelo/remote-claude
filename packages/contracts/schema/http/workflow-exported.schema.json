@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-exported.json",
+  "title": "WorkflowExported",
+  "description": "`POST /workflows/:id/export-to`: the file written into an allowed folder, and its tag for the next write (plan 32, B-32).",
+  "x-kind": "http",
+  "x-type": "workflows.exported",
+  "type": "object",
+  "required": ["path", "etag"],
+  "properties": {
+    "path": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "etag": {
+      "type": "string",
+      "maxLength": 200
+    }
+  }
+}

@@ -10,7 +10,7 @@ import type {
 } from '@application/session';
 import { canonicalToolPayload } from '@application/session';
 import { pathsChangedBy } from '@domain/engine';
-import type { CanonicalTool } from '@domain/engine';
+import type { CanonicalTool, EngineCapabilities } from '@domain/engine';
 import type { Clock } from '@domain/shared';
 import type { Logger } from '@shared/logging/logger';
 import { TEST_CAPABILITIES } from './test-capabilities';
@@ -51,8 +51,6 @@ const LOG_FIELDS = { engine: TEST_ENGINE, layer: 'adapter' } as const;
  * ordering bug there is.
  */
 export class TestEngineSession implements AgentSessionHandle {
-  readonly capabilities = TEST_CAPABILITIES;
-
   /** Every control this engine has: none — every capability gating one is off (`test-capabilities.ts`). */
   readonly control: EngineControl = {};
 
@@ -77,6 +75,8 @@ export class TestEngineSession implements AgentSessionHandle {
     private readonly deps: TestEngineSessionDeps,
     private readonly script: TestEngineScript,
     private readonly defaultTurn: string,
+    /** What this session can do — the engine's, unless a test turns one on (plan 32, B-04). */
+    readonly capabilities: EngineCapabilities = TEST_CAPABILITIES,
   ) {}
 
   prompt(promptText: string): string {

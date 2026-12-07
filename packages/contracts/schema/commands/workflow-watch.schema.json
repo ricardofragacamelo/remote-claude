@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/workflow-watch.json",
+  "title": "WorkflowWatch",
+  "description": "Watches one run, or every run of the caller, live (plan 32, B-30): what changes from now on. There is no replay — a client that reconnects reads the run again from `GET /workflow-runs/:id`.",
+  "x-kind": "command",
+  "x-type": "workflow.watch",
+  "type": "object",
+  "properties": {
+    "runId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Absent: every run of the caller, and every change of their workflows."
+    }
+  }
+}

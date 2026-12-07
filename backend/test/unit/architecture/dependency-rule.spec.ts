@@ -258,6 +258,26 @@ describe('the Dependency Rule, as the build enforces it', () => {
     ).toBe(true);
   });
 
+  it('refuses the core reaching `workflow`, even through its barrel — ADR-027, plan 32', async () => {
+    expect(
+      broke(
+        await violations(),
+        'nobody-reaches-workflow',
+        'application/session/reaches-workflow.ts',
+      ),
+    ).toBe(true);
+  });
+
+  it('refuses `workflow` reaching `decision` itself rather than by its port — plan 32, D-27', async () => {
+    expect(
+      broke(
+        await violations(),
+        'workflow-reaches-others-by-port',
+        'application/workflow/reaches-decision.ts',
+      ),
+    ).toBe(true);
+  });
+
   it('refuses the engine settings reaching `session`, even through its barrel — plan 28, B-36', async () => {
     expect(
       broke(

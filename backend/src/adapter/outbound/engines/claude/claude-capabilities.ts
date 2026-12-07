@@ -22,6 +22,8 @@ export const CLAUDE_CAPABILITIES: EngineCapabilities = {
   contextUse: true,
   mcp: true,
   compaction: true,
+  // `outputFormat` of `query()`, read back from `structured_output` of the result (plan 32, D-25).
+  structuredOutput: true,
   cost: 'usd',
   // Every canonical mode: each has its translation (`claude-permission-mode.ts`).
   permissionModes: PERMISSION_MODES,

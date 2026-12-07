@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-remediation.json",
+  "title": "WorkflowRunRemediation",
+  "description": "A remediation or a control applied to a run — who, from where, when, and how it went (proposal §11.2, §11.3).",
+  "type": "object",
+  "required": ["at", "errorSeq", "action", "text", "by", "from", "outcome"],
+  "properties": {
+    "at": {
+      "type": "string"
+    },
+    "errorSeq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The step execution whose error it remedied; `null` for a control.",
+      "x-nullable": true
+    },
+    "action": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "`retry`, `stop`, `raiseLimitAndContinue`, `resumeConversation`, `resumeWithOldVersion` — or a control: `pause`, `resume`, `stop`, `abort`, `continue`, `guidance`, `limits`."
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "x-nullable": true
+    },
+    "by": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "from": {
+      "type": "string",
+      "maxLength": 32,
+      "x-nullable": true
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["applied", "succeeded", "failed"],
+      "x-nullable": true
+    }
+  }
+}

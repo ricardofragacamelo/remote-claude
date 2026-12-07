@@ -22,6 +22,7 @@ Voltar para o [índice do backend](README.md).
 | `transcript` | Histórico: listar sessões, carregar mensagens, retomar | Sessão viva |
 | `notification` | Push para device quando ninguém está online | Decidir se algo merece notificação (quem decide é `permission`, e o `decision`) |
 | `decision` | A caixa de decisões: tudo o que espera o usuário decidir — a decisão aberta por quem precisa da resposta (`OpenDecisionUseCase`), guardada em `decisions`, e os pedidos de permissão pendentes das sessões **projetados** na mesma forma, lidos do registro na hora; responder, lote, "vista", lembretes, prazo e retenção ([plano 31](../../plans/31-workflow-decisions/README.md)) | Responder um pedido de permissão (é `permission`, pelo `permission.resolve` — [31 · D-02](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)) · saber quem a abriu ou o que fazer com a resposta (é de quem abriu, pela porta `DecisionEvents`) · o push (é `notification`, pelo barramento) |
+| `workflow` | Workflows de sessões e as execuções deles ([plano 32](../../plans/32-workflow-engine/README.md), [ADR-027](../shared/00-decisions.md#adr-027--workflows-e-execuções-no-banco-com-aprovação-só-pela-lista-allow-do-perfil-auto)): o texto YAML de cada versão, imutável, a validação, a ativação por versão, os gatilhos (fatos do barramento, pasta observada, manual), a admissão, o motor que percorre os passos gravando cada transição, os controles, as remediações, a troca (importar e exportar) e a assinatura `workflow.watch` | Abrir, conduzir ou fechar sessão (é `session`, por porta) · responder um pedido de permissão publicado (ninguém de fora responde; a lista `allow` do perfil `auto` é avaliada pelo `permission`, antes do pedido existir) · a caixa de decisões (é `decision`, pela `OpenDecisionUseCase`) · o push (é `notification`) |
 | `diag` | O ping de ponta a ponta (`diag.ping`), a fatia vertical do bootstrap, e as versões da instalação para a tela "Sobre" | Prova de vida para o script de partida (é `health`) · o log do backend e a saúde da instalação (é `diagnostics`) |
 | `health` | `GET /health`, sem autenticação: a prova de vida que o script de partida e quem publica o serviço consultam — `{ status, database }`, `503` com `Retry-After` quando o banco não responde | O relatório detalhado da instalação (é `diagnostics`, autenticado e filtrado por papel) · autorizar nada |
 | `diagnostics` | O backend lendo o próprio log: guardar em memória as linhas do `pino` e consultá-las com redação na leitura, rastreio por `traceId`, o seguir ao vivo (`diag.logs.*`), exportação e o nível em execução — só para o **operador**; e a saúde da instalação, item por item, pelo registro de checks ([plano 18](../../plans/18-logs-and-diagnostics/README.md)) | O log do web e do app, que fica em cada cliente ([03-logging](../shared/03-logging.md#por-quê-o-mesmo-schema-nas-três-pontas)) · a prova de vida pública (é `health`) · o ping (é `diag`) · decidir quem é operador (é `auth`) |
@@ -182,6 +183,11 @@ permission.resolved  ──► audit grava
 decision.opened      ──► notification manda o push da decisão; o seguidor da caixa avisa as telas
 decision.answered    ──► notification retira o push; quem abriu fica sabendo da resposta
 decision.superseded  ──► notification retira o push
+session.turnCompleted, session.started, session.closed, session.questionAsked,
+session.planProposed, tool.completed, permission.requested
+                     ──► workflow casa os gatilhos dos workflows ativos
+decision.answered    ──► workflow acorda a execução que esperava a decisão
+workflow.runFinished ──► workflow casa o gatilho de quem espera outro workflow
 ```
 
 Evento de domínio é `<módulo>.<fato no passado>`, igual ao evento WS. Ver
@@ -1360,6 +1366,63 @@ e as setas `open → answered | superseded | cancelled | expired`; nada sai de u
 | `POST /decisions/:id/answer` `{ answers[{ questionId, selected[], text?, other? }] }` | `200` a decisão respondida | `400 INVALID_INPUT`, `401`, `403 DECISION_NOT_OWNED` · `DEVICE_NOT_REGISTERED` · `DEVICE_REVOKED`, `404 DECISION_NOT_FOUND`, `409 DECISION_ALREADY_ANSWERED` · `DECISION_NOT_ANSWERABLE_HERE`, `410 DECISION_GONE` (`params.reason`), `422 DECISION_ANSWER_INVALID` |
 | `POST /decisions/:id/seen` | `204`, idempotente; numa projetada, sem efeito | `401`, `403 DECISION_NOT_OWNED`, `404 DECISION_NOT_FOUND` |
 | `POST /decisions/answer-batch` `{ ids[] }` | `200` `{ outcomes[{ id, outcome, decision }] }` — cada uma pela recomendação de cada pergunta, independente das outras (D-14) | `400 INVALID_INPUT` (vazio, acima de 50), `401`, `403 DEVICE_*` |
+
+### `workflow`
+
+Workflows de sessões e as execuções deles ([plano 32](../../plans/32-workflow-engine/README.md),
+[ADR-027](../shared/00-decisions.md#adr-027--workflows-e-execuções-no-banco-com-aprovação-só-pela-lista-allow-do-perfil-auto)).
+O formato é `remote-claude/workflow@1` (o JSON Schema em `packages/contracts/schema/formats/`), e o
+registro de uma execução tem a forma de `remote-claude/run@1`.
+
+- **Fronteiras** (proposta §8.1): `workflow` **escuta** o barramento — os fatos da sessão, o
+  `permission.requested`, o `decision.answered` — e **chama** os outros por portas próprias em
+  `application/workflow/ports/`: `session` (abrir, conduzir, fechar), `decision` (a
+  `OpenDecisionUseCase`, atrás da porta `DecisionDesk`), `notification` (avisos e push), `audit`
+  (escrita), `workspace` (a allowlist de raízes), `files` (gravar e ler na troca) e o observador de
+  pastas. **`session` e `permission` não importam `workflow`**: a sessão publica fatos (porta
+  `SessionFacts`), e a política de permissão de uma sessão aberta por workflow chega ao `permission`
+  como dado da sessão (`approvalPolicy`, `sessionAllow`) — o `permission` não sabe de onde veio.
+- **O banco é a fonte da verdade** (D-19): uma transição de execução é um método do repositório que
+  grava numa transação o estado, a posição, o custo, a linha nova da linha do tempo e, quando há, a
+  espera e a remediação. Concorrência pela `row_version`; um executor por execução pelo advisory lock
+  do `run_id`.
+- **Versões imutáveis**: salvar cria a próxima; o mesmo conteúdo não cria versão; `If-Match` com o
+  número lido, `412 WORKFLOW_CHANGED` com o diff quando outra foi salva, `428` sem o cabeçalho.
+  Inválido é salvo e marcado, e nunca ativa (`409 WORKFLOW_INVALID`).
+- **Ativação por versão**: com o `contentHash` revisado (`409 WORKFLOW_ACTIVATION_STALE` quando não é
+  o daquela versão). Importar nunca ativa. Uma execução roda a versão com que começou.
+- **Admissão** (B-18): pausa global (o disparo vai para a fila da pausa — D-18), profundidade,
+  `maxRunsPerHour`, `concurrency` (`skip`, `queue`, `parallel` até `maxParallel`), a chave
+  `(workflowId, eventId)` na mesma transação que cria a execução.
+- **Permissões das sessões** (D-08, D-23): `ask-human`, `rules-then-human`, `rules-only`,
+  `read-only` e `auto`. Só o `auto` aprova sozinho, e só o que casa a lista `allow`.
+- **Log**: ids, estados, contagens e tamanhos; nunca o texto do workflow, prompts, saídas nem o
+  conteúdo de um arquivo importado.
+- **Trilha**: versão salva, importação e exportação, ativação, disparo, controles, remediações e cada
+  aprovação da lista `allow` (esta pelo `permission`).
+
+| Rota | Resposta | Erros |
+|---|---|---|
+| `GET /workflows` | `200` `WorkflowList` — os do usuário, o interruptor global e os disparos guardados | `401` |
+| `POST /workflows` `{ yaml }` | `201` `WorkflowDetail`, a versão 1 inativa, válida ou marcada | `400 INVALID_INPUT`, `401`, `413 PAYLOAD_TOO_LARGE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` |
+| `GET /workflows/:id` | `200` `WorkflowDetail` | `401`, `404 WORKFLOW_NOT_FOUND` (também o de outra pessoa) |
+| `PUT /workflows/:id` `If-Match` `{ yaml }` | `200` `WorkflowDetail` — versão nova inativa, ou a mesma quando o conteúdo é igual | `400`, `401`, `404`, `412 WORKFLOW_CHANGED` (`params.currentVersion`, o diff), `428 PRECONDITION_REQUIRED` |
+| `DELETE /workflows/:id` | `204`; desativa antes; lógico enquanto uma execução usa uma versão dele | `401`, `404` |
+| `GET /workflows/:id/versions` · `GET /workflows/:id/versions/:n` · `POST …/versions/:n/restore` | as versões, uma com o texto, restaurar (versão nova) | `401`, `404` |
+| `POST /workflows/validate` `{ yaml }` | `200` `WorkflowValidation`, sem gravar | `400`, `401`, `413` |
+| `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail` | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
+| `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
+| `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL`, `429 RATE_LIMITED` (`scope: workflowRuns`) |
+| `GET /workflow-runs?workflow=&status=&cursor=` | `200` `WorkflowRunPage` | `400`, `401` |
+| `GET /workflow-runs/:id` | `200` o registro na forma do `run@1` | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
+| `GET /workflow-runs/:id/text` | `200` `text/yaml`, o registro no formato `run@1`, sem cabeçalho (D-29) | `401`, `404` |
+| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` · `PATCH …/limits` | `202` `WorkflowRunControl`, idempotente | `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` |
+| `POST /workflow-runs/:id/remediations` `{ error, action, text? }` | `202` `WorkflowRunControl` | `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` |
+| `GET /workflows/:id/export?version=` · `POST /workflows/export { ids }` | `200` o `.yaml` byte a byte, ou um `.zip` | `401`, `404` |
+| `POST /workflows/:id/export-to` `{ workspace, path }` `If-Match?` | `200` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` |
+| `POST /workflows/import?preview=` (multipart, `{ yaml }` ou `{ workspace, path }`) | `200` `WorkflowImportPreview`, ou `201` `WorkflowImportResult` | `400`, `401`, `413`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` (`params.reason`) |
+
+A assinatura `workflow.watch` está no [05-websocket-protocol](../shared/05-websocket-protocol.md#o-workflow--workflow).
 
 ### `diag`
 

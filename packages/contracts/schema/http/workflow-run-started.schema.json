@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run-started.json",
+  "title": "WorkflowRunStarted",
+  "description": "`POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18).",
+  "x-kind": "http",
+  "x-type": "workflows.runStarted",
+  "type": "object",
+  "required": ["runId", "held"],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "`null` when the run is held.",
+      "x-nullable": true
+    },
+    "held": {
+      "type": "boolean"
+    }
+  }
+}

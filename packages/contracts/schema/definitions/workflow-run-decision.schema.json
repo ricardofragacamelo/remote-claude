@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-decision.json",
+  "title": "WorkflowRunDecision",
+  "description": "A decision a run opened in the box of plan 31, and how it was answered (plan 32, B-28).",
+  "type": "object",
+  "required": ["id", "seq", "step", "title", "status", "answers", "by", "from", "at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The decision, in the box."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The step execution that opened it."
+    },
+    "step": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "status": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "The status of the decision in the box."
+    },
+    "answers": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "./decision-answer.schema.json"
+      },
+      "x-nullable": true
+    },
+    "by": {
+      "type": "string",
+      "maxLength": 200,
+      "x-nullable": true
+    },
+    "from": {
+      "type": "string",
+      "maxLength": 32,
+      "x-nullable": true
+    },
+    "at": {
+      "type": "string",
+      "x-nullable": true
+    }
+  }
+}

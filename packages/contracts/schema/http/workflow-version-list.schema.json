@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-version-list.json",
+  "title": "WorkflowVersionList",
+  "description": "`GET /workflows/:id/versions`: every version, newest first, without its text.",
+  "x-kind": "http",
+  "x-type": "workflows.versions",
+  "type": "object",
+  "required": ["items", "activeVersion"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "../definitions/workflow-version-head.schema.json"
+      }
+    },
+    "activeVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "x-nullable": true
+    }
+  }
+}

@@ -23,6 +23,14 @@ export const ENVELOPE = 'envelope.schema.json';
 export const DEFINITIONS = 'definitions';
 
 /**
+ * The text formats of the product (plan 32, D-02): not messages, and read as definitions — the
+ * record of a run is the answer of a route — unless one says `"x-generate": false`, as the format of
+ * a workflow does: a full JSON Schema the backend validates with, outside the generator's subset
+ * (plan 32, D-35).
+ */
+export const FORMATS = 'formats';
+
+/**
  * Every message schema, in a stable order.
  *
  * Sorted by path rather than taken from the directory listing: the generated files are
@@ -55,8 +63,31 @@ export function messageSchemas(rootDir) {
     .filter(
       (relative) =>
         relative !== `${SCHEMA_DIR}/${ENVELOPE}` &&
-        !relative.startsWith(`${SCHEMA_DIR}/${DEFINITIONS}/`),
+        !relative.startsWith(`${SCHEMA_DIR}/${DEFINITIONS}/`) &&
+        !relative.startsWith(`${SCHEMA_DIR}/${FORMATS}/`),
     )
+    .sort();
+}
+
+/**
+ * The schemas of one folder of the contract, in a stable order — none when the folder does not
+ * exist.
+ *
+ * @param {string} rootDir
+ * @param {string} folder `definitions` or `formats`
+ * @returns {string[]} paths relative to `rootDir`
+ */
+function schemasIn(rootDir, folder) {
+  const base = path.join(rootDir, SCHEMA_DIR, folder);
+
+  if (!fs.existsSync(base)) {
+    return [];
+  }
+
+  return fs
+    .readdirSync(base)
+    .filter((name) => name.endsWith('.schema.json'))
+    .map((name) => `${SCHEMA_DIR}/${folder}/${name}`)
     .sort();
 }
 
@@ -67,17 +98,20 @@ export function messageSchemas(rootDir) {
  * @returns {string[]} paths relative to `rootDir`
  */
 export function definitionSchemas(rootDir) {
-  const base = path.join(rootDir, SCHEMA_DIR, DEFINITIONS);
+  return schemasIn(rootDir, DEFINITIONS);
+}
 
-  if (!fs.existsSync(base)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(base)
-    .filter((name) => name.endsWith('.schema.json'))
-    .map((name) => `${SCHEMA_DIR}/${DEFINITIONS}/${name}`)
-    .sort();
+/**
+ * Every format the generator reads, in a stable order — none when the directory does not exist.
+ * A format that says `"x-generate": false` is left out: it is outside the generator's subset.
+ *
+ * @param {string} rootDir
+ * @returns {string[]} paths relative to `rootDir`
+ */
+export function formatSchemas(rootDir) {
+  return schemasIn(rootDir, FORMATS).filter(
+    (relative) => read(rootDir, relative).schema['x-generate'] !== false,
+  );
 }
 
 /**
@@ -111,7 +145,9 @@ export function targets(rootDir) {
   const model = buildModel(
     read(rootDir, `${SCHEMA_DIR}/${ENVELOPE}`),
     messageSchemas(rootDir).map((relative) => read(rootDir, relative)),
-    definitionSchemas(rootDir).map((relative) => read(rootDir, relative)),
+    [...definitionSchemas(rootDir), ...formatSchemas(rootDir)].map((relative) =>
+      read(rootDir, relative),
+    ),
   );
 
   return [

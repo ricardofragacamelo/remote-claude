@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/workflow-unwatch.json",
+  "title": "WorkflowUnwatch",
+  "description": "Lets a watch go. Idempotent: an unknown or already released watch is not an error.",
+  "x-kind": "command",
+  "x-type": "workflow.unwatch",
+  "type": "object",
+  "required": ["watchId"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64
+    }
+  }
+}

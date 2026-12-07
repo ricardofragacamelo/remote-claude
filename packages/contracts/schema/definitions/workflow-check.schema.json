@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-check.json",
+  "title": "WorkflowCheck",
+  "description": "What the validation of a text found against this installation (plan 32, B-06, B-09): errors keep it from being activated, warnings do not; the outline of a valid text.",
+  "type": "object",
+  "required": ["valid", "errors", "warnings", "outline"],
+  "properties": {
+    "valid": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "./workflow-issue.schema.json"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "./workflow-issue.schema.json"
+      }
+    },
+    "outline": {
+      "$ref": "./workflow-outline.schema.json",
+      "x-nullable": true,
+      "description": "`null` while the text is invalid."
+    }
+  }
+}

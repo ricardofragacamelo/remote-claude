@@ -1,0 +1,1437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/formats/workflow.json",
+  "title": "Workflow",
+  "description": "`remote-claude/workflow@1` — a workflow of sessions, as a person writes it in YAML (plan 32, B-02; proposal §6). It is born whole (plan 32, D-07): every trigger and action of the proposal is here, and `x-plan` names the plan that brings the executor of the ones this installation may not run yet — the backend refuses those as unavailable, never as unknown. Not a protocol message: the generator of the protocol types leaves it out (`x-generate: false`), and the backend validates a workflow against it with a full JSON Schema validator.",
+  "x-generate": false,
+  "type": "object",
+  "required": ["format", "name", "trigger", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "remote-claude/workflow@1",
+      "description": "Mandatory from the first day: an old text is recognised as old, never read as it happens to parse."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Readable name. The person's text — never translated."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "engine": {
+      "$ref": "#/$defs/engine"
+    },
+    "trigger": {
+      "$ref": "#/$defs/trigger"
+    },
+    "inputs": {
+      "type": "object",
+      "description": "The parameters of a manual run; the form of the run is drawn from them.",
+      "maxProperties": 20,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "autonomy": {
+      "x-plan": 34,
+      "enum": ["supervised", "balanced", "autonomous"],
+      "description": "Who decides what (proposal §9.7). `balanced` when absent."
+    },
+    "limits": {
+      "$ref": "#/$defs/limits"
+    },
+    "git": {
+      "x-plan": 34,
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The branch and the commits of a run (proposal §9.8). No push.",
+      "properties": {
+        "branch": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "commit": {
+          "enum": ["perItem", "atEnd", "never"]
+        },
+        "worktree": {
+          "type": "boolean"
+        }
+      }
+    },
+    "verify": {
+      "x-plan": 34,
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "The default verification command of the batches (proposal §9.4)."
+    },
+    "notifyOn": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "runStarted",
+          "runPaused",
+          "runStopped",
+          "runFinished",
+          "runFailed",
+          "budget80",
+          "itemDone",
+          "itemFailed",
+          "decision"
+        ]
+      },
+      "description": "What becomes a notice to the owner."
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keep": {
+          "description": "How many runs of this workflow are kept, or for how long (`30d`). Read and validated by plan 32, enforced by plan 33.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+d$"
+            }
+          ]
+        }
+      }
+    },
+    "steps": {
+      "$ref": "#/$defs/steps"
+    },
+    "layout": {
+      "type": "object",
+      "description": "Positions on the canvas of plan 36. Always last, optional, and ignored by the engine."
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 64,
+      "description": "A name chosen by whoever writes the workflow — a step, an input. `$trigger`, `$end` and `$fail` are reserved by the flow drawing of plan 36, and `$` never passes."
+    },
+    "engine": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 64,
+      "description": "The engine a session opens on — one this installation registers. Absent: the default engine."
+    },
+    "template": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "Text with `{{ expression }}` interpolations (proposal §6.6): paths and closed filters, no logic."
+    },
+    "duration": {
+      "type": "string",
+      "pattern": "^(?:[0-9]+d)?(?:[0-9]+h)?(?:[0-9]+m)?(?:[0-9]+s)?$",
+      "minLength": 2,
+      "maxLength": 32,
+      "description": "A readable duration: `30s`, `5m`, `2h`, `1h30m`."
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "A folder, absolute or under `~`."
+    },
+    "input": {
+      "type": "object",
+      "required": ["type", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["text", "number", "boolean", "enum", "list", "path"]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "default": {},
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "example": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Ceilings (proposal §6.9). The installation's ceiling wins even when the workflow asks for more.",
+      "properties": {
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxRunsPerHour": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timeout": {
+          "$ref": "#/$defs/duration"
+        },
+        "maxCostUsd": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "$ref": "#/$defs/template"
+            }
+          ],
+          "description": "US$ — a number, or a template that reads one from the inputs."
+        },
+        "maxSessions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxIterations": {
+          "x-plan": 34,
+          "type": "integer",
+          "minimum": 1
+        },
+        "concurrency": {
+          "enum": ["skip", "queue", "parallel"]
+        },
+        "maxParallel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxVisits": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "operator": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "description": "Exactly one operator (proposal §6.7).",
+      "properties": {
+        "equals": {},
+        "notEquals": {},
+        "in": {
+          "type": "array",
+          "maxItems": 100
+        },
+        "contains": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "startsWith": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "matches": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A pattern with RE2 semantics — linear time, no backreference, no lookaround (plan 32, D-06). At most 512 characters."
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "isEmpty": {
+          "type": "boolean"
+        },
+        "lessThan": {
+          "type": "number"
+        },
+        "greaterThan": {
+          "type": "number"
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "A map of path → operator, every entry true together, with `all`, `any` and `not`.",
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "not": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "patternProperties": {
+        "^(?!(?:all|any|not)$)[A-Za-z_][A-Za-z0-9_.*\\[\\]-]*$": {
+          "$ref": "#/$defs/operator"
+        }
+      },
+      "additionalProperties": false
+    },
+    "where": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "The filter of a trigger: a condition, with three shortcuts — the folder and its subfolders, the origin of the session (`any` when absent — plan 32, D-16) and the canonical kind of the tool.",
+      "properties": {
+        "workspace": {
+          "$ref": "#/$defs/path"
+        },
+        "session.origin": {
+          "enum": ["human", "workflow", "any"]
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "not": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "patternProperties": {
+        "^(?!(?:all|any|not|workspace|session\\.origin|kind)$)[A-Za-z_][A-Za-z0-9_.*\\[\\]-]*$": {
+          "$ref": "#/$defs/operator"
+        }
+      },
+      "additionalProperties": false
+    },
+    "trigger": {
+      "type": "object",
+      "required": ["on"],
+      "discriminator": {
+        "propertyName": "on"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/triggerManual"
+        },
+        {
+          "$ref": "#/$defs/triggerSession"
+        },
+        {
+          "$ref": "#/$defs/triggerPermission"
+        },
+        {
+          "$ref": "#/$defs/triggerTool"
+        },
+        {
+          "$ref": "#/$defs/triggerFiles"
+        },
+        {
+          "$ref": "#/$defs/triggerRunFinished"
+        },
+        {
+          "$ref": "#/$defs/triggerSchedule"
+        }
+      ]
+    },
+    "triggerManual": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "const": "manual"
+        }
+      }
+    },
+    "triggerSession": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "enum": [
+            "session.started",
+            "session.turnCompleted",
+            "session.closed",
+            "session.questionAsked",
+            "session.planProposed"
+          ]
+        },
+        "where": {
+          "$ref": "#/$defs/where"
+        }
+      }
+    },
+    "triggerPermission": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Only warns — a workflow under it never answers the request (proposal §12).",
+      "properties": {
+        "on": {
+          "const": "permission.requested"
+        },
+        "where": {
+          "$ref": "#/$defs/where"
+        }
+      }
+    },
+    "triggerTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "const": "tool.completed"
+        },
+        "where": {
+          "$ref": "#/$defs/where"
+        }
+      }
+    },
+    "triggerFiles": {
+      "type": "object",
+      "required": ["workspace"],
+      "additionalProperties": false,
+      "description": "A folder watched by the backend, alive with no screen open (plan 32, D-09).",
+      "properties": {
+        "on": {
+          "const": "files.changed"
+        },
+        "workspace": {
+          "$ref": "#/$defs/path"
+        },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "description": "Globs relative to the folder. Absent: everything."
+        },
+        "debounce": {
+          "$ref": "#/$defs/duration"
+        },
+        "where": {
+          "$ref": "#/$defs/where"
+        }
+      }
+    },
+    "triggerRunFinished": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "const": "workflow.runFinished"
+        },
+        "where": {
+          "$ref": "#/$defs/where"
+        }
+      }
+    },
+    "triggerSchedule": {
+      "type": "object",
+      "required": ["cron"],
+      "additionalProperties": false,
+      "x-plan": 37,
+      "properties": {
+        "on": {
+          "const": "schedule"
+        },
+        "cron": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 200
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "where": {
+          "$ref": "#/$defs/where"
+        }
+      }
+    },
+    "steps": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "An ordered map of steps: the first one is the entry, and `next` omitted points to the one after it.",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "goto": {
+      "type": "string",
+      "pattern": "^(?:end|[a-z][a-z0-9-]*)$",
+      "description": "A step's name, or `end`."
+    },
+    "next": {
+      "description": "Omitted — the next step of the list; `end`; `{ fail }`; or a list whose first true `when` decides, and whose last entry may be the `when`-less otherwise.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/goto"
+        },
+        {
+          "type": "object",
+          "required": ["fail"],
+          "additionalProperties": false,
+          "properties": {
+            "fail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "when": {
+                "$ref": "#/$defs/condition"
+              },
+              "goto": {
+                "$ref": "#/$defs/goto"
+              },
+              "fail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "oneOf": [
+              {
+                "required": ["goto"]
+              },
+              {
+                "required": ["fail"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stepCommon": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "$ref": "#/$defs/next"
+        },
+        "timeout": {
+          "$ref": "#/$defs/duration"
+        },
+        "maxVisits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "onError": {
+          "oneOf": [
+            {
+              "enum": ["fail", "continue"]
+            },
+            {
+              "type": "object",
+              "required": ["goto"],
+              "additionalProperties": false,
+              "properties": {
+                "goto": {
+                  "$ref": "#/$defs/goto"
+                }
+              }
+            }
+          ]
+        },
+        "onExhausted": {
+          "oneOf": [
+            {
+              "enum": ["fail", "continue"]
+            },
+            {
+              "type": "object",
+              "required": ["goto"],
+              "additionalProperties": false,
+              "properties": {
+                "goto": {
+                  "$ref": "#/$defs/goto"
+                }
+              }
+            }
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "remediations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "description": "Restricts the remediations a failure of this step offers."
+        }
+      }
+    },
+    "permissions": {
+      "enum": ["ask-human", "rules-then-human", "rules-only", "read-only", "auto"],
+      "description": "How much autonomy the session gets (plan 32, D-08). `auto` approves alone only what its `allow` list matches (D-23)."
+    },
+    "allowItem": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "description": "A canonical kind and its mandatory scope: `under` for the `file.*` kinds, `command` for `shell` (plan 32, D-23).",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "under": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "outputField": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One field of the short dialect of structured output (proposal §6.8).",
+      "properties": {
+        "type": {
+          "enum": ["text", "number", "boolean", "enum", "list", "object"]
+        },
+        "enum": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "of": {
+          "oneOf": [
+            {
+              "enum": ["text", "number", "boolean"]
+            },
+            {
+              "$ref": "#/$defs/outputField"
+            }
+          ]
+        },
+        "fields": {
+          "$ref": "#/$defs/outputSchema"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 50,
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "maxLength": 64
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/outputField"
+      }
+    },
+    "decisionQuestion": {
+      "type": "object",
+      "required": ["prompt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 64
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "kind": {
+          "enum": ["single", "multi", "confirm", "text"]
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "object",
+                "required": ["label"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "maxLength": 64
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "consequence": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "needsText": {
+                    "type": "boolean"
+                  },
+                  "prefill": {
+                    "type": "string",
+                    "maxLength": 20000
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "allowOther": {
+          "type": "boolean"
+        },
+        "recommendation": {
+          "type": "object",
+          "required": ["why"],
+          "additionalProperties": false,
+          "properties": {
+            "option": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "options": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "why": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "confidence": {
+              "enum": ["low", "medium", "high"]
+            }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["action"],
+      "discriminator": {
+        "propertyName": "action"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/sessionStart"
+        },
+        {
+          "$ref": "#/$defs/sessionPrompt"
+        },
+        {
+          "$ref": "#/$defs/sessionInterrupt"
+        },
+        {
+          "$ref": "#/$defs/sessionClose"
+        },
+        {
+          "$ref": "#/$defs/notify"
+        },
+        {
+          "$ref": "#/$defs/decisionRequest"
+        },
+        {
+          "$ref": "#/$defs/wait"
+        },
+        {
+          "$ref": "#/$defs/workflowRun"
+        },
+        {
+          "$ref": "#/$defs/preflight"
+        },
+        {
+          "$ref": "#/$defs/foreach"
+        },
+        {
+          "$ref": "#/$defs/repeat"
+        },
+        {
+          "$ref": "#/$defs/verify"
+        },
+        {
+          "$ref": "#/$defs/diagnose"
+        },
+        {
+          "$ref": "#/$defs/questionAnswer"
+        },
+        {
+          "$ref": "#/$defs/planDecide"
+        },
+        {
+          "$ref": "#/$defs/emailSend"
+        },
+        {
+          "$ref": "#/$defs/webhookCall"
+        }
+      ]
+    },
+    "sessionStart": {
+      "type": "object",
+      "required": ["action", "workspace", "prompt", "permissions"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "session.start"
+        },
+        "workspace": {
+          "$ref": "#/$defs/template"
+        },
+        "prompt": {
+          "$ref": "#/$defs/template"
+        },
+        "title": {
+          "$ref": "#/$defs/template"
+        },
+        "engine": {
+          "$ref": "#/$defs/engine"
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "effort": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "permissions": {
+          "$ref": "#/$defs/permissions"
+        },
+        "allow": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/allowItem"
+          }
+        },
+        "output": {
+          "oneOf": [
+            {
+              "const": "handoff",
+              "x-plan": 34
+            },
+            {
+              "type": "object",
+              "required": ["schema"],
+              "additionalProperties": false,
+              "properties": {
+                "schema": {
+                  "$ref": "#/$defs/outputSchema"
+                }
+              }
+            }
+          ]
+        },
+        "waitFor": {
+          "enum": ["turn", "close", "none"]
+        },
+        "closeAfter": {
+          "type": "boolean"
+        },
+        "resume": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "sessionPrompt": {
+      "type": "object",
+      "required": ["action", "session", "prompt"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "session.prompt"
+        },
+        "session": {
+          "$ref": "#/$defs/template"
+        },
+        "prompt": {
+          "$ref": "#/$defs/template"
+        },
+        "waitFor": {
+          "enum": ["turn", "close", "none"]
+        }
+      }
+    },
+    "sessionInterrupt": {
+      "type": "object",
+      "required": ["action", "session"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "session.interrupt"
+        },
+        "session": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "sessionClose": {
+      "type": "object",
+      "required": ["action", "session"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "session.close"
+        },
+        "session": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "notify": {
+      "type": "object",
+      "required": ["action", "message"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "notify"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "severity": {
+          "enum": ["info", "success", "warning", "error"]
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["center", "push"]
+          }
+        }
+      }
+    },
+    "decisionRequest": {
+      "type": "object",
+      "required": ["action", "title", "questions"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "decision.request"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "context": {
+          "$ref": "#/$defs/template"
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/decisionQuestion"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["kind", "ref"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "ref": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "blocks": {
+          "enum": ["run", "item"]
+        },
+        "deadline": {
+          "$ref": "#/$defs/duration"
+        },
+        "onDeadline": {
+          "enum": ["recommended", "stop"]
+        }
+      }
+    },
+    "wait": {
+      "type": "object",
+      "required": ["action"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "wait"
+        },
+        "for": {
+          "$ref": "#/$defs/duration"
+        },
+        "until": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["for"]
+        },
+        {
+          "required": ["until", "timeout"]
+        }
+      ]
+    },
+    "workflowRun": {
+      "type": "object",
+      "required": ["action", "workflow"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "workflow.run"
+        },
+        "workflow": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "The `name` of another workflow of the same person."
+        },
+        "inputs": {
+          "type": "object"
+        }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "required": ["action"],
+      "x-plan": 34,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "preflight"
+        },
+        "checks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "rulesForCommands",
+              "workspaceClean",
+              "branch",
+              "budget",
+              "sessionsAvailable",
+              "review"
+            ]
+          }
+        },
+        "commands": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "review": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "foreach": {
+      "type": "object",
+      "required": ["action", "items", "steps"],
+      "x-plan": 34,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "foreach"
+        },
+        "items": {
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 50,
+              "items": {}
+            },
+            {
+              "$ref": "#/$defs/template"
+            }
+          ]
+        },
+        "as": {
+          "$ref": "#/$defs/name"
+        },
+        "steps": {
+          "$ref": "#/$defs/steps"
+        },
+        "onItemFailure": {
+          "enum": ["escalate", "skip", "stop"]
+        }
+      }
+    },
+    "repeat": {
+      "type": "object",
+      "required": ["action", "steps", "until"],
+      "x-plan": 34,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "repeat"
+        },
+        "steps": {
+          "$ref": "#/$defs/steps"
+        },
+        "until": {
+          "$ref": "#/$defs/condition"
+        },
+        "maxIterations": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "required": ["action"],
+      "x-plan": 34,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "verify"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "diagnose": {
+      "type": "object",
+      "required": ["action"],
+      "x-plan": 34,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "diagnose"
+        },
+        "error": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "responder": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "$ref": "#/$defs/engine"
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "prompt": {
+          "$ref": "#/$defs/template"
+        },
+        "lifetime": {
+          "enum": ["perRequest", "persistent"]
+        }
+      }
+    },
+    "questionAnswer": {
+      "type": "object",
+      "required": ["action"],
+      "x-plan": 35,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "question.answer"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "from": {
+          "$ref": "#/$defs/template"
+        },
+        "responder": {
+          "$ref": "#/$defs/responder"
+        },
+        "respondWithin": {
+          "$ref": "#/$defs/duration"
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["answers"]
+        },
+        {
+          "required": ["from"]
+        },
+        {
+          "required": ["responder"]
+        }
+      ]
+    },
+    "planDecide": {
+      "type": "object",
+      "required": ["action"],
+      "x-plan": 35,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "plan.decide"
+        },
+        "decision": {
+          "enum": ["approve", "reject"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "from": {
+          "$ref": "#/$defs/template"
+        },
+        "responder": {
+          "$ref": "#/$defs/responder"
+        },
+        "thenMode": {
+          "enum": ["ask", "acceptEdits"]
+        },
+        "respondWithin": {
+          "$ref": "#/$defs/duration"
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["decision"]
+        },
+        {
+          "required": ["from"]
+        },
+        {
+          "required": ["responder"]
+        }
+      ]
+    },
+    "emailSend": {
+      "type": "object",
+      "required": ["action", "subject", "body"],
+      "x-plan": 37,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "email.send"
+        },
+        "to": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "subject": {
+          "$ref": "#/$defs/template"
+        },
+        "body": {
+          "$ref": "#/$defs/template"
+        },
+        "includeContent": {
+          "type": "boolean"
+        }
+      }
+    },
+    "webhookCall": {
+      "type": "object",
+      "required": ["action", "url"],
+      "x-plan": 37,
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepCommon"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "webhook.call"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "method": {
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        },
+        "body": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    }
+  }
+}

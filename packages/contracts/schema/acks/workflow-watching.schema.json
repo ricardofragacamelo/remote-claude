@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/acks/workflow-watching.json",
+  "title": "WorkflowWatching",
+  "description": "The answer to `workflow.watch`: the subscription.",
+  "x-kind": "ack",
+  "x-type": "workflow.watching",
+  "type": "object",
+  "required": ["watchId"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "What every frame of this watch carries, and what `workflow.unwatch` names."
+    }
+  }
+}

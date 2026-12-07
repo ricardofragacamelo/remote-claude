@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-error-raised.json",
+  "title": "WorkflowErrorRaised",
+  "description": "A step of a run failed with an error that waits for a remediation.",
+  "x-kind": "event",
+  "x-type": "workflow.errorRaised",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["watchId", "runId", "seq", "error"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The watch told of the failure."
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The run that failed and waits."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "error": {
+      "$ref": "../definitions/workflow-run-error.schema.json"
+    }
+  }
+}

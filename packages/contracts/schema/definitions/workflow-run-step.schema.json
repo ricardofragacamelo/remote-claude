@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-step.json",
+  "title": "WorkflowRunStep",
+  "description": "One execution of a step, in the order it ran (proposal §7.2): the name the workflow gives it, the batch and the visit when there are, what it asked, what it gave back and how it ended.",
+  "type": "object",
+  "required": [
+    "seq",
+    "step",
+    "action",
+    "item",
+    "visit",
+    "attempt",
+    "status",
+    "startedAt",
+    "finishedAt",
+    "durationMs",
+    "cost",
+    "session",
+    "prompt",
+    "output",
+    "error",
+    "guidance",
+    "waitingFor"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Its place in the timeline of the run."
+    },
+    "step": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The name of the step in the workflow."
+    },
+    "action": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "item": {
+      "type": "object",
+      "required": ["index", "value"],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "description": "The batch, inside a `foreach` or a `repeat` (plan 34).",
+      "x-nullable": true
+    },
+    "visit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "running", "waiting", "succeeded", "failed", "skipped", "cancelled"]
+    },
+    "startedAt": {
+      "type": "string",
+      "description": "ISO-8601.",
+      "x-nullable": true
+    },
+    "finishedAt": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "cost": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "What the sessions of the step cost, in the unit of the run, as a decimal string.",
+      "x-nullable": true
+    },
+    "session": {
+      "type": "object",
+      "required": ["id", "conversation", "title"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "conversation": {
+          "$ref": "./conversation-ref.schema.json",
+          "x-nullable": true
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 500,
+          "x-nullable": true
+        }
+      },
+      "x-nullable": true
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 40000,
+      "description": "The prompt sent, interpolated.",
+      "x-nullable": true
+    },
+    "output": {
+      "type": "object",
+      "description": "What the step gave back — the structured output, the text, the delivery.",
+      "x-nullable": true
+    },
+    "error": {
+      "$ref": "./workflow-run-error.schema.json",
+      "x-nullable": true
+    },
+    "guidance": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "The guidance a remediation or a control put in its prompt.",
+      "x-nullable": true
+    },
+    "waitingFor": {
+      "type": "string",
+      "enum": ["turn", "close", "decision", "time", "capacity", "run", "condition"],
+      "description": "What a `waiting` step waits for.",
+      "x-nullable": true
+    }
+  }
+}

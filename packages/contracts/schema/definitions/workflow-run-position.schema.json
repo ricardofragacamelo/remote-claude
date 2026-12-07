@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-position.json",
+  "title": "WorkflowRunPosition",
+  "description": "Where a run that has not finished is: the step, its entry in the timeline, the batch and the attempt, and since when.",
+  "type": "object",
+  "required": ["step", "seq", "item", "attempt", "since"],
+  "properties": {
+    "step": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "item": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The batch (plan 34).",
+      "x-nullable": true
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "since": {
+      "type": "string",
+      "description": "ISO-8601."
+    }
+  }
+}

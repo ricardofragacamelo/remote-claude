@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-issue.json",
+  "title": "WorkflowIssue",
+  "description": "One problem the validation of a workflow found (plan 32, B-06, B-09): where it is — the path in the text and, when the text has it, the line and the column — and what it is, as a key and its parameters the client translates. An error keeps the workflow from being activated; a warning does not.",
+  "type": "object",
+  "required": ["path", "line", "column", "messageKey", "params"],
+  "properties": {
+    "path": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "The field, as a dotted path from the top of the text (`steps.review.permissions`); empty for the whole text."
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based line of the field in the text, or `null` when the problem has no place in it.",
+      "x-nullable": true
+    },
+    "column": {
+      "type": "integer",
+      "minimum": 1,
+      "x-nullable": true
+    },
+    "messageKey": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "`workflow.error.*` or `workflow.warning.*`."
+    },
+    "params": {
+      "type": "object",
+      "description": "What the message names: the action, the step, the ceiling."
+    }
+  }
+}

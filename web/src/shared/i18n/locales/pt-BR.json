@@ -5231,5 +5231,21 @@
       "notRecommended": "{{title}}: nem toda pergunta tem recomendação — responda você.",
       "notAnswerableHere": "{{title}}: se responde na sessão dela."
     }
+  },
+  "workflow": {
+    "error": {
+      "notFound": "Este workflow não existe.",
+      "runNotFound": "Esta execução não existe.",
+      "changed": "Outra versão deste workflow foi salva depois que você o abriu (versão {{currentVersion}}). Revise as diferenças antes de salvar.",
+      "invalid": "A versão {{version}} tem {{errors}} erros e não pode ser ativada. Corrija e salve uma versão nova.",
+      "notActive": "Este workflow não está ativo. Ative uma versão antes de executá-lo.",
+      "alreadyRunning": "Este workflow já está rodando o máximo de vezes que ele permite ({{maxParallel}}).",
+      "heldQueueFull": "Os workflows estão pausados, e este já tem {{max}} execuções esperando. Retome os workflows primeiro.",
+      "watchLimit": "Esta instalação observa no máximo {{max}} pastas. Desative outro workflow de pasta antes.",
+      "activationStale": "A versão {{version}} não é o texto que você revisou. Revise de novo antes de ativar.",
+      "runStateConflict": "Esta execução não aceita isso no estado em que está agora.",
+      "remediationStale": "Este erro já foi tratado em outra tela.",
+      "importUnsupported": "Este arquivo não se lê como um workflow."
+    }
   }
 }

@@ -122,6 +122,30 @@ String translateFailure(
       return l10n.decisionErrorGone;
     case 'decision.error.notAnswerableHere':
       return l10n.decisionErrorNotAnswerableHere;
+    case 'workflow.error.notFound':
+      return l10n.workflowErrorNotFound;
+    case 'workflow.error.runNotFound':
+      return l10n.workflowErrorRunNotFound;
+    case 'workflow.error.changed':
+      return l10n.workflowErrorChanged;
+    case 'workflow.error.invalid':
+      return l10n.workflowErrorInvalid;
+    case 'workflow.error.notActive':
+      return l10n.workflowErrorNotActive;
+    case 'workflow.error.alreadyRunning':
+      return l10n.workflowErrorAlreadyRunning;
+    case 'workflow.error.heldQueueFull':
+      return l10n.workflowErrorHeldQueueFull;
+    case 'workflow.error.watchLimit':
+      return l10n.workflowErrorWatchLimit;
+    case 'workflow.error.activationStale':
+      return l10n.workflowErrorActivationStale;
+    case 'workflow.error.runStateConflict':
+      return l10n.workflowErrorRunStateConflict;
+    case 'workflow.error.remediationStale':
+      return l10n.workflowErrorRemediationStale;
+    case 'workflow.error.importUnsupported':
+      return l10n.workflowErrorImportUnsupported;
     default:
       return _groupedMessage(l10n, failure, agents);
   }

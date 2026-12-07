@@ -24,6 +24,8 @@ const List<String> _flags = <String>[
   'contextUse',
   'mcp',
   'compaction',
+  // Read by the generated type, never by this app (plan 32, B-04): the backend's workflows use it.
+  'structuredOutput',
 ];
 
 /// The capabilities [value] declares, or `null` when it is not a whole declaration.

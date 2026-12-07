@@ -1410,5 +1410,17 @@
   "decisionErrorAnswerInvalid": "Essa resposta não serve para a pergunta. Confira cada uma e envie de novo.",
   "decisionErrorAlreadyAnswered": "Esta decisão já foi respondida.",
   "decisionErrorGone": "Esta decisão não espera mais uma resposta.",
-  "decisionErrorNotAnswerableHere": "Este pedido se responde na sessão dele."
+  "decisionErrorNotAnswerableHere": "Este pedido se responde na sessão dele.",
+  "workflowErrorNotFound": "Este workflow não existe.",
+  "workflowErrorRunNotFound": "Esta execução não existe.",
+  "workflowErrorChanged": "Outra versão deste workflow foi salva nesse meio-tempo.",
+  "workflowErrorInvalid": "Esta versão tem erros e não pode ser ativada.",
+  "workflowErrorNotActive": "Este workflow não está ativo.",
+  "workflowErrorAlreadyRunning": "Este workflow já está rodando o máximo de vezes que ele permite.",
+  "workflowErrorHeldQueueFull": "Os workflows estão pausados, e este já tem execuções demais esperando.",
+  "workflowErrorWatchLimit": "Esta instalação não observa mais pastas.",
+  "workflowErrorActivationStale": "Esta não é a versão que você revisou.",
+  "workflowErrorRunStateConflict": "Esta execução não aceita isso no estado em que está agora.",
+  "workflowErrorRemediationStale": "Este erro já foi tratado em outra tela.",
+  "workflowErrorImportUnsupported": "Este arquivo não se lê como um workflow."
 }

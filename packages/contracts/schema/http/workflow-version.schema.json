@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-version.json",
+  "title": "WorkflowVersionDetail",
+  "description": "`GET /workflows/:id/versions/:n`: one version, with its text.",
+  "x-kind": "http",
+  "x-type": "workflows.version",
+  "$ref": "../definitions/workflow-version.schema.json"
+}

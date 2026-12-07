@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-version.json",
+  "title": "WorkflowVersion",
+  "description": "One version of a workflow (plan 32, B-12): immutable, numbered, with the whole text as it was saved — comments, order and `layout` included — and what its validation found.",
+  "type": "object",
+  "required": ["head", "source", "format", "check"],
+  "properties": {
+    "head": {
+      "$ref": "./workflow-version-head.schema.json"
+    },
+    "source": {
+      "type": "string",
+      "maxLength": 262144,
+      "description": "The YAML, byte for byte."
+    },
+    "format": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "check": {
+      "$ref": "./workflow-check.schema.json",
+      "description": "What the validation found when it was saved."
+    }
+  }
+}

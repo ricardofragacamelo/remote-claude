@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-cost.json",
+  "title": "WorkflowRunCost",
+  "description": "What a run cost so far, in the unit of its engine (§10.13 of the multi-engine proposal), against its budget.",
+  "type": "object",
+  "required": ["amount", "unit", "budget"],
+  "properties": {
+    "amount": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "A decimal string."
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "`usd`, or the unit the engine reports in."
+    },
+    "budget": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "`maxCostUsd`, when there is one.",
+      "x-nullable": true
+    }
+  }
+}

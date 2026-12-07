@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-summary.json",
+  "title": "WorkflowRunSummary",
+  "description": "One run in a list (plan 32, B-37): enough to find it and see where it is, without its timeline.",
+  "type": "object",
+  "required": [
+    "id",
+    "workflowId",
+    "workflowName",
+    "version",
+    "status",
+    "trigger",
+    "startedAt",
+    "finishedAt",
+    "cost",
+    "position",
+    "origin",
+    "sessions",
+    "durationMs"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "workflowId": {
+      "type": "string",
+      "maxLength": 128,
+      "x-nullable": true
+    },
+    "workflowName": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "A state of `run@1` — `queued`, `running`, `waiting`, `paused`, `succeeded`, `failed`, `stopped`, `interrupted`."
+    },
+    "trigger": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The `on` of the trigger that started it."
+    },
+    "startedAt": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "finishedAt": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "cost": {
+      "$ref": "./workflow-run-cost.schema.json"
+    },
+    "position": {
+      "$ref": "./workflow-run-position.schema.json",
+      "x-nullable": true
+    },
+    "origin": {
+      "type": "string",
+      "enum": ["native", "imported"]
+    },
+    "sessions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    }
+  }
+}

@@ -21,6 +21,7 @@
     "contextUse",
     "mcp",
     "compaction",
+    "structuredOutput",
     "cost",
     "permissionModes"
   ],
@@ -93,6 +94,10 @@
     "compaction": {
       "type": "boolean",
       "description": "The conversation can be compacted on request."
+    },
+    "structuredOutput": {
+      "type": "boolean",
+      "description": "At the end of a turn the agent gives back an object validated against a schema given when the session opened — what a workflow step reads (plan 32, B-04)."
     },
     "cost": {
       "type": "string",

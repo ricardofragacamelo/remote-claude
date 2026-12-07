@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-import.json",
+  "title": "WorkflowImportResult",
+  "description": "`POST /workflows/import` (`201`): what was saved — every version inactive, invalid and marked when it did not pass (plan 32, B-33).",
+  "x-kind": "http",
+  "x-type": "workflows.import",
+  "type": "object",
+  "required": ["imported"],
+  "properties": {
+    "imported": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["fileName", "workflowId", "version", "created", "unchanged", "valid"],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "workflowId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created": {
+            "type": "boolean",
+            "description": "A new workflow, not a new version of one."
+          },
+          "unchanged": {
+            "type": "boolean",
+            "description": "The same text as the latest version: nothing was created."
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
