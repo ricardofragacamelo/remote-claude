@@ -5,6 +5,8 @@ import { ConfigurationError, parseEnvironment } from '@remote-claude/config';
 import { AUDIT_RETENTION_FLOOR_DAYS } from '@domain/audit';
 import { PERMISSION_MODES, canonicalPermissionMode } from '@domain/session';
 import type { PermissionMode } from '@domain/session';
+import { parseDuration } from '@domain/workflow';
+import type { WorkflowCeilings } from '@domain/workflow';
 import type { FileLimits, HistoryLimits, TransferLimits, WatchSettings } from '@application/files';
 import type { AttachmentLimits, ComposerLimits } from '@application/session';
 import type { FollowSettings } from '@application/transcript';
@@ -180,6 +182,43 @@ const decisionTick = z
   .union([z.literal('off'), z.coerce.number().int().min(1_000)])
   .default(60_000)
   .transform((value) => (value === 'off' ? null : value));
+
+/** The most iterations of a `repeat` (proposal §6.9): plan 34's ceiling, fixed until it arrives. */
+const WORKFLOW_MAX_ITERATIONS = 50;
+
+/** A readable duration of a workflow ceiling (`48h`, `24h`, `90m`), as milliseconds. */
+function workflowDuration(fallback: string) {
+  return z
+    .string()
+    .default(fallback)
+    .transform((value, context) => {
+      const ms = parseDuration(value.trim());
+      if (ms === null) {
+        context.addIssue({ code: 'custom', message: 'must be a duration like 48h, 90m or 30s' });
+        return z.NEVER;
+      }
+      return ms;
+    });
+}
+
+/**
+ * The ceiling of cost of one run of a workflow (plan 32, D-22), in US$ — empty is no ceiling: an
+ * installation that sets none lets each workflow say its own.
+ */
+const workflowCostCeiling = z
+  .string()
+  .default('')
+  .transform((value, context) => {
+    if (value.trim() === '') {
+      return null;
+    }
+    const usd = Number(value);
+    if (!Number.isFinite(usd) || usd <= 0) {
+      context.addIssue({ code: 'custom', message: 'must be a positive number of US$, or empty' });
+      return z.NEVER;
+    }
+    return usd;
+  });
 
 /** Whether no issuer is listed twice — with or without its trailing slash, it is the same one. */
 function distinctIssuers(issuers: readonly string[]): boolean {
@@ -427,6 +466,16 @@ export const environmentSchema = z.object({
   RC_TRUSTED_PROXIES: trustedProxies,
   RC_DECISION_REMINDERS: decisionReminders,
   RC_DECISION_TICK_MS: decisionTick,
+  RC_WORKFLOW_MAX_DEPTH: z.coerce.number().int().min(1).max(50).default(5),
+  RC_WORKFLOW_MAX_RUNS_PER_HOUR: z.coerce.number().int().min(1).max(10_000).default(60),
+  RC_WORKFLOW_MAX_TIMEOUT: workflowDuration('48h'),
+  RC_WORKFLOW_MAX_COST_USD: workflowCostCeiling,
+  RC_WORKFLOW_MAX_SESSIONS: z.coerce.number().int().min(1).max(10_000).default(200),
+  RC_WORKFLOW_MAX_VISITS: z.coerce.number().int().min(1).max(1_000).default(10),
+  RC_WORKFLOW_MAX_PARALLEL: z.coerce.number().int().min(1).max(100).default(10),
+  RC_WORKFLOW_MAX_WATCHERS: z.coerce.number().int().min(0).max(1_000).default(20),
+  RC_WORKFLOW_HELD_MAX: z.coerce.number().int().min(1).max(1_000).default(20),
+  RC_WORKFLOW_HELD_TTL: workflowDuration('24h'),
   // `0` is a deliberate sentinel for "no ceiling" — a session may run forever, at whatever it
   // costs — and is the only zero this schema accepts for a limit, stated once here rather than
   // read as an absence: a missing variable still refuses the boot, same as any other.
@@ -740,6 +789,15 @@ export interface AppConfig {
     readonly ruleDenyMaxLifetimeMs: number;
     /** How long "undo" a revocation works with no second step — bounded by {@link RULE_RESTORE_WINDOW_CEILING_MS}. */
     readonly ruleRestoreWindowMs: number;
+  };
+
+  /** The workflows (plan 32): the ceilings of the installation (D-22) and the queue of the pause (D-18). */
+  readonly workflow: {
+    readonly ceilings: WorkflowCeilings;
+    /** How many folders the workflows of the installation may watch at once (D-09). */
+    readonly maxWatchers: number;
+    /** How many triggers one workflow may hold while the global switch is on, and for how long. */
+    readonly held: { readonly max: number; readonly ttlMs: number };
   };
 
   /** The decision box (plan 31). */
@@ -1067,6 +1125,20 @@ export function loadConfig(
       ruleDenyDefaultLifetimeMs: env.RC_PERMISSION_RULE_DENY_DEFAULT_LIFETIME_MS,
       ruleDenyMaxLifetimeMs: env.RC_PERMISSION_RULE_DENY_MAX_LIFETIME_MS,
       ruleRestoreWindowMs: env.RC_PERMISSION_RULE_RESTORE_WINDOW_MS,
+    },
+    workflow: {
+      ceilings: {
+        maxDepth: env.RC_WORKFLOW_MAX_DEPTH,
+        maxRunsPerHour: env.RC_WORKFLOW_MAX_RUNS_PER_HOUR,
+        timeoutMs: env.RC_WORKFLOW_MAX_TIMEOUT,
+        maxCostUsd: env.RC_WORKFLOW_MAX_COST_USD,
+        maxSessions: env.RC_WORKFLOW_MAX_SESSIONS,
+        maxVisits: env.RC_WORKFLOW_MAX_VISITS,
+        maxParallel: env.RC_WORKFLOW_MAX_PARALLEL,
+        maxIterations: WORKFLOW_MAX_ITERATIONS,
+      },
+      maxWatchers: env.RC_WORKFLOW_MAX_WATCHERS,
+      held: { max: env.RC_WORKFLOW_HELD_MAX, ttlMs: env.RC_WORKFLOW_HELD_TTL },
     },
     decision: {
       reminderStepsMs: env.RC_DECISION_REMINDERS,

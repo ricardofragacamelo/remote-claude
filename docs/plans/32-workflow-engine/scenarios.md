@@ -33,74 +33,74 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-07 | o YAML do §6.1 é lido numa definição com o gatilho, os limites e os passos na ordem do texto; o primeiro passo é o de entrada | eq | unit | — | B-05 | ⬜ |
+| S-07 | o YAML do §6.1 é lido numa definição com o gatilho, os limites e os passos na ordem do texto; o primeiro passo é o de entrada | eq | unit | — | B-05 | ✅ |
 | S-08 | o texto guardado é **byte a byte** o recebido: comentários, linhas em branco, aspas e a ordem das chaves sobrevivem à leitura e à gravação | idem | unit | — | B-05 | ⬜ |
-| S-09 | `next` omitido aponta o passo seguinte; `next: end` encerra com sucesso; `next: { fail: "motivo" }` encerra com falha; o último passo sem `next` encerra com sucesso | eq | unit | — | B-05 | ⬜ |
-| S-10 | duração `30s`, `5m`, `2h`, `1h30m` vira milissegundos; `0s`, `-5m`, `5x` e `999999h` são erro com o caminho do campo | fron | unit | `INVALID_INPUT` | B-05 | ⬜ |
-| S-11 | `~/projects/app` é expandido para o home do usuário do backend; `~outro/x` é recusado | err | unit | `INVALID_INPUT` | B-05 | ⬜ |
+| S-09 | `next` omitido aponta o passo seguinte; `next: end` encerra com sucesso; `next: { fail: "motivo" }` encerra com falha; o último passo sem `next` encerra com sucesso | eq | unit | — | B-05 | ✅ |
+| S-10 | duração `30s`, `5m`, `2h`, `1h30m` vira milissegundos; `0s`, `-5m`, `5x` e `999999h` são erro com o caminho do campo | fron | unit | `INVALID_INPUT` | B-05 | ✅ |
+| S-11 | `~/projects/app` é expandido para o home do usuário do backend; `~outro/x` é recusado | err | unit | `INVALID_INPUT` | B-05 | ✅ |
 
 ## O schema — B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-12 | um texto que não é YAML (tabulação misturada, chave duplicada) dá um erro com linha e coluna, e nenhuma definição | err | unit | — | B-06 | ⬜ |
-| S-13 | `format: remote-claude/workflow@2` é "formato futuro"; `format: outra-coisa@1` é "formato desconhecido"; os dois nunca são lidos "do jeito que der" | err | unit | — | B-06 | ⬜ |
-| S-14 | ação que a proposta não conhece (`action: frobnicate`) é `workflow.error.unknownAction` com `params.action` e a linha | err | unit | — | B-06 | ⬜ |
-| S-15 | gatilho que a proposta não conhece (`on: nope`) é `workflow.error.unknownTrigger` com `params.trigger` | err | unit | — | B-06 | ⬜ |
-| S-16 | campo a mais num passo é erro, apontado na linha dele; o `layout` no fim é aceito e ignorado pelo motor | eq | unit | — | B-06 | ⬜ |
-| S-17 | 20 erros no mesmo texto voltam todos em `errors[]`, cada um com `path`, `line`, `column` e `messageKey`, na ordem do texto | fron | unit | — | B-06 | ⬜ |
-| S-237 | ação que o schema conhece mas esta instalação não executa (`action: email.send` antes do 37, `on: schedule`) é `workflow.error.actionUnavailable`/`triggerUnavailable` com o nome e `params.plan`; o workflow é salvo inválido e não ativa (D-07) | err | unit | `WORKFLOW_INVALID` | B-06 | ⬜ |
+| S-12 | um texto que não é YAML (tabulação misturada, chave duplicada) dá um erro com linha e coluna, e nenhuma definição | err | unit | — | B-06 | ✅ |
+| S-13 | `format: remote-claude/workflow@2` é "formato futuro"; `format: outra-coisa@1` é "formato desconhecido"; os dois nunca são lidos "do jeito que der" | err | unit | — | B-06 | ✅ |
+| S-14 | ação que a proposta não conhece (`action: frobnicate`) é `workflow.error.unknownAction` com `params.action` e a linha | err | unit | — | B-06 | ✅ |
+| S-15 | gatilho que a proposta não conhece (`on: nope`) é `workflow.error.unknownTrigger` com `params.trigger` | err | unit | — | B-06 | ✅ |
+| S-16 | campo a mais num passo é erro, apontado na linha dele; o `layout` no fim é aceito e ignorado pelo motor | eq | unit | — | B-06 | ✅ |
+| S-17 | 20 erros no mesmo texto voltam todos em `errors[]`, cada um com `path`, `line`, `column` e `messageKey`, na ordem do texto | fron | unit | — | B-06 | ✅ |
+| S-237 | ação que o schema conhece mas esta instalação não executa (`action: email.send` antes do 37, `on: schedule`) é `workflow.error.actionUnavailable`/`triggerUnavailable` com o nome e `params.plan`; o workflow é salvo inválido e não ativa (D-07) | err | unit | `WORKFLOW_INVALID` | B-06 | ✅ |
 | S-238 | uma versão salva inválida só por indisponibilidade ativa depois que o executor da ação é registrado (o teste registra um falso): a ativação revalida contra a instalação de agora | est | integration | — | B-06 | ⬜ |
 
 ## Templates — B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-18 | `{{ trigger.session.title }}`, `{{ inputs.spec }}`, `{{ steps.review.output.verdict }}`, `{{ run.id }}`, `{{ workflow.name }}` e `{{ now }}` interpolam com o contexto | eq | unit | — | B-07 | ⬜ |
-| S-19 | os filtros `bullets`, `json`, `truncate(n)`, `lower`, `upper`, `default("x")`, `date("…")` e `last` produzem o texto esperado; `truncate(0)` e `truncate(-1)` são erro | fron | unit | — | B-07 | ⬜ |
-| S-20 | filtro fora da lista (`{{ x \| shell }}`) e expressão com lógica (`{{ a if b }}`) são erro de validação | err | unit | — | B-07 | ⬜ |
-| S-21 | caminho que não existe é erro **de validação** quando dá para saber no texto (passo inexistente) e **erro do passo** na execução (campo ausente na saída), nunca string vazia | err | unit | — | B-07 | ⬜ |
-| S-22 | texto vindo de uma sessão entra delimitado por `<<< … >>>` e o delimitador dentro do texto é escapado, para não fechar o bloco antes da hora | err | unit | — | B-07 | ⬜ |
-| S-23 | interpolar o mesmo template com o mesmo contexto duas vezes dá o mesmo texto | idem | unit | — | B-07 | ⬜ |
+| S-18 | `{{ trigger.session.title }}`, `{{ inputs.spec }}`, `{{ steps.review.output.verdict }}`, `{{ run.id }}`, `{{ workflow.name }}` e `{{ now }}` interpolam com o contexto | eq | unit | — | B-07 | ✅ |
+| S-19 | os filtros `bullets`, `json`, `truncate(n)`, `lower`, `upper`, `default("x")`, `date("…")` e `last` produzem o texto esperado; `truncate(0)` e `truncate(-1)` são erro | fron | unit | — | B-07 | ✅ |
+| S-20 | filtro fora da lista (`{{ x \| shell }}`) e expressão com lógica (`{{ a if b }}`) são erro de validação | err | unit | — | B-07 | ✅ |
+| S-21 | caminho que não existe é erro **de validação** quando dá para saber no texto (passo inexistente) e **erro do passo** na execução (campo ausente na saída), nunca string vazia | err | unit | — | B-07 | ✅ |
+| S-22 | texto vindo de uma sessão entra delimitado por `<<< … >>>` e o delimitador dentro do texto é escapado, para não fechar o bloco antes da hora | err | unit | — | B-07 | ✅ |
+| S-23 | interpolar o mesmo template com o mesmo contexto duas vezes dá o mesmo texto | idem | unit | — | B-07 | ✅ |
 
 ## Condições — B-08
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-24 | cada operador (`equals`, `notEquals`, `in`, `contains`, `startsWith`, `exists`, `isEmpty`, `lessThan`, `greaterThan`) dá verdadeiro e falso num par de exemplos | eq | unit | — | B-08 | ⬜ |
-| S-25 | `all`, `any` e `not` aninhados como no §6.7 avaliam como a tabela-verdade | eq | unit | — | B-08 | ⬜ |
-| S-26 | o primeiro `when` verdadeiro, na ordem do texto, decide; um `next` sem `when` que não é o último é erro de validação | est | unit | — | B-08 | ⬜ |
-| S-27 | `matches: "^fix(\\(.+\\))?:"` dá verdadeiro e falso num par de exemplos; um padrão que o RE2 não aceita (`(a)\\1`, `(?=x)`) é `workflow.error.patternInvalid` na validação (D-06) | eq | unit | — | B-08 | ⬜ |
-| S-28 | `lessThan` entre texto e número, e caminho ausente em `equals`, são falsos e logados em `debug` — nunca exceção | fron | unit | — | B-08 | ⬜ |
-| S-235 | padrão com 512 caracteres é aceito; com 513, `workflow.error.patternTooLong` com `params.max` | fron | unit | — | B-08 | ⬜ |
-| S-236 | `matches: "(a+)+$"` contra 100 000 `a` seguidos de `!` termina em tempo linear (abaixo de 100 ms na máquina de teste), falso | fron | unit | — | B-08 | ⬜ |
+| S-24 | cada operador (`equals`, `notEquals`, `in`, `contains`, `startsWith`, `exists`, `isEmpty`, `lessThan`, `greaterThan`) dá verdadeiro e falso num par de exemplos | eq | unit | — | B-08 | ✅ |
+| S-25 | `all`, `any` e `not` aninhados como no §6.7 avaliam como a tabela-verdade | eq | unit | — | B-08 | ✅ |
+| S-26 | o primeiro `when` verdadeiro, na ordem do texto, decide; um `next` sem `when` que não é o último é erro de validação | est | unit | — | B-08 | ✅ |
+| S-27 | `matches: "^fix(\\(.+\\))?:"` dá verdadeiro e falso num par de exemplos; um padrão que o RE2 não aceita (`(a)\\1`, `(?=x)`) é `workflow.error.patternInvalid` na validação (D-06) | eq | unit | — | B-08 | ✅ |
+| S-28 | `lessThan` entre texto e número, e caminho ausente em `equals`, são falsos e logados em `debug` — nunca exceção | fron | unit | — | B-08 | ✅ |
+| S-235 | padrão com 512 caracteres é aceito; com 513, `workflow.error.patternTooLong` com `params.max` | fron | unit | — | B-08 | ✅ |
+| S-236 | `matches: "(a+)+$"` contra 100 000 `a` seguidos de `!` termina em tempo linear (abaixo de 500 ms mesmo sob a carga da suíte; medido: ~15 ms), falso | fron | unit | — | B-08 | ✅ |
 
 ## Validação semântica — B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-29 | `goto` para passo inexistente é erro com o nome dele | err | unit | — | B-09 | ⬜ |
-| S-30 | passo que nenhum caminho alcança é erro | err | unit | — | B-09 | ⬜ |
-| S-31 | ciclo (`goto` para trás) sem `maxVisits` em algum passo do ciclo é erro; com `maxVisits: 3`, aceito | est | unit | — | B-09 | ⬜ |
-| S-32 | template que lê `steps.x.output` de um passo que não roda antes, em nenhum caminho, é erro | err | unit | — | B-09 | ⬜ |
-| S-33 | `session.questionAsked` com um `engine` que não tem a capacidade `questions` é **aviso** (não erro); `session.planProposed` sem `planApproval`, idem | eq | unit | — | B-09 | ⬜ |
-| S-34 | `output.schema` num passo cujo motor não tem `structuredOutput` é erro; `output.schema` num `session.prompt` é erro (D-25) | err | unit | — | B-09 | ⬜ |
-| S-35 | `maxCostUsd` com um motor cujo `cost` é `none` é erro | err | unit | — | B-09 | ⬜ |
-| S-36 | `engine` que não está registrado na instalação é erro com `params.engine` | err | unit | — | B-09 | ⬜ |
-| S-37 | `workspace` fora da allowlist de raízes é erro com o campo marcado, e o workflow é salvo inválido | err | integration | — | B-09 | ⬜ |
-| S-38 | `notify` que interpola `text`, `lastMessage`, `summary` ou `details` é erro (D-03 da proposta: o push não leva conteúdo) | err | unit | — | B-09 | ⬜ |
-| S-39 | `permissions` ausente num `session.start` é erro (D-24); `permissions: plan` é erro com a sugestão `read-only` (D-08); os cinco valores, `auto` inclusive, são aceitos | err | unit | — | B-09 | ⬜ |
-| S-234 | dois passos com o mesmo nome — no topo, ou um no topo e outro dentro de um sub-fluxo — é erro com os dois campos marcados; nome fora de `[a-z][a-z0-9-]*` (como `$end`) é erro | err | unit | `WORKFLOW_INVALID` | B-09 | ⬜ |
-| S-241 | `allow` sem `permissions: auto`, `auto` sem `allow` ou com a lista vazia, item sem escopo, `kind` desconhecido, `under` fora do `workspace` do passo e `kind` cujo alvo o motor não extrai são erros com o campo marcado (D-23) | err | unit | — | B-09 | ⬜ |
+| S-29 | `goto` para passo inexistente é erro com o nome dele | err | unit | — | B-09 | ✅ |
+| S-30 | passo que nenhum caminho alcança é erro | err | unit | — | B-09 | ✅ |
+| S-31 | ciclo (`goto` para trás) sem `maxVisits` em algum passo do ciclo é erro; com `maxVisits: 3`, aceito | est | unit | — | B-09 | ✅ |
+| S-32 | template que lê `steps.x.output` de um passo que não roda antes, em nenhum caminho, é erro | err | unit | — | B-09 | ✅ |
+| S-33 | `session.questionAsked` com um `engine` que não tem a capacidade `questions` é **aviso** (não erro); `session.planProposed` sem `planApproval`, idem | eq | unit | — | B-09 | ✅ |
+| S-34 | `output.schema` num passo cujo motor não tem `structuredOutput` é erro; `output.schema` num `session.prompt` é erro (D-25) | err | unit | — | B-09 | ✅ |
+| S-35 | `maxCostUsd` com um motor cujo `cost` é `none` é erro | err | unit | — | B-09 | ✅ |
+| S-36 | `engine` que não está registrado na instalação é erro com `params.engine` | err | unit | — | B-09 | ✅ |
+| S-37 | `workspace` fora da allowlist de raízes é erro com o campo marcado, e o workflow é salvo inválido | err | integration | — | B-09 | ✅ |
+| S-38 | `notify` que interpola `text`, `lastMessage`, `summary` ou `details` é erro (D-03 da proposta: o push não leva conteúdo) | err | unit | — | B-09 | ✅ |
+| S-39 | `permissions` ausente num `session.start` é erro (D-24); `permissions: plan` é erro com a sugestão `read-only` (D-08); os cinco valores, `auto` inclusive, são aceitos | err | unit | — | B-09 | ✅ |
+| S-234 | dois passos com o mesmo nome — no topo, ou um no topo e outro dentro de um sub-fluxo — é erro com os dois campos marcados; nome fora de `[a-z][a-z0-9-]*` (como `$end`) é erro | err | unit | `WORKFLOW_INVALID` | B-09 | ✅ |
+| S-241 | `allow` sem `permissions: auto`, `auto` sem `allow` ou com a lista vazia, item sem escopo, `kind` desconhecido, `under` fora do `workspace` do passo e `kind` cujo alvo o motor não extrai são erros com o campo marcado (D-23) | err | unit | — | B-09 | ✅ |
 
 ## Limites e tetos — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-40 | sem `limits`, valem os padrões do §6.9 (`maxDepth` 3, `maxRunsPerHour` 10, `timeout` 30m, `maxCostUsd` 2.00, `maxSessions` 10, `concurrency` skip, `maxParallel` 3, `maxVisits` 1) | eq | unit | — | B-10 | ⬜ |
-| S-41 | `maxSessions: 200` com o teto em 200 é aceito; `201` é erro "acima do teto da instalação" com `params.ceiling` | fron | unit | — | B-10 | ⬜ |
-| S-42 | `RC_WORKFLOW_MAX_DEPTH=0`, negativo ou não numérico derruba o boot com a variável no erro; ausente usa o padrão | err | unit | — | B-10 | ⬜ |
-| S-43 | as variáveis `RC_WORKFLOW_*` têm comentário no `.env.example` e entrada no catálogo gerado (`pnpm env:docs` sem diff) | eq | unit | — | B-10 | ⬜ |
+| S-40 | sem `limits`, valem os padrões do §6.9 (`maxDepth` 3, `maxRunsPerHour` 10, `timeout` 30m, `maxCostUsd` 2.00, `maxSessions` 10, `concurrency` skip, `maxParallel` 3, `maxVisits` 1) | eq | unit | — | B-10 | ✅ |
+| S-41 | `maxSessions: 200` com o teto em 200 é aceito; `201` é erro "acima do teto da instalação" com `params.ceiling` | fron | unit | — | B-10 | ✅ |
+| S-42 | `RC_WORKFLOW_MAX_DEPTH=0`, negativo ou não numérico derruba o boot com a variável no erro; ausente usa o padrão | err | unit | — | B-10 | ✅ |
+| S-43 | as variáveis `RC_WORKFLOW_*` têm comentário no `.env.example` e entrada no catálogo gerado (`pnpm env:docs` sem diff) | eq | unit | — | B-10 | ✅ |
 
 ## Tabelas — B-11
 

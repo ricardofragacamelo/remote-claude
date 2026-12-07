@@ -116,6 +116,21 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_DECISION_REMINDERS` | `30m,2h,8h` | When a decision of the box that blocks something, and that nobody has opened yet, is pushed to the phones again (plan 31, D-10): comma-separated steps after it opened, each a number and a unit (s, m, h, d), strictly increasing, none past 7d. Empty turns the reminders off. |
 | `RC_DECISION_TICK_MS` | `60000` | How often the backend looks at the deadlines and the reminders of the decision box, in milliseconds, at least 1000 (plan 31, D-37). Absent is a minute. `off` switches both jobs off — for a second backend over the same database, whose pass would announce what it closed on a bus no screen of the first one follows. |
 
+## Workflows (plan 32)
+
+| Variable | Default | Description |
+|---|---|---|
+| `RC_WORKFLOW_MAX_DEPTH` | `5` | The ceilings of the installation (plan 32, D-22): no workflow may ask past them, an imported one included — the ceiling wins whatever the text says. How deep a chain of runs may go — a run that starts another counts one more. |
+| `RC_WORKFLOW_MAX_RUNS_PER_HOUR` | `60` | How many runs one workflow may start in an hour. |
+| `RC_WORKFLOW_MAX_TIMEOUT` | `48h` | The longest a run may take, as a duration (48h, 90m). |
+| `RC_WORKFLOW_MAX_COST_USD` | *(empty)* | The most one run may cost, in US$. Empty is no ceiling: each workflow says its own. |
+| `RC_WORKFLOW_MAX_SESSIONS` | `200` | How many sessions one run may open. |
+| `RC_WORKFLOW_MAX_VISITS` | `10` | How many times one step may run in one execution — the ceiling of a correction loop. |
+| `RC_WORKFLOW_MAX_PARALLEL` | `10` | How many runs of one workflow may run at once with `concurrency: parallel` (D-17). |
+| `RC_WORKFLOW_MAX_WATCHERS` | `20` | How many folders the workflows of the installation may watch at once with `files.changed` (D-09). Each is an operating-system watch that lives with no screen open; 0 turns the trigger off. |
+| `RC_WORKFLOW_HELD_MAX` | `20` | While the global switch pauses the workflows, their triggers wait in a queue (D-18): at most this many per workflow, each for at most this long — lifting the switch never sets off a burst. |
+| `RC_WORKFLOW_HELD_TTL` | `24h` | How long a held trigger waits for the switch to be lifted, as a duration — past it, it is dropped. |
+
 ## The Claude CLI's own configuration
 
 The task list Claude keeps in a session — also the CLI's, not ours (docs/plans/08-claude-panel/decisions.md#d-25--a-lista-de-tarefas-todowrite-ou-task). Since CLI 2.1.268 the list is offered only to models up to Opus 4.7 / Sonnet 4.6 / Haiku 4.5. The backend therefore always starts the CLI with `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`, so every model has one; that one is fixed in code and is not configured here. Which tool keeps the list is `CLAUDE_CODE_ENABLE_TASKS`, read by the CLI from the environment the backend passes on. The default — the variable absent — is the current form, which this product uses: `TaskCreate` / `TaskUpdate` / `TaskGet` / `TaskList`, one task at a time. Set it to `0` only to force the older `TodoWrite`, the whole list on every call. The panel draws either. CLAUDE_CODE_ENABLE_TASKS=0

@@ -40,6 +40,16 @@ const complete: RawEnvironment = {
   RC_TRUSTED_PROXIES: '',
   RC_DECISION_REMINDERS: '30m,2h,8h',
   RC_DECISION_TICK_MS: '60000',
+  RC_WORKFLOW_MAX_DEPTH: '5',
+  RC_WORKFLOW_MAX_RUNS_PER_HOUR: '60',
+  RC_WORKFLOW_MAX_TIMEOUT: '48h',
+  RC_WORKFLOW_MAX_COST_USD: '',
+  RC_WORKFLOW_MAX_SESSIONS: '200',
+  RC_WORKFLOW_MAX_VISITS: '10',
+  RC_WORKFLOW_MAX_PARALLEL: '10',
+  RC_WORKFLOW_MAX_WATCHERS: '20',
+  RC_WORKFLOW_HELD_MAX: '20',
+  RC_WORKFLOW_HELD_TTL: '24h',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -199,6 +209,20 @@ describe('loadConfig', () => {
         maxFrameBytes: 65_536,
         maxAttachedSessions: 16,
         trustedProxies: [],
+      },
+      workflow: {
+        ceilings: {
+          maxDepth: 5,
+          maxRunsPerHour: 60,
+          timeoutMs: 172_800_000,
+          maxCostUsd: null,
+          maxSessions: 200,
+          maxVisits: 10,
+          maxParallel: 10,
+          maxIterations: 50,
+        },
+        maxWatchers: 20,
+        held: { max: 20, ttlMs: 86_400_000 },
       },
       permission: {
         timeoutMs: 120_000,
@@ -1466,6 +1490,71 @@ describe('the reminders of a decision — plan 31, D-10', () => {
     for (const value of ['8d', '2h,30m', '30m,30m', '30', 'soon', '0m']) {
       expect(() => loadConfig(withChange({ RC_DECISION_REMINDERS: value }))).toThrow(
         ConfigurationError,
+      );
+    }
+  });
+});
+
+describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
+  it('reads every ceiling, and the defaults of §6.9 when absent', () => {
+    const absent = withChange({
+      RC_WORKFLOW_MAX_DEPTH: undefined,
+      RC_WORKFLOW_MAX_RUNS_PER_HOUR: undefined,
+      RC_WORKFLOW_MAX_TIMEOUT: undefined,
+      RC_WORKFLOW_MAX_COST_USD: undefined,
+      RC_WORKFLOW_MAX_SESSIONS: undefined,
+      RC_WORKFLOW_MAX_VISITS: undefined,
+      RC_WORKFLOW_MAX_PARALLEL: undefined,
+      RC_WORKFLOW_MAX_WATCHERS: undefined,
+      RC_WORKFLOW_HELD_MAX: undefined,
+      RC_WORKFLOW_HELD_TTL: undefined,
+    });
+
+    expect(loadConfig(absent).workflow).toEqual({
+      ceilings: {
+        maxDepth: 5,
+        maxRunsPerHour: 60,
+        timeoutMs: 48 * 3_600_000,
+        maxCostUsd: null,
+        maxSessions: 200,
+        maxVisits: 10,
+        maxParallel: 10,
+        maxIterations: 50,
+      },
+      maxWatchers: 20,
+      held: { max: 20, ttlMs: 24 * 3_600_000 },
+    });
+  });
+
+  it('reads a cost ceiling in US$, and durations as written', () => {
+    const config = loadConfig(
+      withChange({
+        RC_WORKFLOW_MAX_COST_USD: '12.5',
+        RC_WORKFLOW_MAX_TIMEOUT: '1h30m',
+        RC_WORKFLOW_HELD_TTL: '90m',
+      }),
+    );
+
+    expect(config.workflow.ceilings.maxCostUsd).toBe(12.5);
+    expect(config.workflow.ceilings.timeoutMs).toBe(90 * 60_000);
+    expect(config.workflow.held.ttlMs).toBe(90 * 60_000);
+  });
+
+  it('refuses a depth of zero, a negative one and one that is not a number, naming the variable', () => {
+    for (const value of ['0', '-1', 'deep']) {
+      expect(() => loadConfig(withChange({ RC_WORKFLOW_MAX_DEPTH: value }))).toThrow(
+        /RC_WORKFLOW_MAX_DEPTH/,
+      );
+    }
+  });
+
+  it('refuses a duration that is not one and a cost that is not positive', () => {
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_MAX_TIMEOUT: '5x' }))).toThrow(
+      /RC_WORKFLOW_MAX_TIMEOUT/,
+    );
+    for (const value of ['0', '-3', 'lots']) {
+      expect(() => loadConfig(withChange({ RC_WORKFLOW_MAX_COST_USD: value }))).toThrow(
+        /RC_WORKFLOW_MAX_COST_USD/,
       );
     }
   });

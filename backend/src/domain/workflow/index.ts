@@ -1,1 +1,74 @@
+/** Public surface of the `workflow` domain (plan 32). */
 export * from './errors';
+export { DURATION_MAX_MS, parseDuration } from './value-objects/duration.value-object';
+export type {
+  IssuePath,
+  WorkflowFindings,
+  WorkflowIssue,
+} from './value-objects/workflow-issue.value-object';
+export {
+  CONCURRENCY_MODES,
+  DEFAULT_LIMITS,
+  DEFAULT_MAX_VISITS,
+  resolveLimits,
+} from './value-objects/workflow-limits.value-object';
+export type {
+  ConcurrencyMode,
+  WorkflowCeilings,
+  WorkflowLimits,
+} from './value-objects/workflow-limits.value-object';
+export type {
+  FallbackRule,
+  NextRule,
+  RunRetention,
+  StepBranch,
+  StepTarget,
+  WorkflowDefinition,
+  WorkflowInput,
+  WorkflowStep,
+  WorkflowTrigger,
+} from './value-objects/workflow-definition.value-object';
+export { fieldNames, parsePath, valuesAt } from './services/value-path';
+export type { PathSegment } from './services/value-path';
+export {
+  analyzeTemplate,
+  escapeDelimiters,
+  interpolate,
+  parseExpression,
+  pathsRead,
+  TEMPLATE_FILTERS,
+  TEMPLATE_ROOTS,
+  TemplateValueMissingError,
+} from './services/template';
+export type { TemplateExpression, TemplateFilter, TemplateProblem } from './services/template';
+export {
+  COMBINATORS,
+  comparisonsOf,
+  evaluateCondition,
+  PATTERN_MAX_LENGTH,
+} from './services/condition';
+export type {
+  Condition,
+  ConditionComparison,
+  ConditionNote,
+  ConditionOutcome,
+  PatternMatcher,
+} from './services/condition';
+export { buildDefinition } from './services/build-definition';
+export type { DefinitionContext } from './services/build-definition';
+export { FlowGraph, namedTargets, targetsOf } from './services/flow-graph';
+export {
+  insideWorkspace,
+  normalizePath,
+  validateSemantics,
+  WHERE_SHORTCUTS,
+} from './services/semantic-validation';
+export type { InstallationSnapshot } from './services/semantic-validation';
+export { checkAvailability } from './services/availability';
+export type {
+  AvailabilityFindings,
+  WorkflowAvailability,
+  WorkflowCatalogue,
+} from './services/availability';
+export { formatOf, WORKFLOW_FORMAT } from './services/format';
+export type { FormatVerdict } from './services/format';

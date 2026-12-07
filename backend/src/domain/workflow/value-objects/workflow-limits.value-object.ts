@@ -1,0 +1,152 @@
+import { parseDuration } from './duration.value-object';
+import type { WorkflowIssue } from './workflow-issue.value-object';
+
+/** What a second execution of a workflow does while one runs (proposal §8.4; plan 32, D-17). */
+export const CONCURRENCY_MODES = ['skip', 'queue', 'parallel'] as const;
+
+export type ConcurrencyMode = (typeof CONCURRENCY_MODES)[number];
+
+/**
+ * The ceilings of the installation (proposal §6.9; plan 32, D-22): what no workflow may ask past,
+ * an imported one included. `maxCostUsd` is `null` when the installation sets none.
+ */
+export interface WorkflowCeilings {
+  readonly maxDepth: number;
+  readonly maxRunsPerHour: number;
+  readonly timeoutMs: number;
+  readonly maxCostUsd: number | null;
+  readonly maxSessions: number;
+  readonly maxVisits: number;
+  readonly maxParallel: number;
+  readonly maxIterations: number;
+}
+
+/** The limits a run of a workflow keeps to — its own, or the defaults (S-40). */
+export interface WorkflowLimits {
+  readonly maxDepth: number;
+  readonly maxRunsPerHour: number;
+  readonly timeoutMs: number;
+  /** US$; a template reads it from the inputs when the run starts (§9.8). */
+  readonly maxCostUsd: number | string;
+  readonly maxSessions: number;
+  readonly concurrency: ConcurrencyMode;
+  readonly maxParallel: number;
+  readonly maxIterations: number;
+}
+
+/** The defaults of §6.9 of the proposal, with `maxParallel` of D-17. */
+export const DEFAULT_LIMITS: WorkflowLimits = {
+  maxDepth: 3,
+  maxRunsPerHour: 10,
+  timeoutMs: 30 * 60_000,
+  maxCostUsd: 2,
+  maxSessions: 10,
+  concurrency: 'skip',
+  maxParallel: 3,
+  maxIterations: 10,
+};
+
+/** How many times a step runs in one execution when it does not say (§6.5). */
+export const DEFAULT_MAX_VISITS = 1;
+
+/** The numeric limits checked against their ceiling, by name. */
+const BOUNDED = [
+  'maxDepth',
+  'maxRunsPerHour',
+  'maxSessions',
+  'maxParallel',
+  'maxIterations',
+] as const satisfies readonly (keyof WorkflowCeilings & keyof WorkflowLimits)[];
+
+function aboveCeiling(field: string, ceiling: number): WorkflowIssue {
+  return {
+    path: ['limits', field],
+    messageKey: 'workflow.error.aboveCeiling',
+    params: { field, ceiling },
+  };
+}
+
+type Given = Readonly<Record<string, unknown>>;
+
+/** The numeric limits the text wrote, and an error for each one above its ceiling. */
+function bounded(given: Given, ceilings: WorkflowCeilings, issues: WorkflowIssue[]) {
+  const numbers: Partial<Record<(typeof BOUNDED)[number], number>> = {};
+  for (const field of BOUNDED) {
+    const value = given[field];
+    if (typeof value === 'number') {
+      numbers[field] = value;
+      if (value > ceilings[field]) {
+        issues.push(aboveCeiling(field, ceilings[field]));
+      }
+    }
+  }
+  return numbers;
+}
+
+/** The timeout of the run: the one written, when it is a duration under the ceiling, or the default. */
+function timeoutOf(given: Given, ceilings: WorkflowCeilings, issues: WorkflowIssue[]): number {
+  if (typeof given['timeout'] !== 'string') {
+    return DEFAULT_LIMITS.timeoutMs;
+  }
+  const parsed = parseDuration(given['timeout']);
+  if (parsed === null) {
+    issues.push({
+      path: ['limits', 'timeout'],
+      messageKey: 'workflow.error.durationInvalid',
+      params: {},
+    });
+    return DEFAULT_LIMITS.timeoutMs;
+  }
+  if (parsed > ceilings.timeoutMs) {
+    issues.push(aboveCeiling('timeout', ceilings.timeoutMs));
+  }
+  return parsed;
+}
+
+/** The cost ceiling: a number, a template that reads one, or the default — never above the installation's. */
+function costOf(
+  given: Given,
+  ceilings: WorkflowCeilings,
+  issues: WorkflowIssue[],
+): number | string {
+  const cost = given['maxCostUsd'];
+  if (typeof cost === 'number' && ceilings.maxCostUsd !== null && cost > ceilings.maxCostUsd) {
+    issues.push(aboveCeiling('maxCostUsd', ceilings.maxCostUsd));
+  }
+  return typeof cost === 'number' || typeof cost === 'string' ? cost : DEFAULT_LIMITS.maxCostUsd;
+}
+
+/** The concurrency written — `maxParallel` only goes with `parallel` (S-253). */
+function concurrencyOf(given: Given, issues: WorkflowIssue[]): ConcurrencyMode {
+  const concurrency = given['concurrency'];
+  if (given['maxParallel'] !== undefined && concurrency !== 'parallel') {
+    issues.push({
+      path: ['limits', 'maxParallel'],
+      messageKey: 'workflow.error.maxParallelWithoutParallel',
+      params: {},
+    });
+  }
+  return (CONCURRENCY_MODES as readonly unknown[]).includes(concurrency)
+    ? (concurrency as ConcurrencyMode)
+    : DEFAULT_LIMITS.concurrency;
+}
+
+/**
+ * The limits of a workflow from what its text says, with the defaults where it says nothing — and an
+ * error for each one above the installation's ceiling, which wins whatever the text asks (S-41).
+ */
+export function resolveLimits(
+  raw: Given | undefined,
+  ceilings: WorkflowCeilings,
+): { readonly limits: WorkflowLimits; readonly issues: readonly WorkflowIssue[] } {
+  const given = raw ?? {};
+  const issues: WorkflowIssue[] = [];
+  const limits: WorkflowLimits = {
+    ...DEFAULT_LIMITS,
+    ...bounded(given, ceilings, issues),
+    timeoutMs: timeoutOf(given, ceilings, issues),
+    maxCostUsd: costOf(given, ceilings, issues),
+    concurrency: concurrencyOf(given, issues),
+  };
+  return { limits, issues };
+}

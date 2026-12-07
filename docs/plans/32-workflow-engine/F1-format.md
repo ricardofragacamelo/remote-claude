@@ -20,7 +20,7 @@ proposta §8.1) e a checagem de pasta, que pergunta ao `workspace` por porta.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-05 — Ler o texto sem perder o texto 🔲
+### B-05 — Ler o texto sem perder o texto ✅
 
 - Porta `WorkflowSourceReader` em `application/workflow/ports/`, com adapter em
   `adapter/outbound/workflow/` sobre a lib `yaml` (já dependência do backend), lendo como
@@ -33,7 +33,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - **O texto guardado é o recebido**: a definição é derivada, nunca reserializada para gravar
   (S-08). É o que preserva comentários, ordem e `layout` (proposta §6.2).
 
-### B-06 — O schema e os erros com posição 🔲
+### B-06 — O schema e os erros com posição ✅
 
 Validar a estrutura crua contra o `workflow.schema.json` da [B-02](F0-norms.md#b-02--os-schemas-dos-formatos-)
 (o validador JSON Schema que o backend já usa no contrato), traduzindo cada falha em
@@ -54,7 +54,7 @@ Validar a estrutura crua contra o `workflow.schema.json` da [B-02](F0-norms.md#b
 As chaves `workflow.error.*` entram no catálogo do backend que os clientes traduzem (o backend
 devolve `messageKey` + `params`).
 
-### B-07 — Templates 🔲
+### B-07 — Templates ✅
 
 `domain/workflow/services/template.ts`: `{{ expressão }}` com os caminhos e os filtros do §6.6 da
 proposta que este plano usa (`summaries` e `run.handoffs` são do 34), avaliação pura contra um
@@ -64,7 +64,7 @@ a validação semântica usa (S-21, S-32). Filtro fora da lista e qualquer lógi
 Texto vindo de outra sessão entra delimitado e rotulado como dado (§15.2 da proposta), com o
 delimitador escapado (S-22).
 
-### B-08 — Condições 🔲
+### B-08 — Condições ✅
 
 `domain/workflow/services/condition.ts`: mapa *caminho → operador* com `all`, `any`, `not`,
 os operadores do §6.7 **com** `matches` ([D-06](decisions.md#f1--o-formato-do-workflow)). O
@@ -77,7 +77,7 @@ catastrófico para regex com backtracking roda em tempo linear (S-236). Tipos
 incompatíveis e caminho ausente são falsos e logados, nunca exceção (S-28). A ordem de `next` é a do
 texto, e o "senão" só pode ser o último (S-26).
 
-### B-09 — Validação semântica 🔲
+### B-09 — Validação semântica ✅
 
 `domain/workflow/services/semantic-validation.ts`, recebendo a definição e um retrato da instalação
 (motores e capacidades, tetos, e a resposta do `workspace` para cada pasta, por porta):
@@ -107,7 +107,7 @@ texto, e o "senão" só pode ser o último (S-26).
 O resultado é `{ valid, errors[], warnings[] }`. Inválido é salvo e marcado
 ([D-10](decisions.md#f1--o-formato-do-workflow)) — a decisão de gravar é da F2.
 
-### B-10 — Limites, padrões e tetos 🔲
+### B-10 — Limites, padrões e tetos ✅
 
 Os padrões do §6.9 da proposta no domínio; os tetos da instalação como variáveis
 `RC_WORKFLOW_*` ([D-22](decisions.md#f4--o-motor)) — mais as quatro que as decisões revistas
