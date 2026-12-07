@@ -1,5 +1,7 @@
 import type {
   ActivationRecord,
+  ActiveWorkflow,
+  HeldTrigger,
   NewVersion,
   RemovalOutcome,
   SaveOutcome,
@@ -127,8 +129,85 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
     return Promise.resolve();
   }
 
-  heldCount(): Promise<number> {
-    return Promise.resolve(this.held);
+  heldCount(userId: string): Promise<number> {
+    return Promise.resolve(
+      this.held + this.heldTriggers.filter((held) => held.userId === userId).length,
+    );
+  }
+
+  readonly heldTriggers: HeldTrigger[] = [];
+
+  activeWorkflows(): Promise<readonly ActiveWorkflow[]> {
+    return Promise.resolve(
+      [...this.entries.keys()].flatMap((id) => {
+        const active = this.activeOf(id);
+        return active === null ? [] : [active];
+      }),
+    );
+  }
+
+  activeWorkflow(workflowId: string): Promise<ActiveWorkflow | null> {
+    return Promise.resolve(this.activeOf(workflowId));
+  }
+
+  hold(trigger: HeldTrigger): Promise<'held' | 'duplicate'> {
+    if (
+      this.heldTriggers.some(
+        (held) => held.workflowId === trigger.workflowId && held.eventId === trigger.eventId,
+      )
+    ) {
+      return Promise.resolve('duplicate');
+    }
+    this.heldTriggers.push(trigger);
+    return Promise.resolve('held');
+  }
+
+  heldCountOf(workflowId: string): Promise<number> {
+    return Promise.resolve(
+      this.heldTriggers.filter((held) => held.workflowId === workflowId).length,
+    );
+  }
+
+  heldOf(userId: string): Promise<readonly HeldTrigger[]> {
+    return Promise.resolve(this.heldTriggers.filter((held) => held.userId === userId));
+  }
+
+  releaseHeld(id: string): Promise<boolean> {
+    const index = this.heldTriggers.findIndex((held) => held.id === id);
+    if (index < 0) {
+      return Promise.resolve(false);
+    }
+    this.heldTriggers.splice(index, 1);
+    return Promise.resolve(true);
+  }
+
+  dropHeldOf(workflowId: string): Promise<number> {
+    const before = this.heldTriggers.length;
+    this.heldTriggers.splice(
+      0,
+      before,
+      ...this.heldTriggers.filter((held) => held.workflowId !== workflowId),
+    );
+    return Promise.resolve(before - this.heldTriggers.length);
+  }
+
+  dropExpiredHeld(now: Date): Promise<number> {
+    const before = this.heldTriggers.length;
+    this.heldTriggers.splice(
+      0,
+      before,
+      ...this.heldTriggers.filter((held) => held.expiresAt >= now),
+    );
+    return Promise.resolve(before - this.heldTriggers.length);
+  }
+
+  private activeOf(workflowId: string): ActiveWorkflow | null {
+    const entry = this.entries.get(workflowId);
+    const version = entry?.versions.find((candidate) => candidate.number === entry.active?.version);
+    if (entry === undefined || entry.deleted || version === undefined) {
+      return null;
+    }
+    return { id: entry.id, userId: entry.userId, name: entry.name, version };
   }
 
   private view(workflowId: string): StoredWorkflow {

@@ -4,6 +4,8 @@ import { and, eq, inArray, or } from 'drizzle-orm';
 import type { SessionOrigin, SessionOriginRepository } from '@application/session';
 import { UserId } from '@domain/auth';
 import type { ConversationRef } from '@domain/engine';
+import { HUMAN_STARTER } from '@domain/session';
+import type { SessionStarter } from '@domain/session';
 import { PERSISTENCE_CONTEXT } from '@infra/database/persistence-context';
 import type { PersistenceContext } from '@infra/database/persistence-context';
 import { sessionOrigins } from '@infra/database/schema';
@@ -34,6 +36,7 @@ export class DrizzleSessionOriginRepository implements SessionOriginRepository {
           userId: origin.openedBy.value,
           workspacePath: origin.workspace.value,
           openedAt: origin.openedAt,
+          ...starterColumns(origin.startedBy ?? HUMAN_STARTER),
         })
         .onConflictDoNothing({ target: [sessionOrigins.engine, sessionOrigins.conversationId] }),
     );
@@ -74,4 +77,16 @@ function byEngine(ids: readonly ConversationRef[]) {
   return [...grouped].map(([engine, conversations]) =>
     and(eq(sessionOrigins.engine, engine), inArray(sessionOrigins.conversationId, conversations)),
   );
+}
+
+/** Who opened the session, as the columns of plan 32 keep it (B-16). */
+function starterColumns(starter: SessionStarter) {
+  return starter.kind === 'workflow'
+    ? {
+        originKind: 'workflow',
+        workflowRunId: starter.runId,
+        itemIndex: starter.item,
+        depth: starter.depth,
+      }
+    : { originKind: 'human', workflowRunId: null, itemIndex: null, depth: 0 };
 }

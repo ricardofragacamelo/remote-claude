@@ -66,6 +66,28 @@ export type SaveOutcome =
   | { readonly kind: 'unchanged'; readonly workflow: StoredWorkflow }
   | { readonly kind: 'stale'; readonly current: StoredVersion };
 
+/** A workflow that is on: its owner, and the version that runs (B-17). */
+export interface ActiveWorkflow {
+  readonly id: string;
+  readonly userId: string;
+  readonly name: string;
+  readonly version: StoredVersion;
+}
+
+/** A trigger the global switch held (D-18): the fact, or the manual run, until it is lifted or expires. */
+export interface HeldTrigger {
+  readonly id: string;
+  readonly userId: string;
+  readonly workflowId: string;
+  readonly eventId: string;
+  /** What the trigger brought, and how deep the chain was. */
+  readonly fact: Readonly<Record<string, unknown>>;
+  /** Who ran it by hand, from where, with which inputs — `null` for an event. */
+  readonly manual: Readonly<Record<string, unknown>> | null;
+  readonly receivedAt: Date;
+  readonly expiresAt: Date;
+}
+
 /** Deleting a workflow: gone, or only hidden while a run still uses one of its versions (S-52). */
 export type RemovalOutcome = 'deleted' | 'hidden';
 
@@ -107,4 +129,20 @@ export interface WorkflowRepository {
   setPaused(userId: string, paused: boolean, at: Date): Promise<void>;
   /** How many triggers wait for the switch of [userId] to be lifted (D-18). */
   heldCount(userId: string): Promise<number>;
+  /** Every workflow that is on, with its active version — what the trigger index is built from. */
+  activeWorkflows(): Promise<readonly ActiveWorkflow[]>;
+  /** One workflow, if it is on — not deleted, with an active version. */
+  activeWorkflow(workflowId: string): Promise<ActiveWorkflow | null>;
+  /** Holds [trigger] for the switch to be lifted; `duplicate` when its event was held already (S-257). */
+  hold(trigger: HeldTrigger): Promise<'held' | 'duplicate'>;
+  /** How many triggers one workflow holds. */
+  heldCountOf(workflowId: string): Promise<number>;
+  /** The triggers [userId] holds, in the order they arrived (S-256). */
+  heldOf(userId: string): Promise<readonly HeldTrigger[]>;
+  /** Lets one held trigger go; `false` when another drain took it first (S-257). */
+  releaseHeld(id: string): Promise<boolean>;
+  /** Lets go every trigger one workflow holds — it was turned off or deleted (S-259). */
+  dropHeldOf(workflowId: string): Promise<number>;
+  /** Lets go every held trigger past its time (S-255). */
+  dropExpiredHeld(now: Date): Promise<number>;
 }

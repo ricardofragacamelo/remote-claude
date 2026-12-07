@@ -20,6 +20,8 @@ import type {
   WorkflowRepository,
 } from './ports/workflow.repository';
 import type { WorkflowCheckResult, WorkflowValidator } from './validate-workflow';
+import type { HeldTriggers } from './held-triggers';
+import type { WorkflowActivations } from './ports/workflow-activations.port';
 
 /** The longest name a list shows of a workflow — the schema's own bound (§6.3). */
 const NAME_MAX = 120;
@@ -62,6 +64,11 @@ export class WorkflowDefinitions {
     private readonly validator: WorkflowValidator,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    // What hears of a workflow turned on, off or deleted — the triggers and the watched folders
+    // (B-17, B-48); `null` in a caller that wires none.
+    private readonly activations: WorkflowActivations | null = null,
+    // The queue of the global switch, drained when it is lifted (D-18).
+    private readonly held: HeldTriggers | null = null,
   ) {}
 
   /** A new workflow, its version 1 inactive (B-14). */
@@ -190,9 +197,10 @@ export class WorkflowDefinitions {
     }
 
     const check = await this.validator.check(version.source, userId);
-    if (!check.valid) {
+    if (!check.valid || check.definition === null) {
       throw new WorkflowInvalidError(workflowId, number, check.errors.length);
     }
+    this.activations?.admit(workflowId, check.definition.trigger);
 
     await this.workflows.activate(workflowId, {
       id: this.ids.next(),
@@ -201,6 +209,7 @@ export class WorkflowDefinitions {
       activatedAt: this.clock.now(),
       activatedBy: userId,
     });
+    await this.activations?.changed(workflowId);
     return this.read(workflowId, userId);
   }
 
@@ -208,6 +217,7 @@ export class WorkflowDefinitions {
   async deactivate(workflowId: string, userId: string): Promise<StoredWorkflow> {
     await this.read(workflowId, userId);
     await this.workflows.deactivate(workflowId, this.clock.now(), userId, 'deactivated');
+    await this.forget(workflowId);
     return this.read(workflowId, userId);
   }
 
@@ -216,7 +226,14 @@ export class WorkflowDefinitions {
     await this.read(workflowId, userId);
     const now = this.clock.now();
     await this.workflows.deactivate(workflowId, now, userId, 'deleted');
+    await this.forget(workflowId);
     await this.workflows.remove(workflowId, now);
+  }
+
+  /** A workflow turned off: its held triggers go, and the triggers and folders hear of it (S-259). */
+  private async forget(workflowId: string): Promise<void> {
+    await this.workflows.dropHeldOf(workflowId);
+    await this.activations?.changed(workflowId);
   }
 
   /** The global switch (D-15); repeating it changes nothing (S-65). */
@@ -225,6 +242,9 @@ export class WorkflowDefinitions {
     paused: boolean,
   ): Promise<{ readonly paused: boolean; readonly held: number }> {
     await this.workflows.setPaused(userId, paused, this.clock.now());
+    if (!paused) {
+      await this.held?.drain(userId);
+    }
     return { paused, held: await this.workflows.heldCount(userId) };
   }
 

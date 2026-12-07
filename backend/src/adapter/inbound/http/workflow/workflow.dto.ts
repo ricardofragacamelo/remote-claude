@@ -37,3 +37,10 @@ export function versionOfIfMatch(header: string | undefined): number | null | un
   const match = /^(?:W\/)?"?(\d{1,7})"?$/.exec(header.trim());
   return match === null ? undefined : Number(match[1]);
 }
+
+/** What a manual run is sent: the inputs of the form (S-77). */
+export const manualRunSchema = z
+  .object({ inputs: z.record(z.string(), z.unknown()).default({}) })
+  .strict();
+
+export type ManualRunDto = z.infer<typeof manualRunSchema>;

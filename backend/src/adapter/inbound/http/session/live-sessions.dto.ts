@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { LiveSessionListing } from '@application/session';
 import { conversationRefPayload } from '../../conversation-ref.payload';
+import { starterFields } from '../../session-starter.payload';
 import type { ConversationRefPayload } from '../../conversation-ref.payload';
 
 /**
@@ -35,6 +36,10 @@ export interface LiveSessionDto {
   readonly permissionMode: string;
   readonly startedAt: string;
   readonly openedFrom: string;
+  /** Who opened it: a person, or a run of a workflow (plan 32, B-16). */
+  readonly origin: 'human' | 'workflow';
+  readonly workflowRunId: string | null;
+  readonly item: number | null;
   readonly pendingPermissions: number;
 }
 
@@ -57,6 +62,7 @@ export function toLiveSessionListDto(listings: readonly LiveSessionListing[]): L
       permissionMode: session.permissionMode,
       startedAt: session.openedAt.toISOString(),
       openedFrom: session.openedFrom,
+      ...starterFields(session.startedBy),
       pendingPermissions,
     })),
   };

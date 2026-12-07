@@ -17,6 +17,7 @@ import type {
   PromptExtras,
   SessionClient,
   SessionInitialization,
+  SessionStarter,
   SlashCommand,
 } from '@domain/session';
 import { ConversationRef } from '@domain/engine';
@@ -63,6 +64,7 @@ export function aSession(
     permissionMode?: PermissionMode;
     openedAt?: Date;
     openedFrom?: SessionClient;
+    startedBy?: SessionStarter;
   } = {},
 ): Session {
   return Session.open({
@@ -73,6 +75,7 @@ export function aSession(
     permissionMode: overrides.permissionMode ?? 'ask',
     openedAt: overrides.openedAt ?? OPENED_AT,
     openedFrom: overrides.openedFrom ?? 'web',
+    ...(overrides.startedBy === undefined ? {} : { startedBy: overrides.startedBy }),
   });
 }
 

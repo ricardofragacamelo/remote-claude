@@ -5,6 +5,12 @@
   "description": "`POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18).",
   "x-kind": "http",
   "x-type": "workflows.runStarted",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows/:id/runs"
+    }
+  ],
   "type": "object",
   "required": ["runId", "held"],
   "properties": {

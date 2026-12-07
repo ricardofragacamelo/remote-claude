@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, lt, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, lt, or } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import type {
@@ -289,6 +289,35 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
           ? `${String(last.createdAt.getTime())}.${last.id}`
           : null,
     };
+  }
+
+  async countCreatedSince(workflowId: string, since: Date): Promise<number> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflowRun.countSince',
+      this.context.db
+        .select({ runs: count() })
+        .from(workflowRuns)
+        .where(and(eq(workflowRuns.workflowId, workflowId), gte(workflowRuns.createdAt, since))),
+    );
+    return (row as { runs: number }).runs;
+  }
+
+  async activeCount(workflowId: string): Promise<number> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflowRun.activeCount',
+      this.context.db
+        .select({ runs: count() })
+        .from(workflowRuns)
+        .where(
+          and(
+            eq(workflowRuns.workflowId, workflowId),
+            inArray(workflowRuns.status, ['queued', 'running', 'waiting', 'paused', 'interrupted']),
+          ),
+        ),
+    );
+    return (row as { runs: number }).runs;
   }
 
   private async writeParts(tx: Transaction, runId: string, change: RunTransition): Promise<void> {

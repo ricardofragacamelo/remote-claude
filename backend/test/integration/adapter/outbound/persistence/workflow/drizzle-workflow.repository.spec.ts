@@ -206,6 +206,51 @@ describe('DrizzleWorkflowRepository', () => {
     expect(await repository.version(unused.id, 1)).toBeNull();
   });
 
+  it('lists the workflows that are on with their active version, and holds triggers once — D-18', async () => {
+    const workflow = await created();
+    expect(await repository.activeWorkflow(workflow.id)).toBeNull();
+    await repository.activate(workflow.id, {
+      id: anId(),
+      version: 1,
+      contentHash: 'h',
+      activatedAt: WORKFLOW_NOW,
+      activatedBy: WORKFLOW_OWNER,
+    });
+    expect(await repository.activeWorkflow(workflow.id)).toMatchObject({
+      id: workflow.id,
+      userId: WORKFLOW_OWNER,
+      version: { number: 1 },
+    });
+    expect((await repository.activeWorkflows()).some((active) => active.id === workflow.id)).toBe(
+      true,
+    );
+
+    const held = (eventId: string, expiresAt = new Date(WORKFLOW_NOW.getTime() + 60_000)) => ({
+      id: anId('01JWH'),
+      userId: 'auth|held',
+      workflowId: workflow.id,
+      eventId,
+      fact: { on: 'manual', depth: 0, data: {} },
+      manual: null,
+      receivedAt: WORKFLOW_NOW,
+      expiresAt,
+    });
+    const first = held('e1');
+    expect(await repository.hold(first)).toBe('held');
+    expect(await repository.hold(held('e1'))).toBe('duplicate');
+    await repository.hold(held('e2', new Date(WORKFLOW_NOW.getTime() - 1)));
+    expect(await repository.heldCountOf(workflow.id)).toBe(2);
+    expect(await repository.heldCount('auth|held')).toBe(2);
+    expect(await repository.dropExpiredHeld(WORKFLOW_NOW)).toBe(1);
+    expect((await repository.heldOf('auth|held')).map((trigger) => trigger.eventId)).toEqual([
+      'e1',
+    ]);
+    expect(await repository.releaseHeld(first.id)).toBe(true);
+    expect(await repository.releaseHeld(first.id)).toBe(false);
+    await repository.hold(held('e3'));
+    expect(await repository.dropHeldOf(workflow.id)).toBe(1);
+  });
+
   it('keeps the global switch per person, and counts what it holds — S-65', async () => {
     expect(await repository.paused('auth|switch')).toBe(false);
     await repository.setPaused('auth|switch', true, WORKFLOW_NOW);

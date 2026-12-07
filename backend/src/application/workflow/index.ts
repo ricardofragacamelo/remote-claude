@@ -14,6 +14,8 @@ export { outlineOf, WorkflowDefinitions } from './workflow-definitions.use-cases
 export type { WorkflowList, WorkflowOutline } from './workflow-definitions.use-cases';
 export type {
   ActivationRecord,
+  ActiveWorkflow,
+  HeldTrigger,
   NewVersion,
   RemovalOutcome,
   SaveOutcome,
@@ -38,3 +40,23 @@ export type {
   WorkflowRunRepository,
 } from './ports/workflow-run.repository';
 export { WORKFLOW_REPOSITORY, WORKFLOW_RUN_REPOSITORY } from './tokens';
+export { effectiveLimits, RATE_RETRY_SECONDS, WorkflowAdmission } from './admission';
+export type { AdmissionOutcome, DiscardReason, HeldQueueSettings, ManualRun } from './admission';
+export { Activations, DEFAULT_DEBOUNCE_MS, FolderTriggers, MAX_CHANGES } from './folder-triggers';
+export { HeldTriggers } from './held-triggers';
+export { TriggerIndex } from './trigger-index';
+export type { IndexedWorkflow } from './trigger-index';
+export { triggerFactOf } from './trigger-fact';
+export type { TriggerFact } from './trigger-fact';
+export { triggerMatches } from './trigger-matching';
+export type { TriggerMatch } from './trigger-matching';
+export { WorkflowTriggers } from './workflow-triggers';
+export type { TriggerOutcome } from './workflow-triggers';
+export { checkedInputs, WorkflowManualRuns } from './workflow-runs.use-cases';
+export type { ManualRunStarted } from './workflow-runs.use-cases';
+export type {
+  AdmissionObserver,
+  WorkflowActivations,
+  WorkflowNotices,
+} from './ports/workflow-activations.port';
+export type { FolderChange, FolderWatch, FolderWatcher } from './ports/folder-watcher.port';

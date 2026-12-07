@@ -8,6 +8,8 @@ import type { PermissionMode } from '../value-objects/permission-mode.value-obje
 import type { SessionId } from '../value-objects/session-id.value-object';
 import { canTransition } from '../value-objects/session-status.value-object';
 import type { SessionStatus } from '../value-objects/session-status.value-object';
+import { HUMAN_STARTER } from '../value-objects/session-starter.value-object';
+import type { SessionStarter } from '../value-objects/session-starter.value-object';
 
 /**
  * Why a session ended. The contract carries the same six.
@@ -36,6 +38,8 @@ export interface SessionOpening {
   readonly permissionMode: PermissionMode;
   readonly openedAt: Date;
   readonly openedFrom: SessionClient;
+  /** Who opened it — a person when absent (plan 32, B-16). */
+  readonly startedBy?: SessionStarter;
 }
 
 /**
@@ -68,6 +72,8 @@ export class Session {
     private currentStatus: SessionStatus,
     private reason: SessionCloseReason | null,
     private lastActivity: Date,
+    /** Who opened it: a person, or a run of a workflow (plan 32, B-16). */
+    readonly startedBy: SessionStarter,
   ) {}
 
   /** A session that has been asked for and whose subprocess is not up yet. */
@@ -83,6 +89,7 @@ export class Session {
       'starting',
       null,
       opening.openedAt,
+      opening.startedBy ?? HUMAN_STARTER,
     );
   }
 

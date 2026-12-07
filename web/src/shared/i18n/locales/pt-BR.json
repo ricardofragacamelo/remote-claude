@@ -5258,6 +5258,7 @@
       "gotoUnknown": "Não existe passo chamado {{step}}.",
       "heldQueueFull": "Os workflows estão pausados, e este já tem {{max}} execuções esperando. Retome os workflows primeiro.",
       "importUnsupported": "Este arquivo não se lê como um workflow.",
+      "inputsInvalid": "Alguns campos desta execução estão faltando ou com o tipo errado.",
       "invalid": "A versão {{version}} tem {{errors}} erros e não pode ser ativada. Corrija e salve uma versão nova.",
       "invalidName": "{{name}} não é um nome válido: use letras minúsculas, números e hífen, começando por letra.",
       "invalidShape": "Este campo não está em nenhuma das formas que ele aceita.",

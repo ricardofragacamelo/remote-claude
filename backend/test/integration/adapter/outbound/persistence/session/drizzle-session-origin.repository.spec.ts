@@ -140,6 +140,56 @@ describe('DrizzleSessionOriginRepository', () => {
     ]);
   });
 
+  it('writes who opened the session: a run of a workflow, its batch and depth — plan 32, S-71', async () => {
+    await build().record({
+      ...origin(41),
+      startedBy: { kind: 'workflow', runId: 'run-9', item: 3, depth: 2 },
+    });
+    await build().record(origin(42));
+
+    const rows = await connection.db.execute<{
+      conversation_id: string;
+      origin_kind: string;
+      workflow_run_id: string | null;
+      item_index: number | null;
+      depth: number;
+    }>(
+      sql`SELECT conversation_id, origin_kind, workflow_run_id, item_index, depth FROM session_origins
+          WHERE conversation_id IN (${conversationId(41)}, ${conversationId(42)}) ORDER BY conversation_id`,
+    );
+
+    expect(rows.rows).toEqual([
+      {
+        conversation_id: conversationId(41),
+        origin_kind: 'workflow',
+        workflow_run_id: 'run-9',
+        item_index: 3,
+        depth: 2,
+      },
+      {
+        conversation_id: conversationId(42),
+        origin_kind: 'human',
+        workflow_run_id: null,
+        item_index: null,
+        depth: 0,
+      },
+    ]);
+  });
+
+  it('reads a row written before the origin existed as a person’s — plan 32, S-73', async () => {
+    await connection.db.execute(
+      sql`INSERT INTO session_origins (engine, conversation_id, session_id, user_id, workspace_path, opened_at)
+          VALUES ('claude', ${conversationId(43)}, 's', 'auth|owner', '/srv', now())`,
+    );
+
+    const [row] = (
+      await connection.db.execute<{ origin_kind: string; depth: number }>(
+        sql`SELECT origin_kind, depth FROM session_origins WHERE conversation_id = ${conversationId(43)}`,
+      )
+    ).rows;
+    expect(row).toEqual({ origin_kind: 'human', depth: 0 });
+  });
+
   it('asks the database nothing when asked about nothing', async () => {
     const repository = build();
 

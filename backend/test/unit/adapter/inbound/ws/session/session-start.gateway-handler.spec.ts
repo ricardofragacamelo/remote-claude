@@ -6,6 +6,9 @@ import type { StartSessionUseCase, StartedSession } from '@application/session';
 import type { StartSessionCommand } from '@application/session';
 import type { EventDraft } from '@infra/websocket/session-hub';
 import { InputValidationError } from '@shared/errors/input-validation.error';
+import { UserId } from '@domain/auth';
+import { Session, SessionId } from '@domain/session';
+import { WorkspacePath } from '@domain/workspace';
 import {
   aConversation,
   aSession,
@@ -101,12 +104,41 @@ describe('SessionStartHandler', () => {
             engine: 'claude',
             capabilities: ALL_CAPABILITIES,
             defaultsFrom: 'installation',
+            origin: 'human',
+            workflowRunId: null,
+            item: null,
           },
           correlationId: 'cmd-1',
           traceId: 'trace-1',
         },
       },
     ]);
+  });
+
+  it('says a run of a workflow opened it, with the run and the batch — plan 32, S-72', async () => {
+    const session = Session.open({
+      id: SessionId.create(SESSION_ID),
+      ownerId: UserId.create('auth|owner'),
+      workspace: WorkspacePath.create('/srv/projects/app'),
+      model: 'claude-sonnet-5',
+      permissionMode: 'ask',
+      openedAt: new Date('2026-12-07T10:00:00.000Z'),
+      openedFrom: 'web',
+      startedBy: { kind: 'workflow', runId: 'run-1', item: 2, depth: 1 },
+    });
+    const result = await run({
+      session,
+      conversation: aConversation(),
+      capabilities: ALL_CAPABILITIES,
+      joined: false,
+      applied: NOTHING_APPLIED,
+    });
+
+    expect(result.published[0]?.event.payload).toMatchObject({
+      origin: 'workflow',
+      workflowRunId: 'run-1',
+      item: 2,
+    });
   });
 
   it('says where the model came from, and what the defaults gave beyond it — plan 13, S-51', async () => {

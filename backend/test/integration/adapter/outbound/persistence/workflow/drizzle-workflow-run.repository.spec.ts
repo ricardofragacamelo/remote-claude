@@ -189,6 +189,25 @@ describe('DrizzleWorkflowRunRepository', () => {
     );
   });
 
+  it('counts the runs of the last hour and the ones still in the engine’s hands — S-83, S-81', async () => {
+    const workflow = await new DrizzleWorkflowRepository(aPersistenceContext(connection.db)).create(
+      { id: anId(), userId: WORKFLOW_OWNER, name: 'Contar' },
+      aVersion(),
+    );
+    const old = aRun(workflow.id, workflow.latest.id, {
+      createdAt: new Date(WORKFLOW_NOW.getTime() - 7_200_000),
+    });
+    const recent = aRun(workflow.id, workflow.latest.id);
+    await runs.create(old, null);
+    await runs.create(recent, null);
+    await runs.transition(old.id, 1, { status: 'succeeded' });
+
+    expect(
+      await runs.countCreatedSince(workflow.id, new Date(WORKFLOW_NOW.getTime() - 3_600_000)),
+    ).toBe(1);
+    expect(await runs.activeCount(workflow.id)).toBe(1);
+  });
+
   it('answers null for a run that does not exist', async () => {
     expect(await runs.transition('nope', 1, { status: 'running' })).toBeNull();
   });

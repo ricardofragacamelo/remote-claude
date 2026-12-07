@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 
 import type {
   ActivationRecord,
+  ActiveWorkflow,
+  HeldTrigger,
   LocatedIssue,
   NewVersion,
   RemovalOutcome,
@@ -297,7 +299,7 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
         .from(workflowRuns)
         .where(eq(workflowRuns.workflowId, workflowId)),
     );
-    if ((used?.runs ?? 0) > 0) {
+    if ((used as { runs: number }).runs > 0) {
       await runLogged(
         this.context.logger,
         'workflow.hide',
@@ -349,7 +351,121 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
         .from(workflowHeldTriggers)
         .where(eq(workflowHeldTriggers.userId, userId)),
     );
-    return row?.held ?? 0;
+    return (row as { held: number }).held;
+  }
+
+  async activeWorkflows(): Promise<readonly ActiveWorkflow[]> {
+    return this.active(isNotNull(workflows.activeVersion));
+  }
+
+  async activeWorkflow(workflowId: string): Promise<ActiveWorkflow | null> {
+    const [found] = await this.active(eq(workflows.id, workflowId));
+    return found ?? null;
+  }
+
+  async hold(trigger: HeldTrigger): Promise<'held' | 'duplicate'> {
+    const inserted = await runLogged(
+      this.context.logger,
+      'workflow.held.insert',
+      this.context.db
+        .insert(workflowHeldTriggers)
+        .values({
+          ...trigger,
+          fact: { ...trigger.fact },
+          manual: trigger.manual === null ? null : { ...trigger.manual },
+        })
+        .onConflictDoNothing({
+          target: [workflowHeldTriggers.workflowId, workflowHeldTriggers.eventId],
+        })
+        .returning({ id: workflowHeldTriggers.id }),
+    );
+    return inserted.length > 0 ? 'held' : 'duplicate';
+  }
+
+  async heldCountOf(workflowId: string): Promise<number> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflow.held.countOf',
+      this.context.db
+        .select({ held: count() })
+        .from(workflowHeldTriggers)
+        .where(eq(workflowHeldTriggers.workflowId, workflowId)),
+    );
+    return (row as { held: number }).held;
+  }
+
+  async heldOf(userId: string): Promise<readonly HeldTrigger[]> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflow.held.of',
+      this.context.db
+        .select()
+        .from(workflowHeldTriggers)
+        .where(eq(workflowHeldTriggers.userId, userId))
+        .orderBy(asc(workflowHeldTriggers.receivedAt), asc(workflowHeldTriggers.id)),
+    );
+    return rows;
+  }
+
+  async releaseHeld(id: string): Promise<boolean> {
+    const deleted = await runLogged(
+      this.context.logger,
+      'workflow.held.release',
+      this.context.db
+        .delete(workflowHeldTriggers)
+        .where(eq(workflowHeldTriggers.id, id))
+        .returning({ id: workflowHeldTriggers.id }),
+    );
+    return deleted.length > 0;
+  }
+
+  async dropHeldOf(workflowId: string): Promise<number> {
+    const deleted = await runLogged(
+      this.context.logger,
+      'workflow.held.dropOf',
+      this.context.db
+        .delete(workflowHeldTriggers)
+        .where(eq(workflowHeldTriggers.workflowId, workflowId))
+        .returning({ id: workflowHeldTriggers.id }),
+    );
+    return deleted.length;
+  }
+
+  async dropExpiredHeld(now: Date): Promise<number> {
+    const deleted = await runLogged(
+      this.context.logger,
+      'workflow.held.dropExpired',
+      this.context.db
+        .delete(workflowHeldTriggers)
+        .where(lt(workflowHeldTriggers.expiresAt, now))
+        .returning({ id: workflowHeldTriggers.id }),
+    );
+    return deleted.length;
+  }
+
+  /** The workflows that are on and match [condition], each with its active version. */
+  private async active(condition: ReturnType<typeof eq>): Promise<ActiveWorkflow[]> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflow.active',
+      this.context.db
+        .select({ workflow: workflows, version: workflowVersions })
+        .from(workflows)
+        .innerJoin(
+          workflowVersions,
+          and(
+            eq(workflowVersions.workflowId, workflows.id),
+            eq(workflowVersions.number, workflows.activeVersion),
+          ),
+        )
+        .where(and(condition, isNull(workflows.deletedAt))),
+    );
+    return rows.map((row) => ({
+      id: row.workflow.id,
+      userId: row.workflow.userId,
+      name: row.workflow.name,
+      version: toVersion(row.version),
+    }));
   }
 
   /** Ends the open activation of the workflow; whether there was one. */

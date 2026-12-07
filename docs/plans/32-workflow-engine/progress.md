@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F3 — Gatilhos
+**Fase corrente:** F4 — O motor
 **Última atualização:** 2026-12-07
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
@@ -18,7 +18,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
-F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F3 ████████████████████ 100%   ✅ concluída
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -38,14 +38,14 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-format.md) | B-05…B-10 | 6/6 | ✅ |
 | [F2](F2-persistence.md) | B-11…B-14 | 4/4 | ✅ |
-| [F3](F3-triggers.md) | B-15…B-18, B-48 | 0/5 | 🔲 |
+| [F3](F3-triggers.md) | B-15…B-18, B-48 | 5/5 | ✅ |
 | [F4](F4-engine.md) | B-19…B-24 | 0/6 | 🔲 |
 | [F5](F5-actions-and-controls.md) | B-25…B-30 | 0/6 | 🔲 |
 | [F6](F6-exchange.md) | B-31…B-34 | 0/4 | 🔲 |
 | [F7](F7-web.md) | B-35…B-39 | 0/5 | 🔲 |
 | [F8](F8-mobile.md) | B-40…B-43 | 0/4 | 🔲 |
 | [F9](F9-e2e.md) | B-44…B-47 | 0/4 | 🔲 |
-| **Total** | **B-01…B-48** | **14/48** | 🔄 |
+| **Total** | **B-01…B-48** | **19/48** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 187 | 0 | 72 | 0 |
+| [Matriz](scenarios.md) | 259 | 151 | 0 | 108 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 38 | 0 | 0 | 38 | 0 |
+| [Decisões](decisions.md) | 39 | 0 | 0 | 39 | 0 |
 
 ---
 
@@ -86,6 +86,7 @@ Um registro por **ciclo**, conforme o
 | 9 | 2026-12-07 | F2 | 7 · cobertura (backend) | `workflows.schema.ts` em 70 % de linhas e 56 % de funções: os índices, as checagens e as chaves estrangeiras do Drizzle são funções que só rodam quando alguém lê a configuração da tabela | `workflows.schema.spec.ts` lê a configuração de cada tabela (nomes, cascatas, índices, checagens, `bytea`), como o teste do schema do MCP | reinício do portão 1 |
 | 10 | 2026-12-07 | F2 | 7 · cobertura (integração do backend) | `session-changes.spec.ts` S-118 de novo — o teste de carga sem margem ajustável, fora deste plano | nenhuma — passa isolado | reinício do portão 1 |
 | 11 | 2026-12-07 | F2 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
+| 12 | 2026-12-07 | F3 | — | — | — | ✅ `pnpm verify` verde (portões 1–7), de primeira |
 
 ---
 

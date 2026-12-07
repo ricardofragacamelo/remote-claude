@@ -1,6 +1,6 @@
 import type { UserId } from '@domain/auth';
 import type { ConversationRef } from '@domain/engine';
-import type { SessionId } from '@domain/session';
+import type { SessionId, SessionStarter } from '@domain/session';
 import type { WorkspacePath } from '@domain/workspace';
 
 /**
@@ -20,6 +20,8 @@ export interface SessionOrigin {
   readonly openedBy: UserId;
   readonly workspace: WorkspacePath;
   readonly openedAt: Date;
+  /** Who opened it — a person when absent, or a run of a workflow (plan 32, B-16). */
+  readonly startedBy?: SessionStarter;
 }
 
 /**

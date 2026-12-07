@@ -1,8 +1,15 @@
 import { Module } from '@nestjs/common';
 
 import { NOTICE_STORE } from '@application/notice';
-import { TURN_ADMISSION, USAGE_RECORDER } from '@application/session';
-import type { TurnAdmission, UsageRecorder } from '@application/session';
+import {
+  SESSION_FACTS,
+  SessionFactRecorder,
+  TURN_ADMISSION,
+  USAGE_RECORDER,
+} from '@application/session';
+import type { SessionFacts, TurnAdmission, UsageRecorder } from '@application/session';
+import { EmitterSessionFacts } from '@adapter/outbound/session/emitter-session.facts';
+import { PermissionFactsListener } from '@adapter/outbound/session/permission-facts.listener';
 import type { NoticeStore } from '@application/notice';
 import {
   EngineRegistry,
@@ -351,6 +358,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         NOTICE_STORE,
         USAGE_RECORDER,
         TURN_ADMISSION,
+        SESSION_FACTS,
       ],
       useFactory: (
         workspaces: WorkspaceResolver,
@@ -370,6 +378,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         notices: NoticeStore,
         usage: UsageRecorder,
         admission: TurnAdmission,
+        facts: SessionFacts,
       ) =>
         new StartSessionUseCase(
           workspaces,
@@ -388,8 +397,11 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
           notices,
           usage,
           admission,
+          new SessionFactRecorder(facts, clock),
         ),
     },
+    { provide: SESSION_FACTS, useClass: EmitterSessionFacts },
+    PermissionFactsListener,
 
     // One per process, like the registry: the list is a property of the installation, and two
     // catalogues would ask the CLI twice for the same answer (S-36).

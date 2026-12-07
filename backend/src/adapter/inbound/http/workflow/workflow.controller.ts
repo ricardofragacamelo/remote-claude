@@ -2,6 +2,7 @@ import type {
   WorkflowDetailPayload,
   WorkflowListPayload,
   WorkflowPausePayload,
+  WorkflowRunStartedPayload,
   WorkflowValidationPayload,
   WorkflowVersionDetailPayload,
   WorkflowVersionListPayload,
@@ -21,22 +22,24 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { WorkflowDefinitions } from '@application/workflow';
+import { WorkflowDefinitions, WorkflowManualRuns } from '@application/workflow';
 import type { UserId } from '@domain/auth';
 import { WorkflowVersionRequiredError } from '@domain/workflow';
 import { InputValidationError } from '@shared/errors/input-validation.error';
 import { OmitFromLog } from '@shared/logging/omit-from-log.decorator';
 import { ZodPipe } from '@shared/validation/zod.pipe';
 import { BearerAuthGuard, CurrentUser } from '../auth/bearer.guard';
+import { CallingDevice } from '../devices/calling-device';
 import {
   activationSchema,
+  manualRunSchema,
   pauseSchema,
   versionNumberSchema,
   versionOfIfMatch,
   workflowIdSchema,
   workflowTextSchema,
 } from './workflow.dto';
-import type { ActivationDto, PauseDto, WorkflowTextDto } from './workflow.dto';
+import type { ActivationDto, ManualRunDto, PauseDto, WorkflowTextDto } from './workflow.dto';
 import {
   toCheckPayload,
   toDetailPayload,
@@ -53,7 +56,10 @@ import {
 @Controller('workflows')
 @UseGuards(BearerAuthGuard)
 export class WorkflowController {
-  constructor(@Inject(WorkflowDefinitions) private readonly definitions: WorkflowDefinitions) {}
+  constructor(
+    @Inject(WorkflowDefinitions) private readonly definitions: WorkflowDefinitions,
+    @Inject(WorkflowManualRuns) private readonly runs: WorkflowManualRuns,
+  ) {}
 
   @Get()
   async list(@CurrentUser() userId: UserId): Promise<WorkflowListPayload> {
@@ -155,6 +161,22 @@ export class WorkflowController {
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowDetailPayload> {
     return toDetailPayload((await this.definitions.restore(id, userId.value, number)).workflow);
+  }
+
+  /**
+   * Runs it by hand (S-77): `202` with the run — or the trigger held while the switch is on (D-18).
+   * The inputs never reach the I/O log.
+   */
+  @Post(':id/runs')
+  @HttpCode(202)
+  @OmitFromLog('inputs')
+  async run(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @Body(new ZodPipe(manualRunSchema)) body: ManualRunDto,
+    @CallingDevice() installId: string | null,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunStartedPayload> {
+    return this.runs.start(id, userId.value, body.inputs, installId === null ? 'web' : 'mobile');
   }
 
   /** Turns on the version reviewed — the hash of its text says which (S-60…S-62). */

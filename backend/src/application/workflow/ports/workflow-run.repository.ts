@@ -147,4 +147,8 @@ export interface WorkflowRunRepository {
    */
   transition(runId: string, rowVersion: number, change: RunTransition): Promise<StoredRun | null>;
   list(query: RunListQuery): Promise<RunPage>;
+  /** How many runs of [workflowId] were created since [since] — `maxRunsPerHour` (S-83). */
+  countCreatedSince(workflowId: string, since: Date): Promise<number>;
+  /** How many runs of [workflowId] are still in the engine's hands — `concurrency` (S-81, S-252). */
+  activeCount(workflowId: string): Promise<number>;
 }

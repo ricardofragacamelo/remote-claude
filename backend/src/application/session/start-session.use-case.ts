@@ -2,6 +2,7 @@ import type { RecordAuditEventUseCase } from '@application/audit';
 import type { NoticeStore } from '@application/notice';
 import { AgentUnavailableError, hasCapability } from '@domain/engine';
 import type { ConversationRef, EngineCapabilities } from '@domain/engine';
+import type { SessionFactRecorder } from './session-fact-recorder';
 import type { Clock, IdGenerator } from '@domain/shared';
 import type { SessionNoticePayload } from '@remote-claude/contracts';
 import {
@@ -166,6 +167,9 @@ export class StartSessionUseCase {
     private readonly usage: UsageRecorder | null = null,
     // Whether a new turn may enter (plan 16, B-26) — asked before a slot is taken.
     private readonly admission: TurnAdmission | null = null,
+    // What the session's facts are handed over to (plan 32, B-15) — `null` in a caller that wires
+    // none, which then tells no workflow anything.
+    private readonly facts: SessionFactRecorder | null = null,
   ) {}
 
   /**
@@ -407,6 +411,7 @@ export class StartSessionUseCase {
       permissionMode: applied.permissionMode ?? this.defaults.permissionMode,
       openedAt: this.clock.now(),
       openedFrom: command.openedFrom,
+      ...(command.startedBy === undefined ? {} : { startedBy: command.startedBy }),
     });
     this.registry.reserve();
 
@@ -457,6 +462,7 @@ export class StartSessionUseCase {
       session.observe('idle');
       await this.composeMcpServers(command.userId, engine, workspace, handle, session.id);
       this.registry.add({ session, handle, conversation });
+      this.facts?.started(session, conversation);
 
       return {
         session,
@@ -616,6 +622,7 @@ export class StartSessionUseCase {
       openedBy: session.ownerId,
       workspace: session.workspace,
       openedAt: session.openedAt,
+      startedBy: session.startedBy,
     });
 
     return conversation;
@@ -635,6 +642,7 @@ export class StartSessionUseCase {
     const moved = observedStatus(session, event.type);
 
     this.broadcaster.publish(session.id, event);
+    this.facts?.observed(session, event);
 
     if (event.type === 'session.notice') {
       this.persistNotice(session, event.payload);
@@ -707,6 +715,7 @@ export class StartSessionUseCase {
   private onClosed(session: Session, reason: SessionCloseReason): void {
     const wasClosed = session.isClosed;
     const engine = this.engineOf(session);
+    this.facts?.closed(session, session.closeReason ?? reason);
 
     session.close(reason);
     this.registry.remove(session.id);

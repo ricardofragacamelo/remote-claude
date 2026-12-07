@@ -7,6 +7,7 @@ import { accepted, causedBy } from '../ws-command';
 import type { WsCommandContext, WsCommandHandler, WsCommandOutcome } from '../ws-command';
 import { sessionSchemas } from './session-commands';
 import { conversationFields } from './session-conversation';
+import { starterFields } from '../../session-starter.payload';
 
 /**
  * `session.start` — open a session, or continue a conversation.
@@ -94,6 +95,7 @@ export class SessionStartHandler implements WsCommandHandler {
             ...(started.applied.outputStyle === null
               ? {}
               : { outputStyle: started.applied.outputStyle }),
+            ...starterFields(session.startedBy),
           },
           ...causedBy(context),
         });

@@ -18,7 +18,7 @@ A execução criada aqui fica em `queued`; quem a roda é a [F4](F4-engine.md).
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-15 — Os fatos da sessão no barramento 🔲
+### B-15 — Os fatos da sessão no barramento ✅
 
 A lacuna 3 do §4 da proposta: hoje turno concluído, sessão encerrada e ferramenta concluída vão
 direto para o fan-out do WebSocket. O `session` passa a publicar, por uma porta própria
@@ -35,7 +35,7 @@ a `interaction` canônica, o `kind` canônico da ferramenta e o desfecho (S-67, 
 `permission.requested` já está no barramento (`adapter/outbound/permission/emitter-permission.events.ts`).
 A publicação nunca lança (S-68), e o `session` continua sem importar `workflow` (S-69).
 
-### B-16 — A origem da sessão 🔲
+### B-16 — A origem da sessão ✅
 
 A sessão aberta por workflow grava, no `SessionOriginRepository`
 (`application/session/ports/session-origin.repository.ts`), `origin: workflow`, a execução, o item
@@ -45,7 +45,7 @@ só pela ponte do workflow ([B-26](F5-actions-and-controls.md#b-26--as-ações-d
 `session.started` e a lista de sessões levam `origin`, `workflowRunId` e `item` (S-72). Linhas
 antigas leem como `human` (S-73).
 
-### B-17 — O índice de gatilhos e o disparo manual 🔲
+### B-17 — O índice de gatilhos e o disparo manual ✅
 
 - `application/workflow/trigger-index.ts`: em memória, por tipo de gatilho, a versão **ativa** e
   **válida** de cada workflow (S-75); montado no boot e atualizado pelos casos de uso de ativação,
@@ -63,7 +63,7 @@ antigas leem como `human` (S-73).
 - O gatilho `workflow.runFinished` é publicado pela [B-24](F4-engine.md#b-24--trilha-log-e-avisos-);
   o ouvinte dele é o mesmo dos outros.
 
-### B-18 — A admissão 🔲
+### B-18 — A admissão ✅
 
 `application/workflow/admission.ts`, entre o casamento e a criação da execução, na ordem:
 
@@ -98,7 +98,7 @@ depois dos guardados (S-258).
 Testes: unit do casamento e da admissão com relógio e repositório falsos; integration com o
 barramento real e o motor de teste abrindo sessões (S-67…S-88, S-252…S-259).
 
-### B-48 — O gatilho `files.changed` 🔲
+### B-48 — O gatilho `files.changed` ✅
 
 [D-09](decisions.md#f1--o-formato-do-workflow): o observador de hoje (`workspace.watch`) existe
 por conexão e morre com a tela; este é do backend e vive enquanto o workflow está ativo.

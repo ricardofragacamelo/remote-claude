@@ -149,63 +149,63 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-67 | abrir, concluir um turno, perguntar, propor um plano, concluir uma ferramenta e fechar uma sessão publicam os seis fatos no barramento, cada um com `eventId` único e payload do domínio | eq | integration | — | B-15 | ⬜ |
-| S-68 | um ouvinte que lança exceção não derruba o turno nem os outros ouvintes, e o erro é logado | err | unit | — | B-15 | ⬜ |
-| S-69 | o `session` não importa `workflow` (lint de arquitetura) | eq | unit | — | B-15 | ⬜ |
-| S-70 | o fato de pergunta leva a `interaction` canônica, nunca o nome da ferramenta do motor (`pnpm neutral:check`) | eq | unit | — | B-15 | ⬜ |
+| S-67 | abrir, concluir um turno, perguntar, propor um plano, concluir uma ferramenta e fechar uma sessão publicam os seis fatos no barramento, cada um com `eventId` único e payload do domínio | eq | integration | — | B-15 | ✅ |
+| S-68 | um ouvinte que lança exceção não derruba o turno nem os outros ouvintes, e o erro é logado | err | unit | — | B-15 | ✅ |
+| S-69 | o `session` não importa `workflow` (lint de arquitetura) | eq | unit | — | B-15 | ✅ |
+| S-70 | o fato de pergunta leva a `interaction` canônica, nunca o nome da ferramenta do motor (`pnpm neutral:check`) | eq | unit | — | B-15 | ✅ |
 
 ## A origem da sessão — B-16
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-71 | uma sessão aberta por workflow grava `origin: workflow`, a execução, o item e a profundidade; uma aberta pela tela, `origin: human` | eq | integration | — | B-16 | ⬜ |
-| S-72 | `session.started` e a lista de sessões levam `origin`, `workflowRunId` e `item` quando há | eq | integration | — | B-16 | ⬜ |
-| S-73 | as linhas de `session_origins` anteriores à migration leem como `origin: human` | est | integration | — | B-16 | ⬜ |
+| S-71 | uma sessão aberta por workflow grava `origin: workflow`, a execução, o item e a profundidade; uma aberta pela tela, `origin: human` | eq | integration | — | B-16 | ✅ |
+| S-72 | `session.started` e a lista de sessões levam `origin`, `workflowRunId` e `item` quando há | eq | integration | — | B-16 | ✅ |
+| S-73 | as linhas de `session_origins` anteriores à migration leem como `origin: human` | est | integration | — | B-16 | ✅ |
 
 ## Gatilhos — B-17
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-74 | `session.turnCompleted` com `where: { workspace, lastMessage: { contains } }` dispara só para a pasta e as subpastas, e só com o texto | eq | integration | — | B-17 | ⬜ |
-| S-75 | um workflow inativo, ou com a versão ativa inválida, não entra no índice | est | unit | — | B-17 | ⬜ |
-| S-76 | ativar, desativar, apagar e ativar outra versão atualizam o índice sem reiniciar o backend | est | integration | — | B-17 | ⬜ |
-| S-77 | disparo manual com os `inputs` certos cria a execução e devolve `202` com o id | eq | integration | — | B-17 | ⬜ |
-| S-78 | disparo manual com `input` faltando, de tipo errado ou a mais dá `400` com cada campo em `details[]` | err | integration | `INVALID_INPUT` | B-17 | ⬜ |
-| S-79 | disparo manual de um workflow inativo dá `409` | err | integration | `WORKFLOW_NOT_ACTIVE` | B-17 | ⬜ |
-| S-80 | `permission.requested` como gatilho só pode ter ações de aviso; um `session.start` sob ele é erro de validação (§12) | err | unit | — | B-17 | ⬜ |
+| S-74 | `session.turnCompleted` com `where: { workspace, lastMessage: { contains } }` dispara só para a pasta e as subpastas, e só com o texto | eq | integration | — | B-17 | ✅ |
+| S-75 | um workflow inativo, ou com a versão ativa inválida, não entra no índice | est | unit | — | B-17 | ✅ |
+| S-76 | ativar, desativar, apagar e ativar outra versão atualizam o índice sem reiniciar o backend | est | integration | — | B-17 | ✅ |
+| S-77 | disparo manual com os `inputs` certos cria a execução e devolve `202` com o id | eq | integration | — | B-17 | ✅ |
+| S-78 | disparo manual com `input` faltando, de tipo errado ou a mais dá `400` com cada campo em `details[]` | err | integration | `INVALID_INPUT` | B-17 | ✅ |
+| S-79 | disparo manual de um workflow inativo dá `409` | err | integration | `WORKFLOW_NOT_ACTIVE` | B-17 | ✅ |
+| S-80 | `permission.requested` como gatilho só pode ter ações de aviso; um `session.start` sob ele é erro de validação (§12) | err | unit | — | B-17 | ✅ |
 
 ## Admissão — B-18
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-81 | `concurrency: skip` com uma execução rodando descarta o evento; o disparo manual dá `409` | conc | integration | `WORKFLOW_ALREADY_RUNNING` | B-18 | ⬜ |
-| S-82 | `concurrency: queue` põe a segunda execução em `queued` e a começa quando a primeira termina | est | integration | — | B-18 | ⬜ |
-| S-83 | `maxRunsPerHour: 2`: o terceiro evento na mesma hora é descartado e contado; o manual dá `429` com `retryAfterSeconds` | fron | integration | `RATE_LIMITED` | B-18 | ⬜ |
-| S-84 | uma sessão aberta pelo workflow A dispara o workflow B, que tem `session.origin` padrão (`any`, D-16), com a profundidade + 1; com `origin: human`, não dispara | eq | integration | — | B-18 | ⬜ |
-| S-85 | com o `session.origin` padrão, a cadeia A → B → C → D para na profundidade `maxDepth: 3`, e a quarta é descartada com o motivo logado | fron | integration | — | B-18 | ⬜ |
-| S-86 | com o interruptor global ligado, o evento vai para a fila da pausa e nenhuma execução nasce (D-18); o manual responde `202 { held: true }` | est | integration | — | B-18 | ⬜ |
-| S-87 | o mesmo `eventId` entregue duas vezes cria uma execução só | idem | integration | — | B-18 | ⬜ |
-| S-88 | dois workflows casando o mesmo evento criam duas execuções, uma para cada | conc | integration | — | B-18 | ⬜ |
-| S-252 | `concurrency: parallel, maxParallel: 2`: três eventos seguidos põem duas execuções em `running` e descartam o terceiro, contado; o manual acima do limite dá `409` com `params.maxParallel` (D-17) | conc | integration | `WORKFLOW_ALREADY_RUNNING` | B-18 | ⬜ |
-| S-253 | `maxParallel: 1` se comporta como `skip`; `maxParallel` acima de `RC_WORKFLOW_MAX_PARALLEL` é erro com `params.ceiling`; `maxParallel` com `concurrency` que não é `parallel` é erro de validação | fron | unit | — | B-18 | ⬜ |
+| S-81 | `concurrency: skip` com uma execução rodando descarta o evento; o disparo manual dá `409` | conc | integration | `WORKFLOW_ALREADY_RUNNING` | B-18 | ✅ |
+| S-82 | `concurrency: queue` põe a segunda execução em `queued` e a começa quando a primeira termina | est | integration | — | B-18 | ✅ |
+| S-83 | `maxRunsPerHour: 2`: o terceiro evento na mesma hora é descartado e contado; o manual dá `429` com `retryAfterSeconds` | fron | integration | `RATE_LIMITED` | B-18 | ✅ |
+| S-84 | uma sessão aberta pelo workflow A dispara o workflow B, que tem `session.origin` padrão (`any`, D-16), com a profundidade + 1; com `origin: human`, não dispara | eq | integration | — | B-18 | ✅ |
+| S-85 | com o `session.origin` padrão, a cadeia A → B → C → D para na profundidade `maxDepth: 3`, e a quarta é descartada com o motivo logado | fron | integration | — | B-18 | ✅ |
+| S-86 | com o interruptor global ligado, o evento vai para a fila da pausa e nenhuma execução nasce (D-18); o manual responde `202 { held: true }` | est | integration | — | B-18 | ✅ |
+| S-87 | o mesmo `eventId` entregue duas vezes cria uma execução só | idem | integration | — | B-18 | ✅ |
+| S-88 | dois workflows casando o mesmo evento criam duas execuções, uma para cada | conc | integration | — | B-18 | ✅ |
+| S-252 | `concurrency: parallel, maxParallel: 2`: três eventos seguidos põem duas execuções em `running` e descartam o terceiro, contado; o manual acima do limite dá `409` com `params.maxParallel` (D-17) | conc | integration | `WORKFLOW_ALREADY_RUNNING` | B-18 | ✅ |
+| S-253 | `maxParallel: 1` se comporta como `skip`; `maxParallel` acima de `RC_WORKFLOW_MAX_PARALLEL` é erro com `params.ceiling`; `maxParallel` com `concurrency` que não é `parallel` é erro de validação | fron | unit | — | B-18 | ✅ |
 | S-254 | duas execuções paralelas abrem sessões próprias, o lock por `run_id` não as serializa, e as sessões das duas contam no teto da instalação — a terceira sessão sem vaga espera com `noCapacity` | conc | integration | — | B-18 | ⬜ |
-| S-255 | pausado, o 21º disparo do mesmo workflow é descartado e contado, e o manual dá `409` com `params.max`; um disparo guardado há mais de 24 h é descartado no esvaziamento e pela varredura | fron | integration | `WORKFLOW_HELD_QUEUE_FULL` | B-18 | ⬜ |
-| S-256 | despausar esvazia a fila por ordem de chegada, cada disparo passando de novo pela admissão: com `skip`, só o primeiro roda e os outros são descartados e contados; `maxRunsPerHour` vale | est | integration | — | B-18 | ⬜ |
-| S-257 | o mesmo `eventId` guardado duas vezes vira um disparo só; despausar duas vezes (duas telas) esvazia uma vez | idem | integration | — | B-18 | ⬜ |
-| S-258 | um evento que chega enquanto a fila esvazia entra depois dos guardados | conc | integration | — | B-18 | ⬜ |
-| S-259 | desativar ou apagar um workflow durante a pausa descarta os disparos guardados dele; ativar outra versão faz os guardados rodarem com a versão ativa no esvaziamento | est | integration | — | B-18 | ⬜ |
+| S-255 | pausado, o 21º disparo do mesmo workflow é descartado e contado, e o manual dá `409` com `params.max`; um disparo guardado há mais de 24 h é descartado no esvaziamento e pela varredura | fron | integration | `WORKFLOW_HELD_QUEUE_FULL` | B-18 | ✅ |
+| S-256 | despausar esvazia a fila por ordem de chegada, cada disparo passando de novo pela admissão: com `skip`, só o primeiro roda e os outros são descartados e contados; `maxRunsPerHour` vale | est | integration | — | B-18 | ✅ |
+| S-257 | o mesmo `eventId` guardado duas vezes vira um disparo só; despausar duas vezes (duas telas) esvazia uma vez | idem | integration | — | B-18 | ✅ |
+| S-258 | um evento que chega enquanto a fila esvazia entra depois dos guardados | conc | integration | — | B-18 | ✅ |
+| S-259 | desativar ou apagar um workflow durante a pausa descarta os disparos guardados dele; ativar outra versão faz os guardados rodarem com a versão ativa no esvaziamento | est | integration | — | B-18 | ✅ |
 
 ## O gatilho `files.changed` — B-48
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-245 | criar, alterar e apagar arquivos sob a pasta observada, casando `paths`, dispara **uma** execução depois do debounce, com `changes[]` (`path` relativo, `change`) | eq | integration | — | B-48 | ⬜ |
-| S-246 | 500 mudanças em 5 s viram um fato só; acima de 1 000 caminhos, os primeiros e `truncated: true`; mudanças em `.git`, `node_modules` e no que o `.gitignore` ignora não disparam | fron | integration | — | B-48 | ⬜ |
-| S-247 | `workspace` fora da allowlist e `debounce` fora de 1 s…60 s são erros de validação; a pasta que some com o workflow ativo derruba o observador, avisa o dono (`workflowWatchLost`), loga em `warn`, e ele volta quando a pasta volta | err | integration | — | B-48 | ⬜ |
-| S-248 | ativar o 21º workflow `files.changed` com `RC_WORKFLOW_MAX_WATCHERS=20` dá `409` com `params.max`, e nada é observado | fron | integration | `WORKFLOW_WATCH_LIMIT` | B-48 | ⬜ |
-| S-249 | ativar liga o observador, desativar e apagar o desligam, outra versão troca o filtro — sem reiniciar; no boot, os ativos voltam a ser observados | est | integration | — | B-48 | ⬜ |
-| S-250 | a sessão aberta pela execução edita a pasta observada: com `concurrency: skip`, a mudança dela não começa outra execução enquanto a primeira roda, e `maxRunsPerHour` corta o laço | conc | integration | — | B-48 | ⬜ |
-| S-251 | sem nenhuma tela conectada, a mudança na pasta dispara o workflow do mesmo jeito | eq | integration | — | B-48 | ⬜ |
+| S-245 | criar, alterar e apagar arquivos sob a pasta observada, casando `paths`, dispara **uma** execução depois do debounce, com `changes[]` (`path` relativo, `change`) | eq | integration | — | B-48 | ✅ |
+| S-246 | 500 mudanças em 5 s viram um fato só; acima de 1 000 caminhos, os primeiros e `truncated: true`; mudanças em `.git`, `node_modules` e no que o `.gitignore` ignora não disparam | fron | integration | — | B-48 | ✅ |
+| S-247 | `workspace` fora da allowlist e `debounce` fora de 1 s…60 s são erros de validação; a pasta que some com o workflow ativo derruba o observador, avisa o dono (`workflowWatchLost`), loga em `warn`, e ele volta quando a pasta volta | err | integration | — | B-48 | ✅ |
+| S-248 | ativar o 21º workflow `files.changed` com `RC_WORKFLOW_MAX_WATCHERS=20` dá `409` com `params.max`, e nada é observado | fron | integration | `WORKFLOW_WATCH_LIMIT` | B-48 | ✅ |
+| S-249 | ativar liga o observador, desativar e apagar o desligam, outra versão troca o filtro — sem reiniciar; no boot, os ativos voltam a ser observados | est | integration | — | B-48 | ✅ |
+| S-250 | a sessão aberta pela execução edita a pasta observada: com `concurrency: skip`, a mudança dela não começa outra execução enquanto a primeira roda, e `maxRunsPerHour` corta o laço | conc | integration | — | B-48 | ✅ |
+| S-251 | sem nenhuma tela conectada, a mudança na pasta dispara o workflow do mesmo jeito | eq | integration | — | B-48 | ✅ |
 
 ## O executor — B-19
 

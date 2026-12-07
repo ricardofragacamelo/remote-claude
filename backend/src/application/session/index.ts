@@ -176,3 +176,6 @@ export type {
 export { SESSION_EXTENSION_PATHS_SOURCE } from './ports/session-extension-paths.source';
 export type { SessionOrigin, SessionOriginRepository } from './ports/session-origin.repository';
 export { SESSION_ORIGIN_REPOSITORY } from './ports/session-origin.repository';
+export { factSubjectOf, SessionFactRecorder } from './session-fact-recorder';
+export { SESSION_FACTS } from './ports/session-facts.port';
+export type { SessionFacts } from './ports/session-facts.port';

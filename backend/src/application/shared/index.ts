@@ -12,3 +12,18 @@ export { SESSION_FILE_STATE_RECORDED } from './session-file-events';
 export type { SessionFileStateRecorded } from './session-file-events';
 export { WORKSPACE_ALLOWLIST_RELOADED } from './workspace-allowlist-events';
 export type { WorkspaceAllowlistReloaded } from './workspace-allowlist-events';
+export {
+  SESSION_CLOSED_FACT,
+  SESSION_FACT_NAMES,
+  SESSION_PLAN_PROPOSED_FACT,
+  SESSION_QUESTION_ASKED_FACT,
+  SESSION_STARTED_FACT,
+  SESSION_TURN_COMPLETED_FACT,
+  TOOL_COMPLETED_FACT,
+} from './session-facts';
+export type {
+  SessionFact,
+  SessionFactDraft,
+  SessionFactName,
+  SessionFactSubject,
+} from './session-facts';

@@ -11,6 +11,8 @@ export type {
   TurnFileCheckpointSnapshot,
 } from './entities/turn-file-checkpoint.entity';
 export { SessionId } from './value-objects/session-id.value-object';
+export { depthOf, HUMAN_STARTER } from './value-objects/session-starter.value-object';
+export type { SessionStarter } from './value-objects/session-starter.value-object';
 export {
   PERMISSION_MODES,
   canonicalPermissionMode,

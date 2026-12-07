@@ -1,5 +1,5 @@
 import type { UserId } from '@domain/auth';
-import type { EffortLevel, PermissionMode, SessionClient } from '@domain/session';
+import type { EffortLevel, PermissionMode, SessionClient, SessionStarter } from '@domain/session';
 
 /**
  * Input of `StartSessionUseCase`.
@@ -39,4 +39,7 @@ export interface StartSessionCommand {
 
   /** The client that asked: a browser, or the app — said in the list of live sessions. */
   readonly openedFrom: SessionClient;
+
+  /** Who opens it — a run of a workflow, through its bridge (plan 32, B-16); a person when absent. */
+  readonly startedBy?: SessionStarter;
 }
