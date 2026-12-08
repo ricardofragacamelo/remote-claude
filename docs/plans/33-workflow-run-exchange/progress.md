@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — mobile
+**Fase corrente:** F5 — E2E
 **Última atualização:** 2026-12-08
 **Bloqueios:** nenhum — os planos [31](../31-workflow-decisions/README.md) e [32](../32-workflow-engine/README.md) estão concluídos, e as decisões em aberto foram tomadas em 2026-12-08 (D-19, D-22, D-23)
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -35,9 +35,9 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-run-export.md) | B-05…B-11 | 7/7 | ✅ |
 | [F2](F2-run-import.md) | B-12…B-18 | 7/7 | ✅ |
 | [F3](F3-web.md) | B-19…B-23 | 5/5 | ✅ |
-| [F4](F4-mobile.md) | B-24…B-27 | 0/4 | 🔲 |
+| [F4](F4-mobile.md) | B-24…B-27 | 4/4 | ✅ |
 | [F5](F5-e2e.md) | B-28…B-30 | 0/3 | 🔲 |
-| **Total** | **B-01…B-30** | **23/30** | 🔄 |
+| **Total** | **B-01…B-30** | **27/30** | 🔄 |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 154 | 25 | 0 | 129 | 0 |
+| [Matriz](scenarios.md) | 154 | 13 | 0 | 141 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 40 | 0 | 0 | 40 | 0 |
+| [Decisões](decisions.md) | 42 | 0 | 0 | 42 | 0 |
 
 ---
 
@@ -82,6 +82,10 @@ Um registro por **ciclo**, conforme o
 | 13 | 2026-12-08 | F3 | 6 — unit | chaves do web com quatro segmentos; o catálogo aceita três | achatadas (`workflow.runImportRule.*`, `workflow.runImported.*`, `formatYaml`…), no código, nos testes e no desenho da B-04 | ✗ → ciclo 14 |
 | 14 | 2026-12-08 | F3 | 7 — cobertura | `WorkflowsRoute.tsx`: o "abrir a conversa" da rota sem teste | teste da rota abrindo a conversa de uma importada no workbench | ✗ → ciclo 15 |
 | 15 | 2026-12-08 | F3 | — | — | — | ✅ portões 1–7 verdes |
+| 16 | 2026-12-08 | F4 | 5 — duplicação | a assinatura do export repetida na interface e na implementação do data source, a chamada do `_summary` nos dois leitores, a faixa de compartilhar parecida com a do PDF, e dois clones do web que antes ficavam abaixo do limite | um record `RunExportTarget`, os argumentos do `_summary` reordenados, props nomeadas no diálogo de importar, a ordem dos imports e a faixa refeita | ✗ → ciclo 17 |
+| 17 | 2026-12-08 | F4 | 7 — cobertura | `workflow_providers.dart` a 50 % de linhas: o provider de compartilhar só era lido trocado por um fake | o teste de montagem (`providers_test.dart`) lê o `shareRunProvider` de verdade | ✗ → ciclo 18 |
+| 18 | 2026-12-08 | F4 | 7 — cobertura | o S-118 do backend (`session-changes.spec.ts`, fora do plano), o não determinístico conhecido: um arquivo reescrito lido no meio | nenhuma no plano — portão refeito do 1, o gap do ciclo 17 já fechado | ✗ → ciclo 19 |
+| 19 | 2026-12-08 | F4 | — | — | — | ✅ portões 1–7 verdes |
 
 ---
 

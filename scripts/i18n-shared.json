@@ -370,6 +370,15 @@
     "decision.error.answerInvalid": "decisionErrorAnswerInvalid",
     "decision.error.alreadyAnswered": "decisionErrorAlreadyAnswered",
     "decision.error.gone": "decisionErrorGone",
-    "decision.error.notAnswerableHere": "decisionErrorNotAnswerableHere"
+    "decision.error.notAnswerableHere": "decisionErrorNotAnswerableHere",
+    "workflow.runImported.badge": "workflowRunImportedBadge",
+    "workflow.runImported.wasInCourse": "workflowRunWasInCourse",
+    "workflow.runImported.openAtOrigin": "workflowRunOpenAtOrigin",
+    "workflow.runImported.conversationElsewhere": "workflowRunConversationElsewhere",
+    "workflow.runRetention.nextRun": "workflowRunRetentionNextRun",
+    "workflow.runRetention.inDays": "workflowRunRetentionDays",
+    "workflow.error.runImported": "workflowErrorRunImported",
+    "workflow.runExchange.whatLeaves": "workflowRunShareWarning",
+    "workflow.error.runExportUnrecorded": "workflowErrorRunExportUnrecorded"
   }
 }

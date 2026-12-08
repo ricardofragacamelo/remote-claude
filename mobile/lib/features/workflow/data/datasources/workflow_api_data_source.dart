@@ -38,7 +38,18 @@ abstract interface class WorkflowApiDataSource {
 
   /// `POST /workflow-runs/:id/remediations`.
   Future<Object?> remedy(String id, Map<String, Object?> body);
+
+  /// `GET /workflow-runs/:id/export?format=` written into the file of [target] as it arrives
+  /// (plan 33, B-25); `false` when its cancel stopped it.
+  Future<bool> export(String id, String format, RunExportTarget target);
 }
+
+/// Where an export of a run is written, how much arrived, and what stops it.
+typedef RunExportTarget = ({
+  String into,
+  void Function(int received, int total) onProgress,
+  TransferCancel cancel,
+});
 
 String _id(String id) => Uri.encodeComponent(id);
 
@@ -87,4 +98,16 @@ class HttpWorkflowApiDataSource implements WorkflowApiDataSource {
   @override
   Future<Object?> remedy(String id, Map<String, Object?> body) =>
       _api.post('/workflow-runs/${_id(id)}/remediations', body: body);
+
+  @override
+  Future<bool> export(String id, String format, RunExportTarget target) async {
+    final DownloadAnswer answer = await _api.download(
+      '/workflow-runs/${_id(id)}/export',
+      into: target.into,
+      query: <String, Object?>{'format': format},
+      onProgress: target.onProgress,
+      cancel: target.cancel,
+    );
+    return !answer.cancelled;
+  }
 }

@@ -19,6 +19,7 @@ const Set<String> _events = <String>{
   wire.workflowErrorRaisedType,
   wire.workflowRemediationAppliedType,
   wire.workflowDefinitionChangedType,
+  wire.workflowRunImportedType,
 };
 
 /// Reads and writes the frames of the watch of the runs.
@@ -62,6 +63,12 @@ WorkflowEvent _eventOf(String type, Map<String, Object?> payload, String watchId
         watchId: watchId,
         seq: seq,
         run: runSummaryOf(wire.WorkflowRunUpdatedPayload.fromJson(payload).run),
+      ),
+      // An imported run comes into the open list as a run that started (plan 33, B-26).
+      wire.workflowRunImportedType => RunChanged(
+        watchId: watchId,
+        seq: seq,
+        run: runSummaryOf(wire.WorkflowRunImportedPayload.fromJson(payload).run),
       ),
       wire.workflowStepUpdatedType => _step(wire.WorkflowStepUpdatedPayload.fromJson(payload), seq),
       wire.workflowErrorRaisedType => _error(

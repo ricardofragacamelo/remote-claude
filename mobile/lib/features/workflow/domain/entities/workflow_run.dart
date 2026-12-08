@@ -79,6 +79,7 @@ class RunSummary extends Equatable {
     this.startedAt,
     this.durationMs,
     this.holdKind,
+    this.imported = false,
   });
 
   final String id;
@@ -92,6 +93,9 @@ class RunSummary extends Equatable {
   /// What holds it where it is — `pause` while a pause was asked and the step still runs.
   final String? holdKind;
 
+  /// It came in a package from another installation: history, read-only (plan 33, B-26).
+  final bool imported;
+
   bool get isActive => activeStatuses.contains(status);
 
   @override
@@ -104,7 +108,46 @@ class RunSummary extends Equatable {
     startedAt,
     durationMs,
     holdKind,
+    imported,
   ];
+}
+
+/// Where an imported run came from: the file, and when it came in (plan 33, B-26).
+class ImportOrigin extends Equatable {
+  const ImportOrigin({required this.importedAt, this.fileName});
+
+  final DateTime importedAt;
+  final String? fileName;
+
+  @override
+  List<Object?> get props => <Object?>[importedAt, fileName];
+}
+
+/// When the retention of `runs.keep` removes a run — said only when it is soon (plan 33, D-09).
+class RunRetention extends Equatable {
+  const RunRetention({this.leavesAt, this.withNextRun = false});
+
+  /// When it leaves by days.
+  final DateTime? leavesAt;
+
+  /// It leaves with the next run of its workflow.
+  final bool withNextRun;
+
+  @override
+  List<Object?> get props => <Object?>[leavesAt, withNextRun];
+}
+
+/// The session of a step of an imported run: its title, and whether its conversation is here.
+class RunSession extends Equatable {
+  const RunSession({this.title, this.available});
+
+  final String? title;
+
+  /// Whether this installation has its conversation — `null` for a run that ran here (B-17).
+  final bool? available;
+
+  @override
+  List<Object?> get props => <Object?>[title, available];
 }
 
 /// An error of a step, and the ways out it offers.
@@ -143,6 +186,7 @@ class RunStep extends Equatable {
     this.prompt,
     this.output,
     this.error,
+    this.session,
   });
 
   final int seq;
@@ -158,11 +202,21 @@ class RunStep extends Equatable {
   final String? output;
   final RunError? error;
 
-  RunStep withError(RunError raised) =>
-      RunStep(seq: seq, step: step, status: status, prompt: prompt, output: output, error: raised);
+  /// The session it ran in, when it ran in one.
+  final RunSession? session;
+
+  RunStep withError(RunError raised) => RunStep(
+    seq: seq,
+    step: step,
+    status: status,
+    prompt: prompt,
+    output: output,
+    error: raised,
+    session: session,
+  );
 
   @override
-  List<Object?> get props => <Object?>[seq, step, status, prompt, output, error];
+  List<Object?> get props => <Object?>[seq, step, status, prompt, output, error, session];
 }
 
 /// A decision the run opened.
@@ -204,12 +258,20 @@ class WorkflowRun extends Equatable {
     this.steps = const <RunStep>[],
     this.decisions = const <RunDecision>[],
     this.remediations = const <RunRemediation>[],
+    this.importOrigin,
+    this.retention,
   });
 
   final RunSummary summary;
   final List<RunStep> steps;
   final List<RunDecision> decisions;
   final List<RunRemediation> remediations;
+
+  /// Where an imported run came from (plan 33).
+  final ImportOrigin? importOrigin;
+
+  /// When the retention removes it, if soon (plan 33).
+  final RunRetention? retention;
 
   String get id => summary.id;
 
@@ -235,6 +297,8 @@ class WorkflowRun extends Equatable {
     steps: steps ?? this.steps,
     decisions: decisions,
     remediations: remediations ?? this.remediations,
+    importOrigin: importOrigin,
+    retention: retention,
   );
 
   /// The head as `workflow.runUpdated` says it now.
@@ -262,7 +326,14 @@ class WorkflowRun extends Equatable {
       : _with(remediations: <RunRemediation>[...remediations, remediation]);
 
   @override
-  List<Object?> get props => <Object?>[summary, steps, decisions, remediations];
+  List<Object?> get props => <Object?>[
+    summary,
+    steps,
+    decisions,
+    remediations,
+    importOrigin,
+    retention,
+  ];
 }
 
 extension<T> on List<T> {
@@ -289,6 +360,10 @@ const Map<RunStatus, List<RunControl>> _controls = <RunStatus, List<RunControl>>
 
 /// Which controls [run] offers in its state: pause only going, resume only paused (S-214).
 List<RunControl> controlsOf(RunSummary run) {
+  // An imported run is history: no control reaches it (plan 33, D-23).
+  if (run.imported) {
+    return const <RunControl>[];
+  }
   final List<RunControl> controls = _controls[run.status] ?? const <RunControl>[];
   return run.holdKind == 'pause'
       ? <RunControl>[

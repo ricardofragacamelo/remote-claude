@@ -144,4 +144,48 @@ final class WorkflowWsDataSourceProvider
   }
 }
 
-String _$workflowWsDataSourceHash() => r'afe5a278cad4f9d1e6394da630c3538309bc4365';
+String _$workflowWsDataSourceHash() => r'e67b1e00f1f5b8b54ad3666d61552b55c0e7c470';
+
+/// Sharing a run as a file (plan 33, B-24): the export, the folder of the share sheet of plan 18,
+/// its sheet, and the "save as" of plan 25 where there is no sheet (D-19, D-22).
+
+@ProviderFor(shareRun)
+final shareRunProvider = ShareRunProvider._();
+
+/// Sharing a run as a file (plan 33, B-24): the export, the folder of the share sheet of plan 18,
+/// its sheet, and the "save as" of plan 25 where there is no sheet (D-19, D-22).
+
+final class ShareRunProvider extends $FunctionalProvider<ShareRun, ShareRun, ShareRun>
+    with $Provider<ShareRun> {
+  /// Sharing a run as a file (plan 33, B-24): the export, the folder of the share sheet of plan 18,
+  /// its sheet, and the "save as" of plan 25 where there is no sheet (D-19, D-22).
+  ShareRunProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shareRunProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shareRunHash();
+
+  @$internal
+  @override
+  $ProviderElement<ShareRun> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  ShareRun create(Ref ref) {
+    return shareRun(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ShareRun value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<ShareRun>(value));
+  }
+}
+
+String _$shareRunHash() => r'79a7eb430c5a525d5c7b9d9ff48d2d46f0aeaea6';

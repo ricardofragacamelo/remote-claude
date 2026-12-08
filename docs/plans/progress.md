@@ -50,7 +50,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 30-mobile-side-menu               ██████████████░░░░░░  71%   🔄 em andamento
 31-workflow-decisions             ████████████████████ 100%   ✅ concluído
 32-workflow-engine                ████████████████████ 100%   ✅ concluído
-33-workflow-run-exchange          ███████████████░░░░░  77%   🔄 em andamento
+33-workflow-run-exchange          ██████████████████░░  90%   🔄 em andamento
 34-workflow-chained-work          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 35-workflow-auto-answers          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 36-workflow-visual-editor         ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -98,12 +98,12 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
 | [31 — Caixa de decisões](31-workflow-decisions/README.md) | 5/5 | 22/22 | 104/104 | 38/38 | ✅ |
 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 10/10 | 48/48 | 259/259 | 83/83 | ✅ |
-| [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 4/6 | 23/30 | 129/154 | 40/40 | 🔄 |
+| [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 5/6 | 27/30 | 141/154 | 42/42 | 🔄 |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 0/10 | 0/40 | 0/226 | 26/31 | 🔲 |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **197/236** | **1079/1229** | **4401/5246** | **938/970** | ⛔ |
+| **Total** | **198/236** | **1083/1229** | **4413/5246** | **940/972** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

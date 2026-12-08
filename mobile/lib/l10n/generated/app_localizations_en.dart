@@ -4764,4 +4764,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workflowBadgeUnnamed => 'Opened by a workflow';
+
+  @override
+  String get workflowRunImportedBadge => 'Imported';
+
+  @override
+  String get workflowRunWasInCourse => 'It was in course when it was exported.';
+
+  @override
+  String workflowRunOpenAtOrigin(String title) {
+    return '$title — open at the origin';
+  }
+
+  @override
+  String get workflowRunConversationElsewhere =>
+      'The conversation is available only on the machine it came from.';
+
+  @override
+  String get workflowRunRetentionNextRun => 'This run leaves with the next run of this workflow.';
+
+  @override
+  String workflowRunRetentionDays(int count) {
+    return 'This run leaves in $count day(s).';
+  }
+
+  @override
+  String get workflowErrorRunImported =>
+      'This run was imported: it is history and takes no controls.';
+
+  @override
+  String get workflowRunShareWarning =>
+      'The file carries the prompts, the summaries, the output and the logs of commands — which may have printed a secret — and the names of who decided. Exporting is written to the audit trail.';
+
+  @override
+  String get workflowErrorRunExportUnrecorded =>
+      'The export could not be recorded in the trail, so nothing was exported. Try again in a moment.';
+
+  @override
+  String workflowRunImportedFrom(String file, String at) {
+    return 'from $file, on $at';
+  }
+
+  @override
+  String get workflowRunShareMenu => 'Share';
+
+  @override
+  String get workflowRunShareReport => 'Share the report';
+
+  @override
+  String get workflowRunSharePackage => 'Share the package';
+
+  @override
+  String get workflowRunShareTitle => 'Share this run?';
+
+  @override
+  String get workflowRunShareConfirm => 'Share';
+
+  @override
+  String get workflowRunShareKeep => 'Cancel';
+
+  @override
+  String get workflowRunSharing => 'Getting the file of the run…';
+
+  @override
+  String get workflowRunShareStop => 'Stop';
+
+  @override
+  String get workflowRunShareSaved => 'The file of the run was saved.';
+
+  @override
+  String get workflowRunShareUnavailable => 'Nothing on this phone can receive the file.';
+
+  @override
+  String get workflowRunRetentionShare => 'Share the package';
 }

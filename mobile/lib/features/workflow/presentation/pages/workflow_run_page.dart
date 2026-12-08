@@ -11,7 +11,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remote_claude/core/error/failure.dart';
 import 'package:remote_claude/core/theme/app_theme.dart';
 import 'package:remote_claude/core/widgets/loaded_view.dart';
+import 'package:remote_claude/core/widgets/note_line.dart';
+import 'package:remote_claude/features/files/domain/entities/download.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/domain/ports/run_files.dart';
+import 'package:remote_claude/features/workflow/domain/usecases/share_run.dart';
+import 'package:remote_claude/features/workflow/workflow_providers.dart';
+import 'package:remote_claude/features/workflow/presentation/widgets/run_exchange.dart';
 import 'package:remote_claude/features/workflow/presentation/providers/workflow_run_controller.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/ask_first.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/run_sections.dart';
@@ -37,6 +43,13 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
   /// The last one the server refused.
   Failure? _failure;
 
+  /// A file of the run on its way to the share sheet, and how much of it arrived (plan 33, B-25).
+  DownloadCancel? _sharing;
+  double? _fraction;
+
+  /// How the last share ended, when it is worth a word.
+  String? _shared;
+
   WorkflowRunController get _run => ref.read(workflowRunControllerProvider(widget.runId).notifier);
 
   @override
@@ -54,9 +67,37 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
       ),
       onRetry: () => unawaited(_run.refresh()),
       onLifecycle: _run.lifecycleChanged,
+      actions: <Widget>[
+        PopupMenuButton<RunShareFormat>(
+          tooltip: l10n.workflowRunShareMenu,
+          icon: const Icon(Icons.ios_share),
+          enabled: _sharing == null,
+          onSelected: (RunShareFormat format) => unawaited(_share(format)),
+          itemBuilder: (BuildContext context) => <PopupMenuEntry<RunShareFormat>>[
+            PopupMenuItem<RunShareFormat>(
+              value: RunShareFormat.report,
+              child: Text(l10n.workflowRunShareReport),
+            ),
+            PopupMenuItem<RunShareFormat>(
+              value: RunShareFormat.bundle,
+              child: Text(l10n.workflowRunSharePackage),
+            ),
+          ],
+        ),
+      ],
       builder: (WorkflowRun run) => ListView(
         padding: const EdgeInsets.only(bottom: Tokens.spaceLg),
         children: <Widget>[
+          if (_sharing case final DownloadCancel sharing)
+            RunShareStrip(fraction: _fraction, onStop: sharing.cancel),
+          if (_shared case final String note) NoteLine(note),
+          ImportedRunBadge(summary: run.summary, origin: run.importOrigin),
+          RetentionNote(
+            retention: run.retention,
+            onSharePackage: _sharing == null
+                ? () => unawaited(_share(RunShareFormat.bundle))
+                : null,
+          ),
           RunHead(run: run),
           _Controls(run: run.summary, busy: _busy, onControl: _control),
           RefusalLine(failure: _failure),
@@ -86,6 +127,52 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
         _failure = failure;
       });
     }
+  }
+
+  /// Shares the run as [format] (plan 33, B-25): what leaves said first (S-136), then the file in
+  /// stream with its strip and its stop, then the sheet — a refusal said by its code (S-135), a
+  /// cancellation said by nothing (S-131, S-134).
+  Future<void> _share(RunShareFormat format) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool go = await askFirst(
+      context,
+      title: l10n.workflowRunShareTitle,
+      body: l10n.workflowRunShareWarning,
+      keep: l10n.workflowRunShareKeep,
+      confirm: l10n.workflowRunShareConfirm,
+    );
+    if (!go || !mounted) {
+      return;
+    }
+    final DownloadCancel cancel = DownloadCancel();
+    setState(() {
+      _sharing = cancel;
+      _fraction = null;
+      _shared = null;
+      _failure = null;
+    });
+    final RunShareOutcome outcome = await ref.read(shareRunProvider)(
+      widget.runId,
+      format,
+      onProgress: (int received, int? total) {
+        if (mounted && total != null && total > 0) {
+          setState(() => _fraction = received / total);
+        }
+      },
+      cancel: cancel,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _sharing = null;
+      _shared = switch (outcome) {
+        RunSavedInstead() => l10n.workflowRunShareSaved,
+        RunShareUnavailable() => l10n.workflowRunShareUnavailable,
+        _ => null,
+      };
+      _failure = outcome is RunShareRefused ? outcome.failure : _failure;
+    });
   }
 
   Future<bool> _confirm(RunControl control) {

@@ -59,6 +59,7 @@ import 'package:remote_claude/features/decision/domain/repositories/decision_rep
 import 'package:remote_claude/features/workflow/data/datasources/workflow_api_data_source.dart';
 import 'package:remote_claude/features/workflow/data/datasources/workflow_ws_data_source.dart';
 import 'package:remote_claude/features/workflow/domain/repositories/workflow_repository.dart';
+import 'package:remote_claude/features/workflow/domain/usecases/share_run.dart';
 import 'package:remote_claude/features/workflow/workflow_providers.dart';
 import 'package:remote_claude/features/audit/data/datasources/audit_api_data_source.dart';
 import 'package:remote_claude/features/audit/domain/repositories/audit_repository.dart';
@@ -218,6 +219,7 @@ void main() {
     expect(container.read(workflowApiDataSourceProvider), isA<WorkflowApiDataSource>());
     expect(container.read(workflowRepositoryProvider), isA<WorkflowRepository>());
     expect(container.read(workflowWsDataSourceProvider), isA<WorkflowWsDataSource>());
+    expect(container.read(shareRunProvider), isA<ShareRun>());
   });
 
   test('the decision feature assembles end to end', () {

@@ -144,6 +144,10 @@ String translateFailure(
       return l10n.workflowErrorActivationStale;
     case 'workflow.error.runStateConflict':
       return l10n.workflowErrorRunStateConflict;
+    case 'workflow.error.runImported':
+      return l10n.workflowErrorRunImported;
+    case 'workflow.error.runExportUnrecorded':
+      return l10n.workflowErrorRunExportUnrecorded;
     case 'workflow.error.remediationStale':
       return l10n.workflowErrorRemediationStale;
     case 'workflow.error.importUnsupported':

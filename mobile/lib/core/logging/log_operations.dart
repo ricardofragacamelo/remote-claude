@@ -96,6 +96,9 @@ abstract final class LogOp {
   /// (plan 32, B-41, B-42).
   static const String workflowChange = 'workflow.change';
 
+  /// A run shared from the phone (plan 33, B-25): the format, how it ended — never the file.
+  static const String workflowRunShare = 'workflow.runShare';
+
   /// The health of the installation read or checked again, and its rhythm — the status and how many
   /// items asked something, never their details (plan 18, B-43).
   static const String diagnosticsHealth = 'diagnostics.health';

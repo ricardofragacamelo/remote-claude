@@ -97,7 +97,7 @@ entre si.
 | F1 | [Exportar](F1-run-export.md) | o instante, texto, pacote, Markdown, rotas com trilha, várias com teto, retenção com aviso | B-05…B-11 | ✅ |
 | F2 | [Importar](F2-run-import.md) | leitura segura, validação, pré-visualização, gravação idempotente, execução inerte, conversa da origem, diagnóstico | B-12…B-18 | ✅ |
 | F3 | [Web](F3-web.md) | serviços e hooks, exportar, importar, a importada na tela, trilha e ajuda | B-19…B-23 | ✅ |
-| F4 | [Mobile](F4-mobile.md) | compartilhar pelo sistema, exportar do painel, a importada no app, textos | B-24…B-27 | 🔲 |
+| F4 | [Mobile](F4-mobile.md) | compartilhar pelo sistema, exportar do painel, a importada no app, textos | B-24…B-27 | ✅ |
 | F5 | [E2E](F5-e2e.md) | fixtures por script, e2e do web, e2e do app | B-28…B-30 | 🔲 |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada

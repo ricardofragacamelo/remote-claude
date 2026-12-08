@@ -237,18 +237,18 @@ determinístico (S-21), na trilha (S-36), na retenção (S-55) e na importação
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-130 | o sharer entrega o arquivo à folha do sistema e devolve "enviado" | eq | unit | — | B-24 | ⬜ |
-| S-131 | a pessoa fecha a folha sem escolher: "cancelado", sem mensagem de erro | est | unit | — | B-24 | ⬜ |
-| S-132 | sem aplicativo que receba o tipo: "indisponível", com a mensagem | err | unit | — | B-24 | ⬜ |
-| S-133 | "Compartilhar relatório" baixa o Markdown, entrega ao sharer, e o temporário é apagado | eq | unit | — | B-25 | ⬜ |
-| S-134 | cancelar no meio do download apaga o temporário e não abre a folha | est | unit | — | B-25 | ⬜ |
-| S-135 | uma recusa do servidor (`404`, `500` da trilha) mostra a mensagem do código e apaga o temporário | err | unit | — | B-25 | ⬜ |
-| S-136 | o aviso do que sai aparece antes do primeiro byte | eq | widget | — | B-25 | ⬜ |
-| S-137 | o selo de importada e "estava em andamento" no painel vertical | eq | widget | — | B-26 | ⬜ |
-| S-138 | nenhum controle numa importada no app | est | widget | — | B-26 | ⬜ |
-| S-139 | o aviso de retenção com "Compartilhar pacote" | fron | widget | — | B-26 | ⬜ |
-| S-140 | o evento `workflow.runImported` põe a importada na lista aberta | conc | integration | — | B-26 | ⬜ |
-| S-141 | as chaves ARB em `en` e `pt`, e o leitor de tela lê o selo, o aviso e as ações | eq | widget | — | B-27 | ⬜ |
+| S-130 | o sharer entrega o arquivo à folha do sistema e devolve "enviado" | eq | unit | — | B-24 | ✅ |
+| S-131 | a pessoa fecha a folha sem escolher: "cancelado", sem mensagem de erro | est | unit | — | B-24 | ✅ |
+| S-132 | sem aplicativo que receba o tipo: "indisponível", com a mensagem | err | unit | — | B-24 | ✅ |
+| S-133 | "Compartilhar relatório" baixa o Markdown, entrega ao sharer, e o temporário é apagado | eq | unit | — | B-25 | ✅ |
+| S-134 | cancelar no meio do download apaga o temporário e não abre a folha | est | unit | — | B-25 | ✅ |
+| S-135 | uma recusa do servidor (`404`, `500` da trilha) mostra a mensagem do código e apaga o temporário | err | unit | — | B-25 | ✅ |
+| S-136 | o aviso do que sai aparece antes do primeiro byte | eq | widget | — | B-25 | ✅ |
+| S-137 | o selo de importada e "estava em andamento" no painel vertical | eq | widget | — | B-26 | ✅ |
+| S-138 | nenhum controle numa importada no app | est | widget | — | B-26 | ✅ |
+| S-139 | o aviso de retenção com "Compartilhar pacote" | fron | widget | — | B-26 | ✅ |
+| S-140 | o evento `workflow.runImported` põe a importada na lista aberta | conc | integration | — | B-26 | ✅ |
+| S-141 | as chaves ARB em `en` e `pt`, e o leitor de tela lê o selo, o aviso e as ações | eq | widget | — | B-27 | ✅ |
 
 ## E2E — B-28…B-30
 

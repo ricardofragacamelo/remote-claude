@@ -24,12 +24,13 @@ RunCost _costOf(wire.WorkflowRunCost cost) =>
 /// The head of a run, out of the fields a summary and a whole run both carry.
 RunSummary _summary(
   String id,
-  ({String? id, String name}) workflow,
   String status,
   wire.WorkflowRunCost cost,
   (String?, int?) timing,
-  wire.WorkflowRunPosition? position,
-) => RunSummary(
+  ({String? id, String name}) workflow,
+  wire.WorkflowRunPosition? position, {
+  String origin = 'native',
+}) => RunSummary(
   id: id,
   workflowId: workflow.id,
   workflowName: workflow.name,
@@ -38,16 +39,18 @@ RunSummary _summary(
   startedAt: _instant(timing.$1),
   durationMs: timing.$2,
   holdKind: position?.hold?.kind,
+  imported: origin == 'imported',
 );
 
 /// One summary of the wire.
 RunSummary runSummaryOf(wire.WorkflowRunSummary run) => _summary(
   run.id,
-  (id: run.workflowId, name: run.workflowName),
   run.status,
   run.cost,
   (run.startedAt, run.durationMs),
+  (id: run.workflowId, name: run.workflowName),
   run.position,
+  origin: run.origin,
 );
 
 /// One error of the wire; its parameters as text, which is what a sentence takes.
@@ -75,8 +78,13 @@ RunStep runStepOf(wire.WorkflowRunStep step) {
     prompt: step.prompt,
     output: output == null ? null : _indented.convert(output),
     error: error == null ? null : runErrorOf(error),
+    session: _sessionOf(step.session),
   );
 }
+
+/// The session of a step, as the phone shows it — its title, and whether its conversation is here.
+RunSession? _sessionOf(wire.WorkflowRunStepSession? session) =>
+    session == null ? null : RunSession(title: session.title, available: session.available);
 
 /// One remediation of the wire.
 RunRemediation runRemediationOf(wire.WorkflowRunRemediation remediation) => RunRemediation(
@@ -101,12 +109,15 @@ WorkflowRun? workflowRunFrom(Object? body) => readBody(body, (Map<String, Object
   return WorkflowRun(
     summary: _summary(
       run.id,
-      (id: run.workflow.id, name: run.workflow.name),
       run.status,
       run.cost,
       (run.startedAt, run.durationMs),
+      (id: run.workflow.id, name: run.workflow.name),
       run.position,
+      origin: run.origin,
     ),
+    importOrigin: _importOf(run.imported),
+    retention: _retentionOf(run.retention),
     steps: <RunStep>[for (final wire.WorkflowRunStep step in run.steps) runStepOf(step)],
     decisions: <RunDecision>[
       for (final wire.WorkflowRunDecision decision in run.decisions)
@@ -123,6 +134,22 @@ WorkflowRun? workflowRunFrom(Object? body) => readBody(body, (Map<String, Object
     ],
   );
 });
+
+/// Where an imported run came from (plan 33).
+ImportOrigin? _importOf(wire.WorkflowRunImported? imported) => imported == null
+    ? null
+    : ImportOrigin(
+        importedAt: _instant(imported.importedAt) ?? DateTime.utc(0),
+        fileName: imported.fileName,
+      );
+
+/// When the retention removes a run, if soon (plan 33, D-09).
+RunRetention? _retentionOf(wire.WorkflowRunRetention? retention) => retention == null
+    ? null
+    : RunRetention(
+        leavesAt: _instant(retention.leavesAt),
+        withNextRun: retention.leavesWithNextRun,
+      );
 
 /// The answer of a control or a remediation: the run's head as it is now.
 RunSummary? controlAnswerFrom(Object? body) => readBody(

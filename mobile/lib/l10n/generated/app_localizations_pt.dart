@@ -4770,4 +4770,77 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workflowBadgeUnnamed => 'Aberta por um workflow';
+
+  @override
+  String get workflowRunImportedBadge => 'Importada';
+
+  @override
+  String get workflowRunWasInCourse => 'Estava em andamento quando foi exportada.';
+
+  @override
+  String workflowRunOpenAtOrigin(String title) {
+    return '$title — aberta na origem';
+  }
+
+  @override
+  String get workflowRunConversationElsewhere =>
+      'A conversa está disponível só na máquina de origem.';
+
+  @override
+  String get workflowRunRetentionNextRun => 'Esta execução sai na próxima execução deste workflow.';
+
+  @override
+  String workflowRunRetentionDays(int count) {
+    return 'Esta execução sai em $count dia(s).';
+  }
+
+  @override
+  String get workflowErrorRunImported =>
+      'Esta execução foi importada: é histórico e não aceita controles.';
+
+  @override
+  String get workflowRunShareWarning =>
+      'O arquivo leva os prompts, os resumos, as saídas e os logs de comandos — que podem ter impresso um segredo — e os nomes de quem decidiu. A exportação fica registrada na trilha.';
+
+  @override
+  String get workflowErrorRunExportUnrecorded =>
+      'A exportação não pôde ser registrada na trilha, então nada foi exportado. Tente de novo em instantes.';
+
+  @override
+  String workflowRunImportedFrom(String file, String at) {
+    return 'de $file, em $at';
+  }
+
+  @override
+  String get workflowRunShareMenu => 'Compartilhar';
+
+  @override
+  String get workflowRunShareReport => 'Compartilhar relatório';
+
+  @override
+  String get workflowRunSharePackage => 'Compartilhar pacote';
+
+  @override
+  String get workflowRunShareTitle => 'Compartilhar esta execução?';
+
+  @override
+  String get workflowRunShareConfirm => 'Compartilhar';
+
+  @override
+  String get workflowRunShareKeep => 'Cancelar';
+
+  @override
+  String get workflowRunSharing => 'Baixando o arquivo da execução…';
+
+  @override
+  String get workflowRunShareStop => 'Parar';
+
+  @override
+  String get workflowRunShareSaved => 'O arquivo da execução foi salvo.';
+
+  @override
+  String get workflowRunShareUnavailable => 'Nada neste aparelho recebe o arquivo.';
+
+  @override
+  String get workflowRunRetentionShare => 'Compartilhar pacote';
 }

@@ -91,7 +91,13 @@ class RunBody extends StatelessWidget {
           none: l10n.workflowRunNoDecisions,
           children: <Widget>[
             for (final RunDecision decision in run.decisions)
-              ListTile(title: Text(_decisionText(l10n, decision))),
+              ListTile(
+                title: Text(
+                  run.summary.imported && !decision.answered
+                      ? l10n.workflowRunOpenAtOrigin(decision.title)
+                      : _decisionText(l10n, decision),
+                ),
+              ),
           ],
         ),
       ],
@@ -198,6 +204,8 @@ class _StepTile extends StatelessWidget {
         ..._block(context, l10n.workflowRunPrompt, step.prompt),
         ..._block(context, l10n.workflowRunOutput, step.output),
         if (error != null) NoteLine(runErrorText(l10n, error)),
+        // A session of an imported run whose conversation is not here (plan 33, B-17).
+        if (step.session?.available == false) NoteLine(l10n.workflowRunConversationElsewhere),
       ],
     );
   }

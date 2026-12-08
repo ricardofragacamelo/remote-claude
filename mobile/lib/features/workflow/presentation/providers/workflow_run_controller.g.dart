@@ -36,7 +36,7 @@ final class WorkflowRunsControllerProvider
   WorkflowRunsController create() => WorkflowRunsController();
 }
 
-String _$workflowRunsControllerHash() => r'8af6d16a08f4b35e43c469a4cd4328794a68e744';
+String _$workflowRunsControllerHash() => r'34f07bc4d3a5033a6b89fb04a3f7e5e9c898db32';
 
 /// The runs of the person, the active ones first.
 
@@ -103,7 +103,7 @@ final class WorkflowRunControllerProvider
   }
 }
 
-String _$workflowRunControllerHash() => r'ea084e670f31595bb51cbab45a9cc1819339ba18';
+String _$workflowRunControllerHash() => r'3c5cd6c28ec239aa0d3ed160ce1502a51af1f8d2';
 
 /// One run, whole and live.
 

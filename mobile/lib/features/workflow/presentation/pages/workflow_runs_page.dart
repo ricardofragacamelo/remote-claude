@@ -72,6 +72,7 @@ class RunTile extends StatelessWidget {
             children: <Widget>[
               if (run.durationMs != null) Text(durationText(l10n, run.durationMs)),
               Text(costText(l10n, run.cost)),
+              if (run.imported) Text(l10n.workflowRunImportedBadge),
             ],
           ),
         ],

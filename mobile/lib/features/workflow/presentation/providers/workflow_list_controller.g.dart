@@ -36,7 +36,7 @@ final class WorkflowListControllerProvider
   WorkflowListController create() => WorkflowListController();
 }
 
-String _$workflowListControllerHash() => r'82317e2b6f76ee1e0e069d52dffecfa3939cd630';
+String _$workflowListControllerHash() => r'd0e04bb157e90153471f7ba9b7b59a29e2faba26';
 
 /// The workflows of the person, and the global switch.
 

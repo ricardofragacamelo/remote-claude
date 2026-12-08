@@ -7957,6 +7957,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opened by a workflow'**
   String get workflowBadgeUnnamed;
+
+  /// Plan 33, F4 — workflowRunImportedBadge
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get workflowRunImportedBadge;
+
+  /// Plan 33, F4 — workflowRunWasInCourse
+  ///
+  /// In en, this message translates to:
+  /// **'It was in course when it was exported.'**
+  String get workflowRunWasInCourse;
+
+  /// Plan 33, F4 — workflowRunOpenAtOrigin
+  ///
+  /// In en, this message translates to:
+  /// **'{title} — open at the origin'**
+  String workflowRunOpenAtOrigin(String title);
+
+  /// Plan 33, F4 — workflowRunConversationElsewhere
+  ///
+  /// In en, this message translates to:
+  /// **'The conversation is available only on the machine it came from.'**
+  String get workflowRunConversationElsewhere;
+
+  /// Plan 33, F4 — workflowRunRetentionNextRun
+  ///
+  /// In en, this message translates to:
+  /// **'This run leaves with the next run of this workflow.'**
+  String get workflowRunRetentionNextRun;
+
+  /// Plan 33, F4 — workflowRunRetentionDays
+  ///
+  /// In en, this message translates to:
+  /// **'This run leaves in {count} day(s).'**
+  String workflowRunRetentionDays(int count);
+
+  /// Plan 33, F4 — workflowErrorRunImported
+  ///
+  /// In en, this message translates to:
+  /// **'This run was imported: it is history and takes no controls.'**
+  String get workflowErrorRunImported;
+
+  /// Plan 33, F4 — workflowRunShareWarning
+  ///
+  /// In en, this message translates to:
+  /// **'The file carries the prompts, the summaries, the output and the logs of commands — which may have printed a secret — and the names of who decided. Exporting is written to the audit trail.'**
+  String get workflowRunShareWarning;
+
+  /// Plan 33, F4 — workflowErrorRunExportUnrecorded
+  ///
+  /// In en, this message translates to:
+  /// **'The export could not be recorded in the trail, so nothing was exported. Try again in a moment.'**
+  String get workflowErrorRunExportUnrecorded;
+
+  /// Plan 33, F4 — workflowRunImportedFrom
+  ///
+  /// In en, this message translates to:
+  /// **'from {file}, on {at}'**
+  String workflowRunImportedFrom(String file, String at);
+
+  /// Plan 33, F4 — workflowRunShareMenu
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get workflowRunShareMenu;
+
+  /// Plan 33, F4 — workflowRunShareReport
+  ///
+  /// In en, this message translates to:
+  /// **'Share the report'**
+  String get workflowRunShareReport;
+
+  /// Plan 33, F4 — workflowRunSharePackage
+  ///
+  /// In en, this message translates to:
+  /// **'Share the package'**
+  String get workflowRunSharePackage;
+
+  /// Plan 33, F4 — workflowRunShareTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Share this run?'**
+  String get workflowRunShareTitle;
+
+  /// Plan 33, F4 — workflowRunShareConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get workflowRunShareConfirm;
+
+  /// Plan 33, F4 — workflowRunShareKeep
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get workflowRunShareKeep;
+
+  /// Plan 33, F4 — workflowRunSharing
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the file of the run…'**
+  String get workflowRunSharing;
+
+  /// Plan 33, F4 — workflowRunShareStop
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get workflowRunShareStop;
+
+  /// Plan 33, F4 — workflowRunShareSaved
+  ///
+  /// In en, this message translates to:
+  /// **'The file of the run was saved.'**
+  String get workflowRunShareSaved;
+
+  /// Plan 33, F4 — workflowRunShareUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this phone can receive the file.'**
+  String get workflowRunShareUnavailable;
+
+  /// Plan 33, F4 — workflowRunRetentionShare
+  ///
+  /// In en, this message translates to:
+  /// **'Share the package'**
+  String get workflowRunRetentionShare;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

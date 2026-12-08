@@ -119,13 +119,16 @@ function PackageCard({
 }
 
 /** A package that relates to a run of this installation (D-13): the same one, or another export. */
-function Existing({
-  existing,
-  onOpenRun,
-}: {
-  readonly existing: NonNullable<NonNullable<WorkflowRunImportPackage['run']>['existing']>;
+/** What opens a run of this installation from the dialog. */
+interface OpensRun {
   onOpenRun(runId: string): void;
-}): React.JSX.Element {
+}
+
+type ExistingProps = OpensRun & {
+  readonly existing: NonNullable<NonNullable<WorkflowRunImportPackage['run']>['existing']>;
+};
+
+function Existing({ existing, onOpenRun }: ExistingProps): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <p role="status" className="flex flex-wrap items-center gap-2">
@@ -163,13 +166,9 @@ function Outcome({
 }
 
 /** What importing did, package by package — what came in opens in one click (S-121). */
-function Results({
-  results,
-  onOpenRun,
-}: {
-  readonly results: WorkflowRunImportResultPayload['results'];
-  onOpenRun(runId: string): void;
-}): React.JSX.Element {
+type ResultsProps = OpensRun & { readonly results: WorkflowRunImportResultPayload['results'] };
+
+function Results({ results, onOpenRun }: ResultsProps): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <ul aria-label={t('workflow.runImport.results')} className="flex flex-col gap-1">

@@ -16,6 +16,7 @@ RunSummary aRunSummary({
   String? holdKind,
   DateTime? startedAt,
   String name = 'nightly',
+  bool imported = false,
 }) => RunSummary(
   id: id,
   workflowId: 'wf-1',
@@ -25,6 +26,7 @@ RunSummary aRunSummary({
   startedAt: startedAt ?? DateTime.utc(2026, 12, 7, 10),
   durationMs: 65000,
   holdKind: holdKind,
+  imported: imported,
 );
 
 WorkflowRun aRun({
@@ -32,8 +34,13 @@ WorkflowRun aRun({
   List<RunStep>? steps,
   List<RunDecision> decisions = const <RunDecision>[],
   List<RunRemediation> remediations = const <RunRemediation>[],
+  bool imported = false,
+  ImportOrigin? importOrigin,
+  RunRetention? retention,
 }) => WorkflowRun(
-  summary: aRunSummary(status: status),
+  summary: aRunSummary(status: status, imported: imported),
+  importOrigin: importOrigin,
+  retention: retention,
   steps: steps ?? const <RunStep>[RunStep(seq: 1, step: 'review', status: StepStatus.succeeded)],
   decisions: decisions,
   remediations: remediations,
