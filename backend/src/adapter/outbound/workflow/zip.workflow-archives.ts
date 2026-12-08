@@ -5,6 +5,7 @@ import type { Entry, ZipFile as ReadZip } from 'yauzl';
 import { ZipFile } from 'yazl';
 
 import type { ArchiveEntry, ArchiveLimits, WorkflowArchives } from '@application/workflow';
+import { eachEntry } from './zip-entries';
 import { WorkflowImportTooLargeError, WorkflowImportUnsupportedError } from '@domain/workflow';
 
 /** The open zip of [bytes] — or the refusal of a file that is not one. */
@@ -67,31 +68,13 @@ export class ZipWorkflowArchives implements WorkflowArchives {
     return collect(Readable.from(zip.outputStream), Number.POSITIVE_INFINITY, () => undefined);
   }
 
-  private entries(
+  private async entries(
     zip: ReadZip,
     limits: ArchiveLimits,
     budget: Budget,
   ): Promise<readonly ArchiveEntry[]> {
-    return new Promise((resolve, reject) => {
-      const read: ArchiveEntry[] = [];
-      zip.on('error', (error: Error) => {
-        reject(refusalOf(error));
-      });
-      zip.on('end', () => {
-        resolve(read);
-      });
-      zip.on('entry', (entry: Entry) => {
-        this.entry(zip, entry, limits, budget)
-          .then((one) => {
-            if (one !== null) {
-              read.push(one);
-            }
-            zip.readEntry();
-          })
-          .catch(reject);
-      });
-      zip.readEntry();
-    });
+    const read = await eachEntry(zip, (entry) => this.entry(zip, entry, limits, budget), refusalOf);
+    return read.filter((one): one is ArchiveEntry => one !== null);
   }
 
   private async entry(

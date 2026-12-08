@@ -24,7 +24,9 @@ import {
   WorkflowRunReads,
   WorkflowRunRemediations,
   RunRetentionSweep,
+  RUN_CONVERSATIONS,
 } from '@application/workflow';
+import type { RunConversations } from '@application/workflow';
 import type { ControlOutcome, RunControl } from '@application/workflow';
 import type { UserId } from '@domain/auth';
 import type { Clock } from '@domain/shared';
@@ -58,6 +60,7 @@ export class WorkflowRunController {
     @Inject(WorkflowRunReads) private readonly reads: WorkflowRunReads,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RunRetentionSweep) private readonly retention: RunRetentionSweep,
+    @Inject(RUN_CONVERSATIONS) private readonly conversations: RunConversations,
   ) {}
 
   /** The caller's runs, newest first (B-30) — what a screen reads, and reads again after reconnecting. */
@@ -84,7 +87,9 @@ export class WorkflowRunController {
     @Param('id', new ZodPipe(runIdSchema)) id: string,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowRun> {
-    const record = toRunRecord(await this.reads.one(id, userId.value), this.clock.now());
+    const record = await this.withConversations(
+      toRunRecord(await this.reads.one(id, userId.value), this.clock.now()),
+    );
     // When the retention removes it, if soon — only here, never in an exported file (plan 33, D-28).
     const notice = await this.retention.noticeOf(id);
     return notice === null
@@ -96,6 +101,32 @@ export class WorkflowRunController {
             leavesWithNextRun: notice.leavesWithNextRun,
           },
         };
+  }
+
+  /**
+   * An imported run says, of each session, whether its conversation can be read here (plan 33,
+   * B-17) — by what this installation has, never by the name of its agent. A native run is as it is.
+   */
+  private async withConversations(record: WorkflowRun): Promise<WorkflowRun> {
+    if (record.origin !== 'imported') {
+      return record;
+    }
+    const steps = await Promise.all(
+      record.steps.map(async (step) =>
+        step.session === null
+          ? step
+          : {
+              ...step,
+              session: {
+                ...step.session,
+                available:
+                  step.session.conversation !== null &&
+                  (await this.conversations.available(step.session.conversation)),
+              },
+            },
+      ),
+    );
+    return { ...record, steps };
   }
 
   /** The record as `run@1` text, without the header of plan 33 (B-31, D-29): `404` as `read`. */

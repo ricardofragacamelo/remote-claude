@@ -5309,6 +5309,7 @@
       "runExportTooLarge": "São {{count}} execuções ({{bytes}} bytes): exporte no máximo {{limit}} execuções e {{maxBytes}} bytes de uma vez.",
       "runExportUnrecorded": "A exportação não pôde ser registrada na trilha, então nada foi exportado. Tente de novo em instantes.",
       "runForbidden": "Essa execução é de outra pessoa.",
+      "runImportMediaType": "Isto não é um pacote de execução (.zip) nem o texto de uma execução (.run.yaml).",
       "runImportRejected": "Este pacote não pode ser importado: há algo nele que não é aceito.",
       "runImportUnsupported": "Esta execução foi escrita num formato que esta instalação não lê ({{format}}).",
       "runImported": "Esta execução foi importada: é histórico e não aceita controles.",

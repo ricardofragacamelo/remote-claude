@@ -5921,7 +5921,7 @@ class WorkflowRunImportWarning {
         params: json['params']! as Map<String, Object?>,
       );
 
-  /// `workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`.
+  /// `workflowInvalid`, `workflowMissing`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`.
   final String code;
 
   /// Names and numbers — a step, a log, a size —, never a content of the package.
@@ -7218,6 +7218,8 @@ class WorkflowRunLimits {
     required this.concurrency,
     required this.maxParallel,
     required this.maxVisits,
+    this.maxIterations,
+    this.visits,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -7230,6 +7232,8 @@ class WorkflowRunLimits {
         concurrency: json['concurrency']! as String,
         maxParallel: json['maxParallel']! as int,
         maxVisits: json['maxVisits']! as int,
+        maxIterations: json['maxIterations'] as int?,
+        visits: json['visits'] as Map<String, Object?>?,
       );
 
   final int maxDepth;
@@ -7248,6 +7252,12 @@ class WorkflowRunLimits {
 
   final int maxVisits;
 
+  /// How many times a loop may turn (plan 34). Absent on a record written before it.
+  final int? maxIterations;
+
+  /// The visits a `raiseLimitAndContinue` raised, by step (plan 32, B-23) — `{ <step>: n }`.
+  final Map<String, Object?>? visits;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -7260,6 +7270,14 @@ class WorkflowRunLimits {
       'maxParallel': maxParallel,
       'maxVisits': maxVisits,
     };
+
+    if (maxIterations != null) {
+      json['maxIterations'] = maxIterations;
+    }
+
+    if (visits != null) {
+      json['visits'] = visits;
+    }
 
     return json;
   }
@@ -7292,6 +7310,10 @@ bool workflowRunLimitsLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['maxVisits'] is int && (json['maxVisits']! as int) < 1) {
+    return false;
+  }
+
+  if (json['maxIterations'] is int && (json['maxIterations']! as int) < 1) {
     return false;
   }
 

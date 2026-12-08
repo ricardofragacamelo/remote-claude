@@ -226,4 +226,23 @@ describe('DrizzleDecisionRepository', () => {
       ),
     ).rejects.toMatchObject({ cause: { constraint: 'decisions_closed_has_instant' } });
   });
+
+  it('keeps a decision of an imported run out of the box, its deadline and its reminders — plan 33, S-100, S-101', async () => {
+    const repository = build();
+    await connection.db.execute(sql`
+      INSERT INTO "decisions" ("id", "user_id", "idempotency_key", "source", "source_ref", "title", "questions",
+        "evidence", "blocks", "deadline", "status", "answer", "created_at", "origin")
+      VALUES ('imported-1', ${DECISION_OWNER}, 'import:r:0', 'workflow', '{"runId":"r"}', 'Open there', '[]', '[]',
+        'run', ${new Date(DECISION_NOW.getTime() - MINUTE)}, 'open', '[]', ${DECISION_NOW}, 'imported')`);
+    const owner = (await repository.find('imported-1'))?.userId;
+
+    expect((await repository.find('imported-1'))?.isImported).toBe(true);
+    expect(
+      (await repository.openOf(owner as NonNullable<typeof owner>)).map((d) => d.id),
+    ).not.toContain('imported-1');
+    expect(
+      (await repository.dueAt(new Date(DECISION_NOW.getTime() + MINUTE), 100)).map((d) => d.id),
+    ).not.toContain('imported-1');
+    expect((await repository.remindable(5, 100)).map((d) => d.id)).not.toContain('imported-1');
+  });
 });

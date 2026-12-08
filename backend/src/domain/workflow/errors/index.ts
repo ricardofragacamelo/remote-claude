@@ -22,3 +22,4 @@ export * from './workflow-run-export-too-large.error';
 export * from './workflow-run-import-unsupported.error';
 export * from './workflow-run-import-rejected.error';
 export * from './workflow-run-export-unrecorded.error';
+export * from './workflow-run-import-media-type.error';

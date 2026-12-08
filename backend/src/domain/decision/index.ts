@@ -51,3 +51,4 @@ export {
 } from './errors/decision-not-answerable-here.error';
 export { DecisionNotFoundError } from './errors/decision-not-found.error';
 export { DecisionNotOwnedError } from './errors/decision-not-owned.error';
+export { DecisionOfImportedRunError } from './errors/decision-of-imported-run.error';

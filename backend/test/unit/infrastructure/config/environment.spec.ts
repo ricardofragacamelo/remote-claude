@@ -57,6 +57,12 @@ const complete: RawEnvironment = {
   RC_WORKFLOW_IMPORT_MAX_ALIASES: '1000',
   RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: '200',
   RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: '536870912',
+  RC_WORKFLOW_RUN_IMPORT_MAX_UPLOAD_BYTES: '67108864',
+  RC_WORKFLOW_RUN_IMPORT_MAX_ENTRY_BYTES: '33554432',
+  RC_WORKFLOW_RUN_IMPORT_MAX_UNZIPPED_BYTES: '268435456',
+  RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES: '2000',
+  RC_WORKFLOW_RUN_IMPORT_MAX_RATIO: '100',
+  RC_WORKFLOW_RUN_LOG_MAX_BYTES: '2097152',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -238,6 +244,14 @@ describe('loadConfig', () => {
           aliases: 1_000,
         },
         runExports: { runs: 200, bytes: 536_870_912 },
+        runImports: {
+          uploadBytes: 67_108_864,
+          entryBytes: 33_554_432,
+          unzippedBytes: 268_435_456,
+          entries: 2_000,
+          ratio: 100,
+          logBytes: 2_097_152,
+        },
       },
       permission: {
         timeoutMs: 120_000,
@@ -1530,6 +1544,12 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
       RC_WORKFLOW_IMPORT_MAX_ALIASES: undefined,
       RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: undefined,
       RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: undefined,
+      RC_WORKFLOW_RUN_IMPORT_MAX_UPLOAD_BYTES: undefined,
+      RC_WORKFLOW_RUN_IMPORT_MAX_ENTRY_BYTES: undefined,
+      RC_WORKFLOW_RUN_IMPORT_MAX_UNZIPPED_BYTES: undefined,
+      RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES: undefined,
+      RC_WORKFLOW_RUN_IMPORT_MAX_RATIO: undefined,
+      RC_WORKFLOW_RUN_LOG_MAX_BYTES: undefined,
     });
 
     expect(loadConfig(absent).workflow).toEqual({
@@ -1553,7 +1573,24 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
         aliases: 1_000,
       },
       runExports: { runs: 200, bytes: 536_870_912 },
+      runImports: {
+        uploadBytes: 67_108_864,
+        entryBytes: 33_554_432,
+        unzippedBytes: 268_435_456,
+        entries: 2_000,
+        ratio: 100,
+        logBytes: 2_097_152,
+      },
     });
+  });
+
+  it('reads the ceilings of an import of runs, and refuses a ratio of zero — plan 33, D-07', () => {
+    expect(
+      loadConfig(withChange({ RC_WORKFLOW_RUN_IMPORT_MAX_RATIO: '5' })).workflow.runImports.ratio,
+    ).toBe(5);
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_RUN_IMPORT_MAX_RATIO: '0' }))).toThrow(
+      /RC_WORKFLOW_RUN_IMPORT_MAX_RATIO/,
+    );
   });
 
   it('reads the ceilings of an export of many runs, and refuses one that is not a count — plan 33, S-45', () => {

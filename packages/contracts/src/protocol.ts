@@ -1172,7 +1172,7 @@ export interface WorkflowRunImportPackageRunWorkflow {
 
 /** Something of a package that does not stop the import, said by a code the client translates (`workflow.runImport.warning.<code>`) with its parameters (plan 33, B-13). */
 export interface WorkflowRunImportWarning {
-  /** `workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`. */
+  /** `workflowInvalid`, `workflowMissing`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`. */
   readonly code: string;
   /** Names and numbers — a step, a log, a size —, never a content of the package. */
   readonly params: Readonly<Record<string, unknown>>;
@@ -1404,6 +1404,10 @@ export interface WorkflowRunLimits {
   readonly concurrency: 'skip' | 'queue' | 'parallel';
   readonly maxParallel: number;
   readonly maxVisits: number;
+  /** How many times a loop may turn (plan 34). Absent on a record written before it. */
+  readonly maxIterations?: number;
+  /** The visits a `raiseLimitAndContinue` raised, by step (plan 32, B-23) — `{ <step>: n }`. */
+  readonly visits?: Readonly<Record<string, unknown>>;
 }
 
 /** Where an imported run came from (plan 33, B-15). Absent, or `null`, on a run that ran here. */
@@ -4720,6 +4724,7 @@ export const WORKFLOW_RUN_LIMITS_LIMITS = {
   maxSessions: { minimum: 1 },
   maxParallel: { minimum: 1 },
   maxVisits: { minimum: 1 },
+  maxIterations: { minimum: 1 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunImported}. */
@@ -7670,6 +7675,7 @@ export function isWorkflowRunLimits(value: unknown): value is WorkflowRunLimits 
     atLeast(record['maxSessions'], 1),
     atLeast(record['maxParallel'], 1),
     atLeast(record['maxVisits'], 1),
+    atLeast(record['maxIterations'], 1),
   ].every(Boolean);
 }
 

@@ -5,6 +5,12 @@
   "description": "`POST /workflow-runs/import` (`201`): what each package did — a run created, or the package refused; a refused one does not undo the others (plan 33, B-15, D-15).",
   "x-kind": "http",
   "x-type": "workflowRuns.import",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflow-runs/import"
+    }
+  ],
   "type": "object",
   "required": ["results"],
   "properties": {

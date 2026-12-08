@@ -18,7 +18,7 @@ de novo e comparar —, e isso precisa da F1 pronta.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-12 — Ler o arquivo como entrada hostil 🔲
+### B-12 — Ler o arquivo como entrada hostil ✅
 
 `POST /workflow-runs/import` (multipart, uma parte `file`), pelo leitor que já existe
 (`adapter/inbound/http/files/multipart-upload.reader.ts`), com uma porta `RunArchiveReader` e um
@@ -40,7 +40,7 @@ adapter de `yauzl` (hoje só dependência de teste — passa a dependência do b
 
 Unit nas regras com zips construídos em memória (os maliciosos inclusive); integração pela rota.
 
-### B-13 — Validar o conteúdo 🔲
+### B-13 — Validar o conteúdo ✅
 
 - `run.yaml` pelo schema do `run@1` (o do 32), **estrito**: campo a mais, tipo errado ou texto acima do
   `maxLength` do schema recusam, com o caminho do campo em `details[]`. O cabeçalho em comentário é
@@ -55,7 +55,7 @@ Unit nas regras com zips construídos em memória (os maliciosos inclusive); int
 - log acima do teto **desta** instalação é truncado como um nativo seria (começo e fim, com a marca),
   e vira aviso ([D-16](decisions.md#f2--importar)).
 
-### B-14 — A pré-visualização 🔲
+### B-14 — A pré-visualização ✅
 
 `POST /workflow-runs/import?preview=true` faz a B-12 e a B-13 e devolve, por pacote, o
 `workflow-run-import-preview` da F0: workflow, datas, estado, contagens, custo, tamanho, os avisos,
@@ -64,7 +64,7 @@ e `alreadyImported: { runId }` (mesmo id de origem e mesmo conteúdo) ou `sameOr
 um temporário: a confirmação envia o arquivo de novo ([D-11](decisions.md#f2--importar)). É o que
 evita um segundo lugar no backend com conteúdo de outra máquina esperando alguém confirmar.
 
-### B-15 — Gravar 🔲
+### B-15 — Gravar ✅
 
 A confirmação (`POST /workflow-runs/import`, sem `preview`) grava cada pacote **numa transação**:
 
@@ -92,7 +92,7 @@ A ida e volta é um teste de integração: exportar uma execução terminada, ap
 exportar de novo — o registro sai igual, fora o cabeçalho e os campos da importação; o
 `workflow.yaml`, idêntico byte a byte.
 
-### B-16 — A execução importada é inerte 🔲
+### B-16 — A execução importada é inerte ✅
 
 No ponto único em que o domínio do 32 diz se uma execução aceita controle (conferido na B-02), a
 origem `imported` responde `409 WORKFLOW_RUN_IMPORTED` para pausar, retomar, parar, abortar,
@@ -107,7 +107,7 @@ dela. E, por consulta, nunca por convenção de cada chamador:
 - a importação não grava uso: o [plano 16](../16-usage-and-cost/README.md) não vê nada
   ([D-18](decisions.md#f2--importar), proposta D-35).
 
-### B-17 — A conversa da origem 🔲
+### B-17 — A conversa da origem ✅
 
 Cada sessão da execução importada traz `conversation { engine, id }`. O `GET` da execução diz, por
 sessão, `available: true | false`: verdadeiro só quando o motor existe nesta instalação, tem a
@@ -117,7 +117,7 @@ capacidade `history` e a conversa existe no store dele (`conversationOf` da
 o título e "conversa disponível só na máquina de origem". Nenhum nome de motor no núcleo: a decisão é
 pela capacidade.
 
-### B-18 — Diagnóstico e logs 🔲
+### B-18 — Diagnóstico e logs ✅
 
 - O relatório de diagnóstico do [plano 18](../18-logs-and-diagnostics/README.md) ganha as **últimas
   importações de execução recusadas**: quando, o código, o tamanho — nunca o conteúdo. Se o 32 já

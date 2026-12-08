@@ -27,6 +27,8 @@ import {
   MarkdownRunReport,
   RunExport,
   RunRetentionSweep,
+  RunImport,
+  RUN_CONVERSATIONS,
   WorkflowExchange,
   SessionStartAction,
   SessionPromptAction,
@@ -69,6 +71,10 @@ import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matche
 import { DecisionModuleDecisionDesk } from '@adapter/outbound/workflow/decision-module.decision-desk';
 import { YamlRunCodec } from '@adapter/outbound/workflow/yaml-run.codec';
 import { YazlRunArchiveWriter } from '@adapter/outbound/workflow/yazl.run-archive-writer';
+import { YauzlRunArchiveReader } from '@adapter/outbound/workflow/yauzl.run-archive-reader';
+import { AjvRunSchema } from '@adapter/outbound/workflow/ajv-run.schema';
+import { TranscriptRegistryRunConversations } from '@adapter/outbound/workflow/transcript-registry.run-conversations';
+import { DrizzleRunImportStore } from '@adapter/outbound/persistence/workflow/drizzle-run-import.store';
 import { DrizzleRunRetentionStore } from '@adapter/outbound/persistence/workflow/drizzle-run-retention.store';
 import { DrizzleRunSnapshots } from '@adapter/outbound/persistence/workflow/drizzle-run-snapshots';
 import { WorkflowRunExchangeController } from '@adapter/inbound/http/workflow/workflow-run-exchange.controller';
@@ -107,6 +113,7 @@ import { AuthModule } from './auth.module';
 import { DecisionModule } from './decision.module';
 import { FilesModule } from './files.module';
 import { SessionModule } from './session.module';
+import { TranscriptModule } from './transcript.module';
 import { WorkspaceModule } from './workspace.module';
 
 /** The installation a workflow is checked and indexed against. */
@@ -119,7 +126,15 @@ const INSTALLATION = Symbol('WorkflowInstallation');
  * imports it.
  */
 @Module({
-  imports: [AuditModule, AuthModule, DecisionModule, FilesModule, SessionModule, WorkspaceModule],
+  imports: [
+    AuditModule,
+    AuthModule,
+    DecisionModule,
+    FilesModule,
+    SessionModule,
+    TranscriptModule,
+    WorkspaceModule,
+  ],
   controllers: [
     WorkflowController,
     WorkflowRunController,
@@ -555,6 +570,40 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         );
       },
     },
+    { provide: DrizzleRunImportStore, useClass: DrizzleRunImportStore },
+    { provide: RUN_CONVERSATIONS, useClass: TranscriptRegistryRunConversations },
+    {
+      provide: RunImport,
+      inject: [
+        WorkflowValidator,
+        DrizzleRunImportStore,
+        BusWorkflowNotices,
+        APP_CONFIG,
+        ID_GENERATOR,
+        CLOCK,
+        AuditWorkflowTrail,
+      ],
+      useFactory: (
+        validator: WorkflowValidator,
+        store: DrizzleRunImportStore,
+        notices: BusWorkflowNotices,
+        config: AppConfig,
+        ids: IdGenerator,
+        clock: Clock,
+        trail: WorkflowTrail,
+      ) =>
+        new RunImport(
+          new YauzlRunArchiveReader(),
+          new AjvRunSchema(),
+          validator,
+          store,
+          notices,
+          config.workflow.runImports,
+          ids,
+          clock,
+          trail,
+        ),
+    },
     {
       provide: RunRetentionSweep,
       inject: [DrizzleRunRetentionStore, CLOCK],
@@ -590,6 +639,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     TriggerIndex,
     WorkflowTriggers,
     WorkflowExchange,
+    RunImport,
   ],
 })
 export class WorkflowModule {}

@@ -353,6 +353,13 @@ describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', (
             { userId: 'u1', from: 'upload', reason: 'unsafeEntry', at: AT.toISOString() },
             { userId: 'u3', from: 'text', reason: 'notYaml', at: AT.toISOString() },
             { userId: 'u3', from: 'folder', reason: 'mediaType', at: AT.toISOString() },
+            {
+              userId: 'u4',
+              from: 'runs',
+              reason: 'WORKFLOW_RUN_IMPORT_REJECTED',
+              bytes: 12,
+              at: AT.toISOString(),
+            },
           ],
         }),
     });
@@ -362,7 +369,7 @@ describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', (
       status: 'ok',
       messageKey: 'diagnostics.check.workflows',
       params: { active: 3, discarded: 3 },
-      operator: { details: { discards: { rate: 2, depth: 1 }, refusedImports: 3 } },
+      operator: { details: { discards: { rate: 2, depth: 1 }, refusedImports: 4 } },
     });
     expect(outcome.owned?.get('u1')).toEqual({
       details: {
@@ -371,6 +378,10 @@ describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', (
       },
     });
     expect(outcome.owned?.get('u3')?.details?.['refusedImports']).toHaveLength(2);
+    // An import of runs says its size too (plan 33, S-108).
+    expect(outcome.owned?.get('u4')?.details?.['refusedImports']).toEqual([
+      { from: 'runs', reason: 'WORKFLOW_RUN_IMPORT_REJECTED', bytes: 12, at: AT.toISOString() },
+    ]);
   });
 
   it('draws the head of a run as the contract says it, running or ended', () => {

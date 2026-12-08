@@ -123,90 +123,90 @@ determinístico (S-21), na trilha (S-36), na retenção (S-55) e na importação
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-56 | um pacote válido e um `.run.yaml` sozinho são aceitos pelo tipo do conteúdo, inclusive com a extensão errada | eq | integration | — | B-12 | ⬜ |
-| S-57 | um PNG, um PDF ou um binário qualquer | err | integration | `415 UNSUPPORTED_MEDIA_TYPE` | B-12 | ⬜ |
-| S-58 | upload exatamente no teto entra; um byte acima para a leitura ali | fron | integration | `413 PAYLOAD_TOO_LARGE` | B-12 | ⬜ |
-| S-59 | pedido sem a parte `file` | err | integration | `400` | B-12 | ⬜ |
-| S-60 | entrada com `../../etc/passwd` | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-61 | entrada com caminho absoluto, ou com barra invertida | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-62 | entrada que é link simbólico (atributos externos) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-63 | entrada fora do layout (`notes.txt`, `logs/sub/a.log`) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-64 | duas entradas com o mesmo nome | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-65 | sem `run.yaml` | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-66 | razão de compressão um acima do teto: recusado ao passar, medido na descompactação, sem ler o resto | fron | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-67 | uma entrada cujo cabeçalho declara 1 KB e descompacta 300 MiB: a medida é a real, e recusa no teto | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-68 | número de entradas no teto entra; um acima recusa | fron | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-69 | zip truncado ou corrompido (CRC errado) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ⬜ |
-| S-70 | o `details[]` diz a regra e o nome da entrada, nunca o conteúdo | eq | unit | — | B-12 | ⬜ |
+| S-56 | um pacote válido e um `.run.yaml` sozinho são aceitos pelo tipo do conteúdo, inclusive com a extensão errada | eq | integration | — | B-12 | ✅ |
+| S-57 | um PNG, um PDF ou um binário qualquer | err | integration | `415 UNSUPPORTED_MEDIA_TYPE` | B-12 | ✅ |
+| S-58 | upload exatamente no teto entra; um byte acima para a leitura ali | fron | integration | `413 PAYLOAD_TOO_LARGE` | B-12 | ✅ |
+| S-59 | pedido sem a parte `file` | err | integration | `400` | B-12 | ✅ |
+| S-60 | entrada com `../../etc/passwd` | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-61 | entrada com caminho absoluto, ou com barra invertida | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-62 | entrada que é link simbólico (atributos externos) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-63 | entrada fora do layout (`notes.txt`, `logs/sub/a.log`) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-64 | duas entradas com o mesmo nome | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-65 | sem `run.yaml` | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-66 | razão de compressão um acima do teto: recusado ao passar, medido na descompactação, sem ler o resto | fron | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-67 | uma entrada cujo cabeçalho declara 1 KB e descompacta 300 MiB: a medida é a real, e recusa no teto | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-68 | número de entradas no teto entra; um acima recusa | fron | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-69 | zip truncado ou corrompido (CRC errado) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-12 | ✅ |
+| S-70 | o `details[]` diz a regra e o nome da entrada, nunca o conteúdo | eq | unit | — | B-12 | ✅ |
 
 ## Validar o conteúdo — B-13
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-71 | um `run.yaml` com campo a mais, tipo errado ou texto acima do `maxLength`, com o caminho do campo em `details[]` | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-13 | ⬜ |
-| S-72 | `format: remote-claude/run@9` | err | unit | `422 WORKFLOW_RUN_IMPORT_UNSUPPORTED` | B-13 | ⬜ |
-| S-73 | `format` ausente, ou `remote-claude/workflow@1` no lugar do `run.yaml` | err | unit | `422 WORKFLOW_RUN_IMPORT_UNSUPPORTED` | B-13 | ⬜ |
-| S-74 | YAML que não parseia (tab no lugar de espaço, âncora recursiva) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-13 | ⬜ |
-| S-75 | o cabeçalho em comentário editado à mão não muda nada: o resumo se remonta | eq | unit | — | B-13 | ⬜ |
-| S-76 | `workflow.yaml` inválido não recusa: vira aviso, e a versão é guardada marcada | err | unit | — | B-13 | ⬜ |
-| S-77 | passo da linha do tempo que não está no `workflow.yaml` vira aviso | err | unit | — | B-13 | ⬜ |
-| S-78 | log referenciado que não veio fica "não incluído"; log que veio sem referência é descartado com aviso | fron | unit | — | B-13 | ⬜ |
-| S-79 | log acima do teto desta instalação é truncado (começo e fim, com a marca) e vira aviso | fron | unit | — | B-13 | ⬜ |
+| S-71 | um `run.yaml` com campo a mais, tipo errado ou texto acima do `maxLength`, com o caminho do campo em `details[]` | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-13 | ✅ |
+| S-72 | `format: remote-claude/run@9` | err | unit | `422 WORKFLOW_RUN_IMPORT_UNSUPPORTED` | B-13 | ✅ |
+| S-73 | `format` ausente, ou `remote-claude/workflow@1` no lugar do `run.yaml` | err | unit | `422 WORKFLOW_RUN_IMPORT_UNSUPPORTED` | B-13 | ✅ |
+| S-74 | YAML que não parseia (tab no lugar de espaço, âncora recursiva) | err | unit | `422 WORKFLOW_RUN_IMPORT_REJECTED` | B-13 | ✅ |
+| S-75 | o cabeçalho em comentário editado à mão não muda nada: o resumo se remonta | eq | unit | — | B-13 | ✅ |
+| S-76 | `workflow.yaml` inválido não recusa: vira aviso, e a versão é guardada marcada | err | unit | — | B-13 | ✅ |
+| S-77 | passo da linha do tempo que não está no `workflow.yaml` vira aviso | err | unit | — | B-13 | ✅ |
+| S-78 | log referenciado que não veio fica "não incluído"; log que veio sem referência é descartado com aviso | fron | unit | — | B-13 | ✅ |
+| S-79 | log acima do teto desta instalação é truncado (começo e fim, com a marca) e vira aviso | fron | unit | — | B-13 | ✅ |
 
 ## Pré-visualização — B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-80 | a pré-visualização devolve workflow, datas, estado, contagens, custo, tamanho e avisos | eq | integration | — | B-14 | ⬜ |
-| S-81 | nada é gravado: nenhuma linha nova, nenhum arquivo temporário no disco do backend depois da resposta | eq | integration | — | B-14 | ⬜ |
-| S-82 | o mesmo pacote já importado: `alreadyImported` com o id da que existe | idem | integration | — | B-14 | ⬜ |
-| S-83 | mesma origem, outro conteúdo: `sameOriginOf` com o id da anterior | eq | integration | — | B-14 | ⬜ |
-| S-84 | um zip com três pacotes, um malicioso: o preview diz o resultado de cada um | eq | integration | — | B-14 | ⬜ |
+| S-80 | a pré-visualização devolve workflow, datas, estado, contagens, custo, tamanho e avisos | eq | integration | — | B-14 | ✅ |
+| S-81 | nada é gravado: nenhuma linha nova, nenhum arquivo temporário no disco do backend depois da resposta | eq | integration | — | B-14 | ✅ |
+| S-82 | o mesmo pacote já importado: `alreadyImported` com o id da que existe | idem | integration | — | B-14 | ✅ |
+| S-83 | mesma origem, outro conteúdo: `sameOriginOf` com o id da anterior | eq | integration | — | B-14 | ✅ |
+| S-84 | um zip com três pacotes, um malicioso: o preview diz o resultado de cada um | eq | integration | — | B-14 | ✅ |
 
 ## Gravar — B-15
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-85 | um pacote válido cria uma execução com id desta instalação, `origin: imported`, o id de origem e quem e quando importou | eq | integration | — | B-15 | ⬜ |
-| S-86 | a versão do pacote com o mesmo hash de uma versão do usuário é reaproveitada | eq | integration | — | B-15 | ⬜ |
-| S-87 | a versão sem igual vira avulsa: fora da lista de workflows, e ativá-la é recusado | est | integration | `404` na ativação | B-15 | ⬜ |
-| S-88 | a decisão aberta na origem chega marcada "aberta na origem"; os nomes de quem decidiu chegam como texto | eq | integration | — | B-15 | ⬜ |
-| S-89 | uma falha no meio (log que não grava) desfaz o pacote inteiro: nem execução, nem versão avulsa | err | integration | — | B-15 | ⬜ |
-| S-90 | o mesmo pacote confirmado de novo | idem | integration | `409 WORKFLOW_RUN_ALREADY_IMPORTED` | B-15 | ⬜ |
-| S-91 | o mesmo registro com o cabeçalho e a indentação mudados tem o mesmo hash | idem | unit | `409 WORKFLOW_RUN_ALREADY_IMPORTED` | B-15 | ⬜ |
-| S-92 | exportar → apagar → importar → exportar: o registro sai igual (fora o cabeçalho e os campos da importação) e o `workflow.yaml`, idêntico byte a byte | idem | integration | — | B-15 | ⬜ |
-| S-93 | o mesmo pacote confirmado em duas abas ao mesmo tempo: uma execução só, a outra aba recebe o `409` | conc | integration | `409 WORKFLOW_RUN_ALREADY_IMPORTED` | B-15 | ⬜ |
-| S-94 | dois pacotes diferentes com a mesma versão avulsa importados ao mesmo tempo: uma versão só | conc | integration | — | B-15 | ⬜ |
-| S-95 | num zip de três, um recusado não desfaz os outros dois, e o resultado diz qual | eq | integration | — | B-15 | ⬜ |
-| S-96 | o fato `workflow.run.imported` (sem conteúdo) e o evento `workflow.runImported` chegam a outra connection do mesmo usuário, e não a de outro usuário | eq | integration | — | B-15 | ⬜ |
+| S-85 | um pacote válido cria uma execução com id desta instalação, `origin: imported`, o id de origem e quem e quando importou | eq | integration | — | B-15 | ✅ |
+| S-86 | a versão do pacote com o mesmo hash de uma versão do usuário é reaproveitada | eq | integration | — | B-15 | ✅ |
+| S-87 | a versão sem igual vira avulsa: fora da lista de workflows, e ativá-la é recusado | est | integration | `404` na ativação | B-15 | ✅ |
+| S-88 | a decisão aberta na origem chega marcada "aberta na origem"; os nomes de quem decidiu chegam como texto | eq | integration | — | B-15 | ✅ |
+| S-89 | uma falha no meio (log que não grava) desfaz o pacote inteiro: nem execução, nem versão avulsa | err | integration | — | B-15 | ✅ |
+| S-90 | o mesmo pacote confirmado de novo | idem | integration | `409 WORKFLOW_RUN_ALREADY_IMPORTED` | B-15 | ✅ |
+| S-91 | o mesmo registro com o cabeçalho e a indentação mudados tem o mesmo hash | idem | unit | `409 WORKFLOW_RUN_ALREADY_IMPORTED` | B-15 | ✅ |
+| S-92 | exportar → apagar → importar → exportar: o registro sai igual (fora o cabeçalho e os campos da importação) e o `workflow.yaml`, idêntico byte a byte | idem | integration | — | B-15 | ✅ |
+| S-93 | o mesmo pacote confirmado em duas abas ao mesmo tempo: uma execução só, a outra aba recebe o `409` | conc | integration | `409 WORKFLOW_RUN_ALREADY_IMPORTED` | B-15 | ✅ |
+| S-94 | dois pacotes diferentes com a mesma versão avulsa importados ao mesmo tempo: uma versão só | conc | integration | — | B-15 | ✅ |
+| S-95 | num zip de três, um recusado não desfaz os outros dois, e o resultado diz qual | eq | integration | — | B-15 | ✅ |
+| S-96 | o fato `workflow.run.imported` (sem conteúdo) e o evento `workflow.runImported` chegam a outra connection do mesmo usuário, e não a de outro usuário | eq | integration | — | B-15 | ✅ |
 
 ## Inerte — B-16
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-97 | pausar, retomar, parar, abortar, continuar, orientar, pular ou repetir lote numa importada | est | integration | `409 WORKFLOW_RUN_IMPORTED` | B-16 | ⬜ |
-| S-98 | aplicar uma remediação ou mudar os limites de uma importada | est | integration | `409 WORKFLOW_RUN_IMPORTED` | B-16 | ⬜ |
-| S-99 | importada em `queued`: o executor não a tira da fila, nem depois de um reinício do backend | est | integration | — | B-16 | ⬜ |
-| S-100 | a decisão "aberta na origem" não aparece na caixa do 31 nem por `GET /decisions?status=open` | eq | integration | — | B-16 | ⬜ |
-| S-101 | o job de lembretes e o push de decisão ignoram a decisão importada | eq | integration | — | B-16 | ⬜ |
-| S-102 | responder a decisão importada pela rota da caixa | err | integration | `409 WORKFLOW_RUN_IMPORTED` | B-16 | ⬜ |
-| S-103 | importar uma execução `succeeded` não dispara o gatilho `workflow.runFinished` de nenhum workflow ativo | eq | integration | — | B-16 | ⬜ |
-| S-104 | o uso e custo do plano 16 não muda depois de importar uma execução de US$ 21,40 | eq | integration | — | B-16 | ⬜ |
+| S-97 | pausar, retomar, parar, abortar, continuar, orientar, pular ou repetir lote numa importada | est | integration | `409 WORKFLOW_RUN_IMPORTED` | B-16 | ✅ |
+| S-98 | aplicar uma remediação ou mudar os limites de uma importada | est | integration | `409 WORKFLOW_RUN_IMPORTED` | B-16 | ✅ |
+| S-99 | importada em `queued`: o executor não a tira da fila, nem depois de um reinício do backend | est | integration | — | B-16 | ✅ |
+| S-100 | a decisão "aberta na origem" não aparece na caixa do 31 nem por `GET /decisions?status=open` | eq | integration | — | B-16 | ✅ |
+| S-101 | o job de lembretes e o push de decisão ignoram a decisão importada | eq | integration | — | B-16 | ✅ |
+| S-102 | responder a decisão importada pela rota da caixa | err | integration | `409 WORKFLOW_RUN_IMPORTED` | B-16 | ✅ |
+| S-103 | importar uma execução `succeeded` não dispara o gatilho `workflow.runFinished` de nenhum workflow ativo | eq | integration | — | B-16 | ✅ |
+| S-104 | o uso e custo do plano 16 não muda depois de importar uma execução de US$ 21,40 | eq | integration | — | B-16 | ✅ |
 
 ## A conversa da origem — B-17
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-105 | a conversa existe no store do motor desta máquina: `available: true`, e abre só leitura | eq | integration | — | B-17 | ⬜ |
-| S-106 | a conversa não existe aqui: `available: false` | eq | integration | — | B-17 | ⬜ |
-| S-107 | o motor da conversa não está registrado nesta instalação, ou não tem `history`: `available: false`, sem erro | err | unit | — | B-17 | ⬜ |
+| S-105 | a conversa existe no store do motor desta máquina: `available: true`, e abre só leitura | eq | integration | — | B-17 | ✅ |
+| S-106 | a conversa não existe aqui: `available: false` | eq | integration | — | B-17 | ✅ |
+| S-107 | o motor da conversa não está registrado nesta instalação, ou não tem `history`: `available: false`, sem erro | err | unit | — | B-17 | ✅ |
 
 ## Diagnóstico e logs — B-18
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-108 | uma importação recusada aparece no diagnóstico com quando, o código e o tamanho, sem conteúdo | eq | integration | — | B-18 | ⬜ |
-| S-109 | o log de uma importação tem tamanho, entradas, contagens, resultado e duração; a recusa vai em `info` com o código | eq | unit | — | B-18 | ⬜ |
+| S-108 | uma importação recusada aparece no diagnóstico com quando, o código e o tamanho, sem conteúdo | eq | integration | — | B-18 | ✅ |
+| S-109 | o log de uma importação tem tamanho, entradas, contagens, resultado e duração; a recusa vai em `info` com o código | eq | unit | — | B-18 | ✅ |
 
 ## Web — B-19…B-23
 

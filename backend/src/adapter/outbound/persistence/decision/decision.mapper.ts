@@ -52,6 +52,8 @@ export function toDecision(row: DecisionRow): Decision {
     seenAt: row.seenAt,
     remindersSent: row.remindersSent,
     createdAt: row.createdAt,
+    // Only one that came with an imported run says it: a native decision reads as it was opened.
+    ...(row.origin === 'imported' ? { origin: 'imported' as const } : {}),
   });
 }
 

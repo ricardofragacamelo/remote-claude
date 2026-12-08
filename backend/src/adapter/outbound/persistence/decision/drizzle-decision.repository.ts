@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, isNotNull, isNull, lt, lte, or, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 
 import type {
   DecisionRepository,
@@ -27,6 +28,13 @@ const OPEN_LIMIT = 200;
  *
  * The cursor of the recent page is `<closed_at in ms>.<id>`, opaque to the client.
  */
+/**
+ * Only the decisions that were opened here: one that came with an imported run never reaches the
+ * box, its reminders, its deadline nor its push — by the query, not by each caller (plan 33, D-14,
+ * R-07). `find` still reads it, so an answer to it is refused for what it is.
+ */
+const NATIVE = eq(decisions.origin, 'native');
+
 @Injectable()
 export class DrizzleDecisionRepository implements DecisionRepository {
   constructor(@Inject(PERSISTENCE_CONTEXT) private readonly context: PersistenceContext) {}
@@ -86,7 +94,7 @@ export class DrizzleDecisionRepository implements DecisionRepository {
       this.context.db
         .select()
         .from(decisions)
-        .where(and(eq(decisions.userId, userId.value), eq(decisions.status, 'open')))
+        .where(and(eq(decisions.userId, userId.value), NATIVE, eq(decisions.status, 'open')))
         .orderBy(asc(decisions.createdAt), asc(decisions.id))
         .limit(OPEN_LIMIT),
     );
@@ -96,7 +104,7 @@ export class DrizzleDecisionRepository implements DecisionRepository {
 
   async recentOf(userId: UserId, cursor: string | null, size: number): Promise<RecentDecisionPage> {
     const after = decodeCursor(cursor);
-    const owner = and(eq(decisions.userId, userId.value), isNotNull(decisions.closedAt));
+    const owner = and(eq(decisions.userId, userId.value), NATIVE, isNotNull(decisions.closedAt));
     const rows = await runLogged(
       this.context.logger,
       'decision.recentOf',
@@ -169,40 +177,43 @@ export class DrizzleDecisionRepository implements DecisionRepository {
   }
 
   async dueAt(now: Date, limit: number): Promise<readonly Decision[]> {
-    const rows = await runLogged(
-      this.context.logger,
+    const rows = await this.openHere(
       'decision.dueAt',
-      this.context.db
-        .select()
-        .from(decisions)
-        .where(and(eq(decisions.status, 'open'), lte(decisions.deadline, now)))
-        .orderBy(asc(decisions.deadline))
-        .limit(limit),
+      lte(decisions.deadline, now),
+      asc(decisions.deadline),
+      limit,
     );
 
     return rows.map(toDecision);
   }
 
   async remindable(steps: number, limit: number): Promise<readonly Decision[]> {
-    const rows = await runLogged(
-      this.context.logger,
+    const rows = await this.openHere(
       'decision.remindable',
-      this.context.db
-        .select()
-        .from(decisions)
-        .where(
-          and(
-            eq(decisions.status, 'open'),
-            isNotNull(decisions.blocks),
-            isNull(decisions.seenAt),
-            lt(decisions.remindersSent, steps),
-          ),
-        )
-        .orderBy(asc(decisions.createdAt))
-        .limit(limit),
+      and(
+        isNotNull(decisions.blocks),
+        isNull(decisions.seenAt),
+        lt(decisions.remindersSent, steps),
+      ) as SQL,
+      asc(decisions.createdAt),
+      limit,
     );
 
     return rows.map(toDecision);
+  }
+
+  /** The open decisions opened here that [condition] picks, in [order], at most [limit]. */
+  private openHere(operation: string, condition: SQL, order: SQL, limit: number) {
+    return runLogged(
+      this.context.logger,
+      operation,
+      this.context.db
+        .select()
+        .from(decisions)
+        .where(and(eq(decisions.status, 'open'), NATIVE, condition))
+        .orderBy(order)
+        .limit(limit),
+    );
   }
 
   async recordReminder(id: string, from: number, to: number): Promise<boolean> {

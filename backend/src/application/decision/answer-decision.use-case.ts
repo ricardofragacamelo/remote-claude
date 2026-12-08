@@ -5,6 +5,7 @@ import {
   DecisionNotAnswerableHereError,
   DecisionNotFoundError,
   DecisionNotOwnedError,
+  DecisionOfImportedRunError,
   validateDecisionAnswer,
 } from '@domain/decision';
 import type {
@@ -73,6 +74,7 @@ export class AnswerDecisionUseCase {
    * @throws {DecisionNotOwnedError} somebody else's
    * @throws {DecisionGoneError} withdrawn, cancelled or expired
    * @throws {DecisionAlreadyAnsweredError} answered already
+   * @throws {DecisionOfImportedRunError} one that came with an imported run
    */
   async answerable(decisionId: string, userId: UserId): Promise<Decision> {
     const requestId = projectedRequestId(decisionId);
@@ -81,6 +83,10 @@ export class AnswerDecisionUseCase {
     }
 
     const decision = await ownedDecision(this.decisions, decisionId, userId);
+    if (decision.isImported) {
+      // It came with an imported run: history, answered or not at its origin (plan 33, B-16).
+      throw new DecisionOfImportedRunError(decisionId);
+    }
     ensureOpen(decision);
 
     return decision;

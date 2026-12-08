@@ -9,7 +9,7 @@
     "code": {
       "type": "string",
       "maxLength": 64,
-      "description": "`workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`."
+      "description": "`workflowInvalid`, `workflowMissing`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`."
     },
     "params": {
       "type": "object",

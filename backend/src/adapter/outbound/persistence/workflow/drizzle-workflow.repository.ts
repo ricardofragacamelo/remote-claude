@@ -52,7 +52,8 @@ function toVersion(row: VersionRow): StoredVersion {
   };
 }
 
-function versionRow(workflowId: string, number: number, version: NewVersion) {
+/** A version as its row — of a workflow, or loose (an imported run's, plan 33). */
+export function versionRow(workflowId: string | null, number: number, version: NewVersion) {
   return {
     id: version.id,
     workflowId,

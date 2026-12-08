@@ -313,22 +313,45 @@ export class WorkflowDefinitions {
 
     return {
       name,
-      version: {
-        id: this.ids.next(),
-        source: text,
-        contentHash: contentHashOf(text),
-        format: WORKFLOW_FORMAT,
-        parsed: check.raw,
-        valid: check.valid,
-        errors: check.errors,
-        warnings: check.warnings,
+      version: versionDraft(this.ids.next(), text, check, {
         origin,
-        importedFileName: fileName,
-        createdAt: this.clock.now(),
-        createdBy: userId,
-      },
+        fileName,
+        at: this.clock.now(),
+        userId,
+      }),
     };
   }
+}
+
+/**
+ * A version of [text] about to be written, as [check] read it: its hash, its structure, valid or
+ * marked — a workflow's (plan 32), or the loose one an imported run ran (plan 33).
+ */
+export function versionDraft(
+  id: string,
+  text: string,
+  check: Pick<WorkflowCheckResult, 'raw' | 'valid' | 'errors' | 'warnings'>,
+  written: {
+    readonly origin: VersionOrigin;
+    readonly fileName: string | null;
+    readonly at: Date;
+    readonly userId: string;
+  },
+): NewVersion {
+  return {
+    id,
+    source: text,
+    contentHash: contentHashOf(text),
+    format: WORKFLOW_FORMAT,
+    parsed: check.raw,
+    valid: check.valid,
+    errors: check.errors,
+    warnings: check.warnings,
+    origin: written.origin,
+    importedFileName: written.fileName,
+    createdAt: written.at,
+    createdBy: written.userId,
+  };
 }
 
 /**

@@ -160,3 +160,52 @@ export async function assembleRun(logger: Logger, reader: Reader, row: RunRow): 
         : { kind: wait.kind as WaitKind, reference: wait.reference, until: wait.until },
   };
 }
+
+/** The code PostgreSQL answers a broken unique constraint with. */
+const UNIQUE_VIOLATION = '23505';
+
+export function isUniqueViolation(error: unknown): boolean {
+  const cause = (error as { cause?: { code?: unknown } } | null)?.cause;
+  return (
+    (error as { code?: unknown } | null)?.code === UNIQUE_VIOLATION ||
+    cause?.code === UNIQUE_VIOLATION
+  );
+}
+
+/** The session of a step, as its four columns. */
+function sessionColumns(step: RunStepRecord) {
+  const session = step.session;
+  if (session === null) {
+    return { sessionId: null, conversation: null, sessionTitle: null, sessionWorkspace: null };
+  }
+  return {
+    sessionId: session.id,
+    conversation: session.conversation === null ? null : { ...session.conversation },
+    sessionTitle: session.title,
+    sessionWorkspace: session.workspace ?? null,
+  };
+}
+
+/** One entry of the timeline as its row. */
+export function stepRow(runId: string, step: RunStepRecord) {
+  return {
+    runId,
+    seq: step.seq,
+    step: step.step,
+    action: step.action,
+    itemIndex: step.item?.index ?? null,
+    itemValue: step.item?.value ?? null,
+    visit: step.visit,
+    attempt: step.attempt,
+    status: step.status,
+    startedAt: step.startedAt,
+    finishedAt: step.finishedAt,
+    costAmount: step.cost,
+    ...sessionColumns(step),
+    prompt: step.prompt,
+    output: step.output === null ? null : { ...step.output },
+    error: step.error === null ? null : { ...step.error },
+    guidance: step.guidance,
+    waitingFor: step.waitingFor,
+  };
+}

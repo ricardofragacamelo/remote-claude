@@ -6,7 +6,6 @@ import type {
   NewRun,
   RunListQuery,
   RunPage,
-  RunStepRecord,
   RunTransition,
   RunWait,
   StoredRun,
@@ -26,7 +25,7 @@ import {
   workflowWaits,
 } from '@infra/database/schema';
 import { runLogged } from '../query-logging';
-import { assembleRun, toHead } from './run-rows';
+import { assembleRun, isUniqueViolation, stepRow, toHead } from './run-rows';
 import type { Transaction } from './run-rows';
 
 /** The states of a run still in the engine's hands. */
@@ -35,53 +34,11 @@ const ACTIVE: readonly RunStatus[] = ['queued', 'running', 'waiting', 'paused', 
 /** The states of a run that started and has not ended — what a queue waits on. */
 const STARTED: readonly RunStatus[] = ['running', 'waiting', 'paused', 'interrupted'];
 
-/** The code PostgreSQL answers a broken unique constraint with. */
-const UNIQUE_VIOLATION = '23505';
-
-function isUniqueViolation(error: unknown): boolean {
-  const cause = (error as { cause?: { code?: unknown } } | null)?.cause;
-  return (
-    (error as { code?: unknown } | null)?.code === UNIQUE_VIOLATION ||
-    cause?.code === UNIQUE_VIOLATION
-  );
-}
-
-/** The session of a step, as its four columns. */
-function sessionColumns(step: RunStepRecord) {
-  const session = step.session;
-  if (session === null) {
-    return { sessionId: null, conversation: null, sessionTitle: null, sessionWorkspace: null };
-  }
-  return {
-    sessionId: session.id,
-    conversation: session.conversation === null ? null : { ...session.conversation },
-    sessionTitle: session.title,
-    sessionWorkspace: session.workspace ?? null,
-  };
-}
-
-function stepRow(runId: string, step: RunStepRecord) {
-  return {
-    runId,
-    seq: step.seq,
-    step: step.step,
-    action: step.action,
-    itemIndex: step.item?.index ?? null,
-    itemValue: step.item?.value ?? null,
-    visit: step.visit,
-    attempt: step.attempt,
-    status: step.status,
-    startedAt: step.startedAt,
-    finishedAt: step.finishedAt,
-    costAmount: step.cost,
-    ...sessionColumns(step),
-    prompt: step.prompt,
-    output: step.output === null ? null : { ...step.output },
-    error: step.error === null ? null : { ...step.error },
-    guidance: step.guidance,
-    waitingFor: step.waitingFor,
-  };
-}
+/**
+ * Only the runs that ran here: the engine, its admission and the boot never see an imported one —
+ * by the query, not by each caller (plan 33, B-16).
+ */
+const NATIVE = eq(workflowRuns.origin, 'native');
 
 /** The fields of the head a transition may change that are written as they come. */
 const HEAD_FIELDS = [
@@ -255,21 +212,29 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
   countCreatedSince(workflowId: string, since: Date): Promise<number> {
     return this.count(
       'workflowRun.countSince',
-      and(eq(workflowRuns.workflowId, workflowId), gte(workflowRuns.createdAt, since)),
+      and(eq(workflowRuns.workflowId, workflowId), NATIVE, gte(workflowRuns.createdAt, since)),
     );
   }
 
   activeCount(workflowId: string): Promise<number> {
     return this.count(
       'workflowRun.activeCount',
-      and(eq(workflowRuns.workflowId, workflowId), inArray(workflowRuns.status, [...ACTIVE])),
+      and(
+        eq(workflowRuns.workflowId, workflowId),
+        NATIVE,
+        inArray(workflowRuns.status, [...ACTIVE]),
+      ),
     );
   }
 
   startedCount(workflowId: string): Promise<number> {
     return this.count(
       'workflowRun.startedCount',
-      and(eq(workflowRuns.workflowId, workflowId), inArray(workflowRuns.status, [...STARTED])),
+      and(
+        eq(workflowRuns.workflowId, workflowId),
+        NATIVE,
+        inArray(workflowRuns.status, [...STARTED]),
+      ),
     );
   }
 
@@ -290,7 +255,9 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
       this.context.db
         .select({ id: workflowRuns.id })
         .from(workflowRuns)
-        .where(and(eq(workflowRuns.workflowId, workflowId), eq(workflowRuns.status, 'queued')))
+        .where(
+          and(eq(workflowRuns.workflowId, workflowId), NATIVE, eq(workflowRuns.status, 'queued')),
+        )
         .orderBy(asc(workflowRuns.createdAt), asc(workflowRuns.id))
         .limit(1),
     );
@@ -304,7 +271,7 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
       this.context.db
         .select()
         .from(workflowRuns)
-        .where(inArray(workflowRuns.status, [...ACTIVE]))
+        .where(and(NATIVE, inArray(workflowRuns.status, [...ACTIVE])))
         .orderBy(asc(workflowRuns.createdAt), asc(workflowRuns.id)),
     );
     return rows.map(toHead);
@@ -318,7 +285,7 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
         .select({ id: workflowWaits.runId })
         .from(workflowWaits)
         .innerJoin(workflowRuns, eq(workflowRuns.id, workflowWaits.runId))
-        .where(and(eq(workflowWaits.kind, kind), eq(workflowRuns.status, 'waiting')))
+        .where(and(eq(workflowWaits.kind, kind), NATIVE, eq(workflowRuns.status, 'waiting')))
         .orderBy(asc(workflowRuns.createdAt), asc(workflowRuns.id)),
     );
     return rows.map((row) => row.id);

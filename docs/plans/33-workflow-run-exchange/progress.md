@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F2 — importar
+**Fase corrente:** F3 — web
 **Última atualização:** 2026-12-08
 **Bloqueios:** nenhum — os planos [31](../31-workflow-decisions/README.md) e [32](../32-workflow-engine/README.md) estão concluídos, e as decisões em aberto foram tomadas em 2026-12-08 (D-19, D-22, D-23)
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -33,11 +33,11 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 |---|---|---|---|
 | [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-run-export.md) | B-05…B-11 | 7/7 | ✅ |
-| [F2](F2-run-import.md) | B-12…B-18 | 0/7 | 🔲 |
+| [F2](F2-run-import.md) | B-12…B-18 | 7/7 | ✅ |
 | [F3](F3-web.md) | B-19…B-23 | 0/5 | 🔲 |
 | [F4](F4-mobile.md) | B-24…B-27 | 0/4 | 🔲 |
 | [F5](F5-e2e.md) | B-28…B-30 | 0/3 | 🔲 |
-| **Total** | **B-01…B-30** | **11/30** | 🔄 |
+| **Total** | **B-01…B-30** | **18/30** | 🔄 |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 154 | 99 | 0 | 55 | 0 |
+| [Matriz](scenarios.md) | 154 | 45 | 0 | 109 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 32 | 0 | 0 | 32 | 0 |
+| [Decisões](decisions.md) | 37 | 0 | 0 | 37 | 0 |
 
 ---
 
@@ -74,6 +74,11 @@ Um registro por **ciclo**, conforme o
 | 5 | 2026-12-08 | F1 | 7 — cobertura | seis arquivos novos abaixo de 90 % (ramos de falha sem teste, dois ramos impossíveis) | testes da falha do snapshot, do arquivo cortado, das decisões e das bordas do relatório; os ramos impossíveis viraram asserções documentadas (FK, CHECK) e o leitor de log lê pelo tamanho guardado | ✗ → ciclo 6 |
 | 6 | 2026-12-08 | F1 | 7 — cobertura | `question.gateway.spec` S-45 (fora do plano): a pergunta expirou em 1,5 s antes da resposta do teste, sob a carga da cobertura; passa sozinho | prazo da suíte 1,5 s → 5 s, e a extensão 3 s → 8 s (tem de passar o prazo para mudá-lo) | ✗ → ciclo 7 |
 | 7 | 2026-12-08 | F1 | — | — | — | ✅ portões 1–7 verdes |
+| 8 | 2026-12-08 | F2 | 7 — cobertura | o store da importação com ramos impossíveis (ids sempre dados, chave única só a do pacote) e sem caso de remediação, lote e posição; o schema sem o caso "sem decisões" | ramos impossíveis viraram asserções documentadas; casos de integração com remediação, resposta, lote e posição; spec do `AjvRunSchema` | ✗ → ciclo 9 |
+| 9 | 2026-12-08 | F2 | 7 — cobertura | S-81 comparava a pasta temporária da máquina inteira, onde outros testes paralelos escrevem | o teste aponta o `TMPDIR` deste worker para uma pasta vazia só dele durante o pedido | ✗ → ciclo 10 |
+| 10 | 2026-12-08 | F2 | 7 — cobertura | dois testes fora do plano, sob carga (load ~12): `diag-logs.gateway` S-129 (ida e volta 2,6 s contra um teto de 2 s) e o web `AuditViews` S-103 (um `post` a mais); os dois passam sozinhos | o teto de S-129 passou a 5 s — um socket preso não responderia —; S-103 sem margem de tempo a ajustar, registrado como da família de carga | ✗ → ciclo 11 |
+| 11 | 2026-12-08 | F2 | 7 — cobertura | S-22 (deste plano) inseria 25 MiB por comando e passou o `statement_timeout` de 10 s do pool sob carga | os mesmos 100 MiB em vinte logs de 5 MiB | ✗ → ciclo 12 |
+| 12 | 2026-12-08 | F2 | — | — | — | ✅ portões 1–7 verdes |
 
 ---
 

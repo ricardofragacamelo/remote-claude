@@ -46,6 +46,7 @@ export {
   WORKFLOW_SESSIONS,
   DECISION_DESK,
   WORKFLOW_EXCHANGE_CODEC,
+  RUN_CONVERSATIONS,
 } from './tokens';
 export { effectiveLimits, RATE_RETRY_SECONDS, WorkflowAdmission } from './admission';
 export type { AdmissionOutcome, DiscardReason, HeldQueueSettings, ManualRun } from './admission';
@@ -197,3 +198,20 @@ export {
 export { RUN_HEADER_KEYS, RUN_REPORT_KEYS } from './run-document-keys';
 export { RunRetentionSweep } from './run-retention';
 export type { RetentionGroup, RetentionPass, RunRetentionStore } from './run-retention';
+export type {
+  ImportArchive,
+  ImportedLog,
+  ImportedRunDraft,
+  ImportSaved,
+  PackageFiles,
+  ReadPackage,
+  RunArchiveReader,
+  RunConversations,
+  RunImportLimits,
+  RunImportNotices,
+  RunImportStore,
+  RunRecordSchema,
+  RunSchemaIssue,
+} from './ports/run-import.port';
+export { coherenceIssues, recordHashOf, RunImport } from './run-import';
+export type { RefusedRunImport, RunImportResult, RunImportUpload } from './run-import';

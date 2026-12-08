@@ -1,6 +1,8 @@
 import { resolve } from 'node:path';
 import { z } from 'zod';
 
+import type { RunImportLimits } from '@application/workflow';
+
 import { ConfigurationError, parseEnvironment } from '@remote-claude/config';
 import { AUDIT_RETENTION_FLOOR_DAYS } from '@domain/audit';
 import { PERMISSION_MODES, canonicalPermissionMode } from '@domain/session';
@@ -497,6 +499,32 @@ export const environmentSchema = z.object({
     .default(8_388_608),
   RC_WORKFLOW_IMPORT_MAX_ALIASES: z.coerce.number().int().min(0).max(100_000).default(1_000),
   RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: z.coerce.number().int().min(1).max(10_000).default(200),
+  RC_WORKFLOW_RUN_IMPORT_MAX_UPLOAD_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(4_294_967_296)
+    .default(67_108_864),
+  RC_WORKFLOW_RUN_IMPORT_MAX_ENTRY_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(4_294_967_296)
+    .default(33_554_432),
+  RC_WORKFLOW_RUN_IMPORT_MAX_UNZIPPED_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(17_179_869_184)
+    .default(268_435_456),
+  RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES: z.coerce.number().int().min(1).max(100_000).default(2_000),
+  RC_WORKFLOW_RUN_IMPORT_MAX_RATIO: z.coerce.number().int().min(1).max(10_000).default(100),
+  RC_WORKFLOW_RUN_LOG_MAX_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(1_073_741_824)
+    .default(2_097_152),
   RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: z.coerce
     .number()
     .int()
@@ -829,6 +857,8 @@ export interface AppConfig {
     readonly imports: WorkflowImportLimits;
     /** What an export of many runs takes at most (plan 33, D-07) — counted before a byte leaves. */
     readonly runExports: { readonly runs: number; readonly bytes: number };
+    /** What an import of runs reads at most, each ceiling measured (plan 33, D-07, D-16). */
+    readonly runImports: RunImportLimits;
   };
 
   /** The decision box (plan 31). */
@@ -1180,6 +1210,14 @@ export function loadConfig(
       runExports: {
         runs: env.RC_WORKFLOW_RUN_EXPORT_MAX_RUNS,
         bytes: env.RC_WORKFLOW_RUN_EXPORT_MAX_BYTES,
+      },
+      runImports: {
+        uploadBytes: env.RC_WORKFLOW_RUN_IMPORT_MAX_UPLOAD_BYTES,
+        entryBytes: env.RC_WORKFLOW_RUN_IMPORT_MAX_ENTRY_BYTES,
+        unzippedBytes: env.RC_WORKFLOW_RUN_IMPORT_MAX_UNZIPPED_BYTES,
+        entries: env.RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES,
+        ratio: env.RC_WORKFLOW_RUN_IMPORT_MAX_RATIO,
+        logBytes: env.RC_WORKFLOW_RUN_LOG_MAX_BYTES,
       },
     },
     decision: {

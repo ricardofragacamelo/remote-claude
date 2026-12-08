@@ -107,6 +107,8 @@ export interface WorkflowCensus {
       readonly userId: string;
       readonly from: string;
       readonly reason: string;
+      /** The size of the file — an import of runs says it (plan 33, B-18). */
+      readonly bytes?: number;
       readonly at: string;
     }[];
   }>;

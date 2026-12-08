@@ -137,6 +137,12 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WORKFLOW_IMPORT_MAX_ALIASES` | `1000` | The most YAML aliases one workflow may expand; past it the text is a resource attack, not a workflow. |
 | `RC_WORKFLOW_RUN_EXPORT_MAX_RUNS` | `200` | The exchange of runs (plan 33, D-07). Exporting many runs at once: how many at most — past it the request is refused with the count, before a byte leaves. |
 | `RC_WORKFLOW_RUN_EXPORT_MAX_BYTES` | `536870912` | Exporting many runs at once: their records and logs summed, in bytes, at most — counted before. |
+| `RC_WORKFLOW_RUN_IMPORT_MAX_UPLOAD_BYTES` | `67108864` | Importing runs (plan 33): the upload, in bytes, as it arrives — past it the reading stops (413). |
+| `RC_WORKFLOW_RUN_IMPORT_MAX_ENTRY_BYTES` | `33554432` | Importing runs: one entry of a package, uncompressed, in bytes — measured while it expands. |
+| `RC_WORKFLOW_RUN_IMPORT_MAX_UNZIPPED_BYTES` | `268435456` | Importing runs: every entry of the file together, uncompressed, in bytes — packages of a zip included. |
+| `RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES` | `2000` | Importing runs: how many entries the whole file may hold. |
+| `RC_WORKFLOW_RUN_IMPORT_MAX_RATIO` | `100` | Importing runs: how many times one entry may expand over its compressed size (a zip bomb past it). |
+| `RC_WORKFLOW_RUN_LOG_MAX_BYTES` | `2097152` | The largest log of a run this installation keeps, in bytes — past it, the start and the end are kept, with a mark where the middle was (an imported one too). |
 
 ## The Claude CLI's own configuration
 

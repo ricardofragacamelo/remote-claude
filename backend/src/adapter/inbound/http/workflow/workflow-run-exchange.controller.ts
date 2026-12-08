@@ -1,12 +1,18 @@
 import { z } from 'zod';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
+import type {
+  WorkflowRunImportPreviewPayload,
+  WorkflowRunImportResultPayload,
+} from '@remote-claude/contracts';
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
-import { Res, UseGuards } from '@nestjs/common';
+import { Req, Res, UseGuards } from '@nestjs/common';
 
 import type { ExportTarget, RunExported } from '@application/workflow';
-import { RUN_EXPORT_FORMATS, RunExport } from '@application/workflow';
+import { RUN_EXPORT_FORMATS, RunExport, RunImport } from '@application/workflow';
 import type { UserId } from '@domain/auth';
-import { runIdSchema } from './workflow.dto';
+import { importQuerySchema, runIdSchema } from './workflow.dto';
+import { readImportUpload } from './import-upload.reader';
+import { PayloadTooLargeError } from '@shared/errors/payload-too-large.error';
 import { BearerAuthGuard, CurrentUser } from '../auth/bearer.guard';
 import { ZodPipe } from '@shared/validation/zod.pipe';
 import { LOGGER, type Logger } from '@shared/logging/logger';
@@ -80,6 +86,7 @@ function targetOf(response: Response): ExportTarget {
 export class WorkflowRunExchangeController {
   constructor(
     @Inject(RunExport) private readonly exports: RunExport,
+    @Inject(RunImport) private readonly imports: RunImport,
     @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
@@ -107,6 +114,71 @@ export class WorkflowRunExchangeController {
     await this.served(response, asked, (target, locale) =>
       this.exports.many(body.ids, owner.value, locale, target),
     );
+  }
+
+  /**
+   * `POST /workflow-runs/import` (B-12…B-15): the multipart `file`, read up to the ceiling and one
+   * byte past it — refused there with `413` —; `?preview=true` says what it would do with nothing
+   * written (`200`), without it each package is written (`201`). The line logged says the size, the
+   * packages and how they ended, and the duration; a refusal goes at `info` with its code (B-18).
+   */
+  @Post('import')
+  async importRuns(
+    @Query(new ZodPipe(importQuerySchema)) query: { preview: 'true' | 'false' },
+    @CurrentUser() owner: UserId,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<WorkflowRunImportPreviewPayload | WorkflowRunImportResultPayload> {
+    const startedAt = Date.now();
+    const upload = await readImportUpload(request, this.imports.uploadLimit);
+    const context = {
+      op: 'workflowRun.import',
+      layer: 'adapter',
+      preview: query.preview === 'true',
+    };
+    try {
+      if (upload.bytes.byteLength > this.imports.uploadLimit) {
+        throw new PayloadTooLargeError(upload.bytes.byteLength, this.imports.uploadLimit);
+      }
+      const file = { fileName: upload.fileName, bytes: upload.bytes };
+      if (query.preview === 'true') {
+        const packages = await this.imports.preview(file, owner.value);
+        response.status(200);
+        this.logger.debug(
+          {
+            ...context,
+            bytes: upload.bytes.byteLength,
+            packages: packages.length,
+            durationMs: Date.now() - startedAt,
+          },
+          'an import of runs previewed',
+        );
+        return { packages: [...packages] };
+      }
+      const results = await this.imports.confirm(file, owner.value);
+      response.status(201);
+      this.logger.debug(
+        {
+          ...context,
+          bytes: upload.bytes.byteLength,
+          packages: results.length,
+          created: results.filter((result) => result.created !== null).length,
+          refused: results
+            .filter((result) => result.refused !== null)
+            .map((result) => result.refused?.code),
+          durationMs: Date.now() - startedAt,
+        },
+        'runs imported',
+      );
+      return { results: [...results] };
+    } catch (error) {
+      const code = (error as { code?: unknown }).code;
+      this.logger.info(
+        { ...context, bytes: upload.bytes.byteLength, code, durationMs: Date.now() - startedAt },
+        'an import of runs was refused',
+      );
+      throw error;
+    }
   }
 
   /**

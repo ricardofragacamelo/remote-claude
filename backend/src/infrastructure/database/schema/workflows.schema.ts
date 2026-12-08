@@ -69,6 +69,10 @@ export const workflowVersions = pgTable(
   },
   (table) => [
     uniqueIndex('workflow_versions_workflow_id_number_key').on(table.workflowId, table.number),
+    // A loose version (an imported run's, migration 0048): once per user and text.
+    uniqueIndex('workflow_versions_loose_key')
+      .on(table.createdBy, table.contentHash)
+      .where(sql`${table.workflowId} IS NULL`),
     check('workflow_versions_number_positive', sql`${table.number} >= 1`),
     check(
       'workflow_versions_origin_known',

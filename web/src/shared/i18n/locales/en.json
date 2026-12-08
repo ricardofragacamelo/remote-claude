@@ -5309,6 +5309,7 @@
       "runExportTooLarge": "That is {{count}} runs ({{bytes}} bytes): export at most {{limit}} runs and {{maxBytes}} bytes at a time.",
       "runExportUnrecorded": "The export could not be recorded in the trail, so nothing was exported. Try again in a moment.",
       "runForbidden": "That run belongs to somebody else.",
+      "runImportMediaType": "This is neither a package of a run (.zip) nor the text of a run (.run.yaml).",
       "runImportRejected": "This package cannot be imported: something in it is not allowed.",
       "runImportUnsupported": "This run was written in a format this installation does not read ({{format}}).",
       "runImported": "This run was imported: it is history and takes no controls.",

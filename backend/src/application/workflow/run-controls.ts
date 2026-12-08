@@ -4,6 +4,7 @@ import {
   WorkflowInputsInvalidError,
   WorkflowRunNotFoundError,
   WorkflowRunStateConflictError,
+  assertControllable,
 } from '@domain/workflow';
 import type { WorkflowCeilings, WorkflowDefinition } from '@domain/workflow';
 import type { WorkflowTrail } from './ports/run-engine.port';
@@ -189,8 +190,14 @@ export class WorkflowRunControls {
     caller: ControlCaller,
   ): Promise<{ readonly run: StoredRun; readonly definition: WorkflowDefinition }> {
     const run = await this.runs.read(caller.runId, caller.userId);
-    const definition = run === null ? null : await this.executor.definitionOf(run);
-    if (run === null || definition === null) {
+    if (run === null) {
+      throw new WorkflowRunNotFoundError(caller.runId);
+    }
+    // An imported run is history: no control reaches it (plan 33, D-23) — asked before its
+    // definition, which a loose version may not have.
+    assertControllable(run);
+    const definition = await this.executor.definitionOf(run);
+    if (definition === null) {
       throw new WorkflowRunNotFoundError(caller.runId);
     }
     return { run, definition };

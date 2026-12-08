@@ -16,8 +16,14 @@ import { RateLimitedError } from '@shared/errors/rate-limited.error';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { WORKFLOW_RUN_CHANGED } from '@adapter/outbound/workflow/run-engine.adapters';
 import type { WorkflowRunChangedEvent } from '@adapter/outbound/workflow/run-engine.adapters';
-import { WORKFLOW_DEFINITION_CHANGED } from '@adapter/outbound/workflow/workflow-observers';
-import type { WorkflowDefinitionChangedEvent } from '@adapter/outbound/workflow/workflow-observers';
+import {
+  WORKFLOW_DEFINITION_CHANGED,
+  WORKFLOW_RUN_IMPORTED,
+} from '@adapter/outbound/workflow/workflow-observers';
+import type {
+  WorkflowDefinitionChangedEvent,
+  WorkflowRunImportedEvent,
+} from '@adapter/outbound/workflow/workflow-observers';
 import { toRunError, toRunRemediation, toRunStep } from '@application/workflow';
 import { toRunSummary } from '@application/workflow';
 import { ContractCommandHandler } from '../contract-command.gateway-handler';
@@ -110,27 +116,54 @@ export class WorkflowWatchHub {
     }
   }
 
+  /** A run of a user came in a package: every watch of all their runs hears it (plan 33, B-15). */
+  @OnEvent(WORKFLOW_RUN_IMPORTED)
+  runImported(event: WorkflowRunImportedEvent): void {
+    const run = toRunSummary(event.run, this.clock.now());
+    this.toEveryRunOf(
+      event.userId,
+      'workflow.runImported',
+      { run },
+      { runId: run.id },
+      'an imported run sent to a watch',
+    );
+  }
+
   /** A workflow of a user changed: every watch of all their runs hears it (B-30). */
   @OnEvent(WORKFLOW_DEFINITION_CHANGED)
   definitionChanged(event: WorkflowDefinitionChangedEvent): void {
-    for (const watch of this.watchers.everyRunOf(event.userId)) {
-      const seq = this.streams.get(watch.connectionId)?.send('workflow.definitionChanged', {
-        watchId: watch.watchId,
-        workflowId: event.workflowId,
-        change: event.change,
-        version: event.version,
-      });
+    const { workflowId, change, version } = event;
+    this.toEveryRunOf(
+      event.userId,
+      'workflow.definitionChanged',
+      { workflowId, change, version },
+      { workflowId, change },
+      'a change of a workflow sent to a watch',
+    );
+  }
+
+  /** [payload] as [type] to every watch of all the runs of [userId], each sending logged. */
+  private toEveryRunOf(
+    userId: string,
+    type: Parameters<NumberedStream['send']>[0],
+    payload: Readonly<Record<string, unknown>>,
+    logged: Readonly<Record<string, unknown>>,
+    message: string,
+  ): void {
+    for (const watch of this.watchers.everyRunOf(userId)) {
+      const seq = this.streams
+        .get(watch.connectionId)
+        ?.send(type, { watchId: watch.watchId, ...payload });
       this.logger.debug(
         {
           op: 'workflow.watch',
           layer: 'adapter',
           connectionId: watch.connectionId,
           watchId: watch.watchId,
-          workflowId: event.workflowId,
-          change: event.change,
+          ...logged,
           seq: seq ?? null,
         },
-        'a change of a workflow sent to a watch',
+        message,
       );
     }
   }

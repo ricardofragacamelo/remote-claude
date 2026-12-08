@@ -191,6 +191,15 @@
         "maxVisits": {
           "type": "integer",
           "minimum": 1
+        },
+        "maxIterations": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many times a loop may turn (plan 34). Absent on a record written before it."
+        },
+        "visits": {
+          "type": "object",
+          "description": "The visits a `raiseLimitAndContinue` raised, by step (plan 32, B-23) — `{ <step>: n }`."
         }
       }
     },

@@ -29,6 +29,8 @@ export interface DecisionSnapshot extends DecisionOpening {
   readonly seenAt: Date | null;
   readonly remindersSent: number;
   readonly createdAt: Date;
+  /** `imported` when it came with an imported run — history, never in the box (plan 33, D-14). */
+  readonly origin?: 'native' | 'imported';
 }
 
 /** Who is answering, from where. */
@@ -101,6 +103,11 @@ export class Decision {
 
   get questions(): readonly DecisionQuestion[] {
     return this.state.questions;
+  }
+
+  /** Whether it came with an imported run (plan 33, B-16). */
+  get isImported(): boolean {
+    return this.state.origin === 'imported';
   }
 
   get isOpen(): boolean {

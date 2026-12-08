@@ -1,13 +1,15 @@
 import { EventEmitter } from 'node:events';
 
 import { describe, expect, it } from 'vitest';
-import type { Response } from 'express';
+import { Readable } from 'node:stream';
+
+import type { Request, Response } from 'express';
 
 import {
   dispositionOf,
   WorkflowRunExchangeController,
 } from '@adapter/inbound/http/workflow/workflow-run-exchange.controller';
-import type { ExportTarget, RunExport } from '@application/workflow';
+import type { ExportTarget, RunExport, RunImport } from '@application/workflow';
 import { UserId } from '@domain/auth';
 import { RecordingLogger } from '../../../../../support/fakes/recording-logger';
 
@@ -67,7 +69,7 @@ function controllerOf(
       return { fileName: 'runs.zip', bytes: 3, runs: 2 };
     },
   } as unknown as RunExport;
-  return new WorkflowRunExchangeController(exports, logger.logger);
+  return new WorkflowRunExchangeController(exports, {} as RunImport, logger.logger);
 }
 
 const user = UserId.create('auth|owner');
@@ -142,5 +144,96 @@ describe('the export of runs over HTTP — plan 33, B-09', () => {
     await controller.exportOne('r1', { format: 'md' }, user, response as unknown as Response);
 
     expect(gone).toBe(true);
+  });
+});
+
+/** A multipart request carrying [bytes] as its `file` part, as a browser sends it. */
+function multipart(bytes: Buffer, fileName = 'run.zip') {
+  const boundary = 'x-boundary';
+  const body = Buffer.concat([
+    Buffer.from(
+      `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fileName}"\r\nContent-Type: application/zip\r\n\r\n`,
+    ),
+    bytes,
+    Buffer.from(`\r\n--${boundary}--\r\n`),
+  ]);
+  const request = Readable.from([body]) as Readable & { headers: Record<string, string> };
+  request.headers = {
+    'content-type': `multipart/form-data; boundary=${boundary}`,
+    'content-length': String(body.length),
+  };
+  return request as unknown as Request;
+}
+
+describe('the import of runs over HTTP — plan 33, B-12, B-18', () => {
+  const imports = (overrides: Partial<RunImport>) =>
+    ({
+      uploadLimit: 10,
+      preview: () => Promise.resolve([]),
+      confirm: () => Promise.resolve([]),
+      ...overrides,
+    }) as unknown as RunImport;
+  const controllerWith = (runImport: RunImport, logger: RecordingLogger) =>
+    new WorkflowRunExchangeController({} as RunExport, runImport, logger.logger);
+
+  it('logs the size, the packages, how they ended and the duration — S-109', async () => {
+    const logger = new RecordingLogger();
+    const response = new FakeResponse();
+    const controller = controllerWith(
+      imports({
+        confirm: () =>
+          Promise.resolve([
+            { fileName: 'a.zip', created: { runId: 'r1' }, refused: null },
+            {
+              fileName: 'b.zip',
+              created: null,
+              refused: { code: 'WORKFLOW_RUN_IMPORT_REJECTED', params: {}, details: [] },
+            },
+          ]),
+      }),
+      logger,
+    );
+
+    const answer = await controller.importRuns(
+      { preview: 'false' },
+      user,
+      multipart(Buffer.from('12345')),
+      response as unknown as Response,
+    );
+
+    expect(response.statusCode).toBe(201);
+    expect(answer).toMatchObject({ results: [{ created: { runId: 'r1' } }, { created: null }] });
+    expect(logger.withOp('workflowRun.import')[0]).toMatchObject({
+      bytes: 5,
+      packages: 2,
+      created: 1,
+      refused: ['WORKFLOW_RUN_IMPORT_REJECTED'],
+    });
+  });
+
+  it('previews, and refuses an upload past the ceiling at info with its code', async () => {
+    const logger = new RecordingLogger();
+    const controller = controllerWith(imports({}), logger);
+
+    expect(
+      await controller.importRuns(
+        { preview: 'true' },
+        user,
+        multipart(Buffer.from('1')),
+        new FakeResponse() as unknown as Response,
+      ),
+    ).toEqual({ packages: [] });
+    await expect(
+      controller.importRuns(
+        { preview: 'true' },
+        user,
+        multipart(Buffer.alloc(11)),
+        new FakeResponse() as unknown as Response,
+      ),
+    ).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+    const refused = logger
+      .withOp('workflowRun.import')
+      .find((line) => line['code'] === 'PAYLOAD_TOO_LARGE');
+    expect(refused?.level).toBe('info');
   });
 });

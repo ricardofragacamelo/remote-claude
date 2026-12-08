@@ -357,7 +357,9 @@ describe('diag.logs.* — plan 18, B-36', () => {
     const caughtUp = await nextOf(socket, followId);
 
     expect(during.some((frame) => frame.type === 'diag.logs.appended')).toBe(false);
-    expect(roundTripMs).toBeLessThan(2_000);
+    // A socket the logs stuck would not answer at all; 5 s leaves room for the load of the full
+    // coverage run, where 2 s did not (plan 33 F2, cycle 10).
+    expect(roundTripMs).toBeLessThan(5_000);
     expect(caughtUp.payload?.['gap']).toBe(2_000);
     expect(entriesOf(caughtUp).map((entry) => entry.msg)).toEqual(['after the burst']);
   });

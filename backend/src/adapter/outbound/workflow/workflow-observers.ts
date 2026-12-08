@@ -6,6 +6,8 @@ import type {
   DefinitionChange,
   WorkflowChanges,
   WorkflowNotices,
+  RunImportNotices,
+  StoredRunHead,
 } from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 
@@ -82,18 +84,37 @@ export interface WorkflowDefinitionChangedEvent {
   readonly version: number | null;
 }
 
+/** A run of a user was imported, on the bus (plan 33, B-15). */
+export const WORKFLOW_RUN_IMPORTED = 'workflow.runImported';
+
+/** What `workflow.runImported` carries on the bus: the owner, and the head of the run. */
+export interface WorkflowRunImportedEvent {
+  readonly userId: string;
+  readonly run: StoredRunHead;
+}
+
 /**
  * What the owner of a workflow is told outside a run: a watched folder that went away is logged at
  * `warn` and put on the bus, where the notices hear of it (plan 32, B-48, S-247).
  */
 @Injectable()
-export class BusWorkflowNotices implements WorkflowNotices, WorkflowChanges {
+export class BusWorkflowNotices implements WorkflowNotices, WorkflowChanges, RunImportNotices {
   constructor(
     @Inject(EventEmitter2) private readonly emitter: EventEmitter2,
     @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
   /** A workflow of [userId] changed (B-30) — for the screens watching every run of theirs. */
+  /** A run of [userId] came in a package (B-15) — for the screens watching every run of theirs. */
+  imported(userId: string, run: StoredRunHead): void {
+    const event: WorkflowRunImportedEvent = { userId, run };
+    this.logger.debug(
+      { op: 'workflow.import', layer: 'adapter', runId: run.id, status: run.status },
+      'a run was imported',
+    );
+    this.emitter.emit(WORKFLOW_RUN_IMPORTED, event);
+  }
+
   changed(
     userId: string,
     workflowId: string | null,

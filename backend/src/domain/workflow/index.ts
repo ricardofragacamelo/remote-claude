@@ -58,6 +58,7 @@ export type {
 } from './services/condition';
 export { buildDefinition, inputsOf, retentionOf } from './services/build-definition';
 export { isRunLogName, truncateLog, truncationMark } from './services/run-log';
+export { assertControllable } from './services/run-control';
 export type { KeptLog } from './services/run-log';
 export {
   DEFAULT_RUNS_KEEP,

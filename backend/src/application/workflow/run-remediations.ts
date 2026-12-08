@@ -6,6 +6,7 @@ import {
   WorkflowInputsInvalidError,
   WorkflowRemediationStaleError,
   WorkflowRunNotFoundError,
+  assertControllable,
 } from '@domain/workflow';
 import type { RunError, WorkflowCeilings, WorkflowDefinition } from '@domain/workflow';
 import type { WorkflowTrail } from './ports/run-engine.port';
@@ -131,8 +132,14 @@ export class WorkflowRunRemediations {
 
   private async applyInLine(request: RemediationRequest): Promise<StoredRun> {
     const run = await this.runs.read(request.runId, request.userId);
-    const definition = run === null ? null : await this.executor.definitionOf(run);
-    if (run === null || definition === null) {
+    if (run === null) {
+      throw new WorkflowRunNotFoundError(request.runId);
+    }
+    // An imported run is history: no remediation reaches it (plan 33, D-23) — asked before its
+    // definition, which a loose version may not have.
+    assertControllable(run);
+    const definition = await this.executor.definitionOf(run);
+    if (definition === null) {
       throw new WorkflowRunNotFoundError(request.runId);
     }
     const { entry, error } = openError(run, request);

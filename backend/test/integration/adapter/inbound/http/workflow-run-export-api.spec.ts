@@ -188,8 +188,9 @@ describe('the export of runs', () => {
 
     it('streams 100 MiB of logs without holding them — S-22', async () => {
       const runId = await finished();
-      for (let index = 0; index < 4; index += 1) {
-        const bytes = randomBytes(25 * 1024 * 1024);
+      // Twenty logs of 5 MiB: one insert of 25 MiB can pass the pool's statement timeout under load.
+      for (let index = 0; index < 20; index += 1) {
+        const bytes = randomBytes(5 * 1024 * 1024);
         await w.query(sql`
           INSERT INTO workflow_run_logs (run_id, name, content, original_size, truncated)
           VALUES (${runId}, ${`big-${String(index)}`}, ${gzipSync(bytes, { level: 1 })}, ${bytes.byteLength}, false)`);

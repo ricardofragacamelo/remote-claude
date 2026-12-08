@@ -33,7 +33,12 @@ export class WorkflowsHealthCheck implements HealthCheck {
           ...own,
           refusedImports: [
             ...refused,
-            { from: refusal.from, reason: refusal.reason, at: refusal.at },
+            {
+              from: refusal.from,
+              reason: refusal.reason,
+              ...(refusal.bytes === undefined ? {} : { bytes: refusal.bytes }),
+              at: refusal.at,
+            },
           ],
         },
       });

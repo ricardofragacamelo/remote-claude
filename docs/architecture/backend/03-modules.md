@@ -1348,6 +1348,10 @@ e as setas `open → answered | superseded | cancelled | expired`; nada sai de u
   aberta, que bloqueia algo e que ninguém viu; o degrau é gravado antes do envio.
 - **Retenção** (D-12): 30 dias depois de fechada; a de uma execução de workflow (`sourceRef.runId`) sai
   com a execução. Aberta nunca sai.
+- **Decisões de execução importada** ([plano 33](../../plans/33-workflow-run-exchange/README.md),
+  [D-35](../../plans/33-workflow-run-exchange/decisions.md#f2--importar)): têm `origin = 'imported'` e são
+  histórico — a caixa, o prazo, os lembretes e o push leem só `origin = 'native'`, no repositório;
+  responder uma é `409 WORKFLOW_RUN_IMPORTED`.
 - **As telas sabem pela assinatura** `decision.follow` (D-03, [05-websocket-protocol](../shared/05-websocket-protocol.md#a-caixa-de-decisões--decision)),
   não por difusão; quem não segue relê pelo REST no foco e na reconexão. Seguir a caixa **não** é
   observar uma sessão: não silencia o push de permissão (D-26).
