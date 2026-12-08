@@ -1402,7 +1402,9 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   novo a cada sessão que fecha), `decision.request` pela `DecisionDesk`, `wait` (tempo, ou condição
   olhada a cada 30 s), `workflow.run` pela admissão com o `parentRunId`, e `notify` — registrado
   pelo `notification`, que aponta para o `workflow`. A saída estruturada chega pelo fato do turno e é
-  conferida de novo do lado de cá ([32 · D-48…D-54](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
+  conferida de novo do lado de cá ([32 · D-48…D-54](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles));
+  templates e condições leem cada campo dela em `steps.<passo>.output.<campo>`, como o §6.1 escreve,
+  além de `output.structured` ([32 · D-77](../../plans/32-workflow-engine/decisions.md#f9--e2e)).
 - **Os controles** (B-29): pausar e parar esperam o fim do passo em curso (`position.hold`); abortar é
   imediato; continuar retoma uma parada; o interruptor global pausa e retoma só o que ele pausou.
   Cada controle é uma entrada da execução e um `workflow.controlled` da trilha (D-55).

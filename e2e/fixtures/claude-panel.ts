@@ -582,3 +582,13 @@ export function composerBar(page: Page): Locator {
 export function draftFrame(page: Page): Locator {
   return panelOf(page).getByRole('region', { name: 'A new conversation' });
 }
+
+/** Shows the Sessions view in the side bar — its button toggles it, so only when it is not shown. */
+export async function showSessions(page: Page): Promise<void> {
+  const button = page.getByRole('button', { name: 'Claude Code sessions', exact: true });
+
+  if ((await button.getAttribute('aria-pressed')) !== 'true') {
+    await button.click();
+  }
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+}

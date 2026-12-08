@@ -164,8 +164,11 @@ class FakeWorkflowRepository implements WorkflowRepository {
   @override
   Future<WorkflowRun> run(String id) async {
     runReads += 1;
+    // What the server had when it was asked — a read held at the gate answers it, not what changed
+    // while it was on its way.
+    final WorkflowRun? asked = runById[id];
     await _read();
-    return runById[id] ??
+    return asked ??
         (throw const ServerFailure(
           code: 'WORKFLOW_RUN_NOT_FOUND',
           messageKey: 'workflow.error.runNotFound',

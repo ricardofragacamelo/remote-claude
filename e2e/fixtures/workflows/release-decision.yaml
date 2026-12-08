@@ -1,0 +1,15 @@
+# A decision for the person, in the decision box of plan 31, before the run goes on.
+format: remote-claude/workflow@1
+name: Release with a decision
+trigger: { on: manual }
+steps:
+  ask:
+    action: decision.request
+    title: Ship the release of the workflow?
+    questions:
+      - prompt: Ship it now?
+        options: [Ship, Hold]
+        recommendation: { option: Ship, why: every check is green }
+  tell:
+    action: notify
+    message: The release went on.

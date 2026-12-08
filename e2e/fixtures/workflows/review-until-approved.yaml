@@ -1,0 +1,30 @@
+# A review started by hand that goes back while the reviewer asks for changes — at most three
+# visits (`goto` back and `maxVisits`, proposal §6.5). The scripted agent asks for changes once,
+# then approves.
+format: remote-claude/workflow@1
+name: Review until approved
+trigger: { on: manual }
+inputs:
+  folder: { type: path, label: Folder, required: true }
+  topic: { type: text, label: Topic, required: true, example: the login form }
+limits:
+  concurrency: queue
+steps:
+  review:
+    action: session.start
+    workspace: '{{ inputs.folder }}'
+    permissions: rules-only
+    prompt: '[fixtures:structured-output-changes-turn,structured-output-turn] Review {{ inputs.topic }} (run {{ run.id }}).'
+    output:
+      schema:
+        verdict: { enum: [approved, changes-requested] }
+        summary: { type: text }
+    maxVisits: 3
+    next:
+      - when: { steps.review.output.verdict: { equals: approved } }
+        goto: done
+      - goto: review
+  done:
+    action: notify
+    severity: success
+    message: '{{ inputs.topic }} was approved.'

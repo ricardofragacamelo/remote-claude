@@ -1,0 +1,40 @@
+# An automatic review (proposal §6.1, UC-06): when a session a person opened in the folder ends a
+# turn, a second session reviews it before anybody looks. `__FOLDER__` is the folder of the test.
+format: remote-claude/workflow@1
+name: Automatic review
+trigger:
+  on: session.turnCompleted
+  where:
+    workspace: __FOLDER__
+    session.origin: human # never the review session's own turns
+limits:
+  concurrency: skip
+steps:
+  review:
+    action: session.start
+    workspace: '{{ trigger.session.workspace }}'
+    permissions: rules-only
+    prompt: |
+      [fixture:structured-output-turn] Review the changes of session {{ trigger.session.id }} with git diff.
+    output:
+      schema:
+        verdict: { enum: [approved, changes-requested] }
+        summary: { type: text }
+    closeAfter: false # left open, for the person to read
+    next:
+      - when: { steps.review.output.verdict: { equals: approved } }
+        goto: notify-ok
+      - goto: send-back
+  send-back:
+    action: session.prompt
+    session: '{{ trigger.session.id }}'
+    prompt: |
+      [fixture:text-turn] The reviewer asked for changes:
+      <<<
+      {{ steps.review.output.summary }}
+      >>>
+    next: end
+  notify-ok:
+    action: notify
+    severity: success
+    message: The reviewer approved the session.

@@ -5464,9 +5464,11 @@
     "run": {
       "cancel": "Cancel",
       "choose": "Choose…",
+      "close": "Close",
       "confirm": "Run",
       "description": "Fill in what this workflow asks for to start.",
       "example": "For example: {{example}}",
+      "held": "Workflows are paused: this run is waiting in the queue, and starts when you resume them.",
       "no": "No",
       "noFolder": "Choose a folder",
       "noInputs": "This workflow asks for nothing: it starts as it is.",

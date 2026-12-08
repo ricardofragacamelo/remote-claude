@@ -20,10 +20,7 @@ part 'workflow_list_controller.g.dart';
 @Riverpod(retry: neverRetry)
 class WorkflowListController extends _$WorkflowListController with LiveRead<WorkflowList> {
   @override
-  Future<WorkflowList> build() {
-    follow();
-    return ref.watch(workflowRepositoryProvider).list();
-  }
+  Future<WorkflowList> build() => firstRead();
 
   WorkflowRepository get _repository => ref.read(workflowRepositoryProvider);
 

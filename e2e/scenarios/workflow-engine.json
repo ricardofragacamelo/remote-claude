@@ -1,0 +1,63 @@
+{
+  "id": "32·S-221…S-228",
+  "title": "the workflows of the web: a .yaml imported, previewed, activated after reading its text and run from its form to success; a turn ended in a folder starting an automatic review whose session wears the badge; a decision of a run answered in the decision box, waking it; a run paused, resumed and stopped from its panel; an output that does not fit, retried to success; two saves over one version, the second told what changed; a workflow exported and imported back without a new version; and a run asked for while every workflow is paused, held in the queue and run once they resume",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "screen": "Workflows",
+    "runScreen": "Workflow run",
+    "runsScreen": "Workflow runs",
+    "decisionsScreen": "Decisions",
+    "import": "Import",
+    "importTitle": "Import workflows",
+    "importFile": "File (.yaml or .zip)",
+    "preview": "See what it is",
+    "files": "Files to import",
+    "valid": "Valid",
+    "same": "same text as the latest version",
+    "target": "Becomes",
+    "states": { "active": "Active", "inactive": "Inactive" },
+    "activate": "Activate",
+    "activation": "Activate {{name}}",
+    "activateVersion": "Activate version 1",
+    "versionText": "Text of the version",
+    "sensitive": "What deserves a careful read",
+    "run": "Run",
+    "runTitle": "Run {{name}}",
+    "export": "Export",
+    "inputs": { "folder": "Folder", "topic": "Topic (required)", "topicValue": "the login form" },
+    "loopTimeline": ["#1 review — Succeeded", "#2 review — Succeeded", "#3 done — Succeeded"],
+    "statuses": {
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "waiting": "Waiting",
+      "paused": "Paused",
+      "stopped": "Stopped"
+    },
+    "controls": { "pause": "Pause", "resume": "Resume", "stop": "Stop", "continue": "Continue" },
+    "sessions": { "running": "Running here", "open": "Open the session" },
+    "badge": "Opened by the workflow {{name}}",
+    "decision": {
+      "title": "Ship the release of the workflow?",
+      "option": "Ship",
+      "answer": "Answer",
+      "tab": "Decisions",
+      "answered": "Ship the release of the workflow? — answered from the web"
+    },
+    "errors": {
+      "tab": "Errors",
+      "invalidOutput": "What the agent answered did not have the form this step asks for.",
+      "retry": "Try again",
+      "applied": "Applied from the web: Try again"
+    },
+    "changed": { "code": "WORKFLOW_CHANGED", "messageKey": "workflow.error.changed" },
+    "pause": {
+      "switch": "Pause all workflows",
+      "title": "Pause every workflow?",
+      "confirm": "Pause all",
+      "resume": "Resume workflows ({{held}} waiting)",
+      "held": "Workflows are paused: this run is waiting in the queue, and starts when you resume them.",
+      "close": "Close"
+    },
+    "runsCaption": "Runs"
+  }
+}

@@ -285,6 +285,28 @@ const SHARED_BY_NAME = new Set([
   'decision-inbox',
 ]);
 
+/** The key the examples of plan 32's workflows are compiled in under — no scenario is named so. */
+const WORKFLOW_EXAMPLES = 'workflow-examples';
+
+/**
+ * The example workflows of the e2e suites, by file name without `.yaml`, each its text as written.
+ *
+ * @returns {Record<string, string>}
+ */
+function workflowExamples() {
+  const directory = path.join(repoRoot, 'e2e/fixtures/workflows');
+  return Object.fromEntries(
+    fs
+      .readdirSync(directory)
+      .filter((entry) => entry.endsWith('.yaml'))
+      .sort()
+      .map((entry) => [
+        entry.replace(/\.yaml$/, ''),
+        fs.readFileSync(path.join(directory, entry), 'utf8'),
+      ]),
+  );
+}
+
 /**
  * The scenarios this end proves, by file name, and the version this build reports.
  *
@@ -293,6 +315,10 @@ const SHARED_BY_NAME = new Set([
  * plan 05 prove, and the {@link SHARED_BY_NAME} both ends read as they are — because a device has no
  * repository to read them from, and one define per scenario would grow the command line with every
  * scenario.
+ *
+ * The workflows of plan 32's suite go in the same object, under {@link WORKFLOW_EXAMPLES}: the app
+ * saves through the API the very texts the browser's suite does (`e2e/fixtures/workflows/`), and a
+ * device has no repository to read them from either.
  *
  * @returns {{ scenario: string, appVersion: string }}
  */
@@ -312,14 +338,15 @@ function sharedScenario() {
 
   // One `--dart-define`, encoded so no runner on the way splits it — see `scenarioDefine`.
   return {
-    scenario: scenarioDefine(
-      Object.fromEntries(
+    scenario: scenarioDefine({
+      ...Object.fromEntries(
         names.map((name) => [
           name,
           JSON.parse(fs.readFileSync(path.join(directory, `${name}.json`), 'utf8')),
         ]),
       ),
-    ),
+      [WORKFLOW_EXAMPLES]: workflowExamples(),
+    }),
     appVersion: version,
   };
 }

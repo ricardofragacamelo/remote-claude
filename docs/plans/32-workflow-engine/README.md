@@ -107,7 +107,7 @@ verde. A exceção declarada: **F7 e F8** dependem só da F6, e podem correr em 
 | F6 | [Troca](F6-exchange.md) | codec do `run@1`, exportar e importar workflows | B-31…B-34 | ✅ |
 | F7 | [Web](F7-web.md) | Workflows, disparo, Execuções, painel, controles, selo | B-35…B-39 | ✅ |
 | F8 | [Mobile](F8-mobile.md) | os mesmos no app, painel vertical | B-40…B-43 | ✅ |
-| F9 | [E2E](F9-e2e.md) | tudo acima pela porta do usuário, no web e no app | B-44…B-47 | 🔲 |
+| F9 | [E2E](F9-e2e.md) | tudo acima pela porta do usuário, no web e no app | B-44…B-47 | ✅ |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada
 

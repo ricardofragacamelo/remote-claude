@@ -778,6 +778,9 @@ describe('the row of a session a workflow opened', () => {
       name: t('workflow.badge.opened', { name: 'Nightly' }),
     });
     expect(badge).toHaveAttribute('href', '/workflows/runs/run-7');
+    // Beside the button that opens the session, never inside it: two controls, two places (B-45).
+    expect(badge.closest('button')).toBeNull();
+    expect(await axe(row)).toHaveNoViolations();
   });
 
   it('has no badge on a session a person opened — S-206', async () => {

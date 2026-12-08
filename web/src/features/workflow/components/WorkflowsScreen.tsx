@@ -321,9 +321,7 @@ function RunDialog({
       onClose={onClose}
       onStarted={(runId) => {
         onClose();
-        if (runId !== null) {
-          onOpenRun(runId);
-        }
+        onOpenRun(runId);
       }}
     />
   );

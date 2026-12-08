@@ -99,7 +99,14 @@ describe('the recorded fixtures of the Agent SDK', () => {
       },
     );
 
-    const HAND_WRITTEN = ['refusal-fallback-turn.json', 'unknown-variant-turn.json'];
+    const HAND_WRITTEN = [
+      'refusal-fallback-turn.json',
+      'unknown-variant-turn.json',
+      // Plan 32, B-44: the recorder opens no run with an `outputFormat`.
+      'structured-output-turn.json',
+      'structured-output-changes-turn.json',
+      'structured-output-invalid-turn.json',
+    ];
 
     it.each(files.filter((file) => !HAND_WRITTEN.includes(file)))(
       '%s is a capture, not one of the fixtures nothing can provoke on purpose (plan 27, D-09; F7 · B-25/B-26)',
@@ -137,6 +144,40 @@ describe('the recorded fixtures of the Agent SDK', () => {
             (message.subtype as string) === 'nunca_visto',
         ),
       ).toBe(true);
+    });
+
+    it.each([
+      ['structured-output-turn', { verdict: 'approved', summary: 'The change holds.' }],
+      [
+        'structured-output-changes-turn',
+        { verdict: 'changes-requested', summary: 'It needs another pass.' },
+      ],
+    ])(
+      '%s is marked hand-written, and ends with the structured output a schema asked for (plan 32, B-44, S-220)',
+      (name, structured) => {
+        const fixture = loadFixture(name);
+        const result = fixture.messages.at(-1);
+
+        expect(fixture.handWritten).toBe(true);
+        expect(result).toMatchObject({
+          type: 'result',
+          subtype: 'success',
+          structured_output: structured,
+        });
+      },
+    );
+
+    it('structured-output-invalid-turn is marked hand-written, and ends with the CLI giving up on the schema (plan 32, B-44, S-220)', () => {
+      const fixture = loadFixture('structured-output-invalid-turn');
+      const result = fixture.messages.at(-1);
+
+      expect(fixture.handWritten).toBe(true);
+      expect(result).toMatchObject({
+        type: 'result',
+        subtype: 'error_max_structured_output_retries',
+        is_error: true,
+      });
+      expect(result).not.toHaveProperty('structured_output');
     });
   });
 

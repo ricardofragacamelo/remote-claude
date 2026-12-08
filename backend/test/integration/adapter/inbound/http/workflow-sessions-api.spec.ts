@@ -89,6 +89,80 @@ describe('the sessions a run opens', () => {
     expect(gaveUp.steps[0]?.error?.['remediations']).toContain('retry');
   });
 
+  describe('the recordings of a structured output — plan 32, B-44', () => {
+    const REVIEW_SCHEMA =
+      '    output:\n      schema:\n        verdict: { enum: [approved, changes-requested] }\n        summary: { type: text }\n';
+    const FORMAT = {
+      type: 'json_schema',
+      schema: {
+        type: 'object',
+        properties: {
+          verdict: { type: 'string', enum: ['approved', 'changes-requested'] },
+          summary: { type: 'string' },
+        },
+        required: ['verdict', 'summary'],
+        additionalProperties: false,
+      },
+    };
+
+    it('records the outputFormat each run was opened with, and replays the structured output of the recording — S-220', async () => {
+      const before = w.record.outputFormats.length;
+      const runId = await w.start(
+        workflowText(
+          'Gravada',
+          session(REVIEW_SCHEMA, '[fixture:structured-output-turn] revise {{ run.id }}'),
+        ),
+      );
+      const run = await w.settled(runId, 'succeeded');
+      await w.settled(await w.start(workflowText('Sem esquema', session())), 'succeeded');
+
+      expect(w.record.outputFormats.slice(before)).toEqual([FORMAT, null]);
+      expect(run.steps[0]?.output).toMatchObject({
+        structured: { verdict: 'approved', summary: 'The change holds.' },
+      });
+    });
+
+    it('gives the next recording of a sequence to the same prompt: invalidOutput, then retry succeeds — S-220, S-225', async () => {
+      const prompt =
+        '[fixtures:structured-output-invalid-turn,structured-output-turn] revise {{ run.id }}';
+      const runId = await w.start(workflowText('Retentada', session(REVIEW_SCHEMA, prompt)));
+      const failed = await w.settled(runId, 'failed');
+      expect(failed.steps[0]?.error).toMatchObject({
+        kind: 'invalidOutput',
+        params: { field: '$' },
+      });
+
+      await w
+        .http()
+        .post(`/workflow-runs/${runId}/remediations`)
+        .set(w.auth())
+        .send({ error: failed.steps[0]?.seq, action: 'retry' })
+        .expect(202);
+      const run = await w.settled(runId, 'succeeded');
+
+      expect(run.steps.map((entry) => [entry.step, entry.attempt, entry.status])).toEqual([
+        ['judge', 1, 'failed'],
+        ['judge', 2, 'succeeded'],
+      ]);
+      expect(run.steps[1]?.output).toMatchObject({ structured: { verdict: 'approved' } });
+    });
+
+    it('reads a field of the structured output as steps.<step>.output.<field>, going back while it asks for changes — §6.1, maxVisits', async () => {
+      const prompt =
+        '[fixtures:structured-output-changes-turn,structured-output-turn] revise {{ run.id }}';
+      const loop =
+        '    maxVisits: 3\n    next:\n      - when: { steps.judge.output.verdict: { equals: approved } }\n        goto: tell\n      - goto: judge\n  tell:\n    action: notify\n    message: aprovada\n';
+      const runId = await w.start(workflowText('Laço', session(`${REVIEW_SCHEMA}${loop}`, prompt)));
+      const run = await w.settled(runId, 'succeeded');
+
+      expect(run.steps.map((entry) => [entry.step, entry.visit, entry.status])).toEqual([
+        ['judge', 1, 'succeeded'],
+        ['judge', 2, 'succeeded'],
+        ['tell', 1, 'succeeded'],
+      ]);
+    });
+  });
+
   it('goes on at once with waitFor none, the session left alive — S-130', async () => {
     const runId = await w.start(workflowText('Solta', session('    waitFor: none\n')));
     const run = await w.settled(runId, 'succeeded');

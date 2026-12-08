@@ -10,6 +10,18 @@ import type {
 import { withStep } from '../lib/run-state';
 import { workflowKeys } from '../lib/workflow-keys';
 
+/**
+ * What the watch said is newer than a read of the run still on its way — a screen reads the run again
+ * after a control (D-72), and a step that moves in the meantime is announced before that read lands.
+ * The read is started again, so it never lands over what was announced after it began.
+ */
+function readAgainIfReading(client: QueryClient, runId: string): void {
+  const key = workflowKeys.run(runId);
+  if (client.isFetching({ queryKey: key }) > 0) {
+    void client.invalidateQueries({ queryKey: key });
+  }
+}
+
 /** A run of the lists, as the watch says it now — added to the top when it is new (S-198). */
 export function applyRun(client: QueryClient, run: WorkflowRunSummary): void {
   client.setQueriesData<WorkflowRunPagePayload>(
@@ -41,6 +53,7 @@ export function applyRun(client: QueryClient, run: WorkflowRunSummary): void {
           sessions: run.sessions,
         },
   );
+  readAgainIfReading(client, run.id);
 }
 
 /** A step of the open run, in its place — nothing else of the run is read again (S-186, S-187). */
@@ -48,6 +61,7 @@ export function applyStep(client: QueryClient, runId: string, step: WorkflowRunS
   client.setQueryData<WorkflowRun>(workflowKeys.run(runId), (open) =>
     open === undefined ? open : { ...open, steps: withStep(open.steps, step) },
   );
+  readAgainIfReading(client, runId);
 }
 
 /** A control or a remediation applied — on another screen too (S-204). */

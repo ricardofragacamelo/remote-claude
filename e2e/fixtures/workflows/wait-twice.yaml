@@ -1,0 +1,9 @@
+# Two waits in a row — what a run is paused, resumed and stopped in from its panel: each control
+# takes effect at the end of the wait in course, its safe point.
+format: remote-claude/workflow@1
+name: Wait twice
+trigger: { on: manual }
+steps:
+  first: { action: wait, for: 10s }
+  second: { action: wait, for: 10s }
+  tell: { action: notify, message: Both waits are over. }

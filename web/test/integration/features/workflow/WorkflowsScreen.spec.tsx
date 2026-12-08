@@ -354,6 +354,9 @@ describe('the workflows screen — plan 32, F7', () => {
     const held = await screen.findByRole('dialog');
     expect(within(held).getByText(t('workflow.run.noInputs'))).toBeVisible();
     await user.click(within(held).getByRole('button', { name: t('workflow.run.confirm') }));
+    // Held by the global switch: no run to open — the dialog says it waits in the queue (S-228).
+    expect(await within(held).findByRole('status')).toHaveTextContent(t('workflow.run.held'));
+    await user.click(within(held).getByRole('button', { name: t('workflow.run.close') }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });

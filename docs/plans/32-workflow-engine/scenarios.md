@@ -472,20 +472,20 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-220 | as fixtures de turno com saída estruturada e o workflow de exemplo existem, e o fake SDK registra o `outputFormat` recebido | eq | integration | — | B-44 | ⬜ |
-| S-221 | web: importar um `.yaml`, ver a pré-visualização, importar, ativar revisando o texto, disparar pelo formulário e ver a execução chegar a `succeeded` | eq | e2e | — | B-45 | ⬜ |
-| S-222 | web: um workflow com gatilho `session.turnCompleted` dispara quando o usuário conclui um turno na pasta, e a sessão revisora aparece com o selo | eq | e2e | — | B-45 | ⬜ |
-| S-223 | web: um passo `decision.request` aparece na caixa do 31; responder acorda a execução | est | e2e | — | B-45 | ⬜ |
-| S-224 | web: pausar, retomar e parar uma execução pelo painel | est | e2e | — | B-45 | ⬜ |
-| S-225 | web: um passo com saída inválida mostra o erro `invalidOutput`; `retry` leva ao sucesso | err | e2e | — | B-45 | ⬜ |
-| S-226 | web: salvar duas vezes em duas abas — a segunda recebe o diff do `412` | conc | e2e | — | B-45 | ⬜ |
-| S-227 | web: exportar o workflow e importar de volta não cria versão | idem | e2e | — | B-45 | ⬜ |
-| S-228 | web: com o interruptor global ligado, o disparo manual avisa, traduzido, que ficou na fila; despausar o roda | est | e2e | — | B-45 | ⬜ |
-| S-229 | app: ver a lista de execuções, abrir uma em andamento e acompanhar até o fim | eq | e2e | — | B-46 | ⬜ |
-| S-230 | app: pausar e retomar pelo painel vertical | est | e2e | — | B-46 | ⬜ |
-| S-231 | app: disparar manualmente pelo formulário | eq | e2e | — | B-46 | ⬜ |
-| S-232 | app: desligar um workflow e religar a versão que estava ativa | est | e2e | — | B-46 | ⬜ |
-| S-233 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-47 | ⬜ |
+| S-220 | as fixtures de turno com saída estruturada e o workflow de exemplo existem, e o fake SDK registra o `outputFormat` recebido | eq | integration | — | B-44 | ✅ |
+| S-221 | web: importar um `.yaml`, ver a pré-visualização, importar, ativar revisando o texto, disparar pelo formulário e ver a execução chegar a `succeeded` | eq | e2e | — | B-45 | ✅ |
+| S-222 | web: um workflow com gatilho `session.turnCompleted` dispara quando o usuário conclui um turno na pasta, e a sessão revisora aparece com o selo | eq | e2e | — | B-45 | ✅ |
+| S-223 | web: um passo `decision.request` aparece na caixa do 31; responder acorda a execução | est | e2e | — | B-45 | ✅ |
+| S-224 | web: pausar, retomar e parar uma execução pelo painel | est | e2e | — | B-45 | ✅ |
+| S-225 | web: um passo com saída inválida mostra o erro `invalidOutput`; `retry` leva ao sucesso | err | e2e | — | B-45 | ✅ |
+| S-226 | web: salvar duas vezes em duas abas — a segunda recebe o diff do `412` | conc | e2e | — | B-45 | ✅ |
+| S-227 | web: exportar o workflow e importar de volta não cria versão | idem | e2e | — | B-45 | ✅ |
+| S-228 | web: com o interruptor global ligado, o disparo manual avisa, traduzido, que ficou na fila; despausar o roda | est | e2e | — | B-45 | ✅ |
+| S-229 | app: ver a lista de execuções, abrir uma em andamento e acompanhar até o fim | eq | e2e | — | B-46 | ✅ |
+| S-230 | app: pausar e retomar pelo painel vertical | est | e2e | — | B-46 | ✅ |
+| S-231 | app: disparar manualmente pelo formulário | eq | e2e | — | B-46 | ✅ |
+| S-232 | app: desligar um workflow e religar a versão que estava ativa | est | e2e | — | B-46 | ✅ |
+| S-233 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-47 | ✅ |
 
 ---
 

@@ -50,6 +50,22 @@ BuildConfig e2eConfig() => BuildConfig.from(appDefines);
 /// what the browser's side of a test talks through too.
 AppConfig talkingThrough(BuildConfig build) => AppConfig.at(build, build.origins.internal!);
 
+/// What the runner compiled in under [name]: a scenario by its file name, or the example workflows
+/// (`scripts/mobile.mjs`, `sharedScenario`).
+Object? compiledIn(String name) {
+  const String raw = String.fromEnvironment('RC_SCENARIO');
+
+  if (raw.isEmpty) {
+    throw StateError(
+      'RC_SCENARIO is empty: run this through `pnpm test:e2e:mobile`, which brings the stack up '
+      'and compiles the shared scenarios in.',
+    );
+  }
+
+  // Base64 of the JSON, so no runner on the way splits it (`scripts/lib/android.mjs`).
+  return (jsonDecode(utf8.decode(base64.decode(raw))) as Map<String, Object?>)[name];
+}
+
 /// One scenario of `e2e/scenarios/`, handed over as JSON.
 ///
 /// The file itself is never read here: on a device there is no repository to read it from. The
@@ -64,18 +80,7 @@ class E2eScenario {
 
   /// Reads the scenario the runner compiled in under [name] — its file name, without `.json`.
   factory E2eScenario.named(String name) {
-    const String raw = String.fromEnvironment('RC_SCENARIO');
-
-    if (raw.isEmpty) {
-      throw StateError(
-        'RC_SCENARIO is empty: run this through `pnpm test:e2e:mobile`, which brings the stack up '
-        'and compiles the shared scenarios in.',
-      );
-    }
-
-    // Base64 of the JSON, so no runner on the way splits it (`scripts/lib/android.mjs`).
-    final Object? scenario =
-        (jsonDecode(utf8.decode(base64.decode(raw))) as Map<String, Object?>)[name];
+    final Object? scenario = compiledIn(name);
 
     if (scenario is! Map<String, Object?>) {
       throw StateError(
@@ -694,6 +699,12 @@ Future<void> pumpUntil(
 
   await tester.pump();
 }
+
+/// The ids of one page of the API — `{ items: [{ id, … }, …] }` —, in its order.
+List<String> idsOf(Map<String, Object?> page) => <String>[
+  for (final Object? item in page['items']! as List<Object?>)
+    (item! as Map<String, Object?>)['id']! as String,
+];
 
 /// The backend under the API of the stack, as a browser of the person signed in with [accessToken].
 Dio backendAsThePerson(BuildConfig build, String accessToken) => Dio(

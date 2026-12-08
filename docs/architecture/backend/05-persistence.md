@@ -182,7 +182,7 @@ src/infrastructure/database/migrations/
 | Booleano | prefixo `is_` / `has_`: `is_revoked` |
 | Enum | `text` + CHECK constraint, não `enum` nativo (migrar enum do PG é doloroso) |
 | Soft delete | só onde é requisito; então `deleted_at timestamptz` |
-| JSON | `jsonb`, nunca `json` |
+| JSON | `jsonb`, nunca `json` — exceto onde a **ordem das chaves é o dado**, que o `jsonb` desfaz: `workflow_versions.parsed` ([32 · D-78](../../plans/32-workflow-engine/decisions.md#f9--e2e)) |
 
 Colunas de auditoria em toda tabela: `created_at`, `updated_at`. Onde houver ator:
 `created_by`, `updated_by`.
@@ -469,7 +469,7 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 | Tabela | O que guarda |
 |---|---|
 | `workflows` | o workflow do usuário: o `name` da versão mais recente (para listar), a versão ativa ou nenhuma, criado em, apagado em |
-| `workflow_versions` | cada versão: o **texto YAML inteiro** (`source`), o `content_hash`, o formato, a forma parseada (`jsonb`), válida ou não, os erros e avisos (`jsonb`), a origem (`editor`·`import`·`template`·`restore`), o nome do arquivo importado, criada em e por. Único `(workflow_id, number)`; `workflow_id` anulável (a versão avulsa do plano 33) |
+| `workflow_versions` | cada versão: o **texto YAML inteiro** (`source`), o `content_hash`, o formato, a forma parseada (`json`, na ordem escrita — D-78), válida ou não, os erros e avisos (`jsonb`), a origem (`editor`·`import`·`template`·`restore`), o nome do arquivo importado, criada em e por. Único `(workflow_id, number)`; `workflow_id` anulável (a versão avulsa do plano 33) |
 | `workflow_activations` | o histórico de ativações: versão, ativada em e por, desativada em, motivo |
 | `workflow_runs` | a execução: workflow, versão, origem, gatilho (`jsonb`), estado (`CHECK` com os oito do §8.3), posição, profundidade, execução pai, inputs, limites efetivos, custo (`amount`, `unit`), resumo, idioma, começo, fim, `row_version` |
 | `workflow_run_steps` | a linha do tempo: uma linha por execução de passo, na ordem (`seq`), com o passo, o lote, a visita e a tentativa, o estado, os horários, o custo, a sessão e a conversa, o prompt, a saída e o erro (`jsonb`, a forma do §11.3) |
@@ -501,6 +501,11 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 - A migration `0045` acrescenta `workflow_run_steps.session_workspace` — a pasta em que a sessão do
   passo roda, o que o "Assistir" do painel da execução abre; `NULL` num passo sem sessão e nos
   escritos antes dela ([32 · D-63](../../plans/32-workflow-engine/decisions.md#f7--web)).
+- A migration `0046` passa `workflow_versions.parsed` de `jsonb` a `json`: a ordem dos passos é o
+  fluxo — o primeiro é a entrada, e um passo sem `next` segue para o escrito depois dele —, e o
+  `jsonb` reordena as chaves de um objeto (as mais curtas primeiro). Uma versão gravada antes fica na
+  ordem que o `jsonb` deu; gravá-la ou importá-la de novo a conserta
+  ([32 · D-78](../../plans/32-workflow-engine/decisions.md#f9--e2e)).
 - Ler uma execução inteira (o cabeçalho, a linha do tempo, as remediações, as decisões e a espera) é
   uma transação `repeatable read` só de leitura: uma transição no meio é vista inteira ou nada (S-161).
 - Nunca o texto do workflow, prompt, saída nem conteúdo de arquivo no log: o I/O diz ids, estados,

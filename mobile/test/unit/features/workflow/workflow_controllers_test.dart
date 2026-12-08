@@ -330,6 +330,60 @@ void main() {
       expect(repo.runReads, 3);
     });
 
+    test(
+      'a read the watch announced a step during is read again, never landing over it — D-80',
+      () async {
+        await run();
+        await watching();
+        repo.gate = Completer<void>();
+        final Future<void> reading = notifier().refresh();
+        await _settle();
+
+        // The step moves while the read — the one a control asks for (D-72) — is on its way.
+        const RunStep waits = RunStep(seq: 2, step: 'wait', status: StepStatus.waiting);
+        repo.runById['run-1'] = aRun(
+          steps: const <RunStep>[
+            RunStep(seq: 1, step: 'review', status: StepStatus.succeeded),
+            waits,
+          ],
+        );
+        feed.receive(const StepChanged(watchId: 'w1', seq: 1, runId: 'run-1', step: waits));
+        await _settle();
+        repo.gate!.complete();
+        await reading;
+
+        expect((await run()).steps.last.status, StepStatus.waiting);
+        expect(repo.runReads, 3);
+      },
+    );
+
+    test('an event heard while the first read is on its way reads it again — D-80', () async {
+      repo
+        ..gate = Completer<void>()
+        ..runById['run-2'] = aRun();
+      final ProviderSubscription<AsyncValue<WorkflowRun>> other = container.listen(
+        workflowRunControllerProvider('run-2'),
+        (_, _) {},
+      );
+      await watching();
+      repo.runById['run-2'] = aRun(status: RunStatus.paused);
+      feed.receive(
+        RunChanged(
+          watchId: 'w1',
+          seq: 1,
+          run: aRunSummary(id: 'run-2'),
+        ),
+      );
+      await _settle();
+      repo.gate!.complete();
+
+      expect(
+        (await container.read(workflowRunControllerProvider('run-2').future)).summary.status,
+        RunStatus.paused,
+      );
+      other.close();
+    });
+
     test('a control applies the head it answers and reads the run again — S-214', () async {
       await run();
       expect(await notifier().control(RunControl.pause), isNull);

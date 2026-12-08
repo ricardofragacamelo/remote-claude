@@ -25,10 +25,7 @@ List<RunSummary> withRun(List<RunSummary> runs, RunSummary run) =>
 @Riverpod(retry: neverRetry)
 class WorkflowRunsController extends _$WorkflowRunsController with LiveRead<List<RunSummary>> {
   @override
-  Future<List<RunSummary>> build() async {
-    follow();
-    return activeFirst(await ref.watch(workflowRepositoryProvider).runs());
-  }
+  Future<List<RunSummary>> build() => firstRead();
 
   @override
   Future<List<RunSummary>> read() async =>
@@ -48,10 +45,7 @@ class WorkflowRunsController extends _$WorkflowRunsController with LiveRead<List
 @Riverpod(retry: neverRetry)
 class WorkflowRunController extends _$WorkflowRunController with LiveRead<WorkflowRun> {
   @override
-  Future<WorkflowRun> build(String runId) {
-    follow();
-    return ref.watch(workflowRepositoryProvider).run(runId);
-  }
+  Future<WorkflowRun> build(String runId) => firstRead();
 
   WorkflowRepository get _repository => ref.read(workflowRepositoryProvider);
 

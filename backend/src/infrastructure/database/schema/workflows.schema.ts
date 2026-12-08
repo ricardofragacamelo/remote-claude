@@ -5,6 +5,7 @@ import {
   customType,
   index,
   integer,
+  json,
   jsonb,
   numeric,
   pgTable,
@@ -56,7 +57,8 @@ export const workflowVersions = pgTable(
     source: text('source').notNull(),
     contentHash: text('content_hash').notNull(),
     format: text('format').notNull(),
-    parsed: jsonb('parsed').$type<Record<string, unknown>>(),
+    // `json`, not `jsonb`: the order of the steps is the flow (migration 0046).
+    parsed: json('parsed').$type<Record<string, unknown>>(),
     valid: boolean('valid').notNull(),
     errors: jsonb('errors').$type<unknown[]>().notNull(),
     warnings: jsonb('warnings').$type<unknown[]>().notNull(),

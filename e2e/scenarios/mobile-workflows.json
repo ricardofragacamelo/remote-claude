@@ -1,0 +1,15 @@
+{
+  "id": "32·S-229…S-232",
+  "title": "the workflows on the phone: a run in course found in the list of runs and followed to the end; a run paused and resumed from its panel, each at its safe point; a run started from the form of its inputs, a required one refused while empty; and a workflow turned off and the version that was active turned on again, while a newer one waits for its review on the web",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "followed": "wait-twice",
+    "followedSteps": ["first", "second", "tell"],
+    "byHand": "greet-by-hand",
+    "byHandInput": "who",
+    "byHandLabel": "Who",
+    "byHandValue": "the night shift",
+    "onAndOff": "say-hello",
+    "newerText": ["Hello from a workflow.", "Hello from its second version."]
+  }
+}

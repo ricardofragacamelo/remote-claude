@@ -12,7 +12,8 @@ export interface ManualRunDialogProps {
   readonly workflowId: string;
   readonly name: string;
   readonly inputs: readonly WorkflowOutlineInputsItem[];
-  onStarted(runId: string | null): void;
+  /** A run that started — never one held by the global switch, which the dialog says itself. */
+  onStarted(runId: string): void;
   onClose(): void;
 }
 
@@ -60,7 +61,8 @@ function inputsOf(
 /**
  * A run by hand (plan 32, B-37): the form is drawn from the workflow's `inputs` — text, number, yes or
  * no, a choice, a list one per line, a folder from the allowed ones —, with each default and example
- * (S-195); the fields the backend refused are marked with why (S-196).
+ * (S-195); the fields the backend refused are marked with why (S-196). With the workflows paused the
+ * run is held, not started: the dialog stays and says so (S-228).
  */
 export function ManualRunDialog(props: ManualRunDialogProps): React.JSX.Element {
   const { workflowId, name, inputs, onStarted, onClose } = props;
@@ -69,6 +71,7 @@ export function ManualRunDialog(props: ManualRunDialogProps): React.JSX.Element 
     Object.fromEntries(inputs.map((input) => [input.name, input.defaultValue ?? ''])),
   );
   const start = useStartRun(workflowId);
+  const held = start.data?.held === true;
   const problems = new Map(
     (start.error?.details ?? []).map((detail) => [detail.field, detail.rule] as const),
   );
@@ -82,13 +85,17 @@ export function ManualRunDialog(props: ManualRunDialogProps): React.JSX.Element 
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            {t('workflow.run.cancel')}
+            {held ? t('workflow.run.close') : t('workflow.run.cancel')}
           </Button>
           <Button
-            disabled={start.isPending}
+            disabled={start.isPending || held}
             onClick={() => {
               start.mutate(inputsOf(inputs, values), {
-                onSuccess: (started) => onStarted(started.runId),
+                onSuccess: (started) => {
+                  if (started.runId !== null) {
+                    onStarted(started.runId);
+                  }
+                },
               });
             }}
           >
@@ -108,6 +115,11 @@ export function ManualRunDialog(props: ManualRunDialogProps): React.JSX.Element 
         />
       ))}
       {problems.size === 0 && <ErrorLine error={start.error} />}
+      {held && (
+        <p role="status" className="text-ui-sm">
+          {t('workflow.run.held')}
+        </p>
+      )}
     </DialogFrame>
   );
 }

@@ -69,6 +69,46 @@ describe('the position and the scope of a run', () => {
   });
 });
 
+describe('the output of a step, as templates read it — plan 32, B-45 (§6.1)', () => {
+  const scoped = (steps: readonly Record<string, unknown>[]) =>
+    scopeOf(
+      { id: 'r1', depth: 0, version: 1, inputs: {}, trigger: { on: 'manual' }, steps } as never,
+      { name: 'W' } as WorkflowDefinition,
+      new Date(0),
+    ).steps as Record<string, { output: Record<string, unknown> }>;
+
+  it('gives the fields of a structured output under their own names, beside the rest', () => {
+    const steps = scoped([
+      {
+        step: 'review',
+        status: 'succeeded',
+        output: { text: 'done', structured: { verdict: 'approved', text: 'mine' }, costUsd: '1' },
+      },
+    ]);
+
+    expect(steps['review']?.output).toEqual({
+      text: 'mine',
+      structured: { verdict: 'approved', text: 'mine' },
+      costUsd: '1',
+      verdict: 'approved',
+    });
+  });
+
+  it('leaves an output with no structured object as it is, and none as empty', () => {
+    const steps = scoped([
+      { step: 'tell', status: 'succeeded', output: { delivered: ['center'] } },
+      { step: 'free', status: 'succeeded', output: { text: 't', structured: null } },
+      { step: 'list', status: 'succeeded', output: { structured: ['a'] } },
+      { step: 'wait', status: 'succeeded', output: null },
+    ]);
+
+    expect(steps['tell']?.output).toEqual({ delivered: ['center'] });
+    expect(steps['free']?.output).toEqual({ text: 't', structured: null });
+    expect(steps['list']?.output).toEqual({ structured: ['a'] });
+    expect(steps['wait']?.output).toEqual({});
+  });
+});
+
 describe('the screens watching runs — plan 32, B-24, S-121', () => {
   it('knows who watches one run or all of theirs, until they stop or go', () => {
     const watchers = new WorkflowRunWatchers();

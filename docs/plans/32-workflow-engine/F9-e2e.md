@@ -18,7 +18,7 @@ O `pnpm verify:full` roda só o e2e do web (portão 9); o do app roda à parte, 
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-44 — Fixtures e sementes 🔲
+### B-44 — Fixtures e sementes ✅
 
 - Fixtures de turno com saída estruturada válida e inválida em
   `backend/test/fakes/agent-sdk/fixtures/` (`structured-output-turn.json`,
@@ -28,19 +28,19 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   `decision.request`, um com `goto` para trás e `maxVisits`), e helpers de API para criar, importar e
   ativar sem passar pela tela quando o cenário não é sobre isso.
 
-### B-45 — E2E do web 🔲
+### B-45 — E2E do web ✅
 
 `e2e/specs/workflow-engine.spec.ts`, com S-221…S-228: importar, pré-visualizar, ativar revisando,
 disparar e ver o sucesso; gatilho de turno concluído com o selo da sessão revisora; decisão na caixa
 do 31 acordando a execução; pausar, retomar e parar; `invalidOutput` e `retry`; o `412` de duas
 abas; exportar e importar de volta sem versão nova; o interruptor global recusando o disparo.
 
-### B-46 — E2E do app 🔲
+### B-46 — E2E do app ✅
 
 `mobile/integration_test/workflow_test.dart`, com S-229…S-232: acompanhar uma execução até o fim,
 pausar e retomar, disparar pelo formulário, desligar e religar a versão que estava ativa.
 
-### B-47 — O portão completo 🔲
+### B-47 — O portão completo ✅
 
 `pnpm verify:full` e `pnpm test:e2e:mobile` com código 0 (S-233). Antes, conferir com `ps` que
 nenhuma outra sessão está rodando `verify` na mesma árvore (R-09). Vermelho → corrige e reinicia do

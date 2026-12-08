@@ -1,0 +1,11 @@
+# A run by hand that asks for something first — the form of the phone (S-231): one text it cannot
+# start without, carried into the notice.
+format: remote-claude/workflow@1
+name: Greet by hand
+trigger: { on: manual }
+inputs:
+  who: { type: text, label: Who, required: true, example: the team }
+steps:
+  tell:
+    action: notify
+    message: 'Hello, {{ inputs.who }}.'

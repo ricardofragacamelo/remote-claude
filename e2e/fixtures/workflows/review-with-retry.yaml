@@ -1,0 +1,17 @@
+# A review whose first answer never fits the schema — the agent gives up on it, `invalidOutput` —
+# and whose retry, the same prompt again, answers as asked.
+format: remote-claude/workflow@1
+name: Review with a retry
+trigger: { on: manual }
+inputs:
+  folder: { type: path, label: Folder, required: true }
+steps:
+  review:
+    action: session.start
+    workspace: '{{ inputs.folder }}'
+    permissions: rules-only
+    prompt: '[fixtures:structured-output-invalid-turn,structured-output-turn] Review the change (run {{ run.id }}).'
+    output:
+      schema:
+        verdict: { enum: [approved, changes-requested] }
+        summary: { type: text }

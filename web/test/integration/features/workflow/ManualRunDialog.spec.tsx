@@ -158,6 +158,19 @@ describe('a run by hand — plan 32, F7', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('says, translated, that the run waits in the queue while the workflows are paused — S-228', async () => {
+    const { backend, onStarted, onClose, user } = open([]);
+    backend.answer('post', ROUTE, () => Promise.resolve({ runId: null, held: true }));
+    await user.click(run());
+
+    expect(await screen.findByRole('status')).toHaveTextContent(t('workflow.run.held'));
+    expect(run()).toBeDisabled();
+    expect(onStarted).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: t('workflow.run.close') }));
+    expect(onClose).toHaveBeenCalled();
+    expect(await axe(document.body)).toHaveNoViolations();
+  });
+
   it('speaks Portuguese, and passes axe — S-194', async () => {
     const pt = translator('pt-BR');
     open(INPUTS, 'pt-BR');

@@ -47,7 +47,7 @@ Voltar para o [índice geral](../architecture/README.md).
 | 29 | [Fontes externas de marketplace](29-marketplace-external-sources/README.md) | ✅ concluído | `pnpm verify:full` sai com código 0 |
 | 30 | [Menu lateral no app](30-mobile-side-menu/README.md) | 🔄 em andamento | `pnpm verify:full` sai com código 0 |
 | 31 | [Caixa de decisões](31-workflow-decisions/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
-| 32 | [Workflow: motor e persistência](32-workflow-engine/README.md) | 🔄 em andamento | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 32 | [Workflow: motor e persistência](32-workflow-engine/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 33 | [Exportar e importar execuções](33-workflow-run-exchange/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 34 | [Trabalho encadeado](34-workflow-chained-work/README.md) | 🔲 não iniciado | `pnpm verify:full`, `pnpm test:e2e:mobile` **e** `pnpm test:e2e:live` saem com código 0 |
 | 35 | [Respostas automáticas](35-workflow-auto-answers/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |

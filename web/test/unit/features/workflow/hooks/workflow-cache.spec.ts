@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { QueryClient } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import type { WorkflowRun, WorkflowRunPagePayload } from '@remote-claude/contracts';
 
 import {
@@ -145,5 +145,55 @@ describe('everything read again — S-186', () => {
     expect(client.getQueryState(ALL)?.isInvalidated).toBe(true);
     expect(client.getQueryState(workflowKeys.run('r1'))?.isInvalidated).toBe(true);
     expect(client.getQueryState(['decisions', 'open'])?.isInvalidated).toBe(false);
+  });
+});
+
+describe('a read of the run still on its way when the watch says more — B-45', () => {
+  /** The open run with a read of it on its way: each read waits for the test to answer it. */
+  async function reading() {
+    const client = aCache();
+    const answers: ((run: WorkflowRun) => void)[] = [];
+    const observer = new QueryObserver(client, {
+      queryKey: workflowKeys.run('r1'),
+      queryFn: () => new Promise<WorkflowRun>((resolve) => answers.push(resolve)),
+    });
+    const stop = observer.subscribe(() => undefined);
+    await vi.waitFor(() => {
+      expect(answers).toHaveLength(1);
+    });
+    return { client, answers, stop };
+  }
+
+  it.each([
+    ['a run', (client: QueryClient) => applyRun(client, aRunSummary('r1', { status: 'waiting' }))],
+    ['a step', (client: QueryClient) => applyStep(client, 'r1', aStep(2, { status: 'waiting' }))],
+  ])(
+    'reads it again after %s announced, so the read begun before never lands over it',
+    async (_, announce) => {
+      const { client, answers, stop } = await reading();
+      announce(client);
+      await vi.waitFor(() => {
+        expect(answers).toHaveLength(2);
+      });
+
+      const after = aRun('r1', {
+        status: 'waiting',
+        steps: [aStep(1), aStep(2, { status: 'waiting' })],
+      });
+      answers[1]?.(after);
+      answers[0]?.(aRun('r1', { status: 'running', steps: [aStep(1)] }));
+      await vi.waitFor(() => {
+        expect(openRun(client)).toEqual(after);
+      });
+      stop();
+    },
+  );
+
+  it('reads nothing again when no read is on its way', () => {
+    const client = aCache();
+    applyRun(client, aRunSummary('r1', { status: 'waiting' }));
+    applyStep(client, 'r1', aStep(2));
+
+    expect(client.getQueryState(workflowKeys.run('r1'))?.isInvalidated).toBe(false);
   });
 });

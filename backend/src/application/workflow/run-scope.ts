@@ -113,6 +113,21 @@ export function maxVisitsOf(run: Pick<StoredRun, 'limits'>, step: WorkflowStep):
 }
 
 /**
+ * A step's output as templates and conditions read it: the fields of its structured output under
+ * their own names too — `steps.review.output.verdict`, as the format writes it (proposal §6.1) —,
+ * beside what the step gives back itself (`text`, `structured`, `costUsd`…). A field of the schema
+ * named like one of those is the schema's.
+ */
+function readableOutput(
+  output: Readonly<Record<string, unknown>> | null,
+): Readonly<Record<string, unknown>> {
+  const structured = output?.['structured'];
+  return typeof structured === 'object' && structured !== null && !Array.isArray(structured)
+    ? { ...output, ...(structured as Readonly<Record<string, unknown>>) }
+    : (output ?? {});
+}
+
+/**
  * What templates and conditions read in a run (§9): the inputs, the trigger, each step's latest
  * entry — its state and its output —, the run and the workflow.
  */
@@ -124,7 +139,7 @@ export function scopeOf(
 ): Readonly<Record<string, unknown>> {
   const steps: Record<string, unknown> = {};
   for (const entry of [...run.steps, ...added]) {
-    steps[entry.step] = { status: entry.status, output: entry.output ?? {} };
+    steps[entry.step] = { status: entry.status, output: readableOutput(entry.output) };
   }
   const data = run.trigger['data'];
   return {

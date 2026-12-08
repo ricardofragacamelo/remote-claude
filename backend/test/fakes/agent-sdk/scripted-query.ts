@@ -86,13 +86,31 @@ const HOLD_RAN_TAG = /\[hold:ran\]/i;
 const FIXTURE_TAG = /\[fixture:([a-z0-9-]+)\]/i;
 
 /**
- * The recording a prompt asked for, or `null` when it asked for none.
+ * `[fixtures:first,then]`, the way a prompt asks for a **sequence** of recordings (plan 32, B-44):
+ * the first turn this process opens with this very prompt replays the first, the next one the
+ * second, and the last one every turn from then on. It is what a step retried with the same prompt
+ * looks like from outside — the same words, another answer.
+ */
+const SEQUENCE_TAG = /\[fixtures:([a-z0-9-]+(?:,[a-z0-9-]+)+)\]/i;
+
+/** How many turns this process has opened with each prompt that carries a sequence. */
+const sequenced = new Map<string, number>();
+
+/**
+ * The recording a prompt asked for, or `null` when it asked for none — the next of its sequence,
+ * when it asked for one.
  *
  * A control for the tests and nothing else: the real SDK has no such thing, and a prompt that
  * carries no tag replays whatever the run was started with.
  */
 function fixtureNamedIn(prompt: string): string | null {
-  return FIXTURE_TAG.exec(prompt)?.[1] ?? null;
+  const sequence = SEQUENCE_TAG.exec(prompt)?.[1]?.split(',');
+  if (sequence === undefined) {
+    return FIXTURE_TAG.exec(prompt)?.[1] ?? null;
+  }
+  const turn = sequenced.get(prompt) ?? 0;
+  sequenced.set(prompt, turn + 1);
+  return sequence[Math.min(turn, sequence.length - 1)] ?? null;
 }
 
 /** The outcome hooks a recording keeps (plan 14, B-01). */
@@ -155,6 +173,11 @@ export interface ScriptRecord {
   readonly mcpCommands: string[];
   /** The options the runner built, so a test can assert on what was sent to the SDK. */
   options: Options | null;
+  /**
+   * The `outputFormat` of every run opened, in order — `null` for a run opened without one (plan 32,
+   * B-44, S-220): what a step with an `output.schema` handed the SDK, kept past the next run.
+   */
+  readonly outputFormats: (Options['outputFormat'] | null)[];
   /** The modes `setPermissionMode()` was called with, in order — what the SDK was told. */
   readonly modes: string[];
 }
@@ -566,6 +589,7 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
   ) {
     this.fixture = loadFixture(script.fixture ?? 'text-turn');
     record.options = options;
+    record.outputFormats.push(options.outputFormat ?? null);
 
     for (const line of script.stderr ?? []) {
       options.stderr?.(line);
@@ -1330,6 +1354,7 @@ export function scriptedSdk(script: ScriptOptions = {}): {
     mcpSets: [],
     mcpCommands: [],
     options: null,
+    outputFormats: [],
     modes: [],
   };
 

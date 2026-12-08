@@ -1,0 +1,8 @@
+# The smallest workflow there is: one notice, by hand.
+format: remote-claude/workflow@1
+name: Say hello
+trigger: { on: manual }
+steps:
+  tell:
+    action: notify
+    message: Hello from a workflow.

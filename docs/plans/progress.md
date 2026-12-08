@@ -14,7 +14,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 
 ## Panorama
 
-**Última atualização:** 2026-12-07
+**Última atualização:** 2026-12-08
 
 ```
 00-bootstrap                      ████████████████████ 100%   ✅ concluído
@@ -49,7 +49,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 29-marketplace-external-sources   ████████████████████ 100%   ✅ concluído
 30-mobile-side-menu               ██████████████░░░░░░  71%   🔄 em andamento
 31-workflow-decisions             ████████████████████ 100%   ✅ concluído
-32-workflow-engine                ██████████████████░░  92%   🔄 em andamento
+32-workflow-engine                ████████████████████ 100%   ✅ concluído
 33-workflow-run-exchange          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 34-workflow-chained-work          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 35-workflow-auto-answers          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -97,13 +97,13 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [29 — Fontes externas de marketplace](29-marketplace-external-sources/README.md) | 4/4 | 11/11 | 49/49 | 13/13 | ✅ |
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
 | [31 — Caixa de decisões](31-workflow-decisions/README.md) | 5/5 | 22/22 | 104/104 | 38/38 | ✅ |
-| [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 9/10 | 44/48 | 245/259 | 74/74 | 🔄 |
+| [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 10/10 | 48/48 | 259/259 | 83/83 | ✅ |
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 0/6 | 0/30 | 0/154 | 20/21 | 🔲 |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 0/10 | 0/40 | 0/226 | 26/31 | 🔲 |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **192/236** | **1052/1229** | **4258/5246** | **909/942** | ⛔ |
+| **Total** | **193/236** | **1056/1229** | **4272/5246** | **918/951** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -410,6 +410,7 @@ Ciclo de validação é diário do plano, e fica **lá**, não aqui.
 
 | Data | O quê | Detalhe |
 |---|---|---|
+| 2026-12-07 | **Plano 32 — Workflow: motor e persistência concluído** (F0…F9, 48/48 tarefas, 259/259 cenários) | O motor de workflows de sessões: o formato `remote-claude/workflow@1` validado e versionado no banco (versão imutável, ativação explícita lendo o texto, exportar/importar sem versão nova), os gatilhos manual e de sessão, a execução persistida passo a passo (sessão aberta pelo workflow, saída estruturada, decisões pela caixa do plano 31, pausa/retomada/parada no ponto seguro, remediações, fila por capacidade, troca de versão), a assinatura `workflow.watch` e o push `workflowRun`; no web as telas de workflows, de execuções e o painel da execução; no app a lista, as execuções, o painel, o disparo manual e o selo na sessão. O E2E achou e fechou defeitos reais ([D-76…D-83](32-workflow-engine/decisions.md#f9--e2e)): o ack `workflow.watching` descartado no web e no app, a assinatura órfã parada antes do ack, a ativação que esperava para sempre ou ativava sem revisão, o formulário manual com os inputs da versão errada, os passos reordenados pelo `jsonb` (migration 0046 faz `parsed` virar `json`, D-78), o caminho `output.<campo>`, a corrida da releitura (web e app), o selo dentro de um botão, o push sem o `notice` e o trilho do web que rolava a página a partir da décima entrada. A tela do S-226 (o diff do `412` numa segunda aba) foi para o plano 36. `pnpm verify:full` com os onze portões verdes (279/279 no e2e web, depois de corrigir a comparação do 02·S-53, que lia o tamanho do navegador antes do último status); o e2e do app 53/55 — caem o 17·S-116 e o 28·S-125, intermitentes e fora deste plano, verdes sozinhos. Ver o [diário do plano](32-workflow-engine/progress.md) |
 | 2026-12-06 | **Plano 32: as 32 decisões do planejamento revistas pelo usuário** | 24 seguem como estavam. Oito mudam o plano, seis delas divergindo da proposta: um workflow passa a aprovar ferramenta, mas só no perfil `auto` e só pelo que casa a lista `allow` da sessão que ele abriu, por `kind` canônico e escopo, antes de o pedido existir (D-08, D-23, registrado na ADR-027); `matches` entra com semântica RE2 sem dependência nativa (D-06); o schema `workflow@1` nasce com todas as ações e gatilhos da proposta, e o que a instalação ainda não executa é `actionUnavailable` (D-07 — 34, 35, 36 e 37 emendados); o gatilho `files.changed` entra no 32, com um observador por workflow ativo que vive sem tela (D-09, tarefa nova B-48); o `session.origin` padrão passa a `any` (D-16); `concurrency: parallel` entra com `maxParallel` (D-17); e o disparo durante a pausa vai para uma fila com teto e validade, que despausar passa de novo pela admissão (D-18). 48 tarefas e 259 cenários. Ver o [diário do plano](32-workflow-engine/progress.md) |
 | 2026-12-06 | **Plano 31 — Caixa de decisões concluído** (F0…F4, 22/22 tarefas, 104/104 cenários) | A caixa onde espera tudo o que a pessoa precisa decidir: as decisões abertas por quem precisa da resposta (tabela `decisions`, `OpenDecisionUseCase` como a porta do workflow do plano 32, recomendação por pergunta, prazo com resposta pela recomendada, lembretes, retenção de 30 dias) e os pedidos pendentes das sessões projetados do registro em memória; a assinatura `decision.follow`; o push `decision`; a caixa no web (`/decisions`, card por tipo, atalhos, lote de recomendações com confirmação, deep link) e no app (menu lateral, card com uma pergunta por passo, chegada pelo push relendo o estado). O E2E achou quatro defeitos das telas, fechados com teste ([D-36](31-workflow-decisions/decisions.md#f4--e2e)): o plano aprovado pela caixa não trocava o modo, o lote que esvaziava a caixa sumia com o resultado, cards `<li>` fora de lista e, no app, a caixa que nascia antes do login presa no erro. No caminho: `RC_DECISION_TICK_MS` (a pilha de limites, no mesmo banco, fechava prazos num barramento que ninguém seguia — D-37), o portão 9 com teto próprio de 30 min (a suíte passou dos 15 e era parada muda — D-38) e o ajudante do 14·S-149 que quebrava numa sessão ainda sem linha. `pnpm verify:full` com os onze portões verdes (271/271 no e2e web); o e2e do app 50/51 — o que cai é o 28·S-125, intermitente e fora deste plano (o nome padrão do agente no compositor enquanto o motor da sessão é desconhecido). Ver o [diário do plano](31-workflow-decisions/progress.md) |
 | 2026-12-06 | **Planos 31…37 — Workflow de sessões criados** | a partir da [discovery 02](../discovery/02-workflow-de-sessoes.md), revista no mesmo dia por decisão do usuário: workflows e execuções **no banco**, com importação e exportação dos dois. Sete planos, 219 tarefas e 1 107 cenários: [31](31-workflow-decisions/README.md) caixa de decisões → [32](32-workflow-engine/README.md) motor e persistência → [33](33-workflow-run-exchange/README.md) exportar e importar execuções, [34](34-workflow-chained-work/README.md) trabalho encadeado (com o spike de estacionar na F0) e [36](36-workflow-visual-editor/README.md) editor e fluxo visual → [35](35-workflow-auto-answers/README.md) respostas automáticas e [37](37-workflow-mail-webhook-schedule/README.md) email, webhook e agendamento ([ordem](README.md#ordem-de-execução)). As decisões com recomendação na proposta foram tomadas no planejamento; ficaram abertas as que dependem de medida, de spike ou de escolha nova, cada uma bloqueando só a sua fase. ADRs 027…031 reservadas, uma por plano que abre ADR. Fora de todos: o gatilho `files.changed` (32 · D-09 — trazido de volta ao 32 pelo usuário no mesmo dia, na linha acima) |

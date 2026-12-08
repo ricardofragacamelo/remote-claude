@@ -16,6 +16,7 @@ import {
   promptBox,
   send,
   sendAgainButton,
+  showSessions,
   turnsEnded,
   waitingPrompts,
 } from '../fixtures/claude-panel';
@@ -75,16 +76,6 @@ async function sessionHere(page: Page): Promise<{ folder: string; sessionId: str
 /** One group of the Sessions view, by its title. */
 function group(page: Page, title: string): Locator {
   return page.getByRole('region', { name: new RegExp(`^${title}`) });
-}
-
-/** Shows the Sessions view in the side bar — its button toggles it, so only when it is not shown. */
-async function showSessions(page: Page): Promise<void> {
-  const button = page.getByRole('button', { name: 'Claude Code sessions', exact: true });
-
-  if ((await button.getAttribute('aria-pressed')) !== 'true') {
-    await button.click();
-  }
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
 }
 
 /** The Explorer of the folder tab on screen — its tree is empty in a folder with nothing in it. */

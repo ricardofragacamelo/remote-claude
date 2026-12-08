@@ -177,12 +177,16 @@ test(`${sameStream.id} — ${sameStream.title}`, async () => {
     scope: 'once',
   });
 
-  await web.waitFor((frame) => frame.type === 'turn.completed', 30_000);
+  const completed = await web.waitFor((frame) => frame.type === 'turn.completed', 30_000);
   await mobile.waitFor((frame) => frame.type === 'turn.completed', 30_000);
-  // The status that follows the end of the turn may still be on its way to one of the two.
-  await expect
-    .poll(() => timelineOf(mobile, sessionId).length)
-    .toBe(timelineOf(web, sessionId).length);
+  // The status that follows the end of the turn may still be on its way to either of the two —
+  // the browser included: comparing against a count read before it arrived never settles.
+  const statusAfterTurn = (frame: Envelope): boolean =>
+    frame.type === 'session.statusChanged' &&
+    frame.sessionId === sessionId &&
+    (frame.seq ?? 0) > (completed.seq ?? 0);
+  await web.waitFor(statusAfterTurn);
+  await mobile.waitFor(statusAfterTurn);
 
   // The same events, with the same numbers, in the same order — the phone got the first ones by
   // replay and the rest live, and it cannot tell the difference. Neither can anybody reading it.

@@ -79,10 +79,7 @@ class DecisionsDoor {
       queryParameters: <String, Object?>{'status': 'open'},
     );
 
-    return <String>[
-      for (final Object? item in response.data!['items']! as List<Object?>)
-        (item! as Map<String, Object?>)['id']! as String,
-    ];
+    return idsOf(response.data!);
   }
 
   static Map<String, Object?> _option(String id, String label) => <String, Object?>{

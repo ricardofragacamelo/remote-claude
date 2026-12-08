@@ -5464,9 +5464,11 @@
     "run": {
       "cancel": "Cancelar",
       "choose": "Escolha…",
+      "close": "Fechar",
       "confirm": "Executar",
       "description": "Preencha o que este workflow pede para começar.",
       "example": "Por exemplo: {{example}}",
+      "held": "Os workflows estão pausados: esta execução ficou na fila e começa quando você os retomar.",
       "no": "Não",
       "noFolder": "Escolha uma pasta",
       "noInputs": "Este workflow não pede nada: começa como está.",

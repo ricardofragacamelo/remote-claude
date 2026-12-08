@@ -109,9 +109,11 @@ function Rail(): React.JSX.Element {
   const follow = useFollow();
 
   return (
+    // Short screens (1024×600) do not fit every place: the rail scrolls in itself, without a bar
+    // that would take its 48 px, and the page stays still (plan 32 added the tenth place).
     <nav
       aria-label={t('navigation.global.label')}
-      className="flex w-rail shrink-0 flex-col items-center justify-between border-r border-border bg-activitybar py-1 text-activitybar-foreground"
+      className="flex min-h-0 w-rail shrink-0 flex-col items-center justify-between gap-1 overflow-x-hidden overflow-y-auto border-r [scrollbar-width:none] border-border bg-activitybar py-1 text-activitybar-foreground"
     >
       <ul className="flex flex-col items-center gap-1">
         {entries.map(({ entry, href, current }) => (

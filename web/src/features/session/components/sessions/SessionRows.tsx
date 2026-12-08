@@ -23,7 +23,8 @@ export function subfolderOf(folder: string, path: string): string | null {
 /**
  * A row with its actions: the button that is the row — its title first — opens it with the first
  * action, and the menu beside it offers every action, the same ones the palette runs on the row
- * selected (S-47).
+ * selected (S-47). What is a control of its own — a link — goes [beside] the button, never inside it:
+ * a link in a button is two things to press in one place.
  */
 function ActionRow({
   view,
@@ -31,6 +32,7 @@ function ActionRow({
   title,
   labelKey,
   actions,
+  beside,
   children,
 }: {
   readonly view: SessionsView;
@@ -40,6 +42,7 @@ function ActionRow({
   /** What the row's button is called, given its `title`. */
   readonly labelKey: string;
   readonly actions: readonly [RowAction, ...RowAction[]];
+  readonly beside?: React.ReactNode;
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   const { t } = useTranslation();
@@ -50,6 +53,7 @@ function ActionRow({
         <span className="truncate font-ui-strong">{title}</span>
         {children}
       </RowButton>
+      {beside}
     </RowActions>
   );
 }
@@ -132,6 +136,13 @@ export function LiveSessionRow({
         title={name}
         labelKey="sessions.row.openSession"
         actions={actions}
+        beside={
+          session.workflowRunId !== null && (
+            <span className="flex shrink-0 items-center text-ui-xs">
+              <WorkflowSessionBadge runId={session.workflowRunId} />
+            </span>
+          )
+        }
       >
         <span className="text-ui-xs text-muted-foreground">
           {t('sessions.row.liveDetails', {
@@ -146,7 +157,6 @@ export function LiveSessionRow({
         <span className="flex items-center gap-2 text-ui-xs text-muted-foreground">
           {session.openedFrom === 'mobile' && <Smartphone className="size-3" aria-hidden />}
           {t(`sessions.openedFrom.${session.openedFrom}`)}
-          {session.workflowRunId !== null && <WorkflowSessionBadge runId={session.workflowRunId} />}
           {session.pendingPermissions > 0 && (
             <span className="flex items-center gap-1 font-ui-strong text-warning">
               <TriangleAlert className="size-3" aria-hidden />
