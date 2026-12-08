@@ -180,7 +180,8 @@ export function inputsOf(raw: unknown): WorkflowInput[] {
   });
 }
 
-function retentionOf(raw: unknown): RunRetention | null {
+/** What a `runs` of a workflow keeps (§7.5) — `null` when it says nothing (plan 33 reads it too). */
+export function retentionOf(raw: unknown): RunRetention | null {
   const keep = isRecord(raw) ? raw['keep'] : undefined;
   if (typeof keep === 'number') {
     return { kind: 'count', count: keep };

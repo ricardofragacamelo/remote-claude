@@ -85,6 +85,16 @@ export interface StoredRunHead extends NewRun {
   readonly finishedAt: Date | null;
   /** What a transition names to say it read this state (S-56). */
   readonly rowVersion: number;
+  /** Where an imported run came from (plan 33, D-28) — `null`, or absent, for one that ran here. */
+  readonly imported?: RunImportOrigin | null;
+}
+
+/** Where an imported run came from, as `run@1` says it (plan 33). */
+export interface RunImportOrigin {
+  readonly originRunId: string;
+  readonly importedAt: Date;
+  readonly importedBy: string;
+  readonly fileName: string | null;
 }
 
 /** A whole run: its head, its timeline in order of `seq`, what was applied to it, what it opened. */
@@ -126,6 +136,8 @@ export interface RunListQuery {
   readonly userId: string;
   readonly workflowId?: string;
   readonly status?: RunStatus;
+  /** Only the runs that ran here, or only the imported ones (plan 33). */
+  readonly origin?: 'native' | 'imported';
   readonly cursor: string | null;
   readonly limit: number;
 }

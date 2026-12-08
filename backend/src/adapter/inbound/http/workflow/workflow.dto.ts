@@ -95,6 +95,7 @@ export const runListSchema = z
   .object({
     workflowId: z.string().min(1).max(128).optional(),
     status: z.enum(RUN_STATUSES).optional(),
+    origin: z.enum(['native', 'imported']).optional(),
     cursor: z.string().min(1).max(256).optional(),
     limit: z.coerce.number().int().min(1).max(100).default(50),
   })

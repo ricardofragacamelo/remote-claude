@@ -496,6 +496,13 @@ export const environmentSchema = z.object({
     .max(1_073_741_824)
     .default(8_388_608),
   RC_WORKFLOW_IMPORT_MAX_ALIASES: z.coerce.number().int().min(0).max(100_000).default(1_000),
+  RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: z.coerce.number().int().min(1).max(10_000).default(200),
+  RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(8_589_934_592)
+    .default(536_870_912),
   // `0` is a deliberate sentinel for "no ceiling" — a session may run forever, at whatever it
   // costs — and is the only zero this schema accepts for a limit, stated once here rather than
   // read as an absence: a missing variable still refuses the boot, same as any other.
@@ -820,6 +827,8 @@ export interface AppConfig {
     readonly held: { readonly max: number; readonly ttlMs: number };
     /** What an import reads at most (D-30) — past it the file is refused, before anything is kept. */
     readonly imports: WorkflowImportLimits;
+    /** What an export of many runs takes at most (plan 33, D-07) — counted before a byte leaves. */
+    readonly runExports: { readonly runs: number; readonly bytes: number };
   };
 
   /** The decision box (plan 31). */
@@ -1167,6 +1176,10 @@ export function loadConfig(
         zipBytes: env.RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES,
         unzippedBytes: env.RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES,
         aliases: env.RC_WORKFLOW_IMPORT_MAX_ALIASES,
+      },
+      runExports: {
+        runs: env.RC_WORKFLOW_RUN_EXPORT_MAX_RUNS,
+        bytes: env.RC_WORKFLOW_RUN_EXPORT_MAX_BYTES,
       },
     },
     decision: {

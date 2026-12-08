@@ -17,10 +17,11 @@ import { waitFor } from '../../../../support/app/wait-for';
 
 /**
  * The deadline of a question in this suite — and a permission's, far longer, so a request that
- * expires in time is visibly a question's (D-07).
+ * expires in time is visibly a question's (D-07). Long enough that an answer the test sends lands
+ * before it even under the load of the full coverage run (1.5 s did not: S-45, plan 33 F1 cycle 3).
  */
-const QUESTION_TIMEOUT_MS = 1_500;
-const EXTENSION_MS = 3_000;
+const QUESTION_TIMEOUT_MS = 5_000;
+const EXTENSION_MS = 8_000;
 
 /** The labels the recorded `AskUserQuestion` of `plan-turn` offers, in order. */
 const LITERAL = "Describe only what's true (Recommended)";

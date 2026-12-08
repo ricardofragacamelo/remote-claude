@@ -38,5 +38,80 @@
       "budget80": "Uma execução usou 80 % do teto de custo.",
       "notify": "{{message}}"
     }
+  },
+  "workflow": {
+    "runExport": {
+      "header": {
+        "title": "Execução de {{workflow}} (versão {{version}}) — remote-claude/run@1",
+        "triggeredBy": "Disparada por {{by}} ({{on}})",
+        "triggeredByEvent": "Disparada pelo gatilho {{on}}",
+        "from": "De: {{from}}",
+        "running": "Em andamento: exportada quando estava {{status}}, no passo {{step}}.",
+        "summary": "Resumo:",
+        "exported": "Exportada pelo remote-claude.",
+        "exportedAt": "Exportada pelo remote-claude em {{at}}.",
+        "readOnly": "Importar este arquivo cria uma execução somente leitura: é histórico, e nunca roda."
+      }
+    },
+    "runReport": {
+      "title": "Execução de {{workflow}} — versão {{version}}",
+      "statusLine": "Estado: {{status}}",
+      "started": "Começou: {{at}}",
+      "finished": "Terminou: {{at}}",
+      "trigger": "Gatilho: {{on}}, por {{by}}",
+      "imported": "Importada de outra instalação: histórico somente leitura.",
+      "exportedAt": "Relatório exportado pelo remote-claude em {{at}}.",
+      "summary": "Resumo",
+      "timeline": "Linha do tempo",
+      "batch": "Lote {{index}}: {{value}}",
+      "omitted": "Mais {{count}} entradas não estão listadas aqui — veja o pacote para a linha do tempo inteira.",
+      "noSteps": "Nenhum passo rodou.",
+      "errors": "Erros",
+      "errorOf": "{{step}} (entrada {{seq}}): {{kind}}",
+      "diagnosis": "Diagnóstico",
+      "log": "Log: {{name}} (no pacote)",
+      "remediation": "Remediação {{action}} por {{by}}: {{outcome}}",
+      "decisions": {
+        "title": "Decisões",
+        "person": "Respondidas por uma pessoa",
+        "deadline": "Tomadas no prazo"
+      },
+      "cost": "Custo",
+      "costLine": "{{amount}} {{unit}} em {{sessions}} sessões",
+      "commits": "Commits",
+      "unknown": "—",
+      "status": {
+        "queued": "na fila",
+        "running": "rodando",
+        "waiting": "esperando",
+        "paused": "pausada",
+        "succeeded": "concluída",
+        "failed": "falhou",
+        "stopped": "parada",
+        "interrupted": "interrompida"
+      },
+      "stepStatus": {
+        "pending": "pendente",
+        "running": "rodando",
+        "waiting": "esperando",
+        "succeeded": "concluído",
+        "failed": "falhou",
+        "skipped": "pulado",
+        "cancelled": "cancelado"
+      },
+      "outcome": {
+        "applied": "aplicada",
+        "succeeded": "deu certo",
+        "failed": "falhou",
+        "pending": "pendente"
+      },
+      "decisionStatus": {
+        "open": "aberta",
+        "answered": "respondida",
+        "superseded": "substituída",
+        "cancelled": "cancelada",
+        "expired": "expirada"
+      }
+    }
   }
 }

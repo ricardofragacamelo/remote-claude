@@ -14,7 +14,7 @@ nunca o que roda, e o registro diz quando cada execução vai sair.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-05 — A leitura do instante 🔲
+### B-05 — A leitura do instante ✅
 
 Um caso de uso da `application/workflow` que monta, numa **transação de leitura só** (repeatable
 read, pelo repositório do 32), tudo o que uma exportação precisa: a execução, a linha do tempo
@@ -32,7 +32,7 @@ grava no meio não aparece pela metade (proposta §17.3).
 Unit no caso de uso com o repositório falso; integração contra o Postgres com uma transição
 concorrente gravando durante a leitura.
 
-### B-06 — O texto da execução 🔲
+### B-06 — O texto da execução ✅
 
 O `.run.yaml` pelo codec `run@1` do 32 — o mesmo texto da aba Texto —, com:
 
@@ -46,7 +46,7 @@ O `.run.yaml` pelo codec `run@1` do 32 — o mesmo texto da aba Texto —, com:
 - o nome de arquivo `<workflow>-<data>-<id curto>.run.yaml`, com o nome do workflow reduzido a
   caracteres seguros e o `Content-Disposition` com `filename*` (RFC 5987) para o nome com acento.
 
-### B-07 — O pacote 🔲
+### B-07 — O pacote ✅
 
 Um `.zip` por `yazl` (já dependência do backend, `adapter/outbound/filesystem/folder-archive.ts`),
 atrás de uma porta `RunArchiveWriter`:
@@ -59,7 +59,7 @@ atrás de uma porta `RunArchiveWriter`:
 - um log que veio truncado (com a marca do teto) sai truncado, com a marca;
 - streaming: o pacote não é montado inteiro na memória nem num arquivo no disco do backend.
 
-### B-08 — O relatório em Markdown 🔲
+### B-08 — O relatório em Markdown ✅
 
 Um renderizador puro na `application/workflow` (`run-report.renderer.ts`), atrás de uma porta, que o
 [plano 37](../37-workflow-mail-webhook-schedule/README.md) usa para o corpo do `email.send`. Cabeçalho,
@@ -73,7 +73,7 @@ caracteres de marcação de Markdown escapados; logs e saídas de comando vão e
 cerca. Link vindo do agente sai como texto, não como link. Seção muito longa (uma linha do tempo
 com centenas de passos) é encurtada com a contagem do que ficou de fora e "veja o pacote".
 
-### B-09 — As rotas, com a trilha antes do primeiro byte 🔲
+### B-09 — As rotas, com a trilha antes do primeiro byte ✅
 
 `GET /workflow-runs/:id/export?format=yaml|bundle|md` no controller novo
 `adapter/inbound/http/workflow/workflow-run-exchange.controller.ts`, no molde de
@@ -88,7 +88,7 @@ com centenas de passos) é encurtada com a contagem do que ficou de fora e "veja
 - exportar duas vezes são dois fatos;
 - log de I/O em `debug` com o id, o formato, o tamanho e a duração.
 
-### B-10 — Várias de uma vez 🔲
+### B-10 — Várias de uma vez ✅
 
 `POST /workflow-runs/export` `{ ids }` → um `.zip` com um pacote (B-07) por execução, nomeados como
 na B-06 sem colisão:
@@ -105,7 +105,7 @@ Os tetos (os daqui e os da importação, B-12) são variáveis de ambiente com p
 `infrastructure/config/environment.ts`, cada uma com comentário no `.env.example` e a entrada no
 catálogo gerado por `pnpm env:docs` (regra 13 do AGENTS).
 
-### B-11 — A retenção, com o aviso de saída 🔲
+### B-11 — A retenção, com o aviso de saída ✅
 
 Um job novo, `infrastructure/jobs/workflow-run-retention.job.ts`, no padrão do `sweep-job.ts` e dos
 `*-purge.job.ts`, que aplica o `runs.keep` de cada workflow (quantas execuções, ou por quantos

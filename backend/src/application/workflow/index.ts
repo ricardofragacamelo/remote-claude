@@ -36,6 +36,7 @@ export type {
   RunWait,
   StoredRun,
   StoredRunHead,
+  RunImportOrigin,
   TriggerKey,
   WorkflowRunRepository,
 } from './ports/workflow-run.repository';
@@ -170,3 +171,29 @@ export type {
   WorkflowFileToWrite,
   WorkflowFileWritten,
 } from './ports/workflow-files.port';
+export type {
+  ArchiveFile,
+  ExportTarget,
+  OpenRunSnapshot,
+  RunArchiveWriter,
+  RunDocumentText,
+  RunExportHead,
+  RunExportLimits,
+  RunLogEntry,
+  RunReportRenderer,
+  RunSnapshot,
+  RunSnapshots,
+  RunVersionText,
+} from './ports/run-exchange.port';
+export { RUN_EXPORT_FORMATS, RunExport } from './run-export';
+export type { RunExported, RunExportFormat } from './run-export';
+export { runFileBase, runHeader, safeFileBase, uniqueNames } from './run-header';
+export {
+  escapeMarkdown,
+  fenced,
+  MarkdownRunReport,
+  REPORT_TIMELINE_LIMIT,
+} from './run-report.renderer';
+export { RUN_HEADER_KEYS, RUN_REPORT_KEYS } from './run-document-keys';
+export { RunRetentionSweep } from './run-retention';
+export type { RetentionGroup, RetentionPass, RunRetentionStore } from './run-retention';

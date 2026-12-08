@@ -135,6 +135,8 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES` | `2097152` | The largest `.zip` of workflows, compressed, in bytes. |
 | `RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES` | `8388608` | The most a `.zip` of workflows may expand to, in bytes — counted while it is read, never trusted from the zip's own headers: a small file that expands without end is refused before it is kept. |
 | `RC_WORKFLOW_IMPORT_MAX_ALIASES` | `1000` | The most YAML aliases one workflow may expand; past it the text is a resource attack, not a workflow. |
+| `RC_WORKFLOW_RUN_EXPORT_MAX_RUNS` | `200` | The exchange of runs (plan 33, D-07). Exporting many runs at once: how many at most — past it the request is refused with the count, before a byte leaves. |
+| `RC_WORKFLOW_RUN_EXPORT_MAX_BYTES` | `536870912` | Exporting many runs at once: their records and logs summed, in bytes, at most — counted before. |
 
 ## The Claude CLI's own configuration
 

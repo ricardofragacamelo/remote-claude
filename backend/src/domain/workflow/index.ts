@@ -56,7 +56,17 @@ export type {
   ConditionOutcome,
   PatternMatcher,
 } from './services/condition';
-export { buildDefinition, inputsOf } from './services/build-definition';
+export { buildDefinition, inputsOf, retentionOf } from './services/build-definition';
+export { isRunLogName, truncateLog, truncationMark } from './services/run-log';
+export type { KeptLog } from './services/run-log';
+export {
+  DEFAULT_RUNS_KEEP,
+  leaving,
+  mayLeave,
+  RETENTION_NOTICE_DAYS,
+  retentionNotice,
+} from './services/run-retention';
+export type { RetainedRun, RetentionNotice } from './services/run-retention';
 export type { DefinitionContext } from './services/build-definition';
 export { FlowGraph, namedTargets, targetsOf } from './services/flow-graph';
 export {

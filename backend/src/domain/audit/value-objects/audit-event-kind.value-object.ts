@@ -128,6 +128,10 @@ export const AUDIT_EVENT_KINDS = [
   'workflow.exported',
   'workflow.imported',
   'workflow.importRefused',
+  // The exchange of runs (plan 33, ADR-028): which runs went out, the format and the size; a run that
+  // came in, its origin id, counts and size — never a content.
+  'workflow.run.exported',
+  'workflow.run.imported',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

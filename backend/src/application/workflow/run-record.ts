@@ -203,5 +203,16 @@ export function toRunRecord(record: RunRecord, now: Date): WorkflowRun {
     decisions,
     remediations: run.remediations.map(toRunRemediation),
     origin: run.origin,
+    // Where an imported run came from (plan 33, D-28) — absent on one that ran here.
+    ...(run.imported === undefined || run.imported === null
+      ? {}
+      : {
+          imported: {
+            originRunId: run.imported.originRunId,
+            importedAt: run.imported.importedAt.toISOString(),
+            importedBy: run.imported.importedBy,
+            fileName: run.imported.fileName,
+          },
+        }),
   };
 }

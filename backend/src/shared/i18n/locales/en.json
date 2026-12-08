@@ -38,5 +38,80 @@
       "budget80": "A run used 80 % of its cost limit.",
       "notify": "{{message}}"
     }
+  },
+  "workflow": {
+    "runExport": {
+      "header": {
+        "title": "Run of {{workflow}} (version {{version}}) — remote-claude/run@1",
+        "triggeredBy": "Started by {{by}} ({{on}})",
+        "triggeredByEvent": "Started by the trigger {{on}}",
+        "from": "From: {{from}}",
+        "running": "In progress: exported while it was {{status}}, at the step {{step}}.",
+        "summary": "Summary:",
+        "exported": "Exported by remote-claude.",
+        "exportedAt": "Exported by remote-claude at {{at}}.",
+        "readOnly": "Importing this file creates a read-only run: it is history, and never runs."
+      }
+    },
+    "runReport": {
+      "title": "Run of {{workflow}} — version {{version}}",
+      "statusLine": "Status: {{status}}",
+      "started": "Started: {{at}}",
+      "finished": "Finished: {{at}}",
+      "trigger": "Trigger: {{on}}, by {{by}}",
+      "imported": "Imported from another installation: read-only history.",
+      "exportedAt": "Report exported by remote-claude at {{at}}.",
+      "summary": "Summary",
+      "timeline": "Timeline",
+      "batch": "Batch {{index}}: {{value}}",
+      "omitted": "{{count}} more entries are not listed here — see the package for the whole timeline.",
+      "noSteps": "No step ran.",
+      "errors": "Errors",
+      "errorOf": "{{step}} (entry {{seq}}): {{kind}}",
+      "diagnosis": "Diagnosis",
+      "log": "Log: {{name}} (in the package)",
+      "remediation": "Remediation {{action}} by {{by}}: {{outcome}}",
+      "decisions": {
+        "title": "Decisions",
+        "person": "Answered by a person",
+        "deadline": "Taken at the deadline"
+      },
+      "cost": "Cost",
+      "costLine": "{{amount}} {{unit}} in {{sessions}} sessions",
+      "commits": "Commits",
+      "unknown": "—",
+      "status": {
+        "queued": "queued",
+        "running": "running",
+        "waiting": "waiting",
+        "paused": "paused",
+        "succeeded": "succeeded",
+        "failed": "failed",
+        "stopped": "stopped",
+        "interrupted": "interrupted"
+      },
+      "stepStatus": {
+        "pending": "pending",
+        "running": "running",
+        "waiting": "waiting",
+        "succeeded": "succeeded",
+        "failed": "failed",
+        "skipped": "skipped",
+        "cancelled": "cancelled"
+      },
+      "outcome": {
+        "applied": "applied",
+        "succeeded": "succeeded",
+        "failed": "failed",
+        "pending": "pending"
+      },
+      "decisionStatus": {
+        "open": "open",
+        "answered": "answered",
+        "superseded": "superseded",
+        "cancelled": "cancelled",
+        "expired": "expired"
+      }
+    }
   }
 }

@@ -124,6 +124,12 @@ export const workflowRuns = pgTable(
     startedAt: instant('started_at'),
     finishedAt: instant('finished_at'),
     rowVersion: integer('row_version').notNull().default(1),
+    // Where an imported run came from (plan 33, migration 0047) — all NULL on a native run.
+    originRunId: text('origin_run_id'),
+    contentHash: text('content_hash'),
+    importedAt: instant('imported_at'),
+    importedBy: text('imported_by'),
+    importedFileName: text('imported_file_name'),
   },
   (table) => [
     index('workflow_runs_user_id_idx').on(table.userId, table.createdAt.desc(), table.id.desc()),
@@ -136,6 +142,13 @@ export const workflowRuns = pgTable(
       sql`${table.status} IN ('queued', 'running', 'waiting', 'paused', 'succeeded', 'failed', 'stopped', 'interrupted')`,
     ),
     check('workflow_runs_origin_known', sql`${table.origin} IN ('native', 'imported')`),
+    uniqueIndex('workflow_runs_imported_key')
+      .on(table.userId, table.originRunId, table.contentHash)
+      .where(sql`${table.origin} = 'imported'`),
+    check(
+      'workflow_runs_imported_fields',
+      sql`(${table.origin} = 'imported') = (${table.originRunId} IS NOT NULL AND ${table.contentHash} IS NOT NULL AND ${table.importedAt} IS NOT NULL AND ${table.importedBy} IS NOT NULL)`,
+    ),
     check('workflow_runs_depth_range', sql`${table.depth} >= 0`),
   ],
 );
@@ -195,6 +208,8 @@ export const workflowRemediations = pgTable(
     from: text('from'),
     at: instant('at').notNull(),
     outcome: text('outcome'),
+    /** `imported` for one that came in a package (plan 33, D-14). */
+    origin: text('origin').notNull().default('native'),
   },
   (table) => [
     index('workflow_remediations_run_id_idx').on(table.runId, table.at),
@@ -202,6 +217,7 @@ export const workflowRemediations = pgTable(
       'workflow_remediations_outcome_known',
       sql`${table.outcome} IS NULL OR ${table.outcome} IN ('applied', 'succeeded', 'failed')`,
     ),
+    check('workflow_remediations_origin_known', sql`${table.origin} IN ('native', 'imported')`),
   ],
 );
 

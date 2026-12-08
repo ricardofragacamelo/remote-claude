@@ -24,6 +24,9 @@ import {
   WORKFLOW_SESSIONS,
   DECISION_DESK,
   WorkflowRunReads,
+  MarkdownRunReport,
+  RunExport,
+  RunRetentionSweep,
   WorkflowExchange,
   SessionStartAction,
   SessionPromptAction,
@@ -65,6 +68,12 @@ import { EngineRegistryWorkflowInstallation } from '@adapter/outbound/workflow/e
 import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matcher';
 import { DecisionModuleDecisionDesk } from '@adapter/outbound/workflow/decision-module.decision-desk';
 import { YamlRunCodec } from '@adapter/outbound/workflow/yaml-run.codec';
+import { YazlRunArchiveWriter } from '@adapter/outbound/workflow/yazl.run-archive-writer';
+import { DrizzleRunRetentionStore } from '@adapter/outbound/persistence/workflow/drizzle-run-retention.store';
+import { DrizzleRunSnapshots } from '@adapter/outbound/persistence/workflow/drizzle-run-snapshots';
+import { WorkflowRunExchangeController } from '@adapter/inbound/http/workflow/workflow-run-exchange.controller';
+import { DocumentTranslator } from '@shared/i18n/document-translator';
+import { WorkflowRunRetentionJob } from '../jobs/workflow-run-retention.job';
 import { FilesModuleWorkflowFiles } from '@adapter/outbound/workflow/files-module.workflow-files';
 import { ZipWorkflowArchives } from '@adapter/outbound/workflow/zip.workflow-archives';
 import {
@@ -111,7 +120,12 @@ const INSTALLATION = Symbol('WorkflowInstallation');
  */
 @Module({
   imports: [AuditModule, AuthModule, DecisionModule, FilesModule, SessionModule, WorkspaceModule],
-  controllers: [WorkflowController, WorkflowRunController, WorkflowExchangeController],
+  controllers: [
+    WorkflowController,
+    WorkflowRunController,
+    WorkflowExchangeController,
+    WorkflowRunExchangeController,
+  ],
   providers: [
     { provide: WORKFLOW_REPOSITORY, useClass: DrizzleWorkflowRepository },
     { provide: WORKFLOW_RUN_REPOSITORY, useClass: DrizzleWorkflowRunRepository },
@@ -513,6 +527,45 @@ const INSTALLATION = Symbol('WorkflowInstallation');
       inject: [TriggerIndex, FolderTriggers],
       useFactory: (index: TriggerIndex, folders: FolderTriggers) =>
         new WorkflowTriggersBoot(index, folders),
+    },
+    // The exchange of runs (plan 33, F1): the snapshots and the export, the retention and its job.
+    { provide: DrizzleRunSnapshots, useClass: DrizzleRunSnapshots },
+    { provide: DrizzleRunRetentionStore, useClass: DrizzleRunRetentionStore },
+    {
+      provide: RunExport,
+      inject: [DrizzleRunSnapshots, DECISION_DESK, APP_CONFIG, CLOCK, AuditWorkflowTrail],
+      useFactory: (
+        snapshots: DrizzleRunSnapshots,
+        desk: DecisionDesk,
+        config: AppConfig,
+        clock: Clock,
+        trail: WorkflowTrail,
+      ) => {
+        const text = new DocumentTranslator();
+        return new RunExport(
+          snapshots,
+          desk,
+          new YamlRunCodec(),
+          new MarkdownRunReport(text),
+          new YazlRunArchiveWriter(),
+          text,
+          config.workflow.runExports,
+          clock,
+          trail,
+        );
+      },
+    },
+    {
+      provide: RunRetentionSweep,
+      inject: [DrizzleRunRetentionStore, CLOCK],
+      useFactory: (store: DrizzleRunRetentionStore, clock: Clock) =>
+        new RunRetentionSweep(store, clock),
+    },
+    {
+      provide: WorkflowRunRetentionJob,
+      inject: [RunRetentionSweep, SCHEDULER, LOGGER],
+      useFactory: (retention: RunRetentionSweep, scheduler: Scheduler, logger: Logger) =>
+        new WorkflowRunRetentionJob(retention, scheduler, logger),
     },
     {
       provide: WorkflowTriggerSweepJob,

@@ -47,6 +47,8 @@ describe('migration 0042 — the trail of the workflows', () => {
         'workflow.exported',
         'workflow.imported',
         'workflow.importRefused',
+        'workflow.run.exported',
+        'workflow.run.imported',
       ].includes(kind),
   );
 

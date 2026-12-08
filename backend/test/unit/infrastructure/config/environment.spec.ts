@@ -55,6 +55,8 @@ const complete: RawEnvironment = {
   RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES: '2097152',
   RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES: '8388608',
   RC_WORKFLOW_IMPORT_MAX_ALIASES: '1000',
+  RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: '200',
+  RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: '536870912',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -235,6 +237,7 @@ describe('loadConfig', () => {
           unzippedBytes: 8_388_608,
           aliases: 1_000,
         },
+        runExports: { runs: 200, bytes: 536_870_912 },
       },
       permission: {
         timeoutMs: 120_000,
@@ -1525,6 +1528,8 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
       RC_WORKFLOW_IMPORT_MAX_ZIP_BYTES: undefined,
       RC_WORKFLOW_IMPORT_MAX_UNZIPPED_BYTES: undefined,
       RC_WORKFLOW_IMPORT_MAX_ALIASES: undefined,
+      RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: undefined,
+      RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: undefined,
     });
 
     expect(loadConfig(absent).workflow).toEqual({
@@ -1547,7 +1552,25 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
         unzippedBytes: 8_388_608,
         aliases: 1_000,
       },
+      runExports: { runs: 200, bytes: 536_870_912 },
     });
+  });
+
+  it('reads the ceilings of an export of many runs, and refuses one that is not a count — plan 33, S-45', () => {
+    const config = loadConfig(
+      withChange({
+        RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: '3',
+        RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: '4096',
+      }),
+    );
+
+    expect(config.workflow.runExports).toEqual({ runs: 3, bytes: 4_096 });
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: '0' }))).toThrow(
+      /RC_WORKFLOW_RUN_EXPORT_MAX_RUNS/,
+    );
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: 'lots' }))).toThrow(
+      /RC_WORKFLOW_RUN_EXPORT_MAX_BYTES/,
+    );
   });
 
   it('reads the ceilings of an import of workflows, and refuses one below a kibibyte — D-30', () => {

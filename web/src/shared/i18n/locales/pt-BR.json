@@ -1219,7 +1219,9 @@
       "workflowControlled": "Você controlou uma execução de workflow (pausou, retomou, parou, abortou, orientou ou mudou os limites): {{subject}}.",
       "workflowExported": "Você exportou um workflow: {{subject}}.",
       "workflowImported": "Você importou workflows de {{subject}}.",
-      "workflowImportRefused": "Uma importação de workflows de {{subject}} foi recusada."
+      "workflowImportRefused": "Uma importação de workflows de {{subject}} foi recusada.",
+      "workflowRunExported": "Você exportou execuções de workflow: {{subject}}.",
+      "workflowRunImported": "Você importou uma execução de workflow, somente leitura: {{subject}}."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -5305,6 +5307,7 @@
       "remediationStale": "Este erro já foi tratado em outra tela.",
       "runAlreadyImported": "Este pacote já foi importado.",
       "runExportTooLarge": "São {{count}} execuções ({{bytes}} bytes): exporte no máximo {{limit}} execuções e {{maxBytes}} bytes de uma vez.",
+      "runExportUnrecorded": "A exportação não pôde ser registrada na trilha, então nada foi exportado. Tente de novo em instantes.",
       "runForbidden": "Essa execução é de outra pessoa.",
       "runImportRejected": "Este pacote não pode ser importado: há algo nele que não é aceito.",
       "runImportUnsupported": "Esta execução foi escrita num formato que esta instalação não lê ({{format}}).",

@@ -18,6 +18,7 @@ import type {
   WorkflowRepository,
 } from './ports/workflow.repository';
 import type { WorkflowCheckResult, WorkflowValidator } from './validate-workflow';
+import { safeFileBase } from './run-header';
 import { nameOrRefusal } from './workflow-definitions.use-cases';
 import type { WorkflowDefinitions } from './workflow-definitions.use-cases';
 
@@ -81,12 +82,7 @@ const ZIP = /\.zip$/i;
 
 /** A name a file can have, from the name of a workflow — what neither a disk nor a zip trips on. */
 export function fileNameOf(name: string): string {
-  const safe = [...name.normalize('NFKC')]
-    .map((char) => (char < ' ' || '\\/:*?"<>|'.includes(char) ? '-' : char))
-    .join('')
-    .replace(/^\.+/, '')
-    .trim();
-  return `${safe === '' ? 'workflow' : safe}.yaml`;
+  return `${safeFileBase(name, 'workflow')}.yaml`;
 }
 
 /** [names], each one made unique with ` (2)`, ` (3)`… before the extension (S-165). */

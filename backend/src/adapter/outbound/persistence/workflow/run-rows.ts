@@ -1,0 +1,162 @@
+import { asc, eq } from 'drizzle-orm';
+
+import type {
+  RunDecisionLink,
+  RunRemediationRecord,
+  RunImportOrigin,
+  RunStepRecord,
+  StoredRun,
+  StoredRunHead,
+} from '@application/workflow';
+import type { RunStatus, StepStatus, WaitKind } from '@domain/workflow';
+import type { Database } from '@infra/database/connection';
+import {
+  workflowRemediations,
+  workflowRunDecisions,
+  workflowRunSteps,
+  workflowRuns,
+  workflowWaits,
+} from '@infra/database/schema';
+import type { Logger } from '@shared/logging/logger';
+import { runLogged } from '../query-logging';
+
+/**
+ * The rows of a run and what they read as (plan 32, B-13) — shared by the repository of the engine and
+ * the snapshots of an export (plan 33, B-05), so both read a run the same way.
+ */
+
+export type RunRow = typeof workflowRuns.$inferSelect;
+type StepRow = typeof workflowRunSteps.$inferSelect;
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+export type Reader = Database | Transaction;
+
+/** Where an imported run came from — its columns, all set on such a run (migration 0047). */
+function importOriginOf(row: RunRow): RunImportOrigin {
+  return {
+    originRunId: String(row.originRunId),
+    importedAt: row.importedAt as Date,
+    importedBy: String(row.importedBy),
+    fileName: row.importedFileName,
+  };
+}
+
+export function toHead(row: RunRow): StoredRunHead {
+  return {
+    id: row.id,
+    userId: row.userId,
+    workflowId: row.workflowId,
+    versionId: row.versionId,
+    version: row.version,
+    workflowName: row.workflowName,
+    origin: row.origin as StoredRunHead['origin'],
+    trigger: row.trigger,
+    inputs: row.inputs,
+    status: row.status as RunStatus,
+    position: row.position,
+    depth: row.depth,
+    parentRunId: row.parentRunId,
+    limits: row.limits,
+    costAmount: row.costAmount,
+    costUnit: row.costUnit,
+    sessions: row.sessions,
+    summary: row.summary,
+    locale: row.locale,
+    createdAt: row.createdAt,
+    startedAt: row.startedAt,
+    finishedAt: row.finishedAt,
+    rowVersion: row.rowVersion,
+    // The CHECK of migration 0047: an imported run has all four, a native one none.
+    imported: row.origin === 'imported' ? importOriginOf(row) : null,
+  };
+}
+
+export function toStep(row: StepRow): RunStepRecord {
+  return {
+    seq: row.seq,
+    step: row.step,
+    action: row.action,
+    item: row.itemIndex === null ? null : { index: row.itemIndex, value: row.itemValue ?? '' },
+    visit: row.visit,
+    attempt: row.attempt,
+    status: row.status as StepStatus,
+    startedAt: row.startedAt,
+    finishedAt: row.finishedAt,
+    cost: row.costAmount,
+    session:
+      row.sessionId === null
+        ? null
+        : {
+            id: row.sessionId,
+            conversation: row.conversation as { engine: string; id: string } | null,
+            title: row.sessionTitle,
+            workspace: row.sessionWorkspace,
+          },
+    prompt: row.prompt,
+    output: row.output,
+    error: row.error,
+    guidance: row.guidance,
+    waitingFor: row.waitingFor as WaitKind | null,
+  };
+}
+
+/** The whole run of [row]: its timeline in order, what was applied, what it opened, what it waits for. */
+export async function assembleRun(logger: Logger, reader: Reader, row: RunRow): Promise<StoredRun> {
+  const [steps, remediations, decisions, [wait]] = await Promise.all([
+    runLogged(
+      logger,
+      'workflowRun.steps',
+      reader
+        .select()
+        .from(workflowRunSteps)
+        .where(eq(workflowRunSteps.runId, row.id))
+        .orderBy(asc(workflowRunSteps.seq)),
+    ),
+    runLogged(
+      logger,
+      'workflowRun.remediations',
+      reader
+        .select()
+        .from(workflowRemediations)
+        .where(eq(workflowRemediations.runId, row.id))
+        .orderBy(asc(workflowRemediations.at), asc(workflowRemediations.id)),
+    ),
+    runLogged(
+      logger,
+      'workflowRun.decisions',
+      reader
+        .select()
+        .from(workflowRunDecisions)
+        .where(eq(workflowRunDecisions.runId, row.id))
+        .orderBy(asc(workflowRunDecisions.stepSeq)),
+    ),
+    runLogged(
+      logger,
+      'workflowRun.wait',
+      reader.select().from(workflowWaits).where(eq(workflowWaits.runId, row.id)),
+    ),
+  ]);
+  return {
+    ...toHead(row),
+    steps: steps.map(toStep),
+    remediations: remediations.map((remediation): RunRemediationRecord => ({
+      id: remediation.id,
+      errorSeq: remediation.errorSeq,
+      action: remediation.action,
+      text: remediation.text,
+      by: remediation.by,
+      from: remediation.from,
+      at: remediation.at,
+      outcome: remediation.outcome as RunRemediationRecord['outcome'],
+    })),
+    decisions: decisions.map((decision): RunDecisionLink => ({
+      decisionId: decision.decisionId,
+      stepSeq: decision.stepSeq,
+      step: decision.step,
+      itemIndex: decision.itemIndex,
+    })),
+    wait:
+      wait === undefined
+        ? null
+        : { kind: wait.kind as WaitKind, reference: wait.reference, until: wait.until },
+  };
+}

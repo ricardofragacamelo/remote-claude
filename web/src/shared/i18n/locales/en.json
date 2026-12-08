@@ -1219,7 +1219,9 @@
       "workflowControlled": "You controlled a run of a workflow (paused, resumed, stopped, aborted, guided or new limits): {{subject}}.",
       "workflowExported": "You exported a workflow: {{subject}}.",
       "workflowImported": "You imported workflows from {{subject}}.",
-      "workflowImportRefused": "An import of workflows from {{subject}} was refused."
+      "workflowImportRefused": "An import of workflows from {{subject}} was refused.",
+      "workflowRunExported": "You exported workflow runs: {{subject}}.",
+      "workflowRunImported": "You imported a workflow run, read-only: {{subject}}."
     },
     "eventFile": {
       "restore": "put back",
@@ -5305,6 +5307,7 @@
       "remediationStale": "This error was already handled on another screen.",
       "runAlreadyImported": "This package was already imported.",
       "runExportTooLarge": "That is {{count}} runs ({{bytes}} bytes): export at most {{limit}} runs and {{maxBytes}} bytes at a time.",
+      "runExportUnrecorded": "The export could not be recorded in the trail, so nothing was exported. Try again in a moment.",
       "runForbidden": "That run belongs to somebody else.",
       "runImportRejected": "This package cannot be imported: something in it is not allowed.",
       "runImportUnsupported": "This run was written in a format this installation does not read ({{format}}).",

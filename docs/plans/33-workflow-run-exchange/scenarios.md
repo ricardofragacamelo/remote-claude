@@ -38,86 +38,86 @@ determinístico (S-21), na trilha (S-36), na retenção (S-55) e na importação
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-06 | uma execução terminada com 3 lotes, 2 decisões, 1 remediação e 4 logs é lida inteira: linha do tempo na ordem do `seq`, decisões, remediação, a lista de logs com tamanhos e o texto da versão que rodou | eq | integration | — | B-05 | ⬜ |
-| S-07 | a execução de outra pessoa e um id que não existe dão a **mesma** resposta | err | integration | `404` | B-05 | ⬜ |
-| S-08 | uma execução sem passo nenhum (recém-criada, `queued`) é lida, com a linha do tempo vazia | fron | unit | — | B-05 | ⬜ |
-| S-09 | uma transição gravada **durante** a leitura (um passo passa a `succeeded`, o custo muda) não aparece pela metade: a leitura vê o antes ou o depois, inteiro | conc | integration | — | B-05 | ⬜ |
-| S-10 | uma execução importada é lida como a nativa, com os campos da importação | eq | integration | — | B-05 | ⬜ |
+| S-06 | uma execução terminada com 3 lotes, 2 decisões, 1 remediação e 4 logs é lida inteira: linha do tempo na ordem do `seq`, decisões, remediação, a lista de logs com tamanhos e o texto da versão que rodou | eq | integration | — | B-05 | ✅ |
+| S-07 | a execução de outra pessoa e um id que não existe dão a **mesma** resposta | err | integration | `404` | B-05 | ✅ |
+| S-08 | uma execução sem passo nenhum (recém-criada, `queued`) é lida, com a linha do tempo vazia | fron | unit | — | B-05 | ✅ |
+| S-09 | uma transição gravada **durante** a leitura (um passo passa a `succeeded`, o custo muda) não aparece pela metade: a leitura vê o antes ou o depois, inteiro | conc | integration | — | B-05 | ✅ |
+| S-10 | uma execução importada é lida como a nativa, com os campos da importação | eq | integration | — | B-05 | ✅ |
 
 ## O texto da execução — B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-11 | com `Accept-Language: pt-BR`, o cabeçalho diz quem disparou, de onde, o resumo e "exportado pelo remote-claude em …"; com `en`, o mesmo em inglês; o corpo é o texto da aba Texto | eq | unit | — | B-06 | ⬜ |
-| S-12 | idioma não suportado (`fr`) cai no `en`; sem `Accept-Language`, `en` | fron | unit | — | B-06 | ⬜ |
-| S-13 | exportada em `running`, o cabeçalho diz "em andamento" e o `position` sai no topo | est | unit | — | B-06 | ⬜ |
-| S-14 | os logs saem referenciados pelo nome (`log: check-3-1`), nunca embutidos | eq | unit | — | B-06 | ⬜ |
-| S-15 | o nome do arquivo de um workflow "Implementar spec em lotes/ä" é seguro (sem `/`), e o `Content-Disposition` leva o `filename*` em UTF-8 | fron | unit | — | B-06 | ⬜ |
-| S-16 | o cabeçalho não leva nome de motor; a conversa sai como `conversation { engine, id }`, opaca | eq | unit | — | B-06 | ⬜ |
+| S-11 | com `Accept-Language: pt-BR`, o cabeçalho diz quem disparou, de onde, o resumo e "exportado pelo remote-claude em …"; com `en`, o mesmo em inglês; o corpo é o texto da aba Texto | eq | unit | — | B-06 | ✅ |
+| S-12 | idioma não suportado (`fr`) cai no `en`; sem `Accept-Language`, `en` | fron | unit | — | B-06 | ✅ |
+| S-13 | exportada em `running`, o cabeçalho diz "em andamento" e o `position` sai no topo | est | unit | — | B-06 | ✅ |
+| S-14 | os logs saem referenciados pelo nome (`log: check-3-1`), nunca embutidos | eq | unit | — | B-06 | ✅ |
+| S-15 | o nome do arquivo de um workflow "Implementar spec em lotes/ä" é seguro (sem `/`), e o `Content-Disposition` leva o `filename*` em UTF-8 | fron | unit | — | B-06 | ✅ |
+| S-16 | o cabeçalho não leva nome de motor; a conversa sai como `conversation { engine, id }`, opaca | eq | unit | — | B-06 | ✅ |
 
 ## O pacote — B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-17 | o pacote tem exatamente `run.yaml`, `workflow.yaml` e um `logs/<nome>.log` por log do registro | eq | integration | — | B-07 | ⬜ |
-| S-18 | o `workflow.yaml` é **byte a byte** o texto guardado da versão que rodou, com comentários e `layout` | eq | integration | — | B-07 | ⬜ |
-| S-19 | uma execução sem logs gera um pacote sem a pasta `logs/` | fron | unit | — | B-07 | ⬜ |
-| S-20 | um log guardado truncado sai com a marca do teto | fron | unit | — | B-07 | ⬜ |
-| S-21 | duas exportações da mesma execução terminada dão os mesmos bytes (ordem e horários fixos) | idem | integration | — | B-07 | ⬜ |
-| S-22 | um pacote de execução com logs somando 100 MiB sai em stream, sem passar de um teto de memória do processo medido no teste | fron | integration | — | B-07 | ⬜ |
+| S-17 | o pacote tem exatamente `run.yaml`, `workflow.yaml` e um `logs/<nome>.log` por log do registro | eq | integration | — | B-07 | ✅ |
+| S-18 | o `workflow.yaml` é **byte a byte** o texto guardado da versão que rodou, com comentários e `layout` | eq | integration | — | B-07 | ✅ |
+| S-19 | uma execução sem logs gera um pacote sem a pasta `logs/` | fron | unit | — | B-07 | ✅ |
+| S-20 | um log guardado truncado sai com a marca do teto | fron | unit | — | B-07 | ✅ |
+| S-21 | duas exportações da mesma execução terminada dão os mesmos bytes (ordem e horários fixos) | idem | integration | — | B-07 | ✅ |
+| S-22 | um pacote de execução com logs somando 100 MiB sai em stream, sem passar de um teto de memória do processo medido no teste | fron | integration | — | B-07 | ✅ |
 
 ## O relatório em Markdown — B-08
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-23 | o relatório de uma execução com sucesso tem cabeçalho, resumo, um item por lote, decisões do humano e do agente separadas, custo e commits | eq | unit | — | B-08 | ⬜ |
-| S-24 | o de uma execução que falhou e foi remediada mostra o erro, o diagnóstico e a remediação aplicada com o resultado | eq | unit | — | B-08 | ⬜ |
-| S-25 | um resumo do agente com `<img src=x onerror=…>` e `[clique](javascript:…)` sai escapado e sem link | err | unit | — | B-08 | ⬜ |
-| S-26 | um log com uma sequência de 5 crases sai numa cerca de 6, e o texto depois do log continua fora dela | err | unit | — | B-08 | ⬜ |
-| S-27 | uma linha do tempo com 500 passos sai encurtada, com a contagem do que ficou de fora e "veja o pacote" | fron | unit | — | B-08 | ⬜ |
-| S-28 | o relatório sai no idioma de quem pede, e os textos do usuário e do agente saem como foram escritos | eq | unit | — | B-08 | ⬜ |
-| S-29 | o renderizador é alcançável pela porta (o uso do plano 37), sem HTTP | eq | unit | — | B-08 | ⬜ |
+| S-23 | o relatório de uma execução com sucesso tem cabeçalho, resumo, um item por lote, decisões do humano e do agente separadas, custo e commits | eq | unit | — | B-08 | ✅ |
+| S-24 | o de uma execução que falhou e foi remediada mostra o erro, o diagnóstico e a remediação aplicada com o resultado | eq | unit | — | B-08 | ✅ |
+| S-25 | um resumo do agente com `<img src=x onerror=…>` e `[clique](javascript:…)` sai escapado e sem link | err | unit | — | B-08 | ✅ |
+| S-26 | um log com uma sequência de 5 crases sai numa cerca de 6, e o texto depois do log continua fora dela | err | unit | — | B-08 | ✅ |
+| S-27 | uma linha do tempo com 500 passos sai encurtada, com a contagem do que ficou de fora e "veja o pacote" | fron | unit | — | B-08 | ✅ |
+| S-28 | o relatório sai no idioma de quem pede, e os textos do usuário e do agente saem como foram escritos | eq | unit | — | B-08 | ✅ |
+| S-29 | o renderizador é alcançável pela porta (o uso do plano 37), sem HTTP | eq | unit | — | B-08 | ✅ |
 
 ## As rotas e a trilha — B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-30 | `format=yaml`, `bundle` e `md` respondem `200` com o tipo e o nome certos | eq | integration | — | B-09 | ⬜ |
-| S-31 | `format=pdf` ou ausente | err | integration | `400` | B-09 | ⬜ |
-| S-32 | a execução de outra pessoa | err | integration | `404` | B-09 | ⬜ |
-| S-33 | `workflow.run.exported` é gravado com id, formato e tamanho, **antes** do primeiro byte, e sem conteúdo | eq | integration | — | B-09 | ⬜ |
-| S-34 | com a trilha indisponível, nenhum byte sai | err | integration | `500` | B-09 | ⬜ |
-| S-35 | o cliente aborta no meio do pacote: a leitura para, o fato continua gravado | est | integration | — | B-09 | ⬜ |
-| S-36 | exportar duas vezes grava dois fatos | idem | integration | — | B-09 | ⬜ |
-| S-37 | o log de I/O tem id, formato, tamanho e duração, e nenhum trecho do conteúdo | eq | unit | — | B-09 | ⬜ |
+| S-30 | `format=yaml`, `bundle` e `md` respondem `200` com o tipo e o nome certos | eq | integration | — | B-09 | ✅ |
+| S-31 | `format=pdf` ou ausente | err | integration | `400` | B-09 | ✅ |
+| S-32 | a execução de outra pessoa | err | integration | `404` | B-09 | ✅ |
+| S-33 | `workflow.run.exported` é gravado com id, formato e tamanho, **antes** do primeiro byte, e sem conteúdo | eq | integration | — | B-09 | ✅ |
+| S-34 | com a trilha indisponível, nenhum byte sai | err | integration | `500` | B-09 | ✅ |
+| S-35 | o cliente aborta no meio do pacote: a leitura para, o fato continua gravado | est | integration | — | B-09 | ✅ |
+| S-36 | exportar duas vezes grava dois fatos | idem | integration | — | B-09 | ✅ |
+| S-37 | o log de I/O tem id, formato, tamanho e duração, e nenhum trecho do conteúdo | eq | unit | — | B-09 | ✅ |
 
 ## Várias de uma vez — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-38 | três ids geram um `.zip` com três pacotes, nomes sem colisão (dois do mesmo workflow no mesmo minuto) | eq | integration | — | B-10 | ⬜ |
-| S-39 | exatamente no teto de quantidade sai; um acima, nenhum byte sai | fron | integration | `422 WORKFLOW_RUN_EXPORT_TOO_LARGE` | B-10 | ⬜ |
-| S-40 | abaixo do teto de quantidade e um byte acima do teto de tamanho somado | fron | integration | `422 WORKFLOW_RUN_EXPORT_TOO_LARGE` | B-10 | ⬜ |
-| S-41 | lista vazia | err | integration | `400` | B-10 | ⬜ |
-| S-42 | um id de outra pessoa no meio de dois próprios: o pedido inteiro, sem exportação parcial | err | integration | `404` | B-10 | ⬜ |
-| S-43 | o mesmo id duas vezes conta e sai uma vez | idem | unit | — | B-10 | ⬜ |
-| S-44 | **um** fato `workflow.run.exported` com os ids e a contagem, antes do primeiro byte | eq | integration | — | B-10 | ⬜ |
-| S-45 | os tetos vêm das variáveis de ambiente, com o padrão quando ausentes, e valor inválido derruba o boot com a mensagem do validador | fron | unit | — | B-10 | ⬜ |
+| S-38 | três ids geram um `.zip` com três pacotes, nomes sem colisão (dois do mesmo workflow no mesmo minuto) | eq | integration | — | B-10 | ✅ |
+| S-39 | exatamente no teto de quantidade sai; um acima, nenhum byte sai | fron | integration | `422 WORKFLOW_RUN_EXPORT_TOO_LARGE` | B-10 | ✅ |
+| S-40 | abaixo do teto de quantidade e um byte acima do teto de tamanho somado | fron | integration | `422 WORKFLOW_RUN_EXPORT_TOO_LARGE` | B-10 | ✅ |
+| S-41 | lista vazia | err | integration | `400` | B-10 | ✅ |
+| S-42 | um id de outra pessoa no meio de dois próprios: o pedido inteiro, sem exportação parcial | err | integration | `404` | B-10 | ✅ |
+| S-43 | o mesmo id duas vezes conta e sai uma vez | idem | unit | — | B-10 | ✅ |
+| S-44 | **um** fato `workflow.run.exported` com os ids e a contagem, antes do primeiro byte | eq | integration | — | B-10 | ✅ |
+| S-45 | os tetos vêm das variáveis de ambiente, com o padrão quando ausentes, e valor inválido derruba o boot com a mensagem do validador | fron | unit | — | B-10 | ✅ |
 
 ## Retenção — B-11
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-46 | `runs.keep: 3` com 4 execuções terminadas: a mais antiga sai, com linha do tempo, decisões, remediações e logs | eq | integration | — | B-11 | ⬜ |
-| S-47 | `runs.keep: 30d`: a de 31 dias sai, a de 29 fica | fron | integration | — | B-11 | ⬜ |
-| S-48 | a mais antiga está `running` (ou `waiting`, `paused`, `queued`): ela fica, e nenhuma outra sai no lugar dela | est | integration | — | B-11 | ⬜ |
-| S-49 | as importadas contam à parte: 3 nativas e 3 importadas com `keep: 3` não apagam nada | eq | integration | — | B-11 | ⬜ |
-| S-50 | importadas de versão avulsa seguem o padrão da instalação por usuário | eq | integration | — | B-11 | ⬜ |
-| S-51 | a versão avulsa que ficou sem execução sai; a que ainda tem uma fica | est | integration | — | B-11 | ⬜ |
-| S-52 | o `GET` da execução diz `leavesAt` com `keep` por dias, e `leavesWithNextRun` na mais antiga de um workflow no teto por quantidade | eq | integration | — | B-11 | ⬜ |
-| S-53 | uma falha no meio de apagar uma execução desfaz só aquela execução; o job segue com as outras e loga a falha | err | integration | — | B-11 | ⬜ |
-| S-54 | uma exportação lendo a execução enquanto o job a apaga: a exportação sai inteira ou é `404`, nunca pela metade | conc | integration | — | B-11 | ⬜ |
-| S-55 | rodar o job duas vezes seguidas: a segunda não apaga nada | idem | integration | — | B-11 | ⬜ |
+| S-46 | `runs.keep: 3` com 4 execuções terminadas: a mais antiga sai, com linha do tempo, decisões, remediações e logs | eq | integration | — | B-11 | ✅ |
+| S-47 | `runs.keep: 30d`: a de 31 dias sai, a de 29 fica | fron | integration | — | B-11 | ✅ |
+| S-48 | a mais antiga está `running` (ou `waiting`, `paused`, `queued`): ela fica, e nenhuma outra sai no lugar dela | est | integration | — | B-11 | ✅ |
+| S-49 | as importadas contam à parte: 3 nativas e 3 importadas com `keep: 3` não apagam nada | eq | integration | — | B-11 | ✅ |
+| S-50 | importadas de versão avulsa seguem o padrão da instalação por usuário | eq | integration | — | B-11 | ✅ |
+| S-51 | a versão avulsa que ficou sem execução sai; a que ainda tem uma fica | est | integration | — | B-11 | ✅ |
+| S-52 | o `GET` da execução diz `leavesAt` com `keep` por dias, e `leavesWithNextRun` na mais antiga de um workflow no teto por quantidade | eq | integration | — | B-11 | ✅ |
+| S-53 | uma falha no meio de apagar uma execução desfaz só aquela execução; o job segue com as outras e loga a falha | err | integration | — | B-11 | ✅ |
+| S-54 | uma exportação lendo a execução enquanto o job a apaga: a exportação sai inteira ou é `404`, nunca pela metade | conc | integration | — | B-11 | ✅ |
+| S-55 | rodar o job duas vezes seguidas: a segunda não apaga nada | idem | integration | — | B-11 | ✅ |
 
 ## Ler o arquivo — B-12
 

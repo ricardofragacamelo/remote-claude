@@ -21,3 +21,4 @@ export * from './workflow-run-already-imported.error';
 export * from './workflow-run-export-too-large.error';
 export * from './workflow-run-import-unsupported.error';
 export * from './workflow-run-import-rejected.error';
+export * from './workflow-run-export-unrecorded.error';

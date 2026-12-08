@@ -4,10 +4,8 @@ import type { SQL } from 'drizzle-orm';
 
 import type {
   NewRun,
-  RunDecisionLink,
   RunListQuery,
   RunPage,
-  RunRemediationRecord,
   RunStepRecord,
   RunTransition,
   RunWait,
@@ -16,10 +14,9 @@ import type {
   TriggerKey,
   WorkflowRunRepository,
 } from '@application/workflow';
-import type { RunStatus, StepStatus, WaitKind } from '@domain/workflow';
+import type { RunStatus, WaitKind } from '@domain/workflow';
 import { PERSISTENCE_CONTEXT } from '@infra/database/persistence-context';
 import type { PersistenceContext } from '@infra/database/persistence-context';
-import type { Database } from '@infra/database/connection';
 import {
   workflowRemediations,
   workflowRunDecisions,
@@ -29,11 +26,8 @@ import {
   workflowWaits,
 } from '@infra/database/schema';
 import { runLogged } from '../query-logging';
-
-type RunRow = typeof workflowRuns.$inferSelect;
-type StepRow = typeof workflowRunSteps.$inferSelect;
-type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
-type Reader = Database | Transaction;
+import { assembleRun, toHead } from './run-rows';
+import type { Transaction } from './run-rows';
 
 /** The states of a run still in the engine's hands. */
 const ACTIVE: readonly RunStatus[] = ['queued', 'running', 'waiting', 'paused', 'interrupted'];
@@ -50,63 +44,6 @@ function isUniqueViolation(error: unknown): boolean {
     (error as { code?: unknown } | null)?.code === UNIQUE_VIOLATION ||
     cause?.code === UNIQUE_VIOLATION
   );
-}
-
-function toHead(row: RunRow): StoredRunHead {
-  return {
-    id: row.id,
-    userId: row.userId,
-    workflowId: row.workflowId,
-    versionId: row.versionId,
-    version: row.version,
-    workflowName: row.workflowName,
-    origin: row.origin as StoredRunHead['origin'],
-    trigger: row.trigger,
-    inputs: row.inputs,
-    status: row.status as RunStatus,
-    position: row.position,
-    depth: row.depth,
-    parentRunId: row.parentRunId,
-    limits: row.limits,
-    costAmount: row.costAmount,
-    costUnit: row.costUnit,
-    sessions: row.sessions,
-    summary: row.summary,
-    locale: row.locale,
-    createdAt: row.createdAt,
-    startedAt: row.startedAt,
-    finishedAt: row.finishedAt,
-    rowVersion: row.rowVersion,
-  };
-}
-
-function toStep(row: StepRow): RunStepRecord {
-  return {
-    seq: row.seq,
-    step: row.step,
-    action: row.action,
-    item: row.itemIndex === null ? null : { index: row.itemIndex, value: row.itemValue ?? '' },
-    visit: row.visit,
-    attempt: row.attempt,
-    status: row.status as StepStatus,
-    startedAt: row.startedAt,
-    finishedAt: row.finishedAt,
-    cost: row.costAmount,
-    session:
-      row.sessionId === null
-        ? null
-        : {
-            id: row.sessionId,
-            conversation: row.conversation as { engine: string; id: string } | null,
-            title: row.sessionTitle,
-            workspace: row.sessionWorkspace,
-          },
-    prompt: row.prompt,
-    output: row.output,
-    error: row.error,
-    guidance: row.guidance,
-    waitingFor: row.waitingFor as WaitKind | null,
-  };
 }
 
 /** The session of a step, as its four columns. */
@@ -242,7 +179,7 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
             .from(workflowRuns)
             .where(and(eq(workflowRuns.id, runId), owner)),
         );
-        return row === undefined ? null : this.assemble(tx, row);
+        return row === undefined ? null : assembleRun(this.context.logger, tx, row);
       },
       { isolationLevel: 'repeatable read', accessMode: 'read only' },
     );
@@ -267,7 +204,7 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
         return null;
       }
       await this.writeParts(tx, runId, change);
-      return this.assemble(tx, row);
+      return assembleRun(this.context.logger, tx, row);
     });
   }
 
@@ -279,6 +216,9 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
     }
     if (query.status !== undefined) {
       conditions.push(eq(workflowRuns.status, query.status));
+    }
+    if (query.origin !== undefined) {
+      conditions.push(eq(workflowRuns.origin, query.origin));
     }
     const after = cursor === null ? null : /^(\d+)\.(.+)$/.exec(cursor);
     if (after !== null) {
@@ -431,66 +371,5 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
         tx.insert(workflowWaits).values({ ...wait, runId }),
       );
     }
-  }
-
-  private async assemble(reader: Reader, row: RunRow): Promise<StoredRun> {
-    const [steps, remediations, decisions, [wait]] = await Promise.all([
-      runLogged(
-        this.context.logger,
-        'workflowRun.steps',
-        reader
-          .select()
-          .from(workflowRunSteps)
-          .where(eq(workflowRunSteps.runId, row.id))
-          .orderBy(asc(workflowRunSteps.seq)),
-      ),
-      runLogged(
-        this.context.logger,
-        'workflowRun.remediations',
-        reader
-          .select()
-          .from(workflowRemediations)
-          .where(eq(workflowRemediations.runId, row.id))
-          .orderBy(asc(workflowRemediations.at), asc(workflowRemediations.id)),
-      ),
-      runLogged(
-        this.context.logger,
-        'workflowRun.decisions',
-        reader
-          .select()
-          .from(workflowRunDecisions)
-          .where(eq(workflowRunDecisions.runId, row.id))
-          .orderBy(asc(workflowRunDecisions.stepSeq)),
-      ),
-      runLogged(
-        this.context.logger,
-        'workflowRun.wait',
-        reader.select().from(workflowWaits).where(eq(workflowWaits.runId, row.id)),
-      ),
-    ]);
-    return {
-      ...toHead(row),
-      steps: steps.map(toStep),
-      remediations: remediations.map((remediation): RunRemediationRecord => ({
-        id: remediation.id,
-        errorSeq: remediation.errorSeq,
-        action: remediation.action,
-        text: remediation.text,
-        by: remediation.by,
-        from: remediation.from,
-        at: remediation.at,
-        outcome: remediation.outcome as RunRemediationRecord['outcome'],
-      })),
-      decisions: decisions.map((decision): RunDecisionLink => ({
-        decisionId: decision.decisionId,
-        stepSeq: decision.stepSeq,
-        step: decision.step,
-        itemIndex: decision.itemIndex,
-      })),
-      wait:
-        wait === undefined
-          ? null
-          : { kind: wait.kind as WaitKind, reference: wait.reference, until: wait.until },
-    };
   }
 }

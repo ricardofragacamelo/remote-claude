@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F1 — exportar
+**Fase corrente:** F2 — importar
 **Última atualização:** 2026-12-08
 **Bloqueios:** nenhum — os planos [31](../31-workflow-decisions/README.md) e [32](../32-workflow-engine/README.md) estão concluídos, e as decisões em aberto foram tomadas em 2026-12-08 (D-19, D-22, D-23)
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -32,12 +32,12 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
-| [F1](F1-run-export.md) | B-05…B-11 | 0/7 | 🔲 |
+| [F1](F1-run-export.md) | B-05…B-11 | 7/7 | ✅ |
 | [F2](F2-run-import.md) | B-12…B-18 | 0/7 | 🔲 |
 | [F3](F3-web.md) | B-19…B-23 | 0/5 | 🔲 |
 | [F4](F4-mobile.md) | B-24…B-27 | 0/4 | 🔲 |
 | [F5](F5-e2e.md) | B-28…B-30 | 0/3 | 🔲 |
-| **Total** | **B-01…B-30** | **4/30** | 🔄 |
+| **Total** | **B-01…B-30** | **11/30** | 🔄 |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 154 | 149 | 0 | 5 | 0 |
+| [Matriz](scenarios.md) | 154 | 99 | 0 | 55 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 28 | 0 | 0 | 28 | 0 |
+| [Decisões](decisions.md) | 32 | 0 | 0 | 32 | 0 |
 
 ---
 
@@ -70,6 +70,10 @@ Um registro por **ciclo**, conforme o
 | 1 | 2026-12-08 | F0 | 1 — formatação | dois arquivos de erro novos escritos sem o prettier | `prettier --write` | ✗ → ciclo 2 |
 | 2 | 2026-12-08 | F0 | 5 — duplicação | três clones entre os schemas novos e os do 32 (as contagens, o `workflow` do pacote, o corpo do evento) | `definitions/workflow-run-counts.schema.json` compartilhada; o pacote e o evento com forma própria | ✗ → ciclo 3 |
 | 3 | 2026-12-08 | F0 | — | — | — | ✅ portões 1–7 verdes |
+| 4 | 2026-12-08 | F1 | 6 — unit | `process-environment.spec` lista as variáveis em ordem; as duas novas fora dela | inseridas na ordem | ✗ → ciclo 5 |
+| 5 | 2026-12-08 | F1 | 7 — cobertura | seis arquivos novos abaixo de 90 % (ramos de falha sem teste, dois ramos impossíveis) | testes da falha do snapshot, do arquivo cortado, das decisões e das bordas do relatório; os ramos impossíveis viraram asserções documentadas (FK, CHECK) e o leitor de log lê pelo tamanho guardado | ✗ → ciclo 6 |
+| 6 | 2026-12-08 | F1 | 7 — cobertura | `question.gateway.spec` S-45 (fora do plano): a pergunta expirou em 1,5 s antes da resposta do teste, sob a carga da cobertura; passa sozinho | prazo da suíte 1,5 s → 5 s, e a extensão 3 s → 8 s (tem de passar o prazo para mudá-lo) | ✗ → ciclo 7 |
+| 7 | 2026-12-08 | F1 | — | — | — | ✅ portões 1–7 verdes |
 
 ---
 

@@ -195,6 +195,16 @@
       "method": "GET",
       "path": "/workflow-runs/:id/text",
       "reason": "the record of a run as `run@1` text (`text/yaml`) — its shape is formats/run.schema.json, not a JSON body (plan 32, B-31, D-29)"
+    },
+    {
+      "method": "GET",
+      "path": "/workflow-runs/:id/export",
+      "reason": "a file download — the `.run.yaml` (`text/yaml`), the package (`application/zip`) or the report (`text/markdown`) of one run; no JSON body to describe (plan 33, B-09)"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow-runs/export",
+      "reason": "a file download (`application/zip`) of one package per run — no JSON body to describe (plan 33, B-10)"
     }
   ]
 }

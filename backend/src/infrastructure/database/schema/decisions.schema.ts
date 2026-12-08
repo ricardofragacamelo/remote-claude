@@ -45,6 +45,8 @@ export const decisions = pgTable(
     closedAt: timestamp('closed_at', { withTimezone: true }),
     seenAt: timestamp('seen_at', { withTimezone: true }),
     remindersSent: integer('reminders_sent').notNull().default(0),
+    /** `imported` for one that came with an imported run — never in the box (plan 33, D-14). */
+    origin: text('origin').notNull().default('native'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
   },
   (table) => [
@@ -89,5 +91,6 @@ export const decisions = pgTable(
       sql`(${table.status} = 'open') = (${table.closedAt} IS NULL)`,
     ),
     check('decisions_reminders_sent_range', sql`${table.remindersSent} >= 0`),
+    check('decisions_origin_known', sql`${table.origin} IN ('native', 'imported')`),
   ],
 );

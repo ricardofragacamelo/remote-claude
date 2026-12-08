@@ -23,6 +23,7 @@ import {
   WorkflowRunControls,
   WorkflowRunReads,
   WorkflowRunRemediations,
+  RunRetentionSweep,
 } from '@application/workflow';
 import type { ControlOutcome, RunControl } from '@application/workflow';
 import type { UserId } from '@domain/auth';
@@ -56,6 +57,7 @@ export class WorkflowRunController {
     @Inject(WorkflowRunControls) private readonly controls: WorkflowRunControls,
     @Inject(WorkflowRunReads) private readonly reads: WorkflowRunReads,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(RunRetentionSweep) private readonly retention: RunRetentionSweep,
   ) {}
 
   /** The caller's runs, newest first (B-30) — what a screen reads, and reads again after reconnecting. */
@@ -68,6 +70,7 @@ export class WorkflowRunController {
       userId: userId.value,
       ...(query.workflowId === undefined ? {} : { workflowId: query.workflowId }),
       ...(query.status === undefined ? {} : { status: query.status }),
+      ...(query.origin === undefined ? {} : { origin: query.origin }),
       cursor: query.cursor ?? null,
       limit: query.limit,
     });
@@ -81,7 +84,18 @@ export class WorkflowRunController {
     @Param('id', new ZodPipe(runIdSchema)) id: string,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowRun> {
-    return toRunRecord(await this.reads.one(id, userId.value), this.clock.now());
+    const record = toRunRecord(await this.reads.one(id, userId.value), this.clock.now());
+    // When the retention removes it, if soon — only here, never in an exported file (plan 33, D-28).
+    const notice = await this.retention.noticeOf(id);
+    return notice === null
+      ? record
+      : {
+          ...record,
+          retention: {
+            leavesAt: notice.leavesAt?.toISOString() ?? null,
+            leavesWithNextRun: notice.leavesWithNextRun,
+          },
+        };
   }
 
   /** The record as `run@1` text, without the header of plan 33 (B-31, D-29): `404` as `read`. */
