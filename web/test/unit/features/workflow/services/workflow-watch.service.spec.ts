@@ -11,6 +11,7 @@ function aWatch() {
     onStep: vi.fn(),
     onRemediation: vi.fn(),
     onDefinition: vi.fn(),
+    onImported: vi.fn(),
     onStale: vi.fn(),
   };
   const stop = watchWorkflows(listener, transport);

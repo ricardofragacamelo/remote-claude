@@ -190,6 +190,13 @@ export interface RunsBackendOptions {
   readonly text?: string | AppError | 'never';
   /** Any other `GET`. */
   readonly other?: (path: string) => unknown;
+  /** What an export answers — a file, or a refusal (plan 33). */
+  readonly exported?: { readonly name: string; readonly body: string } | AppError;
+  /** What the preview and the confirmation of an import answer (plan 33). */
+  readonly imports?: {
+    readonly preview?: unknown;
+    readonly result?: unknown;
+  };
 }
 
 function answer<T>(value: T | AppError | 'never' | undefined): Promise<T> {
@@ -203,10 +210,12 @@ function listed(runs: readonly WorkflowRunSummary[], path: string): WorkflowRunS
   const query = new URLSearchParams(path.split('?')[1] ?? '');
   const workflowId = query.get('workflowId');
   const status = query.get('status');
+  const origin = query.get('origin');
   return runs.filter(
     (run) =>
       (workflowId === null || run.workflowId === workflowId) &&
-      (status === null || run.status === status),
+      (status === null || run.status === status) &&
+      (origin === null || run.origin === origin),
   );
 }
 
@@ -239,6 +248,22 @@ export function aRunsBackend(options: RunsBackendOptions = {}) {
     return other === undefined ? NEVER : Promise.resolve(other);
   }) as never);
 
+  const exported = (): Promise<unknown> => {
+    const file = options.exported;
+    if (file instanceof AppError) {
+      return Promise.reject(file);
+    }
+    return file === undefined
+      ? NEVER
+      : Promise.resolve({
+          status: 200,
+          blob: new Blob([file.body]),
+          header: (name: string) =>
+            name === 'content-disposition'
+              ? `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`
+              : null,
+        });
+  };
   const bytes = vi.spyOn(api, 'bytes').mockImplementation(((path: string) =>
     path.endsWith('/text')
       ? answer(options.text).then((text) => ({
@@ -246,7 +271,19 @@ export function aRunsBackend(options: RunsBackendOptions = {}) {
           blob: new Blob([text]),
           header: () => null,
         }))
-      : NEVER) as never);
+      : path.includes('/export')
+        ? exported()
+        : NEVER) as never);
+  const upload = vi.spyOn(api, 'upload').mockImplementation(((path: string) => {
+    const reply = path.endsWith('preview=true')
+      ? options.imports?.preview
+      : options.imports?.result;
+    return reply instanceof AppError
+      ? Promise.reject(reply)
+      : reply === undefined
+        ? NEVER
+        : Promise.resolve({ status: path.endsWith('preview=true') ? 200 : 201, body: reply });
+  }) as never);
 
   vi.spyOn(api, 'post').mockImplementation(((path: string, body: unknown) => {
     posts.push({ path, body });
@@ -256,6 +293,7 @@ export function aRunsBackend(options: RunsBackendOptions = {}) {
   return {
     get,
     bytes,
+    upload,
     posts,
     /** The paths of every `GET` of the lists of runs, in order. */
     listReads: () =>
@@ -327,5 +365,6 @@ export function aWorkflowWatch(socket: LiveSocket, watchId = 'w1') {
       event('workflow.stepUpdated', { runId, step }),
     remediationApplied: (runId: string, remediation: WorkflowRunRemediation) =>
       event('workflow.remediationApplied', { runId, remediation }),
+    runImported: (run: WorkflowRunSummary) => event('workflow.runImported', { run }),
   };
 }

@@ -10,3 +10,6 @@ export { RunPanel } from './components/RunPanel';
 export type { RunPanelProps } from './components/RunPanel';
 export { WorkflowSessionBadge } from './components/WorkflowSessionBadge';
 export { WorkflowStatusItem } from './components/WorkflowStatusItem';
+export { RunExportDialog } from './components/RunExportDialog';
+export { RunImportDialog } from './components/RunImportDialog';
+export { RetentionNotice } from './components/RetentionNotice';

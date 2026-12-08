@@ -18,7 +18,7 @@ Component → Hook → Service → api ([web/01-architecture](../../architecture
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-19 — Serviço e hooks 🔲
+### B-19 — Serviço e hooks ✅
 
 `services/workflow-run-exchange.service.ts`, no molde do `exportTrail` de
 `web/src/features/audit/services/audit.service.ts` (`api.bytes`, o nome pelo
@@ -34,7 +34,7 @@ Erros pelo código, nunca pelo texto: `WORKFLOW_RUN_EXPORT_TOO_LARGE`, `PAYLOAD_
 `UNSUPPORTED_MEDIA_TYPE`, `WORKFLOW_RUN_IMPORT_REJECTED`, `WORKFLOW_RUN_IMPORT_UNSUPPORTED`,
 `WORKFLOW_RUN_ALREADY_IMPORTED`, `WORKFLOW_RUN_IMPORTED`.
 
-### B-20 — Exportar 🔲
+### B-20 — Exportar ✅
 
 - No painel da execução: os botões da aba Texto (que o 32 deixou com o texto) e "Exportar" no menu
   do cabeçalho abrem `RunExportDialog`: o formato (texto, pacote, Markdown), o tamanho, e **o aviso
@@ -44,7 +44,7 @@ Erros pelo código, nunca pelo texto: `WORKFLOW_RUN_EXPORT_TOO_LARGE`, `PAYLOAD_
   do teto, a sugestão de selecionar menos em vez de um erro seco — o mesmo gesto da exportação da
   trilha (plano 14, B-32).
 
-### B-21 — Importar 🔲
+### B-21 — Importar ✅
 
 "Importar" na tela de execuções abre `RunImportDialog`: escolher ou soltar o arquivo (`.zip` ou
 `.run.yaml`) → pré-visualização (um cartão por pacote: workflow, datas, estado, contagens, custo,
@@ -58,7 +58,7 @@ avisos) → confirmar. Cada recusa diz o porquê pela chave do código, com o qu
 
 Com vários pacotes, o resultado por pacote, e o que entrou abre num clique.
 
-### B-22 — A importada na tela, e o aviso de retenção 🔲
+### B-22 — A importada na tela, e o aviso de retenção ✅
 
 - `ImportedRunBadge` no painel e na lista: "importada de «arquivo», em «data»"; "estava em andamento
   quando foi exportada" quando o estado não é final; as decisões abertas na origem como "abertas na
@@ -72,7 +72,7 @@ Com vários pacotes, o resultado por pacote, e o que entrou abre num clique.
 - `RetentionNotice`: "sai em N dias" (a partir de 7 dias antes) ou "sai na próxima execução deste
   workflow", com o atalho "Exportar pacote".
 
-### B-23 — A trilha e a ajuda 🔲
+### B-23 — A trilha e a ajuda ✅
 
 - Os tipos `workflow.run.exported` e `workflow.run.imported` explicados na trilha, como os outros
   fatos da conta (plano 14, `web/src/features/audit/lib/event-kinds.ts`): quem, qual execução, qual

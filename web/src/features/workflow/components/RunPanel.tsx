@@ -15,7 +15,11 @@ import {
   RUN_STATUS_KEYS,
   STEP_STATUS_KEYS,
 } from '../lib/labels';
-import { controlsOf, durationText } from '../lib/run-state';
+import { controlsOf, durationText, inCourse } from '../lib/run-state';
+import type { RunExportFormat } from '../types/workflow';
+import { ImportedRunBadge } from './ImportedRunBadge';
+import { RetentionNotice } from './RetentionNotice';
+import { RunExportDialog } from './RunExportDialog';
 import type { RunControl } from '../types/workflow';
 import { ErrorLine } from './ErrorLine';
 
@@ -23,6 +27,11 @@ export interface RunPanelProps {
   readonly runId: string;
   /** Opens a session of the run in the panel of the agent of its folder (S-205). */
   onWatchSession(session: { readonly id: string; readonly folder: string }): void;
+  /**
+   * Opens, read-only, the conversation of a session of an imported run that this installation has
+   * (plan 33, B-17, S-125).
+   */
+  onOpenConversation?(conversation: { readonly folder: string; readonly id: string }): void;
 }
 
 type Tab = 'timeline' | 'decisions' | 'errors' | 'cost' | 'text';
@@ -33,11 +42,16 @@ type Tab = 'timeline' | 'decisions' | 'errors' | 'cost' | 'text';
  * of its state with abort confirmed (S-203), and the tabs: the timeline, the decisions, the errors
  * with their remediations, the cost, and the run@1 text.
  */
-export function RunPanel({ runId, onWatchSession }: RunPanelProps): React.JSX.Element {
+export function RunPanel({
+  runId,
+  onWatchSession,
+  onOpenConversation,
+}: RunPanelProps): React.JSX.Element {
   const { t } = useTranslation();
   const run = useWorkflowRun(runId);
   const controls = useRunControls(runId);
   const [tab, setTab] = useState<Tab>('timeline');
+  const [exporting, setExporting] = useState<RunExportFormat | null>(null);
 
   if (run.data === undefined) {
     return (
@@ -55,8 +69,24 @@ export function RunPanel({ runId, onWatchSession }: RunPanelProps): React.JSX.El
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ImportedRunBadge
+          origin={data.origin}
+          status={data.status}
+          imported={data.imported ?? null}
+        />
+        <Button variant="outline" onClick={() => setExporting('bundle')}>
+          {t('workflow.runExchange.openExport')}
+        </Button>
+      </div>
+      <RetentionNotice
+        retention={data.retention ?? null}
+        onExportBundle={() => setExporting('bundle')}
+      />
       <RunHead run={data} />
-      <Controls run={data} controls={controls} onWatchSession={onWatchSession} />
+      {data.origin === 'native' && (
+        <Controls run={data} controls={controls} onWatchSession={onWatchSession} />
+      )}
       <ErrorLine error={controls.control.error ?? controls.remedy.error ?? controls.guide.error} />
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
         <TabsList>
@@ -67,7 +97,10 @@ export function RunPanel({ runId, onWatchSession }: RunPanelProps): React.JSX.El
           <TabsTrigger value="text">{t('workflow.panel.text')}</TabsTrigger>
         </TabsList>
         <TabsContent value="timeline">
-          <Timeline steps={data.steps} />
+          <Timeline
+            steps={data.steps}
+            {...(onOpenConversation === undefined ? {} : { onOpenConversation })}
+          />
         </TabsContent>
         <TabsContent value="decisions">
           <Decisions run={data} />
@@ -82,6 +115,14 @@ export function RunPanel({ runId, onWatchSession }: RunPanelProps): React.JSX.El
           <RunText runId={runId} shown={tab === 'text'} />
         </TabsContent>
       </Tabs>
+      {exporting !== null && (
+        <RunExportDialog
+          runId={runId}
+          inCourse={inCourse(data.status)}
+          initial={exporting}
+          onClose={() => setExporting(null)}
+        />
+      )}
     </div>
   );
 }
@@ -211,8 +252,42 @@ function Controls({ run, controls, onWatchSession }: ControlsProps): React.JSX.E
   );
 }
 
+/**
+ * The conversation of a session of an imported run: opened read-only when this installation has it,
+ * otherwise said to live only where the run came from (plan 33, B-17, S-125). Nothing for a session
+ * of a run that ran here — "Watch" is its way in.
+ */
+function Conversation({
+  session,
+  onOpen,
+}: {
+  readonly session: NonNullable<WorkflowRunStep['session']>;
+  onOpen?(conversation: { readonly folder: string; readonly id: string }): void;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  if (session.available === undefined) {
+    return null;
+  }
+  const folder = session.workspace ?? null;
+  const conversation = session.conversation;
+  if (session.available && folder !== null && conversation !== null && onOpen !== undefined) {
+    return (
+      <Button variant="outline" onClick={() => onOpen({ folder, id: conversation.id })}>
+        {t('workflow.runImported.openConversation')}
+      </Button>
+    );
+  }
+  return <p className="text-ui-sm">{t('workflow.runImported.conversationElsewhere')}</p>;
+}
+
 /** Each step in order, opened for its prompt, its output and its error (S-200). */
-function Timeline({ steps }: { readonly steps: readonly WorkflowRunStep[] }): React.JSX.Element {
+function Timeline({
+  steps,
+  onOpenConversation,
+}: {
+  readonly steps: readonly WorkflowRunStep[];
+  onOpenConversation?(conversation: { readonly folder: string; readonly id: string }): void;
+}): React.JSX.Element {
   const { t } = useTranslation();
   if (steps.length === 0) {
     return <p className="text-ui-sm">{t('workflow.panel.noSteps')}</p>;
@@ -244,6 +319,12 @@ function Timeline({ steps }: { readonly steps: readonly WorkflowRunStep[] }): Re
             {step.error !== null && (
               <p role="note">{t(step.error.messageKey, step.error.params)}</p>
             )}
+            {step.session !== null && (
+              <Conversation
+                session={step.session}
+                {...(onOpenConversation === undefined ? {} : { onOpen: onOpenConversation })}
+              />
+            )}
           </details>
         </li>
       ))}
@@ -270,7 +351,9 @@ function Decisions({ run }: { readonly run: WorkflowRun }): React.JSX.Element {
                     : 'workflow.panel.fromWeb',
                 ),
               })
-            : t('workflow.panel.decisionWaiting', { title: decision.title })}
+            : run.origin === 'imported' && decision.status === 'open'
+              ? t('workflow.runImported.openAtOrigin', { title: decision.title })
+              : t('workflow.panel.decisionWaiting', { title: decision.title })}
         </li>
       ))}
     </ul>
@@ -315,7 +398,7 @@ function Errors({
                 )}
               </p>
             )}
-            {error.open && (
+            {error.open && run.origin === 'native' && (
               <div className="flex flex-wrap gap-1">
                 {error.remediations.map((action) => (
                   <Button

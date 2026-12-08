@@ -22,10 +22,23 @@ const CONTROLS: Readonly<Record<string, readonly RunControl[]>> = {
   stopped: ['continue'],
 };
 
-/** Which controls a run offers in its state (S-203): pause only going, resume only paused. */
+/** Whether a run has not ended — an imported one in such a state was in course when exported. */
+export function inCourse(status: string): boolean {
+  return ACTIVE_STATUSES.has(status);
+}
+
+/**
+ * Which controls a run offers in its state (S-203): pause only going, resume only paused — and none
+ * at all for an imported run, which is history (plan 33, B-22, S-124).
+ */
 export function controlsOf(
-  run: Pick<WorkflowRunSummary, 'status' | 'position'>,
+  run: Pick<WorkflowRunSummary, 'status' | 'position'> & {
+    readonly origin?: WorkflowRunSummary['origin'];
+  },
 ): readonly RunControl[] {
+  if (run.origin === 'imported') {
+    return [];
+  }
   const controls = CONTROLS[run.status] ?? [];
   return run.position?.hold?.kind === 'pause'
     ? controls.map((control) => (control === 'pause' ? 'resume' : control))

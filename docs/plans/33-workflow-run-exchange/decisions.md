@@ -69,7 +69,9 @@ precedência de um plano concluído, que a linha cita.
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| — | *(nenhuma decisão em aberto: as escolhas da tela seguem as da F1 e da F2 — D-09, D-11 — e o gesto da exportação da trilha, plano 14, B-32)* | — | — | — | — |
+| D-38 | O diálogo e "Exportar selecionadas" mostram o tamanho antes? | o cliente não sabe o tamanho guardado nem o teto da instalação | B-20 | 2026-12-08: não antes — o diálogo diz a contagem; o teto é contado no servidor, e a recusa (`422` com a contagem, o tamanho e os tetos) vira a sugestão de selecionar menos, com o botão desligado até a seleção mudar. Um endpoint só para contar seria uma segunda leitura de cada execução | ✅ |
+| D-39 | Onde fica a ajuda dos diálogos, se a ajuda da tela tem três seções fixas | o `ScreenFrame` lê `what`, `states` e `notRecorded` | B-23 | 2026-12-08: dentro de cada diálogo, num "Como funciona" que abre: os formatos no de exportar; a importada inerte, a versão avulsa e a idempotência no de importar | ✅ |
+| D-40 | O evento `workflow.runImported` tem a forma do `runUpdated` | o guard do `runUpdated` aceita o `runImported` | B-19 | 2026-12-08: o web despacha **pelo tipo do frame** primeiro; o `runImported` relê a lista, em vez de ser aplicado como mudança de uma execução | ✅ |
 
 ## F4 — Mobile
 

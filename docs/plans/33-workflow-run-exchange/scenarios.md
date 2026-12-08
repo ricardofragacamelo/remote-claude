@@ -212,26 +212,26 @@ determinístico (S-21), na trilha (S-36), na retenção (S-55) e na importação
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-110 | o serviço baixa o arquivo com o nome do `Content-Disposition`, e mapeia cada código de erro para a chave | eq | unit | — | B-19 | ⬜ |
-| S-111 | a importação envia o mesmo arquivo no preview e na confirmação, com progresso | eq | unit | — | B-19 | ⬜ |
-| S-112 | uma importada em outra aba aparece na lista aberta pelo evento, sem recarregar | conc | integration | — | B-19 | ⬜ |
-| S-113 | o diálogo de exportar oferece os três formatos, o tamanho e o aviso do que sai | eq | unit | — | B-20 | ⬜ |
-| S-114 | numa execução em andamento, o diálogo diz que sai o instante | est | unit | — | B-20 | ⬜ |
-| S-115 | "Exportar selecionadas" mostra a contagem e o tamanho; acima do teto, a sugestão de selecionar menos e o botão desligado | fron | unit | — | B-20 | ⬜ |
-| S-116 | sem nenhuma seleção, "Exportar selecionadas" não aparece | fron | unit | — | B-20 | ⬜ |
-| S-117 | importar: soltar o arquivo, ver o cartão da pré-visualização, confirmar, abrir a importada | eq | integration | — | B-21 | ⬜ |
-| S-118 | "já está aqui" com o link para a que existe | idem | unit | — | B-21 | ⬜ |
-| S-119 | mesma origem, outro conteúdo: o aviso e o link para a anterior | eq | unit | — | B-21 | ⬜ |
-| S-120 | pacote recusado mostra a regra e a entrada; formato futuro diz "versão mais nova do remote-claude" | err | unit | — | B-21 | ⬜ |
-| S-121 | zip de vários: o resultado por pacote | eq | unit | — | B-21 | ⬜ |
-| S-122 | o selo de importada no painel e na lista, com o arquivo e a data | eq | unit | — | B-22 | ⬜ |
-| S-123 | importada em andamento: "estava em andamento quando foi exportada"; decisões "abertas na origem" | est | unit | — | B-22 | ⬜ |
-| S-124 | nenhum controle numa importada; um clique vindo de uma tela antiga recebe o `409` e a mensagem, e a tela segue de pé | err | integration | `409 WORKFLOW_RUN_IMPORTED` | B-22 | ⬜ |
-| S-125 | "abrir a conversa" aparece só com `available: true` | eq | unit | — | B-22 | ⬜ |
-| S-126 | o filtro de origem mostra só as nativas, só as importadas ou todas | eq | unit | — | B-22 | ⬜ |
-| S-127 | o aviso de retenção: "sai em 7 dias" no limite, nenhum aviso com 8; "sai na próxima execução" na mais antiga de um workflow no teto | fron | unit | — | B-22 | ⬜ |
-| S-128 | a trilha explica `workflow.run.exported` e `workflow.run.imported` com quem, qual execução, formato e contagem | eq | unit | — | B-23 | ⬜ |
-| S-129 | os dois diálogos têm a ajuda dos formatos, da importada inerte, da versão avulsa e da idempotência | eq | unit | — | B-23 | ⬜ |
+| S-110 | o serviço baixa o arquivo com o nome do `Content-Disposition`, e mapeia cada código de erro para a chave | eq | unit | — | B-19 | ✅ |
+| S-111 | a importação envia o mesmo arquivo no preview e na confirmação, com progresso | eq | unit | — | B-19 | ✅ |
+| S-112 | uma importada em outra aba aparece na lista aberta pelo evento, sem recarregar | conc | integration | — | B-19 | ✅ |
+| S-113 | o diálogo de exportar oferece os três formatos, o tamanho e o aviso do que sai | eq | unit | — | B-20 | ✅ |
+| S-114 | numa execução em andamento, o diálogo diz que sai o instante | est | unit | — | B-20 | ✅ |
+| S-115 | "Exportar selecionadas" mostra a contagem e o tamanho; acima do teto, a sugestão de selecionar menos e o botão desligado | fron | unit | — | B-20 | ✅ |
+| S-116 | sem nenhuma seleção, "Exportar selecionadas" não aparece | fron | unit | — | B-20 | ✅ |
+| S-117 | importar: soltar o arquivo, ver o cartão da pré-visualização, confirmar, abrir a importada | eq | integration | — | B-21 | ✅ |
+| S-118 | "já está aqui" com o link para a que existe | idem | unit | — | B-21 | ✅ |
+| S-119 | mesma origem, outro conteúdo: o aviso e o link para a anterior | eq | unit | — | B-21 | ✅ |
+| S-120 | pacote recusado mostra a regra e a entrada; formato futuro diz "versão mais nova do remote-claude" | err | unit | — | B-21 | ✅ |
+| S-121 | zip de vários: o resultado por pacote | eq | unit | — | B-21 | ✅ |
+| S-122 | o selo de importada no painel e na lista, com o arquivo e a data | eq | unit | — | B-22 | ✅ |
+| S-123 | importada em andamento: "estava em andamento quando foi exportada"; decisões "abertas na origem" | est | unit | — | B-22 | ✅ |
+| S-124 | nenhum controle numa importada; um clique vindo de uma tela antiga recebe o `409` e a mensagem, e a tela segue de pé | err | integration | `409 WORKFLOW_RUN_IMPORTED` | B-22 | ✅ |
+| S-125 | "abrir a conversa" aparece só com `available: true` | eq | unit | — | B-22 | ✅ |
+| S-126 | o filtro de origem mostra só as nativas, só as importadas ou todas | eq | unit | — | B-22 | ✅ |
+| S-127 | o aviso de retenção: "sai em 7 dias" no limite, nenhum aviso com 8; "sai na próxima execução" na mais antiga de um workflow no teto | fron | unit | — | B-22 | ✅ |
+| S-128 | a trilha explica `workflow.run.exported` e `workflow.run.imported` com quem, qual execução, formato e contagem | eq | unit | — | B-23 | ✅ |
+| S-129 | os dois diálogos têm a ajuda dos formatos, da importada inerte, da versão avulsa e da idempotência | eq | unit | — | B-23 | ✅ |
 
 ## App — B-24…B-27
 

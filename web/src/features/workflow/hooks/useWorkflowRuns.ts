@@ -37,10 +37,11 @@ export function useWorkflowRuns(filters: RunFilters) {
     const matching = (page.data?.items ?? []).filter(
       (run) =>
         (filters.status === undefined || run.status === filters.status) &&
-        (filters.workflowId === undefined || run.workflowId === filters.workflowId),
+        (filters.workflowId === undefined || run.workflowId === filters.workflowId) &&
+        (filters.origin === undefined || run.origin === filters.origin),
     );
     return activeFirst(matching);
-  }, [page.data, filters.status, filters.workflowId]);
+  }, [page.data, filters.status, filters.workflowId, filters.origin]);
 
   const retry = useCallback(() => {
     void page.refetch();

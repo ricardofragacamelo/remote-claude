@@ -22,6 +22,9 @@ const retain = sharedHolder((client: QueryClient) =>
     onDefinition: () => {
       void client.invalidateQueries({ queryKey: workflowKeys.list() });
     },
+    onImported: () => {
+      void client.invalidateQueries({ queryKey: workflowKeys.runs() });
+    },
     onStale: () => {
       reloadAll(client);
     },

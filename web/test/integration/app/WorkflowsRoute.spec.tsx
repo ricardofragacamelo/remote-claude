@@ -40,6 +40,18 @@ function aBackend(): void {
     runs: [aRunSummary('run-1')],
     open: {
       'run-1': aRun('run-1', { steps: [aRunStep(1, { session: aStepSession('ses-1') })] }),
+      'run-2': aRun('run-2', {
+        origin: 'imported',
+        steps: [
+          aRunStep(1, {
+            session: {
+              ...aStepSession('ses-2'),
+              conversation: { engine: 'claude', id: 'conv-2' },
+              available: true,
+            },
+          }),
+        ],
+      }),
     },
     other: (path) => (path === '/workspaces/open-folders' ? { folders: [] } : listedEngines(path)),
   });
@@ -101,6 +113,21 @@ describe('the workflows and their runs, screens of their own — plan 32, B-36�
       expect(app.path()).toBe('/workbench');
     });
     expect(app.search()).toMatchObject({ folder: RUN_FOLDER, session: 'ses-1' });
+  });
+
+  it('opens, read-only, the conversation of an imported run this installation has — plan 33, S-125', async () => {
+    const user = userEvent.setup();
+    aBackend();
+    const app = mountApp('/workflows/runs/run-2');
+
+    await user.click(
+      await screen.findByRole('button', { name: t('workflow.runImported.openConversation') }),
+    );
+
+    await waitFor(() => {
+      expect(app.path()).toBe('/workbench');
+    });
+    expect(app.search()).toMatchObject({ folder: RUN_FOLDER, conversation: 'conv-2' });
   });
 
   it('speaks Portuguese', async () => {

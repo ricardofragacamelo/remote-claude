@@ -7,6 +7,7 @@ import type {
 import {
   isWorkflowDefinitionChangedPayload,
   isWorkflowRemediationAppliedPayload,
+  isWorkflowRunImportedPayload,
   isWorkflowRunUpdatedPayload,
   isWorkflowStepUpdatedPayload,
   isWorkflowWatchingPayload,
@@ -23,6 +24,8 @@ export interface WorkflowWatchListener {
   onRemediation(runId: string, remediation: WorkflowRunRemediation): void;
   /** A workflow of the user changed — the list is read again. */
   onDefinition(): void;
+  /** A run was imported, here or on another screen (plan 33, B-19, S-112) — the lists read again. */
+  onImported(run: WorkflowRunSummary): void;
   /** A frame was lost, or the socket came back: what is open is read again by its route. */
   onStale(): void;
 }
@@ -30,7 +33,10 @@ export interface WorkflowWatchListener {
 /** The frame of the watch, handed to [listener] — an error raised is heard by its run's update. */
 function deliver(frame: Envelope, listener: WorkflowWatchListener): void {
   const payload = frame.payload;
-  if (isWorkflowRunUpdatedPayload(payload)) {
+  // By its type first: an imported run's frame has the shape of a change of a run.
+  if (frame.type === 'workflow.runImported' && isWorkflowRunImportedPayload(payload)) {
+    listener.onImported(payload.run);
+  } else if (isWorkflowRunUpdatedPayload(payload)) {
     listener.onRun(payload.run);
   } else if (isWorkflowStepUpdatedPayload(payload)) {
     listener.onStep(payload.runId, payload.step);
@@ -47,6 +53,7 @@ const EVENTS = new Set([
   'workflow.errorRaised',
   'workflow.remediationApplied',
   'workflow.definitionChanged',
+  'workflow.runImported',
 ]);
 
 /**

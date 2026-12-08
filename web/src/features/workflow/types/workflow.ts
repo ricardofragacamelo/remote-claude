@@ -11,7 +11,13 @@ export type ImportTargets = Readonly<Record<string, string>>;
 export interface RunFilters {
   readonly workflowId?: string | undefined;
   readonly status?: string | undefined;
+  /** Only the runs that ran here, or only the imported ones (plan 33, B-22). */
+  readonly origin?: 'native' | 'imported' | undefined;
 }
 
 /** The controls of a run (B-29). */
 export type RunControl = 'pause' | 'resume' | 'stop' | 'abort' | 'continue';
+
+/** The forms a run is exported in (plan 33, B-06…B-08). */
+export const RUN_EXPORT_FORMATS = ['yaml', 'bundle', 'md'] as const;
+export type RunExportFormat = (typeof RUN_EXPORT_FORMATS)[number];

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { saveByLink } from '@/features/explorer';
+import { workbenchLocation } from './workbench-location';
 import { RunPanel, RunsScreen, WorkflowsScreen } from '@/features/workflow';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 
@@ -67,6 +68,12 @@ export function RunRoute(): React.JSX.Element {
           void navigate({
             to: '/workbench',
             search: { folder: session.folder, session: session.id },
+          });
+        }}
+        onOpenConversation={(conversation) => {
+          // Read-only, in the history of its folder (plan 33, B-17).
+          void navigate({
+            href: workbenchLocation({ folder: conversation.folder, conversation: conversation.id }),
           });
         }}
       />

@@ -95,7 +95,7 @@ as do backend na F1, as do web na F3, as do app na F4. Esta task fecha com o des
 e no mapa, e o `pnpm i18n:check` de cada fase prova que nenhuma ficou órfã. Texto do núcleo que fala
 do agente usa `{agent}`, nunca o nome do motor.
 
-**O desenho** (2026-12-08):
+**O desenho** (2026-12-08; no web, três segmentos no máximo — o teste dos catálogos):
 
 | Ponta | Prefixo | O que nomeia | Entra na |
 |---|---|---|---|
@@ -103,8 +103,8 @@ do agente usa `{agent}`, nunca o nome do motor.
 | backend | `workflow.runReport.*` | o relatório: `title`, `summary`, `status.<estado>`, `timeline`, `batch`, `omitted`, `seePackage`, `errors`, `diagnosis`, `remediation`, `outcome.<resultado>`, `decisions.human`, `decisions.deadline`, `cost`, `commits`, `imported` | F1 (B-08) |
 | web | `workflow.error.run*` | os cinco códigos novos (o teste do catálogo exige a tradução) | F0 |
 | web | `workflow.runExchange.*` | o diálogo de exportar (formatos, o aviso do que sai, o teto), o de importar (pré-visualização, `existing`, resultado por pacote) | F3 (B-20, B-21) |
-| web | `workflow.runImport.warning.<code>` | os avisos da pré-visualização: `workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated` | F3 (B-21) |
-| web | `workflow.runs.imported.*` · `workflow.runs.retention.*` | o selo, "aberta na origem", a conversa indisponível, o aviso de saída | F3 (B-22) |
+| web | `workflow.runImportWarning.<code>` · `workflow.runImportRule.<rule>` | os avisos da pré-visualização: `workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated` | F3 (B-21) |
+| web | `workflow.runImported.*` · `workflow.runRetention.*` · `workflow.runOrigin.*` | o selo, "aberta na origem", a conversa indisponível, o aviso de saída | F3 (B-22) |
 | web | `audit.kind.workflow.run.*` | os dois fatos novos na trilha, e a ajuda | F3 (B-23) |
 | app | `workflowRunShare*` · `workflowRunImported*` · `workflowRunRetention*` · `workflowErrorRunImported` | compartilhar, o selo, o aviso de saída, o `409` | F4 |
 
