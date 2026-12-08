@@ -45,7 +45,8 @@ Antes de escrever, **conferir o que o 32 entregou** ([R-01](README.md#riscos-e-d
 `workflow_versions.workflow_id` anulável (a versão avulsa), um ponto único em que o domínio diz se
 uma execução aceita controle, a lista de execuções e o seu filtro, o codec do `run@1` com o
 cabeçalho trocável, a tabela de logs. O que faltar vira parte desta fase, registrado em
-[decisions.md](decisions.md).
+[decisions.md](decisions.md). Conferido no planejamento (2026-12-08): o ponto único de controle não
+existe, e entra no domínio ([D-23](decisions.md#f0--normas-e-contrato)).
 
 - [backend/03-modules](../../architecture/backend/03-modules.md), no módulo `workflow`: as rotas
   `GET /workflow-runs/:id/export`, `POST /workflow-runs/export`, `POST /workflow-runs/import`, o

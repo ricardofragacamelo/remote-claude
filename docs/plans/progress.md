@@ -98,12 +98,12 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [30 — Menu lateral no app](30-mobile-side-menu/README.md) | 1/2 | 5/7 | 18/21 | 5/5 | 🔄 |
 | [31 — Caixa de decisões](31-workflow-decisions/README.md) | 5/5 | 22/22 | 104/104 | 38/38 | ✅ |
 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 10/10 | 48/48 | 259/259 | 83/83 | ✅ |
-| [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 0/6 | 0/30 | 0/154 | 20/21 | 🔲 |
+| [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 0/6 | 0/30 | 0/154 | 23/23 | 🔲 |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 0/10 | 0/40 | 0/226 | 26/31 | 🔲 |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **193/236** | **1056/1229** | **4272/5246** | **918/951** | ⛔ |
+| **Total** | **193/236** | **1056/1229** | **4272/5246** | **921/953** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -355,7 +355,6 @@ O que está em aberto **hoje** é a tabela gerada abaixo — uma linha por plano
 |---|---|---|
 | [10-mobile-chat-layout](10-mobile-chat-layout/decisions.md) | D-19 | 1 |
 | [19-distribution](19-distribution/decisions.md) | D-02, D-03, D-06…D-08 | 5 |
-| [33-workflow-run-exchange](33-workflow-run-exchange/decisions.md) | D-19 | 1 |
 | [34-workflow-chained-work](34-workflow-chained-work/decisions.md) | D-01, D-02, D-11, D-12, D-24 | 5 |
 | [35-workflow-auto-answers](35-workflow-auto-answers/decisions.md) | D-17, D-25 | 2 |
 | [36-workflow-visual-editor](36-workflow-visual-editor/decisions.md) | D-02, D-04, D-07, D-12 | 4 |

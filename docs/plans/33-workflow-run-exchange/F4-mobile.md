@@ -3,7 +3,7 @@
 Plano: [33 — Exportar e importar execuções](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
 
 **Depende de:** [F1](F1-run-export.md) e [F2](F2-run-import.md), e da decisão
-[D-19](decisions.md#f4--mobile) (🔲, bloqueia a B-24). Pode correr antes ou depois da [F3](F3-web.md).
+[D-19](decisions.md#f4--mobile) e [D-22](decisions.md#f4--mobile) (✅). Pode correr antes ou depois da [F3](F3-web.md).
 **Entrega:** no app, compartilhar o relatório ou o pacote de uma execução pela folha do sistema; a
 execução importada e o aviso de retenção no painel. Importar fica no web
 ([D-20](decisions.md#f4--mobile)).
@@ -20,14 +20,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-24 — Entregar um arquivo à folha de compartilhamento 🔲
 
-Uma porta `FileSharer` no domínio da feature, com o adapter pelo canal próprio do app — o mesmo
-padrão do "salvar como" do [plano 25](../25-mobile-file-browser/README.md)
-(`data/engines/channel_file_saver.dart`, [25 · D-14](../25-mobile-file-browser/decisions.md)), se a
-[D-19](decisions.md#f4--mobile) confirmar: Android com `ACTION_SEND` e o `content://` de um
-FileProvider, iOS com `UIActivityViewController`. O resultado volta como enviado, cancelado ou
-indisponível. Um fake da porta para os testes de widget e para o e2e
-([R-08](README.md#riscos-e-decisões-em-aberto): a mudança de manifest é conferida à mão com
-`pnpm dev:mobile`).
+Reusa a porta `Sharer` e o canal `remote_claude/share` do [plano 18](../18-logs-and-diagnostics/README.md) ([D-19](decisions.md#f4--mobile)): o arquivo vai para `cache/share/` e o Android o entrega com `ACTION_SEND` e o `content://` do FileProvider que o manifest já registra — sem mudança de manifest. No iOS, onde o canal não existe, a mesma ação cai no "salvar como" do [plano 25](../25-mobile-file-browser/README.md) ([D-22](decisions.md#f4--mobile)). Se o lint de arquitetura não deixar a feature `workflow` importar a `diagnostics`, a porta sobe para `core/`. O resultado volta como enviado, cancelado ou indisponível. Um fake da porta para os testes de widget e para o e2e.
 
 ### B-25 — Exportar do painel 🔲
 

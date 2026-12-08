@@ -11,8 +11,8 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-06
-**Bloqueios:** depende do [plano 32](../32-workflow-engine/README.md) e do [plano 31](../31-workflow-decisions/README.md), ainda não iniciados; a [D-19](decisions.md#f4--mobile) (🔲) bloqueia a B-24
+**Última atualização:** 2026-12-08
+**Bloqueios:** nenhum — os planos [31](../31-workflow-decisions/README.md) e [32](../32-workflow-engine/README.md) estão concluídos, e as decisões em aberto foram tomadas em 2026-12-08 (D-19, D-22, D-23)
 
 ```
 F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 21 | 1 | 0 | 20 | 0 |
+| [Decisões](decisions.md) | 23 | 0 | 0 | 23 | 0 |
 
 ---
 

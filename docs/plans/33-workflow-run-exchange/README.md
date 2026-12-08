@@ -188,14 +188,14 @@ mobile/integration_test/workflow_run_exchange_test.dart
 
 | # | Assunto | Estado |
 |---|---|---|
-| R-01 | **O 32 entrega a persistência diferente do que este plano supõe**: `workflow_versions.workflow_id` não anulável, sem ponto único de "a execução aceita controle", sem filtro de origem na lista. Mitigação: a B-02 confere o que o 32 entregou e ajusta a migration e as normas antes de qualquer código | **aberto** |
+| R-01 | **O 32 entrega a persistência diferente do que este plano supõe**: `workflow_versions.workflow_id` não anulável, sem ponto único de "a execução aceita controle", sem filtro de origem na lista. Mitigação: a B-02 confere o que o 32 entregou e ajusta a migration e as normas antes de qualquer código. Conferido em 2026-12-08: o `workflow_id` já é anulável e `workflow_runs.origin` já aceita `imported`; o ponto único de controle não existe e entra no domínio ([D-23](decisions.md#f0--normas-e-contrato)) | **em mitigação** |
 | R-02 | **Tetos escolhidos antes de existir um pacote real**: o trabalho encadeado do [34](../34-workflow-chained-work/README.md) gera os logs grandes. Mitigação: tetos por variável de ambiente, com padrão ([D-07](decisions.md#f1--exportar)), e medição registrada quando o 34 fechar | **aberto** |
 | R-03 | **Zip bomb, zip slip, link simbólico** no pacote importado. Mitigação: B-12 mede enquanto descompacta e recusa o layout fora do previsto, com um pacote malicioso por regra nas fixtures (B-28) | **aberto** |
 | R-04 | **Um log exportado leva um segredo** que o teste imprimiu. Mitigação: o aviso antes de exportar, o fato na trilha com quem e o quê; filtro de segredo fica fora | **aceito** |
 | R-05 | **Markdown colado num PR executa marcação** vinda do agente (HTML, link disfarçado, cerca de código que fecha cedo). Mitigação: B-08 escapa o texto e dimensiona as cercas pelo conteúdo | **aberto** |
 | R-06 | **Pacote grande na memória do navegador** (o `api.bytes` devolve um blob). Mitigação: o teto da [D-07](decisions.md#f1--exportar) limita; se a medida do R-02 mostrar pacotes acima de dezenas de MiB, o download passa a stream | **aberto** |
 | R-07 | **A caixa e os lembretes do 31 passam a ver decisões importadas** se o filtro de origem faltar em algum caminho. Mitigação: o filtro entra na consulta do repositório, não em cada chamador, com cenário para a caixa, o lembrete e o push (S-100, S-101) | **aberto** |
-| R-08 | **O compartilhar do app depende do manifest** (FileProvider), e mudança de manifest não é coberta pelo e2e de login. Mitigação: [D-19](decisions.md#f4--mobile) confere o que o canal do plano 25 já registra; conferência à mão com `pnpm dev:mobile` | **aberto** |
+| R-08 | **O compartilhar do app depende do manifest** (FileProvider), e mudança de manifest não é coberta pelo e2e de login. Mitigação: [D-19](decisions.md#f4--mobile) reusa o canal e o FileProvider do plano 18, sem mudança de manifest; o iOS cai no "salvar como" ([D-22](decisions.md#f4--mobile)) | **fechado** |
 | R-09 | **Outra sessão rodando `verify` na mesma árvore** derruba os portões. Mitigação: conferir com `ps` antes de cada `pnpm verify` | **aberto** |
 
 ---
