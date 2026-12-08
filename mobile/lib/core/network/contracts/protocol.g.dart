@@ -95,6 +95,7 @@ const List<String> frameTypes = <String>[
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.remediationApplied',
+  'workflow.runImported',
   'workflow.runUpdated',
   'workflow.stepUpdated',
   'workspace.filesChanged',
@@ -131,6 +132,7 @@ const List<String> silentEventTypes = <String>[
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.remediationApplied',
+  'workflow.runImported',
   'workflow.runUpdated',
   'workflow.stepUpdated',
   'workspace.filesChanged',
@@ -658,6 +660,12 @@ const String workflowRemediationAppliedKind = 'event';
 
 /// `type` of a workflow.remediationApplied frame.
 const String workflowRemediationAppliedType = 'workflow.remediationApplied';
+
+/// `kind` of a workflow.runImported frame.
+const String workflowRunImportedKind = 'event';
+
+/// `type` of a workflow.runImported frame.
+const String workflowRunImportedType = 'workflow.runImported';
 
 /// `kind` of a workflow.runUpdated frame.
 const String workflowRunUpdatedKind = 'event';
@@ -5599,6 +5607,65 @@ bool workflowRunCostLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// How much a run holds: entries of the timeline, decisions it opened, remediations applied, entries that ended in error.
+class WorkflowRunCounts {
+  const WorkflowRunCounts({
+    required this.steps,
+    required this.decisions,
+    required this.remediations,
+    required this.errors,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunCounts.fromJson(Map<String, Object?> json) => WorkflowRunCounts(
+        steps: json['steps']! as int,
+        decisions: json['decisions']! as int,
+        remediations: json['remediations']! as int,
+        errors: json['errors']! as int,
+      );
+
+  final int steps;
+
+  final int decisions;
+
+  final int remediations;
+
+  final int errors;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'steps': steps,
+      'decisions': decisions,
+      'remediations': remediations,
+      'errors': errors,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunCounts].
+bool workflowRunCountsLimitsHold(Map<String, Object?> json) {
+  if (json['steps'] is int && (json['steps']! as int) < 0) {
+    return false;
+  }
+
+  if (json['decisions'] is int && (json['decisions']! as int) < 0) {
+    return false;
+  }
+
+  if (json['remediations'] is int && (json['remediations']! as int) < 0) {
+    return false;
+  }
+
+  if (json['errors'] is int && (json['errors']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
 /// A decision a run opened in the box of plan 31, and how it was answered (plan 32, B-28).
 class WorkflowRunDecision {
   const WorkflowRunDecision({
@@ -5785,6 +5852,360 @@ bool workflowRunErrorLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['remediations'] is List<Object?> && (json['remediations']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The workflow as the package names it — the version that ran there, by its number and the hash of its text.
+class WorkflowRunImportPackageRunWorkflow {
+  const WorkflowRunImportPackageRunWorkflow({
+    required this.hash,
+    required this.name,
+    required this.version,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportPackageRunWorkflow.fromJson(Map<String, Object?> json) => WorkflowRunImportPackageRunWorkflow(
+        hash: json['hash']! as String,
+        name: json['name']! as String,
+        version: json['version']! as int,
+      );
+
+  final String hash;
+
+  final String name;
+
+  final int version;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'hash': hash,
+      'name': name,
+      'version': version,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportPackageRunWorkflow].
+bool workflowRunImportPackageRunWorkflowLimitsHold(Map<String, Object?> json) {
+  if (json['hash'] is String && (json['hash']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['name'] is String && (json['name']! as String).length > 120) {
+    return false;
+  }
+
+  if (json['version'] is int && (json['version']! as int) < 1) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Something of a package that does not stop the import, said by a code the client translates (`workflow.runImport.warning.<code>`) with its parameters (plan 33, B-13).
+class WorkflowRunImportWarning {
+  const WorkflowRunImportWarning({
+    required this.code,
+    required this.params,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportWarning.fromJson(Map<String, Object?> json) => WorkflowRunImportWarning(
+        code: json['code']! as String,
+        params: json['params']! as Map<String, Object?>,
+      );
+
+  /// `workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`.
+  final String code;
+
+  /// Names and numbers — a step, a log, a size —, never a content of the package.
+  final Map<String, Object?> params;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'code': code,
+      'params': params,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportWarning].
+bool workflowRunImportWarningLimitsHold(Map<String, Object?> json) {
+  if (json['code'] is String && (json['code']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowRunImportPackageRunExisting {
+  const WorkflowRunImportPackageRunExisting({
+    required this.relation,
+    required this.runId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportPackageRunExisting.fromJson(Map<String, Object?> json) => WorkflowRunImportPackageRunExisting(
+        relation: json['relation']! as String,
+        runId: json['runId']! as String,
+      );
+
+  /// `sameContent`: the same origin and the same content — importing is refused (`409`). `sameOrigin`: the same origin, different content — it enters as another imported run, never over it (D-13).
+  final String relation;
+
+  /// The run of this installation it relates to.
+  final String runId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'relation': relation,
+      'runId': runId,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportPackageRunExisting].
+bool workflowRunImportPackageRunExistingLimitsHold(Map<String, Object?> json) {
+  if (json['runId'] is String && (json['runId']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowRunImportPackageRun {
+  const WorkflowRunImportPackageRun({
+    required this.originRunId,
+    required this.workflow,
+    required this.status,
+    required this.startedAt,
+    required this.finishedAt,
+    required this.counts,
+    required this.logs,
+    required this.cost,
+    required this.bytes,
+    required this.warnings,
+    required this.existing,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportPackageRun.fromJson(Map<String, Object?> json) => WorkflowRunImportPackageRun(
+        originRunId: json['originRunId']! as String,
+        workflow: WorkflowRunImportPackageRunWorkflow.fromJson(json['workflow']! as Map<String, Object?>),
+        status: json['status']! as String,
+        startedAt: json['startedAt'] as String?,
+        finishedAt: json['finishedAt'] as String?,
+        counts: WorkflowRunCounts.fromJson(json['counts']! as Map<String, Object?>),
+        logs: json['logs']! as int,
+        cost: WorkflowRunCost.fromJson(json['cost']! as Map<String, Object?>),
+        bytes: json['bytes']! as int,
+        warnings: (json['warnings']! as List<Object?>).map((item) => WorkflowRunImportWarning.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        existing: json['existing'] == null ? null : WorkflowRunImportPackageRunExisting.fromJson(json['existing']! as Map<String, Object?>),
+      );
+
+  /// The id the run has in the installation it was exported from.
+  final String originRunId;
+
+  /// The workflow as the package names it — the version that ran there, by its number and the hash of its text.
+  final WorkflowRunImportPackageRunWorkflow workflow;
+
+  /// The state it had at the origin — an imported run keeps it, and never runs.
+  final String status;
+
+  final String? startedAt;
+
+  final String? finishedAt;
+
+  final WorkflowRunCounts counts;
+
+  /// The logs the package carries.
+  final int logs;
+
+  final WorkflowRunCost cost;
+
+  /// The size of the package, uncompressed.
+  final int bytes;
+
+  final List<WorkflowRunImportWarning> warnings;
+
+  final WorkflowRunImportPackageRunExisting? existing;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'originRunId': originRunId,
+      'workflow': workflow.toJson(),
+      'status': status,
+      'startedAt': startedAt,
+      'finishedAt': finishedAt,
+      'counts': counts.toJson(),
+      'logs': logs,
+      'cost': cost.toJson(),
+      'bytes': bytes,
+      'warnings': warnings.map((item) => item.toJson()).toList(growable: false),
+      'existing': existing?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportPackageRun].
+bool workflowRunImportPackageRunLimitsHold(Map<String, Object?> json) {
+  if (json['originRunId'] is String && (json['originRunId']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['logs'] is int && (json['logs']! as int) < 0) {
+    return false;
+  }
+
+  if (json['bytes'] is int && (json['bytes']! as int) < 0) {
+    return false;
+  }
+
+  if (json['warnings'] is List<Object?> && (json['warnings']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowRunImportRefusalDetailsItem {
+  const WorkflowRunImportRefusalDetailsItem({
+    required this.field,
+    required this.rule,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportRefusalDetailsItem.fromJson(Map<String, Object?> json) => WorkflowRunImportRefusalDetailsItem(
+        field: json['field']! as String,
+        rule: json['rule']! as String,
+      );
+
+  final String field;
+
+  final String rule;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'field': field,
+      'rule': rule,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportRefusalDetailsItem].
+bool workflowRunImportRefusalDetailsItemLimitsHold(Map<String, Object?> json) {
+  if (json['field'] is String && (json['field']! as String).length > 512) {
+    return false;
+  }
+
+  if (json['rule'] is String && (json['rule']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Why one package of an import is refused (plan 33, D-15): the code of the error catalogue the package alone would have been answered with, its parameters and, for a rejection, each rule and where.
+class WorkflowRunImportRefusal {
+  const WorkflowRunImportRefusal({
+    required this.code,
+    required this.params,
+    required this.details,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportRefusal.fromJson(Map<String, Object?> json) => WorkflowRunImportRefusal(
+        code: json['code']! as String,
+        params: json['params']! as Map<String, Object?>,
+        details: (json['details']! as List<Object?>).map((item) => WorkflowRunImportRefusalDetailsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String code;
+
+  final Map<String, Object?> params;
+
+  final List<WorkflowRunImportRefusalDetailsItem> details;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'code': code,
+      'params': params,
+      'details': details.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportRefusal].
+bool workflowRunImportRefusalLimitsHold(Map<String, Object?> json) {
+  if (json['code'] is String && (json['code']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['details'] is List<Object?> && (json['details']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+/// One package of an import, previewed (plan 33, B-14): what it would create, or why it is refused. Exactly one of `run` and `refused` is set.
+class WorkflowRunImportPackage {
+  const WorkflowRunImportPackage({
+    required this.fileName,
+    required this.run,
+    required this.refused,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportPackage.fromJson(Map<String, Object?> json) => WorkflowRunImportPackage(
+        fileName: json['fileName']! as String,
+        run: json['run'] == null ? null : WorkflowRunImportPackageRun.fromJson(json['run']! as Map<String, Object?>),
+        refused: json['refused'] == null ? null : WorkflowRunImportRefusal.fromJson(json['refused']! as Map<String, Object?>),
+      );
+
+  /// The name of the file, or of the package inside the `.zip` — never a path of this machine.
+  final String fileName;
+
+  final WorkflowRunImportPackageRun? run;
+
+  final WorkflowRunImportRefusal? refused;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'fileName': fileName,
+      'run': run?.toJson(),
+      'refused': refused?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportPackage].
+bool workflowRunImportPackageLimitsHold(Map<String, Object?> json) {
+  if (json['fileName'] is String && (json['fileName']! as String).length > 255) {
     return false;
   }
 
@@ -6021,6 +6442,7 @@ class WorkflowRunStepSession {
     required this.conversation,
     required this.title,
     this.workspace,
+    this.available,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6029,6 +6451,7 @@ class WorkflowRunStepSession {
         conversation: json['conversation'] == null ? null : ConversationRef.fromJson(json['conversation']! as Map<String, Object?>),
         title: json['title'] as String?,
         workspace: json['workspace'] as String?,
+        available: json['available'] as bool?,
       );
 
   final String id;
@@ -6040,6 +6463,9 @@ class WorkflowRunStepSession {
   /// The folder the session runs in — what opens it in the panel of its folder (plan 32, B-38). Absent on a record written before it.
   final String? workspace;
 
+  /// The conversation can be read in this installation — its agent is here, reads history, and has it (plan 33, B-17). Only on an imported run, and never in an exported file.
+  final bool? available;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -6050,6 +6476,10 @@ class WorkflowRunStepSession {
 
     if (workspace != null) {
       json['workspace'] = workspace;
+    }
+
+    if (available != null) {
+      json['available'] = available;
     }
 
     return json;
@@ -6868,62 +7298,91 @@ bool workflowRunLimitsLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-class WorkflowRunCounts {
-  const WorkflowRunCounts({
-    required this.steps,
-    required this.decisions,
-    required this.remediations,
-    required this.errors,
+/// Where an imported run came from (plan 33, B-15). Absent, or `null`, on a run that ran here.
+class WorkflowRunImported {
+  const WorkflowRunImported({
+    required this.originRunId,
+    required this.importedAt,
+    required this.importedBy,
+    required this.fileName,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory WorkflowRunCounts.fromJson(Map<String, Object?> json) => WorkflowRunCounts(
-        steps: json['steps']! as int,
-        decisions: json['decisions']! as int,
-        remediations: json['remediations']! as int,
-        errors: json['errors']! as int,
+  factory WorkflowRunImported.fromJson(Map<String, Object?> json) => WorkflowRunImported(
+        originRunId: json['originRunId']! as String,
+        importedAt: json['importedAt']! as String,
+        importedBy: json['importedBy']! as String,
+        fileName: json['fileName'] as String?,
       );
 
-  final int steps;
+  /// The id the run had in the installation it was exported from.
+  final String originRunId;
 
-  final int decisions;
+  /// ISO-8601.
+  final String importedAt;
 
-  final int remediations;
+  final String importedBy;
 
-  final int errors;
+  final String? fileName;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
-      'steps': steps,
-      'decisions': decisions,
-      'remediations': remediations,
-      'errors': errors,
+      'originRunId': originRunId,
+      'importedAt': importedAt,
+      'importedBy': importedBy,
+      'fileName': fileName,
     };
 
     return json;
   }
 }
 
-/// Whether [json] keeps within the bounds the schema gives [WorkflowRunCounts].
-bool workflowRunCountsLimitsHold(Map<String, Object?> json) {
-  if (json['steps'] is int && (json['steps']! as int) < 0) {
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImported].
+bool workflowRunImportedLimitsHold(Map<String, Object?> json) {
+  if (json['originRunId'] is String && (json['originRunId']! as String).length > 128) {
     return false;
   }
 
-  if (json['decisions'] is int && (json['decisions']! as int) < 0) {
+  if (json['importedBy'] is String && (json['importedBy']! as String).length > 200) {
     return false;
   }
 
-  if (json['remediations'] is int && (json['remediations']! as int) < 0) {
-    return false;
-  }
-
-  if (json['errors'] is int && (json['errors']! as int) < 0) {
+  if (json['fileName'] is String && (json['fileName']! as String).length > 255) {
     return false;
   }
 
   return true;
+}
+
+/// When the retention of `runs.keep` removes this run — what a screen warns with (plan 33, B-11, D-09). Only in the answer of `GET /workflow-runs/:id`, never in an exported file; absent, or `null`, when it does not leave soon.
+class WorkflowRunRetention {
+  const WorkflowRunRetention({
+    required this.leavesAt,
+    required this.leavesWithNextRun,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunRetention.fromJson(Map<String, Object?> json) => WorkflowRunRetention(
+        leavesAt: json['leavesAt'] as String?,
+        leavesWithNextRun: json['leavesWithNextRun']! as bool,
+      );
+
+  /// When the retention by days removes it.
+  final String? leavesAt;
+
+  /// It is the oldest of a workflow already at its `runs.keep` by count: the next run removes it.
+  final bool leavesWithNextRun;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'leavesAt': leavesAt,
+      'leavesWithNextRun': leavesWithNextRun,
+    };
+
+    return json;
+  }
 }
 
 /// `remote-claude/run@1` — the record of a run, as JSON (plan 32, B-02; proposal §7). The answer of `GET /workflow-runs/:id` is this shape; its text form (the Text tab, the export of plan 33) is the same content in YAML. The names of the steps are the workflow's, and the timeline is chronological, one entry per execution of a step.
@@ -6950,6 +7409,8 @@ class WorkflowRun {
     required this.decisions,
     required this.remediations,
     required this.origin,
+    this.imported,
+    this.retention,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6975,6 +7436,8 @@ class WorkflowRun {
         decisions: (json['decisions']! as List<Object?>).map((item) => WorkflowRunDecision.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         remediations: (json['remediations']! as List<Object?>).map((item) => WorkflowRunRemediation.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         origin: json['origin']! as String,
+        imported: json['imported'] == null ? null : WorkflowRunImported.fromJson(json['imported']! as Map<String, Object?>),
+        retention: json['retention'] == null ? null : WorkflowRunRetention.fromJson(json['retention']! as Map<String, Object?>),
       );
 
   final String format;
@@ -7020,8 +7483,14 @@ class WorkflowRun {
 
   final List<WorkflowRunRemediation> remediations;
 
-  /// `imported` arrives with plan 33.
+  /// `native` — it ran here; `imported` — it came in a package (plan 33), is history and never runs.
   final String origin;
+
+  /// Where an imported run came from (plan 33, B-15). Absent, or `null`, on a run that ran here.
+  final WorkflowRunImported? imported;
+
+  /// When the retention of `runs.keep` removes this run — what a screen warns with (plan 33, B-11, D-09). Only in the answer of `GET /workflow-runs/:id`, never in an exported file; absent, or `null`, when it does not leave soon.
+  final WorkflowRunRetention? retention;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
@@ -7048,6 +7517,14 @@ class WorkflowRun {
       'remediations': remediations.map((item) => item.toJson()).toList(growable: false),
       'origin': origin,
     };
+
+    if (imported != null) {
+      json['imported'] = imported?.toJson();
+    }
+
+    if (retention != null) {
+      json['retention'] = retention?.toJson();
+    }
 
     return json;
   }
@@ -11912,6 +12389,44 @@ bool workflowRemediationAppliedPayloadLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['runId'] is String && (json['runId']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
+}
+
+/// A run was imported (plan 33, B-15): its head, with `origin: imported`, to the watches of its owner that follow every run — those without `runId`. No replay; it never changes after.
+class WorkflowRunImportedPayload {
+  const WorkflowRunImportedPayload({
+    required this.run,
+    required this.watchId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportedPayload.fromJson(Map<String, Object?> json) => WorkflowRunImportedPayload(
+        run: WorkflowRunSummary.fromJson(json['run']! as Map<String, Object?>),
+        watchId: json['watchId']! as String,
+      );
+
+  final WorkflowRunSummary run;
+
+  /// A watch of the owner without `runId`.
+  final String watchId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'run': run.toJson(),
+      'watchId': watchId,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportedPayload].
+bool workflowRunImportedPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['watchId'] is String && (json['watchId']! as String).length > 64) {
     return false;
   }
 
@@ -20152,6 +20667,143 @@ class WorkflowRunControlPayload {
 
     return json;
   }
+}
+
+/// `POST /workflow-runs/import?preview=true`: what importing the file would do, with nothing saved — not even the file, which the confirmation sends again (plan 33, B-14, D-11). One entry per package: a `.run.yaml`, a package, or each package of a `.zip` of them.
+class WorkflowRunImportPreviewPayload {
+  const WorkflowRunImportPreviewPayload({
+    required this.packages,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportPreviewPayload.fromJson(Map<String, Object?> json) => WorkflowRunImportPreviewPayload(
+        packages: (json['packages']! as List<Object?>).map((item) => WorkflowRunImportPackage.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<WorkflowRunImportPackage> packages;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'packages': packages.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportPreviewPayload].
+bool workflowRunImportPreviewPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['packages'] is List<Object?> && (json['packages']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowRunImportResultPayloadResultsItemCreated {
+  const WorkflowRunImportResultPayloadResultsItemCreated({
+    required this.runId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportResultPayloadResultsItemCreated.fromJson(Map<String, Object?> json) => WorkflowRunImportResultPayloadResultsItemCreated(
+        runId: json['runId']! as String,
+      );
+
+  /// The id of the imported run in this installation.
+  final String runId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'runId': runId,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportResultPayloadResultsItemCreated].
+bool workflowRunImportResultPayloadResultsItemCreatedLimitsHold(Map<String, Object?> json) {
+  if (json['runId'] is String && (json['runId']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowRunImportResultPayloadResultsItem {
+  const WorkflowRunImportResultPayloadResultsItem({
+    required this.fileName,
+    required this.created,
+    required this.refused,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportResultPayloadResultsItem.fromJson(Map<String, Object?> json) => WorkflowRunImportResultPayloadResultsItem(
+        fileName: json['fileName']! as String,
+        created: json['created'] == null ? null : WorkflowRunImportResultPayloadResultsItemCreated.fromJson(json['created']! as Map<String, Object?>),
+        refused: json['refused'] == null ? null : WorkflowRunImportRefusal.fromJson(json['refused']! as Map<String, Object?>),
+      );
+
+  final String fileName;
+
+  final WorkflowRunImportResultPayloadResultsItemCreated? created;
+
+  final WorkflowRunImportRefusal? refused;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'fileName': fileName,
+      'created': created?.toJson(),
+      'refused': refused?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportResultPayloadResultsItem].
+bool workflowRunImportResultPayloadResultsItemLimitsHold(Map<String, Object?> json) {
+  if (json['fileName'] is String && (json['fileName']! as String).length > 255) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `POST /workflow-runs/import` (`201`): what each package did — a run created, or the package refused; a refused one does not undo the others (plan 33, B-15, D-15).
+class WorkflowRunImportResultPayload {
+  const WorkflowRunImportResultPayload({
+    required this.results,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunImportResultPayload.fromJson(Map<String, Object?> json) => WorkflowRunImportResultPayload(
+        results: (json['results']! as List<Object?>).map((item) => WorkflowRunImportResultPayloadResultsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<WorkflowRunImportResultPayloadResultsItem> results;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'results': results.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportResultPayload].
+bool workflowRunImportResultPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['results'] is List<Object?> && (json['results']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  return true;
 }
 
 /// `GET /workflow-runs`: the caller's runs, the active ones first, then the newest (plan 32, B-37).

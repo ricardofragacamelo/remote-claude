@@ -18,6 +18,12 @@ import {
   WorkflowRunNotFoundError,
   WorkflowRunStateConflictError,
   WorkflowWatchLimitError,
+  WorkflowRunAlreadyImportedError,
+  WorkflowRunExportTooLargeError,
+  WorkflowRunImportedError,
+  WorkflowRunImportRejectedError,
+  WorkflowRunImportUnsupportedError,
+  RUN_IMPORT_RULES,
 } from '@domain/workflow';
 import { httpStatusFor } from '@shared/errors/error-catalogue';
 
@@ -64,6 +70,11 @@ const errors = [
   new WorkflowRunStateConflictError('r1', 'succeeded', 'pause'),
   new WorkflowRemediationStaleError('r1', 'user-2'),
   new WorkflowImportUnsupportedError('futureFormat', 'review.yaml'),
+  new WorkflowRunImportedError('r1'),
+  new WorkflowRunAlreadyImportedError('r2'),
+  new WorkflowRunExportTooLargeError({ limit: 200, count: 201, bytes: 10, maxBytes: 20 }),
+  new WorkflowRunImportUnsupportedError('remote-claude/run@2'),
+  new WorkflowRunImportRejectedError([{ rule: 'parentPath', field: '../etc/passwd' }]),
 ];
 
 describe('the errors of the workflow — plan 32, S-05', () => {
@@ -79,6 +90,27 @@ describe('the errors of the workflow — plan 32, S-05', () => {
       expect(translated('pt-BR.json', error.messageKey)).toEqual(expect.any(String));
     },
   );
+
+  it('says what exchanging runs needs to say it — plan 33, S-02', () => {
+    expect(new WorkflowRunAlreadyImportedError('r2').params).toEqual({ runId: 'r2' });
+    expect(
+      new WorkflowRunExportTooLargeError({ limit: 200, count: 201, bytes: 10, maxBytes: 20 })
+        .params,
+    ).toEqual({ limit: 200, count: 201, bytes: 10, maxBytes: 20 });
+    expect(new WorkflowRunImportUnsupportedError(null).params).toEqual({ format: null });
+    expect(new WorkflowRunImportedError('r1').params).toEqual({});
+    const rejected = new WorkflowRunImportRejectedError([
+      { rule: 'outsideLayout', field: 'notes.txt' },
+      { rule: 'schema', field: '/steps/0/seq' },
+    ]);
+
+    expect(rejected.details).toEqual([
+      { field: 'notes.txt', rule: 'outsideLayout' },
+      { field: '/steps/0/seq', rule: 'schema' },
+    ]);
+    expect(rejected.message).not.toContain('passwd');
+    expect(RUN_IMPORT_RULES).toContain('compressionRatio');
+  });
 
   it('says what a screen needs to say it', () => {
     expect(new WorkflowChangedError('w1', 3, 'diff').params).toEqual({

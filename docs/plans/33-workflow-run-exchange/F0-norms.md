@@ -20,7 +20,7 @@ resolve — conferir o que o 32 de fato entregou antes de escrever uma migration
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — ADR: exportar e importar execuções 🔲
+### B-01 — ADR: exportar e importar execuções ✅
 
 A **ADR-028** em [00-decisions](../../architecture/shared/00-decisions.md) (reservada em 2026-12-06 na reconciliação dos planos 31…37, pela ordem de execução: 32 → ADR-027, 33 → ADR-028, 36 → ADR-029, 35 → ADR-030, 37 → ADR-031). No
 molde da ADR-026, decide:
@@ -39,7 +39,7 @@ molde da ADR-026, decide:
 As alternativas descartadas (arquivo montado e guardado no servidor para baixar depois; pré-visualização
 que deixa o arquivo parado no backend; importar por cima da execução que existe) ficam escritas.
 
-### B-02 — Normas emendadas 🔲
+### B-02 — Normas emendadas ✅
 
 Antes de escrever, **conferir o que o 32 entregou** ([R-01](README.md#riscos-e-decisões-em-aberto)):
 `workflow_versions.workflow_id` anulável (a versão avulsa), um ponto único em que o domínio diz se
@@ -71,7 +71,7 @@ O layout do pacote (`run.yaml`, `workflow.yaml`, `logs/<nome>.log`) e a regra "l
 anteriores, nunca uma futura" entram no documento dos formatos que o 32 criou (proposta §17.5), não
 num novo.
 
-### B-03 — Contrato gerado 🔲
+### B-03 — Contrato gerado ✅
 
 Em `packages/contracts/schema/`:
 
@@ -86,7 +86,7 @@ Em `packages/contracts/schema/`:
 `pnpm contracts:generate`, e o `test/unit/contracts-guards.spec.mjs` da raiz ganha o frame novo (a
 lista de tipos de frame é conferida ali). `pnpm contracts:check` prova TypeScript e Dart iguais.
 
-### B-04 — Chaves desenhadas 🔲
+### B-04 — Chaves desenhadas ✅
 
 O desenho das chaves de cada ponta — backend (o cabeçalho do texto e as seções do relatório, em
 `backend/src/shared/i18n/locales/{en,pt-BR}.json`), web e ARB —, com o mapa compartilhado. **As
@@ -94,6 +94,22 @@ chaves entram com o código que as usa** (lição do [plano 24, D-33](../24-stru
 as do backend na F1, as do web na F3, as do app na F4. Esta task fecha com o desenho guardado aqui
 e no mapa, e o `pnpm i18n:check` de cada fase prova que nenhuma ficou órfã. Texto do núcleo que fala
 do agente usa `{agent}`, nunca o nome do motor.
+
+**O desenho** (2026-12-08):
+
+| Ponta | Prefixo | O que nomeia | Entra na |
+|---|---|---|---|
+| backend | `workflow.runExport.header.*` | o cabeçalho do `.run.yaml`: `title`, `triggeredBy`, `from`, `summary`, `running`, `exportedAt`, `readOnly` | F1 (B-06) |
+| backend | `workflow.runReport.*` | o relatório: `title`, `summary`, `status.<estado>`, `timeline`, `batch`, `omitted`, `seePackage`, `errors`, `diagnosis`, `remediation`, `outcome.<resultado>`, `decisions.human`, `decisions.deadline`, `cost`, `commits`, `imported` | F1 (B-08) |
+| web | `workflow.error.run*` | os cinco códigos novos (o teste do catálogo exige a tradução) | F0 |
+| web | `workflow.runExchange.*` | o diálogo de exportar (formatos, o aviso do que sai, o teto), o de importar (pré-visualização, `existing`, resultado por pacote) | F3 (B-20, B-21) |
+| web | `workflow.runImport.warning.<code>` | os avisos da pré-visualização: `workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated` | F3 (B-21) |
+| web | `workflow.runs.imported.*` · `workflow.runs.retention.*` | o selo, "aberta na origem", a conversa indisponível, o aviso de saída | F3 (B-22) |
+| web | `audit.kind.workflow.run.*` | os dois fatos novos na trilha, e a ajuda | F3 (B-23) |
+| app | `workflowRunShare*` · `workflowRunImported*` · `workflowRunRetention*` · `workflowErrorRunImported` | compartilhar, o selo, o aviso de saída, o `409` | F4 |
+
+O mapa ([`scripts/i18n-shared.json`](../../../scripts/i18n-shared.json)) ganha os pares do selo, do aviso
+de retenção e da conversa indisponível na F4, quando o app passa a mostrá-los.
 
 ---
 

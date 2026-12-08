@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-import-refusal.json",
+  "title": "WorkflowRunImportRefusal",
+  "description": "Why one package of an import is refused (plan 33, D-15): the code of the error catalogue the package alone would have been answered with, its parameters and, for a rejection, each rule and where.",
+  "type": "object",
+  "required": ["code", "params", "details"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "params": {
+      "type": "object"
+    },
+    "details": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["field", "rule"],
+        "properties": {
+          "field": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "rule": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  }
+}

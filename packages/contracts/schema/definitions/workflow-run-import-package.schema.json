@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-import-package.json",
+  "title": "WorkflowRunImportPackage",
+  "description": "One package of an import, previewed (plan 33, B-14): what it would create, or why it is refused. Exactly one of `run` and `refused` is set.",
+  "type": "object",
+  "required": ["fileName", "run", "refused"],
+  "properties": {
+    "fileName": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "The name of the file, or of the package inside the `.zip` — never a path of this machine."
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "originRunId",
+        "workflow",
+        "status",
+        "startedAt",
+        "finishedAt",
+        "counts",
+        "logs",
+        "cost",
+        "bytes",
+        "warnings",
+        "existing"
+      ],
+      "properties": {
+        "originRunId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "The id the run has in the installation it was exported from."
+        },
+        "workflow": {
+          "type": "object",
+          "required": ["hash", "name", "version"],
+          "properties": {
+            "hash": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "The workflow as the package names it — the version that ran there, by its number and the hash of its text."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "waiting",
+            "paused",
+            "succeeded",
+            "failed",
+            "stopped",
+            "interrupted"
+          ],
+          "description": "The state it had at the origin — an imported run keeps it, and never runs."
+        },
+        "startedAt": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "finishedAt": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "counts": {
+          "$ref": "./workflow-run-counts.schema.json"
+        },
+        "logs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The logs the package carries."
+        },
+        "cost": {
+          "$ref": "./workflow-run-cost.schema.json"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The size of the package, uncompressed."
+        },
+        "warnings": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "./workflow-run-import-warning.schema.json"
+          }
+        },
+        "existing": {
+          "type": "object",
+          "required": ["relation", "runId"],
+          "properties": {
+            "relation": {
+              "type": "string",
+              "enum": ["sameContent", "sameOrigin"],
+              "description": "`sameContent`: the same origin and the same content — importing is refused (`409`). `sameOrigin`: the same origin, different content — it enters as another imported run, never over it (D-13)."
+            },
+            "runId": {
+              "type": "string",
+              "maxLength": 128,
+              "description": "The run of this installation it relates to."
+            }
+          },
+          "x-nullable": true
+        }
+      },
+      "x-nullable": true
+    },
+    "refused": {
+      "$ref": "./workflow-run-import-refusal.schema.json",
+      "x-nullable": true
+    }
+  }
+}

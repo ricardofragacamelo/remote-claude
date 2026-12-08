@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run-import-preview.json",
+  "title": "WorkflowRunImportPreview",
+  "description": "`POST /workflow-runs/import?preview=true`: what importing the file would do, with nothing saved — not even the file, which the confirmation sends again (plan 33, B-14, D-11). One entry per package: a `.run.yaml`, a package, or each package of a `.zip` of them.",
+  "x-kind": "http",
+  "x-type": "workflowRuns.importPreview",
+  "type": "object",
+  "required": ["packages"],
+  "properties": {
+    "packages": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "../definitions/workflow-run-import-package.schema.json"
+      }
+    }
+  }
+}

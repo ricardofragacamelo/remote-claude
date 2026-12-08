@@ -13,6 +13,12 @@ import {
   isDecision,
   isDecisionQuestion,
   isSessionStartedPayload,
+  isWorkflowRunImportPreviewPayload,
+  isWorkflowRunImportPackage,
+  isWorkflowRunImportWarning,
+  isWorkflowRunImportResultPayload,
+  isWorkflowRunImportResultPayloadResultsItem,
+  isWorkflowRunImportedPayload,
   DEVICE_REGISTER_PAYLOAD_LIMITS,
   isConnectionReadyFrame,
   isDiagLogsAppendedPayload,
@@ -206,6 +212,7 @@ describe('the generated protocol surface', () => {
       'workflow.definitionChanged',
       'workflow.errorRaised',
       'workflow.remediationApplied',
+      'workflow.runImported',
       'workflow.runUpdated',
       'workflow.stepUpdated',
       'workflow.unwatch',
@@ -993,6 +1000,80 @@ describe('the live log', () => {
     ]) {
       expect(FRAME_TYPES).toContain(type);
     }
+  });
+
+  it('carries the imported run: a sixth workflow event — plan 33, S-04', () => {
+    expect(FRAME_TYPES).toContain('workflow.runImported');
+    const summary = {
+      id: 'r1',
+      workflowId: null,
+      workflowName: 'review',
+      version: 1,
+      status: 'succeeded',
+      trigger: 'manual',
+      startedAt: null,
+      finishedAt: null,
+      cost: { amount: '0', unit: 'usd', budget: null },
+      position: null,
+      origin: 'imported',
+      sessions: 0,
+      durationMs: null,
+    };
+
+    expect(isWorkflowRunImportedPayload({ watchId: 'w1', run: summary })).toBe(true);
+    expect(isWorkflowRunImportedPayload({ watchId: 'w1' })).toBe(false);
+  });
+
+  it('previews a package as one relation to an existing run, never two — plan 33, S-04', () => {
+    const run = {
+      originRunId: 'r1',
+      workflow: { name: 'review', version: 2, hash: 'sha256:abc' },
+      status: 'succeeded',
+      startedAt: null,
+      finishedAt: null,
+      counts: { steps: 3, decisions: 1, remediations: 0, errors: 0 },
+      logs: 2,
+      cost: { amount: '0.5', unit: 'usd', budget: null },
+      bytes: 1024,
+      warnings: [{ code: 'logMissing', params: { log: 'check-1' } }],
+      existing: { relation: 'sameOrigin', runId: 'r9' },
+    };
+    const pkg = { fileName: 'a.zip', run, refused: null };
+
+    expect(isWorkflowRunImportPreviewPayload({ packages: [pkg] })).toBe(true);
+    expect(
+      isWorkflowRunImportPackage({
+        ...pkg,
+        run: { ...run, existing: { relation: 'sameContent', runId: 7 } },
+      }),
+    ).toBe(false);
+    expect(isWorkflowRunImportWarning({ params: {} })).toBe(false);
+    expect(isWorkflowRunImportWarning({ code: 'logMissing', params: {} })).toBe(true);
+    expect(isWorkflowRunImportPackage({ ...pkg, run: { ...run, existing: null } })).toBe(true);
+    expect(isWorkflowRunImportPackage({ fileName: 'b.zip', run: null })).toBe(false);
+    expect(
+      isWorkflowRunImportResultPayload({
+        results: [
+          { fileName: 'a.zip', created: { runId: 'r2' }, refused: null },
+          {
+            fileName: 'b.zip',
+            created: null,
+            refused: {
+              code: 'WORKFLOW_RUN_IMPORT_REJECTED',
+              params: {},
+              details: [{ field: 'notes.txt', rule: 'outsideLayout' }],
+            },
+          },
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      isWorkflowRunImportResultPayloadResultsItem({
+        fileName: 'a.zip',
+        created: { runId: 1 },
+        refused: null,
+      }),
+    ).toBe(false);
   });
 
   it('carries the origin of a session — plan 32, S-04', () => {

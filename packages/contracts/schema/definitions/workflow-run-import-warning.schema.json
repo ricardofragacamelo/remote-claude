@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-import-warning.json",
+  "title": "WorkflowRunImportWarning",
+  "description": "Something of a package that does not stop the import, said by a code the client translates (`workflow.runImport.warning.<code>`) with its parameters (plan 33, B-13).",
+  "type": "object",
+  "required": ["code", "params"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "`workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`."
+    },
+    "params": {
+      "type": "object",
+      "description": "Names and numbers — a step, a log, a size —, never a content of the package."
+    }
+  }
+}

@@ -200,26 +200,7 @@
       "x-nullable": true
     },
     "counts": {
-      "type": "object",
-      "required": ["steps", "decisions", "remediations", "errors"],
-      "properties": {
-        "steps": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "decisions": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "remediations": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "errors": {
-          "type": "integer",
-          "minimum": 0
-        }
-      }
+      "$ref": "../definitions/workflow-run-counts.schema.json"
     },
     "steps": {
       "type": "array",
@@ -245,7 +226,50 @@
     "origin": {
       "type": "string",
       "enum": ["native", "imported"],
-      "description": "`imported` arrives with plan 33."
+      "description": "`native` — it ran here; `imported` — it came in a package (plan 33), is history and never runs."
+    },
+    "imported": {
+      "type": "object",
+      "required": ["originRunId", "importedAt", "importedBy", "fileName"],
+      "properties": {
+        "originRunId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "The id the run had in the installation it was exported from."
+        },
+        "importedAt": {
+          "type": "string",
+          "description": "ISO-8601."
+        },
+        "importedBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 255,
+          "x-nullable": true
+        }
+      },
+      "description": "Where an imported run came from (plan 33, B-15). Absent, or `null`, on a run that ran here.",
+      "x-nullable": true
+    },
+    "retention": {
+      "type": "object",
+      "required": ["leavesAt", "leavesWithNextRun"],
+      "properties": {
+        "leavesAt": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "When the retention by days removes it."
+        },
+        "leavesWithNextRun": {
+          "type": "boolean",
+          "description": "It is the oldest of a workflow already at its `runs.keep` by count: the next run removes it."
+        }
+      },
+      "description": "When the retention of `runs.keep` removes this run — what a screen warns with (plan 33, B-11, D-09). Only in the answer of `GET /workflow-runs/:id`, never in an exported file; absent, or `null`, when it does not leave soon.",
+      "x-nullable": true
     }
   }
 }

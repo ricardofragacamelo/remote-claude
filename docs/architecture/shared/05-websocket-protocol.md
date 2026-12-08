@@ -1085,6 +1085,9 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
   começa em 1; um buraco é o cliente relendo pelo REST. Até 8 assinaturas por connection
   (`RATE_LIMITED` além). `workflow.unwatch` é idempotente; a connection que cai solta as suas
   ([32 · D-56](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
+- **Uma execução importada** ([plano 33](../../plans/33-workflow-run-exchange/README.md)) chega como
+  `workflow.runImported` `{ watchId, run }` — o resumo dela, com `origin: "imported"` — às assinaturas
+  **sem `runId`** do dono; sem replay, como os outros. Ela nunca gera `runUpdated` depois: é inerte.
 - **O handler não loga conteúdo**: ids, estados e o `watchId`.
 - A sessão de um passo (`step.session`) leva `workspace`, a pasta em que roda — o painel abre a
   sessão nela; ausente ou `null` quando não se sabe ([32 · D-63](../../plans/32-workflow-engine/decisions.md#f7--web)).
@@ -1094,7 +1097,7 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
   ([32 · D-65](../../plans/32-workflow-engine/decisions.md#f7--web)).
 
 Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow-unwatch`,
-`acks/workflow-watching`, os cinco `events/workflow-*`, as definições `workflow-run-*`, o formato
+`acks/workflow-watching`, os cinco `events/workflow-*` (seis com o `workflow-run-imported` do plano 33), as definições `workflow-run-*`, o formato
 `formats/run.schema.json`, os tipos TypeScript e Dart gerados, e a lista de frames do
 `contracts-guards.spec.mjs`.
 

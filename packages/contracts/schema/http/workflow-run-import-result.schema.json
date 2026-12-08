@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run-import-result.json",
+  "title": "WorkflowRunImportResult",
+  "description": "`POST /workflow-runs/import` (`201`): what each package did — a run created, or the package refused; a refused one does not undo the others (plan 33, B-15, D-15).",
+  "x-kind": "http",
+  "x-type": "workflowRuns.import",
+  "type": "object",
+  "required": ["results"],
+  "properties": {
+    "results": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["fileName", "created", "refused"],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "created": {
+            "type": "object",
+            "required": ["runId"],
+            "properties": {
+              "runId": {
+                "type": "string",
+                "maxLength": 128,
+                "description": "The id of the imported run in this installation."
+              }
+            },
+            "x-nullable": true
+          },
+          "refused": {
+            "$ref": "../definitions/workflow-run-import-refusal.schema.json",
+            "x-nullable": true
+          }
+        }
+      }
+    }
+  }
+}

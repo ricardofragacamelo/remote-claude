@@ -93,6 +93,7 @@ export const FRAME_TYPES = [
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.remediationApplied',
+  'workflow.runImported',
   'workflow.runUpdated',
   'workflow.stepUpdated',
   'workspace.filesChanged',
@@ -1120,6 +1121,14 @@ export interface WorkflowRunCost {
   readonly budget: string | null;
 }
 
+/** How much a run holds: entries of the timeline, decisions it opened, remediations applied, entries that ended in error. */
+export interface WorkflowRunCounts {
+  readonly steps: number;
+  readonly decisions: number;
+  readonly remediations: number;
+  readonly errors: number;
+}
+
 /** A decision a run opened in the box of plan 31, and how it was answered (plan 32, B-28). */
 export interface WorkflowRunDecision {
   /** The decision, in the box. */
@@ -1152,6 +1161,67 @@ export interface WorkflowRunError {
   readonly remediations: readonly string[];
   /** Whether it still waits for a remediation. */
   readonly open: boolean;
+}
+
+/** The workflow as the package names it — the version that ran there, by its number and the hash of its text. */
+export interface WorkflowRunImportPackageRunWorkflow {
+  readonly hash: string;
+  readonly name: string;
+  readonly version: number;
+}
+
+/** Something of a package that does not stop the import, said by a code the client translates (`workflow.runImport.warning.<code>`) with its parameters (plan 33, B-13). */
+export interface WorkflowRunImportWarning {
+  /** `workflowInvalid`, `stepUnknown`, `logMissing`, `logUnreferenced`, `logTruncated`. */
+  readonly code: string;
+  /** Names and numbers — a step, a log, a size —, never a content of the package. */
+  readonly params: Readonly<Record<string, unknown>>;
+}
+
+export interface WorkflowRunImportPackageRunExisting {
+  /** `sameContent`: the same origin and the same content — importing is refused (`409`). `sameOrigin`: the same origin, different content — it enters as another imported run, never over it (D-13). */
+  readonly relation: 'sameContent' | 'sameOrigin';
+  /** The run of this installation it relates to. */
+  readonly runId: string;
+}
+
+export interface WorkflowRunImportPackageRun {
+  /** The id the run has in the installation it was exported from. */
+  readonly originRunId: string;
+  /** The workflow as the package names it — the version that ran there, by its number and the hash of its text. */
+  readonly workflow: WorkflowRunImportPackageRunWorkflow;
+  /** The state it had at the origin — an imported run keeps it, and never runs. */
+  readonly status: 'queued' | 'running' | 'waiting' | 'paused' | 'succeeded' | 'failed' | 'stopped' | 'interrupted';
+  readonly startedAt: string | null;
+  readonly finishedAt: string | null;
+  readonly counts: WorkflowRunCounts;
+  /** The logs the package carries. */
+  readonly logs: number;
+  readonly cost: WorkflowRunCost;
+  /** The size of the package, uncompressed. */
+  readonly bytes: number;
+  readonly warnings: readonly WorkflowRunImportWarning[];
+  readonly existing: WorkflowRunImportPackageRunExisting | null;
+}
+
+export interface WorkflowRunImportRefusalDetailsItem {
+  readonly field: string;
+  readonly rule: string;
+}
+
+/** Why one package of an import is refused (plan 33, D-15): the code of the error catalogue the package alone would have been answered with, its parameters and, for a rejection, each rule and where. */
+export interface WorkflowRunImportRefusal {
+  readonly code: string;
+  readonly params: Readonly<Record<string, unknown>>;
+  readonly details: readonly WorkflowRunImportRefusalDetailsItem[];
+}
+
+/** One package of an import, previewed (plan 33, B-14): what it would create, or why it is refused. Exactly one of `run` and `refused` is set. */
+export interface WorkflowRunImportPackage {
+  /** The name of the file, or of the package inside the `.zip` — never a path of this machine. */
+  readonly fileName: string;
+  readonly run: WorkflowRunImportPackageRun | null;
+  readonly refused: WorkflowRunImportRefusal | null;
 }
 
 /** A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits. */
@@ -1198,6 +1268,8 @@ export interface WorkflowRunStepSession {
   readonly title: string | null;
   /** The folder the session runs in — what opens it in the panel of its folder (plan 32, B-38). Absent on a record written before it. */
   readonly workspace?: string | null;
+  /** The conversation can be read in this installation — its agent is here, reads history, and has it (plan 33, B-17). Only on an imported run, and never in an exported file. */
+  readonly available?: boolean;
 }
 
 /** One execution of a step, in the order it ran (proposal §7.2): the name the workflow gives it, the batch and the visit when there are, what it asked, what it gave back and how it ended. */
@@ -1334,11 +1406,22 @@ export interface WorkflowRunLimits {
   readonly maxVisits: number;
 }
 
-export interface WorkflowRunCounts {
-  readonly steps: number;
-  readonly decisions: number;
-  readonly remediations: number;
-  readonly errors: number;
+/** Where an imported run came from (plan 33, B-15). Absent, or `null`, on a run that ran here. */
+export interface WorkflowRunImported {
+  /** The id the run had in the installation it was exported from. */
+  readonly originRunId: string;
+  /** ISO-8601. */
+  readonly importedAt: string;
+  readonly importedBy: string;
+  readonly fileName: string | null;
+}
+
+/** When the retention of `runs.keep` removes this run — what a screen warns with (plan 33, B-11, D-09). Only in the answer of `GET /workflow-runs/:id`, never in an exported file; absent, or `null`, when it does not leave soon. */
+export interface WorkflowRunRetention {
+  /** When the retention by days removes it. */
+  readonly leavesAt: string | null;
+  /** It is the oldest of a workflow already at its `runs.keep` by count: the next run removes it. */
+  readonly leavesWithNextRun: boolean;
 }
 
 /** `remote-claude/run@1` — the record of a run, as JSON (plan 32, B-02; proposal §7). The answer of `GET /workflow-runs/:id` is this shape; its text form (the Text tab, the export of plan 33) is the same content in YAML. The names of the steps are the workflow's, and the timeline is chronological, one entry per execution of a step. */
@@ -1366,8 +1449,12 @@ export interface WorkflowRun {
   readonly steps: readonly WorkflowRunStep[];
   readonly decisions: readonly WorkflowRunDecision[];
   readonly remediations: readonly WorkflowRunRemediation[];
-  /** `imported` arrives with plan 33. */
+  /** `native` — it ran here; `imported` — it came in a package (plan 33), is history and never runs. */
   readonly origin: 'native' | 'imported';
+  /** Where an imported run came from (plan 33, B-15). Absent, or `null`, on a run that ran here. */
+  readonly imported?: WorkflowRunImported | null;
+  /** When the retention of `runs.keep` removes this run — what a screen warns with (plan 33, B-11, D-09). Only in the answer of `GET /workflow-runs/:id`, never in an exported file; absent, or `null`, when it does not leave soon. */
+  readonly retention?: WorkflowRunRetention | null;
 }
 
 /** The answer to `audit.follow`: the subscription, and the head it follows from. */
@@ -2427,6 +2514,13 @@ export interface WorkflowRemediationAppliedPayload {
   /** The run remedied or controlled. */
   readonly runId: string;
   readonly remediation: WorkflowRunRemediation;
+}
+
+/** A run was imported (plan 33, B-15): its head, with `origin: imported`, to the watches of its owner that follow every run — those without `runId`. No replay; it never changes after. */
+export interface WorkflowRunImportedPayload {
+  readonly run: WorkflowRunSummary;
+  /** A watch of the owner without `runId`. */
+  readonly watchId: string;
 }
 
 /** The head of a run changed — its state, position, cost, sessions (plan 32, B-30). It carries what a list and the head of the panel draw, so the client applies it without reading again. */
@@ -4091,6 +4185,27 @@ export interface WorkflowRunControlPayload {
   readonly applied: boolean;
 }
 
+/** `POST /workflow-runs/import?preview=true`: what importing the file would do, with nothing saved — not even the file, which the confirmation sends again (plan 33, B-14, D-11). One entry per package: a `.run.yaml`, a package, or each package of a `.zip` of them. */
+export interface WorkflowRunImportPreviewPayload {
+  readonly packages: readonly WorkflowRunImportPackage[];
+}
+
+export interface WorkflowRunImportResultPayloadResultsItemCreated {
+  /** The id of the imported run in this installation. */
+  readonly runId: string;
+}
+
+export interface WorkflowRunImportResultPayloadResultsItem {
+  readonly fileName: string;
+  readonly created: WorkflowRunImportResultPayloadResultsItemCreated | null;
+  readonly refused: WorkflowRunImportRefusal | null;
+}
+
+/** `POST /workflow-runs/import` (`201`): what each package did — a run created, or the package refused; a refused one does not undo the others (plan 33, B-15, D-15). */
+export interface WorkflowRunImportResultPayload {
+  readonly results: readonly WorkflowRunImportResultPayloadResultsItem[];
+}
+
 /** `GET /workflow-runs`: the caller's runs, the active ones first, then the newest (plan 32, B-37). */
 export interface WorkflowRunPagePayload {
   readonly items: readonly WorkflowRunSummary[];
@@ -4425,6 +4540,14 @@ export const WORKFLOW_RUN_COST_LIMITS = {
   budget: { maxLength: 32 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowRunCounts}. */
+export const WORKFLOW_RUN_COUNTS_LIMITS = {
+  steps: { minimum: 0 },
+  decisions: { minimum: 0 },
+  remediations: { minimum: 0 },
+  errors: { minimum: 0 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowRunDecision}. */
 export const WORKFLOW_RUN_DECISION_LIMITS = {
   id: { maxLength: 128 },
@@ -4444,6 +4567,48 @@ export const WORKFLOW_RUN_ERROR_LIMITS = {
   details: { maxLength: 20000 },
   log: { maxLength: 200 },
   remediations: { maxItems: 20 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportPackageRunWorkflow}. */
+export const WORKFLOW_RUN_IMPORT_PACKAGE_RUN_WORKFLOW_LIMITS = {
+  hash: { maxLength: 128 },
+  name: { maxLength: 120 },
+  version: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportWarning}. */
+export const WORKFLOW_RUN_IMPORT_WARNING_LIMITS = {
+  code: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportPackageRunExisting}. */
+export const WORKFLOW_RUN_IMPORT_PACKAGE_RUN_EXISTING_LIMITS = {
+  runId: { maxLength: 128 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportPackageRun}. */
+export const WORKFLOW_RUN_IMPORT_PACKAGE_RUN_LIMITS = {
+  originRunId: { maxLength: 128 },
+  logs: { minimum: 0 },
+  bytes: { minimum: 0 },
+  warnings: { maxItems: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportRefusalDetailsItem}. */
+export const WORKFLOW_RUN_IMPORT_REFUSAL_DETAILS_ITEM_LIMITS = {
+  field: { maxLength: 512 },
+  rule: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportRefusal}. */
+export const WORKFLOW_RUN_IMPORT_REFUSAL_LIMITS = {
+  code: { maxLength: 64 },
+  details: { maxItems: 100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportPackage}. */
+export const WORKFLOW_RUN_IMPORT_PACKAGE_LIMITS = {
+  fileName: { maxLength: 255 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunPosition}. */
@@ -4557,12 +4722,11 @@ export const WORKFLOW_RUN_LIMITS_LIMITS = {
   maxVisits: { minimum: 1 },
 } as const;
 
-/** The bounds the schema gives the fields of {@link WorkflowRunCounts}. */
-export const WORKFLOW_RUN_COUNTS_LIMITS = {
-  steps: { minimum: 0 },
-  decisions: { minimum: 0 },
-  remediations: { minimum: 0 },
-  errors: { minimum: 0 },
+/** The bounds the schema gives the fields of {@link WorkflowRunImported}. */
+export const WORKFLOW_RUN_IMPORTED_LIMITS = {
+  originRunId: { maxLength: 128 },
+  importedBy: { maxLength: 200 },
+  fileName: { maxLength: 255 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRun}. */
@@ -4769,6 +4933,11 @@ export const WORKFLOW_ERROR_RAISED_PAYLOAD_LIMITS = {
 export const WORKFLOW_REMEDIATION_APPLIED_PAYLOAD_LIMITS = {
   watchId: { maxLength: 64 },
   runId: { maxLength: 128 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportedPayload}. */
+export const WORKFLOW_RUN_IMPORTED_PAYLOAD_LIMITS = {
+  watchId: { maxLength: 64 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunUpdatedPayload}. */
@@ -5245,6 +5414,26 @@ export const WORKFLOW_LIST_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link WorkflowPausePayload}. */
 export const WORKFLOW_PAUSE_PAYLOAD_LIMITS = {
   held: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportPreviewPayload}. */
+export const WORKFLOW_RUN_IMPORT_PREVIEW_PAYLOAD_LIMITS = {
+  packages: { maxItems: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportResultPayloadResultsItemCreated}. */
+export const WORKFLOW_RUN_IMPORT_RESULT_PAYLOAD_RESULTS_ITEM_CREATED_LIMITS = {
+  runId: { maxLength: 128 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportResultPayloadResultsItem}. */
+export const WORKFLOW_RUN_IMPORT_RESULT_PAYLOAD_RESULTS_ITEM_LIMITS = {
+  fileName: { maxLength: 255 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunImportResultPayload}. */
+export const WORKFLOW_RUN_IMPORT_RESULT_PAYLOAD_LIMITS = {
+  results: { maxItems: 200 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunPagePayload}. */
@@ -6905,6 +7094,28 @@ export function isWorkflowRunCost(value: unknown): value is WorkflowRunCost {
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowRunCounts}. Unknown fields are accepted.
+ */
+export function isWorkflowRunCounts(value: unknown): value is WorkflowRunCounts {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['steps'] === 'number',
+    typeof record['decisions'] === 'number',
+    typeof record['remediations'] === 'number',
+    typeof record['errors'] === 'number',
+    atLeast(record['steps'], 0),
+    atLeast(record['decisions'], 0),
+    atLeast(record['remediations'], 0),
+    atLeast(record['errors'], 0),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowRunDecision}. Unknown fields are accepted.
  */
 export function isWorkflowRunDecision(value: unknown): value is WorkflowRunDecision {
@@ -6959,6 +7170,144 @@ export function isWorkflowRunError(value: unknown): value is WorkflowRunError {
     withinMaxLength(record['details'], 20000),
     withinMaxLength(record['log'], 200),
     withinMaxItems(record['remediations'], 20),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportPackageRunWorkflow}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportPackageRunWorkflow(value: unknown): value is WorkflowRunImportPackageRunWorkflow {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['hash'] === 'string',
+    typeof record['name'] === 'string',
+    typeof record['version'] === 'number',
+    withinMaxLength(record['hash'], 128),
+    withinMaxLength(record['name'], 120),
+    atLeast(record['version'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportWarning}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportWarning(value: unknown): value is WorkflowRunImportWarning {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['code'] === 'string',
+    isNonNullObject(record['params']),
+    withinMaxLength(record['code'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportPackageRunExisting}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportPackageRunExisting(value: unknown): value is WorkflowRunImportPackageRunExisting {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['relation'] === 'string',
+    typeof record['runId'] === 'string',
+    withinMaxLength(record['runId'], 128),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportPackageRun}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportPackageRun(value: unknown): value is WorkflowRunImportPackageRun {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['originRunId'] === 'string',
+    isWorkflowRunImportPackageRunWorkflow(record['workflow']),
+    typeof record['status'] === 'string',
+    nullOr(record['startedAt'], typeof record['startedAt'] === 'string'),
+    nullOr(record['finishedAt'], typeof record['finishedAt'] === 'string'),
+    isWorkflowRunCounts(record['counts']),
+    typeof record['logs'] === 'number',
+    isWorkflowRunCost(record['cost']),
+    typeof record['bytes'] === 'number',
+    Array.isArray(record['warnings']),
+    nullOr(record['existing'], isWorkflowRunImportPackageRunExisting(record['existing'])),
+    withinMaxLength(record['originRunId'], 128),
+    atLeast(record['logs'], 0),
+    atLeast(record['bytes'], 0),
+    withinMaxItems(record['warnings'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportRefusalDetailsItem}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportRefusalDetailsItem(value: unknown): value is WorkflowRunImportRefusalDetailsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['field'] === 'string',
+    typeof record['rule'] === 'string',
+    withinMaxLength(record['field'], 512),
+    withinMaxLength(record['rule'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportRefusal}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportRefusal(value: unknown): value is WorkflowRunImportRefusal {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['code'] === 'string',
+    isNonNullObject(record['params']),
+    Array.isArray(record['details']),
+    withinMaxLength(record['code'], 64),
+    withinMaxItems(record['details'], 100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportPackage}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportPackage(value: unknown): value is WorkflowRunImportPackage {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['fileName'] === 'string',
+    nullOr(record['run'], isWorkflowRunImportPackageRun(record['run'])),
+    nullOr(record['refused'], isWorkflowRunImportRefusal(record['refused'])),
+    withinMaxLength(record['fileName'], 255),
   ].every(Boolean);
 }
 
@@ -7325,9 +7674,9 @@ export function isWorkflowRunLimits(value: unknown): value is WorkflowRunLimits 
 }
 
 /**
- * Whether `value` carries every required field of {@link WorkflowRunCounts}. Unknown fields are accepted.
+ * Whether `value` carries every required field of {@link WorkflowRunImported}. Unknown fields are accepted.
  */
-export function isWorkflowRunCounts(value: unknown): value is WorkflowRunCounts {
+export function isWorkflowRunImported(value: unknown): value is WorkflowRunImported {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
@@ -7335,14 +7684,29 @@ export function isWorkflowRunCounts(value: unknown): value is WorkflowRunCounts 
   const record = value as Readonly<Record<string, unknown>>;
 
   return [
-    typeof record['steps'] === 'number',
-    typeof record['decisions'] === 'number',
-    typeof record['remediations'] === 'number',
-    typeof record['errors'] === 'number',
-    atLeast(record['steps'], 0),
-    atLeast(record['decisions'], 0),
-    atLeast(record['remediations'], 0),
-    atLeast(record['errors'], 0),
+    typeof record['originRunId'] === 'string',
+    typeof record['importedAt'] === 'string',
+    typeof record['importedBy'] === 'string',
+    nullOr(record['fileName'], typeof record['fileName'] === 'string'),
+    withinMaxLength(record['originRunId'], 128),
+    withinMaxLength(record['importedBy'], 200),
+    withinMaxLength(record['fileName'], 255),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunRetention}. Unknown fields are accepted.
+ */
+export function isWorkflowRunRetention(value: unknown): value is WorkflowRunRetention {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['leavesAt'], typeof record['leavesAt'] === 'string'),
+    typeof record['leavesWithNextRun'] === 'boolean',
   ].every(Boolean);
 }
 
@@ -9244,6 +9608,23 @@ export function isWorkflowRemediationAppliedPayload(value: unknown): value is Wo
     isWorkflowRunRemediation(record['remediation']),
     withinMaxLength(record['watchId'], 64),
     withinMaxLength(record['runId'], 128),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportedPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportedPayload(value: unknown): value is WorkflowRunImportedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    isWorkflowRunSummary(record['run']),
+    typeof record['watchId'] === 'string',
+    withinMaxLength(record['watchId'], 64),
   ].every(Boolean);
 }
 
@@ -12664,6 +13045,72 @@ export function isWorkflowRunControlPayload(value: unknown): value is WorkflowRu
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowRunImportPreviewPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportPreviewPayload(value: unknown): value is WorkflowRunImportPreviewPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['packages']),
+    withinMaxItems(record['packages'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportResultPayloadResultsItemCreated}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportResultPayloadResultsItemCreated(value: unknown): value is WorkflowRunImportResultPayloadResultsItemCreated {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['runId'] === 'string',
+    withinMaxLength(record['runId'], 128),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportResultPayloadResultsItem}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportResultPayloadResultsItem(value: unknown): value is WorkflowRunImportResultPayloadResultsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['fileName'] === 'string',
+    nullOr(record['created'], isWorkflowRunImportResultPayloadResultsItemCreated(record['created'])),
+    nullOr(record['refused'], isWorkflowRunImportRefusal(record['refused'])),
+    withinMaxLength(record['fileName'], 255),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunImportResultPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowRunImportResultPayload(value: unknown): value is WorkflowRunImportResultPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['results']),
+    withinMaxItems(record['results'], 200),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowRunPagePayload}. Unknown fields are accepted.
  */
 export function isWorkflowRunPagePayload(value: unknown): value is WorkflowRunPagePayload {
@@ -14622,6 +15069,26 @@ export function isWorkflowRemediationAppliedFrame(value: unknown): value is Work
   );
 }
 
+/** A run was imported (plan 33, B-15): its head, with `origin: imported`, to the watches of its owner that follow every run — those without `runId`. No replay; it never changes after. */
+export interface WorkflowRunImportedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'workflow.runImported';
+  readonly payload: WorkflowRunImportedPayload;
+}
+
+/** Whether `value` is a {@link WorkflowRunImportedFrame}. */
+export function isWorkflowRunImportedFrame(value: unknown): value is WorkflowRunImportedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'workflow.runImported' &&
+    isWorkflowRunImportedPayload(value.payload)
+  );
+}
+
 /** The head of a run changed — its state, position, cost, sessions (plan 32, B-30). It carries what a list and the head of the panel draw, so the client applies it without reading again. */
 export interface WorkflowRunUpdatedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'event';
@@ -14760,6 +15227,7 @@ export interface EventPayloads {
   'workflow.definitionChanged': WorkflowDefinitionChangedPayload;
   'workflow.errorRaised': WorkflowErrorRaisedPayload;
   'workflow.remediationApplied': WorkflowRemediationAppliedPayload;
+  'workflow.runImported': WorkflowRunImportedPayload;
   'workflow.runUpdated': WorkflowRunUpdatedPayload;
   'workflow.stepUpdated': WorkflowStepUpdatedPayload;
   'workspace.filesChanged': WorkspaceFilesChangedPayload;
@@ -14795,6 +15263,7 @@ export const SILENT_EVENT_TYPES = [
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.remediationApplied',
+  'workflow.runImported',
   'workflow.runUpdated',
   'workflow.stepUpdated',
   'workspace.filesChanged',

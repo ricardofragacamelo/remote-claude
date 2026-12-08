@@ -1433,10 +1433,33 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   `WorkflowArchives` (`yazl` e `yauzl`, o tamanho contado ao descompactar), os tetos de
   `RC_WORKFLOW_IMPORT_*`; cada importação, exportação e recusa na trilha, e as recusas recentes no
   check `workflows` ([32 · D-58…D-62](../../plans/32-workflow-engine/decisions.md#f6--troca)).
+- **A troca de execuções** ([plano 33](../../plans/33-workflow-run-exchange/README.md),
+  [ADR-028](../shared/00-decisions.md#adr-028--exportar-e-importar-execuções-o-registro-do-dono-a-importada-inerte-o-pacote-como-entrada-hostil)): exportar lê a execução num instante só
+  (`RunSnapshot`, uma transação `repeatable read`) e a escreve em três formas — o `.run.yaml` (o
+  `run@1` do codec com um cabeçalho em comentário no idioma do `Accept-Language`), o **pacote** `.zip`
+  pela porta `RunArchiveWriter` e o relatório em Markdown pela porta `RunReportRenderer` (que o plano 37
+  usa no `email.send`). O pacote tem um **layout fechado**: `run.yaml`, `workflow.yaml` (o texto
+  guardado da versão que rodou, byte a byte) e `logs/<nome>.log`, nessa ordem, com o horário de cada
+  entrada fixo — o mesmo registro dá os mesmos bytes. Um `.zip` de pacotes (`<nome>.zip` cada) é a
+  exportação, e a importação, de várias. O importador lê `run@1` e as versões anteriores, nunca uma
+  futura. Importar passa pela porta `RunArchiveReader` (`yauzl`, `lazyEntries`, o tamanho medido ao
+  descompactar), pelo schema do `run@1` em modo estrito, e grava numa transação por pacote: a versão
+  reaproveitada pelo `content_hash` ou **avulsa** (`workflow_id` nulo), a execução com
+  `origin = 'imported'`, a linha do tempo, as decisões e as remediações com `origin = 'imported'`, e os
+  logs. A importada é **inerte**: a regra `assertControllable` do domínio responde
+  `409 WORKFLOW_RUN_IMPORTED` a todo controle, e o executor, a recuperação no boot, os gatilhos, a caixa,
+  os lembretes e o push filtram a origem na consulta do repositório. Os tetos são de
+  `RC_WORKFLOW_RUN_EXPORT_*` e `RC_WORKFLOW_RUN_IMPORT_*`.
+- **A retenção** (`runs.keep`, plano 33 · B-11): um job apaga, numa transação por execução, as
+  terminadas além do `keep` de cada workflow — por quantidade ou por dias —, nunca uma em andamento;
+  as importadas contam à parte, e as de versão avulsa seguem o padrão da instalação (50 por usuário).
+  O registro da execução diz `retention` — `leavesAt`, ou `leavesWithNextRun` — para a tela avisar.
 - **Log**: ids, estados, contagens e tamanhos; nunca o texto do workflow, prompts, saídas nem o
   conteúdo de um arquivo importado.
 - **Trilha**: versão salva, importação e exportação, ativação, disparo, controles, remediações e cada
-  aprovação da lista `allow` (esta pelo `permission`).
+  aprovação da lista `allow` (esta pelo `permission`); a exportação e a importação de execuções
+  (`workflow.run.exported` antes do primeiro byte, `workflow.run.imported` no sucesso — a recusa vai ao
+  log e ao diagnóstico).
 
 | Rota | Resposta | Erros |
 |---|---|---|
@@ -1450,14 +1473,17 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
 | `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL`, `429 RATE_LIMITED` (`scope: workflowRuns`) |
-| `GET /workflow-runs?workflowId=&status=&cursor=&limit=` | `200` `WorkflowRunPage`, as do usuário, mais nova primeiro | `400`, `401` |
-| `GET /workflow-runs/:id` | `200` o registro na forma do `run@1` | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
+| `GET /workflow-runs?workflowId=&status=&origin=&cursor=&limit=` | `200` `WorkflowRunPage`, as do usuário, mais nova primeiro; `origin=native\|imported` filtra a origem | `400`, `401` |
+| `GET /workflow-runs/:id` | `200` o registro na forma do `run@1`, com `imported` (a origem de uma importada), `retention` (quando sai pela retenção) e, por sessão, `available` (a conversa existe aqui — plano 33 · B-17) | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
 | `GET /workflow-runs/:id/text` | `200` `text/yaml`, o registro no formato `run@1`, sem cabeçalho (D-29) | `401`, `404` |
-| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` `{ text, target: 'current' }` · `PATCH …/limits` `{ maxCostUsd?, timeout?, maxSessions? }` | `202` `WorkflowRunControl` — `applied: false` quando já estava nesse estado | `400 INVALID_INPUT` (um limite passa o teto da instalação), `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` (o controle não vale no estado; orientar sem sessão viva) |
-| `POST /workflow-runs/:id/remediations` `{ error, action, text?, value? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`) |
+| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` `{ text, target: 'current' }` · `PATCH …/limits` `{ maxCostUsd?, timeout?, maxSessions? }` | `202` `WorkflowRunControl` — `applied: false` quando já estava nesse estado | `400 INVALID_INPUT` (um limite passa o teto da instalação), `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` (o controle não vale no estado; orientar sem sessão viva), `409 WORKFLOW_RUN_IMPORTED` (uma execução importada não aceita controle) |
+| `POST /workflow-runs/:id/remediations` `{ error, action, text?, value? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`), `409 WORKFLOW_RUN_IMPORTED` |
 | `GET /workflows/:id/export?version=` · `POST /workflows/export { ids }` | `200` o `.yaml` byte a byte, ou um `.zip` | `401`, `404` |
 | `POST /workflows/:id/export-to` `{ workspace, path, ifMatch?, version? }` | `201` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` (`params.currentEtag`) |
 | `POST /workflows/import?preview=` (multipart, `{ yaml }` ou `{ workspace, path }`) | `200` `WorkflowImportPreview`, ou `201` `WorkflowImportResult` | `400`, `401`, `413`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` (`params.reason`) |
+| `GET /workflow-runs/:id/export?format=yaml\|bundle\|md` | `200` o `.run.yaml` (`text/yaml`), o pacote (`application/zip`) ou o relatório (`text/markdown`), `Content-Disposition` com `filename*`; `workflow.run.exported` gravado antes do primeiro byte ([ADR-028](../shared/00-decisions.md#adr-028--exportar-e-importar-execuções-o-registro-do-dono-a-importada-inerte-o-pacote-como-entrada-hostil)) | `400 INVALID_INPUT` (`format`), `401`, `404 WORKFLOW_RUN_NOT_FOUND`, `500` `audit.error.unavailable` quando a trilha não grava |
+| `POST /workflow-runs/export` `{ ids }` | `200` `application/zip`, um pacote por execução; um fato com os ids e a contagem antes do primeiro byte | `400` (lista vazia), `401`, `404` (**um** id que não é do usuário torna o pedido inteiro `404`), `422 WORKFLOW_RUN_EXPORT_TOO_LARGE` (`params.limit`, `count`, `bytes`, `maxBytes`), `500` como acima |
+| `POST /workflow-runs/import?preview=` (multipart, parte `file`: um `.run.yaml`, um pacote ou um `.zip` de pacotes) | `200` `WorkflowRunImportPreview` sem gravar nada, ou `201` `WorkflowRunImportResult` (`created` ou `refused` por pacote) | `400` (sem `file`), `401`, `409 WORKFLOW_RUN_ALREADY_IMPORTED` (`params.runId`, um pacote só), `413 PAYLOAD_TOO_LARGE` (`params.limit`), `415 UNSUPPORTED_MEDIA_TYPE`, `422 WORKFLOW_RUN_IMPORT_UNSUPPORTED` (`params.format`) · `WORKFLOW_RUN_IMPORT_REJECTED` (`details[]`: a regra e a entrada, ou o caminho do campo) |
 
 A assinatura `workflow.watch` está no [05-websocket-protocol](../shared/05-websocket-protocol.md#o-workflow--workflow).
 

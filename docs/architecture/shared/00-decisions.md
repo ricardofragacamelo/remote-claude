@@ -1251,3 +1251,75 @@ reescrevê-lo — e o que ele pode aprovar sozinho — a proposta dizia "nunca u
   ao lado das pastas, do motor e dos avisos.
 - O formato do workflow (`remote-claude/workflow@1`) e o da execução (`remote-claude/run@1`) são do
   núcleo, sem nome de motor, e têm JSON Schema em `packages/contracts/schema/formats/`.
+
+---
+
+## ADR-028 — Exportar e importar execuções: o registro do dono, a importada inerte, o pacote como entrada hostil
+
+**Status:** aceita · 2026-12-08 · decidida no planejamento do
+[plano 33](../../plans/33-workflow-run-exchange/README.md) ([D-02](../../plans/33-workflow-run-exchange/decisions.md#f0--normas-e-contrato)),
+escrita na [B-01](../../plans/33-workflow-run-exchange/F0-norms.md). Segue a
+[ADR-026](#adr-026--exportar-a-trilha-o-recorte-filtrado-com-teto-gravado-antes-do-primeiro-byte):
+exportar é superfície nova de vazamento, e vira ADR antes de virar task.
+
+**Contexto.** Depois da [ADR-027](#adr-027--workflows-e-execuções-no-banco-com-aprovação-só-pela-lista-allow-do-perfil-auto),
+uma execução de workflow mora no banco e só vira arquivo quando alguém pede. O registro dela leva
+prompts, resumos, saídas e logs de comando — conteúdo do projeto, que pode ter um segredo impresso
+por um teste. E o caminho de volta, importar o arquivo de outra máquina, é a entrada mais hostil que
+a ferramenta recebe: um `.zip` escrito por qualquer pessoa, com conteúdo que um agente produziu.
+
+**Decisão.**
+
+- **O que sai é o registro de uma execução do próprio usuário**, escopado pelo dono — a de outra
+  pessoa responde como a que não existe (`404`), para a existência não vazar. Três formas: o texto
+  `run@1` (`.run.yaml`, com um cabeçalho em comentário no idioma de quem pede), o **pacote** (`.zip`
+  com `run.yaml`, `workflow.yaml` — a versão que rodou, byte a byte — e `logs/<nome>.log`) e o
+  **relatório** em Markdown. O pacote é **determinístico**: entradas em ordem fixa, horário fixo.
+- **Lida num instante só**: uma transação de leitura; uma transição gravada no meio aparece inteira
+  ou não aparece.
+- **Teto contado antes** de exportar várias de uma vez (quantidade e tamanho somado, por variável de
+  ambiente); acima, `422 WORKFLOW_RUN_EXPORT_TOO_LARGE` com o teto e a contagem, sem um byte enviado.
+- **Exportar é fato da trilha**: `workflow.run.exported`, com o id, o formato e o tamanho — nunca o
+  conteúdo —, gravado **antes** do primeiro byte. Trilha que não grava não exporta. Exportar duas
+  vezes são dois fatos.
+- **O texto do usuário e do agente vira dado, nunca marcação**: o relatório escapa a marcação, não
+  faz link do que o agente escreveu, e põe cada log numa cerca mais longa que a maior sequência de
+  crases do conteúdo.
+- **Importar é entrada hostil**: o tamanho é medido enquanto se descompacta, nunca lido do cabeçalho;
+  tetos de upload, de entrada, do total e da razão de compressão; caminho absoluto, `..`, barra
+  invertida, link simbólico, nome repetido e entrada fora do layout fechado são recusados; cada campo
+  passa pelo schema do formato, e um formato futuro é recusado, não adivinhado. A pré-visualização
+  não grava nada nem guarda o arquivo — a confirmação o envia de novo.
+- **A importada é inerte por construção**: `origin = 'imported'`, gravada já num estado final ou
+  `interrupted`; o motor, os gatilhos, a recuperação no boot, a caixa de decisões, os lembretes, o
+  push e o uso e custo filtram pela origem no repositório, e todo controle responde
+  `409 WORKFLOW_RUN_IMPORTED` por uma regra do domínio. Importar é idempotente pelo conteúdo: o mesmo
+  registro duas vezes é `409 WORKFLOW_RUN_ALREADY_IMPORTED`; a mesma origem com conteúdo diferente
+  entra como outra importada, **nunca por cima**.
+- **Sem exportação agendada**, nem automática antes da retenção: a retenção avisa que a execução vai
+  sair e oferece exportar; quem exporta é uma pessoa.
+
+**Alternativas descartadas.**
+
+- **Montar o arquivo e guardá-lo no servidor para baixar depois**: um segundo lugar com o conteúdo do
+  projeto, parado no disco do backend, e a decisão de quanto sai deixa de ser visível a quem pede —
+  o mesmo motivo da ADR-026.
+- **Pré-visualização que deixa o arquivo parado no backend** à espera da confirmação: conteúdo de
+  outra máquina sem dono nem prazo. Reenviar o arquivo custa um upload; guardar custa uma superfície.
+- **Importar por cima da execução que existe** (a mesma origem, exportada de novo depois de
+  terminar): apagaria o que alguém já leu aqui; a nova entra ao lado, com o aviso e o link para a
+  anterior.
+- **Deixar a importada retomável**: uma execução de outra máquina que voltasse a rodar abriria
+  sessões nesta com prompts que ninguém daqui escreveu.
+
+**Consequências.**
+
+- `GET /workflow-runs/:id/export`, `POST /workflow-runs/export` e `POST /workflow-runs/import` entram
+  no contrato de [backend/03 · workflow](../backend/03-modules.md#workflow), citando esta ADR; o
+  registro de tipos de fato ganha `workflow.run.exported` e `workflow.run.imported`.
+- `workflow_runs` ganha as colunas da importação e a restrição única do conteúdo; `decisions` e
+  `workflow_remediations` ganham `origin` ([backend/05](../backend/05-persistence.md)).
+- O backend escreve texto para humano fora do push: o cabeçalho e o relatório, pelo catálogo do
+  backend, no idioma do `Accept-Language` ([02-i18n](02-i18n.md)).
+- A ajuda das telas diz o que o pacote contém, por que a exportação fica gravada e que filtrar
+  segredos dos logs fica com quem exporta.

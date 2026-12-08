@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-run-imported.json",
+  "title": "WorkflowRunImported",
+  "description": "A run was imported (plan 33, B-15): its head, with `origin: imported`, to the watches of its owner that follow every run — those without `runId`. No replay; it never changes after.",
+  "x-kind": "event",
+  "x-type": "workflow.runImported",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["run", "watchId"],
+  "properties": {
+    "run": {
+      "$ref": "../definitions/workflow-run-summary.schema.json"
+    },
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "A watch of the owner without `runId`."
+    }
+  }
+}

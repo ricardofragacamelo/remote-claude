@@ -28,11 +28,11 @@ determinístico (S-21), na trilha (S-36), na retenção (S-55) e na importação
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | a ADR nova e as normas emendadas (backend/03, backend/05, 04-errors-and-http, 05-websocket-protocol, 02-i18n) existem, e todo link e âncora novos resolvem (`pnpm docs:check`) | eq | unit | — | B-01, B-02 | ⬜ |
-| S-02 | cada código novo do catálogo (`WORKFLOW_RUN_EXPORT_TOO_LARGE`, `WORKFLOW_RUN_IMPORT_REJECTED`, `WORKFLOW_RUN_IMPORT_UNSUPPORTED`, `WORKFLOW_RUN_ALREADY_IMPORTED`, `WORKFLOW_RUN_IMPORTED`) tem status, chave e `params` na tabela do 04, e o teste do catálogo confere a tabela contra o código | eq | unit | — | B-02 | ⬜ |
-| S-03 | o preview, o resultado da importação e o `workflow.runImported` saem iguais em TypeScript e Dart (`pnpm contracts:check`) | eq | unit | — | B-03 | ⬜ |
-| S-04 | o guard gerado recusa um preview com `alreadyImported` e `sameOriginOf` juntos, `runId` que não é string, ou aviso sem `code`; o `contracts-guards.spec.mjs` da raiz lista o frame novo | err | unit | `INVALID_INPUT` | B-03 | ⬜ |
-| S-05 | as chaves desenhadas existem em `en` e `pt-BR` no backend, no web e no app, com os pares no mapa, nenhuma órfã ao fim de cada fase, e nenhuma com nome de motor (`pnpm i18n:check`, `pnpm neutral:check`) | eq | unit | — | B-04 | ⬜ |
+| S-01 | a ADR nova e as normas emendadas (backend/03, backend/05, 04-errors-and-http, 05-websocket-protocol, 02-i18n) existem, e todo link e âncora novos resolvem (`pnpm docs:check`) | eq | unit | — | B-01, B-02 | ✅ |
+| S-02 | cada código novo do catálogo (`WORKFLOW_RUN_EXPORT_TOO_LARGE`, `WORKFLOW_RUN_IMPORT_REJECTED`, `WORKFLOW_RUN_IMPORT_UNSUPPORTED`, `WORKFLOW_RUN_ALREADY_IMPORTED`, `WORKFLOW_RUN_IMPORTED`) tem status, chave e `params` na tabela do 04, e o teste do catálogo confere a tabela contra o código | eq | unit | — | B-02 | ✅ |
+| S-03 | o preview, o resultado da importação e o `workflow.runImported` saem iguais em TypeScript e Dart (`pnpm contracts:check`) | eq | unit | — | B-03 | ✅ |
+| S-04 | o guard gerado recusa um preview com `alreadyImported` e `sameOriginOf` juntos, `runId` que não é string, ou aviso sem `code`; o `contracts-guards.spec.mjs` da raiz lista o frame novo | err | unit | `INVALID_INPUT` | B-03 | ✅ |
+| S-05 | as chaves desenhadas existem em `en` e `pt-BR` no backend, no web e no app, com os pares no mapa, nenhuma órfã ao fim de cada fase, e nenhuma com nome de motor (`pnpm i18n:check`, `pnpm neutral:check`) | eq | unit | — | B-04 | ✅ |
 
 ## A leitura do instante — B-05
 

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-counts.json",
+  "title": "WorkflowRunCounts",
+  "description": "How much a run holds: entries of the timeline, decisions it opened, remediations applied, entries that ended in error.",
+  "type": "object",
+  "required": ["steps", "decisions", "remediations", "errors"],
+  "properties": {
+    "steps": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "decisions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "remediations": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errors": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

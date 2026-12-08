@@ -471,15 +471,15 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 | `workflows` | o workflow do usuário: o `name` da versão mais recente (para listar), a versão ativa ou nenhuma, criado em, apagado em |
 | `workflow_versions` | cada versão: o **texto YAML inteiro** (`source`), o `content_hash`, o formato, a forma parseada (`json`, na ordem escrita — D-78), válida ou não, os erros e avisos (`jsonb`), a origem (`editor`·`import`·`template`·`restore`), o nome do arquivo importado, criada em e por. Único `(workflow_id, number)`; `workflow_id` anulável (a versão avulsa do plano 33) |
 | `workflow_activations` | o histórico de ativações: versão, ativada em e por, desativada em, motivo |
-| `workflow_runs` | a execução: workflow, versão, origem, gatilho (`jsonb`), estado (`CHECK` com os oito do §8.3), posição, profundidade, execução pai, inputs, limites efetivos, custo (`amount`, `unit`), resumo, idioma, começo, fim, `row_version` |
+| `workflow_runs` | a execução: workflow, versão, origem (`native`·`imported`), gatilho (`jsonb`), estado (`CHECK` com os oito do §8.3), posição, profundidade, execução pai, inputs, limites efetivos, custo (`amount`, `unit`), resumo, idioma, começo, fim, `row_version`; da importada (plano 33), `origin_run_id`, `content_hash`, `imported_at`, `imported_by` e `imported_file_name`, com o único `(user_id, origin_run_id, content_hash)` |
 | `workflow_run_steps` | a linha do tempo: uma linha por execução de passo, na ordem (`seq`), com o passo, o lote, a visita e a tentativa, o estado, os horários, o custo, a sessão e a conversa, o prompt, a saída e o erro (`jsonb`, a forma do §11.3) |
-| `workflow_remediations` | cada controle e remediação aplicados: o erro, a ação, o texto, quem, de onde, quando, o resultado |
+| `workflow_remediations` | cada controle e remediação aplicados: o erro, a ação, o texto, quem, de onde, quando, o resultado, a origem (`native`·`imported`) |
 | `workflow_run_decisions` | o vínculo com a decisão do `decision`: a decisão, a execução, o passo e o lote ([32 · D-13](../../plans/32-workflow-engine/decisions.md#f2--persistência)) — o `decision` não conhece o workflow |
 | `workflow_trigger_keys` | único `(workflow_id, event_id)`: o disparo idempotente |
 | `workflow_waits` | o que uma execução em `waiting` espera, e até quando |
 | `workflow_held_triggers` | a fila da pausa global ([32 · D-18](../../plans/32-workflow-engine/decisions.md#f3--gatilhos)): o fato guardado, até quando vale; único `(workflow_id, event_id)` |
 | `workflow_settings` | o interruptor global, por usuário |
-| `workflow_run_logs` | os logs de verificação e diagnóstico, compactados — vazia no plano 32; quem escreve é o 34 |
+| `workflow_run_logs` | os logs de verificação e diagnóstico, compactados — quem escreve é o 34, e a importação do 33 |
 
 - **Uma versão não se altera**: não há `UPDATE` de `workflow_versions`; salvar cria a próxima numa
   transação que lê a mais recente com trava de linha.
@@ -498,6 +498,15 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
   respondeu ou o prazo venceu ([32 · D-50, D-55](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 - A migration `0044` acrescenta à mesma `CHECK` `workflow.exported`, `workflow.imported` e
   `workflow.importRefused` — a troca na trilha ([32 · B-34](../../plans/32-workflow-engine/F6-exchange.md)).
+- A migration `0047` ([plano 33](../../plans/33-workflow-run-exchange/README.md)) acrescenta as colunas
+  da importada a `workflow_runs`, com o único `(user_id, origin_run_id, content_hash)` — o mesmo pacote
+  importado duas vezes, mesmo ao mesmo tempo, grava uma vez; a coluna `origin` (`native` por padrão) a
+  `decisions` e a `workflow_remediations` — a caixa, os lembretes, o prazo e o push consultam só
+  `origin = 'native'`, no repositório ([33 · D-14](../../plans/33-workflow-run-exchange/decisions.md#f2--importar));
+  e `workflow.run.exported` e `workflow.run.imported` à `CHECK` de `audit_events`.
+- **A retenção das execuções** apaga uma execução por transação — a execução, e em cascata a linha do
+  tempo, os vínculos, as remediações e os logs; as decisões dela pelo `source_ref`; a versão avulsa
+  que ficou sem execução. Nunca uma execução que não terminou.
 - A migration `0045` acrescenta `workflow_run_steps.session_workspace` — a pasta em que a sessão do
   passo roda, o que o "Assistir" do painel da execução abre; `NULL` num passo sem sessão e nos
   escritos antes dela ([32 · D-63](../../plans/32-workflow-engine/decisions.md#f7--web)).
