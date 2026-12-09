@@ -11,7 +11,8 @@ import { sessionInTab } from '../fixtures/workbench';
 import {
   activeWorkflow,
   createWorkflow,
-  forgetWorkflows,
+  said,
+  withNoWorkflows,
   onlyRunOnce,
   readRun,
   runsOf,
@@ -83,18 +84,7 @@ const expected = engine.expect as {
 const suite = workbenchSuite(engine.user);
 const opened = sessionsOpened(suite.user);
 
-test.beforeEach(async () => {
-  await forgetWorkflows(suite.user());
-});
-
-test.afterEach(async () => {
-  await forgetWorkflows(suite.user());
-});
-
-/** A string of the scenario with its `{{…}}` filled. */
-function said(text: string, values: Readonly<Record<string, string | number>>): string {
-  return text.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key]));
-}
+withNoWorkflows(suite.user);
 
 /** The screen of the workflows, signed in, its title on screen. */
 async function theWorkflows(page: Page): Promise<void> {

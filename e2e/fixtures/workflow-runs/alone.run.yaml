@@ -1,0 +1,64 @@
+# Exported by remote-claude.
+format: remote-claude/run@1
+id: run-elsewhere-3
+workflow:
+  id: wf-elsewhere
+  name: Revisao importada
+  version: 3
+  hash: sha256:elsewhere
+trigger:
+  on: manual
+  by: Alguem de outra maquina
+  from: web
+  at: 2026-11-30T09:00:00.000Z
+  eventId: null
+  data: {}
+inputs: {}
+status: succeeded
+position: null
+startedAt: 2026-11-30T09:00:00.000Z
+finishedAt: 2026-11-30T09:04:00.000Z
+durationMs: 240000
+cost:
+  amount: "1.25"
+  unit: usd
+  budget: null
+sessions: 1
+depth: 0
+parentRunId: null
+limits:
+  maxDepth: 3
+  maxRunsPerHour: 10
+  timeoutMs: 3600000
+  maxCostUsd: null
+  maxSessions: 5
+  concurrency: skip
+  maxParallel: 1
+  maxVisits: 3
+summary: Revisao feita em outra maquina.
+counts:
+  steps: 1
+  decisions: 0
+  remediations: 0
+  errors: 0
+steps:
+  - seq: 1
+    step: tell
+    action: notify
+    item: null
+    visit: 1
+    attempt: 1
+    status: succeeded
+    startedAt: 2026-11-30T09:00:00.000Z
+    finishedAt: 2026-11-30T09:04:00.000Z
+    durationMs: 240000
+    cost: "1.25"
+    session: null
+    prompt: null
+    output: null
+    error: null
+    guidance: null
+    waitingFor: null
+decisions: []
+remediations: []
+origin: native

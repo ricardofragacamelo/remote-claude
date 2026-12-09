@@ -231,6 +231,7 @@ export const E2E_POSTGRES = {
  * @property {string} RC_AUDIT_RETENTION_DAYS
  * @property {string} RC_AUDIT_PURGE_INTERVAL_MS
  * @property {string} RC_DECISION_TICK_MS
+ * @property {string} RC_WORKFLOW_RUN_EXPORT_MAX_RUNS
  * @property {string} [CLAUDE_CONFIG_DIR]
  */
 
@@ -421,6 +422,9 @@ export function ephemeralEnvironment(ports, options = {}) {
     RC_FILES_UPLOAD_MAX_BYTES: '104857600',
     RC_FILES_UPLOAD_MAX_ENTRIES: '1000',
     RC_FILES_UPLOAD_MAX_TOTAL_BYTES: '524288000',
+
+    // Exporting many runs at once: two, so a suite can pass the ceiling with three (plan 33, B-29).
+    RC_WORKFLOW_RUN_EXPORT_MAX_RUNS: '2',
 
     // The local history of this stack, in a folder of its own like the snapshots (plan 07, D-17).
     RC_FILES_HISTORY_DIR: path.join(

@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F5 — E2E
+**Fase corrente:** nenhuma — plano concluído
 **Última atualização:** 2026-12-08
 **Bloqueios:** nenhum — os planos [31](../31-workflow-decisions/README.md) e [32](../32-workflow-engine/README.md) estão concluídos, e as decisões em aberto foram tomadas em 2026-12-08 (D-19, D-22, D-23)
 
@@ -20,7 +20,7 @@ F1 ████████████████████ 100%   ✅ concl
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
 F4 ████████████████████ 100%   ✅ concluída
-F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F5 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -36,8 +36,8 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F2](F2-run-import.md) | B-12…B-18 | 7/7 | ✅ |
 | [F3](F3-web.md) | B-19…B-23 | 5/5 | ✅ |
 | [F4](F4-mobile.md) | B-24…B-27 | 4/4 | ✅ |
-| [F5](F5-e2e.md) | B-28…B-30 | 0/3 | 🔲 |
-| **Total** | **B-01…B-30** | **27/30** | 🔄 |
+| [F5](F5-e2e.md) | B-28…B-30 | 3/3 | ✅ |
+| **Total** | **B-01…B-30** | **30/30** | ✅ |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 154 | 13 | 0 | 141 | 0 |
+| [Matriz](scenarios.md) | 154 | 0 | 0 | 154 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 42 | 0 | 0 | 42 | 0 |
+| [Decisões](decisions.md) | 46 | 0 | 0 | 46 | 0 |
 
 ---
 
@@ -86,6 +86,14 @@ Um registro por **ciclo**, conforme o
 | 17 | 2026-12-08 | F4 | 7 — cobertura | `workflow_providers.dart` a 50 % de linhas: o provider de compartilhar só era lido trocado por um fake | o teste de montagem (`providers_test.dart`) lê o `shareRunProvider` de verdade | ✗ → ciclo 18 |
 | 18 | 2026-12-08 | F4 | 7 — cobertura | o S-118 do backend (`session-changes.spec.ts`, fora do plano), o não determinístico conhecido: um arquivo reescrito lido no meio | nenhuma no plano — portão refeito do 1, o gap do ciclo 17 já fechado | ✗ → ciclo 19 |
 | 19 | 2026-12-08 | F4 | — | — | — | ✅ portões 1–7 verdes |
+| 20 | 2026-12-08 | F5 (`verify:full`) | 1 — formatação | o Prettier queria aspas simples no `alone.run.yaml` gerado, que o `--check` compara byte a byte | a pasta `e2e/fixtures/workflow-runs/` no `.prettierignore`, como o `protocol.ts` gerado: quem a guarda é o `--check` (S-142) | ✗ → ciclo 21 |
+| 21 | 2026-12-08 | F5 (`verify:full`) | 2 — lint | `fixtureRecord` com complexidade 13 (máx. 10): um ternário por campo que muda entre terminada e em andamento | as duas formas em constantes (`ENDED`, `IN_COURSE`) e a decisão aberta em `OPEN_DECISION`; os bytes não mudam (`--check` verde) | ✗ → ciclo 22 |
+| 22 | 2026-12-08 | F5 (`verify:full`) | 5 — duplicação | os ganchos de esquecer workflows e o `said` iguais aos do e2e do 32; o caminho até a tela de execuções igual ao do e2e do app do 32; o preparo de S-151 e S-154 repetido | `withNoWorkflows` e `said` em `e2e/fixtures/workflows.ts`; `toTheRuns` num robô novo (`integration_test/support/workflow_robot.dart`), usado pelos dois testes do app; `aRunOnItsPanel` no teste do 33 | ✗ → ciclo 23 |
+| 23 | 2026-12-08 | F5 (`verify:full`) | 9 — e2e | 32·S-224 (fora do plano): o pause chegou 10,4 s depois do início, depois da primeira espera de 10 s; 281/282 verdes | a primeira espera do `wait-twice` a 20 s ([D-46](decisions.md#f5--e2e)); sozinho, 4/4 antes da mudança | ✗ → ciclo 24 |
+| 24 | 2026-12-08 | F5 (`verify:full`) | 9 — e2e | 33·S-148: a contagem de antes lida com a lista ainda carregando (0), e a de depois com as 11 execuções da suíte inteira; sozinho, a lista começava vazia; 32·S-224 verde; 283/284 verdes | a contagem espera a primeira linha (S-145 deixa uma execução importada); sozinho, 7/7 | ✗ → ciclo 25 |
+| 25 | 2026-12-08 | F5 (`verify:full`) | 8 — integração | `diag-logs.gateway.spec` S-45 (fora do plano, do 18): o `diag.pong` do meio da rajada chegou em 2,23 s, teto de 2 s, sob a carga da suíte inteira; 2631/2632 verdes | o teto 2 s → 5 s, como o outro ida-e-volta do mesmo arquivo na F2 (ciclo 10): um canal que a rajada sufocasse não responderia; sozinho, 14/14 | ✗ → ciclo 26 |
+| 26 | 2026-12-08 | F5 (`verify:full`) | — | — | — | ✅ portões 1–11 verdes |
+| 27 | 2026-12-08 | F5 (`pnpm test:e2e:mobile`) | e2e do app | 57/58: os 3 do 33 (S-151…S-154) e os 4 do 32 verdes; 28·S-125 (fora do plano) vermelho — a corrida conhecida do nome do agente padrão no composer enquanto o motor da sessão é desconhecido | nenhuma mudança: sozinho, verde (1/1) | ✅ |
 
 ---
 
@@ -96,6 +104,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
 | 2026-12-08 | D-24…D-28 (layout do pacote no backend/03, status da recusa por pacote, `existing` único, `x-route` com o controller, campos opcionais no `run@1`) | o que o 32 entregou e o que o gerador de contrato expressa | F0, F2, F3 |
+| 2026-12-08 | D-43…D-45 (uma pasta só de pacotes de teste, o teto de exportação baixado no stack de teste, o cancelamento do e2e do app antes do primeiro byte) | o app não tem o repositório; 200 execuções seriam lentas; o download de uma execução do exemplo termina antes de um toque | F5 |
 
 ---
 

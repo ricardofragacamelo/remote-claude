@@ -254,16 +254,16 @@ determinístico (S-21), na trilha (S-36), na retenção (S-55) e na importação
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-142 | `scripts/workflow-run-fixtures.mjs --check` confirma que os pacotes commitados são os que o script gera | idem | unit | — | B-28 | ⬜ |
-| S-143 | web: exportar texto, pacote e Markdown pelo painel; o `run.yaml` parseia, o pacote tem o layout, o Markdown tem o resumo | eq | e2e | — | B-29 | ⬜ |
-| S-144 | web: duas selecionadas exportadas num `.zip`; acima do teto baixado para o teste, a sugestão e nenhum download | fron | e2e | — | B-29 | ⬜ |
-| S-145 | web: importar o pacote de outra instalação — pré-visualização, confirmação, o painel com o selo e sem controles | eq | e2e | — | B-29 | ⬜ |
-| S-146 | web: a segunda aba vê a importada aparecer na lista | conc | e2e | — | B-29 | ⬜ |
-| S-147 | web: o mesmo pacote de novo diz "já está aqui", e o link abre a que existe | idem | e2e | — | B-29 | ⬜ |
-| S-148 | web: cada pacote malicioso da fixture é recusado com a regra, e a lista não muda | err | e2e | — | B-29 | ⬜ |
-| S-149 | web: o pacote exportado em andamento entra com "estava em andamento" e a decisão "aberta na origem" fora da caixa | est | e2e | — | B-29 | ⬜ |
-| S-150 | web: a trilha mostra `workflow.run.exported` e `workflow.run.imported` | eq | e2e | — | B-29 | ⬜ |
-| S-151 | app: compartilhar o relatório e o pacote; o sharer fake recebe os bytes certos | eq | e2e | — | B-30 | ⬜ |
-| S-152 | app: a execução importada pelo web aparece com o selo e sem controles | est | e2e | — | B-30 | ⬜ |
-| S-153 | app: a trilha registra a exportação feita pelo app | eq | e2e | — | B-30 | ⬜ |
-| S-154 | app: cancelar o compartilhar no meio do download não deixa temporário nem mensagem de erro | est | e2e | — | B-30 | ⬜ |
+| S-142 | `scripts/workflow-run-fixtures.mjs --check` confirma que os pacotes commitados são os que o script gera | idem | unit | — | B-28 | ✅ |
+| S-143 | web: exportar texto, pacote e Markdown pelo painel; o `run.yaml` parseia, o pacote tem o layout, o Markdown tem o resumo | eq | e2e | — | B-29 | ✅ |
+| S-144 | web: duas selecionadas exportadas num `.zip`; acima do teto baixado para o teste, a sugestão e nenhum download | fron | e2e | — | B-29 | ✅ |
+| S-145 | web: importar o pacote de outra instalação — pré-visualização, confirmação, o painel com o selo e sem controles | eq | e2e | — | B-29 | ✅ |
+| S-146 | web: a segunda aba vê a importada aparecer na lista | conc | e2e | — | B-29 | ✅ |
+| S-147 | web: o mesmo pacote de novo diz "já está aqui", e o link abre a que existe | idem | e2e | — | B-29 | ✅ |
+| S-148 | web: cada pacote malicioso da fixture é recusado com a regra, e a lista não muda | err | e2e | — | B-29 | ✅ |
+| S-149 | web: o pacote exportado em andamento entra com "estava em andamento" e a decisão "aberta na origem" fora da caixa | est | e2e | — | B-29 | ✅ |
+| S-150 | web: a trilha mostra `workflow.run.exported` e `workflow.run.imported` | eq | e2e | — | B-29 | ✅ |
+| S-151 | app: compartilhar o relatório e o pacote; o sharer fake recebe os bytes certos | eq | e2e | — | B-30 | ✅ |
+| S-152 | app: a execução importada pelo web aparece com o selo e sem controles | est | e2e | — | B-30 | ✅ |
+| S-153 | app: a trilha registra a exportação feita pelo app | eq | e2e | — | B-30 | ✅ |
+| S-154 | app: cancelar o compartilhar no meio do download não deixa temporário nem mensagem de erro — no e2e, recusado antes do primeiro byte; o meio do download fica no unit S-134 ([D-45](decisions.md#f5--e2e)) | est | e2e | — | B-30 | ✅ |

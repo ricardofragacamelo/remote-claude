@@ -1,9 +1,11 @@
 # Two waits in a row — what a run is paused, resumed and stopped in from its panel: each control
-# takes effect at the end of the wait in course, its safe point.
+# takes effect at the end of the wait in course, its safe point. The first is the longer: the pause
+# has to be asked inside it, after the form and the panel, and under the load of the whole suite
+# those took more than ten seconds once (plan 33, D-46).
 format: remote-claude/workflow@1
 name: Wait twice
 trigger: { on: manual }
 steps:
-  first: { action: wait, for: 10s }
+  first: { action: wait, for: 20s }
   second: { action: wait, for: 10s }
   tell: { action: notify, message: Both waits are over. }

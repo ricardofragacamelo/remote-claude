@@ -1,0 +1,62 @@
+{
+  "id": "33·S-143…S-150",
+  "title": "the exchange of runs in the browser: a run exported as text, package and report; two exported together and, past the ceiling, the suggestion; a package of another installation previewed, imported and shown read-only, and seen by another tab; the same package again said to be here; each hostile package refused by its rule; a run exported in course coming in with its decision open at the origin; and the two facts in the trail",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "runsScreen": "Workflow runs",
+    "runScreen": "Workflow run",
+    "runsCaption": "Runs",
+    "openExport": "Export",
+    "exportTitle": "Export this run",
+    "export": "Export",
+    "formats": {
+      "yaml": "Text (.run.yaml)",
+      "bundle": "Package (.zip)",
+      "md": "Report (Markdown)"
+    },
+    "select": "Select the run of {{name}}",
+    "exportSelected": "Export selected ({{count}})",
+    "tooMany": "That is {{count}} runs ({{bytes}} bytes): export at most {{limit}} runs and {{maxBytes}} bytes at a time. Select fewer.",
+    "import": "Import runs",
+    "importTitle": "Import runs",
+    "importFile": "Choose or drop the file",
+    "preview": "Preview",
+    "confirm": "Import",
+    "packages": "What the file holds",
+    "openImported": "Open the imported run",
+    "alreadyHere": "This run is already here.",
+    "openExisting": "Open the run that is here",
+    "badge": "Imported",
+    "wasInCourse": "It was in course when it was exported.",
+    "openAtOrigin": "{{title}} — open at the origin",
+    "decisionsTab": "Decisions",
+    "controls": ["Pause", "Stop"],
+    "rejected": "This package cannot be imported: something in it is not allowed.",
+    "unsupported": "This run was written in a format this installation does not read ({{format}}).",
+    "rules": {
+      "notZip": "{{field}} is not a zip.",
+      "corrupt": "{{field}}: the file is damaged or cut short.",
+      "absolutePath": "{{field}} is an absolute path.",
+      "parentPath": "{{field}} leaves the package (..).",
+      "backslash": "{{field}} uses a backslash.",
+      "symlink": "{{field}} is a symbolic link.",
+      "duplicateEntry": "{{field}} appears twice.",
+      "outsideLayout": "{{field}} is not part of a package.",
+      "missingRun": "The package has no run.yaml.",
+      "entryTooLarge": "{{field}} is too large once unpacked.",
+      "totalTooLarge": "The file is too large once unpacked ({{field}}).",
+      "tooManyEntries": "The file has too many entries ({{field}}).",
+      "compressionRatio": "{{field}} expands too much — it looks like a zip bomb.",
+      "notText": "{{field}} is not text.",
+      "notYaml": "{{field}} is not YAML.",
+      "schema": "{{field}} is not what the format allows."
+    },
+    "trail": {
+      "exported": "You exported workflow runs: {{subject}}.",
+      "imported": "You imported a workflow run, read-only: {{subject}}."
+    }
+  }
+}

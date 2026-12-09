@@ -108,6 +108,43 @@ class WorkflowsDoor {
     return idsOf(page.data!);
   }
 
+  /// Waits until [runId] is [status] — a run of the examples ends in seconds.
+  Future<void> until(String runId, String status) async {
+    for (int tries = 0; tries < 60; tries += 1) {
+      if ((await run(runId))['status'] == status) {
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    throw StateError('run $runId never became $status');
+  }
+
+  /// Imports [text] — the record of a run of another installation — as a browser would (plan 33): the
+  /// run it created, or the one it already is.
+  Future<void> importRun(String text) async {
+    await _browser.post<Object?>(
+      '/workflow-runs/import',
+      data: FormData.fromMap(<String, Object?>{
+        'file': MultipartFile.fromString(text, filename: 'alone.run.yaml'),
+      }),
+      options: Options(validateStatus: (int? status) => status == 201 || status == 409),
+    );
+  }
+
+  /// The facts of the person's trail of [kind], newest first. The route filters by a prefix of two
+  /// segments at most — `workflow.run` — and the exact kind is kept here.
+  Future<List<String>> trailKinds(String kind) async {
+    final String prefix = kind.split('.').take(2).join('.');
+    final Response<Map<String, Object?>> page = await _browser.get<Map<String, Object?>>(
+      '/audit-events',
+      queryParameters: <String, Object?>{'kind': prefix, 'limit': 100},
+    );
+    return <String>[
+      for (final Object? item in page.data!['events']! as List<Object?>)
+        if ((item! as Map<String, Object?>)['kind'] == kind) kind,
+    ];
+  }
+
   static SavedWorkflow _saved(Map<String, Object?> detail) => (
     id: detail['id']! as String,
     name: detail['name']! as String,

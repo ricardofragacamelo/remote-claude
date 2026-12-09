@@ -17,11 +17,12 @@ fixture — os válidos e os maliciosos — gerados por um script.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-28 — Os pacotes de teste, por script 🔲
+### B-28 — Os pacotes de teste, por script ✅
 
 `scripts/workflow-run-fixtures.mjs` (regra 10 do AGENTS: tarefa repetitiva vira script) gera, de
-forma determinística, os pacotes que os testes usam, em `e2e/fixtures/workflow-runs/` e
-`mobile/integration_test/fixtures/`:
+forma determinística, os pacotes que os testes usam, em `e2e/fixtures/workflow-runs/` — a pasta
+única dos dois e2e; o app recebe o `.run.yaml` compilado pelo `scripts/mobile.mjs`
+([D-43](decisions.md#f5--e2e)):
 
 - um pacote válido "de outra instalação" (ids que não existem aqui), terminado com sucesso;
 - um exportado em andamento, com uma decisão aberta;
@@ -33,7 +34,7 @@ forma determinística, os pacotes que os testes usam, em `e2e/fixtures/workflow-
 `--check` confere que os arquivos commitados são os que o script gera — o mesmo padrão dos outros
 geradores. O gitleaks do portão 7 não pode ver segredo nas fixtures: nenhum texto com forma de token.
 
-### B-29 — E2E do web 🔲
+### B-29 — E2E do web ✅
 
 `e2e/specs/workflow-run-exchange.spec.ts`, sobre uma execução produzida pelo motor falso do 32:
 
@@ -47,7 +48,7 @@ geradores. O gitleaks do portão 7 não pode ver segredo nas fixtures: nenhum te
 - importar cada pacote malicioso: a recusa com a regra, e nada entra na lista;
 - a trilha mostra `workflow.run.exported` e `workflow.run.imported`.
 
-### B-30 — E2E do app 🔲
+### B-30 — E2E do app ✅
 
 `mobile/integration_test/workflow_run_exchange_test.dart`, com um robô em
 `integration_test/support/`, e o `FileSharer` fake (como o `KeepingSaver` do plano 25) sobre o HTTP

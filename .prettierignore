@@ -25,3 +25,8 @@ backend/.data/
 
 # gitleaks' own config format — Prettier has no TOML parser (plan 13, B-43).
 *.toml
+
+# The packages of runs of plan 33, written byte for byte by `scripts/workflow-run-fixtures.mjs` (the
+# YAML as the backend's exporter writes it). What guards them is its `--check`, run by the root unit
+# suite (S-142): a reformatted file would no longer be what the script writes.
+e2e/fixtures/workflow-runs/

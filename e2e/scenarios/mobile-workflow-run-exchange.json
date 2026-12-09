@@ -1,0 +1,12 @@
+{
+  "id": "33·S-151…S-154",
+  "title": "the exchange of runs on the phone: a run shared as its report and its package, the share sheet getting the right bytes; a run imported through the web shown with its mark and no control; the export the phone made in the trail; and a share declined before a byte leaving nothing behind",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "example": "say-hello",
+    "imported": "Revisao importada"
+  }
+}

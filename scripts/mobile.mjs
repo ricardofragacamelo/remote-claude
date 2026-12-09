@@ -288,6 +288,9 @@ const SHARED_BY_NAME = new Set([
 /** The key the examples of plan 32's workflows are compiled in under — no scenario is named so. */
 const WORKFLOW_EXAMPLES = 'workflow-examples';
 
+/** The key the `.run.yaml` the app imports is compiled in under (plan 33, B-30). */
+const WORKFLOW_RUN_ALONE = 'workflow-run-alone';
+
 /**
  * The example workflows of the e2e suites, by file name without `.yaml`, each its text as written.
  *
@@ -346,6 +349,12 @@ function sharedScenario() {
         ]),
       ),
       [WORKFLOW_EXAMPLES]: workflowExamples(),
+      // The text of a run of another installation the app imports (plan 33, B-30) — the one fixture
+      // of `scripts/workflow-run-fixtures.mjs` that is text: a device has no repository either.
+      [WORKFLOW_RUN_ALONE]: fs.readFileSync(
+        path.join(repoRoot, 'e2e/fixtures/workflow-runs/alone.run.yaml'),
+        'utf8',
+      ),
     }),
     appVersion: version,
   };

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type {
   WorkflowDetailPayload,
   WorkflowListPayload,
@@ -170,4 +170,22 @@ export async function forgetWorkflows(user: AuthenticatedUser): Promise<void> {
     const removed = await callApi(user, `/workflows/${workflow.id}`, { method: 'DELETE' });
     expect([204, 404]).toContain(removed.status);
   }
+}
+
+/**
+ * Registers, on the spec that calls it, [forgetWorkflows] before and after each of its tests — the
+ * workflows of one test never reach the next.
+ */
+export function withNoWorkflows(user: () => AuthenticatedUser): void {
+  test.beforeEach(async () => {
+    await forgetWorkflows(user());
+  });
+  test.afterEach(async () => {
+    await forgetWorkflows(user());
+  });
+}
+
+/** A string of a scenario with its `{{…}}` filled. */
+export function said(text: string, values: Readonly<Record<string, string | number>>): string {
+  return text.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key]));
 }

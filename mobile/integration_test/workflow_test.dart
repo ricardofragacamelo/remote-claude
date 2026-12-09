@@ -21,6 +21,7 @@ import 'package:remote_claude/l10n/generated/app_localizations.dart';
 import 'support/e2e_environment.dart';
 import 'support/side_menu_robot.dart';
 import 'support/signed_in_app.dart';
+import 'support/workflow_robot.dart';
 import 'support/workflows_door.dart';
 
 void main() {
@@ -108,12 +109,7 @@ void main() {
       final SavedWorkflow workflow = await door.active(workflowExample(workflows.text('followed')));
 
       await theWorkflows(tester, l10n, workflow.name);
-      await tapOnScreen(tester, find.byTooltip(l10n.workflowsRunsAction));
-      await pumpUntil(
-        tester,
-        () => find.text(l10n.workflowRunsTitle).evaluate().isNotEmpty,
-        what: () => 'the runs screen',
-      );
+      await toTheRuns(tester, l10n);
 
       // Started once the list is open: it comes in by the watch, at the top, in course.
       final String runId = await door.start(workflow.id);

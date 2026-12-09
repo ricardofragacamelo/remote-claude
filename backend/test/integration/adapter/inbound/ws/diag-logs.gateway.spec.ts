@@ -447,7 +447,9 @@ describe('diag.logs.* — plan 18, B-36', () => {
     const midLoadPong = received.find(
       (frame) => frame.type === 'diag.pong' && frame.payload?.['nonce'] === 'mid-load',
     );
-    expect(Date.parse(midLoadPong?.ts ?? '') - midLoadSentAt).toBeLessThan(2_000);
+    // A session channel the burst starved would not answer at all; 5 s leaves room for the load of
+    // the full run, where 2 s did not (plan 33 F5, cycle 25).
+    expect(Date.parse(midLoadPong?.ts ?? '') - midLoadSentAt).toBeLessThan(5_000);
   }, 90_000);
 });
 
