@@ -12,6 +12,7 @@ export function toDecisionPayload(view: DecisionView): DecisionViewPayload {
     context: view.context,
     questions: view.questions.map((question) => ({
       ...question,
+      ...(question.items === undefined ? {} : { items: [...question.items] }),
       options: question.options.map((option) => ({ ...option })),
       recommendation:
         question.recommendation === null
@@ -33,6 +34,7 @@ export function toDecisionPayload(view: DecisionView): DecisionViewPayload {
       selected: [...answer.selected],
       ...(answer.text === null ? {} : { text: answer.text }),
       ...(answer.other === null ? {} : { other: answer.other }),
+      ...(answer.items === undefined ? {} : { items: [...answer.items] }),
     })),
     answeredBy: view.answeredBy,
     answeredFrom: view.answeredFrom,

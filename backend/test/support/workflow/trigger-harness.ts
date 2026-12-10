@@ -1,7 +1,7 @@
 import {
   FolderTriggers,
   HeldTriggers,
-  PLAN_32_AVAILABILITY,
+  WORKFLOW_AVAILABILITY,
   TriggerIndex,
   WorkflowAdmission,
   WorkflowDefinitions,
@@ -96,7 +96,7 @@ export function triggerHarness(
     defaultEngine: () => 'claude',
     ceilings: CEILINGS,
     home: HOME,
-    availability: () => PLAN_32_AVAILABILITY,
+    availability: () => WORKFLOW_AVAILABILITY,
     matcher,
   };
   const discarded: { workflowId: string; eventId: string; reason: string }[] = [];

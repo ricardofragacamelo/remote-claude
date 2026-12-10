@@ -70,6 +70,12 @@ export function questionOf(raw: Raw, index: number): DecisionQuestion {
     options,
     allowOther: raw['allowOther'] === true,
     recommendation: recommendationOf(raw['recommendation'], options),
+    // A `list` (plan 34, B-08): the items the step read from the run, and what to warn of.
+    ...(Array.isArray(raw['items']) ? { items: raw['items'] as string[] } : {}),
+    ...(typeof raw['itemsMax'] === 'number' ? { itemsMax: raw['itemsMax'] } : {}),
+    ...(raw['itemsNotice'] === 'empty' || raw['itemsNotice'] === 'tooMany'
+      ? { itemsNotice: raw['itemsNotice'] }
+      : {}),
   };
 }
 

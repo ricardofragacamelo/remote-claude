@@ -56,6 +56,7 @@ describe('the position and the scope of a run', () => {
       inputs: { spec: 'x' },
       trigger: { on: 'manual' },
       steps: [],
+      items: [],
     } as unknown as StoredRun;
     const scope = scopeOf(run, { name: 'W' } as WorkflowDefinition, new Date(0));
     expect(scope).toMatchObject({
@@ -72,7 +73,15 @@ describe('the position and the scope of a run', () => {
 describe('the output of a step, as templates read it — plan 32, B-45 (§6.1)', () => {
   const scoped = (steps: readonly Record<string, unknown>[]) =>
     scopeOf(
-      { id: 'r1', depth: 0, version: 1, inputs: {}, trigger: { on: 'manual' }, steps } as never,
+      {
+        id: 'r1',
+        depth: 0,
+        version: 1,
+        inputs: {},
+        trigger: { on: 'manual' },
+        steps,
+        items: [],
+      } as never,
       { name: 'W' } as WorkflowDefinition,
       new Date(0),
     ).steps as Record<string, { output: Record<string, unknown> }>;

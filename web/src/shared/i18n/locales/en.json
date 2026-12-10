@@ -590,7 +590,11 @@
       "runFailed": "{{workflow}}: a run failed after {{steps}} steps.",
       "budget80": "{{workflow}}: a run used 80 % of its cost limit.",
       "watchLost": "A folder a workflow watches went away: {{folder}}. It is watched again when it is back.",
-      "notify": "{{workflow}}: {{message}}"
+      "notify": "{{workflow}}: {{message}}",
+      "itemDone": "{{workflow}}: batch “{{label}}” is done.",
+      "itemDoneNumber": "{{workflow}}: batch {{number}} is done.",
+      "itemFailed": "{{workflow}}: batch “{{label}}” failed.",
+      "itemFailedNumber": "{{workflow}}: batch {{number}} failed."
     }
   },
   "permission": {

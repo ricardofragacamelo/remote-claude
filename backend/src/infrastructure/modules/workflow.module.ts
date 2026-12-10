@@ -1,3 +1,4 @@
+import { WORKFLOW_MAX_ITEMS } from '@domain/workflow';
 import { homedir } from 'node:os';
 
 import { Module } from '@nestjs/common';
@@ -12,7 +13,7 @@ import {
   WorkflowRunRemediations,
   WorkflowRunWatchers,
   HeldTriggers,
-  PLAN_32_AVAILABILITY,
+  WORKFLOW_AVAILABILITY,
   TriggerIndex,
   WORKFLOW_REPOSITORY,
   WORKFLOW_RUN_REPOSITORY,
@@ -30,6 +31,8 @@ import {
   RunImport,
   RUN_CONVERSATIONS,
   WorkflowExchange,
+  ForeachAction,
+  RepeatAction,
   SessionStartAction,
   SessionPromptAction,
   SessionControlAction,
@@ -152,7 +155,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           engines,
           config.workflow.ceilings,
           homedir(),
-          PLAN_32_AVAILABILITY,
+          WORKFLOW_AVAILABILITY,
           new Re2PatternMatcher(),
         ),
     },
@@ -396,6 +399,9 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           new DecisionRequestAction(desk, clock),
           new WaitAction(clock, installation.matcher),
           new WorkflowRunAction(index, admission, runs),
+          // Plan 34 — the loops of the chained work.
+          new ForeachAction(WORKFLOW_MAX_ITEMS),
+          new RepeatAction(),
         ]),
     },
     {

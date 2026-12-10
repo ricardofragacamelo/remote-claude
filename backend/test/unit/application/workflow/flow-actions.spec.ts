@@ -75,7 +75,13 @@ describe('decision.request — plan 32, B-28, D-27', () => {
     run = await h.read(runId);
 
     expect(run.status).toBe('succeeded');
-    expect(run.steps[0]?.output).toEqual({ answers, by: 'user', from: 'mobile', note: null });
+    expect(run.steps[0]?.output).toEqual({
+      answers,
+      lists: {},
+      by: 'user',
+      from: 'mobile',
+      note: null,
+    });
   });
 
   it('wakes once when the answer arrives twice — S-142', async () => {

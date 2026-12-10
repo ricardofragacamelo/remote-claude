@@ -1,0 +1,375 @@
+import {
+  assertStepMove,
+  evaluateCondition,
+  firstChildOf,
+  isItemSettled,
+  nextOf,
+  runError,
+} from '@domain/workflow';
+import type {
+  Condition,
+  PatternMatcher,
+  RunErrorDraft,
+  StepTarget,
+  WorkflowDefinition,
+  WorkflowStep,
+} from '@domain/workflow';
+import type { LoopEntry } from './ports/workflow-action.port';
+import type { RunNoticeKind } from './ports/run-engine.port';
+import type {
+  RunItemRecord,
+  RunStepRecord,
+  RunTransition,
+  StoredRun,
+} from './ports/workflow-run.repository';
+import { currentItemOf, itemsOf, itemText, loopEntryOf, movedItem, newItem } from './run-items';
+import { heldAt, holdOf, nextSeq, positionOf, scopeOf } from './run-scope';
+
+/** What the loops need of the executor: its writes, its flow and its notices. */
+export interface LoopHost {
+  write(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    reason: string,
+    change: RunTransition,
+  ): Promise<StoredRun | null>;
+  /** Where [target] takes the run after [from] — the top-level flow when [from] is `null`. */
+  follow(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    target: StepTarget,
+    steps: readonly RunStepRecord[],
+    reason: string,
+    from: WorkflowStep | null,
+    items: readonly RunItemRecord[],
+  ): Promise<boolean>;
+  /** The run fails at [entry], its error open — as it is, with no loop policy applied again. */
+  failRunNow(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+    reason: string,
+    items: readonly RunItemRecord[],
+  ): Promise<boolean>;
+  notify(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    kind: RunNoticeKind,
+    item?: RunItemRecord,
+  ): void;
+  remediationContext(step: WorkflowStep): {
+    available: readonly string[];
+    allowed: readonly string[] | null;
+    canResume: boolean;
+  };
+  now(): Date;
+  matcher(): PatternMatcher;
+}
+
+/** What a batch that fails does to the rest (`onItemFailure`): a `repeat` stops. */
+export function onItemFailureOf(loop: WorkflowStep): 'skip' | 'stop' | 'escalate' {
+  const policy = loop.fields['onItemFailure'];
+  return loop.action === 'foreach' && (policy === 'skip' || policy === 'escalate')
+    ? policy
+    : 'stop';
+}
+
+/** [items] with [item] in place of the one of the same loop entry and index — or added. */
+export function withItem(
+  items: readonly RunItemRecord[],
+  item: RunItemRecord | null,
+): readonly RunItemRecord[] {
+  if (item === null) {
+    return items;
+  }
+  const others = items.filter(
+    (other) => other.loopSeq !== item.loopSeq || other.index !== item.index,
+  );
+  return [...others, item];
+}
+
+/** The batch [loopSeq] has in course, as [items] changed it. */
+function latestItem(
+  run: StoredRun,
+  loopSeq: number,
+  items: readonly RunItemRecord[],
+): RunItemRecord | null {
+  return currentItemOf({ items: withAll(run.items, items) }, loopSeq);
+}
+
+function withAll(
+  base: readonly RunItemRecord[],
+  items: readonly RunItemRecord[],
+): readonly RunItemRecord[] {
+  return items.reduce(withItem, base);
+}
+
+/** How many iterations a `repeat` may run: raised by a remediation, written, or the workflow's (B-07). */
+export function maxIterationsOf(
+  run: Pick<StoredRun, 'limits'>,
+  loop: WorkflowStep,
+  definition: WorkflowDefinition,
+): number {
+  const raised = run.limits['iterations'];
+  const value =
+    typeof raised === 'object' && raised !== null
+      ? (raised as Record<string, unknown>)[loop.name]
+      : undefined;
+  if (typeof value === 'number') {
+    return value;
+  }
+  const written = loop.fields['maxIterations'];
+  return typeof written === 'number' ? written : definition.limits.maxIterations;
+}
+
+/**
+ * The loops of a run (plan 34, B-06, B-07): entering a `foreach` or a `repeat`, ending a batch and
+ * starting the next, finishing the loop — each one transition, guarded like every other (D-19), so
+ * a run woken twice by the same fact never runs a batch twice (S-27).
+ */
+export class LoopFlow {
+  constructor(private readonly host: LoopHost) {}
+
+  /**
+   * [loop] starts at [entry]: its batches written, the first one running, and the run at the first
+   * step of the sub-flow. A `foreach` of nothing is done at once, without a session (S-22).
+   */
+  async enter(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+    entry: RunStepRecord,
+    start: LoopEntry,
+  ): Promise<boolean> {
+    const now = this.host.now();
+    const items =
+      start.kind === 'foreach'
+        ? start.items.map((item, index) => newItem(loop, entry.seq, index, item))
+        : [this.iteration(loop, entry, this.carried(run, loop, entry))];
+    const [first, ...rest] = items;
+    if (first === undefined) {
+      return this.finish(run, definition, loop, entry, [], [], 'loopEmpty');
+    }
+    return this.startItem(run, definition, loop, movedItem(first, 'running', now), [], rest);
+  }
+
+  /**
+   * A batch ended — its sub-flow reached the end ([status] `done`), or failed and `skip` lets the
+   * loop go on —: the next one starts, or the loop is over.
+   */
+  async itemEnded(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+    status: 'done' | 'failed',
+  ): Promise<boolean> {
+    const entry = loopEntryOf(run, loop.name, steps);
+    if (entry === null) {
+      return this.host.follow(run, definition, { kind: 'end' }, steps, 'loopGone', null, items);
+    }
+    const now = this.host.now();
+    const current = latestItem(run, entry.seq, items);
+    const ended =
+      current === null || isItemSettled(current.status) ? current : movedItem(current, status, now);
+    const changed = withItem(items, ended);
+    const next = this.nextItem(run, definition, loop, entry, ended, steps, changed);
+    if (next === 'limit') {
+      return this.exceeded(run, definition, loop, entry, changed, ended);
+    }
+    return next === null
+      ? this.finish(run, definition, loop, entry, steps, changed, 'loopFinished')
+      : this.startItem(run, definition, loop, movedItem(next, 'running', now), steps, changed);
+  }
+
+  /**
+   * The flow of a batch failed it (`fail`), or a step of it failed the run: `skip` ends the batch
+   * and goes on; `stop` and `escalate` fail the run with the batch `failed` or `blocked` (B-06) —
+   * the decision of `escalate`, with its remediations, comes with B-18.
+   */
+  async itemFailed(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+    failure: { readonly entry: RunStepRecord } | { readonly target: StepTarget },
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+    reason: string,
+  ): Promise<boolean> {
+    const policy = onItemFailureOf(loop);
+    if (policy === 'skip') {
+      const closed = 'entry' in failure ? [closeError(failure.entry)] : [];
+      return this.itemEnded(run, definition, loop, [...steps, ...closed], items, 'failed');
+    }
+    const entry = loopEntryOf(run, loop.name, steps);
+    const current = entry === null ? null : latestItem(run, entry.seq, items);
+    const settled =
+      current === null || isItemSettled(current.status)
+        ? current
+        : movedItem(current, policy === 'escalate' ? 'blocked' : 'failed', this.host.now());
+    const changed = withItem(items, settled);
+    const written =
+      'entry' in failure
+        ? await this.host.failRunNow(run, definition, failure.entry, reason, changed)
+        : await this.host.follow(run, definition, failure.target, steps, reason, null, changed);
+    if (settled !== null && settled.status === 'failed') {
+      this.host.notify(run, definition, 'itemFailed', settled);
+    }
+    return written;
+  }
+
+  /** The batch after [ended]: the next of the list, one more iteration, none — or the ceiling. */
+  private nextItem(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+    entry: RunStepRecord,
+    ended: RunItemRecord | null,
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+  ): RunItemRecord | null | 'limit' {
+    const index = (ended?.index ?? -1) + 1;
+    if (loop.action === 'foreach') {
+      return (
+        itemsOf({ items: withAll(run.items, items) }, entry.seq).find(
+          (item) => item.index === index,
+        ) ?? null
+      );
+    }
+    const scope = scopeOf(run, definition, this.host.now(), steps, loop.name);
+    const until = loop.fields['until'] as Condition;
+    if (evaluateCondition(until, scope, this.host.matcher()).value) {
+      return null;
+    }
+    if (index >= maxIterationsOf(run, loop, definition)) {
+      return 'limit';
+    }
+    return this.iteration(loop, entry, index);
+  }
+
+  /** One more iteration of a `repeat`: a batch nobody named — its label is the agent's (D-07). */
+  private iteration(loop: WorkflowStep, entry: RunStepRecord, index: number): RunItemRecord {
+    return newItem(loop, entry.seq, index, { label: null, labelOrigin: 'agent', value: null });
+  }
+
+  /**
+   * Where a `repeat` raised past its ceiling goes on from (S-30): the iterations the entry before it
+   * already ran — the next one is one more, not the first again.
+   */
+  private carried(run: StoredRun, loop: WorkflowStep, entry: RunStepRecord): number {
+    const before = run.steps.filter((other) => other.step === loop.name && other.seq < entry.seq);
+    const previous = before.at(-1);
+    return entry.attempt > 1 && previous !== undefined ? itemsOf(run, previous.seq).length : 0;
+  }
+
+  /** [item] starts: the run goes to the first step of the sub-flow, for it. */
+  private async startItem(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+    item: RunItemRecord,
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+  ): Promise<boolean> {
+    const now = this.host.now();
+    const first = firstChildOf(loop);
+    const position = positionOf(first.name, nextSeq(run, steps), 1, now, null, item.index);
+    const after = await this.host.write(run, definition, 'itemStarted', {
+      steps,
+      items: withItem(items, item),
+      wait: null,
+      // Between two batches is a safe point: a pause or a stop asked meanwhile takes it (§11.2).
+      ...heldAt(holdOf(run), position, now),
+    });
+    this.noticeEnded(after, definition, items);
+    return after?.status === 'running';
+  }
+
+  /** [loop] is over: its entry succeeds with what its batches came to, and the flow goes on. */
+  private async finish(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+    entry: RunStepRecord,
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+    reason: string,
+  ): Promise<boolean> {
+    const now = this.host.now();
+    const all = itemsOf({ items: withAll(run.items, items) }, entry.seq);
+    const count = (status: string) => all.filter((item) => item.status === status).length;
+    const done: RunStepRecord = {
+      ...entry,
+      status: assertStepMove(entry.status, 'succeeded'),
+      finishedAt: now,
+      output: {
+        count: all.length,
+        done: count('done'),
+        skipped: count('skipped'),
+        failed: count('failed'),
+        iterations: all.length,
+        results: all.map((item) => ({
+          index: item.index,
+          label: itemText(item),
+          status: item.status,
+          summary: item.handoff?.summary ?? null,
+          remaining: item.handoff?.remaining ?? null,
+        })),
+      },
+    };
+    const written = [...steps, done];
+    const scope = scopeOf(run, definition, now, written, loop.name);
+    const { target } = nextOf(loop, scope, this.host.matcher());
+    const moved = await this.host.follow(run, definition, target, written, reason, loop, items);
+    this.noticeEnded(run, definition, items);
+    return moved;
+  }
+
+  /** A `repeat` used its iterations up with work left (S-30): `limitExceeded`, open, at the loop. */
+  private exceeded(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+    entry: RunStepRecord,
+    items: readonly RunItemRecord[],
+    ended: RunItemRecord | null,
+  ): Promise<boolean> {
+    const draft: RunErrorDraft = {
+      kind: 'limitExceeded',
+      params: { limit: 'maxIterations', max: maxIterationsOf(run, loop, definition) },
+    };
+    const error = runError(draft, this.host.remediationContext(loop));
+    const failed: RunStepRecord = {
+      ...entry,
+      status: assertStepMove(entry.status, 'failed'),
+      finishedAt: this.host.now(),
+      error: { ...error },
+    };
+    this.noticeEnded(run, definition, ended === null ? [] : [ended]);
+    return this.host.failRunNow(run, definition, failed, 'iterationsExhausted', items);
+  }
+
+  /** The notice of each batch that ended in [items] — once it is written. */
+  private noticeEnded(
+    run: StoredRun | null,
+    definition: WorkflowDefinition,
+    items: readonly RunItemRecord[],
+  ): void {
+    if (run === null) {
+      return;
+    }
+    for (const item of items) {
+      if (item.status === 'done') {
+        this.host.notify(run, definition, 'itemDone', item);
+      } else if (item.status === 'failed') {
+        this.host.notify(run, definition, 'itemFailed', item);
+      }
+    }
+  }
+}
+
+/** [entry] with its error closed — a failure the loop went past (`skip`), as `onError: continue` closes one. */
+function closeError(entry: RunStepRecord): RunStepRecord {
+  return entry.error === null ? entry : { ...entry, error: { ...entry.error, open: false } };
+}

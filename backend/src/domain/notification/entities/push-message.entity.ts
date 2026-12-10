@@ -176,6 +176,12 @@ export class PushMessage {
       readonly steps: number;
       /** The owner's own words, from a `notify` step (plan 32, B-28) — absent on a notice of ours. */
       readonly message?: string;
+      /**
+       * The batch of a notice of a batch (plan 34, B-09): its label when a person wrote it, else
+       * `#n` — never what the agent wrote — and how many batches the push folds.
+       */
+      readonly item?: string;
+      readonly count?: number;
     },
   ): PushMessage {
     return new PushMessage('workflowRun', target, null, {
@@ -184,6 +190,8 @@ export class PushMessage {
       workflow: notice.workflow,
       steps: String(notice.steps),
       ...(notice.message === undefined ? {} : { message: notice.message }),
+      ...(notice.item === undefined ? {} : { item: notice.item }),
+      ...(notice.count === undefined ? {} : { count: String(notice.count) }),
     });
   }
 

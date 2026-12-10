@@ -45,6 +45,11 @@ export const NOTIFICATION_CATALOGUE: readonly NotificationKind[] = [
   { messageKey: 'notification.workflow.runFinished', params: ['workflow', 'steps'] },
   { messageKey: 'notification.workflow.runFailed', params: ['workflow', 'steps'] },
   { messageKey: 'notification.workflow.budget80', params: ['workflow', 'steps'] },
+  // Plan 34, B-09: a batch done or failed — by the label a person wrote, or by its number (D-07).
+  { messageKey: 'notification.workflow.itemDone', params: ['workflow', 'steps', 'label'] },
+  { messageKey: 'notification.workflow.itemDoneNumber', params: ['workflow', 'steps', 'number'] },
+  { messageKey: 'notification.workflow.itemFailed', params: ['workflow', 'steps', 'label'] },
+  { messageKey: 'notification.workflow.itemFailedNumber', params: ['workflow', 'steps', 'number'] },
   // The folder a `files.changed` watches went away; it is watched again when it is back (B-48).
   { messageKey: 'notification.workflow.watchLost', params: ['folder'] },
   // What a `notify` step says, in its owner's own words (plan 32, B-28).

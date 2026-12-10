@@ -233,6 +233,61 @@ describe('the import of runs', () => {
       });
     });
 
+    it('keeps the batches of a run of plan 34, and their notes — plan 34, S-06', async () => {
+      const handoff = {
+        status: 'done' as const,
+        summary: 'feito',
+        filesChanged: [],
+        decisionsTaken: [],
+        remaining: [],
+        openIssues: [],
+        needsDecision: [],
+      };
+      const batch = {
+        loop: 'each',
+        loopSeq: 1,
+        index: 0,
+        label: 'fase 1',
+        labelOrigin: 'user' as const,
+        status: 'done' as const,
+        attempts: 1,
+        visits: 2,
+        startedAt: '2026-12-07T10:00:00.000Z',
+        finishedAt: '2026-12-07T10:05:00.000Z',
+        handoff,
+        verification: { passed: true, exitCode: 0, summary: 'ok' },
+        commit: null,
+      };
+      const reply = await importing(
+        packageOf(
+          aRunRecord({
+            id: 'batched',
+            items: [
+              batch,
+              {
+                ...batch,
+                index: 1,
+                startedAt: null,
+                finishedAt: null,
+                handoff: null,
+                verification: null,
+                status: 'pending',
+              },
+            ],
+          }),
+        ),
+      ).expect(201);
+      const runId = reply.body.results[0].created.runId as string;
+
+      const record = await w.http().get(`/workflow-runs/${runId}`).set(w.auth()).expect(200);
+
+      expect(record.body.items).toEqual([
+        batch,
+        expect.objectContaining({ index: 1, status: 'pending', handoff: null, startedAt: null }),
+      ]);
+      expect((await w.read(runId)).items[0]?.value).toBe('fase 1');
+    });
+
     it('reuses a version of the user with the same text, and writes a loose one otherwise — S-86, S-87', async () => {
       const mine = await w
         .http()

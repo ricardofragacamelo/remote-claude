@@ -170,3 +170,97 @@ describe('the message of a notify step — plan 32, B-28, S-140', () => {
     expect(history.entries).toHaveLength(1);
   });
 });
+
+describe('the notices of the batches — plan 34, B-09', () => {
+  /** A use case whose clock the test moves. */
+  function notifyAt(at: { now: number }): NotifyWorkflowRunUseCase {
+    const clock = new FixedClock(new Date('2026-12-07T10:00:00.000Z'));
+    let n = 0;
+    return new NotifyWorkflowRunUseCase(
+      new RecordNotificationUseCase(history, clock, { next: () => `n-${String((n += 1))}` }),
+      new StubPushAudience([phone]),
+      { isWatchingRun: () => watching },
+      new PushDispatcher(
+        sender,
+        new ManualScheduler(),
+        clock,
+        { exhausted: () => undefined, failed: () => undefined },
+        new RecordingPushOutcomes(),
+        undefined,
+        () => 0.5,
+      ),
+      tokens,
+      () => new Date(at.now),
+    );
+  }
+
+  const item = (kind: string, index: number, label: string | null) => ({
+    ...notice(kind),
+    item: { index, label },
+  });
+
+  it('a batch done is kept in the centre and pushed with the label a person wrote — S-38', async () => {
+    const at = { now: 0 };
+    await notifyAt(at).execute(item('itemDone', 0, 'fase 1 e 2'));
+
+    expect(history.entries.map((entry) => [entry.messageKey, entry.params])).toEqual([
+      ['notification.workflow.itemDone', { workflow: 'Revisar', steps: 3, label: 'fase 1 e 2' }],
+    ]);
+    expect(sender.sent[0]?.params).toMatchObject({
+      notice: 'itemDone',
+      item: 'fase 1 e 2',
+      count: '1',
+    });
+  });
+
+  it('a batch the agent named goes by its number — S-39', async () => {
+    const at = { now: 0 };
+    await notifyAt(at).execute(item('itemFailed', 2, null));
+
+    expect(
+      history.entries.map((entry) => [entry.messageKey, entry.params, entry.severity]),
+    ).toEqual([
+      [
+        'notification.workflow.itemFailedNumber',
+        { workflow: 'Revisar', steps: 3, number: 3 },
+        'warning',
+      ],
+    ]);
+    expect(sender.sent[0]?.params).toMatchObject({ item: '#3' });
+    expect(JSON.stringify(sender.sent[0]?.params)).not.toContain('label');
+  });
+
+  it('three batches done within a minute fold into one push, each kept in the centre — S-40', async () => {
+    const at = { now: 0 };
+    const use = notifyAt(at);
+    await use.execute(item('itemDone', 0, 'a'));
+    at.now = 20_000;
+    await use.execute(item('itemDone', 1, 'b'));
+    at.now = 40_000;
+    await use.execute(item('itemDone', 2, 'c'));
+    at.now = 200_000;
+    await use.execute(item('itemDone', 3, 'd'));
+
+    expect(history.entries).toHaveLength(4);
+    expect(sender.sent.map((message) => [message.tag, message.params['count']])).toEqual([
+      ['workflow:run-1:itemDone', '1'],
+      ['workflow:run-1:itemDone', '2'],
+      ['workflow:run-1:itemDone', '3'],
+      ['workflow:run-1:itemDone', '1'],
+    ]);
+  });
+
+  it('with a screen on the run, no push leaves — S-41', async () => {
+    watching = true;
+    const outcome = await notifyAt({ now: 0 }).execute(item('itemDone', 0, 'a'));
+
+    expect(outcome).toEqual({ kept: true, pushed: 0, silenced: true });
+    expect(sender.sent).toEqual([]);
+  });
+
+  it('a batch on a notice that is not a batch’s adds nothing to the push', async () => {
+    await notifyAt({ now: 0 }).execute(item('runFinished', 0, 'a'));
+
+    expect(sender.sent[0]?.params).not.toHaveProperty('item');
+  });
+});

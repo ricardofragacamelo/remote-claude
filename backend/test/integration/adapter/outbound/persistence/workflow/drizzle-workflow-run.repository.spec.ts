@@ -145,6 +145,93 @@ describe('DrizzleWorkflowRunRepository', () => {
     expect(after?.wait).toBeNull();
   });
 
+  it('writes the batches of a run, moves one in place, and reads them back in order — plan 34, S-18', async () => {
+    const run = await queued();
+    const batch = (index: number, status: 'pending' | 'running' | 'fixing' | 'done') => ({
+      loop: 'each',
+      loopSeq: 1,
+      index,
+      label: index === 1 ? null : `lote ${String(index)}`,
+      labelOrigin: index === 1 ? ('agent' as const) : ('user' as const),
+      value: index === 1 ? null : { id: index },
+      status,
+      attempts: status === 'fixing' ? 1 : 0,
+      visits: 1,
+      startedAt: status === 'pending' ? null : WORKFLOW_NOW,
+      finishedAt: status === 'done' ? WORKFLOW_NOW : null,
+      handoff: null,
+      verification: null,
+      commit: null,
+    });
+    await runs.transition(run.id, 1, {
+      status: 'running',
+      steps: [aStep(1, { step: 'each', action: 'foreach' })],
+      items: [batch(1, 'pending'), batch(0, 'running')],
+    });
+    const handoff = {
+      status: 'done' as const,
+      summary: 'feito',
+      filesChanged: ['a'],
+      decisionsTaken: [],
+      remaining: [],
+      openIssues: [],
+      needsDecision: [],
+    };
+    await runs.transition(run.id, 2, {
+      items: [
+        { ...batch(0, 'done'), handoff, verification: { passed: true }, commit: { sha: 'c1' } },
+        batch(1, 'fixing'),
+      ],
+    });
+
+    // Read from the database, as after a restart: the batch in `fixing` is still in `fixing`.
+    const read = await runs.read(run.id, null);
+
+    expect(read?.items.map((item) => [item.index, item.status, item.attempts])).toEqual([
+      [0, 'done', 0],
+      [1, 'fixing', 1],
+    ]);
+    expect(read?.items[0]).toMatchObject({
+      label: 'lote 0',
+      labelOrigin: 'user',
+      value: { id: 0 },
+      handoff,
+      verification: { passed: true },
+      commit: { sha: 'c1' },
+      finishedAt: WORKFLOW_NOW,
+    });
+    expect(read?.items[1]).toMatchObject({ label: null, labelOrigin: 'agent', value: null });
+  });
+
+  it('refuses a batch in a state that does not exist, and writes nothing of the transition — plan 34', async () => {
+    const run = await queued();
+
+    await expect(
+      runs.transition(run.id, 1, {
+        status: 'running',
+        items: [
+          {
+            loop: 'each',
+            loopSeq: 1,
+            index: 0,
+            label: 'x',
+            labelOrigin: 'user',
+            value: 'x',
+            status: 'lost' as never,
+            attempts: 0,
+            visits: 0,
+            startedAt: null,
+            finishedAt: null,
+            handoff: null,
+            verification: null,
+            commit: null,
+          },
+        ],
+      }),
+    ).rejects.toThrow();
+    expect((await runs.read(run.id, null))?.status).toBe('queued');
+  });
+
   it('lets one of two transitions from the same version pass, and refuses the other — S-56', async () => {
     const run = await queued();
     const [first, second] = await Promise.all([

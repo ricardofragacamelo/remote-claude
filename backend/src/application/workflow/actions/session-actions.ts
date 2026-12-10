@@ -1,4 +1,11 @@
-import { jsonSchemaOf, outputMismatch } from '@domain/workflow';
+import {
+  HANDOFF_DIALECT,
+  handoffOf,
+  isHandoff,
+  jsonSchemaOf,
+  outputMismatch,
+  stepOf,
+} from '@domain/workflow';
 import type { WorkflowDefinition } from '@domain/workflow';
 import type {
   ActionContext,
@@ -14,6 +21,7 @@ import type {
   WorkflowSessions,
 } from '../ports/workflow-sessions.port';
 import type { StoredRun } from '../ports/workflow-run.repository';
+import { itemAt } from '../run-items';
 import { entrySession, rawText, requiredText, runSession, textField } from './action-fields';
 
 /** What a step that drives a session waits for after its prompt (§6.5). */
@@ -24,11 +32,17 @@ function waitForOf(context: ActionContext): WaitFor {
   return value === 'close' || value === 'none' ? value : 'turn';
 }
 
-/** The dialect of the step's `output.schema`, or `null`. */
+/** The longest raw output an `invalidOutput` keeps, to be shown as it came (S-11). */
+const RAW_OUTPUT_MAX = 20_000;
+
+/** The dialect of the step's `output.schema` — the fixed one of a handoff (plan 34, B-04) — or `null`. */
 function dialectOf(
   fields: Readonly<Record<string, unknown>>,
 ): Readonly<Record<string, unknown>> | null {
   const output = fields['output'];
+  if (output === 'handoff') {
+    return HANDOFF_DIALECT;
+  }
   if (typeof output !== 'object' || output === null) {
     return null;
   }
@@ -47,15 +61,45 @@ function sessionDialect(
   const opener = run.steps.find(
     (entry) => entry.session?.id === sessionId && entry.action === 'session.start',
   );
-  const step = opener === undefined ? undefined : definition.steps.get(opener.step);
+  const step = opener === undefined ? undefined : stepOf(definition, opener.step);
   return step === undefined ? null : dialectOf(step.fields);
 }
 
 function failed(
   kind: 'sessionFailed' | 'invalidOutput',
   params: Record<string, string>,
+  details: string | null = null,
 ): ActionOutcome {
-  return { kind: 'failed', error: { kind, params } };
+  return { kind: 'failed', error: { kind, params, details } };
+}
+
+/** What the agent answered, as text — kept on an `invalidOutput` for the screen to show (S-11). */
+function rawOutput(data: Readonly<Record<string, unknown>>): string | null {
+  const raw = data['structured'] ?? data['lastMessage'] ?? null;
+  if (raw === null) {
+    return null;
+  }
+  const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+  return text.slice(0, RAW_OUTPUT_MAX);
+}
+
+/**
+ * The output of a step whose turn held its schema: a handoff checked for what a person could not
+ * answer (S-10) and cut to its ceilings (S-15) — or the structured output as it came.
+ */
+function structuredOutcome(
+  data: Readonly<Record<string, unknown>>,
+  dialect: Readonly<Record<string, unknown>> | null,
+): { readonly structured: unknown; readonly handoff?: unknown } | ActionOutcome {
+  const structured = data['structured'] ?? null;
+  if (dialect !== HANDOFF_DIALECT) {
+    return { structured };
+  }
+  const note = handoffOf(structured as Readonly<Record<string, unknown>>);
+  if (!isHandoff(note)) {
+    return failed('invalidOutput', { field: note.field, expected: note.expected }, rawOutput(data));
+  }
+  return { structured: note, handoff: note };
 }
 
 /**
@@ -69,14 +113,22 @@ function turnOutcome(
 ): ActionOutcome {
   const data = fact.data;
   if (dialect !== null && data['outputInvalid'] === true) {
-    return failed('invalidOutput', { field: '$', expected: 'object' });
+    return failed('invalidOutput', { field: '$', expected: 'object' }, rawOutput(data));
   }
   if (data['outcome'] !== 'completed') {
     return failed('sessionFailed', { cause: String(data['outcome'] ?? 'unknown') });
   }
   const mismatch = dialect === null ? null : outputMismatch(dialect, data['structured']);
   if (mismatch !== null) {
-    return failed('invalidOutput', { field: mismatch.field, expected: mismatch.expected });
+    return failed(
+      'invalidOutput',
+      { field: mismatch.field, expected: mismatch.expected },
+      rawOutput(data),
+    );
+  }
+  const checked = structuredOutcome(data, dialect);
+  if ('kind' in checked) {
+    return checked;
   }
   return {
     kind: 'succeeded',
@@ -85,8 +137,8 @@ function turnOutcome(
       sessionId: session.id,
       conversation: session.conversation,
       text: data['lastMessage'] ?? null,
-      structured: data['structured'] ?? null,
       costUsd: data['costUsd'] ?? null,
+      ...checked,
     },
   };
 }
@@ -172,7 +224,7 @@ export class SessionStartAction implements ActionHandler {
       opened = await this.sessions.open({
         userId: run.userId,
         runId: run.id,
-        item: null,
+        item: itemAt(run, definition, step.name)?.index ?? null,
         depth: run.depth,
         workspace,
         engine,

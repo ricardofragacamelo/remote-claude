@@ -4,6 +4,7 @@ export type { DecisionAnswering, DecisionSnapshot } from './entities/decision.en
 export type { DecisionOpening } from './value-objects/decision-opening.value-object';
 export {
   CONFIRM_ANSWERS,
+  LIST_ANSWERS,
   DECISION_BOUNDS,
   DECISION_CONFIDENCES,
   DECISION_QUESTION_KINDS,
@@ -16,6 +17,7 @@ export type {
   DecisionQuestion,
   DecisionQuestionKind,
   DecisionRecommendation,
+  ListNotice,
 } from './value-objects/decision-question.value-object';
 export {
   DECISION_BLOCKS,

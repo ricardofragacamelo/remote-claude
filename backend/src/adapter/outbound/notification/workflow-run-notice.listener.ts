@@ -74,6 +74,7 @@ export class NotifyOnWorkflowRun {
         kind: notice.kind,
         workflowName: notice.workflowName,
         steps: notice.steps,
+        ...(notice.item === undefined ? {} : { item: notice.item }),
       })
       .then((outcome) => {
         this.logger.debug({ ...line, ...outcome }, 'a notice of a run was sent');

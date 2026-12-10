@@ -40,7 +40,7 @@ export const TEMPLATE_FILTERS: Readonly<Record<string, 'none' | 'number' | 'text
   summaries: 'none',
 };
 
-/** The roots a path may start at (`item`, `iteration` and the `as` of a `foreach` come with plan 34). */
+/** The roots a path may start at; inside a loop, `item`, `iteration` and the `as` of a `foreach` too (plan 34). */
 export const TEMPLATE_ROOTS = ['trigger', 'inputs', 'steps', 'run', 'workflow', 'now'] as const;
 
 const EXPRESSION = /\{\{([\s\S]*?)\}\}/g;
@@ -226,10 +226,12 @@ function evaluate(expression: TemplateExpression, scope: unknown): string {
   const [first] = valuesAt(scope, expression.path);
   const value = expression.filters.reduce<unknown>(applyFilter, first);
 
-  if (isAbsent(value)) {
+  // A list that is there renders, even empty — the handoffs of the first batch are none, not missing
+  // (plan 34, S-13); anything else absent is an error of the step (S-21).
+  if (isAbsent(value) && !Array.isArray(first)) {
     throw new TemplateValueMissingError(expression.source);
   }
-  return escapeDelimiters(render(value));
+  return escapeDelimiters(isAbsent(value) ? '' : render(value));
 }
 
 /**

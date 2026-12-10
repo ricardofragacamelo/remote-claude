@@ -20,7 +20,7 @@ forma fixa; o lote tem estado próprio, aparece no contrato e avisa quando concl
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-03 — Contrato e normas dos itens 🔲
+### B-03 — Contrato e normas dos itens ✅
 
 O lote passa a existir no contrato:
 
@@ -37,7 +37,7 @@ O lote passa a existir no contrato:
 - Chaves i18n e ARB entram com o código que as usa, fase a fase (lição do
   [plano 24, D-33](../24-structured-questions/decisions.md)); nenhuma com nome de motor.
 
-### B-04 — A nota de passagem 🔲
+### B-04 — A nota de passagem ✅
 
 Em `domain/workflow`, sem framework:
 
@@ -57,7 +57,7 @@ Em `domain/workflow`, sem framework:
 Testes: unit do value object, do schema e do filtro; integration do passo com o fake devolvendo
 nota válida e inválida (as fixtures da B-37 nascem aqui, mínimas, e crescem na F9).
 
-### B-05 — O lote e o seu estado 🔲
+### B-05 — O lote e o seu estado ✅
 
 - `WorkItem` em `domain/workflow`: índice, rótulo com a origem (`user`·`agent`, a
   [D-07](decisions.md#f1--nota-de-passagem-e-lotes)), estado e transições do §8.3
@@ -68,7 +68,7 @@ nota válida e inválida (as fixtures da B-37 nascem aqui, mínimas, e crescem n
   estado sobrevive ao reinício (S-18), e a retomada da execução `interrupted` é a do 32.
 - `item` e `item.index` nos templates, válidos só dentro de `foreach`/`repeat` (S-20).
 
-### B-06 — Lista explícita: `foreach` 🔲
+### B-06 — Lista explícita: `foreach` ✅
 
 A ação `foreach` (`items`, `as`, `steps`, `onItemFailure`), sequencial
 ([proposta D-10](../../discovery/02-workflow-de-sessoes.md)):
@@ -83,14 +83,14 @@ A ação `foreach` (`items`, `as`, `steps`, `onItemFailure`), sequencial
   sucesso (S-22);
 - o executor do 32 acordado duas vezes pelo mesmo evento não roda o lote duas vezes (S-27).
 
-### B-07 — Até concluir: `repeat` 🔲
+### B-07 — Até concluir: `repeat` ✅
 
 A ação `repeat` (`steps`, `until`, `maxIterations`): `until` é a linguagem de condição do 32;
 `maxIterations` padrão 10, teto 50; estourar é `limitExceeded`, com `raiseLimitAndContinue` (do 32)
 seguindo da próxima iteração (S-30). `repeat` sem `until` é recusado na validação semântica.
 `iteration` fica disponível no template. A detecção de `remaining` que não diminui é da B-14.
 
-### B-08 — Planejador 🔲
+### B-08 — Planejador ✅
 
 O terceiro jeito de dizer os lotes (§9.2), sem ação nova: um passo `session.start` com saída
 estruturada `{ batches: [texto] }` seguido de um `decision.request` do tipo lista — no modelo
@@ -105,7 +105,7 @@ estruturada `{ batches: [texto] }` seguido de um `decision.request` do tipo list
 - os rótulos aprovados têm origem `agent` — mesmo editados pelo humano, nasceram do agente, e não
   vão no push.
 
-### B-09 — Aviso e evento de lote 🔲
+### B-09 — Aviso e evento de lote ✅
 
 - toda transição de lote publica `workflow.itemUpdated` para quem assiste;
 - `itemDone` em `notifyOn` gera, pelo módulo de notificação, a chave

@@ -3,6 +3,7 @@ import {
   closedError,
   parseDuration,
   runErrorOf,
+  stepOf,
   WorkflowInputsInvalidError,
   WorkflowRemediationStaleError,
   WorkflowRunNotFoundError,
@@ -46,6 +47,7 @@ export function ceilingOf(limit: string, ceilings: WorkflowCeilings): number {
     timeout: ceilings.timeoutMs,
     maxSessions: ceilings.maxSessions,
     maxVisits: ceilings.maxVisits,
+    maxIterations: ceilings.maxIterations,
   };
   return table[limit] ?? 0;
 }
@@ -212,7 +214,7 @@ export class WorkflowRunRemediations {
   ): RunTransition {
     const limit = String(error.params['limit']);
     const value = valueOf(limit, raw);
-    const step = definition.steps.get(entry.step);
+    const step = stepOf(definition, entry.step);
     const current =
       limit === 'maxVisits' && step !== undefined
         ? maxVisitsOf(run, step)
@@ -225,14 +227,7 @@ export class WorkflowRunRemediations {
     }
 
     const now = this.clock.now();
-    const visits = (run.limits['visits'] ?? {}) as Record<string, number>;
-    const limits =
-      limit === 'maxVisits'
-        ? { ...run.limits, visits: { ...visits, [entry.step]: value } }
-        : {
-            ...run.limits,
-            [LIMIT_KEYS[limit] ?? limit]: limit === 'maxCostUsd' ? value.toFixed(2) : value,
-          };
+    const limits = raisedLimits(run.limits, limit, entry.step, value);
     return {
       status: 'running',
       finishedAt: null,
@@ -242,3 +237,30 @@ export class WorkflowRunRemediations {
     };
   }
 }
+
+/**
+ * The limits of a run with [limit] raised to [value]: the visits and the iterations of one step
+ * (plan 34, S-30) by its name, the others of the whole run.
+ */
+function raisedLimits(
+  limits: Readonly<Record<string, unknown>>,
+  limit: string,
+  step: string,
+  value: number,
+): Readonly<Record<string, unknown>> {
+  const perStep = PER_STEP_LIMITS[limit];
+  if (perStep !== undefined) {
+    const current = (limits[perStep] ?? {}) as Record<string, number>;
+    return { ...limits, [perStep]: { ...current, [step]: value } };
+  }
+  return {
+    ...limits,
+    [LIMIT_KEYS[limit] ?? limit]: limit === 'maxCostUsd' ? value.toFixed(2) : value,
+  };
+}
+
+/** The limits a step has of its own, and where the run keeps them raised. */
+const PER_STEP_LIMITS: Readonly<Record<string, string>> = {
+  maxVisits: 'visits',
+  maxIterations: 'iterations',
+};

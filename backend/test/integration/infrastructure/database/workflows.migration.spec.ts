@@ -58,6 +58,8 @@ describe('migration 0041 — the workflows', () => {
       'workflow_held_triggers',
       'workflow_remediations',
       'workflow_run_decisions',
+      // The batches of plan 34 (migration 0049) — every migration runs before this suite.
+      'workflow_run_items',
       'workflow_run_logs',
       'workflow_run_steps',
       'workflow_runs',

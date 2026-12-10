@@ -20,6 +20,11 @@ export interface WorkflowAvailability {
   readonly actions: ReadonlySet<string>;
   readonly triggers: ReadonlySet<string>;
   readonly plans: ReadonlySet<number>;
+  /**
+   * Fields of a plan still arriving that already run (`output:handoff`, `limits.maxIterations`): a
+   * plan of several phases turns its fields on as it brings them, before the whole plan is.
+   */
+  readonly fields?: ReadonlySet<string>;
 }
 
 /** What the check found, and the parts of the text the schema should not speak of again. */
@@ -42,7 +47,11 @@ class Check {
 
   field(name: string, path: IssuePath): void {
     const plan = this.catalogue.fields.get(name);
-    if (plan !== undefined && !this.available.plans.has(plan)) {
+    if (
+      plan !== undefined &&
+      !this.available.plans.has(plan) &&
+      this.available.fields?.has(name) !== true
+    ) {
       this.issues.push({
         path,
         messageKey: 'workflow.error.fieldUnavailable',

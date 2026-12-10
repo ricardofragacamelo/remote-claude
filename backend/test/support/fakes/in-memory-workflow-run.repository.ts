@@ -2,6 +2,7 @@ import type {
   NewRun,
   RunListQuery,
   RunPage,
+  RunItemRecord,
   RunStepRecord,
   RunTransition,
   StoredRun,
@@ -37,6 +38,7 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
       finishedAt: null,
       rowVersion: 1,
       steps: [],
+      items: [],
       remediations: [],
       decisions: [],
       wait: null,
@@ -60,11 +62,12 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
       return Promise.resolve(null);
     }
     this.transitions += 1;
-    const { steps, wait, remediation, decision, ...head } = change;
+    const { steps, items, wait, remediation, decision, ...head } = change;
     const next: StoredRun = {
       ...run,
       ...Object.fromEntries(Object.entries(head).filter(([, value]) => value !== undefined)),
       steps: upserted(run.steps, steps ?? []),
+      items: itemsUpserted(run.items, items ?? []),
       wait: wait === undefined ? run.wait : wait,
       remediations:
         remediation === undefined ? run.remediations : [...run.remediations, remediation],
@@ -155,4 +158,17 @@ function upserted(
     bySeq.set(step.seq, step);
   }
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
+}
+
+/** [items] with [added] in place of the ones of the same loop entry and index, in order. */
+function itemsUpserted(
+  items: readonly RunItemRecord[],
+  added: readonly RunItemRecord[],
+): readonly RunItemRecord[] {
+  const key = (item: RunItemRecord) => `${String(item.loopSeq)}:${String(item.index)}`;
+  const byKey = new Map(items.map((item) => [key(item), item]));
+  for (const item of added) {
+    byKey.set(key(item), item);
+  }
+  return [...byKey.values()].sort((a, b) => a.loopSeq - b.loopSeq || a.index - b.index);
 }

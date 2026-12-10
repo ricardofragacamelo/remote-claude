@@ -16,7 +16,7 @@
       "items": {
         "type": "string"
       },
-      "description": "The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given."
+      "description": "The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given. `approve` or `reject` on a `list`."
     },
     "text": {
       "type": "string",
@@ -27,6 +27,14 @@
       "type": "string",
       "maxLength": 2000,
       "description": "The free answer (\"Other\"), on a question that accepts one. Never blank."
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string"
+      },
+      "description": "The list approved, as edited, on a `list` answered `approve` (plan 34, B-08)."
     }
   }
 }

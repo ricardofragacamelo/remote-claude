@@ -13,7 +13,18 @@ export interface WorkflowRunNoticePush {
   readonly kind: string;
   readonly workflowName: string;
   readonly steps: number;
+  /**
+   * The batch of a notice of a batch (plan 34, B-09): its place, and its label only when a person
+   * wrote it (D-07).
+   */
+  readonly item?: { readonly index: number; readonly label: string | null };
 }
+
+/** How long the batches of a run done one after the other are one push (plan 34, S-40). */
+export const ITEM_PUSH_WINDOW_MS = 60_000;
+
+/** The notices of a batch: one per batch in the centre, and pushes that fold into one. */
+const ITEM_NOTICES = new Set(['itemDone', 'itemFailed']);
 
 /** What a `notify` step sends its owner (plan 32, B-28): their own words, where they asked. */
 export interface WorkflowStepMessage {
@@ -46,7 +57,32 @@ export interface WorkflowRunNoticeOutcome {
 const SEVERITY: Readonly<Record<string, 'info' | 'warning' | 'error'>> = {
   runFailed: 'error',
   budget80: 'warning',
+  itemFailed: 'warning',
 };
+
+/**
+ * The key and the parameters of a notice in the centre — a batch named by its label when a person
+ * wrote it, by its number otherwise (S-39).
+ */
+function centreMessage(notice: WorkflowRunNoticePush): {
+  readonly messageKey: string;
+  readonly params: Readonly<Record<string, string | number>>;
+} {
+  const base = { workflow: notice.workflowName, steps: notice.steps };
+  const item = notice.item;
+  if (item === undefined || !ITEM_NOTICES.has(notice.kind)) {
+    return { messageKey: `notification.workflow.${notice.kind}`, params: base };
+  }
+  return item.label === null
+    ? {
+        messageKey: `notification.workflow.${notice.kind}Number`,
+        params: { ...base, number: item.index + 1 },
+      }
+    : {
+        messageKey: `notification.workflow.${notice.kind}`,
+        params: { ...base, label: item.label },
+      };
+}
 
 /**
  * The notices of the runs of the workflows (plan 32, B-24, S-120, S-121): kept in the user's centre —
@@ -61,15 +97,20 @@ export class NotifyWorkflowRunUseCase {
     private readonly watchers: RunAudience,
     private readonly dispatcher: PushDispatcher,
     private readonly tokens: PushTokenRegistry,
+    private readonly now: () => Date = () => new Date(),
   ) {}
 
+  /** The last push of batches of each run and notice: when, and how many it already folded. */
+  private readonly itemPushes = new Map<string, { at: number; count: number }>();
+
   async execute(notice: WorkflowRunNoticePush): Promise<WorkflowRunNoticeOutcome> {
+    const item = notice.item;
     await this.record.execute({
       userId: notice.userId,
-      clientId: `workflow-${notice.runId}-${notice.kind}`,
+      // One per batch: the centre keeps each of them; one per run and notice for the others.
+      clientId: `workflow-${notice.runId}-${notice.kind}${item === undefined ? '' : `-${String(item.index)}`}`,
       severity: SEVERITY[notice.kind] ?? 'info',
-      messageKey: `notification.workflow.${notice.kind}`,
-      params: { workflow: notice.workflowName, steps: notice.steps },
+      ...centreMessage(notice),
       count: 1,
     });
 
@@ -81,8 +122,27 @@ export class NotifyWorkflowRunUseCase {
       kind: notice.kind,
       workflow: notice.workflowName,
       steps: notice.steps,
+      ...this.itemFields(notice),
     });
     return { kept: true, pushed, silenced: false };
+  }
+
+  /**
+   * What a push of a batch says (S-38…S-40): the label a person wrote, or its number; and how many
+   * batches of the run it folds — the next one within {@link ITEM_PUSH_WINDOW_MS} takes the place
+   * of the last (the same tag), saying how many.
+   */
+  private itemFields(notice: WorkflowRunNoticePush): { item?: string; count?: number } {
+    const item = notice.item;
+    if (item === undefined || !ITEM_NOTICES.has(notice.kind)) {
+      return {};
+    }
+    const key = `${notice.runId}:${notice.kind}`;
+    const at = this.now().getTime();
+    const last = this.itemPushes.get(key);
+    const count = last !== undefined && at - last.at < ITEM_PUSH_WINDOW_MS ? last.count + 1 : 1;
+    this.itemPushes.set(key, { at, count });
+    return { item: item.label ?? `#${String(item.index + 1)}`, count };
   }
 
   /**

@@ -173,3 +173,9 @@ export const DEFAULT_IMPORT_LIMITS: WorkflowImportLimits = {
   unzippedBytes: 8_388_608,
   aliases: 1_000,
 };
+
+/**
+ * How many batches one list may have (plan 34, B-06, S-23): of a `foreach`, of a list input, of the
+ * list a planner proposes. The format says the same of a list written in the YAML.
+ */
+export const WORKFLOW_MAX_ITEMS = 50;

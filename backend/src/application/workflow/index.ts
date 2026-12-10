@@ -1,5 +1,5 @@
 /** Public surface of the `workflow` application layer (plan 32). */
-export { PLAN_32_AVAILABILITY } from './availability';
+export { PLAN_32_AVAILABILITY, WORKFLOW_AVAILABILITY } from './availability';
 export { pathText, WorkflowValidator } from './validate-workflow';
 export type { LocatedIssue, WorkflowCheckResult } from './validate-workflow';
 export type {
@@ -31,6 +31,7 @@ export type {
   RunListQuery,
   RunPage,
   RunRemediationRecord,
+  RunItemRecord,
   RunStepRecord,
   RunTransition,
   RunWait,
@@ -139,6 +140,7 @@ export {
   WaitAction,
   WorkflowRunAction,
 } from './actions/flow-actions';
+export { ForeachAction, labelOf, RepeatAction } from './actions/loop-actions';
 export { RUN_CONTROLS, WorkflowRunControls } from './run-controls';
 export type { ControlCaller, ControlOutcome, LimitChanges, RunControl } from './run-controls';
 export { WorkflowRunReads } from './workflow-run-reads';
@@ -153,7 +155,14 @@ export {
   runSession,
   textField,
 } from './actions/action-fields';
-export { toRunError, toRunRecord, toRunRemediation, toRunStep, toRunSummary } from './run-record';
+export {
+  toRunError,
+  toRunItem,
+  toRunRecord,
+  toRunRemediation,
+  toRunStep,
+  toRunSummary,
+} from './run-record';
 export type { WorkflowExchangeCodec } from './ports/workflow-exchange.port';
 export { fileNameOf, WorkflowExchange } from './workflow-exchange.use-cases';
 export type {
@@ -215,3 +224,18 @@ export type {
 } from './ports/run-import.port';
 export { coherenceIssues, recordHashOf, RunImport } from './run-import';
 export type { RefusedRunImport, RunImportResult, RunImportUpload } from './run-import';
+export {
+  currentItemOf,
+  handoffIn,
+  handoffsOf,
+  itemAt,
+  itemOnStart,
+  itemText,
+  loopEntryOf,
+  loopScope,
+  movedItem,
+  newItem,
+} from './run-items';
+export { LoopFlow, maxIterationsOf, onItemFailureOf, withItem } from './run-loop-flow';
+export type { LoopHost } from './run-loop-flow';
+export type { LoopEntry, NewItem } from './ports/workflow-action.port';

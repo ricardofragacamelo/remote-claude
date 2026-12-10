@@ -9,6 +9,7 @@ import type {
   ImportedRunDraft,
   ImportSaved,
   RunImportStore,
+  RunItemRecord,
   RunStepRecord,
 } from '@application/workflow';
 import { PERSISTENCE_CONTEXT } from '@infra/database/persistence-context';
@@ -18,12 +19,13 @@ import {
   workflowRemediations,
   workflowRunDecisions,
   workflowRunLogs,
+  workflowRunItems,
   workflowRunSteps,
   workflowRuns,
   workflowVersions,
 } from '@infra/database/schema';
 import { describedBy, runLogged } from '../query-logging';
-import { isUniqueViolation, stepRow, toHead } from './run-rows';
+import { isUniqueViolation, itemRow, stepRow, toHead } from './run-rows';
 import { versionRow } from './drizzle-workflow.repository';
 import type { Transaction } from './run-rows';
 
@@ -50,6 +52,21 @@ function recordStepOf(step: WorkflowRun['steps'][number]): RunStepRecord {
     error: step.error as RunStepRecord['error'],
     guidance: step.guidance,
     waitingFor: step.waitingFor as RunStepRecord['waitingFor'],
+  };
+}
+
+/** One batch of the record as the engine keeps it (plan 34) — what its row is written from. */
+function recordItemOf(item: NonNullable<WorkflowRun['items']>[number]): RunItemRecord {
+  const { startedAt, finishedAt, handoff, verification, commit, ...rest } = item;
+  return {
+    ...rest,
+    // A package keeps the label, not the value of the list: the value of an imported batch is it.
+    value: item.label,
+    startedAt: instantOr(startedAt, null),
+    finishedAt: instantOr(finishedAt, null),
+    handoff: handoff as unknown as RunItemRecord['handoff'],
+    verification: verification as unknown as RunItemRecord['verification'],
+    commit: commit as unknown as RunItemRecord['commit'],
   };
 }
 
@@ -204,6 +221,15 @@ export class DrizzleRunImportStore implements RunImportStore {
         this.context.logger,
         'workflowRun.import.steps',
         tx.insert(workflowRunSteps).values(steps),
+      );
+    }
+    // The batches of a run of plan 34 — absent on a record without (S-06).
+    const items = (record.items ?? []).map((item) => itemRow(runId, recordItemOf(item)));
+    if (items.length > 0) {
+      await runLogged(
+        this.context.logger,
+        'workflowRun.import.items',
+        tx.insert(workflowRunItems).values(items),
       );
     }
     const remediations = record.remediations.map((remediation, index) => ({

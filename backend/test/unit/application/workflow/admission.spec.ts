@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { checkedInputs, effectiveLimits, triggerFactOf } from '@application/workflow';
 import type { TriggerFact } from '@application/workflow';
-import { DEFAULT_LIMITS } from '@domain/workflow';
+import { DEFAULT_LIMITS, WorkflowInputsInvalidError } from '@domain/workflow';
 import { WORKFLOW_NOW, WORKFLOW_OWNER } from '../../../support/builders/workflow.builder';
 import { triggered, triggerHarness } from '../../../support/workflow/trigger-harness';
 import { CEILINGS } from '../../../support/workflow/workflows';
@@ -356,5 +356,30 @@ describe('the limits a run keeps — §6.9', () => {
       effectiveLimits({ ...DEFAULT_LIMITS, maxCostUsd: '{{ inputs.none }}' }, CEILINGS, {}),
     ).toMatchObject({ maxCostUsd: '2.00' });
     expect(checkedInputs([], {})).toEqual({});
+  });
+
+  it('refuses a list of more batches than a loop runs — plan 34, S-23', () => {
+    const list = {
+      name: 'batches',
+      type: 'list',
+      label: 'Lotes',
+      defaultValue: null,
+      options: [],
+      required: true,
+      example: null,
+    };
+    const of = (count: number) =>
+      Array.from({ length: count }, (_, index) => `lote ${String(index)}`);
+
+    expect(checkedInputs([list], { batches: of(50) })).toEqual({ batches: of(50) });
+    expect(checkedInputs([list], { batches: of(1) })).toEqual({ batches: of(1) });
+    expect(() => checkedInputs([list], { batches: of(51) })).toThrow(WorkflowInputsInvalidError);
+    try {
+      checkedInputs([list], { batches: of(51) });
+    } catch (error) {
+      expect((error as WorkflowInputsInvalidError).details).toEqual([
+        { field: 'batches', rule: 'maxItems' },
+      ]);
+    }
   });
 });

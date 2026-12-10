@@ -7,6 +7,7 @@ import {
   WorkflowNotFoundError,
   WorkflowRunRateLimitedError,
   scalarHolds,
+  WORKFLOW_MAX_ITEMS,
 } from '@domain/workflow';
 import type { WorkflowInput, WorkflowInputProblem } from '@domain/workflow';
 import { RATE_RETRY_SECONDS } from './admission';
@@ -34,6 +35,17 @@ function fits(type: string, value: unknown, options: readonly string[]): boolean
 }
 
 /**
+ * The rule [value] breaks as [input] — its type, or, for a list, more batches than a loop runs
+ * (plan 34, S-23), refused here rather than at the loop — or `null`.
+ */
+function ruleBroken(input: WorkflowInput, value: unknown): string | null {
+  if (input.type === 'list' && Array.isArray(value) && value.length > WORKFLOW_MAX_ITEMS) {
+    return 'maxItems';
+  }
+  return fits(input.type, value, input.options) ? null : input.type;
+}
+
+/**
  * The inputs of a manual run against what the workflow declares (S-78): each declared one present
  * when required and of its type, nothing undeclared; the defaults fill what is absent.
  *
@@ -51,10 +63,13 @@ export function checkedInputs(
       if (input.required) {
         details.push({ field: input.name, rule: 'required' });
       }
-    } else if (fits(input.type, value, input.options)) {
-      inputs[input.name] = value;
     } else {
-      details.push({ field: input.name, rule: input.type });
+      const rule = ruleBroken(input, value);
+      if (rule === null) {
+        inputs[input.name] = value;
+      } else {
+        details.push({ field: input.name, rule });
+      }
     }
   }
   for (const name of Object.keys(given)) {

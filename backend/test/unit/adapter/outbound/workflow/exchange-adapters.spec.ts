@@ -51,6 +51,7 @@ function ended(steps: StoredRun['steps']): StoredRun {
     finishedAt: at(3_725_000),
     rowVersion: 7,
     steps,
+    items: [],
     remediations: [],
     decisions: [],
     wait: { kind: 'turn', reference: 'secret-wait', until: null },

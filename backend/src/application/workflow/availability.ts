@@ -2,7 +2,7 @@ import type { WorkflowAvailability } from '@domain/workflow';
 
 /**
  * What plan 32 runs (D-07): the actions and triggers it brings, and its own fields. Plans 34, 35 and
- * 37 add theirs when they register their executors.
+ * 37 add theirs when they register their executors ({@link WORKFLOW_AVAILABILITY}).
  */
 export const PLAN_32_AVAILABILITY: WorkflowAvailability = {
   actions: new Set([
@@ -28,4 +28,16 @@ export const PLAN_32_AVAILABILITY: WorkflowAvailability = {
     'workflow.runFinished',
   ]),
   plans: new Set([32]),
+};
+
+/**
+ * What runs once plan 34 brings its loops (F1): the batches of a `foreach` or a `repeat`, the handoff
+ * note and the iterations of a `repeat`. Its other fields — `verify`, `git`, `autonomy` — turn on with
+ * the phases that bring them.
+ */
+export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
+  actions: new Set([...PLAN_32_AVAILABILITY.actions, 'foreach', 'repeat']),
+  triggers: PLAN_32_AVAILABILITY.triggers,
+  plans: PLAN_32_AVAILABILITY.plans,
+  fields: new Set(['output:handoff', 'limits.maxIterations']),
 };

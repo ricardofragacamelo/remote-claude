@@ -63,7 +63,37 @@ export type ActionOutcome =
       readonly kind: 'failed';
       readonly error: RunErrorDraft;
       readonly session?: StepSession | null;
+    }
+  | {
+      /**
+       * A `foreach` or a `repeat` (plan 34, B-06, B-07): the engine runs the steps of the loop once
+       * per batch — the ones listed, or one more each iteration until `until` holds.
+       */
+      readonly kind: 'enter';
+      readonly loop: LoopEntry;
+    }
+  | {
+      /** A person said no to the run going on — a list of batches rejected (plan 34, S-35). */
+      readonly kind: 'stop';
+      readonly output: Readonly<Record<string, unknown>> | null;
     };
+
+/** A batch a `foreach` starts with: what it is, and who wrote it (D-07). */
+export interface NewItem {
+  readonly label: string;
+  readonly labelOrigin: 'user' | 'agent';
+  readonly value: unknown;
+}
+
+/** What a loop step starts: the batches of a `foreach`, or the iterations of a `repeat`. */
+export type LoopEntry =
+  | {
+      readonly kind: 'foreach';
+      readonly items: readonly NewItem[];
+      /** `skip`, `stop` or `escalate` — what a batch that fails does to the rest. */
+      readonly onItemFailure: 'skip' | 'stop' | 'escalate';
+    }
+  | { readonly kind: 'repeat'; readonly maxIterations: number };
 
 /**
  * What runs one `action` (plan 32, B-19): the extension point plans 34, 35 and 37 register theirs

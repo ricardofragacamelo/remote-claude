@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-verification.json",
+  "title": "WorkflowVerification",
+  "description": "What a verification of a batch came to (plan 34, F2; proposal §9.4): the exit code decides `passed`, never the text.",
+  "type": "object",
+  "required": ["passed", "exitCode", "summary"],
+  "properties": {
+    "passed": {
+      "type": "boolean"
+    },
+    "exitCode": {
+      "type": "integer",
+      "x-nullable": true,
+      "description": "`null` when the command did not end by itself — a timeout, an abort, a command that does not exist."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "The failure lines and the score of a recognised test runner, or the last lines."
+    },
+    "command": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "log": {
+      "type": "string",
+      "maxLength": 128,
+      "x-nullable": true,
+      "description": "The name of the log of the run that keeps the whole output."
+    },
+    "truncated": {
+      "type": "boolean",
+      "description": "The log kept the start and the end only."
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

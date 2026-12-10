@@ -17,8 +17,8 @@
     },
     "kind": {
       "type": "string",
-      "enum": ["single", "multi", "confirm", "text"],
-      "description": "`single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options."
+      "enum": ["single", "multi", "confirm", "text", "list"],
+      "description": "`single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options. `list` — a list of texts to approve, edit, reorder or cut (plan 34, D-31), answered with the list approved."
     },
     "options": {
       "type": "array",
@@ -94,6 +94,24 @@
           "enum": ["low", "medium", "high"]
         }
       }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string"
+      },
+      "description": "The list a `list` question proposes (plan 34, B-08). Absent on every other kind."
+    },
+    "itemsNotice": {
+      "type": "string",
+      "enum": ["empty", "tooMany"],
+      "description": "Why the proposed list cannot run as it is: it is empty, or longer than the ceiling (`itemsMax`). Only on a `list`."
+    },
+    "itemsMax": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many items a `list` may run with — the ceiling of the installation."
     }
   }
 }

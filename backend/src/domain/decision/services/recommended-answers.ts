@@ -29,6 +29,9 @@ export function recommendedAnswer(question: DecisionQuestion): DecisionAnswer | 
       return choiceAnswer(question, recommendation.options ?? [], recommendation);
     case 'text':
       return textAnswer(question, recommendation);
+    case 'list':
+      // A list always passes through a person, in every profile (plan 34, D-08).
+      return null;
   }
 }
 

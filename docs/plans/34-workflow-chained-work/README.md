@@ -109,7 +109,7 @@ D-02 e a D-24 decididas pelo spike da F0.
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
 | F0 | [Spike do estacionamento](F0-spike-parking.md) | o que acontece ao interromper e retomar com uma chamada pendente, medido e registrado; fixtures para o fake | B-01…B-02 | ✅ |
-| F1 | [Nota de passagem e lotes](F1-handoff-and-batches.md) | `handoff`, estado do lote, `foreach`, `repeat`, planejador, eventos e aviso de item | B-03…B-09 | 🔲 |
+| F1 | [Nota de passagem e lotes](F1-handoff-and-batches.md) | `handoff`, estado do lote, `foreach`, `repeat`, planejador, eventos e aviso de item | B-03…B-09 | ✅ |
 | F2 | [Verificação](F2-verify.md) | `CommandRunner`, verificação sob as regras, log com teto, resumo, verificação final | B-10…B-13 | 🔲 |
 | F3 | [Erros e remediação](F3-errors-and-remediation.md) | correção, `noProgress`, erros de trabalho, `diagnose`, remediações, controles por lote | B-14…B-18 | 🔲 |
 | F4 | [Pré-voo, autonomia e git](F4-preflight-autonomy-git.md) | `GitPort`, política `git`, trava de pasta, `preflight`, perfis de autonomia | B-19…B-22 | 🔲 |

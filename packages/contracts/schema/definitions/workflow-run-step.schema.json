@@ -142,6 +142,21 @@
       "enum": ["turn", "close", "decision", "time", "capacity", "run", "condition"],
       "description": "What a `waiting` step waits for.",
       "x-nullable": true
+    },
+    "handoff": {
+      "$ref": "./workflow-handoff.schema.json",
+      "x-nullable": true,
+      "description": "The handoff note of a batch session (plan 34). Absent on a record without batches."
+    },
+    "verification": {
+      "$ref": "./workflow-verification.schema.json",
+      "x-nullable": true,
+      "description": "What a `verify` step came to (plan 34). Absent on a record without batches."
+    },
+    "commit": {
+      "$ref": "./workflow-commit.schema.json",
+      "x-nullable": true,
+      "description": "The commit the batch left (plan 34). Absent on a record without batches."
     }
   }
 }

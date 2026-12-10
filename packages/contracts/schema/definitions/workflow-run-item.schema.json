@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-item.json",
+  "title": "WorkflowRunItem",
+  "description": "One batch of a run (plan 34, B-05; proposal §8.3): where it is, who named it, and what it left — the handoff note, the verification, the commit.",
+  "type": "object",
+  "required": [
+    "loop",
+    "loopSeq",
+    "index",
+    "label",
+    "labelOrigin",
+    "status",
+    "attempts",
+    "visits",
+    "startedAt",
+    "finishedAt",
+    "handoff",
+    "verification",
+    "commit"
+  ],
+  "properties": {
+    "loop": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The `foreach` or `repeat` step the batch belongs to."
+    },
+    "loopSeq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The entry of the timeline of that step — a loop visited twice has batches of its own each time."
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 2000,
+      "x-nullable": true,
+      "description": "The batch as written — `null` on an iteration of a `repeat`."
+    },
+    "labelOrigin": {
+      "type": "string",
+      "enum": ["user", "agent"],
+      "description": "Who wrote the label (D-07): only a label of the `user` goes in a push."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "running", "verifying", "fixing", "blocked", "done", "skipped", "failed"]
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many fixes it took."
+    },
+    "visits": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many sessions it opened."
+    },
+    "startedAt": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "finishedAt": {
+      "type": "string",
+      "x-nullable": true
+    },
+    "handoff": {
+      "$ref": "./workflow-handoff.schema.json",
+      "x-nullable": true
+    },
+    "verification": {
+      "$ref": "./workflow-verification.schema.json",
+      "x-nullable": true
+    },
+    "commit": {
+      "$ref": "./workflow-commit.schema.json",
+      "x-nullable": true
+    }
+  }
+}

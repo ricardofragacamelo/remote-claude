@@ -48,6 +48,7 @@ function run(overrides: Partial<StoredRun> = {}): StoredRun {
     finishedAt: null,
     rowVersion: 1,
     steps: [],
+    items: [],
     remediations: [],
     decisions: [],
     wait: null,
@@ -132,7 +133,7 @@ describe('the fields of a step — plan 32, B-26', () => {
 });
 
 describe('the session actions at their edges — plan 32, B-26', () => {
-  it('reads an allow item without a scope, and an output that is no schema', async () => {
+  it('reads an allow item without a scope, a handoff as its fixed schema (plan 34), and an output that is no schema', async () => {
     const sessions = new FakeWorkflowSessions();
     await new SessionStartAction(sessions).start(
       context({
@@ -150,7 +151,7 @@ describe('the session actions at their edges — plan 32, B-26', () => {
 
     expect(sessions.opened[0]).toMatchObject({
       allow: [{ kind: 'shell', under: null, command: null }],
-      outputSchema: null,
+      outputSchema: { type: 'object', required: expect.arrayContaining(['status', 'remaining']) },
     });
     expect(sessions.opened[1]?.outputSchema).toBeNull();
   });
@@ -236,7 +237,10 @@ describe('notify, decisions and child runs at their edges — plan 32, B-28', ()
         reference: 'd',
         data: { status: 'answered' },
       }),
-    ).toEqual({ kind: 'succeeded', output: { answers: [], by: null, from: null, note: null } });
+    ).toEqual({
+      kind: 'succeeded',
+      output: { answers: [], lists: {}, by: null, from: null, note: null },
+    });
   });
 
   it('fails when the switch holds the child, or the child is gone, and passes inputs as they are', async () => {

@@ -171,3 +171,24 @@ describe('the words of a notice of a run — plan 32, B-24', () => {
     }
   });
 });
+
+describe('the words of a batch — plan 34, B-09', () => {
+  const words = (params: Record<string, string>, locale = 'pt-BR') =>
+    translator.workflowRun(locale, { workflow: 'Spec', steps: '4', ...params }).body;
+
+  it('names a batch by the label a person wrote, or by its number — S-38, S-39', () => {
+    expect(words({ notice: 'itemDone', item: 'fase 1 e 2' })).toBe(
+      'O lote “fase 1 e 2” foi concluído.',
+    );
+    expect(words({ notice: 'itemDone', item: '#3' })).toBe('O lote 3 foi concluído.');
+    expect(words({ notice: 'itemFailed', item: '#2' }, 'en')).toBe('Batch 2 failed.');
+    expect(words({ notice: 'itemFailed', item: 'x' }, 'en')).toBe('Batch “x” failed.');
+  });
+
+  it('says how many batches a folded push stands for — S-40', () => {
+    expect(words({ notice: 'itemDone', item: 'c', count: '3' })).toBe('3 lotes foram concluídos.');
+    expect(words({ notice: 'itemFailed', item: '#1', count: '2' }, 'en')).toBe('2 batches failed.');
+    expect(words({ item: 'a' }, 'en')).toBe('Batch “a” is done.');
+    expect(words({ notice: 'other', item: 'a' }, 'en')).toBe('Batch “a” is done.');
+  });
+});

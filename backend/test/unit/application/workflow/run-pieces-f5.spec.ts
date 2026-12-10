@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   holdOf,
   toRunError,
+  toRunItem,
   toRunRecord,
   toRunStep,
   WorkflowRunReads,
@@ -137,6 +138,7 @@ describe('the record of a run, as run@1 — plan 32, B-30', () => {
       finishedAt: null,
       rowVersion: 1,
       steps: [aStep(1, { error: { open: true } })],
+      items: [],
       remediations: [],
       decisions: [
         { decisionId: 'd-1', stepSeq: 1, step: 'ask', itemIndex: null },
@@ -189,6 +191,105 @@ describe('the record of a run, as run@1 — plan 32, B-30', () => {
     expect(bare.trigger.on).toBe('');
     expect(bare.steps[0]?.startedAt).toBeNull();
     expect(bare.decisions[0]).toMatchObject({ answers: null, at: null });
+  });
+});
+
+describe('the batches in the record — plan 34, B-03', () => {
+  it('carries the batches and the note of a step, and leaves them out of a run without — S-05, S-06', () => {
+    const handoff = {
+      status: 'done',
+      summary: 's',
+      filesChanged: [],
+      decisionsTaken: [],
+      remaining: [],
+      openIssues: [],
+      needsDecision: [],
+    };
+    const batch = {
+      loop: 'each',
+      loopSeq: 1,
+      index: 0,
+      label: 'a',
+      labelOrigin: 'user',
+      value: 'a',
+      status: 'done',
+      attempts: 1,
+      visits: 2,
+      startedAt: WORKFLOW_NOW,
+      finishedAt: WORKFLOW_NOW,
+      handoff,
+      verification: { passed: true, exitCode: 0, summary: 'ok' },
+      commit: { sha: 'abc', branch: 'workflow/x' },
+    };
+    const run = {
+      id: 'r1',
+      workflowId: 'w',
+      workflowName: 'W',
+      version: 1,
+      trigger: { on: 'manual' },
+      inputs: {},
+      status: 'running',
+      position: { step: 'work', seq: 2, item: 0, attempt: 1, since: WORKFLOW_NOW.toISOString() },
+      depth: 0,
+      parentRunId: null,
+      limits: {},
+      costAmount: '0',
+      costUnit: 'usd',
+      sessions: 1,
+      summary: null,
+      createdAt: WORKFLOW_NOW,
+      startedAt: WORKFLOW_NOW,
+      finishedAt: null,
+      origin: 'native',
+      steps: [aStep(2, { output: { handoff } }), aStep(3, { output: { handoff: 'x' } })],
+      items: [
+        batch,
+        { ...batch, index: 1, handoff: null, verification: null, commit: null, finishedAt: null },
+      ],
+      remediations: [],
+      decisions: [],
+      wait: null,
+    } as unknown as StoredRun;
+
+    const record = toRunRecord({ run, hash: 'h', decisions: [] }, WORKFLOW_NOW);
+
+    expect(record.position?.item).toBe(0);
+    expect(record.steps[0]?.handoff).toEqual(handoff);
+    expect(record.steps[1]).not.toHaveProperty('handoff');
+    expect(record.items).toEqual([
+      expect.objectContaining({
+        index: 0,
+        labelOrigin: 'user',
+        handoff,
+        verification: { passed: true, exitCode: 0, summary: 'ok' },
+        commit: { sha: 'abc', branch: 'workflow/x' },
+        finishedAt: WORKFLOW_NOW.toISOString(),
+      }),
+      expect.objectContaining({
+        index: 1,
+        handoff: null,
+        verification: null,
+        commit: null,
+        finishedAt: null,
+      }),
+    ]);
+    expect(toRunItem(batch as never).startedAt).toBe(WORKFLOW_NOW.toISOString());
+    expect(
+      toRunRecord(
+        { run: { ...run, items: [], position: null } as StoredRun, hash: 'h', decisions: [] },
+        WORKFLOW_NOW,
+      ),
+    ).not.toHaveProperty('items');
+    expect(
+      toRunRecord(
+        {
+          run: { ...run, position: { step: 'work', seq: 2 } } as unknown as StoredRun,
+          hash: 'h',
+          decisions: [],
+        },
+        WORKFLOW_NOW,
+      ).position?.item,
+    ).toBeNull();
   });
 });
 

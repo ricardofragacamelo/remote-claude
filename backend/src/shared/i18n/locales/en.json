@@ -36,7 +36,13 @@
       "runFinished": "A run finished: {{steps}} steps.",
       "runFailed": "A run failed after {{steps}} steps. Open it to choose what to do.",
       "budget80": "A run used 80 % of its cost limit.",
-      "notify": "{{message}}"
+      "notify": "{{message}}",
+      "itemDone": "Batch “{{label}}” is done.",
+      "itemDoneNumber": "Batch {{number}} is done.",
+      "itemDoneMany": "{{count}} batches are done.",
+      "itemFailed": "Batch “{{label}}” failed.",
+      "itemFailedNumber": "Batch {{number}} failed.",
+      "itemFailedMany": "{{count}} batches failed."
     }
   },
   "workflow": {

@@ -62,6 +62,7 @@ const RUN = {
   finishedAt: new Date(AT.getTime() + 5_000),
   rowVersion: 3,
   steps: [],
+  items: [],
   remediations: [],
   decisions: [],
   wait: null,

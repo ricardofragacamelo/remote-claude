@@ -17,6 +17,9 @@ export const RUN_NOTICE_KINDS = [
   'runFinished',
   'runFailed',
   'budget80',
+  // A batch done or failed (plan 34, B-09).
+  'itemDone',
+  'itemFailed',
 ] as const;
 
 export type RunNoticeKind = (typeof RUN_NOTICE_KINDS)[number];
@@ -29,6 +32,11 @@ export interface RunNotice {
   readonly workflowName: string;
   /** How many steps ran. */
   readonly steps: number;
+  /**
+   * The batch a notice of a batch is about: its place, and its label only when a person wrote it
+   * (D-07) — what an agent wrote never goes in a push.
+   */
+  readonly item?: { readonly index: number; readonly label: string | null };
 }
 
 /**
@@ -40,6 +48,8 @@ export interface RunTouched {
   /** The `seq` of each entry of the timeline it added or settled. */
   readonly steps: readonly number[];
   readonly remediation: boolean;
+  /** The batches it added or moved, by loop entry and index (plan 34). */
+  readonly items?: readonly { readonly loopSeq: number; readonly index: number }[];
 }
 
 export interface RunEvents {

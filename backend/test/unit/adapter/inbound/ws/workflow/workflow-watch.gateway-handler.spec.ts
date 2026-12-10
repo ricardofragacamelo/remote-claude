@@ -50,6 +50,7 @@ function storedRun(overrides: Partial<StoredRun> = {}): StoredRun {
     finishedAt: null,
     rowVersion: 1,
     steps: [],
+    items: [],
     remediations: [],
     decisions: [],
     wait: null,
@@ -134,6 +135,44 @@ describe('the live runs — plan 32, B-30', () => {
     expect(one.sent[2]?.payload).toMatchObject({ seq: 2, error: { kind: 'timeout', open: true } });
     expect(one.sent[3]?.payload).toMatchObject({ remediation: { action: 'pause', from: 'web' } });
     expect(two.sent).toEqual([]);
+  });
+
+  it('sends each batch a transition moved, in the shape of run@1 — plan 34, S-38', () => {
+    const { hub: h, one } = hub();
+    h.watch('c1', WORKFLOW_OWNER, 'run-1');
+    const batch = {
+      loop: 'each',
+      loopSeq: 1,
+      index: 1,
+      label: 'fase 3',
+      labelOrigin: 'user' as const,
+      value: 'fase 3',
+      status: 'verifying' as const,
+      attempts: 0,
+      visits: 1,
+      startedAt: WORKFLOW_NOW,
+      finishedAt: null,
+      handoff: null,
+      verification: null,
+      commit: null,
+    };
+    const run = storedRun({ items: [{ ...batch, index: 0, status: 'done' }, batch] });
+    h.changed({ run, steps: [], remediation: false, items: [{ loopSeq: 1, index: 1 }] });
+
+    expect(one.sent.map((frame) => frame.type)).toEqual([
+      'workflow.runUpdated',
+      'workflow.itemUpdated',
+    ]);
+    expect(one.sent[1]?.payload).toMatchObject({
+      runId: 'run-1',
+      item: {
+        loop: 'each',
+        index: 1,
+        label: 'fase 3',
+        status: 'verifying',
+        startedAt: WORKFLOW_NOW.toISOString(),
+      },
+    });
   });
 
   it('sends a watch of every run of its user theirs, and nobody else’s — S-155', () => {

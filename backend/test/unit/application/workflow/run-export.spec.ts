@@ -40,6 +40,7 @@ function storedRun(id: string, overrides: Partial<StoredRun> = {}): StoredRun {
     finishedAt: WORKFLOW_NOW,
     rowVersion: 3,
     steps: [],
+    items: [],
     remediations: [],
     decisions: [],
     wait: null,

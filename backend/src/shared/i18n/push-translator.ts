@@ -42,6 +42,36 @@ const WORKFLOW_BODIES: Readonly<Record<string, string>> = {
   budget80: 'push.workflow.budget80',
 };
 
+/** The words of a notice of a batch (plan 34, B-09): by its label, by its number, or folded (S-40). */
+const ITEM_BODIES: Readonly<Record<string, { label: string; number: string; many: string }>> = {
+  itemDone: {
+    label: 'push.workflow.itemDone',
+    number: 'push.workflow.itemDoneNumber',
+    many: 'push.workflow.itemDoneMany',
+  },
+  itemFailed: {
+    label: 'push.workflow.itemFailed',
+    number: 'push.workflow.itemFailedNumber',
+    many: 'push.workflow.itemFailedMany',
+  },
+};
+
+/** One batch, by its label or its number, or the several the push folds. */
+function itemBody(notice: string, item: string, count: number): { key: string; values: object } {
+  // Only these two notices carry a batch.
+  const bodies = (ITEM_BODIES[notice] ?? ITEM_BODIES['itemDone']) as {
+    label: string;
+    number: string;
+    many: string;
+  };
+  if (count > 1) {
+    return { key: bodies.many, values: { count } };
+  }
+  return item.startsWith('#')
+    ? { key: bodies.number, values: { number: item.slice(1) } }
+    : { key: bodies.label, values: { label: item } };
+}
+
 export class PushTranslator {
   private readonly instance: i18n;
 
@@ -118,6 +148,11 @@ export class PushTranslator {
     if (message !== undefined) {
       // A `notify` step: the owner's own words, which they chose to send to the phone (B-28).
       return { title, body: this.instance.t('push.workflow.notify', { ...values, message }) };
+    }
+    const item = params['item'];
+    if (item !== undefined) {
+      const body = itemBody(params['notice'] ?? 'itemDone', item, Number(params['count'] ?? '1'));
+      return { title, body: this.instance.t(body.key, { ...values, ...body.values }) };
     }
     const body = WORKFLOW_BODIES[params['notice'] ?? ''] ?? 'push.workflow.runFinished';
     return { title, body: this.instance.t(body, values) };

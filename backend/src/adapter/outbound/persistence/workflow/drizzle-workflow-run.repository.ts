@@ -19,13 +19,14 @@ import type { PersistenceContext } from '@infra/database/persistence-context';
 import {
   workflowRemediations,
   workflowRunDecisions,
+  workflowRunItems,
   workflowRunSteps,
   workflowRuns,
   workflowTriggerKeys,
   workflowWaits,
 } from '@infra/database/schema';
 import { runLogged } from '../query-logging';
-import { assembleRun, isUniqueViolation, stepRow, toHead } from './run-rows';
+import { assembleRun, isUniqueViolation, itemRow, stepRow, toHead } from './run-rows';
 import type { Transaction } from './run-rows';
 
 /** The states of a run still in the engine's hands. */
@@ -301,6 +302,20 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
           .insert(workflowRunSteps)
           .values(row)
           .onConflictDoUpdate({ target: [workflowRunSteps.runId, workflowRunSteps.seq], set: row }),
+      );
+    }
+    for (const item of change.items ?? []) {
+      const row = itemRow(runId, item);
+      await runLogged(
+        this.context.logger,
+        'workflowRun.item.upsert',
+        tx
+          .insert(workflowRunItems)
+          .values(row)
+          .onConflictDoUpdate({
+            target: [workflowRunItems.runId, workflowRunItems.loopSeq, workflowRunItems.index],
+            set: row,
+          }),
       );
     }
     if (change.wait !== undefined) {

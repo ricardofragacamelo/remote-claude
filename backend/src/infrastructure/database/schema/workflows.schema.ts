@@ -198,6 +198,42 @@ export const workflowRunSteps = pgTable(
   ],
 );
 
+/** The batches of a run (plan 34, B-05, migration `0049`): one row per batch, by loop entry and place. */
+export const workflowRunItems = pgTable(
+  'workflow_run_items',
+  {
+    runId: text('run_id')
+      .notNull()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    loopSeq: integer('loop_seq').notNull(),
+    index: integer('index').notNull(),
+    loop: text('loop').notNull(),
+    label: text('label'),
+    labelOrigin: text('label_origin').notNull(),
+    value: jsonb('value').$type<unknown>(),
+    status: text('status').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    visits: integer('visits').notNull().default(0),
+    startedAt: instant('started_at'),
+    finishedAt: instant('finished_at'),
+    handoff: jsonb('handoff').$type<Record<string, unknown>>(),
+    verification: jsonb('verification').$type<Record<string, unknown>>(),
+    commit: jsonb('commit').$type<Record<string, unknown>>(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.runId, table.loopSeq, table.index] }),
+    check(
+      'workflow_run_items_status_known',
+      sql`${table.status} IN ('pending', 'running', 'verifying', 'fixing', 'blocked', 'done', 'skipped', 'failed')`,
+    ),
+    check('workflow_run_items_label_origin_known', sql`${table.labelOrigin} IN ('user', 'agent')`),
+    check(
+      'workflow_run_items_counts',
+      sql`${table.index} >= 0 AND ${table.loopSeq} >= 1 AND ${table.attempts} >= 0 AND ${table.visits} >= 0`,
+    ),
+  ],
+);
+
 export const workflowRemediations = pgTable(
   'workflow_remediations',
   {

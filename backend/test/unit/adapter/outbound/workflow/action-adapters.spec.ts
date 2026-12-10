@@ -171,6 +171,27 @@ describe('the sessions of a run, through the session module — plan 32, B-26, B
 });
 
 describe('the box of decisions, as a run opens one — plan 32, B-28, D-27', () => {
+  it('draws a list with its items and its warning — plan 34, S-36', () => {
+    expect(
+      questionOf(
+        { prompt: 'Lotes?', kind: 'list', items: ['a'], itemsMax: 50, itemsNotice: 'tooMany' },
+        0,
+      ),
+    ).toMatchObject({ kind: 'list', items: ['a'], itemsMax: 50, itemsNotice: 'tooMany' });
+    const plain = questionOf(
+      { prompt: 'Lotes?', kind: 'list', items: 'x', itemsNotice: 'nope' },
+      0,
+    );
+    expect(plain).not.toHaveProperty('items');
+    expect(plain).not.toHaveProperty('itemsMax');
+    expect(plain).not.toHaveProperty('itemsNotice');
+    expect(
+      questionOf({ prompt: 'Lotes?', kind: 'list', items: [], itemsNotice: 'empty' }, 0),
+    ).toMatchObject({
+      itemsNotice: 'empty',
+    });
+  });
+
   it('draws the questions as the box takes them', () => {
     expect(
       questionOf(

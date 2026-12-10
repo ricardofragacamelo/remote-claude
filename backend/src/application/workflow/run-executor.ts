@@ -7,11 +7,13 @@ import {
   closedError,
   fallbackOf,
   isRunActive,
+  loopOf,
   nextOf,
   PLAN_32_REMEDIATIONS,
   reached,
   runError,
   SETTLED_RUN_STATUSES,
+  stepOf,
 } from '@domain/workflow';
 import type {
   RunErrorDraft,
@@ -24,11 +26,14 @@ import type { CancelScheduled, Scheduler } from '@application/shared';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 import type { WorkflowRepository } from './ports/workflow.repository';
 import type {
+  RunItemRecord,
   RunStepRecord,
   RunTransition,
   StoredRun,
   WorkflowRunRepository,
 } from './ports/workflow-run.repository';
+import { handoffIn, itemAt, itemOnStart, itemText } from './run-items';
+import { LoopFlow } from './run-loop-flow';
 import { RunLimitReachedError } from './ports/workflow-action.port';
 import type {
   ActionContext,
@@ -46,10 +51,10 @@ import {
   positionIn,
   positionOf,
   scopeOf,
+  heldAt,
   visitOf,
-  withHold,
 } from './run-scope';
-import type { RunHold, RunPosition } from './run-scope';
+import type { RunPosition } from './run-scope';
 
 /** How many moves one drive makes before it lets go — a bound no workflow within its visits reaches. */
 const DRIVE_GUARD = 1_000;
@@ -89,6 +94,20 @@ export class WorkflowRunExecutor {
   private readonly lines = new Map<string, Promise<unknown>>();
   private readonly timers = new Map<string, CancelScheduled>();
   private readonly definitions = new Map<string, WorkflowDefinition>();
+  /** The loops (plan 34): entering one, a batch ending, the next starting. */
+  private readonly loops = new LoopFlow({
+    write: (run, definition, reason, change) => this.write(run, definition, reason, change),
+    follow: (run, definition, target, steps, reason, from, items) =>
+      this.follow(run, definition, target, steps, reason, from, items),
+    failRunNow: (run, definition, entry, reason, items) =>
+      this.failRunNow(run, definition, entry, reason, items),
+    notify: (run, definition, kind, item) => {
+      this.notify(run, definition, kind, item);
+    },
+    remediationContext: (step) => this.remediationContext(step, null),
+    now: () => this.clock.now(),
+    matcher: () => this.matcher,
+  });
 
   constructor(
     private readonly runs: WorkflowRunRepository,
@@ -213,17 +232,17 @@ export class WorkflowRunExecutor {
   /** The step at the position: written `running`, then acted on (S-96). */
   private async runStep(run: StoredRun, definition: WorkflowDefinition): Promise<boolean> {
     const position = positionIn(run);
-    const step = position === null ? undefined : definition.steps.get(position.step);
+    const step = position === null ? undefined : stepOf(definition, position.step);
     if (position === null || step === undefined || entryAt(run, position.seq) !== null) {
       return false;
     }
-    const visit = visitOf(run, step.name, position.attempt);
+    const item = itemAt(run, definition, step.name);
+    const visit = visitOf(run, step.name, position.attempt, item);
     if (visit > maxVisitsOf(run, step)) {
       return this.exhausted(run, definition, step, position);
     }
 
-    const entry = this.freshEntry(step, position, visit);
-    const started = await this.write(run, definition, 'stepStarted', { steps: [entry] });
+    const { entry, started } = await this.startEntry(run, definition, step, position, visit, item);
     if (started === null) {
       return false;
     }
@@ -234,12 +253,35 @@ export class WorkflowRunExecutor {
     return this.settle(holder.run, definition, step, entry, outcome);
   }
 
-  private freshEntry(step: WorkflowStep, position: RunPosition, visit: number): RunStepRecord {
+  /** The entry of [step] written `running` — and its batch, inside a loop, moved for it (B-05). */
+  private async startEntry(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    step: WorkflowStep,
+    position: RunPosition,
+    visit: number,
+    item: RunItemRecord | null,
+  ): Promise<{ entry: RunStepRecord; started: StoredRun | null }> {
+    const entry = this.freshEntry(step, position, visit, item);
+    const moved = item === null ? null : itemOnStart(item, step, this.clock.now());
+    const started = await this.write(run, definition, 'stepStarted', {
+      steps: [entry],
+      ...(moved === null ? {} : { items: [moved] }),
+    });
+    return { entry, started };
+  }
+
+  private freshEntry(
+    step: WorkflowStep,
+    position: RunPosition,
+    visit: number,
+    item: RunItemRecord | null = null,
+  ): RunStepRecord {
     return {
       seq: position.seq,
       step: step.name,
       action: step.action,
-      item: null,
+      item: item === null ? null : { index: item.index, value: itemText(item) },
       visit,
       attempt: position.attempt,
       status: 'running',
@@ -310,7 +352,7 @@ export class WorkflowRunExecutor {
       step,
       seq: entry.seq,
       attempt: entry.attempt,
-      scope: scopeOf(holder.run, definition, this.clock.now()),
+      scope: scopeOf(holder.run, definition, this.clock.now(), [], step.name),
       resume,
       claimSession: () => this.claimSession(holder),
     };
@@ -340,6 +382,12 @@ export class WorkflowRunExecutor {
     entry: RunStepRecord,
     outcome: ActionOutcome,
   ): Promise<boolean> {
+    if (outcome.kind === 'enter') {
+      return this.loops.enter(run, definition, step, entry, outcome.loop);
+    }
+    if (outcome.kind === 'stop') {
+      return this.stopped(run, definition, entry, outcome.output);
+    }
     const session = outcome.session ?? entry.session;
     if (outcome.kind === 'failed') {
       return this.failStep(run, definition, step, { ...entry, session }, outcome.error);
@@ -358,10 +406,39 @@ export class WorkflowRunExecutor {
     this.cancel(stepKey(run.id, entry.seq));
     const { target } = nextOf(
       step,
-      scopeOf(run, definition, this.clock.now(), [done]),
+      scopeOf(run, definition, this.clock.now(), [done], step.name),
       this.matcher,
     );
-    return this.follow(run, definition, target, [done], 'stepSucceeded');
+    return this.follow(
+      run,
+      definition,
+      target,
+      [done],
+      'stepSucceeded',
+      step,
+      handoffOf(run, definition, step, done),
+    );
+  }
+
+  /** A person said no to the run going on (plan 34, S-35): the step is done, and the run `stopped`. */
+  private async stopped(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+    output: Readonly<Record<string, unknown>> | null,
+  ): Promise<boolean> {
+    const now = this.clock.now();
+    this.cancel(stepKey(run.id, entry.seq));
+    await this.write(run, definition, 'stoppedByAnswer', {
+      status: 'stopped',
+      steps: [
+        { ...entry, status: assertStepMove(entry.status, 'succeeded'), finishedAt: now, output },
+      ],
+      position: null,
+      finishedAt: now,
+      wait: null,
+    });
+    return false;
   }
 
   private async wait(
@@ -441,11 +518,13 @@ export class WorkflowRunExecutor {
     };
     const decision = fallbackOf(
       step.onError,
-      () => nextOf(step, scopeOf(run, definition, this.clock.now(), [failed]), this.matcher).target,
+      () =>
+        nextOf(step, scopeOf(run, definition, this.clock.now(), [failed], step.name), this.matcher)
+          .target,
     );
     if (decision.kind === 'go') {
       const closed = { ...failed, error: { ...closedError(error) } };
-      return this.follow(run, definition, decision.target, [closed], 'stepFailedOnward');
+      return this.follow(run, definition, decision.target, [closed], 'stepFailedOnward', step);
     }
     return this.failRun(run, definition, failed, 'stepFailed');
   }
@@ -459,10 +538,12 @@ export class WorkflowRunExecutor {
   ): Promise<boolean> {
     const decision = fallbackOf(
       step.onExhausted,
-      () => nextOf(step, scopeOf(run, definition, this.clock.now()), this.matcher).target,
+      () =>
+        nextOf(step, scopeOf(run, definition, this.clock.now(), [], step.name), this.matcher)
+          .target,
     );
     if (decision.kind === 'go') {
-      return this.follow(run, definition, decision.target, [], 'visitsExhausted');
+      return this.follow(run, definition, decision.target, [], 'visitsExhausted', step);
     }
     const now = this.clock.now();
     const error = runError(
@@ -479,24 +560,30 @@ export class WorkflowRunExecutor {
     return this.failRun(run, definition, entry, 'visitsExhausted');
   }
 
-  /** Where [target] takes the run: another step, the end, or the failure the flow names (S-89, S-90). */
+  /**
+   * Where [target] takes the run after [from]: another step, the end, or the failure the flow names
+   * (S-89, S-90). Inside a loop (plan 34), the end of the sub-flow is the end of the batch, and its
+   * failure the batch's.
+   */
   private async follow(
     run: StoredRun,
     definition: WorkflowDefinition,
     target: StepTarget,
     steps: readonly RunStepRecord[],
     reason: string,
+    from: WorkflowStep | null = null,
+    items: readonly RunItemRecord[] = [],
   ): Promise<boolean> {
-    const now = this.clock.now();
-    if (target.kind === 'step') {
-      const position = positionOf(target.step, nextSeq(run, steps), 1, now);
-      const after = await this.write(run, definition, reason, {
-        steps,
-        wait: null,
-        ...heldAt(holdOf(run), position, now),
-      });
-      return after?.status === 'running';
+    const loop = from === null ? null : loopOf(definition, from.name);
+    if (loop !== null && target.kind !== 'step') {
+      return target.kind === 'end'
+        ? this.loops.itemEnded(run, definition, loop, steps, items, 'done')
+        : this.loops.itemFailed(run, definition, loop, { target }, steps, items, reason);
     }
+    if (target.kind === 'step') {
+      return this.goTo(run, definition, target.step, steps, reason, loop, items);
+    }
+    const now = this.clock.now();
     const ending: RunTransition =
       target.kind === 'end'
         ? { status: 'succeeded', summary: null }
@@ -504,6 +591,7 @@ export class WorkflowRunExecutor {
     await this.write(run, definition, reason, {
       ...ending,
       steps,
+      items,
       position: null,
       finishedAt: now,
       wait: null,
@@ -511,16 +599,56 @@ export class WorkflowRunExecutor {
     return false;
   }
 
-  /** The run fails at [entry], with its error open for a remediation. The position stays where it failed. */
-  private async failRun(
+  /** The run goes on at [step] — for the batch of [loop] in course, inside one. */
+  private async goTo(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    step: string,
+    steps: readonly RunStepRecord[],
+    reason: string,
+    loop: WorkflowStep | null,
+    items: readonly RunItemRecord[],
+  ): Promise<boolean> {
+    const now = this.clock.now();
+    const item = loop === null ? null : itemAt(run, definition, step);
+    const position = positionOf(step, nextSeq(run, steps), 1, now, null, item?.index ?? null);
+    const after = await this.write(run, definition, reason, {
+      steps,
+      items,
+      wait: null,
+      ...heldAt(holdOf(run), position, now),
+    });
+    return after?.status === 'running';
+  }
+
+  /**
+   * The run fails at [entry], with its error open for a remediation — or, inside a loop (plan 34), the
+   * batch does, and `onItemFailure` says what that does to the run.
+   */
+  private failRun(
     run: StoredRun,
     definition: WorkflowDefinition,
     entry: RunStepRecord,
     reason: string,
   ): Promise<boolean> {
+    const loop = loopOf(definition, entry.step);
+    return loop === null
+      ? this.failRunNow(run, definition, entry, reason, [])
+      : this.loops.itemFailed(run, definition, loop, { entry }, [], [], reason);
+  }
+
+  /** The run fails at [entry], with its error open for a remediation. The position stays where it failed. */
+  private async failRunNow(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+    reason: string,
+    items: readonly RunItemRecord[],
+  ): Promise<boolean> {
     await this.write(run, definition, reason, {
       status: 'failed',
       steps: [entry],
+      items,
       finishedAt: this.clock.now(),
       wait: null,
     });
@@ -679,6 +807,7 @@ export class WorkflowRunExecutor {
     this.events.transitioned(after, run.status, reason, {
       steps: (change.steps ?? []).map((entry) => entry.seq),
       remediation: change.remediation !== undefined,
+      items: (change.items ?? []).map((item) => ({ loopSeq: item.loopSeq, index: item.index })),
     });
     if (after.status !== run.status) {
       this.reached(run, after, definition);
@@ -717,7 +846,12 @@ export class WorkflowRunExecutor {
       });
   }
 
-  notify(run: StoredRun, definition: WorkflowDefinition, kind: RunNoticeKind): void {
+  notify(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    kind: RunNoticeKind,
+    item?: RunItemRecord,
+  ): void {
     if (!definition.notifyOn.includes(kind)) {
       return;
     }
@@ -727,6 +861,10 @@ export class WorkflowRunExecutor {
       userId: run.userId,
       workflowName: run.workflowName,
       steps: run.steps.length,
+      // Only a label a person wrote goes in a push (D-07).
+      ...(item === undefined
+        ? {}
+        : { item: { index: item.index, label: item.labelOrigin === 'user' ? item.label : null } }),
     });
   }
 
@@ -841,25 +979,6 @@ export class WorkflowRunExecutor {
   }
 }
 
-/**
- * Where a run goes at the safe point between two steps (§11.2, S-146, S-147): on, or — when a control
- * waits for this point — paused there, keeping who paused it, or stopped there, to be continued from
- * the next step.
- */
-function heldAt(
-  hold: RunHold | null,
-  position: Readonly<Record<string, unknown>>,
-  now: Date,
-): RunTransition {
-  if (hold?.kind === 'pause') {
-    return { status: 'paused', position: withHold(position, hold) };
-  }
-  if (hold?.kind === 'stop') {
-    return { status: 'stopped', position, finishedAt: now };
-  }
-  return { status: 'running', position };
-}
-
 /** Whether [run] waits for [fact]: what it names, of the same kind — or the close of the session a turn was due from. */
 function waitsFor(run: StoredRun, fact: WaitFact): boolean {
   const wait = run.wait;
@@ -881,7 +1000,7 @@ export function stepAt(
   seq: number,
 ): { readonly entry: RunStepRecord; readonly step: WorkflowStep } | null {
   const entry = entryAt(loaded.run, seq);
-  const step = entry === null ? undefined : loaded.definition.steps.get(entry.step);
+  const step = entry === null ? undefined : stepOf(loaded.definition, entry.step);
   return entry === null || step === undefined ? null : { entry, step };
 }
 
@@ -900,7 +1019,7 @@ function isInCourse(entry: RunStepRecord): boolean {
 
 /** The step called [name], or the first one — a position always names one of the version's. */
 function stepNamed(definition: WorkflowDefinition, name: string): WorkflowStep {
-  return (definition.steps.get(name) ?? definition.steps.get(definition.entry)) as WorkflowStep;
+  return (stepOf(definition, name) ?? definition.steps.get(definition.entry)) as WorkflowStep;
 }
 
 function runKey(runId: string): string {
@@ -913,4 +1032,16 @@ function stepKey(runId: string, seq: number): string {
 
 function wakeKey(runId: string, seq: number): string {
   return `${runId}:wake:${String(seq)}`;
+}
+
+/** The batch [step] runs for, with the note [done] left — when the step's output is a handoff. */
+function handoffOf(
+  run: StoredRun,
+  definition: WorkflowDefinition,
+  step: WorkflowStep,
+  done: RunStepRecord,
+): readonly RunItemRecord[] {
+  const handoff = handoffIn(done.output);
+  const item = handoff === null ? null : itemAt(run, definition, step.name);
+  return item === null ? [] : [{ ...item, handoff }];
 }

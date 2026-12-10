@@ -1,4 +1,11 @@
-import type { RunStatus, StepStatus, WaitKind } from '@domain/workflow';
+import type {
+  Handoff,
+  ItemLabelOrigin,
+  ItemStatus,
+  RunStatus,
+  StepStatus,
+  WaitKind,
+} from '@domain/workflow';
 
 /** One execution of a step, as the timeline keeps it (proposal §7.2). */
 export interface RunStepRecord {
@@ -26,6 +33,32 @@ export interface RunStepRecord {
   readonly error: Readonly<Record<string, unknown>> | null;
   readonly guidance: string | null;
   readonly waitingFor: WaitKind | null;
+}
+
+/**
+ * One batch of a run (plan 34, B-05): the loop it belongs to — by the entry of that step, so a loop
+ * visited twice has batches of its own each time —, its place, who named it, where it stands, and
+ * what it left.
+ */
+export interface RunItemRecord {
+  readonly loop: string;
+  readonly loopSeq: number;
+  readonly index: number;
+  /** The batch as written — `null` on an iteration of a `repeat`. */
+  readonly label: string | null;
+  readonly labelOrigin: ItemLabelOrigin;
+  /** The value of the list, as it came — a text or an object. */
+  readonly value: unknown;
+  readonly status: ItemStatus;
+  /** How many fixes it took. */
+  readonly attempts: number;
+  /** How many sessions it opened. */
+  readonly visits: number;
+  readonly startedAt: Date | null;
+  readonly finishedAt: Date | null;
+  readonly handoff: Handoff | null;
+  readonly verification: Readonly<Record<string, unknown>> | null;
+  readonly commit: Readonly<Record<string, unknown>> | null;
 }
 
 /** A control or a remediation applied to a run — who, from where, when, and how it went. */
@@ -100,6 +133,8 @@ export interface RunImportOrigin {
 /** A whole run: its head, its timeline in order of `seq`, what was applied to it, what it opened. */
 export interface StoredRun extends StoredRunHead {
   readonly steps: readonly RunStepRecord[];
+  /** Its batches, in order of their loop entry and index (plan 34) — empty for a run without. */
+  readonly items: readonly RunItemRecord[];
   readonly remediations: readonly RunRemediationRecord[];
   readonly decisions: readonly RunDecisionLink[];
   readonly wait: RunWait | null;
@@ -120,6 +155,8 @@ export interface RunTransition {
   readonly startedAt?: Date;
   readonly finishedAt?: Date | null;
   readonly steps?: readonly RunStepRecord[];
+  /** The batches it adds or moves, by loop entry and index (plan 34). */
+  readonly items?: readonly RunItemRecord[];
   readonly wait?: RunWait | null;
   readonly remediation?: RunRemediationRecord;
   readonly decision?: RunDecisionLink;

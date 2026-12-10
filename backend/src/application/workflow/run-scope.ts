@@ -1,5 +1,6 @@
 import type { WorkflowDefinition, WorkflowStep } from '@domain/workflow';
-import type { RunStepRecord, StoredRun } from './ports/workflow-run.repository';
+import type { RunStepRecord, RunTransition, StoredRun } from './ports/workflow-run.repository';
+import { handoffsOf, loopScope } from './run-items';
 
 /** Where a run that has not finished is (the `position` of run@1), as the engine reads it. */
 export interface RunPosition {
@@ -17,11 +18,12 @@ export function positionOf(
   attempt: number,
   since: Date,
   resumeFrom: number | null = null,
+  item: number | null = null,
 ): Readonly<Record<string, unknown>> {
   return {
     step,
     seq,
-    item: null,
+    item,
     attempt,
     since: since.toISOString(),
     ...(resumeFrom === null ? {} : { resumeFrom }),
@@ -94,10 +96,21 @@ export function entryAt(run: Pick<StoredRun, 'steps'>, seq: number): RunStepReco
 
 /**
  * Which visit of [step] an entry is (§6.5): a retry is the same visit again; anything else is one
- * more.
+ * more. Inside a loop, the visits are the batch's own (plan 34): each batch gets its `maxVisits`.
  */
-export function visitOf(run: Pick<StoredRun, 'steps'>, step: string, attempt: number): number {
-  const visits = run.steps.filter((entry) => entry.step === step).map((entry) => entry.visit);
+export function visitOf(
+  run: Pick<StoredRun, 'steps'>,
+  step: string,
+  attempt: number,
+  item: { readonly loopSeq: number; readonly index: number } | null = null,
+): number {
+  const visits = run.steps
+    .filter(
+      (entry) =>
+        entry.step === step &&
+        (item === null || (entry.seq > item.loopSeq && entry.item?.index === item.index)),
+    )
+    .map((entry) => entry.visit);
   const last = Math.max(0, ...visits);
   return attempt > 1 && last > 0 ? last : last + 1;
 }
@@ -129,13 +142,16 @@ function readableOutput(
 
 /**
  * What templates and conditions read in a run (§9): the inputs, the trigger, each step's latest
- * entry — its state and its output —, the run and the workflow.
+ * entry — its state and its output —, the run — with the notes its batches left (`run.handoffs`,
+ * plan 34) — and the workflow; and, for a step inside a loop ([at]), its batch (`item`, `iteration`,
+ * the `as` of the loop).
  */
 export function scopeOf(
   run: StoredRun,
   definition: WorkflowDefinition,
   now: Date,
   added: readonly RunStepRecord[] = [],
+  at: string | null = null,
 ): Readonly<Record<string, unknown>> {
   const steps: Record<string, unknown> = {};
   for (const entry of [...run.steps, ...added]) {
@@ -146,8 +162,28 @@ export function scopeOf(
     inputs: run.inputs,
     trigger: { ...(typeof data === 'object' && data !== null ? data : {}), on: run.trigger['on'] },
     steps,
-    run: { id: run.id, depth: run.depth },
+    run: { id: run.id, depth: run.depth, handoffs: handoffsOf(run) },
     workflow: { name: definition.name, version: run.version },
     now: now.toISOString(),
+    ...(at === null ? {} : loopScope(run, definition, at)),
   };
+}
+
+/**
+ * Where a run goes at the safe point between two steps (§11.2, S-146, S-147): on, or — when a control
+ * waits for this point — paused there, keeping who paused it, or stopped there, to be continued from
+ * the next step.
+ */
+export function heldAt(
+  hold: RunHold | null,
+  position: Readonly<Record<string, unknown>>,
+  now: Date,
+): RunTransition {
+  if (hold?.kind === 'pause') {
+    return { status: 'paused', position: withHold(position, hold) };
+  }
+  if (hold?.kind === 'stop') {
+    return { status: 'stopped', position, finishedAt: now };
+  }
+  return { status: 'running', position };
 }

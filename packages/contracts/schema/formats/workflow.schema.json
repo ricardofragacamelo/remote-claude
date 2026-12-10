@@ -710,7 +710,7 @@
           "maxLength": 2000
         },
         "kind": {
-          "enum": ["single", "multi", "confirm", "text"]
+          "enum": ["single", "multi", "confirm", "text", "list"]
         },
         "options": {
           "type": "array",
@@ -790,6 +790,24 @@
               "enum": ["low", "medium", "high"]
             }
           }
+        },
+        "items": {
+          "x-plan": 34,
+          "description": "The list a `list` question proposes (plan 34, B-08): written out, or a template that reads one — the batches a planner session gave back. Approved as it is or edited, or rejected, by a person — always (D-08).",
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            {
+              "$ref": "#/$defs/template"
+            }
+          ]
         }
       }
     },

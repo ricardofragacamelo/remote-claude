@@ -3,7 +3,11 @@ import type {
   DecisionAnswerProblem,
   DecisionAnswerRule,
 } from '../errors/decision-answer-invalid.error';
-import { CONFIRM_ANSWERS, DECISION_BOUNDS } from '../value-objects/decision-question.value-object';
+import {
+  CONFIRM_ANSWERS,
+  DECISION_BOUNDS,
+  LIST_ANSWERS,
+} from '../value-objects/decision-question.value-object';
 import type {
   DecisionAnswer,
   DecisionQuestion,
@@ -58,9 +62,14 @@ export function validateDecisionAnswer(
 
 /** What is wrong with one answer to one question. */
 function problemsOf(question: DecisionQuestion, answer: DecisionAnswer): DecisionAnswerRule[] {
+  if (question.kind !== 'list' && answer.items !== undefined) {
+    return ['itemsNotAsked'];
+  }
   switch (question.kind) {
     case 'confirm':
       return confirmProblems(answer);
+    case 'list':
+      return listProblems(answer);
     case 'text':
       return textQuestionProblems(answer);
     default:
@@ -84,6 +93,46 @@ function confirmProblems(answer: DecisionAnswer): DecisionAnswerRule[] {
     ...(answer.text === null ? [] : (['textNotAsked'] as const)),
     ...(answer.other === null ? [] : (['otherNotAllowed'] as const)),
   ];
+}
+
+/**
+ * A `list` is approved — with the list to run, one to fifty labels, none blank — or rejected, with
+ * no list (plan 34, B-08).
+ */
+function listProblems(answer: DecisionAnswer): DecisionAnswerRule[] {
+  const [choice, ...rest] = answer.selected;
+  if (
+    choice === undefined ||
+    rest.length > 0 ||
+    !(LIST_ANSWERS as readonly string[]).includes(choice)
+  ) {
+    return ['listChoice'];
+  }
+  const extras: DecisionAnswerRule[] = [
+    ...(answer.text === null ? [] : (['textNotAsked'] as const)),
+    ...(answer.other === null ? [] : (['otherNotAllowed'] as const)),
+  ];
+  if (choice === 'reject') {
+    return [...extras, ...(answer.items === undefined ? [] : (['itemsNotAsked'] as const))];
+  }
+  return [...extras, ...itemsProblems(answer.items)];
+}
+
+function itemsProblems(items: readonly string[] | undefined): DecisionAnswerRule[] {
+  if (items === undefined) {
+    return ['itemsRequired'];
+  }
+  const problems: DecisionAnswerRule[] = [];
+  if (items.length === 0 || items.length > DECISION_BOUNDS.listItems) {
+    problems.push('itemsCount');
+  }
+  if (items.some((item) => item.trim() === '')) {
+    problems.push('itemBlank');
+  }
+  if (items.some((item) => item.length > DECISION_BOUNDS.listItem)) {
+    problems.push('itemTooLong');
+  }
+  return problems;
 }
 
 function textQuestionProblems(answer: DecisionAnswer): DecisionAnswerRule[] {

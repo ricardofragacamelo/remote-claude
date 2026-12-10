@@ -24,7 +24,7 @@ import type {
   WorkflowDefinitionChangedEvent,
   WorkflowRunImportedEvent,
 } from '@adapter/outbound/workflow/workflow-observers';
-import { toRunError, toRunRemediation, toRunStep } from '@application/workflow';
+import { toRunError, toRunItem, toRunRemediation, toRunStep } from '@application/workflow';
 import { toRunSummary } from '@application/workflow';
 import { ContractCommandHandler } from '../contract-command.gateway-handler';
 import { payloadOf } from '../frame-payload';
@@ -183,6 +183,9 @@ export class WorkflowWatchHub {
         send('workflow.errorRaised', { watchId, runId: run.id, seq: entry.seq, error });
       }
     }
+    for (const item of itemsOf(run, event.items ?? [])) {
+      send('workflow.itemUpdated', { watchId, runId: run.id, item: toRunItem(item) });
+    }
     const remediation = run.remediations.at(-1);
     if (event.remediation && remediation !== undefined) {
       send('workflow.remediationApplied', {
@@ -193,6 +196,16 @@ export class WorkflowWatchHub {
     }
     return sent;
   }
+}
+
+/** The batches a transition added or moved, as they are after it. */
+function itemsOf(
+  run: StoredRun,
+  touched: readonly { readonly loopSeq: number; readonly index: number }[],
+): StoredRun['items'] {
+  return run.items.filter((item) =>
+    touched.some((key) => key.loopSeq === item.loopSeq && key.index === item.index),
+  );
 }
 
 function entriesOf(run: StoredRun, seqs: readonly number[]): StoredRun['steps'] {

@@ -2,17 +2,26 @@ import { asc, eq } from 'drizzle-orm';
 
 import type {
   RunDecisionLink,
+  RunItemRecord,
   RunRemediationRecord,
   RunImportOrigin,
   RunStepRecord,
   StoredRun,
   StoredRunHead,
 } from '@application/workflow';
-import type { RunStatus, StepStatus, WaitKind } from '@domain/workflow';
+import type {
+  Handoff,
+  ItemLabelOrigin,
+  ItemStatus,
+  RunStatus,
+  StepStatus,
+  WaitKind,
+} from '@domain/workflow';
 import type { Database } from '@infra/database/connection';
 import {
   workflowRemediations,
   workflowRunDecisions,
+  workflowRunItems,
   workflowRunSteps,
   workflowRuns,
   workflowWaits,
@@ -27,6 +36,7 @@ import { runLogged } from '../query-logging';
 
 export type RunRow = typeof workflowRuns.$inferSelect;
 type StepRow = typeof workflowRunSteps.$inferSelect;
+type ItemRow = typeof workflowRunItems.$inferSelect;
 export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 export type Reader = Database | Transaction;
 
@@ -99,9 +109,49 @@ export function toStep(row: StepRow): RunStepRecord {
   };
 }
 
+export function toItem(row: ItemRow): RunItemRecord {
+  return {
+    loop: row.loop,
+    loopSeq: row.loopSeq,
+    index: row.index,
+    label: row.label,
+    labelOrigin: row.labelOrigin as ItemLabelOrigin,
+    value: row.value ?? null,
+    status: row.status as ItemStatus,
+    attempts: row.attempts,
+    visits: row.visits,
+    startedAt: row.startedAt,
+    finishedAt: row.finishedAt,
+    handoff: row.handoff as Handoff | null,
+    verification: row.verification,
+    commit: row.commit,
+  };
+}
+
+/** The row of [item] of [runId] — what a transition upserts. */
+export function itemRow(runId: string, item: RunItemRecord) {
+  return {
+    runId,
+    loopSeq: item.loopSeq,
+    index: item.index,
+    loop: item.loop,
+    label: item.label,
+    labelOrigin: item.labelOrigin,
+    value: item.value ?? null,
+    status: item.status,
+    attempts: item.attempts,
+    visits: item.visits,
+    startedAt: item.startedAt,
+    finishedAt: item.finishedAt,
+    handoff: item.handoff === null ? null : { ...item.handoff },
+    verification: item.verification === null ? null : { ...item.verification },
+    commit: item.commit === null ? null : { ...item.commit },
+  };
+}
+
 /** The whole run of [row]: its timeline in order, what was applied, what it opened, what it waits for. */
 export async function assembleRun(logger: Logger, reader: Reader, row: RunRow): Promise<StoredRun> {
-  const [steps, remediations, decisions, [wait]] = await Promise.all([
+  const [steps, items, remediations, decisions, [wait]] = await Promise.all([
     runLogged(
       logger,
       'workflowRun.steps',
@@ -110,6 +160,15 @@ export async function assembleRun(logger: Logger, reader: Reader, row: RunRow): 
         .from(workflowRunSteps)
         .where(eq(workflowRunSteps.runId, row.id))
         .orderBy(asc(workflowRunSteps.seq)),
+    ),
+    runLogged(
+      logger,
+      'workflowRun.items',
+      reader
+        .select()
+        .from(workflowRunItems)
+        .where(eq(workflowRunItems.runId, row.id))
+        .orderBy(asc(workflowRunItems.loopSeq), asc(workflowRunItems.index)),
     ),
     runLogged(
       logger,
@@ -138,6 +197,7 @@ export async function assembleRun(logger: Logger, reader: Reader, row: RunRow): 
   return {
     ...toHead(row),
     steps: steps.map(toStep),
+    items: items.map(toItem),
     remediations: remediations.map((remediation): RunRemediationRecord => ({
       id: remediation.id,
       errorSeq: remediation.errorSeq,

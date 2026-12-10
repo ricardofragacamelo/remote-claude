@@ -1316,9 +1316,16 @@ módulo (duas buscas simultâneas por usuário).
 ### `decision`
 
 A caixa de decisões ([plano 31](../../plans/31-workflow-decisions/README.md)). Uma decisão tem de uma a
-quatro perguntas — `single`, `multi`, `confirm`, `text` ([D-04](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)) —,
+quatro perguntas — `single`, `multi`, `confirm`, `text` ([D-04](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)),
+e `list` ([plano 34 · D-31](../../plans/34-workflow-chained-work/decisions.md#f7--web)) —,
 cada uma com a **sua** recomendação ([D-22](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)),
 e as setas `open → answered | superseded | cancelled | expired`; nada sai de um estado final.
+
+- **A pergunta `list`** (plano 34, B-08): propõe uma lista de textos — os lotes de um planejador —
+  em `items` (até `itemsMax`, 50), com `itemsNotice` (`empty`·`tooMany`) quando ela não pode rodar como
+  está. Responde-se `selected: ['approve']` com a lista aprovada em `items` (editada, reordenada,
+  cortada; 1 a 50, nenhum em branco) ou `['reject']`, sem lista. **Nunca tem resposta recomendada**: a
+  lista passa sempre por uma pessoa, em todo perfil ([34 · D-08](../../plans/34-workflow-chained-work/decisions.md#f1--nota-de-passagem-e-lotes)).
 
 - **Duas origens, uma forma** ([D-02](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)).
   A decisão **aberta** por quem precisa da resposta mora na tabela `decisions` e é aberta pelo
@@ -1409,6 +1416,23 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   conferida de novo do lado de cá ([32 · D-48…D-54](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles));
   templates e condições leem cada campo dela em `steps.<passo>.output.<campo>`, como o §6.1 escreve,
   além de `output.structured` ([32 · D-77](../../plans/32-workflow-engine/decisions.md#f9--e2e)).
+- **Os lotes** ([plano 34](../../plans/34-workflow-chained-work/README.md), F1): `foreach` e `repeat`
+  devolvem ao executor um resultado `enter`; o executor roda o sub-fluxo uma vez por lote, uma sessão
+  nova por lote. O lote é uma linha de `workflow_run_items` (chave: a entrada do laço e o índice),
+  gravada na mesma transição otimista do resto, com estado próprio (`pending → running → verifying ⇄
+  fixing → done | skipped | blocked | failed`, a tabela no domínio), o rótulo com a origem
+  (`user`·`agent` — só o de `user` vai num push) e o que deixou: a nota de passagem, a verificação, o
+  commit. O laço e o lote em curso **não são guardados à parte**: são lidos do estado gravado — a
+  entrada do laço em curso e o último lote que começou —, o que sobrevive às remediações e aos
+  controles que refazem a posição ([34 · D-32](../../plans/34-workflow-chained-work/decisions.md#f1--nota-de-passagem-e-lotes)).
+  O fim do sub-fluxo é o fim do lote; a falha dele é a do lote, e `onItemFailure` (`skip`, `stop`,
+  `escalate`) diz o que ela faz ao resto. `maxVisits` de um passo dentro de laço conta por lote.
+  Os templates de dentro leem `item` (`index`, `number`, `label`, `value`), o `as` de cada laço em
+  volta e `iteration` do `repeat`; todos leem `run.handoffs`, as notas dos lotes em ordem.
+- **A nota de passagem** (`output: handoff`): o schema fixo do domínio (`HANDOFF_DIALECT`), passado ao
+  motor pela capacidade `structuredOutput` e conferido de novo; texto acima do teto é cortado, nunca
+  recusado; nota de forma errada, ou com pergunta que ninguém responderia, falha o passo com
+  `invalidOutput`, guardando a saída crua em `details`.
 - **Os controles** (B-29): pausar e parar esperam o fim do passo em curso (`position.hold`); abortar é
   imediato; continuar retoma uma parada; o interruptor global pausa e retoma só o que ele pausou.
   Cada controle é uma entrada da execução e um `workflow.controlled` da trilha (D-55).
@@ -1419,7 +1443,10 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   domínio, estreitadas pelo passo e pelo motor (`resumeConversation` só com `resume`); `stop` sempre.
 - **Avisos** (`notifyOn`): o `workflow` publica `workflow.runNotice` no barramento; o `notification`
   guarda na central e manda o push (`workflowRun`), salvo quando uma tela do dono assiste à execução.
-  O fim de uma execução sai uma vez em `workflow.runFinished`.
+  O fim de uma execução sai uma vez em `workflow.runFinished`. Os avisos de lote (`itemDone`,
+  `itemFailed`, plano 34) ficam um por lote na central; no telefone usam a mesma tag por execução e
+  aviso, e o que chega em menos de 60 s substitui o anterior dizendo quantos lotes ele junta
+  ([34 · D-35](../../plans/34-workflow-chained-work/decisions.md#f1--nota-de-passagem-e-lotes)).
 - **Versões imutáveis**: salvar cria a próxima; o mesmo conteúdo não cria versão; `If-Match` com o
   número lido, `412 WORKFLOW_CHANGED` com o diff quando outra foi salva, `428` sem o cabeçalho.
   Inválido é salvo e marcado, e nunca ativa (`409 WORKFLOW_INVALID`).

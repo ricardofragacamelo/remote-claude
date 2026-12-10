@@ -3,6 +3,7 @@ import type {
   WorkflowRun,
   WorkflowRunDecision,
   WorkflowRunError,
+  WorkflowRunItem,
   WorkflowRunLimits,
   WorkflowRunPosition,
   WorkflowRunRemediation,
@@ -13,6 +14,7 @@ import type {
 import { runErrorOf } from '@domain/workflow';
 import { holdOf, positionIn } from './run-scope';
 import type {
+  RunItemRecord,
   RunRemediationRecord,
   RunStepRecord,
   StoredRun,
@@ -38,7 +40,7 @@ function positionPayload(run: StoredRunHead): WorkflowRunPosition | null {
   return {
     step: position.step,
     seq: position.seq,
-    item: null,
+    item: typeof run.position?.['item'] === 'number' ? run.position['item'] : null,
     attempt: position.attempt,
     since: typeof since === 'string' ? since : (run.startedAt ?? run.createdAt).toISOString(),
     // A pause or a stop waiting for the safe point, or who paused it (B-29).
@@ -120,6 +122,32 @@ export function toRunStep(entry: RunStepRecord): WorkflowRunStep {
     error: toRunError(entry.error),
     guidance: entry.guidance,
     waitingFor: entry.waitingFor,
+    // The note a batch session left (plan 34) — a field of its own, beside the output it came in.
+    ...(typeof entry.output?.['handoff'] === 'object' && entry.output['handoff'] !== null
+      ? { handoff: entry.output['handoff'] as NonNullable<WorkflowRunStep['handoff']> }
+      : {}),
+  };
+}
+
+/** A batch of a run, as `run@1` and `workflow.itemUpdated` carry it (plan 34, B-03). */
+export function toRunItem(item: RunItemRecord): WorkflowRunItem {
+  return {
+    loop: item.loop,
+    loopSeq: item.loopSeq,
+    index: item.index,
+    label: item.label,
+    labelOrigin: item.labelOrigin,
+    status: item.status,
+    attempts: item.attempts,
+    visits: item.visits,
+    startedAt: item.startedAt?.toISOString() ?? null,
+    finishedAt: item.finishedAt?.toISOString() ?? null,
+    handoff: item.handoff === null ? null : (item.handoff as unknown as WorkflowRunItem['handoff']),
+    verification:
+      item.verification === null
+        ? null
+        : (item.verification as unknown as WorkflowRunItem['verification']),
+    commit: item.commit === null ? null : (item.commit as unknown as WorkflowRunItem['commit']),
   };
 }
 
@@ -200,6 +228,8 @@ export function toRunRecord(record: RunRecord, now: Date): WorkflowRun {
       errors: run.steps.filter((entry) => entry.error !== null).length,
     },
     steps: run.steps.map(toRunStep),
+    // The batches (plan 34) — absent on a run without, so a record of plan 32 reads the same (S-06).
+    ...(run.items.length === 0 ? {} : { items: run.items.map(toRunItem) }),
     decisions,
     remediations: run.remediations.map(toRunRemediation),
     origin: run.origin,

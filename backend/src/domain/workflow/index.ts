@@ -12,6 +12,7 @@ export {
   DEFAULT_LIMITS,
   DEFAULT_MAX_VISITS,
   resolveLimits,
+  WORKFLOW_MAX_ITEMS,
 } from './value-objects/workflow-limits.value-object';
 export type {
   ConcurrencyMode,
@@ -132,3 +133,34 @@ export {
   typeOf as outputTypeOf,
 } from './services/output-schema';
 export type { OutputMismatch, OutputType } from './services/output-schema';
+export {
+  awaitsProfile,
+  HANDOFF_BOUNDS,
+  HANDOFF_DIALECT,
+  HANDOFF_STATUSES,
+  handoffOf,
+  isHandoff,
+} from './value-objects/handoff.value-object';
+export type {
+  Handoff,
+  HandoffProblem,
+  HandoffQuestion,
+  HandoffStatus,
+} from './value-objects/handoff.value-object';
+export {
+  assertItemMove,
+  canMoveItem,
+  isItemSettled,
+  ITEM_STATUSES,
+  ITEM_TRANSITIONS,
+} from './value-objects/work-item.value-object';
+export type { ItemLabelOrigin, ItemStatus } from './value-objects/work-item.value-object';
+export {
+  firstChildOf,
+  LOOP_ACTIONS,
+  loopOf,
+  loopsAround,
+  stepOf,
+  stepPlaces,
+} from './services/step-index';
+export type { StepPlace } from './services/step-index';

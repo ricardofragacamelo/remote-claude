@@ -20,7 +20,9 @@ export type DecisionOpeningRule =
   | 'deadlineWithoutOnDeadline'
   | 'evidenceCount'
   | 'blocksSession'
-  | 'idempotencyKeyBlank';
+  | 'idempotencyKeyBlank'
+  | 'itemsNotAsked'
+  | 'itemsCount';
 
 /** One broken rule, and where — the question, or `decision` for the whole of it. */
 export interface DecisionOpeningProblem {

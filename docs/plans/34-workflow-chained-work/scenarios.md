@@ -37,73 +37,73 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-05 | `workflow.itemUpdated` e os campos de item no registro (`item`, `attempt`, `visit`, `handoff`, `verification`, `commit`) saem iguais em TypeScript e Dart (`pnpm contracts:check`), e o guard dos frame types da raiz conhece o evento novo | eq | unit | — | B-03 | ⬜ |
-| S-06 | um registro `run@1` exportado pelo plano 32 sem nenhum item continua válido no schema estendido (campo novo é opcional, nada quebra) | idem | unit | — | B-03 | ⬜ |
-| S-07 | as chaves novas existem em `en` e `pt-BR` no backend (push), no web e no app, nenhuma traz nome de motor (`{agent}`), e o `pnpm i18n:check` passa ao fim de cada fase que as usa | eq | unit | — | B-03 | ⬜ |
+| S-05 | `workflow.itemUpdated` e os campos de item no registro (`item`, `attempt`, `visit`, `handoff`, `verification`, `commit`) saem iguais em TypeScript e Dart (`pnpm contracts:check`), e o guard dos frame types da raiz conhece o evento novo | eq | unit | — | B-03 || ✅ |
+| S-06 | um registro `run@1` exportado pelo plano 32 sem nenhum item continua válido no schema estendido (campo novo é opcional, nada quebra) | idem | unit | — | B-03 || ✅ |
+| S-07 | as chaves novas existem em `en` e `pt-BR` no backend (push), no web e no app, nenhuma traz nome de motor (`{agent}`), e o `pnpm i18n:check` passa ao fim de cada fase que as usa | eq | unit | — | B-03 || ✅ |
 
 ## A nota de passagem — B-04
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-08 | `output: handoff` vira o schema fixo do §9.3 na chamada ao motor, e uma nota válida (`status: done`, `remaining: []`) fica guardada inteira na saída do passo | eq | unit | — | B-04 | ⬜ |
-| S-09 | `status: partial` e `status: blocked` são aceitos; `blocked` com `needsDecision` vazio é aceito e marcado para o perfil decidir | eq | unit | — | B-04 | ⬜ |
-| S-10 | `needsDecision` com 4 perguntas é aceito; com 5, ou com pergunta de 1 opção, a nota é inválida | fron | unit | — | B-04 | ⬜ |
-| S-11 | nota que não valida (campo faltando, `status` desconhecido, `remaining` que não é lista) falha o passo com `invalidOutput`, guardando a saída crua para "ver a saída" | err | integration | — | B-04 | ⬜ |
-| S-12 | `{{ run.handoffs \| summaries \| bullets }}` no prompt do lote 3 traz os resumos dos lotes 1 e 2, na ordem, e nada mais da nota | eq | unit | — | B-04 | ⬜ |
-| S-13 | `run.handoffs` vazio no primeiro lote interpola para nada (não para "undefined"), e o texto delimitado `<<< >>>` continua presente | fron | unit | — | B-04 | ⬜ |
-| S-14 | um motor que não declara `structuredOutput` não aceita `output: handoff`: a validação semântica do workflow o recusa antes de ativar | err | unit | `WORKFLOW_INVALID` | B-04 | ⬜ |
-| S-15 | resumo com 20 000 caracteres é truncado no teto do campo, não recusado; o resumo truncado é o que vai para o lote seguinte | fron | unit | — | B-04 | ⬜ |
+| S-08 | `output: handoff` vira o schema fixo do §9.3 na chamada ao motor, e uma nota válida (`status: done`, `remaining: []`) fica guardada inteira na saída do passo | eq | unit | — | B-04 || ✅ |
+| S-09 | `status: partial` e `status: blocked` são aceitos; `blocked` com `needsDecision` vazio é aceito e marcado para o perfil decidir | eq | unit | — | B-04 || ✅ |
+| S-10 | `needsDecision` com 4 perguntas é aceito; com 5, ou com pergunta de 1 opção, a nota é inválida | fron | unit | — | B-04 || ✅ |
+| S-11 | nota que não valida (campo faltando, `status` desconhecido, `remaining` que não é lista) falha o passo com `invalidOutput`, guardando a saída crua para "ver a saída" | err | integration | — | B-04 || ✅ |
+| S-12 | `{{ run.handoffs \| summaries \| bullets }}` no prompt do lote 3 traz os resumos dos lotes 1 e 2, na ordem, e nada mais da nota | eq | unit | — | B-04 || ✅ |
+| S-13 | `run.handoffs` vazio no primeiro lote interpola para nada (não para "undefined"), e o texto delimitado `<<< >>>` continua presente | fron | unit | — | B-04 || ✅ |
+| S-14 | um motor que não declara `structuredOutput` não aceita `output: handoff`: a validação semântica do workflow o recusa antes de ativar | err | unit | `WORKFLOW_INVALID` | B-04 || ✅ |
+| S-15 | resumo com 20 000 caracteres é truncado no teto do campo, não recusado; o resumo truncado é o que vai para o lote seguinte | fron | unit | — | B-04 || ✅ |
 
 ## O lote e o seu estado — B-05
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-16 | as transições válidas do lote (§8.3): `pending → running → verifying → done`, `verifying → fixing → verifying`, `→ blocked → running`, `→ skipped`, `→ failed` | est | unit | — | B-05 | ⬜ |
-| S-17 | transição inválida (`done → running` sem "repetir", `skipped → verifying`) é recusada no domínio e logada | err | unit | — | B-05 | ⬜ |
-| S-18 | o estado do lote sobrevive ao reinício do backend: um lote `fixing` volta como `fixing`, e a execução `interrupted` oferece retomar | est | integration | — | B-05 | ⬜ |
-| S-19 | o rótulo do lote guarda a origem (`user`·`agent`): o vindo do formulário é `user`, o vindo do planejador ou de `remaining` é `agent` | eq | unit | — | B-05 | ⬜ |
-| S-20 | `item` e `item.index` nos templates dentro de um `foreach` resolvem para o lote corrente; fora de um `foreach`, a validação recusa | err | unit | `WORKFLOW_INVALID` | B-05 | ⬜ |
+| S-16 | as transições válidas do lote (§8.3): `pending → running → verifying → done`, `verifying → fixing → verifying`, `→ blocked → running`, `→ skipped`, `→ failed` | est | unit | — | B-05 || ✅ |
+| S-17 | transição inválida (`done → running` sem "repetir", `skipped → verifying`) é recusada no domínio e logada | err | unit | — | B-05 || ✅ |
+| S-18 | o estado do lote sobrevive ao reinício do backend: um lote `fixing` volta como `fixing`, e a execução `interrupted` oferece retomar | est | integration | — | B-05 || ✅ |
+| S-19 | o rótulo do lote guarda a origem (`user`·`agent`): o vindo do formulário é `user`, o vindo do planejador ou de `remaining` é `agent` | eq | unit | — | B-05 || ✅ |
+| S-20 | `item` e `item.index` nos templates dentro de um `foreach` resolvem para o lote corrente; fora de um `foreach`, a validação recusa | err | unit | `WORKFLOW_INVALID` | B-05 || ✅ |
 
 ## Lista explícita — `foreach` — B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-21 | quatro lotes do formulário rodam em ordem, uma sessão nova por lote, e `results[]` tem quatro entradas | eq | integration | — | B-06 | ⬜ |
-| S-22 | lista vazia: o `foreach` termina com sucesso sem abrir sessão, e o registro diz "nenhum lote" | fron | integration | — | B-06 | ⬜ |
-| S-23 | um lote só, e 50 lotes (o teto de itens da instalação); 51 é recusado no disparo | fron | integration | `INVALID_INPUT` | B-06 | ⬜ |
-| S-24 | `items` vindo da saída de um passo anterior (lista de texto) funciona igual à lista do YAML | eq | unit | — | B-06 | ⬜ |
-| S-25 | `onItemFailure: skip` segue para o próximo lote; `stop` para a execução como `failed`; `escalate` abre a decisão | eq | integration | — | B-06 | ⬜ |
-| S-26 | `items` que não é lista (texto, objeto) falha o passo com a mensagem do caminho | err | unit | — | B-06 | ⬜ |
-| S-27 | o mesmo lote não roda duas vezes quando o executor é acordado duas vezes pelo mesmo evento | idem | integration | — | B-06 | ⬜ |
+| S-21 | quatro lotes do formulário rodam em ordem, uma sessão nova por lote, e `results[]` tem quatro entradas | eq | integration | — | B-06 || ✅ |
+| S-22 | lista vazia: o `foreach` termina com sucesso sem abrir sessão, e o registro diz "nenhum lote" | fron | integration | — | B-06 || ✅ |
+| S-23 | um lote só, e 50 lotes (o teto de itens da instalação); 51 é recusado no disparo | fron | integration | `INVALID_INPUT` | B-06 || ✅ |
+| S-24 | `items` vindo da saída de um passo anterior (lista de texto) funciona igual à lista do YAML | eq | unit | — | B-06 || ✅ |
+| S-25 | `onItemFailure: skip` segue para o próximo lote; `stop` para a execução como `failed`; `escalate` abre a decisão | eq | integration | — | B-06 || ✅ |
+| S-26 | `items` que não é lista (texto, objeto) falha o passo com a mensagem do caminho | err | unit | — | B-06 || ✅ |
+| S-27 | o mesmo lote não roda duas vezes quando o executor é acordado duas vezes pelo mesmo evento | idem | integration | — | B-06 || ✅ |
 
 ## Até concluir — `repeat` — B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-28 | `until: remaining isEmpty` com três iterações: a terceira nota traz `remaining: []` e o `repeat` termina com `iterations: 3` | eq | integration | — | B-07 | ⬜ |
-| S-29 | `remaining` vazio na primeira iteração: termina depois de uma | fron | integration | — | B-07 | ⬜ |
-| S-30 | `maxIterations: 15` atingido com `remaining` ainda cheio: a execução para com `limitExceeded`, e `raiseLimitAndContinue` segue da iteração 16 | fron | integration | — | B-07 | ⬜ |
-| S-31 | `maxIterations` acima do teto da instalação (50) é recusado na validação | fron | unit | `WORKFLOW_INVALID` | B-07 | ⬜ |
-| S-32 | `repeat` sem `until` é recusado na validação semântica | err | unit | `WORKFLOW_INVALID` | B-07 | ⬜ |
+| S-28 | `until: remaining isEmpty` com três iterações: a terceira nota traz `remaining: []` e o `repeat` termina com `iterations: 3` | eq | integration | — | B-07 || ✅ |
+| S-29 | `remaining` vazio na primeira iteração: termina depois de uma | fron | integration | — | B-07 || ✅ |
+| S-30 | `maxIterations: 15` atingido com `remaining` ainda cheio: a execução para com `limitExceeded`, e `raiseLimitAndContinue` segue da iteração 16 | fron | integration | — | B-07 || ✅ |
+| S-31 | `maxIterations` acima do teto da instalação (50) é recusado na validação | fron | unit | `WORKFLOW_INVALID` | B-07 || ✅ |
+| S-32 | `repeat` sem `until` é recusado na validação semântica | err | unit | `WORKFLOW_INVALID` | B-07 || ✅ |
 
 ## Planejador — B-08
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-33 | a sessão planejadora devolve 4 lotes; abre uma decisão `batchList`; aprovada sem mudança, os 4 rodam na ordem | eq | integration | — | B-08 | ⬜ |
-| S-34 | a lista editada na decisão (um removido, dois trocados, um renomeado) é a que roda, e o registro guarda a proposta e a aprovada | est | integration | — | B-08 | ⬜ |
-| S-35 | rejeitar a lista para a execução como `stopped`, sem abrir sessão de lote | est | integration | — | B-08 | ⬜ |
-| S-36 | planejador que devolve lista vazia ou mais de 50 lotes vira decisão com o aviso, nunca roda direto | fron | integration | — | B-08 | ⬜ |
-| S-37 | em `autonomous`, a lista ainda passa pelo humano | eq | unit | — | B-08 | ⬜ |
+| S-33 | a sessão planejadora devolve 4 lotes; abre uma decisão `batchList`; aprovada sem mudança, os 4 rodam na ordem | eq | integration | — | B-08 || ✅ |
+| S-34 | a lista editada na decisão (um removido, dois trocados, um renomeado) é a que roda, e o registro guarda a proposta e a aprovada | est | integration | — | B-08 || ✅ |
+| S-35 | rejeitar a lista para a execução como `stopped`, sem abrir sessão de lote | est | integration | — | B-08 || ✅ |
+| S-36 | planejador que devolve lista vazia ou mais de 50 lotes vira decisão com o aviso, nunca roda direto | fron | integration | — | B-08 || ✅ |
+| S-37 | em `autonomous`, a lista ainda passa pelo humano | eq | unit | — | B-08 || ✅ |
 
 ## Aviso de lote — B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-38 | lote concluído e verificado publica `workflow.itemUpdated` e, com `itemDone` em `notifyOn`, um push de prioridade baixa com o nome do workflow e o rótulo | eq | integration | — | B-09 | ⬜ |
-| S-39 | rótulo de origem `agent` não vai no push: o texto diz "lote 3" | eq | unit | — | B-09 | ⬜ |
-| S-40 | três lotes concluídos em menos de um minuto viram um push só (agrupamento do 31) | conc | integration | — | B-09 | ⬜ |
-| S-41 | com uma tela do usuário olhando a execução, não sai push | eq | integration | — | B-09 | ⬜ |
+| S-38 | lote concluído e verificado publica `workflow.itemUpdated` e, com `itemDone` em `notifyOn`, um push de prioridade baixa com o nome do workflow e o rótulo | eq | integration | — | B-09 || ✅ |
+| S-39 | rótulo de origem `agent` não vai no push: o texto diz "lote 3" | eq | unit | — | B-09 || ✅ |
+| S-40 | três lotes concluídos em menos de um minuto viram um push só (agrupamento do 31) | conc | integration | — | B-09 || ✅ |
+| S-41 | com uma tela do usuário olhando a execução, não sai push | eq | integration | — | B-09 || ✅ |
 
 ## A porta `CommandRunner` — B-10
 

@@ -92,6 +92,7 @@ export const FRAME_TYPES = [
   'turn.completed',
   'workflow.definitionChanged',
   'workflow.errorRaised',
+  'workflow.itemUpdated',
   'workflow.remediationApplied',
   'workflow.runImported',
   'workflow.runUpdated',
@@ -340,12 +341,14 @@ export interface ComponentVersion {
 /** The answer to one question of a decision, by its id (plan 31, B-04): the options chosen — `yes` or `no` on a `confirm` —, the text of a `text` question or of an option that needs one, and the free answer. */
 export interface DecisionAnswer {
   readonly questionId: string;
-  /** The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given. */
+  /** The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given. `approve` or `reject` on a `list`. */
   readonly selected: readonly string[];
   /** The text of a `text` question, or of the chosen option that needs one (D-23). Never blank. */
   readonly text?: string;
   /** The free answer ("Other"), on a question that accepts one. Never blank. */
   readonly other?: string;
+  /** The list approved, as edited, on a `list` answered `approve` (plan 34, B-08). */
+  readonly items?: readonly string[];
 }
 
 export interface DecisionQuestionOptionsItem {
@@ -374,14 +377,20 @@ export interface DecisionQuestion {
   /** Stable within the decision, and what an answer names. */
   readonly id: string;
   readonly prompt: string;
-  /** `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options. */
-  readonly kind: 'single' | 'multi' | 'confirm' | 'text';
+  /** `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options. `list` — a list of texts to approve, edit, reorder or cut (plan 34, D-31), answered with the list approved. */
+  readonly kind: 'single' | 'multi' | 'confirm' | 'text' | 'list';
   /** Two to four on `single` and `multi`; empty on `confirm` and `text`. */
   readonly options: readonly DecisionQuestionOptionsItem[];
   /** Whether a free answer ("Other") is accepted besides the options. */
   readonly allowOther: boolean;
   /** What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure. */
   readonly recommendation: DecisionQuestionRecommendation | null;
+  /** The list a `list` question proposes (plan 34, B-08). Absent on every other kind. */
+  readonly items?: readonly string[];
+  /** Why the proposed list cannot run as it is: it is empty, or longer than the ceiling (`itemsMax`). Only on a `list`. */
+  readonly itemsNotice?: 'empty' | 'tooMany';
+  /** How many items a `list` may run with — the ceiling of the installation. */
+  readonly itemsMax?: number;
 }
 
 export interface DecisionEvidenceItem {
@@ -1111,6 +1120,43 @@ export interface WorkflowCheck {
   readonly outline: WorkflowOutline | null;
 }
 
+/** The commit a batch left on the branch of the run (plan 34, F4; proposal §9.8). Never pushed. */
+export interface WorkflowCommit {
+  readonly sha: string;
+  readonly branch: string;
+  readonly message?: string;
+  /** A remediation undid it. */
+  readonly reverted?: boolean;
+}
+
+export interface WorkflowHandoffNeedsDecisionItemOptionsItem {
+  readonly label: string;
+  readonly description?: string;
+}
+
+export interface WorkflowHandoffNeedsDecisionItem {
+  readonly question: string;
+  readonly options: readonly WorkflowHandoffNeedsDecisionItemOptionsItem[];
+  readonly recommended?: string;
+  readonly why?: string;
+}
+
+/** The handoff note every batch session gives back (plan 34, D-06; proposal §9.3): a fixed shape, whatever the format of the work. Text the agent wrote — shown as text, never as markup, and cut at each field's ceiling rather than refused. */
+export interface WorkflowHandoff {
+  /** `done` — the batch is finished; `partial` — part of it; `blocked` — it cannot go on without a decision. */
+  readonly status: 'done' | 'partial' | 'blocked';
+  /** What the batch did, in the agent's words — what the next batches read (`summaries`). */
+  readonly summary: string;
+  readonly filesChanged: readonly string[];
+  /** What the session decided alone, for the human to review. */
+  readonly decisionsTaken: readonly string[];
+  /** What is left, in the vocabulary of the work itself — what `repeat` reads. */
+  readonly remaining: readonly string[];
+  readonly openIssues: readonly string[];
+  /** One to four questions that need a person, each with two to four options. */
+  readonly needsDecision: readonly WorkflowHandoffNeedsDecisionItem[];
+}
+
 /** What a run cost so far, in the unit of its engine (§10.13 of the multi-engine proposal), against its budget. */
 export interface WorkflowRunCost {
   /** A decimal string. */
@@ -1224,6 +1270,44 @@ export interface WorkflowRunImportPackage {
   readonly refused: WorkflowRunImportRefusal | null;
 }
 
+/** What a verification of a batch came to (plan 34, F2; proposal §9.4): the exit code decides `passed`, never the text. */
+export interface WorkflowVerification {
+  readonly passed: boolean;
+  /** `null` when the command did not end by itself — a timeout, an abort, a command that does not exist. */
+  readonly exitCode: number | null;
+  /** The failure lines and the score of a recognised test runner, or the last lines. */
+  readonly summary: string;
+  readonly command?: string;
+  /** The name of the log of the run that keeps the whole output. */
+  readonly log?: string | null;
+  /** The log kept the start and the end only. */
+  readonly truncated?: boolean;
+  readonly durationMs?: number;
+}
+
+/** One batch of a run (plan 34, B-05; proposal §8.3): where it is, who named it, and what it left — the handoff note, the verification, the commit. */
+export interface WorkflowRunItem {
+  /** The `foreach` or `repeat` step the batch belongs to. */
+  readonly loop: string;
+  /** The entry of the timeline of that step — a loop visited twice has batches of its own each time. */
+  readonly loopSeq: number;
+  readonly index: number;
+  /** The batch as written — `null` on an iteration of a `repeat`. */
+  readonly label: string | null;
+  /** Who wrote the label (D-07): only a label of the `user` goes in a push. */
+  readonly labelOrigin: 'user' | 'agent';
+  readonly status: 'pending' | 'running' | 'verifying' | 'fixing' | 'blocked' | 'done' | 'skipped' | 'failed';
+  /** How many fixes it took. */
+  readonly attempts: number;
+  /** How many sessions it opened. */
+  readonly visits: number;
+  readonly startedAt: string | null;
+  readonly finishedAt: string | null;
+  readonly handoff: WorkflowHandoff | null;
+  readonly verification: WorkflowVerification | null;
+  readonly commit: WorkflowCommit | null;
+}
+
 /** A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits. */
 export interface WorkflowRunPositionHold {
   readonly kind: 'pause' | 'stop';
@@ -1300,6 +1384,12 @@ export interface WorkflowRunStep {
   readonly guidance: string | null;
   /** What a `waiting` step waits for. */
   readonly waitingFor: 'turn' | 'close' | 'decision' | 'time' | 'capacity' | 'run' | 'condition' | null;
+  /** The handoff note of a batch session (plan 34). Absent on a record without batches. */
+  readonly handoff?: WorkflowHandoff | null;
+  /** What a `verify` step came to (plan 34). Absent on a record without batches. */
+  readonly verification?: WorkflowVerification | null;
+  /** The commit the batch left (plan 34). Absent on a record without batches. */
+  readonly commit?: WorkflowCommit | null;
 }
 
 /** One run in a list (plan 32, B-37): enough to find it and see where it is, without its timeline. */
@@ -1451,6 +1541,8 @@ export interface WorkflowRun {
   readonly summary: string | null;
   readonly counts: WorkflowRunCounts;
   readonly steps: readonly WorkflowRunStep[];
+  /** The batches of the run (plan 34), in order of their loop and index. Absent on a run without batches. */
+  readonly items?: readonly WorkflowRunItem[];
   readonly decisions: readonly WorkflowRunDecision[];
   readonly remediations: readonly WorkflowRunRemediation[];
   /** `native` — it ran here; `imported` — it came in a package (plan 33), is history and never runs. */
@@ -2509,6 +2601,14 @@ export interface WorkflowErrorRaisedPayload {
   readonly runId: string;
   readonly seq: number;
   readonly error: WorkflowRunError;
+}
+
+/** A batch of a run was added or moved (plan 34, B-09), in the shape of `run@1`. */
+export interface WorkflowItemUpdatedPayload {
+  /** The watch told of the batch. */
+  readonly watchId: string;
+  readonly runId: string;
+  readonly item: WorkflowRunItem;
 }
 
 /** A remediation or a control was applied to a run — who, from where, and how it went. */
@@ -4311,6 +4411,7 @@ export const DECISION_ANSWER_LIMITS = {
   selected: { maxItems: 4 },
   text: { maxLength: 20000 },
   other: { maxLength: 2000 },
+  items: { maxItems: 50 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DecisionQuestionOptionsItem}. */
@@ -4335,6 +4436,8 @@ export const DECISION_QUESTION_LIMITS = {
   id: { maxLength: 64 },
   prompt: { maxLength: 2000 },
   options: { maxItems: 4 },
+  items: { maxItems: 50 },
+  itemsMax: { minimum: 1 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DecisionEvidenceItem}. */
@@ -4537,6 +4640,37 @@ export const WORKFLOW_CHECK_LIMITS = {
   warnings: { maxItems: 500 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowCommit}. */
+export const WORKFLOW_COMMIT_LIMITS = {
+  sha: { maxLength: 64 },
+  branch: { maxLength: 200 },
+  message: { maxLength: 2000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowHandoffNeedsDecisionItemOptionsItem}. */
+export const WORKFLOW_HANDOFF_NEEDS_DECISION_ITEM_OPTIONS_ITEM_LIMITS = {
+  label: { maxLength: 200 },
+  description: { maxLength: 1000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowHandoffNeedsDecisionItem}. */
+export const WORKFLOW_HANDOFF_NEEDS_DECISION_ITEM_LIMITS = {
+  question: { maxLength: 2000 },
+  options: { maxItems: 4, minItems: 2 },
+  recommended: { maxLength: 200 },
+  why: { maxLength: 2000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowHandoff}. */
+export const WORKFLOW_HANDOFF_LIMITS = {
+  summary: { maxLength: 4000 },
+  filesChanged: { maxItems: 500 },
+  decisionsTaken: { maxItems: 50 },
+  remaining: { maxItems: 100 },
+  openIssues: { maxItems: 50 },
+  needsDecision: { maxItems: 4 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowRunCost}. */
 export const WORKFLOW_RUN_COST_LIMITS = {
   amount: { maxLength: 32 },
@@ -4613,6 +4747,24 @@ export const WORKFLOW_RUN_IMPORT_REFUSAL_LIMITS = {
 /** The bounds the schema gives the fields of {@link WorkflowRunImportPackage}. */
 export const WORKFLOW_RUN_IMPORT_PACKAGE_LIMITS = {
   fileName: { maxLength: 255 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowVerification}. */
+export const WORKFLOW_VERIFICATION_LIMITS = {
+  summary: { maxLength: 20000 },
+  command: { maxLength: 1000 },
+  log: { maxLength: 128 },
+  durationMs: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunItem}. */
+export const WORKFLOW_RUN_ITEM_LIMITS = {
+  loop: { maxLength: 64 },
+  loopSeq: { minimum: 1 },
+  index: { minimum: 0 },
+  label: { maxLength: 2000 },
+  attempts: { minimum: 0 },
+  visits: { minimum: 0 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunPosition}. */
@@ -4743,6 +4895,7 @@ export const WORKFLOW_RUN_LIMITS = {
   parentRunId: { maxLength: 128 },
   summary: { maxLength: 20000 },
   steps: { maxItems: 5000 },
+  items: { maxItems: 1000 },
   decisions: { maxItems: 1000 },
   remediations: { maxItems: 1000 },
 } as const;
@@ -4932,6 +5085,12 @@ export const WORKFLOW_ERROR_RAISED_PAYLOAD_LIMITS = {
   watchId: { maxLength: 64 },
   runId: { maxLength: 128 },
   seq: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowItemUpdatedPayload}. */
+export const WORKFLOW_ITEM_UPDATED_PAYLOAD_LIMITS = {
+  watchId: { maxLength: 64 },
+  runId: { maxLength: 128 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRemediationAppliedPayload}. */
@@ -5888,6 +6047,7 @@ export function isDecisionAnswer(value: unknown): value is DecisionAnswer {
     withinMaxItems(record['selected'], 4),
     withinMaxLength(record['text'], 20000),
     withinMaxLength(record['other'], 2000),
+    withinMaxItems(record['items'], 50),
   ].every(Boolean);
 }
 
@@ -5956,6 +6116,8 @@ export function isDecisionQuestion(value: unknown): value is DecisionQuestion {
     withinMaxLength(record['id'], 64),
     withinMaxLength(record['prompt'], 2000),
     withinMaxItems(record['options'], 4),
+    withinMaxItems(record['items'], 50),
+    atLeast(record['itemsMax'], 1),
   ].every(Boolean);
 }
 
@@ -7079,6 +7241,90 @@ export function isWorkflowCheck(value: unknown): value is WorkflowCheck {
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowCommit}. Unknown fields are accepted.
+ */
+export function isWorkflowCommit(value: unknown): value is WorkflowCommit {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['sha'] === 'string',
+    typeof record['branch'] === 'string',
+    withinMaxLength(record['sha'], 64),
+    withinMaxLength(record['branch'], 200),
+    withinMaxLength(record['message'], 2000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowHandoffNeedsDecisionItemOptionsItem}. Unknown fields are accepted.
+ */
+export function isWorkflowHandoffNeedsDecisionItemOptionsItem(value: unknown): value is WorkflowHandoffNeedsDecisionItemOptionsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['label'] === 'string',
+    withinMaxLength(record['label'], 200),
+    withinMaxLength(record['description'], 1000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowHandoffNeedsDecisionItem}. Unknown fields are accepted.
+ */
+export function isWorkflowHandoffNeedsDecisionItem(value: unknown): value is WorkflowHandoffNeedsDecisionItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['question'] === 'string',
+    Array.isArray(record['options']),
+    withinMaxLength(record['question'], 2000),
+    withinMaxItems(record['options'], 4),
+    withMinItems(record['options'], 2),
+    withinMaxLength(record['recommended'], 200),
+    withinMaxLength(record['why'], 2000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowHandoff}. Unknown fields are accepted.
+ */
+export function isWorkflowHandoff(value: unknown): value is WorkflowHandoff {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['status'] === 'string',
+    typeof record['summary'] === 'string',
+    Array.isArray(record['filesChanged']),
+    Array.isArray(record['decisionsTaken']),
+    Array.isArray(record['remaining']),
+    Array.isArray(record['openIssues']),
+    Array.isArray(record['needsDecision']),
+    withinMaxLength(record['summary'], 4000),
+    withinMaxItems(record['filesChanged'], 500),
+    withinMaxItems(record['decisionsTaken'], 50),
+    withinMaxItems(record['remaining'], 100),
+    withinMaxItems(record['openIssues'], 50),
+    withinMaxItems(record['needsDecision'], 4),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowRunCost}. Unknown fields are accepted.
  */
 export function isWorkflowRunCost(value: unknown): value is WorkflowRunCost {
@@ -7313,6 +7559,60 @@ export function isWorkflowRunImportPackage(value: unknown): value is WorkflowRun
     nullOr(record['run'], isWorkflowRunImportPackageRun(record['run'])),
     nullOr(record['refused'], isWorkflowRunImportRefusal(record['refused'])),
     withinMaxLength(record['fileName'], 255),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowVerification}. Unknown fields are accepted.
+ */
+export function isWorkflowVerification(value: unknown): value is WorkflowVerification {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['passed'] === 'boolean',
+    nullOr(record['exitCode'], typeof record['exitCode'] === 'number'),
+    typeof record['summary'] === 'string',
+    withinMaxLength(record['summary'], 20000),
+    withinMaxLength(record['command'], 1000),
+    withinMaxLength(record['log'], 128),
+    atLeast(record['durationMs'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunItem}. Unknown fields are accepted.
+ */
+export function isWorkflowRunItem(value: unknown): value is WorkflowRunItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['loop'] === 'string',
+    typeof record['loopSeq'] === 'number',
+    typeof record['index'] === 'number',
+    nullOr(record['label'], typeof record['label'] === 'string'),
+    typeof record['labelOrigin'] === 'string',
+    typeof record['status'] === 'string',
+    typeof record['attempts'] === 'number',
+    typeof record['visits'] === 'number',
+    nullOr(record['startedAt'], typeof record['startedAt'] === 'string'),
+    nullOr(record['finishedAt'], typeof record['finishedAt'] === 'string'),
+    nullOr(record['handoff'], isWorkflowHandoff(record['handoff'])),
+    nullOr(record['verification'], isWorkflowVerification(record['verification'])),
+    nullOr(record['commit'], isWorkflowCommit(record['commit'])),
+    withinMaxLength(record['loop'], 64),
+    atLeast(record['loopSeq'], 1),
+    atLeast(record['index'], 0),
+    withinMaxLength(record['label'], 2000),
+    atLeast(record['attempts'], 0),
+    atLeast(record['visits'], 0),
   ].every(Boolean);
 }
 
@@ -7755,6 +8055,7 @@ export function isWorkflowRun(value: unknown): value is WorkflowRun {
     withinMaxLength(record['parentRunId'], 128),
     withinMaxLength(record['summary'], 20000),
     withinMaxItems(record['steps'], 5000),
+    withinMaxItems(record['items'], 1000),
     withinMaxItems(record['decisions'], 1000),
     withinMaxItems(record['remediations'], 1000),
   ].every(Boolean);
@@ -9595,6 +9896,25 @@ export function isWorkflowErrorRaisedPayload(value: unknown): value is WorkflowE
     withinMaxLength(record['watchId'], 64),
     withinMaxLength(record['runId'], 128),
     atLeast(record['seq'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowItemUpdatedPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowItemUpdatedPayload(value: unknown): value is WorkflowItemUpdatedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['watchId'] === 'string',
+    typeof record['runId'] === 'string',
+    isWorkflowRunItem(record['item']),
+    withinMaxLength(record['watchId'], 64),
+    withinMaxLength(record['runId'], 128),
   ].every(Boolean);
 }
 
@@ -15055,6 +15375,26 @@ export function isWorkflowErrorRaisedFrame(value: unknown): value is WorkflowErr
   );
 }
 
+/** A batch of a run was added or moved (plan 34, B-09), in the shape of `run@1`. */
+export interface WorkflowItemUpdatedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'workflow.itemUpdated';
+  readonly payload: WorkflowItemUpdatedPayload;
+}
+
+/** Whether `value` is a {@link WorkflowItemUpdatedFrame}. */
+export function isWorkflowItemUpdatedFrame(value: unknown): value is WorkflowItemUpdatedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'workflow.itemUpdated' &&
+    isWorkflowItemUpdatedPayload(value.payload)
+  );
+}
+
 /** A remediation or a control was applied to a run — who, from where, and how it went. */
 export interface WorkflowRemediationAppliedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'event';
@@ -15232,6 +15572,7 @@ export interface EventPayloads {
   'turn.completed': TurnCompletedPayload;
   'workflow.definitionChanged': WorkflowDefinitionChangedPayload;
   'workflow.errorRaised': WorkflowErrorRaisedPayload;
+  'workflow.itemUpdated': WorkflowItemUpdatedPayload;
   'workflow.remediationApplied': WorkflowRemediationAppliedPayload;
   'workflow.runImported': WorkflowRunImportedPayload;
   'workflow.runUpdated': WorkflowRunUpdatedPayload;
@@ -15268,6 +15609,7 @@ export const SILENT_EVENT_TYPES = [
   'transcript.reset',
   'workflow.definitionChanged',
   'workflow.errorRaised',
+  'workflow.itemUpdated',
   'workflow.remediationApplied',
   'workflow.runImported',
   'workflow.runUpdated',

@@ -16,7 +16,13 @@ export type DecisionAnswerRule =
   | 'textNotAsked'
   | 'otherNotAllowed'
   | 'otherBlank'
-  | 'otherTooLong';
+  | 'otherTooLong'
+  | 'listChoice'
+  | 'itemsRequired'
+  | 'itemsNotAsked'
+  | 'itemsCount'
+  | 'itemBlank'
+  | 'itemTooLong';
 
 /** One broken rule, and the question it was broken on. */
 export interface DecisionAnswerProblem {

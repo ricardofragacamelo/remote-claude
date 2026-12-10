@@ -18,6 +18,7 @@ import {
   isWorkflowRunImportWarning,
   isWorkflowRunImportResultPayload,
   isWorkflowRunImportResultPayloadResultsItem,
+  isWorkflowItemUpdatedPayload,
   isWorkflowRunImportedPayload,
   DEVICE_REGISTER_PAYLOAD_LIMITS,
   isConnectionReadyFrame,
@@ -211,6 +212,7 @@ describe('the generated protocol surface', () => {
       'turn.completed',
       'workflow.definitionChanged',
       'workflow.errorRaised',
+      'workflow.itemUpdated',
       'workflow.remediationApplied',
       'workflow.runImported',
       'workflow.runUpdated',
@@ -1000,6 +1002,28 @@ describe('the live log', () => {
     ]) {
       expect(FRAME_TYPES).toContain(type);
     }
+  });
+
+  it('carries the batch: a seventh workflow event, and the batch fields stay optional — plan 34, S-05, S-06', () => {
+    expect(FRAME_TYPES).toContain('workflow.itemUpdated');
+    const item = {
+      loop: 'each-batch',
+      loopSeq: 2,
+      index: 0,
+      label: 'fase 1 e 2',
+      labelOrigin: 'user',
+      status: 'done',
+      attempts: 0,
+      visits: 1,
+      startedAt: null,
+      finishedAt: null,
+      handoff: null,
+      verification: null,
+      commit: null,
+    };
+
+    expect(isWorkflowItemUpdatedPayload({ watchId: 'w1', runId: 'r1', item })).toBe(true);
+    expect(isWorkflowItemUpdatedPayload({ watchId: 'w1', runId: 'r1' })).toBe(false);
   });
 
   it('carries the imported run: a sixth workflow event — plan 33, S-04', () => {

@@ -154,7 +154,8 @@ class Validator {
           steps: step.children,
           graph: new FlowGraph(step.children),
           outerBefore: before,
-          roots: [...TEMPLATE_ROOTS, ...LOOP_ROOTS, ...alias],
+          // A loop inside a loop reads the `as` of every loop around it (plan 34).
+          roots: [...new Set([...flow.roots, ...LOOP_ROOTS, ...alias])],
         });
       }
     }
@@ -209,6 +210,10 @@ class Validator {
     const before = new Set([...flowOf.outerBefore, ...flowOf.graph.before(step.name)]);
     if (itself) {
       before.add(step.name);
+      // The `until` of a `repeat` is looked at after each iteration: its own steps have run (S-28).
+      for (const name of subFlowNames(step)) {
+        before.add(name);
+      }
     }
     return before;
   }
@@ -331,8 +336,9 @@ class Validator {
   private sessionStart(step: WorkflowStep): void {
     const engineAt = step.fields['engine'] === undefined ? ['engine'] : [...step.path, 'engine'];
     const capabilities = this.capabilities(this.engineOf(step), engineAt);
+    // A schema or a handoff (plan 34, S-14) — both are structured output the engine must declare.
     if (
-      isRecord(step.fields['output']) &&
+      step.fields['output'] !== undefined &&
       capabilities !== null &&
       !capabilities.structuredOutput
     ) {
@@ -507,4 +513,12 @@ export function validateSemantics(
   snapshot: InstallationSnapshot,
 ): WorkflowFindings {
   return new Validator(definition, snapshot).run();
+}
+
+/** Every step of [step]'s sub-flow, at any depth — none for a step without one. */
+function subFlowNames(step: WorkflowStep): string[] {
+  return [...(step.children?.values() ?? [])].flatMap((child) => [
+    child.name,
+    ...subFlowNames(child),
+  ]);
 }

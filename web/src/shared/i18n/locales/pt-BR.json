@@ -590,7 +590,11 @@
       "runFailed": "{{workflow}}: uma execução falhou depois de {{steps}} passos.",
       "budget80": "{{workflow}}: uma execução usou 80 % do teto de custo.",
       "watchLost": "Uma pasta que um workflow observa sumiu: {{folder}}. Ela volta a ser observada quando voltar.",
-      "notify": "{{workflow}}: {{message}}"
+      "notify": "{{workflow}}: {{message}}",
+      "itemDone": "{{workflow}}: o lote “{{label}}” foi concluído.",
+      "itemDoneNumber": "{{workflow}}: o lote {{number}} foi concluído.",
+      "itemFailed": "{{workflow}}: o lote “{{label}}” falhou.",
+      "itemFailedNumber": "{{workflow}}: o lote {{number}} falhou."
     }
   },
   "permission": {

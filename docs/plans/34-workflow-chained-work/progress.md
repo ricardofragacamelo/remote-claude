@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F1 — nota de passagem e lotes
+**Fase corrente:** F2 — verificação
 **Última atualização:** 2026-12-10
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -36,7 +36,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-spike-parking.md) | B-01, B-02 | 2/2 | ✅ |
-| [F1](F1-handoff-and-batches.md) | B-03…B-09 | 0/7 | 🔲 |
+| [F1](F1-handoff-and-batches.md) | B-03…B-09 | 7/7 | ✅ |
 | [F2](F2-verify.md) | B-10…B-13 | 0/4 | 🔲 |
 | [F3](F3-errors-and-remediation.md) | B-14…B-18 | 0/5 | 🔲 |
 | [F4](F4-preflight-autonomy-git.md) | B-19…B-22 | 0/4 | 🔲 |
@@ -45,7 +45,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F7](F7-web.md) | B-30…B-33 | 0/4 | 🔲 |
 | [F8](F8-mobile.md) | B-34…B-36 | 0/3 | 🔲 |
 | [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **2/40** | 🔄 |
+| **Total** | **B-01…B-40** | **9/40** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 222 | 0 | 4 | 0 |
+| [Matriz](scenarios.md) | 226 | 185 | 0 | 41 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 31 | 0 | 0 | 31 | 0 |
+| [Decisões](decisions.md) | 40 | 0 | 0 | 40 | 0 |
 
 ---
 
@@ -78,6 +78,9 @@ Um registro por **ciclo**, conforme o
 | 1 | 2026-12-10 | F0 | 1 — formatação | os quatro arquivos novos do spike escritos sem o Prettier | `prettier --write` | ✗ → ciclo 2 |
 | 2 | 2026-12-10 | F0 | 3 — tipos | o `answered` do kit do spike tipado com `unknown`, e o `answeredWithFirstOptions` pede um registro (a complexidade do lint, vista no mesmo ciclo antes do portão, também corrigida: `readBack` e `writtenBy` extraídos, `chosenRecordings` por um `named`) | o tipo do kit corrigido | ✗ → ciclo 3 |
 | 3 | 2026-12-10 | F0 | — | — | — | ✅ portões 1–7 verdes (cobertura 1502 s) |
+| 4 | 2026-12-10 | F1 | 3 — tipos | o teste novo da importação com literais tipados como `string` (`labelOrigin`, `status`): o `tsc` do backend sozinho não lê os testes, o `pnpm typecheck` lê | `as const` nos literais; daqui em diante, `pnpm typecheck` da raiz antes do portão | ✗ → ciclo 5 |
+| 5 | 2026-12-10 | F1 | 7 — cobertura | `run-loop-flow.ts` com 88,6 % de ramos: os caminhos defensivos (laço que sumiu, lote já encerrado, início de lote que outro escritor ganhou) sem teste | `loop-flow-edges.spec.ts`, um host falso que exercita cada um — 96,2 % | ✗ → ciclo 6 |
+| 6 | 2026-12-10 | F1 | — | — | — | ✅ portões 1–7 verdes (cobertura 1470 s) |
 
 ---
 
@@ -87,7 +90,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-10 | D-32…D-40 (lote lido do estado gravado, `escalate` até a B-18, visitas por lote, pushes de lote juntados, forma da pergunta `list`, escopo dentro do laço e as duas correções da validação do 32, `items` inválido como `invalidOutput`, campos ligados por fase, lista vazia num template) | o que o 32 entregou e o que os cenários pediram ao rodar | F1 |
 
 ---
 
@@ -97,7 +100,8 @@ Tirar coisa do escopo é decisão legítima; **omitir que tirou, não**.
 
 | Data | O que saiu | Por quê | Para onde foi |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-10 | a decisão do `escalate` (S-25 cobre skip e stop; o `escalate` deixa o lote `blocked` e o erro aberto) | é a decisão com as remediações da B-18, o mesmo mecanismo para todo erro escalado ([D-33](decisions.md#f1--nota-de-passagem-e-lotes)) | F3 · B-18 (S-101…S-104) |
+| 2026-12-10 | a mensagem própria da regra `maxItems` no formulário (o web mostra a do tipo) e o desenho da pergunta `list` | são telas | F7 · B-30, B-32; F8 · B-34, B-36 |
 
 ---
 

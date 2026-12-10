@@ -1,5 +1,10 @@
 import type { Clock } from '@domain/shared';
-import { evaluateCondition, interpolate, parseDuration } from '@domain/workflow';
+import {
+  evaluateCondition,
+  interpolate,
+  parseDuration,
+  WORKFLOW_MAX_ITEMS,
+} from '@domain/workflow';
 import type { Condition, PatternMatcher } from '@domain/workflow';
 import type { WorkflowAdmission } from '../admission';
 import type { DecisionDesk } from '../ports/decision-desk.port';
@@ -19,6 +24,50 @@ import type {
 import type { TriggerIndex } from '../trigger-index';
 import { checkedInputs } from '../workflow-runs.use-cases';
 import { rawText, recordField, requiredRaw, requiredText, textField } from './action-fields';
+import { labelOf, listOf } from './loop-actions';
+
+type Raw = Readonly<Record<string, unknown>>;
+
+/**
+ * A question of a `decision.request` as the box gets it: a `list` with its items read from the run —
+ * the batches a planner proposed (plan 34, B-08) — and, when they cannot run as they are, why: none,
+ * or more than the ceiling (S-36), which never runs without a person.
+ */
+function questionWithList(question: Raw, scope: Raw, max: number): Raw {
+  if (question['kind'] !== 'list') {
+    return question;
+  }
+  const items = question['items'];
+  const read = Array.isArray(items)
+    ? { values: items }
+    : listOf(typeof items === 'string' ? items : '', scope);
+  const values = 'values' in read ? read.values.map(labelOf) : [];
+  const notice = values.length === 0 ? 'empty' : values.length > max ? 'tooMany' : null;
+  return {
+    ...question,
+    items: values.slice(0, max),
+    itemsMax: max,
+    ...(notice === null ? {} : { itemsNotice: notice }),
+  };
+}
+
+/** The lists a person approved, by question id — what a `foreach` reads (`output.lists.<id>`). */
+function listsOf(answers: unknown): Readonly<Record<string, readonly string[]>> {
+  const lists: Record<string, readonly string[]> = {};
+  for (const answer of Array.isArray(answers) ? (answers as Raw[]) : []) {
+    if (Array.isArray(answer['items'])) {
+      lists[String(answer['questionId'])] = answer['items'] as string[];
+    }
+  }
+  return lists;
+}
+
+/** Whether a person rejected a list — the run stops there (S-35). */
+function rejected(answers: unknown): boolean {
+  return (Array.isArray(answers) ? (answers as Raw[]) : []).some(
+    (answer) => Array.isArray(answer['selected']) && answer['selected'].includes('reject'),
+  );
+}
 
 /** How often a `wait: { until }` looks at its condition again (S-143). */
 export const CONDITION_LOOK_MS = 30_000;
@@ -70,6 +119,7 @@ export class DecisionRequestAction implements ActionHandler {
   constructor(
     private readonly desk: DecisionDesk,
     private readonly clock: Clock,
+    private readonly maxItems: number = WORKFLOW_MAX_ITEMS,
   ) {}
 
   async start(context: ActionContext): Promise<ActionOutcome> {
@@ -86,7 +136,9 @@ export class DecisionRequestAction implements ActionHandler {
       title: requiredRaw(step, 'title'),
       context: textField(context, 'context'),
       // Required, and a list, by the format.
-      questions: fields['questions'] as Readonly<Record<string, unknown>>[],
+      questions: (fields['questions'] as Raw[]).map((question) =>
+        questionWithList(question, context.scope, this.maxItems),
+      ),
       evidence: Array.isArray(fields['evidence'])
         ? (fields['evidence'] as { kind: string; ref: string }[])
         : [],
@@ -109,15 +161,18 @@ export class DecisionRequestAction implements ActionHandler {
         error: { kind: 'timeout', params: { decision: String(fact.reference) } },
       });
     }
-    return Promise.resolve({
-      kind: 'succeeded',
-      output: {
-        answers: fact.data['answers'] ?? [],
-        by: fact.data['by'] ?? null,
-        from: fact.data['from'] ?? null,
-        note: fact.data['note'] ?? null,
-      },
-    });
+    const answers = fact.data['answers'] ?? [];
+    const output = {
+      answers,
+      lists: listsOf(answers),
+      by: fact.data['by'] ?? null,
+      from: fact.data['from'] ?? null,
+      note: fact.data['note'] ?? null,
+    };
+    // A list rejected stops the run there, without a batch (plan 34, S-35).
+    return Promise.resolve(
+      rejected(answers) ? { kind: 'stop', output } : { kind: 'succeeded', output },
+    );
   }
 }
 

@@ -1070,6 +1070,7 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
 ← event    workflow.runUpdated          seq 2  { watchId, run: { id, status: "waiting", position: { step: "ask", … }, … } }
 ← event    workflow.errorRaised         seq 3  { watchId, runId, seq: 4, error: { kind: "invalidOutput", … } }
 ← event    workflow.remediationApplied  seq 4  { watchId, runId, remediation: { action: "retry", by, from: "web", … } }
+← event    workflow.itemUpdated         seq 5  { watchId, runId, item: { loop: "each-batch", index: 1, status: "verifying", … } }
 → command  workflow.unwatch             { watchId }
 ```
 
@@ -1079,8 +1080,14 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
 - **Cada evento leva o trecho do registro na forma do `run@1`** — a linha do tempo, o erro, a
   remediação, o cabeçalho da execução —, para o cliente aplicar sem reler.
 - **A cada transição**: `runUpdated` (o resumo), `stepUpdated` de cada entrada que ela escreveu,
-  `errorRaised` das que ficaram com erro aberto e `remediationApplied` quando aplicou um controle ou
-  uma remediação. O `workflowId` de `definitionChanged` é `null` para o interruptor global.
+  `errorRaised` das que ficaram com erro aberto, `remediationApplied` quando aplicou um controle ou
+  uma remediação, e `itemUpdated` de cada lote que ela criou ou moveu
+  ([plano 34](../../plans/34-workflow-chained-work/README.md)) — o lote inteiro, na forma do `items[]`
+  do `run@1`: o rótulo com a origem (`user`·`agent`), o estado (`pending`, `running`, `verifying`,
+  `fixing`, `blocked`, `done`, `skipped`, `failed`), as tentativas e as visitas, a nota de passagem, a
+  verificação e o commit. Um registro sem lotes não tem `items`, e os campos `handoff`,
+  `verification` e `commit` da entrada da linha do tempo são opcionais — o `run@1` de antes continua
+  válido. O `workflowId` de `definitionChanged` é `null` para o interruptor global.
 - **Sem reenvio.** `seq` é da connection — uma numeração para todas as assinaturas de workflow dela —,
   começa em 1; um buraco é o cliente relendo pelo REST. Até 8 assinaturas por connection
   (`RATE_LIMITED` além). `workflow.unwatch` é idempotente; a connection que cai solta as suas
@@ -1097,7 +1104,7 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
   ([32 · D-65](../../plans/32-workflow-engine/decisions.md#f7--web)).
 
 Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow-unwatch`,
-`acks/workflow-watching`, os cinco `events/workflow-*` (seis com o `workflow-run-imported` do plano 33), as definições `workflow-run-*`, o formato
+`acks/workflow-watching`, os cinco `events/workflow-*` (seis com o `workflow-run-imported` do plano 33, sete com o `workflow-item-updated` do plano 34), as definições `workflow-run-*`, o formato
 `formats/run.schema.json`, os tipos TypeScript e Dart gerados, e a lista de frames do
 `contracts-guards.spec.mjs`.
 

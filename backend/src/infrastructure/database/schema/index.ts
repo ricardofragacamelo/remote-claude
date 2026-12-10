@@ -31,6 +31,7 @@ export {
   workflowRemediations,
   workflowRunDecisions,
   workflowRunLogs,
+  workflowRunItems,
   workflowRunSteps,
   workflowRuns,
   workflowSettings,

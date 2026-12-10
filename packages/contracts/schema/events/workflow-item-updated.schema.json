@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-item-updated.json",
+  "title": "WorkflowItemUpdated",
+  "description": "A batch of a run was added or moved (plan 34, B-09), in the shape of `run@1`.",
+  "x-kind": "event",
+  "x-type": "workflow.itemUpdated",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["watchId", "runId", "item"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The watch told of the batch."
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "item": {
+      "$ref": "../definitions/workflow-run-item.schema.json"
+    }
+  }
+}

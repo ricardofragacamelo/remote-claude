@@ -34,7 +34,7 @@ export const STEP_TRANSITIONS: Readonly<Record<StepStatus, readonly StepStatus[]
  */
 export class IllegalTransitionError extends Error {
   constructor(
-    readonly subject: 'run' | 'step',
+    readonly subject: 'run' | 'step' | 'item',
     readonly from: string,
     readonly to: string,
   ) {

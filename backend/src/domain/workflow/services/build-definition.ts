@@ -98,15 +98,23 @@ class Builder {
     );
   }
 
+  /** A number of [field] the step writes past the installation's ceiling is a problem of the text. */
+  private ceiling(raw: Raw, path: IssuePath, field: 'maxVisits' | 'maxIterations'): void {
+    const value = raw[field];
+    if (typeof value === 'number' && value > this.context.ceilings[field]) {
+      this.problem([...path, field], 'workflow.error.aboveCeiling', {
+        field,
+        ceiling: this.context.ceilings[field],
+      });
+    }
+  }
+
   step(name: string, raw: Raw, path: IssuePath, following: string | null): WorkflowStep {
     const children = raw['steps'];
     const maxVisits = raw['maxVisits'];
-    if (typeof maxVisits === 'number' && maxVisits > this.context.ceilings.maxVisits) {
-      this.problem([...path, 'maxVisits'], 'workflow.error.aboveCeiling', {
-        field: 'maxVisits',
-        ceiling: this.context.ceilings.maxVisits,
-      });
-    }
+    this.ceiling(raw, path, 'maxVisits');
+    // The iterations of a `repeat` (plan 34, S-31), under the same ceiling as the workflow's.
+    this.ceiling(raw, path, 'maxIterations');
 
     return {
       name,

@@ -85,6 +85,7 @@ function questionProblems(question: DecisionQuestion): DecisionOpeningProblem[] 
     problems.push({ rule: 'promptBlank', at });
   }
   problems.push(...optionsProblems(question).map((rule) => ({ rule, at })));
+  problems.push(...listProblems(question).map((rule) => ({ rule, at })));
   problems.push(...recommendationProblems(question).map((rule) => ({ rule, at })));
 
   return problems;
@@ -116,6 +117,17 @@ function optionsProblems(question: DecisionQuestion): Rule[] {
   return problems;
 }
 
+/**
+ * A `list` proposes at most as many items as it may run (an empty one is said with `itemsNotice`,
+ * S-36); no other kind proposes any.
+ */
+function listProblems(question: DecisionQuestion): Rule[] {
+  if (question.kind !== 'list') {
+    return question.items === undefined ? [] : ['itemsNotAsked'];
+  }
+  return (question.items?.length ?? 0) > DECISION_BOUNDS.listItems ? ['itemsCount'] : [];
+}
+
 /** A recommendation names options the question has, in the shape of its kind, and can be sent. */
 function recommendationProblems(question: DecisionQuestion): Rule[] {
   const recommendation = question.recommendation;
@@ -133,7 +145,7 @@ function recommendationProblems(question: DecisionQuestion): Rule[] {
     return ['recommendationUnknownOption'];
   }
 
-  return recommendedAnswer(question) === null || !fitsKind(question, recommendation)
+  return !fitsKind(question, recommendation) || recommendedAnswer(question) === null
     ? ['recommendationNotFit']
     : [];
 }
@@ -161,6 +173,9 @@ function fitsKind(question: DecisionQuestion, recommendation: DecisionRecommenda
       return recommendation.options === undefined;
     case 'multi':
       return recommendation.option === undefined;
+    case 'list':
+      // A list always passes through a person (D-08): nothing recommends an answer to it.
+      return false;
   }
 }
 

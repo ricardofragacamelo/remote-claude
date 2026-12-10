@@ -12,6 +12,25 @@ import {
 
 /** The contract's `Decision`, as both edges send it (plan 31, B-02). */
 describe('toDecisionPayload', () => {
+  it('carries a list question and the list approved — plan 34, B-08', () => {
+    const decision = aDecision(undefined, {
+      questions: [aQuestion('list', { items: ['a', 'b'], itemsMax: 50, itemsNotice: 'tooMany' })],
+    }).answer(
+      [{ questionId: 'q1', selected: ['approve'], text: null, other: null, items: ['b'] }],
+      {
+        author: 'user',
+        from: 'web',
+        deviceId: null,
+        at: DECISION_NOW,
+      },
+    );
+
+    expect(toDecisionPayload(viewOf(decision))).toMatchObject({
+      questions: [{ kind: 'list', items: ['a', 'b'], itemsMax: 50, itemsNotice: 'tooMany' }],
+      answer: [{ questionId: 'q1', selected: ['approve'], items: ['b'] }],
+    });
+  });
+
   it('writes dates as ISO-8601 and leaves out the answer fields nobody gave', () => {
     const decision = aDecision(undefined, {
       sourceRef: { runId: 'r1' },

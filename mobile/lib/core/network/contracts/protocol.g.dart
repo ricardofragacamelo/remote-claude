@@ -94,6 +94,7 @@ const List<String> frameTypes = <String>[
   'turn.completed',
   'workflow.definitionChanged',
   'workflow.errorRaised',
+  'workflow.itemUpdated',
   'workflow.remediationApplied',
   'workflow.runImported',
   'workflow.runUpdated',
@@ -131,6 +132,7 @@ const List<String> silentEventTypes = <String>[
   'transcript.reset',
   'workflow.definitionChanged',
   'workflow.errorRaised',
+  'workflow.itemUpdated',
   'workflow.remediationApplied',
   'workflow.runImported',
   'workflow.runUpdated',
@@ -654,6 +656,12 @@ const String workflowErrorRaisedKind = 'event';
 
 /// `type` of a workflow.errorRaised frame.
 const String workflowErrorRaisedType = 'workflow.errorRaised';
+
+/// `kind` of a workflow.itemUpdated frame.
+const String workflowItemUpdatedKind = 'event';
+
+/// `type` of a workflow.itemUpdated frame.
+const String workflowItemUpdatedType = 'workflow.itemUpdated';
 
 /// `kind` of a workflow.remediationApplied frame.
 const String workflowRemediationAppliedKind = 'event';
@@ -1763,6 +1771,7 @@ class DecisionAnswer {
     required this.selected,
     this.text,
     this.other,
+    this.items,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -1771,11 +1780,12 @@ class DecisionAnswer {
         selected: (json['selected']! as List<Object?>).map((item) => item! as String).toList(growable: false),
         text: json['text'] as String?,
         other: json['other'] as String?,
+        items: json['items'] == null ? null : (json['items']! as List<Object?>).map((item) => item! as String).toList(growable: false),
       );
 
   final String questionId;
 
-  /// The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given.
+  /// The ids of the options chosen; `yes` or `no` on a `confirm`; empty on a `text`, or when only the free answer was given. `approve` or `reject` on a `list`.
   final List<String> selected;
 
   /// The text of a `text` question, or of the chosen option that needs one (D-23). Never blank.
@@ -1783,6 +1793,9 @@ class DecisionAnswer {
 
   /// The free answer ("Other"), on a question that accepts one. Never blank.
   final String? other;
+
+  /// The list approved, as edited, on a `list` answered `approve` (plan 34, B-08).
+  final List<String>? items;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
@@ -1797,6 +1810,10 @@ class DecisionAnswer {
 
     if (other != null) {
       json['other'] = other;
+    }
+
+    if (items != null) {
+      json['items'] = items;
     }
 
     return json;
@@ -1818,6 +1835,10 @@ bool decisionAnswerLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['other'] is String && (json['other']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 50) {
     return false;
   }
 
@@ -1981,6 +2002,9 @@ class DecisionQuestion {
     required this.options,
     required this.allowOther,
     required this.recommendation,
+    this.items,
+    this.itemsNotice,
+    this.itemsMax,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -1991,6 +2015,9 @@ class DecisionQuestion {
         options: (json['options']! as List<Object?>).map((item) => DecisionQuestionOptionsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         allowOther: json['allowOther']! as bool,
         recommendation: json['recommendation'] == null ? null : DecisionQuestionRecommendation.fromJson(json['recommendation']! as Map<String, Object?>),
+        items: json['items'] == null ? null : (json['items']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        itemsNotice: json['itemsNotice'] as String?,
+        itemsMax: json['itemsMax'] as int?,
       );
 
   /// Stable within the decision, and what an answer names.
@@ -1998,7 +2025,7 @@ class DecisionQuestion {
 
   final String prompt;
 
-  /// `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options.
+  /// `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options. `list` — a list of texts to approve, edit, reorder or cut (plan 34, D-31), answered with the list approved.
   final String kind;
 
   /// Two to four on `single` and `multi`; empty on `confirm` and `text`.
@@ -2010,6 +2037,15 @@ class DecisionQuestion {
   /// What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure.
   final DecisionQuestionRecommendation? recommendation;
 
+  /// The list a `list` question proposes (plan 34, B-08). Absent on every other kind.
+  final List<String>? items;
+
+  /// Why the proposed list cannot run as it is: it is empty, or longer than the ceiling (`itemsMax`). Only on a `list`.
+  final String? itemsNotice;
+
+  /// How many items a `list` may run with — the ceiling of the installation.
+  final int? itemsMax;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -2020,6 +2056,18 @@ class DecisionQuestion {
       'allowOther': allowOther,
       'recommendation': recommendation?.toJson(),
     };
+
+    if (items != null) {
+      json['items'] = items;
+    }
+
+    if (itemsNotice != null) {
+      json['itemsNotice'] = itemsNotice;
+    }
+
+    if (itemsMax != null) {
+      json['itemsMax'] = itemsMax;
+    }
 
     return json;
   }
@@ -2036,6 +2084,14 @@ bool decisionQuestionLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['itemsMax'] is int && (json['itemsMax']! as int) < 1) {
     return false;
   }
 
@@ -5554,6 +5610,266 @@ bool workflowCheckLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// The commit a batch left on the branch of the run (plan 34, F4; proposal §9.8). Never pushed.
+class WorkflowCommit {
+  const WorkflowCommit({
+    required this.sha,
+    required this.branch,
+    this.message,
+    this.reverted,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowCommit.fromJson(Map<String, Object?> json) => WorkflowCommit(
+        sha: json['sha']! as String,
+        branch: json['branch']! as String,
+        message: json['message'] as String?,
+        reverted: json['reverted'] as bool?,
+      );
+
+  final String sha;
+
+  final String branch;
+
+  final String? message;
+
+  /// A remediation undid it.
+  final bool? reverted;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'sha': sha,
+      'branch': branch,
+    };
+
+    if (message != null) {
+      json['message'] = message;
+    }
+
+    if (reverted != null) {
+      json['reverted'] = reverted;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowCommit].
+bool workflowCommitLimitsHold(Map<String, Object?> json) {
+  if (json['sha'] is String && (json['sha']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['branch'] is String && (json['branch']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['message'] is String && (json['message']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowHandoffNeedsDecisionItemOptionsItem {
+  const WorkflowHandoffNeedsDecisionItemOptionsItem({
+    required this.label,
+    this.description,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowHandoffNeedsDecisionItemOptionsItem.fromJson(Map<String, Object?> json) => WorkflowHandoffNeedsDecisionItemOptionsItem(
+        label: json['label']! as String,
+        description: json['description'] as String?,
+      );
+
+  final String label;
+
+  final String? description;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'label': label,
+    };
+
+    if (description != null) {
+      json['description'] = description;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowHandoffNeedsDecisionItemOptionsItem].
+bool workflowHandoffNeedsDecisionItemOptionsItemLimitsHold(Map<String, Object?> json) {
+  if (json['label'] is String && (json['label']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['description'] is String && (json['description']! as String).length > 1000) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowHandoffNeedsDecisionItem {
+  const WorkflowHandoffNeedsDecisionItem({
+    required this.question,
+    required this.options,
+    this.recommended,
+    this.why,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowHandoffNeedsDecisionItem.fromJson(Map<String, Object?> json) => WorkflowHandoffNeedsDecisionItem(
+        question: json['question']! as String,
+        options: (json['options']! as List<Object?>).map((item) => WorkflowHandoffNeedsDecisionItemOptionsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        recommended: json['recommended'] as String?,
+        why: json['why'] as String?,
+      );
+
+  final String question;
+
+  final List<WorkflowHandoffNeedsDecisionItemOptionsItem> options;
+
+  final String? recommended;
+
+  final String? why;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'question': question,
+      'options': options.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    if (recommended != null) {
+      json['recommended'] = recommended;
+    }
+
+    if (why != null) {
+      json['why'] = why;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowHandoffNeedsDecisionItem].
+bool workflowHandoffNeedsDecisionItemLimitsHold(Map<String, Object?> json) {
+  if (json['question'] is String && (json['question']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length < 2) {
+    return false;
+  }
+
+  if (json['recommended'] is String && (json['recommended']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['why'] is String && (json['why']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The handoff note every batch session gives back (plan 34, D-06; proposal §9.3): a fixed shape, whatever the format of the work. Text the agent wrote — shown as text, never as markup, and cut at each field's ceiling rather than refused.
+class WorkflowHandoff {
+  const WorkflowHandoff({
+    required this.status,
+    required this.summary,
+    required this.filesChanged,
+    required this.decisionsTaken,
+    required this.remaining,
+    required this.openIssues,
+    required this.needsDecision,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowHandoff.fromJson(Map<String, Object?> json) => WorkflowHandoff(
+        status: json['status']! as String,
+        summary: json['summary']! as String,
+        filesChanged: (json['filesChanged']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        decisionsTaken: (json['decisionsTaken']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        remaining: (json['remaining']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        openIssues: (json['openIssues']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        needsDecision: (json['needsDecision']! as List<Object?>).map((item) => WorkflowHandoffNeedsDecisionItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// `done` — the batch is finished; `partial` — part of it; `blocked` — it cannot go on without a decision.
+  final String status;
+
+  /// What the batch did, in the agent's words — what the next batches read (`summaries`).
+  final String summary;
+
+  final List<String> filesChanged;
+
+  /// What the session decided alone, for the human to review.
+  final List<String> decisionsTaken;
+
+  /// What is left, in the vocabulary of the work itself — what `repeat` reads.
+  final List<String> remaining;
+
+  final List<String> openIssues;
+
+  /// One to four questions that need a person, each with two to four options.
+  final List<WorkflowHandoffNeedsDecisionItem> needsDecision;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'status': status,
+      'summary': summary,
+      'filesChanged': filesChanged,
+      'decisionsTaken': decisionsTaken,
+      'remaining': remaining,
+      'openIssues': openIssues,
+      'needsDecision': needsDecision.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowHandoff].
+bool workflowHandoffLimitsHold(Map<String, Object?> json) {
+  if (json['summary'] is String && (json['summary']! as String).length > 4000) {
+    return false;
+  }
+
+  if (json['filesChanged'] is List<Object?> && (json['filesChanged']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  if (json['decisionsTaken'] is List<Object?> && (json['decisionsTaken']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['remaining'] is List<Object?> && (json['remaining']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  if (json['openIssues'] is List<Object?> && (json['openIssues']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['needsDecision'] is List<Object?> && (json['needsDecision']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  return true;
+}
+
 /// What a run cost so far, in the unit of its engine (§10.13 of the multi-engine proposal), against its budget.
 class WorkflowRunCost {
   const WorkflowRunCost({
@@ -6212,6 +6528,214 @@ bool workflowRunImportPackageLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// What a verification of a batch came to (plan 34, F2; proposal §9.4): the exit code decides `passed`, never the text.
+class WorkflowVerification {
+  const WorkflowVerification({
+    required this.passed,
+    required this.exitCode,
+    required this.summary,
+    this.command,
+    this.log,
+    this.truncated,
+    this.durationMs,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowVerification.fromJson(Map<String, Object?> json) => WorkflowVerification(
+        passed: json['passed']! as bool,
+        exitCode: json['exitCode'] as int?,
+        summary: json['summary']! as String,
+        command: json['command'] as String?,
+        log: json['log'] as String?,
+        truncated: json['truncated'] as bool?,
+        durationMs: json['durationMs'] as int?,
+      );
+
+  final bool passed;
+
+  /// `null` when the command did not end by itself — a timeout, an abort, a command that does not exist.
+  final int? exitCode;
+
+  /// The failure lines and the score of a recognised test runner, or the last lines.
+  final String summary;
+
+  final String? command;
+
+  /// The name of the log of the run that keeps the whole output.
+  final String? log;
+
+  /// The log kept the start and the end only.
+  final bool? truncated;
+
+  final int? durationMs;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'passed': passed,
+      'exitCode': exitCode,
+      'summary': summary,
+    };
+
+    if (command != null) {
+      json['command'] = command;
+    }
+
+    if (log != null) {
+      json['log'] = log;
+    }
+
+    if (truncated != null) {
+      json['truncated'] = truncated;
+    }
+
+    if (durationMs != null) {
+      json['durationMs'] = durationMs;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowVerification].
+bool workflowVerificationLimitsHold(Map<String, Object?> json) {
+  if (json['summary'] is String && (json['summary']! as String).length > 20000) {
+    return false;
+  }
+
+  if (json['command'] is String && (json['command']! as String).length > 1000) {
+    return false;
+  }
+
+  if (json['log'] is String && (json['log']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['durationMs'] is int && (json['durationMs']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// One batch of a run (plan 34, B-05; proposal §8.3): where it is, who named it, and what it left — the handoff note, the verification, the commit.
+class WorkflowRunItem {
+  const WorkflowRunItem({
+    required this.loop,
+    required this.loopSeq,
+    required this.index,
+    required this.label,
+    required this.labelOrigin,
+    required this.status,
+    required this.attempts,
+    required this.visits,
+    required this.startedAt,
+    required this.finishedAt,
+    required this.handoff,
+    required this.verification,
+    required this.commit,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunItem.fromJson(Map<String, Object?> json) => WorkflowRunItem(
+        loop: json['loop']! as String,
+        loopSeq: json['loopSeq']! as int,
+        index: json['index']! as int,
+        label: json['label'] as String?,
+        labelOrigin: json['labelOrigin']! as String,
+        status: json['status']! as String,
+        attempts: json['attempts']! as int,
+        visits: json['visits']! as int,
+        startedAt: json['startedAt'] as String?,
+        finishedAt: json['finishedAt'] as String?,
+        handoff: json['handoff'] == null ? null : WorkflowHandoff.fromJson(json['handoff']! as Map<String, Object?>),
+        verification: json['verification'] == null ? null : WorkflowVerification.fromJson(json['verification']! as Map<String, Object?>),
+        commit: json['commit'] == null ? null : WorkflowCommit.fromJson(json['commit']! as Map<String, Object?>),
+      );
+
+  /// The `foreach` or `repeat` step the batch belongs to.
+  final String loop;
+
+  /// The entry of the timeline of that step — a loop visited twice has batches of its own each time.
+  final int loopSeq;
+
+  final int index;
+
+  /// The batch as written — `null` on an iteration of a `repeat`.
+  final String? label;
+
+  /// Who wrote the label (D-07): only a label of the `user` goes in a push.
+  final String labelOrigin;
+
+  final String status;
+
+  /// How many fixes it took.
+  final int attempts;
+
+  /// How many sessions it opened.
+  final int visits;
+
+  final String? startedAt;
+
+  final String? finishedAt;
+
+  final WorkflowHandoff? handoff;
+
+  final WorkflowVerification? verification;
+
+  final WorkflowCommit? commit;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'loop': loop,
+      'loopSeq': loopSeq,
+      'index': index,
+      'label': label,
+      'labelOrigin': labelOrigin,
+      'status': status,
+      'attempts': attempts,
+      'visits': visits,
+      'startedAt': startedAt,
+      'finishedAt': finishedAt,
+      'handoff': handoff?.toJson(),
+      'verification': verification?.toJson(),
+      'commit': commit?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunItem].
+bool workflowRunItemLimitsHold(Map<String, Object?> json) {
+  if (json['loop'] is String && (json['loop']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['loopSeq'] is int && (json['loopSeq']! as int) < 1) {
+    return false;
+  }
+
+  if (json['index'] is int && (json['index']! as int) < 0) {
+    return false;
+  }
+
+  if (json['label'] is String && (json['label']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['attempts'] is int && (json['attempts']! as int) < 0) {
+    return false;
+  }
+
+  if (json['visits'] is int && (json['visits']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
 /// A pause or a stop asked while a step was in course, waiting for the safe point — the end of that step (plan 32, B-29); on a paused run, who paused it: a person, or the global switch. Absent when nothing waits.
 class WorkflowRunPositionHold {
   const WorkflowRunPositionHold({
@@ -6523,6 +7047,9 @@ class WorkflowRunStep {
     required this.error,
     required this.guidance,
     required this.waitingFor,
+    this.handoff,
+    this.verification,
+    this.commit,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6544,6 +7071,9 @@ class WorkflowRunStep {
         error: json['error'] == null ? null : WorkflowRunError.fromJson(json['error']! as Map<String, Object?>),
         guidance: json['guidance'] as String?,
         waitingFor: json['waitingFor'] as String?,
+        handoff: json['handoff'] == null ? null : WorkflowHandoff.fromJson(json['handoff']! as Map<String, Object?>),
+        verification: json['verification'] == null ? null : WorkflowVerification.fromJson(json['verification']! as Map<String, Object?>),
+        commit: json['commit'] == null ? null : WorkflowCommit.fromJson(json['commit']! as Map<String, Object?>),
       );
 
   /// Its place in the timeline of the run.
@@ -6589,6 +7119,15 @@ class WorkflowRunStep {
   /// What a `waiting` step waits for.
   final String? waitingFor;
 
+  /// The handoff note of a batch session (plan 34). Absent on a record without batches.
+  final WorkflowHandoff? handoff;
+
+  /// What a `verify` step came to (plan 34). Absent on a record without batches.
+  final WorkflowVerification? verification;
+
+  /// The commit the batch left (plan 34). Absent on a record without batches.
+  final WorkflowCommit? commit;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -6610,6 +7149,18 @@ class WorkflowRunStep {
       'guidance': guidance,
       'waitingFor': waitingFor,
     };
+
+    if (handoff != null) {
+      json['handoff'] = handoff?.toJson();
+    }
+
+    if (verification != null) {
+      json['verification'] = verification?.toJson();
+    }
+
+    if (commit != null) {
+      json['commit'] = commit?.toJson();
+    }
 
     return json;
   }
@@ -7428,6 +7979,7 @@ class WorkflowRun {
     required this.summary,
     required this.counts,
     required this.steps,
+    this.items,
     required this.decisions,
     required this.remediations,
     required this.origin,
@@ -7455,6 +8007,7 @@ class WorkflowRun {
         summary: json['summary'] as String?,
         counts: WorkflowRunCounts.fromJson(json['counts']! as Map<String, Object?>),
         steps: (json['steps']! as List<Object?>).map((item) => WorkflowRunStep.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        items: json['items'] == null ? null : (json['items']! as List<Object?>).map((item) => WorkflowRunItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         decisions: (json['decisions']! as List<Object?>).map((item) => WorkflowRunDecision.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         remediations: (json['remediations']! as List<Object?>).map((item) => WorkflowRunRemediation.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         origin: json['origin']! as String,
@@ -7501,6 +8054,9 @@ class WorkflowRun {
 
   final List<WorkflowRunStep> steps;
 
+  /// The batches of the run (plan 34), in order of their loop and index. Absent on a run without batches.
+  final List<WorkflowRunItem>? items;
+
   final List<WorkflowRunDecision> decisions;
 
   final List<WorkflowRunRemediation> remediations;
@@ -7539,6 +8095,10 @@ class WorkflowRun {
       'remediations': remediations.map((item) => item.toJson()).toList(growable: false),
       'origin': origin,
     };
+
+    if (items != null) {
+      json['items'] = items?.map((item) => item.toJson()).toList(growable: false);
+    }
 
     if (imported != null) {
       json['imported'] = imported?.toJson();
@@ -7579,6 +8139,10 @@ bool workflowRunLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['steps'] is List<Object?> && (json['steps']! as List<Object?>).length > 5000) {
+    return false;
+  }
+
+  if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 1000) {
     return false;
   }
 
@@ -12363,6 +12927,53 @@ bool workflowErrorRaisedPayloadLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['seq'] is int && (json['seq']! as int) < 1) {
+    return false;
+  }
+
+  return true;
+}
+
+/// A batch of a run was added or moved (plan 34, B-09), in the shape of `run@1`.
+class WorkflowItemUpdatedPayload {
+  const WorkflowItemUpdatedPayload({
+    required this.watchId,
+    required this.runId,
+    required this.item,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowItemUpdatedPayload.fromJson(Map<String, Object?> json) => WorkflowItemUpdatedPayload(
+        watchId: json['watchId']! as String,
+        runId: json['runId']! as String,
+        item: WorkflowRunItem.fromJson(json['item']! as Map<String, Object?>),
+      );
+
+  /// The watch told of the batch.
+  final String watchId;
+
+  final String runId;
+
+  final WorkflowRunItem item;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'watchId': watchId,
+      'runId': runId,
+      'item': item.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowItemUpdatedPayload].
+bool workflowItemUpdatedPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['watchId'] is String && (json['watchId']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['runId'] is String && (json['runId']! as String).length > 128) {
     return false;
   }
 
