@@ -20,7 +20,7 @@ ele lê ([proposta §15.2](../../discovery/02-workflow-de-sessoes.md)).
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-10 — A porta `CommandRunner` 🔲
+### B-10 — A porta `CommandRunner` ✅
 
 - porta em `application/workflow/ports/command-runner.port.ts`: roda uma string de comando numa
   pasta, com `timeout` e sinal de aborto, e devolve código de saída, duração, a saída (com teto,
@@ -37,7 +37,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 Testes: unit do adapter com o `Spawn` falso (o seam que o runner já tem); integration com um
 processo de verdade para `timeout`, aborto e 127.
 
-### B-11 — Autorização pelas regras 🔲
+### B-11 — Autorização pelas regras ✅
 
 Antes de rodar, o motor pergunta às regras o que perguntaria por uma chamada `shell` do agente,
 pelo [`EvaluatePermissionUseCase`](../../../backend/src/application/permission/evaluate-permission.use-case.ts)
@@ -61,7 +61,7 @@ pelo [`EvaluatePermissionUseCase`](../../../backend/src/application/permission/e
 
 É a mesma pergunta que o pré-voo (F4) faz de antemão, para todos os comandos de uma vez.
 
-### B-12 — A ação `verify` 🔲
+### B-12 — A ação `verify` ✅
 
 - `verify` com `command` (padrão: o `verify` do topo; sem nenhum dos dois, a validação recusa) e
   `timeout`; saída `passed`, `exitCode`, `summary`, `log`;
@@ -80,7 +80,7 @@ pelo [`EvaluatePermissionUseCase`](../../../backend/src/application/permission/e
 
 A tabela nasce vazia no 32 ([32 · D-14](../32-workflow-engine/decisions.md)); esta task é a primeira a escrever nela, com o teto que o 33 já lê ([D-11](decisions.md)).
 
-### B-13 — Verificação final e trilha 🔲
+### B-13 — Verificação final e trilha ✅
 
 - uma verificação final opcional, depois do último lote, com outro comando (§9.1); falhar nela
   deixa a execução `failed` sem desfazer os lotes (S-65); sem lote `done`, é pulada com o motivo;

@@ -29,6 +29,9 @@ export const decisions = pgTable(
     source: text('source').notNull(),
     sourceRef: jsonb('source_ref').$type<Record<string, unknown>>(),
     title: text('title').notNull(),
+    /** The key of the title of a decision the backend opened (plan 34, D-41, migration 0050). */
+    titleKey: text('title_key'),
+    titleParams: jsonb('title_params').$type<Record<string, string>>(),
     context: text('context'),
     questions: jsonb('questions').$type<unknown[]>().notNull(),
     evidence: jsonb('evidence').$type<unknown[]>().notNull(),

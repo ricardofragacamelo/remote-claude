@@ -80,7 +80,8 @@ export type WorkflowTrailKind =
   | 'workflow.imported'
   | 'workflow.importRefused'
   | 'workflow.run.exported'
-  | 'workflow.run.imported';
+  | 'workflow.run.imported'
+  | 'workflow.verified';
 
 /** One fact for the trail: who, about what, and the metadata — never a prompt or a text. */
 export interface WorkflowTrailEntry {

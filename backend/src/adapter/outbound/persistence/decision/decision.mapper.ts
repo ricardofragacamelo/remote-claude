@@ -35,6 +35,9 @@ export function toDecision(row: DecisionRow): Decision {
     source: row.source,
     sourceRef: row.sourceRef ?? null,
     title: row.title,
+    // Only a decision the backend opened has them (plan 34, D-41).
+    ...(row.titleKey === null ? {} : { titleKey: row.titleKey }),
+    ...(row.titleParams === null ? {} : { titleParams: row.titleParams }),
     context: row.context,
     questions: row.questions as DecisionQuestion[],
     evidence: row.evidence as DecisionEvidence[],
@@ -68,6 +71,11 @@ export function toDecisionRow(decision: Decision): DecisionInsert {
     source: state.source,
     sourceRef: state.sourceRef === null ? null : { ...state.sourceRef },
     title: state.title,
+    titleKey: state.titleKey ?? null,
+    titleParams:
+      state.titleParams === undefined || state.titleParams === null
+        ? null
+        : { ...state.titleParams },
     context: state.context,
     questions: [...state.questions],
     evidence: [...state.evidence],

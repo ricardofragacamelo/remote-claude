@@ -582,6 +582,10 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
     ExtendPermissionUseCase,
     EndSessionPermissionsUseCase,
     RevokeMcpServerRulesUseCase,
+    // The command of a verification of a run asks, grants and takes back rules (plan 34, B-11).
+    EvaluatePermissionUseCase,
+    GrantPermissionRuleUseCase,
+    RevokePermissionRulesUseCase,
   ],
 })
 export class PermissionModule {}

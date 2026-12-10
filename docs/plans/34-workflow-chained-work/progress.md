@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F2 — verificação
+**Fase corrente:** F3 — erros e remediação
 **Última atualização:** 2026-12-10
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -37,7 +37,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 |---|---|---|---|
 | [F0](F0-spike-parking.md) | B-01, B-02 | 2/2 | ✅ |
 | [F1](F1-handoff-and-batches.md) | B-03…B-09 | 7/7 | ✅ |
-| [F2](F2-verify.md) | B-10…B-13 | 0/4 | 🔲 |
+| [F2](F2-verify.md) | B-10…B-13 | 4/4 | ✅ |
 | [F3](F3-errors-and-remediation.md) | B-14…B-18 | 0/5 | 🔲 |
 | [F4](F4-preflight-autonomy-git.md) | B-19…B-22 | 0/4 | 🔲 |
 | [F5](F5-long-wait.md) | B-23…B-26 | 0/4 | 🔲 |
@@ -45,7 +45,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F7](F7-web.md) | B-30…B-33 | 0/4 | 🔲 |
 | [F8](F8-mobile.md) | B-34…B-36 | 0/3 | 🔲 |
 | [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **9/40** | 🔄 |
+| **Total** | **B-01…B-40** | **13/40** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 185 | 0 | 41 | 0 |
+| [Matriz](scenarios.md) | 226 | 159 | 0 | 67 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 40 | 0 | 0 | 40 | 0 |
+| [Decisões](decisions.md) | 46 | 0 | 0 | 46 | 0 |
 
 ---
 
@@ -81,6 +81,11 @@ Um registro por **ciclo**, conforme o
 | 4 | 2026-12-10 | F1 | 3 — tipos | o teste novo da importação com literais tipados como `string` (`labelOrigin`, `status`): o `tsc` do backend sozinho não lê os testes, o `pnpm typecheck` lê | `as const` nos literais; daqui em diante, `pnpm typecheck` da raiz antes do portão | ✗ → ciclo 5 |
 | 5 | 2026-12-10 | F1 | 7 — cobertura | `run-loop-flow.ts` com 88,6 % de ramos: os caminhos defensivos (laço que sumiu, lote já encerrado, início de lote que outro escritor ganhou) sem teste | `loop-flow-edges.spec.ts`, um host falso que exercita cada um — 96,2 % | ✗ → ciclo 6 |
 | 6 | 2026-12-10 | F1 | — | — | — | ✅ portões 1–7 verdes (cobertura 1470 s) |
+| 7 | 2026-12-10 | F2 | 7 — cobertura (neutralidade, pelos testes dos scripts) | `'claude'` escrito como o motor padrão no `verify-action.ts`: o núcleo não nomeia motor (regra 12) | o núcleo passa `null`, e o adapter das regras usa o motor padrão da instalação | ✗ → ciclo 8 |
+| 8 | 2026-12-10 | F2 | 7 — cobertura (integração) | os specs das migrations 0036, 0042, 0043 e 0044 excluem os tipos de trilha que vieram depois, e não conheciam `workflow.verified`; o mapper das decisões devolvia `titleKey: null` em toda decisão | o tipo novo nas quatro exclusões; as chaves só aparecem quando existem | ✗ → ciclo 9 |
+| 9 | 2026-12-10 | F2 | 1 — formatação | o spec de migration editado no ciclo 8 fora do Prettier (a checagem prévia rodou em segundo plano, e a saída não foi lida) | `prettier --write`; checagens prévias em primeiro plano | ✗ → ciclo 10 |
+| 10 | 2026-12-10 | F2 | 7 — cobertura | `verify-action.ts` com 80,7 % de ramos: `??` e `?.` defensivos de casos que o motor impede, e ramos reais sem teste | os defensivos trocados pelo que o motor garante (a entrada, o alvo, o começo da execução); testes da pasta da última sessão, da parte não coberta concedida, do prazo padrão e do comando que não rodou — 100 % | ✗ → ciclo 11 |
+| 11 | 2026-12-10 | F2 | — | — | — | ✅ portões 1–7 verdes (cobertura 1462 s) |
 
 ---
 
@@ -90,6 +95,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
+| 2026-12-10 | D-41…D-46 (chaves nas decisões do backend, a origem `approval`, o prazo de 30 min, o comando fora da vez com a espera `command`, o grupo de processos, a verificação que falha o passo) | o contrato do 31, a regra 2, um `sh -c` que deixava netos vivos, os dois exemplos da proposta | F2 |
 | 2026-12-10 | D-32…D-40 (lote lido do estado gravado, `escalate` até a B-18, visitas por lote, pushes de lote juntados, forma da pergunta `list`, escopo dentro do laço e as duas correções da validação do 32, `items` inválido como `invalidOutput`, campos ligados por fase, lista vazia num template) | o que o 32 entregou e o que os cenários pediram ao rodar | F1 |
 
 ---

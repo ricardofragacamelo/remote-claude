@@ -164,3 +164,4 @@ export {
   stepPlaces,
 } from './services/step-index';
 export type { StepPlace } from './services/step-index';
+export { failureSummary, runnerOf, SUMMARY_TAIL_LINES } from './services/failure-summary';

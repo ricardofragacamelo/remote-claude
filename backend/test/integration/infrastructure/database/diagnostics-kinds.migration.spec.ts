@@ -34,6 +34,7 @@ const LATER_KINDS = new Set<string>([
   'workflow.remediated',
   'workflow.run.exported',
   'workflow.run.imported',
+  'workflow.verified',
 ]);
 
 /** A fact of the trail, as `audit_events` takes one. */

@@ -1,6 +1,6 @@
 import { interpolate } from '@domain/workflow';
 import type { WorkflowStep } from '@domain/workflow';
-import type { ActionContext, StepSession } from '../ports/workflow-action.port';
+import type { ActionContext, ActionOutcome, StepSession } from '../ports/workflow-action.port';
 import type { StoredRun } from '../ports/workflow-run.repository';
 
 /** The field [name] of the step, as written — a string, or `null` when it is not one. */
@@ -103,4 +103,38 @@ export function runSession(run: StoredRun, sessionId: string): StepSession | nul
   }
   const trigger = triggerSession(run);
   return trigger?.id === sessionId ? trigger : null;
+}
+
+/** Who opens a decision from a step: the run, its workflow and the entry — the same entry, the same decision. */
+export function deciderOf(context: ActionContext): {
+  readonly userId: string;
+  readonly runId: string;
+  readonly workflowName: string;
+  readonly step: string;
+  readonly seq: number;
+  readonly attempt: number;
+} {
+  const { run, step } = context;
+  return {
+    userId: run.userId,
+    runId: run.id,
+    workflowName: run.workflowName,
+    step: step.name,
+    seq: context.seq,
+    attempt: context.attempt,
+  };
+}
+
+/** The step waits for the decision [decisionId] it opened, linked to the run (D-27). */
+export function awaitingDecision(
+  context: ActionContext,
+  decisionId: string,
+  prompt?: string,
+): ActionOutcome {
+  return {
+    kind: 'waiting',
+    wait: { kind: 'decision', reference: decisionId },
+    decision: { decisionId, stepSeq: context.seq, step: context.step.name, itemIndex: null },
+    ...(prompt === undefined ? {} : { prompt }),
+  };
 }

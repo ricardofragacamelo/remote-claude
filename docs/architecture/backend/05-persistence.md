@@ -472,6 +472,7 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 | `workflow_versions` | cada versão: o **texto YAML inteiro** (`source`), o `content_hash`, o formato, a forma parseada (`json`, na ordem escrita — D-78), válida ou não, os erros e avisos (`jsonb`), a origem (`editor`·`import`·`template`·`restore`), o nome do arquivo importado, criada em e por. Único `(workflow_id, number)`; `workflow_id` anulável (a versão avulsa do plano 33) |
 | `workflow_activations` | o histórico de ativações: versão, ativada em e por, desativada em, motivo |
 | `workflow_runs` | a execução: workflow, versão, origem (`native`·`imported`), gatilho (`jsonb`), estado (`CHECK` com os oito do §8.3), posição, profundidade, execução pai, inputs, limites efetivos, custo (`amount`, `unit`), resumo, idioma, começo, fim, `row_version`; da importada (plano 33), `origin_run_id`, `content_hash`, `imported_at`, `imported_by` e `imported_file_name`, com o único `(user_id, origin_run_id, content_hash)` |
+| `workflow_run_items` | os lotes de uma execução ([plano 34](../../plans/34-workflow-chained-work/README.md), migration `0049`): chave `(run_id, loop_seq, index)` — a entrada do laço e o lugar do lote —, o rótulo e quem o escreveu (`user`·`agent`), o valor da lista (`jsonb`), o estado (`CHECK` com os oito do §8.3), tentativas e visitas, os horários, a nota de passagem, a verificação e o commit (`jsonb`) |
 | `workflow_run_steps` | a linha do tempo: uma linha por execução de passo, na ordem (`seq`), com o passo, o lote, a visita e a tentativa, o estado, os horários, o custo, a sessão e a conversa, o prompt, a saída e o erro (`jsonb`, a forma do §11.3) |
 | `workflow_remediations` | cada controle e remediação aplicados: o erro, a ação, o texto, quem, de onde, quando, o resultado, a origem (`native`·`imported`) |
 | `workflow_run_decisions` | o vínculo com a decisão do `decision`: a decisão, a execução, o passo e o lote ([32 · D-13](../../plans/32-workflow-engine/decisions.md#f2--persistência)) — o `decision` não conhece o workflow |
@@ -484,11 +485,16 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 - **Uma versão não se altera**: não há `UPDATE` de `workflow_versions`; salvar cria a próxima numa
   transação que lê a mais recente com trava de linha.
 - **Uma transição de execução é uma transação**, que grava o estado, a posição, o custo, a linha nova
-  de `workflow_run_steps` e, quando há, a espera e a remediação; a concorrência é pela `row_version`.
+  de `workflow_run_steps` e, quando há, os lotes que mudou, os logs que guardou, a espera e a
+  remediação; a concorrência é pela `row_version`.
   Uma leitura vê a execução antes ou depois de uma transição, nunca no meio.
 - A chave do gatilho é gravada **na mesma transação** que cria a execução.
 - Os limites que uma remediação aumenta (`raiseLimitAndContinue`) são gravados em `limits` na mesma
-  transição que fecha o erro; as visitas aumentadas de um passo ficam em `limits.visits.<passo>`.
+  transição que fecha o erro; as visitas aumentadas de um passo ficam em `limits.visits.<passo>`, e as
+  iterações aumentadas de um `repeat` em `limits.iterations.<passo>` (plano 34).
+- A migration `0050` (plano 34, F2) dá a `decisions` a chave do título (`title_key`, `title_params`)
+  das decisões que o backend abre, acrescenta `command` à `CHECK` de `workflow_waits` e
+  `workflow.verified` à de `audit_events`.
 - A migration `0042` acrescenta à `CHECK` de `audit_events` os quatro fatos da trilha do workflow:
   `workflow.activated`, `workflow.deactivated`, `workflow.triggered` e `workflow.remediated`
   ([32 · B-24](../../plans/32-workflow-engine/F4-engine.md#b-24--trilha-log-e-avisos-)).

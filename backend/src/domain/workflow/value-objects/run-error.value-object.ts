@@ -13,6 +13,8 @@ export const RUN_ERROR_KINDS = [
   'noCapacity',
   'deliveryFailed',
   'definitionChanged',
+  // Plan 34: the command of the project said no — its exit code, never its text (B-12).
+  'verificationFailed',
 ] as const;
 
 export type RunErrorKind = (typeof RUN_ERROR_KINDS)[number];
@@ -28,6 +30,7 @@ export const RUN_ERROR_MESSAGES: Readonly<Record<RunErrorKind, string>> = {
   noCapacity: 'workflow.runError.noCapacity',
   deliveryFailed: 'workflow.runError.deliveryFailed',
   definitionChanged: 'workflow.runError.definitionChanged',
+  verificationFailed: 'workflow.runError.verificationFailed',
 };
 
 /** The remediations this plan applies. The others of the catalogue are offered once a plan brings them. */
@@ -56,6 +59,7 @@ export const DEFAULT_REMEDIATIONS: Readonly<Record<RunErrorKind, readonly string
   noCapacity: ['retry'],
   deliveryFailed: ['retry'],
   definitionChanged: ['resumeWithOldVersion', 'editAndResume', 'stop'],
+  verificationFailed: ['retry', 'retryWithGuidance', 'skipItem', 'takeOver', 'stop'],
 };
 
 /** The limits a `limitExceeded` names in `params.limit`. */

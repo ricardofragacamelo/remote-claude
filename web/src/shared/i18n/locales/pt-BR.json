@@ -1225,7 +1225,8 @@
       "workflowImported": "Você importou workflows de {{subject}}.",
       "workflowImportRefused": "Uma importação de workflows de {{subject}} foi recusada.",
       "workflowRunExported": "Você exportou execuções de workflow: {{subject}}.",
-      "workflowRunImported": "Você importou uma execução de workflow, somente leitura: {{subject}}."
+      "workflowRunImported": "Você importou uma execução de workflow, somente leitura: {{subject}}.",
+      "workflowVerified": "Uma execução verificou um lote com o comando do projeto: {{subject}}."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -5332,6 +5333,7 @@
       "unknownFormat": "Este texto não é um workflow desta ferramenta ({{format}}).",
       "unknownTrigger": "{{trigger}} não é um gatilho que os workflows conhecem.",
       "unreachable": "Nenhum caminho chega ao passo {{step}}.",
+      "verifyCommandMissing": "Este passo verify não tem comando, e o workflow não tem verify.",
       "versionRequired": "Recarregue este workflow e salve de novo: ele mudou desde que você o abriu.",
       "watchLimit": "Esta instalação observa no máximo {{max}} pastas. Desative outro workflow de pasta antes.",
       "workspaceNotAllowed": "{{workspace}} não é uma pasta que você pode abrir aqui."
@@ -5348,7 +5350,8 @@
       "interrupted": "O backend reiniciou no meio deste passo.",
       "noCapacity": "Não havia vaga para mais uma sessão nesta máquina.",
       "deliveryFailed": "O aviso não pôde ser entregue.",
-      "definitionChanged": "Este passo não roda nesta instalação como o workflow foi escrito ({{action}})."
+      "definitionChanged": "Este passo não roda nesta instalação como o workflow foi escrito ({{action}}).",
+      "verificationFailed": "O comando do projeto não passou (código de saída {{exitCode}})."
     },
     "navigation": {
       "entry": "Workflows"

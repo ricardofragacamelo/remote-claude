@@ -23,7 +23,15 @@ import type {
 } from '../ports/workflow-notifier.port';
 import type { TriggerIndex } from '../trigger-index';
 import { checkedInputs } from '../workflow-runs.use-cases';
-import { rawText, recordField, requiredRaw, requiredText, textField } from './action-fields';
+import {
+  awaitingDecision,
+  deciderOf,
+  rawText,
+  recordField,
+  requiredRaw,
+  requiredText,
+  textField,
+} from './action-fields';
 import { labelOf, listOf } from './loop-actions';
 
 type Raw = Readonly<Record<string, unknown>>;
@@ -123,16 +131,11 @@ export class DecisionRequestAction implements ActionHandler {
   ) {}
 
   async start(context: ActionContext): Promise<ActionOutcome> {
-    const { run, step } = context;
+    const { step } = context;
     const fields = step.fields;
     const deadline = parseDuration(rawText(step, 'deadline') ?? '');
     const decisionId = await this.desk.open({
-      userId: run.userId,
-      runId: run.id,
-      workflowName: run.workflowName,
-      step: step.name,
-      seq: context.seq,
-      attempt: context.attempt,
+      ...deciderOf(context),
       title: requiredRaw(step, 'title'),
       context: textField(context, 'context'),
       // Required, and a list, by the format.
@@ -147,11 +150,7 @@ export class DecisionRequestAction implements ActionHandler {
       onDeadline:
         fields['onDeadline'] === 'stop' ? 'stop' : deadline === null ? null : 'recommended',
     });
-    return {
-      kind: 'waiting',
-      wait: { kind: 'decision', reference: decisionId },
-      decision: { decisionId, stepSeq: context.seq, step: step.name, itemIndex: null },
-    };
+    return awaitingDecision(context, decisionId);
   }
 
   resume(_context: ActionContext, fact: WaitFact): Promise<ActionOutcome> {

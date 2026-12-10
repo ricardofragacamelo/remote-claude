@@ -12,6 +12,22 @@ import {
 
 /** The contract's `Decision`, as both edges send it (plan 31, B-02). */
 describe('toDecisionPayload', () => {
+  it('carries the keys of a decision the backend opened — plan 34, D-41', () => {
+    const decision = aDecision(undefined, {
+      title: 'workflow.decision.authorizeTitle',
+      titleKey: 'workflow.decision.authorizeTitle',
+      titleParams: { command: 'npm test' },
+    });
+    const plain = aDecision();
+
+    expect(toDecisionPayload(viewOf(decision))).toMatchObject({
+      titleKey: 'workflow.decision.authorizeTitle',
+      titleParams: { command: 'npm test' },
+    });
+    expect(toDecisionPayload(viewOf(plain)).titleKey).toBeNull();
+    expect(toDecisionPayload(viewOf(plain))).not.toHaveProperty('titleParams');
+  });
+
   it('carries a list question and the list approved — plan 34, B-08', () => {
     const decision = aDecision(undefined, {
       questions: [aQuestion('list', { items: ['a', 'b'], itemsMax: 50, itemsNotice: 'tooMany' })],

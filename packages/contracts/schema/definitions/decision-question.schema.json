@@ -15,6 +15,15 @@
       "type": "string",
       "maxLength": 2000
     },
+    "promptKey": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The key of the prompt, when the backend wrote the question (plan 34, D-41); `prompt` is the key again."
+    },
+    "promptParams": {
+      "type": "object",
+      "description": "The parameters of `promptKey`. An open object, as every other `messageKey`/`params` pair in this contract."
+    },
     "kind": {
       "type": "string",
       "enum": ["single", "multi", "confirm", "text", "list"],
@@ -56,6 +65,11 @@
             "maxLength": 20000,
             "x-nullable": true,
             "description": "The text the screen starts that answer with, editable."
+          },
+          "labelKey": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "The key of the label, when the backend wrote the option (plan 34, D-41); `label` is the key again."
           }
         }
       }

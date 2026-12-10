@@ -132,6 +132,9 @@ export const AUDIT_EVENT_KINDS = [
   // came in, its origin id, counts and size — never a content.
   'workflow.run.exported',
   'workflow.run.imported',
+  // A verification of a run (plan 34, B-13): the command, the folder, the exit code, the duration,
+  // the rule that let it run and who granted it — never its output.
+  'workflow.verified',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

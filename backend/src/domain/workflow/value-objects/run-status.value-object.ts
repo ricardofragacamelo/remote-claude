@@ -34,6 +34,8 @@ export const WAIT_KINDS = [
   'capacity',
   'run',
   'condition',
+  // The command of a verification (plan 34, B-12), run off the line of its run.
+  'command',
 ] as const;
 
 export type WaitKind = (typeof WAIT_KINDS)[number];

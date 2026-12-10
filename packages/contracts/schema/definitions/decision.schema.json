@@ -49,6 +49,16 @@
       "maxLength": 300,
       "description": "Text to show. On a projected one, empty: the card is the request's, and draws its own title."
     },
+    "titleKey": {
+      "type": "string",
+      "maxLength": 128,
+      "x-nullable": true,
+      "description": "The key of the title, when the backend opened the decision (plan 34, D-41): the client translates it with `titleParams`, and `title` is the key again, for a client that does not know it."
+    },
+    "titleParams": {
+      "type": "object",
+      "description": "The parameters of `titleKey` — short values, never a structure. An open object, as every other `messageKey`/`params` pair in this contract."
+    },
     "context": {
       "type": "string",
       "maxLength": 20000,

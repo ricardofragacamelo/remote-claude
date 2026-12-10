@@ -71,6 +71,7 @@ String runErrorText(AppLocalizations l10n, RunError error) {
     'noCapacity' => l10n.workflowRunErrorNoCapacity,
     'deliveryFailed' => l10n.workflowRunErrorDeliveryFailed,
     'definitionChanged' => l10n.workflowRunErrorDefinitionChanged(param('action')),
+    'verificationFailed' => l10n.workflowRunErrorVerificationFailed(param('exitCode')),
     _ => l10n.workflowRunErrorUnknown,
   };
 }

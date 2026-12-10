@@ -307,7 +307,7 @@ export const workflowWaits = pgTable(
       .where(sql`${table.reference} IS NOT NULL`),
     check(
       'workflow_waits_kind_known',
-      sql`${table.kind} IN ('turn', 'close', 'decision', 'time', 'capacity', 'run', 'condition')`,
+      sql`${table.kind} IN ('turn', 'close', 'decision', 'time', 'capacity', 'run', 'condition', 'command')`,
     ),
   ],
 );

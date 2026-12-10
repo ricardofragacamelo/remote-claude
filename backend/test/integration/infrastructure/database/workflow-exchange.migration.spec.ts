@@ -41,7 +41,8 @@ describe('migration 0044 — the exchange of workflows in the trail', () => {
 
   // The kinds that came after it (0047 and on) are not this migration's to accept.
   const known = AUDIT_EVENT_KINDS.filter(
-    (kind) => !['workflow.run.exported', 'workflow.run.imported'].includes(kind),
+    (kind) =>
+      !['workflow.run.exported', 'workflow.run.imported', 'workflow.verified'].includes(kind),
   );
 
   it('takes every kind of the trail the domain knows, the exchange included', async () => {

@@ -53,6 +53,7 @@ describe('migration 0043 — the controls of a run and the channel of a request'
         'workflow.importRefused',
         'workflow.run.exported',
         'workflow.run.imported',
+        'workflow.verified',
       ].includes(kind),
   );
 

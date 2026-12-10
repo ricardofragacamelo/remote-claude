@@ -12,6 +12,12 @@ export interface DecisionOpening {
   /** The same key, the same decision: opening is idempotent (S-25). */
   readonly idempotencyKey: string;
   readonly title: string;
+  /**
+   * The key of the title of a decision the backend opens itself (plan 34, D-41) — the client
+   * translates it with [titleParams]; [title] is then the key again, for a client that does not know it.
+   */
+  readonly titleKey?: string | null;
+  readonly titleParams?: Readonly<Record<string, string>> | null;
   readonly context: string | null;
   readonly questions: readonly DecisionQuestion[];
   readonly evidence: readonly DecisionEvidence[];

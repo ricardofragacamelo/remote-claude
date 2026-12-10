@@ -16,6 +16,8 @@ import type { WaitKind } from '@domain/workflow';
 /** The runs in memory — the admission's tests, without a database. */
 export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
   readonly runs = new Map<string, StoredRun>();
+  /** The logs the transitions kept, by `<run>/<name>` (plan 34, B-12). */
+  readonly logs = new Map<string, NonNullable<RunTransition['logs']>[number]>();
   private readonly keys = new Set<string>();
 
   create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate'> {
@@ -62,7 +64,8 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
       return Promise.resolve(null);
     }
     this.transitions += 1;
-    const { steps, items, wait, remediation, decision, ...head } = change;
+    const { steps, items, logs, wait, remediation, decision, ...head } = change;
+    this.keep(runId, logs ?? []);
     const next: StoredRun = {
       ...run,
       ...Object.fromEntries(Object.entries(head).filter(([, value]) => value !== undefined)),
@@ -79,6 +82,13 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
     };
     this.runs.set(runId, next);
     return Promise.resolve(next);
+  }
+
+  /** The logs a transition kept, by run and name. */
+  private keep(runId: string, logs: NonNullable<RunTransition['logs']>): void {
+    for (const log of logs) {
+      this.logs.set(`${runId}/${log.name}`, log);
+    }
   }
 
   list(query: RunListQuery): Promise<RunPage> {

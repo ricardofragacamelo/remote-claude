@@ -33,11 +33,11 @@ export const PLAN_32_AVAILABILITY: WorkflowAvailability = {
 /**
  * What runs once plan 34 brings its loops (F1): the batches of a `foreach` or a `repeat`, the handoff
  * note and the iterations of a `repeat`. Its other fields — `verify`, `git`, `autonomy` — turn on with
- * the phases that bring them.
+ * the phases that bring them; F2 brings `verify`.
  */
 export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
-  actions: new Set([...PLAN_32_AVAILABILITY.actions, 'foreach', 'repeat']),
+  actions: new Set([...PLAN_32_AVAILABILITY.actions, 'foreach', 'repeat', 'verify']),
   triggers: PLAN_32_AVAILABILITY.triggers,
   plans: PLAN_32_AVAILABILITY.plans,
-  fields: new Set(['output:handoff', 'limits.maxIterations']),
+  fields: new Set(['output:handoff', 'limits.maxIterations', 'verify']),
 };

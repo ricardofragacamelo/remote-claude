@@ -361,6 +361,8 @@ export interface DecisionQuestionOptionsItem {
   readonly needsText: boolean;
   /** The text the screen starts that answer with, editable. */
   readonly prefill: string | null;
+  /** The key of the label, when the backend wrote the option (plan 34, D-41); `label` is the key again. */
+  readonly labelKey?: string;
 }
 
 /** What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure. */
@@ -377,6 +379,10 @@ export interface DecisionQuestion {
   /** Stable within the decision, and what an answer names. */
   readonly id: string;
   readonly prompt: string;
+  /** The key of the prompt, when the backend wrote the question (plan 34, D-41); `prompt` is the key again. */
+  readonly promptKey?: string;
+  /** The parameters of `promptKey`. An open object, as every other `messageKey`/`params` pair in this contract. */
+  readonly promptParams?: Readonly<Record<string, unknown>>;
   /** `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options. `list` — a list of texts to approve, edit, reorder or cut (plan 34, D-31), answered with the list approved. */
   readonly kind: 'single' | 'multi' | 'confirm' | 'text' | 'list';
   /** Two to four on `single` and `multi`; empty on `confirm` and `text`. */
@@ -408,6 +414,10 @@ export interface Decision {
   readonly sourceRef: Readonly<Record<string, unknown>> | null;
   /** Text to show. On a projected one, empty: the card is the request's, and draws its own title. */
   readonly title: string;
+  /** The key of the title, when the backend opened the decision (plan 34, D-41): the client translates it with `titleParams`, and `title` is the key again, for a client that does not know it. */
+  readonly titleKey?: string | null;
+  /** The parameters of `titleKey` — short values, never a structure. An open object, as every other `messageKey`/`params` pair in this contract. */
+  readonly titleParams?: Readonly<Record<string, unknown>>;
   /** What the person needs to know to decide, in markdown rendered safely. */
   readonly context: string | null;
   /** One to four; empty on a projected one. */
@@ -1383,7 +1393,7 @@ export interface WorkflowRunStep {
   /** The guidance a remediation or a control put in its prompt. */
   readonly guidance: string | null;
   /** What a `waiting` step waits for. */
-  readonly waitingFor: 'turn' | 'close' | 'decision' | 'time' | 'capacity' | 'run' | 'condition' | null;
+  readonly waitingFor: 'turn' | 'close' | 'decision' | 'time' | 'capacity' | 'run' | 'condition' | 'command' | null;
   /** The handoff note of a batch session (plan 34). Absent on a record without batches. */
   readonly handoff?: WorkflowHandoff | null;
   /** What a `verify` step came to (plan 34). Absent on a record without batches. */
@@ -4421,6 +4431,7 @@ export const DECISION_QUESTION_OPTIONS_ITEM_LIMITS = {
   description: { maxLength: 1000 },
   consequence: { maxLength: 1000 },
   prefill: { maxLength: 20000 },
+  labelKey: { maxLength: 128 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DecisionQuestionRecommendation}. */
@@ -4435,6 +4446,7 @@ export const DECISION_QUESTION_RECOMMENDATION_LIMITS = {
 export const DECISION_QUESTION_LIMITS = {
   id: { maxLength: 64 },
   prompt: { maxLength: 2000 },
+  promptKey: { maxLength: 128 },
   options: { maxItems: 4 },
   items: { maxItems: 50 },
   itemsMax: { minimum: 1 },
@@ -4451,6 +4463,7 @@ export const DECISION_LIMITS = {
   id: { maxLength: 128 },
   source: { maxLength: 64 },
   title: { maxLength: 300 },
+  titleKey: { maxLength: 128 },
   context: { maxLength: 20000 },
   questions: { maxItems: 4 },
   evidence: { maxItems: 20 },
@@ -6073,6 +6086,7 @@ export function isDecisionQuestionOptionsItem(value: unknown): value is Decision
     withinMaxLength(record['description'], 1000),
     withinMaxLength(record['consequence'], 1000),
     withinMaxLength(record['prefill'], 20000),
+    withinMaxLength(record['labelKey'], 128),
   ].every(Boolean);
 }
 
@@ -6115,6 +6129,7 @@ export function isDecisionQuestion(value: unknown): value is DecisionQuestion {
     nullOr(record['recommendation'], isDecisionQuestionRecommendation(record['recommendation'])),
     withinMaxLength(record['id'], 64),
     withinMaxLength(record['prompt'], 2000),
+    withinMaxLength(record['promptKey'], 128),
     withinMaxItems(record['options'], 4),
     withinMaxItems(record['items'], 50),
     atLeast(record['itemsMax'], 1),
@@ -6175,6 +6190,7 @@ export function isDecision(value: unknown): value is Decision {
     withinMaxLength(record['id'], 128),
     withinMaxLength(record['source'], 64),
     withinMaxLength(record['title'], 300),
+    withinMaxLength(record['titleKey'], 128),
     withinMaxLength(record['context'], 20000),
     withinMaxItems(record['questions'], 4),
     withinMaxItems(record['evidence'], 20),

@@ -1853,6 +1853,7 @@ class DecisionQuestionOptionsItem {
     required this.consequence,
     required this.needsText,
     required this.prefill,
+    this.labelKey,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -1863,6 +1864,7 @@ class DecisionQuestionOptionsItem {
         consequence: json['consequence'] as String?,
         needsText: json['needsText']! as bool,
         prefill: json['prefill'] as String?,
+        labelKey: json['labelKey'] as String?,
       );
 
   final String id;
@@ -1880,6 +1882,9 @@ class DecisionQuestionOptionsItem {
   /// The text the screen starts that answer with, editable.
   final String? prefill;
 
+  /// The key of the label, when the backend wrote the option (plan 34, D-41); `label` is the key again.
+  final String? labelKey;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -1890,6 +1895,10 @@ class DecisionQuestionOptionsItem {
       'needsText': needsText,
       'prefill': prefill,
     };
+
+    if (labelKey != null) {
+      json['labelKey'] = labelKey;
+    }
 
     return json;
   }
@@ -1914,6 +1923,10 @@ bool decisionQuestionOptionsItemLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['prefill'] is String && (json['prefill']! as String).length > 20000) {
+    return false;
+  }
+
+  if (json['labelKey'] is String && (json['labelKey']! as String).length > 128) {
     return false;
   }
 
@@ -1998,6 +2011,8 @@ class DecisionQuestion {
   const DecisionQuestion({
     required this.id,
     required this.prompt,
+    this.promptKey,
+    this.promptParams,
     required this.kind,
     required this.options,
     required this.allowOther,
@@ -2011,6 +2026,8 @@ class DecisionQuestion {
   factory DecisionQuestion.fromJson(Map<String, Object?> json) => DecisionQuestion(
         id: json['id']! as String,
         prompt: json['prompt']! as String,
+        promptKey: json['promptKey'] as String?,
+        promptParams: json['promptParams'] as Map<String, Object?>?,
         kind: json['kind']! as String,
         options: (json['options']! as List<Object?>).map((item) => DecisionQuestionOptionsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         allowOther: json['allowOther']! as bool,
@@ -2024,6 +2041,12 @@ class DecisionQuestion {
   final String id;
 
   final String prompt;
+
+  /// The key of the prompt, when the backend wrote the question (plan 34, D-41); `prompt` is the key again.
+  final String? promptKey;
+
+  /// The parameters of `promptKey`. An open object, as every other `messageKey`/`params` pair in this contract.
+  final Map<String, Object?>? promptParams;
 
   /// `single` — one option; `multi` — one or more; `confirm` — `yes` or `no`, with no options; `text` — free text, with no options. `list` — a list of texts to approve, edit, reorder or cut (plan 34, D-31), answered with the list approved.
   final String kind;
@@ -2057,6 +2080,14 @@ class DecisionQuestion {
       'recommendation': recommendation?.toJson(),
     };
 
+    if (promptKey != null) {
+      json['promptKey'] = promptKey;
+    }
+
+    if (promptParams != null) {
+      json['promptParams'] = promptParams;
+    }
+
     if (items != null) {
       json['items'] = items;
     }
@@ -2080,6 +2111,10 @@ bool decisionQuestionLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['prompt'] is String && (json['prompt']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['promptKey'] is String && (json['promptKey']! as String).length > 128) {
     return false;
   }
 
@@ -2145,6 +2180,8 @@ class Decision {
     required this.source,
     required this.sourceRef,
     required this.title,
+    this.titleKey,
+    this.titleParams,
     required this.context,
     required this.questions,
     required this.evidence,
@@ -2171,6 +2208,8 @@ class Decision {
         source: json['source']! as String,
         sourceRef: json['sourceRef'] as Map<String, Object?>?,
         title: json['title']! as String,
+        titleKey: json['titleKey'] as String?,
+        titleParams: json['titleParams'] as Map<String, Object?>?,
         context: json['context'] as String?,
         questions: (json['questions']! as List<Object?>).map((item) => DecisionQuestion.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         evidence: (json['evidence']! as List<Object?>).map((item) => DecisionEvidenceItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
@@ -2202,6 +2241,12 @@ class Decision {
 
   /// Text to show. On a projected one, empty: the card is the request's, and draws its own title.
   final String title;
+
+  /// The key of the title, when the backend opened the decision (plan 34, D-41): the client translates it with `titleParams`, and `title` is the key again, for a client that does not know it.
+  final String? titleKey;
+
+  /// The parameters of `titleKey` — short values, never a structure. An open object, as every other `messageKey`/`params` pair in this contract.
+  final Map<String, Object?>? titleParams;
 
   /// What the person needs to know to decide, in markdown rendered safely.
   final String? context;
@@ -2279,6 +2324,14 @@ class Decision {
       'request': request,
     };
 
+    if (titleKey != null) {
+      json['titleKey'] = titleKey;
+    }
+
+    if (titleParams != null) {
+      json['titleParams'] = titleParams;
+    }
+
     return json;
   }
 }
@@ -2294,6 +2347,10 @@ bool decisionLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['title'] is String && (json['title']! as String).length > 300) {
+    return false;
+  }
+
+  if (json['titleKey'] is String && (json['titleKey']! as String).length > 128) {
     return false;
   }
 

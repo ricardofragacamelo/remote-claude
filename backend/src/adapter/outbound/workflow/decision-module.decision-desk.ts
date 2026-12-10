@@ -31,6 +31,7 @@ function optionOf(raw: unknown, index: number): DecisionOption {
     consequence: text(option['consequence']),
     needsText: option['needsText'] === true,
     prefill: text(option['prefill']),
+    ...(text(option['labelKey']) === null ? {} : { labelKey: option['labelKey'] as string }),
   };
 }
 
@@ -59,6 +60,28 @@ function recommendationOf(
   };
 }
 
+/** The keys of a question the engine wrote itself (plan 34, D-41): its prompt's, and their parameters. */
+function promptKeysOf(raw: Raw): Partial<Pick<DecisionQuestion, 'promptKey' | 'promptParams'>> {
+  const key = text(raw['promptKey']);
+  const params = raw['promptParams'];
+  return {
+    ...(key === null ? {} : { promptKey: key }),
+    ...(typeof params === 'object' && params !== null
+      ? { promptParams: params as Record<string, string> }
+      : {}),
+  };
+}
+
+/** What a `list` carries (plan 34, B-08): the items read from the run, the ceiling, the warning. */
+function listOf(raw: Raw): Partial<Pick<DecisionQuestion, 'items' | 'itemsMax' | 'itemsNotice'>> {
+  const notice = raw['itemsNotice'];
+  return {
+    ...(Array.isArray(raw['items']) ? { items: raw['items'] as string[] } : {}),
+    ...(typeof raw['itemsMax'] === 'number' ? { itemsMax: raw['itemsMax'] } : {}),
+    ...(notice === 'empty' || notice === 'tooMany' ? { itemsNotice: notice } : {}),
+  };
+}
+
 /** A question as the workflow writes it (§10.2), drawn in the box's shape. */
 export function questionOf(raw: Raw, index: number): DecisionQuestion {
   const options = Array.isArray(raw['options']) ? (raw['options'] as unknown[]).map(optionOf) : [];
@@ -66,16 +89,12 @@ export function questionOf(raw: Raw, index: number): DecisionQuestion {
   return {
     id: text(raw['id']) ?? `q${String(index + 1)}`,
     prompt: text(raw['prompt']) ?? '',
+    ...promptKeysOf(raw),
     kind: kind as DecisionQuestionKind,
     options,
     allowOther: raw['allowOther'] === true,
     recommendation: recommendationOf(raw['recommendation'], options),
-    // A `list` (plan 34, B-08): the items the step read from the run, and what to warn of.
-    ...(Array.isArray(raw['items']) ? { items: raw['items'] as string[] } : {}),
-    ...(typeof raw['itemsMax'] === 'number' ? { itemsMax: raw['itemsMax'] } : {}),
-    ...(raw['itemsNotice'] === 'empty' || raw['itemsNotice'] === 'tooMany'
-      ? { itemsNotice: raw['itemsNotice'] }
-      : {}),
+    ...listOf(raw),
   };
 }
 
@@ -129,6 +148,8 @@ export class DecisionModuleDecisionDesk implements DecisionDesk {
       },
       idempotencyKey: `workflow:${request.runId}:${String(request.seq)}:${String(request.attempt)}`,
       title: request.title,
+      ...(request.titleKey === undefined ? {} : { titleKey: request.titleKey }),
+      ...(request.titleParams === undefined ? {} : { titleParams: request.titleParams }),
       context: request.context,
       questions: request.questions.map(questionOf),
       evidence: request.evidence.map((item) => ({ kind: item.kind, ref: item.ref })),

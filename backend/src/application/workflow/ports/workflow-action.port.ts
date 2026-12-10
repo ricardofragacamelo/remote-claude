@@ -35,12 +35,22 @@ export interface WaitFact {
   readonly data: Readonly<Record<string, unknown>>;
 }
 
+/** A log a step leaves in the record of its run (plan 34, B-12): kept as it is, compressed. */
+export interface RunLog {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+  /** How many bytes there were before the ceiling cut them. */
+  readonly size: number;
+  readonly truncated: boolean;
+}
+
 /** What a step came to: done with an output, waiting for a fact, or failed with an error. */
 export type ActionOutcome =
   | {
       readonly kind: 'succeeded';
       readonly output: Readonly<Record<string, unknown>> | null;
       readonly session?: StepSession | null;
+      readonly logs?: readonly RunLog[];
     }
   | {
       readonly kind: 'waiting';
@@ -63,6 +73,9 @@ export type ActionOutcome =
       readonly kind: 'failed';
       readonly error: RunErrorDraft;
       readonly session?: StepSession | null;
+      /** What it did before it failed — a verification's summary, read by the step that fixes it. */
+      readonly output?: Readonly<Record<string, unknown>>;
+      readonly logs?: readonly RunLog[];
     }
   | {
       /**

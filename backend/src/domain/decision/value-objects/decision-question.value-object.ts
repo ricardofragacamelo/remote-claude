@@ -57,6 +57,8 @@ export interface DecisionOption {
   readonly needsText: boolean;
   /** The text the screen starts that answer with. */
   readonly prefill: string | null;
+  /** The key of the label, when the backend wrote the option (plan 34, D-41). */
+  readonly labelKey?: string;
 }
 
 /**
@@ -75,6 +77,9 @@ export interface DecisionRecommendation {
 export interface DecisionQuestion {
   readonly id: string;
   readonly prompt: string;
+  /** The key of the prompt, when the backend wrote the question (plan 34, D-41), and its parameters. */
+  readonly promptKey?: string;
+  readonly promptParams?: Readonly<Record<string, string>>;
   readonly kind: DecisionQuestionKind;
   readonly options: readonly DecisionOption[];
   /** Whether a free answer ("Other") is accepted besides the options. */

@@ -157,6 +157,13 @@ export interface RunTransition {
   readonly steps?: readonly RunStepRecord[];
   /** The batches it adds or moves, by loop entry and index (plan 34). */
   readonly items?: readonly RunItemRecord[];
+  /** The logs it keeps (plan 34, B-12), by name — one per verification and visit. */
+  readonly logs?: readonly {
+    readonly name: string;
+    readonly bytes: Uint8Array;
+    readonly size: number;
+    readonly truncated: boolean;
+  }[];
   readonly wait?: RunWait | null;
   readonly remediation?: RunRemediationRecord;
   readonly decision?: RunDecisionLink;

@@ -8,6 +8,9 @@ export interface WorkflowDecisionRequest {
   readonly seq: number;
   readonly attempt: number;
   readonly title: string;
+  /** The key of the title when the engine opens the decision itself (plan 34, D-41). */
+  readonly titleKey?: string;
+  readonly titleParams?: Readonly<Record<string, string>>;
   readonly context: string | null;
   /** The questions as the workflow writes them (§10.2) — the desk draws them in the box's shape. */
   readonly questions: readonly Readonly<Record<string, unknown>>[];

@@ -53,17 +53,25 @@ void main() {
             'noCapacity',
             'deliveryFailed',
             'definitionChanged',
+            'verificationFailed',
             'future',
           ])
             runErrorText(
               l10n,
               RunError(
                 kind: kind,
-                params: const <String, String>{'limit': 'cost', 'max': '2', 'action': 'mcp'},
+                params: const <String, String>{
+                  'limit': 'cost',
+                  'max': '2',
+                  'action': 'mcp',
+                  'exitCode': '137',
+                },
               ),
             ),
         };
-        expect(errors, hasLength(10));
+        expect(errors, hasLength(11));
+        // Plan 34, F2: the exit code of a verification is said, not its output.
+        expect(errors.where((String text) => text.contains('137')), hasLength(1));
         expect(
           errors.where((String text) => text.contains('cost') && text.contains('2')),
           hasLength(1),

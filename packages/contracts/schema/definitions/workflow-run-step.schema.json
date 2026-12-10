@@ -139,7 +139,7 @@
     },
     "waitingFor": {
       "type": "string",
-      "enum": ["turn", "close", "decision", "time", "capacity", "run", "condition"],
+      "enum": ["turn", "close", "decision", "time", "capacity", "run", "condition", "command"],
       "description": "What a `waiting` step waits for.",
       "x-nullable": true
     },

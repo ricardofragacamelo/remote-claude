@@ -171,6 +171,25 @@ describe('the sessions of a run, through the session module — plan 32, B-26, B
 });
 
 describe('the box of decisions, as a run opens one — plan 32, B-28, D-27', () => {
+  it('draws the keys of a question and its options the engine wrote — plan 34, D-41', () => {
+    expect(
+      questionOf(
+        {
+          prompt: 'k.prompt',
+          promptKey: 'k.prompt',
+          promptParams: { command: 'npm test' },
+          options: [{ id: 'no', label: 'k.no', labelKey: 'k.no' }, 'Sim'],
+        },
+        0,
+      ),
+    ).toMatchObject({
+      promptKey: 'k.prompt',
+      promptParams: { command: 'npm test' },
+      options: [{ id: 'no', labelKey: 'k.no' }, { label: 'Sim' }],
+    });
+    expect(questionOf({ prompt: 'p', options: ['A', 'B'] }, 0)).not.toHaveProperty('promptKey');
+  });
+
   it('draws a list with its items and its warning — plan 34, S-36', () => {
     expect(
       questionOf(
@@ -301,6 +320,25 @@ describe('the box of decisions, as a run opens one — plan 32, B-28, D-27', () 
       idempotencyKey: 'workflow:run-1:3:2',
       evidence: [{ kind: 'session', ref: 's1' }],
     });
+    expect(opened[0]).not.toHaveProperty('titleKey');
+    await desk.open({
+      userId: 'auth|owner',
+      runId: 'run-1',
+      workflowName: 'W',
+      step: 'check',
+      seq: 4,
+      attempt: 1,
+      title: 'k.title',
+      titleKey: 'k.title',
+      titleParams: { command: 'npm test' },
+      context: null,
+      questions: [{ prompt: 'Q' }],
+      evidence: [],
+      blocks: 'run',
+      deadline: null,
+      onDeadline: null,
+    });
+    expect(opened[1]).toMatchObject({ titleKey: 'k.title', titleParams: { command: 'npm test' } });
     const facts = await desk.read('auth|owner', ['d-1', 'gone', 'd-2']);
     expect(facts.map((fact) => [fact.id, fact.status, fact.answers === null])).toEqual([
       ['d-1', 'open', true],

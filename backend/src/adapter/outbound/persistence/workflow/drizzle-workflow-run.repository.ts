@@ -1,3 +1,5 @@
+import { gzipSync } from 'node:zlib';
+
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, gte, inArray, lt, or } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -20,6 +22,7 @@ import {
   workflowRemediations,
   workflowRunDecisions,
   workflowRunItems,
+  workflowRunLogs,
   workflowRunSteps,
   workflowRuns,
   workflowTriggerKeys,
@@ -316,6 +319,24 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
             target: [workflowRunItems.runId, workflowRunItems.loopSeq, workflowRunItems.index],
             set: row,
           }),
+      );
+    }
+    for (const log of change.logs ?? []) {
+      // Compressed, as the logs of an imported run are (plan 33): a retry of the same visit writes again.
+      const row = {
+        runId,
+        name: log.name,
+        content: gzipSync(log.bytes),
+        originalSize: log.size,
+        truncated: log.truncated,
+      };
+      await runLogged(
+        this.context.logger,
+        'workflowRun.log.upsert',
+        tx
+          .insert(workflowRunLogs)
+          .values(row)
+          .onConflictDoUpdate({ target: [workflowRunLogs.runId, workflowRunLogs.name], set: row }),
       );
     }
     if (change.wait !== undefined) {

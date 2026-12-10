@@ -1321,6 +1321,10 @@ e `list` ([plano 34 · D-31](../../plans/34-workflow-chained-work/decisions.md#f
 cada uma com a **sua** recomendação ([D-22](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)),
 e as setas `open → answered | superseded | cancelled | expired`; nada sai de um estado final.
 
+- **Decisões que o backend abre** (plano 34, D-41): autorizar um comando, remediar um erro, o
+  pré-voo. Não levam frase nenhuma: `titleKey` + `titleParams`, e `promptKey`/`promptParams` e
+  `labelKey` nas perguntas e opções, que o cliente traduz; `title`, `prompt` e `label` repetem a
+  chave, para um cliente que não a conheça.
 - **A pergunta `list`** (plano 34, B-08): propõe uma lista de textos — os lotes de um planejador —
   em `items` (até `itemsMax`, 50), com `itemsNotice` (`empty`·`tooMany`) quando ela não pode rodar como
   está. Responde-se `selected: ['approve']` com a lista aprovada em `items` (editada, reordenada,
@@ -1429,6 +1433,21 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   `escalate`) diz o que ela faz ao resto. `maxVisits` de um passo dentro de laço conta por lote.
   Os templates de dentro leem `item` (`index`, `number`, `label`, `value`), o `as` de cada laço em
   volta e `iteration` do `repeat`; todos leem `run.handoffs`, as notas dos lotes em ordem.
+- **A verificação** (plano 34, F2): a ação `verify` roda o comando do projeto — o do passo, ou o
+  `verify` do topo — por `/bin/sh -c` com a string exata, na pasta do passo (`workspace`) ou na da
+  última sessão da execução, num grupo de processos próprio: o prazo e o abortar mandam `SIGTERM` ao
+  grupo inteiro e, depois da carência do ADR-016, `SIGKILL`. **O código de saída decide**; diferente
+  de 0 falha o passo com `verificationFailed`, guardando a saída (o resumo das falhas de
+  vitest/jest, pytest e `go test`, ou as últimas 40 linhas) para o passo de correção ler. O comando
+  roda **fora da vez da execução** (espera `command`), para um controle alcançá-la; o fim dele a
+  acorda. Só roda o que uma regra concedida por uma pessoa deixa — a mesma pergunta de uma chamada
+  `shell` do agente, sem sessão, pela porta `CommandRules` sobre o `permission` —; `deny` falha o
+  passo, sem regra abre a decisão de autorizar (`durante a execução` · `sempre neste projeto` ·
+  `não`). A regra "durante a execução" é `project` com validade igual ao `timeout` da execução e é
+  revogada quando ela termina (junto com o comando que ainda rode). O log fica em `workflow_run_logs`
+  como `check-<lote>-<visita>`, comprimido e cortado no teto (`RC_WORKFLOW_RUN_LOG_MAX_BYTES`); cada
+  verificação é um `workflow.verified` da trilha — comando, pasta, código, duração, regra —, nunca a
+  saída. O ambiente do comando é o do backend sem as variáveis `RC_*`.
 - **A nota de passagem** (`output: handoff`): o schema fixo do domínio (`HANDOFF_DIALECT`), passado ao
   motor pela capacidade `structuredOutput` e conferido de novo; texto acima do teto é cortado, nunca
   recusado; nota de forma errada, ou com pergunta que ninguém responderia, falha o passo com

@@ -4694,6 +4694,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String workflowRunErrorVerificationFailed(String exitCode) {
+    return 'The command of the project did not pass (exit code $exitCode).';
+  }
+
+  @override
   String get workflowRunErrorUnknown =>
       'This step ended with an error this version of the app does not know.';
 

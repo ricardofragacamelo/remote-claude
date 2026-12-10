@@ -9,6 +9,10 @@ export function toDecisionPayload(view: DecisionView): DecisionViewPayload {
     source: view.source,
     sourceRef: view.sourceRef === null ? null : { ...view.sourceRef },
     title: view.title,
+    titleKey: view.titleKey ?? null,
+    ...(view.titleParams === undefined || view.titleParams === null
+      ? {}
+      : { titleParams: { ...view.titleParams } }),
     context: view.context,
     questions: view.questions.map((question) => ({
       ...question,

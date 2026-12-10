@@ -7838,6 +7838,12 @@ abstract class AppLocalizations {
   /// **'This step does not run on this installation as the workflow was written ({action}).'**
   String workflowRunErrorDefinitionChanged(String action);
 
+  /// Plan 34, F2 — Run error: verificationFailed
+  ///
+  /// In en, this message translates to:
+  /// **'The command of the project did not pass (exit code {exitCode}).'**
+  String workflowRunErrorVerificationFailed(String exitCode);
+
   /// Plan 32, F8 — A run error this build does not know
   ///
   /// In en, this message translates to:

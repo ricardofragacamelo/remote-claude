@@ -3044,6 +3044,8 @@
   "@workflowRunErrorDeliveryFailed": { "description": "Plan 32, F8 — Run error: deliveryFailed" },
   "workflowRunErrorDefinitionChanged": "This step does not run on this installation as the workflow was written ({action}).",
   "@workflowRunErrorDefinitionChanged": { "description": "Plan 32, F8 — Run error: definitionChanged", "placeholders": {"action": {"type": "String"}} },
+  "workflowRunErrorVerificationFailed": "The command of the project did not pass (exit code {exitCode}).",
+  "@workflowRunErrorVerificationFailed": { "description": "Plan 34, F2 — Run error: verificationFailed", "placeholders": {"exitCode": {"type": "String"}} },
   "workflowRunErrorUnknown": "This step ended with an error this version of the app does not know.",
   "@workflowRunErrorUnknown": { "description": "Plan 32, F8 — A run error this build does not know" },
   "workflowStartTitle": "Run {name}",

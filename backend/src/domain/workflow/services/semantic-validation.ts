@@ -322,6 +322,14 @@ class Validator {
     if (step.action === 'session.start') {
       this.sessionStart(step);
     }
+    // A `verify` needs a command — its own, or the workflow's (plan 34, S-62).
+    if (
+      step.action === 'verify' &&
+      typeof step.fields['command'] !== 'string' &&
+      this.definition.verify === null
+    ) {
+      this.findings.error([...step.path, 'action'], 'workflow.error.verifyCommandMissing', {});
+    }
     if (step.action === 'repeat' && isRecord(step.fields['until'])) {
       this.condition(step.fields['until'] as Condition, [...step.path, 'until'], step, true);
     }

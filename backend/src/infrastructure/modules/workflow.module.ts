@@ -31,8 +31,12 @@ import {
   RunImport,
   RUN_CONVERSATIONS,
   WorkflowExchange,
+  COMMAND_RULES,
   ForeachAction,
   RepeatAction,
+  RunCommands,
+  VerificationRelease,
+  VerifyAction,
   SessionStartAction,
   SessionPromptAction,
   SessionControlAction,
@@ -58,6 +62,18 @@ import {
   StartSessionUseCase,
 } from '@application/session';
 import { OpenDecisionUseCase, ReadDecisionsUseCase } from '@application/decision';
+import {
+  EvaluatePermissionUseCase,
+  GrantPermissionRuleUseCase,
+  RevokePermissionRulesUseCase,
+} from '@application/permission';
+import type { CommandRules } from '@application/workflow';
+import {
+  commandEnvironment,
+  ShellCommandRunner,
+} from '@adapter/outbound/process/shell-command.runner';
+import { PermissionModuleCommandRules } from '@adapter/outbound/workflow/permission-module.command-rules';
+import { WorkflowVerificationListener } from '@adapter/outbound/workflow/workflow-verification.listener';
 import { CreateEntryUseCase, ReadFileUseCase, SaveFileUseCase } from '@application/files';
 import { CLOCK, ID_GENERATOR, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
@@ -115,12 +131,16 @@ import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
 import { DecisionModule } from './decision.module';
 import { FilesModule } from './files.module';
+import { PermissionModule } from './permission.module';
 import { SessionModule } from './session.module';
 import { TranscriptModule } from './transcript.module';
 import { WorkspaceModule } from './workspace.module';
 
 /** The installation a workflow is checked and indexed against. */
 const INSTALLATION = Symbol('WorkflowInstallation');
+
+/** How long a command of a verification runs when its step says no `timeout` (plan 34, D-43). */
+const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
 
 /**
  * The `workflow` module (plan 32, ADR-027): the definitions, their versions and activations, the
@@ -134,6 +154,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     AuthModule,
     DecisionModule,
     FilesModule,
+    PermissionModule,
     SessionModule,
     TranscriptModule,
     WorkspaceModule,
@@ -381,6 +402,10 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         WORKFLOW_RUN_REPOSITORY,
         INSTALLATION,
         CLOCK,
+        RunCommands,
+        COMMAND_RULES,
+        AuditWorkflowTrail,
+        APP_CONFIG,
       ],
       useFactory: (
         sessions: WorkflowSessions,
@@ -390,6 +415,10 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         runs: WorkflowRunRepository,
         installation: WorkflowInstallation,
         clock: Clock,
+        commands: RunCommands,
+        rules: CommandRules,
+        trail: AuditWorkflowTrail,
+        config: AppConfig,
       ) =>
         new WorkflowActionRegistry([
           new SessionStartAction(sessions),
@@ -402,6 +431,10 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           // Plan 34 — the loops of the chained work.
           new ForeachAction(WORKFLOW_MAX_ITEMS),
           new RepeatAction(),
+          new VerifyAction(commands, rules, desk, trail, clock, {
+            logMaxBytes: config.workflow.runImports.logBytes,
+            defaultTimeoutMs: VERIFY_TIMEOUT_MS,
+          }),
         ]),
     },
     {
@@ -416,6 +449,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         CLOCK,
         SCHEDULER,
         LOGGER,
+        RunCommands,
       ],
       useFactory: (
         runs: WorkflowRunRepository,
@@ -427,8 +461,9 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         clock: Clock,
         scheduler: Scheduler,
         logger: Logger,
-      ) =>
-        new WorkflowRunExecutor(
+        commands: RunCommands,
+      ) => {
+        const executor = new WorkflowRunExecutor(
           runs,
           workflows,
           actions,
@@ -437,8 +472,51 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           events,
           clock,
           scheduler,
+        );
+        // The end of a command of a verification wakes its run (plan 34, B-12).
+        commands.attach(
+          (runId, fact) => executor.wake(runId, fact),
+          (runId, error) => {
+            events.crashed(runId, error);
+          },
+        );
+        return executor;
+      },
+    },
+    // Plan 34, F2 — the commands of the verifications and the rules that let them run.
+    {
+      provide: RunCommands,
+      inject: [LOGGER],
+      useFactory: (logger: Logger) =>
+        new RunCommands(new ShellCommandRunner(commandEnvironment(process.env), logger)),
+    },
+    {
+      provide: COMMAND_RULES,
+      inject: [
+        EvaluatePermissionUseCase,
+        GrantPermissionRuleUseCase,
+        RevokePermissionRulesUseCase,
+        LOGGER,
+        INSTALLATION,
+      ],
+      useFactory: (
+        evaluate: EvaluatePermissionUseCase,
+        grant: GrantPermissionRuleUseCase,
+        revoke: RevokePermissionRulesUseCase,
+        logger: Logger,
+        installation: WorkflowInstallation,
+      ) =>
+        new PermissionModuleCommandRules(evaluate, grant, revoke, logger, () =>
+          installation.defaultEngine(),
         ),
     },
+    {
+      provide: VerificationRelease,
+      inject: [WORKFLOW_RUN_REPOSITORY, COMMAND_RULES, RunCommands],
+      useFactory: (runs: WorkflowRunRepository, rules: CommandRules, commands: RunCommands) =>
+        new VerificationRelease(runs, rules, commands),
+    },
+    WorkflowVerificationListener,
     {
       provide: WorkflowRunRemediations,
       inject: [

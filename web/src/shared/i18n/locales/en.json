@@ -1225,7 +1225,8 @@
       "workflowImported": "You imported workflows from {{subject}}.",
       "workflowImportRefused": "An import of workflows from {{subject}} was refused.",
       "workflowRunExported": "You exported workflow runs: {{subject}}.",
-      "workflowRunImported": "You imported a workflow run, read-only: {{subject}}."
+      "workflowRunImported": "You imported a workflow run, read-only: {{subject}}.",
+      "workflowVerified": "A run verified a batch with the command of the project: {{subject}}."
     },
     "eventFile": {
       "restore": "put back",
@@ -5332,6 +5333,7 @@
       "unknownFormat": "This text is not a workflow of this tool ({{format}}).",
       "unknownTrigger": "{{trigger}} is not a trigger workflows know.",
       "unreachable": "No path reaches the step {{step}}.",
+      "verifyCommandMissing": "This verify step has no command, and the workflow has no verify.",
       "versionRequired": "Reload this workflow and save again: it changed since you opened it.",
       "watchLimit": "This installation watches at most {{max}} folders. Deactivate another folder workflow first.",
       "workspaceNotAllowed": "{{workspace}} is not a folder you can open here."
@@ -5348,7 +5350,8 @@
       "interrupted": "The backend restarted in the middle of this step.",
       "noCapacity": "There was no room for another session on this machine.",
       "deliveryFailed": "The notice could not be delivered.",
-      "definitionChanged": "This step cannot run in this installation as the workflow was written ({{action}})."
+      "definitionChanged": "This step cannot run in this installation as the workflow was written ({{action}}).",
+      "verificationFailed": "The command of the project did not pass (exit code {{exitCode}})."
     },
     "navigation": {
       "entry": "Workflows"

@@ -84,6 +84,8 @@ export interface WorkflowDefinition {
   /** The limits the text wrote — the rest are the defaults. */
   readonly limitsGiven: readonly string[];
   readonly notifyOn: readonly string[];
+  /** The command that verifies a batch when its `verify` step names none (plan 34, B-12). */
+  readonly verify: string | null;
   readonly runs: RunRetention | null;
   readonly steps: ReadonlyMap<string, WorkflowStep>;
   /** The first step of the list: where every run starts. */

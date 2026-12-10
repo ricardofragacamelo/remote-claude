@@ -109,47 +109,47 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-42 | `npm test` roda em `/bin/sh -c` com `cwd` na pasta da execução, e o resultado traz código de saída, duração e a saída | eq | integration | — | B-10 | ⬜ |
-| S-43 | a pasta fora da allowlist nunca chega ao runner | err | unit | `WORKSPACE_NOT_ALLOWED` | B-10 | ⬜ |
-| S-44 | o `timeout` do passo vence: o processo recebe `SIGTERM` e, 2 s depois, `SIGKILL`; o passo falha com `timeout` | fron | integration | — | B-10 | ⬜ |
-| S-45 | abortar a execução no meio da verificação mata o processo e marca o passo `cancelled` | est | integration | — | B-10 | ⬜ |
-| S-46 | saída acima do teto é cortada com começo e fim preservados, e a marca de truncado | fron | integration | — | B-10 | ⬜ |
-| S-47 | comando inexistente sai com 127 e conta como falha de verificação, não como erro do motor | err | integration | — | B-10 | ⬜ |
-| S-48 | o log de I/O em `debug` traz comando, pasta, código e tamanho, nunca a saída | eq | unit | — | B-10 | ⬜ |
+| S-42 | `npm test` roda em `/bin/sh -c` com `cwd` na pasta da execução, e o resultado traz código de saída, duração e a saída | eq | integration | — | B-10 || ✅ |
+| S-43 | a pasta fora da allowlist nunca chega ao runner | err | unit | `WORKSPACE_NOT_ALLOWED` | B-10 || ✅ |
+| S-44 | o `timeout` do passo vence: o processo recebe `SIGTERM` e, 2 s depois, `SIGKILL`; o passo falha com `timeout` | fron | integration | — | B-10 || ✅ |
+| S-45 | abortar a execução no meio da verificação mata o processo e marca o passo `cancelled` | est | integration | — | B-10 || ✅ |
+| S-46 | saída acima do teto é cortada com começo e fim preservados, e a marca de truncado | fron | integration | — | B-10 || ✅ |
+| S-47 | comando inexistente sai com 127 e conta como falha de verificação, não como erro do motor | err | integration | — | B-10 || ✅ |
+| S-48 | o log de I/O em `debug` traz comando, pasta, código e tamanho, nunca a saída | eq | unit | — | B-10 || ✅ |
 
 ## Autorização pelas regras — B-11
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-49 | com uma regra `allow shell(npm test)` concedida por humano no projeto, a verificação roda | eq | integration | — | B-11 | ⬜ |
-| S-50 | sem regra, a verificação não roda e abre a decisão "autorizar `npm test` neste projeto durante a execução?" | err | integration | — | B-11 | ⬜ |
-| S-51 | resposta "durante a execução" cria uma regra com validade até o fim dela e a revoga quando ela termina (sucesso, falha ou parada) | est | integration | — | B-11 | ⬜ |
-| S-52 | resposta "sempre neste projeto" cria a regra sem validade; "não" falha o lote com `permissionDenied` | eq | integration | — | B-11 | ⬜ |
-| S-53 | `npm test && rm -rf build` com regra só para `npm test` não roda: a parte não autorizada vira a decisão | err | unit | — | B-11 | ⬜ |
-| S-54 | uma regra `deny` para o comando vence qualquer `allow` e falha o lote sem perguntar | err | integration | — | B-11 | ⬜ |
-| S-55 | o modo `readOnly` da sessão não muda a verificação: quem decide é a regra, não o modo da sessão do lote | eq | unit | — | B-11 | ⬜ |
-| S-56 | regra revogada pelo humano no meio da execução: a verificação seguinte volta a perguntar | conc | integration | — | B-11 | ⬜ |
+| S-49 | com uma regra `allow shell(npm test)` concedida por humano no projeto, a verificação roda | eq | integration | — | B-11 || ✅ |
+| S-50 | sem regra, a verificação não roda e abre a decisão "autorizar `npm test` neste projeto durante a execução?" | err | integration | — | B-11 || ✅ |
+| S-51 | resposta "durante a execução" cria uma regra com validade até o fim dela e a revoga quando ela termina (sucesso, falha ou parada) | est | integration | — | B-11 || ✅ |
+| S-52 | resposta "sempre neste projeto" cria a regra sem validade; "não" falha o lote com `permissionDenied` | eq | integration | — | B-11 || ✅ |
+| S-53 | `npm test && rm -rf build` com regra só para `npm test` não roda: a parte não autorizada vira a decisão | err | unit | — | B-11 || ✅ |
+| S-54 | uma regra `deny` para o comando vence qualquer `allow` e falha o lote sem perguntar | err | integration | — | B-11 || ✅ |
+| S-55 | o modo `readOnly` da sessão não muda a verificação: quem decide é a regra, não o modo da sessão do lote | eq | unit | — | B-11 || ✅ |
+| S-56 | regra revogada pelo humano no meio da execução: a verificação seguinte volta a perguntar | conc | integration | — | B-11 || ✅ |
 
 ## `verify` — B-12
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-57 | código 0 → `passed: true`, mesmo com "FAIL" escrito na saída; código 1 → `passed: false`, mesmo com "all tests passed" | eq | unit | — | B-12 | ⬜ |
-| S-58 | a saída de vitest com 2 falhas vira um `summary` com as duas linhas `✕` e o placar | eq | unit | — | B-12 | ⬜ |
-| S-59 | pytest e `go test` são reconhecidos; uma saída desconhecida vira as últimas 40 linhas | eq | unit | — | B-12 | ⬜ |
-| S-60 | o log é guardado com o nome `check-<lote>-<visita>`, compactado, e lido de volta igual | idem | integration | — | B-12 | ⬜ |
-| S-61 | log no teto (D-11) e um byte acima: o de cima é truncado com começo e fim, e `truncated: true` | fron | integration | — | B-12 | ⬜ |
-| S-62 | `verify` sem comando no passo usa o `verify` do topo; sem nenhum dos dois, a validação recusa o passo `verify` | err | unit | `WORKFLOW_INVALID` | B-12 | ⬜ |
-| S-63 | lote sem passo de verificação é aceito pela nota `done`, e o registro diz "não verificado" | eq | integration | — | B-12 | ⬜ |
-| S-64 | a mesma verificação reexecutada depois de um reinício grava um log de visita nova, sem sobrescrever o anterior | idem | integration | — | B-12 | ⬜ |
+| S-57 | código 0 → `passed: true`, mesmo com "FAIL" escrito na saída; código 1 → `passed: false`, mesmo com "all tests passed" | eq | unit | — | B-12 || ✅ |
+| S-58 | a saída de vitest com 2 falhas vira um `summary` com as duas linhas `✕` e o placar | eq | unit | — | B-12 || ✅ |
+| S-59 | pytest e `go test` são reconhecidos; uma saída desconhecida vira as últimas 40 linhas | eq | unit | — | B-12 || ✅ |
+| S-60 | o log é guardado com o nome `check-<lote>-<visita>`, compactado, e lido de volta igual | idem | integration | — | B-12 || ✅ |
+| S-61 | log no teto (D-11) e um byte acima: o de cima é truncado com começo e fim, e `truncated: true` | fron | integration | — | B-12 || ✅ |
+| S-62 | `verify` sem comando no passo usa o `verify` do topo; sem nenhum dos dois, a validação recusa o passo `verify` | err | unit | `WORKFLOW_INVALID` | B-12 || ✅ |
+| S-63 | lote sem passo de verificação é aceito pela nota `done`, e o registro diz "não verificado" | eq | integration | — | B-12 || ✅ |
+| S-64 | a mesma verificação reexecutada depois de um reinício grava um log de visita nova, sem sobrescrever o anterior | idem | integration | — | B-12 || ✅ |
 
 ## Verificação final e trilha — B-13
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-65 | a verificação final roda depois do último lote, com outro comando, e falhar nela deixa a execução `failed` com os lotes `done` intactos | est | integration | — | B-13 | ⬜ |
-| S-66 | toda verificação vira uma linha na trilha de auditoria: comando, pasta, código, quem autorizou | eq | integration | — | B-13 | ⬜ |
-| S-67 | execução sem lotes `done` pula a verificação final e diz por quê | fron | integration | — | B-13 | ⬜ |
+| S-65 | a verificação final roda depois do último lote, com outro comando, e falhar nela deixa a execução `failed` com os lotes `done` intactos | est | integration | — | B-13 || ✅ |
+| S-66 | toda verificação vira uma linha na trilha de auditoria: comando, pasta, código, quem autorizou | eq | integration | — | B-13 || ✅ |
+| S-67 | execução sem lotes `done` pula a verificação final e diz por quê | fron | integration | — | B-13 || ✅ |
 
 ## Correção e `noProgress` — B-14
 

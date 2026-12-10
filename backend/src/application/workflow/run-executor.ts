@@ -376,12 +376,16 @@ export class WorkflowRunExecutor {
 
   /** What the step came to, written: an output and the next step, a wait, or a failure. */
   private async settle(
-    run: StoredRun,
+    read: StoredRun,
     definition: WorkflowDefinition,
     step: WorkflowStep,
     entry: RunStepRecord,
     outcome: ActionOutcome,
   ): Promise<boolean> {
+    const run = await this.keepNotes(read, definition, step, outcome);
+    if (run === null) {
+      return false;
+    }
     if (outcome.kind === 'enter') {
       return this.loops.enter(run, definition, step, entry, outcome.loop);
     }
@@ -390,7 +394,8 @@ export class WorkflowRunExecutor {
     }
     const session = outcome.session ?? entry.session;
     if (outcome.kind === 'failed') {
-      return this.failStep(run, definition, step, { ...entry, session }, outcome.error);
+      const output = outcome.output ?? entry.output;
+      return this.failStep(run, definition, step, { ...entry, session, output }, outcome.error);
     }
     if (outcome.kind === 'waiting') {
       await this.wait(run, definition, step, entry, outcome, session);
@@ -418,6 +423,35 @@ export class WorkflowRunExecutor {
       step,
       handoffOf(run, definition, step, done),
     );
+  }
+
+  /**
+   * What a step leaves beside its entry, written before it settles (plan 34, B-12): its logs, and the
+   * verification of its batch. The run as it is after — or `null` when another writer moved it.
+   */
+  private async keepNotes(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    step: WorkflowStep,
+    outcome: ActionOutcome,
+  ): Promise<StoredRun | null> {
+    const logs = 'logs' in outcome ? (outcome.logs ?? []) : [];
+    const output = 'output' in outcome ? outcome.output : null;
+    const verification = output?.['verification'];
+    const item =
+      typeof verification === 'object' && verification !== null
+        ? itemAt(run, definition, step.name)
+        : null;
+    if (logs.length === 0 && item === null) {
+      return run;
+    }
+    return this.write(run, definition, 'notesKept', {
+      logs,
+      items:
+        item === null
+          ? []
+          : [{ ...item, verification: verification as Readonly<Record<string, unknown>> }],
+    });
   }
 
   /** A person said no to the run going on (plan 34, S-35): the step is done, and the run `stopped`. */

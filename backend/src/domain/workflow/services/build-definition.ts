@@ -222,6 +222,7 @@ export function buildDefinition(
       limits: limits.limits,
       limitsGiven: Object.keys(given ?? {}),
       notifyOn: Array.isArray(raw['notifyOn']) ? raw['notifyOn'].map(String) : [],
+      verify: typeof raw['verify'] === 'string' ? raw['verify'] : null,
       runs: retentionOf(raw['runs']),
       steps,
       entry: [...steps.keys()][0] ?? '',

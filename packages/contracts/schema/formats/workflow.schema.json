@@ -1268,7 +1268,12 @@
         "command": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 1000
+          "maxLength": 1000,
+          "description": "The command of the project, run as written by `/bin/sh -c` (D-10); absent, the `verify` of the workflow."
+        },
+        "workspace": {
+          "$ref": "#/$defs/template",
+          "description": "The folder the command runs in (plan 34, B-12); absent, the folder of the last session of the run."
         }
       }
     },
