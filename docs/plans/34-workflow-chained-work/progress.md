@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-06
+**Última atualização:** 2026-12-10
 **Bloqueios:** o plano não começa antes dos planos [31](../31-workflow-decisions/README.md) e [32](../32-workflow-engine/README.md) concluídos. Dentro dele, a F5 espera as decisões D-01, D-02 e D-24, que o spike da F0 fecha.
 
 ```
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 31 | 5 | 0 | 26 | 0 |
+| [Decisões](decisions.md) | 31 | 1 | 2 | 28 | 0 |
 
 ---
 
@@ -113,7 +113,7 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-06 | Git briga com o usuário na mesma pasta | 🔲 aberto | — |
 | R-07 | As fronteiras com o 31 e o 32 se movem | 🔲 aberto | reler os dois ao começar a F1 |
 | R-08 | A estimativa de custo do pré-voo erra | aceito | só avisa |
-| R-09 | O plano 15 está ⛔ | 🔲 aberto | avaliar e conceder regra já existem; D-12 confere a validade |
+| R-09 | O plano 15 está ⛔ | 🔲 aberto | avaliar e conceder regra já existem; a validade cabe no teto (D-12 ✅) |
 | R-10 | O e2e é longo | 🔲 aberto | — |
 | R-11 | Outra sessão na mesma árvore roda `verify` | 🔲 aberto | — |
 

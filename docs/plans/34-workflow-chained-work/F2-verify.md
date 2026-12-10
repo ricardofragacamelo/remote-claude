@@ -3,8 +3,8 @@
 Plano: [34 — Trabalho encadeado](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
 
 **Depende de:** [F1](F1-handoff-and-batches.md), e das decisões da [F2](decisions.md#f2--verificação):
-D-09, D-10 e D-13 (✅); **D-11** (teto do log) e **D-12** (validade da regra "durante a execução")
-ficam 🔲 e se fecham dentro da fase, na B-12 e na B-11 — nenhuma das duas impede começar.
+D-09…D-13 (✅). A D-11 reaproveita o teto `RC_WORKFLOW_RUN_LOG_MAX_BYTES` do plano 33; a D-12
+concede "durante a execução" com escopo `project` e validade igual ao `timeout` da execução.
 **Entrega:** o motor roda o comando de verificação do projeto, só quando uma regra concedida por um
 humano o autoriza, decide pelo código de saída, guarda o log com teto e um resumo da falha, e
 registra cada verificação na trilha.
@@ -51,11 +51,11 @@ pelo [`EvaluatePermissionUseCase`](../../../backend/src/application/permission/e
   com **durante a execução · sempre neste projeto · não**;
 - "durante a execução" e "sempre" concedem pela
   [`GrantPermissionRuleUseCase`](../../../backend/src/application/permission/grant-permission-rule.use-case.ts),
-  em nome do humano que respondeu, com a origem gravada (a execução). "Durante a execução" revoga
-  a regra quando a execução termina, para ou falha (S-51) — a
-  [D-12](decisions.md#f2--verificação) confere se o teto de validade de
-  [`expiry-ceiling.ts`](../../../backend/src/application/permission/expiry-ceiling.ts) cobre uma
-  execução de 48 h antes da implementação;
+  em nome do humano que respondeu, com a origem gravada (a execução). "Durante a execução" é
+  uma regra de escopo `project` com validade igual ao `timeout` da execução — dentro do teto de
+  [`expiry-ceiling.ts`](../../../backend/src/application/permission/expiry-ceiling.ts) (90 dias) —,
+  revogada antes disso quando a execução termina, para ou falha (S-51,
+  [D-12](decisions.md#f2--verificação));
 - "não" falha o lote com `permissionDenied` (a forma do erro chega na F3; aqui, o erro simples);
 - uma regra revogada pelo humano no meio da execução vale na próxima verificação (S-56).
 
@@ -71,14 +71,14 @@ pelo [`EvaluatePermissionUseCase`](../../../backend/src/application/permission/e
   ([D-13](decisions.md#f2--verificação));
 - o log inteiro, até o teto, na tabela de logs da execução que o
   [plano 32](../32-workflow-engine/README.md) cria (`workflow_run_logs`, proposta §17.2), com o nome
-  `check-<lote>-<visita>`, compactado; acima do teto, começo e fim, `truncated: true`. Medir aqui a
-  saída real (o projeto de teste e o `pnpm test:unit` deste repositório) e fechar a
-  [D-11](decisions.md#f2--verificação) com o valor — o [33](../33-workflow-run-exchange/README.md)
-  lê o mesmo teto;
+  `check-<lote>-<visita>`, compactado; acima do teto, começo e fim, `truncated: true`. O teto é o
+  `RC_WORKFLOW_RUN_LOG_MAX_BYTES` que o [33](../33-workflow-run-exchange/README.md) já criou
+  ([D-11](decisions.md#f2--verificação)); medir aqui a saída real (o projeto de teste e o
+  `pnpm test:unit` deste repositório) e só mudar o padrão se a medida pedir;
 - lote sem verificação é aceito pela nota `done` e marcado "não verificado" no registro (S-63);
 - reexecução depois de reinício é uma visita nova, com log próprio (S-64).
 
-A tabela nasce vazia no 32 ([32 · D-14](../32-workflow-engine/decisions.md)); esta task é a primeira a escrever nela, e é dela o teto ([D-11](decisions.md)).
+A tabela nasce vazia no 32 ([32 · D-14](../32-workflow-engine/decisions.md)); esta task é a primeira a escrever nela, com o teto que o 33 já lê ([D-11](decisions.md)).
 
 ### B-13 — Verificação final e trilha 🔲
 

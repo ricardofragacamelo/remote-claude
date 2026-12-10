@@ -15,9 +15,10 @@ e uma vaga de sessão não é razoável. Negar no prazo, como a permissão faz h
 está na frente da tela e errado para um trabalho de horas com o dono fora de casa
 ([proposta §10.5](../../discovery/02-workflow-de-sessoes.md)).
 
-**Se o spike reprovar o estacionamento** (R-01), a fase encolhe para B-23, B-25 e B-26, e a B-24
-vira "segurar até o `timeout` da execução", registrada como escopo reduzido no
-[progresso](progress.md).
+**Se o spike reprovar o estacionamento** (R-01), a B-24 vira o recuo da
+[D-24](decisions.md#f5--espera-longa): depois do `holdFor` a sessão é encerrada e a vaga liberada;
+a resposta faz o lote rodar de novo numa sessão nova, a partir da nota de passagem do lote anterior
+e com a resposta no prompt. Registrado como escopo mudado no [progresso](progress.md).
 
 ---
 
@@ -56,13 +57,16 @@ Com o desenho da [D-01](decisions.md#f0--spike-do-estacionamento):
 - a resposta chega pela caixa: o motor reabre a conversa com `resume`
   ([`start-session.use-case.ts`](../../../backend/src/application/session/start-session.use-case.ts)
   já retoma) e o prompt da D-01 — pergunta, plano aprovado, plano rejeitado com motivo, permissão
-  aprovada; para a permissão, a licença de uso único que deixa a chamada repetida passar uma vez,
-  e só ela;
+  aprovada; para a permissão, uma regra `session` na sessão reaberta, concedida em nome de quem
+  respondeu e com a origem gravada (a espera), que deixa a chamada repetida passar — e as iguais
+  seguintes no mesmo lote — até morrer com a sessão ([D-01](decisions.md#f0--spike-do-estacionamento));
 - a corrida entre a resposta e o vencimento do `holdFor` termina com uma resposta entregue, nunca
   zero nem duas (S-146); a mesma resposta entregue duas vezes reabre uma vez (S-152);
 - a espera sobrevive ao reinício do backend: está no banco (S-150);
 - motor sem `resume` (ou sem a capacidade da [D-02](decisions.md#f0--spike-do-estacionamento)): não
-  estaciona, segura a sessão até o `timeout` da execução (S-151);
+  estaciona: depois do `holdFor` encerra a sessão e libera a vaga, e a resposta faz o lote rodar de
+  novo numa sessão nova, com a nota de passagem do lote anterior e a resposta no prompt (S-151,
+  [D-24](decisions.md#f5--espera-longa));
 - o adapter do motor guarda o que é do motor; o núcleo guarda só a referência opaca
   ([shared/12-engines](../../architecture/shared/12-engines.md)).
 

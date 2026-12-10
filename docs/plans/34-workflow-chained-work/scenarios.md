@@ -286,9 +286,9 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 | S-146 | resposta chega um instante antes do `holdFor` vencer e outra um instante depois: as duas terminam com o lote seguindo, sem resposta perdida nem dupla | conc | integration | — | B-24 | ⬜ |
 | S-147 | a resposta de uma pergunta estacionada reabre a conversa com o prompt da D-01 e o lote continua | est | integration | — | B-24 | ⬜ |
 | S-148 | o mesmo para um plano aprovado e para um rejeitado com motivo | eq | integration | — | B-24 | ⬜ |
-| S-149 | permissão de ferramenta aprovada depois de estacionar: a chamada repetida passa sem perguntar de novo, uma vez só (D-01) | eq | integration | — | B-24 | ⬜ |
+| S-149 | permissão de ferramenta aprovada depois de estacionar: uma regra `session` é concedida na sessão reaberta, em nome de quem respondeu; a chamada repetida passa sem perguntar de novo, e a regra morre com a sessão (D-01) | eq | integration | — | B-24 | ⬜ |
 | S-150 | backend reinicia com uma conversa estacionada: a espera sobrevive, e a resposta que chega depois reabre | est | integration | — | B-24 | ⬜ |
-| S-151 | motor sem `resume`: não estaciona, segura a sessão até o `timeout` da execução (D-24) | eq | unit | — | B-24 | ⬜ |
+| S-151 | motor sem `resume`: não estaciona; depois do `holdFor` a sessão é encerrada e a vaga liberada, e a resposta faz o lote rodar de novo numa sessão nova, com a resposta no prompt (D-24) | eq | unit | — | B-24 | ⬜ |
 | S-152 | a mesma resposta entregue duas vezes reabre a conversa uma vez só | idem | integration | — | B-24 | ⬜ |
 
 ## Lotes independentes — B-25

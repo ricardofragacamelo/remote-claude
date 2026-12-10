@@ -11,8 +11,8 @@ decisões [D-01](decisions.md#f0--spike-do-estacionamento), [D-02](decisions.md#
 e [D-24](decisions.md#f5--espera-longa) saem decididas.
 
 **Por quê primeiro:** a [proposta §10.5](../../discovery/02-workflow-de-sessoes.md) deixa a espera
-longa condicionada a este spike. O desenho da F5 inteiro — estacionar, a licença de uso único, o
-recuo sem estacionamento — depende do que o agente faz com uma chamada que ficou sem resposta.
+longa condicionada a este spike. O desenho da F5 inteiro — estacionar, a regra de sessão que deixa a chamada aprovada passar
+([D-01](decisions.md#f0--spike-do-estacionamento)), o recuo sem estacionamento — depende do que o agente faz com uma chamada que ficou sem resposta.
 Descobrir isso na F5, com código escrito, é o caso caro.
 
 **Sem código de produto.** Nada em `backend/src`, `web/src` ou `mobile/lib`. O que a fase deixa é
@@ -58,7 +58,8 @@ para comparar o transcript.
   `backend/test/fakes/agent-sdk/fixtures/`, gravadas pelo cenário da B-01, para a F5 testar sem o
   agente real.
 - [decisions.md](decisions.md): D-01, D-02 e D-24 viram ✅ com o resultado — ou a F5 é refeita
-  com o recuo da D-24, registrada no [progresso](progress.md).
+  com o recuo da D-24 (encerrar e reabrir o lote numa sessão nova), registrada no
+  [progresso](progress.md).
 
 ---
 
