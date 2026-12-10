@@ -707,6 +707,29 @@ Isso promove a procedência de detalhe de UI a **invariante de correção**: ori
 significa escrever no transcript de outro consumidor. Ver
 [descoberta §9.4](../../discovery/01-descoberta-claude-agent-sdk.md#94--não-há-como-saber-que-uma-sessão-está-aberta-no-editor).
 
+### Estacionar e reabrir — a conversa com uma chamada pendente
+
+Uma sessão de workflow que espera uma decisão além do `holdFor` é **estacionada**
+([plano 34 · F5](../../plans/34-workflow-chained-work/F5-long-wait.md)), e o adapter faz isso com o
+que já tem, medido na [descoberta §16](../../discovery/01-descoberta-claude-agent-sdk.md#16--estacionar-e-retomar-com-uma-chamada-pendente-2026-12-10):
+
+- **estacionar** é `interrupt()` seguido de `close()`. O `signal` do `canUseTool` pendente é abortado,
+  e o CLI grava sozinho um `tool_result` de recusa e a linha `[Request interrupted by user for tool
+  use]` — o transcript nunca fica com `tool_use` sem resultado. O núcleo guarda só a referência
+  opaca da conversa;
+- **reabrir** é a retomada `nossa, continuada` da tabela acima (`resume: <id>`), com a resposta como
+  primeiro prompt. O CLI acrescenta a linha `assistant` "No response requested." antes dele;
+- **um plano aprovado reabre fora do modo `plan`** — a aprovação é a troca de modo, como ao vivo;
+- **uma permissão aprovada não é lembrada pelo CLI**: o agente refaz a chamada com o input idêntico, e
+  ela passa de novo pelo `PreToolUse` e pelo `canUseTool`. Quem a deixa passar é a regra de sessão que
+  o núcleo concede ao reabrir ([34 · D-01](../../plans/34-workflow-chained-work/decisions.md#f0--spike-do-estacionamento));
+- **o turno estacionado não emite `result`**, e o custo dele não chega pelo stream: o uso do lote é o
+  que os `result` das sessões reabertas somam.
+
+Não é capacidade própria: é o que `resume` promete ([34 · D-02](../../plans/34-workflow-chained-work/decisions.md#f0--spike-do-estacionamento)).
+Motor sem `resume` não estaciona — encerra e roda o lote de novo
+([34 · D-24](../../plans/34-workflow-chained-work/decisions.md#f5--espera-longa)).
+
 ---
 
 ## Desfazer arquivos — o store é nosso

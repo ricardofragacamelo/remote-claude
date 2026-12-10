@@ -10,12 +10,12 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
+**Fase corrente:** F1 — nota de passagem e lotes
 **Última atualização:** 2026-12-10
-**Bloqueios:** o plano não começa antes dos planos [31](../31-workflow-decisions/README.md) e [32](../32-workflow-engine/README.md) concluídos. Dentro dele, a F5 espera as decisões D-01, D-02 e D-24, que o spike da F0 fecha.
+**Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
 F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -35,7 +35,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-spike-parking.md) | B-01, B-02 | 0/2 | 🔲 |
+| [F0](F0-spike-parking.md) | B-01, B-02 | 2/2 | ✅ |
 | [F1](F1-handoff-and-batches.md) | B-03…B-09 | 0/7 | 🔲 |
 | [F2](F2-verify.md) | B-10…B-13 | 0/4 | 🔲 |
 | [F3](F3-errors-and-remediation.md) | B-14…B-18 | 0/5 | 🔲 |
@@ -45,7 +45,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F7](F7-web.md) | B-30…B-33 | 0/4 | 🔲 |
 | [F8](F8-mobile.md) | B-34…B-36 | 0/3 | 🔲 |
 | [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **0/40** | 🔲 |
+| **Total** | **B-01…B-40** | **2/40** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 226 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 226 | 222 | 0 | 4 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 31 | 1 | 2 | 28 | 0 |
+| [Decisões](decisions.md) | 31 | 0 | 0 | 31 | 0 |
 
 ---
 
@@ -75,7 +75,9 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-12-10 | F0 | 1 — formatação | os quatro arquivos novos do spike escritos sem o Prettier | `prettier --write` | ✗ → ciclo 2 |
+| 2 | 2026-12-10 | F0 | 3 — tipos | o `answered` do kit do spike tipado com `unknown`, e o `answeredWithFirstOptions` pede um registro (a complexidade do lint, vista no mesmo ciclo antes do portão, também corrigida: `readBack` e `writtenBy` extraídos, `chosenRecordings` por um `named`) | o tipo do kit corrigido | ✗ → ciclo 3 |
+| 3 | 2026-12-10 | F0 | — | — | — | ✅ portões 1–7 verdes (cobertura 1502 s) |
 
 ---
 
@@ -105,7 +107,7 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 
 | # | Risco | Estado | Observação |
 |---|---|---|---|
-| R-01 | O spike reprova o estacionamento | 🔲 aberto | a F5 espera D-01, D-02 e D-24 |
+| R-01 | O spike reprova o estacionamento | ✅ fechado | o spike aprovou (discovery 01 §16); D-01, D-02, D-24 ✅ |
 | R-02 | O modelo não coopera com a saída estruturada | 🔲 aberto | medido pela B-40 |
 | R-03 | O comando de verificação é shell no projeto do usuário | 🔲 aberto | — |
 | R-04 | O log de verificação traz segredo | 🔲 aberto | — |

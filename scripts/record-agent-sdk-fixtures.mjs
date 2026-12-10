@@ -56,6 +56,7 @@ import {
   subagentPermissionProblems,
 } from './lib/parity-fixtures.mjs';
 import { withoutParentSession } from './lib/parent-session.mjs';
+import { PARK_SCENARIOS, recordParking } from './lib/parking-spike.mjs';
 import { repoRoot } from './lib/paths.mjs';
 import { bold, dim, fail, info, ok, title, warn } from './lib/ui.mjs';
 
@@ -1743,14 +1744,18 @@ function declaredBy(scenario) {
  */
 function chosenRecordings(wanted) {
   const all = wanted.length === 0;
-  const chosen = all ? SCENARIOS : SCENARIOS.filter((s) => wanted.includes(s.name));
-  const catalogue = all || wanted.includes(CATALOGUE.name);
-  const installation = all || wanted.includes(INSTALLATION.name);
-  const initialization = all || wanted.includes(INITIALIZATION.name);
+  /** @param {{ name: string }} s */
+  const named = (s) => all || wanted.includes(s.name);
+  const chosen = SCENARIOS.filter(named);
+  const parking = PARK_SCENARIOS.filter(named);
+  const catalogue = named(CATALOGUE);
+  const installation = named(INSTALLATION);
+  const initialization = named(INITIALIZATION);
 
-  if (chosen.length === 0 && !catalogue && !installation && !initialization) {
+  if (![...chosen, ...parking].length && !catalogue && !installation && !initialization) {
     const known = [
       ...SCENARIOS.map((s) => s.name),
+      ...PARK_SCENARIOS.map((s) => s.name),
       CATALOGUE.name,
       INSTALLATION.name,
       INITIALIZATION.name,
@@ -1758,7 +1763,7 @@ function chosenRecordings(wanted) {
     abort(`no scenario named ${wanted.join(', ')}; known: ${known.join(', ')}`);
   }
 
-  return { chosen, catalogue, installation, initialization };
+  return { chosen, parking, catalogue, installation, initialization };
 }
 
 /**
@@ -1779,6 +1784,87 @@ async function writeAsked(query, chosen) {
   }
 }
 
+/**
+ * Records one parking scenario of plan 34 (F0 · B-01) — two runs, parked and resumed — as a fixture
+ * the fake can replay: `messages` and the hooks are both runs in order, and `parking` keeps them
+ * apart, with what the CLI wrote in between.
+ *
+ * @param {Record<string, any>} sdk
+ * @param {(typeof PARK_SCENARIOS)[number]} scenario
+ */
+async function writeParking(sdk, scenario) {
+  info(`${bold(scenario.name)} — ${dim(scenario.why)}`);
+  const started = Date.now();
+
+  /** @type {Record<string, any>} */
+  let run;
+  try {
+    run = await recordParking(sdk, scenario, {
+      makeWorkspace,
+      normalise,
+      slugOf,
+      environment: recordingEnvironment,
+      userMessage,
+      answered: answeredWithFirstOptions,
+    });
+  } catch (error) {
+    fail(`${scenario.name} failed`, String(error));
+    process.exitCode = 1;
+    return;
+  }
+
+  if (run.parkedInput === null) {
+    fail(`${scenario.name} was not written`, `the agent never asked about ${scenario.tool}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const runs = [run.parked, ...(run.resumed === null ? [] : [run.resumed])];
+  const messages = runs.flatMap((r) => r.messages);
+  const preToolUse = runs.flatMap((r) => r.preToolUse);
+  const canUseTool = runs.flatMap((r) => r.canUseTool);
+
+  await writeFixture(path.join(FIXTURES_DIR, `${scenario.name}.json`), {
+    $comment:
+      'Recorded by scripts/record-agent-sdk-fixtures.mjs from a real Agent SDK run. ' +
+      'Do not edit by hand — re-record instead. See docs/plans/34-workflow-chained-work/F0-spike-parking.md.',
+    name: scenario.name,
+    why: scenario.why,
+    prompt: scenario.prompt,
+    recordedAt: new Date().toISOString().slice(0, 10),
+    sdkVersion: sdkVersion(),
+    counts: {
+      messages: messages.length,
+      preToolUse: preToolUse.length,
+      canUseTool: canUseTool.length,
+    },
+    preToolUse,
+    canUseTool,
+    outcomes: runs.flatMap((r) => r.outcomes),
+    stderr: runs.flatMap((r) => r.stderr),
+    ...(run.history === null ? {} : { history: run.history }),
+    parking: {
+      tool: scenario.tool,
+      control: scenario.control === true,
+      parkedInput: run.parkedInput,
+      resumePrompt: run.resumePrompt,
+      fileWritten: run.fileWritten,
+      parkedMessages: run.parked.messages.length,
+      parkedCost: run.parked.cost,
+      resumedCost: run.resumed?.cost ?? null,
+      transcriptAfterPark: run.transcriptAfterPark,
+      transcript: run.transcript,
+      historyAfterPark: run.historyAfterPark,
+    },
+    messages,
+  });
+
+  ok(
+    scenario.name,
+    `${String(messages.length)} messages · ${String(canUseTool.length)} canUseTool · ${String(Date.now() - started)}ms`,
+  );
+}
+
 async function main() {
   if (process.argv.includes('--normalise')) {
     await normaliseCommitted();
@@ -1792,8 +1878,8 @@ async function main() {
     title('Agent SDK — recording fixtures');
   }
 
-  const { chosen, catalogue, installation, initialization } = readBack
-    ? { chosen: [], catalogue: false, installation: false, initialization: false }
+  const { chosen, parking, catalogue, installation, initialization } = readBack
+    ? { chosen: [], parking: [], catalogue: false, installation: false, initialization: false }
     : chosenRecordings(names);
 
   if (!fs.existsSync(path.join(os.homedir(), '.claude', '.credentials.json'))) {
@@ -1818,6 +1904,10 @@ async function main() {
 
   for (const scenario of chosen) {
     await recordScenario(sdk, scenario);
+  }
+
+  for (const scenario of parking) {
+    await writeParking(sdk, scenario);
   }
 
   await writeAsked(sdk.query, { catalogue, installation, initialization });

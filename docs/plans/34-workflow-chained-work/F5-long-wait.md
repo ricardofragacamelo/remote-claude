@@ -4,8 +4,9 @@ Plano: [34 — Trabalho encadeado](README.md) · Cenários: [scenarios.md](scena
 
 **Depende de:** [F4](F4-preflight-autonomy-git.md), e das decisões da
 [F0](decisions.md#f0--spike-do-estacionamento) — **D-01** e **D-02** — e da
-[F5](decisions.md#f5--espera-longa) — **D-24** —, que o spike fecha. Sem as três ✅, a fase não
-começa. D-25…D-27 já estão ✅.
+[F5](decisions.md#f5--espera-longa) — **D-24** —, que o spike fechou em 2026-12-10: estacionar
+funciona com `resume` ([discovery 01 §16](../../discovery/01-descoberta-claude-agent-sdk.md#16--estacionar-e-retomar-com-uma-chamada-pendente-2026-12-10)).
+D-25…D-27 já estão ✅.
 **Entrega:** uma decisão de uma sessão de workflow espera sem prazo; a sessão fica viva por
 `holdFor` e, depois, é estacionada — fechada, com a conversa guardada e a vaga liberada — e reaberta
 quando a resposta chega; enquanto um lote espera, os lotes que não dependem dele seguem.
@@ -15,10 +16,10 @@ e uma vaga de sessão não é razoável. Negar no prazo, como a permissão faz h
 está na frente da tela e errado para um trabalho de horas com o dono fora de casa
 ([proposta §10.5](../../discovery/02-workflow-de-sessoes.md)).
 
-**Se o spike reprovar o estacionamento** (R-01), a B-24 vira o recuo da
+**Motor sem `resume`** (o spike aprovou o estacionamento para o Claude), a B-24 usa o recuo da
 [D-24](decisions.md#f5--espera-longa): depois do `holdFor` a sessão é encerrada e a vaga liberada;
 a resposta faz o lote rodar de novo numa sessão nova, a partir da nota de passagem do lote anterior
-e com a resposta no prompt. Registrado como escopo mudado no [progresso](progress.md).
+e com a resposta no prompt.
 
 ---
 

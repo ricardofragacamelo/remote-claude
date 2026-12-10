@@ -28,10 +28,10 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | com o agente real, uma sessão com pergunta pendente é interrompida e fechada; a conversa retomada com o prompt da resposta segue o trabalho usando a resposta, e o que ficou gravado (o `tool_use` sem resultado ou o resultado sintético) está descrito na discovery 01 | est | e2e | — | B-01 | ⬜ |
-| S-02 | o mesmo com plano pendente e com permissão de ferramenta pendente: medido se o agente refaz a chamada aprovada, e com que input | eq | e2e | — | B-01 | ⬜ |
-| S-03 | a conversa retomada é lida inteira pelo histórico (plano 22): nenhuma mensagem some, a chamada interrompida aparece como interrompida | est | e2e | — | B-01 | ⬜ |
-| S-04 | as fixtures `park-question`, `park-plan` e `park-permission` reproduzem no fake o que o agente real fez, e a seção nova da discovery 01 e o 04a-claude passam no `pnpm docs:check` | eq | unit | — | B-02 | ⬜ |
+| S-01 | com o agente real, uma sessão com pergunta pendente é interrompida e fechada; a conversa retomada com o prompt da resposta segue o trabalho usando a resposta, e o que ficou gravado (o `tool_use` sem resultado ou o resultado sintético) está descrito na discovery 01 | est | e2e | — | B-01 || ✅ |
+| S-02 | o mesmo com plano pendente e com permissão de ferramenta pendente: medido se o agente refaz a chamada aprovada, e com que input | eq | e2e | — | B-01 || ✅ |
+| S-03 | a conversa retomada é lida inteira pelo histórico (plano 22): nenhuma mensagem some, a chamada interrompida aparece como interrompida | est | e2e | — | B-01 || ✅ |
+| S-04 | as fixtures `park-question`, `park-plan` e `park-permission` reproduzem no fake o que o agente real fez, e a seção nova da discovery 01 e o 04a-claude passam no `pnpm docs:check` | eq | unit | — | B-02 || ✅ |
 
 ## Contrato e normas dos itens — B-03
 

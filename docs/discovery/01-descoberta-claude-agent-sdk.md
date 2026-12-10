@@ -1060,16 +1060,85 @@ O que isso decide ([D-01](../plans/14-audit-explained/decisions.md#d-01--onde-mo
 6. **Recusa pelo `PreToolUse` não deixa nada para concluir** — a linha `recorded` não foi gravada, que é
    o motivo da recusa.
 
+## 16 — Estacionar e retomar com uma chamada pendente (2026-12-10)
+
+Spike da [B-01 do plano 34](../plans/34-workflow-chained-work/F0-spike-parking.md#b-01--medir-o-estacionamento-com-o-agente-real-),
+gravado contra o Claude real por `pnpm fixtures:record park-question park-plan park-permission
+park-control` (SDK 0.3.277). Cada gravação são **duas `query()` na mesma pasta descartável**: a
+primeira leva o agente à chamada e, com o `canUseTool` dela pendente, espera 2 s, chama `interrupt()` e
+fecha a `query()` — o que o estacionamento faria; a segunda abre com `resume` e manda a resposta como
+prompt. O roteiro está em `scripts/lib/parking-spike.mjs`; as fixtures, em
+`backend/test/fakes/agent-sdk/fixtures/park-*.json`, guardam as duas metades (`parking.parkedMessages`
+diz onde a primeira termina), o resumo linha a linha do JSONL depois de estacionar e no fim, e o que
+`getSessionMessages` leu nos dois momentos.
+
+### 16.1 — O que fica gravado ao estacionar
+
+Nos três tipos de chamada (pergunta, plano, `Write`), o mesmo:
+
+```
+assistant  tool_use  AskUserQuestion | ExitPlanMode | Write      (id toolu_…)
+user       tool_result  is_error: true  "The user doesn't want to proceed with this tool use. The tool use was rejected …"
+user       text      "[Request interrupted by user for tool use]"
+```
+
+- **O `signal` do `canUseTool` é abortado** no `interrupt()`; o callback pendente não precisa
+  responder, e o que ele responder depois do aborto é ignorado. O CLI escreve **um `tool_result`
+  sintético de recusa** — o transcript nunca fica com `tool_use` sem resultado.
+- **Esse resultado não sai no stream** da primeira `query()`: só no JSONL e na leitura do histórico.
+- **Nenhum hook de desfecho dispara** para a chamada interrompida (`PostToolUse`, `PostToolUseFailure`,
+  `PermissionDenied`), igual à interrupção da §15. O `PreToolUse` disparou uma vez, antes do
+  `canUseTool`.
+- **A primeira `query()` não emite `result`**: o custo do turno estacionado não chega pelo stream.
+
+### 16.2 — O que acontece ao retomar
+
+- Ao abrir com `resume`, o CLI acrescenta **uma linha `assistant` sintética, "No response
+  requested."**, antes do prompt novo — nas três gravações.
+- **O agente usa a resposta.** Pergunta: «The answer to your question «…»: «Usage». Continue.» → escreveu
+  o `README.md` começando por `# Usage`. Plano: «Your plan was approved. Continue.», retomado **fora do
+  modo `plan`** → executou o plano (um `Write` e um `Bash` de conferência). Permissão: «Your request to
+  write notes.txt was approved. Continue.» → **refez o `Write` com o input idêntico** (mesmo
+  `file_path`, mesmo `content`), num `tool_use` de id novo.
+- **A chamada refeita passa de novo pelo `PreToolUse` e pelo `canUseTool`**: o CLI não guarda
+  aprovação nenhuma da conversa anterior. Quem deixa a chamada passar sem perguntar de novo é o nosso
+  lado — a [D-01 do plano 34](../plans/34-workflow-chained-work/decisions.md#f0--spike-do-estacionamento)
+  escolheu uma regra de sessão.
+- **Custo da retomada:** do `result` da segunda `query()` — `Write` retomado US$ 0,096 (30 716 tokens de
+  cache lidos, 3 373 escritos), contra US$ 0,084 do mesmo `Write` respondido ao vivo (`park-control`,
+  26 902 lidos, 6 695 escritos). O prefixo volta do cache; a retomada custa o mesmo que um turno.
+
+### 16.3 — O histórico lê a conversa inteira
+
+`getSessionMessages` devolve, depois da retomada, as duas metades numa cadeia só (4 → 9 entradas no
+`park-permission`; 5 → 10 no `park-question`; 17 → 24 no `park-plan`). Pelo mapper do histórico do
+[plano 22](../plans/22-live-history/README.md), a chamada interrompida sai como `tool.started` +
+`tool.completed` com `status: failed` e o texto da recusa, seguida da linha "[Request interrupted…]",
+da linha "No response requested.", do prompt com a resposta e da chamada refeita, `succeeded`.
+Nenhuma mensagem some.
+
+### 16.4 — O que isso decide
+
+1. **Estacionar funciona com `resume`** — o transcript fica consistente sem nada do nosso lado, e a
+   resposta como prompt é entendida nos três tipos
+   ([34 · D-01](../plans/34-workflow-chained-work/decisions.md#f0--spike-do-estacionamento)).
+2. **Não é capacidade nova**: o que se exige do motor é o que `resume` já promete — continuar uma
+   conversa fechada no meio de um turno ([34 · D-02](../plans/34-workflow-chained-work/decisions.md#f0--spike-do-estacionamento)).
+3. **A permissão precisa de uma concessão nossa**, porque o agente refaz a chamada e o CLI pergunta
+   de novo.
+4. **O plano retomado precisa sair do modo `plan`** — a aprovação é a mudança de modo, como no
+   `canUseTool` ao vivo.
+
 ## Versões verificadas
 
 | Item | Versão |
 |---|---|
-| `@anthropic-ai/claude-agent-sdk` | 0.3.270 na descoberta · **0.3.273** na rodada de 2026-09-16 · **0.3.277** de 2026-10-01 a 2026-12-05 (CLI embutido 2.1.277; CLI 2.1.309 no PATH no spike do desfecho) |
+| `@anthropic-ai/claude-agent-sdk` | 0.3.270 na descoberta · **0.3.273** na rodada de 2026-09-16 · **0.3.277** de 2026-10-01 a 2026-12-10 (CLI embutido 2.1.277; CLI 2.1.309 no PATH no spike do desfecho) |
 | Claude Code CLI (PATH) | 2.1.226 — e **2.1.273** na extensão do VSCode: há dois binários na máquina |
 | Node | v24.16.0 |
 | npm | 11.13.0 |
 | Flutter / Dart | presentes em `~/middleware/flutter/flutter/bin` |
-| Data da descoberta | 2026-09-13 · terceira rodada de spikes em 2026-09-16 · quarta em 2026-10-01 · quinta e sexta em 2026-10-09 · sétima em 2026-11-01 · o uso e custo lido das gravações em 2026-11-29 · o desfecho em 2026-12-05 |
+| Data da descoberta | 2026-09-13 · terceira rodada de spikes em 2026-09-16 · quarta em 2026-10-01 · quinta e sexta em 2026-10-09 · sétima em 2026-11-01 · o uso e custo lido das gravações em 2026-11-29 · o desfecho em 2026-12-05 · o estacionamento em 2026-12-10 |
 
 Fontes: `sdk.d.ts` (9221 linhas) e `README.md` do pacote, inspecionados localmente.
 Doc oficial: <https://platform.claude.com/docs/en/agent-sdk/overview>

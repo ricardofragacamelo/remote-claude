@@ -108,7 +108,7 @@ D-02 e a D-24 decididas pelo spike da F0.
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Spike do estacionamento](F0-spike-parking.md) | o que acontece ao interromper e retomar com uma chamada pendente, medido e registrado; fixtures para o fake | B-01…B-02 | 🔲 |
+| F0 | [Spike do estacionamento](F0-spike-parking.md) | o que acontece ao interromper e retomar com uma chamada pendente, medido e registrado; fixtures para o fake | B-01…B-02 | ✅ |
 | F1 | [Nota de passagem e lotes](F1-handoff-and-batches.md) | `handoff`, estado do lote, `foreach`, `repeat`, planejador, eventos e aviso de item | B-03…B-09 | 🔲 |
 | F2 | [Verificação](F2-verify.md) | `CommandRunner`, verificação sob as regras, log com teto, resumo, verificação final | B-10…B-13 | 🔲 |
 | F3 | [Erros e remediação](F3-errors-and-remediation.md) | correção, `noProgress`, erros de trabalho, `diagnose`, remediações, controles por lote | B-14…B-18 | 🔲 |
@@ -218,7 +218,7 @@ plano estende as pastas deles, não abre outras.
 
 | # | Assunto | Estado |
 |---|---|---|
-| R-01 | **O spike mostra que estacionar perde a chamada ou corrompe a conversa** (um `tool_use` sem resultado que o histórico não lê, ou o agente que não refaz a chamada). Mitigação: a F5 só começa com a D-01 decidida; o recuo é encerrar a sessão depois do `holdFor` e rodar o lote de novo numa sessão nova quando a resposta chega ([D-24](decisions.md#f5--espera-longa)) | **aberto** |
+| R-01 | **O spike mostra que estacionar perde a chamada ou corrompe a conversa** (um `tool_use` sem resultado que o histórico não lê, ou o agente que não refaz a chamada). Mitigação: a F5 só começa com a D-01 decidida; o recuo é encerrar a sessão depois do `holdFor` e rodar o lote de novo numa sessão nova quando a resposta chega ([D-24](decisions.md#f5--espera-longa)) | **fechado** — o spike aprovou (discovery 01 §16) |
 | R-02 | **O modelo não coopera com a saída estruturada** e a nota de passagem volta inválida. Mitigação: `invalidOutput` com `retry`, cenário S-11; o lote contra o agente real (B-40) mede a taxa | **aberto** |
 | R-03 | **O comando de verificação é shell no projeto do usuário.** Mitigação: só roda o que uma regra concedida por humano autoriza, avaliado pela mesma gramática de uma chamada do agente ([D-10](decisions.md#f2--verificação)); o log nunca vai para o log de I/O | **aberto** |
 | R-04 | **O log de verificação traz segredo** impresso por um teste. Mitigação: fica no registro do usuário, com teto; a exportação avisa (plano 33) | **aberto** |

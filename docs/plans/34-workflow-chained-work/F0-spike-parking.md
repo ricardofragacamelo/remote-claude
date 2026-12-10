@@ -25,7 +25,7 @@ documento, fixtures e um cenário do gravador.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — Medir o estacionamento com o agente real 🔲
+### B-01 — Medir o estacionamento com o agente real ✅
 
 Um cenário novo no gravador `scripts/record-agent-sdk-fixtures.mjs` (o caminho da
 [D-03](decisions.md#f0--spike-do-estacionamento)), para cada tipo de chamada pendente — pergunta
@@ -44,7 +44,7 @@ Um cenário novo no gravador `scripts/record-agent-sdk-fixtures.mjs` (o caminho 
 Rodar também o caso de controle: a mesma chamada respondida pelo `canUseTool` com a sessão viva,
 para comparar o transcript.
 
-### B-02 — Registrar o resultado e decidir 🔲
+### B-02 — Registrar o resultado e decidir ✅
 
 - [discovery 01](../../discovery/01-descoberta-claude-agent-sdk.md): uma seção nova, numerada
   depois da última, com o que foi medido, as respostas às perguntas da B-01 e os trechos de
