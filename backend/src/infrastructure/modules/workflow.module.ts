@@ -36,6 +36,10 @@ import {
   ForeachAction,
   RepeatAction,
   RunCommands,
+  PreflightAction,
+  RunAutonomy,
+  RunGit,
+  GIT_PORT,
   RunEscalations,
   VerificationRelease,
   WorkRemediations,
@@ -51,6 +55,7 @@ import {
 } from '@application/workflow';
 import type {
   DecisionDesk,
+  GitPort,
   WorkflowSessions,
   RunEvents,
   WorkflowInstallation,
@@ -127,6 +132,7 @@ import {
 } from '@adapter/outbound/workflow/workflow-observers';
 import { WorkflowTriggerListeners } from '@adapter/outbound/workflow/workflow-trigger.listeners';
 import { WorkspaceModuleWorkflowWorkspaces } from '@adapter/outbound/workflow/workspace-module.workflow-workspaces';
+import { ProcessGit } from '@adapter/outbound/git/process-git.adapter';
 import { YamlWorkflowSourceReader } from '@adapter/outbound/workflow/yaml-workflow-source.reader';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
@@ -416,6 +422,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         COMMAND_RULES,
         AuditWorkflowTrail,
         APP_CONFIG,
+        GIT_PORT,
       ],
       useFactory: (
         sessions: WorkflowSessions,
@@ -429,6 +436,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         rules: CommandRules,
         trail: AuditWorkflowTrail,
         config: AppConfig,
+        git: GitPort,
       ) =>
         new WorkflowActionRegistry([
           new SessionStartAction(sessions),
@@ -442,6 +450,8 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           new ForeachAction(WORKFLOW_MAX_ITEMS),
           new RepeatAction(),
           new DiagnoseAction(sessions),
+          // Plan 34, F4 — the decisions of a run asked before its work starts.
+          new PreflightAction(rules, git, runs, sessions, desk),
           new VerifyAction(commands, rules, desk, trail, clock, {
             logMaxBytes: config.workflow.runImports.logBytes,
             defaultTimeoutMs: VERIFY_TIMEOUT_MS,
@@ -556,8 +566,8 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         workflows: WorkflowRepository,
         rules: CommandRules,
         desk: DecisionDesk,
-      ) =>
-        new WorkflowRunRemediations(
+      ) => {
+        const remediations = new WorkflowRunRemediations(
           runs,
           executor,
           ids,
@@ -572,7 +582,27 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
             home: homedir(),
           }),
           new RunEscalations(desk),
-        ),
+        );
+        // What a run's profile decides without a person applies these remediations (plan 34, B-22).
+        executor.attachProfile(new RunAutonomy(remediations));
+        return remediations;
+      },
+    },
+    // Plan 34, F4 — git: a branch per run of work, a commit per batch, never a push.
+    { provide: GIT_PORT, useClass: ProcessGit },
+    {
+      provide: RunGit,
+      inject: [GIT_PORT, AuditWorkflowTrail, CLOCK, WorkflowRunExecutor],
+      useFactory: (
+        git: GitPort,
+        trail: WorkflowTrail,
+        clock: Clock,
+        executor: WorkflowRunExecutor,
+      ) => {
+        const runGit = new RunGit(git, trail, clock);
+        executor.attachGit(runGit);
+        return runGit;
+      },
     },
     {
       provide: WorkflowItemControls,
@@ -583,6 +613,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         ID_GENERATOR,
         CLOCK,
         AuditWorkflowTrail,
+        RunGit,
       ],
       useFactory: (
         runs: WorkflowRunRepository,
@@ -591,7 +622,8 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         ids: IdGenerator,
         clock: Clock,
         trail: WorkflowTrail,
-      ) => new WorkflowItemControls(runs, executor, remediations, ids, clock, trail),
+        runGit: RunGit,
+      ) => new WorkflowItemControls(runs, executor, remediations, ids, clock, trail, runGit),
     },
     {
       provide: WORKFLOW_IMPORT_LIMITS,

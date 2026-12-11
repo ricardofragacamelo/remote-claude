@@ -51,6 +51,8 @@ export type ActionOutcome =
       readonly output: Readonly<Record<string, unknown>> | null;
       readonly session?: StepSession | null;
       readonly logs?: readonly RunLog[];
+      /** Limits the step raised — the budget a preflight answer raised (plan 34, B-21). */
+      readonly limits?: Readonly<Record<string, unknown>>;
     }
   | {
       readonly kind: 'waiting';
@@ -68,6 +70,8 @@ export type ActionOutcome =
       readonly session?: StepSession | null;
       /** The prompt it sent — kept in the timeline, never in a log. */
       readonly prompt?: string | null;
+      /** What it keeps while it waits — the questions of a preflight, read again when it wakes. */
+      readonly output?: Readonly<Record<string, unknown>>;
     }
   | {
       readonly kind: 'failed';

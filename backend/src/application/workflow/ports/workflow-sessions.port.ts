@@ -79,4 +79,7 @@ export interface WorkflowSessions {
 
   /** Whether the session is live — one of the user's. */
   isLive(sessionId: string, userId: string): boolean;
+
+  /** The sessions this installation could still open now — what the preflight warns of (S-125). */
+  freeSlots(): number;
 }

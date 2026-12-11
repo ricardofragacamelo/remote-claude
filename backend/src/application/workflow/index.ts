@@ -28,6 +28,7 @@ export type {
 export type {
   NewRun,
   RunDecisionLink,
+  RunGitState,
   RunListQuery,
   RunPage,
   RunRemediationRecord,
@@ -240,6 +241,8 @@ export {
 export { LoopFlow, maxIterationsOf, onItemFailureOf, withItem } from './run-loop-flow';
 export type { LoopHost } from './run-loop-flow';
 export type { LoopEntry, NewItem } from './ports/workflow-action.port';
+export { GIT_PORT } from './ports/git.port';
+export type { GitDiff, GitPort, GitStatus, RevertOutcome } from './ports/git.port';
 export { COMMAND_RUNNER } from './ports/command-runner.port';
 export type { CommandRequest, CommandResult, CommandRunner } from './ports/command-runner.port';
 export { COMMAND_RULES } from './ports/command-rules.port';
@@ -256,6 +259,8 @@ export type { VerifySettings } from './actions/verify-action';
 export type { RunLog } from './ports/workflow-action.port';
 export { VerificationRelease } from './verification-release';
 export { ESCALATION_KEYS, remediationKey, RunEscalations } from './run-escalations';
+export { PROFILE_FROM, RunAutonomy } from './run-autonomy';
+export type { ProfileRemedy, RunProfile } from './run-executor';
 export {
   WORK_REMEDIATIONS,
   WORKFLOW_REMEDIATIONS,
@@ -267,5 +272,13 @@ export type {
   WorkRemediationTools,
 } from './run-work-remediations';
 export { DIAGNOSIS_DIALECT, DiagnoseAction } from './actions/diagnose-action';
+export {
+  PREFLIGHT_KEYS,
+  PreflightAction,
+  preflightOptionKey,
+  REVIEW_DIALECT,
+} from './actions/preflight-action';
 export { ITEM_CONTROLS, WorkflowItemControls } from './run-item-controls';
-export type { ItemControl } from './run-item-controls';
+export type { ItemControl, ItemControlOptions } from './run-item-controls';
+export { RunGit } from './run-git';
+export type { GitChoices, RunCommit } from './run-git';

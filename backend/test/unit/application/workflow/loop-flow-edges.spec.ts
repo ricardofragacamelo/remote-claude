@@ -105,6 +105,7 @@ function host(refuse = false) {
       calls.push({ what: 'escalated' });
       return Promise.resolve();
     },
+    committed: (_run, _definition, item) => Promise.resolve(item),
     now: () => NOW,
     matcher: () => ({ accepts: () => true, test: () => false }),
   };

@@ -79,6 +79,15 @@ export const itemIndexSchema = z.coerce.number().int().min(0).max(1_000);
 /** A control of a batch, by its path (plan 34, B-17). */
 export const itemControlSchema = z.enum(['skip', 'retry', 'takeover', 'handback']);
 
+/** What a control of a batch may say besides itself: `retry` with its commit taken back (S-116). */
+export const itemControlBodySchema = z
+  .object({ revertCommit: z.boolean().optional() })
+  .strict()
+  .optional()
+  .transform((body) => body ?? {});
+
+export type ItemControlBodyDto = z.infer<typeof itemControlBodySchema>;
+
 /** A control of a run, by its path (plan 32, B-29). */
 export const runControlSchema = z.enum(['pause', 'resume', 'stop', 'abort', 'continue']);
 

@@ -1,4 +1,11 @@
-import { failureSummary, interpolate, loopOf, sameFailure, truncateLog } from '@domain/workflow';
+import {
+  decides,
+  failureSummary,
+  interpolate,
+  loopOf,
+  sameFailure,
+  truncateLog,
+} from '@domain/workflow';
 import type { DecisionDesk } from '../ports/decision-desk.port';
 import type { CommandResult } from '../ports/command-runner.port';
 import type { CommandRules } from '../ports/command-rules.port';
@@ -10,11 +17,11 @@ import type {
   RunLog,
   WaitFact,
 } from '../ports/workflow-action.port';
-import type { RunStepRecord, StoredRun } from '../ports/workflow-run.repository';
+import type { RunStepRecord } from '../ports/workflow-run.repository';
 import type { Clock } from '@domain/shared';
 import { itemAt, lastWorkspace } from '../run-items';
 import type { RunCommands } from '../run-commands';
-import { awaitingDecision, deciderOf, textField } from './action-fields';
+import { awaitingDecision, deciderOf, runEndOf, textField, workFolderIn } from './action-fields';
 
 /** What a verification runs with, from the installation. */
 export interface VerifySettings {
@@ -172,18 +179,12 @@ export class VerifyAction implements ActionHandler {
       userId: run.userId,
       commands: verdict.uncovered.length === 0 ? [command] : verdict.uncovered,
       folder: workspace,
-      expiresAt: duringRun ? this.runEnd(run) : null,
+      expiresAt: duringRun ? runEndOf(run) : null,
     });
     return this.launch(context, { command, workspace, ruleIds, duringRun });
   }
 
   /** When the run can last no longer — the life of a rule granted for it (D-12). */
-  private runEnd(run: StoredRun): Date {
-    // A run whose step acts has started.
-    const started = (run.startedAt as Date).getTime();
-    return new Date(started + Number(run.limits['timeoutMs']));
-  }
-
   /** The command, started off the line of the run; the step waits for its end. */
   private launch(context: ActionContext, planned: Planned): ActionOutcome {
     const { run, step } = context;
@@ -227,7 +228,13 @@ export class VerifyAction implements ActionHandler {
         return failed('noProgress', params, { output, logs, escalate: true });
       }
       const exitCode = String(result.exitCode ?? '');
-      return failed('verificationFailed', { exitCode }, { output, logs });
+      // `supervised` asks the person at once: no fix runs first (S-132, proposal §9.7).
+      const supervised = decides(context.definition.autonomy, 'verification') === 'human';
+      return failed(
+        'verificationFailed',
+        { exitCode },
+        { output, logs, ...(supervised ? { escalate: true } : {}) },
+      );
     }
     return { kind: 'succeeded', output, logs };
   }
@@ -321,7 +328,8 @@ function targetOf(context: ActionContext): Target | { readonly cause: string } {
   const raw =
     typeof step.fields['command'] === 'string' ? step.fields['command'] : definition.verify;
   const command = interpolate(raw as string, context.scope);
-  const workspace = textField(context, 'workspace') ?? lastWorkspace(run);
+  const named = textField(context, 'workspace');
+  const workspace = named === null ? lastWorkspace(run) : workFolderIn(run, named);
   if (workspace === null) {
     return { cause: 'noWorkspace' };
   }

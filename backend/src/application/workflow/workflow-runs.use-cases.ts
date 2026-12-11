@@ -1,6 +1,7 @@
 import type { Clock, IdGenerator } from '@domain/shared';
 import {
   WorkflowAlreadyRunningError,
+  WorkflowWorkspaceBusyError,
   WorkflowHeldQueueFullError,
   WorkflowInputsInvalidError,
   WorkflowNotActiveError,
@@ -169,6 +170,9 @@ function refusalOf(
   }
   if (outcome.reason === 'rate') {
     return new WorkflowRunRateLimitedError(outcome.limit, RATE_RETRY_SECONDS);
+  }
+  if (outcome.reason === 'workspaceBusy') {
+    return new WorkflowWorkspaceBusyError(outcome.folder ?? '', outcome.holder ?? null);
   }
   // `concurrency` — a manual run is depth 0 and has a key of its own, so nothing else refuses it.
   return new WorkflowAlreadyRunningError(workflowId, outcome.limit);

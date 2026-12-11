@@ -1,3 +1,5 @@
+import type { AutonomyTable } from './autonomy-profile';
+import type { GitPolicy } from './git-policy';
 import type { Condition } from '../services/condition';
 import type { IssuePath } from './workflow-issue.value-object';
 import type { WorkflowLimits } from './workflow-limits.value-object';
@@ -86,6 +88,10 @@ export interface WorkflowDefinition {
   readonly notifyOn: readonly string[];
   /** The command that verifies a batch when its `verify` step names none (plan 34, B-12). */
   readonly verify: string | null;
+  /** Who decides what in its runs (plan 34, B-22): the profile and the lines written over. */
+  readonly autonomy: AutonomyTable;
+  /** What its runs do with git (plan 34, B-20); `null` when it writes no `git`. */
+  readonly git: GitPolicy | null;
   readonly runs: RunRetention | null;
   readonly steps: ReadonlyMap<string, WorkflowStep>;
   /** The first step of the list: where every run starts. */

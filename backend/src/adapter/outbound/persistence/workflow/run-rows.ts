@@ -2,6 +2,7 @@ import { asc, eq } from 'drizzle-orm';
 
 import type {
   RunDecisionLink,
+  RunGitState,
   RunItemRecord,
   RunRemediationRecord,
   RunImportOrigin,
@@ -71,6 +72,8 @@ export function toHead(row: RunRow): StoredRunHead {
     sessions: row.sessions,
     summary: row.summary,
     nextGuidance: row.nextGuidance,
+    workFolder: row.workFolder,
+    git: row.git === null ? null : (row.git as unknown as RunGitState),
     locale: row.locale,
     createdAt: row.createdAt,
     startedAt: row.startedAt,
@@ -224,6 +227,17 @@ export async function assembleRun(logger: Logger, reader: Reader, row: RunRow): 
 
 /** The code PostgreSQL answers a broken unique constraint with. */
 const UNIQUE_VIOLATION = '23505';
+
+/** The index a unique violation broke, or `null` when [error] is none. */
+export function violatedIndex(error: unknown): string | null {
+  for (const candidate of [error, (error as { cause?: unknown } | null)?.cause]) {
+    const found = candidate as { code?: unknown; constraint?: unknown } | null | undefined;
+    if (found?.code === UNIQUE_VIOLATION) {
+      return typeof found.constraint === 'string' ? found.constraint : '';
+    }
+  }
+  return null;
+}
 
 export function isUniqueViolation(error: unknown): boolean {
   const cause = (error as { cause?: { code?: unknown } } | null)?.cause;

@@ -217,55 +217,55 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-105 | `status` diz limpa ou suja (com a lista), num repositório de teste | eq | integration | — | B-19 | ⬜ |
-| S-106 | criar branch, commitar tudo com mensagem e trailer, e ler o sha de volta | eq | integration | — | B-19 | ⬜ |
-| S-107 | `revert` de um commit cria o commit inverso; revert com conflito falha sem deixar a árvore no meio | err | integration | — | B-19 | ⬜ |
-| S-108 | `diff` de um commit e de um intervalo (o branch inteiro) | eq | integration | — | B-19 | ⬜ |
-| S-109 | pasta que não é repositório: a porta responde "não é git", e a política `git` vira aviso no pré-voo | err | integration | — | B-19 | ⬜ |
-| S-110 | a porta não tem `push`, e o lint de arquitetura prova que o núcleo não chama `git` fora dela | eq | unit | — | B-19 | ⬜ |
-| S-111 | `worktree add` dentro de uma raiz permitida funciona; fora, é recusado antes de chamar o git | err | integration | `WORKSPACE_NOT_ALLOWED` | B-19 | ⬜ |
+| S-105 | `status` diz limpa ou suja (com a lista), num repositório de teste | eq | integration | — | B-19 | ✅ |
+| S-106 | criar branch, commitar tudo com mensagem e trailer, e ler o sha de volta | eq | integration | — | B-19 | ✅ |
+| S-107 | `revert` de um commit cria o commit inverso; revert com conflito falha sem deixar a árvore no meio | err | integration | — | B-19 | ✅ |
+| S-108 | `diff` de um commit e de um intervalo (o branch inteiro) | eq | integration | — | B-19 | ✅ |
+| S-109 | pasta que não é repositório: a porta responde "não é git", e a política `git` vira aviso no pré-voo | err | integration | — | B-19 | ✅ |
+| S-110 | a porta não tem `push`, e o lint de arquitetura prova que o núcleo não chama `git` fora dela | eq | unit | — | B-19 | ✅ |
+| S-111 | `worktree add` dentro de uma raiz permitida funciona; fora, é recusado antes de chamar o git | err | integration | `WORKSPACE_NOT_ALLOWED` | B-19 | ✅ |
 
 ## Política `git` e trava de pasta — B-20
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-112 | `commit: perItem`: um commit por lote verificado, com o rótulo na mensagem e o sha no lote | eq | integration | — | B-20 | ⬜ |
-| S-113 | `atEnd`: um commit só ao fim; `never`: nenhum | eq | integration | — | B-20 | ⬜ |
-| S-114 | lote sem mudança nenhuma não gera commit vazio, e o registro diz "nada a commitar" | fron | integration | — | B-20 | ⬜ |
-| S-115 | o commit de um lote não duplica depois de um reinício entre commitar e gravar a transição (chave execução + lote + passo + visita) | idem | integration | — | B-20 | ⬜ |
-| S-116 | "repetir lote" com "reverter o commit" reverte antes de voltar o lote a `pending` | est | integration | — | B-20 | ⬜ |
-| S-117 | segunda execução de trabalho na mesma pasta sem worktree é recusada com a execução que ocupa | conc | integration | `WORKFLOW_WORKSPACE_BUSY` | B-20 | ⬜ |
-| S-118 | com `git.worktree: true`, as duas rodam, cada uma na sua worktree, e a pasta do usuário fica intocada | conc | integration | — | B-20 | ⬜ |
-| S-119 | a trava é liberada quando a execução termina, para ou falha; uma execução `interrupted` continua segurando a pasta | est | integration | — | B-20 | ⬜ |
-| S-120 | todo commit vira uma linha na trilha | eq | integration | — | B-20 | ⬜ |
+| S-112 | `commit: perItem`: um commit por lote verificado, com o rótulo na mensagem e o sha no lote | eq | integration | — | B-20 | ✅ |
+| S-113 | `atEnd`: um commit só ao fim; `never`: nenhum | eq | integration | — | B-20 | ✅ |
+| S-114 | lote sem mudança nenhuma não gera commit vazio, e o registro diz "nada a commitar" | fron | integration | — | B-20 | ✅ |
+| S-115 | o commit de um lote não duplica depois de um reinício entre commitar e gravar a transição (chave execução + lote + passo + visita) | idem | integration | — | B-20 | ✅ |
+| S-116 | "repetir lote" com "reverter o commit" reverte antes de voltar o lote a `pending` | est | integration | — | B-20 | ✅ |
+| S-117 | segunda execução de trabalho na mesma pasta sem worktree é recusada com a execução que ocupa | conc | integration | `WORKFLOW_WORKSPACE_BUSY` | B-20 | ✅ |
+| S-118 | com `git.worktree: true`, as duas rodam, cada uma na sua worktree, e a pasta do usuário fica intocada | conc | integration | — | B-20 | ✅ |
+| S-119 | a trava é liberada quando a execução termina, para ou falha; uma execução `interrupted` continua segurando a pasta | est | integration | — | B-20 | ✅ |
+| S-120 | todo commit vira uma linha na trilha | eq | integration | — | B-20 | ✅ |
 
 ## Pré-voo — B-21
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-121 | `rulesForCommands` encontra `npm test` sem regra e abre a decisão com as três opções | eq | integration | — | B-21 | ⬜ |
-| S-122 | `workspaceClean` com árvore suja oferece continuar · usar worktree · cancelar | eq | integration | — | B-21 | ⬜ |
-| S-123 | `branch` que já existe oferece reusar · criar com sufixo · cancelar; "sufixo" cria `-2` | eq | integration | — | B-21 | ⬜ |
-| S-124 | `budget` com histórico de 10 execuções estima e avisa acima do orçamento; sem histórico, diz que não estima | fron | integration | — | B-21 | ⬜ |
-| S-125 | `sessionsAvailable` sem vaga é só aviso | eq | integration | — | B-21 | ⬜ |
-| S-126 | `review` devolve 2 ambiguidades → 2 decisões com as opções e a recomendação da própria sessão | eq | integration | — | B-21 | ⬜ |
-| S-127 | todas as decisões do pré-voo chegam numa rodada só, e "aceitar todas as recomendações" responde todas com uma confirmação | eq | integration | — | B-21 | ⬜ |
-| S-128 | as respostas entram no prompt de todos os lotes (`steps.preflight.output.decisions`) | eq | integration | — | B-21 | ⬜ |
-| S-129 | pré-voo sem nenhum achado segue direto para o primeiro lote, sem decisão | fron | integration | — | B-21 | ⬜ |
-| S-130 | "cancelar" em qualquer decisão do pré-voo para a execução como `stopped`, sem branch criado | est | integration | — | B-21 | ⬜ |
+| S-121 | `rulesForCommands` encontra `npm test` sem regra e abre a decisão com as três opções | eq | integration | — | B-21 | ✅ |
+| S-122 | `workspaceClean` com árvore suja oferece continuar · usar worktree · cancelar | eq | integration | — | B-21 | ✅ |
+| S-123 | `branch` que já existe oferece reusar · criar com sufixo · cancelar; "sufixo" cria `-2` | eq | integration | — | B-21 | ✅ |
+| S-124 | `budget` com histórico de 10 execuções estima e avisa acima do orçamento; sem histórico, diz que não estima | fron | integration | — | B-21 | ✅ |
+| S-125 | `sessionsAvailable` sem vaga é só aviso | eq | integration | — | B-21 | ✅ |
+| S-126 | `review` devolve 2 ambiguidades → 2 decisões com as opções e a recomendação da própria sessão | eq | integration | — | B-21 | ✅ |
+| S-127 | todas as decisões do pré-voo chegam numa rodada só, e "aceitar todas as recomendações" responde todas com uma confirmação | eq | integration | — | B-21 | ✅ |
+| S-128 | as respostas entram no prompt de todos os lotes (`steps.preflight.output.decisions`) | eq | integration | — | B-21 | ✅ |
+| S-129 | pré-voo sem nenhum achado segue direto para o primeiro lote, sem decisão | fron | integration | — | B-21 | ✅ |
+| S-130 | "cancelar" em qualquer decisão do pré-voo para a execução como `stopped`, sem branch criado | est | integration | — | B-21 | ✅ |
 
 ## Perfis de autonomia — B-22
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-131 | a tabela do §9.7 inteira, linha a linha, nos três perfis, com as linhas do respondedor valendo "humano" (D-21) | eq | unit | — | B-22 | ⬜ |
-| S-132 | `supervised` com verificação falhando pergunta na hora, sem correção | eq | integration | — | B-22 | ⬜ |
-| S-133 | `autonomous` com diagnóstico de confiança alta aplica `retryWithGuidance` uma vez sozinho, e a segunda falha vai para o humano | est | integration | — | B-22 | ⬜ |
-| S-134 | `autonomous` com confiança média ou baixa não aplica nada sozinho | fron | unit | — | B-22 | ⬜ |
-| S-135 | `autonomous` retoma sozinho, uma vez, depois de um reinício; no segundo reinício pergunta | est | integration | — | B-22 | ⬜ |
-| S-136 | permissão de ferramenta fora das regras vai para o humano em todo perfil | eq | integration | — | B-22 | ⬜ |
-| S-137 | `autonomy: { profile: balanced, plans: human }` sobrescreve só a linha dos planos | eq | unit | — | B-22 | ⬜ |
-| S-138 | linha de perfil desconhecida é recusada na validação | err | unit | `WORKFLOW_INVALID` | B-22 | ⬜ |
+| S-131 | a tabela do §9.7 inteira, linha a linha, nos três perfis, com as linhas do respondedor valendo "humano" (D-21) | eq | unit | — | B-22 | ✅ |
+| S-132 | `supervised` com verificação falhando pergunta na hora, sem correção | eq | integration | — | B-22 | ✅ |
+| S-133 | `autonomous` com diagnóstico de confiança alta aplica `retryWithGuidance` uma vez sozinho, e a segunda falha vai para o humano | est | integration | — | B-22 | ✅ |
+| S-134 | `autonomous` com confiança média ou baixa não aplica nada sozinho | fron | unit | — | B-22 | ✅ |
+| S-135 | `autonomous` retoma sozinho, uma vez, depois de um reinício; no segundo reinício pergunta | est | integration | — | B-22 | ✅ |
+| S-136 | permissão de ferramenta fora das regras vai para o humano em todo perfil | eq | integration | — | B-22 | ✅ |
+| S-137 | `autonomy: { profile: balanced, plans: human }` sobrescreve só a linha dos planos | eq | unit | — | B-22 | ✅ |
+| S-138 | linha de perfil desconhecida é recusada na validação | err | unit | `WORKFLOW_INVALID` | B-22 | ✅ |
 
 ## Prazos das sessões de workflow — B-23
 

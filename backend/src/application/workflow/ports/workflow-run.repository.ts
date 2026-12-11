@@ -104,6 +104,23 @@ export interface NewRun {
   readonly costUnit: string;
   readonly locale: string | null;
   readonly createdAt: Date;
+  /**
+   * The folder a run of work holds while it has not finished (plan 34, B-20, D-19): its workflow
+   * writes `git` with no worktree. Absent or `null` for every other run.
+   */
+  readonly workFolder?: string | null;
+}
+
+/** What a run did with git (plan 34, B-20): where it works, on which branch. */
+export interface RunGitState {
+  /** `false`: the folder is no repository, and the run commits nothing (S-109). */
+  readonly repository: boolean;
+  /** The person's folder. */
+  readonly origin: string;
+  /** Where the run works: the folder, or its worktree (S-118). */
+  readonly folder: string;
+  readonly branch: string | null;
+  readonly worktree: boolean;
 }
 
 /** The head of a run: what a list shows, without its timeline. */
@@ -116,6 +133,8 @@ export interface StoredRunHead extends NewRun {
   readonly summary: string | null;
   /** What a person told the next batch (plan 34, B-17), until it starts — absent on a run of before. */
   readonly nextGuidance?: string | null;
+  /** What it did with git, once it started its work (plan 34, B-20); absent before. */
+  readonly git?: RunGitState | null;
   readonly startedAt: Date | null;
   readonly finishedAt: Date | null;
   /** What a transition names to say it read this state (S-56). */
@@ -158,6 +177,7 @@ export interface RunTransition {
   readonly versionId?: string;
   readonly version?: number;
   readonly nextGuidance?: string | null;
+  readonly git?: RunGitState | null;
   readonly startedAt?: Date;
   readonly finishedAt?: Date | null;
   readonly steps?: readonly RunStepRecord[];
@@ -204,17 +224,32 @@ export interface RunPage {
  */
 export interface WorkflowRunRepository {
   /** A run in `queued`, with its trigger key in the same transaction — `duplicate` when the key was there. */
-  create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate'>;
+  /**
+   * @returns `busy` when another run that has not finished holds [run.workFolder] (S-117)
+   */
+  create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate' | 'busy'>;
+  /** The run that has not finished and holds [folder] — what a `409` names (S-117). */
+  holderOf(folder: string): Promise<string | null>;
   /** The whole run, when it is [userId]'s — or anybody's, for the engine (`null` [userId]). */
   read(runId: string, userId: string | null): Promise<StoredRun | null>;
   /**
    * Applies [change] if the run is still at [rowVersion]; the run as it is after, or `null` when
    * another transition got there first — the caller reads it again (S-56).
+   *
+   * @throws {WorkflowWorkspaceBusyError} it takes up again a folder another run holds now (S-117)
    */
   transition(runId: string, rowVersion: number, change: RunTransition): Promise<StoredRun | null>;
   list(query: RunListQuery): Promise<RunPage>;
   /** How many runs of [workflowId] were created since [since] — `maxRunsPerHour` (S-83). */
   countCreatedSince(workflowId: string, since: Date): Promise<number>;
+  /**
+   * What the last [limit] finished runs of [workflowId] cost, and how many batches each had — what the
+   * preflight estimates a run by (plan 34, B-21, D-23). Newest first.
+   */
+  recentCosts(
+    workflowId: string,
+    limit: number,
+  ): Promise<readonly { readonly cost: string; readonly batches: number }[]>;
   /** How many runs of [workflowId] are still in the engine's hands — `concurrency` (S-81, S-252). */
   activeCount(workflowId: string): Promise<number>;
   /** How many runs of [workflowId] have started and not ended — what `concurrency: queue` waits on. */

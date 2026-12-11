@@ -20,7 +20,7 @@ lote.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-19 — A porta `GitPort` 🔲
+### B-19 — A porta `GitPort` ✅
 
 Não existe porta de git no núcleo hoje — o único uso de git no backend é o da extensão do motor
 para marketplace (`engines/claude/external-git-checkout.ts`), que não serve aqui. Nasce:
@@ -38,7 +38,7 @@ para marketplace (`engines/claude/external-git-checkout.ts`), que não serve aqu
 
 Testes: integration contra repositórios de teste criados em pasta temporária.
 
-### B-20 — A política `git` e a trava de pasta 🔲
+### B-20 — A política `git` e a trava de pasta ✅
 
 - `git.branch` (template, padrão `workflow/<nome>-<id curto>`), `git.commit`
   (`perItem`·`atEnd`·`never`, padrão `perItem`), `git.worktree` (padrão `false`), e **nenhum
@@ -60,7 +60,7 @@ Ativar um workflow com `commit` é o consentimento explícito para ele commitar
 ([proposta §9.8](../../discovery/02-workflow-de-sessoes.md)); a tela de ativação do 32 já mostra o
 `git` como ação sensível.
 
-### B-21 — A ação `preflight` 🔲
+### B-21 — A ação `preflight` ✅
 
 `preflight` com `checks[]` e `commands[]`, cada checagem virando uma decisão (ou um aviso) do §9.6,
 **todas abertas juntas**, numa rodada só, pelo `OpenDecision` do 31 com `source: preflight`:
@@ -79,7 +79,7 @@ Ativar um workflow com `commit` é o consentimento explícito para ele commitar
   registro; "cancelar" em qualquer uma para a execução como `stopped`, antes de criar o branch;
 - identidade do git ausente vira uma pergunta do pré-voo, não um commit com identidade inventada.
 
-### B-22 — Perfis de autonomia 🔲
+### B-22 — Perfis de autonomia ✅
 
 - `domain/workflow/value-objects/autonomy-profile.ts`: a tabela do §9.7 como dado, nos três perfis
   (padrão `balanced`, [D-20](decisions.md#f4--pré-voo-autonomia-e-git)), com sobrescrita por linha

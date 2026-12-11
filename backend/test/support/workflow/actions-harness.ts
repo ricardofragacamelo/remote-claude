@@ -77,6 +77,10 @@ export class FakeWorkflowSessions implements WorkflowSessions {
   isLive(sessionId: string): boolean {
     return this.live.has(sessionId);
   }
+
+  freeSlots(): number {
+    return Math.max(0, Math.min(this.capacity, 1_000) - this.live.size);
+  }
 }
 
 /** The notification module over memory: what each step said, and where it got to. */

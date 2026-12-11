@@ -16,9 +16,15 @@ import type {
 import { kickIfRunning, readControllable, writeControl } from './run-control-writes';
 import type { ControlCaller, ControlOutcome } from './run-control-writes';
 import type { WorkflowRunExecutor } from './run-executor';
+import type { RunGit } from './run-git';
 import type { WorkflowRunRemediations } from './run-remediations';
 import { movedItem } from './run-items';
 import { nextSeq, positionOf, withHold, withVisit } from './run-scope';
+
+/** What a control of a batch may say besides itself: repeat it with its commit taken back (S-116). */
+export interface ItemControlOptions {
+  readonly revertCommit?: boolean;
+}
 
 /** The controls of one batch (plan 34, B-17): `POST /workflow-runs/:id/items/:index/<control>`. */
 export const ITEM_CONTROLS = ['skip', 'retry', 'takeover', 'handback'] as const;
@@ -51,6 +57,8 @@ export class WorkflowItemControls {
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly trail: WorkflowTrail | null = null,
+    // Plan 34, B-20: what takes back the commit of a batch repeated.
+    private readonly runGit: RunGit | null = null,
   ) {}
 
   /**
@@ -58,7 +66,12 @@ export class WorkflowItemControls {
    * @throws {WorkflowItemNotFoundError} no batch at [index] (S-98)
    * @throws {WorkflowItemStateConflictError} the control does not apply to the batch (S-94, S-95)
    */
-  async apply(caller: ControlCaller, index: number, control: ItemControl): Promise<ControlOutcome> {
+  async apply(
+    caller: ControlCaller,
+    index: number,
+    control: ItemControl,
+    options: ItemControlOptions = {},
+  ): Promise<ControlOutcome> {
     const open = await this.openError(caller, index, control);
     if (open !== null) {
       return this.remediations
@@ -72,7 +85,7 @@ export class WorkflowItemControls {
         .then((outcome) => ({ run: outcome.run, applied: outcome.applied }));
     }
     const outcome = await this.executor.exclusive(caller.runId, () =>
-      this.inLine(caller, index, control),
+      this.inLine(caller, index, control, options),
     );
     return kickIfRunning(this.executor, outcome);
   }
@@ -95,11 +108,12 @@ export class WorkflowItemControls {
     caller: ControlCaller,
     index: number,
     control: ItemControl,
+    options: ItemControlOptions,
   ): Promise<ControlOutcome> {
     const loaded = await readControllable(this.runs, this.executor, caller);
     const { run, definition } = loaded;
     const item = batchAt(run, index);
-    const plan = this.planOf(run, definition, item, control);
+    const plan = await this.planOf(run, definition, item, control, options);
     if (plan.kind === 'none') {
       return { run, applied: false };
     }
@@ -113,17 +127,18 @@ export class WorkflowItemControls {
     return { run: after, applied: true };
   }
 
-  private planOf(
+  private async planOf(
     run: StoredRun,
     definition: WorkflowDefinition,
     item: RunItemRecord,
     control: ItemControl,
-  ): ItemPlan {
+    options: ItemControlOptions,
+  ): Promise<ItemPlan> {
     switch (control) {
       case 'skip':
         return this.skip(run, definition, item);
       case 'retry':
-        return this.retry(run, item);
+        return this.retry(run, item, options.revertCommit === true);
       case 'takeover':
         return this.takeover(run, item);
       case 'handback':
@@ -151,17 +166,22 @@ export class WorkflowItemControls {
     };
   }
 
-  /** Again, from the start — only with the run paused or stopped (S-95). */
-  private retry(run: StoredRun, item: RunItemRecord): ItemPlan {
+  /**
+   * Again, from the start — only with the run paused or stopped (S-95); with [revert], its commit
+   * taken back first (S-116).
+   */
+  private async retry(run: StoredRun, item: RunItemRecord, revert: boolean): Promise<ItemPlan> {
     if (run.status !== 'paused' && run.status !== 'stopped') {
       throw new WorkflowItemStateConflictError(run.id, item.index, item.status, 'retry');
     }
     if (item.status === 'pending') {
       return { kind: 'none' };
     }
+    const commit = revert && this.runGit !== null ? await this.runGit.revertItem(run, item) : null;
     // Moved by hand, past the table of moves: a person asked for the batch again.
     const again: RunItemRecord = {
       ...item,
+      ...(commit === null ? {} : { commit: { ...commit } }),
       status: 'pending',
       startedAt: null,
       finishedAt: null,

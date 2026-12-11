@@ -131,6 +131,10 @@ export class SessionModuleWorkflowSessions implements WorkflowSessions {
     return this.closing.execute(sessionId, UserId.create(userId));
   }
 
+  freeSlots(): number {
+    return Math.max(0, this.registry.capacity - this.registry.size);
+  }
+
   isLive(sessionId: string, userId: string): boolean {
     try {
       const live = this.registry.find(SessionId.create(sessionId));

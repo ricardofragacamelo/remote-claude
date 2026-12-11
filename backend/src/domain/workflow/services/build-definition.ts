@@ -1,4 +1,6 @@
 import { isRecord } from '@domain/shared';
+import { autonomyOf } from '../value-objects/autonomy-profile';
+import { gitPolicyOf } from '../value-objects/git-policy';
 import { parseDuration } from '../value-objects/duration.value-object';
 import type {
   FallbackRule,
@@ -223,6 +225,8 @@ export function buildDefinition(
       limitsGiven: Object.keys(given ?? {}),
       notifyOn: Array.isArray(raw['notifyOn']) ? raw['notifyOn'].map(String) : [],
       verify: typeof raw['verify'] === 'string' ? raw['verify'] : null,
+      autonomy: autonomyOf(raw['autonomy']),
+      git: gitPolicyOf(raw['git']),
       runs: retentionOf(raw['runs']),
       steps,
       entry: [...steps.keys()][0] ?? '',

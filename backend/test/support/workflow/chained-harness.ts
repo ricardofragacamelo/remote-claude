@@ -3,6 +3,9 @@ import {
   DiagnoseAction,
   ForeachAction,
   RepeatAction,
+  PreflightAction,
+  RunAutonomy,
+  RunGit,
   RunCommands,
   RunEscalations,
   SessionStartAction,
@@ -26,6 +29,7 @@ import {
 } from './engine-harness';
 import { FakeDesk, FakeNotifier, FakeWorkflowSessions } from './actions-harness';
 import { FakeCommands, FakeRules } from './fake-verification';
+import { FakeGit } from './fake-git';
 import { triggerHarness } from './trigger-harness';
 import { CEILINGS } from './workflows';
 
@@ -47,6 +51,7 @@ export function chainedHarness() {
   const trail: WorkflowTrailEntry[] = [];
   const record = { record: (entry: WorkflowTrailEntry) => Promise.resolve(void trail.push(entry)) };
   const commands = new RunCommands(fake);
+  const git = new FakeGit();
   const notify = new ScriptedAction('notify');
   const registry = new WorkflowActionRegistry([
     notify,
@@ -59,6 +64,7 @@ export function chainedHarness() {
       defaultTimeoutMs: 60_000,
     }),
     new DiagnoseAction(sessions),
+    new PreflightAction(rules, git, base.runs, sessions, desk),
   ]);
   const executor = new WorkflowRunExecutor(
     base.runs,
@@ -92,6 +98,9 @@ export function chainedHarness() {
     }),
     escalations,
   );
+  executor.attachProfile(new RunAutonomy(remediations));
+  const runGit = new RunGit(git, record, base.clock);
+  executor.attachGit(runGit);
   const controls = new WorkflowRunControls(
     base.runs,
     executor,
@@ -108,6 +117,7 @@ export function chainedHarness() {
     base.ids,
     base.clock,
     record,
+    runGit,
   );
 
   async function run(text: string, inputs: Record<string, unknown> = {}): Promise<string> {
@@ -149,6 +159,8 @@ export function chainedHarness() {
     notifier,
     fake,
     rules,
+    git,
+    runGit,
     trail,
     commands,
     notify,

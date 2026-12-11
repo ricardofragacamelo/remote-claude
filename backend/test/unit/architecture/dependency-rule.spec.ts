@@ -414,6 +414,13 @@ describe('the Dependency Rule, as the build enforces it', () => {
     ).toBe(false);
   });
 
+  it('refuses `git` outside the port of the workflow — plan 34, S-110', async () => {
+    const found = await violations();
+
+    expect(broke(found, 'git-runs-by-its-port', 'application/workflow/runs-git.ts')).toBe(true);
+    expect(broke(found, 'git-runs-by-its-port', 'adapter/outbound/git/allowed.ts')).toBe(false);
+  });
+
   it('refuses `node-pty` outside its adapter — plan 12, B-08', async () => {
     expect(
       broke(await violations(), 'node-pty-is-isolated', 'application/terminal/talks-to-pty.ts'),

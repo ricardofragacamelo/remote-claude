@@ -41,8 +41,36 @@
     },
     "autonomy": {
       "x-plan": 34,
-      "enum": ["supervised", "balanced", "autonomous"],
-      "description": "Who decides what (proposal §9.7). `balanced` when absent."
+      "description": "Who decides what (proposal §9.7): a profile, or a profile and the lines it writes over (`{ profile: balanced, plans: human }`). `balanced` when absent. The planner's list, a tool outside the rules and the budget are the person's in every profile, and no line writes them over.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/autonomyProfile"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "profile": {
+              "$ref": "#/$defs/autonomyProfile"
+            },
+            "questions": {
+              "enum": ["human", "responder"]
+            },
+            "plans": {
+              "enum": ["human", "reviewer", "reviewerThenHuman"]
+            },
+            "needsDecision": {
+              "enum": ["human", "humanNonBlocking", "responder"]
+            },
+            "verification": {
+              "enum": ["human", "fix", "fixAndRetry"]
+            },
+            "restart": {
+              "enum": ["human", "once"]
+            }
+          }
+        }
+      ]
     },
     "limits": {
       "$ref": "#/$defs/limits"
@@ -1146,6 +1174,9 @@
           "type": "object"
         }
       }
+    },
+    "autonomyProfile": {
+      "enum": ["supervised", "balanced", "autonomous"]
     },
     "preflight": {
       "type": "object",

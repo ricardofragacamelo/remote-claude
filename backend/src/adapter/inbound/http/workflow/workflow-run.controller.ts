@@ -37,6 +37,7 @@ import { ZodPipe } from '@shared/validation/zod.pipe';
 import { OmitFromLog } from '@shared/logging/omit-from-log.decorator';
 import {
   guidanceSchema,
+  itemControlBodySchema,
   itemControlSchema,
   itemIndexSchema,
   remediationSchema,
@@ -45,7 +46,13 @@ import {
   runLimitsSchema,
   runListSchema,
 } from './workflow.dto';
-import type { GuidanceDto, RemediationDto, RunLimitsDto, RunListDto } from './workflow.dto';
+import type {
+  GuidanceDto,
+  ItemControlBodyDto,
+  RemediationDto,
+  RunLimitsDto,
+  RunListDto,
+} from './workflow.dto';
 import { toRunRecord } from '@application/workflow';
 import { toRunSummary } from '@application/workflow';
 
@@ -217,10 +224,13 @@ export class WorkflowRunController {
     @Param('id', new ZodPipe(runIdSchema)) id: string,
     @Param('index', new ZodPipe(itemIndexSchema)) index: number,
     @Param('control', new ZodPipe(itemControlSchema)) control: ItemControl,
+    @Body(new ZodPipe(itemControlBodySchema)) body: ItemControlBodyDto,
     @CallingDevice() installId: string | null,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowRunControlPayload> {
-    return this.answer(await this.items.apply(this.caller(id, userId, installId), index, control));
+    const options = { revertCommit: body.revertCommit === true };
+    const caller = this.caller(id, userId, installId);
+    return this.answer(await this.items.apply(caller, index, control, options));
   }
 
   /**

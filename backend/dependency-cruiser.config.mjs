@@ -295,6 +295,19 @@ export default {
       to: { dependencyTypes: ['core'], path: '^(node:)?child_process$' },
     },
     {
+      name: 'git-runs-by-its-port',
+      comment:
+        'A run commits, branches and reverts only through the `GitPort` of the workflow (plan 34, ' +
+        'B-19, S-110) — which has no `push`. The short-lived subprocess helper runs `git` in its ' +
+        'adapter and in the engine extension that fetches marketplaces, and nowhere else.',
+      severity: 'error',
+      from: {
+        pathNot:
+          '^src/(adapter/outbound/(git|engines/claude)|infrastructure/config|shared/process)/',
+      },
+      to: { path: '^src/shared/process/exec-file-text' },
+    },
+    {
       name: 'node-pty-is-isolated',
       comment:
         '`node-pty` opens a real pseudo-terminal — a shell outside `canUseTool`, the allowlist ' +

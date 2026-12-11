@@ -35,6 +35,30 @@ import type {
 import { handoffIn, itemAt, itemOnStart, itemText } from './run-items';
 import { LoopFlow } from './run-loop-flow';
 import type { RunEscalations } from './run-escalations';
+import type { RunGit } from './run-git';
+
+/** A remediation the profile decided — the run it is for, and the rest the remediations read. */
+export interface ProfileRemedy {
+  readonly runId: string;
+}
+
+/**
+ * What a run's profile decides without a person (plan 34, B-22), as the executor sees it — the
+ * `RunAutonomy` of the remediations, which the executor cannot import without a cycle.
+ */
+export interface RunProfile {
+  remedyOf(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+  ): ProfileRemedy | null;
+  restartOf(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+  ): ProfileRemedy | null;
+  apply(request: ProfileRemedy): Promise<void>;
+}
 import { RunLimitReachedError } from './ports/workflow-action.port';
 import type {
   ActionContext,
@@ -96,6 +120,8 @@ export class WorkflowRunExecutor {
   private readonly timers = new Map<string, CancelScheduled>();
   private readonly definitions = new Map<string, WorkflowDefinition>();
   private escalations: RunEscalations | null = null;
+  private autonomy: RunProfile | null = null;
+  private runGit: RunGit | null = null;
   /** The loops (plan 34): entering one, a batch ending, the next starting. */
   private readonly loops = new LoopFlow({
     write: (run, definition, reason, change) => this.write(run, definition, reason, change),
@@ -108,6 +134,7 @@ export class WorkflowRunExecutor {
     },
     remediationContext: (step) => this.remediationContext(step, null),
     escalated: (runId, definition, entry) => this.escalate(runId, definition, entry),
+    committed: (run, definition, item) => this.committed(run, definition, item),
     now: () => this.clock.now(),
     matcher: () => this.matcher,
   });
@@ -146,6 +173,97 @@ export class WorkflowRunExecutor {
     this.escalations = escalations;
   }
 
+  /** What the runs of work do with git (plan 34, B-20). */
+  attachGit(runGit: RunGit): void {
+    this.runGit = runGit;
+  }
+
+  /**
+   * The git of a run of work, set up before its first step of work — after the preflight (S-130).
+   * A git that cannot be set up fails the run there, its error open.
+   *
+   * @returns the run as it is after, or `null` when it did not go on
+   */
+  private async withGit(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    step: WorkflowStep,
+  ): Promise<StoredRun | null> {
+    const runGit = this.runGit;
+    if (
+      runGit === null ||
+      definition.git === null ||
+      run.git != null ||
+      step.action === 'preflight'
+    ) {
+      return run;
+    }
+    try {
+      const git = await runGit.prepare(run, definition);
+      return await this.write(run, definition, 'gitPrepared', { git });
+    } catch (error) {
+      this.events.crashed(run.id, error);
+      await this.haltCurrent(run, definition, 'failed', {
+        kind: 'sessionFailed',
+        params: { cause: 'gitUnavailable' },
+      });
+      return null;
+    }
+  }
+
+  /** A batch that ended done, with its commit (S-112) — as it was, when the commit failed. */
+  private async committed(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    item: RunItemRecord,
+  ): Promise<RunItemRecord> {
+    const runGit = this.runGit;
+    if (runGit === null || item.status !== 'done') {
+      return item;
+    }
+    try {
+      const commit = await runGit.commitItem(run, definition, item);
+      return commit === null ? item : { ...item, commit: { ...commit } };
+    } catch (error) {
+      this.events.crashed(run.id, error);
+      return item;
+    }
+  }
+
+  /** The one commit of a run that commits at its end (S-113). */
+  private async committedAtEnd(run: StoredRun, definition: WorkflowDefinition): Promise<void> {
+    try {
+      await this.runGit?.commitEnd(run, definition);
+    } catch (error) {
+      this.events.crashed(run.id, error);
+    }
+  }
+
+  /** What the runs' profiles decide without a person (plan 34, B-22), once the remediations exist. */
+  attachProfile(profile: RunProfile): void {
+    this.autonomy = profile;
+  }
+
+  /** What the runs' profiles decide without a person, when attached (plan 34, B-22). */
+  profile(): RunProfile | null {
+    return this.autonomy;
+  }
+
+  /**
+   * [request], applied after the work in course of the run — the profile deciding in the person's
+   * place (S-133, S-135). Never awaited inside the run's line, which it waits for.
+   */
+  autoRemedy(request: ProfileRemedy | null): boolean {
+    const autonomy = this.autonomy;
+    if (request === null || autonomy === null) {
+      return false;
+    }
+    void autonomy.apply(request).catch((error: unknown) => {
+      this.events.crashed(request.runId, error);
+    });
+    return true;
+  }
+
   /**
    * The decision of the error [entry] escalated, linked to the run (B-18). A failure to open it is
    * said, and leaves the error open in the panel — the run is already where it should be.
@@ -158,6 +276,10 @@ export class WorkflowRunExecutor {
     const escalations = this.escalations;
     const run = await this.runs.read(runId, null);
     if (escalations === null || run === null) {
+      return;
+    }
+    // A diagnosis the profile trusts is tried once more before a person is asked (S-133).
+    if (this.autoRemedy(this.autonomy?.remedyOf(run, definition, entry) ?? null)) {
       return;
     }
     try {
@@ -281,12 +403,23 @@ export class WorkflowRunExecutor {
   }
 
   /** The step at the position: written `running`, then acted on (S-96). */
-  private async runStep(run: StoredRun, definition: WorkflowDefinition): Promise<boolean> {
-    const position = positionIn(run);
+  private async runStep(read: StoredRun, definition: WorkflowDefinition): Promise<boolean> {
+    const position = positionIn(read);
     const step = position === null ? undefined : stepOf(definition, position.step);
-    if (position === null || step === undefined || entryAt(run, position.seq) !== null) {
+    if (position === null || step === undefined || entryAt(read, position.seq) !== null) {
       return false;
     }
+    const run = await this.withGit(read, definition, step);
+    return run === null ? false : this.runStepAt(run, definition, step, position);
+  }
+
+  /** [step] at [position], its git set up: its visit counted, its entry written, acted on. */
+  private async runStepAt(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    step: WorkflowStep,
+    position: RunPosition,
+  ): Promise<boolean> {
     const item = itemAt(run, definition, step.name);
     const visit = visitOf(run, step.name, position.attempt, item);
     if (visit > maxVisitsOf(run, step)) {
@@ -460,12 +593,31 @@ export class WorkflowRunExecutor {
       await this.wait(run, definition, step, entry, outcome, session);
       return false;
     }
+    const raised =
+      outcome.limits === undefined
+        ? run
+        : await this.write(run, definition, 'limitsRaised', {
+            limits: { ...run.limits, ...outcome.limits },
+          });
+    if (raised === null) {
+      return false;
+    }
+    return this.succeeded(raised, definition, step, { ...entry, session }, outcome.output);
+  }
+
+  /** [entry] succeeded with [output]: the run goes where its `next` says. */
+  private succeeded(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    step: WorkflowStep,
+    entry: RunStepRecord,
+    output: Readonly<Record<string, unknown>> | null,
+  ): Promise<boolean> {
     const done: RunStepRecord = {
       ...entry,
       status: assertStepMove(entry.status, 'succeeded'),
       finishedAt: this.clock.now(),
-      output: outcome.output,
-      session,
+      output,
     };
     this.cancel(stepKey(run.id, entry.seq));
     const { target } = nextOf(
@@ -542,13 +694,7 @@ export class WorkflowRunExecutor {
     outcome: Extract<ActionOutcome, { kind: 'waiting' }>,
     session: StepSession | null,
   ): Promise<void> {
-    const waiting: RunStepRecord = {
-      ...entry,
-      status: entry.status === 'waiting' ? 'waiting' : assertStepMove(entry.status, 'waiting'),
-      session,
-      prompt: outcome.prompt ?? entry.prompt,
-      waitingFor: outcome.wait.kind,
-    };
+    const waiting = waitingEntry(entry, outcome, session);
     const started = entry.startedAt ?? this.clock.now();
     const wakeAt = outcome.wait.wakeAt ?? null;
     const timeoutAt = step.timeoutMs === null ? null : new Date(started.getTime() + step.timeoutMs);
@@ -679,6 +825,9 @@ export class WorkflowRunExecutor {
     }
     if (target.kind === 'step') {
       return this.goTo(run, definition, target.step, steps, reason, loop, items);
+    }
+    if (target.kind === 'end') {
+      await this.committedAtEnd(run, definition);
     }
     const now = this.clock.now();
     const ending: RunTransition =
@@ -1103,6 +1252,22 @@ export function stepAt(
 }
 
 /** The entry at the run's position and its step. */
+/** [entry] waiting for what [outcome] says, with the session, the prompt and what it keeps. */
+function waitingEntry(
+  entry: RunStepRecord,
+  outcome: Extract<ActionOutcome, { kind: 'waiting' }>,
+  session: StepSession | null,
+): RunStepRecord {
+  return {
+    ...entry,
+    status: entry.status === 'waiting' ? 'waiting' : assertStepMove(entry.status, 'waiting'),
+    session,
+    prompt: outcome.prompt ?? entry.prompt,
+    output: outcome.output ?? entry.output,
+    waitingFor: outcome.wait.kind,
+  };
+}
+
 export function stepAtPosition(
   loaded: Loaded,
 ): { readonly entry: RunStepRecord; readonly step: WorkflowStep } | null {

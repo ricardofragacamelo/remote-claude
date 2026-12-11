@@ -125,6 +125,10 @@ export const workflowRuns = pgTable(
     summary: text('summary'),
     /** What a person told the next batch (plan 34, B-17, migration 0051) — cleared once it is read. */
     nextGuidance: text('next_guidance'),
+    /** The folder a run of work holds until it finishes (plan 34, B-20, migration 0052). */
+    workFolder: text('work_folder'),
+    /** What the run did with git: where it works, on which branch (plan 34, B-20). */
+    git: jsonb('git').$type<Record<string, unknown>>(),
     locale: text('locale'),
     createdAt: instant('created_at').notNull(),
     startedAt: instant('started_at'),
@@ -156,6 +160,9 @@ export const workflowRuns = pgTable(
       sql`(${table.origin} = 'imported') = (${table.originRunId} IS NOT NULL AND ${table.contentHash} IS NOT NULL AND ${table.importedAt} IS NOT NULL AND ${table.importedBy} IS NOT NULL)`,
     ),
     check('workflow_runs_depth_range', sql`${table.depth} >= 0`),
+    uniqueIndex('workflow_runs_work_folder_busy')
+      .on(table.workFolder)
+      .where(sql`${table.workFolder} IS NOT NULL AND ${table.finishedAt} IS NULL`),
   ],
 );
 

@@ -135,6 +135,8 @@ export const AUDIT_EVENT_KINDS = [
   // A verification of a run (plan 34, B-13): the command, the folder, the exit code, the duration,
   // the rule that let it run and who granted it — never its output.
   'workflow.verified',
+  // A commit a run made (plan 34, B-20): the branch, the sha, the batch, the folder — never the diff.
+  'workflow.committed',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

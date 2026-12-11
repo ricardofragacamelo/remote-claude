@@ -167,3 +167,20 @@ export {
 export type { StepPlace } from './services/step-index';
 export { failureSummary, runnerOf, SUMMARY_TAIL_LINES } from './services/failure-summary';
 export { failureSignature, remainingStuck, sameFailure } from './services/no-progress';
+export {
+  AUTONOMY_CHOICES,
+  AUTONOMY_PROFILES,
+  AUTONOMY_WRITABLE,
+  autonomyOf,
+  decides,
+  profileTable,
+} from './value-objects/autonomy-profile';
+export type {
+  AutonomyChoice,
+  AutonomyLine,
+  AutonomyProfileName,
+  AutonomyTable,
+} from './value-objects/autonomy-profile';
+export { commitTrailers, defaultBranchOf, gitPolicyOf } from './value-objects/git-policy';
+export type { GitPolicy } from './value-objects/git-policy';
+export { firstFolderOf, workFolderOf } from './services/work-folder';

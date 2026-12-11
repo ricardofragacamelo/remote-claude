@@ -1,5 +1,5 @@
 import type { Clock } from '@domain/shared';
-import type { WaitKind } from '@domain/workflow';
+import type { WaitKind, WorkflowDefinition } from '@domain/workflow';
 import type {
   StoredRun,
   StoredRunHead,
@@ -84,7 +84,22 @@ export class WorkflowBootRecovery {
       }
       return 'waiting';
     }
-    await this.executor.haltCurrent(run, definition, 'interrupted', { kind: 'interrupted' });
+    await this.interrupt(run, definition);
     return 'interrupted';
+  }
+
+  /**
+   * The step whose session died with the process fails `interrupted`, open. `autonomous` goes on by
+   * itself, once a run (S-135); the others wait for a person (32 · D-21).
+   */
+  private async interrupt(run: StoredRun, definition: WorkflowDefinition): Promise<void> {
+    const halted = await this.executor.haltCurrent(run, definition, 'interrupted', {
+      kind: 'interrupted',
+    });
+    const at = halted === null ? null : stepAtPosition({ run: halted, definition });
+    if (halted !== null && at !== null) {
+      const profile = this.executor.profile();
+      this.executor.autoRemedy(profile?.restartOf(halted, definition, at.entry) ?? null);
+    }
   }
 }

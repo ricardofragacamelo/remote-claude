@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — pré-voo, autonomia e git
+**Fase corrente:** F5 — espera longa
 **Última atualização:** 2026-12-11
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F7 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -39,13 +39,13 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-handoff-and-batches.md) | B-03…B-09 | 7/7 | ✅ |
 | [F2](F2-verify.md) | B-10…B-13 | 4/4 | ✅ |
 | [F3](F3-errors-and-remediation.md) | B-14…B-18 | 5/5 | ✅ |
-| [F4](F4-preflight-autonomy-git.md) | B-19…B-22 | 0/4 | 🔲 |
+| [F4](F4-preflight-autonomy-git.md) | B-19…B-22 | 4/4 | ✅ |
 | [F5](F5-long-wait.md) | B-23…B-26 | 0/4 | 🔲 |
 | [F6](F6-templates.md) | B-27…B-29 | 0/3 | 🔲 |
 | [F7](F7-web.md) | B-30…B-33 | 0/4 | 🔲 |
 | [F8](F8-mobile.md) | B-34…B-36 | 0/3 | 🔲 |
 | [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **18/40** | 🔄 |
+| **Total** | **B-01…B-40** | **22/40** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 124 | 0 | 102 | 0 |
+| [Matriz](scenarios.md) | 226 | 90 | 0 | 136 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 58 | 0 | 0 | 58 | 0 |
+| [Decisões](decisions.md) | 66 | 0 | 0 | 66 | 0 |
 
 ---
 
@@ -88,6 +88,7 @@ Um registro por **ciclo**, conforme o
 | 11 | 2026-12-10 | F2 | — | — | — | ✅ portões 1–7 verdes (cobertura 1462 s) |
 | 12 | 2026-12-10 | F3 | 3 — tipos | os `details` do `workflow.remediated` com as duas versões numa lista (a trilha só leva valores simples), e um teste chamando o controle de lote sem `from`; a checagem prévia (`pnpm -s typecheck \| tail`) não mostrou a falha | `fromVersion` e `toVersion`; `from: null` no teste; a checagem prévia lê o código de saída | ✗ → ciclo 13 |
 | 13 | 2026-12-10 | F3 | — | — | — | ✅ portões 1–7 verdes (cobertura 1480 s) |
+| 14 | 2026-12-11 | F4 | — | — | — | ✅ portões 1–7 verdes no primeiro ciclo (cobertura 1491 s) |
 
 ---
 
@@ -97,6 +98,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
+| 2026-12-11 | D-59…D-66 (o `git` pelo `execFileText` com a regra de arquitetura, a trava da pasta por índice único parcial, a worktree ao lado da pasta, o git preparado depois do pré-voo, a chave do commit, o que o perfil faz sozinho, a forma do pré-voo, a pasta do pré-voo sem `git`) | o que os cenários da F4 pediram ao rodar | F4 |
 | 2026-12-10 | D-47…D-58 (para onde vai `retryWithGuidance`, a visita a mais de quem retoma à mão, `remediation` como raiz de template e `next_guidance`, a escalada pulando o `onError`, o `diagnose` que relevanta o erro, `failed → paused`, o lote em curso e o primeiro pendente, a regra de `grantRuleAndRetry` na pasta da recusa, `editAndResume` com versão mais nova e válida, `default("")` que rende, o lote `failed` que volta a `running`, recusa de ferramenta como `permissionDenied`) | o que os cenários da F3 pediram ao rodar contra o 32 | F3 |
 | 2026-12-10 | D-41…D-46 (chaves nas decisões do backend, a origem `approval`, o prazo de 30 min, o comando fora da vez com a espera `command`, o grupo de processos, a verificação que falha o passo) | o contrato do 31, a regra 2, um `sh -c` que deixava netos vivos, os dois exemplos da proposta | F2 |
 | 2026-12-10 | D-32…D-40 (lote lido do estado gravado, `escalate` até a B-18, visitas por lote, pushes de lote juntados, forma da pergunta `list`, escopo dentro do laço e as duas correções da validação do 32, `items` inválido como `invalidOutput`, campos ligados por fase, lista vazia num template) | o que o 32 entregou e o que os cenários pediram ao rodar | F1 |
@@ -110,6 +112,7 @@ Tirar coisa do escopo é decisão legítima; **omitir que tirou, não**.
 | Data | O que saiu | Por quê | Para onde foi |
 |---|---|---|---|
 | 2026-12-10 | a decisão do `escalate` (S-25 cobre skip e stop; o `escalate` deixa o lote `blocked` e o erro aberto) | é a decisão com as remediações da B-18, o mesmo mecanismo para todo erro escalado ([D-33](decisions.md#f1--nota-de-passagem-e-lotes)) | F3 · B-18 (S-101…S-104) |
+| 2026-12-11 | escolher o perfil de autonomia no disparo; traduzir no web e no app as chaves do pré-voo (`workflow.decision.preflightTitle`, `workflow.preflight.*`) e mostrar o branch e o commit de cada lote | são telas | F7 · B-30, B-32; F8 · B-34, B-36 |
 | 2026-12-10 | os dependentes de um lote pulado (S-84) e o diagnóstico automático dos modelos do produto (S-79) — a parte da F3 de cada um passa (`chained-remediation.spec`) | `dependsOn` chega na F5; os modelos, na F6 | F5 · B-25 (S-84); F6 · B-27 (S-79) |
 | 2026-12-10 | a mensagem própria da regra `maxItems` no formulário (o web mostra a do tipo) e o desenho da pergunta `list` | são telas | F7 · B-30, B-32; F8 · B-34, B-36 |
 

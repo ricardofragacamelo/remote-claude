@@ -33,7 +33,8 @@ export interface RemediationRequest {
   /** The new ceiling of a `raiseLimitAndContinue`: a number, or a duration for `timeout`. */
   readonly value?: number | string;
   readonly text?: string | null;
-  readonly from: 'web' | 'mobile';
+  /** A device — or `profile`, a remediation the run's profile applied (plan 34, B-22). */
+  readonly from: 'web' | 'mobile' | 'profile';
   /** `resumeFrom` and `editAndResume` (plan 34, B-16): the step, and the batch, to go on from. */
   readonly step?: string;
   readonly item?: number;

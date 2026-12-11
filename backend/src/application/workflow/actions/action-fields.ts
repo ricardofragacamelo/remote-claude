@@ -138,3 +138,27 @@ export function awaitingDecision(
     ...(prompt === undefined ? {} : { prompt }),
   };
 }
+
+/**
+ * The folder a step works in: the one it names — inside the run's worktree, when the run has one,
+ * so the person's folder stays untouched (plan 34, S-118).
+ */
+export function workFolderIn(run: Pick<StoredRun, 'git'>, folder: string): string {
+  const git = run.git ?? null;
+  if (git === null || !git.worktree) {
+    return folder;
+  }
+  if (folder === git.origin) {
+    return git.folder;
+  }
+  return folder.startsWith(`${git.origin}/`)
+    ? `${git.folder}${folder.slice(git.origin.length)}`
+    : folder;
+}
+
+/** When a run that started ends at the latest — what a rule granted for the run lasts (S-51). */
+export function runEndOf(run: Pick<StoredRun, 'startedAt' | 'limits'>): Date {
+  // A run whose step acts has started.
+  const started = (run.startedAt as Date).getTime();
+  return new Date(started + Number(run.limits['timeoutMs']));
+}

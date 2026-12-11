@@ -16,6 +16,7 @@ import type {
 } from '../ports/workflow-action.port';
 import { WorkflowSessionNoCapacityError } from '../ports/workflow-sessions.port';
 import type {
+  OpenedWorkflowSession,
   PermissionProfile,
   WorkflowAllowItem,
   WorkflowSessionOpening,
@@ -23,7 +24,14 @@ import type {
 } from '../ports/workflow-sessions.port';
 import type { StoredRun } from '../ports/workflow-run.repository';
 import { itemAt } from '../run-items';
-import { entrySession, rawText, requiredText, runSession, textField } from './action-fields';
+import {
+  entrySession,
+  rawText,
+  requiredText,
+  runSession,
+  textField,
+  workFolderIn,
+} from './action-fields';
 
 /** What a step that drives a session waits for after its prompt (§6.5). */
 type WaitFor = 'turn' | 'close' | 'none';
@@ -244,7 +252,7 @@ export class SessionStartAction implements ActionHandler {
   private async openAndPrompt(context: ActionContext): Promise<ActionOutcome> {
     const { run, step, definition } = context;
     const engine = rawText(step, 'engine') ?? definition.engine;
-    const workspace = requiredText(context, 'workspace');
+    const workspace = workFolderIn(run, requiredText(context, 'workspace'));
     const prompt = requiredText(context, 'prompt');
     const resumeId = textField(context, 'resume');
     const dialect = dialectOf(step.fields);
@@ -277,6 +285,43 @@ export class SessionStartAction implements ActionHandler {
     await this.sessions.prompt(session.id, run.userId, prompt);
     return afterPrompt(session, waitForOf(context), prompt);
   }
+}
+
+/** A short session that only reads and answers in [dialect] — a diagnosis, a review (plan 34). */
+export function readOnlyOpening(
+  context: ActionContext,
+  workspace: string,
+  dialect: Readonly<Record<string, unknown>>,
+): WorkflowSessionOpening {
+  return {
+    ...openerOf(context),
+    workspace,
+    engine: context.definition.engine,
+    model: null,
+    effort: null,
+    permissions: 'read-only',
+    allow: [],
+    outputSchema: jsonSchemaOf(dialect),
+    resume: null,
+  };
+}
+
+/** [prompt] sent to the session [opened]: the step waits for its turn. */
+export async function promptedTurn(
+  sessions: WorkflowSessions,
+  opened: OpenedWorkflowSession,
+  workspace: string,
+  userId: string,
+  prompt: string,
+): Promise<ActionOutcome> {
+  const session = {
+    id: opened.sessionId,
+    conversation: opened.conversation,
+    title: null,
+    workspace,
+  };
+  await sessions.prompt(session.id, userId, prompt);
+  return { kind: 'waiting', wait: { kind: 'turn', reference: session.id }, session, prompt };
 }
 
 /** Who opens a session for a step: the run's owner, the run, the batch in course, the depth. */

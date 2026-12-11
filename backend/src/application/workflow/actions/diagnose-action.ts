@@ -1,4 +1,4 @@
-import { jsonSchemaOf, outputMismatch, runErrorOf } from '@domain/workflow';
+import { outputMismatch, runErrorOf } from '@domain/workflow';
 import type { RunDiagnosis, RunError } from '@domain/workflow';
 import type {
   ActionContext,
@@ -10,7 +10,7 @@ import type { WorkflowSessions } from '../ports/workflow-sessions.port';
 import type { RunStepRecord } from '../ports/workflow-run.repository';
 import { itemAt, lastWorkspace } from '../run-items';
 import { entrySession, rawText } from './action-fields';
-import { openerOf } from './session-actions';
+import { promptedTurn, readOnlyOpening } from './session-actions';
 
 /** What a diagnosis answers, in the short dialect of structured output (plan 34, B-15). */
 export const DIAGNOSIS_DIALECT: Readonly<Record<string, unknown>> = {
@@ -128,7 +128,7 @@ export class DiagnoseAction implements ActionHandler {
     if (target === null || error === null) {
       return { kind: 'succeeded', output: { diagnosed: false } };
     }
-    const { run, definition } = context;
+    const { run } = context;
     const workspace = lastWorkspace(run);
     if (workspace === null) {
       return raised(target, error, null, 'noWorkspace');
@@ -136,30 +136,13 @@ export class DiagnoseAction implements ActionHandler {
     await context.claimSession();
     let opened;
     try {
-      opened = await this.sessions.open({
-        ...openerOf(context),
-        workspace,
-        engine: definition.engine,
-        model: null,
-        effort: null,
-        permissions: 'read-only',
-        allow: [],
-        outputSchema: jsonSchemaOf(DIAGNOSIS_DIALECT),
-        resume: null,
-      });
+      opened = await this.sessions.open(readOnlyOpening(context, workspace, DIAGNOSIS_DIALECT));
     } catch (cause) {
       // No structured output, or no room: the error goes on without a diagnosis, saying why (S-78, S-81).
       return raised(target, error, null, cause instanceof Error ? cause.name : 'unknown');
     }
-    const session = {
-      id: opened.sessionId,
-      conversation: opened.conversation,
-      title: null,
-      workspace,
-    };
     const prompt = promptOf(context, target, error);
-    await this.sessions.prompt(session.id, run.userId, prompt);
-    return { kind: 'waiting', wait: { kind: 'turn', reference: session.id }, session, prompt };
+    return promptedTurn(this.sessions, opened, workspace, run.userId, prompt);
   }
 
   async resume(context: ActionContext, fact: WaitFact): Promise<ActionOutcome> {

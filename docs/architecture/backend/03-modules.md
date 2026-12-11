@@ -1478,6 +1478,26 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   execução parada), assumir e devolver — devolver roda a verificação do lote, sem contar correção.
   Pular ou assumir um lote com erro aberto é a remediação dele. A orientação para o próximo lote
   fica em `next_guidance` até ele começar.
+- **Git e a trava de pasta** (plano 34, F4): uma execução de um workflow que escreve `git` trava a
+  pasta do seu primeiro passo (`work_folder`, lida dos `inputs` na admissão) até terminar — a segunda
+  é recusada com `409 WORKFLOW_WORKSPACE_BUSY`, por um índice único parcial —, a menos que trabalhe
+  numa worktree própria, ao lado da pasta e dentro de uma raiz permitida. Antes do primeiro passo de
+  trabalho (depois do `preflight`), o `RunGit` cria o branch (`workflow/<nome>-<id curto>`, ou o
+  template de `git.branch`); cada lote que passa na verificação vira um commit com o rótulo e os
+  trailers `Workflow-Run`/`Workflow-Item` (`perItem`), ou um só no fim (`atEnd`); nunca commit vazio,
+  nunca `push`. O `git` só é chamado pela `GitPort` (regra `git-runs-by-its-port`); cada commit é um
+  `workflow.committed` da trilha. "Repetir lote" pode reverter o commit dele antes.
+- **O pré-voo** (`preflight`): junta numa decisão só, uma pergunta por achado com a recomendação, o
+  que travaria a execução no meio — comando sem regra, pasta suja, branch que existe, orçamento que a
+  estimativa (lotes × custo por lote das últimas 10 execuções) passa, ambiguidades que uma sessão
+  `read-only` encontra no material —, e avisa do resto (sem git, sem vaga, sem histórico). As
+  respostas vão para `steps.preflight.output.decisions`; cancelar para a execução antes do branch.
+- **Perfis de autonomia** (`autonomy`): a tabela do §9.7 no domínio, `balanced` por padrão, linhas
+  sobrescritas no YAML; as que dependem do respondedor valem "humano" até o plano 35. `supervised`
+  escala a verificação que falha na hora; `autonomous` tenta uma vez por lote com o diagnóstico de
+  confiança alta e retoma sozinho uma vez depois de um reinício — o que o perfil aplica fica com
+  `from: profile` ([34 · D-59…D-66](../../plans/34-workflow-chained-work/decisions.md#f4--pré-voo-autonomia-e-git)).
+
 - **Avisos** (`notifyOn`): o `workflow` publica `workflow.runNotice` no barramento; o `notification`
   guarda na central e manda o push (`workflowRun`), salvo quando uma tela do dono assiste à execução.
   O fim de uma execução sai uma vez em `workflow.runFinished`. Os avisos de lote (`itemDone`,
@@ -1540,13 +1560,13 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `POST /workflows/validate` `{ yaml }` | `200` `WorkflowValidation`, sem gravar | `400`, `401`, `413` |
 | `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
-| `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL`, `429 RATE_LIMITED` (`scope: workflowRuns`) |
+| `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL` · `WORKFLOW_WORKSPACE_BUSY` (`params.runId`, `params.folder` — plano 34), `429 RATE_LIMITED` (`scope: workflowRuns`) |
 | `GET /workflow-runs?workflowId=&status=&origin=&cursor=&limit=` | `200` `WorkflowRunPage`, as do usuário, mais nova primeiro; `origin=native\|imported` filtra a origem | `400`, `401` |
 | `GET /workflow-runs/:id` | `200` o registro na forma do `run@1`, com `imported` (a origem de uma importada), `retention` (quando sai pela retenção) e, por sessão, `available` (a conversa existe aqui — plano 33 · B-17) | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
 | `GET /workflow-runs/:id/text` | `200` `text/yaml`, o registro no formato `run@1`, sem cabeçalho (D-29) | `401`, `404` |
 | `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` `{ text, target: 'current' \| 'nextItem' }` · `PATCH …/limits` `{ maxCostUsd?, timeout?, maxSessions? }` | `202` `WorkflowRunControl` — `applied: false` quando já estava nesse estado | `400 INVALID_INPUT` (um limite passa o teto da instalação; `target: nextItem` numa execução sem laço), `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` (o controle não vale no estado; orientar sem sessão viva), `409 WORKFLOW_RUN_IMPORTED` (uma execução importada não aceita controle) |
 | `POST /workflow-runs/:id/remediations` `{ error, action, text?, value?, step?, item?, rule?, version? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`); `step`/`item` de `resumeFrom` e `editAndResume`, `rule` (`{ pattern, scope }`) de `grantRuleAndRetry`, `version` de `editAndResume` (plano 34) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `404 WORKFLOW_STEP_NOT_FOUND` · `WORKFLOW_ITEM_NOT_FOUND`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`) · `WORKFLOW_ITEM_STATE_CONFLICT`, `409 WORKFLOW_RUN_IMPORTED` |
-| `POST /workflow-runs/:id/items/:index/{skip,retry,takeover,handback}` (plano 34, B-17) | `202` `WorkflowRunControl` — `applied: false` quando já estava assim | `400` (controle desconhecido), `401`, `404 WORKFLOW_RUN_NOT_FOUND` · `WORKFLOW_ITEM_NOT_FOUND`, `409 WORKFLOW_ITEM_STATE_CONFLICT`, `409 WORKFLOW_RUN_IMPORTED` |
+| `POST /workflow-runs/:id/items/:index/{skip,retry,takeover,handback}` (plano 34, B-17) — `retry` aceita `{ revertCommit: true }` (B-20) | `202` `WorkflowRunControl` — `applied: false` quando já estava assim | `400` (controle desconhecido), `401`, `404 WORKFLOW_RUN_NOT_FOUND` · `WORKFLOW_ITEM_NOT_FOUND`, `409 WORKFLOW_ITEM_STATE_CONFLICT`, `409 WORKFLOW_RUN_IMPORTED` |
 | `GET /workflows/:id/export?version=` · `POST /workflows/export { ids }` | `200` o `.yaml` byte a byte, ou um `.zip` | `401`, `404` |
 | `POST /workflows/:id/export-to` `{ workspace, path, ifMatch?, version? }` | `201` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` (`params.currentEtag`) |
 | `POST /workflows/import?preview=` (multipart, `{ yaml }` ou `{ workspace, path }`) | `200` `WorkflowImportPreview`, ou `201` `WorkflowImportResult` | `400`, `401`, `413`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` (`params.reason`) |

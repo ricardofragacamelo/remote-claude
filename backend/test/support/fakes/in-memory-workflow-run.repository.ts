@@ -10,7 +10,7 @@ import type {
   TriggerKey,
   WorkflowRunRepository,
 } from '@application/workflow';
-import { isRunActive } from '@domain/workflow';
+import { isRunActive, WorkflowWorkspaceBusyError } from '@domain/workflow';
 import type { WaitKind } from '@domain/workflow';
 
 /** The runs in memory — the admission's tests, without a database. */
@@ -20,10 +20,13 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
   readonly logs = new Map<string, NonNullable<RunTransition['logs']>[number]>();
   private readonly keys = new Set<string>();
 
-  create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate'> {
+  create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate' | 'busy'> {
     const id = key === null ? null : `${key.workflowId}|${key.eventId}`;
     if (this.runs.has(run.id) || (id !== null && this.keys.has(id))) {
       return Promise.resolve('duplicate');
+    }
+    if (this.holding(run.workFolder ?? null, run.id) !== null) {
+      return Promise.resolve('busy');
     }
     if (id !== null) {
       this.keys.add(id);
@@ -58,10 +61,38 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
   /** How many transitions were written — what a test of "one executor" counts. */
   transitions = 0;
 
+  /** The run that has not finished and holds [folder] — the unique index of migration 0052. */
+  holderOf(folder: string): Promise<string | null> {
+    return Promise.resolve(this.holding(folder, null));
+  }
+
+  /** A run that finished taking its folder again while another run holds it (S-117). */
+  private busy(run: StoredRun, change: RunTransition): WorkflowWorkspaceBusyError | null {
+    const folder = run.workFolder ?? null;
+    const holder = change.finishedAt === null ? this.holding(folder, run.id) : null;
+    return folder === null || holder === null
+      ? null
+      : new WorkflowWorkspaceBusyError(folder, holder);
+  }
+
+  private holding(folder: string | null, except: string | null): string | null {
+    if (folder === null) {
+      return null;
+    }
+    const held = [...this.runs.values()].find(
+      (other) => other.id !== except && other.workFolder === folder && other.finishedAt === null,
+    );
+    return held?.id ?? null;
+  }
+
   transition(runId: string, rowVersion: number, change: RunTransition): Promise<StoredRun | null> {
     const run = this.runs.get(runId);
     if (run === undefined || run.rowVersion !== rowVersion) {
       return Promise.resolve(null);
+    }
+    const busy = this.busy(run, change);
+    if (busy !== null) {
+      return Promise.reject(busy);
     }
     this.transitions += 1;
     const { steps, items, logs, wait, remediation, decision, ...head } = change;
@@ -74,10 +105,7 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
       wait: wait === undefined ? run.wait : wait,
       remediations:
         remediation === undefined ? run.remediations : [...run.remediations, remediation],
-      decisions:
-        decision === undefined || run.decisions.some((d) => d.decisionId === decision.decisionId)
-          ? run.decisions
-          : [...run.decisions, decision],
+      decisions: linked(run.decisions, decision),
       rowVersion: rowVersion + 1,
     };
     this.runs.set(runId, next);
@@ -113,6 +141,19 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
       [...this.runs.values()].filter(
         (run) => run.workflowId === workflowId && isRunActive(run.status),
       ).length,
+    );
+  }
+
+  recentCosts(
+    workflowId: string,
+    limit: number,
+  ): Promise<readonly { readonly cost: string; readonly batches: number }[]> {
+    return Promise.resolve(
+      [...this.runs.values()]
+        .filter((run) => run.workflowId === workflowId && run.finishedAt !== null)
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .slice(0, limit)
+        .map((run) => ({ cost: run.costAmount, batches: run.items.length })),
     );
   }
 
@@ -181,4 +222,14 @@ function itemsUpserted(
     byKey.set(key(item), item);
   }
   return [...byKey.values()].sort((a, b) => a.loopSeq - b.loopSeq || a.index - b.index);
+}
+
+/** The decisions of a run with [decision] linked — once (D-27). */
+function linked(
+  decisions: StoredRun['decisions'],
+  decision: RunTransition['decision'],
+): StoredRun['decisions'] {
+  return decision === undefined || decisions.some((d) => d.decisionId === decision.decisionId)
+    ? decisions
+    : [...decisions, decision];
 }

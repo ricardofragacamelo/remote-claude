@@ -24,5 +24,6 @@ export * from './workflow-run-import-rejected.error';
 export * from './workflow-run-export-unrecorded.error';
 export * from './workflow-run-import-media-type.error';
 export { WorkflowItemNotFoundError } from './workflow-item-not-found.error';
+export { WorkflowWorkspaceBusyError } from './workflow-workspace-busy.error';
 export { WorkflowItemStateConflictError } from './workflow-item-state-conflict.error';
 export { WorkflowStepNotFoundError } from './workflow-step-not-found.error';

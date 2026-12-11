@@ -60,6 +60,12 @@ export interface LoopHost {
   ): void;
   /** The batch failed and escalates (B-18): the decision with the remediations of its error. */
   escalated(runId: string, definition: WorkflowDefinition, entry: RunStepRecord): Promise<void>;
+  /** A batch that ended done, with the commit the run's git made of it (B-20). */
+  committed(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    item: RunItemRecord,
+  ): Promise<RunItemRecord>;
   remediationContext(step: WorkflowStep): {
     available: readonly string[];
     allowed: readonly string[] | null;
@@ -174,8 +180,13 @@ export class LoopFlow {
     }
     const now = this.host.now();
     const current = latestItem(run, entry.seq, items);
-    const ended =
+    const moved =
       current === null || isItemSettled(current.status) ? current : movedItem(current, status, now);
+    // A batch that passed leaves its commit (B-20) — written with it, in the same transition.
+    const ended =
+      moved !== null && moved !== current && moved.status === 'done'
+        ? await this.host.committed(run, definition, moved)
+        : moved;
     const changed = withItem(items, ended);
     const next = this.nextItem(run, definition, loop, entry, ended, steps, changed);
     if (next === 'limit' || next === 'noProgress') {

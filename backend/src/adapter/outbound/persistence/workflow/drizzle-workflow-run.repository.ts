@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, gte, inArray, lt, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import type {
@@ -15,6 +15,7 @@ import type {
   TriggerKey,
   WorkflowRunRepository,
 } from '@application/workflow';
+import { WorkflowWorkspaceBusyError } from '@domain/workflow';
 import type { RunStatus, WaitKind } from '@domain/workflow';
 import { PERSISTENCE_CONTEXT } from '@infra/database/persistence-context';
 import type { PersistenceContext } from '@infra/database/persistence-context';
@@ -29,7 +30,14 @@ import {
   workflowWaits,
 } from '@infra/database/schema';
 import { runLogged } from '../query-logging';
-import { assembleRun, isUniqueViolation, itemRow, stepRow, toHead } from './run-rows';
+import {
+  assembleRun,
+  isUniqueViolation,
+  itemRow,
+  stepRow,
+  toHead,
+  violatedIndex,
+} from './run-rows';
 import type { Transaction } from './run-rows';
 
 /** The states of a run still in the engine's hands. */
@@ -44,6 +52,9 @@ const STARTED: readonly RunStatus[] = ['running', 'waiting', 'paused', 'interrup
  */
 const NATIVE = eq(workflowRuns.origin, 'native');
 
+/** The index that keeps one run of work in a folder (migration 0052). */
+const WORK_FOLDER_BUSY = 'workflow_runs_work_folder_busy';
+
 /** The fields of the head a transition may change that are written as they come. */
 const HEAD_FIELDS = [
   'status',
@@ -51,6 +62,7 @@ const HEAD_FIELDS = [
   'versionId',
   'version',
   'nextGuidance',
+  'git',
   'costAmount',
   'sessions',
   'summary',
@@ -93,7 +105,7 @@ function headChange(
 export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
   constructor(@Inject(PERSISTENCE_CONTEXT) private readonly context: PersistenceContext) {}
 
-  async create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate'> {
+  async create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate' | 'busy'> {
     try {
       await this.context.db.transaction(async (tx) => {
         await runLogged(
@@ -120,11 +132,24 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
       });
       return 'created';
     } catch (error) {
+      if (violatedIndex(error) === WORK_FOLDER_BUSY) {
+        return 'busy';
+      }
       if (isUniqueViolation(error)) {
         return 'duplicate';
       }
       throw error;
     }
+  }
+
+  async holderOf(folder: string): Promise<string | null> {
+    const where = and(eq(workflowRuns.workFolder, folder), isNull(workflowRuns.finishedAt));
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflowRun.holder',
+      this.context.db.select({ holder: workflowRuns.id }).from(workflowRuns).where(where).limit(1),
+    );
+    return row?.holder ?? null;
   }
 
   /**
@@ -151,6 +176,27 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
   }
 
   async transition(
+    runId: string,
+    rowVersion: number,
+    change: RunTransition,
+  ): Promise<StoredRun | null> {
+    try {
+      return await this.transitionNow(runId, rowVersion, change);
+    } catch (error) {
+      // A failed run taken up again while another run holds its folder now (S-117).
+      if (violatedIndex(error) === WORK_FOLDER_BUSY) {
+        const [row] = await this.context.db
+          .select({ folder: workflowRuns.workFolder })
+          .from(workflowRuns)
+          .where(eq(workflowRuns.id, runId));
+        const folder = row?.folder ?? '';
+        throw new WorkflowWorkspaceBusyError(folder, await this.holderOf(folder));
+      }
+      throw error;
+    }
+  }
+
+  private transitionNow(
     runId: string,
     rowVersion: number,
     change: RunTransition,
@@ -233,6 +279,43 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
         inArray(workflowRuns.status, [...ACTIVE]),
       ),
     );
+  }
+
+  async recentCosts(
+    workflowId: string,
+    limit: number,
+  ): Promise<readonly { readonly cost: string; readonly batches: number }[]> {
+    const finished = await runLogged(
+      this.context.logger,
+      'workflowRun.recentCosts',
+      this.context.db
+        .select({ id: workflowRuns.id, cost: workflowRuns.costAmount })
+        .from(workflowRuns)
+        .where(
+          and(eq(workflowRuns.workflowId, workflowId), NATIVE, isNotNull(workflowRuns.finishedAt)),
+        )
+        .orderBy(desc(workflowRuns.createdAt))
+        .limit(limit),
+    );
+    if (finished.length === 0) {
+      return [];
+    }
+    const counted = await runLogged(
+      this.context.logger,
+      'workflowRun.recentBatches',
+      this.context.db
+        .select({ runId: workflowRunItems.runId, batches: count() })
+        .from(workflowRunItems)
+        .where(
+          inArray(
+            workflowRunItems.runId,
+            finished.map((row) => row.id),
+          ),
+        )
+        .groupBy(workflowRunItems.runId),
+    );
+    const batches = new Map(counted.map((row) => [row.runId, row.batches]));
+    return finished.map((row) => ({ cost: row.cost, batches: batches.get(row.id) ?? 0 }));
   }
 
   startedCount(workflowId: string): Promise<number> {

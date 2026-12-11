@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DrizzleWorkflowRepository } from '@adapter/outbound/persistence/workflow/drizzle-workflow.repository';
 import { DrizzleWorkflowRunRepository } from '@adapter/outbound/persistence/workflow/drizzle-workflow-run.repository';
+import { WorkflowWorkspaceBusyError } from '@domain/workflow';
 import { openDatabase } from '@infra/database/connection';
 import type { DatabaseConnection } from '@infra/database/connection';
 import { migrate } from '@infra/database/migrator';
@@ -26,6 +27,7 @@ describe('DrizzleWorkflowRunRepository', () => {
   let database: DisposablePostgres;
   let connection: DatabaseConnection;
   let runs: DrizzleWorkflowRunRepository;
+  let workflows: DrizzleWorkflowRepository;
   let workflowId: string;
   let versionId: string;
 
@@ -34,7 +36,8 @@ describe('DrizzleWorkflowRunRepository', () => {
     connection = openDatabase(database.url);
     await migrate(connection.pool);
     runs = new DrizzleWorkflowRunRepository(aPersistenceContext(connection.db));
-    const workflow = await new DrizzleWorkflowRepository(aPersistenceContext(connection.db)).create(
+    workflows = new DrizzleWorkflowRepository(aPersistenceContext(connection.db));
+    const workflow = await workflows.create(
       { id: anId(), userId: WORKFLOW_OWNER, name: 'Avisar' },
       aVersion(),
     );
@@ -356,6 +359,66 @@ describe('DrizzleWorkflowRunRepository', () => {
     expect(await runs.waitingFor('capacity')).toEqual([slot.id]);
     expect(await runs.waitingFor('decision')).toEqual([decision.id]);
     expect(await runs.waitingFor('time')).toEqual([]);
+  });
+
+  it('holds a folder for one unfinished run of work, and lets it go when it ends — plan 34, S-117, S-119', async () => {
+    const folder = `/srv/work-${anId()}`;
+    const first = { ...aRun(workflowId, versionId), workFolder: folder };
+    const second = { ...aRun(workflowId, versionId), workFolder: folder };
+    expect(await runs.create(first, null)).toBe('created');
+    expect(await runs.create(second, null)).toBe('busy');
+    expect(await runs.holderOf(folder)).toBe(first.id);
+
+    const git = { repository: true, origin: folder, folder, branch: 'workflow/x', worktree: false };
+    const working = await runs.transition(first.id, 1, { status: 'running', git });
+    expect(working?.git).toEqual(git);
+    expect(working?.workFolder).toBe(folder);
+    await runs.transition(first.id, 2, { status: 'failed', finishedAt: WORKFLOW_NOW });
+    expect(await runs.holderOf(folder)).toBeNull();
+    expect(await runs.create(second, null)).toBe('created');
+
+    // Taken up again while the second holds it: refused, the run as it was (S-117).
+    await expect(
+      runs.transition(first.id, 3, { status: 'running', finishedAt: null }),
+    ).rejects.toThrow(WorkflowWorkspaceBusyError);
+    expect((await runs.read(first.id, null))?.status).toBe('failed');
+  });
+
+  it('says what the last finished runs cost, and how many batches each had — plan 34, S-124', async () => {
+    const created = await workflows.create(
+      { id: anId(), userId: WORKFLOW_OWNER, name: 'Custo' },
+      aVersion(),
+    );
+    const id = created.id;
+    const latest = created.latest.id;
+    expect(await runs.recentCosts(id, 10)).toEqual([]);
+    const ended = { ...aRun(id, latest) };
+    await runs.create(ended, null);
+    await runs.transition(ended.id, 1, {
+      status: 'succeeded',
+      costAmount: '1.5',
+      finishedAt: WORKFLOW_NOW,
+      steps: [aStep(1, { step: 'each', action: 'foreach' })],
+      items: [0, 1, 2].map((index) => ({
+        loop: 'each',
+        loopSeq: 1,
+        index,
+        label: null,
+        labelOrigin: 'user' as const,
+        value: index,
+        status: 'done' as const,
+        attempts: 0,
+        visits: 1,
+        startedAt: WORKFLOW_NOW,
+        finishedAt: WORKFLOW_NOW,
+        handoff: null,
+        verification: null,
+        commit: null,
+      })),
+    });
+    await runs.create(aRun(id, latest), null);
+
+    expect(await runs.recentCosts(id, 10)).toEqual([{ cost: '1.500000000', batches: 3 }]);
   });
 
   it('answers null for a run that does not exist', async () => {

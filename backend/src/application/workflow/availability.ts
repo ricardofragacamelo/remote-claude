@@ -36,8 +36,15 @@ export const PLAN_32_AVAILABILITY: WorkflowAvailability = {
  * the phases that bring them; F2 brings `verify`.
  */
 export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
-  actions: new Set([...PLAN_32_AVAILABILITY.actions, 'foreach', 'repeat', 'verify', 'diagnose']),
+  actions: new Set([
+    ...PLAN_32_AVAILABILITY.actions,
+    'foreach',
+    'repeat',
+    'verify',
+    'diagnose',
+    'preflight',
+  ]),
   triggers: PLAN_32_AVAILABILITY.triggers,
   plans: PLAN_32_AVAILABILITY.plans,
-  fields: new Set(['output:handoff', 'limits.maxIterations', 'verify']),
+  fields: new Set(['output:handoff', 'limits.maxIterations', 'verify', 'autonomy', 'git']),
 };

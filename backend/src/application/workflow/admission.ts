@@ -1,5 +1,5 @@
 import type { Clock, IdGenerator } from '@domain/shared';
-import { DEFAULT_LIMITS, interpolate } from '@domain/workflow';
+import { DEFAULT_LIMITS, interpolate, workFolderOf } from '@domain/workflow';
 import type { WorkflowCeilings, WorkflowLimits } from '@domain/workflow';
 import type { AdmissionObserver } from './ports/workflow-activations.port';
 import type { WorkflowRepository } from './ports/workflow.repository';
@@ -21,13 +21,21 @@ export interface ManualRun {
 }
 
 /** Why a run was not admitted — counted and logged, never silent (B-18). */
-export type DiscardReason = 'heldFull' | 'depth' | 'rate' | 'concurrency' | 'duplicate';
+export type DiscardReason =
+  'heldFull' | 'depth' | 'rate' | 'concurrency' | 'duplicate' | 'workspaceBusy';
 
 /** What the admission did with a fact. */
 export type AdmissionOutcome =
   | { readonly kind: 'created'; readonly runId: string }
   | { readonly kind: 'held' }
-  | { readonly kind: 'discarded'; readonly reason: DiscardReason; readonly limit: number };
+  | {
+      readonly kind: 'discarded';
+      readonly reason: DiscardReason;
+      readonly limit: number;
+      /** `workspaceBusy`: the folder, and the run that holds it (S-117). */
+      readonly folder?: string;
+      readonly holder?: string | null;
+    };
 
 /** The queue of the global switch (D-18): how many triggers per workflow, and for how long. */
 export interface HeldQueueSettings {
@@ -146,12 +154,25 @@ export class WorkflowAdmission {
     }
 
     const runId = this.ids.next();
+    const run = newRun(runId, entry, fact, manual, limits, this.clock.now());
+    // A run of work holds its folder until it finishes, unless it works in a worktree (D-19).
+    const git = entry.definition.git;
+    const workFolder =
+      git === null || git.worktree ? null : workFolderOf(entry.definition, { inputs: run.inputs });
     const created = await this.runs.create(
-      newRun(runId, entry, fact, manual, limits, this.clock.now()),
-      { workflowId: entry.workflowId, eventId: fact.eventId },
+      { ...run, workFolder },
+      {
+        workflowId: entry.workflowId,
+        eventId: fact.eventId,
+      },
     );
     if (created === 'duplicate') {
       return this.discard(entry, fact, 'duplicate', 1);
+    }
+    if (created === 'busy') {
+      const folder = workFolder as string;
+      const holder = await this.runs.holderOf(folder);
+      return this.discard(entry, fact, 'workspaceBusy', 1, { folder, holder });
     }
     this.observer.admitted(entry.workflowId, runId);
     return { kind: 'created', runId };
@@ -216,8 +237,9 @@ export class WorkflowAdmission {
     fact: TriggerFact,
     reason: DiscardReason,
     limit: number,
+    busy: { readonly folder: string; readonly holder: string | null } | null = null,
   ): AdmissionOutcome {
     this.observer.discarded(entry.workflowId, fact.eventId, reason);
-    return { kind: 'discarded', reason, limit };
+    return { kind: 'discarded', reason, limit, ...(busy ?? {}) };
   }
 }

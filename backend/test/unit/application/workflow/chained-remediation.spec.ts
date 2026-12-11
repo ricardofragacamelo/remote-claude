@@ -16,59 +16,15 @@ import { settle } from '../../../support/workflow/engine-harness';
 import { steps } from '../../../support/workflow/actions-harness';
 import { definitionOf, keysOf, snapshot } from '../../../support/workflow/workflows';
 import { WORKFLOW_OWNER } from '../../../support/builders/workflow.builder';
-
-const WORKSPACE = '/home/user/project';
-
-const session = (name: string, prompt: string, extra = '') =>
-  `      ${name}:\n        action: session.start\n        workspace: ${WORKSPACE}\n        prompt: "${prompt}"\n        permissions: rules-then-human\n        output: handoff\n${extra}`;
-
-/** The flow of the proposal §9.8: implement, verify, fix up to three times, diagnose, escalate. */
-const WORK = (items = '[a, b]', policy = 'escalate') =>
-  steps(
-    `  each:\n    action: foreach\n    items: ${items}\n    as: batch\n    onItemFailure: ${policy}\n    steps:\n` +
-      session('implement', 'implemente {{ batch }}') +
-      `      check:\n        action: verify\n        command: npm test\n        workspace: ${WORKSPACE}\n        maxVisits: 4\n        onError: { goto: fix }\n        next: end\n` +
-      session(
-        'fix',
-        'corrija {{ batch }}: {{ steps.check.output.summary }} {{ remediation.guidance | default(\\"\\") }}',
-        '        maxVisits: 3\n        onExhausted: { goto: diagnose }\n        next: check\n',
-      ) +
-      '      diagnose: { action: diagnose }\n',
-  );
-
-const NOTE = {
-  status: 'done',
-  summary: 'feito',
-  filesChanged: [],
-  decisionsTaken: [],
-  remaining: [],
-  openIssues: [],
-  needsDecision: [],
-};
-
-const DIAGNOSIS = {
-  probableCause: 'o mock do relógio',
-  evidence: ['src/a.test.ts:12'],
-  confidence: 'high',
-  suggestedRemediation: 'retryWithGuidance',
-  guidance: 'use o relógio falso',
-};
-
-type Harness = ReturnType<typeof chainedHarness>;
-
-/** Each session of the run answers in turn with the note — until [stop] sessions have. */
-async function answerSessions(h: Harness, runId: string, until = 20): Promise<void> {
-  for (let index = 1; index <= until; index += 1) {
-    const run = await h.read(runId);
-    if (run.wait?.kind !== 'turn') {
-      return;
-    }
-    const isDiagnosis = run.steps.at(-1)?.action === 'diagnose';
-    await h.turn(runId, String(run.wait.reference), { structured: isDiagnosis ? DIAGNOSIS : NOTE });
-  }
-}
-
-const fail = (output: string) => ({ exitCode: 1, output });
+import {
+  answerSessions,
+  DIAGNOSIS,
+  fail,
+  NOTE,
+  WORK,
+  WORKSPACE,
+} from '../../../support/workflow/chained-flows';
+import type { Harness } from '../../../support/workflow/chained-flows';
 
 /** A batch that only verifies — its refusal stays the error of the run. */
 const GRANT = steps(

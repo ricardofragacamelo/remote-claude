@@ -1226,7 +1226,8 @@
       "workflowImportRefused": "Uma importação de workflows de {{subject}} foi recusada.",
       "workflowRunExported": "Você exportou execuções de workflow: {{subject}}.",
       "workflowRunImported": "Você importou uma execução de workflow, somente leitura: {{subject}}.",
-      "workflowVerified": "Uma execução verificou um lote com o comando do projeto: {{subject}}."
+      "workflowVerified": "Uma execução verificou um lote com o comando do projeto: {{subject}}.",
+      "workflowCommitted": "Uma execução commitou um lote no branch dela: {{subject}}."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -5298,6 +5299,7 @@
       "invalidValue": "Este valor não é um dos que este campo aceita ({{allowed}}).",
       "itemNotFound": "Esta execução não tem o lote {{index}}.",
       "itemStateConflict": "Este lote está {{status}}: {{control}} não se aplica a ele agora.",
+      "workspaceBusy": "Outra execução trabalha em {{folder}}. Dê a esta uma worktree própria, ou espere {{runId}} terminar.",
       "maxParallelWithoutParallel": "maxParallel só vale com concurrency: parallel.",
       "missingField": "Falta {{field}}.",
       "notActive": "Este workflow não está ativo. Ative uma versão antes de executá-lo.",

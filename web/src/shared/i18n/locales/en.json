@@ -1226,7 +1226,8 @@
       "workflowImportRefused": "An import of workflows from {{subject}} was refused.",
       "workflowRunExported": "You exported workflow runs: {{subject}}.",
       "workflowRunImported": "You imported a workflow run, read-only: {{subject}}.",
-      "workflowVerified": "A run verified a batch with the command of the project: {{subject}}."
+      "workflowVerified": "A run verified a batch with the command of the project: {{subject}}.",
+      "workflowCommitted": "A run committed a batch on its branch: {{subject}}."
     },
     "eventFile": {
       "restore": "put back",
@@ -5298,6 +5299,7 @@
       "invalidValue": "This value is not one this field takes ({{allowed}}).",
       "itemNotFound": "This run has no batch {{index}}.",
       "itemStateConflict": "This batch is {{status}}: {{control}} does not apply to it now.",
+      "workspaceBusy": "Another run is working in {{folder}}. Give this one a worktree of its own, or wait for {{runId}} to finish.",
       "maxParallelWithoutParallel": "maxParallel only applies with concurrency: parallel.",
       "missingField": "{{field}} is missing.",
       "notActive": "This workflow is not active. Activate a version before running it.",
