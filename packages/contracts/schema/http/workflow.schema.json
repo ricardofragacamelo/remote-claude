@@ -25,6 +25,10 @@
     {
       "method": "POST",
       "path": "/workflows/:id/versions/:number/restore"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow-templates/:id/customize"
     }
   ],
   "type": "object",

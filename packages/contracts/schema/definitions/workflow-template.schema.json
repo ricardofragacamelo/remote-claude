@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-template.json",
+  "title": "WorkflowTemplate",
+  "description": "A model of the product (plan 34, B-27): its keys, the inputs of its form, and what the engine lets it do.",
+  "type": "object",
+  "required": ["id", "titleKey", "descriptionKey", "inputs", "available", "budgetRequired"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "titleKey": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "descriptionKey": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "./workflow-template-input.schema.json"
+      }
+    },
+    "available": {
+      "type": "boolean",
+      "description": "`false` when the engine has no structured output."
+    },
+    "budgetRequired": {
+      "type": "boolean",
+      "description": "The engine reports cost: the form asks for a budget."
+    }
+  }
+}

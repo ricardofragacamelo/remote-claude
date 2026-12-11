@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-template-list.json",
+  "title": "WorkflowTemplateList",
+  "description": "`GET /workflow-templates` (plan 34, B-28): the models of the product — their keys (D-28), the form of their inputs, whether they run on this installation's engine, and whether the form asks for a budget (D-29).",
+  "x-kind": "http",
+  "x-type": "workflowTemplates.list",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflow-templates"
+    }
+  ],
+  "type": "object",
+  "required": ["templates"],
+  "properties": {
+    "templates": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "../definitions/workflow-template.schema.json"
+      }
+    }
+  }
+}

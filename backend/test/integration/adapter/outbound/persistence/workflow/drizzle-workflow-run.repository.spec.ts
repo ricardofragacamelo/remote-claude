@@ -421,6 +421,15 @@ describe('DrizzleWorkflowRunRepository', () => {
     expect(await runs.recentCosts(id, 10)).toEqual([{ cost: '1.500000000', batches: 3 }]);
   });
 
+  it('says which run a trigger key started — plan 34, S-173', async () => {
+    const run = aRun(workflowId, versionId);
+    const key = { workflowId, eventId: `template:${anId()}` };
+    await runs.create(run, key);
+
+    expect(await runs.runOfKey(key)).toBe(run.id);
+    expect(await runs.runOfKey({ workflowId, eventId: 'none' })).toBeNull();
+  });
+
   it('answers null for a run that does not exist', async () => {
     expect(await runs.transition('nope', 1, { status: 'running' })).toBeNull();
   });

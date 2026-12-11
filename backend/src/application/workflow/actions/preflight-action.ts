@@ -30,7 +30,7 @@ export const PREFLIGHT_KEYS = {
 
 /** The key an option of the preflight is named by. */
 export function preflightOptionKey(id: string): string {
-  return `workflow.preflight.option.${id}`;
+  return `workflow.preflight.option${id.charAt(0).toUpperCase()}${id.slice(1)}`;
 }
 
 /** The checks of a preflight when it names none (§9.6): every one but `review`, which reads material. */

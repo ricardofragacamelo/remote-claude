@@ -183,3 +183,36 @@ export type ImportBodyDto = z.infer<typeof importBodySchema>;
 
 /** The `targets` field of a multipart import, as the JSON it carries. */
 export const importTargetsSchema = targetsSchema;
+
+/** The id of a model of the product in a route (plan 34, B-28). */
+export const templateIdSchema = z.string().min(1).max(64);
+
+/** The fields of a model's form besides its inputs (plan 34, B-28; D-29). */
+const templateFields = {
+  workspace: z.string().min(1).max(4_096),
+  autonomy: z.enum(['supervised', 'balanced', 'autonomous']).default('balanced'),
+  engine: z.string().min(1).max(64).optional(),
+  budgetUsd: z.number().positive().optional(),
+  timeout: z.string().min(1).max(16).optional(),
+  commit: z.enum(['perItem', 'atEnd', 'never']).optional(),
+};
+
+/** `POST /workflow-templates/:id/runs`: the inputs of the model and the fields of its form. */
+export const templateRunSchema = z
+  .object({ inputs: z.record(z.string(), z.unknown()).default({}), ...templateFields })
+  .strict();
+
+export type TemplateRunDto = z.infer<typeof templateRunSchema>;
+
+/**
+ * `POST /workflow-templates/:id/customize`: the fields of the form, and the words the person reads
+ * for each key of the model, in their language (D-76).
+ */
+export const templateCustomizeSchema = z
+  .object({ ...templateFields, texts: z.record(z.string().max(200), z.string().max(2_000)) })
+  .strict();
+
+export type TemplateCustomizeDto = z.infer<typeof templateCustomizeSchema>;
+
+/** The idempotency key of a request to run a model (S-173). */
+export const idempotencyKeySchema = z.string().min(1).max(128).optional();

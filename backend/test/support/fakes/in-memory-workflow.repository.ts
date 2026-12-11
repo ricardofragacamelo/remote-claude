@@ -15,6 +15,7 @@ interface Entry {
   readonly id: string;
   readonly userId: string;
   name: string;
+  readonly template?: string | null;
   versions: StoredVersion[];
   active: ActivationRecord | null;
   last: ActivationRecord | null;
@@ -30,7 +31,7 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
   held = 0;
 
   create(
-    workflow: { id: string; userId: string; name: string },
+    workflow: { id: string; userId: string; name: string; template?: string | null },
     version: NewVersion,
   ): Promise<StoredWorkflow> {
     this.entries.set(workflow.id, {
@@ -54,10 +55,18 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
     );
   }
 
+  findTemplate(userId: string, template: string): Promise<StoredWorkflow | null> {
+    const entry = [...this.entries.values()].find(
+      (candidate) =>
+        candidate.userId === userId && candidate.template === template && !candidate.deleted,
+    );
+    return Promise.resolve(entry === undefined ? null : this.view(entry.id));
+  }
+
   list(userId: string): Promise<readonly WorkflowListing[]> {
     return Promise.resolve(
       [...this.entries.values()]
-        .filter((entry) => entry.userId === userId && !entry.deleted)
+        .filter((entry) => entry.userId === userId && !entry.deleted && entry.template == null)
         .map((entry) => ({
           id: entry.id,
           name: entry.name,

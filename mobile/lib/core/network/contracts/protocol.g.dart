@@ -7523,6 +7523,141 @@ bool workflowSummaryLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// One input of a model's form (plan 34, B-28): its name, its kind, the key of its label, and its default.
+class WorkflowTemplateInput {
+  const WorkflowTemplateInput({
+    required this.name,
+    required this.type,
+    required this.labelKey,
+    required this.required,
+    this.defaultValue,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTemplateInput.fromJson(Map<String, Object?> json) => WorkflowTemplateInput(
+        name: json['name']! as String,
+        type: json['type']! as String,
+        labelKey: json['labelKey']! as String,
+        required: json['required']! as bool,
+        defaultValue: json['defaultValue'] as String?,
+      );
+
+  final String name;
+
+  final String type;
+
+  final String labelKey;
+
+  final bool required;
+
+  /// What the field starts with.
+  final String? defaultValue;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'name': name,
+      'type': type,
+      'labelKey': labelKey,
+      'required': required,
+    };
+
+    if (defaultValue != null) {
+      json['defaultValue'] = defaultValue;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTemplateInput].
+bool workflowTemplateInputLimitsHold(Map<String, Object?> json) {
+  if (json['name'] is String && (json['name']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['labelKey'] is String && (json['labelKey']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['defaultValue'] is String && (json['defaultValue']! as String).length > 1000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// A model of the product (plan 34, B-27): its keys, the inputs of its form, and what the engine lets it do.
+class WorkflowTemplate {
+  const WorkflowTemplate({
+    required this.id,
+    required this.titleKey,
+    required this.descriptionKey,
+    required this.inputs,
+    required this.available,
+    required this.budgetRequired,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTemplate.fromJson(Map<String, Object?> json) => WorkflowTemplate(
+        id: json['id']! as String,
+        titleKey: json['titleKey']! as String,
+        descriptionKey: json['descriptionKey']! as String,
+        inputs: (json['inputs']! as List<Object?>).map((item) => WorkflowTemplateInput.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        available: json['available']! as bool,
+        budgetRequired: json['budgetRequired']! as bool,
+      );
+
+  final String id;
+
+  final String titleKey;
+
+  final String descriptionKey;
+
+  final List<WorkflowTemplateInput> inputs;
+
+  /// `false` when the engine has no structured output.
+  final bool available;
+
+  /// The engine reports cost: the form asks for a budget.
+  final bool budgetRequired;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'titleKey': titleKey,
+      'descriptionKey': descriptionKey,
+      'inputs': inputs.map((item) => item.toJson()).toList(growable: false),
+      'available': available,
+      'budgetRequired': budgetRequired,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTemplate].
+bool workflowTemplateLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['titleKey'] is String && (json['titleKey']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['descriptionKey'] is String && (json['descriptionKey']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['inputs'] is List<Object?> && (json['inputs']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  return true;
+}
+
 /// What says one version of a workflow apart, without its text: the number, the hash, whether it is valid, where it came from, when and by whom.
 class WorkflowVersionHead {
   const WorkflowVersionHead({
@@ -21537,7 +21672,7 @@ bool workflowRunPagePayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// `POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18).
+/// `POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18). Plan 34, B-28: `POST /workflow-templates/:id/runs` starts a run of a model of the product the same way — `404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE`, `403 WORKSPACE_NOT_ALLOWED`; the same request with the same `Idempotency-Key` answers the same run.
 class WorkflowRunStartedPayload {
   const WorkflowRunStartedPayload({
     required this.runId,
@@ -21569,6 +21704,38 @@ class WorkflowRunStartedPayload {
 /// Whether [json] keeps within the bounds the schema gives [WorkflowRunStartedPayload].
 bool workflowRunStartedPayloadLimitsHold(Map<String, Object?> json) {
   if (json['runId'] is String && (json['runId']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /workflow-templates` (plan 34, B-28): the models of the product — their keys (D-28), the form of their inputs, whether they run on this installation's engine, and whether the form asks for a budget (D-29).
+class WorkflowTemplateListPayload {
+  const WorkflowTemplateListPayload({
+    required this.templates,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTemplateListPayload.fromJson(Map<String, Object?> json) => WorkflowTemplateListPayload(
+        templates: (json['templates']! as List<Object?>).map((item) => WorkflowTemplate.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<WorkflowTemplate> templates;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'templates': templates.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTemplateListPayload].
+bool workflowTemplateListPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['templates'] is List<Object?> && (json['templates']! as List<Object?>).length > 20) {
     return false;
   }
 

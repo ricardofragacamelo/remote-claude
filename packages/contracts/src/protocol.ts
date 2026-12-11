@@ -1444,6 +1444,28 @@ export interface WorkflowSummary {
   readonly updatedAt: string;
 }
 
+/** One input of a model's form (plan 34, B-28): its name, its kind, the key of its label, and its default. */
+export interface WorkflowTemplateInput {
+  readonly name: string;
+  readonly type: 'path' | 'text' | 'list';
+  readonly labelKey: string;
+  readonly required: boolean;
+  /** What the field starts with. */
+  readonly defaultValue?: string;
+}
+
+/** A model of the product (plan 34, B-27): its keys, the inputs of its form, and what the engine lets it do. */
+export interface WorkflowTemplate {
+  readonly id: string;
+  readonly titleKey: string;
+  readonly descriptionKey: string;
+  readonly inputs: readonly WorkflowTemplateInput[];
+  /** `false` when the engine has no structured output. */
+  readonly available: boolean;
+  /** The engine reports cost: the form asks for a budget. */
+  readonly budgetRequired: boolean;
+}
+
 /** What says one version of a workflow apart, without its text: the number, the hash, whether it is valid, where it came from, when and by whom. */
 export interface WorkflowVersionHead {
   readonly number: number;
@@ -4326,11 +4348,16 @@ export interface WorkflowRunPagePayload {
   readonly nextCursor: string | null;
 }
 
-/** `POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18). */
+/** `POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18). Plan 34, B-28: `POST /workflow-templates/:id/runs` starts a run of a model of the product the same way — `404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE`, `403 WORKSPACE_NOT_ALLOWED`; the same request with the same `Idempotency-Key` answers the same run. */
 export interface WorkflowRunStartedPayload {
   /** `null` when the run is held. */
   readonly runId: string | null;
   readonly held: boolean;
+}
+
+/** `GET /workflow-templates` (plan 34, B-28): the models of the product — their keys (D-28), the form of their inputs, whether they run on this installation's engine, and whether the form asks for a budget (D-29). */
+export interface WorkflowTemplateListPayload {
+  readonly templates: readonly WorkflowTemplate[];
 }
 
 /** `GET /workflows/:id/versions`: every version, newest first, without its text. */
@@ -4848,6 +4875,21 @@ export const WORKFLOW_SUMMARY_LIMITS = {
   trigger: { maxLength: 64 },
   latestVersion: { minimum: 1 },
   activeVersion: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTemplateInput}. */
+export const WORKFLOW_TEMPLATE_INPUT_LIMITS = {
+  name: { maxLength: 64 },
+  labelKey: { maxLength: 200 },
+  defaultValue: { maxLength: 1000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTemplate}. */
+export const WORKFLOW_TEMPLATE_LIMITS = {
+  id: { maxLength: 64 },
+  titleKey: { maxLength: 200 },
+  descriptionKey: { maxLength: 200 },
+  inputs: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowVersionHead}. */
@@ -5622,6 +5664,11 @@ export const WORKFLOW_RUN_PAGE_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link WorkflowRunStartedPayload}. */
 export const WORKFLOW_RUN_STARTED_PAYLOAD_LIMITS = {
   runId: { maxLength: 128 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTemplateListPayload}. */
+export const WORKFLOW_TEMPLATE_LIST_PAYLOAD_LIMITS = {
+  templates: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowVersionListPayload}. */
@@ -7854,6 +7901,51 @@ export function isWorkflowSummary(value: unknown): value is WorkflowSummary {
     withinMaxLength(record['trigger'], 64),
     atLeast(record['latestVersion'], 1),
     atLeast(record['activeVersion'], 1),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTemplateInput}. Unknown fields are accepted.
+ */
+export function isWorkflowTemplateInput(value: unknown): value is WorkflowTemplateInput {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['name'] === 'string',
+    typeof record['type'] === 'string',
+    typeof record['labelKey'] === 'string',
+    typeof record['required'] === 'boolean',
+    withinMaxLength(record['name'], 64),
+    withinMaxLength(record['labelKey'], 200),
+    withinMaxLength(record['defaultValue'], 1000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTemplate}. Unknown fields are accepted.
+ */
+export function isWorkflowTemplate(value: unknown): value is WorkflowTemplate {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['titleKey'] === 'string',
+    typeof record['descriptionKey'] === 'string',
+    Array.isArray(record['inputs']),
+    typeof record['available'] === 'boolean',
+    typeof record['budgetRequired'] === 'boolean',
+    withinMaxLength(record['id'], 64),
+    withinMaxLength(record['titleKey'], 200),
+    withinMaxLength(record['descriptionKey'], 200),
+    withinMaxItems(record['inputs'], 20),
   ].every(Boolean);
 }
 
@@ -13484,6 +13576,22 @@ export function isWorkflowRunStartedPayload(value: unknown): value is WorkflowRu
     nullOr(record['runId'], typeof record['runId'] === 'string'),
     typeof record['held'] === 'boolean',
     withinMaxLength(record['runId'], 128),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTemplateListPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowTemplateListPayload(value: unknown): value is WorkflowTemplateListPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['templates']),
+    withinMaxItems(record['templates'], 20),
   ].every(Boolean);
 }
 

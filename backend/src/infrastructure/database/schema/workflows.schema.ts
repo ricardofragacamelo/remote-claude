@@ -37,6 +37,8 @@ export const workflows = pgTable(
     ...owned(),
     name: text('name').notNull(),
     activeVersion: integer('active_version'),
+    /** The model of the product it carries the runs of — never listed (plan 34, migration 0053). */
+    template: text('template'),
     createdAt: instant('created_at').notNull(),
     updatedAt: instant('updated_at').notNull(),
     deletedAt: instant('deleted_at'),
@@ -45,6 +47,9 @@ export const workflows = pgTable(
     index('workflows_user_id_idx')
       .on(table.userId, table.updatedAt.desc())
       .where(sql`${table.deletedAt} IS NULL`),
+    uniqueIndex('workflows_template_key')
+      .on(table.userId, table.template)
+      .where(sql`${table.template} IS NOT NULL AND ${table.deletedAt} IS NULL`),
   ],
 );
 

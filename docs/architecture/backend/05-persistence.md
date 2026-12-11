@@ -502,6 +502,10 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
   de trabalho trava, com o índice único parcial `workflow_runs_work_folder_busy` (`finished_at` nulo):
   a segunda execução na mesma pasta é recusada pelo banco, inclusive na corrida —, `workflow_runs.git`
   (onde trabalha, em que branch) e `workflow.committed` à `CHECK` de `audit_events`.
+- A migration `0053` (plano 34, F6) acrescenta `workflows.template`: o workflow de um usuário que
+  carrega as execuções de um modelo do produto — um por modelo e usuário (índice único parcial
+  `workflows_template_key`), nunca listado nem ativado, com uma versão por texto que uma execução usou
+  ([34 · D-75](../../plans/34-workflow-chained-work/decisions.md#f6--modelos)).
 - A migration `0042` acrescenta à `CHECK` de `audit_events` os quatro fatos da trilha do workflow:
   `workflow.activated`, `workflow.deactivated`, `workflow.triggered` e `workflow.remediated`
   ([32 · B-24](../../plans/32-workflow-engine/F4-engine.md#b-24--trilha-log-e-avisos-)).

@@ -142,6 +142,23 @@ export class DrizzleWorkflowRunRepository implements WorkflowRunRepository {
     }
   }
 
+  async runOfKey(key: TriggerKey): Promise<string | null> {
+    const [row] = await runLogged(
+      this.context.logger,
+      'workflowRun.ofKey',
+      this.context.db
+        .select({ runId: workflowTriggerKeys.runId })
+        .from(workflowTriggerKeys)
+        .where(
+          and(
+            eq(workflowTriggerKeys.workflowId, key.workflowId),
+            eq(workflowTriggerKeys.eventId, key.eventId),
+          ),
+        ),
+    );
+    return row?.runId ?? null;
+  }
+
   async holderOf(folder: string): Promise<string | null> {
     const where = and(eq(workflowRuns.workFolder, folder), isNull(workflowRuns.finishedAt));
     const [row] = await runLogged(

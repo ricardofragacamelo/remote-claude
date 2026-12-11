@@ -314,31 +314,31 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-162 | os três modelos passam no schema e na validação semântica do `workflow@1` | eq | unit | — | B-27 | ⬜ |
-| S-163 | as chaves de título, descrição e rótulos existem nos dois idiomas, e nenhuma traz nome de motor | eq | unit | — | B-27 | ⬜ |
-| S-164 | os modelos são confiáveis: não pedem ativação, e não aparecem como workflow do usuário | eq | integration | — | B-27 | ⬜ |
-| S-165 | "Implementar em lotes" usa `foreach`, "até concluir" usa `repeat` e "work item" usa o planejador, todos com pré-voo, `verify`, correção ×3 e diagnóstico automático | eq | unit | — | B-27 | ⬜ |
-| S-166 | o motor padrão sem `structuredOutput` deixa os modelos indisponíveis, com o motivo | err | integration | `ENGINE_CAPABILITY_UNAVAILABLE` | B-27 | ⬜ |
+| S-162 | os três modelos passam no schema e na validação semântica do `workflow@1` | eq | unit | — | B-27 | ✅ |
+| S-163 | as chaves de título, descrição e rótulos existem nos dois idiomas, e nenhuma traz nome de motor | eq | unit | — | B-27 | ✅ |
+| S-164 | os modelos são confiáveis: não pedem ativação, e não aparecem como workflow do usuário | eq | integration | — | B-27 | ✅ |
+| S-165 | "Implementar em lotes" usa `foreach`, "até concluir" usa `repeat` e "work item" usa o planejador, todos com pré-voo, `verify`, correção ×3 e diagnóstico automático | eq | unit | — | B-27 | ✅ |
+| S-166 | o motor padrão sem `structuredOutput` deixa os modelos indisponíveis, com o motivo | err | integration | `ENGINE_CAPABILITY_UNAVAILABLE` | B-27 | ✅ |
 
 ## Disparar um modelo — B-28
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-167 | `GET /workflow-templates` devolve os três, com o schema dos `inputs` e as chaves | eq | integration | — | B-28 | ⬜ |
-| S-168 | `POST /workflow-templates/:id/runs` com inputs válidos responde `202` com o id da execução | eq | integration | — | B-28 | ⬜ |
-| S-169 | modelo desconhecido responde `404` | err | integration | `WORKFLOW_TEMPLATE_UNKNOWN` | B-28 | ⬜ |
-| S-170 | sem orçamento, com motor que informa custo, responde `400` com o campo | err | integration | `INVALID_INPUT` | B-28 | ⬜ |
-| S-171 | orçamento acima do teto da instalação é recusado; tempo máximo de 48 h aceito, 48 h + 1 min recusado | fron | integration | `INVALID_INPUT` | B-28 | ⬜ |
-| S-172 | pasta fora da allowlist e spec fora da pasta são recusadas | err | integration | `WORKSPACE_NOT_ALLOWED` | B-28 | ⬜ |
-| S-173 | o mesmo disparo repetido com a mesma chave de idempotência não cria segunda execução | idem | integration | — | B-28 | ⬜ |
+| S-167 | `GET /workflow-templates` devolve os três, com o schema dos `inputs` e as chaves | eq | integration | — | B-28 | ✅ |
+| S-168 | `POST /workflow-templates/:id/runs` com inputs válidos responde `202` com o id da execução | eq | integration | — | B-28 | ✅ |
+| S-169 | modelo desconhecido responde `404` | err | integration | `WORKFLOW_TEMPLATE_UNKNOWN` | B-28 | ✅ |
+| S-170 | sem orçamento, com motor que informa custo, responde `400` com o campo | err | integration | `INVALID_INPUT` | B-28 | ✅ |
+| S-171 | orçamento acima do teto da instalação é recusado; tempo máximo de 48 h aceito, 48 h + 1 min recusado | fron | integration | `INVALID_INPUT` | B-28 | ✅ |
+| S-172 | pasta fora da allowlist e spec fora da pasta são recusadas | err | integration | `WORKSPACE_NOT_ALLOWED` | B-28 | ✅ |
+| S-173 | o mesmo disparo repetido com a mesma chave de idempotência não cria segunda execução | idem | integration | — | B-28 | ✅ |
 
 ## Personalizar — B-29
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-174 | "Personalizar" cria um workflow do usuário, inativo, com o texto do modelo no idioma de quem pediu | eq | integration | — | B-29 | ⬜ |
-| S-175 | personalizar duas vezes cria dois workflows, com nomes que não colidem | idem | integration | — | B-29 | ⬜ |
-| S-176 | o workflow personalizado só roda depois de ativado, como qualquer outro | est | integration | — | B-29 | ⬜ |
+| S-174 | "Personalizar" cria um workflow do usuário, inativo, com o texto do modelo no idioma de quem pediu | eq | integration | — | B-29 | ✅ |
+| S-175 | personalizar duas vezes cria dois workflows, com nomes que não colidem | idem | integration | — | B-29 | ✅ |
+| S-176 | o workflow personalizado só roda depois de ativado, como qualquer outro | est | integration | — | B-29 | ✅ |
 
 ## Web: Executar — B-30
 

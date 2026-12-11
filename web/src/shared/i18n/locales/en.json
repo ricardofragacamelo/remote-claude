@@ -5343,7 +5343,8 @@
       "verifyCommandMissing": "This verify step has no command, and the workflow has no verify.",
       "versionRequired": "Reload this workflow and save again: it changed since you opened it.",
       "watchLimit": "This installation watches at most {{max}} folders. Deactivate another folder workflow first.",
-      "workspaceNotAllowed": "{{workspace}} is not a folder you can open here."
+      "workspaceNotAllowed": "{{workspace}} is not a folder you can open here.",
+      "templateUnknown": "There is no model {{template}}."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
@@ -5690,6 +5691,21 @@
       "any": "Any origin",
       "native": "Ran here",
       "imported": "Imported"
+    },
+    "template": {
+      "batchesTitle": "Implement in batches",
+      "batchesDescription": "One session per batch you list, each verified by the command of the project, fixed up to three times and diagnosed before you are asked.",
+      "untilDoneTitle": "Implement until done",
+      "untilDoneDescription": "A session at a time takes the next part of the spec, until the notes say nothing is left.",
+      "workItemTitle": "Run a work item",
+      "workItemDescription": "A session breaks the item into batches; you approve the list, and each batch runs as in \"Implement in batches\".",
+      "workItemApproveTitle": "Approve the batches of the work item",
+      "workItemApprovePrompt": "Run these batches, in this order?",
+      "inputSpec": "Spec or plan",
+      "inputBatches": "Batches",
+      "inputVerify": "Verification command",
+      "inputSize": "Size of a batch",
+      "inputItem": "Work item"
     }
   }
 }

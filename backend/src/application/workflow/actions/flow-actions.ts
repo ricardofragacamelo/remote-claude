@@ -116,6 +116,21 @@ export class NotifyAction implements ActionHandler {
   }
 }
 
+/** A text a model of the product wrote as a key (D-28). */
+function isTemplateKey(text: string): boolean {
+  return /^workflow\.template\.[A-Za-z.]+$/.test(text);
+}
+
+/** A question whose prompt is a key of a model: said as a key too, for the client to translate. */
+function keyedPrompt(
+  question: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>> {
+  const prompt = question['prompt'];
+  return typeof prompt === 'string' && isTemplateKey(prompt)
+    ? { ...question, promptKey: prompt }
+    : question;
+}
+
 /**
  * `decision.request` (plan 32, B-28, D-27): opens a decision in the box of plan 31, linked to the run,
  * and waits for its answer — the `decision.answered` on the bus, once (S-141, S-142). The output is
@@ -134,13 +149,16 @@ export class DecisionRequestAction implements ActionHandler {
     const { step } = context;
     const fields = step.fields;
     const deadline = parseDuration(rawText(step, 'deadline') ?? '');
+    const title = requiredRaw(step, 'title');
     const decisionId = await this.desk.open({
       ...deciderOf(context),
-      title: requiredRaw(step, 'title'),
+      title,
+      // A model of the product writes keys where a person reads (D-28): the client translates them.
+      ...(isTemplateKey(title) ? { titleKey: title } : {}),
       context: textField(context, 'context'),
       // Required, and a list, by the format.
       questions: (fields['questions'] as Raw[]).map((question) =>
-        questionWithList(question, context.scope, this.maxItems),
+        keyedPrompt(questionWithList(question, context.scope, this.maxItems)),
       ),
       evidence: Array.isArray(fields['evidence'])
         ? (fields['evidence'] as { kind: string; ref: string }[])

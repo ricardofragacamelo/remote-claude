@@ -39,3 +39,8 @@ export function callingInstallId(headers: Request['headers']): string | null {
 export const CallingDevice = createParamDecorator((_data: unknown, context: ExecutionContext) =>
   callingInstallId(context.switchToHttp().getRequest<Request>().headers),
 );
+
+/** Where a request came from: the app, when a device signed it; the web, when none did. */
+export function callingFrom(installId: string | null): 'web' | 'mobile' {
+  return installId === null ? 'web' : 'mobile';
+}

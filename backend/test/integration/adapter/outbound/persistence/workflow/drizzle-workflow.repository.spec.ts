@@ -267,4 +267,17 @@ describe('DrizzleWorkflowRepository', () => {
     expect(await repository.paused('auth|switch')).toBe(false);
     expect(await repository.heldCount('auth|switch')).toBe(0);
   });
+
+  it('finds the workflow that carries a model’s runs, and never lists it — plan 34, S-164', async () => {
+    const user = `auth|${anId()}`;
+    const carrier = await repository.create(
+      { id: anId(), userId: user, name: 'workflow.template.batchesTitle', template: 'batches' },
+      aVersion(),
+    );
+    const mine = await repository.create({ id: anId(), userId: user, name: 'Meu' }, aVersion());
+
+    expect((await repository.findTemplate(user, 'batches'))?.id).toBe(carrier.id);
+    expect(await repository.findTemplate(user, 'workItem')).toBeNull();
+    expect((await repository.list(user)).map((workflow) => workflow.id)).toEqual([mine.id]);
+  });
 });

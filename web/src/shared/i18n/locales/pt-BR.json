@@ -5343,7 +5343,8 @@
       "verifyCommandMissing": "Este passo verify não tem comando, e o workflow não tem verify.",
       "versionRequired": "Recarregue este workflow e salve de novo: ele mudou desde que você o abriu.",
       "watchLimit": "Esta instalação observa no máximo {{max}} pastas. Desative outro workflow de pasta antes.",
-      "workspaceNotAllowed": "{{workspace}} não é uma pasta que você pode abrir aqui."
+      "workspaceNotAllowed": "{{workspace}} não é uma pasta que você pode abrir aqui.",
+      "templateUnknown": "Não existe o modelo {{template}}."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
@@ -5690,6 +5691,21 @@
       "any": "Qualquer origem",
       "native": "Rodou aqui",
       "imported": "Importada"
+    },
+    "template": {
+      "batchesTitle": "Implementar em lotes",
+      "batchesDescription": "Uma sessão por lote que você listar, cada um verificado pelo comando do projeto, corrigido até três vezes e diagnosticado antes de você ser perguntado.",
+      "untilDoneTitle": "Implementar até concluir",
+      "untilDoneDescription": "Uma sessão por vez pega o próximo trecho da spec, até as notas dizerem que nada falta.",
+      "workItemTitle": "Executar work item",
+      "workItemDescription": "Uma sessão quebra o item em lotes; você aprova a lista, e cada lote roda como em \"Implementar em lotes\".",
+      "workItemApproveTitle": "Aprovar os lotes do work item",
+      "workItemApprovePrompt": "Rodar estes lotes, nesta ordem?",
+      "inputSpec": "Spec ou plano",
+      "inputBatches": "Lotes",
+      "inputVerify": "Comando de verificação",
+      "inputSize": "Tamanho do lote",
+      "inputItem": "Work item"
     }
   }
 }

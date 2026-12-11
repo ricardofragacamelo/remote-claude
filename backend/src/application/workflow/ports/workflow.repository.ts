@@ -99,11 +99,20 @@ export type RemovalOutcome = 'deleted' | 'hidden';
  */
 export interface WorkflowRepository {
   create(
-    workflow: { readonly id: string; readonly userId: string; readonly name: string },
+    workflow: {
+      readonly id: string;
+      readonly userId: string;
+      readonly name: string;
+      /** The model of the product it carries the runs of (plan 34, B-28) — never listed. */
+      readonly template?: string | null;
+    },
     version: NewVersion,
   ): Promise<StoredWorkflow>;
   /** The workflow, if it is the user's and not deleted. */
   find(workflowId: string, userId: string): Promise<StoredWorkflow | null>;
+  /** The workflow that carries the runs of the model [template] for [userId] (plan 34, B-28). */
+  findTemplate(userId: string, template: string): Promise<StoredWorkflow | null>;
+  /** The user's workflows — never the ones that carry a model's runs. */
   list(userId: string): Promise<readonly WorkflowListing[]>;
   /** Every version, newest first. */
   versions(workflowId: string): Promise<readonly StoredVersion[]>;

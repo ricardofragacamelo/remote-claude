@@ -228,6 +228,8 @@ export interface WorkflowRunRepository {
    * @returns `busy` when another run that has not finished holds [run.workFolder] (S-117)
    */
   create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate' | 'busy'>;
+  /** The run a trigger key started — what a request repeated with its key answers (plan 34, S-173). */
+  runOfKey(key: TriggerKey): Promise<string | null>;
   /** The run that has not finished and holds [folder] — what a `409` names (S-117). */
   holderOf(folder: string): Promise<string | null>;
   /** The whole run, when it is [userId]'s — or anybody's, for the engine (`null` [userId]). */

@@ -18,7 +18,7 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
   readonly runs = new Map<string, StoredRun>();
   /** The logs the transitions kept, by `<run>/<name>` (plan 34, B-12). */
   readonly logs = new Map<string, NonNullable<RunTransition['logs']>[number]>();
-  private readonly keys = new Set<string>();
+  private readonly keys = new Map<string, string>();
 
   create(run: NewRun, key: TriggerKey | null): Promise<'created' | 'duplicate' | 'busy'> {
     const id = key === null ? null : `${key.workflowId}|${key.eventId}`;
@@ -29,7 +29,7 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
       return Promise.resolve('busy');
     }
     if (id !== null) {
-      this.keys.add(id);
+      this.keys.set(id, run.id);
     }
     this.runs.set(run.id, {
       ...run,
@@ -60,6 +60,10 @@ export class InMemoryWorkflowRunRepository implements WorkflowRunRepository {
 
   /** How many transitions were written — what a test of "one executor" counts. */
   transitions = 0;
+
+  runOfKey(key: TriggerKey): Promise<string | null> {
+    return Promise.resolve(this.keys.get(`${key.workflowId}|${key.eventId}`) ?? null);
+  }
 
   /** The run that has not finished and holds [folder] — the unique index of migration 0052. */
   holderOf(folder: string): Promise<string | null> {

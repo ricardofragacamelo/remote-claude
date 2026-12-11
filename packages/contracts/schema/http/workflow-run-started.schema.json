@@ -2,13 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/workflow-run-started.json",
   "title": "WorkflowRunStarted",
-  "description": "`POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18).",
+  "description": "`POST /workflows/:id/runs` (`202`): the run created — or, with the global switch on, the trigger held until it is lifted (plan 32, D-18). Plan 34, B-28: `POST /workflow-templates/:id/runs` starts a run of a model of the product the same way — `404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE`, `403 WORKSPACE_NOT_ALLOWED`; the same request with the same `Idempotency-Key` answers the same run.",
   "x-kind": "http",
   "x-type": "workflows.runStarted",
   "x-route": [
     {
       "method": "POST",
       "path": "/workflows/:id/runs"
+    },
+    {
+      "method": "POST",
+      "path": "/workflow-templates/:id/runs"
     }
   ],
   "type": "object",

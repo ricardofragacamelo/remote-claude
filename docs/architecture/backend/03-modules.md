@@ -1503,6 +1503,13 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   segue com os lotes que não dependem do estacionado (`dependsOn`; sem ele, cada lote depende do
   anterior) e volta a ele quando a resposta chega, depois do lote em curso
   ([34 · D-67…D-74](../../plans/34-workflow-chained-work/decisions.md#f5--espera-longa)).
+- **Os modelos do produto** (plano 34, F6): "Implementar em lotes", "Implementar até concluir" e
+  "Executar work item" são texto `workflow@1` no código (`application/workflow/templates/`), gerado a
+  cada disparo com os campos do formulário — pasta, autonomia, orçamento, tempo, motor, commit — e
+  com chaves onde uma pessoa lê. Uma execução de modelo roda num workflow do usuário que nenhuma tela
+  lista (`workflows.template`), uma versão por texto: a admissão, a chave do disparo (`Idempotency-Key`)
+  e as remediações a tratam como qualquer outra. "Personalizar" cria um workflow do usuário, inativo,
+  com as chaves trocadas pelos textos que o cliente manda no idioma da pessoa.
 - **Perfis de autonomia** (`autonomy`): a tabela do §9.7 no domínio, `balanced` por padrão, linhas
   sobrescritas no YAML; as que dependem do respondedor valem "humano" até o plano 35. `supervised`
   escala a verificação que falha na hora; `autonomous` tenta uma vez por lote com o diagnóstico de
@@ -1572,6 +1579,7 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
 | `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL` · `WORKFLOW_WORKSPACE_BUSY` (`params.runId`, `params.folder` — plano 34), `429 RATE_LIMITED` (`scope: workflowRuns`) |
+| `GET /workflow-templates` · `POST /workflow-templates/:id/runs` `{ inputs, workspace, autonomy, engine?, budgetUsd?, timeout?, commit? }` (`Idempotency-Key`) · `POST /workflow-templates/:id/customize` `{ …, texts }` (plano 34, F6) | `200` `WorkflowTemplateList` · `202` `WorkflowRunStarted` · `201` `WorkflowDetail` | `400 INVALID_INPUT`, `401`, `403 WORKSPACE_NOT_ALLOWED`, `404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE` · `WORKFLOW_WORKSPACE_BUSY` |
 | `GET /workflow-runs?workflowId=&status=&origin=&cursor=&limit=` | `200` `WorkflowRunPage`, as do usuário, mais nova primeiro; `origin=native\|imported` filtra a origem | `400`, `401` |
 | `GET /workflow-runs/:id` | `200` o registro na forma do `run@1`, com `imported` (a origem de uma importada), `retention` (quando sai pela retenção) e, por sessão, `available` (a conversa existe aqui — plano 33 · B-17) | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
 | `GET /workflow-runs/:id/text` | `200` `text/yaml`, o registro no formato `run@1`, sem cabeçalho (D-29) | `401`, `404` |

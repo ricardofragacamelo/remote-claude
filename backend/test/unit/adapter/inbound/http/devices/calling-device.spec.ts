@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Request } from 'express';
 
-import { INSTALL_ID_HEADER, callingInstallId } from '@adapter/inbound/http/devices/calling-device';
+import {
+  INSTALL_ID_HEADER,
+  callingFrom,
+  callingInstallId,
+} from '@adapter/inbound/http/devices/calling-device';
 
 /** Headers, in the shape Express hands them over. */
 const headers = (value?: string | string[]): Request['headers'] =>
@@ -32,5 +36,12 @@ describe('the installation a request names', () => {
 
   it('is null when it arrives twice and the first is empty', () => {
     expect(callingInstallId(headers(['', 'install-2']))).toBeNull();
+  });
+});
+
+describe('where a request came from', () => {
+  it('is the app when a device signed it, the web when none did', () => {
+    expect(callingFrom('install-1')).toBe('mobile');
+    expect(callingFrom(null)).toBe('web');
   });
 });

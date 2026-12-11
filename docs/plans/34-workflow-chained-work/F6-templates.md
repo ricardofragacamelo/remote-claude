@@ -19,7 +19,7 @@ quer executar; o editor é o de quem quer mudar o fluxo.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-27 — Os três modelos 🔲
+### B-27 — Os três modelos ✅
 
 Em `application/workflow/templates/`, como texto `workflow@1` no código — confiáveis por
 construção, sem ativação, fora da lista de workflows do usuário:
@@ -37,7 +37,7 @@ são chaves i18n ([D-28](decisions.md#f6--modelos)), nos dois idiomas, sem nome 
 passa os três pelo schema e pela validação semântica do 32 a cada build (S-162). Motor padrão sem
 `structuredOutput` deixa os modelos indisponíveis, com `ENGINE_CAPABILITY_UNAVAILABLE` (S-166).
 
-### B-28 — O catálogo e o disparo 🔲
+### B-28 — O catálogo e o disparo ✅
 
 - `GET /workflow-templates`: os modelos com `titleKey`, `descriptionKey`, o schema dos `inputs`
   (com `labelKey`, tipo, padrão, exemplo) e a disponibilidade pelo motor;
@@ -50,7 +50,7 @@ passa os três pelo schema e pela validação semântica do 32 a cada build (S-1
 - o contrato REST no [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md),
   na seção do workflow aberta pelo 32.
 
-### B-29 — Personalizar 🔲
+### B-29 — Personalizar ✅
 
 "Personalizar" cria um workflow do usuário pelo caso de uso de criação do 32 — **inativo**, com o
 texto do modelo e as chaves materializadas no idioma de quem pediu, origem `template` na versão

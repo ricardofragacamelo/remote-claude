@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 
 import type {
   ActivationRecord,
@@ -84,7 +85,12 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
   constructor(@Inject(PERSISTENCE_CONTEXT) private readonly context: PersistenceContext) {}
 
   async create(
-    workflow: { readonly id: string; readonly userId: string; readonly name: string },
+    workflow: {
+      readonly id: string;
+      readonly userId: string;
+      readonly name: string;
+      readonly template?: string | null;
+    },
     version: NewVersion,
   ): Promise<StoredWorkflow> {
     const now = version.createdAt;
@@ -103,20 +109,30 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
     return (await this.find(workflow.id, workflow.userId)) as StoredWorkflow;
   }
 
-  async find(workflowId: string, userId: string): Promise<StoredWorkflow | null> {
+  find(workflowId: string, userId: string): Promise<StoredWorkflow | null> {
+    return this.findWhere(
+      'workflow.find',
+      and(eq(workflows.id, workflowId), eq(workflows.userId, userId), isNull(workflows.deletedAt)),
+    );
+  }
+
+  findTemplate(userId: string, template: string): Promise<StoredWorkflow | null> {
+    return this.findWhere(
+      'workflow.findTemplate',
+      and(
+        eq(workflows.userId, userId),
+        eq(workflows.template, template),
+        isNull(workflows.deletedAt),
+      ),
+    );
+  }
+
+  /** The one workflow [where] selects, whole — or `null`. */
+  private async findWhere(op: string, where: SQL | undefined): Promise<StoredWorkflow | null> {
     const [row] = await runLogged(
       this.context.logger,
-      'workflow.find',
-      this.context.db
-        .select()
-        .from(workflows)
-        .where(
-          and(
-            eq(workflows.id, workflowId),
-            eq(workflows.userId, userId),
-            isNull(workflows.deletedAt),
-          ),
-        ),
+      op,
+      this.context.db.select().from(workflows).where(where),
     );
     return row === undefined ? null : this.assemble(this.context.db, row);
   }
@@ -128,7 +144,13 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
       this.context.db
         .select()
         .from(workflows)
-        .where(and(eq(workflows.userId, userId), isNull(workflows.deletedAt)))
+        .where(
+          and(
+            eq(workflows.userId, userId),
+            isNull(workflows.deletedAt),
+            isNull(workflows.template),
+          ),
+        )
         .orderBy(desc(workflows.updatedAt)),
     );
     if (rows.length === 0) {

@@ -1110,6 +1110,24 @@ Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow
 
 ---
 
+
+### Os modelos do produto (REST, plano 34 · F6)
+
+Os modelos não têm evento próprio: uma execução de modelo é uma execução como outra, assistida pelo
+mesmo `workflow.watch`. As rotas:
+
+```
+GET  /workflow-templates                    → 200 WorkflowTemplateList
+POST /workflow-templates/:id/runs           → 202 WorkflowRunStarted    (Idempotency-Key opcional)
+     { inputs, workspace, autonomy, engine?, budgetUsd?, timeout?, commit? }
+POST /workflow-templates/:id/customize      → 201 WorkflowDetail
+     { workspace, autonomy, engine?, budgetUsd?, timeout?, commit?, texts }
+```
+
+`titleKey`, `descriptionKey` e o `labelKey` de cada input são chaves que o cliente traduz (D-28);
+`texts` do "Personalizar" leva as traduções das chaves, no idioma de quem pede (D-76). Erros:
+`404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE`, `403 WORKSPACE_NOT_ALLOWED`,
+`400 INVALID_INPUT` (orçamento, tempo, spec fora da pasta), `409 WORKFLOW_WORKSPACE_BUSY`.
 ## O terminal integrado — `terminal.*`
 
 Um shell de verdade na pasta aberta, fora do `canUseTool`, da allowlist e da trilha por comando —

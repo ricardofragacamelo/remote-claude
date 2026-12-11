@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F6 — modelos
+**Fase corrente:** F7 — web
 **Última atualização:** 2026-12-11
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
@@ -21,7 +21,7 @@ F2 ████████████████████ 100%   ✅ concl
 F3 ████████████████████ 100%   ✅ concluída
 F4 ████████████████████ 100%   ✅ concluída
 F5 ████████████████████ 100%   ✅ concluída
-F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F6 ████████████████████ 100%   ✅ concluída
 F7 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F8 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -41,11 +41,11 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F3](F3-errors-and-remediation.md) | B-14…B-18 | 5/5 | ✅ |
 | [F4](F4-preflight-autonomy-git.md) | B-19…B-22 | 4/4 | ✅ |
 | [F5](F5-long-wait.md) | B-23…B-26 | 4/4 | ✅ |
-| [F6](F6-templates.md) | B-27…B-29 | 0/3 | 🔲 |
+| [F6](F6-templates.md) | B-27…B-29 | 3/3 | ✅ |
 | [F7](F7-web.md) | B-30…B-33 | 0/4 | 🔲 |
 | [F8](F8-mobile.md) | B-34…B-36 | 0/3 | 🔲 |
 | [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **26/40** | 🔄 |
+| **Total** | **B-01…B-40** | **29/40** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 66 | 0 | 160 | 0 |
+| [Matriz](scenarios.md) | 226 | 51 | 0 | 175 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 74 | 0 | 0 | 74 | 0 |
+| [Decisões](decisions.md) | 78 | 0 | 0 | 78 | 0 |
 
 ---
 
@@ -90,6 +90,9 @@ Um registro por **ciclo**, conforme o
 | 13 | 2026-12-10 | F3 | — | — | — | ✅ portões 1–7 verdes (cobertura 1480 s) |
 | 14 | 2026-12-11 | F4 | — | — | — | ✅ portões 1–7 verdes no primeiro ciclo (cobertura 1491 s) |
 | 15 | 2026-12-11 | F5 | — | — | — | ✅ portões 1–7 verdes no primeiro ciclo (cobertura 1473 s) |
+| 16 | 2026-12-11 | F6 | 1 — formatação | o campo `default` do contrato do input de um modelo é palavra reservada do Dart: o `protocol.g.dart` gerado não se formata | `defaultValue`; a formatação do app entra nas checagens prévias depois de `contracts:generate` | ✗ → ciclo 17 |
+| 17 | 2026-12-11 | F6 | 6 — unidade | as chaves dos modelos com quatro segmentos (`workflow.template.batches.title`); o teste de i18n do web aceita três, e o `i18n:check` não olha isso | as chaves com três segmentos (`workflow.template.batchesTitle`…), e as opções do pré-voo também | ✗ → ciclo 18 |
+| 18 | 2026-12-11 | F6 | — | — | — | ✅ portões 1–7 verdes (cobertura 1493 s) |
 
 ---
 
@@ -99,6 +102,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
+| 2026-12-11 | D-75…D-78 (o workflow que carrega as execuções de um modelo, "Personalizar" com os textos do cliente, as chaves numa decisão de modelo, o texto gerado a cada disparo) | o que os cenários da F6 pediram ao rodar | F6 |
 | 2026-12-11 | D-67…D-74 (`dependsOn` e o lote resolvido, o prazo do pedido pela origem da sessão, como estacionar, as perguntas da nota estacionando o lote, o lote estacionado enquanto outro roda, parar uma execução estacionada, a conversa que não reabre, o diagnóstico) | o que os cenários da F5 pediram ao rodar | F5 |
 | 2026-12-11 | D-59…D-66 (o `git` pelo `execFileText` com a regra de arquitetura, a trava da pasta por índice único parcial, a worktree ao lado da pasta, o git preparado depois do pré-voo, a chave do commit, o que o perfil faz sozinho, a forma do pré-voo, a pasta do pré-voo sem `git`) | o que os cenários da F4 pediram ao rodar | F4 |
 | 2026-12-10 | D-47…D-58 (para onde vai `retryWithGuidance`, a visita a mais de quem retoma à mão, `remediation` como raiz de template e `next_guidance`, a escalada pulando o `onError`, o `diagnose` que relevanta o erro, `failed → paused`, o lote em curso e o primeiro pendente, a regra de `grantRuleAndRetry` na pasta da recusa, `editAndResume` com versão mais nova e válida, `default("")` que rende, o lote `failed` que volta a `running`, recusa de ferramenta como `permissionDenied`) | o que os cenários da F3 pediram ao rodar contra o 32 | F3 |

@@ -38,6 +38,7 @@ import {
   RunCommands,
   PreflightAction,
   RunAutonomy,
+  WorkflowTemplates,
   RunParking,
   RunGit,
   GIT_PORT,
@@ -96,6 +97,7 @@ import type { Scheduler } from '@application/shared';
 import { ResolveWorkspaceUseCase } from '@application/workspace';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { WorkflowController } from '@adapter/inbound/http/workflow/workflow.controller';
+import { WorkflowTemplateController } from '@adapter/inbound/http/workflow/workflow-template.controller';
 import { WorkflowRunController } from '@adapter/inbound/http/workflow/workflow-run.controller';
 import { DrizzleWorkflowRepository } from '@adapter/outbound/persistence/workflow/drizzle-workflow.repository';
 import { DrizzleWorkflowRunRepository } from '@adapter/outbound/persistence/workflow/drizzle-workflow-run.repository';
@@ -181,6 +183,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
     WorkflowRunController,
     WorkflowExchangeController,
     WorkflowRunExchangeController,
+    WorkflowTemplateController,
   ],
   providers: [
     { provide: WORKFLOW_REPOSITORY, useClass: DrizzleWorkflowRepository },
@@ -353,6 +356,46 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         clock: Clock,
         trail: WorkflowTrail,
       ) => new WorkflowManualRuns(workflows, index, admission, ids, clock, trail),
+    },
+    // Plan 34, F6 — the models of the product.
+    {
+      provide: WorkflowTemplates,
+      inject: [
+        WORKFLOW_REPOSITORY,
+        WORKFLOW_RUN_REPOSITORY,
+        WorkflowValidator,
+        WorkflowDefinitions,
+        WorkflowAdmission,
+        INSTALLATION,
+        ResolveWorkspaceUseCase,
+        ID_GENERATOR,
+        CLOCK,
+        AuditWorkflowTrail,
+      ],
+      useFactory: (
+        workflows: WorkflowRepository,
+        runs: WorkflowRunRepository,
+        validator: WorkflowValidator,
+        definitions: WorkflowDefinitions,
+        admission: WorkflowAdmission,
+        installation: WorkflowInstallation,
+        resolving: ResolveWorkspaceUseCase,
+        ids: IdGenerator,
+        clock: Clock,
+        trail: WorkflowTrail,
+      ) =>
+        new WorkflowTemplates(
+          workflows,
+          runs,
+          validator,
+          definitions,
+          admission,
+          installation,
+          new WorkspaceModuleWorkflowWorkspaces(resolving),
+          ids,
+          clock,
+          trail,
+        ),
     },
     WorkflowTriggerListeners,
     BusRunEvents,

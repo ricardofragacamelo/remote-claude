@@ -287,3 +287,12 @@ export { ITEM_CONTROLS, WorkflowItemControls } from './run-item-controls';
 export type { ItemControl, ItemControlOptions } from './run-item-controls';
 export { RunGit } from './run-git';
 export type { GitChoices, RunCommit } from './run-git';
+export { WorkflowTemplates } from './templates/workflow-templates';
+export type { TemplateRunRequest, TemplateView } from './templates/workflow-templates';
+export { TEMPLATE_IDS, WORKFLOW_TEMPLATES } from './templates/templates';
+export type {
+  TemplateId,
+  TemplateInput,
+  TemplateParams,
+  WorkflowTemplate,
+} from './templates/templates';

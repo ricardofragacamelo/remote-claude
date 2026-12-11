@@ -150,7 +150,8 @@ export class WorkflowManualRuns {
   }
 }
 
-function answer(workflowId: string, outcome: AdmissionOutcome): ManualRunStarted {
+/** What a request to run answers: the run, the trigger held in the pause, or the refusal (S-79…S-83). */
+export function answer(workflowId: string, outcome: AdmissionOutcome): ManualRunStarted {
   switch (outcome.kind) {
     case 'created':
       return { runId: outcome.runId, held: false };
