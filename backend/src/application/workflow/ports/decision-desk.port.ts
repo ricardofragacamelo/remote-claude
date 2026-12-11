@@ -49,6 +49,9 @@ export interface DecisionDesk {
 export interface RunDecisionFact {
   readonly id: string;
   readonly title: string;
+  /** The key of the title, when the engine opened it (plan 34, D-41), and its parameters. */
+  readonly titleKey?: string | null;
+  readonly titleParams?: Readonly<Record<string, string>> | null;
   readonly status: string;
   readonly answers: readonly Readonly<Record<string, unknown>>[] | null;
   readonly by: string | null;

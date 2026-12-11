@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type {
   WorkflowRun,
+  WorkflowRunItem,
   WorkflowRunPagePayload,
   WorkflowRunRemediation,
   WorkflowRunStep,
@@ -62,6 +63,25 @@ export function applyStep(client: QueryClient, runId: string, step: WorkflowRunS
     open === undefined ? open : { ...open, steps: withStep(open.steps, step) },
   );
   readAgainIfReading(client, runId);
+}
+
+/**
+ * A batch of the open run, in its place — the same loop entry and index replaced, a new one added in
+ * the order of its loop (plan 34, S-181).
+ */
+export function applyItem(client: QueryClient, runId: string, item: WorkflowRunItem): void {
+  client.setQueryData<WorkflowRun>(workflowKeys.run(runId), (open) =>
+    open === undefined ? open : { ...open, items: withItem(open.items ?? [], item) },
+  );
+  readAgainIfReading(client, runId);
+}
+
+/** [items] with [item] in its place — sorted by loop entry and index. */
+function withItem(items: readonly WorkflowRunItem[], item: WorkflowRunItem): WorkflowRunItem[] {
+  const others = items.filter(
+    (entry) => entry.loopSeq !== item.loopSeq || entry.index !== item.index,
+  );
+  return [...others, item].sort((a, b) => a.loopSeq - b.loopSeq || a.index - b.index);
 }
 
 /** A control or a remediation applied — on another screen too (S-204). */

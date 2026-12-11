@@ -18,11 +18,15 @@ export interface ManualRunDialogProps {
 }
 
 /** What each refusal of a field says — named in full so the i18n check sees each key. */
+const RULE_KEYS: Readonly<Record<string, string>> = {
+  required: 'workflow.runRule.required',
+  unknown: 'workflow.runRule.unknown',
+  // More items than a run takes (plan 34, S-23).
+  maxItems: 'workflow.runRule.maxItems',
+};
+
 function ruleKey(rule: string): string {
-  if (rule === 'required') {
-    return 'workflow.runRule.required';
-  }
-  return rule === 'unknown' ? 'workflow.runRule.unknown' : 'workflow.runRule.type';
+  return RULE_KEYS[rule] ?? 'workflow.runRule.type';
 }
 
 /** What a field holds, as the person typed it, read as the input's type asks. */

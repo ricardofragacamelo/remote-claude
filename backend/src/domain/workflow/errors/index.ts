@@ -29,3 +29,4 @@ export { WorkflowTemplateUnknownError } from './workflow-template-unknown.error'
 export { WorkflowFolderNotAllowedError } from './workflow-folder-not-allowed.error';
 export { WorkflowItemStateConflictError } from './workflow-item-state-conflict.error';
 export { WorkflowStepNotFoundError } from './workflow-step-not-found.error';
+export { WorkflowEvidenceNotFoundError } from './workflow-evidence-not-found.error';

@@ -91,6 +91,12 @@ describe('the errors and remediations of the chained work', () => {
 
     const decision = await escalation();
     expect(decision?.questions[0]?.options.map((option) => option.id)).toContain('skipItem');
+    // The record of the run carries the key of its title, for the panel to translate (D-41).
+    const record = await w.http().get(`/workflow-runs/${runId}`).set(w.auth()).expect(200);
+    expect(record.body.decisions.at(-1)).toMatchObject({
+      titleKey: 'workflow.decision.escalatedTitle',
+      titleParams: { step: expect.any(String) },
+    });
     await w
       .http()
       .post(`/decisions/${String(decision?.id)}/answer`)

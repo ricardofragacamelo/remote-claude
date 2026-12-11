@@ -1,7 +1,7 @@
 import { runErrorOf } from '@domain/workflow';
 import type { RunDiagnosis, RunError, WorkflowDefinition } from '@domain/workflow';
 import type { DecisionDesk } from './ports/decision-desk.port';
-import type { RunStepRecord, StoredRun } from './ports/workflow-run.repository';
+import type { RunItemRecord, RunStepRecord, StoredRun } from './ports/workflow-run.repository';
 import { itemAt, itemText } from './run-items';
 
 /** The keys of the decision of an escalated error: the backend writes none of its words (D-41). */
@@ -24,24 +24,46 @@ function chosen(remediations: readonly string[]): readonly string[] {
   return [...others, 'stop'];
 }
 
-/** The option of a remediation: its key, and the text it asks for when it is guidance. */
+/** The key of what a remediation sets in motion, said before anybody chooses it (S-193). */
+export function consequenceKey(name: string): string {
+  return `workflow.consequence.${name}`;
+}
+
+/** The option of a remediation: its key, what it sets in motion, and the text guidance asks for. */
 function optionOf(name: string, diagnosis: RunDiagnosis | null): Readonly<Record<string, unknown>> {
   const key = remediationKey(name);
+  const consequence = consequenceKey(name);
   return {
     id: name,
     label: key,
     labelKey: key,
+    consequence,
+    consequenceKey: consequence,
     ...(name === 'retryWithGuidance'
       ? { needsText: true, prefill: diagnosis?.guidance ?? null }
       : {}),
   };
 }
 
-/** What the decision shows to explain the error: the log of the verification, the session. */
-function evidenceOf(entry: RunStepRecord, error: RunError): { kind: string; ref: string }[] {
+/** Whether [item] left a commit that no remediation took back — what has a diff to show. */
+function committed(item: RunItemRecord | null): item is RunItemRecord {
+  const commit = item?.commit as { readonly reverted?: unknown } | null | undefined;
+  return commit !== null && commit !== undefined && commit.reverted !== true;
+}
+
+/**
+ * What the decision shows to explain the error: the log of the verification, the diff of the batch
+ * — its commit, when it left one (S-194) —, and the session.
+ */
+function evidenceOf(
+  entry: RunStepRecord,
+  error: RunError,
+  item: RunItemRecord | null,
+): { kind: string; ref: string }[] {
   const log = error.log ?? (entry.output?.['log'] as string | undefined) ?? null;
   return [
     ...(log === null ? [] : [{ kind: 'verification', ref: log }]),
+    ...(committed(item) ? [{ kind: 'diff', ref: String(item.index) }] : []),
     ...(entry.session === null ? [] : [{ kind: 'session', ref: entry.session.id }]),
   ];
 }
@@ -104,7 +126,7 @@ export class RunEscalations {
             : {}),
         },
       ],
-      evidence: evidenceOf(entry, error),
+      evidence: evidenceOf(entry, error, item),
       blocks: 'item',
       deadline: null,
       onDeadline: null,

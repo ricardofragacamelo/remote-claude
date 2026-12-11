@@ -1,6 +1,8 @@
 import type {
   WorkflowRun,
   WorkflowRunControlPayload,
+  WorkflowRunDiffPayload,
+  WorkflowRunLogPayload,
   WorkflowRunPagePayload,
 } from '@remote-claude/contracts';
 
@@ -22,6 +24,7 @@ import { CLOCK } from '@application/shared';
 import {
   WorkflowItemControls,
   WorkflowRunControls,
+  WorkflowRunEvidence,
   WorkflowRunReads,
   WorkflowRunRemediations,
   RunRetentionSweep,
@@ -41,6 +44,8 @@ import {
   itemControlSchema,
   itemIndexSchema,
   remediationSchema,
+  runDiffQuerySchema,
+  runLogNameSchema,
   runControlSchema,
   runIdSchema,
   runLimitsSchema,
@@ -50,6 +55,7 @@ import type {
   GuidanceDto,
   ItemControlBodyDto,
   RemediationDto,
+  RunDiffQueryDto,
   RunLimitsDto,
   RunListDto,
 } from './workflow.dto';
@@ -72,6 +78,7 @@ export class WorkflowRunController {
     @Inject(RunRetentionSweep) private readonly retention: RunRetentionSweep,
     @Inject(RUN_CONVERSATIONS) private readonly conversations: RunConversations,
     @Inject(WorkflowItemControls) private readonly items: WorkflowItemControls,
+    @Inject(WorkflowRunEvidence) private readonly evidence: WorkflowRunEvidence,
   ) {}
 
   /** The caller's runs, newest first (B-30) — what a screen reads, and reads again after reconnecting. */
@@ -148,6 +155,33 @@ export class WorkflowRunController {
     @CurrentUser() userId: UserId,
   ): Promise<string> {
     return this.reads.text(id, userId.value);
+  }
+
+  /**
+   * A log the run kept — the output of a verification (plan 34, B-32, S-194): the text and whether
+   * it was cut. `404 WORKFLOW_RUN_NOT_FOUND` as `read`; `404 WORKFLOW_EVIDENCE_NOT_FOUND` for a log
+   * the run does not have. The I/O log never keeps an answer's body.
+   */
+  @Get(':id/logs/:name')
+  async log(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @Param('name', new ZodPipe(runLogNameSchema)) name: string,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunLogPayload> {
+    return this.evidence.log(id, userId.value, name);
+  }
+
+  /**
+   * The diff of a batch (`?item=`), or of the whole branch of the run (plan 34, B-31, S-182, S-185):
+   * `404 WORKFLOW_EVIDENCE_NOT_FOUND` when the run works outside git or left no commit there.
+   */
+  @Get(':id/diff')
+  async diff(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @Query(new ZodPipe(runDiffQuerySchema)) query: RunDiffQueryDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunDiffPayload> {
+    return this.evidence.diff(id, userId.value, query.item ?? null);
   }
 
   /**

@@ -12,6 +12,7 @@ import {
   aRun,
   aRunsBackend,
   aRunStep,
+  aStepError,
   aRunSummary,
   aStepSession,
   aWorkflowList,
@@ -26,10 +27,24 @@ const session = {
   idToken: null,
 };
 
+/** The models of the product, as `GET /workflow-templates` answers them. */
+const TEMPLATES = {
+  templates: [
+    {
+      id: 'untilDone',
+      titleKey: 'workflow.template.untilDoneTitle',
+      descriptionKey: 'workflow.template.untilDoneDescription',
+      inputs: [],
+      available: true,
+      budgetRequired: false,
+    },
+  ],
+};
+
 /** The frame's own reads, the workflows, their runs and one run, whole. */
-function aBackend(): void {
+function aBackend() {
   const workflows = aWorkflowList(['wf-review', 'Review']);
-  aRunsBackend({
+  return aRunsBackend({
     workflows: {
       ...workflows,
       items: workflows.items.map((item) => ({
@@ -40,6 +55,10 @@ function aBackend(): void {
     runs: [aRunSummary('run-1')],
     open: {
       'run-1': aRun('run-1', { steps: [aRunStep(1, { session: aStepSession('ses-1') })] }),
+      'run-3': aRun('run-3', {
+        status: 'failed',
+        steps: [aRunStep(1, { status: 'failed', error: aStepError() })],
+      }),
       'run-2': aRun('run-2', {
         origin: 'imported',
         steps: [
@@ -53,7 +72,14 @@ function aBackend(): void {
         ],
       }),
     },
-    other: (path) => (path === '/workspaces/open-folders' ? { folders: [] } : listedEngines(path)),
+    other: (path) => {
+      if (path === '/workflow-templates') {
+        return TEMPLATES;
+      }
+      return path === '/workspaces/open-folders'
+        ? { folders: [{ path: RUN_FOLDER, rootLabel: 'srv', state: 'available' }] }
+        : listedEngines(path);
+    },
   });
 }
 
@@ -128,6 +154,74 @@ describe('the workflows and their runs, screens of their own — plan 32, B-36�
       expect(app.path()).toBe('/workbench');
     });
     expect(app.search()).toMatchObject({ folder: RUN_FOLDER, conversation: 'conv-2' });
+  });
+
+  it('runs a model at /workflows/run, its help a click away, and opens the run — plan 34, B-30, S-196', async () => {
+    const user = userEvent.setup();
+    const backend = aBackend();
+    backend.respond((path) =>
+      Promise.resolve(
+        (path.endsWith('/customize')
+          ? { id: 'wf-review', name: 'Review' }
+          : { runId: 'run-1', held: false }) as never,
+      ),
+    );
+    const app = mountApp('/workflows/run');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: t('workflow.templates.title') }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: t('workflow.navigation.run') })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await user.click(
+      await screen.findByRole('button', {
+        name: new RegExp(`^${t('workflow.template.untilDoneTitle')}`),
+      }),
+    );
+    await user.click(
+      screen.getByRole('button', {
+        name: t('help.learnMore.label', { topic: t('workflow.topic.autonomyHeading') }),
+      }),
+    );
+    await waitFor(() => {
+      expect(document.getElementById('help-autonomy')).toHaveFocus();
+    });
+    expect(screen.getByText(t('workflow.topic.autonomyBody'))).toBeInTheDocument();
+
+    const folder = screen.getByRole('combobox', { name: t('workflow.runForm.folder') });
+    await user.selectOptions(folder, await screen.findByRole('option', { name: RUN_FOLDER }));
+    await user.click(screen.getByRole('button', { name: t('workflow.runForm.customize') }));
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows');
+    });
+    expect(app.search()).toMatchObject({ created: 'wf-review' });
+    const created = await screen.findByRole('row', { name: /Review/ });
+    expect(created).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('opens the help of the remediations from an error of the panel — S-196', async () => {
+    const user = userEvent.setup();
+    aBackend();
+    mountApp('/workflows/runs/run-3');
+
+    await user.click(await screen.findByRole('tab', { name: t('workflow.panel.errors') }));
+    await user.click(
+      screen.getByRole('button', {
+        name: t('help.learnMore.label', { topic: t('workflow.topic.remediationsHeading') }),
+      }),
+    );
+    await waitFor(() => {
+      expect(document.getElementById('help-remediations')).toHaveFocus();
+    });
+    for (const key of [
+      'workflow.topic.verificationHeading',
+      'workflow.topic.preflightHeading',
+      'workflow.topic.parkingHeading',
+    ]) {
+      expect(screen.getByRole('heading', { name: t(key) })).toBeInTheDocument();
+    }
   });
 
   it('speaks Portuguese', async () => {

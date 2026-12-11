@@ -7,11 +7,14 @@ import {
   isAnswered,
   isComplete,
   isFullyRecommended,
+  itemsOf,
   needsText,
   textOf,
   typed,
+  withItems,
   withOther,
 } from '@/features/decisions/lib/decision-answers';
+import { shortcutOf } from '@/features/decisions/lib/decision-shortcuts';
 import { toDecision } from '@/features/decisions/services/decision.service';
 import type { DecisionQuestion } from '@/features/decisions/types/decision';
 import { aDecisionPayload, aProjectedPayload } from '../../../../support/decisions';
@@ -23,6 +26,8 @@ const option = (id: string, extra: Record<string, unknown> = {}) => ({
   consequence: null,
   needsText: false,
   prefill: null,
+  labelKey: null,
+  consequenceKey: null,
   ...extra,
 });
 
@@ -37,6 +42,10 @@ function question(
     options: kind === 'single' || kind === 'multi' ? [option('a'), option('b')] : [],
     allowOther: false,
     recommendation: null,
+    promptKey: null,
+    items: [],
+    itemsNotice: null,
+    itemsMax: null,
     ...extra,
   };
 }
@@ -89,7 +98,7 @@ describe('the draft of a decision card — B-14', () => {
     expect(isComplete(decision, draft)).toBe(true);
     expect(isComplete(decision, EMPTY_DRAFT)).toBe(false);
     expect(answersOf(decision, withOther(draft, decision.questions[0]!, ' '))).toEqual([
-      { questionId: 'q1', selected: ['b'], text: null, other: null },
+      { questionId: 'q1', selected: ['b'], text: null, other: null, items: null },
     ]);
     const textual = toDecision(
       aDecisionPayload('d2', {
@@ -97,7 +106,7 @@ describe('the draft of a decision card — B-14', () => {
       }),
     );
     expect(answersOf(textual, typed(EMPTY_DRAFT, 'q1', 'go'))).toEqual([
-      { questionId: 'q1', selected: [], text: 'go', other: null },
+      { questionId: 'q1', selected: [], text: 'go', other: null, items: null },
     ]);
   });
 
@@ -111,5 +120,38 @@ describe('the draft of a decision card — B-14', () => {
     ).toBe(false);
     expect(isFullyRecommended(toDecision(aProjectedPayload('r1')))).toBe(false);
     expect(isFullyRecommended(toDecision(aDecisionPayload('d4', { questions: [] })))).toBe(false);
+  });
+});
+
+describe('the answer of a list of batches — plan 34, D-31', () => {
+  const list = (items: readonly string[], itemsMax: number | null = 3) =>
+    question('list', { items, itemsMax });
+
+  it('approves a list that can run, rejects any, and sends the list approved as edited — S-192', () => {
+    const proposed = list(['a', 'b']);
+    const approved = choose(EMPTY_DRAFT, proposed, 'approve');
+
+    expect(itemsOf(proposed, EMPTY_DRAFT)).toEqual(['a', 'b']);
+    expect(isAnswered(proposed, EMPTY_DRAFT)).toBe(false);
+    expect(isAnswered(proposed, approved)).toBe(true);
+    expect(isAnswered(proposed, withItems(approved, 'q1', ['a', ' ']))).toBe(false);
+    expect(isAnswered(proposed, withItems(approved, 'q1', []))).toBe(false);
+    expect(isAnswered(list(['a', 'b', 'c', 'd']), approved)).toBe(false);
+    expect(isAnswered(list(Array.from({ length: 51 }, String), null), approved)).toBe(false);
+    expect(isAnswered(list([]), choose(EMPTY_DRAFT, proposed, 'reject'))).toBe(true);
+
+    const decision = { questions: [proposed] } as unknown as Parameters<typeof answersOf>[0];
+    expect(answersOf(decision, withItems(approved, 'q1', [' x ', 'b']))).toEqual([
+      { questionId: 'q1', selected: ['approve'], text: null, other: null, items: ['x', 'b'] },
+    ]);
+    expect(answersOf(decision, choose(EMPTY_DRAFT, proposed, 'reject'))).toEqual([
+      { questionId: 'q1', selected: ['reject'], text: null, other: null, items: null },
+    ]);
+  });
+
+  it('chooses an answer of a list with a digit — D-18', () => {
+    expect(shortcutOf('1', list(['a']), false)).toEqual({ kind: 'choose', option: 'approve' });
+    expect(shortcutOf('2', list(['a']), false)).toEqual({ kind: 'choose', option: 'reject' });
+    expect(shortcutOf('3', list(['a']), false)).toBeNull();
   });
 });

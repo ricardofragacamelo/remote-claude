@@ -8,6 +8,7 @@ import { aLiveSocket } from '../../../support/live-socket';
 import type { LiveSocket } from '../../../support/live-socket';
 import { renderRouted, translator } from '../../../support/render';
 import {
+  aBatch,
   aRefusal,
   aRun,
   aRunsBackend,
@@ -55,6 +56,39 @@ describe('the workflows running, in the status bar', () => {
     await user.click(item);
     await waitFor(() => {
       expect(app.path()).toBe('/workflows/runs');
+    });
+  });
+
+  it('says how far the batches of the newest run went, live, and goes when nothing runs — plan 34, S-187', async () => {
+    aRunsBackend({
+      runs: [aRunSummary('run-1', { workflowName: 'Batches' })],
+      open: {
+        'run-1': aRun('run-1', {
+          items: [aBatch(0, { status: 'done' }), aBatch(1, { status: 'running' }), aBatch(2)],
+        }),
+      },
+    });
+    renderRouted(<WorkflowStatusItem />);
+    const watch = aWorkflowWatch(live);
+
+    const name = t('workflow.status.label', { count: 1, name: 'Batches' });
+    const item = await screen.findByRole('button', { name });
+    await waitFor(() => {
+      expect(item).toHaveTextContent(t('workflow.status.batches', { count: 1, done: 1, total: 3 }));
+    });
+    await waitFor(() => {
+      expect(watch.asked()).toBe(true);
+    });
+    watch.watching();
+    watch.itemUpdated('run-1', aBatch(1, { status: 'done' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name })).toHaveTextContent(
+        t('workflow.status.batches', { count: 1, done: 2, total: 3 }),
+      );
+    });
+    watch.runUpdated(aRunSummary('run-1', { workflowName: 'Batches', status: 'succeeded' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name })).toBeNull();
     });
   });
 

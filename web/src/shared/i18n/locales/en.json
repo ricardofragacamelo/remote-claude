@@ -5219,7 +5219,9 @@
       "answering": "Answering…",
       "evidence": "What backs it",
       "evidenceRef": "{{kind}}: {{ref}}",
-      "openSession": "Open the session"
+      "openSession": "Open the session",
+      "seeLog": "See the log",
+      "seeDiff": "See the diff"
     },
     "outcome": {
       "byYou": "Answered by you {{when}}.",
@@ -5261,6 +5263,14 @@
       "notFound": "{{title}}: not found.",
       "notRecommended": "{{title}}: not every question has a recommendation — answer it yourself.",
       "notAnswerableHere": "{{title}}: answered in its session."
+    },
+    "list": {
+      "approve": "Approve the list as it is",
+      "reject": "Reject",
+      "empty": "The proposed list is empty: add what should run, or reject it.",
+      "tooMany": "The proposed list has more than {{max}} items: cut it to run.",
+      "count": "{{count}} item(s)",
+      "countOf": "{{count}} of at most {{max}} item(s)"
     }
   },
   "workflow": {
@@ -5344,7 +5354,8 @@
       "versionRequired": "Reload this workflow and save again: it changed since you opened it.",
       "watchLimit": "This installation watches at most {{max}} folders. Deactivate another folder workflow first.",
       "workspaceNotAllowed": "{{workspace}} is not a folder you can open here.",
-      "templateUnknown": "There is no model {{template}}."
+      "templateUnknown": "There is no model {{template}}.",
+      "evidenceNotFound": "There is nothing to show here: the run kept no such log, works outside git, or left no commit."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
@@ -5364,7 +5375,8 @@
       "noProgress": "The same failure came back, and trying again would learn nothing."
     },
     "navigation": {
-      "entry": "Workflows"
+      "entry": "Workflows",
+      "run": "Run a model"
     },
     "screen": {
       "title": "Workflows",
@@ -5543,9 +5555,15 @@
       "raiseLimitAndContinue": "Raise the limit and continue",
       "resumeConversation": "Resume the conversation",
       "resumeWithOldVersion": "Go on with the old version",
-      "retry": "Try again",
+      "retry": "Retry",
       "stop": "Stop the run",
-      "unknown": "Unknown remedy"
+      "unknown": "Unknown remedy",
+      "retryWithGuidance": "Retry with guidance",
+      "skipItem": "Skip the batch",
+      "resumeFrom": "Resume from a step",
+      "grantRuleAndRetry": "Allow and retry",
+      "takeOver": "Take it over",
+      "editAndResume": "Edit the workflow and resume"
     },
     "panel": {
       "appliedMobile": "Applied from the phone: {{action}}",
@@ -5579,11 +5597,19 @@
       "title": "Workflow run",
       "waiting": "Waiting",
       "waitingCount": "{{count}} decision(s)",
-      "watch": "Watch the session"
+      "watch": "Watch the session",
+      "batches": "Batches",
+      "notes": "Notes",
+      "commits": "Commits",
+      "remediations": "Remediations",
+      "errorAt": "{{step}}: {{message}}",
+      "errorResolved": "Resolved.",
+      "diagnosis": "Probable cause: {{cause}}"
     },
     "status": {
       "label": "Workflow runs in progress: {{count}}, the newest of {{name}}",
-      "short": "{{count}} running · {{step}}"
+      "short": "{{count}} running · {{step}}",
+      "batches": "{{count}} running · {{done}}/{{total}} batches"
     },
     "activationKind": {
       "allow": "Approves on its own",
@@ -5596,7 +5622,8 @@
     "runRule": {
       "required": "Fill in this field.",
       "type": "This value is not of the type this field takes.",
-      "unknown": "This field is not one this workflow asks for."
+      "unknown": "This field is not one this workflow asks for.",
+      "maxItems": "There are more items than a run takes."
     },
     "runExchange": {
       "exportTitle": "Export this run",
@@ -5706,6 +5733,224 @@
       "inputVerify": "Verification command",
       "inputSize": "Size of a batch",
       "inputItem": "Work item"
+    },
+    "templates": {
+      "title": "Run a model",
+      "purpose": "Start a ready-made workflow on a folder of yours: batches of a spec, work until it is done, or one item at a time.",
+      "loading": "Loading the models…",
+      "label": "Models",
+      "unavailable": "The agent of this installation cannot run this model: it has no structured output.",
+      "choose": "Choose a model to see its form."
+    },
+    "templatesHelp": {
+      "what": "Each model is a workflow of the product: you fill in its form and it runs on the folder you chose, batch after batch, each one verified and committed on a branch of its own. \"Customize\" turns the model into a workflow of yours, inactive, to change before it runs.",
+      "states": "A model the agent cannot run is shown and says why. While a run is being started the button waits; the same request sent twice starts one run only.",
+      "notRecorded": "The form is not kept: leaving the screen discards it. The run, its notes, its logs and its commits are kept, and nothing is ever pushed — pushing is yours."
+    },
+    "runForm": {
+      "folder": "Folder",
+      "autonomy": "Autonomy",
+      "budget": "Budget (US$)",
+      "timeout": "Maximum time",
+      "timeoutExample": "For example 2h or 90m",
+      "commit": "Commits",
+      "starting": "Starting…",
+      "run": "Run",
+      "customize": "Customize",
+      "chooseFolderFirst": "Choose the folder first: the spec is a file or a folder inside it."
+    },
+    "autonomy": {
+      "supervised": "Supervised",
+      "supervisedMeaning": "Every decision and every error waits for you.",
+      "balanced": "Balanced",
+      "balancedMeaning": "The run fixes what it can — one retry with the diagnosis — and asks you about the rest.",
+      "autonomous": "Autonomous",
+      "autonomousMeaning": "The run decides as its profile says and only stops for what it cannot decide; you read it all in the report."
+    },
+    "commit": {
+      "perItem": "One commit per batch",
+      "atEnd": "One commit at the end",
+      "never": "No commits"
+    },
+    "listField": {
+      "addPlaceholder": "A new item",
+      "add": "Add",
+      "item": "Item {{number}}",
+      "up": "Move item {{number}} up",
+      "down": "Move item {{number}} down",
+      "remove": "Remove item {{number}}"
+    },
+    "evidence": {
+      "logTitle": "Log {{name}}",
+      "branchTitle": "Diff of the whole branch",
+      "diffTitle": "Diff of batch {{batch}}",
+      "description": "What the run kept, as text.",
+      "close": "Close",
+      "loading": "Reading…",
+      "logTruncated": "This log was cut: only its start and its end were kept.",
+      "diffTruncated": "This diff was cut at the ceiling of the server.",
+      "empty": "(empty)",
+      "seeLog": "See the log",
+      "seeDiff": "See the diff",
+      "seeBranch": "See the diff of the branch"
+    },
+    "batches": {
+      "label": "Batches",
+      "cost": "{{amount}} {{unit}}",
+      "attempts": "{{count}} fix(es)",
+      "verification": "Verification",
+      "sessions": "Sessions",
+      "parked": "This batch is waiting for you: its session was closed and comes back when you answer.",
+      "progress": "{{done}} of {{total}} batches done",
+      "noCost": "{{name}}: no cost reported",
+      "batchCost": "{{name}}: {{amount}} {{unit}}"
+    },
+    "itemStatus": {
+      "pending": "Waiting",
+      "running": "Working",
+      "verifying": "Verifying",
+      "fixing": "Fixing",
+      "blocked": "Blocked",
+      "done": "Done",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "unknown": "Unknown state"
+    },
+    "itemControl": {
+      "label": "Controls of the batch",
+      "skip": "Skip the batch",
+      "retry": "Repeat the batch",
+      "takeover": "Take it over",
+      "handback": "Hand it back",
+      "unknown": "Unknown control",
+      "skipTitle": "Skip “{{name}}”?",
+      "skipDependents": "The batches that wait for this one are skipped too.",
+      "cancel": "Cancel",
+      "retryTitle": "Repeat “{{name}}”?",
+      "retryDescription": "The batch runs again from the start when the run goes on.",
+      "revertCommit": "Revert its commit first",
+      "applying": "Applying…"
+    },
+    "note": {
+      "title": "Handoff note",
+      "done": "done",
+      "partial": "partial",
+      "blocked": "blocked",
+      "filesChanged": "Files changed",
+      "decisionsTaken": "Decided alone",
+      "remaining": "Left to do",
+      "openIssues": "Open issues",
+      "heading": "Handoff note · {{status}}"
+    },
+    "notes": {
+      "none": "No batch left a note yet."
+    },
+    "commits": {
+      "none": "No commit yet.",
+      "reverted": "reverted"
+    },
+    "consequence": {
+      "retry": "One more session for the step that failed.",
+      "stop": "The run stops here; what is done stays.",
+      "raiseLimitAndContinue": "The limit goes up and the run goes on.",
+      "resumeConversation": "The same conversation goes on, with what it knew.",
+      "resumeWithOldVersion": "The run goes on in the version it started with.",
+      "retryWithGuidance": "One more session, with your guidance in its prompt.",
+      "skipItem": "The batch is skipped, and the ones that wait for it; the next one starts.",
+      "resumeFrom": "The run goes back to the step and batch you choose.",
+      "grantRuleAndRetry": "A rule is granted, and the step runs again.",
+      "takeOver": "The run waits, paused, while you work on the batch.",
+      "editAndResume": "The run goes on in a newer version of its workflow."
+    },
+    "remedy": {
+      "description": "Answers the error of {{step}}.",
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "guidance": "Guidance for the next attempt",
+      "pattern": "Rule",
+      "scope": "Where it holds",
+      "scopeProject": "In this project",
+      "scopeAlways": "Always",
+      "editExport": "Export the workflow, from the Workflows screen.",
+      "editChange": "Change it where you keep it.",
+      "editImport": "Import it again, as a new version of the same workflow.",
+      "editResume": "Say which version the run goes on in.",
+      "version": "Version"
+    },
+    "resume": {
+      "label": "Resume from",
+      "step": "Step",
+      "batch": "Batch",
+      "noBatch": "The batch of the error",
+      "apply": "Resume from here"
+    },
+    "report": {
+      "title": "Report — {{status}}",
+      "done": "Done ({{count}})",
+      "skipped": "Skipped ({{count}})",
+      "skippedAfter": "{{name}} — after: {{error}}",
+      "skippedControl": "{{name}} — skipped without an error: by a control, or with a batch it waited for",
+      "failed": "Failed ({{count}})",
+      "errors": "Errors ({{count}})",
+      "errorOpen": "{{step}}: {{error}} — not resolved",
+      "errorResolved": "{{step}}: {{error}} — {{action}}",
+      "commits": "Commits ({{count}})",
+      "personDecisions": "Your decisions ({{count}})",
+      "agentDecisions": "Decided by the agent ({{count}})",
+      "byProfile": "By the profile: {{action}}"
+    },
+    "stale": {
+      "applied": "Already applied: {{action}}, by you, {{from}}, {{ago}} ago. The run was read again.",
+      "fromWeb": "on the web",
+      "fromMobile": "on the phone",
+      "fromProfile": "by the profile of the run",
+      "fromElsewhere": "on another screen"
+    },
+    "guidance": {
+      "target": "Where the guidance goes",
+      "current": "The session in course",
+      "nextItem": "The next batch"
+    },
+    "topic": {
+      "autonomyHeading": "Autonomy profiles",
+      "autonomyBody": "Supervised: every decision and every error wait for you. Balanced: a failed batch is retried once with the guidance of its diagnosis, and everything else asks you. Autonomous: the run decides as the profile says and stops only for what needs you — a list of batches, a rule, a push. Whatever was decided without you is in the report.",
+      "verificationHeading": "Verification and rules",
+      "verificationBody": "After each batch a command checks the work — the exit code decides, never the text. The command runs only if a rule allows it: \"during the run\" grants it until the run ends, \"always in this project\" keeps it. Its whole output is a log of the run, cut at its start and end when it is too long.",
+      "remediationsHeading": "Remediations",
+      "remediationsBody": "An error offers what can be done about it: retry, retry with guidance, skip the batch, resume from a step, allow and retry, take the batch over, edit the workflow and resume, or stop. Each says what it sets in motion; the recommended one comes from the diagnosis. Applied on another screen first, the button says so.",
+      "preflightHeading": "Preflight",
+      "preflightBody": "Before the first batch the run checks the folder: changes not committed, a branch that already exists, who signs the commits, the rule of the verification and whether the budget is enough. What needs you is asked at once, in one decision.",
+      "parkingHeading": "A batch waiting for you",
+      "parkingBody": "When a batch asks something and you take long to answer, its session is closed and the batch waits — it frees its place for others. When you answer, the conversation comes back where it stopped."
+    },
+    "decision": {
+      "authorizeTitle": "Run the verification “{{command}}”?",
+      "authorizePrompt": "The run wants to run “{{command}}” in {{folder}}. No rule allows it yet.",
+      "authorizeDuringRun": "Allow during this run",
+      "authorizeAlways": "Always allow in this project",
+      "authorizeNo": "Do not allow",
+      "escalatedTitle": "{{item}} failed at {{step}}",
+      "escalatedPrompt": "What should the run do?",
+      "parkedTitle": "A batch is waiting for you at {{step}}",
+      "preflightTitle": "Before the run: {{count}} question(s)"
+    },
+    "parked": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "permissionPrompt": "The batch asked to use {{kind}}: {{subject}}",
+      "planPrompt": "The batch proposes this plan. Go on with it?"
+    },
+    "preflight": {
+      "dirtyPrompt": "The folder has {{count}} change(s) not committed.",
+      "branchPrompt": "The branch {{branch}} already exists.",
+      "identityPrompt": "Git in {{folder}} has no name or e-mail to sign the commits.",
+      "budgetPrompt": "The estimate is {{estimate}} for {{batches}} batch(es), above the budget of {{budget}}.",
+      "optionContinue": "Go on as it is",
+      "optionWorktree": "Work in a worktree of its own",
+      "optionCancel": "Cancel the run",
+      "optionReuse": "Use the branch that exists",
+      "optionSuffix": "Create another branch",
+      "optionRaise": "Raise the budget"
     }
   }
 }

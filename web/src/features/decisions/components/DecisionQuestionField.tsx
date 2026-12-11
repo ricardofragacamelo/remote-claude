@@ -2,6 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib/utils';
 import { CONFIRM_OPTIONS, DECISION_TEXT_MAX, needsText, textOf } from '../lib/decision-answers';
+import { consequenceOf, labelOf, promptOf } from '../lib/decision-text';
+import { ChoiceInput } from './ChoiceInput';
+import { DecisionListField } from './DecisionListField';
 import type { DecisionDraft, DecisionQuestion } from '../types/decision';
 
 export interface DecisionQuestionFieldProps {
@@ -11,6 +14,8 @@ export interface DecisionQuestionFieldProps {
   onChoose(optionId: string): void;
   onText(text: string): void;
   onOther(other: string | null): void;
+  /** The list of a `list` question, edited (plan 34, D-31). */
+  onItems(items: readonly string[]): void;
   /** A key pressed on an option — the card's shortcuts (D-18). */
   onKey(key: string): boolean;
 }
@@ -37,12 +42,25 @@ export function DecisionQuestionField({
   onChoose,
   onText,
   onOther,
+  onItems,
   onKey,
 }: DecisionQuestionFieldProps): React.JSX.Element {
   const { t } = useTranslation();
   const selected = draft.selected[question.id] ?? [];
   const other = draft.other[question.id] ?? null;
   const multi = question.kind === 'multi';
+  if (question.kind === 'list') {
+    return (
+      <DecisionListField
+        question={question}
+        draft={draft}
+        disabled={disabled}
+        onChoose={onChoose}
+        onItems={onItems}
+        onKey={onKey}
+      />
+    );
+  }
   const choices =
     question.kind === 'confirm'
       ? CONFIRM_OPTIONS.map((id) => ({
@@ -51,11 +69,16 @@ export function DecisionQuestionField({
           description: null,
           consequence: null,
         }))
-      : question.options;
+      : question.options.map((option) => ({
+          id: option.id,
+          label: labelOf(t, option),
+          description: option.description,
+          consequence: consequenceOf(t, option),
+        }));
 
   return (
     <fieldset className="flex flex-col gap-2" data-question={question.id} disabled={disabled}>
-      <legend className="mb-1 text-ui-sm font-medium">{question.prompt}</legend>
+      <legend className="mb-1 text-ui-sm font-medium">{promptOf(t, question)}</legend>
       {question.kind === null ? (
         <p className="text-ui-sm text-muted-foreground">{t('decisions.card.unknownKind')}</p>
       ) : null}
@@ -67,20 +90,14 @@ export function DecisionQuestionField({
             isRecommended(question, option.id) && 'border-primary',
           )}
         >
-          <input
+          <ChoiceInput
             type={multi ? 'checkbox' : 'radio'}
             name={question.id}
             value={option.id}
+            index={index}
             checked={selected.includes(option.id)}
-            onChange={() => {
-              onChoose(option.id);
-            }}
-            onKeyDown={(event) => {
-              if (onKey(event.key)) {
-                event.preventDefault();
-              }
-            }}
-            aria-keyshortcuts={String(index + 1)}
+            onChoose={onChoose}
+            onKey={onKey}
           />
           <span className="flex flex-col gap-0.5">
             <span>

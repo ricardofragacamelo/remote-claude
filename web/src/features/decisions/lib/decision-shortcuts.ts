@@ -1,4 +1,4 @@
-import { CONFIRM_OPTIONS } from './decision-answers';
+import { CONFIRM_OPTIONS, LIST_OPTIONS } from './decision-answers';
 import type { DecisionQuestion } from '../types/decision';
 
 /** What a key pressed on an option of a card does (D-18). */
@@ -23,7 +23,9 @@ export function shortcutOf(
   const ids =
     question.kind === 'confirm'
       ? [...CONFIRM_OPTIONS]
-      : question.options.map((option) => option.id);
+      : question.kind === 'list'
+        ? [...LIST_OPTIONS]
+        : question.options.map((option) => option.id);
   const option = /^[1-9]$/.test(key) ? ids[index] : undefined;
 
   return option === undefined ? null : { kind: 'choose', option };

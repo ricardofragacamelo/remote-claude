@@ -10,6 +10,7 @@ function aWatch() {
     onRun: vi.fn(),
     onStep: vi.fn(),
     onRemediation: vi.fn(),
+    onItem: vi.fn(),
     onDefinition: vi.fn(),
     onImported: vi.fn(),
     onStale: vi.fn(),
@@ -72,6 +73,35 @@ describe('watching the runs — B-30, B-35', () => {
     expect(listener.onStep).toHaveBeenCalledWith('r1', aStep(1));
     expect(listener.onRemediation).toHaveBeenCalledWith('r1', aRemediation());
     expect(listener.onDefinition).toHaveBeenCalledTimes(1);
+    expect(listener.onStale).not.toHaveBeenCalled();
+  });
+
+  it('hands on a batch added or moved — plan 34, B-09, S-181', () => {
+    const { transport, listener } = aWatching();
+    const item = {
+      loop: 'each',
+      loopSeq: 1,
+      index: 0,
+      label: 'a',
+      labelOrigin: 'user',
+      status: 'done',
+      attempts: 0,
+      visits: 1,
+      startedAt: null,
+      finishedAt: null,
+      handoff: null,
+      verification: null,
+      commit: null,
+    };
+
+    transport.receive({
+      type: 'workflow.itemUpdated',
+      seq: 1,
+      payload: { watchId: 'w1', runId: 'r1', item },
+    });
+    transport.receive(runUpdated(2));
+
+    expect(listener.onItem).toHaveBeenCalledWith('r1', item);
     expect(listener.onStale).not.toHaveBeenCalled();
   });
 

@@ -7,7 +7,10 @@ import {
   exportWorkflow,
   exportWorkflows,
   exportWorkflowTo,
+  controlItem,
   fetchRun,
+  fetchRunDiff,
+  fetchRunLog,
   fetchRunText,
   fetchRuns,
   fetchVersion,
@@ -36,6 +39,33 @@ function bytesReply(text: string, disposition: string | null = null) {
     header: (name: string) => (name === 'content-disposition' ? disposition : null),
   };
 }
+
+describe('what the chained work asks over REST — plan 34, B-30…B-32', () => {
+  it('controls a batch, guides the next one, and reads a log and a diff', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({});
+    const get = vi.spyOn(api, 'get').mockResolvedValue({});
+
+    await controlItem('r 1', 2, 'retry', true);
+    await controlItem('r 1', 2, 'skip');
+    await guideRun('r1', 'next', 'nextItem');
+    await remedyRun('r1', { error: 3, action: 'resumeFrom', step: 'fix', item: 1 });
+    await fetchRunLog('r1', 'check-1-2');
+    await fetchRunDiff('r1', 4);
+    await fetchRunDiff('r1', null);
+
+    expect(post.mock.calls).toEqual([
+      ['/workflow-runs/r%201/items/2/retry', { revertCommit: true }],
+      ['/workflow-runs/r%201/items/2/skip', {}],
+      ['/workflow-runs/r1/guidance', { text: 'next', target: 'nextItem' }],
+      ['/workflow-runs/r1/remediations', { error: 3, action: 'resumeFrom', step: 'fix', item: 1 }],
+    ]);
+    expect(get.mock.calls.map(([path]) => path)).toEqual([
+      '/workflow-runs/r1/logs/check-1-2',
+      '/workflow-runs/r1/diff?item=4',
+      '/workflow-runs/r1/diff',
+    ]);
+  });
+});
 
 describe('the workflows over REST — B-35', () => {
   it('lists, reads one and reads a version, the id encoded in the path', async () => {

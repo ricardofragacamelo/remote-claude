@@ -21,6 +21,8 @@ export interface WorkflowsScreenProps {
   /** Saves a download — where the app asks where, or by a link to its blob. */
   onSave(blob: Blob, fileName: string): void;
   onOpenRun(runId: string): void;
+  /** A workflow just created from a model, marked in the list (plan 34, B-30). */
+  readonly highlight?: string;
 }
 
 /** What a workflow is now — the badge of its row (S-188). */
@@ -57,7 +59,11 @@ type Dialog =
  * importing ("New" too, by pasting — D-33), exporting one, a selection or into a folder; and the
  * global switch, which asks first and says how many runs it pauses (S-188, S-193).
  */
-export function WorkflowsScreen({ onSave, onOpenRun }: WorkflowsScreenProps): React.JSX.Element {
+export function WorkflowsScreen({
+  onSave,
+  onOpenRun,
+  highlight,
+}: WorkflowsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
   const workflows = useWorkflows();
   const exports = useWorkflowExport();
@@ -119,6 +125,7 @@ export function WorkflowsScreen({ onSave, onOpenRun }: WorkflowsScreenProps): Re
               <WorkflowRow
                 key={workflow.id}
                 workflow={workflow}
+                highlighted={workflow.id === highlight}
                 checked={selected.has(workflow.id)}
                 onToggle={() => {
                   const next = new Set(selected);
@@ -183,6 +190,7 @@ function Toolbar({
 
 interface WorkflowRowProps {
   readonly workflow: WorkflowSummary;
+  readonly highlighted: boolean;
   readonly checked: boolean;
   onToggle(): void;
   onActivate(): void;
@@ -198,7 +206,10 @@ function WorkflowRow(props: WorkflowRowProps): React.JSX.Element {
   const { t } = useTranslation();
   const state = stateOf(workflow);
   return (
-    <tr>
+    <tr
+      aria-current={props.highlighted ? 'true' : undefined}
+      className={props.highlighted ? 'bg-accent' : undefined}
+    >
       <td>
         <input
           type="checkbox"

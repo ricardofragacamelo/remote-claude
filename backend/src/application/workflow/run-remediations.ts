@@ -9,7 +9,12 @@ import {
   WorkflowRunNotFoundError,
   assertControllable,
 } from '@domain/workflow';
-import type { RunError, WorkflowCeilings, WorkflowDefinition } from '@domain/workflow';
+import type {
+  LastRemediation,
+  RunError,
+  WorkflowCeilings,
+  WorkflowDefinition,
+} from '@domain/workflow';
 import type { WorkflowTrail } from './ports/run-engine.port';
 import type {
   RunRemediationRecord,
@@ -103,10 +108,12 @@ function openError(
   return { entry, error };
 }
 
-/** Who remedied the error at [seq] last — what a `409` says (S-116). */
-function lastBy(run: StoredRun, seq: number): string | null {
-  const done = run.remediations.filter((remediation) => remediation.errorSeq === seq);
-  return done.at(-1)?.by ?? null;
+/** Who remedied the error at [seq] last, from where, when and how — what a `409` says (S-116, S-191). */
+function lastBy(run: StoredRun, seq: number): LastRemediation | null {
+  const last = run.remediations.filter((remediation) => remediation.errorSeq === seq).at(-1);
+  return last === undefined
+    ? null
+    : { by: last.by, from: last.from, at: last.at, action: last.action };
 }
 
 /**

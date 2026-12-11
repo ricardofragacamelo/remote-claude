@@ -173,6 +173,10 @@ function decisionOf(
     seq: link.stepSeq,
     step: link.step,
     title: fact.title,
+    // The key, when the engine opened it: the screens translate it (plan 34, D-41).
+    ...(fact.titleKey === null || fact.titleKey === undefined
+      ? {}
+      : { titleKey: fact.titleKey, titleParams: { ...(fact.titleParams ?? {}) } }),
     status: fact.status,
     answers: fact.answers === null ? null : (fact.answers as unknown as DecisionAnswer[]),
     by: fact.by,

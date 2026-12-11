@@ -2,9 +2,18 @@ import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button';
+import { LearnMore } from '@/shared/components/LearnMore';
 import { useClock } from '@/shared/hooks/useClock';
 import { useAnswerDecision } from '../hooks/useAnswerDecision';
-import { EMPTY_DRAFT, choose, isComplete, typed, withOther } from '../lib/decision-answers';
+import {
+  EMPTY_DRAFT,
+  choose,
+  isComplete,
+  typed,
+  withItems,
+  withOther,
+} from '../lib/decision-answers';
+import { titleOf } from '../lib/decision-text';
 import { endOf } from '../lib/decision-outcome';
 import { useDecisionDrafts } from '../store/decision-drafts.store';
 import { shortcutOf } from '../lib/decision-shortcuts';
@@ -53,14 +62,19 @@ export function OpenedDecisionCard({
       aria-labelledby={`decision-${decision.id}`}
     >
       <h3 id={`decision-${decision.id}`} className="text-ui-base font-semibold">
-        {decision.title}
+        {titleOf(t, decision)}
       </h3>
+      <WorkflowHelp decision={decision} />
       {decision.context === null ? null : (
         <Suspense fallback={<p className="text-ui-sm">{decision.context}</p>}>
           <Markdown source={decision.context} />
         </Suspense>
       )}
-      <DecisionEvidenceList evidence={decision.evidence} onOpenSession={onOpenSession} />
+      <DecisionEvidenceList
+        evidence={decision.evidence}
+        runId={runOf(decision)}
+        onOpenSession={onOpenSession}
+      />
       {decision.questions.map((question) => (
         <DecisionQuestionField
           key={question.id}
@@ -75,6 +89,9 @@ export function OpenedDecisionCard({
           }}
           onOther={(other) => {
             update(withOther(draft, question, other));
+          }}
+          onItems={(items) => {
+            update(withItems(draft, question.id, items));
           }}
           onKey={(key) => {
             const shortcut = shortcutOf(key, question, complete);
@@ -102,6 +119,29 @@ export function OpenedDecisionCard({
         </div>
       )}
     </article>
+  );
+}
+
+/** The run a decision of a workflow belongs to — what its log and its diff are read from. */
+function runOf(decision: Decision): string | null {
+  const runId = decision.sourceRef?.['runId'];
+  return decision.source === 'workflow' && typeof runId === 'string' ? runId : null;
+}
+
+/** The part of the help a decision the engine opened is about (plan 34, B-33, S-196). */
+const HELP_OF_TITLE: Readonly<Record<string, string>> = {
+  'workflow.decision.preflightTitle': 'preflight',
+  'workflow.decision.parkedTitle': 'parking',
+  'workflow.decision.escalatedTitle': 'remediations',
+  'workflow.decision.authorizeTitle': 'verification',
+};
+
+/** "Learn more" beside a decision of the chained work, at the part of the help that explains it. */
+function WorkflowHelp({ decision }: { readonly decision: Decision }): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const section = HELP_OF_TITLE[decision.titleKey?.key ?? ''];
+  return section === undefined ? null : (
+    <LearnMore section={section} topic={titleOf(t, decision)} />
   );
 }
 

@@ -22,7 +22,7 @@ e [shared/02-i18n](../../architecture/shared/02-i18n.md). A tela estende `web/sr
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-30 — A tela Executar 🔲
+### B-30 — A tela Executar ✅
 
 - service e hook sobre `GET /workflow-templates` e `POST /workflow-templates/:id/runs`, com a chave
   de idempotência e o botão desligado durante o envio;
@@ -36,7 +36,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   B-29 e abre o workflow criado;
 - entrada na navegação e na paleta de comandos ("Executar um modelo").
 
-### B-31 — O painel completo da execução 🔲
+### B-31 — O painel completo da execução ✅
 
 Sobre o painel que o 32 entrega (cabeçalho, linha do tempo, decisões, controles de execução,
 Texto), o que só existe com lotes ([proposta §11.1](../../discovery/02-workflow-de-sessoes.md)):
@@ -54,7 +54,7 @@ Texto), o que só existe com lotes ([proposta §11.1](../../discovery/02-workflo
   diff do branch inteiro;
 - o indicador "workflow rodando" com o progresso na barra de status.
 
-### B-32 — Controles por lote, remediações e evidências 🔲
+### B-32 — Controles por lote, remediações e evidências ✅
 
 - os controles por lote da B-17 (pular, repetir com a opção de reverter o commit, assumir e
   devolver) e o orientar (`current`·`nextItem`), com confirmação nos destrutivos e o aviso dos
@@ -70,7 +70,7 @@ Texto), o que só existe com lotes ([proposta §11.1](../../discovery/02-workflo
   pré-preenchido pelo diagnóstico e as evidências `verification`
   (o log, com a marca de truncado) e `diff`. Se o 31 já as tiver entregue, a task só as liga.
 
-### B-33 — Ajuda, teclado e acessibilidade 🔲
+### B-33 — Ajuda, teclado e acessibilidade ✅
 
 - tópicos de ajuda — perfis de autonomia, verificação e regras, remediações, pré-voo, estacionamento
   ("o lote está esperando você; a sessão foi fechada e volta quando você responder") —, abertos de

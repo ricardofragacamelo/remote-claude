@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DecisionLink, DecisionsScreen } from '@/features/decisions';
 import type { SessionOpener } from '@/features/decisions';
+import { workflowHelpExtras } from '@/features/workflow';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 
 /** Opens a live session in the panel of its folder — the evidence of a decision (plan 31, B-14). */
@@ -32,6 +33,7 @@ export function DecisionsRoute(): React.JSX.Element {
       title={t('decisions.screen.title')}
       purpose={t('decisions.screen.purpose')}
       help="decisions.help"
+      extra={workflowHelpExtras(t)}
     >
       <DecisionsScreen onOpenSession={onOpenSession} />
     </ScreenFrame>
@@ -49,6 +51,7 @@ export function DecisionRoute(): React.JSX.Element {
       title={t('decisions.screen.title')}
       purpose={t('decisions.screen.purpose')}
       help="decisions.help"
+      extra={workflowHelpExtras(t)}
     >
       <DecisionLink decisionId={decisionId} onOpenSession={onOpenSession} />
     </ScreenFrame>

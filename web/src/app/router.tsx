@@ -27,7 +27,7 @@ import { AuditRoute, readAuditSearch } from './AuditRoute';
 import type { AuditSearch } from '@/features/audit';
 import { Callback } from './Callback';
 import { DecisionRoute, DecisionsRoute } from './DecisionsRoute';
-import { RunRoute, RunsRoute, WorkflowsRoute } from './WorkflowsRoute';
+import { RunRoute, RunsRoute, TemplatesRoute, WorkflowsRoute } from './WorkflowsRoute';
 import { DevicesRoute } from './DevicesRoute';
 import { DiagnosticsHealthRoute } from './DiagnosticsHealthRoute';
 import { DiagnosticsLogsRoute } from './DiagnosticsLogsRoute';
@@ -245,7 +245,17 @@ const decisionRoute = createRoute({
 const workflowsRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/workflows',
+  // The workflow "Customize" just created, marked in the list (plan 34, B-30).
+  validateSearch: (search: Readonly<Record<string, unknown>>): { created?: string | undefined } =>
+    typeof search['created'] === 'string' ? { created: search['created'] } : {},
   component: WorkflowsRoute,
+});
+
+/** "Run a model" (plan 34, B-30) — a static segment, never one run's id. */
+const templatesRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/workflows/run',
+  component: TemplatesRoute,
 });
 
 /** The runs of the user, live (plan 32, B-37). */
@@ -425,6 +435,7 @@ export const routeTree = rootRoute.addChildren([
     auditEventRoute,
     decisionsRoute,
     workflowsRoute,
+    templatesRoute,
     workflowRunsRoute,
     workflowRunRoute,
     decisionRoute,

@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F7 — web
+**Fase corrente:** F8 — app
 **Última atualização:** 2026-12-11
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
@@ -22,7 +22,7 @@ F3 ████████████████████ 100%   ✅ concl
 F4 ████████████████████ 100%   ✅ concluída
 F5 ████████████████████ 100%   ✅ concluída
 F6 ████████████████████ 100%   ✅ concluída
-F7 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F7 ████████████████████ 100%   ✅ concluída
 F8 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -42,10 +42,10 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F4](F4-preflight-autonomy-git.md) | B-19…B-22 | 4/4 | ✅ |
 | [F5](F5-long-wait.md) | B-23…B-26 | 4/4 | ✅ |
 | [F6](F6-templates.md) | B-27…B-29 | 3/3 | ✅ |
-| [F7](F7-web.md) | B-30…B-33 | 0/4 | 🔲 |
+| [F7](F7-web.md) | B-30…B-33 | 4/4 | ✅ |
 | [F8](F8-mobile.md) | B-34…B-36 | 0/3 | 🔲 |
 | [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **29/40** | 🔄 |
+| **Total** | **B-01…B-40** | **33/40** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 51 | 0 | 175 | 0 |
+| [Matriz](scenarios.md) | 226 | 29 | 0 | 197 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 78 | 0 | 0 | 78 | 0 |
+| [Decisões](decisions.md) | 84 | 0 | 0 | 84 | 0 |
 
 ---
 
@@ -93,6 +93,7 @@ Um registro por **ciclo**, conforme o
 | 16 | 2026-12-11 | F6 | 1 — formatação | o campo `default` do contrato do input de um modelo é palavra reservada do Dart: o `protocol.g.dart` gerado não se formata | `defaultValue`; a formatação do app entra nas checagens prévias depois de `contracts:generate` | ✗ → ciclo 17 |
 | 17 | 2026-12-11 | F6 | 6 — unidade | as chaves dos modelos com quatro segmentos (`workflow.template.batches.title`); o teste de i18n do web aceita três, e o `i18n:check` não olha isso | as chaves com três segmentos (`workflow.template.batchesTitle`…), e as opções do pré-voo também | ✗ → ciclo 18 |
 | 18 | 2026-12-11 | F6 | — | — | — | ✅ portões 1–7 verdes (cobertura 1493 s) |
+| 19 | 2026-12-11 | F7 | — | — | — | ✅ portões 1–7 verdes de primeira (cobertura 1514 s) |
 
 ---
 
@@ -102,6 +103,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
+| 2026-12-11 | D-79…D-84 (as rotas de log e de diff da execução, por que um lote foi pulado sem coluna nova, a consequência como chave, a chave do título na decisão de `run@1`, quem aplicou no `409` de remediação, "Executar" como lugar próprio da navegação) | o painel e a caixa pediam o que o backend não servia | F7 |
 | 2026-12-11 | D-75…D-78 (o workflow que carrega as execuções de um modelo, "Personalizar" com os textos do cliente, as chaves numa decisão de modelo, o texto gerado a cada disparo) | o que os cenários da F6 pediram ao rodar | F6 |
 | 2026-12-11 | D-67…D-74 (`dependsOn` e o lote resolvido, o prazo do pedido pela origem da sessão, como estacionar, as perguntas da nota estacionando o lote, o lote estacionado enquanto outro roda, parar uma execução estacionada, a conversa que não reabre, o diagnóstico) | o que os cenários da F5 pediram ao rodar | F5 |
 | 2026-12-11 | D-59…D-66 (o `git` pelo `execFileText` com a regra de arquitetura, a trava da pasta por índice único parcial, a worktree ao lado da pasta, o git preparado depois do pré-voo, a chave do commit, o que o perfil faz sozinho, a forma do pré-voo, a pasta do pré-voo sem `git`) | o que os cenários da F4 pediram ao rodar | F4 |

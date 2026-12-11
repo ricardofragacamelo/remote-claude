@@ -3,6 +3,7 @@ import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import type { WorkflowRun, WorkflowRunPagePayload } from '@remote-claude/contracts';
 
 import {
+  applyItem,
   applyRemediation,
   applyRun,
   applyStep,
@@ -90,6 +91,32 @@ describe('a run, as the watch says it now — S-198, S-186', () => {
 
     expect(client.getQueryData(workflowKeys.runList({ workflowId: 'x' }))).toBeUndefined();
     expect(openRun(client)).toBeUndefined();
+  });
+});
+
+describe('a batch of the open run, in its place — plan 34, S-181', () => {
+  const batch = (index: number, status: string, loopSeq = 1) =>
+    ({ loop: 'each', loopSeq, index, label: null, status }) as never;
+
+  it('replaces a known batch, and adds a new one in the order of its loop', () => {
+    const client = aCache();
+    applyItem(client, 'r1', batch(1, 'pending'));
+    applyItem(client, 'r1', batch(0, 'running'));
+    applyItem(client, 'r1', batch(0, 'done', 3));
+    applyItem(client, 'r1', batch(1, 'done'));
+
+    expect(openRun(client)?.items?.map((item) => [item.loopSeq, item.index, item.status])).toEqual([
+      [1, 0, 'running'],
+      [1, 1, 'done'],
+      [3, 0, 'done'],
+    ]);
+  });
+
+  it('leaves a run nobody read unread', () => {
+    const client = aCache();
+    applyItem(client, 'r9', batch(0, 'done'));
+
+    expect(openRun(client, 'r9')).toBeUndefined();
   });
 });
 

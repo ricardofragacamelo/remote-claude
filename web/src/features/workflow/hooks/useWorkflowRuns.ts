@@ -13,6 +13,7 @@ import type { AppError } from '@/shared/api/errors';
 import { activeFirst, ACTIVE_STATUSES } from '../lib/run-state';
 import { workflowKeys } from '../lib/workflow-keys';
 import {
+  controlItem,
   controlRun,
   fetchRun,
   fetchRunText,
@@ -21,7 +22,13 @@ import {
   remedyRun,
   startWorkflowRun,
 } from '../services/workflow.service';
-import type { RunControl, RunFilters } from '../services/workflow.service';
+import type {
+  GuidanceTarget,
+  ItemControl,
+  RemedyRequest,
+  RunControl,
+  RunFilters,
+} from '../services/workflow.service';
 import { applyRun } from './workflow-cache';
 import { useWorkflowFeed } from './useWorkflowFeed';
 
@@ -85,15 +92,23 @@ export function useStartRun(workflowId: string) {
   });
 }
 
-/** What can be done to a run — its controls, its remediations, guidance (S-201, S-203). */
+/** A control of one batch, as a screen asks for it (plan 34, B-17). */
+export interface ItemControlRequest {
+  readonly index: number;
+  readonly control: ItemControl;
+  readonly revertCommit?: boolean;
+}
+
+/** What can be done to a run — its controls, its remediations, guidance, its batches (S-201, S-203). */
 export interface RunControls {
   readonly control: UseMutationResult<WorkflowRunControlPayload, AppError, RunControl>;
-  readonly remedy: UseMutationResult<
+  readonly remedy: UseMutationResult<WorkflowRunControlPayload, AppError, RemedyRequest>;
+  readonly guide: UseMutationResult<
     WorkflowRunControlPayload,
     AppError,
-    { error: number; action: string }
+    { readonly text: string; readonly target: GuidanceTarget }
   >;
-  readonly guide: UseMutationResult<WorkflowRunControlPayload, AppError, string>;
+  readonly item: UseMutationResult<WorkflowRunControlPayload, AppError, ItemControlRequest>;
 }
 
 export function useRunControls(id: string): RunControls {
@@ -103,9 +118,27 @@ export function useRunControls(id: string): RunControls {
     void client.invalidateQueries({ queryKey: workflowKeys.run(id) });
   };
 
+  // A refusal says the run moved on without this screen — read it again (S-191).
+  const refused = (): void => {
+    void client.invalidateQueries({ queryKey: workflowKeys.run(id) });
+  };
+
   return {
     control: useMutation({ mutationFn: (verb) => controlRun(id, verb), onSuccess: settled }),
-    remedy: useMutation({ mutationFn: (remedy) => remedyRun(id, remedy), onSuccess: settled }),
-    guide: useMutation({ mutationFn: (text) => guideRun(id, text), onSuccess: settled }),
+    remedy: useMutation({
+      mutationFn: (remedy) => remedyRun(id, remedy),
+      onSuccess: settled,
+      onError: refused,
+    }),
+    guide: useMutation({
+      mutationFn: ({ text, target }) => guideRun(id, text, target),
+      onSuccess: settled,
+    }),
+    item: useMutation({
+      mutationFn: ({ index, control, revertCommit }) =>
+        controlItem(id, index, control, revertCommit === true),
+      onSuccess: settled,
+      onError: refused,
+    }),
   };
 }

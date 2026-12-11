@@ -15,6 +15,7 @@ import {
   WorkflowNotActiveError,
   WorkflowNotFoundError,
   WorkflowRemediationStaleError,
+  WorkflowEvidenceNotFoundError,
   WorkflowRunNotFoundError,
   WorkflowRunStateConflictError,
   WorkflowWatchLimitError,
@@ -68,7 +69,14 @@ const errors = [
   new WorkflowWatchLimitError(20),
   new WorkflowActivationStaleError('w1', 2),
   new WorkflowRunStateConflictError('r1', 'succeeded', 'pause'),
-  new WorkflowRemediationStaleError('r1', 'user-2'),
+  new WorkflowRemediationStaleError('r1', {
+    by: 'user-2',
+    from: 'mobile',
+    at: new Date('2026-12-11T00:00:00Z'),
+    action: 'retry',
+  }),
+  new WorkflowRemediationStaleError('r1', null),
+  new WorkflowEvidenceNotFoundError('r1', 'noGit'),
   new WorkflowImportUnsupportedError('futureFormat', 'review.yaml'),
   new WorkflowRunImportedError('r1'),
   new WorkflowRunAlreadyImportedError('r2'),
@@ -126,7 +134,15 @@ describe('the errors of the workflow — plan 32, S-05', () => {
       status: 'succeeded',
       control: 'pause',
     });
-    expect(new WorkflowRemediationStaleError('r1', null).params).toEqual({ by: null });
+    expect(new WorkflowRemediationStaleError('r1', null).params).toEqual({
+      by: null,
+      from: null,
+      at: null,
+      action: null,
+    });
+    expect(new WorkflowEvidenceNotFoundError('r1', 'noCommit').params).toEqual({
+      reason: 'noCommit',
+    });
     expect(new WorkflowImportUnsupportedError('notYaml', null).params).toEqual({
       reason: 'notYaml',
       fileName: null,

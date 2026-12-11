@@ -90,6 +90,43 @@ describe('git and the preflight of a run of work', () => {
     expect(trail).toHaveLength(2);
   });
 
+  it('serves the log of a verification, the diff of a batch and of the branch — plan 34, B-31, B-32', async () => {
+    await allow(WRITE);
+    const runId = await w.start(work('[a, b]'));
+    const run = await w.settled(runId, 'succeeded');
+    const get = (route: string) => w.http().get(`/workflow-runs/${runId}${route}`).set(w.auth());
+    const record = await get('').expect(200);
+    const log = String(record.body.items[0].verification.log);
+
+    const read = await get(`/logs/${log}`).expect(200);
+    expect(read.body).toMatchObject({ name: log, truncated: false });
+    expect(typeof read.body.text).toBe('string');
+    expect(read.body.size).toBe(Buffer.byteLength(read.body.text as string));
+    const missing = await get('/logs/nope').expect(404);
+    expect(missing.body.error).toMatchObject({
+      code: 'WORKFLOW_EVIDENCE_NOT_FOUND',
+      params: { reason: 'noLog' },
+    });
+    await get('/logs/..%2Fetc').expect(400);
+
+    const one = await get('/diff?item=1').expect(200);
+    expect(one.body).toMatchObject({ from: run.items[1]?.commit?.['sha'], to: null });
+    expect(one.body.text).toContain('notas.txt');
+    const whole = await get('/diff').expect(200);
+    expect(whole.body).toMatchObject({ to: run.git?.branch, truncated: false });
+    expect(whole.body.text).toContain('+lote');
+    const none = await get('/diff?item=9').expect(404);
+    expect(none.body.error.params).toEqual({ reason: 'noCommit' });
+    await get('/diff?item=x').expect(400);
+    await w.http().get(`/workflow-runs/nope/diff`).set(w.auth()).expect(404);
+
+    // A run that writes no git has no diff to show.
+    const plain = await w.start(work('[a]', '', ''));
+    await w.settled(plain, 'succeeded');
+    const outside = await w.http().get(`/workflow-runs/${plain}/diff`).set(w.auth()).expect(404);
+    expect(outside.body.error.params).toEqual({ reason: 'noGit' });
+  });
+
   it('refuses a second run in the folder with 409, naming the first — S-117', async () => {
     const extra = `  ask:\n    action: decision.request\n    title: Esperar\n    questions:\n      - prompt: Seguimos?\n        options: [Sim, Não]\n`;
     const text = workflowText(

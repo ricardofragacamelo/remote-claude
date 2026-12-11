@@ -304,7 +304,12 @@ describe('the engine of the workflows', () => {
       await remedy(runId, { error: 1, action: 'stop' }).expect(202);
       const stale = await remedy(runId, { error: 1, action: 'retry' }).expect(409);
 
-      expect(stale.body.error).toMatchObject({ code: 'WORKFLOW_REMEDIATION_STALE' });
+      expect(stale.body.error).toMatchObject({
+        code: 'WORKFLOW_REMEDIATION_STALE',
+        // Who, from where, when and with what (plan 34, S-191).
+        params: { from: 'web', action: 'stop', at: expect.any(String) },
+      });
+      expect(typeof stale.body.error.params.by).toBe('string');
       await remedy('nope', { error: 1, action: 'stop' }).expect(404);
       await remedy(runId, { error: 0, action: 'stop' }).expect(400);
     });

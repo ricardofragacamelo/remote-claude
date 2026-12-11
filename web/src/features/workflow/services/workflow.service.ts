@@ -7,15 +7,33 @@ import type {
   WorkflowPausePayload,
   WorkflowRun,
   WorkflowRunControlPayload,
+  WorkflowRunDiffPayload,
+  WorkflowRunLogPayload,
   WorkflowRunPagePayload,
   WorkflowRunStartedPayload,
   WorkflowVersion,
 } from '@remote-claude/contracts';
 
 import { api } from '@/shared/api/api';
-import type { ImportSource, ImportTargets, RunControl, RunFilters } from '../types/workflow';
+import type {
+  GuidanceTarget,
+  ImportSource,
+  ImportTargets,
+  ItemControl,
+  RemedyRequest,
+  RunControl,
+  RunFilters,
+} from '../types/workflow';
 
-export type { ImportSource, ImportTargets, RunControl, RunFilters } from '../types/workflow';
+export type {
+  GuidanceTarget,
+  ImportSource,
+  ImportTargets,
+  ItemControl,
+  RemedyRequest,
+  RunControl,
+  RunFilters,
+} from '../types/workflow';
 
 const enc = encodeURIComponent;
 
@@ -144,15 +162,41 @@ export function controlRun(id: string, control: RunControl): Promise<WorkflowRun
   return api.post(`/workflow-runs/${enc(id)}/${control}`, {});
 }
 
-export function guideRun(id: string, text: string): Promise<WorkflowRunControlPayload> {
-  return api.post(`/workflow-runs/${enc(id)}/guidance`, { text, target: 'current' });
+/** Guidance for the session in course, or kept for the next batch (plan 34, B-17). */
+export function guideRun(
+  id: string,
+  text: string,
+  target: GuidanceTarget = 'current',
+): Promise<WorkflowRunControlPayload> {
+  return api.post(`/workflow-runs/${enc(id)}/guidance`, { text, target });
 }
 
-export function remedyRun(
-  id: string,
-  remedy: { readonly error: number; readonly action: string },
-): Promise<WorkflowRunControlPayload> {
+/** A remediation of an open error — with what the chained ones take besides (plan 34, B-16). */
+export function remedyRun(id: string, remedy: RemedyRequest): Promise<WorkflowRunControlPayload> {
   return api.post(`/workflow-runs/${enc(id)}/remediations`, remedy);
+}
+
+/** A control of one batch (plan 34, B-17) — `retry` with its commit reverted, when asked. */
+export function controlItem(
+  id: string,
+  index: number,
+  control: ItemControl,
+  revertCommit = false,
+): Promise<WorkflowRunControlPayload> {
+  return api.post(
+    `/workflow-runs/${enc(id)}/items/${String(index)}/${control}`,
+    revertCommit ? { revertCommit: true } : {},
+  );
+}
+
+/** A log the run kept — the output of a verification (plan 34, B-32). */
+export function fetchRunLog(id: string, name: string): Promise<WorkflowRunLogPayload> {
+  return api.get(`/workflow-runs/${enc(id)}/logs/${enc(name)}`);
+}
+
+/** The diff of one batch, or — with `null` — of the whole branch of the run (plan 34, B-31). */
+export function fetchRunDiff(id: string, item: number | null): Promise<WorkflowRunDiffPayload> {
+  return api.get(`/workflow-runs/${enc(id)}/diff${item === null ? '' : `?item=${String(item)}`}`);
 }
 
 /** The name `Content-Disposition` gives a file, or [fallback]. */

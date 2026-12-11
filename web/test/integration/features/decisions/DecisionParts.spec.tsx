@@ -7,7 +7,13 @@ import { DecisionLink, DecisionsNavBadge, DecisionsScreen } from '@/features/dec
 import { DecisionOutcome } from '@/features/decisions/components/DecisionOutcome';
 import { DecisionQuestionField } from '@/features/decisions/components/DecisionQuestionField';
 import { RecommendationBatch } from '@/features/decisions/components/RecommendationBatch';
-import { EMPTY_DRAFT, choose, typed, withOther } from '@/features/decisions/lib/decision-answers';
+import {
+  EMPTY_DRAFT,
+  choose,
+  typed,
+  withItems,
+  withOther,
+} from '@/features/decisions/lib/decision-answers';
 import { toDecision } from '@/features/decisions/services/decision.service';
 import type { DecisionQuestion } from '@/features/decisions/types/decision';
 import * as auth from '@/features/auth';
@@ -61,6 +67,9 @@ function Field({ question }: { readonly question: DecisionQuestion }): React.JSX
       }}
       onOther={(other) => {
         setDraft(withOther(draft, question, other));
+      }}
+      onItems={(items) => {
+        setDraft(withItems(draft, question.id, items));
       }}
       onKey={() => false}
     />

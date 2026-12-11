@@ -344,43 +344,43 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-177 | a tela Executar lista os três modelos, e escolher um mostra o formulário gerado dos `inputs` | eq | integration | — | B-30 | ⬜ |
-| S-178 | o seletor de spec é o seletor de arquivo e pasta que já existe, preso à pasta escolhida | eq | integration | — | B-30 | ⬜ |
-| S-179 | erro de validação marca o campo, foca o primeiro, e o botão Executar fica desligado no envio (clique duplo) | err | integration | `INVALID_INPUT` | B-30 | ⬜ |
-| S-180 | a explicação dos perfis de autonomia abre no `(?)`, e o orçamento some com motor sem custo | eq | integration | — | B-30 | ⬜ |
+| S-177 | a tela Executar lista os três modelos, e escolher um mostra o formulário gerado dos `inputs` | eq | integration | — | B-30 | ✅ |
+| S-178 | o seletor de spec é o seletor de arquivo e pasta que já existe, preso à pasta escolhida | eq | integration | — | B-30 | ✅ |
+| S-179 | erro de validação marca o campo, foca o primeiro, e o botão Executar fica desligado no envio (clique duplo) | err | integration | `INVALID_INPUT` | B-30 | ✅ |
+| S-180 | a explicação dos perfis de autonomia abre no `(?)`, e o orçamento some com motor sem custo | eq | integration | — | B-30 | ✅ |
 
 ## Web: o painel completo — B-31
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-181 | o cabeçalho mostra lotes feitos/total, tempo, custo contra o orçamento e decisões abertas, e atualiza com `workflow.itemUpdated` | eq | integration | — | B-31 | ⬜ |
-| S-182 | uma linha por lote; expandir mostra a nota, a verificação, o diff, as decisões e as sessões | eq | integration | — | B-31 | ⬜ |
-| S-183 | as abas Notas, Erros (os resolvidos inclusive), Commits e Custo | eq | integration | — | B-31 | ⬜ |
-| S-184 | lote com 0 tentativas, 1 e 10, e execução com 50 lotes, sem quebrar o layout | fron | integration | — | B-31 | ⬜ |
-| S-185 | terminada, o painel vira o relatório: feito, pulado e por quê, decisões do humano e do agente separadas, erros e como foram resolvidos, custo, commits e o diff do branch | est | integration | — | B-31 | ⬜ |
-| S-186 | "Assistir" abre a sessão do lote corrente no painel do agente que já existe | eq | integration | — | B-31 | ⬜ |
-| S-187 | a barra de status mostra o indicador "workflow rodando" com o progresso, e some quando nada roda | est | integration | — | B-31 | ⬜ |
+| S-181 | o cabeçalho mostra lotes feitos/total, tempo, custo contra o orçamento e decisões abertas, e atualiza com `workflow.itemUpdated` | eq | integration | — | B-31 | ✅ |
+| S-182 | uma linha por lote; expandir mostra a nota, a verificação, o diff, as decisões e as sessões | eq | integration | — | B-31 | ✅ |
+| S-183 | as abas Notas, Erros (os resolvidos inclusive), Commits e Custo | eq | integration | — | B-31 | ✅ |
+| S-184 | lote com 0 tentativas, 1 e 10, e execução com 50 lotes, sem quebrar o layout | fron | integration | — | B-31 | ✅ |
+| S-185 | terminada, o painel vira o relatório: feito, pulado e por quê, decisões do humano e do agente separadas, erros e como foram resolvidos, custo, commits e o diff do branch | est | integration | — | B-31 | ✅ |
+| S-186 | "Assistir" abre a sessão do lote corrente no painel do agente que já existe | eq | integration | — | B-31 | ✅ |
+| S-187 | a barra de status mostra o indicador "workflow rodando" com o progresso, e some quando nada roda | est | integration | — | B-31 | ✅ |
 
 ## Web: controles, remediações e evidências — B-32
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-188 | o erro mostra as remediações como botões; `retryWithGuidance` abre com a orientação do diagnóstico, editável | eq | integration | — | B-32 | ⬜ |
-| S-189 | `resumeFrom` escolhido na Linha do tempo (passo e lote) | eq | integration | — | B-32 | ⬜ |
-| S-190 | pular lote avisa os dependentes; repetir oferece reverter o commit; os destrutivos pedem confirmação | eq | integration | — | B-32 | ⬜ |
-| S-191 | `409` de remediação já aplicada mostra "aplicada por você, no celular, há 10 s" e recarrega | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-32 | ⬜ |
-| S-192 | na caixa, a decisão de lista mostra os lotes do planejador para tirar, reordenar e renomear | eq | integration | — | B-32 | ⬜ |
-| S-193 | na caixa, a decisão de remediação mostra as opções com a consequência e a recomendada destacada | eq | integration | — | B-32 | ⬜ |
-| S-194 | "Ver log" e "Ver diff" abrem a evidência; log truncado diz que foi truncado | eq | integration | — | B-32 | ⬜ |
-| S-195 | assumir e devolver pelo painel | est | integration | — | B-32 | ⬜ |
+| S-188 | o erro mostra as remediações como botões; `retryWithGuidance` abre com a orientação do diagnóstico, editável | eq | integration | — | B-32 | ✅ |
+| S-189 | `resumeFrom` escolhido na Linha do tempo (passo e lote) | eq | integration | — | B-32 | ✅ |
+| S-190 | pular lote avisa os dependentes; repetir oferece reverter o commit; os destrutivos pedem confirmação | eq | integration | — | B-32 | ✅ |
+| S-191 | `409` de remediação já aplicada mostra "aplicada por você, no celular, há 10 s" e recarrega | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-32 | ✅ |
+| S-192 | na caixa, a decisão de lista mostra os lotes do planejador para tirar, reordenar e renomear | eq | integration | — | B-32 | ✅ |
+| S-193 | na caixa, a decisão de remediação mostra as opções com a consequência e a recomendada destacada | eq | integration | — | B-32 | ✅ |
+| S-194 | "Ver log" e "Ver diff" abrem a evidência; log truncado diz que foi truncado | eq | integration | — | B-32 | ✅ |
+| S-195 | assumir e devolver pelo painel | est | integration | — | B-32 | ✅ |
 
 ## Web: ajuda e acessibilidade — B-33
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-196 | tópicos de ajuda para perfis, verificação, remediações e pré-voo, abertos de onde o termo aparece | eq | integration | — | B-33 | ⬜ |
-| S-197 | o painel e o Executar sem violação no axe, nos temas claro e escuro | eq | integration | — | B-33 | ⬜ |
-| S-198 | lotes navegáveis por teclado (setas, `Enter` expande), remediação pelo teclado | eq | integration | — | B-33 | ⬜ |
+| S-196 | tópicos de ajuda para perfis, verificação, remediações e pré-voo, abertos de onde o termo aparece | eq | integration | — | B-33 | ✅ |
+| S-197 | o painel e o Executar sem violação no axe, nos temas claro e escuro | eq | integration | — | B-33 | ✅ |
+| S-198 | lotes navegáveis por teclado (setas, `Enter` expande), remediação pelo teclado | eq | integration | — | B-33 | ✅ |
 
 ## App: Executar — B-34
 

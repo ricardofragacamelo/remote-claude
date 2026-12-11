@@ -286,6 +286,8 @@ export {
 export { ITEM_CONTROLS, WorkflowItemControls } from './run-item-controls';
 export type { ItemControl, ItemControlOptions } from './run-item-controls';
 export { RunGit } from './run-git';
+export { WorkflowRunEvidence } from './run-evidence';
+export type { RunDiffText, RunLogText } from './run-evidence';
 export type { GitChoices, RunCommit } from './run-git';
 export { WorkflowTemplates } from './templates/workflow-templates';
 export type { TemplateRunRequest, TemplateView } from './templates/workflow-templates';

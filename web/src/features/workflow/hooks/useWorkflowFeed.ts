@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { sharedHolder } from '@/shared/lib/shared-holder';
 import { workflowKeys } from '../lib/workflow-keys';
 import { watchWorkflows } from '../services/workflow-watch.service';
-import { applyRemediation, applyRun, applyStep, reloadAll } from './workflow-cache';
+import { applyItem, applyRemediation, applyRun, applyStep, reloadAll } from './workflow-cache';
 
 /** The one watch of the runs, shared by every screen that wants them live. */
 const retain = sharedHolder((client: QueryClient) =>
@@ -18,6 +18,9 @@ const retain = sharedHolder((client: QueryClient) =>
     },
     onRemediation: (runId, remediation) => {
       applyRemediation(client, runId, remediation);
+    },
+    onItem: (runId, item) => {
+      applyItem(client, runId, item);
     },
     onDefinition: () => {
       void client.invalidateQueries({ queryKey: workflowKeys.list() });

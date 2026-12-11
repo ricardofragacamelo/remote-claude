@@ -46,6 +46,7 @@ import {
   VerificationRelease,
   WorkRemediations,
   WorkflowItemControls,
+  WorkflowRunEvidence,
   WORKFLOW_REMEDIATIONS,
   VerifyAction,
   SessionStartAction,
@@ -58,6 +59,7 @@ import {
 import type {
   DecisionDesk,
   GitPort,
+  RunSnapshots,
   WorkflowSessions,
   RunEvents,
   WorkflowInstallation,
@@ -651,6 +653,13 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         executor.attachGit(runGit);
         return runGit;
       },
+    },
+    // Plan 34, F7 — what backs the panel's batches and errors: a log, a diff.
+    {
+      provide: WorkflowRunEvidence,
+      inject: [WORKFLOW_RUN_REPOSITORY, DrizzleRunSnapshots, GIT_PORT],
+      useFactory: (runs: WorkflowRunRepository, snapshots: RunSnapshots, git: GitPort) =>
+        new WorkflowRunEvidence(runs, snapshots, git),
     },
     {
       provide: WorkflowItemControls,

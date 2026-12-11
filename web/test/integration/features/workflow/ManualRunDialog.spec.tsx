@@ -123,6 +123,7 @@ describe('a run by hand — plan 32, F7', () => {
           { field: 'count', rule: 'type' },
           { field: 'mode', rule: 'unknown' },
           { field: 'target', rule: 'required' },
+          { field: 'files', rule: 'maxItems' },
         ]),
       ),
     );
@@ -134,8 +135,10 @@ describe('a run by hand — plan 32, F7', () => {
     expect(field('topic')).toHaveAccessibleDescription(t('workflow.runRule.required'));
     expect(field('count')).toHaveAccessibleDescription(t('workflow.runRule.type'));
     expect(field('mode')).toHaveAccessibleDescription(t('workflow.runRule.unknown'));
+    // More items than a run takes says so in its own words (plan 34, S-23).
+    expect(field('files')).toHaveAccessibleDescription(t('workflow.runRule.maxItems'));
     expect(field('dry')).toHaveAttribute('aria-invalid', 'false');
-    expect(screen.getAllByRole('alert')).toHaveLength(4);
+    expect(screen.getAllByRole('alert')).toHaveLength(5);
     expect(screen.queryByText(t('workflow.error.inputsInvalid'))).toBeNull();
     expect(onStarted).not.toHaveBeenCalled();
   });

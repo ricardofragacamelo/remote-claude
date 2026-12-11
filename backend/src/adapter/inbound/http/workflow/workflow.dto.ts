@@ -88,6 +88,20 @@ export const itemControlBodySchema = z
 
 export type ItemControlBodyDto = z.infer<typeof itemControlBodySchema>;
 
+/** The name of a log of a run, by its path (plan 34, B-32): as the run names them. */
+export const runLogNameSchema = z
+  .string()
+  .min(1)
+  .max(128)
+  .regex(/^[A-Za-z0-9._-]+$/);
+
+/** `GET /workflow-runs/:id/diff`: one batch, or — without it — the whole branch of the run. */
+export const runDiffQuerySchema = z
+  .object({ item: z.coerce.number().int().min(0).max(1_000).optional() })
+  .strict();
+
+export type RunDiffQueryDto = z.infer<typeof runDiffQuerySchema>;
+
 /** A control of a run, by its path (plan 32, B-29). */
 export const runControlSchema = z.enum(['pause', 'resume', 'stop', 'abort', 'continue']);
 

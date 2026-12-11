@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run-log.json",
+  "title": "WorkflowRunLog",
+  "description": "`GET /workflow-runs/:id/logs/:name` (plan 34, B-32): a log the run kept — the whole output of a verification, at the ceiling of the installation — and whether only its start and end were kept. Text the command wrote: shown as text, never as markup. `404 WORKFLOW_RUN_NOT_FOUND` for a run that is not the caller's; `404 WORKFLOW_EVIDENCE_NOT_FOUND` (`params.reason: noLog`) for a log the run does not have.",
+  "x-kind": "http",
+  "x-type": "workflowRuns.log",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflow-runs/:id/logs/:name"
+    }
+  ],
+  "type": "object",
+  "required": ["name", "text", "truncated", "size"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The name the run gave the log — what an error's `log`, a verification's `log` and a decision's `verification` evidence name."
+    },
+    "text": {
+      "type": "string",
+      "description": "The text kept."
+    },
+    "truncated": {
+      "type": "boolean",
+      "description": "Only the start and the end were kept — the screen says so."
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Its size, in bytes, before it was kept."
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { ConfirmFooterButtons } from '@/shared/components/ConfirmFooterButtons';
 import { DialogFrame } from '@/shared/components/DialogFrame';
 import { Button } from '@/shared/components/ui/button';
 import { useRecommendationBatch } from '../hooks/useRecommendationBatch';
+import { titleOf } from '../lib/decision-text';
 import type { Decision } from '../types/decision';
 
 export interface RecommendationBatchProps {
@@ -68,7 +69,7 @@ export function RecommendationBatch({ open }: RecommendationBatchProps): React.J
       >
         <ul className="flex list-disc flex-col gap-1 pl-5 text-ui-sm">
           {batch.candidates.map((decision) => (
-            <li key={decision.id}>{decision.title}</li>
+            <li key={decision.id}>{titleOf(t, decision)}</li>
           ))}
         </ul>
       </DialogFrame>
@@ -82,7 +83,7 @@ export function RecommendationBatch({ open }: RecommendationBatchProps): React.J
           {batch.results.map((result) => (
             <li key={result.id}>
               {t(`decisions.batchOutcome.${result.outcome}`, {
-                title: result.decision?.title ?? result.id,
+                title: result.decision === null ? result.id : titleOf(t, result.decision),
               })}
             </li>
           ))}

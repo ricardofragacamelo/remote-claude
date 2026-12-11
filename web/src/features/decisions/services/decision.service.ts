@@ -11,15 +11,24 @@ import type {
   Decision,
   DecisionAnswer,
   DecisionBox,
+  DecisionKey,
   DecisionQuestion,
   DecisionQuestionKind,
   RecentDecisions,
 } from '../types/decision';
 
 /** The kinds this build draws; any other is shown, never answered here (R-06). */
-const KINDS = new Set<string>(['single', 'multi', 'confirm', 'text']);
+const KINDS = new Set<string>(['single', 'multi', 'confirm', 'text', 'list']);
 const CONFIDENCES = new Set<string>(['low', 'medium', 'high']);
 const BLOCKS = new Set<string>(['run', 'item', 'session']);
+
+/** A text the backend wrote as a key, or `null` when it wrote the text itself. */
+function keyOf(
+  key: string | null | undefined,
+  params: Readonly<Record<string, unknown>> | undefined,
+): DecisionKey | null {
+  return key === null || key === undefined || key === '' ? null : { key, params: params ?? {} };
+}
 
 function questionOf(question: DecisionViewPayload['questions'][number]): DecisionQuestion {
   const recommendation = question.recommendation;
@@ -27,6 +36,7 @@ function questionOf(question: DecisionViewPayload['questions'][number]): Decisio
   return {
     id: question.id,
     prompt: question.prompt,
+    promptKey: keyOf(question.promptKey, question.promptParams),
     kind: KINDS.has(question.kind) ? (question.kind as DecisionQuestionKind) : null,
     options: question.options.map((option) => ({
       id: option.id,
@@ -35,8 +45,13 @@ function questionOf(question: DecisionViewPayload['questions'][number]): Decisio
       consequence: option.consequence,
       needsText: option.needsText,
       prefill: option.prefill,
+      labelKey: option.labelKey ?? null,
+      consequenceKey: option.consequenceKey ?? null,
     })),
     allowOther: question.allowOther,
+    items: question.items ?? [],
+    itemsNotice: question.itemsNotice ?? null,
+    itemsMax: question.itemsMax ?? null,
     recommendation:
       recommendation === null
         ? null
@@ -59,14 +74,17 @@ function answerOf(answer: DecisionViewPayload['answer'][number]): DecisionAnswer
     other: answer.other ?? null,
     text: answer.text ?? null,
     selected: answer.selected,
+    items: answer.items ?? null,
   };
 }
 
 /** One answer as the route takes it: what is absent is left out, never sent as `null`. */
 function wireAnswer(answer: DecisionAnswer): Readonly<Record<string, unknown>> {
-  const given = Object.entries({ other: answer.other, text: answer.text }).filter(
-    ([, value]) => value !== null,
-  );
+  const given = Object.entries({
+    other: answer.other,
+    text: answer.text,
+    items: answer.items === null ? null : [...answer.items],
+  }).filter(([, value]) => value !== null);
 
   return {
     questionId: answer.questionId,
@@ -84,7 +102,9 @@ export function toDecision(payload: DecisionViewPayload): Decision {
   return {
     id: payload.id,
     source: payload.source,
+    sourceRef: payload.sourceRef,
     title: payload.title,
+    titleKey: keyOf(payload.titleKey, payload.titleParams),
     context: payload.context,
     questions: payload.questions.map(questionOf),
     evidence: payload.evidence.map((item) => ({ kind: item.kind, ref: item.ref })),

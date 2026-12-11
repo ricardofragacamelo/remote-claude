@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { remediationKey } from '@application/workflow';
+import { remediationKey, RunEscalations } from '@application/workflow';
+import type {
+  DecisionDesk,
+  RunStepRecord,
+  StoredRun,
+  WorkflowDecisionRequest,
+} from '@application/workflow';
 import {
   runError,
   runErrorOf,
@@ -15,7 +21,7 @@ import { chainedHarness } from '../../../support/workflow/chained-harness';
 import { settle } from '../../../support/workflow/engine-harness';
 import { steps } from '../../../support/workflow/actions-harness';
 import { definitionOf, keysOf, snapshot } from '../../../support/workflow/workflows';
-import { WORKFLOW_OWNER } from '../../../support/builders/workflow.builder';
+import { aStep, WORKFLOW_NOW, WORKFLOW_OWNER } from '../../../support/builders/workflow.builder';
 import {
   answerSessions,
   DIAGNOSIS,
@@ -553,6 +559,60 @@ describe('the decision of an escalated error — plan 34, B-18', () => {
       { kind: 'verification', ref: 'check-1-4' },
       { kind: 'session', ref: expect.stringMatching(/^S/) },
     ]);
+  });
+
+  it('names what each option sets in motion by a key, and shows the diff of a batch that committed — S-193, S-194', async () => {
+    const h = chainedHarness();
+    await escalated(h);
+    const decision = h.desk.opened.at(-1);
+    const options = (decision?.questions[0] as { options: Record<string, unknown>[] }).options;
+
+    expect(options.map((option) => option['consequenceKey'])).toEqual(
+      options.map((option) => `workflow.consequence.${String(option['id'])}`),
+    );
+    expect(options.every((option) => option['consequence'] === option['consequenceKey'])).toBe(
+      true,
+    );
+
+    // The same error, on a batch whose commit is still there.
+    const opened: WorkflowDecisionRequest[] = [];
+    const desk = {
+      open: (request: WorkflowDecisionRequest) => {
+        opened.push(request);
+        return Promise.resolve('d-1');
+      },
+    };
+    const definition = definitionOf(WORK('[a]')).definition;
+    const error = runError(
+      { kind: 'timeout' },
+      { available: ['retry', 'skipItem', 'stop'], allowed: null, canResume: false },
+    );
+    const run = {
+      id: 'run-1',
+      userId: 'auth|owner',
+      workflowName: 'w',
+      steps: [
+        aStep(1, { step: 'each', action: 'foreach', status: 'running' }),
+        aStep(2, { step: 'implement', status: 'failed', error: { ...error } }),
+      ],
+      items: [
+        {
+          loopSeq: 1,
+          index: 0,
+          label: 'a',
+          status: 'blocked',
+          startedAt: WORKFLOW_NOW,
+          commit: { sha: 'abc1234' },
+        },
+      ],
+    } as unknown as StoredRun;
+    await new RunEscalations(desk as unknown as DecisionDesk).open(
+      run,
+      definition,
+      run.steps[1] as RunStepRecord,
+    );
+
+    expect(opened.at(-1)?.evidence).toEqual([{ kind: 'diff', ref: '0' }]);
   });
 
   it('a remediation applied from the panel withdraws it — S-102', async () => {

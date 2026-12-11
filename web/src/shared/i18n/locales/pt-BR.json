@@ -5219,7 +5219,9 @@
       "answering": "Respondendo…",
       "evidence": "O que sustenta",
       "evidenceRef": "{{kind}}: {{ref}}",
-      "openSession": "Abrir a sessão"
+      "openSession": "Abrir a sessão",
+      "seeLog": "Ver o log",
+      "seeDiff": "Ver o diff"
     },
     "outcome": {
       "byYou": "Respondida por você {{when}}.",
@@ -5261,6 +5263,14 @@
       "notFound": "{{title}}: não encontrada.",
       "notRecommended": "{{title}}: nem toda pergunta tem recomendação — responda você.",
       "notAnswerableHere": "{{title}}: se responde na sessão dela."
+    },
+    "list": {
+      "approve": "Aprovar a lista como está",
+      "reject": "Recusar",
+      "empty": "A lista proposta está vazia: acrescente o que deve rodar, ou recuse.",
+      "tooMany": "A lista proposta tem mais de {{max}} itens: corte para rodar.",
+      "count": "{{count}} item(ns)",
+      "countOf": "{{count}} de no máximo {{max}} item(ns)"
     }
   },
   "workflow": {
@@ -5344,7 +5354,8 @@
       "versionRequired": "Recarregue este workflow e salve de novo: ele mudou desde que você o abriu.",
       "watchLimit": "Esta instalação observa no máximo {{max}} pastas. Desative outro workflow de pasta antes.",
       "workspaceNotAllowed": "{{workspace}} não é uma pasta que você pode abrir aqui.",
-      "templateUnknown": "Não existe o modelo {{template}}."
+      "templateUnknown": "Não existe o modelo {{template}}.",
+      "evidenceNotFound": "Não há o que mostrar aqui: a execução não guardou esse log, trabalha fora do git, ou não deixou commit."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
@@ -5364,7 +5375,8 @@
       "noProgress": "A mesma falha voltou, e tentar de novo não ensinaria nada."
     },
     "navigation": {
-      "entry": "Workflows"
+      "entry": "Workflows",
+      "run": "Executar um modelo"
     },
     "screen": {
       "title": "Workflows",
@@ -5545,7 +5557,13 @@
       "resumeWithOldVersion": "Seguir com a versão antiga",
       "retry": "Tentar de novo",
       "stop": "Parar a execução",
-      "unknown": "Solução desconhecida"
+      "unknown": "Solução desconhecida",
+      "retryWithGuidance": "Tentar de novo com orientação",
+      "skipItem": "Pular o lote",
+      "resumeFrom": "Retomar de um passo",
+      "grantRuleAndRetry": "Permitir e tentar de novo",
+      "takeOver": "Assumir",
+      "editAndResume": "Editar o workflow e retomar"
     },
     "panel": {
       "appliedMobile": "Aplicado pelo celular: {{action}}",
@@ -5579,11 +5597,19 @@
       "title": "Execução de workflow",
       "waiting": "Aguardando",
       "waitingCount": "{{count}} decisão(ões)",
-      "watch": "Acompanhar a sessão"
+      "watch": "Acompanhar a sessão",
+      "batches": "Lotes",
+      "notes": "Notas",
+      "commits": "Commits",
+      "remediations": "Remediações",
+      "errorAt": "{{step}}: {{message}}",
+      "errorResolved": "Resolvido.",
+      "diagnosis": "Causa provável: {{cause}}"
     },
     "status": {
       "label": "Execuções de workflow em andamento: {{count}}, a mais nova de {{name}}",
-      "short": "{{count}} executando · {{step}}"
+      "short": "{{count}} executando · {{step}}",
+      "batches": "{{count}} executando · {{done}}/{{total}} lotes"
     },
     "activationKind": {
       "allow": "Aprova sozinho",
@@ -5596,7 +5622,8 @@
     "runRule": {
       "required": "Preencha este campo.",
       "type": "Este valor não é do tipo que este campo aceita.",
-      "unknown": "Este campo não é um dos que este workflow pede."
+      "unknown": "Este campo não é um dos que este workflow pede.",
+      "maxItems": "Há mais itens do que uma execução aceita."
     },
     "runExchange": {
       "exportTitle": "Exportar esta execução",
@@ -5706,6 +5733,224 @@
       "inputVerify": "Comando de verificação",
       "inputSize": "Tamanho do lote",
       "inputItem": "Work item"
+    },
+    "templates": {
+      "title": "Executar um modelo",
+      "purpose": "Comece um workflow pronto numa pasta sua: lotes de uma spec, trabalho até terminar, ou um item de cada vez.",
+      "loading": "Carregando os modelos…",
+      "label": "Modelos",
+      "unavailable": "O agente desta instalação não roda este modelo: ele não tem saída estruturada.",
+      "choose": "Escolha um modelo para ver o formulário."
+    },
+    "templatesHelp": {
+      "what": "Cada modelo é um workflow do produto: você preenche o formulário e ele roda na pasta escolhida, lote a lote, cada um verificado e commitado num branch próprio. \"Personalizar\" transforma o modelo num workflow seu, inativo, para mudar antes de rodar.",
+      "states": "Um modelo que o agente não roda aparece e diz por quê. Enquanto uma execução começa, o botão espera; o mesmo pedido enviado duas vezes começa uma execução só.",
+      "notRecorded": "O formulário não é guardado: sair da tela o descarta. A execução, as notas, os logs e os commits ficam guardados, e nada é enviado com push — o push é seu."
+    },
+    "runForm": {
+      "folder": "Pasta",
+      "autonomy": "Autonomia",
+      "budget": "Orçamento (US$)",
+      "timeout": "Tempo máximo",
+      "timeoutExample": "Por exemplo 2h ou 90m",
+      "commit": "Commits",
+      "starting": "Começando…",
+      "run": "Executar",
+      "customize": "Personalizar",
+      "chooseFolderFirst": "Escolha a pasta primeiro: a spec é um arquivo ou uma pasta dentro dela."
+    },
+    "autonomy": {
+      "supervised": "Supervisionado",
+      "supervisedMeaning": "Toda decisão e todo erro esperam por você.",
+      "balanced": "Equilibrado",
+      "balancedMeaning": "A execução corrige o que consegue — uma nova tentativa com o diagnóstico — e pergunta o resto a você.",
+      "autonomous": "Autônomo",
+      "autonomousMeaning": "A execução decide como o perfil diz e só para no que não pode decidir; você lê tudo no relatório."
+    },
+    "commit": {
+      "perItem": "Um commit por lote",
+      "atEnd": "Um commit no fim",
+      "never": "Sem commits"
+    },
+    "listField": {
+      "addPlaceholder": "Um item novo",
+      "add": "Adicionar",
+      "item": "Item {{number}}",
+      "up": "Subir o item {{number}}",
+      "down": "Descer o item {{number}}",
+      "remove": "Tirar o item {{number}}"
+    },
+    "evidence": {
+      "logTitle": "Log {{name}}",
+      "branchTitle": "Diff do branch inteiro",
+      "diffTitle": "Diff do lote {{batch}}",
+      "description": "O que a execução guardou, como texto.",
+      "close": "Fechar",
+      "loading": "Lendo…",
+      "logTruncated": "Este log foi cortado: só o começo e o fim foram guardados.",
+      "diffTruncated": "Este diff foi cortado no teto do servidor.",
+      "empty": "(vazio)",
+      "seeLog": "Ver o log",
+      "seeDiff": "Ver o diff",
+      "seeBranch": "Ver o diff do branch"
+    },
+    "batches": {
+      "label": "Lotes",
+      "cost": "{{amount}} {{unit}}",
+      "attempts": "{{count}} correção(ões)",
+      "verification": "Verificação",
+      "sessions": "Sessões",
+      "parked": "O lote está esperando você: a sessão foi fechada e volta quando você responder.",
+      "progress": "{{done}} de {{total}} lotes feitos",
+      "noCost": "{{name}}: sem custo informado",
+      "batchCost": "{{name}}: {{amount}} {{unit}}"
+    },
+    "itemStatus": {
+      "pending": "Esperando",
+      "running": "Trabalhando",
+      "verifying": "Verificando",
+      "fixing": "Corrigindo",
+      "blocked": "Bloqueado",
+      "done": "Feito",
+      "skipped": "Pulado",
+      "failed": "Falhou",
+      "unknown": "Estado desconhecido"
+    },
+    "itemControl": {
+      "label": "Controles do lote",
+      "skip": "Pular o lote",
+      "retry": "Repetir o lote",
+      "takeover": "Assumir",
+      "handback": "Devolver",
+      "unknown": "Controle desconhecido",
+      "skipTitle": "Pular “{{name}}”?",
+      "skipDependents": "Os lotes que esperam por este também são pulados.",
+      "cancel": "Cancelar",
+      "retryTitle": "Repetir “{{name}}”?",
+      "retryDescription": "O lote roda de novo desde o começo quando a execução seguir.",
+      "revertCommit": "Reverter o commit dele antes",
+      "applying": "Aplicando…"
+    },
+    "note": {
+      "title": "Nota de passagem",
+      "done": "feito",
+      "partial": "parcial",
+      "blocked": "bloqueado",
+      "filesChanged": "Arquivos alterados",
+      "decisionsTaken": "Decidido sozinho",
+      "remaining": "Falta fazer",
+      "openIssues": "Pendências",
+      "heading": "Nota de passagem · {{status}}"
+    },
+    "notes": {
+      "none": "Nenhum lote deixou nota ainda."
+    },
+    "commits": {
+      "none": "Nenhum commit ainda.",
+      "reverted": "revertido"
+    },
+    "consequence": {
+      "retry": "Mais uma sessão para o passo que falhou.",
+      "stop": "A execução para aqui; o que foi feito fica.",
+      "raiseLimitAndContinue": "O limite sobe e a execução segue.",
+      "resumeConversation": "A mesma conversa segue, com o que já sabia.",
+      "resumeWithOldVersion": "A execução segue na versão em que começou.",
+      "retryWithGuidance": "Mais uma sessão, com a sua orientação no prompt.",
+      "skipItem": "O lote é pulado, e os que esperam por ele; o próximo começa.",
+      "resumeFrom": "A execução volta ao passo e ao lote que você escolher.",
+      "grantRuleAndRetry": "Uma regra é concedida, e o passo roda de novo.",
+      "takeOver": "A execução espera, pausada, enquanto você trabalha no lote.",
+      "editAndResume": "A execução segue numa versão mais nova do workflow."
+    },
+    "remedy": {
+      "description": "Responde ao erro de {{step}}.",
+      "cancel": "Cancelar",
+      "apply": "Aplicar",
+      "guidance": "Orientação para a próxima tentativa",
+      "pattern": "Regra",
+      "scope": "Onde vale",
+      "scopeProject": "Neste projeto",
+      "scopeAlways": "Sempre",
+      "editExport": "Exporte o workflow, na tela Workflows.",
+      "editChange": "Mude-o onde você o guarda.",
+      "editImport": "Importe-o de novo, como nova versão do mesmo workflow.",
+      "editResume": "Diga em que versão a execução segue.",
+      "version": "Versão"
+    },
+    "resume": {
+      "label": "Retomar de",
+      "step": "Passo",
+      "batch": "Lote",
+      "noBatch": "O lote do erro",
+      "apply": "Retomar daqui"
+    },
+    "report": {
+      "title": "Relatório — {{status}}",
+      "done": "Feitos ({{count}})",
+      "skipped": "Pulados ({{count}})",
+      "skippedAfter": "{{name}} — depois de: {{error}}",
+      "skippedControl": "{{name}} — pulado sem erro: por um controle, ou com um lote do qual dependia",
+      "failed": "Falharam ({{count}})",
+      "errors": "Erros ({{count}})",
+      "errorOpen": "{{step}}: {{error}} — não resolvido",
+      "errorResolved": "{{step}}: {{error}} — {{action}}",
+      "commits": "Commits ({{count}})",
+      "personDecisions": "Suas decisões ({{count}})",
+      "agentDecisions": "Decididas pelo agente ({{count}})",
+      "byProfile": "Pelo perfil: {{action}}"
+    },
+    "stale": {
+      "applied": "Já aplicada: {{action}}, por você, {{from}}, há {{ago}}. A execução foi lida de novo.",
+      "fromWeb": "na web",
+      "fromMobile": "no celular",
+      "fromProfile": "pelo perfil da execução",
+      "fromElsewhere": "em outra tela"
+    },
+    "guidance": {
+      "target": "Para onde vai a orientação",
+      "current": "A sessão em andamento",
+      "nextItem": "O próximo lote"
+    },
+    "topic": {
+      "autonomyHeading": "Perfis de autonomia",
+      "autonomyBody": "Supervisionado: toda decisão e todo erro esperam por você. Equilibrado: um lote que falhou é tentado de novo uma vez com a orientação do diagnóstico, e o resto pergunta a você. Autônomo: a execução decide como o perfil diz e só para no que precisa de você — uma lista de lotes, uma regra, um push. O que foi decidido sem você está no relatório.",
+      "verificationHeading": "Verificação e regras",
+      "verificationBody": "Depois de cada lote, um comando confere o trabalho — quem decide é o código de saída, nunca o texto. O comando só roda se uma regra permitir: \"durante a execução\" vale até a execução terminar, \"sempre neste projeto\" fica. A saída inteira vira um log da execução, cortado no começo e no fim quando é longa demais.",
+      "remediationsHeading": "Remediações",
+      "remediationsBody": "Um erro oferece o que dá para fazer: tentar de novo, tentar com orientação, pular o lote, retomar de um passo, permitir e tentar de novo, assumir o lote, editar o workflow e retomar, ou parar. Cada uma diz o que põe em movimento; a recomendada vem do diagnóstico. Aplicada antes em outra tela, o botão avisa.",
+      "preflightHeading": "Pré-voo",
+      "preflightBody": "Antes do primeiro lote a execução confere a pasta: mudanças sem commit, um branch que já existe, quem assina os commits, a regra da verificação e se o orçamento basta. O que precisa de você é perguntado de uma vez, numa decisão só.",
+      "parkingHeading": "Um lote esperando você",
+      "parkingBody": "Quando um lote pergunta algo e você demora a responder, a sessão dele é fechada e o lote espera — liberando a vaga para outros. Quando você responde, a conversa volta de onde parou."
+    },
+    "decision": {
+      "authorizeTitle": "Rodar a verificação “{{command}}”?",
+      "authorizePrompt": "A execução quer rodar “{{command}}” em {{folder}}. Nenhuma regra permite ainda.",
+      "authorizeDuringRun": "Permitir durante esta execução",
+      "authorizeAlways": "Permitir sempre neste projeto",
+      "authorizeNo": "Não permitir",
+      "escalatedTitle": "{{item}} falhou em {{step}}",
+      "escalatedPrompt": "O que a execução deve fazer?",
+      "parkedTitle": "Um lote está esperando você em {{step}}",
+      "preflightTitle": "Antes da execução: {{count}} pergunta(s)"
+    },
+    "parked": {
+      "approve": "Aprovar",
+      "reject": "Recusar",
+      "permissionPrompt": "O lote pediu para usar {{kind}}: {{subject}}",
+      "planPrompt": "O lote propõe este plano. Seguir com ele?"
+    },
+    "preflight": {
+      "dirtyPrompt": "A pasta tem {{count}} mudança(s) sem commit.",
+      "branchPrompt": "O branch {{branch}} já existe.",
+      "identityPrompt": "O git em {{folder}} não tem nome ou e-mail para assinar os commits.",
+      "budgetPrompt": "A estimativa é {{estimate}} para {{batches}} lote(s), acima do orçamento de {{budget}}.",
+      "optionContinue": "Seguir assim",
+      "optionWorktree": "Trabalhar numa worktree própria",
+      "optionCancel": "Cancelar a execução",
+      "optionReuse": "Usar o branch que existe",
+      "optionSuffix": "Criar outro branch",
+      "optionRaise": "Aumentar o orçamento"
     }
   }
 }

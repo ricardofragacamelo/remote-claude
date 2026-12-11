@@ -5,6 +5,7 @@ import {
   Info,
   LayoutPanelLeft,
   ListChecks,
+  Play,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
@@ -32,6 +33,7 @@ import type { Registry, RegistryEntry } from '@/shared/lib/registry';
 export const NAVIGATION_POSITIONS = {
   workbench: 100,
   decisions: 150,
+  templates: 170,
   workflows: 175,
   audit: 200,
   rules: 300,
@@ -114,6 +116,15 @@ const DECLARED: readonly NavigationEntry[] = [
     href: () => '/decisions',
     sections: ['decisions'],
     Badge: DecisionsNavBadge,
+  },
+  {
+    // "Run a model" (plan 34, B-30): the models of the product — and, as every place, its command.
+    id: 'templates',
+    position: NAVIGATION_POSITIONS.templates,
+    labelKey: 'workflow.navigation.run',
+    icon: Play,
+    href: () => '/workflows/run',
+    sections: ['workflows/run'],
   },
   {
     id: 'workflows',

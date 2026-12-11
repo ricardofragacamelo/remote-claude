@@ -1,10 +1,16 @@
 import { useCallback } from 'react';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { saveByLink } from '@/features/explorer';
 import { workbenchLocation } from './workbench-location';
-import { RunPanel, RunsScreen, WorkflowsScreen } from '@/features/workflow';
+import {
+  RunPanel,
+  RunsScreen,
+  TemplatesScreen,
+  WorkflowsScreen,
+  workflowHelpExtras,
+} from '@/features/workflow';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 
 /** Opens one run's panel. */
@@ -25,13 +31,43 @@ function useRunOpener(): (runId: string) => void {
 export function WorkflowsRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const onOpenRun = useRunOpener();
+  const { created } = useSearch({ from: '/_frame/workflows' });
   return (
     <ScreenFrame
       title={t('workflow.screen.title')}
       purpose={t('workflow.screen.purpose')}
       help="workflow.help"
     >
-      <WorkflowsScreen onSave={saveByLink} onOpenRun={onOpenRun} />
+      <WorkflowsScreen
+        onSave={saveByLink}
+        onOpenRun={onOpenRun}
+        {...(created === undefined ? {} : { highlight: created })}
+      />
+    </ScreenFrame>
+  );
+}
+
+/**
+ * `/workflows/run` — "Run a model" (plan 34, B-30): the models of the product and the form of each;
+ * the run starts and its panel opens, or "Customize" makes it a workflow of the person's.
+ */
+export function TemplatesRoute(): React.JSX.Element {
+  const { t } = useTranslation();
+  const onOpenRun = useRunOpener();
+  const navigate = useNavigate();
+  return (
+    <ScreenFrame
+      title={t('workflow.templates.title')}
+      purpose={t('workflow.templates.purpose')}
+      help="workflow.templatesHelp"
+      extra={workflowHelpExtras(t)}
+    >
+      <TemplatesScreen
+        onStarted={onOpenRun}
+        onCustomized={(workflowId) => {
+          void navigate({ to: '/workflows', search: { created: workflowId } });
+        }}
+      />
     </ScreenFrame>
   );
 }
@@ -61,6 +97,7 @@ export function RunRoute(): React.JSX.Element {
       title={t('workflow.panel.title')}
       purpose={t('workflow.panel.purpose')}
       help="workflow.runsHelp"
+      extra={workflowHelpExtras(t)}
     >
       <RunPanel
         runId={runId}

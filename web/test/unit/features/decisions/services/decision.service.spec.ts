@@ -44,7 +44,7 @@ describe('the decisions, as the web reads them — B-12', () => {
     const payload = aDecisionPayload('d1', { blocks: 'galaxy' as never });
     const question = {
       ...payload.questions[0]!,
-      kind: 'list',
+      kind: 'ranking',
       recommendation: {
         ...payload.questions[0]!.recommendation!,
         confidence: 'sure',
@@ -105,8 +105,8 @@ describe('the decisions, as the web reads them — B-12', () => {
     expect(
       (
         await answerDecision('d1', [
-          { questionId: 'q1', selected: ['b'], text: 'why', other: null },
-          { questionId: 'q2', selected: [], text: null, other: 'mine' },
+          { questionId: 'q1', selected: ['b'], text: 'why', other: null, items: null },
+          { questionId: 'q2', selected: [], text: null, other: 'mine', items: null },
         ])
       ).status,
     ).toBe('answered');
@@ -167,7 +167,7 @@ describe('the decisions, as the web reads them — B-12', () => {
       options: ['a', 'b'],
     });
     expect(decision.answer).toEqual([
-      { questionId: 'q1', other: null, text: null, selected: ['a'] },
+      { questionId: 'q1', other: null, text: null, selected: ['a'], items: null },
     ]);
   });
 });

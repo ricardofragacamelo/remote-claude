@@ -10,4 +10,7 @@ export const workflowKeys = {
   runList: (filters: RunFilters) => ['workflows', 'runs', 'list', filters] as const,
   run: (id: string) => ['workflows', 'runs', 'one', id] as const,
   runText: (id: string) => ['workflows', 'runs', 'text', id] as const,
+  runLog: (id: string, name: string) => ['workflows', 'runs', 'log', id, name] as const,
+  runDiff: (id: string, item: number | null) => ['workflows', 'runs', 'diff', id, item] as const,
+  templates: () => ['workflows', 'templates'] as const,
 };

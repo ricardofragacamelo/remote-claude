@@ -247,10 +247,14 @@ describe('the panel of one run — plan 32, B-38', () => {
     await shown();
     const errors = await openTab('workflow.panel.errors');
 
-    expect(within(errors).getByText(t('workflow.runError.timeout'))).toBeInTheDocument();
+    const at = (step: string, key: string) =>
+      t('workflow.panel.errorAt', { step, message: t(key) });
+    expect(within(errors).getByText(at('review', 'workflow.runError.timeout'))).toBeInTheDocument();
     expect(within(errors).getByText('exit 1: tests failed')).toBeInTheDocument();
     // An error that waits for nothing offers nothing.
-    expect(within(errors).getByText(t('workflow.runError.deliveryFailed'))).toBeInTheDocument();
+    expect(
+      within(errors).getByText(at('notify', 'workflow.runError.deliveryFailed')),
+    ).toBeInTheDocument();
     const retry = within(errors).getByRole('button', { name: t('workflow.remediation.retry') });
     const unknown = within(errors).getByRole('button', {
       name: t('workflow.remediation.unknown'),

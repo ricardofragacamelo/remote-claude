@@ -33,6 +33,9 @@ function optionOf(raw: unknown, index: number): DecisionOption {
     needsText: option['needsText'] === true,
     prefill: text(option['prefill']),
     ...(text(option['labelKey']) === null ? {} : { labelKey: option['labelKey'] as string }),
+    ...(text(option['consequenceKey']) === null
+      ? {}
+      : { consequenceKey: option['consequenceKey'] as string }),
   };
 }
 
@@ -179,6 +182,8 @@ function factOf(view: DecisionView): RunDecisionFact {
   return {
     id: view.id,
     title: view.title,
+    titleKey: view.titleKey ?? null,
+    titleParams: view.titleParams ?? null,
     status: view.status,
     answers: view.status === 'answered' ? view.answer.map((answer) => ({ ...answer })) : null,
     by: view.answeredBy,

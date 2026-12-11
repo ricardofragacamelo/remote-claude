@@ -1128,6 +1128,26 @@ POST /workflow-templates/:id/customize      → 201 WorkflowDetail
 `texts` do "Personalizar" leva as traduções das chaves, no idioma de quem pede (D-76). Erros:
 `404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE`, `403 WORKSPACE_NOT_ALLOWED`,
 `400 INVALID_INPUT` (orçamento, tempo, spec fora da pasta), `409 WORKFLOW_WORKSPACE_BUSY`.
+
+### O que o painel lê de uma execução (REST, plano 34 · F7)
+
+O painel e a caixa de decisões leem a evidência de um erro ou de um lote por duas rotas de leitura,
+sem evento próprio — a evidência não muda depois de escrita:
+
+```
+GET /workflow-runs/:id/logs/:name   → 200 WorkflowRunLog   { name, text, truncated, size }
+GET /workflow-runs/:id/diff         → 200 WorkflowRunDiff  { text, truncated, from, to }   (o branch)
+GET /workflow-runs/:id/diff?item=N  → 200 WorkflowRunDiff                                   (o lote N)
+```
+
+`:name` é o que o erro (`log`), a verificação do lote (`verification.log`) e a evidência
+`verification` de uma decisão nomeiam; a evidência `diff` de uma decisão leva o índice do lote em
+`ref`. `404 WORKFLOW_EVIDENCE_NOT_FOUND` (`params.reason`: `noLog`·`noGit`·`noCommit`) quando não há o
+que mostrar. Na mesma fase, a opção de uma decisão aberta pelo motor ganha `consequenceKey` (a
+consequência como chave, `consequence` é a chave de novo), a decisão de uma execução em `run@1` ganha
+`titleKey`/`titleParams`, e o `409 WORKFLOW_REMEDIATION_STALE` diz `by`, `from`, `at` e `action` da
+última remediação. O `workflow.itemUpdated`, que o web passa a ouvir, é o da F1.
+
 ## O terminal integrado — `terminal.*`
 
 Um shell de verdade na pasta aberta, fora do `canUseTool`, da allowlist e da trilha por comando —

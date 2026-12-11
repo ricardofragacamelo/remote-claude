@@ -363,6 +363,8 @@ export interface DecisionQuestionOptionsItem {
   readonly prefill: string | null;
   /** The key of the label, when the backend wrote the option (plan 34, D-41); `label` is the key again. */
   readonly labelKey?: string;
+  /** The key of the consequence, when the backend wrote the option (plan 34, B-32); `consequence` is the key again. */
+  readonly consequenceKey?: string;
 }
 
 /** What whoever opened the decision recommends for this question (D-22): `option` on `single`, `options` on `multi`, `yes`/`no` in `option` on `confirm`, `text` on `text` — with why and how sure. */
@@ -1193,6 +1195,10 @@ export interface WorkflowRunDecision {
   readonly seq: number;
   readonly step: string;
   readonly title: string;
+  /** The key of the title, when the engine opened the decision (plan 34, D-41) — the screens translate it with `titleParams`; `title` is the key again. Absent on a decision a workflow wrote. */
+  readonly titleKey?: string;
+  /** The parameters of `titleKey` — short values, never a structure. An open object, as every other `messageKey`/`params` pair in this contract. */
+  readonly titleParams?: Readonly<Record<string, unknown>>;
   /** The status of the decision in the box. */
   readonly status: string;
   readonly answers: readonly DecisionAnswer[] | null;
@@ -4321,6 +4327,18 @@ export interface WorkflowRunControlPayload {
   readonly applied: boolean;
 }
 
+/** `GET /workflow-runs/:id/diff` (plan 34, B-31): with `?item=`, the diff of the commit the batch left; without it, the diff of the whole work of the run — from before its first commit to the tip of its branch, or the one commit of a run that commits at its end. Text of the repository: shown as text, never as markup. `404 WORKFLOW_RUN_NOT_FOUND` for a run that is not the caller's; `404 WORKFLOW_EVIDENCE_NOT_FOUND` (`params.reason`: `noGit` — the run works outside git; `noCommit` — it left no commit) when there is nothing to show. */
+export interface WorkflowRunDiffPayload {
+  /** The diff, in the unified format of git. */
+  readonly text: string;
+  /** Cut at the ceiling of the backend — the screen says so. */
+  readonly truncated: boolean;
+  /** The commit, or the first revision of the range. */
+  readonly from: string;
+  /** The end of the range — `null` for the diff of one commit. */
+  readonly to: string | null;
+}
+
 /** `POST /workflow-runs/import?preview=true`: what importing the file would do, with nothing saved — not even the file, which the confirmation sends again (plan 33, B-14, D-11). One entry per package: a `.run.yaml`, a package, or each package of a `.zip` of them. */
 export interface WorkflowRunImportPreviewPayload {
   readonly packages: readonly WorkflowRunImportPackage[];
@@ -4340,6 +4358,18 @@ export interface WorkflowRunImportResultPayloadResultsItem {
 /** `POST /workflow-runs/import` (`201`): what each package did — a run created, or the package refused; a refused one does not undo the others (plan 33, B-15, D-15). */
 export interface WorkflowRunImportResultPayload {
   readonly results: readonly WorkflowRunImportResultPayloadResultsItem[];
+}
+
+/** `GET /workflow-runs/:id/logs/:name` (plan 34, B-32): a log the run kept — the whole output of a verification, at the ceiling of the installation — and whether only its start and end were kept. Text the command wrote: shown as text, never as markup. `404 WORKFLOW_RUN_NOT_FOUND` for a run that is not the caller's; `404 WORKFLOW_EVIDENCE_NOT_FOUND` (`params.reason: noLog`) for a log the run does not have. */
+export interface WorkflowRunLogPayload {
+  /** The name the run gave the log — what an error's `log`, a verification's `log` and a decision's `verification` evidence name. */
+  readonly name: string;
+  /** The text kept. */
+  readonly text: string;
+  /** Only the start and the end were kept — the screen says so. */
+  readonly truncated: boolean;
+  /** Its size, in bytes, before it was kept. */
+  readonly size: number;
 }
 
 /** `GET /workflow-runs`: the caller's runs, the active ones first, then the newest (plan 32, B-37). */
@@ -4459,6 +4489,7 @@ export const DECISION_QUESTION_OPTIONS_ITEM_LIMITS = {
   consequence: { maxLength: 1000 },
   prefill: { maxLength: 20000 },
   labelKey: { maxLength: 128 },
+  consequenceKey: { maxLength: 128 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link DecisionQuestionRecommendation}. */
@@ -4732,6 +4763,7 @@ export const WORKFLOW_RUN_DECISION_LIMITS = {
   seq: { minimum: 1 },
   step: { maxLength: 64 },
   title: { maxLength: 300 },
+  titleKey: { maxLength: 128 },
   status: { maxLength: 32 },
   answers: { maxItems: 4 },
   by: { maxLength: 200 },
@@ -5635,6 +5667,12 @@ export const WORKFLOW_PAUSE_PAYLOAD_LIMITS = {
   held: { minimum: 0 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowRunDiffPayload}. */
+export const WORKFLOW_RUN_DIFF_PAYLOAD_LIMITS = {
+  from: { maxLength: 256 },
+  to: { maxLength: 256 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowRunImportPreviewPayload}. */
 export const WORKFLOW_RUN_IMPORT_PREVIEW_PAYLOAD_LIMITS = {
   packages: { maxItems: 200 },
@@ -5653,6 +5691,12 @@ export const WORKFLOW_RUN_IMPORT_RESULT_PAYLOAD_RESULTS_ITEM_LIMITS = {
 /** The bounds the schema gives the fields of {@link WorkflowRunImportResultPayload}. */
 export const WORKFLOW_RUN_IMPORT_RESULT_PAYLOAD_LIMITS = {
   results: { maxItems: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowRunLogPayload}. */
+export const WORKFLOW_RUN_LOG_PAYLOAD_LIMITS = {
+  name: { maxLength: 128 },
+  size: { minimum: 0 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunPagePayload}. */
@@ -6134,6 +6178,7 @@ export function isDecisionQuestionOptionsItem(value: unknown): value is Decision
     withinMaxLength(record['consequence'], 1000),
     withinMaxLength(record['prefill'], 20000),
     withinMaxLength(record['labelKey'], 128),
+    withinMaxLength(record['consequenceKey'], 128),
   ].every(Boolean);
 }
 
@@ -7453,6 +7498,7 @@ export function isWorkflowRunDecision(value: unknown): value is WorkflowRunDecis
     atLeast(record['seq'], 1),
     withinMaxLength(record['step'], 64),
     withinMaxLength(record['title'], 300),
+    withinMaxLength(record['titleKey'], 128),
     withinMaxLength(record['status'], 32),
     withinMaxItems(record['answers'], 4),
     withinMaxLength(record['by'], 200),
@@ -13479,6 +13525,26 @@ export function isWorkflowRunControlPayload(value: unknown): value is WorkflowRu
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowRunDiffPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowRunDiffPayload(value: unknown): value is WorkflowRunDiffPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['text'] === 'string',
+    typeof record['truncated'] === 'boolean',
+    typeof record['from'] === 'string',
+    nullOr(record['to'], typeof record['to'] === 'string'),
+    withinMaxLength(record['from'], 256),
+    withinMaxLength(record['to'], 256),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowRunImportPreviewPayload}. Unknown fields are accepted.
  */
 export function isWorkflowRunImportPreviewPayload(value: unknown): value is WorkflowRunImportPreviewPayload {
@@ -13541,6 +13607,26 @@ export function isWorkflowRunImportResultPayload(value: unknown): value is Workf
   return [
     Array.isArray(record['results']),
     withinMaxItems(record['results'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowRunLogPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowRunLogPayload(value: unknown): value is WorkflowRunLogPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['name'] === 'string',
+    typeof record['text'] === 'string',
+    typeof record['truncated'] === 'boolean',
+    typeof record['size'] === 'number',
+    withinMaxLength(record['name'], 128),
+    atLeast(record['size'], 0),
   ].every(Boolean);
 }
 

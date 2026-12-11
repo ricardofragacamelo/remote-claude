@@ -1854,6 +1854,7 @@ class DecisionQuestionOptionsItem {
     required this.needsText,
     required this.prefill,
     this.labelKey,
+    this.consequenceKey,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -1865,6 +1866,7 @@ class DecisionQuestionOptionsItem {
         needsText: json['needsText']! as bool,
         prefill: json['prefill'] as String?,
         labelKey: json['labelKey'] as String?,
+        consequenceKey: json['consequenceKey'] as String?,
       );
 
   final String id;
@@ -1885,6 +1887,9 @@ class DecisionQuestionOptionsItem {
   /// The key of the label, when the backend wrote the option (plan 34, D-41); `label` is the key again.
   final String? labelKey;
 
+  /// The key of the consequence, when the backend wrote the option (plan 34, B-32); `consequence` is the key again.
+  final String? consequenceKey;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -1898,6 +1903,10 @@ class DecisionQuestionOptionsItem {
 
     if (labelKey != null) {
       json['labelKey'] = labelKey;
+    }
+
+    if (consequenceKey != null) {
+      json['consequenceKey'] = consequenceKey;
     }
 
     return json;
@@ -1927,6 +1936,10 @@ bool decisionQuestionOptionsItemLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['labelKey'] is String && (json['labelKey']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['consequenceKey'] is String && (json['consequenceKey']! as String).length > 128) {
     return false;
   }
 
@@ -6046,6 +6059,8 @@ class WorkflowRunDecision {
     required this.seq,
     required this.step,
     required this.title,
+    this.titleKey,
+    this.titleParams,
     required this.status,
     required this.answers,
     required this.by,
@@ -6059,6 +6074,8 @@ class WorkflowRunDecision {
         seq: json['seq']! as int,
         step: json['step']! as String,
         title: json['title']! as String,
+        titleKey: json['titleKey'] as String?,
+        titleParams: json['titleParams'] as Map<String, Object?>?,
         status: json['status']! as String,
         answers: json['answers'] == null ? null : (json['answers']! as List<Object?>).map((item) => DecisionAnswer.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         by: json['by'] as String?,
@@ -6075,6 +6092,12 @@ class WorkflowRunDecision {
   final String step;
 
   final String title;
+
+  /// The key of the title, when the engine opened the decision (plan 34, D-41) — the screens translate it with `titleParams`; `title` is the key again. Absent on a decision a workflow wrote.
+  final String? titleKey;
+
+  /// The parameters of `titleKey` — short values, never a structure. An open object, as every other `messageKey`/`params` pair in this contract.
+  final Map<String, Object?>? titleParams;
 
   /// The status of the decision in the box.
   final String status;
@@ -6101,6 +6124,14 @@ class WorkflowRunDecision {
       'at': at,
     };
 
+    if (titleKey != null) {
+      json['titleKey'] = titleKey;
+    }
+
+    if (titleParams != null) {
+      json['titleParams'] = titleParams;
+    }
+
     return json;
   }
 }
@@ -6120,6 +6151,10 @@ bool workflowRunDecisionLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['title'] is String && (json['title']! as String).length > 300) {
+    return false;
+  }
+
+  if (json['titleKey'] is String && (json['titleKey']! as String).length > 128) {
     return false;
   }
 
@@ -21494,6 +21529,61 @@ class WorkflowRunControlPayload {
   }
 }
 
+/// `GET /workflow-runs/:id/diff` (plan 34, B-31): with `?item=`, the diff of the commit the batch left; without it, the diff of the whole work of the run — from before its first commit to the tip of its branch, or the one commit of a run that commits at its end. Text of the repository: shown as text, never as markup. `404 WORKFLOW_RUN_NOT_FOUND` for a run that is not the caller's; `404 WORKFLOW_EVIDENCE_NOT_FOUND` (`params.reason`: `noGit` — the run works outside git; `noCommit` — it left no commit) when there is nothing to show.
+class WorkflowRunDiffPayload {
+  const WorkflowRunDiffPayload({
+    required this.text,
+    required this.truncated,
+    required this.from,
+    required this.to,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunDiffPayload.fromJson(Map<String, Object?> json) => WorkflowRunDiffPayload(
+        text: json['text']! as String,
+        truncated: json['truncated']! as bool,
+        from: json['from']! as String,
+        to: json['to'] as String?,
+      );
+
+  /// The diff, in the unified format of git.
+  final String text;
+
+  /// Cut at the ceiling of the backend — the screen says so.
+  final bool truncated;
+
+  /// The commit, or the first revision of the range.
+  final String from;
+
+  /// The end of the range — `null` for the diff of one commit.
+  final String? to;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'text': text,
+      'truncated': truncated,
+      'from': from,
+      'to': to,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunDiffPayload].
+bool workflowRunDiffPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['from'] is String && (json['from']! as String).length > 256) {
+    return false;
+  }
+
+  if (json['to'] is String && (json['to']! as String).length > 256) {
+    return false;
+  }
+
+  return true;
+}
+
 /// `POST /workflow-runs/import?preview=true`: what importing the file would do, with nothing saved — not even the file, which the confirmation sends again (plan 33, B-14, D-11). One entry per package: a `.run.yaml`, a package, or each package of a `.zip` of them.
 class WorkflowRunImportPreviewPayload {
   const WorkflowRunImportPreviewPayload({
@@ -21625,6 +21715,61 @@ class WorkflowRunImportResultPayload {
 /// Whether [json] keeps within the bounds the schema gives [WorkflowRunImportResultPayload].
 bool workflowRunImportResultPayloadLimitsHold(Map<String, Object?> json) {
   if (json['results'] is List<Object?> && (json['results']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /workflow-runs/:id/logs/:name` (plan 34, B-32): a log the run kept — the whole output of a verification, at the ceiling of the installation — and whether only its start and end were kept. Text the command wrote: shown as text, never as markup. `404 WORKFLOW_RUN_NOT_FOUND` for a run that is not the caller's; `404 WORKFLOW_EVIDENCE_NOT_FOUND` (`params.reason: noLog`) for a log the run does not have.
+class WorkflowRunLogPayload {
+  const WorkflowRunLogPayload({
+    required this.name,
+    required this.text,
+    required this.truncated,
+    required this.size,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowRunLogPayload.fromJson(Map<String, Object?> json) => WorkflowRunLogPayload(
+        name: json['name']! as String,
+        text: json['text']! as String,
+        truncated: json['truncated']! as bool,
+        size: json['size']! as int,
+      );
+
+  /// The name the run gave the log — what an error's `log`, a verification's `log` and a decision's `verification` evidence name.
+  final String name;
+
+  /// The text kept.
+  final String text;
+
+  /// Only the start and the end were kept — the screen says so.
+  final bool truncated;
+
+  /// Its size, in bytes, before it was kept.
+  final int size;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'name': name,
+      'text': text,
+      'truncated': truncated,
+      'size': size,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowRunLogPayload].
+bool workflowRunLogPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['name'] is String && (json['name']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['size'] is int && (json['size']! as int) < 0) {
     return false;
   }
 

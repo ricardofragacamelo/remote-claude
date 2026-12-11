@@ -203,6 +203,13 @@ describe('the remediations of a run — plan 32, B-23', () => {
     const stale = await ask('retry').catch((error: unknown) => error);
     expect(stale).toBeInstanceOf(WorkflowRemediationStaleError);
     expect((stale as WorkflowRemediationStaleError).remediedBy).toBe('auth|owner');
+    // Who, from where, when and with what — what the other screen says (plan 34, S-191).
+    expect((stale as WorkflowRemediationStaleError).params).toMatchObject({
+      by: 'auth|owner',
+      from: 'web',
+      action: 'stop',
+      at: expect.any(String),
+    });
     await expect(ask('stop', 'auth|other')).rejects.toThrow(WorkflowRunNotFoundError);
     await expect(
       engine.remediations.apply({

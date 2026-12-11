@@ -173,7 +173,9 @@ describe('what can be done to a run — S-201, S-203', () => {
 
     await act(() => result.current.remedy.mutateAsync({ error: 2, action: 'retry' }));
     expect(statusOf()).toBe('running');
-    await act(() => result.current.guide.mutateAsync('look at the tests'));
+    await act(() =>
+      result.current.guide.mutateAsync({ text: 'look at the tests', target: 'current' }),
+    );
     expect(statusOf()).toBe('waiting');
 
     expect(post.mock.calls.map(([path]) => path)).toEqual([

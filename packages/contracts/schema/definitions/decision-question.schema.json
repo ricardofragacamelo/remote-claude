@@ -70,6 +70,11 @@
             "type": "string",
             "maxLength": 128,
             "description": "The key of the label, when the backend wrote the option (plan 34, D-41); `label` is the key again."
+          },
+          "consequenceKey": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "The key of the consequence, when the backend wrote the option (plan 34, B-32); `consequence` is the key again."
           }
         }
       }

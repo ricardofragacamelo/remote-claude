@@ -1,11 +1,13 @@
 import type {
   Envelope,
+  WorkflowRunItem,
   WorkflowRunRemediation,
   WorkflowRunStep,
   WorkflowRunSummary,
 } from '@remote-claude/contracts';
 import {
   isWorkflowDefinitionChangedPayload,
+  isWorkflowItemUpdatedPayload,
   isWorkflowRemediationAppliedPayload,
   isWorkflowRunImportedPayload,
   isWorkflowRunUpdatedPayload,
@@ -22,6 +24,8 @@ export interface WorkflowWatchListener {
   onRun(run: WorkflowRunSummary): void;
   onStep(runId: string, step: WorkflowRunStep): void;
   onRemediation(runId: string, remediation: WorkflowRunRemediation): void;
+  /** A batch of a run was added or moved (plan 34, B-09). */
+  onItem(runId: string, item: WorkflowRunItem): void;
   /** A workflow of the user changed — the list is read again. */
   onDefinition(): void;
   /** A run was imported, here or on another screen (plan 33, B-19, S-112) — the lists read again. */
@@ -42,6 +46,8 @@ function deliver(frame: Envelope, listener: WorkflowWatchListener): void {
     listener.onStep(payload.runId, payload.step);
   } else if (isWorkflowRemediationAppliedPayload(payload)) {
     listener.onRemediation(payload.runId, payload.remediation);
+  } else if (frame.type === 'workflow.itemUpdated' && isWorkflowItemUpdatedPayload(payload)) {
+    listener.onItem(payload.runId, payload.item);
   } else if (isWorkflowDefinitionChangedPayload(payload)) {
     listener.onDefinition();
   }
@@ -52,6 +58,7 @@ const EVENTS = new Set([
   'workflow.stepUpdated',
   'workflow.errorRaised',
   'workflow.remediationApplied',
+  'workflow.itemUpdated',
   'workflow.definitionChanged',
   'workflow.runImported',
 ]);

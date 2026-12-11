@@ -115,7 +115,7 @@ D-02 e a D-24 decididas pelo spike da F0.
 | F4 | [Pré-voo, autonomia e git](F4-preflight-autonomy-git.md) | `GitPort`, política `git`, trava de pasta, `preflight`, perfis de autonomia | B-19…B-22 | ✅ |
 | F5 | [Espera longa](F5-long-wait.md) | `holdFor`, estacionar e reabrir, `rules-then-human`, lotes independentes, conversa que não reabre | B-23…B-26 | ✅ |
 | F6 | [Modelos](F6-templates.md) | os três modelos, o catálogo, o disparo por formulário, "Personalizar" | B-27…B-29 | ✅ |
-| F7 | [Web](F7-web.md) | Executar, painel completo, controles por lote, remediações, evidências | B-30…B-33 | 🔲 |
+| F7 | [Web](F7-web.md) | Executar, painel completo, controles por lote, remediações, evidências | B-30…B-33 | ✅ |
 | F8 | [App](F8-mobile.md) | Executar, painel vertical, remediações, caixa com lista e remediação | B-34…B-36 | 🔲 |
 | F9 | [E2E](F9-e2e.md) | UC-01…UC-04 pela porta do usuário, no web, no app e contra o agente real | B-37…B-40 | 🔲 |
 

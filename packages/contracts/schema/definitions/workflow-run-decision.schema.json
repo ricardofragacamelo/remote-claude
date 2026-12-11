@@ -24,6 +24,15 @@
       "type": "string",
       "maxLength": 300
     },
+    "titleKey": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The key of the title, when the engine opened the decision (plan 34, D-41) — the screens translate it with `titleParams`; `title` is the key again. Absent on a decision a workflow wrote."
+    },
+    "titleParams": {
+      "type": "object",
+      "description": "The parameters of `titleKey` — short values, never a structure. An open object, as every other `messageKey`/`params` pair in this contract."
+    },
     "status": {
       "type": "string",
       "maxLength": 32,

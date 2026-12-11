@@ -3,8 +3,17 @@ import type { PermissionRequest } from '@/features/permission';
 /** Where a decision is (plan 31, B-04). */
 export type DecisionStatus = 'open' | 'answered' | 'superseded' | 'cancelled' | 'expired';
 
-/** The four kinds of question (D-04). A kind this build does not know is drawn read-only. */
-export type DecisionQuestionKind = 'single' | 'multi' | 'confirm' | 'text';
+/**
+ * The kinds of question (D-04), and the list of plan 34 (D-31) — the batches of a planner, to cut,
+ * reorder and rename. A kind this build does not know is drawn read-only.
+ */
+export type DecisionQuestionKind = 'single' | 'multi' | 'confirm' | 'text' | 'list';
+
+/** A text the backend wrote as a key of the catalogue (plan 34, D-41), with its parameters. */
+export interface DecisionKey {
+  readonly key: string;
+  readonly params: Readonly<Record<string, unknown>>;
+}
 
 /** What waits for a decision — the groups of the box (D-15, D-25). */
 export type DecisionBlocks = 'run' | 'item' | 'session';
@@ -20,6 +29,10 @@ export interface DecisionOption {
   readonly needsText: boolean;
   /** What that text starts as, editable. */
   readonly prefill: string | null;
+  /** The label as a key, when the backend wrote it — `label` is the key again. */
+  readonly labelKey: string | null;
+  /** The consequence as a key, when the backend wrote it (plan 34, B-32). */
+  readonly consequenceKey: string | null;
 }
 
 /** What whoever opened it recommends for one question (D-22). */
@@ -35,11 +48,19 @@ export interface DecisionRecommendation {
 export interface DecisionQuestion {
   readonly id: string;
   readonly prompt: string;
+  /** The prompt as a key, when the backend wrote it. */
+  readonly promptKey: DecisionKey | null;
   /** `null` for a kind this build does not know — shown, never answerable here. */
   readonly kind: DecisionQuestionKind | null;
   readonly options: readonly DecisionOption[];
   readonly allowOther: boolean;
   readonly recommendation: DecisionRecommendation | null;
+  /** The list a `list` proposes; empty on every other kind. */
+  readonly items: readonly string[];
+  /** Why the proposed list cannot run as it is. */
+  readonly itemsNotice: 'empty' | 'tooMany' | null;
+  /** How many items a `list` may run with; `null` on every other kind. */
+  readonly itemsMax: number | null;
 }
 
 /**
@@ -51,6 +72,8 @@ export type DecisionAnswer = {
   readonly other: string | null;
   readonly text: string | null;
   readonly selected: readonly string[];
+  /** The list approved, as edited, on a `list` answered `approve`. */
+  readonly items: readonly string[] | null;
 };
 
 /** What backs a question: a session the web opens, or a `ref` shown as text. */
@@ -67,7 +90,11 @@ export interface Decision {
   readonly id: string;
   readonly status: DecisionStatus;
   readonly title: string;
+  /** The title as a key, when the backend opened the decision (plan 34, D-41). */
+  readonly titleKey: DecisionKey | null;
   readonly source: string;
+  /** What whoever opened it needs to find it again — a run, a step, a batch. */
+  readonly sourceRef: Readonly<Record<string, unknown>> | null;
   readonly blocks: DecisionBlocks | null;
   readonly deadline: string | null;
   readonly context: string | null;
@@ -103,6 +130,8 @@ export interface DecisionDraft {
   readonly selected: Readonly<Record<string, readonly string[]>>;
   readonly text: Readonly<Record<string, string>>;
   readonly other: Readonly<Record<string, string | null>>;
+  /** The list of a `list` question as edited so far — its proposal until touched. */
+  readonly items?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** How one decision of a batch ended (D-14). */

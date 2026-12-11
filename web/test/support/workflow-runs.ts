@@ -4,6 +4,7 @@ import type {
   WorkflowRun,
   WorkflowRunControlPayload,
   WorkflowRunError,
+  WorkflowRunItem,
   WorkflowRunRemediation,
   WorkflowRunStep,
   WorkflowRunSummary,
@@ -190,6 +191,8 @@ export interface RunsBackendOptions {
   readonly text?: string | AppError | 'never';
   /** Any other `GET`. */
   readonly other?: (path: string) => unknown;
+  /** What a log or a diff of a run answers (plan 34, B-31, B-32) — by its path. */
+  readonly evidence?: (path: string) => unknown;
   /** What an export answers — a file, or a refusal (plan 33). */
   readonly exported?: { readonly name: string; readonly body: string } | AppError;
   /** What the preview and the confirmation of an import answer (plan 33). */
@@ -219,6 +222,18 @@ function listed(runs: readonly WorkflowRunSummary[], path: string): WorkflowRunS
   );
 }
 
+/** One run, a log or a diff of one, or any other `GET` the options answer. */
+function runOrOther(options: RunsBackendOptions, path: string): Promise<unknown> {
+  if (/^\/workflow-runs\/[^/]+\/(logs\/|diff)/.test(path)) {
+    return answer(options.evidence?.(path) as AppError | undefined);
+  }
+  if (path.startsWith('/workflow-runs/')) {
+    return answer(options.open?.[decodeURIComponent(path.slice('/workflow-runs/'.length))]);
+  }
+  const other = options.other?.(path);
+  return other === undefined ? NEVER : Promise.resolve(other);
+}
+
 /**
  * The backend of the runs, in memory: the lists, the runs, their text, and what a control, a
  * remediation or a guidance is answered with — `respond` swaps the answer of the next ones.
@@ -241,11 +256,7 @@ export function aRunsBackend(options: RunsBackendOptions = {}) {
         ? Promise.resolve({ items: listed(runs, path), nextCursor: null })
         : answer(runs as AppError | 'never' | undefined);
     }
-    if (path.startsWith('/workflow-runs/')) {
-      return answer(options.open?.[decodeURIComponent(path.slice('/workflow-runs/'.length))]);
-    }
-    const other = options.other?.(path);
-    return other === undefined ? NEVER : Promise.resolve(other);
+    return runOrOther(options, path);
   }) as never);
 
   const exported = (): Promise<unknown> => {
@@ -366,5 +377,43 @@ export function aWorkflowWatch(socket: LiveSocket, watchId = 'w1') {
     remediationApplied: (runId: string, remediation: WorkflowRunRemediation) =>
       event('workflow.remediationApplied', { runId, remediation }),
     runImported: (run: WorkflowRunSummary) => event('workflow.runImported', { run }),
+    itemUpdated: (runId: string, item: WorkflowRunItem) =>
+      event('workflow.itemUpdated', { runId, item }),
+  };
+}
+
+/** A batch of a run (plan 34), of the loop entry 1, waiting unless said. */
+export function aBatch(index: number, overrides: Partial<WorkflowRunItem> = {}): WorkflowRunItem {
+  return {
+    loop: 'each',
+    loopSeq: 1,
+    index,
+    label: `batch ${String(index + 1)}`,
+    labelOrigin: 'user',
+    status: 'pending',
+    attempts: 0,
+    visits: 0,
+    startedAt: null,
+    finishedAt: null,
+    handoff: null,
+    verification: null,
+    commit: null,
+    ...overrides,
+  };
+}
+
+/** The handoff note of a batch, done unless said. */
+export function aHandoff(
+  overrides: Partial<NonNullable<WorkflowRunItem['handoff']>> = {},
+): NonNullable<WorkflowRunItem['handoff']> {
+  return {
+    status: 'done',
+    summary: 'did the batch',
+    filesChanged: ['src/a.ts'],
+    decisionsTaken: ['kept the old name'],
+    remaining: [],
+    openIssues: [],
+    needsDecision: [],
+    ...overrides,
   };
 }

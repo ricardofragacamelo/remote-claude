@@ -59,6 +59,8 @@ export interface DecisionOption {
   readonly prefill: string | null;
   /** The key of the label, when the backend wrote the option (plan 34, D-41). */
   readonly labelKey?: string;
+  /** The key of the consequence, when the backend wrote the option (plan 34, B-32). */
+  readonly consequenceKey?: string;
 }
 
 /**
