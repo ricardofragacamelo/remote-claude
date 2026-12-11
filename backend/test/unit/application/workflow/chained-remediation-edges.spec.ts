@@ -6,8 +6,8 @@ import type { WorkflowDefinition } from '@domain/workflow';
 import {
   runError,
   WorkflowInputsInvalidError,
-  WorkflowItemNotFoundError,
   WorkflowItemStateConflictError,
+  WorkflowRemediationStaleError,
   WorkflowRunNotFoundError,
   WorkflowRunStateConflictError,
 } from '@domain/workflow';
@@ -160,10 +160,14 @@ describe('the remediations at the top of a flow — plan 34, B-16', () => {
     expect(run.steps.at(-1)?.guidance).toBe('olhe o cache');
   });
 
-  it('skipItem with no batch is 404, resumeFrom goes on with no batch, takeOver pauses', async () => {
+  it('skipItem with no batch is not offered, resumeFrom goes on with no batch, takeOver pauses — D-98', async () => {
     const h = chainedHarness();
     const { runId, seq } = await failedAtTop(h);
-    await expect(remedy(h, runId, seq, 'skipItem')).rejects.toThrow(WorkflowItemNotFoundError);
+    const record = await h.read(runId);
+    expect(record.steps.find((entry) => entry.seq === seq)?.error?.remediations).not.toContain(
+      'skipItem',
+    );
+    await expect(remedy(h, runId, seq, 'skipItem')).rejects.toThrow(WorkflowRemediationStaleError);
     await remedy(h, runId, seq, 'takeOver');
     expect((await h.read(runId)).status).toBe('paused');
 

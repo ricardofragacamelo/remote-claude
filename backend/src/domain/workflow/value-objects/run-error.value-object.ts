@@ -99,6 +99,11 @@ export interface RemediationContext {
   readonly allowed: readonly string[] | null;
   /** Whether the conversation of the failed step can be opened again — a conversation, and `resume`. */
   readonly canResume: boolean;
+  /**
+   * Whether the failed step runs inside a batch: `false` takes "skip the batch" away from a step
+   * that has none (plan 34, D-98); absent, nothing is taken away.
+   */
+  readonly inBatch?: boolean;
 }
 
 /** The remediations an error of [kind] offers in [context]: the default, narrowed; `stop` last, always. */
@@ -111,6 +116,7 @@ export function offeredRemediations(
       context.available.includes(remediation) &&
       (context.allowed === null || context.allowed.includes(remediation)) &&
       (remediation !== 'resumeConversation' || context.canResume) &&
+      (remediation !== 'skipItem' || context.inBatch !== false) &&
       remediation !== 'stop',
   );
   return [...offered, 'stop'];

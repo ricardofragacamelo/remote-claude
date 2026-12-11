@@ -68,7 +68,7 @@ const expected = engine.expect as {
   sessions: { running: string; open: string };
   badge: string;
   decision: { title: string; option: string; answer: string; tab: string; answered: string };
-  errors: { tab: string; invalidOutput: string; retry: string; applied: string };
+  errors: { tab: string; invalidOutput: string; retry: string; applied: string; skipItem: string };
   changed: { code: string; messageKey: string };
   pause: {
     switch: string;
@@ -275,8 +275,13 @@ test(`${engine.id} — an output that does not fit fails the step with invalidOu
 
   await page.getByRole('tab', { name: expected.errors.tab }).click();
   const errors = page.getByRole('tabpanel', { name: expected.errors.tab });
-  await expect(errors.getByText(expected.errors.invalidOutput, { exact: true })).toBeVisible();
-  await errors.getByRole('button', { name: expected.errors.retry }).click();
+  // The error says the step it failed at, then what happened (plan 34, F7).
+  await expect(
+    errors.getByText(`review: ${expected.errors.invalidOutput}`, { exact: true }),
+  ).toBeVisible();
+  // A step outside every batch has no batch to skip (plan 34, D-98).
+  await expect(errors.getByRole('button', { name: expected.errors.skipItem })).toHaveCount(0);
+  await errors.getByRole('button', { name: expected.errors.retry, exact: true }).click();
 
   await expect(statusOf(page)).toHaveText(expected.statuses.succeeded, { timeout: 30_000 });
   await expect(errors.getByRole('status')).toHaveText(expected.errors.applied);

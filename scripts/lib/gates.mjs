@@ -43,6 +43,16 @@ export const GATE_TIMEOUT_MS = 900_000;
 export const COVERAGE_GATE_TIMEOUT_MS = 1_800_000;
 
 /**
+ * How long the integration gate may run: the backend's suite against real PostgreSQL and the
+ * app's widget tests, one after the other.
+ *
+ * Plan 34 added the integration suites of the chained work, and the gate was stopped at the fifteen
+ * minutes the others have with its last part printing "All tests passed" (plan 34, cycle 30): a
+ * stopped gate says nothing about the code. It gets the thirty the coverage gate has.
+ */
+export const INTEGRATION_GATE_TIMEOUT_MS = 1_800_000;
+
+/**
  * How long the end-to-end gate may run: the stack up, the whole Playwright suite, the stack down.
  *
  * The suite alone took 14.5 minutes once plan 31 added its spec — past the fifteen the others have,
@@ -240,7 +250,13 @@ export function repositoryGates(full) {
 
   return [
     ...fast,
-    { number: 8, name: 'integration', command: 'pnpm', args: ['run', 'test:integration'] },
+    {
+      number: 8,
+      name: 'integration',
+      command: 'pnpm',
+      args: ['run', 'test:integration'],
+      timeoutMs: INTEGRATION_GATE_TIMEOUT_MS,
+    },
     {
       number: 9,
       name: 'e2e',

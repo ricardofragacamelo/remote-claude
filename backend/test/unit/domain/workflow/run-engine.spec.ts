@@ -94,6 +94,26 @@ describe('the errors of a run and their remediations — plan 32, B-23', () => {
     expect(offeredRemediations('permissionDenied', CONTEXT)).toEqual(['stop']);
   });
 
+  it('takes "skip the batch" away from a step outside every batch — plan 34, D-98', () => {
+    const work = {
+      available: ['retry', 'retryWithGuidance', 'skipItem'],
+      allowed: null,
+      canResume: false,
+    };
+
+    expect(offeredRemediations('invalidOutput', { ...work, inBatch: false })).toEqual([
+      'retry',
+      'retryWithGuidance',
+      'stop',
+    ]);
+    expect(offeredRemediations('invalidOutput', { ...work, inBatch: true })).toEqual([
+      'retry',
+      'retryWithGuidance',
+      'skipItem',
+      'stop',
+    ]);
+  });
+
   it('builds the error with its key, and reads it back from what the timeline keeps', () => {
     const error = runError({ kind: 'timeout', params: { timeout: 1 } }, CONTEXT);
     expect(error).toEqual({

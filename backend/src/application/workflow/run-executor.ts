@@ -18,6 +18,7 @@ import {
   stepOf,
 } from '@domain/workflow';
 import type {
+  RemediationContext,
   RunErrorDraft,
   RunStatus,
   StepTarget,
@@ -135,7 +136,7 @@ export class WorkflowRunExecutor {
     notify: (run, definition, kind, item) => {
       this.notify(run, definition, kind, item);
     },
-    remediationContext: (step) => this.remediationContext(step, null),
+    remediationContext: (step, definition) => this.remediationContext(step, null, definition),
     escalated: (runId, definition, entry) => this.escalate(runId, definition, entry),
     committed: (run, definition, item) => this.committed(run, definition, item),
     resumeParked: (run, definition, entry, answer, steps, items) =>
@@ -846,7 +847,7 @@ export class WorkflowRunExecutor {
     escalate = false,
   ): Promise<boolean> {
     this.cancel(stepKey(run.id, entry.seq));
-    const error = runError(draft, this.remediationContext(step, entry.session));
+    const error = runError(draft, this.remediationContext(step, entry.session, definition));
     const failed: RunStepRecord = {
       ...entry,
       status: assertStepMove(entry.status, 'failed'),
@@ -895,7 +896,7 @@ export class WorkflowRunExecutor {
     const now = this.clock.now();
     const error = runError(
       { kind: 'limitExceeded', params: { limit: 'maxVisits', max: maxVisitsOf(run, step) } },
-      this.remediationContext(step, null),
+      this.remediationContext(step, null, definition),
     );
     const entry: RunStepRecord = {
       ...this.freshEntry(step, position, maxVisitsOf(run, step) + 1),
@@ -1158,7 +1159,7 @@ export class WorkflowRunExecutor {
     }
     this.cancel(stepKey(run.id, entry.seq));
     const now = this.clock.now();
-    const error = runError(draft, this.remediationContext(step, entry.session));
+    const error = runError(draft, this.remediationContext(step, entry.session, definition));
     return this.write(run, definition, `halted:${draft.kind}`, {
       status,
       steps: [{ ...entry, status: 'failed', finishedAt: now, error: { ...error } }],
@@ -1274,12 +1275,15 @@ export class WorkflowRunExecutor {
   remediationContext(
     step: WorkflowStep,
     session: StepSession | null,
-  ): { available: readonly string[]; allowed: readonly string[] | null; canResume: boolean } {
+    definition: WorkflowDefinition,
+  ): RemediationContext {
     const conversation = session?.conversation ?? null;
     return {
       available: this.available,
       allowed: step.remediations,
       canResume: conversation !== null && this.sessions.canResume(conversation.engine),
+      // A step outside every loop has no batch to skip (D-98).
+      inBatch: loopOf(definition, step.name) !== null,
     };
   }
 

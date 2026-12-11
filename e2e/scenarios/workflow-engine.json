@@ -46,8 +46,9 @@
     "errors": {
       "tab": "Errors",
       "invalidOutput": "What the agent answered did not have the form this step asks for.",
-      "retry": "Try again",
-      "applied": "Applied from the web: Try again"
+      "skipItem": "Skip the batch",
+      "retry": "Retry",
+      "applied": "Applied from the web: Retry"
     },
     "changed": { "code": "WORKFLOW_CHANGED", "messageKey": "workflow.error.changed" },
     "pause": {

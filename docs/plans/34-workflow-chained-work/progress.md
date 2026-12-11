@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 96 | 0 | 0 | 96 | 0 |
+| [Decisões](decisions.md) | 98 | 0 | 0 | 98 | 0 |
 
 ---
 
@@ -104,6 +104,9 @@ Um registro por **ciclo**, conforme o
 | 27 | 2026-12-11 | F9 | 7 — cobertura | `recorded-fixtures.spec` exige que toda gravação seja captura do SDK real, salvo as listadas como feitas à mão; a `invalid-handoff-turn` da B-37 é feita à mão (o SDK valida a saída e o agente real nunca termina com uma nota que não cabe no esquema) e não estava na lista | a gravação entra na lista das feitas à mão, com um caso próprio que confere a marcação e a nota sem `summary` | ✗ → ciclo 28 |
 | 28 | 2026-12-11 | F9 | 7 — cobertura | `session-changes.spec` S-118 — o mesmo teste não determinístico do ciclo 21, arquivo intocado por este plano; o resto do portão passou (11 073 testes, só esse vermelho) | nenhuma — rodado de novo desde o portão 1 | ✗ → ciclo 29 |
 | 29 | 2026-12-11 | F9 | — | — | — | ✅ portões 1–7 verdes (cobertura 1592 s) |
+| 30 | 2026-12-11 | fechamento | 8 — integração | `pnpm verify:full`: portões 1–7 verdes; o 8 parado no teto de 15 min, com a última parte (widgets do app) imprimindo "All tests passed" — lentidão de um portão que cresceu, não defeito | o portão 8 ganha 30 min, como o 7 ([D-97](decisions.md#f9--e2e)); o teste dos portões confere | ✗ → ciclo 31 |
+| 31 | 2026-12-11 | fechamento | 9 — e2e | `pnpm verify:full`: portões 1–8 verdes (o 8 em 954 s, acima do teto antigo); no 9, 289 verdes e 2 vermelhos: o 32·S-225, que lia a aba de erros como antes da F7 (a mensagem sem o passo, o botão "Try again") e achou `skipItem` oferecido num passo fora de lote; e o 21·S-74 (busca do leitor de PDF), deste plano nada tocou e verde sozinho | o e2e do 32 lê o formato da F7; `skipItem` só num lote ([D-98](decisions.md#f9--e2e)); as duas specs verdes sozinhas | ✗ → ciclo 32 |
+| 32 | 2026-12-11 | fechamento | — | — | — | ✅ `pnpm verify:full` com os onze portões verdes (cobertura 1579 s, integração 926 s, e2e 294/294 em 1046 s) |
 
 ---
 

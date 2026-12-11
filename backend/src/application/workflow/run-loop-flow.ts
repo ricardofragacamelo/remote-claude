@@ -12,6 +12,7 @@ import {
 import type {
   Condition,
   PatternMatcher,
+  RemediationContext,
   RunErrorDraft,
   StepTarget,
   WorkflowDefinition,
@@ -80,11 +81,7 @@ export interface LoopHost {
     definition: WorkflowDefinition,
     item: RunItemRecord,
   ): Promise<RunItemRecord>;
-  remediationContext(step: WorkflowStep): {
-    available: readonly string[];
-    allowed: readonly string[] | null;
-    canResume: boolean;
-  };
+  remediationContext(step: WorkflowStep, definition: WorkflowDefinition): RemediationContext;
   now(): Date;
   matcher(): PatternMatcher;
 }
@@ -510,7 +507,7 @@ export class LoopFlow {
             params: { limit: 'maxIterations', max: maxIterationsOf(run, loop, definition) },
           }
         : { kind: 'noProgress', params: { step: loop.name, cause: 'remaining' } };
-    const error = runError(draft, this.host.remediationContext(loop));
+    const error = runError(draft, this.host.remediationContext(loop, definition));
     const failed: RunStepRecord = {
       ...entry,
       status: assertStepMove(entry.status, 'failed'),
