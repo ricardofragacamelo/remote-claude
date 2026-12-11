@@ -155,6 +155,30 @@ describe('the decision box — plan 31, F2', () => {
     expect(screen.queryByRole('button', { name: t('decisions.card.answer') })).toBeNull();
   });
 
+  it('says only how sure a recommendation is when it has no why — plan 34, D-91', async () => {
+    const base = aDecisionPayload('d1');
+    const [question] = base.questions;
+    aBox([
+      {
+        ...base,
+        questions: [
+          {
+            ...(question as NonNullable<typeof question>),
+            recommendation: { option: 'b', why: ' ', confidence: 'medium' },
+          },
+        ],
+      },
+    ]);
+    render(<DecisionsScreen onOpenSession={onOpenSession} />);
+
+    expect(
+      await screen.findByText(
+        t('decisions.card.sure', { confidence: t('decisions.confidence.medium') }),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Why:/)).toBeNull();
+  });
+
   it('starts the text of an option from its prefill, and needs it to answer — S-74', async () => {
     const base = aDecisionPayload('d1');
     aBox([

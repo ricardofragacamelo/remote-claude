@@ -106,6 +106,8 @@ describe('the recorded fixtures of the Agent SDK', () => {
       'structured-output-turn.json',
       'structured-output-changes-turn.json',
       'structured-output-invalid-turn.json',
+      // Plan 34, B-37: the SDK validates the output, so the real agent never ends with a bad note.
+      'invalid-handoff-turn.json',
     ];
 
     it.each(files.filter((file) => !HAND_WRITTEN.includes(file)))(
@@ -166,6 +168,16 @@ describe('the recorded fixtures of the Agent SDK', () => {
         });
       },
     );
+
+    it('invalid-handoff-turn is marked hand-written, and ends with a note the handoff schema refuses (plan 34, B-37, S-211)', () => {
+      const fixture = loadFixture('invalid-handoff-turn');
+      const result = fixture.messages.at(-1) as { structured_output?: Record<string, unknown> };
+
+      expect(fixture.handWritten).toBe(true);
+      expect(result).toMatchObject({ type: 'result', subtype: 'success' });
+      expect(result.structured_output).toBeDefined();
+      expect(result.structured_output).not.toHaveProperty('summary');
+    });
 
     it('structured-output-invalid-turn is marked hand-written, and ends with the CLI giving up on the schema (plan 32, B-44, S-220)', () => {
       const fixture = loadFixture('structured-output-invalid-turn');

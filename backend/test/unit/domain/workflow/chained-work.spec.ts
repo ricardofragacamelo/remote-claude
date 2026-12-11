@@ -5,6 +5,7 @@ import {
   awaitsProfile,
   canMoveItem,
   checkAvailability,
+  diagnosisBefore,
   firstChildOf,
   HANDOFF_DIALECT,
   handoffOf,
@@ -21,6 +22,7 @@ import {
   validateSemantics,
 } from '@domain/workflow';
 import type { InstallationSnapshot, WorkflowCatalogue, WorkflowStep } from '@domain/workflow';
+import { WORK } from '../../../support/workflow/chained-flows';
 import {
   BARE_CAPABILITIES,
   definitionOf,
@@ -222,6 +224,19 @@ describe('the steps of a workflow, at any depth — plan 34, B-06', () => {
     expect(loopsAround(definition, 'work').map((loop) => loop.name)).toEqual(['inner', 'outer']);
     expect(stepPlaces(definition)).toBe(stepPlaces(definition));
     expect(firstChildOf(stepOf(definition, 'outer') as WorkflowStep).name).toBe('inner');
+  });
+
+  it('names the diagnosis a failure of a batch goes through first — S-79, D-95', () => {
+    const { definition } = definitionOf(WORK('[a]'));
+    const { definition: nested } = definitionOf(NESTED);
+
+    expect(diagnosisBefore(definition, 'check')).toBe('diagnose');
+    expect(diagnosisBefore(definition, 'fix')).toBe('diagnose');
+    // Never the diagnosis itself, a step at the top, nor a loop that has none.
+    expect(diagnosisBefore(definition, 'diagnose')).toBeNull();
+    expect(diagnosisBefore(definition, 'each')).toBeNull();
+    expect(diagnosisBefore(nested, 'work')).toBeNull();
+    expect(diagnosisBefore(definition, 'nope')).toBeNull();
   });
 
   it('a loop with no steps has no first step', () => {

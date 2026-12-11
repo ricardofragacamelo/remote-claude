@@ -1,0 +1,2217 @@
+{
+  "$comment": "Recorded by scripts/record-agent-sdk-fixtures.mjs from a real Agent SDK run. Do not edit by hand — re-record instead. See docs/plans/01-live-session/F2-session-runtime.md.",
+  "name": "planner-turn",
+  "why": "plan 34, B-37 — the planner of a work item, its batches in order (S-213)",
+  "prompt": "Break this work item into batches a session can implement one at a time, in order:\n<<<\nAdd a CLI with three commands: init, add and list.\n>>>\nAnswer with three batches, one per command. Do not use any tool.",
+  "options": {
+    "outputFormat": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "properties": { "batches": { "type": "array", "items": { "type": "string" } } },
+        "required": ["batches"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "recordedAt": "2026-12-11",
+  "sdkVersion": "0.3.277",
+  "counts": { "messages": 155, "preToolUse": 1, "canUseTool": 0 },
+  "preToolUse": [
+    {
+      "toolName": "StructuredOutput",
+      "toolUseId": "toolu_01YGs7eFcaHzGisqRE1Twqym",
+      "effort": "high"
+    }
+  ],
+  "canUseTool": [],
+  "outcomes": [
+    {
+      "event": "PostToolUse",
+      "toolName": "StructuredOutput",
+      "toolUseId": "toolu_01YGs7eFcaHzGisqRE1Twqym",
+      "durationMs": 1
+    }
+  ],
+  "stderr": [],
+  "history": [
+    {
+      "type": "user",
+      "uuid": "bc0e476a-a9a0-4374-b058-ed11d08bd550",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "message": {
+        "role": "user",
+        "content": "Break this work item into batches a session can implement one at a time, in order:\n<<<\nAdd a CLI with three commands: init, add and list.\n>>>\nAnswer with three batches, one per command. Do not use any tool."
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:09.490Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "ce1fa84b-38e3-4adf-824d-dd8bb7d866f3",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc9bpZqn5WMi1ZUkYdq",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAIS0wUK5AIIFBgCKkBZcwiWztNd8ReYQ/Lrhw5G5aNpMJmUov6fnG9MjMYVdoCDdlu9bN6+qT08J3SkOpjOc/EsaCHhQa0BRBxCMdrIMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAcvi7tgGsAECwgFGCAgQABoYATvtAhTmA083Bcc8BSHWBRP8EYWqBCatIAIyBBJxzyU6BE66LdZCBBZi7GZKBFZKRoVQDloE2QXhVmACaAFwAdoBYAoWcHJlZml4X2JlZm9yZV9ibG9ja192MRIgADTjdCJdbjFBjp+JNtzV1idpVyUIpA6cKywqClvn808iADIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMzgO1s2j7hEMnfl4DGgxUzuZ8TilAWCJgbPEiMPoIdEoYNGefyH3b/FEvU7ao7DseOfEXL/KXCNZpTHdZp17QyLwfWpk5jmtBHQn0NCqbAhxycRjQycofcbge0JeIICW+9Ia8UJSTOeQLJNxCZKfCr6VcxvxK9gPhfOdY2U14xdJhKAQAFmn8aitdL0lRRUnddL9KeYxYggd77Rrjg9AFSYm+bcjIIqPuaVrwkPM1vqIfYMkBWN/JVs8ugEHYlhJLqw0XAVCXzQoGCkne2MRKG5RfZSt7aESWnZ0pMRvug5SZR31geYyCAuXFmeWrZuY6OCAMNk4aUAfTkMTsA++YMbvgm5HbDWFFanhSReMEjcC+j68q5PMGAynx6sw0bkdIZTAvDV4tHj9CDfZnbl+08h2v1pvsK+7gOKuYpGLb5uiDK9P30f2oLNYDElxtXxsUhVY83APZFfmbW9EZ5zf9E38Oc8H/dNpb0vsYAQ=="
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15387,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 706,
+          "output_tokens_details": { "thinking_tokens": 83 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 15387, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 706,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15387,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15387
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:11.631Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "1111c684-28ee-4d9b-a875-4e794ec37b38",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc9bpZqn5WMi1ZUkYdq",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01YGs7eFcaHzGisqRE1Twqym",
+            "name": "StructuredOutput",
+            "input": {
+              "batches": [
+                "Batch 1 — `init` command and CLI foundation: Set up the CLI entry point (argument parsing, command dispatch, `--help`/`--version`, non-zero exit codes on error) and implement the first command, `init`. `init` creates the project's data store (e.g. a config/data file in the working directory) with an empty collection, refuses to overwrite an existing store unless `--force` is passed, and prints a confirmation of the path created. Include the store read/write helper module that later commands will reuse, plus tests covering: fresh init, re-init without `--force` (error), re-init with `--force`, and `--help` output.",
+                "Batch 2 — `add` command: Implement `add <item>` on top of the store helpers from Batch 1. It loads the existing store, appends a new entry (with an id and created-at timestamp), and persists it atomically. Handle the error cases: no store present yet (tell the user to run `init` first), missing/empty argument, and duplicate entries if the item model calls for uniqueness. Print a short confirmation of what was added. Tests cover a successful add, adding to a non-initialized store, invalid arguments, and that multiple adds accumulate in order.",
+                "Batch 3 — `list` command: Implement `list`, which reads the store and prints all entries in a readable, aligned format (id, item, created-at). Handle the empty-store case with a friendly message and the not-initialized case with the same guidance as `add`. Add output options as appropriate (e.g. `--json` for machine-readable output). Tests cover listing multiple entries, an empty store, a non-initialized store, and the JSON output shape. Finish the batch with an end-to-end test that runs init → add → add → list through the CLI, and update the README with usage for all three commands."
+              ]
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15387,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 706,
+          "output_tokens_details": { "thinking_tokens": 83 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 15387, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 706,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15387,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15387
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:20.804Z"
+    },
+    {
+      "type": "user",
+      "uuid": "2ee595c1-657d-46b9-946c-e0bc9176da81",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01YGs7eFcaHzGisqRE1Twqym",
+            "type": "tool_result",
+            "content": "Structured output provided successfully"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:20.832Z"
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "/workspace",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "tools": [
+        "Task",
+        "AskUserQuestion",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "Edit",
+        "EnterPlanMode",
+        "EnterWorktree",
+        "ExitPlanMode",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "StructuredOutput",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-opus-5[1m]",
+      "permissionMode": "default",
+      "slash_commands": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "advisor",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "clear",
+        "color",
+        "compact",
+        "config",
+        "output-style",
+        "context",
+        "effort",
+        "fast",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "reload-skills",
+        "rename",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "goal",
+        "design-consent",
+        "design-revoke",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": ["doctor", "color", "reload-plugins"],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.277",
+      "output_style": "default",
+      "agents": ["claude", "Explore", "general-purpose", "Plan", "statusline-setup"],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator"
+      ],
+      "plugins": [{ "name": "agents-md", "path": "builtin", "source": "agents-md@builtin" }],
+      "capabilities": ["interrupt_receipt_v1", "interrupt_cancel_queued_v1", "msg_lifecycle_v1"],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "uuid": "4024c1cd-ab19-45ce-bf39-830469191e16",
+      "memory_paths": { "auto": "/home/user/.claude/projects/-workspace/memory/" },
+      "messaging_socket_path": "/run/user/1000/cc-socks/2490627.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required"
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "uuid": "96093cda-9d54-4623-b6e5-cb0b962dd7c7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011Chuc9bpZqn5WMi1ZUkYdq",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 15387,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 15387
+            },
+            "output_tokens": 8,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "95261af1-6558-4172-a676-41cba0c98443",
+      "ttft_ms": 686
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": { "type": "thinking", "thinking": "", "signature": "" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "9a681d66-0615-4efe-b525-08e2b5dfc07d"
+    },
+    {
+      "type": "rate_limit_event",
+      "rate_limit_info": {
+        "status": "allowed",
+        "resetsAt": 1796992200,
+        "rateLimitType": "five_hour",
+        "overageStatus": "rejected",
+        "overageDisabledReason": "out_of_credits",
+        "isUsingOverage": false,
+        "unifiedWindows": {
+          "five_hour": { "utilization": 0.02, "resetsAt": 1796992200 },
+          "seven_day": { "utilization": 0.14, "resetsAt": 1797526800 }
+        }
+      },
+      "uuid": "fbd0ca92-5f7d-4fe6-92a5-c310cae4be98",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 50,
+      "estimated_tokens_delta": 50,
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "uuid": "b32065f5-c1a6-4466-8808-7e149c54b343"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "667680ba-08fb-4fac-ae49-699c479ee896"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": null }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "538c5dd7-0dfa-46e9-9d4d-fd07be09dd61"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 183,
+      "estimated_tokens_delta": 133,
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "uuid": "6918fcb1-9f82-4599-8b5b-7042303cc9ed"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "signature_delta",
+          "signature": "CAIS0wUK5AIIFBgCKkBZcwiWztNd8ReYQ/Lrhw5G5aNpMJmUov6fnG9MjMYVdoCDdlu9bN6+qT08J3SkOpjOc/EsaCHhQa0BRBxCMdrIMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAcvi7tgGsAECwgFGCAgQABoYATvtAhTmA083Bcc8BSHWBRP8EYWqBCatIAIyBBJxzyU6BE66LdZCBBZi7GZKBFZKRoVQDloE2QXhVmACaAFwAdoBYAoWcHJlZml4X2JlZm9yZV9ibG9ja192MRIgADTjdCJdbjFBjp+JNtzV1idpVyUIpA6cKywqClvn808iADIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMzgO1s2j7hEMnfl4DGgxUzuZ8TilAWCJgbPEiMPoIdEoYNGefyH3b/FEvU7ao7DseOfEXL/KXCNZpTHdZp17QyLwfWpk5jmtBHQn0NCqbAhxycRjQycofcbge0JeIICW+9Ia8UJSTOeQLJNxCZKfCr6VcxvxK9gPhfOdY2U14xdJhKAQAFmn8aitdL0lRRUnddL9KeYxYggd77Rrjg9AFSYm+bcjIIqPuaVrwkPM1vqIfYMkBWN/JVs8ugEHYlhJLqw0XAVCXzQoGCkne2MRKG5RfZSt7aESWnZ0pMRvug5SZR31geYyCAuXFmeWrZuY6OCAMNk4aUAfTkMTsA++YMbvgm5HbDWFFanhSReMEjcC+j68q5PMGAynx6sw0bkdIZTAvDV4tHj9CDfZnbl+08h2v1pvsK+7gOKuYpGLb5uiDK9P30f2oLNYDElxtXxsUhVY83APZFfmbW9EZ5zf9E38Oc8H/dNpb0vsYAQ=="
+        }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "c99c9e19-05e4-4305-8fe0-6becff94854b"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc9bpZqn5WMi1ZUkYdq",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAIS0wUK5AIIFBgCKkBZcwiWztNd8ReYQ/Lrhw5G5aNpMJmUov6fnG9MjMYVdoCDdlu9bN6+qT08J3SkOpjOc/EsaCHhQa0BRBxCMdrIMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAcvi7tgGsAECwgFGCAgQABoYATvtAhTmA083Bcc8BSHWBRP8EYWqBCatIAIyBBJxzyU6BE66LdZCBBZi7GZKBFZKRoVQDloE2QXhVmACaAFwAdoBYAoWcHJlZml4X2JlZm9yZV9ibG9ja192MRIgADTjdCJdbjFBjp+JNtzV1idpVyUIpA6cKywqClvn808iADIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMzgO1s2j7hEMnfl4DGgxUzuZ8TilAWCJgbPEiMPoIdEoYNGefyH3b/FEvU7ao7DseOfEXL/KXCNZpTHdZp17QyLwfWpk5jmtBHQn0NCqbAhxycRjQycofcbge0JeIICW+9Ia8UJSTOeQLJNxCZKfCr6VcxvxK9gPhfOdY2U14xdJhKAQAFmn8aitdL0lRRUnddL9KeYxYggd77Rrjg9AFSYm+bcjIIqPuaVrwkPM1vqIfYMkBWN/JVs8ugEHYlhJLqw0XAVCXzQoGCkne2MRKG5RfZSt7aESWnZ0pMRvug5SZR31geYyCAuXFmeWrZuY6OCAMNk4aUAfTkMTsA++YMbvgm5HbDWFFanhSReMEjcC+j68q5PMGAynx6sw0bkdIZTAvDV4tHj9CDfZnbl+08h2v1pvsK+7gOKuYpGLb5uiDK9P30f2oLNYDElxtXxsUhVY83APZFfmbW9EZ5zf9E38Oc8H/dNpb0vsYAQ=="
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15387,
+          "cache_read_input_tokens": 0,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 15387 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "uuid": "ce1fa84b-38e3-4adf-824d-dd8bb7d866f3",
+      "timestamp": "2026-12-11T08:16:11.631Z",
+      "request_id": "req_011Chuc9bjrHYxmyYZotv8Wi"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "5dad1ced-5d36-4feb-8903-935149f0ac71"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_01YGs7eFcaHzGisqRE1Twqym",
+          "name": "StructuredOutput",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "c4f509cc-b751-40b0-8958-fed2489687de"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "df2c28a6-0895-4502-becd-fbf5651aee45"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"batches\": [\"" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "7fd94bf5-7c99-462e-bdaa-63f327b61ee4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "Batch 1 " }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "733689ca-c293-4033-9d2e-e13f94ee8230"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "— `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "596d3501-aab4-4623-a5a6-2b28e44d279a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "init`" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "6669abe4-d38c-4907-bb7b-27c134b19c92"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " command and" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "814f6cc2-b6f3-4c18-a33f-cd465cad087c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " CLI fo" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "3a5a8087-30e9-4609-832d-312e1390fad0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "undation: Set" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "5892022c-8d81-43e0-8957-c66c766f862a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " up the CLI entry point" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "90896fa9-ba63-4c5f-a956-a58138cef936"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " (argument parsing, command" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "9ac7b0db-432d-4592-a188-c60f6160cc7d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " dispatch, `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "1cf01a66-739d-4fcc-8e4a-3941ae92b1f5"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "--help`/`--" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ef744a61-243d-4f80-87b1-cb50b5d2ca77"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "version`, non" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "e37f541b-fc76-4ae2-9743-6d87aad2f288"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "-zero exit codes on" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "f4c89151-61e7-4133-b015-2faacf898ad3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " error" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "46690655-e736-480d-90c6-ce466d11fa8d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": ") and implement the" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "54a7acd5-7b90-431d-8d68-ae265af5741b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " first command," }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "1b4b5818-bb26-487d-95c1-8ed4f3801429"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " `init`. `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "b6500692-b816-4021-a473-5c11493b5fbf"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "init` creates the project's" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "03b41754-7a08-4776-9cc8-e04950580e45"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " data store (" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "cdee4305-1bf9-486c-8439-5d321cde4420"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "e.g. a config" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "18c88f09-3a89-4c77-ba07-6b5440943f01"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "/data" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "41954886-a393-448c-8c01-b139fbe0ef8f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " file in the" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "730a8143-f02b-4dde-a83e-e4a25c2eddfa"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " working" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "31853810-fe97-4cd2-9ea3-86fdc9dc7162"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " directory)" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "fc090f01-1268-4bc7-83c7-14cfe72ed05e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " with an" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "edecc65d-bfd9-4aaf-b670-76150c406dd1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " empty coll" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "669813ae-b9bb-412c-80d4-90ea3e77b455"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ection, ref" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "cdf98356-0b01-4808-87f7-06279d6cc986"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "uses to overwrite an" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "869af209-a6b3-480e-b753-4458e8c02d45"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " existing store unless `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "0902ce1c-4db5-4aef-94f8-9290e7877a3d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "--force` is passed, and" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "8bb263bf-0f26-454d-954b-4093c7de628a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " prints a conf" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "7d9f0cd7-e0bd-4304-8d79-38c80cb481c7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "irmation of" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "72420e98-6395-4a18-8960-fcee616f8f1a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " the path" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "fe74e96c-b285-438d-80b4-972bdc4a61f2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " created." }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "b6381c83-6eb3-40f8-8fd7-a262fe96602f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " Include the store" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "9202f182-71cd-4b62-ac2b-658fc6989f16"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " read" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "6a4b9a55-a5fb-4476-99a6-09d75a0ae6ee"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "/write helper" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "51387e14-f1da-4c73-8a7b-f3026d8bc036"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " module that later" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "05f162af-3580-4b78-b01e-2b0979b3fc48"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " commands will re" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "1a7b5926-457f-4872-bff1-b6d5df35d21a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "use, plus tests cov" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "3237ffee-b1b8-4422-8bd8-8a53a842b601"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ering:" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "a0cad255-c6a1-4c9f-b31a-0d4dc7d2de67"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " fresh init, re" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "08a89239-aad4-44ca-a5ae-247f569bb10c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "-init without" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "97b78b30-3e59-4737-9086-00366e06dfda"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "5ff36d46-2a0e-4ad5-af4a-1486c3475303"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "--force`" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "c041d2a5-e8dc-4979-8d6d-506ed09d114e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " (error), re-init with `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "dc8ea7e5-e2f8-4411-9ba1-ad4baab629f3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "--force`, and `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "8182e52d-09a9-4f9a-ba2c-04ba83d8ab2a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "--help` output.\", \"" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "7a8fc715-dc25-475e-bc9a-b2991d902287"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "Batch 2 — `add" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "e7108e6b-78c4-46ad-898a-bc85daeda5ba"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "` command: Impl" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "d34e7d97-f3ee-4517-80d9-2c7c8b770a39"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ement `add <item>" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "b349c946-ae8b-4aae-9f71-c0314f6172f7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "` on" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "102f34eb-e7e8-4f27-aaaa-f0b9fb52fb6c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " top of the store" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "6f07d244-ea65-4c59-a71e-3f0c8c128c79"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " hel" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "2bf1f6d7-57b2-4fc2-961d-9639d8ebded7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "p" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "2aa09fc7-12ab-4f2b-b63e-729d3a25c9da"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ers from Batch 1." }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "4486f313-473c-4a3e-aaa8-fa932f0104f0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " It lo" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "d2336865-eb8e-4470-8144-883fa56e3f4e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ads the exist" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "756585f2-fb2d-441f-ba9f-4c1b2ab58261"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ing store, appends a" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "4dc4efe6-8a89-46fa-aa4e-dad1327e60e4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " new entry (" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "704e1980-1303-48b9-a61d-84ebfee29d62"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "with an" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "16a3d7e6-e531-4b32-8832-17d7b3f2c6d7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " id and created" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "1074fd5a-1f0f-48ee-97fa-aeebe3a8b357"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "-" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ad37bf5a-cbbc-4989-a6c7-a9b31d94f4fb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "at timestamp), and" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "f8346511-ac47-4809-9499-21d6af226518"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " pers" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "2bc3dea6-dea3-4893-8751-22a2d0e8a004"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ists it at" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ea854450-e994-4872-8910-866a2120f356"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "omically." }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "52179b10-51ed-422f-b5e4-a0a41ba9bc04"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " Hand" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "446aca6f-97e0-4c4d-8b4a-bc4854f944af"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "le the error c" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "e97519d1-1418-4876-9a93-8af2395e4233"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ases: no" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "4c741110-2786-40d5-bc54-3a07ed3dfdf8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " store present" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "c1d2b668-d061-4cf5-9b66-05a33d02e477"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " y" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "5b013ea6-260a-4afe-88c2-fd144b1e0153"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "et (tell the user to run" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "00cd7c52-288b-4c49-b5cb-edf371815271"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " `init` first), missing/" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "8465ae33-08de-4de9-8069-ebf3be1a6f35"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "empty arg" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "8c99c7b3-eee1-49ba-b4b0-0005bfc9ba36"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ument, and du" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "2168f231-fa4d-439f-8a52-df411df87447"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "plicate entries if" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "aef0fcbd-6a4e-4094-81d2-bc6db484aefa"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " the item" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "f9e3393a-2203-40ba-9d5f-5f692cbd871f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " model" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "68aeb257-84db-4ab8-ab64-508c1c9be8a4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " cal" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "9a6c2269-e7f9-4e7a-a651-d0c30add6b14"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ls for u" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "7f4e5bca-eaa1-4032-90dc-2e52a91103e3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "niqueness. Print a" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "acdf7a64-50fb-43db-9f20-db81c3e4ea78"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " short confirmation of what" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "10da91f6-6ce4-41ad-a3cf-340b1be1618f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " was added. Tests c" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "913e80d4-07df-4196-bae5-5474feb6ee64"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "over a" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "fd1a67d1-77df-40c3-b94d-d473815f80bb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " successful add, ad" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "1f3309f8-e14e-49c8-a297-e1e52925ab33"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ding to a" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "efae4cd5-15ed-420a-8c6d-57ddc54bf677"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " non-init" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "258f762f-67ef-404a-8de6-cb45e9c4c870"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ialized store, inv" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "46efdb05-7501-4add-91cc-947ae4d7bac7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "alid arguments, and that" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "1e687af5-7be5-444f-aa17-25b80a74b152"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " multiple adds acc" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "5a476c4e-be02-4407-ba05-b51e9066dd15"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "umulate in order.\", \"" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "aa9229b4-1e7d-43af-8eec-e6ef45d782e4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "Batch 3 — `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "4e7daf8a-d1cc-4954-a82e-db9c232fa99a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "list` command: Implement `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "a62ce034-2cbb-4879-8e9f-906993fd1df6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "list`" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "73da816c-a6dc-47f5-9756-bafabe9457dc"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": ", which reads the store and" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "e6eeefdf-0a90-4d1e-922c-81198217dd56"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " pr" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "d07887b9-9eff-420d-9e87-9fca92976d37"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ints all" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ab8d0253-2dad-4e88-8bb0-c2db6c6b07af"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " entries in a readable," }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "6315aeee-4b04-4b1d-b138-86fdad308c11"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " a" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "b2255735-d943-478e-bde6-93c7c4fee3f3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ligned format (id" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "cfab912f-4b62-4329-8e6a-62f7353100d9"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": ", item, created-at)." }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "f48e4e2c-077b-47c7-8223-35294720338e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " Handle the empty-store case" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "df64618d-86d7-4a53-a10e-4857844524ab"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " with" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "96ccc3c5-24a4-4d19-92c7-542857b1e10c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " a fri" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "4e44a0ea-3b39-4aaf-9719-4fc5eda0a347"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "endly message and the not" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "a045bc03-86b8-4a2d-9e4e-9206d814c469"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "-initialized case with" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "c6e61842-3d4e-4652-b759-fc83a19d1bf7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " the same gu" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "971c3734-0851-4a3f-b94b-6dc80cee6e75"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "idance as `" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "26594cf4-303e-4f49-b77e-c5de3af335a8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "add`. Add output" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "80536d11-e4c2-4cb6-9564-ff5d1379b6cf"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " options as" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ac8b55f2-fd69-48ca-b8f0-5b1f983f1f22"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " app" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "1d1d034a-d20a-4d34-8ed1-74409ea0513b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ropriate (" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "5953e0ca-0b69-4621-8803-5caad730d960"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "e.g. `--json`" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "03296ed4-91c1-46ab-b15a-1d0144290c25"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " for machine-readable output)." }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "e81f383b-fe83-4d71-8d9a-690bce719408"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " Tests cover list" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "a38d3db7-e24a-4832-bbdd-ef315b96b6c4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ing mult" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ddc404a3-d047-4f3d-9ce4-91dc191a5cf2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "iple entries, an empty" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ef93f36a-e10e-4cbe-ab9b-615c45ed3624"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " store, a" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "62fc806f-5251-40af-82a6-e4bd8efad5a0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " non" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "90258bc0-003f-474f-a513-3b1879e8924f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "-initialized store, and the" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "3e84e7ce-4b86-4474-97e0-1b45cd1070ae"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " JSON output sh" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "3128b35f-2a6c-4efa-a1bf-803ebbebbf3a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ape. Finish the" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "aded296e-0773-4197-a285-b32dd76db0ed"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " batch with an end-to-" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "e631e40e-1329-4d26-9c2e-ce95baf31bb8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "end test" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "09e2062f-fa87-4ff0-9288-c069350890d6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " that" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "a719783f-23ca-4900-b338-b1b11c54006b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " runs init" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "9a900c15-e1b2-4149-bedd-a12e08659c3f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " → add → add" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "78b70b1d-ef30-422b-bfdc-62da75ca9606"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " →" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "fbe378b7-2647-4479-9ee1-77989a7e99b2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " list through" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "cd8ae5eb-fc82-4b3f-bd5a-79e297b67b49"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " the CLI, and update" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "2d96d18e-6f44-494c-aeb2-297aac863317"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " the README with" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ae59da04-59c1-4ad8-b690-26965897f8f1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": " us" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "e34ac5b2-ef1b-4e1a-8f56-1483c901e2d1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "age for all three commands.\"]" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "ca6236ed-cac5-4766-9cfb-acdb8d60b2cc"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "}" }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "0f478713-9bfa-4705-8cff-4eef821a6c7e"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc9bpZqn5WMi1ZUkYdq",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01YGs7eFcaHzGisqRE1Twqym",
+            "name": "StructuredOutput",
+            "input": {
+              "batches": [
+                "Batch 1 — `init` command and CLI foundation: Set up the CLI entry point (argument parsing, command dispatch, `--help`/`--version`, non-zero exit codes on error) and implement the first command, `init`. `init` creates the project's data store (e.g. a config/data file in the working directory) with an empty collection, refuses to overwrite an existing store unless `--force` is passed, and prints a confirmation of the path created. Include the store read/write helper module that later commands will reuse, plus tests covering: fresh init, re-init without `--force` (error), re-init with `--force`, and `--help` output.",
+                "Batch 2 — `add` command: Implement `add <item>` on top of the store helpers from Batch 1. It loads the existing store, appends a new entry (with an id and created-at timestamp), and persists it atomically. Handle the error cases: no store present yet (tell the user to run `init` first), missing/empty argument, and duplicate entries if the item model calls for uniqueness. Print a short confirmation of what was added. Tests cover a successful add, adding to a non-initialized store, invalid arguments, and that multiple adds accumulate in order.",
+                "Batch 3 — `list` command: Implement `list`, which reads the store and prints all entries in a readable, aligned format (id, item, created-at). Handle the empty-store case with a friendly message and the not-initialized case with the same guidance as `add`. Add output options as appropriate (e.g. `--json` for machine-readable output). Tests cover listing multiple entries, an empty store, a non-initialized store, and the JSON output shape. Finish the batch with an end-to-end test that runs init → add → add → list through the CLI, and update the README with usage for all three commands."
+              ]
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15387,
+          "cache_read_input_tokens": 0,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 15387 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "uuid": "1111c684-28ee-4d9b-a875-4e794ec37b38",
+      "timestamp": "2026-12-11T08:16:20.804Z",
+      "request_id": "req_011Chuc9bjrHYxmyYZotv8Wi",
+      "wire_tool_inputs": {
+        "toolu_01YGs7eFcaHzGisqRE1Twqym": {
+          "batches": [
+            "Batch 1 — `init` command and CLI foundation: Set up the CLI entry point (argument parsing, command dispatch, `--help`/`--version`, non-zero exit codes on error) and implement the first command, `init`. `init` creates the project's data store (e.g. a config/data file in the working directory) with an empty collection, refuses to overwrite an existing store unless `--force` is passed, and prints a confirmation of the path created. Include the store read/write helper module that later commands will reuse, plus tests covering: fresh init, re-init without `--force` (error), re-init with `--force`, and `--help` output.",
+            "Batch 2 — `add` command: Implement `add <item>` on top of the store helpers from Batch 1. It loads the existing store, appends a new entry (with an id and created-at timestamp), and persists it atomically. Handle the error cases: no store present yet (tell the user to run `init` first), missing/empty argument, and duplicate entries if the item model calls for uniqueness. Print a short confirmation of what was added. Tests cover a successful add, adding to a non-initialized store, invalid arguments, and that multiple adds accumulate in order.",
+            "Batch 3 — `list` command: Implement `list`, which reads the store and prints all entries in a readable, aligned format (id, item, created-at). Handle the empty-store case with a friendly message and the not-initialized case with the same guidance as `add`. Add output options as appropriate (e.g. `--json` for machine-readable output). Tests cover listing multiple entries, an empty store, a non-initialized store, and the JSON output shape. Finish the batch with an end-to-end test that runs init → add → add → list through the CLI, and update the README with usage for all three commands."
+          ]
+        }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 1 },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "0848249d-bbe9-4bc3-b30a-eb90082a74bb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15387,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 706,
+          "output_tokens_details": { "thinking_tokens": 83 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 706,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15387,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15387
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "507f3ae3-4c1d-40c2-bb05-2ac2b0f4cd61"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "parent_tool_use_id": null,
+      "uuid": "9c0973ab-dc7b-4ddf-9cba-30478c35a4f6"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01YGs7eFcaHzGisqRE1Twqym",
+            "type": "tool_result",
+            "content": "Structured output provided successfully"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "uuid": "2ee595c1-657d-46b9-946c-e0bc9176da81",
+      "timestamp": "2026-12-11T08:16:20.832Z",
+      "tool_use_result": "Structured output provided successfully"
+    },
+    {
+      "duration_api_ms": 12027,
+      "stop_reason": "tool_use",
+      "session_id": "e983a252-9074-401b-bf69-e10d80c07c77",
+      "total_cost_usd": 0.17256100000000002,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 15387,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 706,
+        "output_tokens_details": { "thinking_tokens": 83 },
+        "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+        "service_tier": "standard",
+        "cache_creation": { "ephemeral_1h_input_tokens": 15387, "ephemeral_5m_input_tokens": 0 },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 706,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 15387,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 15387
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard"
+      },
+      "modelUsage": {
+        "claude-haiku-4-5-20251001": {
+          "inputTokens": 946,
+          "outputTokens": 17,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.001031,
+          "contextWindow": 200000,
+          "maxOutputTokens": 32000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-haiku-4-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-opus-5[1m]": {
+          "inputTokens": 2,
+          "outputTokens": 706,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 15387,
+          "webSearchRequests": 0,
+          "costUSD": 0.17153000000000002,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 64000,
+          "thinkingTokens": 83,
+          "canonicalModel": "claude-opus-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": { "background": 0, "foreground": 0, "unset": 0 },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": { "parent": 0, "user": 0, "system": 0 },
+        "refused": { "depth_limit": 0, "concurrency_limit": 0, "budget": 0 },
+        "by_type": {}
+      },
+      "is_error": false,
+      "num_turns": 2,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "{\"batches\":[\"Batch 1 — `init` command and CLI foundation: Set up the CLI entry point (argument parsing, command dispatch, `--help`/`--version`, non-zero exit codes on error) and implement the first command, `init`. `init` creates the project's data store (e.g. a config/data file in the working directory) with an empty collection, refuses to overwrite an existing store unless `--force` is passed, and prints a confirmation of the path created. Include the store read/write helper module that later commands will reuse, plus tests covering: fresh init, re-init without `--force` (error), re-init with `--force`, and `--help` output.\",\"Batch 2 — `add` command: Implement `add <item>` on top of the store helpers from Batch 1. It loads the existing store, appends a new entry (with an id and created-at timestamp), and persists it atomically. Handle the error cases: no store present yet (tell the user to run `init` first), missing/empty argument, and duplicate entries if the item model calls for uniqueness. Print a short confirmation of what was added. Tests cover a successful add, adding to a non-initialized store, invalid arguments, and that multiple adds accumulate in order.\",\"Batch 3 — `list` command: Implement `list`, which reads the store and prints all entries in a readable, aligned format (id, item, created-at). Handle the empty-store case with a friendly message and the not-initialized case with the same guidance as `add`. Add output options as appropriate (e.g. `--json` for machine-readable output). Tests cover listing multiple entries, an empty store, a non-initialized store, and the JSON output shape. Finish the batch with an end-to-end test that runs init → add → add → list through the CLI, and update the README with usage for all three commands.\"]}",
+      "structured_output": {
+        "batches": [
+          "Batch 1 — `init` command and CLI foundation: Set up the CLI entry point (argument parsing, command dispatch, `--help`/`--version`, non-zero exit codes on error) and implement the first command, `init`. `init` creates the project's data store (e.g. a config/data file in the working directory) with an empty collection, refuses to overwrite an existing store unless `--force` is passed, and prints a confirmation of the path created. Include the store read/write helper module that later commands will reuse, plus tests covering: fresh init, re-init without `--force` (error), re-init with `--force`, and `--help` output.",
+          "Batch 2 — `add` command: Implement `add <item>` on top of the store helpers from Batch 1. It loads the existing store, appends a new entry (with an id and created-at timestamp), and persists it atomically. Handle the error cases: no store present yet (tell the user to run `init` first), missing/empty argument, and duplicate entries if the item model calls for uniqueness. Print a short confirmation of what was added. Tests cover a successful add, adding to a non-initialized store, invalid arguments, and that multiple adds accumulate in order.",
+          "Batch 3 — `list` command: Implement `list`, which reads the store and prints all entries in a readable, aligned format (id, item, created-at). Handle the empty-store case with a friendly message and the not-initialized case with the same guidance as `add`. Add output options as appropriate (e.g. `--json` for machine-readable output). Tests cover listing multiple entries, an empty store, a non-initialized store, and the JSON output shape. Finish the batch with an end-to-end test that runs init → add → add → list through the CLI, and update the README with usage for all three commands."
+        ]
+      },
+      "ttft_ms": 2164,
+      "type": "result",
+      "duration_ms": 11369,
+      "uuid": "d20fffa4-7e65-40fb-b009-d284831e7ef3",
+      "ttft_stream_ms": 802,
+      "time_to_request_ms": 116,
+      "first_content_frame_ms": 803,
+      "queued_turn_count": 0,
+      "result_index": 0
+    }
+  ]
+}

@@ -182,6 +182,27 @@ void main() {
     expect(find.text(l10n.decisionsOutcomeByYou), findsOneWidget);
   });
 
+  testWidgets('a recommendation with no why says only how sure it is — plan 34, D-91', (
+    WidgetTester tester,
+  ) async {
+    const DecisionQuestionItem bare = DecisionQuestionItem(
+      id: 'q1',
+      prompt: 'Which way?',
+      kind: DecisionQuestionKind.single,
+      options: <DecisionOptionItem>[
+        DecisionOptionItem(id: 'a', label: 'Left'),
+        DecisionOptionItem(id: 'b', label: 'Right'),
+      ],
+      recommendation: DecisionRecommendationItem(option: 'b', why: '', confidence: 'medium'),
+    );
+    repo.decisions['d1'] = _decision('d1', questions: const <DecisionQuestionItem>[bare]);
+    await tester.pumpApp(const DecisionPage(decisionId: 'd1'), overrides: overrides());
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.decisionsCardSure(l10n.decisionsCardConfidenceMedium)), findsOneWidget);
+    expect(find.textContaining('Why:'), findsNothing);
+  });
+
   testWidgets('S-84 · the text of an option that asks one starts from its prefill, editable', (
     WidgetTester tester,
   ) async {

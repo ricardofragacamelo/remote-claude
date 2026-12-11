@@ -481,11 +481,22 @@ class BackendAsBrowser {
   Future<Map<String, Object?>> rule(String ruleId) async =>
       (await _dio.get<Map<String, Object?>>('/permission-rules/$ruleId')).data!;
 
-  /// Grants a rule from the browser — the second way a rule is born (D-10).
-  Future<Map<String, Object?>> grantRule(String pattern) async =>
+  /// Grants a rule from the browser — the second way a rule is born (D-10): always, or for
+  /// [project], a broad reach acknowledged as the rules screen asks (plan 34, B-39).
+  Future<Map<String, Object?>> grantRule(String pattern, {String? project}) async =>
       (await _dio.post<Map<String, Object?>>(
         '/permission-rules',
-        data: <String, Object?>{'pattern': pattern, 'decision': 'allow', 'scope': 'always'},
+        data: <String, Object?>{
+          'pattern': pattern,
+          'decision': 'allow',
+          if (project == null)
+            'scope': 'always'
+          else ...<String, Object?>{
+            'scope': 'project',
+            'projectPath': project,
+            'acknowledgeBroad': true,
+          },
+        },
       )).data!;
 
   /// Takes a rule back from the browser, and answers what the server said.

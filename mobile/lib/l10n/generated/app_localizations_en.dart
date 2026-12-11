@@ -4169,6 +4169,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String decisionsCardSure(String confidence) {
+    return 'Confidence: $confidence';
+  }
+
+  @override
   String get decisionsCardConfidenceLow => 'low';
 
   @override

@@ -1,0 +1,7 @@
+{
+  "name": "chained",
+  "private": true,
+  "scripts": {
+    "test": "node check.mjs"
+  }
+}

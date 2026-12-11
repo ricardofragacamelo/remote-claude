@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { NOTE } from '../../../../support/workflow/chained-flows';
 import { startWorkflowApp } from '../../../../support/workflow/workflow-app';
 import type { WorkflowApp } from '../../../../support/workflow/workflow-app';
 
@@ -88,6 +89,52 @@ describe('the models of the product', () => {
     expect(JSON.stringify(long.body.error)).toContain('timeout');
     await run(form({ timeout: '48h', commit: 'never' })).expect(202);
     await run(form({ autonomy: 'reckless' })).expect(400);
+  });
+
+  it('diagnoses a batch of a model that fails the same way twice, before it asks — S-79', async () => {
+    w.script.structuredOutput = NOTE;
+    await w
+      .http()
+      .post('/permission-rules')
+      .set(w.auth())
+      .send({
+        pattern: 'shell(ls nao-existe)',
+        decision: 'allow',
+        scope: 'project',
+        projectPath: w.root,
+      })
+      .expect(201);
+    const started = await run(
+      form({ inputs: { spec: 'a.md', batches: ['fase 1'], verify: 'ls nao-existe' } }),
+    ).expect(202);
+    const failed = await w.settled(String(started.body.runId), 'failed');
+
+    // The same failure twice is no progress: the batch's diagnosis runs, then the person is asked.
+    const last = failed.steps.slice(-2).map((entry) => [entry.step, entry.error?.kind]);
+    expect(last).toEqual([
+      ['check', 'noProgress'],
+      ['diagnose', 'noProgress'],
+    ]);
+  });
+
+  it('fixes a verification that fails printing nothing, saying so to the session — D-96', async () => {
+    w.script.structuredOutput = NOTE;
+    await w
+      .http()
+      .post('/permission-rules')
+      .set(w.auth())
+      .send({ pattern: 'shell(false)', decision: 'allow', scope: 'project', projectPath: w.root })
+      .expect(201);
+    const started = await run(
+      form({ inputs: { spec: 'a.md', batches: ['fase 1'], verify: 'false' } }),
+    ).expect(202);
+    const failed = await w.settled(String(started.body.runId), 'failed');
+
+    expect(failed.steps.filter((entry) => entry.step === 'fix')).toHaveLength(3);
+    expect(failed.steps.some((entry) => entry.error?.kind === 'sessionFailed')).toBe(false);
+    expect(
+      w.record.prompts.some((prompt) => prompt.includes('(the command printed nothing)')),
+    ).toBe(true);
   });
 
   it('customises a model into a workflow of the user’s that runs only once activated — S-174, S-175, S-176', async () => {

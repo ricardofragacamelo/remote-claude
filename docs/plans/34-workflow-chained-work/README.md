@@ -117,7 +117,7 @@ D-02 e a D-24 decididas pelo spike da F0.
 | F6 | [Modelos](F6-templates.md) | os três modelos, o catálogo, o disparo por formulário, "Personalizar" | B-27…B-29 | ✅ |
 | F7 | [Web](F7-web.md) | Executar, painel completo, controles por lote, remediações, evidências | B-30…B-33 | ✅ |
 | F8 | [App](F8-mobile.md) | Executar, painel vertical, remediações, caixa com lista e remediação | B-34…B-36 | ✅ |
-| F9 | [E2E](F9-e2e.md) | UC-01…UC-04 pela porta do usuário, no web, no app e contra o agente real | B-37…B-40 | 🔲 |
+| F9 | [E2E](F9-e2e.md) | UC-01…UC-04 pela porta do usuário, no web, no app e contra o agente real | B-37…B-40 | ✅ |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada
 

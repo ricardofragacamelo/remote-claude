@@ -291,6 +291,26 @@ const WORKFLOW_EXAMPLES = 'workflow-examples';
 /** The key the `.run.yaml` the app imports is compiled in under (plan 33, B-30). */
 const WORKFLOW_RUN_ALONE = 'workflow-run-alone';
 
+/** The key the files of the project of the chained work are compiled in under (plan 34, B-39). */
+const CHAINED_PROJECT = 'chained-project';
+
+/**
+ * The files of the project the chained work runs on (`e2e/fixtures/chained-project/`), by name,
+ * each its text — the app sends them through the API to a folder of its own, as the web suite
+ * writes them to disk.
+ *
+ * @returns {Record<string, string>}
+ */
+function chainedProject() {
+  const directory = path.join(repoRoot, 'e2e/fixtures/chained-project');
+  return Object.fromEntries(
+    fs
+      .readdirSync(directory)
+      .sort()
+      .map((entry) => [entry, fs.readFileSync(path.join(directory, entry), 'utf8')]),
+  );
+}
+
 /**
  * The example workflows of the e2e suites, by file name without `.yaml`, each its text as written.
  *
@@ -349,6 +369,7 @@ function sharedScenario() {
         ]),
       ),
       [WORKFLOW_EXAMPLES]: workflowExamples(),
+      [CHAINED_PROJECT]: chainedProject(),
       // The text of a run of another installation the app imports (plan 33, B-30) — the one fixture
       // of `scripts/workflow-run-fixtures.mjs` that is text: a device has no repository either.
       [WORKFLOW_RUN_ALONE]: fs.readFileSync(

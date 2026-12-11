@@ -71,3 +71,19 @@ export function firstChildOf(loop: WorkflowStep): WorkflowStep {
   }
   return first;
 }
+
+/**
+ * The diagnosis a failure of [name] that escalates goes through first (plan 34, S-79): the `diagnose`
+ * step of the loop it runs in — a model of the product has one in every batch — so the person is
+ * asked with a diagnosis, never without one when the batch could have had it. `null` at the top, in
+ * a loop with none, and for the diagnosis itself.
+ */
+export function diagnosisBefore(definition: WorkflowDefinition, name: string): string | null {
+  const loop = loopOf(definition, name);
+  const own = stepOf(definition, name);
+  if (loop === null || own === undefined || own.action === 'diagnose') {
+    return null;
+  }
+  const found = [...(loop.children?.values() ?? [])].find((step) => step.action === 'diagnose');
+  return found?.name ?? null;
+}

@@ -142,6 +142,16 @@ void main() {
       expect(find.text(l10n.workflowRunFormBudget), findsNothing);
     });
 
+    testWidgets('reads the folders again as it opens — D-94', (WidgetTester tester) async {
+      int reads = 0;
+      await pump(
+        tester,
+        TemplatesPage(folderChoices: _folders, refreshFolders: (WidgetRef _) async => reads += 1),
+      );
+
+      expect(reads, 1);
+    });
+
     testWidgets('S-200 · the spec is picked in the file browser of the folder chosen', (
       WidgetTester tester,
     ) async {
@@ -516,46 +526,58 @@ void main() {
     WidgetTester tester,
   ) async {
     late List<String> folders;
+    late WidgetRef reader;
+    final Map<String, Object?> answers = <String, Object?>{
+      'openFolders': <String, Object?>{
+        'folders': <Map<String, Object?>>[
+          <String, Object?>{'path': _folder, 'rootLabel': 'srv', 'state': 'available'},
+        ],
+      },
+      'recent': <String, Object?>{
+        'folders': <Map<String, Object?>>[
+          <String, Object?>{
+            'path': _folder,
+            'lastOpenedAt': '2026-10-04T10:00:00Z',
+            'pinned': false,
+            'available': true,
+          },
+          <String, Object?>{
+            'path': '/srv/old',
+            'lastOpenedAt': '2026-10-04T10:00:00Z',
+            'pinned': false,
+            'available': true,
+          },
+        ],
+      },
+    };
     await tester.pumpApp(
       Consumer(
         builder: (BuildContext _, WidgetRef ref, Widget? _) {
+          reader = ref;
           folders = templateFolders(ref);
           return const SizedBox.shrink();
         },
       ),
       overrides: <Override>[
         workspaceApiDataSourceProvider.overrideWithValue(
-          FakeWorkspaceApi(
-                answers: <String, Object?>{
-                  'openFolders': <String, Object?>{
-                    'folders': <Map<String, Object?>>[
-                      <String, Object?>{'path': _folder, 'rootLabel': 'srv', 'state': 'available'},
-                    ],
-                  },
-                  'recent': <String, Object?>{
-                    'folders': <Map<String, Object?>>[
-                      <String, Object?>{
-                        'path': _folder,
-                        'lastOpenedAt': '2026-10-04T10:00:00Z',
-                        'pinned': false,
-                        'available': true,
-                      },
-                      <String, Object?>{
-                        'path': '/srv/old',
-                        'lastOpenedAt': '2026-10-04T10:00:00Z',
-                        'pinned': false,
-                        'available': true,
-                      },
-                    ],
-                  },
-                },
-              )
-              as WorkspaceApiDataSource,
+          FakeWorkspaceApi(answers: answers) as WorkspaceApiDataSource,
         ),
       ],
     );
     await tester.pumpAndSettle();
 
     expect(folders, <String>[_folder, '/srv/old']);
+
+    // A folder opened elsewhere since: offered once the form reads them again (D-94).
+    final Map<String, Object?> open = answers['openFolders']! as Map<String, Object?>;
+    (open['folders']! as List<Map<String, Object?>>).add(<String, Object?>{
+      'path': '/srv/new',
+      'rootLabel': 'srv',
+      'state': 'available',
+    });
+    await refreshTemplateFolders(reader);
+    await tester.pumpAndSettle();
+
+    expect(folders, <String>[_folder, '/srv/new', '/srv/old']);
   });
 }

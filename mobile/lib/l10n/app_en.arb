@@ -2741,6 +2741,8 @@
   "@decisionsCardRecommended": {"description": "Marks the recommended option"},
   "decisionsCardWhy": "Why: {why} (confidence: {confidence})",
   "@decisionsCardWhy": {"description": "Why the recommendation", "placeholders": {"why": {"type": "String"}, "confidence": {"type": "String"}}},
+  "decisionsCardSure": "Confidence: {confidence}",
+  "@decisionsCardSure": {"description": "How sure a recommendation is, when it gives no why", "placeholders": {"confidence": {"type": "String"}}},
   "decisionsCardConfidenceLow": "low",
   "@decisionsCardConfidenceLow": {"description": "Low confidence"},
   "decisionsCardConfidenceMedium": "medium",

@@ -5,6 +5,7 @@ import {
   assertStepMove,
   buildDefinition,
   closedError,
+  diagnosisBefore,
   fallbackOf,
   isRunActive,
   loopOf,
@@ -853,6 +854,13 @@ export class WorkflowRunExecutor {
       error: { ...error },
     };
     if (escalate) {
+      // No progress in a batch that has a diagnosis: diagnosed first, then asked (S-79, D-95).
+      const diagnosis = draft.kind === 'noProgress' ? diagnosisBefore(definition, step.name) : null;
+      if (diagnosis !== null) {
+        const closed = { ...failed, error: { ...closedError(error) } };
+        const target = { kind: 'step', step: diagnosis } as const;
+        return this.follow(run, definition, target, [closed], 'stepDiagnosedFirst', step);
+      }
       return this.failRun(run, definition, failed, 'stepEscalated');
     }
     const decision = fallbackOf(

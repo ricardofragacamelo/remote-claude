@@ -383,6 +383,7 @@ export const CLAUDE_TOOLS = [
   'ScheduleWakeup',
   'SendMessage',
   'ShareOnboardingGuide',
+  'StructuredOutput',
   'ToolSearch',
   'Workflow',
 ] as const;
@@ -439,6 +440,8 @@ const CLASSIFY: Readonly<Record<ClaudeTool, Classify>> = {
   ScheduleWakeup: named('ScheduleWakeup'),
   SendMessage: named('SendMessage'),
   ShareOnboardingGuide: named('ShareOnboardingGuide'),
+  // The answer of a session asked for structured output (plan 34): the CLI lets it through itself.
+  StructuredOutput: named('StructuredOutput'),
   ToolSearch: named('ToolSearch'),
   Workflow: named('Workflow'),
 };

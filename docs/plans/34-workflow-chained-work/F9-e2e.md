@@ -18,7 +18,7 @@ e o [mobile/06-testing](../../architecture/mobile/06-testing.md). O e2e do app n
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-37 — Fixtures e projeto de teste 🔲
+### B-37 — Fixtures e projeto de teste ✅
 
 - fixtures do fake em `backend/test/fakes/agent-sdk/fixtures/`: `handoff-turn` (nota válida, com
   `remaining`), `invalid-handoff-turn`, `fix-turn` (a correção que escreve o arquivo certo),
@@ -30,7 +30,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   que falha até um arquivo ter o conteúdo certo e responde em menos de um segundo;
 - `holdFor` e prazos curtos por variável de ambiente no e2e (`RC_WORKFLOW_HOLD_FOR_MS`).
 
-### B-38 — E2E no web 🔲
+### B-38 — E2E no web ✅
 
 Specs em `e2e/specs/` (um por caso, para rodarem isolados):
 
@@ -44,13 +44,13 @@ Specs em `e2e/specs/` (um por caso, para rodarem isolados):
 - estacionar e reabrir pela resposta na caixa;
 - assumir, escrever à mão, devolver.
 
-### B-39 — E2E no app 🔲
+### B-39 — E2E no app ✅
 
 No harness do app (`pnpm test:e2e:mobile`, que sobe e derruba o emulador sozinho): disparar e
 acompanhar até o fim; aplicar a remediação pelo app e ver "aplicada pelo celular" no web; pular um
 lote com confirmação; parar a execução, com o feito preservado.
 
-### B-40 — O lote contra o agente real 🔲
+### B-40 — O lote contra o agente real ✅
 
 Um cenário no `e2e/smoke-live/` (`pnpm test:e2e:live`): um lote pequeno num projeto de teste,
 com nota de passagem e verificação reais, e um diagnóstico de uma falha plantada. Mede o que o fake

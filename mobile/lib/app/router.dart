@@ -91,8 +91,10 @@ GoRoute workflowPageRoute() => GoRoute(
     GoRoute(
       path: 'models',
       name: 'workflow-templates',
-      builder: (BuildContext context, GoRouterState state) =>
-          const TemplatesPage(folderChoices: templateFolders),
+      builder: (BuildContext context, GoRouterState state) => const TemplatesPage(
+        folderChoices: templateFolders,
+        refreshFolders: refreshTemplateFolders,
+      ),
     ),
     // The runs before the workflow id, so `runs` is never read as one.
     GoRoute(
@@ -322,6 +324,10 @@ ConversationKey _conversationOf(GoRouterState state) => ConversationKey(
 
 /// The folders a run of a model may work in: the ones open in the app, then the recent ones — each
 /// once (plan 34, B-34). Composed here, where both features are known.
+/// Reads the person's folders again, for the form of a model as it opens (plan 34, D-94).
+Future<void> refreshTemplateFolders(WidgetRef ref) =>
+    ref.read(foldersHomeControllerProvider.notifier).reload();
+
 List<String> templateFolders(WidgetRef ref) {
   final FoldersHome? home = ref.watch(foldersHomeControllerProvider).value;
   return <String>{

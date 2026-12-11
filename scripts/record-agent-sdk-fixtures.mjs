@@ -57,6 +57,7 @@ import {
 } from './lib/parity-fixtures.mjs';
 import { withoutParentSession } from './lib/parent-session.mjs';
 import { PARK_SCENARIOS, recordParking } from './lib/parking-spike.mjs';
+import { WORKFLOW_SCENARIOS } from './lib/workflow-recordings.mjs';
 import { repoRoot } from './lib/paths.mjs';
 import { bold, dim, fail, info, ok, title, warn } from './lib/ui.mjs';
 
@@ -588,6 +589,9 @@ const SCENARIOS = [
     quietMs: 8_000,
     requires: calledTool('Bash'),
   },
+
+  // Plan 34, B-37 — the sessions of a run of batches, each answering in the backend's own schema.
+  ...WORKFLOW_SCENARIOS,
 ];
 
 /**

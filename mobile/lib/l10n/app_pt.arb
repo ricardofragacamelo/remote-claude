@@ -1386,6 +1386,7 @@
   "decisionsSourcePermission": "Um pedido de permissão de uma sessão",
   "decisionsCardRecommended": "Recomendada",
   "decisionsCardWhy": "Por quê: {why} (confiança: {confidence})",
+  "decisionsCardSure": "Confiança: {confidence}",
   "decisionsCardConfidenceLow": "baixa",
   "decisionsCardConfidenceMedium": "média",
   "decisionsCardConfidenceHigh": "alta",

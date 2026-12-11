@@ -126,7 +126,8 @@ function checked(params: TemplateParams, batch: string): string[] {
       [
         `The verification of ${batch} failed:`,
         '<<<',
-        '{{ steps.check.output.summary }}',
+        // A command that fails printing nothing has an empty summary: still a failure to fix (D-96).
+        '{{ steps.check.output.summary | default("(the command printed nothing)") }}',
         '>>>',
         'Fix it without leaving the scope of the batch.',
         '{{ remediation.guidance | default("") }}',

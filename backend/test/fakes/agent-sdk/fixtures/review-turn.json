@@ -1,0 +1,4206 @@
+{
+  "$comment": "Recorded by scripts/record-agent-sdk-fixtures.mjs from a real Agent SDK run. Do not edit by hand — re-record instead. See docs/plans/01-live-session/F2-session-runtime.md.",
+  "name": "review-turn",
+  "why": "plan 34, B-37 — the review of the preflight: the ambiguities of a spec, as questions",
+  "prompt": "Read spec.md, without changing anything, and list the ambiguities a person must answer before the work starts — at most two, each with two options and the one you recommend.",
+  "options": {
+    "outputFormat": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "ambiguities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": { "type": "string" },
+                "options": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Two to four answers."
+                },
+                "recommended": {
+                  "type": "string",
+                  "description": "The option you recommend, as written."
+                },
+                "why": { "type": "string" }
+              },
+              "required": ["question", "options", "recommended"],
+              "additionalProperties": false
+            },
+            "description": "At most eight questions a person must answer before the work starts."
+          }
+        },
+        "required": ["ambiguities"],
+        "additionalProperties": false
+      }
+    },
+    "disallowedTools": ["Write", "Edit", "Bash"]
+  },
+  "recordedAt": "2026-12-11",
+  "sdkVersion": "0.3.277",
+  "counts": { "messages": 257, "preToolUse": 4, "canUseTool": 0 },
+  "preToolUse": [
+    { "toolName": "Read", "toolUseId": "toolu_01T3C7ebD69h6XTLEeRrH1Dy", "effort": "high" },
+    { "toolName": "Glob", "toolUseId": "toolu_019orpcyh4tvteyLTwHT5MWX", "effort": "high" },
+    { "toolName": "Read", "toolUseId": "toolu_012fmMm3A4EaH8caPv5Mbdho", "effort": "high" },
+    {
+      "toolName": "StructuredOutput",
+      "toolUseId": "toolu_01XXyAtikEYvTGLwRjvj8caM",
+      "effort": "high"
+    }
+  ],
+  "canUseTool": [],
+  "outcomes": [
+    {
+      "event": "PostToolUse",
+      "toolName": "Read",
+      "toolUseId": "toolu_01T3C7ebD69h6XTLEeRrH1Dy",
+      "durationMs": 3
+    },
+    {
+      "event": "PostToolUse",
+      "toolName": "Glob",
+      "toolUseId": "toolu_019orpcyh4tvteyLTwHT5MWX",
+      "durationMs": 8
+    },
+    {
+      "event": "PostToolUse",
+      "toolName": "Read",
+      "toolUseId": "toolu_012fmMm3A4EaH8caPv5Mbdho",
+      "durationMs": 8
+    },
+    {
+      "event": "PostToolUse",
+      "toolName": "StructuredOutput",
+      "toolUseId": "toolu_01XXyAtikEYvTGLwRjvj8caM",
+      "durationMs": 1
+    }
+  ],
+  "stderr": [],
+  "history": [
+    {
+      "type": "user",
+      "uuid": "c9d68a99-f340-4d4e-92c5-9e3b8ca76e4c",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "role": "user",
+        "content": "Read spec.md, without changing anything, and list the ambiguities a person must answer before the work starts — at most two, each with two options and the one you recommend."
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:22.583Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "276b8038-3df3-461d-bfef-dc726e2d28f0",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAaSFHgQxh5UCNHcHX",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "I'll read the spec first." }],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15203,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 80,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 15203, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 80,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15203,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15203
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:23.959Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "16a5df94-b27b-42a0-a83a-224dcbcb4510",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAaSFHgQxh5UCNHcHX",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01T3C7ebD69h6XTLEeRrH1Dy",
+            "name": "Read",
+            "input": { "file_path": "/workspace/spec.md" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15203,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 80,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 15203, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 80,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15203,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15203
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:24.428Z"
+    },
+    {
+      "type": "user",
+      "uuid": "97f772e0-b485-4632-9788-f39f33e5adf6",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01T3C7ebD69h6XTLEeRrH1Dy",
+            "type": "tool_result",
+            "content": "1\t# A tiny CLI\n2\t\n3\tThree commands: `init` creates the store, `add` adds a line, `list` prints them.\n4\tWhere the store lives is not said.\n5\t"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:24.463Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "5efde71e-a367-4edb-bba7-a7bcc9fc65de",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAhBoFEGweFJT8y9tf",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAISugkKmQIIFBgCKkAMoEqZjhzhGNd9jKipwrhOFo2qd5E1Lu4C+2L3fbf3jaARLaBwoISpY5i0wnLH0EJ7R2M9fIuoMNXzZ+7wIe+LMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAdzi7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiCa6KRO9ncRA2r6B1NrgHbLFo3IzFl5K+rbJvSADhOVFjIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMzvLh2N25FHt/UizWGgyhHuHJCDbZ6OwwWYwiMFrKuf+2cCuVI6H0tf2y1Tpumt2apeqL/ho/LniwoYyRg2gRdAUwfLrh/mMDYQ/9eyrNBm+L0zsVwrv4fJcRkTBqG5Seh0Q9guWvg+lyCNniFH9wOvYGF7IyFxIxrruysB779NWYlR+j/R75Ve6rtfeu4s7xBfMLf6rTmGEP/v4Cku+a+1JQ9T57YqGbDKYhEBFvIWwLM3Kf7UtLYysP7la6j3h6CR2BJhNE4eJkWbQLRH+htOOJNAn5IrN6YThm6b8YxRUvPFOQL+7lguiYZdCLYhrMQAxbQXZ33gMcnYtEsTSRa/5ARi3EIwzQZXxzZlETD0/ZI5wTbkXpC/OUyuK2OLaAtwGjO+o1lFQ2xUUEV66jyfZiQZ/82Ejrzf7Mexs4KPKeGEaBXsupypHoVKVoMg5/qzCA5x8Lp3Br88bE520ADZSMM1x7J9IZtowT3lUhU+KL7u0jLaE2SWNHoG/f3Ix8/RfkkRFp8H4AdR8gng1GqO0gtLks7e8WlhJyLg+zWXQVqwJYmI5XN/sL5AwEKDD7MupZyrBhe7g8DQxwv+g74MTT8d0jof2P1pDcbI993d4EgiHoSnUtn1TKgNG8MIP3RNBXFL2O4NSDxutFFJaL05llpyDfI8jpiptFNcS5wtgSWavov7k1MneE0QzgahDmdBL8OiS+E/ldUhRBvC50VkRQOBHLnCp6NXJPSM8skOC+vOqlT1s0H8KCCD8+froqnqkkWEAwKTgB2qQo78pERLlUXe7H/D21eWN25+UlPpMFwsPVK8LGzfR67/8fhZUdO5xlT3QAJ11g9pWcUS0mBvCMM7RCc87X/TaCXolIy5KPdiEzGyMQjsbMwGVtrNKc4kc1gRoprQj2PGRmVYN87VZZ/0dCWPmaZzNsMLqEqXyzCbcGmFXthyq1hg66ALL7CcByMYp50hH5pAo9niewaEVx/4/2RPCYyjn2YfW6jd49t6dAwmBoirZ7KE0HXxxra4TsExVlX4bi5vnY5kHkxEB/L4ECqg+H+AsY2C7ziKkc37RiLreChLMSaocdjkiu/gk8kGEC1cCiSgKYnfA1DnzuSfBUrxlqexWvJWuRanTsDIE52VzUNgRGeNJ5Bf7WB8N0IAWLnmAvuOJSRFOgKC8EwsamMU8/BsL29skmS/7gquOUrVldKMmXLSyNvpo3QlxW0TpGqybHhbLpGAE="
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3122,
+          "cache_read_input_tokens": 15203,
+          "output_tokens": 327,
+          "output_tokens_details": { "thinking_tokens": 275 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 3122, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 327,
+              "cache_read_input_tokens": 15203,
+              "cache_creation_input_tokens": 3122,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3122
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:29.066Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "c03b8e45-5deb-4f55-b454-f75d048e45b9",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAhBoFEGweFJT8y9tf",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_019orpcyh4tvteyLTwHT5MWX",
+            "name": "Glob",
+            "input": { "pattern": "**/*" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3122,
+          "cache_read_input_tokens": 15203,
+          "output_tokens": 327,
+          "output_tokens_details": { "thinking_tokens": 275 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 3122, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 327,
+              "cache_read_input_tokens": 15203,
+              "cache_creation_input_tokens": 3122,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3122
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:29.507Z"
+    },
+    {
+      "type": "user",
+      "uuid": "0c0195dd-aade-4598-85d8-a81ff989a31b",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_019orpcyh4tvteyLTwHT5MWX",
+            "type": "tool_result",
+            "content": "check.mjs\nanswer.txt\nspec.md"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:29.542Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "b8761f23-1633-4793-91dd-57e70dd5479c",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucB4jqmd18pqZnFK6PE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAISzwMKmQIIFBgCKkDsBauugtvZtR1G/EyM3UQLyyRklSWNrb3+fwQfCbSQEAYk8ZUIqmW0EHifz8OZNimVASP3mtmb7sOUSo1c5U8WMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAd7i7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiCV/VA0EUs6ZQsEWe5lG/J9CB7QoXODFY6ALmWhn8Ad7zIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMgQyvZkdXgXwIywFyGgzmMp0A8VOVNzNyq84iMCzdHCo2PRP2jvrXGolyRSLTWEzNu7aZXTXt3W6L+vq+IJmM5Xj7TXeYw5US7SicYypjKIJONxej4gfwfbeR8PjBFJEk2mhYGDiF19HB/uyLhunclp49h3dfUuDcthcQ75iCCN0zOQFfUiOp0F+uqWaZQvND+pBhww5lot3G2lBkWz7XkIRKarAOy5kAxFgSfxKk8CpjGAE="
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 372,
+          "cache_read_input_tokens": 18325,
+          "output_tokens": 102,
+          "output_tokens_details": { "thinking_tokens": 30 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 372, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 102,
+              "cache_read_input_tokens": 18325,
+              "cache_creation_input_tokens": 372,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 372
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:30.736Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "c21839b4-52a7-489d-9a7b-5b484dcb2625",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucB4jqmd18pqZnFK6PE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_012fmMm3A4EaH8caPv5Mbdho",
+            "name": "Read",
+            "input": { "file_path": "/workspace/check.mjs" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 372,
+          "cache_read_input_tokens": 18325,
+          "output_tokens": 102,
+          "output_tokens_details": { "thinking_tokens": 30 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 372, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 102,
+              "cache_read_input_tokens": 18325,
+              "cache_creation_input_tokens": 372,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 372
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:31.130Z"
+    },
+    {
+      "type": "user",
+      "uuid": "54aadcb9-94b3-48a8-8357-18572a185002",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_012fmMm3A4EaH8caPv5Mbdho",
+            "type": "tool_result",
+            "content": "1\timport fs from 'node:fs';\n2\tconst answer = fs.existsSync('answer.txt') ? fs.readFileSync('answer.txt', 'utf8').trim() : '';\n3\tif (answer === '42') {\n4\t  console.log(' Tests  1 passed (1)');\n5\t  process.exit(0);\n6\t}\n7\tconsole.log(' FAIL  answer.test.js > answer.txt holds 42');\n8\tconsole.log(`AssertionError: expected '${answer}' to be '42'`);\n9\tconsole.log(' Tests  1 failed (1)');\n10\tprocess.exit(1);\n11\t"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:31.154Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "bebb1c66-3d1f-4a7c-93aa-55ec6efdefb8",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucBBZrYukY26HLo7azt",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAIStAwKmQIIFBgCKkDi3GeSE90duhBF9E50TCELBcTaHbay/BLm8OYVTrhGRMWyYCNq5x6EIFJFWl+eCUJp8OZHajbCLGHdqwiN8NQsMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAebi7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiDoIsSSPSWrZFpY6UemC9U4A7R8Qk/jttyVH/9dkw2qCTIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIM2hsdBaS/VyLJhYMsGgzwyplWODgXmx9TWR0iMBiYxOe3y2ItbfV0Zg+deXozhSOh2QFjwXOMuA8rzaRHtZ2P8QhydfbIiMhBG6mCpSrHCeXkL6L7nJlRXQPIljQeDu0AfyPyd3jZYvoB0ejKF1Ih9ruyGLrivI1vON6PhMEs13Oj2tx74fvPVz+rgX/p+0q1kKXhL9Ep2+nntlwqtMkLBeLZhtlWfLAwYa7NF6T4YW/7oU4ILQ+zwyjCnLQeD1TQrPJb32HZc/Pezu64o4LhwALWJqC88Km6v/uljn2KNApZrXSN182vTssspuTwetz6sQU8qCH+8QecySBdZViyF6DLgj+KnN1T0clzNduL+DNQa3aHPMawDNB9nzIK9h4jigb2ilaA7FpFMCX5Q/7liygu7cWBFaZoKdw8u9FAOwVTPgM/0x6EqQZLQ07urVNK7Iz7Jg07Nk7yw5Y8dDwyPSNvStPzY5BGozenssksXGaKVzxQKJ0V5hiMqf4j1tN0n05q6Q1k5LxWppz7E09iNbY83sYBkRtuGPsPZ3XwEkv5ySzcbu6LnSnMDS79G1qVYLTX0MdT+YksLlIensrhGsxCtJo+oKYoh4IM0klbiTO99yfLeaqQsK6Obxmq+zRs57/jwF2vKOnUnv4F61aBIWGX19VBht5zeK6BPrQLEgyDkXEH0mStRrPbWgQxuxma4qDXxoWL1DR/epRGQQP+MaqyJpl4Zwbxat6KDIgR8zv5nKgtrcL24swJk4d/7ZZg4p0U8GI6WjkIqrNKqC/yYJUQOkfICjBCZv5Y8itOl8QaKUy+VHXfzB8lFE7Yjt5pGcxUW9JPsHIFBcWzyiwQ9gqH5xn7TyIIl1+dEEn6v3VBnllzcf79/Si9kej6+yHRygg3K0c+eEHFRMaOLGcFgjrfAc3HuMrwHS66p0BOtDBYzQcz00z1NFZUVjxeaiUkctYOFydfTQ2aIP41THii6fQPxt3Vkq4RYQf9YU+BzQBq69lPtgsbA7BY8yNMB9iWCDYGfZaOl4jTQq3LD4ysD2bP2N0TomqN8XSh5YpNpMRHinYm0C2d7Z3ddzvqYvAX8pgULEVHSuz6R/VZHBvqnr4K/iSz5VlUBevyEHUOZklmUZhz89H/I7HeMdg99XH3F+tE3s4ovjn6KmQZ8WiuR/STm93Yx+nORp85vD0g9/zeVvsRdZrwuJuSBhlLf+hYWFJgh+8hzn4XRULcJ2aKhe6Tfk4LA5XqKVvi5/3zw01a/4g+kjr4973Jq4X907GqgbafwUskR5+mNl7AJ3bJOhlSQsjmV6ycHnhjlWPC+BOGpGxXyQ05v4icnFwnZCm9JH30NWYQH0EOF1Qska2SxyELfz8w14JKvN8yv6cIq7eRm7S+cYmvDxZ+PJdGg67qfisB4k5yQY2Vzp3A6OPmhPBZJOEFxDy8NiDJDalh8y5ntRCx8SETyK2QdLBLfO9OEC9cJf1g2mrFmfSm4EHapExM8NGqL2J1MGahx39EUusm9waf/m2f+S10RN4ucdOKOfzfntfKCQOzl/NZGRv8OywQyhwEFwPmr0pzRbTCYsh02qhI6iPhv1h7eT620qtRVDnxPrrsWFC9t7wHme1fQaklGTqLWlWgVAJyWq5AwRzS0hO9Rxk55q2R6U+q2YVNTfSc/Mlrbw9P7z8pDSs3vk/+PPWaOO7mxK7VHUNpON1WF50lmzpIJnomUhnS7GB02y9fpzGrGAE="
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 334,
+          "cache_read_input_tokens": 18697,
+          "output_tokens": 1334,
+          "output_tokens_details": { "thinking_tokens": 432 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 334, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 1334,
+              "cache_read_input_tokens": 18697,
+              "cache_creation_input_tokens": 334,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 334
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:39.031Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "0ff47693-2b7b-45af-9fb5-a53ee25db5b0",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucBBZrYukY26HLo7azt",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "**spec.md** (4 lines): three commands — `init` creates the store, `add` adds a line, `list` prints them. The directory also holds `check.mjs`/`answer.txt`, an unrelated fixture that asserts `answer.txt` contains `42` — it touches none of the three commands, though its `.mjs` does imply Node as the runtime, so language isn't one of the open questions.\n\nTwo things genuinely block the work:\n\n**1. Where does the store live?** The spec flags this itself. A file in the current working directory (`./.store`) makes `init` meaningful per-project and keeps runs isolated and testable; a single user-global file (`~/.config/<tool>/store`) makes `add`/`list` work from anywhere but reduces `init` to a one-time no-op. I recommend the CWD file.\n\n**2. What do `add`/`list` do when the store doesn't exist?** Either error with \"run `init` first\", or auto-create on demand. Auto-create makes `init` redundant and silently masks the common mistake of running in the wrong directory — a typo'd `cd` quietly starts a second empty store instead of reporting it. I recommend erroring with a non-zero exit.\n\nEverything else I'd resolve with defaults rather than ask: one line per entry, plain text, `list` printing in insertion order, `list` on an empty store printing nothing and exiting 0."
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 334,
+          "cache_read_input_tokens": 18697,
+          "output_tokens": 1334,
+          "output_tokens_details": { "thinking_tokens": 432 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 334, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 1334,
+              "cache_read_input_tokens": 18697,
+              "cache_creation_input_tokens": 334,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 334
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:45.283Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "951a7c48-c567-4c49-ae97-923739faca17",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucBBZrYukY26HLo7azt",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01XXyAtikEYvTGLwRjvj8caM",
+            "name": "StructuredOutput",
+            "input": {
+              "ambiguities": [
+                {
+                  "question": "Where does the store live?",
+                  "options": [
+                    "A file in the current working directory (e.g. ./.store)",
+                    "A single user-global file (e.g. ~/.config/<tool>/store)"
+                  ],
+                  "recommended": "A file in the current working directory (e.g. ./.store)",
+                  "why": "The spec explicitly leaves this open, and it decides whether the tool is per-project or per-machine. A CWD file makes `init` meaningful (it creates something in a specific place), keeps separate projects isolated, and is trivially testable without touching machine state. A global file makes `add`/`list` work from anywhere but reduces `init` to a one-time no-op."
+                },
+                {
+                  "question": "What should `add` and `list` do when the store does not exist yet?",
+                  "options": [
+                    "Fail with an error telling the user to run `init` first (non-zero exit)",
+                    "Silently create the store on demand"
+                  ],
+                  "recommended": "Fail with an error telling the user to run `init` first (non-zero exit)",
+                  "why": "The spec gives `init` a job but never says what happens if it is skipped, and this decides every error path. Auto-creating makes `init` redundant and silently masks the most common mistake — running in the wrong directory, which would quietly start a second empty store instead of reporting it."
+                }
+              ]
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 334,
+          "cache_read_input_tokens": 18697,
+          "output_tokens": 1334,
+          "output_tokens_details": { "thinking_tokens": 432 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 334, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 1334,
+              "cache_read_input_tokens": 18697,
+              "cache_creation_input_tokens": 334,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 334
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:49.963Z"
+    },
+    {
+      "type": "user",
+      "uuid": "8d5dc620-1ed9-470c-bb8d-d0dbe5c839dc",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01XXyAtikEYvTGLwRjvj8caM",
+            "type": "tool_result",
+            "content": "Structured output provided successfully"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:16:49.982Z"
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "/workspace",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "tools": [
+        "Task",
+        "AskUserQuestion",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterPlanMode",
+        "EnterWorktree",
+        "ExitPlanMode",
+        "ExitWorktree",
+        "Glob",
+        "Grep",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "StructuredOutput",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow"
+      ],
+      "mcp_servers": [],
+      "model": "claude-opus-5[1m]",
+      "permissionMode": "default",
+      "slash_commands": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "advisor",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "clear",
+        "color",
+        "compact",
+        "config",
+        "output-style",
+        "context",
+        "effort",
+        "fast",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "reload-skills",
+        "rename",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "goal",
+        "design-consent",
+        "design-revoke",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": ["doctor", "color", "reload-plugins"],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.277",
+      "output_style": "default",
+      "agents": ["claude", "Explore", "general-purpose", "Plan", "statusline-setup"],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator"
+      ],
+      "plugins": [{ "name": "agents-md", "path": "builtin", "source": "agents-md@builtin" }],
+      "capabilities": ["interrupt_receipt_v1", "interrupt_cancel_queued_v1", "msg_lifecycle_v1"],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "uuid": "0b0a7975-4121-4865-b4ac-f4872999c025",
+      "memory_paths": { "auto": "/home/user/.claude/projects/-workspace/memory/" },
+      "messaging_socket_path": "/run/user/1000/cc-socks/2490763.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required"
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "6e6e3fec-a0e0-4732-8765-69e8a7c2214d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChucAaSFHgQxh5UCNHcHX",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 15203,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 15203
+            },
+            "output_tokens": 1,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "cf5d57a0-9c6d-425e-922d-5368ba258e65",
+      "ttft_ms": 870
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": { "type": "text", "text": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "93c60b00-5a02-422d-80bf-bf8abaaa6b2a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "text_delta", "text": "I" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "3df0508b-fdc7-4342-a6d4-17d31f26c8bd"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "text_delta", "text": "'ll read the spec first" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "1ce96930-dd25-4c3a-8bfd-775102f2f657"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "text_delta", "text": "." }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "1a9ba093-d21c-4cdf-90b8-832feac09253"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAaSFHgQxh5UCNHcHX",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "I'll read the spec first." }],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15203,
+          "cache_read_input_tokens": 0,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 15203 },
+          "output_tokens": 1,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "276b8038-3df3-461d-bfef-dc726e2d28f0",
+      "timestamp": "2026-12-11T08:16:23.959Z",
+      "request_id": "req_011ChucAa4BVbdz5sySi3zYz"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "6e13aa49-a1fd-4218-8657-9bddc9effecc"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_01T3C7ebD69h6XTLEeRrH1Dy",
+          "name": "Read",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "bdc8190a-d9d9-4496-94fc-da6cf89ccab5"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c18e99e8-7fd1-49c9-95ab-31da170e2b38"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"file_path\": \"/" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "277af4f3-3890-4670-ad72-8dc8ffa3e95a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "tmp/rc-f" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "429f8e3e-adea-4aab-bdd8-5ffc69b05adf"
+    },
+    {
+      "type": "rate_limit_event",
+      "rate_limit_info": {
+        "status": "allowed",
+        "resetsAt": 1796992200,
+        "rateLimitType": "five_hour",
+        "overageStatus": "rejected",
+        "overageDisabledReason": "out_of_credits",
+        "isUsingOverage": false,
+        "unifiedWindows": {
+          "five_hour": { "utilization": 0.03, "resetsAt": 1796992200 },
+          "seven_day": { "utilization": 0.14, "resetsAt": 1797526800 }
+        }
+      },
+      "uuid": "4b749c76-66cc-41b3-aedd-b8afe7c754b1",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ixture-6YHwt" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7320b819-2b6b-4ce2-9fc6-0911b01cc068"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "x/spec.md" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "97b268a8-231b-4a46-af99-65e73337368a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "98e703a8-3301-4512-b35a-3cad286f3a1c"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAaSFHgQxh5UCNHcHX",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01T3C7ebD69h6XTLEeRrH1Dy",
+            "name": "Read",
+            "input": { "file_path": "/workspace/spec.md" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15203,
+          "cache_read_input_tokens": 0,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 15203 },
+          "output_tokens": 1,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "16a5df94-b27b-42a0-a83a-224dcbcb4510",
+      "timestamp": "2026-12-11T08:16:24.428Z",
+      "request_id": "req_011ChucAa4BVbdz5sySi3zYz",
+      "wire_tool_inputs": {
+        "toolu_01T3C7ebD69h6XTLEeRrH1Dy": { "file_path": "/workspace/spec.md" }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 1 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "64a095bf-2dd9-4e31-a063-4491dfb3e0da"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 15203,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 80,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 80,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 15203,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15203
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "da233d91-b5dd-4547-8adc-f51aa12b8ef2"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "4ae17375-c660-47f9-b0b7-1daa8a902da1"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01T3C7ebD69h6XTLEeRrH1Dy",
+            "type": "tool_result",
+            "content": "1\t# A tiny CLI\n2\t\n3\tThree commands: `init` creates the store, `add` adds a line, `list` prints them.\n4\tWhere the store lives is not said.\n5\t"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "97f772e0-b485-4632-9788-f39f33e5adf6",
+      "timestamp": "2026-12-11T08:16:24.463Z",
+      "tool_use_result": {
+        "type": "text",
+        "file": {
+          "filePath": "/workspace/spec.md",
+          "content": "# A tiny CLI\n\nThree commands: `init` creates the store, `add` adds a line, `list` prints them.\nWhere the store lives is not said.\n",
+          "numLines": 5,
+          "startLine": 1,
+          "totalLines": 5
+        }
+      }
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "356cc0f8-c3bf-4f52-9293-935709444d81"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChucAhBoFEGweFJT8y9tf",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 3122,
+            "cache_read_input_tokens": 15203,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3122 },
+            "output_tokens": 8,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ea8582b0-bf80-4e8a-ab59-0718d27fb7b0",
+      "ttft_ms": 626
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": { "type": "thinking", "thinking": "", "signature": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "fcf665b2-61db-4b17-9b03-b5aa65279eaa"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 50,
+      "estimated_tokens_delta": 50,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "448ecee6-9178-4460-99a5-7c62c2656707"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c79b0671-eb6c-4a77-a902-008b40641461"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 100,
+      "estimated_tokens_delta": 50,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "a7d87884-affb-4285-bb16-72b26e2632dd"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a28038f9-a80d-4482-ae8d-ec6bb901104e"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 200,
+      "estimated_tokens_delta": 100,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "bcece2e3-0cb8-4d63-bc73-fd0493dc7c6d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 100 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a7dcb44b-d4a1-457b-b0a6-5dcb84907888"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": null }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9c954d25-737a-4991-bea0-aa08cf5f1051"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 305,
+      "estimated_tokens_delta": 105,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "a3c26a5b-fd90-4e8c-93de-11fd97ebe9d0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "signature_delta",
+          "signature": "CAISugkKmQIIFBgCKkAMoEqZjhzhGNd9jKipwrhOFo2qd5E1Lu4C+2L3fbf3jaARLaBwoISpY5i0wnLH0EJ7R2M9fIuoMNXzZ+7wIe+LMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAdzi7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiCa6KRO9ncRA2r6B1NrgHbLFo3IzFl5K+rbJvSADhOVFjIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMzvLh2N25FHt/UizWGgyhHuHJCDbZ6OwwWYwiMFrKuf+2cCuVI6H0tf2y1Tpumt2apeqL/ho/LniwoYyRg2gRdAUwfLrh/mMDYQ/9eyrNBm+L0zsVwrv4fJcRkTBqG5Seh0Q9guWvg+lyCNniFH9wOvYGF7IyFxIxrruysB779NWYlR+j/R75Ve6rtfeu4s7xBfMLf6rTmGEP/v4Cku+a+1JQ9T57YqGbDKYhEBFvIWwLM3Kf7UtLYysP7la6j3h6CR2BJhNE4eJkWbQLRH+htOOJNAn5IrN6YThm6b8YxRUvPFOQL+7lguiYZdCLYhrMQAxbQXZ33gMcnYtEsTSRa/5ARi3EIwzQZXxzZlETD0/ZI5wTbkXpC/OUyuK2OLaAtwGjO+o1lFQ2xUUEV66jyfZiQZ/82Ejrzf7Mexs4KPKeGEaBXsupypHoVKVoMg5/qzCA5x8Lp3Br88bE520ADZSMM1x7J9IZtowT3lUhU+KL7u0jLaE2SWNHoG/f3Ix8/RfkkRFp8H4AdR8gng1GqO0gtLks7e8WlhJyLg+zWXQVqwJYmI5XN/sL5AwEKDD7MupZyrBhe7g8DQxwv+g74MTT8d0jof2P1pDcbI993d4EgiHoSnUtn1TKgNG8MIP3RNBXFL2O4NSDxutFFJaL05llpyDfI8jpiptFNcS5wtgSWavov7k1MneE0QzgahDmdBL8OiS+E/ldUhRBvC50VkRQOBHLnCp6NXJPSM8skOC+vOqlT1s0H8KCCD8+froqnqkkWEAwKTgB2qQo78pERLlUXe7H/D21eWN25+UlPpMFwsPVK8LGzfR67/8fhZUdO5xlT3QAJ11g9pWcUS0mBvCMM7RCc87X/TaCXolIy5KPdiEzGyMQjsbMwGVtrNKc4kc1gRoprQj2PGRmVYN87VZZ/0dCWPmaZzNsMLqEqXyzCbcGmFXthyq1hg66ALL7CcByMYp50hH5pAo9niewaEVx/4/2RPCYyjn2YfW6jd49t6dAwmBoirZ7KE0HXxxra4TsExVlX4bi5vnY5kHkxEB/L4ECqg+H+AsY2C7ziKkc37RiLreChLMSaocdjkiu/gk8kGEC1cCiSgKYnfA1DnzuSfBUrxlqexWvJWuRanTsDIE52VzUNgRGeNJ5Bf7WB8N0IAWLnmAvuOJSRFOgKC8EwsamMU8/BsL29skmS/7gquOUrVldKMmXLSyNvpo3QlxW0TpGqybHhbLpGAE="
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e7b7dc79-9801-4bf7-8d93-31a9e603648d"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAhBoFEGweFJT8y9tf",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAISugkKmQIIFBgCKkAMoEqZjhzhGNd9jKipwrhOFo2qd5E1Lu4C+2L3fbf3jaARLaBwoISpY5i0wnLH0EJ7R2M9fIuoMNXzZ+7wIe+LMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAdzi7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiCa6KRO9ncRA2r6B1NrgHbLFo3IzFl5K+rbJvSADhOVFjIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMzvLh2N25FHt/UizWGgyhHuHJCDbZ6OwwWYwiMFrKuf+2cCuVI6H0tf2y1Tpumt2apeqL/ho/LniwoYyRg2gRdAUwfLrh/mMDYQ/9eyrNBm+L0zsVwrv4fJcRkTBqG5Seh0Q9guWvg+lyCNniFH9wOvYGF7IyFxIxrruysB779NWYlR+j/R75Ve6rtfeu4s7xBfMLf6rTmGEP/v4Cku+a+1JQ9T57YqGbDKYhEBFvIWwLM3Kf7UtLYysP7la6j3h6CR2BJhNE4eJkWbQLRH+htOOJNAn5IrN6YThm6b8YxRUvPFOQL+7lguiYZdCLYhrMQAxbQXZ33gMcnYtEsTSRa/5ARi3EIwzQZXxzZlETD0/ZI5wTbkXpC/OUyuK2OLaAtwGjO+o1lFQ2xUUEV66jyfZiQZ/82Ejrzf7Mexs4KPKeGEaBXsupypHoVKVoMg5/qzCA5x8Lp3Br88bE520ADZSMM1x7J9IZtowT3lUhU+KL7u0jLaE2SWNHoG/f3Ix8/RfkkRFp8H4AdR8gng1GqO0gtLks7e8WlhJyLg+zWXQVqwJYmI5XN/sL5AwEKDD7MupZyrBhe7g8DQxwv+g74MTT8d0jof2P1pDcbI993d4EgiHoSnUtn1TKgNG8MIP3RNBXFL2O4NSDxutFFJaL05llpyDfI8jpiptFNcS5wtgSWavov7k1MneE0QzgahDmdBL8OiS+E/ldUhRBvC50VkRQOBHLnCp6NXJPSM8skOC+vOqlT1s0H8KCCD8+froqnqkkWEAwKTgB2qQo78pERLlUXe7H/D21eWN25+UlPpMFwsPVK8LGzfR67/8fhZUdO5xlT3QAJ11g9pWcUS0mBvCMM7RCc87X/TaCXolIy5KPdiEzGyMQjsbMwGVtrNKc4kc1gRoprQj2PGRmVYN87VZZ/0dCWPmaZzNsMLqEqXyzCbcGmFXthyq1hg66ALL7CcByMYp50hH5pAo9niewaEVx/4/2RPCYyjn2YfW6jd49t6dAwmBoirZ7KE0HXxxra4TsExVlX4bi5vnY5kHkxEB/L4ECqg+H+AsY2C7ziKkc37RiLreChLMSaocdjkiu/gk8kGEC1cCiSgKYnfA1DnzuSfBUrxlqexWvJWuRanTsDIE52VzUNgRGeNJ5Bf7WB8N0IAWLnmAvuOJSRFOgKC8EwsamMU8/BsL29skmS/7gquOUrVldKMmXLSyNvpo3QlxW0TpGqybHhbLpGAE="
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3122,
+          "cache_read_input_tokens": 15203,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3122 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "5efde71e-a367-4edb-bba7-a7bcc9fc65de",
+      "timestamp": "2026-12-11T08:16:29.066Z",
+      "request_id": "req_011ChucAh4rdztn6d1Ntiwww"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7e123a2f-bb1e-41cf-b661-4c4861721b84"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_019orpcyh4tvteyLTwHT5MWX",
+          "name": "Glob",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7ce8a805-5d90-4933-bffe-420e5aff548e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7eba35b6-875b-4ae2-b5fc-f83be3be8c89"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"pattern\": \"**/" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "6aa032e4-32c5-4c62-a622-58a2797374c0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "*" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "b85b100a-14fc-42fb-9ced-85a20378d2e8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "1db9c61a-ffdf-4c84-8b8e-88deef643460"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucAhBoFEGweFJT8y9tf",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_019orpcyh4tvteyLTwHT5MWX",
+            "name": "Glob",
+            "input": { "pattern": "**/*" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3122,
+          "cache_read_input_tokens": 15203,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3122 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "c03b8e45-5deb-4f55-b454-f75d048e45b9",
+      "timestamp": "2026-12-11T08:16:29.507Z",
+      "request_id": "req_011ChucAh4rdztn6d1Ntiwww",
+      "wire_tool_inputs": { "toolu_019orpcyh4tvteyLTwHT5MWX": { "pattern": "**/*" } }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 1 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "5cada859-7fa9-4a19-9512-dd2e143cc9c6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3122,
+          "cache_read_input_tokens": 15203,
+          "output_tokens": 327,
+          "output_tokens_details": { "thinking_tokens": 275 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 327,
+              "cache_read_input_tokens": 15203,
+              "cache_creation_input_tokens": 3122,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3122
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "dd43d2b1-5b3c-4514-a3a4-8da04820797a"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f2d768ae-6b1b-4ddd-b9e9-d8271ab73560"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_019orpcyh4tvteyLTwHT5MWX",
+            "type": "tool_result",
+            "content": "check.mjs\nanswer.txt\nspec.md"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "0c0195dd-aade-4598-85d8-a81ff989a31b",
+      "timestamp": "2026-12-11T08:16:29.542Z",
+      "tool_use_result": {
+        "filenames": ["check.mjs", "answer.txt", "spec.md"],
+        "durationMs": 8,
+        "numFiles": 3,
+        "truncated": false,
+        "totalMatches": 3,
+        "countIsComplete": true
+      }
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "62bed434-4422-429c-a0ca-2c6e8ff30b64"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChucB4jqmd18pqZnFK6PE",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 372,
+            "cache_read_input_tokens": 18325,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 372 },
+            "output_tokens": 8,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "45c0e7d0-2f5f-497f-aff1-79995bcc7654",
+      "ttft_ms": 656
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": { "type": "thinking", "thinking": "", "signature": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7a73733e-2d26-4e9e-a30f-fb87fc5a9c2c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": null }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "23a7a213-e9b6-4d95-bce4-f28ab6d545ca"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "signature_delta",
+          "signature": "CAISzwMKmQIIFBgCKkDsBauugtvZtR1G/EyM3UQLyyRklSWNrb3+fwQfCbSQEAYk8ZUIqmW0EHifz8OZNimVASP3mtmb7sOUSo1c5U8WMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAd7i7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiCV/VA0EUs6ZQsEWe5lG/J9CB7QoXODFY6ALmWhn8Ad7zIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMgQyvZkdXgXwIywFyGgzmMp0A8VOVNzNyq84iMCzdHCo2PRP2jvrXGolyRSLTWEzNu7aZXTXt3W6L+vq+IJmM5Xj7TXeYw5US7SicYypjKIJONxej4gfwfbeR8PjBFJEk2mhYGDiF19HB/uyLhunclp49h3dfUuDcthcQ75iCCN0zOQFfUiOp0F+uqWaZQvND+pBhww5lot3G2lBkWz7XkIRKarAOy5kAxFgSfxKk8CpjGAE="
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "bc8159e9-d935-4bf5-a5b4-7c8038dd9062"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucB4jqmd18pqZnFK6PE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAISzwMKmQIIFBgCKkDsBauugtvZtR1G/EyM3UQLyyRklSWNrb3+fwQfCbSQEAYk8ZUIqmW0EHifz8OZNimVASP3mtmb7sOUSo1c5U8WMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAd7i7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiCV/VA0EUs6ZQsEWe5lG/J9CB7QoXODFY6ALmWhn8Ad7zIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIMgQyvZkdXgXwIywFyGgzmMp0A8VOVNzNyq84iMCzdHCo2PRP2jvrXGolyRSLTWEzNu7aZXTXt3W6L+vq+IJmM5Xj7TXeYw5US7SicYypjKIJONxej4gfwfbeR8PjBFJEk2mhYGDiF19HB/uyLhunclp49h3dfUuDcthcQ75iCCN0zOQFfUiOp0F+uqWaZQvND+pBhww5lot3G2lBkWz7XkIRKarAOy5kAxFgSfxKk8CpjGAE="
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 372,
+          "cache_read_input_tokens": 18325,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 372 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "b8761f23-1633-4793-91dd-57e70dd5479c",
+      "timestamp": "2026-12-11T08:16:30.736Z",
+      "request_id": "req_011ChucB4dPwgUCrjhQ1KP1h"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "6aa171a4-f9a4-4145-971b-9f11e6073bf0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_012fmMm3A4EaH8caPv5Mbdho",
+          "name": "Read",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e2f8e2d3-f941-415f-999d-e1f6d7598245"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "69d47b1f-8597-4a0d-9dff-3b1e489a4c6c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"file_path\": \"/" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c4ae2b8f-dc0a-42b2-9352-75aaef513089"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "tmp/rc-f" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "53c36edb-ecb2-41cf-9851-146c12f45ddd"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "ixture-6YHwt" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "191a0456-772e-4347-891d-d5e8d08c86bf"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "x/check.mjs" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e8eee6ae-80c5-4c82-b161-06918926307f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "4c77ad9e-4364-4256-a147-fc781839b03e"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucB4jqmd18pqZnFK6PE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_012fmMm3A4EaH8caPv5Mbdho",
+            "name": "Read",
+            "input": { "file_path": "/workspace/check.mjs" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 372,
+          "cache_read_input_tokens": 18325,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 372 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "c21839b4-52a7-489d-9a7b-5b484dcb2625",
+      "timestamp": "2026-12-11T08:16:31.130Z",
+      "request_id": "req_011ChucB4dPwgUCrjhQ1KP1h",
+      "wire_tool_inputs": {
+        "toolu_012fmMm3A4EaH8caPv5Mbdho": { "file_path": "/workspace/check.mjs" }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 1 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "16352af3-f960-47ac-9024-81fb46d3b83a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 372,
+          "cache_read_input_tokens": 18325,
+          "output_tokens": 102,
+          "output_tokens_details": { "thinking_tokens": 30 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 102,
+              "cache_read_input_tokens": 18325,
+              "cache_creation_input_tokens": 372,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 372
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "358040cd-47dc-475a-ad8f-541947549a9c"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c12ae9d2-3d58-4011-91a5-ddc583eeaa09"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_012fmMm3A4EaH8caPv5Mbdho",
+            "type": "tool_result",
+            "content": "1\timport fs from 'node:fs';\n2\tconst answer = fs.existsSync('answer.txt') ? fs.readFileSync('answer.txt', 'utf8').trim() : '';\n3\tif (answer === '42') {\n4\t  console.log(' Tests  1 passed (1)');\n5\t  process.exit(0);\n6\t}\n7\tconsole.log(' FAIL  answer.test.js > answer.txt holds 42');\n8\tconsole.log(`AssertionError: expected '${answer}' to be '42'`);\n9\tconsole.log(' Tests  1 failed (1)');\n10\tprocess.exit(1);\n11\t"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "54aadcb9-94b3-48a8-8357-18572a185002",
+      "timestamp": "2026-12-11T08:16:31.154Z",
+      "tool_use_result": {
+        "type": "text",
+        "file": {
+          "filePath": "/workspace/check.mjs",
+          "content": "import fs from 'node:fs';\nconst answer = fs.existsSync('answer.txt') ? fs.readFileSync('answer.txt', 'utf8').trim() : '';\nif (answer === '42') {\n  console.log(' Tests  1 passed (1)');\n  process.exit(0);\n}\nconsole.log(' FAIL  answer.test.js > answer.txt holds 42');\nconsole.log(`AssertionError: expected '${answer}' to be '42'`);\nconsole.log(' Tests  1 failed (1)');\nprocess.exit(1);\n",
+          "numLines": 11,
+          "startLine": 1,
+          "totalLines": 11
+        }
+      }
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "9aaa3574-4e73-49d6-a0d9-4813afd62d54"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011ChucBBZrYukY26HLo7azt",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 334,
+            "cache_read_input_tokens": 18697,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 334 },
+            "output_tokens": 8,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c1a67b24-3ffa-40a9-9197-2563b4fd4f04",
+      "ttft_ms": 691
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": { "type": "thinking", "thinking": "", "signature": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "d612b92e-6494-45e5-bbd8-c5d9c9c6cce0"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 50,
+      "estimated_tokens_delta": 50,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "d2f5af2c-edf7-429c-9074-5322235cd046"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "4698c919-4c48-4ab5-83f5-a2789adafc9a"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 100,
+      "estimated_tokens_delta": 50,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "86a8bf8c-71f5-40cb-b683-d92537b2d11e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "4d6f2cda-a2c2-4ce9-9428-9e0c0b13eeb6"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 150,
+      "estimated_tokens_delta": 50,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "50aff82f-5d49-4d3a-a3d4-05d5d7f31f7a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "017a068b-83b3-4061-b3a0-6001dbd4fb47"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 250,
+      "estimated_tokens_delta": 100,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "6b616a83-9400-4f22-852d-60f6d573cbdb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 100 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "83a05b3f-083f-4671-a7ea-b9646b233c24"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 300,
+      "estimated_tokens_delta": 50,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "dcfa48c8-c7d9-47f1-9690-e60c031b4eb9"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "bcb42cd9-2cc7-475b-acbe-81609eea9caf"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 350,
+      "estimated_tokens_delta": 50,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "99098bd4-acd3-43ca-bc58-4c4f73ce7c42"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": 50 }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "85c394da-6b00-436a-80c3-5630cefe4ee2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "thinking_delta", "thinking": "", "estimated_tokens": null }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "097e419c-6553-4ba6-8008-578fd28858e5"
+    },
+    {
+      "type": "system",
+      "subtype": "thinking_tokens",
+      "estimated_tokens": 399,
+      "estimated_tokens_delta": 49,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "5d4c3cb4-4126-40db-b1b0-32a4c3ffee32"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "signature_delta",
+          "signature": "CAIStAwKmQIIFBgCKkDi3GeSE90duhBF9E50TCELBcTaHbay/BLm8OYVTrhGRMWyYCNq5x6EIFJFWl+eCUJp8OZHajbCLGHdqwiN8NQsMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAebi7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiDoIsSSPSWrZFpY6UemC9U4A7R8Qk/jttyVH/9dkw2qCTIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIM2hsdBaS/VyLJhYMsGgzwyplWODgXmx9TWR0iMBiYxOe3y2ItbfV0Zg+deXozhSOh2QFjwXOMuA8rzaRHtZ2P8QhydfbIiMhBG6mCpSrHCeXkL6L7nJlRXQPIljQeDu0AfyPyd3jZYvoB0ejKF1Ih9ruyGLrivI1vON6PhMEs13Oj2tx74fvPVz+rgX/p+0q1kKXhL9Ep2+nntlwqtMkLBeLZhtlWfLAwYa7NF6T4YW/7oU4ILQ+zwyjCnLQeD1TQrPJb32HZc/Pezu64o4LhwALWJqC88Km6v/uljn2KNApZrXSN182vTssspuTwetz6sQU8qCH+8QecySBdZViyF6DLgj+KnN1T0clzNduL+DNQa3aHPMawDNB9nzIK9h4jigb2ilaA7FpFMCX5Q/7liygu7cWBFaZoKdw8u9FAOwVTPgM/0x6EqQZLQ07urVNK7Iz7Jg07Nk7yw5Y8dDwyPSNvStPzY5BGozenssksXGaKVzxQKJ0V5hiMqf4j1tN0n05q6Q1k5LxWppz7E09iNbY83sYBkRtuGPsPZ3XwEkv5ySzcbu6LnSnMDS79G1qVYLTX0MdT+YksLlIensrhGsxCtJo+oKYoh4IM0klbiTO99yfLeaqQsK6Obxmq+zRs57/jwF2vKOnUnv4F61aBIWGX19VBht5zeK6BPrQLEgyDkXEH0mStRrPbWgQxuxma4qDXxoWL1DR/epRGQQP+MaqyJpl4Zwbxat6KDIgR8zv5nKgtrcL24swJk4d/7ZZg4p0U8GI6WjkIqrNKqC/yYJUQOkfICjBCZv5Y8itOl8QaKUy+VHXfzB8lFE7Yjt5pGcxUW9JPsHIFBcWzyiwQ9gqH5xn7TyIIl1+dEEn6v3VBnllzcf79/Si9kej6+yHRygg3K0c+eEHFRMaOLGcFgjrfAc3HuMrwHS66p0BOtDBYzQcz00z1NFZUVjxeaiUkctYOFydfTQ2aIP41THii6fQPxt3Vkq4RYQf9YU+BzQBq69lPtgsbA7BY8yNMB9iWCDYGfZaOl4jTQq3LD4ysD2bP2N0TomqN8XSh5YpNpMRHinYm0C2d7Z3ddzvqYvAX8pgULEVHSuz6R/VZHBvqnr4K/iSz5VlUBevyEHUOZklmUZhz89H/I7HeMdg99XH3F+tE3s4ovjn6KmQZ8WiuR/STm93Yx+nORp85vD0g9/zeVvsRdZrwuJuSBhlLf+hYWFJgh+8hzn4XRULcJ2aKhe6Tfk4LA5XqKVvi5/3zw01a/4g+kjr4973Jq4X907GqgbafwUskR5+mNl7AJ3bJOhlSQsjmV6ycHnhjlWPC+BOGpGxXyQ05v4icnFwnZCm9JH30NWYQH0EOF1Qska2SxyELfz8w14JKvN8yv6cIq7eRm7S+cYmvDxZ+PJdGg67qfisB4k5yQY2Vzp3A6OPmhPBZJOEFxDy8NiDJDalh8y5ntRCx8SETyK2QdLBLfO9OEC9cJf1g2mrFmfSm4EHapExM8NGqL2J1MGahx39EUusm9waf/m2f+S10RN4ucdOKOfzfntfKCQOzl/NZGRv8OywQyhwEFwPmr0pzRbTCYsh02qhI6iPhv1h7eT620qtRVDnxPrrsWFC9t7wHme1fQaklGTqLWlWgVAJyWq5AwRzS0hO9Rxk55q2R6U+q2YVNTfSc/Mlrbw9P7z8pDSs3vk/+PPWaOO7mxK7VHUNpON1WF50lmzpIJnomUhnS7GB02y9fpzGrGAE="
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "b07416c0-a87e-4994-936f-2f744bb6a2dd"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucBBZrYukY26HLo7azt",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAIStAwKmQIIFBgCKkDi3GeSE90duhBF9E50TCELBcTaHbay/BLm8OYVTrhGRMWyYCNq5x6EIFJFWl+eCUJp8OZHajbCLGHdqwiN8NQsMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQ5NjZjNTdhMy04M2I1LTRhNWMtYjU2NC03Nzg4MmQ3NjJmMjhyEFUcqGZrxDNyfNKdebXgBi6IAQGaAQ8KDWNsYXVkZS1vcHVzLTWoAebi7tgGsAEC2gFeChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiDoIsSSPSWrZFpY6UemC9U4A7R8Qk/jttyVH/9dkw2qCTIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICRIM2hsdBaS/VyLJhYMsGgzwyplWODgXmx9TWR0iMBiYxOe3y2ItbfV0Zg+deXozhSOh2QFjwXOMuA8rzaRHtZ2P8QhydfbIiMhBG6mCpSrHCeXkL6L7nJlRXQPIljQeDu0AfyPyd3jZYvoB0ejKF1Ih9ruyGLrivI1vON6PhMEs13Oj2tx74fvPVz+rgX/p+0q1kKXhL9Ep2+nntlwqtMkLBeLZhtlWfLAwYa7NF6T4YW/7oU4ILQ+zwyjCnLQeD1TQrPJb32HZc/Pezu64o4LhwALWJqC88Km6v/uljn2KNApZrXSN182vTssspuTwetz6sQU8qCH+8QecySBdZViyF6DLgj+KnN1T0clzNduL+DNQa3aHPMawDNB9nzIK9h4jigb2ilaA7FpFMCX5Q/7liygu7cWBFaZoKdw8u9FAOwVTPgM/0x6EqQZLQ07urVNK7Iz7Jg07Nk7yw5Y8dDwyPSNvStPzY5BGozenssksXGaKVzxQKJ0V5hiMqf4j1tN0n05q6Q1k5LxWppz7E09iNbY83sYBkRtuGPsPZ3XwEkv5ySzcbu6LnSnMDS79G1qVYLTX0MdT+YksLlIensrhGsxCtJo+oKYoh4IM0klbiTO99yfLeaqQsK6Obxmq+zRs57/jwF2vKOnUnv4F61aBIWGX19VBht5zeK6BPrQLEgyDkXEH0mStRrPbWgQxuxma4qDXxoWL1DR/epRGQQP+MaqyJpl4Zwbxat6KDIgR8zv5nKgtrcL24swJk4d/7ZZg4p0U8GI6WjkIqrNKqC/yYJUQOkfICjBCZv5Y8itOl8QaKUy+VHXfzB8lFE7Yjt5pGcxUW9JPsHIFBcWzyiwQ9gqH5xn7TyIIl1+dEEn6v3VBnllzcf79/Si9kej6+yHRygg3K0c+eEHFRMaOLGcFgjrfAc3HuMrwHS66p0BOtDBYzQcz00z1NFZUVjxeaiUkctYOFydfTQ2aIP41THii6fQPxt3Vkq4RYQf9YU+BzQBq69lPtgsbA7BY8yNMB9iWCDYGfZaOl4jTQq3LD4ysD2bP2N0TomqN8XSh5YpNpMRHinYm0C2d7Z3ddzvqYvAX8pgULEVHSuz6R/VZHBvqnr4K/iSz5VlUBevyEHUOZklmUZhz89H/I7HeMdg99XH3F+tE3s4ovjn6KmQZ8WiuR/STm93Yx+nORp85vD0g9/zeVvsRdZrwuJuSBhlLf+hYWFJgh+8hzn4XRULcJ2aKhe6Tfk4LA5XqKVvi5/3zw01a/4g+kjr4973Jq4X907GqgbafwUskR5+mNl7AJ3bJOhlSQsjmV6ycHnhjlWPC+BOGpGxXyQ05v4icnFwnZCm9JH30NWYQH0EOF1Qska2SxyELfz8w14JKvN8yv6cIq7eRm7S+cYmvDxZ+PJdGg67qfisB4k5yQY2Vzp3A6OPmhPBZJOEFxDy8NiDJDalh8y5ntRCx8SETyK2QdLBLfO9OEC9cJf1g2mrFmfSm4EHapExM8NGqL2J1MGahx39EUusm9waf/m2f+S10RN4ucdOKOfzfntfKCQOzl/NZGRv8OywQyhwEFwPmr0pzRbTCYsh02qhI6iPhv1h7eT620qtRVDnxPrrsWFC9t7wHme1fQaklGTqLWlWgVAJyWq5AwRzS0hO9Rxk55q2R6U+q2YVNTfSc/Mlrbw9P7z8pDSs3vk/+PPWaOO7mxK7VHUNpON1WF50lmzpIJnomUhnS7GB02y9fpzGrGAE="
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 334,
+          "cache_read_input_tokens": 18697,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 334 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "bebb1c66-3d1f-4a7c-93aa-55ec6efdefb8",
+      "timestamp": "2026-12-11T08:16:39.031Z",
+      "request_id": "req_011ChucBBTugfEKXkT8XHADz"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "fa189509-385a-4e8b-bdcc-b379a0fa6212"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": { "type": "text", "text": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "94bec2bc-3940-4abf-b036-627cfb6d51bb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "**" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "150d0043-c1e4-4a76-b0a4-ec9d094a47b0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "sp" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0693ebbf-334f-4805-b38d-4688ce1397a3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ec.md** (" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "1527c858-7f49-4229-91c1-422b33a9ba10"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "4 lines): three commands" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ad7b4f63-944d-4cc1-ac1b-19ac62d6c489"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " — `init`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "950944f9-2ad0-44c3-bf23-0e4376b62d31"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " creates the store, `add`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "2f6cf093-d03a-46e5-9707-77cf82f910a6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " adds a line, `list`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0d80fa77-7219-4acd-9b64-1b51e26b0834"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " prints them. The directory also" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ae27f4e8-b27e-4a77-87ea-129c405caf9e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " holds `check.mjs" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "46638d17-8f12-4844-8629-c5636cad3fbe"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0c4c5697-8562-4be8-89aa-30a8b40e8776"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "/`answer.txt`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ceda68e4-62f9-410b-ac8d-d518adfc1229"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": ", an" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8e71036f-91e0-4acd-ba94-70f93e3b7e66"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " unrelated fixture that" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "b6f24045-729c-49e4-ba05-21b8295610ba"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " asserts `answer.tx" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "4191ff52-fec4-48aa-9d54-78e1d0dae143"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "t` cont" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "624a45aa-1ee3-4b03-ae43-a03744e67663"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ains `42` — it tou" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "3c4a5097-9089-4eb6-8389-57cea6cbce14"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ches none" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9ac34464-c59b-473e-9ee4-3bbff2f5b39c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " of the three commands, though" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e465849e-2451-45cf-aeee-a4bb1a67fb02"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " its" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "468b9037-e913-400a-ad89-8ab4fb566719"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " `.mjs` does im" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "5a7e1cb5-b545-4e8c-95ce-518d9d14c2d6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ply Node as" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "6789ee24-8f45-4b78-97df-5de3793c24bb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " the runtime," }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "1a7ea1a3-b183-4a5b-afb8-1d55656c3c01"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " so language" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9b1d67df-8bab-4890-8e60-9476a9510f84"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " isn't one" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "cd8e8e57-afa7-4ed1-ae6a-4f46a0f741df"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " of the open" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a3ad1fce-00a4-43bd-92ba-25c92a21cd7a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " questions." }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f8a4d6dc-e4a6-45bc-8477-11ad870248d4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "\n\nTwo things gen" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "26602129-28be-4e57-81ff-68328591d486"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "uinely block the work:" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "5cee0b0d-4346-4201-8338-a46b6ac570b4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "\n\n**1. Where" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f6a782b8-3228-4a45-802c-487ec889aabc"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " does the store live?** The sp" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "293b8607-8e98-4c4b-8705-1e6b1b9d40b3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ec fl" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f8cfc37b-c963-4bfc-9ffb-c6d54663d879"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ags this it" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9c477b15-2400-4df6-a3b1-501a276e061f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "self." }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "6b64e624-ed6e-4a84-9d20-f88f85942915"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " A" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e3b20228-7240-4f6e-ab18-7be9d0982df3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " file" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "aabe3fd6-3d98-4c2a-8fcf-aebf1de614b3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " in the current working directory (`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a3409ebf-b706-4753-b30f-cb01c584e004"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "./.store`)" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "6b241af9-8595-4c7e-9550-42f61e2503b6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " makes `init` meaning" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e65dacc2-787c-4c9f-a43e-b62c483a091e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ful per-project" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "fcbc0c62-cb74-4877-9043-37eb106aa682"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " and" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "460d8449-7293-4d19-aefa-59d5e72f310b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " keeps run" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "308d3184-b399-4c32-b3ed-37fe79a626d7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "s is" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "2982e4a7-a5b0-437a-a44e-5b58e9f4a91a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "olated and testable; a single" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "562da926-efa1-4130-84fe-accfd5012cd1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " user-global file (`~/" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "72066ffb-b5a1-4d78-84d3-4bbbc553bfc1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": ".config/<tool>/" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f94f17bd-58d6-455d-a5f7-eb862e7b9578"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "store`) makes `add" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8c8816cd-36e5-4b99-86c9-b384d1fd6394"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f24efbb5-3ac0-4fda-b098-fd3e3fd4796e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "/`list` work from anyw" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9ac46f92-cbe8-402a-af58-0d145be21b9b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "here but reduces `init" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "eb2ccf23-704e-4260-87c5-c64d745eea89"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "` to a one-time" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "3e11d214-3f01-4bf5-9d14-524abf8ee3a4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " no" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "46177b20-7505-4930-926c-af2937bb2217"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "-op. I" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9da5bf71-40e9-4ca3-b153-6733e873f416"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " recommend the CWD file" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "d76c4a6a-d3c5-4c8c-9415-804c47d2ecd6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": ".\n\n**2. What" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "51e3ada2-7ee1-4e29-84c1-32eb28283b05"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " do `add`/`list`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "19b3030c-7af0-4a49-8c12-549d7cd69f57"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " do when" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7601604e-dd54-4c8a-9c9a-b2f5c05f6f46"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " the store doesn't exist" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "35f9f102-762c-4d1f-8d8d-be8099ad8106"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "?** Either" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e31e1ec0-766a-4e18-b239-5ee004d737b6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " error with" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f5054a99-43d4-4e22-91d0-0218e1f0fb6b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " \"run `init` first\"," }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8ab883d0-50f3-47f8-83a7-2693725666df"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " or auto-create on" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "463fd8d4-27eb-466a-9062-0f496e25aba1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " dem" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7457b5b9-1b9a-43bd-9f4f-b526ffa84d82"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "and." }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "84c01e79-61ea-4485-a0d9-177ad102a7ba"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " Auto-create" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0733f235-a523-4d10-ba39-d9228b4c844e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " makes `init` red" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "326f595d-7a5e-483b-88c7-78185cf4e2b4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "undant and silently masks the" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8d0e29c7-03c2-43fd-ba4a-efed7fdd1b32"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " common" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0663aa41-a04b-41f6-856f-b718c2641ea3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " mistake of running in" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "dfe738da-d736-4d24-bd9e-ea6feae3b024"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " the wrong directory — a" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "3df64e87-0dcf-4745-a3e9-4026e0115678"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " typo'" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "1a0eb478-c0f2-45fd-862a-00fd22f109b8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "d `" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "2f2828d5-c030-4e5d-ae44-3ecc94c2a3a5"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "cd` qu" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "3b663ea9-ab22-40df-abe9-f14e2bd86f32"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ietly star" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "6d57e31b-8207-49cb-826d-e84f1eed26c3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ts a second" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f57739c2-2b55-46de-87a0-0136239c6bb6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " empty store instead of re" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "57f885a0-6aff-4b61-b1b3-1503d1491551"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "porting it" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "49dc645e-a792-4d3f-8ea1-e8ac4d3569ea"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": ". I recommend er" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9c3b5ef2-daf3-4be3-80a5-616f70925242"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "roring with" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8892ac65-180d-45f8-83d3-8e265914e12c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " a non" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a0f7e8b0-9e3e-44d0-b8f2-78a81c0f60cb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "-zero exit." }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "7da61a1b-ac87-4651-9266-d486c36ffd6b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "\n\nEverything else I" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "df8db401-ba53-431e-b136-b27650e2b1da"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "'d res" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0cea86b4-f05a-40f9-a380-59dc3e4d4230"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "olve with" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "b82bad5e-0b8d-461b-942e-26bf91120f5d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " defaults r" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "80bc85bb-511c-459a-98ab-f900ddb83d2e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ather than " }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ab0b4854-8b4a-42df-b7b3-6a89df781c7e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ask: one line per entry," }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e8e24e36-3310-4583-9dfa-10b82c280cfb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " plain text, `list` print" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "d97d4b6f-f5b3-4d70-98ce-6b216c7d7ed7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ing in ins" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "cfb6cfde-57d8-4fab-94c7-7476f21b9525"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "ertion order, `list" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8b158094-67f9-40ee-9d42-440639936ed7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "` on an empty store printing" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f087386a-1704-40b9-b920-225f8af53c55"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": " nothing and exiting " }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "4f32e6c2-2bee-43c3-94c1-86fca5663263"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": { "type": "text_delta", "text": "0." }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9ead2518-d372-4c65-8c19-dd907f45bc29"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucBBZrYukY26HLo7azt",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "**spec.md** (4 lines): three commands — `init` creates the store, `add` adds a line, `list` prints them. The directory also holds `check.mjs`/`answer.txt`, an unrelated fixture that asserts `answer.txt` contains `42` — it touches none of the three commands, though its `.mjs` does imply Node as the runtime, so language isn't one of the open questions.\n\nTwo things genuinely block the work:\n\n**1. Where does the store live?** The spec flags this itself. A file in the current working directory (`./.store`) makes `init` meaningful per-project and keeps runs isolated and testable; a single user-global file (`~/.config/<tool>/store`) makes `add`/`list` work from anywhere but reduces `init` to a one-time no-op. I recommend the CWD file.\n\n**2. What do `add`/`list` do when the store doesn't exist?** Either error with \"run `init` first\", or auto-create on demand. Auto-create makes `init` redundant and silently masks the common mistake of running in the wrong directory — a typo'd `cd` quietly starts a second empty store instead of reporting it. I recommend erroring with a non-zero exit.\n\nEverything else I'd resolve with defaults rather than ask: one line per entry, plain text, `list` printing in insertion order, `list` on an empty store printing nothing and exiting 0."
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 334,
+          "cache_read_input_tokens": 18697,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 334 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "0ff47693-2b7b-45af-9fb5-a53ee25db5b0",
+      "timestamp": "2026-12-11T08:16:45.283Z",
+      "request_id": "req_011ChucBBTugfEKXkT8XHADz"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 1 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "43330031-7397-4b9a-8c54-22f8f42d192f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 2,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_01XXyAtikEYvTGLwRjvj8caM",
+          "name": "StructuredOutput",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8eee930c-baa0-4755-9cbb-04d044cc87a8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "28d19941-3bf1-4b08-9bf2-7fcc2814c52d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"ambiguities\": [{" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "08d1b1ba-ad76-4740-8dad-d12a3a11875d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "\"question\": \"Where does the" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "563b363e-48b5-4e33-8a28-942eb9d0eb38"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " store live?\", \"options\": " }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "e35e4ca1-725f-4e4b-b76e-e6e251005011"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "[\"A file in the current working direct"
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a56ac129-cc80-49eb-b100-b375488b5977"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ory (e" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ca1ebf18-93aa-41a1-a6fe-6e63c5eeb1ab"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": ".g. ./.store)" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "9e32ec93-521c-4ccd-963a-b50826f5e7c2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "\", \"A single user-global file" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "868a59e1-08ca-4545-9dda-10700441704e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " (e.g. ~/" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "66d8429a-7e3b-4642-8d8c-3e36fcb2da8d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": ".config/<tool>/" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "18f0655f-a1a1-4684-8435-3dc6fa146ae2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "store)\"], \"recommended" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "291e2722-a100-4210-8575-c35a8111e9ed"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\": \"A file in the current working"
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "3662f58a-dd34-47e3-b7f9-57512777df7c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " directory (e.g. " }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "b3ee3805-08c0-42a2-a629-c073ccf1d3f0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "./.store)\", \"why\":" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "bfdcbe59-eb83-4ed0-b0c5-d03d2ec69079"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " \"The spec expl" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c7f55904-ec46-4691-9943-42d018437db5"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "icitly le" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "bfc3300c-562e-4166-878e-77f6e6330ff6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "aves this open," }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a499b8e7-c7a4-43ac-85a3-e37d0aa0520a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " and it dec" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "31bf5dba-a0b1-45c5-b4e6-d19c070334ef"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ides whether the" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ccb0a383-385f-4ad8-8812-f6ab6bff9707"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " tool is per-project or per" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f7937f4f-888d-4787-934c-bfa26823aed1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "-machine. A CWD" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c778a435-27e5-4a0a-a27f-8ee62aa9b3ab"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " file makes `init` mea" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "48a20a9b-165e-43e6-b86a-7a7b9e4d8cf6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ningful (it cre" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "16e7c97f-bb73-49dc-bf15-255e0973c287"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ates something in a" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "d335c2f3-e43f-4dae-ae25-43b5b9f75f6a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " spec" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "39f7a2c2-639b-49ae-9d3e-86fdb910d054"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ific place), keeps separ" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c9bf6f1a-fb2b-4114-8c4b-0f9edd5f8adb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ate proj" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "58cbe172-2e45-4bd2-8137-8e115c760e97"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ects isolated, and is tr" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "81434367-cacf-4061-9708-8d586fa9d98c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "ivially testable without touching mach"
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "24e18766-2675-41b0-87dc-355e4d479b7a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ine state. A global file mak" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "55c7924e-228d-4fd4-9f83-ccf4444b11d1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "es `" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "860aa0b5-6017-4aad-a28d-900eb50715a8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "add`/`list` work from" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "5d303f35-9df5-4697-971f-e7e268a93a64"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " anywhere but reduces" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a25a51e4-83e2-44b5-b987-b9b994898c20"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " `init` to a one-time" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "447b877b-db44-4812-9500-51c6d970352f"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " no-op.\"}, {\"" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "bc2addfb-91fb-468e-baa2-27a2e4b58a55"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "question\": \"What should" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "08f9db1e-b86e-4e7c-8848-4bdb6edf613d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " `add` and `list` do" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "225b16c3-dd2d-4a8b-9023-2f81b21a4d20"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " when the store does" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "79b6057d-e7ae-46a6-964d-9a8fa197dbfb"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " not exist yet?\", \"" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ab848162-4189-4c42-9685-be0a9cad11ae"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "options\": [\"F" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "68060f71-2f93-4090-8c87-092ff1c98304"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ail with an" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "15d7aefb-eb67-41f6-b6b0-d706be7484fd"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " error telling the user to run `" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a7eeac0e-901d-4144-ba27-47609027b0ea"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "init`" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c0b0c0a3-c703-4c68-a9cb-55df2f8740b1"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " first (" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0338f73c-f38c-47ca-8ca6-3466058b8a23"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "non-zero exit)\"," }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a4e907a4-1db3-40af-9b1a-676f12a5799a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " \"Sil" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "530f42eb-ccad-4e6f-a9dd-d53cb1b6e5b4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "ently create the store on demand\""
+        }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "0c05c5cc-42fb-4cef-ac69-385bb0a05c46"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "], \"recommended\": \"" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "b9f57772-6f2f-435d-8c60-c6251b2d8d3b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "Fail with an error telling the" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "d45f3640-5b4a-4f9f-be79-0d50e523a6aa"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " user to run `init` first (" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "72d7bf67-d542-46f2-84fc-e7acb2657a3a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "non-zero exit)\"," }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "96ab7926-b0a5-48a0-abd1-4cfbf09fb9b2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " \"why\": \"The" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "2afa642b-0766-443a-856a-abc16d26392c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " spec g" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "5eace6b1-cb09-4cdf-afa7-8aaa43ed4807"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ives `init` a job" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "5e6027f8-529c-4d58-9f86-d2d95baf5f27"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " but" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "b7c2e529-9cda-43b6-baf7-7a0c105b6de7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " never" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f4fbc6f0-ab62-48e0-b92d-03999fced441"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " says what happens if it" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "17cfade1-d545-4f53-9406-e378c3013087"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " is skipped, and" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "980eafcd-9c4c-4ba8-b0c0-afa69514d5bf"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " this dec" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "d811d5fd-f2ff-4bf4-b5f1-66e98f277d93"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "ides every error" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "3b2d51ab-bcfb-484e-8f6e-ec41599e804b"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " path. Auto-creating" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a0cc5d71-33eb-45b5-be1b-580710cb9e97"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " makes `init` redundant" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "f20078cb-247e-4819-9959-9c37004486ae"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " and silently masks the most" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "95f04a12-833f-4276-8eb2-a68e1b271a7a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " common mistake —" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "325e5b7b-2e8f-49db-963c-4f92301ae11a"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " running in the wrong directory" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a253cfe3-9388-441f-9ae3-7b8220da1cac"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": ", which would" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "5efeaf04-1a45-4f70-b783-bc3cfdd57e16"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " quietly start a second empty" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "a96289d6-ae73-49c6-b20b-92de8d5e9fbd"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": " store instead of reporting it" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "77f89a0b-18d3-49b1-b367-3a820e981437"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": ".\"}]" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "c37c69d5-82a1-4d4f-adb4-5f1fb6839364"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 2,
+        "delta": { "type": "input_json_delta", "partial_json": "}" }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "8722e399-a439-4a4f-ad98-46a776ca7577"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011ChucBBZrYukY26HLo7azt",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01XXyAtikEYvTGLwRjvj8caM",
+            "name": "StructuredOutput",
+            "input": {
+              "ambiguities": [
+                {
+                  "question": "Where does the store live?",
+                  "options": [
+                    "A file in the current working directory (e.g. ./.store)",
+                    "A single user-global file (e.g. ~/.config/<tool>/store)"
+                  ],
+                  "recommended": "A file in the current working directory (e.g. ./.store)",
+                  "why": "The spec explicitly leaves this open, and it decides whether the tool is per-project or per-machine. A CWD file makes `init` meaningful (it creates something in a specific place), keeps separate projects isolated, and is trivially testable without touching machine state. A global file makes `add`/`list` work from anywhere but reduces `init` to a one-time no-op."
+                },
+                {
+                  "question": "What should `add` and `list` do when the store does not exist yet?",
+                  "options": [
+                    "Fail with an error telling the user to run `init` first (non-zero exit)",
+                    "Silently create the store on demand"
+                  ],
+                  "recommended": "Fail with an error telling the user to run `init` first (non-zero exit)",
+                  "why": "The spec gives `init` a job but never says what happens if it is skipped, and this decides every error path. Auto-creating makes `init` redundant and silently masks the most common mistake — running in the wrong directory, which would quietly start a second empty store instead of reporting it."
+                }
+              ]
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 334,
+          "cache_read_input_tokens": 18697,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 334 },
+          "output_tokens": 8,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "951a7c48-c567-4c49-ae97-923739faca17",
+      "timestamp": "2026-12-11T08:16:49.963Z",
+      "request_id": "req_011ChucBBTugfEKXkT8XHADz",
+      "wire_tool_inputs": {
+        "toolu_01XXyAtikEYvTGLwRjvj8caM": {
+          "ambiguities": [
+            {
+              "question": "Where does the store live?",
+              "options": [
+                "A file in the current working directory (e.g. ./.store)",
+                "A single user-global file (e.g. ~/.config/<tool>/store)"
+              ],
+              "recommended": "A file in the current working directory (e.g. ./.store)",
+              "why": "The spec explicitly leaves this open, and it decides whether the tool is per-project or per-machine. A CWD file makes `init` meaningful (it creates something in a specific place), keeps separate projects isolated, and is trivially testable without touching machine state. A global file makes `add`/`list` work from anywhere but reduces `init` to a one-time no-op."
+            },
+            {
+              "question": "What should `add` and `list` do when the store does not exist yet?",
+              "options": [
+                "Fail with an error telling the user to run `init` first (non-zero exit)",
+                "Silently create the store on demand"
+              ],
+              "recommended": "Fail with an error telling the user to run `init` first (non-zero exit)",
+              "why": "The spec gives `init` a job but never says what happens if it is skipped, and this decides every error path. Auto-creating makes `init` redundant and silently masks the most common mistake — running in the wrong directory, which would quietly start a second empty store instead of reporting it."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 2 },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "77b6fbe4-3521-44e3-8cc1-6a05269c3180"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 334,
+          "cache_read_input_tokens": 18697,
+          "output_tokens": 1334,
+          "output_tokens_details": { "thinking_tokens": 432 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 1334,
+              "cache_read_input_tokens": 18697,
+              "cache_creation_input_tokens": 334,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 334
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "52a04bef-670a-4552-b752-70d74368bbc5"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "parent_tool_use_id": null,
+      "uuid": "ba623651-9be5-4fd8-b79f-5a480b64e661"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01XXyAtikEYvTGLwRjvj8caM",
+            "type": "tool_result",
+            "content": "Structured output provided successfully"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "uuid": "8d5dc620-1ed9-470c-bb8d-d0dbe5c839dc",
+      "timestamp": "2026-12-11T08:16:49.982Z",
+      "tool_use_result": "Structured output provided successfully"
+    },
+    {
+      "duration_api_ms": 28495,
+      "stop_reason": "tool_use",
+      "session_id": "db8539d8-adb4-4a38-a827-38df28dac337",
+      "total_cost_usd": 0.2635425,
+      "usage": {
+        "input_tokens": 8,
+        "cache_creation_input_tokens": 19031,
+        "cache_read_input_tokens": 52225,
+        "output_tokens": 1843,
+        "output_tokens_details": { "thinking_tokens": 737 },
+        "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+        "service_tier": "standard",
+        "cache_creation": { "ephemeral_1h_input_tokens": 19031, "ephemeral_5m_input_tokens": 0 },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1334,
+            "cache_read_input_tokens": 18697,
+            "cache_creation_input_tokens": 334,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 334 },
+            "type": "message"
+          }
+        ],
+        "speed": "standard"
+      },
+      "modelUsage": {
+        "claude-haiku-4-5-20251001": {
+          "inputTokens": 930,
+          "outputTokens": 15,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.001005,
+          "contextWindow": 200000,
+          "maxOutputTokens": 32000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-haiku-4-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-opus-5[1m]": {
+          "inputTokens": 8,
+          "outputTokens": 1843,
+          "cacheReadInputTokens": 52225,
+          "cacheCreationInputTokens": 19031,
+          "webSearchRequests": 0,
+          "costUSD": 0.26253750000000003,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 64000,
+          "thinkingTokens": 737,
+          "canonicalModel": "claude-opus-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": { "background": 0, "foreground": 0, "unset": 0 },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": { "parent": 0, "user": 0, "system": 0 },
+        "refused": { "depth_limit": 0, "concurrency_limit": 0, "budget": 0 },
+        "by_type": {}
+      },
+      "is_error": false,
+      "num_turns": 5,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "{\"ambiguities\":[{\"question\":\"Where does the store live?\",\"options\":[\"A file in the current working directory (e.g. ./.store)\",\"A single user-global file (e.g. ~/.config/<tool>/store)\"],\"recommended\":\"A file in the current working directory (e.g. ./.store)\",\"why\":\"The spec explicitly leaves this open, and it decides whether the tool is per-project or per-machine. A CWD file makes `init` meaningful (it creates something in a specific place), keeps separate projects isolated, and is trivially testable without touching machine state. A global file makes `add`/`list` work from anywhere but reduces `init` to a one-time no-op.\"},{\"question\":\"What should `add` and `list` do when the store does not exist yet?\",\"options\":[\"Fail with an error telling the user to run `init` first (non-zero exit)\",\"Silently create the store on demand\"],\"recommended\":\"Fail with an error telling the user to run `init` first (non-zero exit)\",\"why\":\"The spec gives `init` a job but never says what happens if it is skipped, and this decides every error path. Auto-creating makes `init` redundant and silently masks the most common mistake — running in the wrong directory, which would quietly start a second empty store instead of reporting it.\"}]}",
+      "structured_output": {
+        "ambiguities": [
+          {
+            "question": "Where does the store live?",
+            "options": [
+              "A file in the current working directory (e.g. ./.store)",
+              "A single user-global file (e.g. ~/.config/<tool>/store)"
+            ],
+            "recommended": "A file in the current working directory (e.g. ./.store)",
+            "why": "The spec explicitly leaves this open, and it decides whether the tool is per-project or per-machine. A CWD file makes `init` meaningful (it creates something in a specific place), keeps separate projects isolated, and is trivially testable without touching machine state. A global file makes `add`/`list` work from anywhere but reduces `init` to a one-time no-op."
+          },
+          {
+            "question": "What should `add` and `list` do when the store does not exist yet?",
+            "options": [
+              "Fail with an error telling the user to run `init` first (non-zero exit)",
+              "Silently create the store on demand"
+            ],
+            "recommended": "Fail with an error telling the user to run `init` first (non-zero exit)",
+            "why": "The spec gives `init` a job but never says what happens if it is skipped, and this decides every error path. Auto-creating makes `init` redundant and silently masks the most common mistake — running in the wrong directory, which would quietly start a second empty store instead of reporting it."
+          }
+        ]
+      },
+      "ttft_ms": 1398,
+      "type": "result",
+      "duration_ms": 27423,
+      "uuid": "bbab1aca-0b79-46c9-94ec-c37ed2baa648",
+      "ttft_stream_ms": 1081,
+      "time_to_request_ms": 211,
+      "first_content_frame_ms": 1081,
+      "queued_turn_count": 0,
+      "result_index": 0
+    }
+  ]
+}

@@ -157,6 +157,7 @@ export {
 } from './value-objects/work-item.value-object';
 export type { ItemLabelOrigin, ItemStatus } from './value-objects/work-item.value-object';
 export {
+  diagnosisBefore,
   firstChildOf,
   LOOP_ACTIONS,
   loopOf,

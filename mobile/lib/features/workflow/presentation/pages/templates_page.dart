@@ -23,11 +23,15 @@ import 'package:remote_claude/l10n/generated/app_localizations.dart';
 /// The models, each with what it does — one the engine cannot run says so —, and the form of the
 /// one chosen.
 class TemplatesPage extends ConsumerStatefulWidget {
-  const TemplatesPage({required this.folderChoices, super.key});
+  const TemplatesPage({required this.folderChoices, this.refreshFolders, super.key});
 
   /// The folders a run may work in, by path — what the app knows of the person's folders, handed
   /// in where the app is composed: this feature never reaches the workspace's.
   final FolderChoices folderChoices;
+
+  /// Reads the person's folders again as the screen opens: a folder opened on another screen since
+  /// the app last read them is offered too (plan 34, D-94).
+  final FolderRefresh? refreshFolders;
 
   @override
   ConsumerState<TemplatesPage> createState() => _TemplatesPageState();
@@ -35,6 +39,15 @@ class TemplatesPage extends ConsumerStatefulWidget {
 
 class _TemplatesPageState extends ConsumerState<TemplatesPage> {
   String? _chosen;
+
+  @override
+  void initState() {
+    super.initState();
+    final FolderRefresh? refresh = widget.refreshFolders;
+    if (refresh != null) {
+      unawaited(refresh(ref));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -297,6 +310,9 @@ class _TemplateFormState extends ConsumerState<TemplateForm> {
 /// The folders a run may work in, read with [ref] — so they stay live.
 typedef FolderChoices = List<String> Function(WidgetRef ref);
 
+/// Reads the folders of [FolderChoices] again, with [ref].
+typedef FolderRefresh = Future<void> Function(WidgetRef ref);
+
 class _FolderField extends ConsumerWidget {
   const _FolderField({
     required this.choices,
@@ -345,9 +361,7 @@ class _Autonomy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Tokens.spaceSm,
+    return _Stacked(
       children: <Widget>[
         DropdownButtonFormField<AutonomyProfile>(
           initialValue: value,
@@ -392,9 +406,7 @@ class _SpecField extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? root = folder;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Tokens.spaceSm,
+    return _Stacked(
       children: <Widget>[
         TextFormField(
           key: ValueKey<String>('template-spec-$value'),
@@ -603,4 +615,18 @@ class _RenameDialogState extends State<_RenameDialog> with OwnedText<_RenameDial
       ],
     );
   }
+}
+
+/// Fields one under the other, each as wide as the form.
+class _Stacked extends StatelessWidget {
+  const _Stacked({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Tokens.spaceSm,
+    children: children,
+  );
 }

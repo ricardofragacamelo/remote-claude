@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -128,6 +135,40 @@ describe('the git of a run', () => {
       WorkspaceNotAllowedError,
     );
     expect(sh(repo, 'worktree', 'list')).not.toContain('/elsewhere');
+  });
+
+  it('keeps a worktree inside the folder out of its status, the line written once — D-89', async () => {
+    const exclude = path.join(repo, '.git', 'info', 'exclude');
+    appendFileSync(exclude, '# a line of the person, with no newline at its end');
+    await git.addWorktree(repo, path.join(repo, '.runs', 'trees', 'one'), 'workflow/one', OWNER);
+    await git.addWorktree(repo, path.join(repo, '.runs', 'trees', 'two'), 'workflow/two', OWNER);
+
+    expect(sh(repo, 'status', '--porcelain')).toBe('');
+    const lines = readFileSync(exclude, 'utf8').split('\n');
+    expect(lines.filter((line) => line === '/.runs/')).toHaveLength(1);
+    expect(lines).toContain('# a line of the person, with no newline at its end');
+    expect(log.withOp('workflow.git').some((line) => line['verb'] === 'exclude')).toBe(true);
+  });
+
+  it('writes the exclude of a repository that has none, and leaves it alone for a worktree outside', async () => {
+    rmSync(path.join(repo, '.git', 'info'), { recursive: true, force: true });
+    await git.addWorktree(repo, path.join(root, 'beside'), 'workflow/beside', OWNER);
+    expect(() => readFileSync(path.join(repo, '.git', 'info', 'exclude'), 'utf8')).toThrow();
+
+    await git.addWorktree(repo, path.join(repo, '.runs', 'inside'), 'workflow/inside', OWNER);
+    expect(readFileSync(path.join(repo, '.git', 'info', 'exclude'), 'utf8')).toBe('/.runs/\n');
+    expect(sh(repo, 'status', '--porcelain')).toBe('');
+  });
+
+  it('refuses a worktree inside when the exclude cannot be read, and makes none', async () => {
+    const exclude = path.join(repo, '.git', 'info', 'exclude');
+    rmSync(exclude, { force: true });
+    mkdirSync(exclude);
+
+    await expect(
+      git.addWorktree(repo, path.join(repo, '.runs', 'x'), 'workflow/x', OWNER),
+    ).rejects.toThrow(/EISDIR/);
+    expect(sh(repo, 'worktree', 'list')).not.toContain('.runs');
   });
 
   it('reuses a branch that exists for a worktree', async () => {

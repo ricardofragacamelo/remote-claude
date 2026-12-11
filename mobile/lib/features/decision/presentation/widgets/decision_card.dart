@@ -152,10 +152,13 @@ class _QuestionStep extends StatelessWidget {
           ),
         if (recommendation != null)
           Text(
-            l10n.decisionsCardWhy(
-              recommendation.why,
-              confidenceOf(l10n, recommendation.confidence),
-            ),
+            // One the system makes on its own (a preflight) has no why: only how sure (D-91).
+            recommendation.why.trim().isEmpty
+                ? l10n.decisionsCardSure(confidenceOf(l10n, recommendation.confidence))
+                : l10n.decisionsCardWhy(
+                    recommendation.why,
+                    confidenceOf(l10n, recommendation.confidence),
+                  ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         if (needsText(question, draft))

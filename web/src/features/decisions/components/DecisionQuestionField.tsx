@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib/utils';
@@ -5,7 +6,7 @@ import { CONFIRM_OPTIONS, DECISION_TEXT_MAX, needsText, textOf } from '../lib/de
 import { consequenceOf, labelOf, promptOf } from '../lib/decision-text';
 import { ChoiceInput } from './ChoiceInput';
 import { DecisionListField } from './DecisionListField';
-import type { DecisionDraft, DecisionQuestion } from '../types/decision';
+import type { DecisionDraft, DecisionQuestion, DecisionRecommendation } from '../types/decision';
 
 export interface DecisionQuestionFieldProps {
   readonly question: DecisionQuestion;
@@ -120,12 +121,7 @@ export function DecisionQuestionField({
         </label>
       ))}
       {question.recommendation === null ? null : (
-        <p className="text-ui-xs text-muted-foreground">
-          {t('decisions.card.why', {
-            why: question.recommendation.why,
-            confidence: t(`decisions.confidence.${question.recommendation.confidence}`),
-          })}
-        </p>
+        <p className="text-ui-xs text-muted-foreground">{whyOf(t, question.recommendation)}</p>
       )}
       {question.allowOther ? (
         <label className="flex flex-col gap-1 text-ui-sm">
@@ -156,4 +152,15 @@ export function DecisionQuestionField({
       ) : null}
     </fieldset>
   );
+}
+
+/**
+ * Why the recommendation, and how sure: a recommendation the system makes on its own — the preflight,
+ * a verification — has no why to give, and says only how sure it is.
+ */
+function whyOf(t: TFunction, recommendation: DecisionRecommendation): string {
+  const confidence = t(`decisions.confidence.${recommendation.confidence}`);
+  return recommendation.why.trim() === ''
+    ? t('decisions.card.sure', { confidence })
+    : t('decisions.card.why', { why: recommendation.why, confidence });
 }

@@ -6932,6 +6932,12 @@ abstract class AppLocalizations {
   /// **'Why: {why} (confidence: {confidence})'**
   String decisionsCardWhy(String why, String confidence);
 
+  /// How sure a recommendation is, when it gives no why
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: {confidence}'**
+  String decisionsCardSure(String confidence);
+
   /// Low confidence
   ///
   /// In en, this message translates to:

@@ -93,8 +93,22 @@ const FIXTURE_TAG = /\[fixture:([a-z0-9-]+)\]/i;
  */
 const SEQUENCE_TAG = /\[fixtures:([a-z0-9-]+(?:,[a-z0-9-]+)+)\]/i;
 
+/**
+ * `[fixtures*:first,then]`, a sequence **shared** by every prompt that carries it (plan 34, B-37):
+ * the next turn of any of them replays the next recording. What a `repeat` looks like from outside —
+ * each iteration's prompt says what the last one left, so no two are the same text.
+ */
+const SHARED_SEQUENCE_TAG = /\[fixtures\*:([a-z0-9-]+(?:,[a-z0-9-]+)+)\]/i;
+
 /** How many turns this process has opened with each prompt that carries a sequence. */
 const sequenced = new Map<string, number>();
+
+/** The next of [sequence], counted under [key]. */
+function nextOf(sequence: readonly string[], key: string): string | null {
+  const turn = sequenced.get(key) ?? 0;
+  sequenced.set(key, turn + 1);
+  return sequence[Math.min(turn, sequence.length - 1)] ?? null;
+}
 
 /**
  * The recording a prompt asked for, or `null` when it asked for none — the next of its sequence,
@@ -104,13 +118,14 @@ const sequenced = new Map<string, number>();
  * carries no tag replays whatever the run was started with.
  */
 function fixtureNamedIn(prompt: string): string | null {
-  const sequence = SEQUENCE_TAG.exec(prompt)?.[1]?.split(',');
-  if (sequence === undefined) {
-    return FIXTURE_TAG.exec(prompt)?.[1] ?? null;
+  const shared = SHARED_SEQUENCE_TAG.exec(prompt);
+  if (shared?.[1] !== undefined) {
+    return nextOf(shared[1].split(','), `*${shared[1]}`);
   }
-  const turn = sequenced.get(prompt) ?? 0;
-  sequenced.set(prompt, turn + 1);
-  return sequence[Math.min(turn, sequence.length - 1)] ?? null;
+  const sequence = SEQUENCE_TAG.exec(prompt)?.[1]?.split(',');
+  return sequence === undefined
+    ? (FIXTURE_TAG.exec(prompt)?.[1] ?? null)
+    : nextOf(sequence, prompt);
 }
 
 /** The outcome hooks a recording keeps (plan 14, B-01). */

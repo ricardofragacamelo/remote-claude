@@ -1,0 +1,168 @@
+{
+  "handoff": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": ["done", "partial", "blocked"],
+        "description": "done \u2014 the batch is finished; partial \u2014 part of it; blocked \u2014 needs a decision."
+      },
+      "summary": {
+        "type": "string",
+        "description": "What this batch did, in a few sentences."
+      },
+      "filesChanged": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The files this batch changed."
+      },
+      "decisionsTaken": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Decisions taken alone, for a person to review."
+      },
+      "remaining": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What is still left of the whole work, named as the work itself names it."
+      },
+      "openIssues": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Problems left open."
+      },
+      "needsDecision": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": ["label"],
+                "additionalProperties": false
+              }
+            },
+            "recommended": {
+              "type": "string"
+            },
+            "why": {
+              "type": "string"
+            }
+          },
+          "required": ["question", "options"],
+          "additionalProperties": false
+        },
+        "description": "At most four questions only a person can answer, each with two to four options."
+      }
+    },
+    "required": [
+      "status",
+      "summary",
+      "filesChanged",
+      "decisionsTaken",
+      "remaining",
+      "openIssues",
+      "needsDecision"
+    ],
+    "additionalProperties": false
+  },
+  "diagnosis": {
+    "type": "object",
+    "properties": {
+      "probableCause": {
+        "type": "string",
+        "description": "The most likely cause of the failure."
+      },
+      "evidence": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What points to that cause: files, lines, log."
+      },
+      "confidence": {
+        "type": "string",
+        "enum": ["high", "medium", "low"]
+      },
+      "suggestedRemediation": {
+        "type": "string",
+        "description": "One of the remediations offered, by its name."
+      },
+      "guidance": {
+        "type": "string",
+        "description": "What the next session that fixes it should be told, ready to send."
+      }
+    },
+    "required": ["probableCause", "evidence", "confidence", "guidance"],
+    "additionalProperties": false
+  },
+  "planner": {
+    "type": "object",
+    "properties": {
+      "batches": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": ["batches"],
+    "additionalProperties": false
+  },
+  "review": {
+    "type": "object",
+    "properties": {
+      "ambiguities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Two to four answers."
+            },
+            "recommended": {
+              "type": "string",
+              "description": "The option you recommend, as written."
+            },
+            "why": {
+              "type": "string"
+            }
+          },
+          "required": ["question", "options", "recommended"],
+          "additionalProperties": false
+        },
+        "description": "At most eight questions a person must answer before the work starts."
+      }
+    },
+    "required": ["ambiguities"],
+    "additionalProperties": false
+  }
+}

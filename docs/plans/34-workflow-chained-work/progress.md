@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F9 — e2e
+**Fase corrente:** nenhuma — plano concluído nas tarefas (40/40); o fechamento (`pnpm verify:full` e o e2e completo do app) roda depois do commit da F9
 **Última atualização:** 2026-12-11
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
@@ -24,7 +24,7 @@ F5 ████████████████████ 100%   ✅ concl
 F6 ████████████████████ 100%   ✅ concluída
 F7 ████████████████████ 100%   ✅ concluída
 F8 ████████████████████ 100%   ✅ concluída
-F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F9 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -44,8 +44,8 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F6](F6-templates.md) | B-27…B-29 | 3/3 | ✅ |
 | [F7](F7-web.md) | B-30…B-33 | 4/4 | ✅ |
 | [F8](F8-mobile.md) | B-34…B-36 | 3/3 | ✅ |
-| [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **36/40** | 🔄 |
+| [F9](F9-e2e.md) | B-37…B-40 | 4/4 | ✅ |
+| **Total** | **B-01…B-40** | **40/40** | ✅ |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 17 | 0 | 209 | 0 |
+| [Matriz](scenarios.md) | 226 | 0 | 0 | 226 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 88 | 0 | 0 | 88 | 0 |
+| [Decisões](decisions.md) | 96 | 0 | 0 | 96 | 0 |
 
 ---
 
@@ -99,6 +99,11 @@ Um registro por **ciclo**, conforme o
 | 22 | 2026-12-11 | F8 | 7 — cobertura | o teste da F7 que confere a chave do título na decisão de `run@1` lia a execução logo que a decisão aparecia na caixa, antes de a execução gravar o vínculo — corrida do teste, não do produto | o teste espera o vínculo (`w.until`) antes de ler; 3/3 sozinho | ✗ → ciclo 23 |
 | 23 | 2026-12-11 | F8 | 7 — cobertura | o mesmo spec, um passo antes: a decisão escalada ainda não estava na caixa quando o teste a leu (corrida da F3, que a carga da cobertura passou a expor) | a caixa lida até ter a decisão (`waitFor`), o que protege também o S-102; 3/3 sozinho | ✗ → ciclo 24 |
 | 24 | 2026-12-11 | F8 | — | — | — | ✅ portões 1–7 verdes (cobertura 1498 s) |
+| 25 | 2026-12-11 | F9 | 6 — unit | o teste do classificador que exige um destino para toda ferramenta anunciada nas gravações achou `StructuredOutput`, que as gravações com saída estruturada da B-37 anunciam | `StructuredOutput` entra na tabela do Claude como linha genérica, como as outras anunciadas que o produto não desenha (o CLI a libera sozinho) | ✗ → ciclo 26 |
+| 26 | 2026-12-11 | F9 | 7 — cobertura | `test/integration/scripts/cli.spec.mjs` roda `pnpm plan progress`, que sai com 1 quando todas as tarefas de um plano estão feitas e a "Fase corrente" e o histórico geral não dizem que ele terminou | a "Fase corrente" diz que o plano terminou nas tarefas, com o fechamento pendente, e o histórico geral ganha o marco do plano 34 | ✗ → ciclo 27 |
+| 27 | 2026-12-11 | F9 | 7 — cobertura | `recorded-fixtures.spec` exige que toda gravação seja captura do SDK real, salvo as listadas como feitas à mão; a `invalid-handoff-turn` da B-37 é feita à mão (o SDK valida a saída e o agente real nunca termina com uma nota que não cabe no esquema) e não estava na lista | a gravação entra na lista das feitas à mão, com um caso próprio que confere a marcação e a nota sem `summary` | ✗ → ciclo 28 |
+| 28 | 2026-12-11 | F9 | 7 — cobertura | `session-changes.spec` S-118 — o mesmo teste não determinístico do ciclo 21, arquivo intocado por este plano; o resto do portão passou (11 073 testes, só esse vermelho) | nenhuma — rodado de novo desde o portão 1 | ✗ → ciclo 29 |
+| 29 | 2026-12-11 | F9 | — | — | — | ✅ portões 1–7 verdes (cobertura 1592 s) |
 
 ---
 
@@ -108,6 +113,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
+| 2026-12-11 | D-89…D-96 (a worktree dentro da pasta, a regra do pré-voo revogada no fim, a recomendação sem porquê, a marcação compartilhada do agente roteirizado, os exemplos próprios do e2e, o formulário do app relendo as pastas, a falha repetida diagnosticada antes de escalar, a verificação muda consertada) | o e2e da F9 e o S-79 acharam cinco defeitos de produto (regras fora do alcance da worktree, regra do pré-voo viva depois do fim, formulário do app sem a pasta aberta no web, falha repetida escalada sem diagnóstico, conserto quebrado por verificação sem saída) e um de texto ("Por quê:" vazio) | F3, F4, F6, F8, F9 |
 | 2026-12-11 | D-85…D-88 (a spec pelo painel de arquivos, o push de lote abrindo a execução, as remediações que ficam no web, as pastas compostas pelo roteador do app) | o que o app permite sem cruzar as regras dele | F8 |
 | 2026-12-11 | D-79…D-84 (as rotas de log e de diff da execução, por que um lote foi pulado sem coluna nova, a consequência como chave, a chave do título na decisão de `run@1`, quem aplicou no `409` de remediação, "Executar" como lugar próprio da navegação) | o painel e a caixa pediam o que o backend não servia | F7 |
 | 2026-12-11 | D-75…D-78 (o workflow que carrega as execuções de um modelo, "Personalizar" com os textos do cliente, as chaves numa decisão de modelo, o texto gerado a cada disparo) | o que os cenários da F6 pediram ao rodar | F6 |
@@ -125,10 +131,11 @@ Tirar coisa do escopo é decisão legítima; **omitir que tirou, não**.
 
 | Data | O que saiu | Por quê | Para onde foi |
 |---|---|---|---|
+| 2026-12-11 | numa execução parada no ponto seguro entre dois lotes, o lote seguinte aparece `running` sem sessão aberta (o laço marca o lote antes de o ponto seguro segurar); "Continuar" o roda normalmente e nenhum lote feito roda de novo (S-218 verde) | é inconsistência de exibição, não de execução, e mexer no laço do executor no fim do plano arrisca o que os cenários já provam | próximo plano que tocar o executor de workflows |
 | 2026-12-10 | a decisão do `escalate` (S-25 cobre skip e stop; o `escalate` deixa o lote `blocked` e o erro aberto) | é a decisão com as remediações da B-18, o mesmo mecanismo para todo erro escalado ([D-33](decisions.md#f1--nota-de-passagem-e-lotes)) | F3 · B-18 (S-101…S-104) |
 | 2026-12-11 | traduzir no web e no app as chaves das conversas estacionadas (`workflow.decision.parkedTitle`, `workflow.parked.*`) e mostrar no painel o lote estacionado e desde quando | são telas | F7 · B-31, B-32; F8 · B-35 |
 | 2026-12-11 | escolher o perfil de autonomia no disparo; traduzir no web e no app as chaves do pré-voo (`workflow.decision.preflightTitle`, `workflow.preflight.*`) e mostrar o branch e o commit de cada lote | são telas | F7 · B-30, B-32; F8 · B-34, B-36 |
-| 2026-12-10 | os dependentes de um lote pulado (S-84) e o diagnóstico automático dos modelos do produto (S-79) — a parte da F3 de cada um passa (`chained-remediation.spec`) | `dependsOn` chega na F5 (feito, 2026-12-11); os modelos, na F6 | F5 · B-25 (S-84 ✅); F6 · B-27 (S-79) |
+| 2026-12-10 | os dependentes de um lote pulado (S-84) e o diagnóstico automático dos modelos do produto (S-79) — a parte da F3 de cada um passa (`chained-remediation.spec`) | `dependsOn` chega na F5 (feito, 2026-12-11); os modelos, na F6 | F5 · B-25 (S-84 ✅); F9 (S-79 ✅, 2026-12-11, com a D-95) |
 | 2026-12-10 | a mensagem própria da regra `maxItems` no formulário (o web mostra a do tipo) e o desenho da pergunta `list` | são telas | F7 · B-30, B-32; F8 · B-34, B-36 |
 
 ---
@@ -140,15 +147,15 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | # | Risco | Estado | Observação |
 |---|---|---|---|
 | R-01 | O spike reprova o estacionamento | ✅ fechado | o spike aprovou (discovery 01 §16); D-01, D-02, D-24 ✅ |
-| R-02 | O modelo não coopera com a saída estruturada | 🔲 aberto | medido pela B-40 |
+| R-02 | O modelo não coopera com a saída estruturada | ✅ fechado | B-40, 2026-12-11, CLI 2.1.309 e Agent SDK 0.3.277: a nota de passagem e o diagnóstico vieram válidos de primeira (diagnóstico com confiança `high` e `retryWithGuidance` sugerido); US$ 0,87 nos dois casos |
 | R-03 | O comando de verificação é shell no projeto do usuário | 🔲 aberto | — |
 | R-04 | O log de verificação traz segredo | 🔲 aberto | — |
 | R-05 | Execução longa esgota as vagas de sessão | 🔲 aberto | — |
-| R-06 | Git briga com o usuário na mesma pasta | 🔲 aberto | — |
+| R-06 | Git briga com o usuário na mesma pasta | 🔲 aberto | com worktree, ela mora em `.remote-claude/worktrees/` da pasta, fora do `git status` dela (D-89) |
 | R-07 | As fronteiras com o 31 e o 32 se movem | 🔲 aberto | reler os dois ao começar a F1 |
 | R-08 | A estimativa de custo do pré-voo erra | aceito | só avisa |
 | R-09 | O plano 15 está ⛔ | 🔲 aberto | avaliar e conceder regra já existem; a validade cabe no teto (D-12 ✅) |
-| R-10 | O e2e é longo | 🔲 aberto | — |
+| R-10 | O e2e é longo | 🔲 aberto | o web da F9 roda em 1,3 min (o caso de pausar e parar leva 49 s pelas esperas de 15 s); o do app, em 55 s |
 | R-11 | Outra sessão na mesma árvore roda `verify` | 🔲 aberto | — |
 
 ---

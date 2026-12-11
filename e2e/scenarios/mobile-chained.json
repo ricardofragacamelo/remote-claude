@@ -1,0 +1,17 @@
+{
+  "id": "34·S-221…S-224",
+  "title": "the chained work on the phone: a model run from its form and followed to its end; a batch failing until a remediation from the phone fixes it, said to the web as applied by the phone; a failed batch skipped after its confirmation; and a run stopped, what was done kept",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "passing": [
+      "models [fixture:handoff-turn]",
+      "routes [fixture:handoff-partial-turn]",
+      "screens [fixture:handoff-done-turn]"
+    ],
+    "failing": ["models [fixture:handoff-turn]", "routes [fixture:handoff-partial-turn]"],
+    "spec": "spec.md",
+    "verify": "node check.mjs",
+    "budget": "50",
+    "guidance": "[fixtures:fix-turn,fix-turn] write 42 in answer.txt, nothing else"
+  }
+}

@@ -71,25 +71,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  /// The state of the run on its screen says [status] — the head, not a step of the timeline.
-  Finder runSays(AppLocalizations l10n, String status) => find.descendant(
-    of: find.widgetWithText(ListTile, l10n.workflowRunStatus),
-    matching: find.text(status),
-  );
-
-  /// Pumps until the run on screen says [status].
-  Future<void> runUntil(
-    WidgetTester tester,
-    AppLocalizations l10n,
-    String status, {
-    Duration timeout = const Duration(seconds: 30),
-  }) => pumpUntil(
-    tester,
-    () => runSays(l10n, status).evaluate().isNotEmpty,
-    timeout: timeout,
-    what: () => 'the run saying "$status"',
-  );
-
   /// One of the large buttons of the run's controls.
   Finder control(String label) => find.widgetWithText(FilledButton, label);
 

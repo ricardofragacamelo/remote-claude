@@ -12,7 +12,7 @@ import {
 } from '../fixtures/claude-panel';
 import {
   decisionCard,
-  forgetDecisions,
+  emptyBoxBeforeEach,
   openDecision,
   recentOnes,
   startingWith,
@@ -80,9 +80,7 @@ const wording: DecisionWording = {
 const suite = workbenchSuite(inbox.user);
 const opened = sessionsOpened(suite.user);
 
-test.beforeEach(async () => {
-  await forgetDecisions(suite.user().userId);
-});
+emptyBoxBeforeEach(suite.user);
 
 /** The box, signed in, its title on screen. */
 async function theBox(page: Page): Promise<void> {

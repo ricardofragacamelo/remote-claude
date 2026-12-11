@@ -409,12 +409,20 @@ export class PreflightAction implements ActionHandler {
     if (fact.data['status'] !== 'answered' || [...answers.values()].includes(CANCEL)) {
       return { kind: 'stop', output: { decisions: [], warnings: kept.warnings, cancelled: true } };
     }
-    const chosen: Chosen = { decisions: [], git: {}, limits: null };
+    const chosen: Chosen = { decisions: [], git: {}, limits: null, duringRun: [] };
     for (const asked of kept.questions) {
       const choice = answers.get(asked.id) ?? asked.recommendation?.option ?? '';
       await this.apply(context, kept.folder, asked, choice, chosen);
     }
-    const output = { decisions: chosen.decisions, warnings: kept.warnings, git: chosen.git };
+    const output = {
+      decisions: chosen.decisions,
+      warnings: kept.warnings,
+      git: chosen.git,
+      // Taken back when the run ends, as a verification's are (S-51, D-90).
+      ...(chosen.duringRun.length === 0
+        ? {}
+        : { rule: { ids: chosen.duringRun, duringRun: true } }),
+    };
     return chosen.limits === null
       ? { kind: 'succeeded', output }
       : { kind: 'succeeded', output, limits: chosen.limits };
@@ -431,12 +439,7 @@ export class PreflightAction implements ActionHandler {
     const { run } = context;
     const meaning = asked.meaning;
     if (meaning.kind === 'rule' && (choice === 'duringRun' || choice === 'always')) {
-      await this.rules.grant({
-        userId: run.userId,
-        commands: [meaning.command],
-        folder: folder as string,
-        expiresAt: choice === 'duringRun' ? runEndOf(run) : null,
-      });
+      await this.granted(run, folder as string, meaning.command, choice, chosen);
     } else if (meaning.kind === 'workspace' && choice === 'worktree') {
       chosen.git['worktree'] = true;
     } else if (meaning.kind === 'branch') {
@@ -446,6 +449,25 @@ export class PreflightAction implements ActionHandler {
     }
     chosen.decisions.push(decisionText(asked, choice));
   }
+
+  /** The rule of [command], for the run only or always — the first kept to be taken back (D-90). */
+  private async granted(
+    run: ActionContext['run'],
+    folder: string,
+    command: string,
+    choice: 'duringRun' | 'always',
+    chosen: Chosen,
+  ): Promise<void> {
+    const ids = await this.rules.grant({
+      userId: run.userId,
+      commands: [command],
+      folder,
+      expiresAt: choice === 'duringRun' ? runEndOf(run) : null,
+    });
+    if (choice === 'duringRun') {
+      chosen.duringRun.push(...ids);
+    }
+  }
 }
 
 /** What the answers of a preflight came to, gathered as they are applied. */
@@ -453,6 +475,8 @@ interface Chosen {
   readonly decisions: string[];
   readonly git: Record<string, unknown>;
   limits: Record<string, unknown> | null;
+  /** The rules granted for the run only, by id. */
+  readonly duringRun: string[];
 }
 
 /** What the preflight kept while it waited: the questions, the warnings, the folder. */

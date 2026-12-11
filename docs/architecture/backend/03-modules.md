@@ -1464,8 +1464,9 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   correção pelo `onError`, que lê `steps.<verificação>.output.summary` e `remediation.guidance`; a
   mesma falha duas vezes seguidas (o resumo normalizado), ou `remaining` que não encolhe num `repeat`,
   é `noProgress`. `diagnose` abre uma sessão `read-only` e **não corrige nada**: relevanta o erro com o
-  diagnóstico estruturado. `noProgress` e o erro diagnosticado saem com `escalate`, pulam o `onError`,
-  e o executor abre a **decisão de escalada** (`RunEscalations`) — as remediações como opções, a
+  diagnóstico estruturado. `noProgress` e o erro diagnosticado saem com `escalate`, pulam o `onError`
+  — um `noProgress` num laço que tem passo `diagnose` passa por ele antes (D-95) —, e o executor abre
+  a **decisão de escalada** (`RunEscalations`) — as remediações como opções, a
   recomendação do diagnóstico com o texto pré-preenchido, o log e a sessão como evidência —; a
   resposta aplica a remediação pelo listener da caixa, e a remediação aplicada pelo painel retira a
   decisão ([34 · D-47…D-58](../../plans/34-workflow-chained-work/decisions.md#f3--erros-e-remediação)).
@@ -1481,7 +1482,11 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 - **Git e a trava de pasta** (plano 34, F4): uma execução de um workflow que escreve `git` trava a
   pasta do seu primeiro passo (`work_folder`, lida dos `inputs` na admissão) até terminar — a segunda
   é recusada com `409 WORKFLOW_WORKSPACE_BUSY`, por um índice único parcial —, a menos que trabalhe
-  numa worktree própria, ao lado da pasta e dentro de uma raiz permitida. Antes do primeiro passo de
+  numa worktree própria, **dentro** da pasta (`<pasta>/.remote-claude/worktrees/<id curto>`, que o
+  adaptador põe no `info/exclude` do repositório), onde as regras de projeto da pessoa e a do pré-voo
+  alcançam as sessões e a verificação, padrões relativos inclusive (plano 34, D-89). As regras que o
+  pré-voo ou a verificação concedem "durante a execução" são revogadas quando ela termina (D-90).
+  Antes do primeiro passo de
   trabalho (depois do `preflight`), o `RunGit` cria o branch (`workflow/<nome>-<id curto>`, ou o
   template de `git.branch`); cada lote que passa na verificação vira um commit com o rótulo e os
   trailers `Workflow-Run`/`Workflow-Item` (`perItem`), ou um só no fim (`atEnd`); nunca commit vazio,

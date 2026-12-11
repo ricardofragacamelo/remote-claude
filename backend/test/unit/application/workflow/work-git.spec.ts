@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { WorkflowBootRecovery } from '@application/workflow';
+import { VerificationRelease, WorkflowBootRecovery } from '@application/workflow';
 import {
   runErrorOf,
   WorkflowItemStateConflictError,
@@ -174,6 +174,10 @@ describe('git of a run of work — plan 34, B-20', () => {
     expect(h.git.worktrees.map((tree) => tree.folder)).toEqual([WORKSPACE, WORKSPACE]);
     const trees = h.git.worktrees.map((tree) => tree.path);
     expect(new Set(trees).size).toBe(2);
+    // Inside the folder, where its project rules reach (D-89).
+    for (const tree of trees) {
+      expect(tree.startsWith(`${WORKSPACE}/.remote-claude/worktrees/`)).toBe(true);
+    }
     expect(h.sessions.opened.map((opened) => opened.workspace)).toEqual(trees);
     expect((await h.read(first)).workFolder ?? null).toBeNull();
   });
@@ -262,6 +266,26 @@ describe('the preflight — plan 34, B-21', () => {
       'workspace — continue',
       'branch — suffix',
     ]);
+    // The rule for the run only goes with it, as a verification's does (D-90).
+    expect(after.steps[0]?.output?.['rule']).toEqual({ ids: ['granted-0'], duringRun: true });
+    const release = new VerificationRelease(h.runs, h.rules, { abort: vi.fn() } as never);
+    expect(await release.ended(runId)).toBe(1);
+    expect(h.rules.revoked).toEqual(['granted-0']);
+  });
+
+  it('keeps a rule granted always, and records none for the run — D-90', async () => {
+    const h = chainedHarness();
+    h.rules.verdicts.set('npm test', { outcome: 'ask', ruleId: null, uncovered: [] });
+    const runId = await h.run(WORK('{ commit: perItem }', '[rulesForCommands]'));
+    await decide(h, runId, { 'rule:0': 'always' });
+    const after = await h.read(runId);
+
+    expect(h.rules.granted).toEqual([
+      { commands: ['npm test'], folder: WORKSPACE, expiresAt: null },
+    ]);
+    expect(after.steps[0]?.output?.['rule']).toBeUndefined();
+    const release = new VerificationRelease(h.runs, h.rules, { abort: vi.fn() } as never);
+    expect(await release.ended(runId)).toBe(0);
   });
 
   it('reuses the branch, or takes a worktree, as answered', async () => {

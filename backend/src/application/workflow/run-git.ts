@@ -14,6 +14,14 @@ import type { WorkflowTrail } from './ports/run-engine.port';
 import type { RunGitState, RunItemRecord, StoredRun } from './ports/workflow-run.repository';
 import { itemText } from './run-items';
 
+/**
+ * Where the worktrees of the runs of a folder live: inside it, so its `project` rules — the ones the
+ * person granted, and the one the preflight grants for the run — reach the sessions and the
+ * verification working there, relative patterns included (plan 34, D-89). The adapter keeps the
+ * folder out of the folder's own `git status`.
+ */
+export const RUN_WORKTREES = path.join('.remote-claude', 'worktrees');
+
 /** What the preflight chose for git (plan 34, B-21): reuse the branch, or a worktree after all. */
 export interface GitChoices {
   readonly branch?: 'reuse' | 'suffix';
@@ -37,7 +45,7 @@ function choicesOf(run: StoredRun): GitChoices {
 
 /**
  * What a run of work does with git (plan 34, B-20; proposal §9.8): before its first step of work, a
- * branch of its own — or a worktree, the person's folder untouched (S-118); a commit per batch that
+ * branch of its own — or a worktree, the person's checkout untouched (S-118); a commit per batch that
  * passed its verification (`perItem`), or one at the end (`atEnd`), or none (`never`); never an
  * empty commit (S-114), never twice the same one after a restart (S-115), never a push (D-18). Every
  * commit goes to the trail (S-120).
@@ -65,7 +73,7 @@ export class RunGit {
     const choices = choicesOf(run);
     const wanted = branchNameOf(run, definition);
     if (policy.worktree || choices.worktree === true) {
-      const folder = path.join(path.dirname(origin), `${path.basename(origin)}-${shortOf(run.id)}`);
+      const folder = path.join(origin, RUN_WORKTREES, shortOf(run.id));
       await this.git.addWorktree(origin, folder, wanted, run.userId);
       return { repository: true, origin, folder, branch: wanted, worktree: true };
     }

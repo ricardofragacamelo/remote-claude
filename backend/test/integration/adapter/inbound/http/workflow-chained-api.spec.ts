@@ -128,6 +128,29 @@ describe('the chained work of a run', () => {
     expect(run.items[0]).toMatchObject({ label: null, labelOrigin: 'agent', status: 'done' });
   });
 
+  it('repeats until the recorded notes leave nothing — a sequence shared by prompts that differ, plan 34 B-37, S-212', async () => {
+    const prompt =
+      '[fixtures*:handoff-turn,handoff-partial-turn,handoff-done-turn] do the next part; done: {{ run.handoffs | summaries | bullets }}';
+    // `rules-only`: the recorded Write is refused by no rule, and the note still comes back — what
+    // this proves is the order of the notes, not the file.
+    const implement =
+      `      implement:\n        action: session.start\n        workspace: ${w.root}\n        prompt: ${JSON.stringify(prompt)}\n` +
+      `        permissions: rules-only\n        output: handoff\n`;
+    const runId = await w.start(
+      workflowText(
+        'Ate esvaziar',
+        `  loop:\n    action: repeat\n    maxIterations: 5\n    until: { steps.implement.output.remaining: { isEmpty: true } }\n    steps:\n${implement}`,
+      ),
+    );
+    const run = await w.settled(runId, 'succeeded');
+
+    expect(run.items.map((item) => item.handoff?.remaining)).toEqual([
+      ['routes', 'screens'],
+      ['screens'],
+      [],
+    ]);
+  });
+
   const PLANNER = (extra = '') =>
     workflowText(
       'Planejador',

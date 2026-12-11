@@ -1,0 +1,28 @@
+# One batch against the real agent (plan 34, B-40): a session that writes one file and answers its
+# handoff note, the verification of the project, and — when it fails — a diagnosis, before anybody
+# fixes anything: a failure planted in the project is diagnosed, never repaired on the way.
+format: remote-claude/workflow@1
+name: A batch against the real agent
+trigger: { on: manual }
+steps:
+  each:
+    action: foreach
+    items: ['notes']
+    as: batch
+    onItemFailure: escalate
+    steps:
+      implement:
+        action: session.start
+        workspace: '__FOLDER__'
+        permissions: rules-then-human
+        prompt: |
+          Create the file notes.txt in the working directory, containing exactly the line "{{ batch }} done".
+          Use the Write tool once. Do not run any command, do not change any other file, and do not ask me anything.
+        output: handoff
+      check:
+        action: verify
+        command: node check.mjs
+        workspace: '__FOLDER__'
+        onError: { goto: diagnose }
+        next: end
+      diagnose: { action: diagnose }

@@ -1,0 +1,27 @@
+# Three batches, each resting after its verification — what a run of batches is paused, resumed,
+# stopped and continued in from its panel (plan 34, S-218): each control takes effect at the end of
+# the rest in course, its safe point. The rest is long enough for a click under the load of the suite.
+format: remote-claude/workflow@1
+name: Batches with a rest
+trigger: { on: manual }
+steps:
+  each:
+    action: foreach
+    items:
+      - 'models [fixture:handoff-turn]'
+      - 'routes [fixture:handoff-partial-turn]'
+      - 'screens [fixture:handoff-done-turn]'
+    as: batch
+    onItemFailure: escalate
+    steps:
+      implement:
+        action: session.start
+        workspace: '__FOLDER__'
+        permissions: rules-then-human
+        prompt: 'Implement {{ batch }}, and only that.'
+        output: handoff
+      check:
+        action: verify
+        command: node check.mjs
+        workspace: '__FOLDER__'
+      rest: { action: wait, for: 15s }

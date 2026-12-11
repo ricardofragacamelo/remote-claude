@@ -5221,7 +5221,8 @@
       "evidenceRef": "{{kind}}: {{ref}}",
       "openSession": "Open the session",
       "seeLog": "See the log",
-      "seeDiff": "See the diff"
+      "seeDiff": "See the diff",
+      "sure": "Confidence: {{confidence}}"
     },
     "outcome": {
       "byYou": "Answered by you {{when}}.",

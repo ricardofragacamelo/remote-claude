@@ -108,7 +108,7 @@ describe('fixing and no progress — plan 34, B-14', () => {
     expect(h.events.notices.filter((notice) => notice.kind === 'itemFailed')).toHaveLength(1);
   });
 
-  it('the same failure twice escalates before the third try — S-70', async () => {
+  it('the same failure twice escalates before the third try, diagnosed first — S-70, S-79', async () => {
     const h = chainedHarness();
     h.fake.queue.push(fail('✕ conta (12 ms)\n'), fail('✕ conta (87 ms)\n'));
     const runId = await h.run(WORK('[a]'));
@@ -117,10 +117,35 @@ describe('fixing and no progress — plan 34, B-14', () => {
 
     expect(run.status).toBe('failed');
     expect(h.fake.asked).toHaveLength(2);
+    // The batch has a diagnosis: the person is asked with it (D-95).
+    expect(run.steps.slice(-2).map((entry) => entry.step)).toEqual(['check', 'diagnose']);
     expect(runErrorOf(run.steps.at(-1)?.error ?? null)).toMatchObject({
       kind: 'noProgress',
       params: { step: 'check', cause: 'sameFailure' },
       log: 'check-1-2',
+      diagnosis: { probableCause: 'o mock do relógio' },
+      open: true,
+    });
+    expect(runErrorOf(run.steps.at(-2)?.error ?? null)?.open).toBe(false);
+  });
+
+  it('the same failure twice in a batch with no diagnosis escalates as it is — S-70, S-79', async () => {
+    const h = chainedHarness();
+    h.fake.queue.push(fail('✕ conta (12 ms)\n'), fail('✕ conta (87 ms)\n'));
+    const runId = await h.run(
+      WORK('[a]')
+        .replace('      diagnose: { action: diagnose }\n', '')
+        .replace('        onExhausted: { goto: diagnose }\n', ''),
+    );
+    await answerSessions(h, runId);
+    const run = await h.read(runId);
+
+    expect(run.status).toBe('failed');
+    expect(run.steps.some((entry) => entry.action === 'diagnose')).toBe(false);
+    expect(runErrorOf(run.steps.at(-1)?.error ?? null)).toMatchObject({
+      kind: 'noProgress',
+      diagnosis: null,
+      open: true,
     });
   });
 

@@ -171,7 +171,7 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 | S-76 | o diagnóstico abre uma sessão só leitura com o erro, o trecho do log, a nota e o diff, e devolve causa, confiança, remediação sugerida e orientação | eq | integration | — | B-15 | ✅ |
 | S-77 | a sessão de diagnóstico que tenta escrever um arquivo é recusada pelo gate (modo `readOnly`), e o diagnóstico segue | err | integration | — | B-15 | ✅ |
 | S-78 | diagnóstico que falha (saída inválida, sessão que cai) deixa o erro sem `diagnosis`, e as remediações continuam oferecidas | err | integration | — | B-15 | ✅ |
-| S-79 | nos modelos do produto o diagnóstico é automático; num workflow do usuário sem passo `diagnose`, não há diagnóstico | eq | integration | — | B-15 · B-27 | ⬜ |
+| S-79 | nos modelos do produto o diagnóstico é automático; num workflow do usuário sem passo `diagnose`, não há diagnóstico | eq | integration | — | B-15 · B-27 | ✅ |
 | S-80 | `suggestedRemediation` fora das remediações oferecidas é descartada, e a decisão fica sem recomendação | err | unit | — | B-15 | ✅ |
 | S-81 | motor sem `structuredOutput` não diagnostica: a validação avisa, e o erro segue sem diagnóstico | eq | unit | — | B-15 | ✅ |
 
@@ -413,37 +413,37 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-211 | as fixtures `handoff-turn`, `fix-turn`, `diagnosis-turn`, `planner-turn` e `review-turn` produzem saídas estruturadas válidas, e uma `invalid-handoff-turn` uma inválida | eq | unit | — | B-37 | ⬜ |
-| S-212 | o projeto de teste tem uma verificação que falha até um arquivo ter o conteúdo certo, e passa em menos de um segundo | eq | unit | — | B-37 | ⬜ |
+| S-211 | as fixtures `handoff-turn`, `fix-turn`, `diagnosis-turn`, `planner-turn` e `review-turn` produzem saídas estruturadas válidas, e uma `invalid-handoff-turn` uma inválida | eq | unit | — | B-37 | ✅ |
+| S-212 | o projeto de teste tem uma verificação que falha até um arquivo ter o conteúdo certo, e passa em menos de um segundo | eq | unit | — | B-37 | ✅ |
 
 ## E2E no web — B-38
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-213 | UC-01: dispara "Implementar em lotes" com 3 lotes; os 3 terminam verificados e commitados; o painel vira o relatório | eq | e2e | — | B-38 | ⬜ |
-| S-214 | UC-01 com o lote 2 falhando 3×: diagnóstico, decisão, `retryWithGuidance` pela caixa, o lote passa e a execução termina | est | e2e | — | B-38 | ⬜ |
-| S-215 | UC-02: "até concluir" com `remaining` diminuindo até vazio | eq | e2e | — | B-38 | ⬜ |
-| S-216 | UC-03: o planejador propõe 3 lotes; o usuário tira um na caixa; rodam 2 | eq | e2e | — | B-38 | ⬜ |
-| S-217 | pré-voo: `npm test` sem regra e árvore suja; "aceitar todas as recomendações"; a regra é revogada no fim | eq | e2e | — | B-38 | ⬜ |
-| S-218 | pausar, parar e continuar: os lotes `done` não rodam de novo | est | e2e | — | B-38 | ⬜ |
-| S-219 | estacionar: pergunta sem resposta além do `holdFor` curto do e2e; a resposta pela caixa reabre e o lote termina | est | e2e | — | B-38 | ⬜ |
-| S-220 | assumir o lote, escrever à mão, devolver; a verificação passa e a execução segue | est | e2e | — | B-38 | ⬜ |
+| S-213 | UC-01: dispara "Implementar em lotes" com 3 lotes; os 3 terminam verificados e commitados; o painel vira o relatório | eq | e2e | — | B-38 | ✅ |
+| S-214 | UC-01 com o lote 2 falhando 3×: diagnóstico, decisão, `retryWithGuidance` pela caixa, o lote passa e a execução termina | est | e2e | — | B-38 | ✅ |
+| S-215 | UC-02: "até concluir" com `remaining` diminuindo até vazio | eq | e2e | — | B-38 | ✅ |
+| S-216 | UC-03: o planejador propõe 3 lotes; o usuário tira um na caixa; rodam 2 | eq | e2e | — | B-38 | ✅ |
+| S-217 | pré-voo: `npm test` sem regra e árvore suja; "aceitar todas as recomendações"; a regra é revogada no fim | eq | e2e | — | B-38 | ✅ |
+| S-218 | pausar, parar e continuar: os lotes `done` não rodam de novo | est | e2e | — | B-38 | ✅ |
+| S-219 | estacionar: pergunta sem resposta além do `holdFor` curto do e2e; a resposta pela caixa reabre e o lote termina | est | e2e | — | B-38 | ✅ |
+| S-220 | assumir o lote, escrever à mão, devolver; a verificação passa e a execução segue | est | e2e | — | B-38 | ✅ |
 
 ## E2E no app — B-39
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-221 | dispara "Implementar em lotes" pelo app e acompanha até o fim | eq | e2e | — | B-39 | ⬜ |
-| S-222 | o lote falha 3×; a remediação é aplicada pelo app; o web mostra "aplicada pelo celular" | conc | e2e | — | B-39 | ⬜ |
-| S-223 | pula um lote pelo app, com a confirmação | est | e2e | — | B-39 | ⬜ |
-| S-224 | para a execução pelo app; o feito fica | est | e2e | — | B-39 | ⬜ |
+| S-221 | dispara "Implementar em lotes" pelo app e acompanha até o fim | eq | e2e | — | B-39 | ✅ |
+| S-222 | o lote falha 3×; a remediação é aplicada pelo app; o web mostra "aplicada pelo celular" | conc | e2e | — | B-39 | ✅ |
+| S-223 | pula um lote pelo app, com a confirmação | est | e2e | — | B-39 | ✅ |
+| S-224 | para a execução pelo app; o feito fica | est | e2e | — | B-39 | ✅ |
 
 ## O agente real — B-40
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-225 | um lote pequeno contra o agente real devolve a nota de passagem válida, e a verificação passa | eq | e2e | — | B-40 | ⬜ |
-| S-226 | o diagnóstico contra o agente real devolve saída válida para uma falha plantada | eq | e2e | — | B-40 | ⬜ |
+| S-225 | um lote pequeno contra o agente real devolve a nota de passagem válida, e a verificação passa | eq | e2e | — | B-40 | ✅ |
+| S-226 | o diagnóstico contra o agente real devolve saída válida para uma falha plantada | eq | e2e | — | B-40 | ✅ |
 
 ---
 

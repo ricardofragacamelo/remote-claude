@@ -1,3 +1,6 @@
+import { appendFile, mkdir, readFile } from 'node:fs/promises';
+import nodePath from 'node:path';
+
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { GitDiff, GitPort, GitStatus, RevertOutcome } from '@application/workflow';
@@ -30,6 +33,18 @@ interface GitAnswer {
 function exitOf(error: unknown): number | null {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === 'number' ? code : null;
+}
+
+/** The text of [file] — empty when there is none yet; any other failure goes up. */
+async function textOf(file: string): Promise<string> {
+  try {
+    return await readFile(file, 'utf8');
+  } catch (error) {
+    if ((error as { code?: unknown }).code === 'ENOENT') {
+      return '';
+    }
+    throw error;
+  }
 }
 
 function checked(value: string, pattern: RegExp, what: string): string {
@@ -136,7 +151,35 @@ export class ProcessGit implements GitPort {
     const args = (await this.branchExists(folder, name))
       ? ['worktree', 'add', '--', path, name]
       : ['worktree', 'add', '-b', name, '--', path];
+    await this.excluded(folder, path);
     await this.must(folder, args);
+  }
+
+  /**
+   * A worktree inside [folder] kept out of its `git status` (plan 34, D-89): the first folder of the
+   * way to it written once in the repository's own `info/exclude` — local, never committed.
+   */
+  private async excluded(folder: string, path: string): Promise<void> {
+    const inside = nodePath.relative(folder, path);
+    if (inside === '' || inside.startsWith('..') || nodePath.isAbsolute(inside)) {
+      return;
+    }
+    const line = `/${inside.split(nodePath.sep)[0] as string}/`;
+    const file = nodePath.resolve(
+      folder,
+      (await this.must(folder, ['rev-parse', '--git-path', 'info/exclude'])).trim(),
+    );
+    const fields = { op: 'workflow.git', layer: 'adapter', verb: 'exclude', file, line };
+    this.logger.debug(fields, 'keeping the worktrees out of the status');
+    const known = await textOf(file);
+    if (known.split('\n').includes(line)) {
+      this.logger.debug({ ...fields, written: false }, 'the worktrees were already kept out');
+      return;
+    }
+    const separator = known === '' || known.endsWith('\n') ? '' : '\n';
+    await mkdir(nodePath.dirname(file), { recursive: true });
+    await appendFile(file, `${separator}${line}\n`);
+    this.logger.debug({ ...fields, written: true }, 'the worktrees are kept out');
   }
 
   async removeWorktree(folder: string, path: string): Promise<void> {

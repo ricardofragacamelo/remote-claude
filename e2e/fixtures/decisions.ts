@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import type { AuthenticatedUser } from './auth';
@@ -91,6 +91,13 @@ export async function forgetDecisions(userId: string): Promise<void> {
   await withDatabase(environment.databaseUrl, (pool) =>
     pool.query(`DELETE FROM "decisions" WHERE "user_id" = $1`, [userId]),
   );
+}
+
+/** The box of `user` emptied before each test of the spec — called at its top level. */
+export function emptyBoxBeforeEach(user: () => AuthenticatedUser): void {
+  test.beforeEach(async () => {
+    await forgetDecisions(user().userId);
+  });
 }
 
 /** The card of the decision titled `title`, wherever on the screen it is. */

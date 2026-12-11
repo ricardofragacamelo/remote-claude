@@ -2,7 +2,10 @@ import type { CommandRules } from './ports/command-rules.port';
 import type { WorkflowRunRepository } from './ports/workflow-run.repository';
 import type { RunCommands } from './run-commands';
 
-/** The rules a verification granted for its run only, from what its entries kept. */
+/** The steps that grant a rule for their run only: a verification, and the preflight (D-90). */
+const GRANTING = new Set(['verify', 'preflight']);
+
+/** The rules granted for the run only, from what the entries of the steps that grant them kept. */
 function duringRunRules(outputs: readonly (Readonly<Record<string, unknown>> | null)[]): string[] {
   const ids: string[] = [];
   for (const output of outputs) {
@@ -33,7 +36,7 @@ export class VerificationRelease {
       return 0;
     }
     const ids = duringRunRules(
-      run.steps.filter((entry) => entry.action === 'verify').map((entry) => entry.output),
+      run.steps.filter((entry) => GRANTING.has(entry.action)).map((entry) => entry.output),
     );
     await this.rules.revoke(run.userId, ids);
     return ids.length;

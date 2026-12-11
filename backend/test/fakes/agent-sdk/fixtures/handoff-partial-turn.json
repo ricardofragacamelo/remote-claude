@@ -1,0 +1,1127 @@
+{
+  "$comment": "Recorded by scripts/record-agent-sdk-fixtures.mjs from a real Agent SDK run. Do not edit by hand — re-record instead. See docs/plans/01-live-session/F2-session-runtime.md.",
+  "name": "handoff-partial-turn",
+  "why": "plan 34, B-37 — the next iteration of a repeat: one thing remaining (S-212)",
+  "prompt": "You are implementing one batch of a larger work. Create the file routes.txt containing exactly the line: routes done. Use only the Write tool, once, and do not ask me anything. Then answer with the handoff note: status done, a one-sentence summary, the files you changed, no decisions, and as remaining exactly [\"screens\"].",
+  "options": {
+    "outputFormat": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["done", "partial", "blocked"],
+            "description": "done — the batch is finished; partial — part of it; blocked — needs a decision."
+          },
+          "summary": {
+            "type": "string",
+            "description": "What this batch did, in a few sentences."
+          },
+          "filesChanged": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The files this batch changed."
+          },
+          "decisionsTaken": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Decisions taken alone, for a person to review."
+          },
+          "remaining": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "What is still left of the whole work, named as the work itself names it."
+          },
+          "openIssues": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Problems left open."
+          },
+          "needsDecision": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": { "type": "string" },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": { "type": "string" },
+                      "description": { "type": "string" }
+                    },
+                    "required": ["label"],
+                    "additionalProperties": false
+                  }
+                },
+                "recommended": { "type": "string" },
+                "why": { "type": "string" }
+              },
+              "required": ["question", "options"],
+              "additionalProperties": false
+            },
+            "description": "At most four questions only a person can answer, each with two to four options."
+          }
+        },
+        "required": [
+          "status",
+          "summary",
+          "filesChanged",
+          "decisionsTaken",
+          "remaining",
+          "openIssues",
+          "needsDecision"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "recordedAt": "2026-12-11",
+  "sdkVersion": "0.3.277",
+  "counts": { "messages": 40, "preToolUse": 2, "canUseTool": 1 },
+  "preToolUse": [
+    { "toolName": "Write", "toolUseId": "toolu_01T1goGpKYSJzTGHNMFSty6v", "effort": "high" },
+    {
+      "toolName": "StructuredOutput",
+      "toolUseId": "toolu_01XuaNTwYkDorJpAabBnyJ1Z",
+      "effort": "high"
+    }
+  ],
+  "canUseTool": [
+    {
+      "toolName": "Write",
+      "input": { "file_path": "/workspace/routes.txt", "content": "routes done\n" }
+    }
+  ],
+  "outcomes": [
+    {
+      "event": "PostToolUse",
+      "toolName": "Write",
+      "toolUseId": "toolu_01T1goGpKYSJzTGHNMFSty6v",
+      "durationMs": 7
+    },
+    {
+      "event": "PostToolUse",
+      "toolName": "StructuredOutput",
+      "toolUseId": "toolu_01XuaNTwYkDorJpAabBnyJ1Z",
+      "durationMs": 1
+    }
+  ],
+  "stderr": [],
+  "history": [
+    {
+      "type": "user",
+      "uuid": "85f4a9a3-be90-48c2-b340-1c5a2a0b240f",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "message": {
+        "role": "user",
+        "content": "You are implementing one batch of a larger work. Create the file routes.txt containing exactly the line: routes done. Use only the Write tool, once, and do not ask me anything. Then answer with the handoff note: status done, a one-sentence summary, the files you changed, no decisions, and as remaining exactly [\"screens\"]."
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:15:29.795Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "b7a4d901-591e-454e-85f6-b9f30f6e8d04",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc6fwHBGp4BKxs88VPv",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01T1goGpKYSJzTGHNMFSty6v",
+            "name": "Write",
+            "input": { "file_path": "/workspace/routes.txt", "content": "routes done\n" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3624,
+          "cache_read_input_tokens": 12272,
+          "output_tokens": 96,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 3624, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 96,
+              "cache_read_input_tokens": 12272,
+              "cache_creation_input_tokens": 3624,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3624
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:15:31.650Z"
+    },
+    {
+      "type": "user",
+      "uuid": "5618f7c2-224e-4d6d-858e-f56d112855fc",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01T1goGpKYSJzTGHNMFSty6v",
+            "type": "tool_result",
+            "content": "File created successfully at: /workspace/routes.txt (file state is current in your context — no need to Read it back)"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:15:31.692Z"
+    },
+    {
+      "type": "assistant",
+      "uuid": "12cecd05-6334-42f2-8448-b8e5f9704170",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc6oZRJbRNxHjaKrWwK",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01XuaNTwYkDorJpAabBnyJ1Z",
+            "name": "StructuredOutput",
+            "input": {
+              "status": "done",
+              "summary": "Created routes.txt in the working directory containing the single line \"routes done\".",
+              "filesChanged": ["routes.txt"],
+              "decisionsTaken": [],
+              "remaining": ["screens"],
+              "openIssues": [],
+              "needsDecision": []
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3127,
+          "cache_read_input_tokens": 15896,
+          "output_tokens": 232,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+          "service_tier": "standard",
+          "cache_creation": { "ephemeral_1h_input_tokens": 3127, "ephemeral_5m_input_tokens": 0 },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 232,
+              "cache_read_input_tokens": 15896,
+              "cache_creation_input_tokens": 3127,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3127
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:15:34.287Z"
+    },
+    {
+      "type": "user",
+      "uuid": "067995a5-c540-4e72-9c73-bdfa018bcfbb",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01XuaNTwYkDorJpAabBnyJ1Z",
+            "type": "tool_result",
+            "content": "Structured output provided successfully"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "parent_agent_id": null,
+      "timestamp": "2026-12-11T08:15:34.307Z"
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "/workspace",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "tools": [
+        "Task",
+        "AskUserQuestion",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "Edit",
+        "EnterPlanMode",
+        "EnterWorktree",
+        "ExitPlanMode",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "StructuredOutput",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-opus-5[1m]",
+      "permissionMode": "default",
+      "slash_commands": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "advisor",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "clear",
+        "color",
+        "compact",
+        "config",
+        "output-style",
+        "context",
+        "effort",
+        "fast",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "reload-skills",
+        "rename",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "goal",
+        "design-consent",
+        "design-revoke",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": ["doctor", "color", "reload-plugins"],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.277",
+      "output_style": "default",
+      "agents": ["claude", "Explore", "general-purpose", "Plan", "statusline-setup"],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator"
+      ],
+      "plugins": [{ "name": "agents-md", "path": "builtin", "source": "agents-md@builtin" }],
+      "capabilities": ["interrupt_receipt_v1", "interrupt_cancel_queued_v1", "msg_lifecycle_v1"],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "uuid": "858be5c2-ced0-4e19-b456-ed24e002d66d",
+      "memory_paths": { "auto": "/home/user/.claude/projects/-workspace/memory/" },
+      "messaging_socket_path": "/run/user/1000/cc-socks/2490140.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required"
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "uuid": "04199c9d-7ba9-47e1-8df7-b8b666e5aaba"
+    },
+    {
+      "type": "rate_limit_event",
+      "rate_limit_info": {
+        "status": "allowed",
+        "resetsAt": 1796992200,
+        "rateLimitType": "five_hour",
+        "overageStatus": "rejected",
+        "overageDisabledReason": "out_of_credits",
+        "isUsingOverage": false,
+        "unifiedWindows": {
+          "five_hour": { "utilization": 0.02, "resetsAt": 1796992200 },
+          "seven_day": { "utilization": 0.14, "resetsAt": 1797526800 }
+        }
+      },
+      "uuid": "40e67275-3311-4234-9687-7b89934beda1",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011Chuc6fwHBGp4BKxs88VPv",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 3624,
+            "cache_read_input_tokens": 12272,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3624 },
+            "output_tokens": 16,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "ed80b113-72c5-4637-9348-15dc66002c01",
+      "ttft_ms": 973
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_01T1goGpKYSJzTGHNMFSty6v",
+          "name": "Write",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "9f9c1aac-7297-431f-8114-2dfe19c15e40"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "0ce5b074-b423-4564-b23b-a61a27cd507c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"file_path\": \"/tmp" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "acec586f-e545-4309-a1f1-c65ee95f14be"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "/rc-fixture-" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "c6cc3552-7e00-4025-a2f0-f0b4a5c595cd"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "8CZ" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "ffc6fa80-35ae-47ee-991c-ff804ade1346"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "6PG/routes.tx" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "1d36d866-3180-4264-81e9-8fd89465da3e"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "t" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "7007f53d-d699-4cda-9419-0da215d07ed2"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "\", \"content\": \"routes done" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "9ee14c83-d718-4cab-b960-41f78c284904"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "\\n" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "d052c9d2-5341-45ee-8570-b1e061f46fa7"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "\"}" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "277ad566-1243-429d-bca0-6eaade7843d7"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc6fwHBGp4BKxs88VPv",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01T1goGpKYSJzTGHNMFSty6v",
+            "name": "Write",
+            "input": { "file_path": "/workspace/routes.txt", "content": "routes done\n" },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3624,
+          "cache_read_input_tokens": 12272,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3624 },
+          "output_tokens": 16,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "uuid": "b7a4d901-591e-454e-85f6-b9f30f6e8d04",
+      "timestamp": "2026-12-11T08:15:31.650Z",
+      "request_id": "req_011Chuc6fnbkE2dJbYAp2xWY",
+      "wire_tool_inputs": {
+        "toolu_01T1goGpKYSJzTGHNMFSty6v": {
+          "file_path": "/workspace/routes.txt",
+          "content": "routes done\n"
+        }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "9f1226b0-6888-4941-ad75-9fb164026cd0"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3624,
+          "cache_read_input_tokens": 12272,
+          "output_tokens": 96,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 96,
+              "cache_read_input_tokens": 12272,
+              "cache_creation_input_tokens": 3624,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3624
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "e5a149d5-975e-473e-9fd9-a6945fb3d6c7"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "fb0adaab-0204-4df4-8edb-91c027616509"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01T1goGpKYSJzTGHNMFSty6v",
+            "type": "tool_result",
+            "content": "File created successfully at: /workspace/routes.txt (file state is current in your context — no need to Read it back)"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "uuid": "5618f7c2-224e-4d6d-858e-f56d112855fc",
+      "timestamp": "2026-12-11T08:15:31.692Z",
+      "tool_use_result": {
+        "type": "create",
+        "filePath": "/workspace/routes.txt",
+        "content": "routes done\n",
+        "structuredPatch": [],
+        "originalFile": null,
+        "userModified": false
+      }
+    },
+    {
+      "type": "system",
+      "subtype": "status",
+      "status": "requesting",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "uuid": "69c273cf-cbed-4d51-bc5b-3d0a2ff8a615"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_start",
+        "message": {
+          "model": "claude-opus-5",
+          "id": "msg_011Chuc6oZRJbRNxHjaKrWwK",
+          "type": "message",
+          "role": "assistant",
+          "content": [],
+          "container": null,
+          "stop_reason": null,
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 3127,
+            "cache_read_input_tokens": 15896,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3127 },
+            "output_tokens": 24,
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "input_transformations": [],
+          "diagnostics": null,
+          "context_management": null
+        }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "18494df7-40ff-4366-9c7e-0aab6c870de1",
+      "ttft_ms": 778
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+          "type": "tool_use",
+          "id": "toolu_01XuaNTwYkDorJpAabBnyJ1Z",
+          "name": "StructuredOutput",
+          "input": {},
+          "caller": { "type": "direct" }
+        }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "4c0e5e6a-b6ce-44fa-9bce-5420603cd9dc"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "45033c59-60dd-4441-984d-02117fbb3f8c"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "{\"status\": \"done" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "2f3d3c97-0023-4449-a000-545fcef45ba6"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "\", \"summary\": \"Created routes.txt in"
+        }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "3ae24c5b-0a06-4420-bd9f-6a934264b4cf"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": " the working directory containing the single"
+        }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "d0bd4fe1-fe42-41a5-9e24-dfac1a7556ba"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": " line \\\"routes done\\\"." }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "c748da7a-243e-41ff-b1f3-7cce9f706dff"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "\", \"filesChanged\": [\"rout" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "ca2bae6a-4a53-4a1c-9cce-19b268915bf3"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "es.txt\"]" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "cd363489-081b-4f1c-b408-4024feeffd3d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": ", \"decisionsTaken\": []" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "97028380-6dbf-4a30-ac8d-4f73d261e75d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": ", \"remaining\": [\"screens\"]" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "cea43bc7-9a4f-48bc-89d0-1b69e5e4dc5d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": ", \"openIssues\": []" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "f5b7ebda-e9fc-473b-a3bb-3ff1cea981f4"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": ", \"needsDecision\": []" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "975c6024-19aa-4b4f-989b-15d86b33f8e8"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": { "type": "input_json_delta", "partial_json": "}" }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "c336ef23-4cbb-4932-b604-221e380023ac"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-opus-5",
+        "id": "msg_011Chuc6oZRJbRNxHjaKrWwK",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01XuaNTwYkDorJpAabBnyJ1Z",
+            "name": "StructuredOutput",
+            "input": {
+              "status": "done",
+              "summary": "Created routes.txt in the working directory containing the single line \"routes done\".",
+              "filesChanged": ["routes.txt"],
+              "decisionsTaken": [],
+              "remaining": ["screens"],
+              "openIssues": [],
+              "needsDecision": []
+            },
+            "caller": { "type": "direct" }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3127,
+          "cache_read_input_tokens": 15896,
+          "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3127 },
+          "output_tokens": 24,
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "uuid": "12cecd05-6334-42f2-8448-b8e5f9704170",
+      "timestamp": "2026-12-11T08:15:34.287Z",
+      "request_id": "req_011Chuc6oTxkhejnHAik1HQw",
+      "wire_tool_inputs": {
+        "toolu_01XuaNTwYkDorJpAabBnyJ1Z": {
+          "status": "done",
+          "summary": "Created routes.txt in the working directory containing the single line \"routes done\".",
+          "filesChanged": ["routes.txt"],
+          "decisionsTaken": [],
+          "remaining": ["screens"],
+          "openIssues": [],
+          "needsDecision": []
+        }
+      }
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "content_block_stop", "index": 0 },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "4b227ab7-b9c7-4fe8-8e2f-0097ae50af2d"
+    },
+    {
+      "type": "stream_event",
+      "event": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "container": null
+        },
+        "usage": {
+          "input_tokens": 2,
+          "cache_creation_input_tokens": 3127,
+          "cache_read_input_tokens": 15896,
+          "output_tokens": 232,
+          "output_tokens_details": { "thinking_tokens": 0 },
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 232,
+              "cache_read_input_tokens": 15896,
+              "cache_creation_input_tokens": 3127,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 3127
+              },
+              "type": "message"
+            }
+          ]
+        },
+        "context_management": { "applied_edits": [] }
+      },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "35214813-185d-4dee-b31f-67e13652355b"
+    },
+    {
+      "type": "stream_event",
+      "event": { "type": "message_stop" },
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "parent_tool_use_id": null,
+      "uuid": "41782e08-d0a3-4ed9-a01b-663f6c60583d"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01XuaNTwYkDorJpAabBnyJ1Z",
+            "type": "tool_result",
+            "content": "Structured output provided successfully"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "uuid": "067995a5-c540-4e72-9c73-bdfa018bcfbb",
+      "timestamp": "2026-12-11T08:15:34.307Z",
+      "tool_use_result": "Structured output provided successfully"
+    },
+    {
+      "duration_api_ms": 5145,
+      "stop_reason": "tool_use",
+      "session_id": "e7a21191-bd3a-4179-8aff-5abc4a60c9e7",
+      "total_cost_usd": 0.09082699999999999,
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 6751,
+        "cache_read_input_tokens": 28168,
+        "output_tokens": 328,
+        "output_tokens_details": { "thinking_tokens": 0 },
+        "server_tool_use": { "web_search_requests": 0, "web_fetch_requests": 0 },
+        "service_tier": "standard",
+        "cache_creation": { "ephemeral_1h_input_tokens": 6751, "ephemeral_5m_input_tokens": 0 },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 232,
+            "cache_read_input_tokens": 15896,
+            "cache_creation_input_tokens": 3127,
+            "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 3127 },
+            "type": "message"
+          }
+        ],
+        "speed": "standard"
+      },
+      "modelUsage": {
+        "claude-haiku-4-5-20251001": {
+          "inputTokens": 963,
+          "outputTokens": 10,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.001013,
+          "contextWindow": 200000,
+          "maxOutputTokens": 32000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-haiku-4-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        },
+        "claude-opus-5[1m]": {
+          "inputTokens": 4,
+          "outputTokens": 328,
+          "cacheReadInputTokens": 28168,
+          "cacheCreationInputTokens": 6751,
+          "webSearchRequests": 0,
+          "costUSD": 0.089814,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 64000,
+          "thinkingTokens": 0,
+          "canonicalModel": "claude-opus-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": { "background": 0, "foreground": 0, "unset": 0 },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": { "parent": 0, "user": 0, "system": 0 },
+        "refused": { "depth_limit": 0, "concurrency_limit": 0, "budget": 0 },
+        "by_type": {}
+      },
+      "is_error": false,
+      "num_turns": 3,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "{\"status\":\"done\",\"summary\":\"Created routes.txt in the working directory containing the single line \\\"routes done\\\".\",\"filesChanged\":[\"routes.txt\"],\"decisionsTaken\":[],\"remaining\":[\"screens\"],\"openIssues\":[],\"needsDecision\":[]}",
+      "structured_output": {
+        "status": "done",
+        "summary": "Created routes.txt in the working directory containing the single line \"routes done\".",
+        "filesChanged": ["routes.txt"],
+        "decisionsTaken": [],
+        "remaining": ["screens"],
+        "openIssues": [],
+        "needsDecision": []
+      },
+      "ttft_ms": 1877,
+      "type": "result",
+      "duration_ms": 4539,
+      "uuid": "0a922ff3-bf9f-45f5-8e72-c0a8f30bedb3",
+      "ttft_stream_ms": 1041,
+      "time_to_request_ms": 68,
+      "first_content_frame_ms": 1058,
+      "queued_turn_count": 0,
+      "result_index": 0
+    }
+  ]
+}

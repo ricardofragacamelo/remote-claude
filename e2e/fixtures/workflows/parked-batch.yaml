@@ -1,0 +1,12 @@
+# A batch whose session asks the person a question and nobody answers in time: after a short
+# `holdFor` the session is closed and the question waits in the box (plan 34, S-219).
+format: remote-claude/workflow@1
+name: A batch that parks
+trigger: { on: manual }
+steps:
+  work:
+    action: session.start
+    workspace: '__FOLDER__'
+    permissions: rules-then-human
+    prompt: '[fixture:park-question] Write the README of the project.'
+    holdFor: 2s
