@@ -103,7 +103,7 @@ final class WorkflowRunControllerProvider
   }
 }
 
-String _$workflowRunControllerHash() => r'3c5cd6c28ec239aa0d3ed160ce1502a51af1f8d2';
+String _$workflowRunControllerHash() => r'26f57c96144e8dbcf149da52436db2efafe5db46';
 
 /// One run, whole and live.
 
@@ -233,4 +233,134 @@ final class WorkflowRunNameFamily extends $Family
 
   @override
   String toString() => r'workflowRunNameProvider';
+}
+
+@ProviderFor(runEvidence)
+final runEvidenceProvider = RunEvidenceFamily._();
+
+final class RunEvidenceProvider
+    extends
+        $FunctionalProvider<AsyncValue<RunEvidenceText>, RunEvidenceText, FutureOr<RunEvidenceText>>
+    with $FutureModifier<RunEvidenceText>, $FutureProvider<RunEvidenceText> {
+  RunEvidenceProvider._({
+    required RunEvidenceFamily super.from,
+    required RunEvidenceAsk super.argument,
+  }) : super(
+         retry: neverRetry,
+         name: r'runEvidenceProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$runEvidenceHash();
+
+  @override
+  String toString() {
+    return r'runEvidenceProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<RunEvidenceText> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<RunEvidenceText> create(Ref ref) {
+    final argument = this.argument as RunEvidenceAsk;
+    return runEvidence(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RunEvidenceProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$runEvidenceHash() => r'ed55329de346aaa6e1c7a56e668dcd722a509b33';
+
+final class RunEvidenceFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<RunEvidenceText>, RunEvidenceAsk> {
+  RunEvidenceFamily._()
+    : super(
+        retry: neverRetry,
+        name: r'runEvidenceProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  RunEvidenceProvider call(RunEvidenceAsk ask) => RunEvidenceProvider._(argument: ask, from: this);
+
+  @override
+  String toString() => r'runEvidenceProvider';
+}
+
+/// The guidance written for a remediation, by run and entry — kept while the app lives, so a
+/// reconnection, or leaving the run and coming back, loses none of it (S-207).
+
+@ProviderFor(RemedyDrafts)
+final remedyDraftsProvider = RemedyDraftsProvider._();
+
+/// The guidance written for a remediation, by run and entry — kept while the app lives, so a
+/// reconnection, or leaving the run and coming back, loses none of it (S-207).
+final class RemedyDraftsProvider extends $NotifierProvider<RemedyDrafts, Map<String, String>> {
+  /// The guidance written for a remediation, by run and entry — kept while the app lives, so a
+  /// reconnection, or leaving the run and coming back, loses none of it (S-207).
+  RemedyDraftsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'remedyDraftsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$remedyDraftsHash();
+
+  @$internal
+  @override
+  RemedyDrafts create() => RemedyDrafts();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, String>>(value),
+    );
+  }
+}
+
+String _$remedyDraftsHash() => r'cc89e534851bc5f3caee9657e2fea9602afa0d73';
+
+/// The guidance written for a remediation, by run and entry — kept while the app lives, so a
+/// reconnection, or leaving the run and coming back, loses none of it (S-207).
+
+abstract class _$RemedyDrafts extends $Notifier<Map<String, String>> {
+  Map<String, String> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Map<String, String>, Map<String, String>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Map<String, String>, Map<String, String>>,
+              Map<String, String>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
 }

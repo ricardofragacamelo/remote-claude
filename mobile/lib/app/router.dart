@@ -87,6 +87,13 @@ GoRoute workflowPageRoute() => GoRoute(
   name: 'workflows',
   builder: (BuildContext context, GoRouterState state) => const WorkflowsPage(),
   routes: <RouteBase>[
+    // The models, before the workflow id, so `models` is never read as one (plan 34, B-34).
+    GoRoute(
+      path: 'models',
+      name: 'workflow-templates',
+      builder: (BuildContext context, GoRouterState state) =>
+          const TemplatesPage(folderChoices: templateFolders),
+    ),
     // The runs before the workflow id, so `runs` is never read as one.
     GoRoute(
       path: 'runs',
@@ -312,3 +319,13 @@ ConversationKey _conversationOf(GoRouterState state) => ConversationKey(
   engine: state.pathParameters['engine'] ?? '',
   id: state.pathParameters['conversationId'] ?? '',
 );
+
+/// The folders a run of a model may work in: the ones open in the app, then the recent ones — each
+/// once (plan 34, B-34). Composed here, where both features are known.
+List<String> templateFolders(WidgetRef ref) {
+  final FoldersHome? home = ref.watch(foldersHomeControllerProvider).value;
+  return <String>{
+    for (final OpenFolderEntry folder in home?.open ?? const <OpenFolderEntry>[]) folder.path,
+    for (final RecentFolder folder in home?.recent ?? const <RecentFolder>[]) folder.path,
+  }.toList();
+}

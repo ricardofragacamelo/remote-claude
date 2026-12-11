@@ -101,7 +101,8 @@ void main() {
       ).map(((String, String, String?) choice) => choice.$1),
       <String>['yes', 'no'],
     );
-    expect(choicesOf(_multi, l10n).last.$3, 'deploys');
+    // What an option sets in motion, said in the card's words (plan 34, S-209).
+    expect(choicesOf(_multi, l10n).last.$3, l10n.decisionsCardConsequence('deploys'));
     expect(confidenceOf(l10n, 'high'), l10n.decisionsCardConfidenceHigh);
     expect(confidenceOf(l10n, 'medium'), l10n.decisionsCardConfidenceMedium);
     expect(confidenceOf(l10n, 'weird'), l10n.decisionsCardConfidenceLow);

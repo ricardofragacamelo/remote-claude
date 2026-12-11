@@ -4852,4 +4852,532 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workflowRunRetentionShare => 'Compartilhar pacote';
+
+  @override
+  String get workflowAutonomySupervised => 'Supervisionado';
+
+  @override
+  String get workflowAutonomySupervisedMeaning => 'Toda decisão e todo erro esperam por você.';
+
+  @override
+  String get workflowAutonomyBalanced => 'Equilibrado';
+
+  @override
+  String get workflowAutonomyBalancedMeaning =>
+      'A execução corrige o que consegue — uma nova tentativa com o diagnóstico — e pergunta o resto a você.';
+
+  @override
+  String get workflowAutonomyAutonomous => 'Autônomo';
+
+  @override
+  String get workflowAutonomyAutonomousMeaning =>
+      'A execução decide como o perfil diz e só para no que não pode decidir; você lê tudo no relatório.';
+
+  @override
+  String get workflowCommitPerItem => 'Um commit por lote';
+
+  @override
+  String get workflowCommitAtEnd => 'Um commit no fim';
+
+  @override
+  String get workflowCommitNever => 'Sem commits';
+
+  @override
+  String get workflowBatchesTitle => 'Lotes';
+
+  @override
+  String get workflowBatchesParked =>
+      'O lote está esperando você: a sessão foi fechada e volta quando você responder.';
+
+  @override
+  String get workflowBatchesVerification => 'Verificação';
+
+  @override
+  String get workflowNoteDone => 'feito';
+
+  @override
+  String get workflowNotePartial => 'parcial';
+
+  @override
+  String get workflowNoteBlocked => 'bloqueado';
+
+  @override
+  String get workflowNoteFiles => 'Arquivos alterados';
+
+  @override
+  String get workflowNoteDecided => 'Decidido sozinho';
+
+  @override
+  String get workflowNoteRemaining => 'Falta fazer';
+
+  @override
+  String get workflowNoteIssues => 'Pendências';
+
+  @override
+  String get workflowNotesTitle => 'Notas';
+
+  @override
+  String get workflowNotesNone => 'Nenhum lote deixou nota ainda.';
+
+  @override
+  String get workflowEvidenceEmpty => '(vazio)';
+
+  @override
+  String get workflowEvidenceLoading => 'Lendo…';
+
+  @override
+  String get workflowEvidenceTruncated =>
+      'Este log foi cortado: só o começo e o fim foram guardados.';
+
+  @override
+  String get workflowEvidenceSeeLog => 'Ver o log';
+
+  @override
+  String get workflowEvidenceSeeDiff => 'Ver o diff';
+
+  @override
+  String get workflowItemControlSkip => 'Pular o lote';
+
+  @override
+  String get workflowItemControlRetry => 'Repetir o lote';
+
+  @override
+  String get workflowItemControlTakeover => 'Assumir';
+
+  @override
+  String get workflowItemControlHandback => 'Devolver';
+
+  @override
+  String get workflowItemKeep => 'Cancelar';
+
+  @override
+  String get workflowItemSkipBody => 'Os lotes que esperam por este também são pulados.';
+
+  @override
+  String get workflowItemRetryBody =>
+      'O lote roda de novo desde o começo quando a execução seguir.';
+
+  @override
+  String get workflowRemediationRetryWithGuidance => 'Tentar de novo com orientação';
+
+  @override
+  String get workflowRemediationSkipItem => 'Pular o lote';
+
+  @override
+  String get workflowRemediationResumeFrom => 'Retomar de um passo';
+
+  @override
+  String get workflowRemediationGrantRule => 'Permitir e tentar de novo';
+
+  @override
+  String get workflowRemediationTakeOver => 'Assumir';
+
+  @override
+  String get workflowRemediationEditAndResume => 'Editar o workflow e retomar';
+
+  @override
+  String get workflowConsequenceRetry => 'Mais uma sessão para o passo que falhou.';
+
+  @override
+  String get workflowConsequenceStop => 'A execução para aqui; o que foi feito fica.';
+
+  @override
+  String get workflowConsequenceRaiseLimit => 'O limite sobe e a execução segue.';
+
+  @override
+  String get workflowConsequenceResumeConversation => 'A mesma conversa segue, com o que já sabia.';
+
+  @override
+  String get workflowConsequenceOldVersion => 'A execução segue na versão em que começou.';
+
+  @override
+  String get workflowConsequenceRetryWithGuidance =>
+      'Mais uma sessão, com a sua orientação no prompt.';
+
+  @override
+  String get workflowConsequenceSkipItem =>
+      'O lote é pulado, e os que esperam por ele; o próximo começa.';
+
+  @override
+  String get workflowConsequenceResumeFrom =>
+      'A execução volta ao passo e ao lote que você escolher.';
+
+  @override
+  String get workflowConsequenceGrantRule => 'Uma regra é concedida, e o passo roda de novo.';
+
+  @override
+  String get workflowConsequenceTakeOver =>
+      'A execução espera, pausada, enquanto você trabalha no lote.';
+
+  @override
+  String get workflowConsequenceEditAndResume =>
+      'A execução segue numa versão mais nova do workflow.';
+
+  @override
+  String get workflowDecisionAuthorizeDuringRun => 'Permitir durante esta execução';
+
+  @override
+  String get workflowDecisionAuthorizeAlways => 'Permitir sempre neste projeto';
+
+  @override
+  String get workflowDecisionAuthorizeNo => 'Não permitir';
+
+  @override
+  String get workflowDecisionEscalatedPrompt => 'O que a execução deve fazer?';
+
+  @override
+  String get workflowParkedApprove => 'Aprovar';
+
+  @override
+  String get workflowParkedReject => 'Recusar';
+
+  @override
+  String get workflowParkedPlanPrompt => 'O lote propõe este plano. Seguir com ele?';
+
+  @override
+  String get workflowPreflightOptionContinue => 'Seguir assim';
+
+  @override
+  String get workflowPreflightOptionWorktree => 'Trabalhar numa worktree própria';
+
+  @override
+  String get workflowPreflightOptionCancel => 'Cancelar a execução';
+
+  @override
+  String get workflowPreflightOptionReuse => 'Usar o branch que existe';
+
+  @override
+  String get workflowPreflightOptionSuffix => 'Criar outro branch';
+
+  @override
+  String get workflowPreflightOptionRaise => 'Aumentar o orçamento';
+
+  @override
+  String get workflowRemedyApply => 'Aplicar';
+
+  @override
+  String get workflowRemedyCancel => 'Cancelar';
+
+  @override
+  String get workflowRemedyGuidance => 'Orientação para a próxima tentativa';
+
+  @override
+  String get workflowRemedyPattern => 'Regra';
+
+  @override
+  String get workflowRuleMaxItems => 'Há mais itens do que uma execução aceita.';
+
+  @override
+  String get workflowRunFormAutonomy => 'Autonomia';
+
+  @override
+  String get workflowRunFormBudget => 'Orçamento (US\$)';
+
+  @override
+  String get workflowRunFormChooseFolderFirst =>
+      'Escolha a pasta primeiro: a spec é um arquivo ou uma pasta dentro dela.';
+
+  @override
+  String get workflowRunFormCommit => 'Commits';
+
+  @override
+  String get workflowRunFormFolder => 'Pasta';
+
+  @override
+  String get workflowRunFormRun => 'Executar';
+
+  @override
+  String get workflowRunFormStarting => 'Começando…';
+
+  @override
+  String get workflowRunFormTimeout => 'Tempo máximo';
+
+  @override
+  String get workflowRunFormTimeoutHint => 'Por exemplo 2h ou 90m';
+
+  @override
+  String get workflowTemplatesTitle => 'Executar um modelo';
+
+  @override
+  String get workflowTemplatesLoading => 'Carregando os modelos…';
+
+  @override
+  String get workflowTemplatesUnavailable =>
+      'O agente desta instalação não roda este modelo: ele não tem saída estruturada.';
+
+  @override
+  String get workflowListAdd => 'Adicionar';
+
+  @override
+  String get workflowListAddHint => 'Um item novo';
+
+  @override
+  String get decisionsListApprove => 'Aprovar a lista como está';
+
+  @override
+  String get decisionsListReject => 'Recusar';
+
+  @override
+  String get decisionsListEmpty =>
+      'A lista proposta está vazia: acrescente o que deve rodar, ou recuse.';
+
+  @override
+  String get workflowErrorEvidenceNotFound =>
+      'Não há o que mostrar aqui: a execução não guardou esse log, trabalha fora do git, ou não deixou commit.';
+
+  @override
+  String get workflowTemplateBatchesTitle => 'Implementar em lotes';
+
+  @override
+  String get workflowTemplateBatchesDescription =>
+      'Uma sessão por lote que você listar, cada um verificado pelo comando do projeto, corrigido até três vezes e diagnosticado antes de você ser perguntado.';
+
+  @override
+  String get workflowTemplateUntilDoneTitle => 'Implementar até concluir';
+
+  @override
+  String get workflowTemplateUntilDoneDescription =>
+      'Uma sessão por vez pega o próximo trecho da spec, até as notas dizerem que nada falta.';
+
+  @override
+  String get workflowTemplateWorkItemTitle => 'Executar work item';
+
+  @override
+  String get workflowTemplateWorkItemDescription =>
+      'Uma sessão quebra o item em lotes; você aprova a lista, e cada lote roda como em \"Implementar em lotes\".';
+
+  @override
+  String get workflowTemplateInputSpec => 'Spec ou plano';
+
+  @override
+  String get workflowTemplateInputBatches => 'Lotes';
+
+  @override
+  String get workflowTemplateInputVerify => 'Comando de verificação';
+
+  @override
+  String get workflowTemplateInputSize => 'Tamanho do lote';
+
+  @override
+  String get workflowTemplateInputItem => 'Work item';
+
+  @override
+  String get workflowTemplateWorkItemApproveTitle => 'Aprovar os lotes do work item';
+
+  @override
+  String get workflowTemplateWorkItemApprovePrompt => 'Rodar estes lotes, nesta ordem?';
+
+  @override
+  String workflowDecisionAuthorizeTitle(String command) {
+    return 'Rodar a verificação “$command”?';
+  }
+
+  @override
+  String workflowDecisionAuthorizePrompt(String command, String folder) {
+    return 'A execução quer rodar “$command” em $folder. Nenhuma regra permite ainda.';
+  }
+
+  @override
+  String workflowDecisionEscalatedTitle(String item, String step) {
+    return '$item falhou em $step';
+  }
+
+  @override
+  String workflowDecisionParkedTitle(String step) {
+    return 'Um lote está esperando você em $step';
+  }
+
+  @override
+  String workflowDecisionPreflightTitle(String count) {
+    return 'Antes da execução: $count pergunta(s)';
+  }
+
+  @override
+  String workflowParkedPermissionPrompt(String kind, String subject) {
+    return 'O lote pediu para usar $kind: $subject';
+  }
+
+  @override
+  String workflowPreflightDirtyPrompt(String count) {
+    return 'A pasta tem $count mudança(s) sem commit.';
+  }
+
+  @override
+  String workflowPreflightBranchPrompt(String branch) {
+    return 'O branch $branch já existe.';
+  }
+
+  @override
+  String workflowPreflightIdentityPrompt(String folder) {
+    return 'O git em $folder não tem nome ou e-mail para assinar os commits.';
+  }
+
+  @override
+  String workflowPreflightBudgetPrompt(String estimate, String batches, String budget) {
+    return 'A estimativa é $estimate para $batches lote(s), acima do orçamento de $budget.';
+  }
+
+  @override
+  String workflowBatchesProgress(int done, int total) {
+    return '$done de $total lotes feitos';
+  }
+
+  @override
+  String workflowBatchesAttempts(int count) {
+    return '$count correção(ões)';
+  }
+
+  @override
+  String workflowBatchesCost(String amount, String unit) {
+    return '$amount $unit';
+  }
+
+  @override
+  String workflowNoteTitle(String status) {
+    return 'Nota de passagem · $status';
+  }
+
+  @override
+  String workflowEvidenceLogTitle(String name) {
+    return 'Log $name';
+  }
+
+  @override
+  String workflowEvidenceDiffTitle(String batch) {
+    return 'Diff de $batch';
+  }
+
+  @override
+  String get workflowEvidenceWrap => 'Quebrar as linhas';
+
+  @override
+  String get workflowEvidenceNoWrap => 'Rolar as linhas para o lado';
+
+  @override
+  String workflowItemSkipTitle(String name) {
+    return 'Pular “$name”?';
+  }
+
+  @override
+  String workflowItemRetryTitle(String name) {
+    return 'Repetir “$name”?';
+  }
+
+  @override
+  String get workflowItemRevertTitle => 'Reverter o commit dele antes?';
+
+  @override
+  String get workflowItemRevertBody =>
+      'O lote deixou um commit no branch da execução. Reverter desfaz o trabalho dele antes de rodar de novo.';
+
+  @override
+  String get workflowItemRevertKeep => 'Manter o commit';
+
+  @override
+  String get workflowItemRevertConfirm => 'Reverter';
+
+  @override
+  String get workflowItemStatusPending => 'Esperando';
+
+  @override
+  String get workflowItemStatusRunning => 'Trabalhando';
+
+  @override
+  String get workflowItemStatusVerifying => 'Verificando';
+
+  @override
+  String get workflowItemStatusFixing => 'Corrigindo';
+
+  @override
+  String get workflowItemStatusBlocked => 'Bloqueado';
+
+  @override
+  String get workflowItemStatusDone => 'Feito';
+
+  @override
+  String get workflowItemStatusSkipped => 'Pulado';
+
+  @override
+  String get workflowItemStatusFailed => 'Falhou';
+
+  @override
+  String get workflowItemStatusUnknown => 'Estado desconhecido';
+
+  @override
+  String workflowListItemNumbered(int number, String item) {
+    return '$number. $item';
+  }
+
+  @override
+  String workflowListUp(int number) {
+    return 'Subir o item $number';
+  }
+
+  @override
+  String workflowListDown(int number) {
+    return 'Descer o item $number';
+  }
+
+  @override
+  String workflowListRemove(int number) {
+    return 'Tirar o item $number';
+  }
+
+  @override
+  String workflowListRename(int number) {
+    return 'Renomear o item $number';
+  }
+
+  @override
+  String get workflowListRenameConfirm => 'Renomear';
+
+  @override
+  String workflowRemedyOnWeb(String action) {
+    return '$action: abra esta execução no web — isto se faz lá.';
+  }
+
+  @override
+  String workflowRunDiagnosis(String cause) {
+    return 'Causa provável: $cause';
+  }
+
+  @override
+  String get workflowRunFormNoFolder => 'Escolha uma pasta';
+
+  @override
+  String get workflowRunFormPickSpec => 'Escolher a spec';
+
+  @override
+  String get workflowTemplatesBack => 'Os modelos';
+
+  @override
+  String get workflowTemplatesEmpty => 'Não há modelo para executar.';
+
+  @override
+  String get workflowTemplatesMenuEntry => 'Executar um modelo';
+
+  @override
+  String workflowTemplatesHelpBody(String agent) {
+    return 'Cada modelo é um workflow do produto: você preenche o formulário e ele roda na pasta escolhida, lote a lote, cada um verificado e commitado num branch próprio. O mesmo formulário enviado duas vezes começa uma execução só. Nada é enviado com push — o push é seu. $agent trabalha nas sessões que a execução abre.';
+  }
+
+  @override
+  String decisionsCardConsequence(String consequence) {
+    return 'O que faz: $consequence';
+  }
+
+  @override
+  String decisionsListTooMany(String max) {
+    return 'A lista proposta tem mais de $max itens: corte para rodar.';
+  }
+
+  @override
+  String decisionsListCount(int count) {
+    return '$count item(ns)';
+  }
+
+  @override
+  String decisionsListCountOf(int count, int max) {
+    return '$count de no máximo $max item(ns)';
+  }
 }

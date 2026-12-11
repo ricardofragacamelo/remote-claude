@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remote_claude/core/navigation/routes.dart';
-import 'package:remote_claude/features/files/domain/entities/file_entry.dart';
 import 'package:remote_claude/features/files/files.dart';
 import 'package:remote_claude/features/files/files_providers.dart';
 import 'package:remote_claude/features/session/session.dart';

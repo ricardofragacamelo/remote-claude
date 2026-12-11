@@ -5,6 +5,9 @@
 library;
 
 export 'presentation/pages/manual_run_page.dart' show ManualRunPage;
+export 'presentation/pages/templates_page.dart' show EditableItems, TemplatesPage;
+export 'presentation/widgets/run_evidence.dart' show openRunEvidence;
+export 'presentation/workflow_words.dart' show keyedText;
 export 'presentation/pages/workflow_run_page.dart' show WorkflowRunPage;
 export 'presentation/pages/workflow_runs_page.dart' show WorkflowRunsPage;
 export 'presentation/pages/workflows_page.dart' show WorkflowsPage;

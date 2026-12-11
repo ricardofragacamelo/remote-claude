@@ -51,6 +51,7 @@ class FoldersPage extends StatelessWidget {
           // Everything that waits for the person, with how many (plan 31, D-19).
           const DecisionsMenuItem(),
           // The workflows and their runs (plan 32, B-41).
+          const TemplatesMenuItem(),
           const WorkflowsMenuItem(),
           // The rules screen, one tap from where sessions start — as the list of roots had it.
           SideMenuItem(

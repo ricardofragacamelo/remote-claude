@@ -101,11 +101,16 @@ class ApiClient {
   Future<Object?> get(String path, {Map<String, Object?>? query}) =>
       _send(() => _transport().get<Object?>(path, queryParameters: query));
 
-  /// A `POST`.
+  /// A `POST` — with [headers] besides the client's own, such as an `Idempotency-Key`.
   ///
   /// @throws [Failure] always, for the same reason as [get]
-  Future<Object?> post(String path, {Object? body}) =>
-      _send(() => _transport().post<Object?>(path, data: body));
+  Future<Object?> post(String path, {Object? body, Map<String, Object?>? headers}) => _send(
+    () => _transport().post<Object?>(
+      path,
+      data: body,
+      options: headers == null ? null : Options(headers: headers),
+    ),
+  );
 
   /// A `PUT`.
   ///

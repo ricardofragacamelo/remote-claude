@@ -23,7 +23,7 @@ app: editar o workflow, ativar versão e importar.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-34 — Executar no app 🔲
+### B-34 — Executar no app ✅
 
 - dados e controller sobre o catálogo e o disparo (B-28), com a chave de idempotência;
 - a lista dos modelos e o formulário, que cabe numa tela de 360 dp: pasta, spec pelo navegador de
@@ -31,7 +31,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   explicação, orçamento, tempo, git;
 - erro de validação marca o campo; o envio repetido não cria duas execuções.
 
-### B-35 — O painel vertical e as remediações 🔲
+### B-35 — O painel vertical e as remediações ✅
 
 - o painel do 32 ganha os lotes: cabeçalho com o progresso, uma linha por lote expansível, as abas
   Notas e Erros, ao vivo por `workflow.itemUpdated` e relido ao reconectar;
@@ -43,7 +43,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   navegador de arquivos);
 - `editAndResume` e `resumeFrom` aparecem como "abrir no web".
 
-### B-36 — A caixa com lista, remediação e evidências 🔲
+### B-36 — A caixa com lista, remediação e evidências ✅
 
 - na caixa do 31 no app ([D-31](decisions.md#f7--web)): a decisão de lista editável (tirar,
   reordenar, renomear), a de remediação com a recomendada destacada, e as evidências `verification`

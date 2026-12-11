@@ -5,6 +5,7 @@
 /// connection's, so one watch is what makes a hole in it a lost frame (D-65).
 library;
 
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
 
 /// What a frame of the watch says.
@@ -77,6 +78,19 @@ final class RemediationApplied extends WorkflowEvent {
 }
 
 /// A workflow of the person changed — or, with no [workflowId], the global switch.
+/// A batch of a run was added or moved (plan 34, B-09).
+final class ItemChanged extends WorkflowEvent {
+  const ItemChanged({
+    required super.watchId,
+    required super.seq,
+    required this.runId,
+    required this.item,
+  });
+
+  final String runId;
+  final RunItem item;
+}
+
 final class DefinitionChanged extends WorkflowEvent {
   const DefinitionChanged({required super.watchId, required super.seq, this.workflowId});
 

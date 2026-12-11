@@ -5,4 +5,5 @@
 library;
 
 export 'presentation/pages/file_viewer_page.dart' show FileViewerPage;
+export 'domain/entities/file_entry.dart' show FileEntry;
 export 'presentation/widgets/files_panel.dart' show FilesPanel;

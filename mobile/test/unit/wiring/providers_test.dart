@@ -368,14 +368,14 @@ void main() {
     // One level of a folder hangs under the roots of the picker.
     expect(under(workspacesRoute), <String>['browse']);
     // A run hangs under the runs, so "back" from one a push opened lands on them (plan 32, B-43).
-    expect(under(workflowsRoute), <String>['runs', ':workflowId/run']);
+    expect(under(workflowsRoute), <String>['models', 'runs', ':workflowId/run']);
     expect(
       router.configuration.routes
           .whereType<GoRoute>()
           .firstWhere((GoRoute route) => route.path == workflowsRoute)
           .routes
           .whereType<GoRoute>()
-          .first
+          .firstWhere((GoRoute route) => route.path == 'runs')
           .routes
           .whereType<GoRoute>()
           .map((GoRoute route) => route.path),

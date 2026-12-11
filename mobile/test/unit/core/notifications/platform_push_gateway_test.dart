@@ -132,6 +132,18 @@ void main() {
   group('reading a notice of a run — plan 32, B-43', () {
     test('names the run of a tap, and nothing for another kind or an empty id', () {
       expect(workflowRunFrom(<Object?, Object?>{'kind': 'workflowRun', 'runId': 'run-1'}), 'run-1');
+      // A batch that failed opens its run, where the batch, its error and its remediations are; the
+      // decision it escalated has a push of its own, which opens the decision (plan 34, S-210).
+      expect(
+        workflowRunFrom(<Object?, Object?>{
+          'kind': 'workflowRun',
+          'runId': 'run-1',
+          'notice': 'itemFailed',
+          'item': 'routes',
+        }),
+        'run-1',
+      );
+      expect(decisionFrom(<Object?, Object?>{'kind': 'decision', 'decisionId': 'd-esc'}), 'd-esc');
       for (final Map<Object?, Object?> data in <Map<Object?, Object?>>[
         <Object?, Object?>{'kind': 'workflowRun'},
         <Object?, Object?>{'kind': 'workflowRun', 'runId': ''},

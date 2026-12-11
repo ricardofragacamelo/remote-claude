@@ -4,8 +4,10 @@ library;
 import 'dart:async';
 
 import 'package:remote_claude/core/error/failure.dart';
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_template.dart';
 import 'package:remote_claude/features/workflow/domain/repositories/workflow_repository.dart';
 
 const RunCost aCost = RunCost(amount: '0.10', unit: 'USD', budget: '1.00');
@@ -37,10 +39,12 @@ WorkflowRun aRun({
   bool imported = false,
   ImportOrigin? importOrigin,
   RunRetention? retention,
+  List<RunItem> items = const <RunItem>[],
 }) => WorkflowRun(
   summary: aRunSummary(status: status, imported: imported),
   importOrigin: importOrigin,
   retention: retention,
+  items: items,
   steps: steps ?? const <RunStep>[RunStep(seq: 1, step: 'review', status: StepStatus.succeeded)],
   decisions: decisions,
   remediations: remediations,
@@ -194,7 +198,126 @@ class FakeWorkflowRepository implements WorkflowRepository {
     await _change('remedy $id $errorSeq $action');
     return aRunSummary(id: id);
   }
+
+  /// The models `templates` answers (plan 34, B-34).
+  List<WorkflowTemplate> templateList = <WorkflowTemplate>[aTemplate()];
+
+  /// Every key a run of a model was asked with, in order.
+  final List<String> keys = <String>[];
+
+  /// What a log or a diff answers, by its name or `diff <item>`.
+  final Map<String, RunEvidenceText> evidence = <String, RunEvidenceText>{};
+
+  @override
+  Future<List<WorkflowTemplate>> templates() async {
+    await _read();
+    return templateList;
+  }
+
+  @override
+  Future<RunStart> startTemplate(String id, TemplateRequest request, String key) async {
+    keys.add(key);
+    await _change(
+      'template $id ${request.workspace} ${request.autonomy.name} ${request.commit.name} ${request.inputs}',
+    );
+    return started;
+  }
+
+  @override
+  Future<RunSummary> controlItem(
+    String id,
+    int index,
+    ItemControl control, {
+    bool revertCommit = false,
+  }) async {
+    await _change('item $id $index ${control.name}${revertCommit ? ' revert' : ''}');
+    return aRunSummary(id: id, status: RunStatus.paused);
+  }
+
+  @override
+  Future<RunSummary> remedyWith(
+    String id, {
+    required int errorSeq,
+    required String action,
+    String? text,
+    String? rulePattern,
+  }) async {
+    await _change('remedy $id $errorSeq $action ${text ?? rulePattern}');
+    return aRunSummary(id: id);
+  }
+
+  @override
+  Future<RunEvidenceText> log(String id, String name) async {
+    await _read();
+    return evidence[name] ??
+        (throw const ServerFailure(
+          code: 'WORKFLOW_EVIDENCE_NOT_FOUND',
+          messageKey: 'workflow.error.evidenceNotFound',
+          traceId: 't',
+        ));
+  }
+
+  @override
+  Future<RunEvidenceText> diff(String id, int? item) async {
+    await _read();
+    return evidence['diff $item'] ?? const RunEvidenceText(text: 'diff');
+  }
 }
+
+/// A model of the product, with a spec, a list of batches and a text.
+WorkflowTemplate aTemplate({
+  String id = 'batches',
+  bool available = true,
+  bool budgetRequired = true,
+}) => WorkflowTemplate(
+  id: id,
+  titleKey: 'workflow.template.${id}Title',
+  descriptionKey: 'workflow.template.${id}Description',
+  available: available,
+  budgetRequired: budgetRequired,
+  inputs: const <TemplateInput>[
+    TemplateInput(
+      name: 'spec',
+      type: TemplateInputType.path,
+      labelKey: 'workflow.template.inputSpec',
+      required: true,
+    ),
+    TemplateInput(
+      name: 'batches',
+      type: TemplateInputType.list,
+      labelKey: 'workflow.template.inputBatches',
+      required: true,
+    ),
+    TemplateInput(
+      name: 'verify',
+      type: TemplateInputType.text,
+      labelKey: 'workflow.template.inputVerify',
+      defaultValue: 'npm test',
+    ),
+  ],
+);
+
+/// A batch of a run, of the loop entry 1.
+RunItem aBatch(
+  int index, {
+  ItemStatus status = ItemStatus.pending,
+  RunHandoff? handoff,
+  RunVerification? verification,
+  RunCommit? commit,
+  int attempts = 0,
+  DateTime? startedAt,
+}) => RunItem(
+  loop: 'each',
+  loopSeq: 1,
+  index: index,
+  status: status,
+  label: 'batch ${index + 1}',
+  attempts: attempts,
+  startedAt: startedAt,
+  handoff: handoff,
+  verification: verification,
+  commit: commit,
+);
 
 /// The `409` of a remediation another screen applied first (S-216).
 const Failure remediationStale = ServerFailure(

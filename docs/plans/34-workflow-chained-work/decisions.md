@@ -146,6 +146,10 @@ conferida contra o código; ficam abertas só as que dependem do spike da F0 ou 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
 | — | nenhuma decisão em aberto: o que o app faz é a proposta D-05 e D-38, já decididas; a D-31 vale aqui também | — | — | — | — |
+| D-85 | Como o app escolhe a spec | o navegador de arquivos do plano 25 abre arquivos, não devolve pasta | B-34 | 2026-12-11, na F8: **o painel de arquivos da pasta escolhida, com `onOpenFile` devolvendo o caminho**, mais o campo de texto para quem escreve a mão (uma pasta como spec se escreve) | ✅ |
+| D-86 | O que o push de `itemFailed` abre | o push de lote é de `kind: workflowRun` e leva só a execução | B-36 | 2026-12-11, na F8: **a execução**, onde o lote, o erro e as remediações estão; a decisão que o lote escalou tem o push dela (`kind: decision`), que abre a decisão — dois caminhos, cada um com o seu destino | ✅ |
+| D-87 | As remediações que o app não aplica | `editAndResume` pede exportar, editar e importar; `resumeFrom`, a linha do tempo inteira | B-35 | 2026-12-11, na F8: **aparecem como "abra esta execução no web"**, no lugar do botão; as outras são botões de 56 dp, e orientação e regra abrem uma folha com o texto, cujo rascunho fica num provider vivo enquanto o app vive (S-207) | ✅ |
+| D-88 | De onde o formulário do app tira as pastas | a feature `workflow` nunca importa `workspace` (regra de arquitetura do app) | B-34 | 2026-12-11, na F8: **o roteador do app compõe** as pastas abertas e as recentes e as entrega à tela (`FolderChoices`), sem cruzar a regra | ✅ |
 
 ## F9 — E2E
 

@@ -63,7 +63,31 @@ DecisionItem? _itemFrom(wire.Decision decision) {
     createdAt: createdAt.toUtc(),
     sessionId: decision.session,
     requestId: decision.permissionRequestId,
+    titleKey: _keyOf(decision.titleKey, decision.titleParams),
+    runId: decision.source == 'workflow' ? _text(decision.sourceRef?['runId']) : null,
+    evidenceLog: _evidence(decision.evidence, 'verification'),
+    evidenceDiffItem: int.tryParse(_evidence(decision.evidence, 'diff') ?? ''),
   );
+}
+
+String? _text(Object? value) => value is String ? value : null;
+
+/// A text the backend wrote as a key, with its parameters — `null` when it wrote the text itself.
+DecisionKey? _keyOf(String? key, Map<String, Object?>? params) => key == null || key.isEmpty
+    ? null
+    : DecisionKey(key, <String, String>{
+        for (final MapEntry<String, Object?> entry in (params ?? const <String, Object?>{}).entries)
+          if (entry.value != null) entry.key: '${entry.value}',
+      });
+
+/// The `ref` of the first evidence of [kind].
+String? _evidence(List<wire.DecisionEvidenceItem> evidence, String kind) {
+  for (final wire.DecisionEvidenceItem item in evidence) {
+    if (item.kind == kind) {
+      return item.ref;
+    }
+  }
+  return null;
 }
 
 DecisionQuestionItem _questionFrom(wire.DecisionQuestion question) {
@@ -77,8 +101,13 @@ DecisionQuestionItem _questionFrom(wire.DecisionQuestion question) {
       'multi' => DecisionQuestionKind.multi,
       'confirm' => DecisionQuestionKind.confirm,
       'text' => DecisionQuestionKind.text,
+      'list' => DecisionQuestionKind.list,
       _ => DecisionQuestionKind.unknown,
     },
+    promptKey: _keyOf(question.promptKey, question.promptParams),
+    items: question.items ?? const <String>[],
+    itemsNotice: question.itemsNotice,
+    itemsMax: question.itemsMax,
     options: <DecisionOptionItem>[
       for (final wire.DecisionQuestionOptionsItem option in question.options)
         DecisionOptionItem(
@@ -88,6 +117,8 @@ DecisionQuestionItem _questionFrom(wire.DecisionQuestion question) {
           consequence: option.consequence,
           needsText: option.needsText,
           prefill: option.prefill,
+          labelKey: option.labelKey,
+          consequenceKey: option.consequenceKey,
         ),
     ],
     allowOther: question.allowOther,
@@ -133,6 +164,7 @@ Map<String, Object?> answerBodyOf(List<DecisionAnswerItem> answers) => <String, 
         'selected': answer.selected,
         'text': ?answer.text,
         'other': ?answer.other,
+        'items': ?answer.items,
       },
   ],
 };

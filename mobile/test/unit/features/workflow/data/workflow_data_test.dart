@@ -211,7 +211,7 @@ void main() {
       expect(run.steps.last.status, StepStatus.unknown);
       expect(
         run.decisions.single,
-        const RunDecision(id: 'd-1', title: 'Ship?', answered: true, from: 'mobile'),
+        const RunDecision(id: 'd-1', title: 'Ship?', answered: true, from: 'mobile', seq: 1),
       );
       expect(run.remediations.single.errorSeq, 2);
 
@@ -310,6 +310,44 @@ void main() {
       seq: seq,
       payload: <String, Object?>{'watchId': 'w1', ...payload},
     );
+
+    test('hands on a batch added or moved — plan 34, S-202', () async {
+      final String? id = source.watch();
+      socket
+        ..deliver(
+          frame(
+            kind: 'ack',
+            type: 'workflow.watching',
+            correlationId: id,
+            payload: <String, Object?>{'watchId': 'w1'},
+          ),
+        )
+        ..deliver(
+          event('workflow.itemUpdated', 1, <String, Object?>{
+            'runId': 'run-1',
+            'item': <String, Object?>{
+              'loop': 'each',
+              'loopSeq': 1,
+              'index': 0,
+              'label': 'a',
+              'labelOrigin': 'user',
+              'status': 'done',
+              'attempts': 0,
+              'visits': 1,
+              'startedAt': null,
+              'finishedAt': null,
+              'handoff': null,
+              'verification': null,
+              'commit': null,
+            },
+          }),
+        );
+      await Future<void>.delayed(Duration.zero);
+
+      final ItemChanged changed = updates.whereType<ItemChanged>().single;
+      expect(changed.runId, 'run-1');
+      expect(changed.item.name, 'a');
+    });
 
     test('watches with no run, reads the ack and the five events, and ignores the rest', () async {
       final String? id = source.watch();

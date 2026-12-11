@@ -4846,4 +4846,528 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workflowRunRetentionShare => 'Share the package';
+
+  @override
+  String get workflowAutonomySupervised => 'Supervised';
+
+  @override
+  String get workflowAutonomySupervisedMeaning => 'Every decision and every error waits for you.';
+
+  @override
+  String get workflowAutonomyBalanced => 'Balanced';
+
+  @override
+  String get workflowAutonomyBalancedMeaning =>
+      'The run fixes what it can — one retry with the diagnosis — and asks you about the rest.';
+
+  @override
+  String get workflowAutonomyAutonomous => 'Autonomous';
+
+  @override
+  String get workflowAutonomyAutonomousMeaning =>
+      'The run decides as its profile says and only stops for what it cannot decide; you read it all in the report.';
+
+  @override
+  String get workflowCommitPerItem => 'One commit per batch';
+
+  @override
+  String get workflowCommitAtEnd => 'One commit at the end';
+
+  @override
+  String get workflowCommitNever => 'No commits';
+
+  @override
+  String get workflowBatchesTitle => 'Batches';
+
+  @override
+  String get workflowBatchesParked =>
+      'This batch is waiting for you: its session was closed and comes back when you answer.';
+
+  @override
+  String get workflowBatchesVerification => 'Verification';
+
+  @override
+  String get workflowNoteDone => 'done';
+
+  @override
+  String get workflowNotePartial => 'partial';
+
+  @override
+  String get workflowNoteBlocked => 'blocked';
+
+  @override
+  String get workflowNoteFiles => 'Files changed';
+
+  @override
+  String get workflowNoteDecided => 'Decided alone';
+
+  @override
+  String get workflowNoteRemaining => 'Left to do';
+
+  @override
+  String get workflowNoteIssues => 'Open issues';
+
+  @override
+  String get workflowNotesTitle => 'Notes';
+
+  @override
+  String get workflowNotesNone => 'No batch left a note yet.';
+
+  @override
+  String get workflowEvidenceEmpty => '(empty)';
+
+  @override
+  String get workflowEvidenceLoading => 'Reading…';
+
+  @override
+  String get workflowEvidenceTruncated => 'This log was cut: only its start and its end were kept.';
+
+  @override
+  String get workflowEvidenceSeeLog => 'See the log';
+
+  @override
+  String get workflowEvidenceSeeDiff => 'See the diff';
+
+  @override
+  String get workflowItemControlSkip => 'Skip the batch';
+
+  @override
+  String get workflowItemControlRetry => 'Repeat the batch';
+
+  @override
+  String get workflowItemControlTakeover => 'Take it over';
+
+  @override
+  String get workflowItemControlHandback => 'Hand it back';
+
+  @override
+  String get workflowItemKeep => 'Cancel';
+
+  @override
+  String get workflowItemSkipBody => 'The batches that wait for this one are skipped too.';
+
+  @override
+  String get workflowItemRetryBody => 'The batch runs again from the start when the run goes on.';
+
+  @override
+  String get workflowRemediationRetryWithGuidance => 'Retry with guidance';
+
+  @override
+  String get workflowRemediationSkipItem => 'Skip the batch';
+
+  @override
+  String get workflowRemediationResumeFrom => 'Resume from a step';
+
+  @override
+  String get workflowRemediationGrantRule => 'Allow and retry';
+
+  @override
+  String get workflowRemediationTakeOver => 'Take it over';
+
+  @override
+  String get workflowRemediationEditAndResume => 'Edit the workflow and resume';
+
+  @override
+  String get workflowConsequenceRetry => 'One more session for the step that failed.';
+
+  @override
+  String get workflowConsequenceStop => 'The run stops here; what is done stays.';
+
+  @override
+  String get workflowConsequenceRaiseLimit => 'The limit goes up and the run goes on.';
+
+  @override
+  String get workflowConsequenceResumeConversation =>
+      'The same conversation goes on, with what it knew.';
+
+  @override
+  String get workflowConsequenceOldVersion => 'The run goes on in the version it started with.';
+
+  @override
+  String get workflowConsequenceRetryWithGuidance =>
+      'One more session, with your guidance in its prompt.';
+
+  @override
+  String get workflowConsequenceSkipItem =>
+      'The batch is skipped, and the ones that wait for it; the next one starts.';
+
+  @override
+  String get workflowConsequenceResumeFrom => 'The run goes back to the step and batch you choose.';
+
+  @override
+  String get workflowConsequenceGrantRule => 'A rule is granted, and the step runs again.';
+
+  @override
+  String get workflowConsequenceTakeOver => 'The run waits, paused, while you work on the batch.';
+
+  @override
+  String get workflowConsequenceEditAndResume =>
+      'The run goes on in a newer version of its workflow.';
+
+  @override
+  String get workflowDecisionAuthorizeDuringRun => 'Allow during this run';
+
+  @override
+  String get workflowDecisionAuthorizeAlways => 'Always allow in this project';
+
+  @override
+  String get workflowDecisionAuthorizeNo => 'Do not allow';
+
+  @override
+  String get workflowDecisionEscalatedPrompt => 'What should the run do?';
+
+  @override
+  String get workflowParkedApprove => 'Approve';
+
+  @override
+  String get workflowParkedReject => 'Reject';
+
+  @override
+  String get workflowParkedPlanPrompt => 'The batch proposes this plan. Go on with it?';
+
+  @override
+  String get workflowPreflightOptionContinue => 'Go on as it is';
+
+  @override
+  String get workflowPreflightOptionWorktree => 'Work in a worktree of its own';
+
+  @override
+  String get workflowPreflightOptionCancel => 'Cancel the run';
+
+  @override
+  String get workflowPreflightOptionReuse => 'Use the branch that exists';
+
+  @override
+  String get workflowPreflightOptionSuffix => 'Create another branch';
+
+  @override
+  String get workflowPreflightOptionRaise => 'Raise the budget';
+
+  @override
+  String get workflowRemedyApply => 'Apply';
+
+  @override
+  String get workflowRemedyCancel => 'Cancel';
+
+  @override
+  String get workflowRemedyGuidance => 'Guidance for the next attempt';
+
+  @override
+  String get workflowRemedyPattern => 'Rule';
+
+  @override
+  String get workflowRuleMaxItems => 'There are more items than a run takes.';
+
+  @override
+  String get workflowRunFormAutonomy => 'Autonomy';
+
+  @override
+  String get workflowRunFormBudget => 'Budget (US\$)';
+
+  @override
+  String get workflowRunFormChooseFolderFirst =>
+      'Choose the folder first: the spec is a file or a folder inside it.';
+
+  @override
+  String get workflowRunFormCommit => 'Commits';
+
+  @override
+  String get workflowRunFormFolder => 'Folder';
+
+  @override
+  String get workflowRunFormRun => 'Run';
+
+  @override
+  String get workflowRunFormStarting => 'Starting…';
+
+  @override
+  String get workflowRunFormTimeout => 'Maximum time';
+
+  @override
+  String get workflowRunFormTimeoutHint => 'For example 2h or 90m';
+
+  @override
+  String get workflowTemplatesTitle => 'Run a model';
+
+  @override
+  String get workflowTemplatesLoading => 'Loading the models…';
+
+  @override
+  String get workflowTemplatesUnavailable =>
+      'The agent of this installation cannot run this model: it has no structured output.';
+
+  @override
+  String get workflowListAdd => 'Add';
+
+  @override
+  String get workflowListAddHint => 'A new item';
+
+  @override
+  String get decisionsListApprove => 'Approve the list as it is';
+
+  @override
+  String get decisionsListReject => 'Reject';
+
+  @override
+  String get decisionsListEmpty => 'The proposed list is empty: add what should run, or reject it.';
+
+  @override
+  String get workflowErrorEvidenceNotFound =>
+      'There is nothing to show here: the run kept no such log, works outside git, or left no commit.';
+
+  @override
+  String get workflowTemplateBatchesTitle => 'Implement in batches';
+
+  @override
+  String get workflowTemplateBatchesDescription =>
+      'One session per batch you list, each verified by the command of the project, fixed up to three times and diagnosed before you are asked.';
+
+  @override
+  String get workflowTemplateUntilDoneTitle => 'Implement until done';
+
+  @override
+  String get workflowTemplateUntilDoneDescription =>
+      'A session at a time takes the next part of the spec, until the notes say nothing is left.';
+
+  @override
+  String get workflowTemplateWorkItemTitle => 'Run a work item';
+
+  @override
+  String get workflowTemplateWorkItemDescription =>
+      'A session breaks the item into batches; you approve the list, and each batch runs as in \"Implement in batches\".';
+
+  @override
+  String get workflowTemplateInputSpec => 'Spec or plan';
+
+  @override
+  String get workflowTemplateInputBatches => 'Batches';
+
+  @override
+  String get workflowTemplateInputVerify => 'Verification command';
+
+  @override
+  String get workflowTemplateInputSize => 'Size of a batch';
+
+  @override
+  String get workflowTemplateInputItem => 'Work item';
+
+  @override
+  String get workflowTemplateWorkItemApproveTitle => 'Approve the batches of the work item';
+
+  @override
+  String get workflowTemplateWorkItemApprovePrompt => 'Run these batches, in this order?';
+
+  @override
+  String workflowDecisionAuthorizeTitle(String command) {
+    return 'Run the verification “$command”?';
+  }
+
+  @override
+  String workflowDecisionAuthorizePrompt(String command, String folder) {
+    return 'The run wants to run “$command” in $folder. No rule allows it yet.';
+  }
+
+  @override
+  String workflowDecisionEscalatedTitle(String item, String step) {
+    return '$item failed at $step';
+  }
+
+  @override
+  String workflowDecisionParkedTitle(String step) {
+    return 'A batch is waiting for you at $step';
+  }
+
+  @override
+  String workflowDecisionPreflightTitle(String count) {
+    return 'Before the run: $count question(s)';
+  }
+
+  @override
+  String workflowParkedPermissionPrompt(String kind, String subject) {
+    return 'The batch asked to use $kind: $subject';
+  }
+
+  @override
+  String workflowPreflightDirtyPrompt(String count) {
+    return 'The folder has $count change(s) not committed.';
+  }
+
+  @override
+  String workflowPreflightBranchPrompt(String branch) {
+    return 'The branch $branch already exists.';
+  }
+
+  @override
+  String workflowPreflightIdentityPrompt(String folder) {
+    return 'Git in $folder has no name or e-mail to sign the commits.';
+  }
+
+  @override
+  String workflowPreflightBudgetPrompt(String estimate, String batches, String budget) {
+    return 'The estimate is $estimate for $batches batch(es), above the budget of $budget.';
+  }
+
+  @override
+  String workflowBatchesProgress(int done, int total) {
+    return '$done of $total batches done';
+  }
+
+  @override
+  String workflowBatchesAttempts(int count) {
+    return '$count fix(es)';
+  }
+
+  @override
+  String workflowBatchesCost(String amount, String unit) {
+    return '$amount $unit';
+  }
+
+  @override
+  String workflowNoteTitle(String status) {
+    return 'Handoff note · $status';
+  }
+
+  @override
+  String workflowEvidenceLogTitle(String name) {
+    return 'Log $name';
+  }
+
+  @override
+  String workflowEvidenceDiffTitle(String batch) {
+    return 'Diff of $batch';
+  }
+
+  @override
+  String get workflowEvidenceWrap => 'Wrap the lines';
+
+  @override
+  String get workflowEvidenceNoWrap => 'Scroll the lines sideways';
+
+  @override
+  String workflowItemSkipTitle(String name) {
+    return 'Skip “$name”?';
+  }
+
+  @override
+  String workflowItemRetryTitle(String name) {
+    return 'Repeat “$name”?';
+  }
+
+  @override
+  String get workflowItemRevertTitle => 'Revert its commit first?';
+
+  @override
+  String get workflowItemRevertBody =>
+      'The batch left a commit on the branch of the run. Reverting it undoes its work before it runs again.';
+
+  @override
+  String get workflowItemRevertKeep => 'Keep the commit';
+
+  @override
+  String get workflowItemRevertConfirm => 'Revert';
+
+  @override
+  String get workflowItemStatusPending => 'Waiting';
+
+  @override
+  String get workflowItemStatusRunning => 'Working';
+
+  @override
+  String get workflowItemStatusVerifying => 'Verifying';
+
+  @override
+  String get workflowItemStatusFixing => 'Fixing';
+
+  @override
+  String get workflowItemStatusBlocked => 'Blocked';
+
+  @override
+  String get workflowItemStatusDone => 'Done';
+
+  @override
+  String get workflowItemStatusSkipped => 'Skipped';
+
+  @override
+  String get workflowItemStatusFailed => 'Failed';
+
+  @override
+  String get workflowItemStatusUnknown => 'Unknown state';
+
+  @override
+  String workflowListItemNumbered(int number, String item) {
+    return '$number. $item';
+  }
+
+  @override
+  String workflowListUp(int number) {
+    return 'Move item $number up';
+  }
+
+  @override
+  String workflowListDown(int number) {
+    return 'Move item $number down';
+  }
+
+  @override
+  String workflowListRemove(int number) {
+    return 'Remove item $number';
+  }
+
+  @override
+  String workflowListRename(int number) {
+    return 'Rename item $number';
+  }
+
+  @override
+  String get workflowListRenameConfirm => 'Rename';
+
+  @override
+  String workflowRemedyOnWeb(String action) {
+    return '$action: open this run on the web — it is done there.';
+  }
+
+  @override
+  String workflowRunDiagnosis(String cause) {
+    return 'Probable cause: $cause';
+  }
+
+  @override
+  String get workflowRunFormNoFolder => 'Choose a folder';
+
+  @override
+  String get workflowRunFormPickSpec => 'Pick the spec';
+
+  @override
+  String get workflowTemplatesBack => 'The models';
+
+  @override
+  String get workflowTemplatesEmpty => 'There is no model to run.';
+
+  @override
+  String get workflowTemplatesMenuEntry => 'Run a model';
+
+  @override
+  String workflowTemplatesHelpBody(String agent) {
+    return 'Each model is a workflow of the product: you fill in its form and it runs on the folder you chose, batch after batch, each one verified and committed on a branch of its own. The same form sent twice starts one run only. Nothing is ever pushed — pushing is yours. $agent works in the sessions the run opens.';
+  }
+
+  @override
+  String decisionsCardConsequence(String consequence) {
+    return 'What it does: $consequence';
+  }
+
+  @override
+  String decisionsListTooMany(String max) {
+    return 'The proposed list has more than $max items: cut it to run.';
+  }
+
+  @override
+  String decisionsListCount(int count) {
+    return '$count item(s)';
+  }
+
+  @override
+  String decisionsListCountOf(int count, int max) {
+    return '$count of at most $max item(s)';
+  }
 }

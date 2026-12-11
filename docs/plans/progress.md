@@ -51,7 +51,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 31-workflow-decisions             ████████████████████ 100%   ✅ concluído
 32-workflow-engine                ████████████████████ 100%   ✅ concluído
 33-workflow-run-exchange          ████████████████████ 100%   ✅ concluído
-34-workflow-chained-work          █████████████████░░░  83%   🔄 em andamento
+34-workflow-chained-work          ██████████████████░░  90%   🔄 em andamento
 35-workflow-auto-answers          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 36-workflow-visual-editor         ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -99,11 +99,11 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [31 — Caixa de decisões](31-workflow-decisions/README.md) | 5/5 | 22/22 | 104/104 | 38/38 | ✅ |
 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 10/10 | 48/48 | 259/259 | 83/83 | ✅ |
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 6/6 | 30/30 | 154/154 | 46/46 | ✅ |
-| [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 8/10 | 33/40 | 197/226 | 84/84 | 🔄 |
+| [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 9/10 | 36/40 | 209/226 | 88/88 | 🔄 |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **207/236** | **1119/1229** | **4623/5246** | **1002/1029** | ⛔ |
+| **Total** | **208/236** | **1122/1229** | **4635/5246** | **1006/1033** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

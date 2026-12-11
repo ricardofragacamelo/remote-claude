@@ -18,11 +18,15 @@ class DecisionDraft extends Equatable {
     this.text = const <String, String>{},
     this.other = const <String, String>{},
     this.step = 0,
+    this.items = const <String, List<String>>{},
   });
 
   final Map<String, List<String>> selected;
   final Map<String, String> text;
   final Map<String, String> other;
+
+  /// The list of a `list` question as edited so far — its proposal until touched (plan 34).
+  final Map<String, List<String>> items;
 
   /// Which question is on screen — one per step.
   final int step;
@@ -32,15 +36,17 @@ class DecisionDraft extends Equatable {
     Map<String, String>? text,
     Map<String, String>? other,
     int? step,
+    Map<String, List<String>>? items,
   }) => DecisionDraft(
     selected: selected ?? this.selected,
     text: text ?? this.text,
     other: other ?? this.other,
     step: step ?? this.step,
+    items: items ?? this.items,
   );
 
   @override
-  List<Object?> get props => <Object?>[selected, text, other, step];
+  List<Object?> get props => <Object?>[selected, text, other, step, items];
 }
 
 /// How the last answer from this phone ended.

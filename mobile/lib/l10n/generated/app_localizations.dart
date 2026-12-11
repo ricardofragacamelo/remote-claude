@@ -8095,6 +8095,906 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share the package'**
   String get workflowRunRetentionShare;
+
+  /// Plan 34, F8 — workflowAutonomySupervised
+  ///
+  /// In en, this message translates to:
+  /// **'Supervised'**
+  String get workflowAutonomySupervised;
+
+  /// Plan 34, F8 — workflowAutonomySupervisedMeaning
+  ///
+  /// In en, this message translates to:
+  /// **'Every decision and every error waits for you.'**
+  String get workflowAutonomySupervisedMeaning;
+
+  /// Plan 34, F8 — workflowAutonomyBalanced
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get workflowAutonomyBalanced;
+
+  /// Plan 34, F8 — workflowAutonomyBalancedMeaning
+  ///
+  /// In en, this message translates to:
+  /// **'The run fixes what it can — one retry with the diagnosis — and asks you about the rest.'**
+  String get workflowAutonomyBalancedMeaning;
+
+  /// Plan 34, F8 — workflowAutonomyAutonomous
+  ///
+  /// In en, this message translates to:
+  /// **'Autonomous'**
+  String get workflowAutonomyAutonomous;
+
+  /// Plan 34, F8 — workflowAutonomyAutonomousMeaning
+  ///
+  /// In en, this message translates to:
+  /// **'The run decides as its profile says and only stops for what it cannot decide; you read it all in the report.'**
+  String get workflowAutonomyAutonomousMeaning;
+
+  /// Plan 34, F8 — workflowCommitPerItem
+  ///
+  /// In en, this message translates to:
+  /// **'One commit per batch'**
+  String get workflowCommitPerItem;
+
+  /// Plan 34, F8 — workflowCommitAtEnd
+  ///
+  /// In en, this message translates to:
+  /// **'One commit at the end'**
+  String get workflowCommitAtEnd;
+
+  /// Plan 34, F8 — workflowCommitNever
+  ///
+  /// In en, this message translates to:
+  /// **'No commits'**
+  String get workflowCommitNever;
+
+  /// Plan 34, F8 — workflowBatchesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get workflowBatchesTitle;
+
+  /// Plan 34, F8 — workflowBatchesParked
+  ///
+  /// In en, this message translates to:
+  /// **'This batch is waiting for you: its session was closed and comes back when you answer.'**
+  String get workflowBatchesParked;
+
+  /// Plan 34, F8 — workflowBatchesVerification
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get workflowBatchesVerification;
+
+  /// Plan 34, F8 — workflowNoteDone
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get workflowNoteDone;
+
+  /// Plan 34, F8 — workflowNotePartial
+  ///
+  /// In en, this message translates to:
+  /// **'partial'**
+  String get workflowNotePartial;
+
+  /// Plan 34, F8 — workflowNoteBlocked
+  ///
+  /// In en, this message translates to:
+  /// **'blocked'**
+  String get workflowNoteBlocked;
+
+  /// Plan 34, F8 — workflowNoteFiles
+  ///
+  /// In en, this message translates to:
+  /// **'Files changed'**
+  String get workflowNoteFiles;
+
+  /// Plan 34, F8 — workflowNoteDecided
+  ///
+  /// In en, this message translates to:
+  /// **'Decided alone'**
+  String get workflowNoteDecided;
+
+  /// Plan 34, F8 — workflowNoteRemaining
+  ///
+  /// In en, this message translates to:
+  /// **'Left to do'**
+  String get workflowNoteRemaining;
+
+  /// Plan 34, F8 — workflowNoteIssues
+  ///
+  /// In en, this message translates to:
+  /// **'Open issues'**
+  String get workflowNoteIssues;
+
+  /// Plan 34, F8 — workflowNotesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get workflowNotesTitle;
+
+  /// Plan 34, F8 — workflowNotesNone
+  ///
+  /// In en, this message translates to:
+  /// **'No batch left a note yet.'**
+  String get workflowNotesNone;
+
+  /// Plan 34, F8 — workflowEvidenceEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'(empty)'**
+  String get workflowEvidenceEmpty;
+
+  /// Plan 34, F8 — workflowEvidenceLoading
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get workflowEvidenceLoading;
+
+  /// Plan 34, F8 — workflowEvidenceTruncated
+  ///
+  /// In en, this message translates to:
+  /// **'This log was cut: only its start and its end were kept.'**
+  String get workflowEvidenceTruncated;
+
+  /// Plan 34, F8 — workflowEvidenceSeeLog
+  ///
+  /// In en, this message translates to:
+  /// **'See the log'**
+  String get workflowEvidenceSeeLog;
+
+  /// Plan 34, F8 — workflowEvidenceSeeDiff
+  ///
+  /// In en, this message translates to:
+  /// **'See the diff'**
+  String get workflowEvidenceSeeDiff;
+
+  /// Plan 34, F8 — workflowItemControlSkip
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the batch'**
+  String get workflowItemControlSkip;
+
+  /// Plan 34, F8 — workflowItemControlRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the batch'**
+  String get workflowItemControlRetry;
+
+  /// Plan 34, F8 — workflowItemControlTakeover
+  ///
+  /// In en, this message translates to:
+  /// **'Take it over'**
+  String get workflowItemControlTakeover;
+
+  /// Plan 34, F8 — workflowItemControlHandback
+  ///
+  /// In en, this message translates to:
+  /// **'Hand it back'**
+  String get workflowItemControlHandback;
+
+  /// Plan 34, F8 — workflowItemKeep
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get workflowItemKeep;
+
+  /// Plan 34, F8 — workflowItemSkipBody
+  ///
+  /// In en, this message translates to:
+  /// **'The batches that wait for this one are skipped too.'**
+  String get workflowItemSkipBody;
+
+  /// Plan 34, F8 — workflowItemRetryBody
+  ///
+  /// In en, this message translates to:
+  /// **'The batch runs again from the start when the run goes on.'**
+  String get workflowItemRetryBody;
+
+  /// Plan 34, F8 — workflowRemediationRetryWithGuidance
+  ///
+  /// In en, this message translates to:
+  /// **'Retry with guidance'**
+  String get workflowRemediationRetryWithGuidance;
+
+  /// Plan 34, F8 — workflowRemediationSkipItem
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the batch'**
+  String get workflowRemediationSkipItem;
+
+  /// Plan 34, F8 — workflowRemediationResumeFrom
+  ///
+  /// In en, this message translates to:
+  /// **'Resume from a step'**
+  String get workflowRemediationResumeFrom;
+
+  /// Plan 34, F8 — workflowRemediationGrantRule
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and retry'**
+  String get workflowRemediationGrantRule;
+
+  /// Plan 34, F8 — workflowRemediationTakeOver
+  ///
+  /// In en, this message translates to:
+  /// **'Take it over'**
+  String get workflowRemediationTakeOver;
+
+  /// Plan 34, F8 — workflowRemediationEditAndResume
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the workflow and resume'**
+  String get workflowRemediationEditAndResume;
+
+  /// Plan 34, F8 — workflowConsequenceRetry
+  ///
+  /// In en, this message translates to:
+  /// **'One more session for the step that failed.'**
+  String get workflowConsequenceRetry;
+
+  /// Plan 34, F8 — workflowConsequenceStop
+  ///
+  /// In en, this message translates to:
+  /// **'The run stops here; what is done stays.'**
+  String get workflowConsequenceStop;
+
+  /// Plan 34, F8 — workflowConsequenceRaiseLimit
+  ///
+  /// In en, this message translates to:
+  /// **'The limit goes up and the run goes on.'**
+  String get workflowConsequenceRaiseLimit;
+
+  /// Plan 34, F8 — workflowConsequenceResumeConversation
+  ///
+  /// In en, this message translates to:
+  /// **'The same conversation goes on, with what it knew.'**
+  String get workflowConsequenceResumeConversation;
+
+  /// Plan 34, F8 — workflowConsequenceOldVersion
+  ///
+  /// In en, this message translates to:
+  /// **'The run goes on in the version it started with.'**
+  String get workflowConsequenceOldVersion;
+
+  /// Plan 34, F8 — workflowConsequenceRetryWithGuidance
+  ///
+  /// In en, this message translates to:
+  /// **'One more session, with your guidance in its prompt.'**
+  String get workflowConsequenceRetryWithGuidance;
+
+  /// Plan 34, F8 — workflowConsequenceSkipItem
+  ///
+  /// In en, this message translates to:
+  /// **'The batch is skipped, and the ones that wait for it; the next one starts.'**
+  String get workflowConsequenceSkipItem;
+
+  /// Plan 34, F8 — workflowConsequenceResumeFrom
+  ///
+  /// In en, this message translates to:
+  /// **'The run goes back to the step and batch you choose.'**
+  String get workflowConsequenceResumeFrom;
+
+  /// Plan 34, F8 — workflowConsequenceGrantRule
+  ///
+  /// In en, this message translates to:
+  /// **'A rule is granted, and the step runs again.'**
+  String get workflowConsequenceGrantRule;
+
+  /// Plan 34, F8 — workflowConsequenceTakeOver
+  ///
+  /// In en, this message translates to:
+  /// **'The run waits, paused, while you work on the batch.'**
+  String get workflowConsequenceTakeOver;
+
+  /// Plan 34, F8 — workflowConsequenceEditAndResume
+  ///
+  /// In en, this message translates to:
+  /// **'The run goes on in a newer version of its workflow.'**
+  String get workflowConsequenceEditAndResume;
+
+  /// Plan 34, F8 — workflowDecisionAuthorizeDuringRun
+  ///
+  /// In en, this message translates to:
+  /// **'Allow during this run'**
+  String get workflowDecisionAuthorizeDuringRun;
+
+  /// Plan 34, F8 — workflowDecisionAuthorizeAlways
+  ///
+  /// In en, this message translates to:
+  /// **'Always allow in this project'**
+  String get workflowDecisionAuthorizeAlways;
+
+  /// Plan 34, F8 — workflowDecisionAuthorizeNo
+  ///
+  /// In en, this message translates to:
+  /// **'Do not allow'**
+  String get workflowDecisionAuthorizeNo;
+
+  /// Plan 34, F8 — workflowDecisionEscalatedPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'What should the run do?'**
+  String get workflowDecisionEscalatedPrompt;
+
+  /// Plan 34, F8 — workflowParkedApprove
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get workflowParkedApprove;
+
+  /// Plan 34, F8 — workflowParkedReject
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get workflowParkedReject;
+
+  /// Plan 34, F8 — workflowParkedPlanPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'The batch proposes this plan. Go on with it?'**
+  String get workflowParkedPlanPrompt;
+
+  /// Plan 34, F8 — workflowPreflightOptionContinue
+  ///
+  /// In en, this message translates to:
+  /// **'Go on as it is'**
+  String get workflowPreflightOptionContinue;
+
+  /// Plan 34, F8 — workflowPreflightOptionWorktree
+  ///
+  /// In en, this message translates to:
+  /// **'Work in a worktree of its own'**
+  String get workflowPreflightOptionWorktree;
+
+  /// Plan 34, F8 — workflowPreflightOptionCancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the run'**
+  String get workflowPreflightOptionCancel;
+
+  /// Plan 34, F8 — workflowPreflightOptionReuse
+  ///
+  /// In en, this message translates to:
+  /// **'Use the branch that exists'**
+  String get workflowPreflightOptionReuse;
+
+  /// Plan 34, F8 — workflowPreflightOptionSuffix
+  ///
+  /// In en, this message translates to:
+  /// **'Create another branch'**
+  String get workflowPreflightOptionSuffix;
+
+  /// Plan 34, F8 — workflowPreflightOptionRaise
+  ///
+  /// In en, this message translates to:
+  /// **'Raise the budget'**
+  String get workflowPreflightOptionRaise;
+
+  /// Plan 34, F8 — workflowRemedyApply
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get workflowRemedyApply;
+
+  /// Plan 34, F8 — workflowRemedyCancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get workflowRemedyCancel;
+
+  /// Plan 34, F8 — workflowRemedyGuidance
+  ///
+  /// In en, this message translates to:
+  /// **'Guidance for the next attempt'**
+  String get workflowRemedyGuidance;
+
+  /// Plan 34, F8 — workflowRemedyPattern
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get workflowRemedyPattern;
+
+  /// Plan 34, F8 — workflowRuleMaxItems
+  ///
+  /// In en, this message translates to:
+  /// **'There are more items than a run takes.'**
+  String get workflowRuleMaxItems;
+
+  /// Plan 34, F8 — workflowRunFormAutonomy
+  ///
+  /// In en, this message translates to:
+  /// **'Autonomy'**
+  String get workflowRunFormAutonomy;
+
+  /// Plan 34, F8 — workflowRunFormBudget
+  ///
+  /// In en, this message translates to:
+  /// **'Budget (US\$)'**
+  String get workflowRunFormBudget;
+
+  /// Plan 34, F8 — workflowRunFormChooseFolderFirst
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the folder first: the spec is a file or a folder inside it.'**
+  String get workflowRunFormChooseFolderFirst;
+
+  /// Plan 34, F8 — workflowRunFormCommit
+  ///
+  /// In en, this message translates to:
+  /// **'Commits'**
+  String get workflowRunFormCommit;
+
+  /// Plan 34, F8 — workflowRunFormFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get workflowRunFormFolder;
+
+  /// Plan 34, F8 — workflowRunFormRun
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get workflowRunFormRun;
+
+  /// Plan 34, F8 — workflowRunFormStarting
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get workflowRunFormStarting;
+
+  /// Plan 34, F8 — workflowRunFormTimeout
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum time'**
+  String get workflowRunFormTimeout;
+
+  /// Plan 34, F8 — workflowRunFormTimeoutHint
+  ///
+  /// In en, this message translates to:
+  /// **'For example 2h or 90m'**
+  String get workflowRunFormTimeoutHint;
+
+  /// Plan 34, F8 — workflowTemplatesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Run a model'**
+  String get workflowTemplatesTitle;
+
+  /// Plan 34, F8 — workflowTemplatesLoading
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the models…'**
+  String get workflowTemplatesLoading;
+
+  /// Plan 34, F8 — workflowTemplatesUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The agent of this installation cannot run this model: it has no structured output.'**
+  String get workflowTemplatesUnavailable;
+
+  /// Plan 34, F8 — workflowListAdd
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get workflowListAdd;
+
+  /// Plan 34, F8 — workflowListAddHint
+  ///
+  /// In en, this message translates to:
+  /// **'A new item'**
+  String get workflowListAddHint;
+
+  /// Plan 34, F8 — decisionsListApprove
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the list as it is'**
+  String get decisionsListApprove;
+
+  /// Plan 34, F8 — decisionsListReject
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get decisionsListReject;
+
+  /// Plan 34, F8 — decisionsListEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'The proposed list is empty: add what should run, or reject it.'**
+  String get decisionsListEmpty;
+
+  /// Plan 34, F8 — workflowErrorEvidenceNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to show here: the run kept no such log, works outside git, or left no commit.'**
+  String get workflowErrorEvidenceNotFound;
+
+  /// Plan 34, F8 — workflowTemplateBatchesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Implement in batches'**
+  String get workflowTemplateBatchesTitle;
+
+  /// Plan 34, F8 — workflowTemplateBatchesDescription
+  ///
+  /// In en, this message translates to:
+  /// **'One session per batch you list, each verified by the command of the project, fixed up to three times and diagnosed before you are asked.'**
+  String get workflowTemplateBatchesDescription;
+
+  /// Plan 34, F8 — workflowTemplateUntilDoneTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Implement until done'**
+  String get workflowTemplateUntilDoneTitle;
+
+  /// Plan 34, F8 — workflowTemplateUntilDoneDescription
+  ///
+  /// In en, this message translates to:
+  /// **'A session at a time takes the next part of the spec, until the notes say nothing is left.'**
+  String get workflowTemplateUntilDoneDescription;
+
+  /// Plan 34, F8 — workflowTemplateWorkItemTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Run a work item'**
+  String get workflowTemplateWorkItemTitle;
+
+  /// Plan 34, F8 — workflowTemplateWorkItemDescription
+  ///
+  /// In en, this message translates to:
+  /// **'A session breaks the item into batches; you approve the list, and each batch runs as in \"Implement in batches\".'**
+  String get workflowTemplateWorkItemDescription;
+
+  /// Plan 34, F8 — workflowTemplateInputSpec
+  ///
+  /// In en, this message translates to:
+  /// **'Spec or plan'**
+  String get workflowTemplateInputSpec;
+
+  /// Plan 34, F8 — workflowTemplateInputBatches
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get workflowTemplateInputBatches;
+
+  /// Plan 34, F8 — workflowTemplateInputVerify
+  ///
+  /// In en, this message translates to:
+  /// **'Verification command'**
+  String get workflowTemplateInputVerify;
+
+  /// Plan 34, F8 — workflowTemplateInputSize
+  ///
+  /// In en, this message translates to:
+  /// **'Size of a batch'**
+  String get workflowTemplateInputSize;
+
+  /// Plan 34, F8 — workflowTemplateInputItem
+  ///
+  /// In en, this message translates to:
+  /// **'Work item'**
+  String get workflowTemplateInputItem;
+
+  /// Plan 34, F8 — workflowTemplateWorkItemApproveTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the batches of the work item'**
+  String get workflowTemplateWorkItemApproveTitle;
+
+  /// Plan 34, F8 — workflowTemplateWorkItemApprovePrompt
+  ///
+  /// In en, this message translates to:
+  /// **'Run these batches, in this order?'**
+  String get workflowTemplateWorkItemApprovePrompt;
+
+  /// Plan 34, F8 — workflowDecisionAuthorizeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Run the verification “{command}”?'**
+  String workflowDecisionAuthorizeTitle(String command);
+
+  /// Plan 34, F8 — workflowDecisionAuthorizePrompt
+  ///
+  /// In en, this message translates to:
+  /// **'The run wants to run “{command}” in {folder}. No rule allows it yet.'**
+  String workflowDecisionAuthorizePrompt(String command, String folder);
+
+  /// Plan 34, F8 — workflowDecisionEscalatedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{item} failed at {step}'**
+  String workflowDecisionEscalatedTitle(String item, String step);
+
+  /// Plan 34, F8 — workflowDecisionParkedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'A batch is waiting for you at {step}'**
+  String workflowDecisionParkedTitle(String step);
+
+  /// Plan 34, F8 — workflowDecisionPreflightTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Before the run: {count} question(s)'**
+  String workflowDecisionPreflightTitle(String count);
+
+  /// Plan 34, F8 — workflowParkedPermissionPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'The batch asked to use {kind}: {subject}'**
+  String workflowParkedPermissionPrompt(String kind, String subject);
+
+  /// Plan 34, F8 — workflowPreflightDirtyPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'The folder has {count} change(s) not committed.'**
+  String workflowPreflightDirtyPrompt(String count);
+
+  /// Plan 34, F8 — workflowPreflightBranchPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'The branch {branch} already exists.'**
+  String workflowPreflightBranchPrompt(String branch);
+
+  /// Plan 34, F8 — workflowPreflightIdentityPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'Git in {folder} has no name or e-mail to sign the commits.'**
+  String workflowPreflightIdentityPrompt(String folder);
+
+  /// Plan 34, F8 — workflowPreflightBudgetPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'The estimate is {estimate} for {batches} batch(es), above the budget of {budget}.'**
+  String workflowPreflightBudgetPrompt(String estimate, String batches, String budget);
+
+  /// Plan 34, F8 — workflowBatchesProgress
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} batches done'**
+  String workflowBatchesProgress(int done, int total);
+
+  /// Plan 34, F8 — workflowBatchesAttempts
+  ///
+  /// In en, this message translates to:
+  /// **'{count} fix(es)'**
+  String workflowBatchesAttempts(int count);
+
+  /// Plan 34, F8 — workflowBatchesCost
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {unit}'**
+  String workflowBatchesCost(String amount, String unit);
+
+  /// Plan 34, F8 — workflowNoteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Handoff note · {status}'**
+  String workflowNoteTitle(String status);
+
+  /// Plan 34, F8 — workflowEvidenceLogTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Log {name}'**
+  String workflowEvidenceLogTitle(String name);
+
+  /// Plan 34, F8 — workflowEvidenceDiffTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Diff of {batch}'**
+  String workflowEvidenceDiffTitle(String batch);
+
+  /// Plan 34, F8 — workflowEvidenceWrap
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap the lines'**
+  String get workflowEvidenceWrap;
+
+  /// Plan 34, F8 — workflowEvidenceNoWrap
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll the lines sideways'**
+  String get workflowEvidenceNoWrap;
+
+  /// Plan 34, F8 — workflowItemSkipTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Skip “{name}”?'**
+  String workflowItemSkipTitle(String name);
+
+  /// Plan 34, F8 — workflowItemRetryTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat “{name}”?'**
+  String workflowItemRetryTitle(String name);
+
+  /// Plan 34, F8 — workflowItemRevertTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Revert its commit first?'**
+  String get workflowItemRevertTitle;
+
+  /// Plan 34, F8 — workflowItemRevertBody
+  ///
+  /// In en, this message translates to:
+  /// **'The batch left a commit on the branch of the run. Reverting it undoes its work before it runs again.'**
+  String get workflowItemRevertBody;
+
+  /// Plan 34, F8 — workflowItemRevertKeep
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the commit'**
+  String get workflowItemRevertKeep;
+
+  /// Plan 34, F8 — workflowItemRevertConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get workflowItemRevertConfirm;
+
+  /// Plan 34, F8 — workflowItemStatusPending
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get workflowItemStatusPending;
+
+  /// Plan 34, F8 — workflowItemStatusRunning
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get workflowItemStatusRunning;
+
+  /// Plan 34, F8 — workflowItemStatusVerifying
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get workflowItemStatusVerifying;
+
+  /// Plan 34, F8 — workflowItemStatusFixing
+  ///
+  /// In en, this message translates to:
+  /// **'Fixing'**
+  String get workflowItemStatusFixing;
+
+  /// Plan 34, F8 — workflowItemStatusBlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get workflowItemStatusBlocked;
+
+  /// Plan 34, F8 — workflowItemStatusDone
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get workflowItemStatusDone;
+
+  /// Plan 34, F8 — workflowItemStatusSkipped
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get workflowItemStatusSkipped;
+
+  /// Plan 34, F8 — workflowItemStatusFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get workflowItemStatusFailed;
+
+  /// Plan 34, F8 — workflowItemStatusUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown state'**
+  String get workflowItemStatusUnknown;
+
+  /// Plan 34, F8 — workflowListItemNumbered
+  ///
+  /// In en, this message translates to:
+  /// **'{number}. {item}'**
+  String workflowListItemNumbered(int number, String item);
+
+  /// Plan 34, F8 — workflowListUp
+  ///
+  /// In en, this message translates to:
+  /// **'Move item {number} up'**
+  String workflowListUp(int number);
+
+  /// Plan 34, F8 — workflowListDown
+  ///
+  /// In en, this message translates to:
+  /// **'Move item {number} down'**
+  String workflowListDown(int number);
+
+  /// Plan 34, F8 — workflowListRemove
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item {number}'**
+  String workflowListRemove(int number);
+
+  /// Plan 34, F8 — workflowListRename
+  ///
+  /// In en, this message translates to:
+  /// **'Rename item {number}'**
+  String workflowListRename(int number);
+
+  /// Plan 34, F8 — workflowListRenameConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get workflowListRenameConfirm;
+
+  /// Plan 34, F8 — workflowRemedyOnWeb
+  ///
+  /// In en, this message translates to:
+  /// **'{action}: open this run on the web — it is done there.'**
+  String workflowRemedyOnWeb(String action);
+
+  /// Plan 34, F8 — workflowRunDiagnosis
+  ///
+  /// In en, this message translates to:
+  /// **'Probable cause: {cause}'**
+  String workflowRunDiagnosis(String cause);
+
+  /// Plan 34, F8 — workflowRunFormNoFolder
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get workflowRunFormNoFolder;
+
+  /// Plan 34, F8 — workflowRunFormPickSpec
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the spec'**
+  String get workflowRunFormPickSpec;
+
+  /// Plan 34, F8 — workflowTemplatesBack
+  ///
+  /// In en, this message translates to:
+  /// **'The models'**
+  String get workflowTemplatesBack;
+
+  /// Plan 34, F8 — workflowTemplatesEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'There is no model to run.'**
+  String get workflowTemplatesEmpty;
+
+  /// Plan 34, F8 — workflowTemplatesMenuEntry
+  ///
+  /// In en, this message translates to:
+  /// **'Run a model'**
+  String get workflowTemplatesMenuEntry;
+
+  /// Plan 34, F8 — workflowTemplatesHelpBody
+  ///
+  /// In en, this message translates to:
+  /// **'Each model is a workflow of the product: you fill in its form and it runs on the folder you chose, batch after batch, each one verified and committed on a branch of its own. The same form sent twice starts one run only. Nothing is ever pushed — pushing is yours. {agent} works in the sessions the run opens.'**
+  String workflowTemplatesHelpBody(String agent);
+
+  /// Plan 34, F8 — decisionsCardConsequence
+  ///
+  /// In en, this message translates to:
+  /// **'What it does: {consequence}'**
+  String decisionsCardConsequence(String consequence);
+
+  /// Plan 34, F8 — decisionsListTooMany
+  ///
+  /// In en, this message translates to:
+  /// **'The proposed list has more than {max} items: cut it to run.'**
+  String decisionsListTooMany(String max);
+
+  /// Plan 34, F8 — decisionsListCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s)'**
+  String decisionsListCount(int count);
+
+  /// Plan 34, F8 — decisionsListCountOf
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of at most {max} item(s)'**
+  String decisionsListCountOf(int count, int max);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

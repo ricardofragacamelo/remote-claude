@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F8 — app
+**Fase corrente:** F9 — e2e
 **Última atualização:** 2026-12-11
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
@@ -23,7 +23,7 @@ F4 ████████████████████ 100%   ✅ concl
 F5 ████████████████████ 100%   ✅ concluída
 F6 ████████████████████ 100%   ✅ concluída
 F7 ████████████████████ 100%   ✅ concluída
-F8 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F8 ████████████████████ 100%   ✅ concluída
 F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -43,9 +43,9 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F5](F5-long-wait.md) | B-23…B-26 | 4/4 | ✅ |
 | [F6](F6-templates.md) | B-27…B-29 | 3/3 | ✅ |
 | [F7](F7-web.md) | B-30…B-33 | 4/4 | ✅ |
-| [F8](F8-mobile.md) | B-34…B-36 | 0/3 | 🔲 |
+| [F8](F8-mobile.md) | B-34…B-36 | 3/3 | ✅ |
 | [F9](F9-e2e.md) | B-37…B-40 | 0/4 | 🔲 |
-| **Total** | **B-01…B-40** | **33/40** | 🔄 |
+| **Total** | **B-01…B-40** | **36/40** | 🔄 |
 
 ---
 
@@ -53,7 +53,7 @@ F9 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 226 | 29 | 0 | 197 | 0 |
+| [Matriz](scenarios.md) | 226 | 17 | 0 | 209 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 84 | 0 | 0 | 84 | 0 |
+| [Decisões](decisions.md) | 88 | 0 | 0 | 88 | 0 |
 
 ---
 
@@ -94,6 +94,11 @@ Um registro por **ciclo**, conforme o
 | 17 | 2026-12-11 | F6 | 6 — unidade | as chaves dos modelos com quatro segmentos (`workflow.template.batches.title`); o teste de i18n do web aceita três, e o `i18n:check` não olha isso | as chaves com três segmentos (`workflow.template.batchesTitle`…), e as opções do pré-voo também | ✗ → ciclo 18 |
 | 18 | 2026-12-11 | F6 | — | — | — | ✅ portões 1–7 verdes (cobertura 1493 s) |
 | 19 | 2026-12-11 | F7 | — | — | — | ✅ portões 1–7 verdes de primeira (cobertura 1514 s) |
+| 20 | 2026-12-11 | F8 | 2 — lint | o lint do app mede a complexidade ciclomática por função (≤ 10), que o `flutter analyze` sozinho não mede: `controlsOfBatch`, `_item` da página da execução e `answersOf` passavam | as regras dos controles numa tabela, o `_item` dividido em confirmar, perguntar a reversão e abrir o chat, a lista aprovada numa função própria; `node scripts/mobile.mjs analyze` entra nas checagens prévias | ✗ → ciclo 21 |
+| 21 | 2026-12-11 | F8 | 7 — cobertura | `session-changes.spec` S-118 (403 numa leitura durante 40 regravações) — o teste que a memória já registra como não determinístico, arquivo intocado desde o plano 28; sozinho, falhou 1 de 4 vezes | nenhuma — rodado de novo desde o portão 1 | ✗ → ciclo 22 |
+| 22 | 2026-12-11 | F8 | 7 — cobertura | o teste da F7 que confere a chave do título na decisão de `run@1` lia a execução logo que a decisão aparecia na caixa, antes de a execução gravar o vínculo — corrida do teste, não do produto | o teste espera o vínculo (`w.until`) antes de ler; 3/3 sozinho | ✗ → ciclo 23 |
+| 23 | 2026-12-11 | F8 | 7 — cobertura | o mesmo spec, um passo antes: a decisão escalada ainda não estava na caixa quando o teste a leu (corrida da F3, que a carga da cobertura passou a expor) | a caixa lida até ter a decisão (`waitFor`), o que protege também o S-102; 3/3 sozinho | ✗ → ciclo 24 |
+| 24 | 2026-12-11 | F8 | — | — | — | ✅ portões 1–7 verdes (cobertura 1498 s) |
 
 ---
 
@@ -103,6 +108,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
+| 2026-12-11 | D-85…D-88 (a spec pelo painel de arquivos, o push de lote abrindo a execução, as remediações que ficam no web, as pastas compostas pelo roteador do app) | o que o app permite sem cruzar as regras dele | F8 |
 | 2026-12-11 | D-79…D-84 (as rotas de log e de diff da execução, por que um lote foi pulado sem coluna nova, a consequência como chave, a chave do título na decisão de `run@1`, quem aplicou no `409` de remediação, "Executar" como lugar próprio da navegação) | o painel e a caixa pediam o que o backend não servia | F7 |
 | 2026-12-11 | D-75…D-78 (o workflow que carrega as execuções de um modelo, "Personalizar" com os textos do cliente, as chaves numa decisão de modelo, o texto gerado a cada disparo) | o que os cenários da F6 pediram ao rodar | F6 |
 | 2026-12-11 | D-67…D-74 (`dependsOn` e o lote resolvido, o prazo do pedido pela origem da sessão, como estacionar, as perguntas da nota estacionando o lote, o lote estacionado enquanto outro roda, parar uma execução estacionada, a conversa que não reabre, o diagnóstico) | o que os cenários da F5 pediram ao rodar | F5 |

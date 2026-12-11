@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:remote_claude/core/network/contracts/protocol.g.dart' as wire;
 import 'package:remote_claude/features/workflow/data/mappers/workflow_mapper.dart';
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
 
 RunStatus _runStatusOf(String status) => runStatusNamed(status);
@@ -63,7 +64,55 @@ RunError runErrorOf(wire.WorkflowRunError error) => RunError(
   details: error.details,
   remediations: error.remediations,
   open: error.open,
+  log: error.log,
+  cause: _text(error.diagnosis?['probableCause']),
+  guidance: _text(error.diagnosis?['guidance']),
 );
+
+String? _text(Object? value) => value is String ? value : null;
+
+/// The parameters of a key, each as text — short values, never a structure.
+Map<String, String> _params(Map<String, Object?>? params) => <String, String>{
+  for (final MapEntry<String, Object?> entry in (params ?? const <String, Object?>{}).entries)
+    if (entry.value != null) entry.key: '${entry.value}',
+};
+
+/// One batch of a run (plan 34, B-35).
+RunItem runItemOf(wire.WorkflowRunItem item) {
+  final wire.WorkflowHandoff? handoff = item.handoff;
+  final wire.WorkflowVerification? verification = item.verification;
+  final wire.WorkflowCommit? commit = item.commit;
+  return RunItem(
+    loop: item.loop,
+    loopSeq: item.loopSeq,
+    index: item.index,
+    status: itemStatusNamed(item.status),
+    label: item.label,
+    attempts: item.attempts,
+    startedAt: _instant(item.startedAt),
+    finishedAt: _instant(item.finishedAt),
+    handoff: handoff == null
+        ? null
+        : RunHandoff(
+            status: handoff.status,
+            summary: handoff.summary,
+            filesChanged: handoff.filesChanged,
+            decisionsTaken: handoff.decisionsTaken,
+            remaining: handoff.remaining,
+            openIssues: handoff.openIssues,
+          ),
+    verification: verification == null
+        ? null
+        : RunVerification(
+            passed: verification.passed,
+            summary: verification.summary,
+            log: verification.log,
+          ),
+    commit: commit == null
+        ? null
+        : RunCommit(sha: commit.sha, branch: commit.branch, reverted: commit.reverted ?? false),
+  );
+}
 
 const JsonEncoder _indented = JsonEncoder.withIndent('  ');
 
@@ -79,6 +128,9 @@ RunStep runStepOf(wire.WorkflowRunStep step) {
     output: output == null ? null : _indented.convert(output),
     error: error == null ? null : runErrorOf(error),
     session: _sessionOf(step.session),
+    itemIndex: step.item?.index,
+    cost: step.cost,
+    sessionId: step.session?.id,
   );
 }
 
@@ -126,11 +178,18 @@ WorkflowRun? workflowRunFrom(Object? body) => readBody(body, (Map<String, Object
           title: decision.title,
           answered: decision.status == 'answered',
           from: decision.from,
+          seq: decision.seq,
+          titleKey: decision.titleKey,
+          titleParams: _params(decision.titleParams),
         ),
     ],
     remediations: <RunRemediation>[
       for (final wire.WorkflowRunRemediation remediation in run.remediations)
         runRemediationOf(remediation),
+    ],
+    items: <RunItem>[
+      for (final wire.WorkflowRunItem item in run.items ?? const <wire.WorkflowRunItem>[])
+        runItemOf(item),
     ],
   );
 });

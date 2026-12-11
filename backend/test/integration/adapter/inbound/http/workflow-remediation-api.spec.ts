@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 
 import { runErrorOf } from '@domain/workflow';
+import { waitFor } from '../../../../support/app/wait-for';
 import { startWorkflowApp, workflowText } from '../../../../support/workflow/workflow-app';
 import type { WorkflowApp } from '../../../../support/workflow/workflow-app';
 
@@ -70,12 +71,21 @@ describe('the errors and remediations of the chained work', () => {
         ),
     );
 
-  const escalation = async () => {
-    const box = await w.http().get('/decisions').set(w.auth()).expect(200);
-    return box.body.items.find(
-      (item: { titleKey?: string }) => item.titleKey === 'workflow.decision.escalatedTitle',
-    ) as { id: string; questions: { options: { id: string }[] }[] } | undefined;
-  };
+  type Escalation = { id: string; questions: { options: { id: string }[] }[] } | undefined;
+
+  // The run fails, then the box opens its decision: on a loaded machine the second comes a moment
+  // after the first, so the box is read until it has it (plan 34, progress, cycles 22 and 23).
+  const escalation = (): Promise<Escalation> =>
+    waitFor(
+      'the escalated decision in the box',
+      async () => {
+        const box = await w.http().get('/decisions').set(w.auth()).expect(200);
+        return box.body.items.find(
+          (item: { titleKey?: string }) => item.titleKey === 'workflow.decision.escalatedTitle',
+        ) as Escalation;
+      },
+      (found) => found !== undefined,
+    );
 
   it('the same failure twice is no progress, escalated to the box; its answer skips the batch — S-70, S-101, S-103', async () => {
     await allow(FAILING);
@@ -91,7 +101,9 @@ describe('the errors and remediations of the chained work', () => {
 
     const decision = await escalation();
     expect(decision?.questions[0]?.options.map((option) => option.id)).toContain('skipItem');
-    // The record of the run carries the key of its title, for the panel to translate (D-41).
+    // The record of the run carries the key of its title, for the panel to translate (D-41) — once
+    // the run has linked the decision, which it does after the box opened it.
+    await w.until(runId, (linked) => linked.decisions.length > 0, 'the decision linked to the run');
     const record = await w.http().get(`/workflow-runs/${runId}`).set(w.auth()).expect(200);
     expect(record.body.decisions.at(-1)).toMatchObject({
       titleKey: 'workflow.decision.escalatedTitle',

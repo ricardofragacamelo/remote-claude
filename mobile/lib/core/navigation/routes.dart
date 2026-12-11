@@ -123,6 +123,9 @@ String decisionRouteFor(String decisionId) => '$decisionsRoute/${Uri.encodeCompo
 /// The workflows of the person (plan 32, B-41).
 const String workflowsRoute = '/workflows';
 
+/// "Run a model": the models of the product and the form of one (plan 34, B-34).
+const String workflowTemplatesRoute = '/workflows/models';
+
 /// The runs of the workflows, the active ones first (plan 32, B-42).
 const String workflowRunsRoute = '/workflows/runs';
 

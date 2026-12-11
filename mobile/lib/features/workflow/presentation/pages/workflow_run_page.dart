@@ -8,11 +8,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:remote_claude/core/navigation/routes.dart';
 import 'package:remote_claude/core/error/failure.dart';
 import 'package:remote_claude/core/theme/app_theme.dart';
 import 'package:remote_claude/core/widgets/loaded_view.dart';
 import 'package:remote_claude/core/widgets/note_line.dart';
 import 'package:remote_claude/features/files/domain/entities/download.dart';
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
 import 'package:remote_claude/features/workflow/domain/ports/run_files.dart';
 import 'package:remote_claude/features/workflow/domain/usecases/share_run.dart';
@@ -20,6 +23,9 @@ import 'package:remote_claude/features/workflow/workflow_providers.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/run_exchange.dart';
 import 'package:remote_claude/features/workflow/presentation/providers/workflow_run_controller.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/ask_first.dart';
+import 'package:remote_claude/features/workflow/presentation/widgets/remedy_sheet.dart';
+import 'package:remote_claude/features/workflow/presentation/widgets/run_batches.dart';
+import 'package:remote_claude/features/workflow/presentation/widgets/run_evidence.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/run_sections.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/workflow_screen.dart';
 import 'package:remote_claude/features/workflow/presentation/workflow_words.dart';
@@ -101,7 +107,34 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
           RunHead(run: run),
           _Controls(run: run.summary, busy: _busy, onControl: _control),
           RefusalLine(failure: _failure),
-          RunBody(run: run, onRemedy: _busy ? null : _remedy),
+          if (run.items.isNotEmpty) ...<Widget>[
+            BatchesSection(
+              run: run,
+              now: DateTime.now().toUtc(),
+              actions: BatchActions(
+                onControl: _busy
+                    ? null
+                    : (RunItem item, ItemControl control) => _item(run, item, control),
+                onLog: _openLog,
+                onDiff: (RunItem item) => unawaited(
+                  openRunEvidence(
+                    context,
+                    runId: widget.runId,
+                    item: item.index,
+                    title: AppLocalizations.of(context).workflowEvidenceDiffTitle(item.name),
+                  ),
+                ),
+              ),
+            ),
+            NotesSection(run: run),
+          ],
+          RunBody(
+            run: run,
+            onRemedy: _busy
+                ? null
+                : (int errorSeq, String action) => _remedy(run, errorSeq, action),
+            onLog: _openLog,
+          ),
         ],
       ),
     );
@@ -110,9 +143,110 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
   void _control(RunControl control) =>
       unawaited(_act(ask: control.destructive ? control : null, act: () => _run.control(control)));
 
-  void _remedy(int errorSeq, String action) => unawaited(
-    _act(ask: action == 'stop' ? RunControl.stop : null, act: () => _run.remedy(errorSeq, action)),
+  void _openLog(String log) => unawaited(
+    openRunEvidence(
+      context,
+      runId: widget.runId,
+      log: log,
+      title: AppLocalizations.of(context).workflowEvidenceLogTitle(log),
+    ),
   );
+
+  /// A remediation: guidance and a rule are written first, in a sheet (plan 34, B-35, S-203).
+  void _remedy(WorkflowRun run, int errorSeq, String action) {
+    if (action == 'retryWithGuidance' || action == 'grantRuleAndRetry') {
+      unawaited(_remedyWritten(run, errorSeq, action));
+      return;
+    }
+    unawaited(
+      _act(
+        ask: action == 'stop' ? RunControl.stop : null,
+        act: () => _run.remedy(errorSeq, action),
+      ),
+    );
+  }
+
+  Future<void> _remedyWritten(WorkflowRun run, int errorSeq, String action) async {
+    final RunError? error = run.steps
+        .where((RunStep step) => step.seq == errorSeq)
+        .firstOrNull
+        ?.error;
+    final String? written = await askRemedyText(
+      context,
+      runId: widget.runId,
+      errorSeq: errorSeq,
+      action: action,
+      draft: action == 'retryWithGuidance'
+          ? (error?.guidance ?? '')
+          : (error?.params['command'] == null ? '' : 'shell(${error!.params['command']})'),
+    );
+    if (written == null || !mounted) {
+      return;
+    }
+    await _act(
+      ask: null,
+      act: () => action == 'retryWithGuidance'
+          ? _run.remedyWith(errorSeq, action, text: written)
+          : _run.remedyWith(errorSeq, action, rulePattern: written),
+    );
+  }
+
+  /// A control of a batch: skipping and repeating are asked first; repeating one that committed
+  /// asks whether to take its commit back; taking one over opens its chat (S-204).
+  Future<void> _item(WorkflowRun run, RunItem item, ItemControl control) async {
+    if (!await _confirmItem(item, control)) {
+      return;
+    }
+    final bool revert = control == ItemControl.retry && item.committed && await _askRevert();
+    await _act(ask: null, act: () => _run.controlItem(item.index, control, revertCommit: revert));
+    if (control == ItemControl.takeover) {
+      _openChat(run, item);
+    }
+  }
+
+  /// Skipping and repeating are asked first; the others apply at once.
+  Future<bool> _confirmItem(RunItem item, ItemControl control) async {
+    if (!control.asked) {
+      return true;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool skip = control == ItemControl.skip;
+    return askFirst(
+      context,
+      title: skip ? l10n.workflowItemSkipTitle(item.name) : l10n.workflowItemRetryTitle(item.name),
+      body: skip ? l10n.workflowItemSkipBody : l10n.workflowItemRetryBody,
+      keep: l10n.workflowItemKeep,
+      confirm: itemControlText(l10n, control),
+    );
+  }
+
+  /// Whether to take the commit of a batch back before it runs again (S-116).
+  Future<bool> _askRevert() async {
+    if (!mounted) {
+      return false;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return askFirst(
+      context,
+      title: l10n.workflowItemRevertTitle,
+      body: l10n.workflowItemRevertBody,
+      keep: l10n.workflowItemRevertKeep,
+      confirm: l10n.workflowItemRevertConfirm,
+      destructive: false,
+    );
+  }
+
+  /// The chat of the batch taken over — its last session (S-204).
+  void _openChat(WorkflowRun run, RunItem item) {
+    final String? session = run
+        .stepsOf(item)
+        .where((RunStep step) => step.sessionId != null)
+        .lastOrNull
+        ?.sessionId;
+    if (session != null && _failure == null && mounted) {
+      unawaited(context.push<void>(sessionRouteFor(session)));
+    }
+  }
 
   /// Asks first for what ends the run, then applies it once at a time.
   Future<void> _act({required RunControl? ask, required Future<Failure?> Function() act}) async {

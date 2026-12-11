@@ -2,8 +2,10 @@
 /// status, a control or an error this build does not know has its own word, never a raw name.
 library;
 
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_template.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 /// What [workflow] is now.
@@ -55,8 +57,152 @@ String remediationText(AppLocalizations l10n, String action) => switch (action) 
   'raiseLimitAndContinue' => l10n.workflowRemediationRaiseLimit,
   'resumeConversation' => l10n.workflowRemediationResumeConversation,
   'resumeWithOldVersion' => l10n.workflowRemediationOldVersion,
+  'retryWithGuidance' => l10n.workflowRemediationRetryWithGuidance,
+  'skipItem' => l10n.workflowRemediationSkipItem,
+  'resumeFrom' => l10n.workflowRemediationResumeFrom,
+  'grantRuleAndRetry' => l10n.workflowRemediationGrantRule,
+  'takeOver' => l10n.workflowRemediationTakeOver,
+  'editAndResume' => l10n.workflowRemediationEditAndResume,
   _ => l10n.workflowRemediationUnknown,
 };
+
+/// What a remediation sets in motion, said before it is chosen (plan 34, S-209) — `null` for one
+/// this build does not know.
+String? consequenceText(AppLocalizations l10n, String action) => switch (action) {
+  'retry' => l10n.workflowConsequenceRetry,
+  'stop' => l10n.workflowConsequenceStop,
+  'raiseLimitAndContinue' => l10n.workflowConsequenceRaiseLimit,
+  'resumeConversation' => l10n.workflowConsequenceResumeConversation,
+  'resumeWithOldVersion' => l10n.workflowConsequenceOldVersion,
+  'retryWithGuidance' => l10n.workflowConsequenceRetryWithGuidance,
+  'skipItem' => l10n.workflowConsequenceSkipItem,
+  'resumeFrom' => l10n.workflowConsequenceResumeFrom,
+  'grantRuleAndRetry' => l10n.workflowConsequenceGrantRule,
+  'takeOver' => l10n.workflowConsequenceTakeOver,
+  'editAndResume' => l10n.workflowConsequenceEditAndResume,
+  _ => null,
+};
+
+/// The words of a state of a batch (plan 34, B-35).
+String itemStatusText(AppLocalizations l10n, ItemStatus status) => switch (status) {
+  ItemStatus.pending => l10n.workflowItemStatusPending,
+  ItemStatus.running => l10n.workflowItemStatusRunning,
+  ItemStatus.verifying => l10n.workflowItemStatusVerifying,
+  ItemStatus.fixing => l10n.workflowItemStatusFixing,
+  ItemStatus.blocked => l10n.workflowItemStatusBlocked,
+  ItemStatus.done => l10n.workflowItemStatusDone,
+  ItemStatus.skipped => l10n.workflowItemStatusSkipped,
+  ItemStatus.failed => l10n.workflowItemStatusFailed,
+  ItemStatus.unknown => l10n.workflowItemStatusUnknown,
+};
+
+/// The words of a control of a batch.
+String itemControlText(AppLocalizations l10n, ItemControl control) => switch (control) {
+  ItemControl.skip => l10n.workflowItemControlSkip,
+  ItemControl.retry => l10n.workflowItemControlRetry,
+  ItemControl.takeover => l10n.workflowItemControlTakeover,
+  ItemControl.handback => l10n.workflowItemControlHandback,
+};
+
+/// The words of an autonomy profile, and what it means (plan 34, B-34).
+(String, String) autonomyText(AppLocalizations l10n, AutonomyProfile profile) => switch (profile) {
+  AutonomyProfile.supervised => (
+    l10n.workflowAutonomySupervised,
+    l10n.workflowAutonomySupervisedMeaning,
+  ),
+  AutonomyProfile.balanced => (l10n.workflowAutonomyBalanced, l10n.workflowAutonomyBalancedMeaning),
+  AutonomyProfile.autonomous => (
+    l10n.workflowAutonomyAutonomous,
+    l10n.workflowAutonomyAutonomousMeaning,
+  ),
+};
+
+/// The words of a commit policy.
+String commitText(AppLocalizations l10n, CommitPolicy policy) => switch (policy) {
+  CommitPolicy.perItem => l10n.workflowCommitPerItem,
+  CommitPolicy.atEnd => l10n.workflowCommitAtEnd,
+  CommitPolicy.never => l10n.workflowCommitNever,
+};
+
+/// The words of a model's key (`workflow.template.*`, D-28) — the key itself for one this build
+/// does not know.
+String templateText(AppLocalizations l10n, String key) => switch (key) {
+  'workflow.template.batchesTitle' => l10n.workflowTemplateBatchesTitle,
+  'workflow.template.batchesDescription' => l10n.workflowTemplateBatchesDescription,
+  'workflow.template.untilDoneTitle' => l10n.workflowTemplateUntilDoneTitle,
+  'workflow.template.untilDoneDescription' => l10n.workflowTemplateUntilDoneDescription,
+  'workflow.template.workItemTitle' => l10n.workflowTemplateWorkItemTitle,
+  'workflow.template.workItemDescription' => l10n.workflowTemplateWorkItemDescription,
+  'workflow.template.inputSpec' => l10n.workflowTemplateInputSpec,
+  'workflow.template.inputBatches' => l10n.workflowTemplateInputBatches,
+  'workflow.template.inputVerify' => l10n.workflowTemplateInputVerify,
+  'workflow.template.inputSize' => l10n.workflowTemplateInputSize,
+  'workflow.template.inputItem' => l10n.workflowTemplateInputItem,
+  'workflow.template.workItemApproveTitle' => l10n.workflowTemplateWorkItemApproveTitle,
+  'workflow.template.workItemApprovePrompt' => l10n.workflowTemplateWorkItemApprovePrompt,
+  _ => key,
+};
+
+/// The words of a text the engine wrote as a key with its parameters (plan 34, D-41) — a title, a
+/// prompt, an option — or [fallback] for a key this build does not know.
+String keyedText(AppLocalizations l10n, String? key, Map<String, String> params, String fallback) {
+  String param(String name) => params[name] ?? '';
+  return switch (key) {
+    'workflow.decision.authorizeTitle' => l10n.workflowDecisionAuthorizeTitle(param('command')),
+    'workflow.decision.authorizePrompt' => l10n.workflowDecisionAuthorizePrompt(
+      param('command'),
+      param('folder'),
+    ),
+    'workflow.decision.authorizeDuringRun' => l10n.workflowDecisionAuthorizeDuringRun,
+    'workflow.decision.authorizeAlways' => l10n.workflowDecisionAuthorizeAlways,
+    'workflow.decision.authorizeNo' => l10n.workflowDecisionAuthorizeNo,
+    'workflow.decision.escalatedTitle' => l10n.workflowDecisionEscalatedTitle(
+      param('item'),
+      param('step'),
+    ),
+    'workflow.decision.escalatedPrompt' => l10n.workflowDecisionEscalatedPrompt,
+    'workflow.decision.parkedTitle' => l10n.workflowDecisionParkedTitle(param('step')),
+    'workflow.decision.preflightTitle' => l10n.workflowDecisionPreflightTitle(param('count')),
+    'workflow.parked.approve' => l10n.workflowParkedApprove,
+    'workflow.parked.reject' => l10n.workflowParkedReject,
+    'workflow.parked.permissionPrompt' => l10n.workflowParkedPermissionPrompt(
+      param('kind'),
+      param('subject'),
+    ),
+    'workflow.parked.planPrompt' => l10n.workflowParkedPlanPrompt,
+    'workflow.preflight.dirtyPrompt' => l10n.workflowPreflightDirtyPrompt(param('count')),
+    'workflow.preflight.branchPrompt' => l10n.workflowPreflightBranchPrompt(param('branch')),
+    'workflow.preflight.identityPrompt' => l10n.workflowPreflightIdentityPrompt(param('folder')),
+    'workflow.preflight.budgetPrompt' => l10n.workflowPreflightBudgetPrompt(
+      param('estimate'),
+      param('batches'),
+      param('budget'),
+    ),
+    'workflow.preflight.optionContinue' => l10n.workflowPreflightOptionContinue,
+    'workflow.preflight.optionWorktree' => l10n.workflowPreflightOptionWorktree,
+    'workflow.preflight.optionCancel' => l10n.workflowPreflightOptionCancel,
+    'workflow.preflight.optionReuse' => l10n.workflowPreflightOptionReuse,
+    'workflow.preflight.optionSuffix' => l10n.workflowPreflightOptionSuffix,
+    'workflow.preflight.optionRaise' => l10n.workflowPreflightOptionRaise,
+    _ => _remedyKeyText(l10n, key) ?? fallback,
+  };
+}
+
+/// A remediation or its consequence named by its key (`workflow.remediation.*`,
+/// `workflow.consequence.*`).
+String? _remedyKeyText(AppLocalizations l10n, String? key) {
+  if (key == null) {
+    return null;
+  }
+  if (key.startsWith('workflow.remediation.')) {
+    final String name = key.substring('workflow.remediation.'.length);
+    final String text = remediationText(l10n, name);
+    return text == l10n.workflowRemediationUnknown ? null : text;
+  }
+  return key.startsWith('workflow.consequence.')
+      ? consequenceText(l10n, key.substring('workflow.consequence.'.length))
+      : null;
+}
 
 /// What [error] says, by its kind, with its parameters.
 String runErrorText(AppLocalizations l10n, RunError error) {

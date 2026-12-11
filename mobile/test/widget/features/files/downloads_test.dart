@@ -16,7 +16,6 @@ import 'package:remote_claude/core/navigation/routes.dart';
 import 'package:remote_claude/core/storage/credential_store_provider.dart';
 import 'package:remote_claude/core/widgets/app_screen.dart';
 import 'package:remote_claude/core/widgets/byte_size.dart';
-import 'package:remote_claude/features/files/domain/entities/file_entry.dart';
 import 'package:remote_claude/features/files/domain/entities/text_document.dart';
 import 'package:remote_claude/features/files/domain/ports/file_saver.dart';
 import 'package:remote_claude/features/files/files.dart';

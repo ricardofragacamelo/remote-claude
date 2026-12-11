@@ -6,7 +6,9 @@ library;
 import 'dart:async';
 
 import 'package:remote_claude/core/error/failure.dart';
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_template.dart';
 import 'package:remote_claude/features/workflow/domain/repositories/workflow_feed.dart';
 import 'package:remote_claude/features/workflow/domain/repositories/workflow_repository.dart';
 import 'package:remote_claude/features/workflow/presentation/providers/live_read.dart';
@@ -67,6 +69,27 @@ class WorkflowRunController extends _$WorkflowRunController with LiveRead<Workfl
   /// Runs [act]; the head it answers is applied at once, and the run is read again either way — a
   /// refusal (the `409` of a remediation another screen applied) included, so what is on screen is
   /// what is (S-216).
+  /// A remediation that asks for more — the guidance, the rule (plan 34, B-35).
+  Future<Failure?> remedyWith(int errorSeq, String action, {String? text, String? rulePattern}) =>
+      _act(
+        'remedy',
+        <String, Object?>{'runId': runId, 'error': errorSeq, 'action': action},
+        () => _repository.remedyWith(
+          runId,
+          errorSeq: errorSeq,
+          action: action,
+          text: text,
+          rulePattern: rulePattern,
+        ),
+      );
+
+  /// A control of batch [index] (plan 34, B-35).
+  Future<Failure?> controlItem(int index, ItemControl control, {bool revertCommit = false}) => _act(
+    'item.${control.name}',
+    <String, Object?>{'runId': runId, 'item': index},
+    () => _repository.controlItem(runId, index, control, revertCommit: revertCommit),
+  );
+
   Future<Failure?> _act(String verb, Map<String, Object?> ids, Future<RunSummary> Function() act) =>
       changeAndRead(verb, ids, () async {
         final RunSummary head = await act();
@@ -92,6 +115,8 @@ class WorkflowRunController extends _$WorkflowRunController with LiveRead<Workfl
         _with((WorkflowRun open) => open.withError(stepSeq, error));
       case RemediationApplied(:final RunRemediation remediation) when event.runId == runId:
         _with((WorkflowRun open) => open.withRemediation(remediation));
+      case ItemChanged(:final RunItem item) when event.runId == runId:
+        _with((WorkflowRun open) => open.withItemOf(item));
       default:
         break;
     }
@@ -102,3 +127,32 @@ class WorkflowRunController extends _$WorkflowRunController with LiveRead<Workfl
 @Riverpod(retry: neverRetry)
 Future<String> workflowRunName(Ref ref, String runId) async =>
     (await ref.watch(workflowRepositoryProvider).run(runId)).summary.workflowName;
+
+/// What backs an error or a batch, read when it is opened (plan 34, B-35): a log by its name, or
+/// a diff — of batch `item`, or of the whole branch.
+typedef RunEvidenceAsk = ({String runId, String? log, int? item});
+
+@Riverpod(retry: neverRetry)
+Future<RunEvidenceText> runEvidence(Ref ref, RunEvidenceAsk ask) {
+  final WorkflowRepository repository = ref.watch(workflowRepositoryProvider);
+  final String? log = ask.log;
+  return log == null ? repository.diff(ask.runId, ask.item) : repository.log(ask.runId, log);
+}
+
+/// The guidance written for a remediation, by run and entry — kept while the app lives, so a
+/// reconnection, or leaving the run and coming back, loses none of it (S-207).
+@Riverpod(keepAlive: true)
+class RemedyDrafts extends _$RemedyDrafts {
+  @override
+  Map<String, String> build() => const <String, String>{};
+
+  void save(String key, String text) => state = <String, String>{...state, key: text};
+
+  void drop(String key) => state = <String, String>{
+    for (final MapEntry<String, String> entry in state.entries)
+      if (entry.key != key) entry.key: entry.value,
+  };
+}
+
+/// The key of a draft: the run and the entry of its error.
+String remedyDraftKey(String runId, int errorSeq) => '$runId#$errorSeq';

@@ -54,11 +54,12 @@ class RunHead extends StatelessWidget {
 /// Under the head: the errors, each with what it offers as large buttons — held while one is applied
 /// (S-214) and saying who applied one, here or on the web (S-216) —, the timeline and the decisions.
 class RunBody extends StatelessWidget {
-  const RunBody({required this.run, required this.onRemedy, super.key});
+  const RunBody({required this.run, required this.onRemedy, this.onLog, super.key});
 
   final WorkflowRun run;
 
-  /// Applies a remediation to the error of an entry; `null` while one is on its way.
+  /// Opens the log of an error (plan 34, S-205).
+  final void Function(String log)? onLog;
   final void Function(int errorSeq, String action)? onRemedy;
 
   @override
@@ -78,6 +79,7 @@ class RunBody extends StatelessWidget {
                 step: step,
                 applied: run.appliedTo(step.seq),
                 onChoose: remedy == null ? null : (String action) => remedy(step.seq, action),
+                onLog: onLog,
               ),
           ],
         ),
@@ -105,12 +107,13 @@ class RunBody extends StatelessWidget {
   }
 
   String _decisionText(AppLocalizations l10n, RunDecision decision) {
+    final String title = keyedText(l10n, decision.titleKey, decision.titleParams, decision.title);
     if (!decision.answered) {
-      return l10n.workflowRunDecisionWaiting(decision.title);
+      return l10n.workflowRunDecisionWaiting(title);
     }
     return decision.from == 'mobile'
-        ? l10n.workflowRunDecisionAnsweredMobile(decision.title)
-        : l10n.workflowRunDecisionAnsweredWeb(decision.title);
+        ? l10n.workflowRunDecisionAnsweredMobile(title)
+        : l10n.workflowRunDecisionAnsweredWeb(title);
   }
 }
 
@@ -133,14 +136,26 @@ class _Section extends StatelessWidget {
 }
 
 /// One error: what went wrong, what was applied to it, and what it offers.
+/// The remediations the app leaves to the web, where the workflow is edited and the timeline is
+/// drawn (plan 34, B-35, S-206).
+const Set<String> webOnlyRemediations = <String>{'editAndResume', 'resumeFrom'};
+
 class _ErrorCard extends StatelessWidget {
-  const _ErrorCard({required this.step, required this.applied, required this.onChoose});
+  const _ErrorCard({
+    required this.step,
+    required this.applied,
+    required this.onChoose,
+    required this.onLog,
+  });
 
   final RunStep step;
   final RunRemediation? applied;
 
   /// Chooses one of its remediations; `null` while one is on its way.
   final ValueChanged<String>? onChoose;
+
+  /// Opens its log.
+  final void Function(String log)? onLog;
 
   @override
   Widget build(BuildContext context) {
@@ -162,14 +177,24 @@ class _ErrorCard extends StatelessWidget {
             Text(step.step, style: text.labelLarge),
             Text(runErrorText(l10n, error), style: text.bodyLarge),
             if (details != null) SelectableText(details),
+            if (error.cause case final String cause) Text(l10n.workflowRunDiagnosis(cause)),
+            if ((error.log, onLog) case (final String log, final void Function(String) open?))
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                onPressed: () => open(log),
+                child: Text(l10n.workflowEvidenceSeeLog),
+              ),
             if (done != null) Semantics(liveRegion: true, child: Text(_appliedText(l10n, done))),
             if (error.open)
               for (final String action in error.remediations)
-                FilledButton.tonal(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                  onPressed: choose == null ? null : () => choose(action),
-                  child: Text(remediationText(l10n, action)),
-                ),
+                if (webOnlyRemediations.contains(action))
+                  NoteLine(l10n.workflowRemedyOnWeb(remediationText(l10n, action)))
+                else
+                  FilledButton.tonal(
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                    onPressed: choose == null ? null : () => choose(action),
+                    child: Text(remediationText(l10n, action)),
+                  ),
           ],
         ),
       ),

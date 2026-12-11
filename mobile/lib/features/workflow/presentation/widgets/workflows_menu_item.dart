@@ -20,3 +20,15 @@ class WorkflowsMenuItem extends StatelessWidget {
     onTap: () => unawaited(context.push(workflowsRoute)),
   );
 }
+
+/// "Run a model" in the side menu — a place of its own, beside the workflows (plan 34, B-34).
+class TemplatesMenuItem extends StatelessWidget {
+  const TemplatesMenuItem({super.key});
+
+  @override
+  Widget build(BuildContext context) => SideMenuItem(
+    icon: const Icon(Icons.play_circle_outline),
+    label: AppLocalizations.of(context).workflowTemplatesMenuEntry,
+    onTap: () => unawaited(context.push(workflowTemplatesRoute)),
+  );
+}

@@ -6,8 +6,11 @@ import 'package:remote_claude/core/error/failure.dart';
 import 'package:remote_claude/features/workflow/data/datasources/workflow_api_data_source.dart';
 import 'package:remote_claude/features/workflow/data/mappers/workflow_mapper.dart';
 import 'package:remote_claude/features/workflow/data/mappers/workflow_run_mapper.dart';
+import 'package:remote_claude/features/workflow/data/mappers/workflow_template_mapper.dart';
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_template.dart';
 import 'package:remote_claude/features/workflow/domain/repositories/workflow_repository.dart';
 
 T _read<T>(T? value) => value ?? (throw const UnexpectedFailure(traceId: unknownTraceId));
@@ -65,4 +68,55 @@ class WorkflowRepositoryImpl implements WorkflowRepository {
           await _api.remedy(id, <String, Object?>{'error': errorSeq, 'action': action}),
         ),
       );
+
+  @override
+  Future<List<WorkflowTemplate>> templates() async => _read(templatesFrom(await _api.templates()));
+
+  @override
+  Future<RunStart> startTemplate(String id, TemplateRequest request, String key) async =>
+      _read(runStartFrom(await _api.startTemplate(id, templateBodyOf(request), key)));
+
+  @override
+  Future<RunSummary> controlItem(
+    String id,
+    int index,
+    ItemControl control, {
+    bool revertCommit = false,
+  }) async => _read(
+    controlAnswerFrom(
+      await _api.controlItem(
+        id,
+        index,
+        control.name,
+        revertCommit ? <String, Object?>{'revertCommit': true} : const <String, Object?>{},
+      ),
+    ),
+  );
+
+  @override
+  Future<RunSummary> remedyWith(
+    String id, {
+    required int errorSeq,
+    required String action,
+    String? text,
+    String? rulePattern,
+  }) async => _read(
+    controlAnswerFrom(
+      await _api.remedy(id, <String, Object?>{
+        'error': errorSeq,
+        'action': action,
+        'text': ?text,
+        if (rulePattern != null)
+          'rule': <String, Object?>{'pattern': rulePattern, 'scope': 'project'},
+      }),
+    ),
+  );
+
+  @override
+  Future<RunEvidenceText> log(String id, String name) async =>
+      _read(logFrom(await _api.log(id, name)));
+
+  @override
+  Future<RunEvidenceText> diff(String id, int? item) async =>
+      _read(diffFrom(await _api.diff(id, item)));
 }

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remote_claude/core/navigation/routes.dart';
 import 'package:remote_claude/features/decision/domain/entities/decision_item.dart';
+import 'package:remote_claude/features/decision/presentation/decision_answers.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 /// One decision of the list: what it is, and a tap that opens its card.
@@ -27,11 +28,11 @@ class DecisionRow extends StatelessWidget {
             'plan' => l10n.decisionsSourcePlan,
             _ => l10n.decisionsSourcePermission,
           }
-        : decision.title;
+        : titleOf(l10n, decision);
 
     return ListTile(
       title: Text(title),
-      subtitle: decision.questions.isEmpty ? null : Text(decision.questions.first.prompt),
+      subtitle: decision.questions.isEmpty ? null : Text(promptOf(l10n, decision.questions.first)),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => unawaited(
         context.push(

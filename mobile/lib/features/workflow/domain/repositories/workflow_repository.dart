@@ -1,8 +1,10 @@
 /// The workflows and their runs, as the app needs them (plan 32, B-40).
 library;
 
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_template.dart';
 
 /// What the screens ask of the workflows.
 abstract interface class WorkflowRepository {
@@ -39,4 +41,34 @@ abstract interface class WorkflowRepository {
 
   /// Applies the remediation [action] to the error of the entry [errorSeq] of run [id].
   Future<RunSummary> remedy(String id, {required int errorSeq, required String action});
+
+  /// The models of the product (plan 34, B-34).
+  Future<List<WorkflowTemplate>> templates();
+
+  /// A run of model [id]: [key] names this request — sent again, it answers the same run (S-201).
+  Future<RunStart> startTemplate(String id, TemplateRequest request, String key);
+
+  /// A control of batch [index] of run [id] — `retry` with its commit taken back, when asked.
+  Future<RunSummary> controlItem(
+    String id,
+    int index,
+    ItemControl control, {
+    bool revertCommit = false,
+  });
+
+  /// A remediation that asks for more: the guidance of `retryWithGuidance`, the rule of
+  /// `grantRuleAndRetry` (plan 34, B-35).
+  Future<RunSummary> remedyWith(
+    String id, {
+    required int errorSeq,
+    required String action,
+    String? text,
+    String? rulePattern,
+  });
+
+  /// The log [name] of run [id] (plan 34, B-35).
+  Future<RunEvidenceText> log(String id, String name);
+
+  /// The diff of batch [item] of run [id], or of its whole branch (`null`).
+  Future<RunEvidenceText> diff(String id, int? item);
 }

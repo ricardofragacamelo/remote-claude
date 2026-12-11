@@ -11,7 +11,18 @@ import 'package:equatable/equatable.dart';
 enum DecisionStatus { open, answered, superseded, cancelled, expired }
 
 /// The four kinds of question (D-04), and one this build does not know — shown, never answered here.
-enum DecisionQuestionKind { single, multi, confirm, text, unknown }
+enum DecisionQuestionKind { single, multi, confirm, text, list, unknown }
+
+/// A text the backend wrote as a key of the catalogue, with its parameters (plan 34, D-41).
+class DecisionKey extends Equatable {
+  const DecisionKey(this.key, [this.params = const <String, String>{}]);
+
+  final String key;
+  final Map<String, String> params;
+
+  @override
+  List<Object?> get props => <Object?>[key, params];
+}
 
 /// One option of a choice.
 class DecisionOptionItem extends Equatable {
@@ -22,6 +33,8 @@ class DecisionOptionItem extends Equatable {
     this.consequence,
     this.needsText = false,
     this.prefill,
+    this.labelKey,
+    this.consequenceKey,
   });
 
   final String id;
@@ -37,8 +50,21 @@ class DecisionOptionItem extends Equatable {
   /// What that text starts as, editable.
   final String? prefill;
 
+  /// The label and the consequence as keys, when the backend wrote them (plan 34).
+  final String? labelKey;
+  final String? consequenceKey;
+
   @override
-  List<Object?> get props => <Object?>[id, label, description, consequence, needsText, prefill];
+  List<Object?> get props => <Object?>[
+    id,
+    label,
+    description,
+    consequence,
+    needsText,
+    prefill,
+    labelKey,
+    consequenceKey,
+  ];
 }
 
 /// What whoever opened the decision recommends for one question (D-22).
@@ -75,6 +101,10 @@ class DecisionQuestionItem extends Equatable {
     this.options = const <DecisionOptionItem>[],
     this.allowOther = false,
     this.recommendation,
+    this.promptKey,
+    this.items = const <String>[],
+    this.itemsNotice,
+    this.itemsMax,
   });
 
   final String id;
@@ -84,8 +114,27 @@ class DecisionQuestionItem extends Equatable {
   final bool allowOther;
   final DecisionRecommendationItem? recommendation;
 
+  /// The prompt as a key, when the backend wrote it (plan 34).
+  final DecisionKey? promptKey;
+
+  /// The list a `list` proposes, why it cannot run as it is, and how many it may run with.
+  final List<String> items;
+  final String? itemsNotice;
+  final int? itemsMax;
+
   @override
-  List<Object?> get props => <Object?>[id, prompt, kind, options, allowOther, recommendation];
+  List<Object?> get props => <Object?>[
+    id,
+    prompt,
+    kind,
+    options,
+    allowOther,
+    recommendation,
+    promptKey,
+    items,
+    itemsNotice,
+    itemsMax,
+  ];
 }
 
 /// The answer to one question, as it goes to the server.
@@ -95,6 +144,7 @@ class DecisionAnswerItem extends Equatable {
     this.selected = const <String>[],
     this.text,
     this.other,
+    this.items,
   });
 
   final String questionId;
@@ -102,8 +152,11 @@ class DecisionAnswerItem extends Equatable {
   final String? text;
   final String? other;
 
+  /// The list approved, as edited, on a `list` answered `approve` (plan 34).
+  final List<String>? items;
+
   @override
-  List<Object?> get props => <Object?>[questionId, selected, text, other];
+  List<Object?> get props => <Object?>[questionId, selected, text, other, items];
 }
 
 /// One decision of the box.
@@ -125,6 +178,10 @@ class DecisionItem extends Equatable {
     this.closedReason,
     this.sessionId,
     this.requestId,
+    this.titleKey,
+    this.runId,
+    this.evidenceLog,
+    this.evidenceDiffItem,
   });
 
   final String id;
@@ -156,6 +213,16 @@ class DecisionItem extends Equatable {
   /// The request a projected decision is.
   final String? requestId;
 
+  /// The title as a key, when the backend opened it (plan 34, D-41).
+  final DecisionKey? titleKey;
+
+  /// The run a decision of a workflow belongs to — where its log and its diff are read.
+  final String? runId;
+
+  /// The log of a verification, and the batch whose diff, that back it (plan 34, S-209).
+  final String? evidenceLog;
+  final int? evidenceDiffItem;
+
   /// Whether this is a pending request of a session rather than a decision of the box.
   bool get isProjected => sessionId != null && requestId != null;
 
@@ -179,6 +246,10 @@ class DecisionItem extends Equatable {
     createdAt,
     sessionId,
     requestId,
+    titleKey,
+    runId,
+    evidenceLog,
+    evidenceDiffItem,
   ];
 }
 

@@ -39,6 +39,21 @@ abstract interface class WorkflowApiDataSource {
   /// `POST /workflow-runs/:id/remediations`.
   Future<Object?> remedy(String id, Map<String, Object?> body);
 
+  /// `GET /workflow-templates` (plan 34, B-34).
+  Future<Object?> templates();
+
+  /// `POST /workflow-templates/:id/runs`, with its `Idempotency-Key`.
+  Future<Object?> startTemplate(String id, Map<String, Object?> body, String key);
+
+  /// `POST /workflow-runs/:id/items/:index/:control` (plan 34, B-35).
+  Future<Object?> controlItem(String id, int index, String control, Map<String, Object?> body);
+
+  /// `GET /workflow-runs/:id/logs/:name`.
+  Future<Object?> log(String id, String name);
+
+  /// `GET /workflow-runs/:id/diff`, of one batch when [item] is given.
+  Future<Object?> diff(String id, int? item);
+
   /// `GET /workflow-runs/:id/export?format=` written into the file of [target] as it arrives
   /// (plan 33, B-25); `false` when its cancel stopped it.
   Future<bool> export(String id, String format, RunExportTarget target);
@@ -98,6 +113,30 @@ class HttpWorkflowApiDataSource implements WorkflowApiDataSource {
   @override
   Future<Object?> remedy(String id, Map<String, Object?> body) =>
       _api.post('/workflow-runs/${_id(id)}/remediations', body: body);
+
+  @override
+  Future<Object?> templates() => _api.get('/workflow-templates');
+
+  @override
+  Future<Object?> startTemplate(String id, Map<String, Object?> body, String key) => _api.post(
+    '/workflow-templates/${_id(id)}/runs',
+    body: body,
+    headers: <String, Object?>{'Idempotency-Key': key},
+  );
+
+  @override
+  Future<Object?> controlItem(String id, int index, String control, Map<String, Object?> body) =>
+      _api.post('/workflow-runs/${_id(id)}/items/$index/$control', body: body);
+
+  @override
+  Future<Object?> log(String id, String name) =>
+      _api.get('/workflow-runs/${_id(id)}/logs/${_id(name)}');
+
+  @override
+  Future<Object?> diff(String id, int? item) => _api.get(
+    '/workflow-runs/${_id(id)}/diff',
+    query: item == null ? null : <String, Object?>{'item': '$item'},
+  );
 
   @override
   Future<bool> export(String id, String format, RunExportTarget target) async {

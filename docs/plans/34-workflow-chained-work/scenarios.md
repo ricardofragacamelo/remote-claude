@@ -386,28 +386,28 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-199 | o app lista os modelos e mostra o formulário, que cabe numa tela de 360 dp | fron | integration | — | B-34 | ⬜ |
-| S-200 | o seletor de spec é o navegador de arquivos do app | eq | integration | — | B-34 | ⬜ |
-| S-201 | erro de validação marca o campo, e o envio repetido não cria duas execuções | idem | integration | `INVALID_INPUT` | B-34 | ⬜ |
+| S-199 | o app lista os modelos e mostra o formulário, que cabe numa tela de 360 dp | fron | integration | — | B-34 | ✅ |
+| S-200 | o seletor de spec é o navegador de arquivos do app | eq | integration | — | B-34 | ✅ |
+| S-201 | erro de validação marca o campo, e o envio repetido não cria duas execuções | idem | integration | `INVALID_INPUT` | B-34 | ✅ |
 
 ## App: o painel e as remediações — B-35
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-202 | painel vertical: cabeçalho, lotes, abas, atualizando ao vivo | eq | integration | — | B-35 | ⬜ |
-| S-203 | os erros com as remediações como botões grandes, e a orientação pré-preenchida | eq | integration | — | B-35 | ⬜ |
-| S-204 | controles por lote com confirmação nos destrutivos | eq | integration | — | B-35 | ⬜ |
-| S-205 | log e diff com visualização para tela pequena | eq | integration | — | B-35 | ⬜ |
-| S-206 | `editAndResume` aparece como "abrir no web" | eq | integration | — | B-35 | ⬜ |
-| S-207 | reconectar relê a execução e não perde a remediação em rascunho | est | integration | — | B-35 | ⬜ |
+| S-202 | painel vertical: cabeçalho, lotes, abas, atualizando ao vivo | eq | integration | — | B-35 | ✅ |
+| S-203 | os erros com as remediações como botões grandes, e a orientação pré-preenchida | eq | integration | — | B-35 | ✅ |
+| S-204 | controles por lote com confirmação nos destrutivos | eq | integration | — | B-35 | ✅ |
+| S-205 | log e diff com visualização para tela pequena | eq | integration | — | B-35 | ✅ |
+| S-206 | `editAndResume` aparece como "abrir no web" | eq | integration | — | B-35 | ✅ |
+| S-207 | reconectar relê a execução e não perde a remediação em rascunho | est | integration | — | B-35 | ✅ |
 
 ## App: a caixa com lista e remediação — B-36
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-208 | decisão de lista editável no app | eq | integration | — | B-36 | ⬜ |
-| S-209 | decisão de remediação no app, com a recomendada destacada | eq | integration | — | B-36 | ⬜ |
-| S-210 | o push de `itemFailed` abre a decisão do lote pelo deep link | eq | integration | — | B-36 | ⬜ |
+| S-208 | decisão de lista editável no app | eq | integration | — | B-36 | ✅ |
+| S-209 | decisão de remediação no app, com a recomendada destacada | eq | integration | — | B-36 | ✅ |
+| S-210 | o push de `itemFailed` abre a decisão do lote pelo deep link | eq | integration | — | B-36 | ✅ |
 
 ## Fixtures e projeto de teste — B-37
 

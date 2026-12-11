@@ -5,6 +5,7 @@
 library;
 
 import 'package:equatable/equatable.dart';
+import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 
 /// Where a run is; one this build does not know is [unknown] — shown, never acted on.
 enum RunStatus {
@@ -158,6 +159,9 @@ class RunError extends Equatable {
     this.details,
     this.remediations = const <String>[],
     this.open = false,
+    this.log,
+    this.cause,
+    this.guidance,
   });
 
   /// What went wrong — the word the screen says it by.
@@ -173,8 +177,24 @@ class RunError extends Equatable {
   /// Whether it still waits for one of them.
   final bool open;
 
+  /// The name of the log that explains it (plan 34).
+  final String? log;
+
+  /// What the diagnosis found, and the guidance it wrote for another attempt (plan 34, B-15).
+  final String? cause;
+  final String? guidance;
+
   @override
-  List<Object?> get props => <Object?>[kind, params, details, remediations, open];
+  List<Object?> get props => <Object?>[
+    kind,
+    params,
+    details,
+    remediations,
+    open,
+    log,
+    cause,
+    guidance,
+  ];
 }
 
 /// One entry of the timeline.
@@ -187,6 +207,9 @@ class RunStep extends Equatable {
     this.output,
     this.error,
     this.session,
+    this.itemIndex,
+    this.cost,
+    this.sessionId,
   });
 
   final int seq;
@@ -205,6 +228,15 @@ class RunStep extends Equatable {
   /// The session it ran in, when it ran in one.
   final RunSession? session;
 
+  /// The batch it ran for, inside a loop (plan 34).
+  final int? itemIndex;
+
+  /// What its sessions cost, as a decimal string.
+  final String? cost;
+
+  /// The id of its session — what "take over" opens the chat of (plan 34, B-35).
+  final String? sessionId;
+
   RunStep withError(RunError raised) => RunStep(
     seq: seq,
     step: step,
@@ -213,15 +245,37 @@ class RunStep extends Equatable {
     output: output,
     error: raised,
     session: session,
+    itemIndex: itemIndex,
+    cost: cost,
+    sessionId: sessionId,
   );
 
   @override
-  List<Object?> get props => <Object?>[seq, step, status, prompt, output, error, session];
+  List<Object?> get props => <Object?>[
+    seq,
+    step,
+    status,
+    prompt,
+    output,
+    error,
+    session,
+    itemIndex,
+    cost,
+    sessionId,
+  ];
 }
 
 /// A decision the run opened.
 class RunDecision extends Equatable {
-  const RunDecision({required this.id, required this.title, required this.answered, this.from});
+  const RunDecision({
+    required this.id,
+    required this.title,
+    required this.answered,
+    this.from,
+    this.seq,
+    this.titleKey,
+    this.titleParams = const <String, String>{},
+  });
 
   final String id;
   final String title;
@@ -230,8 +284,15 @@ class RunDecision extends Equatable {
   /// `web` or `mobile`, once answered.
   final String? from;
 
+  /// The entry that opened it.
+  final int? seq;
+
+  /// The key of the title, when the engine opened it (plan 34, D-41), and its parameters.
+  final String? titleKey;
+  final Map<String, String> titleParams;
+
   @override
-  List<Object?> get props => <Object?>[id, title, answered, from];
+  List<Object?> get props => <Object?>[id, title, answered, from, seq, titleKey, titleParams];
 }
 
 /// A control or a remediation applied to the run.
@@ -260,6 +321,7 @@ class WorkflowRun extends Equatable {
     this.remediations = const <RunRemediation>[],
     this.importOrigin,
     this.retention,
+    this.items = const <RunItem>[],
   });
 
   final RunSummary summary;
@@ -273,7 +335,33 @@ class WorkflowRun extends Equatable {
   /// When the retention removes it, if soon (plan 33).
   final RunRetention? retention;
 
+  /// Its batches, in order of their loop and index (plan 34).
+  final List<RunItem> items;
+
   String get id => summary.id;
+
+  /// The batches the panel shows — of each loop, its latest entry.
+  List<RunItem> get batches => latestBatches(items);
+
+  /// How many of them are done, of all (S-202).
+  RunProgress get progress {
+    final List<RunItem> shown = batches;
+    return RunProgress(
+      done: shown.where((RunItem item) => item.status == ItemStatus.done).length,
+      total: shown.length,
+    );
+  }
+
+  /// The entries of the timeline [item] ran — of its own loop entry only.
+  List<RunStep> stepsOf(RunItem item) {
+    final int next = steps
+        .where((RunStep step) => step.step == item.loop && step.seq > item.loopSeq)
+        .fold(1 << 30, (int lowest, RunStep step) => step.seq < lowest ? step.seq : lowest);
+    return <RunStep>[
+      for (final RunStep step in steps)
+        if (step.itemIndex == item.index && step.seq > item.loopSeq && step.seq < next) step,
+    ];
+  }
 
   /// How many decisions of it wait.
   int get waiting => decisions.where((RunDecision decision) => !decision.answered).length;
@@ -292,6 +380,7 @@ class WorkflowRun extends Equatable {
     RunSummary? summary,
     List<RunStep>? steps,
     List<RunRemediation>? remediations,
+    List<RunItem>? items,
   }) => WorkflowRun(
     summary: summary ?? this.summary,
     steps: steps ?? this.steps,
@@ -299,7 +388,11 @@ class WorkflowRun extends Equatable {
     remediations: remediations ?? this.remediations,
     importOrigin: importOrigin,
     retention: retention,
+    items: items ?? this.items,
   );
+
+  /// A batch as `workflow.itemUpdated` says it now (S-202).
+  WorkflowRun withItemOf(RunItem item) => _with(items: withItem(items, item));
 
   /// The head as `workflow.runUpdated` says it now.
   WorkflowRun withSummary(RunSummary next) => _with(summary: next);
@@ -333,6 +426,7 @@ class WorkflowRun extends Equatable {
     remediations,
     importOrigin,
     retention,
+    items,
   ];
 }
 

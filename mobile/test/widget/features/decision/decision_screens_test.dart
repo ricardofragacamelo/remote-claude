@@ -17,11 +17,14 @@ import 'package:remote_claude/features/decision/decision.dart';
 import 'package:remote_claude/features/decision/decision_providers.dart';
 import 'package:remote_claude/features/decision/domain/entities/decision_item.dart';
 import 'package:remote_claude/features/device/device.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_template.dart';
+import 'package:remote_claude/features/workflow/workflow_providers.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 import '../../../support/fakes/diagnostics_overrides.dart';
 import '../../../support/fakes/fake_decision_feed.dart';
 import '../../../support/fakes/fake_decision_repository.dart';
+import '../../../support/fakes/fake_workflow_repository.dart';
 import '../../../support/fakes/recording_writer.dart';
 import '../../../support/fakes/stub_device_controller.dart';
 import '../../../support/pump_app.dart';
@@ -474,6 +477,157 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('the box'), findsOneWidget);
+  });
+
+  group('the decisions of the chained work — plan 34, B-36', () {
+    final FakeWorkflowRepository runs = FakeWorkflowRepository()
+      ..evidence['check-1-4'] = const RunEvidenceText(text: 'FAIL', truncated: true)
+      ..evidence['diff 1'] = const RunEvidenceText(text: '+ added');
+
+    List<Override> withRuns() => <Override>[
+      ...overrides(),
+      workflowRepositoryProvider.overrideWithValue(runs),
+    ];
+
+    testWidgets('S-208 · a list of batches to cut, reorder and rename, answered as approved', (
+      WidgetTester tester,
+    ) async {
+      repo.decisions['d-list'] = DecisionItem(
+        id: 'd-list',
+        source: 'workflow',
+        title: 'The batches',
+        status: DecisionStatus.open,
+        createdAt: _created,
+        questions: const <DecisionQuestionItem>[
+          DecisionQuestionItem(
+            id: 'batches',
+            prompt: 'Run these?',
+            kind: DecisionQuestionKind.list,
+            items: <String>['models', 'routes', 'screens', 'extra'],
+            itemsNotice: 'tooMany',
+            itemsMax: 3,
+          ),
+        ],
+      );
+      await tester.pumpApp(const DecisionPage(decisionId: 'd-list'), overrides: withRuns());
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.decisionsListTooMany('3')), findsOneWidget);
+      expect(find.text(l10n.decisionsListCountOf(4, 3)), findsOneWidget);
+      final Finder approve = find.widgetWithText(OutlinedButton, l10n.decisionsListApprove);
+      expect(tester.widget<OutlinedButton>(approve).onPressed, isNull);
+
+      await tester.tap(find.byTooltip(l10n.workflowListRemove(4)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(l10n.workflowListUp(2)));
+      await tester.pumpAndSettle();
+      await tester.tap(approve);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.decisionsCardAnswer));
+      await tester.pumpAndSettle();
+
+      expect(repo.answers.single.$2.single.items, <String>['routes', 'models', 'screens']);
+      expect(repo.answers.single.$2.single.selected, <String>['approve']);
+    });
+
+    testWidgets('S-208 · an empty proposal is said, and rejecting needs no list', (
+      WidgetTester tester,
+    ) async {
+      repo.decisions['d-empty'] = DecisionItem(
+        id: 'd-empty',
+        source: 'workflow',
+        title: 'Nothing',
+        status: DecisionStatus.open,
+        createdAt: _created,
+        questions: const <DecisionQuestionItem>[
+          DecisionQuestionItem(
+            id: 'batches',
+            prompt: 'Run these?',
+            kind: DecisionQuestionKind.list,
+            itemsNotice: 'empty',
+          ),
+        ],
+      );
+      await tester.pumpApp(const DecisionPage(decisionId: 'd-empty'), overrides: withRuns());
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.decisionsListEmpty), findsOneWidget);
+      expect(find.text(l10n.decisionsListCount(0)), findsOneWidget);
+      await tester.tap(find.text(l10n.decisionsListReject));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.decisionsCardAnswer));
+      await tester.pumpAndSettle();
+      expect(repo.answers.single.$2.single.items, isNull);
+    });
+
+    testWidgets('S-209 · a remediation in the person\'s words, each consequence, the recommended '
+        'marked; its log and its diff open', (WidgetTester tester) async {
+      repo.decisions['d-esc'] = DecisionItem(
+        id: 'd-esc',
+        source: 'workflow',
+        title: 'workflow.decision.escalatedTitle',
+        titleKey: const DecisionKey('workflow.decision.escalatedTitle', <String, String>{
+          'item': 'routes',
+          'step': 'check',
+        }),
+        runId: 'run-1',
+        evidenceLog: 'check-1-4',
+        evidenceDiffItem: 1,
+        status: DecisionStatus.open,
+        createdAt: _created,
+        questions: const <DecisionQuestionItem>[
+          DecisionQuestionItem(
+            id: 'remediation',
+            prompt: 'workflow.decision.escalatedPrompt',
+            promptKey: DecisionKey('workflow.decision.escalatedPrompt'),
+            kind: DecisionQuestionKind.single,
+            options: <DecisionOptionItem>[
+              DecisionOptionItem(
+                id: 'skipItem',
+                label: 'workflow.remediation.skipItem',
+                labelKey: 'workflow.remediation.skipItem',
+                consequence: 'workflow.consequence.skipItem',
+                consequenceKey: 'workflow.consequence.skipItem',
+              ),
+              DecisionOptionItem(
+                id: 'stop',
+                label: 'workflow.remediation.stop',
+                labelKey: 'workflow.remediation.stop',
+                consequence: 'workflow.consequence.stop',
+                consequenceKey: 'workflow.consequence.stop',
+              ),
+            ],
+            recommendation: DecisionRecommendationItem(
+              option: 'skipItem',
+              why: 'a flaky batch',
+              confidence: 'high',
+            ),
+          ),
+        ],
+      );
+      await tester.pumpApp(const DecisionPage(decisionId: 'd-esc'), overrides: withRuns());
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.workflowDecisionEscalatedTitle('routes', 'check')), findsWidgets);
+      expect(find.text(l10n.workflowDecisionEscalatedPrompt), findsOneWidget);
+      expect(
+        find.text('${l10n.workflowRemediationSkipItem} · ${l10n.decisionsCardRecommended}'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.decisionsCardConsequence(l10n.workflowConsequenceStop)),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(l10n.workflowEvidenceSeeLog));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.workflowEvidenceTruncated), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.workflowEvidenceSeeDiff));
+      await tester.pumpAndSettle();
+      expect(find.text('+ added'), findsOneWidget);
+    });
   });
 }
 

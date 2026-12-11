@@ -4,6 +4,8 @@
 /// phone that may not decide sees the card read only, with why.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remote_claude/core/error/failure_messages.dart';
@@ -11,6 +13,7 @@ import 'package:remote_claude/core/theme/app_theme.dart';
 import 'package:remote_claude/features/decision/domain/entities/decision_item.dart';
 import 'package:remote_claude/features/decision/presentation/decision_answers.dart';
 import 'package:remote_claude/features/decision/presentation/providers/decision_answer_controller.dart';
+import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 /// The card of [decision].
@@ -53,7 +56,7 @@ class DecisionCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(decision.title, style: Theme.of(context).textTheme.titleMedium),
+            Text(titleOf(l10n, decision), style: Theme.of(context).textTheme.titleMedium),
             if (decision.context case final String context?)
               Padding(
                 padding: const EdgeInsets.only(top: Tokens.spaceSm),
@@ -67,6 +70,7 @@ class DecisionCard extends ConsumerWidget {
                   child: Text(l10n.decisionsCardOpenSession),
                 ),
               ),
+            _RunEvidence(decision: decision),
             if (decision.questions.length > 1)
               Padding(
                 padding: const EdgeInsets.only(top: Tokens.spaceSm),
@@ -129,9 +133,10 @@ class _QuestionStep extends StatelessWidget {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Tokens.spaceSm),
-          child: Text(question.prompt, style: Theme.of(context).textTheme.bodyLarge),
+          child: Text(promptOf(l10n, question), style: Theme.of(context).textTheme.bodyLarge),
         ),
         if (question.kind == DecisionQuestionKind.unknown) Text(l10n.decisionsCardUnknownKind),
+        if (question.kind == DecisionQuestionKind.list) _ListEditor(step: this),
         for (final (String id, String label, String? description) in choicesOf(question, l10n))
           Padding(
             padding: const EdgeInsets.only(bottom: Tokens.spaceSm),
@@ -140,7 +145,9 @@ class _QuestionStep extends StatelessWidget {
               description: description,
               recommended: recommendation?.names(id) ?? false,
               chosen: chosen.contains(id),
-              onPressed: enabled ? () => onChange(choose(draft, question, id)) : null,
+              onPressed: enabled && _offered(question, draft, id)
+                  ? () => onChange(choose(draft, question, id))
+                  : null,
             ),
           ),
         if (recommendation != null)
@@ -287,6 +294,100 @@ class _Outcome extends StatelessWidget {
               : null,
         ),
       ),
+    );
+  }
+}
+
+/// Whether an answer can be chosen now: approving a list asks for one that can run (S-208).
+bool _offered(DecisionQuestionItem question, DecisionDraft draft, String id) =>
+    question.kind != DecisionQuestionKind.list ||
+    id != 'approve' ||
+    isRunnable(question, itemsOf(question, draft));
+
+/// The batches a planner proposed: to cut, reorder and rename — and why they cannot run as they
+/// are, when they cannot (plan 34, S-208).
+class _ListEditor extends StatelessWidget {
+  const _ListEditor({required this.step});
+
+  /// The question it edits the list of, with its draft.
+  final _QuestionStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final DecisionQuestionItem question = step.question;
+    final DecisionDraft draft = step.draft;
+    final List<String> items = itemsOf(question, draft);
+    final int? max = question.itemsMax;
+    final String? notice = switch (question.itemsNotice) {
+      'empty' => l10n.decisionsListEmpty,
+      'tooMany' => l10n.decisionsListTooMany('${max ?? 0}'),
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (notice != null)
+          Text(notice, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        EditableItems(
+          items: items,
+          enabled: step.enabled,
+          onChanged: (List<String> next) => step.onChange(withItems(draft, question, next)),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Tokens.spaceSm),
+          child: Text(
+            max == null
+                ? l10n.decisionsListCount(items.length)
+                : l10n.decisionsListCountOf(items.length, max),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The log and the diff that back a decision of a run, opened on the phone (plan 34, S-209).
+class _RunEvidence extends StatelessWidget {
+  const _RunEvidence({required this.decision});
+
+  final DecisionItem decision;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? runId = decision.runId;
+    if (runId == null) {
+      return const SizedBox.shrink();
+    }
+    return Wrap(
+      spacing: Tokens.spaceSm,
+      children: <Widget>[
+        if (decision.evidenceLog case final String log)
+          TextButton(
+            onPressed: () => unawaited(
+              openRunEvidence(
+                context,
+                runId: runId,
+                log: log,
+                title: l10n.workflowEvidenceLogTitle(log),
+              ),
+            ),
+            child: Text(l10n.workflowEvidenceSeeLog),
+          ),
+        if (decision.evidenceDiffItem case final int item)
+          TextButton(
+            onPressed: () => unawaited(
+              openRunEvidence(
+                context,
+                runId: runId,
+                item: item,
+                title: l10n.workflowEvidenceDiffTitle('#${item + 1}'),
+              ),
+            ),
+            child: Text(l10n.workflowEvidenceSeeDiff),
+          ),
+      ],
     );
   }
 }

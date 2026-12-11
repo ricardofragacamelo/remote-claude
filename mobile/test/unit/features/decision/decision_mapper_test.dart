@@ -84,7 +84,8 @@ void main() {
       ('multi', DecisionQuestionKind.multi),
       ('confirm', DecisionQuestionKind.confirm),
       ('text', DecisionQuestionKind.text),
-      ('list', DecisionQuestionKind.unknown),
+      ('list', DecisionQuestionKind.list),
+      ('ranking', DecisionQuestionKind.unknown),
     ]) {
       final Map<String, Object?> question = <String, Object?>{
         ...((body['questions']! as List<Object?>).first! as Map<String, Object?>),
@@ -134,6 +135,91 @@ void main() {
             'text': 'why',
           },
           <String, Object?>{'questionId': 'q2', 'selected': <String>[], 'other': 'mine'},
+        ],
+      },
+    );
+  });
+
+  test('reads what the engine wrote as keys, the list of a planner, and the evidence of a run — '
+      'plan 34', () {
+    final DecisionItem? decision = decisionFrom(
+      _decision(
+        'd-w',
+        extra: <String, Object?>{
+          'source': 'workflow',
+          'sourceRef': <String, Object?>{'runId': 'run-1', 'seq': 2},
+          'title': 'workflow.decision.escalatedTitle',
+          'titleKey': 'workflow.decision.escalatedTitle',
+          'titleParams': <String, Object?>{'item': 'a', 'step': null},
+          'evidence': <Object?>[
+            <String, Object?>{'kind': 'verification', 'ref': 'check-1-1'},
+            <String, Object?>{'kind': 'diff', 'ref': '3'},
+          ],
+          'questions': <Object?>[
+            <String, Object?>{
+              'id': 'batches',
+              'prompt': 'workflow.decision.escalatedPrompt',
+              'promptKey': 'workflow.decision.escalatedPrompt',
+              'kind': 'list',
+              'options': <Object?>[
+                <String, Object?>{
+                  'id': 'skipItem',
+                  'label': 'workflow.remediation.skipItem',
+                  'labelKey': 'workflow.remediation.skipItem',
+                  'description': null,
+                  'consequence': 'workflow.consequence.skipItem',
+                  'consequenceKey': 'workflow.consequence.skipItem',
+                  'needsText': false,
+                  'prefill': null,
+                },
+              ],
+              'allowOther': false,
+              'recommendation': null,
+              'items': <String>['a', 'b'],
+              'itemsNotice': 'tooMany',
+              'itemsMax': 1,
+            },
+          ],
+        },
+      ),
+    );
+
+    expect(
+      decision?.titleKey,
+      const DecisionKey('workflow.decision.escalatedTitle', <String, String>{'item': 'a'}),
+    );
+    expect(decision?.runId, 'run-1');
+    expect(decision?.evidenceLog, 'check-1-1');
+    expect(decision?.evidenceDiffItem, 3);
+    final DecisionQuestionItem question = decision!.questions.single;
+    expect(question.kind, DecisionQuestionKind.list);
+    expect(question.promptKey, const DecisionKey('workflow.decision.escalatedPrompt'));
+    expect(question.items, <String>['a', 'b']);
+    expect(question.itemsNotice, 'tooMany');
+    expect(question.itemsMax, 1);
+    expect(question.options.single.consequenceKey, 'workflow.consequence.skipItem');
+    // A decision that is not a run's names no run; a key left empty is no key.
+    final DecisionItem? plain = decisionFrom(
+      _decision('d-p', extra: <String, Object?>{'titleKey': ''}),
+    );
+    expect(plain?.runId, isNull);
+    expect(plain?.titleKey, isNull);
+    expect(plain?.evidenceDiffItem, isNull);
+    expect(
+      answerBodyOf(const <DecisionAnswerItem>[
+        DecisionAnswerItem(
+          questionId: 'batches',
+          selected: <String>['approve'],
+          items: <String>['a'],
+        ),
+      ]),
+      <String, Object?>{
+        'answers': <Map<String, Object?>>[
+          <String, Object?>{
+            'questionId': 'batches',
+            'selected': <String>['approve'],
+            'items': <String>['a'],
+          },
         ],
       },
     );

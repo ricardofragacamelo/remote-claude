@@ -78,7 +78,6 @@ class _RunFormViewState extends ConsumerState<RunFormView> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final RunStarting starting = ref.watch(manualRunControllerProvider(widget.form.workflowId));
     final Map<String, String> problems = starting.problems;
-    final Failure? failure = starting.failure;
 
     return ListView(
       padding: const EdgeInsets.all(Tokens.spaceMd),
@@ -96,16 +95,11 @@ class _RunFormViewState extends ConsumerState<RunFormView> {
               onChanged: (String value) => setState(() => _values[input.name] = value),
             ),
           ),
-        if (failure != null && problems.isEmpty) FailureLine(failure: failure),
-        if (starting.started?.held ?? false) NoteLine(l10n.workflowStartHeld),
-        Padding(
-          padding: const EdgeInsets.only(top: Tokens.spaceLg),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.workflowStartConfirm),
-            onPressed: starting.sending ? null : _start,
-          ),
+        RunFormFooter(
+          starting: starting,
+          fieldsRefused: problems.isNotEmpty,
+          label: l10n.workflowStartConfirm,
+          onStart: starting.sending ? null : _start,
         ),
       ],
     );
@@ -119,6 +113,47 @@ class _RunFormViewState extends ConsumerState<RunFormView> {
 }
 
 /// The word of a field the server refused, by the rule it broke.
+/// The end of a form that starts a run: why it was refused — when no field says it —, that it was
+/// held by the global switch, and the button, held while the request is on its way.
+class RunFormFooter extends StatelessWidget {
+  const RunFormFooter({
+    required this.starting,
+    required this.fieldsRefused,
+    required this.label,
+    required this.onStart,
+    super.key,
+  });
+
+  final RunStarting starting;
+
+  /// Whether a field already says why the backend refused it.
+  final bool fieldsRefused;
+  final String label;
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final Failure? failure = starting.failure;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (failure != null && !fieldsRefused) FailureLine(failure: failure),
+        if (starting.started?.held ?? false)
+          NoteLine(AppLocalizations.of(context).workflowStartHeld),
+        Padding(
+          padding: const EdgeInsets.only(top: Tokens.spaceLg),
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+            icon: const Icon(Icons.play_arrow),
+            label: Text(label),
+            onPressed: onStart,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 String ruleText(AppLocalizations l10n, String rule) => switch (rule) {
   'required' => l10n.workflowRuleRequired,
   'unknown' => l10n.workflowRuleUnknown,

@@ -18,6 +18,7 @@ const Set<String> _events = <String>{
   wire.workflowStepUpdatedType,
   wire.workflowErrorRaisedType,
   wire.workflowRemediationAppliedType,
+  wire.workflowItemUpdatedType,
   wire.workflowDefinitionChangedType,
   wire.workflowRunImportedType,
 };
@@ -79,6 +80,7 @@ WorkflowEvent _eventOf(String type, Map<String, Object?> payload, String watchId
         wire.WorkflowRemediationAppliedPayload.fromJson(payload),
         seq,
       ),
+      wire.workflowItemUpdatedType => _item(wire.WorkflowItemUpdatedPayload.fromJson(payload), seq),
       _ => DefinitionChanged(
         watchId: watchId,
         seq: seq,
@@ -104,3 +106,6 @@ RemediationApplied _remediation(wire.WorkflowRemediationAppliedPayload event, in
       runId: event.runId,
       remediation: runRemediationOf(event.remediation),
     );
+
+ItemChanged _item(wire.WorkflowItemUpdatedPayload event, int seq) =>
+    ItemChanged(watchId: event.watchId, seq: seq, runId: event.runId, item: runItemOf(event.item));
