@@ -25,17 +25,20 @@ export function itemsOf(run: Pick<StoredRun, 'items'>, loopSeq: number): readonl
   return run.items.filter((item) => item.loopSeq === loopSeq);
 }
 
-/** The batch of the loop entry [loopSeq] in course — the last one that started. */
+/**
+ * The batch of the loop entry [loopSeq] in course: the one being worked — a resumption may bring an
+ * earlier one back (plan 34, B-16) —, or else the last one that started.
+ */
 export function currentItemOf(
   run: Pick<StoredRun, 'items'>,
   loopSeq: number,
 ): RunItemRecord | null {
-  return (
-    itemsOf(run, loopSeq)
-      .filter((item) => item.startedAt !== null)
-      .at(-1) ?? null
-  );
+  const started = itemsOf(run, loopSeq).filter((item) => item.startedAt !== null);
+  return started.filter((item) => IN_COURSE.has(item.status)).at(-1) ?? started.at(-1) ?? null;
 }
+
+/** Where a batch is while its steps run, or wait for a person. */
+const IN_COURSE: ReadonlySet<string> = new Set(['running', 'verifying', 'fixing', 'blocked']);
 
 /** The batch the step [name] runs for — of its innermost loop — or `null` at the top. */
 export function itemAt(
@@ -116,7 +119,9 @@ export function movedItem(
  */
 export function itemOnStart(item: RunItemRecord, step: WorkflowStep, now: Date): RunItemRecord {
   const visits = item.visits + (step.action === 'session.start' ? 1 : 0);
-  const base = item.status === 'pending' ? movedItem(item, 'running', now) : item;
+  // A batch that had failed is back at work first — a remediation retried one of its steps (S-87).
+  const base =
+    item.status === 'pending' || item.status === 'failed' ? movedItem(item, 'running', now) : item;
   if (step.action === 'verify') {
     return movedItem(base, 'verifying', now);
   }
@@ -127,8 +132,7 @@ export function itemOnStart(item: RunItemRecord, step: WorkflowStep, now: Date):
     const attempts = base.attempts + (base.status === 'verifying' ? 1 : 0);
     return movedItem(base, 'fixing', now, { attempts, visits });
   }
-  const working: ItemStatus =
-    base.status === 'blocked' || base.status === 'failed' ? 'running' : base.status;
+  const working: ItemStatus = base.status === 'blocked' ? 'running' : base.status;
   return movedItem(base, working, now, { visits });
 }
 
@@ -165,4 +169,15 @@ export function newItem(
     verification: null,
     commit: null,
   };
+}
+
+/** The folder the batches of [run] are worked in: the one of its last session, or `null`. */
+export function lastWorkspace(run: Pick<StoredRun, 'steps'>): string | null {
+  for (const entry of [...run.steps].reverse()) {
+    const workspace = entry.session?.workspace;
+    if (typeof workspace === 'string' && workspace !== '') {
+      return workspace;
+    }
+  }
+  return null;
 }

@@ -60,10 +60,24 @@ export const remediationSchema = z
     action: z.string().min(1).max(64),
     text: z.string().max(4_000).optional(),
     value: z.union([z.number().positive(), z.string().min(1).max(32)]).optional(),
+    // The remediations of the chained work (plan 34, B-16).
+    step: z.string().min(1).max(64).optional(),
+    item: z.number().int().min(0).max(1_000).optional(),
+    rule: z
+      .object({ pattern: z.string().min(1).max(4_096), scope: z.enum(['project', 'always']) })
+      .strict()
+      .optional(),
+    version: z.number().int().min(1).optional(),
   })
   .strict();
 
 export type RemediationDto = z.infer<typeof remediationSchema>;
+
+/** The place of a batch in its loop, by its path (plan 34, B-17). */
+export const itemIndexSchema = z.coerce.number().int().min(0).max(1_000);
+
+/** A control of a batch, by its path (plan 34, B-17). */
+export const itemControlSchema = z.enum(['skip', 'retry', 'takeover', 'handback']);
 
 /** A control of a run, by its path (plan 32, B-29). */
 export const runControlSchema = z.enum(['pause', 'resume', 'stop', 'abort', 'continue']);
@@ -72,7 +86,8 @@ export const runControlSchema = z.enum(['pause', 'resume', 'stop', 'abort', 'con
 export const guidanceSchema = z
   .object({
     text: z.string().trim().min(1).max(4_000),
-    target: z.literal('current'),
+    // The session in course, or the next batch (plan 34, B-17).
+    target: z.enum(['current', 'nextItem']),
   })
   .strict();
 

@@ -1460,6 +1460,24 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 - **Erros e remediações** (B-23): todo erro tem a forma do §11.3 da proposta (`kind`, `messageKey`
   + `params`, `details`, `remediations`, `open`), e as remediações oferecidas saem de uma tabela do
   domínio, estreitadas pelo passo e pelo motor (`resumeConversation` só com `resume`); `stop` sempre.
+- **Correção, diagnóstico e escalada** (plano 34, F3): uma verificação que falha vai ao passo de
+  correção pelo `onError`, que lê `steps.<verificação>.output.summary` e `remediation.guidance`; a
+  mesma falha duas vezes seguidas (o resumo normalizado), ou `remaining` que não encolhe num `repeat`,
+  é `noProgress`. `diagnose` abre uma sessão `read-only` e **não corrige nada**: relevanta o erro com o
+  diagnóstico estruturado. `noProgress` e o erro diagnosticado saem com `escalate`, pulam o `onError`,
+  e o executor abre a **decisão de escalada** (`RunEscalations`) — as remediações como opções, a
+  recomendação do diagnóstico com o texto pré-preenchido, o log e a sessão como evidência —; a
+  resposta aplica a remediação pelo listener da caixa, e a remediação aplicada pelo painel retira a
+  decisão ([34 · D-47…D-58](../../plans/34-workflow-chained-work/decisions.md#f3--erros-e-remediação)).
+- **As remediações do trabalho encadeado** (`WorkRemediations`): `retryWithGuidance` (uma correção a
+  mais, com o texto), `skipItem`, `resumeFrom` (um passo e um lote), `grantRuleAndRetry` (a regra do
+  15 que a pessoa escreveu, depois o passo de novo), `takeOver` (a execução parada, o lote
+  `blocked`, até devolver) e `editAndResume` (uma versão mais nova e válida do mesmo workflow, a
+  partir de um passo). Retomar à mão garante uma visita a mais ao passo retomado.
+- **Os controles de um lote** (`WorkflowItemControls`): pular (antes de começar), repetir (com a
+  execução parada), assumir e devolver — devolver roda a verificação do lote, sem contar correção.
+  Pular ou assumir um lote com erro aberto é a remediação dele. A orientação para o próximo lote
+  fica em `next_guidance` até ele começar.
 - **Avisos** (`notifyOn`): o `workflow` publica `workflow.runNotice` no barramento; o `notification`
   guarda na central e manda o push (`workflowRun`), salvo quando uma tela do dono assiste à execução.
   O fim de uma execução sai uma vez em `workflow.runFinished`. Os avisos de lote (`itemDone`,
@@ -1526,8 +1544,9 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `GET /workflow-runs?workflowId=&status=&origin=&cursor=&limit=` | `200` `WorkflowRunPage`, as do usuário, mais nova primeiro; `origin=native\|imported` filtra a origem | `400`, `401` |
 | `GET /workflow-runs/:id` | `200` o registro na forma do `run@1`, com `imported` (a origem de uma importada), `retention` (quando sai pela retenção) e, por sessão, `available` (a conversa existe aqui — plano 33 · B-17) | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
 | `GET /workflow-runs/:id/text` | `200` `text/yaml`, o registro no formato `run@1`, sem cabeçalho (D-29) | `401`, `404` |
-| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` `{ text, target: 'current' }` · `PATCH …/limits` `{ maxCostUsd?, timeout?, maxSessions? }` | `202` `WorkflowRunControl` — `applied: false` quando já estava nesse estado | `400 INVALID_INPUT` (um limite passa o teto da instalação), `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` (o controle não vale no estado; orientar sem sessão viva), `409 WORKFLOW_RUN_IMPORTED` (uma execução importada não aceita controle) |
-| `POST /workflow-runs/:id/remediations` `{ error, action, text?, value? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`), `409 WORKFLOW_RUN_IMPORTED` |
+| `POST /workflow-runs/:id/{pause,resume,stop,abort,continue}` · `POST …/guidance` `{ text, target: 'current' \| 'nextItem' }` · `PATCH …/limits` `{ maxCostUsd?, timeout?, maxSessions? }` | `202` `WorkflowRunControl` — `applied: false` quando já estava nesse estado | `400 INVALID_INPUT` (um limite passa o teto da instalação; `target: nextItem` numa execução sem laço), `401`, `404`, `409 WORKFLOW_RUN_STATE_CONFLICT` (o controle não vale no estado; orientar sem sessão viva), `409 WORKFLOW_RUN_IMPORTED` (uma execução importada não aceita controle) |
+| `POST /workflow-runs/:id/remediations` `{ error, action, text?, value?, step?, item?, rule?, version? }` — `error` é o `seq` da entrada com o erro; `value`, o teto novo de um `raiseLimitAndContinue` (número, ou duração para `timeout`); `step`/`item` de `resumeFrom` e `editAndResume`, `rule` (`{ pattern, scope }`) de `grantRuleAndRetry`, `version` de `editAndResume` (plano 34) | `202` `WorkflowRunControl` | `400 INVALID_INPUT` (o teto não está acima do atual, ou passa o da instalação), `401`, `404`, `404 WORKFLOW_STEP_NOT_FOUND` · `WORKFLOW_ITEM_NOT_FOUND`, `409 WORKFLOW_REMEDIATION_STALE` (`params.by`) · `WORKFLOW_ITEM_STATE_CONFLICT`, `409 WORKFLOW_RUN_IMPORTED` |
+| `POST /workflow-runs/:id/items/:index/{skip,retry,takeover,handback}` (plano 34, B-17) | `202` `WorkflowRunControl` — `applied: false` quando já estava assim | `400` (controle desconhecido), `401`, `404 WORKFLOW_RUN_NOT_FOUND` · `WORKFLOW_ITEM_NOT_FOUND`, `409 WORKFLOW_ITEM_STATE_CONFLICT`, `409 WORKFLOW_RUN_IMPORTED` |
 | `GET /workflows/:id/export?version=` · `POST /workflows/export { ids }` | `200` o `.yaml` byte a byte, ou um `.zip` | `401`, `404` |
 | `POST /workflows/:id/export-to` `{ workspace, path, ifMatch?, version? }` | `201` `WorkflowExported` | `401`, `403 WORKSPACE_NOT_ALLOWED`, `404`, `409 FILE_EXISTS` (`params.currentEtag`) |
 | `POST /workflows/import?preview=` (multipart, `{ yaml }` ou `{ workspace, path }`) | `200` `WorkflowImportPreview`, ou `201` `WorkflowImportResult` | `400`, `401`, `413`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` (`params.reason`) |

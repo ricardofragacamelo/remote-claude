@@ -34,6 +34,7 @@ import type {
 } from './ports/workflow-run.repository';
 import { handoffIn, itemAt, itemOnStart, itemText } from './run-items';
 import { LoopFlow } from './run-loop-flow';
+import type { RunEscalations } from './run-escalations';
 import { RunLimitReachedError } from './ports/workflow-action.port';
 import type {
   ActionContext,
@@ -94,6 +95,7 @@ export class WorkflowRunExecutor {
   private readonly lines = new Map<string, Promise<unknown>>();
   private readonly timers = new Map<string, CancelScheduled>();
   private readonly definitions = new Map<string, WorkflowDefinition>();
+  private escalations: RunEscalations | null = null;
   /** The loops (plan 34): entering one, a batch ending, the next starting. */
   private readonly loops = new LoopFlow({
     write: (run, definition, reason, change) => this.write(run, definition, reason, change),
@@ -105,6 +107,7 @@ export class WorkflowRunExecutor {
       this.notify(run, definition, kind, item);
     },
     remediationContext: (step) => this.remediationContext(step, null),
+    escalated: (runId, definition, entry) => this.escalate(runId, definition, entry),
     now: () => this.clock.now(),
     matcher: () => this.matcher,
   });
@@ -136,6 +139,54 @@ export class WorkflowRunExecutor {
       }
     });
     return next;
+  }
+
+  /** Who opens the decision of an escalated batch (plan 34, B-18), once it exists. */
+  attachEscalations(escalations: RunEscalations): void {
+    this.escalations = escalations;
+  }
+
+  /**
+   * The decision of the error [entry] escalated, linked to the run (B-18). A failure to open it is
+   * said, and leaves the error open in the panel — the run is already where it should be.
+   */
+  private async escalate(
+    runId: string,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+  ): Promise<void> {
+    const escalations = this.escalations;
+    const run = await this.runs.read(runId, null);
+    if (escalations === null || run === null) {
+      return;
+    }
+    try {
+      const decisionId = await escalations.open(run, definition, entry);
+      if (decisionId !== null) {
+        await this.write(run, definition, 'escalated', {
+          decision: {
+            decisionId,
+            stepSeq: entry.seq,
+            step: entry.step,
+            itemIndex: entry.item?.index ?? null,
+          },
+        });
+      }
+    } catch (error) {
+      this.events.crashed(runId, error);
+    }
+  }
+
+  /**
+   * After a batch was settled by hand — skipped, by a remediation or a control (plan 34, B-16) —:
+   * the loop goes on, to the next batch or past its end.
+   */
+  async afterItemSettled(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+  ): Promise<boolean> {
+    return this.loops.itemEnded(run, definition, loop, [], [], 'done');
   }
 
   /** Takes [runId] as far as it goes now — to a wait, the end or a failure. */
@@ -292,7 +343,7 @@ export class WorkflowRunExecutor {
       prompt: null,
       output: null,
       error: null,
-      guidance: null,
+      guidance: position.guidance,
       waitingFor: null,
     };
   }
@@ -395,7 +446,15 @@ export class WorkflowRunExecutor {
     const session = outcome.session ?? entry.session;
     if (outcome.kind === 'failed') {
       const output = outcome.output ?? entry.output;
-      return this.failStep(run, definition, step, { ...entry, session, output }, outcome.error);
+      const failing = { ...entry, session, output };
+      return this.failStep(
+        run,
+        definition,
+        step,
+        failing,
+        outcome.error,
+        outcome.escalate === true,
+      );
     }
     if (outcome.kind === 'waiting') {
       await this.wait(run, definition, step, entry, outcome, session);
@@ -541,6 +600,7 @@ export class WorkflowRunExecutor {
     step: WorkflowStep,
     entry: RunStepRecord,
     draft: RunErrorDraft,
+    escalate = false,
   ): Promise<boolean> {
     this.cancel(stepKey(run.id, entry.seq));
     const error = runError(draft, this.remediationContext(step, entry.session));
@@ -550,6 +610,9 @@ export class WorkflowRunExecutor {
       finishedAt: this.clock.now(),
       error: { ...error },
     };
+    if (escalate) {
+      return this.failRun(run, definition, failed, 'stepEscalated');
+    }
     const decision = fallbackOf(
       step.onError,
       () =>
@@ -811,6 +874,7 @@ export class WorkflowRunExecutor {
       seq: nextSeq(run),
       attempt: 1,
       resumeFrom: null,
+      guidance: null,
     };
     const found = entryAt(run, position.seq);
     const step = stepNamed(definition, found?.step ?? position.step);

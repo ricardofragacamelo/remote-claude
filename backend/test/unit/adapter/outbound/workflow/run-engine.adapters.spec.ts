@@ -26,7 +26,9 @@ import type {
   WaitFact,
   WorkflowInstallation,
   WorkflowRunExecutor,
+  WorkflowRunRemediations,
 } from '@application/workflow';
+import type { DecisionView } from '@application/decision';
 import {
   aConversation,
   aSession,
@@ -267,6 +269,122 @@ describe('what the executor hears on the bus — plan 32, B-19…B-21', () => {
     );
     await expect(failing.onTurn(turn('run-1', '1'))).resolves.toBeUndefined();
     expect(log.withOp('workflow.fact').some((line) => line.level === 'warn')).toBe(true);
+  });
+});
+
+describe('the refusals of a turn and the answer of an escalation — plan 34, S-74, B-18', () => {
+  const session = (workflowRunId: string | null) => ({
+    id: 's1',
+    userId: 'auth|owner',
+    workspace: '/w',
+    engine: 'claude',
+    conversation: null,
+    origin: 'workflow' as const,
+    workflowRunId,
+    item: null,
+    depth: 1,
+  });
+  const tool = (workflowRunId: string | null, status: string, kind: string | null) => ({
+    name: 'tool.completed' as const,
+    eventId: 'e',
+    at: AT,
+    session: session(workflowRunId),
+    tool: { toolUseId: 't', kind, status },
+  });
+  const turnOf = () => ({
+    name: 'session.turnCompleted' as const,
+    eventId: 'e1',
+    at: AT,
+    session: session('run-1'),
+    turn: {
+      turnId: 't1',
+      outcome: 'success',
+      costUsd: null,
+      durationMs: 1,
+      structured: null,
+      outputInvalid: false,
+    },
+    lastMessage: 'ok',
+  });
+
+  it('hands the tools refused in the turn over with it, once', async () => {
+    const woken: unknown[] = [];
+    const executor = {
+      wake: (_runId: string, fact: WaitFact) => (
+        woken.push(fact.data['denied']),
+        Promise.resolve(true)
+      ),
+    } as unknown as WorkflowRunExecutor;
+    const listeners = new WorkflowRunListeners(executor, new RecordingLogger().logger);
+    listeners.onTool(tool('run-1', 'denied', 'file.write'));
+    listeners.onTool(tool('run-1', 'denied', null));
+    listeners.onTool(tool('run-1', 'completed', 'file.read'));
+    listeners.onTool(tool(null, 'denied', 'file.write'));
+    await listeners.onTurn(turnOf());
+    await listeners.onTurn(turnOf());
+
+    expect(woken).toEqual([['file.write', 'unknown'], []]);
+  });
+
+  it('applies the remediation an escalation was answered with, and nothing for one withdrawn', async () => {
+    const applied: unknown[] = [];
+    const remediations = {
+      apply: (request: unknown) => (applied.push(request), Promise.resolve()),
+    } as unknown as WorkflowRunRemediations;
+    const listeners = new WorkflowRunListeners(
+      {} as WorkflowRunExecutor,
+      new RecordingLogger().logger,
+      remediations,
+    );
+    const escalation = (status: string, answer: unknown[], from: string | null) =>
+      ({
+        id: 'd-9',
+        userId: 'auth|owner',
+        source: 'workflow',
+        sourceRef: { runId: 'run-1', seq: 7, escalation: true },
+        status,
+        answer,
+        answeredBy: 'auth|owner',
+        answeredFrom: from,
+      }) as unknown as DecisionView;
+    await listeners.onDecisionAnswered(
+      escalation(
+        'answered',
+        [{ questionId: 'remediation', selected: ['retryWithGuidance'], text: 'x' }],
+        null,
+      ),
+    );
+    await listeners.onDecisionAnswered(
+      escalation(
+        'answered',
+        [{ questionId: 'remediation', selected: ['skipItem'], text: null }],
+        'mobile',
+      ),
+    );
+    await listeners.onDecisionSuperseded(escalation('superseded', [], null));
+    await listeners.onDecisionAnswered(escalation('answered', [], null));
+    await listeners.onDecisionAnswered(
+      escalation('answered', [{ questionId: 'remediation', selected: [], text: null }], null),
+    );
+
+    expect(applied).toEqual([
+      {
+        runId: 'run-1',
+        userId: 'auth|owner',
+        error: 7,
+        action: 'retryWithGuidance',
+        text: 'x',
+        from: 'web',
+      },
+      {
+        runId: 'run-1',
+        userId: 'auth|owner',
+        error: 7,
+        action: 'skipItem',
+        text: null,
+        from: 'mobile',
+      },
+    ]);
   });
 });
 

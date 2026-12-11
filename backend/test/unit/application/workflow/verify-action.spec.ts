@@ -9,65 +9,13 @@ import {
   VerificationRelease,
   VerifyAction,
 } from '@application/workflow';
-import type {
-  CommandGrant,
-  CommandRequest,
-  CommandResult,
-  CommandRules,
-  CommandVerdict,
-  WorkflowTrailEntry,
-} from '@application/workflow';
+import type { CommandResult, WorkflowTrailEntry } from '@application/workflow';
 import { runErrorOf, validateSemantics } from '@domain/workflow';
 import type { ActionOutcome } from '@application/workflow';
 import { settle } from '../../../support/workflow/engine-harness';
+import { FakeCommands, FakeRules } from '../../../support/workflow/fake-verification';
 import { actionsHarness, steps } from '../../../support/workflow/actions-harness';
 import { definitionOf, keysOf, snapshot, workflowText } from '../../../support/workflow/workflows';
-
-/** Commands that end as the test says, by their text — and what they were asked. */
-class FakeCommands {
-  readonly asked: CommandRequest[] = [];
-  results = new Map<string, Omit<Partial<CommandResult>, 'output'> & { output?: string }>();
-
-  run(request: CommandRequest): Promise<CommandResult> {
-    this.asked.push(request);
-    const given = this.results.get(request.command) ?? {};
-    const output = new TextEncoder().encode(String(given.output ?? 'ok\n'));
-    return Promise.resolve({
-      exitCode: 0,
-      durationMs: 5,
-      output,
-      size: output.byteLength,
-      truncated: false,
-      timedOut: false,
-      aborted: false,
-      ...given,
-      ...(given.output === undefined ? {} : { output }),
-    } as CommandResult);
-  }
-}
-
-/** The rules of plan 15, as a test writes them: a verdict per command, and what was granted. */
-class FakeRules implements CommandRules {
-  verdicts = new Map<string, CommandVerdict>();
-  readonly granted: { commands: readonly string[]; folder: string; expiresAt: Date | null }[] = [];
-  readonly revoked: string[] = [];
-
-  evaluate(_userId: string, _engine: string, command: string): Promise<CommandVerdict> {
-    return Promise.resolve(
-      this.verdicts.get(command) ?? { outcome: 'allow', ruleId: 'rule-1', uncovered: [] },
-    );
-  }
-
-  grant({ commands, folder, expiresAt }: CommandGrant): Promise<readonly string[]> {
-    this.granted.push({ commands, folder, expiresAt });
-    return Promise.resolve(commands.map((_, index) => `granted-${String(index)}`));
-  }
-
-  revoke(_userId: string, ruleIds: readonly string[]): Promise<void> {
-    this.revoked.push(...ruleIds);
-    return Promise.resolve();
-  }
-}
 
 const LOG_MAX = 2_048;
 

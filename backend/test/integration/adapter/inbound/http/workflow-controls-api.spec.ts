@@ -130,6 +130,7 @@ describe('controlling and watching a run', () => {
         .post(`/workflow-runs/${runId}/guidance`)
         .set(w.auth())
         .send({ text: 'x', target: 'nextItem' })
+        // A run with no loop has no next batch to tell (plan 34, B-17).
         .expect(400);
     });
 

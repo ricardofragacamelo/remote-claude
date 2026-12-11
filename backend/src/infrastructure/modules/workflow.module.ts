@@ -32,10 +32,15 @@ import {
   RUN_CONVERSATIONS,
   WorkflowExchange,
   COMMAND_RULES,
+  DiagnoseAction,
   ForeachAction,
   RepeatAction,
   RunCommands,
+  RunEscalations,
   VerificationRelease,
+  WorkRemediations,
+  WorkflowItemControls,
+  WORKFLOW_REMEDIATIONS,
   VerifyAction,
   SessionStartAction,
   SessionPromptAction,
@@ -61,7 +66,11 @@ import {
   SessionRegistry,
   StartSessionUseCase,
 } from '@application/session';
-import { OpenDecisionUseCase, ReadDecisionsUseCase } from '@application/decision';
+import {
+  CloseDecisionUseCase,
+  OpenDecisionUseCase,
+  ReadDecisionsUseCase,
+} from '@application/decision';
 import {
   EvaluatePermissionUseCase,
   GrantPermissionRuleUseCase,
@@ -373,12 +382,13 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
     },
     {
       provide: DECISION_DESK,
-      inject: [OpenDecisionUseCase, ReadDecisionsUseCase, LOGGER],
+      inject: [OpenDecisionUseCase, ReadDecisionsUseCase, LOGGER, CloseDecisionUseCase],
       useFactory: (
         opening: OpenDecisionUseCase,
         reading: ReadDecisionsUseCase,
         logger: Logger,
-      ): DecisionDesk => new DecisionModuleDecisionDesk(opening, reading, logger),
+        closing: CloseDecisionUseCase,
+      ): DecisionDesk => new DecisionModuleDecisionDesk(opening, reading, logger, closing),
     },
     {
       provide: WorkflowRunReads,
@@ -431,6 +441,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           // Plan 34 — the loops of the chained work.
           new ForeachAction(WORKFLOW_MAX_ITEMS),
           new RepeatAction(),
+          new DiagnoseAction(sessions),
           new VerifyAction(commands, rules, desk, trail, clock, {
             logMaxBytes: config.workflow.runImports.logBytes,
             defaultTimeoutMs: VERIFY_TIMEOUT_MS,
@@ -450,6 +461,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         SCHEDULER,
         LOGGER,
         RunCommands,
+        DECISION_DESK,
       ],
       useFactory: (
         runs: WorkflowRunRepository,
@@ -462,6 +474,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         scheduler: Scheduler,
         logger: Logger,
         commands: RunCommands,
+        desk: DecisionDesk,
       ) => {
         const executor = new WorkflowRunExecutor(
           runs,
@@ -472,7 +485,10 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           events,
           clock,
           scheduler,
+          WORKFLOW_REMEDIATIONS,
         );
+        // An escalated batch opens the decision with its remediations (plan 34, B-18).
+        executor.attachEscalations(new RunEscalations(desk));
         // The end of a command of a verification wakes its run (plan 34, B-12).
         commands.attach(
           (runId, fact) => executor.wake(runId, fact),
@@ -526,6 +542,9 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         CLOCK,
         APP_CONFIG,
         AuditWorkflowTrail,
+        WORKFLOW_REPOSITORY,
+        COMMAND_RULES,
+        DECISION_DESK,
       ],
       useFactory: (
         runs: WorkflowRunRepository,
@@ -534,7 +553,45 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         clock: Clock,
         config: AppConfig,
         trail: WorkflowTrail,
-      ) => new WorkflowRunRemediations(runs, executor, ids, clock, config.workflow.ceilings, trail),
+        workflows: WorkflowRepository,
+        rules: CommandRules,
+        desk: DecisionDesk,
+      ) =>
+        new WorkflowRunRemediations(
+          runs,
+          executor,
+          ids,
+          clock,
+          config.workflow.ceilings,
+          trail,
+          // Plan 34, F3: the remediations of the chained work, and the decisions of escalations.
+          new WorkRemediations({
+            workflows,
+            rules,
+            ceilings: config.workflow.ceilings,
+            home: homedir(),
+          }),
+          new RunEscalations(desk),
+        ),
+    },
+    {
+      provide: WorkflowItemControls,
+      inject: [
+        WORKFLOW_RUN_REPOSITORY,
+        WorkflowRunExecutor,
+        WorkflowRunRemediations,
+        ID_GENERATOR,
+        CLOCK,
+        AuditWorkflowTrail,
+      ],
+      useFactory: (
+        runs: WorkflowRunRepository,
+        executor: WorkflowRunExecutor,
+        remediations: WorkflowRunRemediations,
+        ids: IdGenerator,
+        clock: Clock,
+        trail: WorkflowTrail,
+      ) => new WorkflowItemControls(runs, executor, remediations, ids, clock, trail),
     },
     {
       provide: WORKFLOW_IMPORT_LIMITS,

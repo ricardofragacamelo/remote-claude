@@ -5296,6 +5296,8 @@
       "invalidText": "This text does not have the form this field takes.",
       "invalidType": "This field takes a {{expected}}.",
       "invalidValue": "This value is not one this field takes ({{allowed}}).",
+      "itemNotFound": "This run has no batch {{index}}.",
+      "itemStateConflict": "This batch is {{status}}: {{control}} does not apply to it now.",
       "maxParallelWithoutParallel": "maxParallel only applies with concurrency: parallel.",
       "missingField": "{{field}} is missing.",
       "notActive": "This workflow is not active. Activate a version before running it.",
@@ -5321,6 +5323,7 @@
       "runNotFound": "This run does not exist.",
       "runStateConflict": "This run cannot do that in the state it is in now.",
       "stepNameDuplicate": "There is more than one step called {{step}}.",
+      "stepNotFound": "The version that runs has no step {{step}}.",
       "templateInvalid": "This template is broken near {{expression}}.",
       "templatePathInvalid": "{{path}} is not something a template can read.",
       "templateStepNotBefore": "{{step}} never runs before this step, so its output cannot be read here.",
@@ -5339,7 +5342,8 @@
       "workspaceNotAllowed": "{{workspace}} is not a folder you can open here."
     },
     "warning": {
-      "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it."
+      "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
+      "diagnoseUnavailable": "{{engine}} cannot give back a structured output: this diagnosis will find nothing."
     },
     "runError": {
       "sessionFailed": "The session of this step ended with a failure or fell.",
@@ -5351,7 +5355,8 @@
       "noCapacity": "There was no room for another session on this machine.",
       "deliveryFailed": "The notice could not be delivered.",
       "definitionChanged": "This step cannot run in this installation as the workflow was written ({{action}}).",
-      "verificationFailed": "The command of the project did not pass (exit code {{exitCode}})."
+      "verificationFailed": "The command of the project did not pass (exit code {{exitCode}}).",
+      "noProgress": "The same failure came back, and trying again would learn nothing."
     },
     "navigation": {
       "entry": "Workflows"

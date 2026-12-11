@@ -18,6 +18,7 @@ import { WorkflowSessionNoCapacityError } from '../ports/workflow-sessions.port'
 import type {
   PermissionProfile,
   WorkflowAllowItem,
+  WorkflowSessionOpening,
   WorkflowSessions,
 } from '../ports/workflow-sessions.port';
 import type { StoredRun } from '../ports/workflow-run.repository';
@@ -66,7 +67,7 @@ function sessionDialect(
 }
 
 function failed(
-  kind: 'sessionFailed' | 'invalidOutput',
+  kind: 'sessionFailed' | 'invalidOutput' | 'permissionDenied',
   params: Record<string, string>,
   details: string | null = null,
 ): ActionOutcome {
@@ -112,23 +113,17 @@ function turnOutcome(
   dialect: Readonly<Record<string, unknown>> | null,
 ): ActionOutcome {
   const data = fact.data;
-  if (dialect !== null && data['outputInvalid'] === true) {
-    return failed('invalidOutput', { field: '$', expected: 'object' }, rawOutput(data));
-  }
-  if (data['outcome'] !== 'completed') {
-    return failed('sessionFailed', { cause: String(data['outcome'] ?? 'unknown') });
-  }
-  const mismatch = dialect === null ? null : outputMismatch(dialect, data['structured']);
-  if (mismatch !== null) {
-    return failed(
-      'invalidOutput',
-      { field: mismatch.field, expected: mismatch.expected },
-      rawOutput(data),
-    );
+  const refused = turnRefusal(data, dialect);
+  if (refused !== null) {
+    return refused;
   }
   const checked = structuredOutcome(data, dialect);
   if ('kind' in checked) {
     return checked;
+  }
+  const denied = deniedRefusal(data, checked.handoff);
+  if (denied !== null) {
+    return denied;
   }
   return {
     kind: 'succeeded',
@@ -141,6 +136,40 @@ function turnOutcome(
       ...checked,
     },
   };
+}
+
+/** What makes a turn no answer at all: an output the engine refused, a turn that did not end well, the wrong shape. */
+function turnRefusal(
+  data: Readonly<Record<string, unknown>>,
+  dialect: Readonly<Record<string, unknown>> | null,
+): ActionOutcome | null {
+  if (dialect !== null && data['outputInvalid'] === true) {
+    return failed('invalidOutput', { field: '$', expected: 'object' }, rawOutput(data));
+  }
+  if (data['outcome'] !== 'completed') {
+    return failed('sessionFailed', { cause: String(data['outcome'] ?? 'unknown') });
+  }
+  const mismatch = dialect === null ? null : outputMismatch(dialect, data['structured']);
+  return mismatch === null
+    ? null
+    : failed(
+        'invalidOutput',
+        { field: mismatch.field, expected: mismatch.expected },
+        rawOutput(data),
+      );
+}
+
+/** A tool refused, and a batch the session could not finish: the refusal is the failure (S-74). */
+function deniedRefusal(
+  data: Readonly<Record<string, unknown>>,
+  handoff: unknown,
+): ActionOutcome | null {
+  const denied = Array.isArray(data['denied']) ? (data['denied'] as string[]) : [];
+  const note = handoff as { status?: string } | undefined;
+  if (denied.length === 0 || note === undefined || note.status === 'done') {
+    return null;
+  }
+  return failed('permissionDenied', { kind: String(denied[0]), status: String(note.status) });
 }
 
 /** The output of a step that does not wait: the session, and nothing it said yet. */
@@ -222,10 +251,7 @@ export class SessionStartAction implements ActionHandler {
     let opened;
     try {
       opened = await this.sessions.open({
-        userId: run.userId,
-        runId: run.id,
-        item: itemAt(run, definition, step.name)?.index ?? null,
-        depth: run.depth,
+        ...openerOf(context),
         workspace,
         engine,
         model: rawText(step, 'model'),
@@ -251,6 +277,19 @@ export class SessionStartAction implements ActionHandler {
     await this.sessions.prompt(session.id, run.userId, prompt);
     return afterPrompt(session, waitForOf(context), prompt);
   }
+}
+
+/** Who opens a session for a step: the run's owner, the run, the batch in course, the depth. */
+export function openerOf(
+  context: ActionContext,
+): Pick<WorkflowSessionOpening, 'userId' | 'runId' | 'item' | 'depth'> {
+  const { run, definition, step } = context;
+  return {
+    userId: run.userId,
+    runId: run.id,
+    item: itemAt(run, definition, step.name)?.index ?? null,
+    depth: run.depth,
+  };
 }
 
 /**

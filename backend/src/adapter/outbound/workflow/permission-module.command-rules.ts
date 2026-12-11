@@ -3,7 +3,7 @@ import type {
   GrantPermissionRuleUseCase,
   RevokePermissionRulesUseCase,
 } from '@application/permission';
-import type { CommandGrant, CommandRules, CommandVerdict } from '@application/workflow';
+import type { CommandGrant, CommandRules, CommandVerdict, RuleGrant } from '@application/workflow';
 import { UserId } from '@domain/auth';
 import { commandsOf } from '@domain/permission';
 import type { Logger } from '@shared/logging/logger';
@@ -72,6 +72,20 @@ export class PermissionModuleCommandRules implements CommandRules {
       })),
     );
     return rules.map((rule) => rule.id);
+  }
+
+  async grantRule({ userId, pattern, scope, folder }: RuleGrant): Promise<string> {
+    const rule = await this.granting.execute({
+      userId: UserId.create(userId),
+      pattern,
+      decision: 'allow',
+      scope,
+      projectPath: scope === 'project' && folder !== null ? { raw: folder } : null,
+      expiresAt: null,
+      acknowledgeBroad: true,
+      grantedVia: 'approval',
+    });
+    return rule.id;
   }
 
   async revoke(userId: string, ruleIds: readonly string[]): Promise<void> {

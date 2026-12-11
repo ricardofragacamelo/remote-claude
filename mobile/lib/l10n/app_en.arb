@@ -3046,6 +3046,8 @@
   "@workflowRunErrorDefinitionChanged": { "description": "Plan 32, F8 — Run error: definitionChanged", "placeholders": {"action": {"type": "String"}} },
   "workflowRunErrorVerificationFailed": "The command of the project did not pass (exit code {exitCode}).",
   "@workflowRunErrorVerificationFailed": { "description": "Plan 34, F2 — Run error: verificationFailed", "placeholders": {"exitCode": {"type": "String"}} },
+  "workflowRunErrorNoProgress": "The same failure came back, and trying again would learn nothing.",
+  "@workflowRunErrorNoProgress": { "description": "Plan 34, F3 — Run error: noProgress" },
   "workflowRunErrorUnknown": "This step ended with an error this version of the app does not know.",
   "@workflowRunErrorUnknown": { "description": "Plan 32, F8 — A run error this build does not know" },
   "workflowStartTitle": "Run {name}",

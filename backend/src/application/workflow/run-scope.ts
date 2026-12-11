@@ -9,6 +9,8 @@ export interface RunPosition {
   readonly attempt: number;
   /** The entry whose conversation a `resumeConversation` opens again (S-114). */
   readonly resumeFrom: number | null;
+  /** What a person said the step it starts should know (plan 34, B-16, B-17): `remediation.guidance`. */
+  readonly guidance: string | null;
 }
 
 /** The position of [step] at entry [seq], as the run keeps it. */
@@ -19,6 +21,7 @@ export function positionOf(
   since: Date,
   resumeFrom: number | null = null,
   item: number | null = null,
+  guidance: string | null = null,
 ): Readonly<Record<string, unknown>> {
   return {
     step,
@@ -27,6 +30,7 @@ export function positionOf(
     attempt,
     since: since.toISOString(),
     ...(resumeFrom === null ? {} : { resumeFrom }),
+    ...(guidance === null ? {} : { guidance }),
   };
 }
 
@@ -76,6 +80,7 @@ export function positionIn(run: Pick<StoredRun, 'position'>): RunPosition | null
     seq: raw['seq'],
     attempt: typeof raw['attempt'] === 'number' ? raw['attempt'] : 1,
     resumeFrom: typeof raw['resumeFrom'] === 'number' ? raw['resumeFrom'] : null,
+    guidance: typeof raw['guidance'] === 'string' ? raw['guidance'] : null,
   };
 }
 
@@ -113,6 +118,23 @@ export function visitOf(
     .map((entry) => entry.visit);
   const last = Math.max(0, ...visits);
   return attempt > 1 && last > 0 ? last : last + 1;
+}
+
+/**
+ * The limits of [run] with room for one more visit of [step] — in batch [item], inside a loop: a
+ * person resuming a step by hand is not the loop going round again (plan 34, D-48).
+ */
+export function withVisit(
+  run: Pick<StoredRun, 'steps' | 'limits'>,
+  step: WorkflowStep,
+  item: { readonly loopSeq: number; readonly index: number } | null,
+): Readonly<Record<string, unknown>> {
+  const next = visitOf(run, step.name, 1, item);
+  if (next <= maxVisitsOf(run, step)) {
+    return run.limits;
+  }
+  const visits = (run.limits['visits'] ?? {}) as Record<string, number>;
+  return { ...run.limits, visits: { ...visits, [step.name]: next } };
 }
 
 /** The visits [step] may have in [run] — its `maxVisits`, or what a remediation raised it to (S-113). */
@@ -163,6 +185,8 @@ export function scopeOf(
     trigger: { ...(typeof data === 'object' && data !== null ? data : {}), on: run.trigger['on'] },
     steps,
     run: { id: run.id, depth: run.depth, handoffs: handoffsOf(run) },
+    // What a person said this step should know, once (plan 34, B-16): `default("")` when nothing.
+    remediation: { guidance: guidanceAt(run) },
     workflow: { name: definition.name, version: run.version },
     now: now.toISOString(),
     ...(at === null ? {} : loopScope(run, definition, at)),
@@ -186,4 +210,32 @@ export function heldAt(
     return { status: 'stopped', position, finishedAt: now };
   }
   return { status: 'running', position };
+}
+
+/**
+ * What the step in course was told: the guidance its entry carries — or, inside a batch, the latest
+ * a person gave the batch, the guidance for the next batch included, which its first step took
+ * (plan 34, D-49). The entries of a batch run follow one another; the walk stops where they end.
+ */
+function guidanceAt(run: StoredRun): string | null {
+  const position = positionIn({ position: run.position ?? null });
+  const entry = position === null ? null : entryAt(run, position.seq);
+  if (entry === null || entry.guidance !== null) {
+    return entry?.guidance ?? null;
+  }
+  return entry.item === null ? null : batchGuidance(run, entry.seq, entry.item.index);
+}
+
+/** The latest guidance of the entries of batch [index] right before [seq] — where they began. */
+function batchGuidance(run: StoredRun, seq: number, index: number): string | null {
+  const before = run.steps.filter((candidate) => candidate.seq < seq).reverse();
+  for (const candidate of before) {
+    if (candidate.item?.index !== index) {
+      return null;
+    }
+    if (candidate.guidance !== null) {
+      return candidate.guidance;
+    }
+  }
+  return null;
 }

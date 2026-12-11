@@ -101,6 +101,10 @@ function host(refuse = false) {
       notices.push(kind);
     },
     remediationContext: () => ({ available: ['stop'], allowed: null, canResume: false }),
+    escalated: () => {
+      calls.push({ what: 'escalated' });
+      return Promise.resolve();
+    },
     now: () => NOW,
     matcher: () => ({ accepts: () => true, test: () => false }),
   };
@@ -164,6 +168,7 @@ describe('the loops at their edges — plan 34, B-06', () => {
 
     expect(calls.map((call) => [call.what, call.items])).toEqual([
       ['fail', []],
+      ['escalated', undefined],
       ['follow', []],
     ]);
     expect(notices).toEqual([]);
@@ -193,8 +198,11 @@ describe('the loops at their edges — plan 34, B-06', () => {
       [],
       'x',
     );
-    expect(calls[1]?.items?.[0]).toEqual(done);
-    expect(notices).toEqual([]);
+    // The first failure escalated: its decision opens; the second one finds its batch settled.
+    expect(calls.map((call) => call.what)).toEqual(['fail', 'escalated', 'fail', 'escalated']);
+    expect(calls[2]?.items?.[0]).toEqual(done);
+    // The escalated batch is a failure the person is told of (S-103); the settled one is not.
+    expect(notices).toEqual(['itemFailed']);
   });
 
   it('says nothing of a batch whose start another writer beat', async () => {

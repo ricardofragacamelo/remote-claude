@@ -1542,6 +1542,7 @@
   "workflowRunErrorDeliveryFailed": "O aviso não pôde ser entregue.",
   "workflowRunErrorDefinitionChanged": "Este passo não roda nesta instalação como o workflow foi escrito ({action}).",
   "workflowRunErrorVerificationFailed": "O comando do projeto não passou (código de saída {exitCode}).",
+  "workflowRunErrorNoProgress": "A mesma falha voltou, e tentar de novo não ensinaria nada.",
   "workflowRunErrorUnknown": "Este passo terminou com um erro que esta versão do app não conhece.",
   "workflowStartTitle": "Executar {name}",
   "workflowStartHelpBody": "Uma execução à mão inicia agora a versão ativa deste workflow, com o que você preencher aqui — nunca uma versão mais nova ainda esperando revisão. Um campo deixado vazio fica com o valor padrão. Se os workflows estiverem pausados, a execução espera na fila até serem retomados. {agent} trabalha nas sessões que a execução abre.",

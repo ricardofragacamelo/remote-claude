@@ -20,6 +20,7 @@ import {
 
 import { CLOCK } from '@application/shared';
 import {
+  WorkflowItemControls,
   WorkflowRunControls,
   WorkflowRunReads,
   WorkflowRunRemediations,
@@ -27,7 +28,7 @@ import {
   RUN_CONVERSATIONS,
 } from '@application/workflow';
 import type { RunConversations } from '@application/workflow';
-import type { ControlOutcome, RunControl } from '@application/workflow';
+import type { ControlOutcome, ItemControl, RunControl } from '@application/workflow';
 import type { UserId } from '@domain/auth';
 import type { Clock } from '@domain/shared';
 import { CallingDevice } from '../devices/calling-device';
@@ -36,6 +37,8 @@ import { ZodPipe } from '@shared/validation/zod.pipe';
 import { OmitFromLog } from '@shared/logging/omit-from-log.decorator';
 import {
   guidanceSchema,
+  itemControlSchema,
+  itemIndexSchema,
   remediationSchema,
   runControlSchema,
   runIdSchema,
@@ -61,6 +64,7 @@ export class WorkflowRunController {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RunRetentionSweep) private readonly retention: RunRetentionSweep,
     @Inject(RUN_CONVERSATIONS) private readonly conversations: RunConversations,
+    @Inject(WorkflowItemControls) private readonly items: WorkflowItemControls,
   ) {}
 
   /** The caller's runs, newest first (B-30) — what a screen reads, and reads again after reconnecting. */
@@ -160,6 +164,11 @@ export class WorkflowRunController {
       ...(body.value === undefined ? {} : { value: body.value }),
       text: body.text ?? null,
       from: this.caller(id, userId, installId).from,
+      // The remediations of the chained work (plan 34, B-16).
+      ...(body.step === undefined ? {} : { step: body.step }),
+      ...(body.item === undefined ? {} : { item: body.item }),
+      ...(body.rule === undefined ? {} : { rule: body.rule }),
+      ...(body.version === undefined ? {} : { version: body.version }),
     });
     return { run: toRunSummary(outcome.run, this.clock.now()), applied: outcome.applied };
   }
@@ -177,7 +186,9 @@ export class WorkflowRunController {
     @CallingDevice() installId: string | null,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowRunControlPayload> {
-    return this.answer(await this.controls.guide(this.caller(id, userId, installId), body.text));
+    return this.answer(
+      await this.controls.guide(this.caller(id, userId, installId), body.text, body.target),
+    );
   }
 
   /** New limits while the run goes (S-152): `202`; `400` past the installation's ceiling. */
@@ -193,6 +204,23 @@ export class WorkflowRunController {
       Object.entries(body).filter(([, value]) => value !== undefined),
     );
     return this.answer(await this.controls.setLimits(this.caller(id, userId, installId), changes));
+  }
+
+  /**
+   * A control of one batch (plan 34, B-17): skip, retry, take over, hand back — `202` with the run as
+   * it is now; `404 WORKFLOW_ITEM_NOT_FOUND` for no batch at [index], `409
+   * WORKFLOW_ITEM_STATE_CONFLICT` for a control that does not apply to where the batch is.
+   */
+  @Post(':id/items/:index/:control')
+  @HttpCode(202)
+  async itemControl(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @Param('index', new ZodPipe(itemIndexSchema)) index: number,
+    @Param('control', new ZodPipe(itemControlSchema)) control: ItemControl,
+    @CallingDevice() installId: string | null,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunControlPayload> {
+    return this.answer(await this.items.apply(this.caller(id, userId, installId), index, control));
   }
 
   /**

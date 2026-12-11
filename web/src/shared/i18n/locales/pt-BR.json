@@ -5296,6 +5296,8 @@
       "invalidText": "Este texto não tem a forma que este campo aceita.",
       "invalidType": "Este campo aceita {{expected}}.",
       "invalidValue": "Este valor não é um dos que este campo aceita ({{allowed}}).",
+      "itemNotFound": "Esta execução não tem o lote {{index}}.",
+      "itemStateConflict": "Este lote está {{status}}: {{control}} não se aplica a ele agora.",
       "maxParallelWithoutParallel": "maxParallel só vale com concurrency: parallel.",
       "missingField": "Falta {{field}}.",
       "notActive": "Este workflow não está ativo. Ative uma versão antes de executá-lo.",
@@ -5321,6 +5323,7 @@
       "runNotFound": "Esta execução não existe.",
       "runStateConflict": "Esta execução não aceita isso no estado em que está agora.",
       "stepNameDuplicate": "Há mais de um passo chamado {{step}}.",
+      "stepNotFound": "A versão que roda não tem o passo {{step}}.",
       "templateInvalid": "Este template está quebrado perto de {{expression}}.",
       "templatePathInvalid": "{{path}} não é algo que um template possa ler.",
       "templateStepNotBefore": "{{step}} nunca roda antes deste passo, então a saída dele não pode ser lida aqui.",
@@ -5339,7 +5342,8 @@
       "workspaceNotAllowed": "{{workspace}} não é uma pasta que você pode abrir aqui."
     },
     "warning": {
-      "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele."
+      "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
+      "diagnoseUnavailable": "{{engine}} não devolve saída estruturada: este diagnóstico não vai achar nada."
     },
     "runError": {
       "sessionFailed": "A sessão deste passo terminou com falha ou caiu.",
@@ -5351,7 +5355,8 @@
       "noCapacity": "Não havia vaga para mais uma sessão nesta máquina.",
       "deliveryFailed": "O aviso não pôde ser entregue.",
       "definitionChanged": "Este passo não roda nesta instalação como o workflow foi escrito ({{action}}).",
-      "verificationFailed": "O comando do projeto não passou (código de saída {{exitCode}})."
+      "verificationFailed": "O comando do projeto não passou (código de saída {{exitCode}}).",
+      "noProgress": "A mesma falha voltou, e tentar de novo não ensinaria nada."
     },
     "navigation": {
       "entry": "Workflows"

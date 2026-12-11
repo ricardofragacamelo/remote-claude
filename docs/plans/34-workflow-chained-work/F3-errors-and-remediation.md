@@ -21,7 +21,7 @@ remediações são os verbos que a tela oferece como botões
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-14 — Correção e falta de progresso 🔲
+### B-14 — Correção e falta de progresso ✅
 
 - o laço implementar → verificar → corrigir → verificar com `goto` para trás, `maxVisits` (padrão 3,
   teto 10) e `onExhausted`, sobre o que o 32 já conta por passo; a sessão de correção é **nova**,
@@ -36,7 +36,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   `rules-only` ou pelo humano, e a sessão que não seguiu; S-74);
 - as visitas sobrevivem ao reinício (S-75).
 
-### B-15 — `diagnose` 🔲
+### B-15 — `diagnose` ✅
 
 - a ação `diagnose` (`error`, padrão o último): uma sessão curta em modo `readOnly` — o gate
   recusa escrita, não o prompt (S-77) —, com o erro, o trecho do log, a nota do lote e o diff do
@@ -50,7 +50,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - automático em todo erro escalado nos modelos do produto, explícito nos workflows do usuário
   ([D-14](decisions.md#f3--erros-e-remediação)); exige `structuredOutput` (S-81).
 
-### B-16 — As remediações de trabalho 🔲
+### B-16 — As remediações de trabalho ✅
 
 Sobre o caso de uso de remediação do 32 (`POST /workflow-runs/:id/remediations`, `409` quando o
 erro já foi remediado), as remediações que só fazem sentido com lotes:
@@ -68,7 +68,7 @@ Remediação que o erro não oferece é `WORKFLOW_REMEDIATION_STALE` (409), o c�
 [32](../32-workflow-engine/README.md) já usa para erro remediado ou remediação fora da lista. Cada uma aplicada vira uma entrada em
 `remediations` com o `outcome`, e a execução volta a `running` no mesmo registro.
 
-### B-17 — Controles por lote e orientação 🔲
+### B-17 — Controles por lote e orientação ✅
 
 - `POST /workflow-runs/:id/items/:index/{skip,retry,takeover,handback}` e
   `POST /workflow-runs/:id/guidance` `{ text, target: current | nextItem }` — o contrato no
@@ -83,7 +83,7 @@ Remediação que o erro não oferece é `WORKFLOW_REMEDIATION_STALE` (409), o c�
 - cada controle é idempotente, com `ack` e evento de resultado, e vira entrada no registro e na
   trilha (quem, de onde, quando).
 
-### B-18 — Erro escalado vira decisão 🔲
+### B-18 — Erro escalado vira decisão ✅
 
 - `onItemFailure: escalate` e `onExhausted` abrem uma decisão pelo `OpenDecision` do 31 com
   `source: error`: título do erro, contexto curto, as remediações oferecidas como opções (com a

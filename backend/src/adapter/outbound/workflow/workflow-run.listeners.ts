@@ -1,9 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
-import { SESSION_CLOSED_FACT, SESSION_TURN_COMPLETED_FACT } from '@application/shared';
+import {
+  SESSION_CLOSED_FACT,
+  SESSION_TURN_COMPLETED_FACT,
+  TOOL_COMPLETED_FACT,
+} from '@application/shared';
 import type { SessionFact } from '@application/shared';
-import { WorkflowRunExecutor } from '@application/workflow';
+import { WorkflowRunExecutor, WorkflowRunRemediations } from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import type { DecisionView } from '@application/decision';
 import { WORKFLOW_DECISION_SOURCE } from '@application/workflow';
@@ -14,6 +18,7 @@ import { WORKFLOW_RUN_ADMITTED } from './workflow-observers';
 
 type TurnFact = Extract<SessionFact, { name: typeof SESSION_TURN_COMPLETED_FACT }>;
 type ClosedFact = Extract<SessionFact, { name: typeof SESSION_CLOSED_FACT }>;
+type ToolFact = Extract<SessionFact, { name: typeof TOOL_COMPLETED_FACT }>;
 
 /**
  * What the executor hears on the bus (plan 32, B-19…B-21, B-26, B-28): a run admitted; the facts of
@@ -26,7 +31,23 @@ export class WorkflowRunListeners {
   constructor(
     @Inject(WorkflowRunExecutor) private readonly executor: WorkflowRunExecutor,
     @Inject(LOGGER) private readonly logger: Logger,
+    // Plan 34, B-18: what answers the decision of an escalated error.
+    @Inject(WorkflowRunRemediations)
+    private readonly remediations: WorkflowRunRemediations | null = null,
   ) {}
+
+  /** The kinds of the tools refused in the turn in course of each session of a run (plan 34, S-74). */
+  private readonly denied = new Map<string, string[]>();
+
+  /** A tool of a session of a run was refused: kept until its turn ends, for the step to read. */
+  @OnEvent(TOOL_COMPLETED_FACT)
+  onTool(fact: ToolFact): void {
+    if (fact.session.workflowRunId === null || fact.tool.status !== 'denied') {
+      return;
+    }
+    const kinds = this.denied.get(fact.session.id) ?? [];
+    this.denied.set(fact.session.id, [...kinds, fact.tool.kind ?? 'unknown']);
+  }
 
   @OnEvent(WORKFLOW_RUN_ADMITTED)
   onAdmitted(runId: string): void {
@@ -50,6 +71,7 @@ export class WorkflowRunListeners {
           outputInvalid: fact.turn.outputInvalid,
           costUsd: fact.turn.costUsd,
           lastMessage: fact.lastMessage,
+          denied: this.taken(fact.session.id),
         },
       });
     });
@@ -57,6 +79,7 @@ export class WorkflowRunListeners {
 
   @OnEvent(SESSION_CLOSED_FACT)
   async onClosed(fact: ClosedFact): Promise<void> {
+    this.denied.delete(fact.session.id);
     await this.ofRun(fact, 'close', async (runId) => {
       await this.executor.wake(runId, {
         kind: 'close',
@@ -100,6 +123,10 @@ export class WorkflowRunListeners {
     if (decision.source !== WORKFLOW_DECISION_SOURCE || typeof runId !== 'string') {
       return;
     }
+    if (decision.sourceRef?.['escalation'] === true) {
+      await this.guarded(runId, 'escalation', () => this.remedied(runId, decision));
+      return;
+    }
     await this.guarded(runId, 'decision', async () => {
       await this.executor.wake(runId, {
         kind: 'decision',
@@ -112,6 +139,33 @@ export class WorkflowRunListeners {
         },
       });
     });
+  }
+
+  /**
+   * The answer of the decision of an escalated error (plan 34, B-18, S-102): the remediation chosen,
+   * with the text written, applied as the panel applies it — one withdrawn needs nothing.
+   */
+  private async remedied(runId: string, decision: DecisionView): Promise<void> {
+    const [answer] = decision.answer;
+    const action = answer?.selected[0];
+    if (decision.status !== 'answered' || answer === undefined || action === undefined) {
+      return;
+    }
+    await this.remediations?.apply({
+      runId,
+      userId: decision.userId,
+      error: Number(decision.sourceRef?.['seq']),
+      action,
+      text: answer.text,
+      from: decision.answeredFrom ?? 'web',
+    });
+  }
+
+  /** The tools refused in the turn of [sessionId] that ended — and no longer kept. */
+  private taken(sessionId: string): readonly string[] {
+    const kinds = this.denied.get(sessionId) ?? [];
+    this.denied.delete(sessionId);
+    return kinds;
   }
 
   /** [work] for the run of the fact's session — nothing for a session no run opened. */

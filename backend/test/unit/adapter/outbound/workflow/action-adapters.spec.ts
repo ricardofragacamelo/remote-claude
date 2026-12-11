@@ -17,6 +17,7 @@ import {
 } from '@adapter/outbound/workflow/workflow-observers';
 import type {
   DecisionView,
+  CloseDecisionUseCase,
   OpenDecisionUseCase,
   ReadDecisionsUseCase,
 } from '@application/decision';
@@ -296,7 +297,16 @@ describe('the box of decisions, as a run opens one — plan 32, B-28, D-27', () 
             : Promise.resolve(view(id, id === 'd-2' ? 'answered' : 'open')),
       } as unknown as ReadDecisionsUseCase,
       log.logger,
+      {
+        supersede: (id: string, reason: string) => {
+          superseded.push([id, reason]);
+          return Promise.resolve({});
+        },
+      } as unknown as CloseDecisionUseCase,
     );
+    const superseded: [string, string][] = [];
+    await desk.supersede('d-9', 'remedied');
+    expect(superseded).toEqual([['d-9', 'remedied']]);
     const id = await desk.open({
       userId: 'auth|owner',
       runId: 'run-1',

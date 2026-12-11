@@ -322,14 +322,7 @@ class Validator {
     if (step.action === 'session.start') {
       this.sessionStart(step);
     }
-    // A `verify` needs a command — its own, or the workflow's (plan 34, S-62).
-    if (
-      step.action === 'verify' &&
-      typeof step.fields['command'] !== 'string' &&
-      this.definition.verify === null
-    ) {
-      this.findings.error([...step.path, 'action'], 'workflow.error.verifyCommandMissing', {});
-    }
+    this.chainedWork(step);
     if (step.action === 'repeat' && isRecord(step.fields['until'])) {
       this.condition(step.fields['until'] as Condition, [...step.path, 'until'], step, true);
     }
@@ -338,6 +331,28 @@ class Validator {
         action: step.action,
         trigger: this.definition.trigger.on,
       });
+    }
+  }
+
+  /**
+   * The steps of the chained work (plan 34): a `diagnose` on an engine with no structured output runs
+   * and diagnoses nothing (S-81); a `verify` needs a command — its own, or the workflow's (S-62).
+   */
+  private chainedWork(step: WorkflowStep): void {
+    if (step.action === 'diagnose') {
+      const capabilities = this.snapshot.engines.get(this.engineOf(step));
+      if (capabilities !== undefined && !capabilities.structuredOutput) {
+        this.findings.warning([...step.path, 'action'], 'workflow.warning.diagnoseUnavailable', {
+          engine: this.engineOf(step),
+        });
+      }
+    }
+    if (
+      step.action === 'verify' &&
+      typeof step.fields['command'] !== 'string' &&
+      this.definition.verify === null
+    ) {
+      this.findings.error([...step.path, 'action'], 'workflow.error.verifyCommandMissing', {});
     }
   }
 

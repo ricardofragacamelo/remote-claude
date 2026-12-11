@@ -366,7 +366,10 @@ describe('repeat — plan 34, B-07', () => {
 
   it('stops at maxIterations with limitExceeded, and raising it goes on from the next — S-30', async () => {
     const engine = loops();
-    engine.actions.notify.on('implement', () => note('falta', ['x']));
+    // What is left shrinks each time — progress, only not enough of it (S-71 is the other case).
+    const left = (call: number) =>
+      Array.from({ length: 10 - call }, (_, index) => `x${String(index)}`);
+    engine.actions.notify.on('implement', (_context, call) => note('falta', left(call)));
     const runId = await engine.run(
       REPEAT('{ steps.implement.output.remaining: { isEmpty: true } }', '    maxIterations: 2\n'),
     );
@@ -381,7 +384,7 @@ describe('repeat — plan 34, B-07', () => {
     });
 
     engine.actions.notify.on('implement', (_context, call) =>
-      call >= 3 ? note('fim', []) : note('falta', ['x']),
+      call >= 3 ? note('fim', []) : note('falta', left(call)),
     );
     await engine.remediations.apply({
       runId,
@@ -399,6 +402,25 @@ describe('repeat — plan 34, B-07', () => {
     // The third iteration is the third, not the first again.
     expect(engine.actions.notify.starts.at(-1)?.scope['iteration']).toBe(3);
     expect(run.limits['iterations']).toEqual({ loop: 5 });
+  });
+});
+
+describe('a repeat that does not move — plan 34, B-14', () => {
+  it('what is left the same in two iterations in a row is noProgress — S-71', async () => {
+    const engine = loops();
+    engine.actions.notify.on('implement', () => note('falta', ['a', 'b']));
+    const runId = await engine.run(
+      REPEAT('{ steps.implement.output.remaining: { isEmpty: true } }', '    maxIterations: 5\n'),
+    );
+    const run = await engine.read(runId);
+    const loop = run.steps.find((entry) => entry.step === 'loop');
+
+    expect(run.status).toBe('failed');
+    expect(engine.actions.notify.count('implement')).toBe(2);
+    expect(runErrorOf(loop?.error ?? null)).toMatchObject({
+      kind: 'noProgress',
+      params: { cause: 'remaining' },
+    });
   });
 });
 

@@ -47,6 +47,10 @@ const NATIVE = eq(workflowRuns.origin, 'native');
 /** The fields of the head a transition may change that are written as they come. */
 const HEAD_FIELDS = [
   'status',
+  // A run of plan 34 moves to a new version (`editAndResume`) and keeps guidance for the next batch.
+  'versionId',
+  'version',
+  'nextGuidance',
   'costAmount',
   'sessions',
   'summary',

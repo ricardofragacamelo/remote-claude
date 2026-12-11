@@ -105,6 +105,7 @@ export class MemoryTarget implements ExportTarget {
 export function memoryDesk(facts: readonly RunDecisionFact[] = []) {
   return {
     open: () => Promise.reject(new Error('not here')),
+    supersede: () => Promise.resolve(),
     read: (_userId: string, ids: readonly string[]) =>
       Promise.resolve(facts.filter((fact) => ids.includes(fact.id))),
   };

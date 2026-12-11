@@ -121,6 +121,7 @@ export type {
   Remediation,
   RemediationContext,
   RunError,
+  RunDiagnosis,
   RunErrorDraft,
   RunErrorKind,
 } from './value-objects/run-error.value-object';
@@ -165,3 +166,4 @@ export {
 } from './services/step-index';
 export type { StepPlace } from './services/step-index';
 export { failureSummary, runnerOf, SUMMARY_TAIL_LINES } from './services/failure-summary';
+export { failureSignature, remainingStuck, sameFailure } from './services/no-progress';

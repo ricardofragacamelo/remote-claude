@@ -40,8 +40,20 @@ export const TEMPLATE_FILTERS: Readonly<Record<string, 'none' | 'number' | 'text
   summaries: 'none',
 };
 
-/** The roots a path may start at; inside a loop, `item`, `iteration` and the `as` of a `foreach` too (plan 34). */
-export const TEMPLATE_ROOTS = ['trigger', 'inputs', 'steps', 'run', 'workflow', 'now'] as const;
+/**
+ * The roots a path may start at; inside a loop, `item`, `iteration` and the `as` of a `foreach` too
+ * (plan 34). `remediation` is what a person said the step should know — `remediation.guidance`, written by
+ * `retryWithGuidance` or the guidance for the next batch (plan 34, B-16, B-17); null otherwise.
+ */
+export const TEMPLATE_ROOTS = [
+  'trigger',
+  'inputs',
+  'steps',
+  'run',
+  'workflow',
+  'now',
+  'remediation',
+] as const;
 
 const EXPRESSION = /\{\{([\s\S]*?)\}\}/g;
 
@@ -227,8 +239,10 @@ function evaluate(expression: TemplateExpression, scope: unknown): string {
   const value = expression.filters.reduce<unknown>(applyFilter, first);
 
   // A list that is there renders, even empty — the handoffs of the first batch are none, not missing
-  // (plan 34, S-13); anything else absent is an error of the step (S-21).
-  if (isAbsent(value) && !Array.isArray(first)) {
+  // (plan 34, S-13); so does a `default` the author wrote, even `default("")` (plan 34, S-82);
+  // anything else absent is an error of the step (S-21).
+  const defaulted = expression.filters.some((filter) => filter.name === 'default');
+  if (isAbsent(value) && !Array.isArray(first) && !defaulted) {
     throw new TemplateValueMissingError(expression.source);
   }
   return escapeDelimiters(isAbsent(value) ? '' : render(value));

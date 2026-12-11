@@ -11,7 +11,8 @@ export const RUN_TRANSITIONS: Readonly<Record<RunStatus, readonly RunStatus[]>> 
   waiting: ['running', 'waiting', 'paused', 'succeeded', 'failed', 'stopped', 'interrupted'],
   paused: ['running', 'failed', 'stopped'],
   interrupted: ['running', 'failed', 'stopped'],
-  failed: ['running', 'stopped'],
+  // A person takes a failed batch over (plan 34, B-16): the run waits, paused, for it back.
+  failed: ['running', 'paused', 'stopped'],
   succeeded: [],
   // A stopped run can be continued from where it stopped (§11.2; plan 32, B-29, S-147).
   stopped: ['running'],

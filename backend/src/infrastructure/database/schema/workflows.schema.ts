@@ -123,6 +123,8 @@ export const workflowRuns = pgTable(
     costUnit: text('cost_unit').notNull(),
     sessions: integer('sessions').notNull().default(0),
     summary: text('summary'),
+    /** What a person told the next batch (plan 34, B-17, migration 0051) — cleared once it is read. */
+    nextGuidance: text('next_guidance'),
     locale: text('locale'),
     createdAt: instant('created_at').notNull(),
     startedAt: instant('started_at'),

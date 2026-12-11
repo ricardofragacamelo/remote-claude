@@ -15,6 +15,8 @@ export const RUN_ERROR_KINDS = [
   'definitionChanged',
   // Plan 34: the command of the project said no — its exit code, never its text (B-12).
   'verificationFailed',
+  // Plan 34: the same failure twice, or a `repeat` whose work left does not shrink (B-14).
+  'noProgress',
 ] as const;
 
 export type RunErrorKind = (typeof RUN_ERROR_KINDS)[number];
@@ -31,6 +33,7 @@ export const RUN_ERROR_MESSAGES: Readonly<Record<RunErrorKind, string>> = {
   deliveryFailed: 'workflow.runError.deliveryFailed',
   definitionChanged: 'workflow.runError.definitionChanged',
   verificationFailed: 'workflow.runError.verificationFailed',
+  noProgress: 'workflow.runError.noProgress',
 };
 
 /** The remediations this plan applies. The others of the catalogue are offered once a plan brings them. */
@@ -51,15 +54,24 @@ export type Remediation = (typeof PLAN_32_REMEDIATIONS)[number];
  */
 export const DEFAULT_REMEDIATIONS: Readonly<Record<RunErrorKind, readonly string[]>> = {
   sessionFailed: ['retry', 'resumeConversation', 'takeOver', 'stop'],
-  invalidOutput: ['retry', 'retryWithGuidance'],
-  permissionDenied: ['grantRuleAndRetry', 'retryWithGuidance', 'skipItem'],
+  invalidOutput: ['retry', 'retryWithGuidance', 'skipItem'],
+  permissionDenied: ['grantRuleAndRetry', 'retryWithGuidance', 'skipItem', 'takeOver'],
   limitExceeded: ['raiseLimitAndContinue', 'stop'],
   timeout: ['retry', 'skipItem', 'stop'],
   interrupted: ['resumeConversation', 'retry', 'stop'],
   noCapacity: ['retry'],
   deliveryFailed: ['retry'],
   definitionChanged: ['resumeWithOldVersion', 'editAndResume', 'stop'],
-  verificationFailed: ['retry', 'retryWithGuidance', 'skipItem', 'takeOver', 'stop'],
+  verificationFailed: [
+    'retryWithGuidance',
+    'retry',
+    'skipItem',
+    'takeOver',
+    'resumeFrom',
+    'editAndResume',
+    'stop',
+  ],
+  noProgress: ['retryWithGuidance', 'skipItem', 'takeOver', 'resumeFrom', 'editAndResume', 'stop'],
 };
 
 /** The limits a `limitExceeded` names in `params.limit`. */
@@ -104,24 +116,56 @@ export function offeredRemediations(
   return [...offered, 'stop'];
 }
 
+/**
+ * What a `diagnose` said of an error (plan 34, B-15): the probable cause and what points to it, how
+ * sure, the remediation it suggests — one the error offers, or none (S-80) — and the guidance a
+ * person may send as it is.
+ */
+export interface RunDiagnosis {
+  readonly probableCause: string;
+  readonly evidence: readonly string[];
+  readonly confidence: 'high' | 'medium' | 'low';
+  readonly suggestedRemediation: string | null;
+  readonly guidance: string;
+}
+
 /** What the engine knows of an error when it raises one. */
 export interface RunErrorDraft {
   readonly kind: RunErrorKind;
   readonly params?: Readonly<Record<string, string | number | boolean>>;
   readonly details?: string | null;
+  /** The log of the run that explains it — a verification's (plan 34). */
+  readonly log?: string | null;
+  readonly diagnosis?: RunDiagnosis | null;
 }
 
 /** An open error of [draft], with its message key and the remediations [context] offers. */
 export function runError(draft: RunErrorDraft, context: RemediationContext): RunError {
+  const remediations = offeredRemediations(draft.kind, context);
   return {
     kind: draft.kind,
     messageKey: RUN_ERROR_MESSAGES[draft.kind],
     params: draft.params ?? {},
     details: draft.details ?? null,
-    log: null,
-    diagnosis: null,
-    remediations: offeredRemediations(draft.kind, context),
+    log: draft.log ?? null,
+    diagnosis: diagnosisWithin(draft.diagnosis ?? null, remediations),
+    remediations,
     open: true,
+  };
+}
+
+/** [diagnosis] with a suggestion only when the error offers it (S-80) — the rest of it stays. */
+function diagnosisWithin(
+  diagnosis: RunDiagnosis | null,
+  offered: readonly string[],
+): Readonly<Record<string, unknown>> | null {
+  if (diagnosis === null) {
+    return null;
+  }
+  const suggested = diagnosis.suggestedRemediation;
+  return {
+    ...diagnosis,
+    suggestedRemediation: suggested !== null && offered.includes(suggested) ? suggested : null,
   };
 }
 

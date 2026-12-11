@@ -37,12 +37,20 @@ describe('the position and the scope of a run', () => {
       seq: 2,
       attempt: 3,
       resumeFrom: 1,
+      guidance: null,
+    });
+    // The guidance a remediation or the next batch carries (plan 34, B-16, B-17).
+    expect(
+      positionIn({ position: positionOf('a', 2, 1, since, null, 0, 'use WebP') }),
+    ).toMatchObject({
+      guidance: 'use WebP',
     });
     expect(positionIn({ position: { step: 'a', seq: 1 } })).toEqual({
       step: 'a',
       seq: 1,
       attempt: 1,
       resumeFrom: null,
+      guidance: null,
     });
     expect(positionIn({ position: null })).toBeNull();
     expect(positionIn({ position: { step: 1 } })).toBeNull();

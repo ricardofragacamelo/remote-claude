@@ -495,6 +495,9 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 - A migration `0050` (plano 34, F2) dá a `decisions` a chave do título (`title_key`, `title_params`)
   das decisões que o backend abre, acrescenta `command` à `CHECK` de `workflow_waits` e
   `workflow.verified` à de `audit_events`.
+- A migration `0051` (plano 34, F3) acrescenta `workflow_runs.next_guidance`: a orientação que uma
+  pessoa deu ao próximo lote (`POST …/guidance` com `target: nextItem`), gravada até ele começar e
+  limpa na mesma transição que a passa à primeira entrada dele ([34 · D-49](../../plans/34-workflow-chained-work/decisions.md#f3--erros-e-remediação)).
 - A migration `0042` acrescenta à `CHECK` de `audit_events` os quatro fatos da trilha do workflow:
   `workflow.activated`, `workflow.deactivated`, `workflow.triggered` e `workflow.remediated`
   ([32 · B-24](../../plans/32-workflow-engine/F4-engine.md#b-24--trilha-log-e-avisos-)).

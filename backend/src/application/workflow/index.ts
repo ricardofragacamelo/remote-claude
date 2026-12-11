@@ -231,6 +231,7 @@ export {
   itemAt,
   itemOnStart,
   itemText,
+  lastWorkspace,
   loopEntryOf,
   loopScope,
   movedItem,
@@ -242,10 +243,29 @@ export type { LoopEntry, NewItem } from './ports/workflow-action.port';
 export { COMMAND_RUNNER } from './ports/command-runner.port';
 export type { CommandRequest, CommandResult, CommandRunner } from './ports/command-runner.port';
 export { COMMAND_RULES } from './ports/command-rules.port';
-export type { CommandGrant, CommandRules, CommandVerdict } from './ports/command-rules.port';
+export type {
+  CommandGrant,
+  CommandRules,
+  CommandVerdict,
+  RuleGrant,
+} from './ports/command-rules.port';
 export { RunCommands } from './run-commands';
 export type { CommandWake } from './run-commands';
 export { AUTHORIZE_KEYS, checkLogName, VerifyAction } from './actions/verify-action';
 export type { VerifySettings } from './actions/verify-action';
 export type { RunLog } from './ports/workflow-action.port';
 export { VerificationRelease } from './verification-release';
+export { ESCALATION_KEYS, remediationKey, RunEscalations } from './run-escalations';
+export {
+  WORK_REMEDIATIONS,
+  WORKFLOW_REMEDIATIONS,
+  WorkRemediations,
+} from './run-work-remediations';
+export type {
+  WorkChange,
+  WorkRemediationRequest,
+  WorkRemediationTools,
+} from './run-work-remediations';
+export { DIAGNOSIS_DIALECT, DiagnoseAction } from './actions/diagnose-action';
+export { ITEM_CONTROLS, WorkflowItemControls } from './run-item-controls';
+export type { ItemControl } from './run-item-controls';

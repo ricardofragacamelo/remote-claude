@@ -1,4 +1,5 @@
 import type {
+  CloseDecisionUseCase,
   DecisionView,
   OpenDecisionUseCase,
   ReadDecisionsUseCase,
@@ -108,7 +109,16 @@ export class DecisionModuleDecisionDesk implements DecisionDesk {
     private readonly opening: OpenDecisionUseCase,
     private readonly reading: ReadDecisionsUseCase,
     private readonly logger: Logger,
+    private readonly closing: CloseDecisionUseCase,
   ) {}
+
+  async supersede(decisionId: string, reason: string): Promise<void> {
+    this.logger.debug(
+      { op: 'workflow.decision', layer: 'adapter', decisionId, reason },
+      'a decision of a run is withdrawn',
+    );
+    await this.closing.supersede(decisionId, reason);
+  }
 
   async read(userId: string, ids: readonly string[]): Promise<readonly RunDecisionFact[]> {
     const owner = UserId.create(userId);
@@ -145,8 +155,10 @@ export class DecisionModuleDecisionDesk implements DecisionDesk {
         workflow: request.workflowName,
         step: request.step,
         seq: request.seq,
+        ...(request.escalation === true ? { escalation: true } : {}),
       },
-      idempotencyKey: `workflow:${request.runId}:${String(request.seq)}:${String(request.attempt)}`,
+      // An escalation has a key of its own: the step it escalates may have opened one of its own.
+      idempotencyKey: `workflow:${request.runId}:${String(request.seq)}:${request.escalation === true ? 'escalation' : String(request.attempt)}`,
       title: request.title,
       ...(request.titleKey === undefined ? {} : { titleKey: request.titleKey }),
       ...(request.titleParams === undefined ? {} : { titleParams: request.titleParams }),

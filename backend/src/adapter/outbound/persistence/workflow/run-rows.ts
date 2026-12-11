@@ -70,6 +70,7 @@ export function toHead(row: RunRow): StoredRunHead {
     costUnit: row.costUnit,
     sessions: row.sessions,
     summary: row.summary,
+    nextGuidance: row.nextGuidance,
     locale: row.locale,
     createdAt: row.createdAt,
     startedAt: row.startedAt,

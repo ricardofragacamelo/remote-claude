@@ -99,9 +99,16 @@ export class FakeNotifier implements WorkflowNotifier {
 export class FakeDesk implements DecisionDesk {
   readonly opened: WorkflowDecisionRequest[] = [];
   readonly facts = new Map<string, RunDecisionFact>();
+  /** The decisions withdrawn, with why (plan 34, B-18). */
+  readonly superseded: { decisionId: string; reason: string }[] = [];
+
+  supersede(decisionId: string, reason: string): Promise<void> {
+    this.superseded.push({ decisionId, reason });
+    return Promise.resolve();
+  }
 
   open(request: WorkflowDecisionRequest): Promise<string> {
-    const id = `D-${request.runId}-${String(request.seq)}-${String(request.attempt)}`;
+    const id = `D-${request.runId}-${String(request.seq)}-${request.escalation === true ? 'escalation' : String(request.attempt)}`;
     if (!this.facts.has(id)) {
       this.opened.push(request);
       this.facts.set(id, {

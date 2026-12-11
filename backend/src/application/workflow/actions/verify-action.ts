@@ -1,4 +1,4 @@
-import { failureSummary, interpolate, loopOf, truncateLog } from '@domain/workflow';
+import { failureSummary, interpolate, loopOf, sameFailure, truncateLog } from '@domain/workflow';
 import type { DecisionDesk } from '../ports/decision-desk.port';
 import type { CommandResult } from '../ports/command-runner.port';
 import type { CommandRules } from '../ports/command-rules.port';
@@ -12,7 +12,7 @@ import type {
 } from '../ports/workflow-action.port';
 import type { RunStepRecord, StoredRun } from '../ports/workflow-run.repository';
 import type { Clock } from '@domain/shared';
-import { itemAt } from '../run-items';
+import { itemAt, lastWorkspace } from '../run-items';
 import type { RunCommands } from '../run-commands';
 import { awaitingDecision, deciderOf, textField } from './action-fields';
 
@@ -47,23 +47,14 @@ interface Planned {
   readonly duringRun: boolean;
 }
 
-/** The folder of the last session the run opened — where its batches were worked on. */
-function lastWorkspace(run: StoredRun): string | null {
-  for (const entry of [...run.steps].reverse()) {
-    const workspace = entry.session?.workspace;
-    if (typeof workspace === 'string' && workspace !== '') {
-      return workspace;
-    }
-  }
-  return null;
-}
-
 function failed(
-  kind: 'permissionDenied' | 'verificationFailed' | 'timeout',
+  kind: 'permissionDenied' | 'verificationFailed' | 'timeout' | 'noProgress',
   params: Record<string, string | number>,
-  extra: { output?: Record<string, unknown>; logs?: readonly RunLog[] } = {},
+  extra: { output?: Record<string, unknown>; logs?: readonly RunLog[]; escalate?: boolean } = {},
 ): ActionOutcome {
-  return { kind: 'failed', error: { kind, params }, ...extra };
+  // The log of the verification is the error's evidence (§11.3, S-73).
+  const log = typeof extra.output?.['log'] === 'string' ? extra.output['log'] : null;
+  return { kind: 'failed', error: { kind, params, log }, ...extra };
 }
 
 /**
@@ -112,7 +103,8 @@ export class VerifyAction implements ActionHandler {
       workspace,
     );
     if (verdict.outcome === 'deny') {
-      return failed('permissionDenied', { command });
+      // The folder goes with it: the rule a person grants from the refusal is for it (S-87).
+      return failed('permissionDenied', { command, folder: workspace });
     }
     if (verdict.outcome === 'ask') {
       return this.ask(context, command, workspace, verdict.uncovered);
@@ -172,7 +164,7 @@ export class VerifyAction implements ActionHandler {
     const { command, workspace } = targetOf(context) as Target;
     const choice = fact.data['status'] === 'answered' ? answerOf(fact) : null;
     if (choice !== DURING_RUN && choice !== ALWAYS) {
-      return failed('permissionDenied', { command });
+      return failed('permissionDenied', { command, folder: workspace });
     }
     const verdict = await this.rules.evaluate(run.userId, engineOf(context), command, workspace);
     const duringRun = choice === DURING_RUN;
@@ -228,6 +220,12 @@ export class VerifyAction implements ActionHandler {
       return failed('timeout', { timeout }, { output, logs });
     }
     if (output['passed'] !== true) {
+      // The same failure as the verification before it, of the same batch: a third try learns
+      // nothing — it escalates, past the step's `onError` (S-70, D-15).
+      if (repeated(context, String(output['summary']))) {
+        const params = { step: context.step.name, cause: 'sameFailure' };
+        return failed('noProgress', params, { output, logs, escalate: true });
+      }
       const exitCode = String(result.exitCode ?? '');
       return failed('verificationFailed', { exitCode }, { output, logs });
     }
@@ -283,6 +281,21 @@ export class VerifyAction implements ActionHandler {
       at: this.clock.now(),
     });
   }
+}
+
+/** Whether the verification before this one, of the same step and batch, failed the same way. */
+function repeated(context: ActionContext, summary: string): boolean {
+  const { run, step } = context;
+  const current = run.steps.find((entry) => entry.seq === context.seq) as RunStepRecord;
+  const before = run.steps.filter(
+    (entry) =>
+      entry.step === step.name &&
+      entry.seq < current.seq &&
+      entry.status === 'failed' &&
+      entry.item?.index === current.item?.index,
+  );
+  const previous = before.at(-1)?.output?.['summary'];
+  return typeof previous === 'string' && sameFailure(previous, summary);
 }
 
 /** A final verification of a run with batches, none of them done: nothing to verify (S-67). */

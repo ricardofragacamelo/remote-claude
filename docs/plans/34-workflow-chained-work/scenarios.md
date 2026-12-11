@@ -155,63 +155,63 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-68 | verificação falha uma vez, a sessão de correção (nova) recebe o `summary` e a nota do lote, e a verificação seguinte passa | eq | integration | — | B-14 | ⬜ |
-| S-69 | três falhas seguidas com saídas diferentes esgotam `maxVisits: 3` e levam ao `onExhausted` (`diagnose`) | fron | integration | — | B-14 | ⬜ |
-| S-70 | duas falhas seguidas com a mesma saída (só a duração diferente) escalam com `noProgress` antes da terceira | err | unit | — | B-14 | ⬜ |
-| S-71 | `remaining` igual em duas iterações seguidas do `repeat` escala com `noProgress` | err | integration | — | B-14 | ⬜ |
-| S-72 | `maxVisits: 10` (o teto) aceito; 11 recusado na validação | fron | unit | `WORKFLOW_INVALID` | B-14 | ⬜ |
-| S-73 | o erro `verificationFailed` tem a forma do §11.3 (`kind`, `message`, `details`, `log`, `remediations`) | eq | unit | — | B-14 | ⬜ |
-| S-74 | ferramenta negada (regra, `rules-only` ou humano) e a sessão que não conseguiu seguir viram `permissionDenied`, com o que foi negado | err | integration | — | B-14 | ⬜ |
-| S-75 | a contagem de visitas sobrevive ao reinício: a correção 2 de 3 continua sendo a 2 | idem | integration | — | B-14 | ⬜ |
+| S-68 | verificação falha uma vez, a sessão de correção (nova) recebe o `summary` e a nota do lote, e a verificação seguinte passa | eq | integration | — | B-14 | ✅ |
+| S-69 | três falhas seguidas com saídas diferentes esgotam `maxVisits: 3` e levam ao `onExhausted` (`diagnose`) | fron | integration | — | B-14 | ✅ |
+| S-70 | duas falhas seguidas com a mesma saída (só a duração diferente) escalam com `noProgress` antes da terceira | err | unit | — | B-14 | ✅ |
+| S-71 | `remaining` igual em duas iterações seguidas do `repeat` escala com `noProgress` | err | integration | — | B-14 | ✅ |
+| S-72 | `maxVisits: 10` (o teto) aceito; 11 recusado na validação | fron | unit | `WORKFLOW_INVALID` | B-14 | ✅ |
+| S-73 | o erro `verificationFailed` tem a forma do §11.3 (`kind`, `message`, `details`, `log`, `remediations`) | eq | unit | — | B-14 | ✅ |
+| S-74 | ferramenta negada (regra, `rules-only` ou humano) e a sessão que não conseguiu seguir viram `permissionDenied`, com o que foi negado | err | integration | — | B-14 | ✅ |
+| S-75 | a contagem de visitas sobrevive ao reinício: a correção 2 de 3 continua sendo a 2 | idem | integration | — | B-14 | ✅ |
 
 ## `diagnose` — B-15
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-76 | o diagnóstico abre uma sessão só leitura com o erro, o trecho do log, a nota e o diff, e devolve causa, confiança, remediação sugerida e orientação | eq | integration | — | B-15 | ⬜ |
-| S-77 | a sessão de diagnóstico que tenta escrever um arquivo é recusada pelo gate (modo `readOnly`), e o diagnóstico segue | err | integration | — | B-15 | ⬜ |
-| S-78 | diagnóstico que falha (saída inválida, sessão que cai) deixa o erro sem `diagnosis`, e as remediações continuam oferecidas | err | integration | — | B-15 | ⬜ |
-| S-79 | nos modelos do produto o diagnóstico é automático; num workflow do usuário sem passo `diagnose`, não há diagnóstico | eq | integration | — | B-15 | ⬜ |
-| S-80 | `suggestedRemediation` fora das remediações oferecidas é descartada, e a decisão fica sem recomendação | err | unit | — | B-15 | ⬜ |
-| S-81 | motor sem `structuredOutput` não diagnostica: a validação avisa, e o erro segue sem diagnóstico | eq | unit | — | B-15 | ⬜ |
+| S-76 | o diagnóstico abre uma sessão só leitura com o erro, o trecho do log, a nota e o diff, e devolve causa, confiança, remediação sugerida e orientação | eq | integration | — | B-15 | ✅ |
+| S-77 | a sessão de diagnóstico que tenta escrever um arquivo é recusada pelo gate (modo `readOnly`), e o diagnóstico segue | err | integration | — | B-15 | ✅ |
+| S-78 | diagnóstico que falha (saída inválida, sessão que cai) deixa o erro sem `diagnosis`, e as remediações continuam oferecidas | err | integration | — | B-15 | ✅ |
+| S-79 | nos modelos do produto o diagnóstico é automático; num workflow do usuário sem passo `diagnose`, não há diagnóstico | eq | integration | — | B-15 · B-27 | ⬜ |
+| S-80 | `suggestedRemediation` fora das remediações oferecidas é descartada, e a decisão fica sem recomendação | err | unit | — | B-15 | ✅ |
+| S-81 | motor sem `structuredOutput` não diagnostica: a validação avisa, e o erro segue sem diagnóstico | eq | unit | — | B-15 | ✅ |
 
 ## Remediações de trabalho — B-16
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-82 | `retryWithGuidance` com "use WebP" abre uma correção nova com o texto no prompt (`remediation.guidance`), e a execução volta a `running` | est | integration | — | B-16 | ⬜ |
-| S-83 | `retryWithGuidance` com texto vazio é recusado | err | integration | `INVALID_INPUT` | B-16 | ⬜ |
-| S-84 | `skipItem` marca o lote `skipped` e lista os dependentes que também serão pulados | eq | integration | — | B-16 | ⬜ |
-| S-85 | `resumeFrom` com passo e lote escolhidos retoma dali, e os lotes anteriores `done` não rodam de novo | est | integration | — | B-16 | ⬜ |
-| S-86 | `resumeFrom` para um passo que não existe na versão que roda é recusado | err | integration | `WORKFLOW_STEP_NOT_FOUND` | B-16 | ⬜ |
-| S-87 | `grantRuleAndRetry` abre a concessão já preenchida com o que foi negado; concedida, o lote roda de novo; recusada, nada muda | eq | integration | — | B-16 | ⬜ |
-| S-88 | `takeOver` pausa a execução e devolve a sessão do lote; `handback` roda a verificação e segue se passar | est | integration | — | B-16 | ⬜ |
-| S-89 | `handback` com a verificação falhando volta ao erro do lote, sem contar tentativa de correção | est | integration | — | B-16 | ⬜ |
-| S-90 | `editAndResume`: versão nova importada e ativada; a execução segue na versão nova, e o registro guarda as duas e o ponto da troca | est | integration | — | B-16 | ⬜ |
-| S-91 | a mesma remediação aplicada duas vezes ao mesmo erro: a segunda responde `409` | idem | integration | `WORKFLOW_REMEDIATION_STALE` | B-16 | ⬜ |
-| S-92 | a mesma remediação aplicada no web e no app no mesmo instante: uma vale, a outra recebe `409` com quem aplicou | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-16 | ⬜ |
-| S-93 | remediação que o erro não oferece (ex.: `skipItem` num `limitExceeded`) é recusada | err | unit | `WORKFLOW_REMEDIATION_STALE` | B-16 | ⬜ |
+| S-82 | `retryWithGuidance` com "use WebP" abre uma correção nova com o texto no prompt (`remediation.guidance`), e a execução volta a `running` | est | integration | — | B-16 | ✅ |
+| S-83 | `retryWithGuidance` com texto vazio é recusado | err | integration | `INVALID_INPUT` | B-16 | ✅ |
+| S-84 | `skipItem` marca o lote `skipped` e lista os dependentes que também serão pulados | eq | integration | — | B-16 · B-25 | ⬜ |
+| S-85 | `resumeFrom` com passo e lote escolhidos retoma dali, e os lotes anteriores `done` não rodam de novo | est | integration | — | B-16 | ✅ |
+| S-86 | `resumeFrom` para um passo que não existe na versão que roda é recusado | err | integration | `WORKFLOW_STEP_NOT_FOUND` | B-16 | ✅ |
+| S-87 | `grantRuleAndRetry` abre a concessão já preenchida com o que foi negado; concedida, o lote roda de novo; recusada, nada muda | eq | integration | — | B-16 | ✅ |
+| S-88 | `takeOver` pausa a execução e devolve a sessão do lote; `handback` roda a verificação e segue se passar | est | integration | — | B-16 | ✅ |
+| S-89 | `handback` com a verificação falhando volta ao erro do lote, sem contar tentativa de correção | est | integration | — | B-16 | ✅ |
+| S-90 | `editAndResume`: versão nova importada e ativada; a execução segue na versão nova, e o registro guarda as duas e o ponto da troca | est | integration | — | B-16 | ✅ |
+| S-91 | a mesma remediação aplicada duas vezes ao mesmo erro: a segunda responde `409` | idem | integration | `WORKFLOW_REMEDIATION_STALE` | B-16 | ✅ |
+| S-92 | a mesma remediação aplicada no web e no app no mesmo instante: uma vale, a outra recebe `409` com quem aplicou | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-16 | ✅ |
+| S-93 | remediação que o erro não oferece (ex.: `skipItem` num `limitExceeded`) é recusada | err | unit | `WORKFLOW_REMEDIATION_STALE` | B-16 | ✅ |
 
 ## Controles por lote e orientação — B-17
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-94 | "pular lote" antes de ele começar marca `skipped`; com o lote rodando, pede abortar antes | est | integration | `WORKFLOW_ITEM_STATE_CONFLICT` | B-17 | ⬜ |
-| S-95 | "repetir lote" num lote `done` com a execução parada volta-o a `pending`; com a execução rodando, é recusado | est | integration | `WORKFLOW_ITEM_STATE_CONFLICT` | B-17 | ⬜ |
-| S-96 | orientar com `target: current` entra como prompt na sessão do lote (na fila, se ela estiver no meio de um turno) | eq | integration | — | B-17 | ⬜ |
-| S-97 | orientar com `target: nextItem` fica guardado e aparece no prompt do próximo lote, uma vez só | eq | integration | — | B-17 | ⬜ |
-| S-98 | índice de lote inexistente responde `404` | err | integration | `WORKFLOW_ITEM_NOT_FOUND` | B-17 | ⬜ |
-| S-99 | cada controle aplicado vira uma entrada no registro (quem, de onde, quando) e na trilha | eq | integration | — | B-17 | ⬜ |
-| S-100 | o mesmo controle repetido (dois cliques) é idempotente: um efeito, dois `ack` | idem | integration | — | B-17 | ⬜ |
+| S-94 | "pular lote" antes de ele começar marca `skipped`; com o lote rodando, pede abortar antes | est | integration | `WORKFLOW_ITEM_STATE_CONFLICT` | B-17 | ✅ |
+| S-95 | "repetir lote" num lote `done` com a execução parada volta-o a `pending`; com a execução rodando, é recusado | est | integration | `WORKFLOW_ITEM_STATE_CONFLICT` | B-17 | ✅ |
+| S-96 | orientar com `target: current` entra como prompt na sessão do lote (na fila, se ela estiver no meio de um turno) | eq | integration | — | B-17 | ✅ |
+| S-97 | orientar com `target: nextItem` fica guardado e aparece no prompt do próximo lote, uma vez só | eq | integration | — | B-17 | ✅ |
+| S-98 | índice de lote inexistente responde `404` | err | integration | `WORKFLOW_ITEM_NOT_FOUND` | B-17 | ✅ |
+| S-99 | cada controle aplicado vira uma entrada no registro (quem, de onde, quando) e na trilha | eq | integration | — | B-17 | ✅ |
+| S-100 | o mesmo controle repetido (dois cliques) é idempotente: um efeito, dois `ack` | idem | integration | — | B-17 | ✅ |
 
 ## Erro escalado vira decisão — B-18
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-101 | um `verificationFailed` escalado abre uma decisão `source: error`, com as remediações como opções, a recomendação e a orientação pré-preenchida do diagnóstico | eq | integration | — | B-18 | ⬜ |
-| S-102 | responder a decisão aplica a remediação escolhida; aplicar a remediação pelo painel fecha a decisão como `superseded` | conc | integration | — | B-18 | ⬜ |
-| S-103 | `itemFailed` sai como push de prioridade alta, com o workflow e o lote, sem o texto do erro | eq | integration | — | B-18 | ⬜ |
-| S-104 | evidências da decisão: o log (`verification`), o diff do lote (`diff`) e a sessão, cada uma abrindo pelo seu `ref` | eq | integration | — | B-18 | ⬜ |
+| S-101 | um `verificationFailed` escalado abre uma decisão `source: error`, com as remediações como opções, a recomendação e a orientação pré-preenchida do diagnóstico | eq | integration | — | B-18 | ✅ |
+| S-102 | responder a decisão aplica a remediação escolhida; aplicar a remediação pelo painel fecha a decisão como `superseded` | conc | integration | — | B-18 | ✅ |
+| S-103 | `itemFailed` sai como push de prioridade alta, com o workflow e o lote, sem o texto do erro | eq | integration | — | B-18 | ✅ |
+| S-104 | evidências da decisão: o log (`verification`), o diff do lote (`diff`) e a sessão, cada uma abrindo pelo seu `ref` | eq | integration | — | B-18 | ✅ |
 
 ## A porta `GitPort` — B-19
 

@@ -7844,6 +7844,12 @@ abstract class AppLocalizations {
   /// **'The command of the project did not pass (exit code {exitCode}).'**
   String workflowRunErrorVerificationFailed(String exitCode);
 
+  /// Plan 34, F3 — Run error: noProgress
+  ///
+  /// In en, this message translates to:
+  /// **'The same failure came back, and trying again would learn nothing.'**
+  String get workflowRunErrorNoProgress;
+
   /// Plan 32, F8 — A run error this build does not know
   ///
   /// In en, this message translates to:

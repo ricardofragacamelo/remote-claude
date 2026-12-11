@@ -76,6 +76,11 @@ export type ActionOutcome =
       /** What it did before it failed — a verification's summary, read by the step that fixes it. */
       readonly output?: Readonly<Record<string, unknown>>;
       readonly logs?: readonly RunLog[];
+      /**
+       * Past its `onError` (plan 34, B-14): the same failure again, or a diagnosis — trying once
+       * more would learn nothing; the batch fails, and its loop says what that does.
+       */
+      readonly escalate?: boolean;
     }
   | {
       /**

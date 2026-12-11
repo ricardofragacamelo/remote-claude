@@ -19,6 +19,14 @@ export interface CommandGrant {
   readonly expiresAt: Date | null;
 }
 
+/** A rule a person grants from the error of a run — the draft the card filled, edited or not. */
+export interface RuleGrant {
+  readonly userId: string;
+  readonly pattern: string;
+  readonly scope: 'project' | 'always';
+  readonly folder: string | null;
+}
+
 /** What a run asks of the rules of plan 15: the same question an agent's shell call asks. */
 export interface CommandRules {
   /** [engine] `null` is the default engine of the installation. */
@@ -30,6 +38,11 @@ export interface CommandRules {
   ): Promise<CommandVerdict>;
   /** @returns the ids of the rules granted */
   grant(grant: CommandGrant): Promise<readonly string[]>;
+  /**
+   * A rule a person granted from a refusal (plan 34, `grantRuleAndRetry`): the pattern in the
+   * canonical grammar, for the project of the run or always.
+   */
+  grantRule(rule: RuleGrant): Promise<string>;
   /** Takes back the rules granted for a run once it ended (S-51). */
   revoke(userId: string, ruleIds: readonly string[]): Promise<void>;
 }

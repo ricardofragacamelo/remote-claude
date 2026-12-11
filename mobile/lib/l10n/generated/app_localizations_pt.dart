@@ -4705,6 +4705,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get workflowRunErrorNoProgress =>
+      'A mesma falha voltou, e tentar de novo não ensinaria nada.';
+
+  @override
   String get workflowRunErrorUnknown =>
       'Este passo terminou com um erro que esta versão do app não conhece.';
 

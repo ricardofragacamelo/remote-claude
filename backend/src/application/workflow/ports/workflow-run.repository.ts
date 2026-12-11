@@ -114,6 +114,8 @@ export interface StoredRunHead extends NewRun {
   readonly costAmount: string;
   readonly sessions: number;
   readonly summary: string | null;
+  /** What a person told the next batch (plan 34, B-17), until it starts — absent on a run of before. */
+  readonly nextGuidance?: string | null;
   readonly startedAt: Date | null;
   readonly finishedAt: Date | null;
   /** What a transition names to say it read this state (S-56). */
@@ -152,6 +154,10 @@ export interface RunTransition {
   readonly limits?: Readonly<Record<string, unknown>>;
   readonly sessions?: number;
   readonly summary?: string | null;
+  /** The version the run goes on in (plan 34, `editAndResume`). */
+  readonly versionId?: string;
+  readonly version?: number;
+  readonly nextGuidance?: string | null;
   readonly startedAt?: Date;
   readonly finishedAt?: Date | null;
   readonly steps?: readonly RunStepRecord[];

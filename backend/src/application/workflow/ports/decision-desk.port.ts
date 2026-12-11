@@ -7,6 +7,8 @@ export interface WorkflowDecisionRequest {
   readonly step: string;
   readonly seq: number;
   readonly attempt: number;
+  /** The decision of an error a batch escalated (plan 34, B-18) — its answer is a remediation. */
+  readonly escalation?: boolean;
   readonly title: string;
   /** The key of the title when the engine opens the decision itself (plan 34, D-41). */
   readonly titleKey?: string;
@@ -38,6 +40,9 @@ export interface DecisionDesk {
 
   /** The decisions [ids] of [userId], as a run's record shows them — those that are gone are left out. */
   read(userId: string, ids: readonly string[]): Promise<readonly RunDecisionFact[]>;
+
+  /** Withdraws [decisionId] — what it asked was answered another way; one already closed stays. */
+  supersede(decisionId: string, reason: string): Promise<void>;
 }
 
 /** A decision a run opened, as its record shows it (run@1). */

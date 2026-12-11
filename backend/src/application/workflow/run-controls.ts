@@ -2,15 +2,13 @@ import type { Clock, IdGenerator } from '@domain/shared';
 import {
   assertStepMove,
   WorkflowInputsInvalidError,
-  WorkflowRunNotFoundError,
   WorkflowRunStateConflictError,
-  assertControllable,
 } from '@domain/workflow';
+import { stepPlaces } from '@domain/workflow';
 import type { WorkflowCeilings, WorkflowDefinition } from '@domain/workflow';
 import type { WorkflowTrail } from './ports/run-engine.port';
 import type { WorkflowSessions } from './ports/workflow-sessions.port';
 import type {
-  RunRemediationRecord,
   RunStepRecord,
   RunTransition,
   StoredRun,
@@ -18,26 +16,16 @@ import type {
 } from './ports/workflow-run.repository';
 import type { WorkflowRunExecutor } from './run-executor';
 import { ceilingOf, LIMIT_KEYS, valueOf } from './run-remediations';
+import { kickIfRunning, readControllable, writeControl } from './run-control-writes';
+import type { ControlCaller, ControlOutcome, ControlWriter } from './run-control-writes';
+
+export type { ControlCaller, ControlOutcome } from './run-control-writes';
 import { entryAt, holdOf, nextSeq, positionIn, positionOf, withHold } from './run-scope';
 
 /** The controls of a run (proposal §11.2; plan 32, B-29). */
 export const RUN_CONTROLS = ['pause', 'resume', 'stop', 'abort', 'continue'] as const;
 
 export type RunControl = (typeof RUN_CONTROLS)[number];
-
-/** Who asked for a control, and from where. */
-export interface ControlCaller {
-  readonly runId: string;
-  readonly userId: string;
-  /** `null` for the global switch, which no device asked for by run. */
-  readonly from: 'web' | 'mobile' | null;
-}
-
-/** What a control did: the run as it is now, and whether this call changed it (S-151). */
-export interface ControlOutcome {
-  readonly run: StoredRun;
-  readonly applied: boolean;
-}
 
 /** The limits a run can be given while it goes (§11.2) — each within the installation's ceiling. */
 export interface LimitChanges {
@@ -51,6 +39,11 @@ export interface LimitChanges {
 type Plan = { readonly kind: 'change'; readonly change: RunTransition } | { readonly kind: 'none' };
 
 const NOTHING: Plan = { kind: 'none' };
+
+/** Whether [definition] has a `foreach` or a `repeat` anywhere — batches to come. */
+function hasLoop(definition: WorkflowDefinition): boolean {
+  return [...stepPlaces(definition).values()].some((place) => place.step.children !== null);
+}
 
 /** A session's turn — or any wait — is in course: the control waits for its end (§11.2). */
 function inCourse(run: StoredRun): boolean {
@@ -102,7 +95,7 @@ export class WorkflowRunControls {
       // The deadline of the run went with its stop; it counts again, from its start (D-44).
       this.executor.armRunDeadline(outcome.run);
     }
-    return this.started(outcome);
+    return kickIfRunning(this.executor, outcome);
   }
 
   /**
@@ -111,7 +104,24 @@ export class WorkflowRunControls {
    *
    * @throws {WorkflowRunStateConflictError} no session of the run is live
    */
-  async guide(caller: ControlCaller, text: string): Promise<ControlOutcome> {
+  async guide(
+    caller: ControlCaller,
+    text: string,
+    target: 'current' | 'nextItem' = 'current',
+  ): Promise<ControlOutcome> {
+    if (target === 'nextItem') {
+      // For the next batch (plan 34, B-17, S-97): kept until it starts, then in its prompt, once.
+      return this.inLine(caller, 'guidance', (run, definition) => {
+        // A run with no loop has no next batch to tell (S-149).
+        if (!hasLoop(definition)) {
+          throw new WorkflowInputsInvalidError([{ field: 'target', rule: 'noBatches' }]);
+        }
+        if (run.status === 'succeeded' || run.status === 'stopped') {
+          throw new WorkflowRunStateConflictError(run.id, run.status, 'guidance');
+        }
+        return { kind: 'change', change: { nextGuidance: text } };
+      });
+    }
     return this.inLine(caller, 'guidance', async (run) => {
       const entry = currentEntry(run);
       const session = entry?.session ?? null;
@@ -164,7 +174,7 @@ export class WorkflowRunControls {
       if (head.userId === userId) {
         const outcome = await this.inLine({ runId: head.id, userId, from: null }, 'switch', plan);
         applied += outcome.applied ? 1 : 0;
-        this.started(outcome);
+        kickIfRunning(this.executor, outcome);
       }
     }
     return applied;
@@ -174,77 +184,19 @@ export class WorkflowRunControls {
   private inLine(
     caller: ControlCaller,
     name: string,
-    plan: (run: StoredRun) => Plan | Promise<Plan>,
+    plan: (run: StoredRun, definition: WorkflowDefinition) => Plan | Promise<Plan>,
   ): Promise<ControlOutcome> {
     return this.executor.exclusive(caller.runId, async () => {
-      const loaded = await this.readOwn(caller);
-      const planned = await plan(loaded.run);
+      const loaded = await readControllable(this.runs, this.executor, caller);
+      const planned = await plan(loaded.run, loaded.definition);
       if (planned.kind === 'none') {
         return { run: loaded.run, applied: false };
       }
-      return this.written(caller, name, loaded, planned.change);
+      return {
+        run: await writeControl(this.writer(), caller, loaded, name, planned.change),
+        applied: true,
+      };
     });
-  }
-
-  private async readOwn(
-    caller: ControlCaller,
-  ): Promise<{ readonly run: StoredRun; readonly definition: WorkflowDefinition }> {
-    const run = await this.runs.read(caller.runId, caller.userId);
-    if (run === null) {
-      throw new WorkflowRunNotFoundError(caller.runId);
-    }
-    // An imported run is history: no control reaches it (plan 33, D-23) — asked before its
-    // definition, which a loose version may not have.
-    assertControllable(run);
-    const definition = await this.executor.definitionOf(run);
-    if (definition === null) {
-      throw new WorkflowRunNotFoundError(caller.runId);
-    }
-    return { run, definition };
-  }
-
-  private async written(
-    caller: ControlCaller,
-    name: string,
-    loaded: { readonly run: StoredRun; readonly definition: WorkflowDefinition },
-    change: RunTransition,
-  ): Promise<ControlOutcome> {
-    const { run, definition } = loaded;
-    const now = this.clock.now();
-    const record: RunRemediationRecord = {
-      id: this.ids.next(),
-      errorSeq: null,
-      action: name,
-      text: null,
-      by: caller.userId,
-      from: caller.from,
-      at: now,
-      outcome: 'applied',
-    };
-    const after = await this.executor.write(run, definition, `control:${name}`, {
-      ...change,
-      remediation: record,
-    });
-    if (after === null) {
-      throw new WorkflowRunStateConflictError(run.id, run.status, name);
-    }
-    await this.trail?.record({
-      userId: run.userId,
-      kind: 'workflow.controlled',
-      subjectId: run.id,
-      subjectLabel: run.workflowName,
-      details: { control: name, from: caller.from, status: after.status },
-      at: now,
-    });
-    return { run: after, applied: true };
-  }
-
-  /** A run a control took up again goes on now. */
-  private started(outcome: ControlOutcome): ControlOutcome {
-    if (outcome.applied && outcome.run.status === 'running') {
-      this.executor.kick(outcome.run.id);
-    }
-    return outcome;
   }
 
   private planOf(
@@ -378,5 +330,9 @@ export class WorkflowRunControls {
       limits[LIMIT_KEYS[limit] ?? limit] = limit === 'maxCostUsd' ? value.toFixed(2) : value;
     }
     return limits;
+  }
+
+  private writer(): ControlWriter {
+    return { executor: this.executor, ids: this.ids, clock: this.clock, trail: this.trail };
   }
 }

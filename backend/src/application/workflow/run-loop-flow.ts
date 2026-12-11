@@ -4,6 +4,7 @@ import {
   firstChildOf,
   isItemSettled,
   nextOf,
+  remainingStuck,
   runError,
 } from '@domain/workflow';
 import type {
@@ -57,6 +58,8 @@ export interface LoopHost {
     kind: RunNoticeKind,
     item?: RunItemRecord,
   ): void;
+  /** The batch failed and escalates (B-18): the decision with the remediations of its error. */
+  escalated(runId: string, definition: WorkflowDefinition, entry: RunStepRecord): Promise<void>;
   remediationContext(step: WorkflowStep): {
     available: readonly string[];
     allowed: readonly string[] | null;
@@ -175,8 +178,8 @@ export class LoopFlow {
       current === null || isItemSettled(current.status) ? current : movedItem(current, status, now);
     const changed = withItem(items, ended);
     const next = this.nextItem(run, definition, loop, entry, ended, steps, changed);
-    if (next === 'limit') {
-      return this.exceeded(run, definition, loop, entry, changed, ended);
+    if (next === 'limit' || next === 'noProgress') {
+      return this.exceeded(run, definition, loop, entry, changed, ended, next);
     }
     return next === null
       ? this.finish(run, definition, loop, entry, steps, changed, 'loopFinished')
@@ -202,21 +205,41 @@ export class LoopFlow {
       const closed = 'entry' in failure ? [closeError(failure.entry)] : [];
       return this.itemEnded(run, definition, loop, [...steps, ...closed], items, 'failed');
     }
-    const entry = loopEntryOf(run, loop.name, steps);
-    const current = entry === null ? null : latestItem(run, entry.seq, items);
-    const settled =
-      current === null || isItemSettled(current.status)
-        ? current
-        : movedItem(current, policy === 'escalate' ? 'blocked' : 'failed', this.host.now());
+    const settled = this.failedItem(
+      run,
+      loop,
+      steps,
+      items,
+      policy === 'escalate' ? 'blocked' : 'failed',
+    );
     const changed = withItem(items, settled);
     const written =
       'entry' in failure
         ? await this.host.failRunNow(run, definition, failure.entry, reason, changed)
         : await this.host.follow(run, definition, failure.target, steps, reason, null, changed);
-    if (settled !== null && settled.status === 'failed') {
+    // A batch escalated to a person failed too, as far as the person is told (S-103).
+    if (settled !== null && (settled.status === 'failed' || settled.status === 'blocked')) {
       this.host.notify(run, definition, 'itemFailed', settled);
     }
+    if (policy === 'escalate' && 'entry' in failure) {
+      await this.host.escalated(run.id, definition, failure.entry);
+    }
     return written;
+  }
+
+  /** The batch in course of [loop], moved to [status] — or as it was, when it is settled already. */
+  private failedItem(
+    run: StoredRun,
+    loop: WorkflowStep,
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+    status: 'blocked' | 'failed',
+  ): RunItemRecord | null {
+    const entry = loopEntryOf(run, loop.name, steps);
+    const current = entry === null ? null : latestItem(run, entry.seq, items);
+    return current === null || isItemSettled(current.status)
+      ? current
+      : movedItem(current, status, this.host.now());
   }
 
   /** The batch after [ended]: the next of the list, one more iteration, none — or the ceiling. */
@@ -228,19 +251,21 @@ export class LoopFlow {
     ended: RunItemRecord | null,
     steps: readonly RunStepRecord[],
     items: readonly RunItemRecord[],
-  ): RunItemRecord | null | 'limit' {
+  ): RunItemRecord | null | 'limit' | 'noProgress' {
     const index = (ended?.index ?? -1) + 1;
+    const all = itemsOf({ items: withAll(run.items, items) }, entry.seq);
     if (loop.action === 'foreach') {
-      return (
-        itemsOf({ items: withAll(run.items, items) }, entry.seq).find(
-          (item) => item.index === index,
-        ) ?? null
-      );
+      // The first batch still to run, in order — one done or skipped is not run again, and one a
+      // person asked for again (B-17) runs before the rest.
+      return all.find((item) => item.status === 'pending') ?? null;
     }
     const scope = scopeOf(run, definition, this.host.now(), steps, loop.name);
     const until = loop.fields['until'] as Condition;
     if (evaluateCondition(until, scope, this.host.matcher()).value) {
       return null;
+    }
+    if (stuck(all, ended)) {
+      return 'noProgress';
     }
     if (index >= maxIterationsOf(run, loop, definition)) {
       return 'limit';
@@ -274,11 +299,22 @@ export class LoopFlow {
   ): Promise<boolean> {
     const now = this.host.now();
     const first = firstChildOf(loop);
-    const position = positionOf(first.name, nextSeq(run, steps), 1, now, null, item.index);
+    // What a person told the next batch goes into its first step, once (B-17).
+    const guidance = run.nextGuidance ?? null;
+    const position = positionOf(
+      first.name,
+      nextSeq(run, steps),
+      1,
+      now,
+      null,
+      item.index,
+      guidance,
+    );
     const after = await this.host.write(run, definition, 'itemStarted', {
       steps,
       items: withItem(items, item),
       wait: null,
+      ...(guidance === null ? {} : { nextGuidance: null }),
       // Between two batches is a safe point: a pause or a stop asked meanwhile takes it (§11.2).
       ...heldAt(holdOf(run), position, now),
     });
@@ -334,11 +370,16 @@ export class LoopFlow {
     entry: RunStepRecord,
     items: readonly RunItemRecord[],
     ended: RunItemRecord | null,
+    why: 'limit' | 'noProgress',
   ): Promise<boolean> {
-    const draft: RunErrorDraft = {
-      kind: 'limitExceeded',
-      params: { limit: 'maxIterations', max: maxIterationsOf(run, loop, definition) },
-    };
+    // Out of iterations (S-30), or iterations that leave as much as before (S-71).
+    const draft: RunErrorDraft =
+      why === 'limit'
+        ? {
+            kind: 'limitExceeded',
+            params: { limit: 'maxIterations', max: maxIterationsOf(run, loop, definition) },
+          }
+        : { kind: 'noProgress', params: { step: loop.name, cause: 'remaining' } };
     const error = runError(draft, this.host.remediationContext(loop));
     const failed: RunStepRecord = {
       ...entry,
@@ -347,7 +388,7 @@ export class LoopFlow {
       error: { ...error },
     };
     this.noticeEnded(run, definition, ended === null ? [] : [ended]);
-    return this.host.failRunNow(run, definition, failed, 'iterationsExhausted', items);
+    return this.host.failRunNow(run, definition, failed, `iterations:${why}`, items);
   }
 
   /** The notice of each batch that ended in [items] — once it is written. */
@@ -367,6 +408,14 @@ export class LoopFlow {
       }
     }
   }
+}
+
+/** Whether the last two iterations of a `repeat` left as much to do as each other (S-71). */
+function stuck(items: readonly RunItemRecord[], ended: RunItemRecord | null): boolean {
+  const before = ended === null ? undefined : items.find((item) => item.index === ended.index - 1);
+  const previous = before?.handoff?.remaining;
+  const current = ended?.handoff?.remaining;
+  return previous !== undefined && current !== undefined && remainingStuck(previous, current);
 }
 
 /** [entry] with its error closed — a failure the loop went past (`skip`), as `onError: continue` closes one. */

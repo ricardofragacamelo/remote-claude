@@ -31,7 +31,12 @@ function rules(answers: Record<string, ['allow' | 'deny' | 'ask', string | null]
       } as unknown as PermissionEvaluation);
     },
   } as unknown as EvaluatePermissionUseCase;
+  const single: GrantPermissionRuleCommand[] = [];
   const grant = {
+    execute: (command: GrantPermissionRuleCommand) => {
+      single.push(command);
+      return Promise.resolve({ id: `one-${String(single.length)}` });
+    },
     executeAll: (commands: GrantPermissionRuleCommand[]) => {
       granted.push(commands);
       return Promise.resolve(commands.map((_, index) => ({ id: `r${String(index)}` })));
@@ -50,7 +55,7 @@ function rules(answers: Record<string, ['allow' | 'deny' | 'ask', string | null]
     new RecordingLogger().logger,
     () => 'default-engine',
   );
-  return { adapter, asked, granted, revoked };
+  return { adapter, asked, granted, revoked, single };
 }
 
 const OWNER = 'auth|owner';
@@ -156,5 +161,49 @@ describe('the end of a run, for its verifications — plan 34, B-10, B-11', () =
       'debug',
       'warn',
     ]);
+  });
+});
+
+describe('the rule a person grants from a refusal — plan 34, S-87', () => {
+  it('grants it as approved, in the folder of the refusal or everywhere', async () => {
+    const { adapter, single } = rules({});
+
+    expect(
+      await adapter.grantRule({
+        userId: OWNER,
+        pattern: 'shell(make)',
+        scope: 'project',
+        folder: '/w',
+      }),
+    ).toBe('one-1');
+    await adapter.grantRule({
+      userId: OWNER,
+      pattern: 'shell(make)',
+      scope: 'always',
+      folder: '/w',
+    });
+    await adapter.grantRule({
+      userId: OWNER,
+      pattern: 'shell(make)',
+      scope: 'project',
+      folder: null,
+    });
+
+    expect(single.map((rule) => [rule.scope, rule.projectPath, rule.grantedVia])).toEqual([
+      ['project', { raw: '/w' }, 'approval'],
+      ['always', null, 'approval'],
+      ['project', null, 'approval'],
+    ]);
+  });
+
+  it('a command the shell hides from the rules is one part, never split', async () => {
+    const { adapter, asked } = rules({});
+
+    expect(await adapter.evaluate(OWNER, null, 'echo $(date)', '/w')).toEqual({
+      outcome: 'ask',
+      ruleId: null,
+      uncovered: [],
+    });
+    expect(asked).toHaveLength(1);
   });
 });

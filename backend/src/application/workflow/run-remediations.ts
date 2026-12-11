@@ -19,6 +19,8 @@ import type {
   WorkflowRunRepository,
 } from './ports/workflow-run.repository';
 import type { WorkflowRunExecutor } from './run-executor';
+import type { RunEscalations } from './run-escalations';
+import type { WorkChange, WorkRemediations } from './run-work-remediations';
 import { maxVisitsOf, nextSeq, positionOf } from './run-scope';
 
 /** A remediation asked for (B-23): which error — the entry of the timeline —, which verb, by whom. */
@@ -32,6 +34,13 @@ export interface RemediationRequest {
   readonly value?: number | string;
   readonly text?: string | null;
   readonly from: 'web' | 'mobile';
+  /** `resumeFrom` and `editAndResume` (plan 34, B-16): the step, and the batch, to go on from. */
+  readonly step?: string;
+  readonly item?: number;
+  /** `grantRuleAndRetry`: the rule a person granted from the refusal. */
+  readonly rule?: { readonly pattern: string; readonly scope: 'project' | 'always' };
+  /** `editAndResume`: the newer version of the same workflow. */
+  readonly version?: number;
 }
 
 /** What a remediation did: the run as it is now, and whether this call changed it. */
@@ -116,6 +125,9 @@ export class WorkflowRunRemediations {
     private readonly clock: Clock,
     private readonly ceilings: WorkflowCeilings,
     private readonly trail: WorkflowTrail,
+    // Plan 34: the remediations of the chained work, and the decisions of an escalated error.
+    private readonly work: WorkRemediations | null = null,
+    private readonly escalations: RunEscalations | null = null,
   ) {}
 
   /**
@@ -147,7 +159,8 @@ export class WorkflowRunRemediations {
     const { entry, error } = openError(run, request);
 
     const now = this.clock.now();
-    const change = this.changeOf(run, definition, entry, error, request);
+    const worked = await this.work?.changeOf(run, definition, entry, error, request, now);
+    const change = worked?.change ?? this.changeOf(run, definition, entry, error, request);
     const record: RunRemediationRecord = {
       id: this.ids.next(),
       errorSeq: entry.seq,
@@ -166,18 +179,46 @@ export class WorkflowRunRemediations {
     if (after === null) {
       throw new WorkflowRemediationStaleError(run.id, null);
     }
-    if (change.limits !== undefined) {
-      this.executor.armRunDeadline(after);
-    }
+    await this.afterApplied(after, definition, entry, change, worked);
     await this.trail.record({
       userId: run.userId,
       kind: 'workflow.remediated',
       subjectId: run.id,
       subjectLabel: run.workflowName,
-      details: { action: request.action, error: error.kind, step: entry.step, from: request.from },
+      details: {
+        action: request.action,
+        error: error.kind,
+        step: entry.step,
+        from: request.from,
+        // The point a run changed version at (S-90): the version it ran, and the one it goes on in.
+        ...(change.version === undefined
+          ? {}
+          : { fromVersion: run.version, toVersion: change.version }),
+      },
       at: now,
     });
     return after;
+  }
+
+  /**
+   * What follows a remediation written: the deadline armed again for new limits, the decision the
+   * error opened withdrawn — answered this way or another (S-102) —, the loop going on past a skipped
+   * batch.
+   */
+  private async afterApplied(
+    after: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+    change: RunTransition,
+    worked: WorkChange | null | undefined,
+  ): Promise<void> {
+    if (change.limits !== undefined) {
+      this.executor.armRunDeadline(after);
+    }
+    await this.escalations?.withdraw(after, entry.seq);
+    if (worked?.continueLoop !== undefined) {
+      await this.executor.afterItemSettled(after, definition, worked.continueLoop);
+    }
   }
 
   /** What the verb does to the run. */
