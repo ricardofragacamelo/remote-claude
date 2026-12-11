@@ -78,6 +78,19 @@ export class FakeWorkflowSessions implements WorkflowSessions {
     return this.live.has(sessionId);
   }
 
+  /** Whether conversations reopen — the engine's `resume` (D-02). */
+  resumable = true;
+  /** The rules granted to reopened sessions (D-01). */
+  readonly allowed: { sessionId: string; pattern: string; requestId: string }[] = [];
+
+  canResume(): boolean {
+    return this.resumable;
+  }
+
+  allowAgain(sessionId: string, _userId: string, pattern: string, requestId: string): void {
+    this.allowed.push({ sessionId, pattern, requestId });
+  }
+
   freeSlots(): number {
     return Math.max(0, Math.min(this.capacity, 1_000) - this.live.size);
   }

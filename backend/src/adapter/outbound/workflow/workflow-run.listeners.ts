@@ -7,11 +7,15 @@ import {
   TOOL_COMPLETED_FACT,
 } from '@application/shared';
 import type { SessionFact } from '@application/shared';
-import { WorkflowRunExecutor, WorkflowRunRemediations } from '@application/workflow';
+import { RunParking, WorkflowRunExecutor, WorkflowRunRemediations } from '@application/workflow';
+import type { PermissionRequestedEvent, PermissionResolvedEvent } from '@application/permission';
+import { SessionRegistry } from '@application/session';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import type { DecisionView } from '@application/decision';
 import { WORKFLOW_DECISION_SOURCE } from '@application/workflow';
 import { DECISION_ANSWERED, DECISION_SUPERSEDED } from '../decision/emitter-decision.events';
+import { PERMISSION_REQUESTED, PERMISSION_RESOLVED } from '../permission/emitter-permission.events';
+import { pendingOf } from './pending-interactions';
 import { WORKFLOW_RUN_FINISHED } from './run-engine.adapters';
 import type { WorkflowRunFinishedEvent } from './run-engine.adapters';
 import { WORKFLOW_RUN_ADMITTED } from './workflow-observers';
@@ -34,7 +38,33 @@ export class WorkflowRunListeners {
     // Plan 34, B-18: what answers the decision of an escalated error.
     @Inject(WorkflowRunRemediations)
     private readonly remediations: WorkflowRunRemediations | null = null,
+    // Plan 34, B-24: the questions a run's session holds before it parks, and the sessions' owners.
+    @Inject(RunParking) private readonly parking: RunParking | null = null,
+    @Inject(SessionRegistry) private readonly registry: SessionRegistry | null = null,
   ) {}
+
+  /**
+   * A session of a run asked a person (plan 34, B-24): a question, a plan or a tool outside the
+   * rules — held for its `holdFor`, then parked. A request a rule answered never gets here.
+   */
+  @OnEvent(PERMISSION_REQUESTED)
+  async onRequested(event: PermissionRequestedEvent): Promise<void> {
+    const request = event.request;
+    const starter = this.registry?.find(request.sessionId)?.session.startedBy;
+    const interaction = starter?.kind === 'workflow' ? pendingOf(request) : null;
+    if (starter?.kind !== 'workflow' || interaction === null) {
+      return;
+    }
+    await this.guarded(starter.runId, 'held', () =>
+      (this.parking as RunParking).asked(starter.runId, request.sessionId.value, interaction),
+    );
+  }
+
+  /** The request was answered — by a person, a rule, or its session's end: nothing to park. */
+  @OnEvent(PERMISSION_RESOLVED)
+  onResolved(event: PermissionResolvedEvent): void {
+    this.parking?.settled(event.request.id);
+  }
 
   /** The kinds of the tools refused in the turn in course of each session of a run (plan 34, S-74). */
   private readonly denied = new Map<string, string[]>();
@@ -128,16 +158,21 @@ export class WorkflowRunListeners {
       return;
     }
     await this.guarded(runId, 'decision', async () => {
-      await this.executor.wake(runId, {
+      const data = {
+        status: decision.status,
+        answers: decision.answer,
+        by: decision.answeredBy,
+        from: decision.answeredFrom,
+      };
+      const woke = await this.executor.wake(runId, {
         kind: 'decision',
         reference: decision.id,
-        data: {
-          status: decision.status,
-          answers: decision.answer,
-          by: decision.answeredBy,
-          from: decision.answeredFrom,
-        },
+        data,
       });
+      // The answer to a batch parked while another runs: kept for when that one ends (B-25).
+      if (!woke && decision.status === 'answered') {
+        await this.executor.answerParked(runId, decision.id, data);
+      }
     });
   }
 

@@ -50,6 +50,14 @@ function inCourse(run: StoredRun): boolean {
   return run.status === 'running' || run.status === 'waiting';
 }
 
+/** The entry of a session the run parked, when the run waits for its decision (plan 34, S-161). */
+function parkedEntry(run: StoredRun): RunStepRecord | null {
+  const entry = currentEntry(run);
+  return entry !== null && run.wait?.kind === 'decision' && entry.output?.['parked'] !== undefined
+    ? entry
+    : null;
+}
+
 /** The entry the run is on, while one is in course. */
 function currentEntry(run: StoredRun): RunStepRecord | null {
   const position = positionIn(run);
@@ -253,11 +261,27 @@ export class WorkflowRunControls {
     if (run.status === 'stopped' || holdOf(run)?.kind === 'stop') {
       return NOTHING;
     }
+    const parked = parkedEntry(run);
+    // A parked conversation has nothing in course to wait for: its wait is discarded now (S-161).
+    if (parked !== null) {
+      return { kind: 'change', change: this.cancelled(parked) };
+    }
     if (inCourse(run)) {
       const by = holdOf(run)?.by ?? 'person';
       return { kind: 'change', change: { position: withHold(run.position, { kind: 'stop', by }) } };
     }
     return this.stoppedNow(run, 'stop');
+  }
+
+  /** The run stopped now, its step in course cancelled. */
+  private cancelled(entry: RunStepRecord): RunTransition {
+    const now = this.clock.now();
+    const cancelled = {
+      ...entry,
+      status: assertStepMove(entry.status, 'cancelled'),
+      finishedAt: now,
+    };
+    return { status: 'stopped', finishedAt: now, wait: null, steps: [cancelled] };
   }
 
   private async abortPlan(run: StoredRun): Promise<Plan> {
@@ -271,15 +295,7 @@ export class WorkflowRunControls {
     if (entry.session !== null && this.sessions.isLive(entry.session.id, run.userId)) {
       await this.sessions.interrupt(entry.session.id, run.userId);
     }
-    const cancelled: RunStepRecord = {
-      ...entry,
-      status: assertStepMove(entry.status, 'cancelled'),
-      finishedAt: this.clock.now(),
-    };
-    return {
-      kind: 'change',
-      change: { status: 'stopped', finishedAt: this.clock.now(), wait: null, steps: [cancelled] },
-    };
+    return { kind: 'change', change: this.cancelled(entry) };
   }
 
   private continuePlan(run: StoredRun): Plan {

@@ -2555,7 +2555,7 @@
       "watchers": "{{count}} folders watched for changes.",
       "terminals": "{{count}} of {{limit}} terminals open.",
       "terminalsAtLimit": "Every terminal this installation allows is open ({{limit}}).",
-      "workflows": "{{active}} workflow runs in course; {{discarded}} triggers refused since the backend started."
+      "workflows": "{{active}} workflow runs in course, {{parked}} of them parked waiting for a person; {{discarded}} triggers refused since the backend started."
     },
     "checkTitle": {
       "process": "The backend process",
@@ -5297,6 +5297,8 @@
       "invalidText": "This text does not have the form this field takes.",
       "invalidType": "This field takes a {{expected}}.",
       "invalidValue": "This value is not one this field takes ({{allowed}}).",
+      "itemDependencyCycle": "Batch {{item}} waits, through others, for itself: a dependsOn makes a cycle.",
+      "itemDependencyUnknown": "Batch {{item}} waits for «{{dependsOn}}», a batch the list does not have.",
       "itemNotFound": "This run has no batch {{index}}.",
       "itemStateConflict": "This batch is {{status}}: {{control}} does not apply to it now.",
       "workspaceBusy": "Another run is working in {{folder}}. Give this one a worktree of its own, or wait for {{runId}} to finish.",

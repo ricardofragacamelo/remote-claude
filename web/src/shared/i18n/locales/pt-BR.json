@@ -2555,7 +2555,7 @@
       "watchers": "{{count}} pastas observadas para mudanças.",
       "terminals": "{{count}} de {{limit}} terminais abertos.",
       "terminalsAtLimit": "Todos os terminais que esta instalação permite estão abertos ({{limit}}).",
-      "workflows": "{{active}} execuções de workflow em curso; {{discarded}} disparos recusados desde que o backend subiu."
+      "workflows": "{{active}} execuções de workflow em curso, {{parked}} delas estacionadas esperando uma pessoa; {{discarded}} disparos recusados desde que o backend subiu."
     },
     "checkTitle": {
       "process": "O processo do backend",
@@ -5297,6 +5297,8 @@
       "invalidText": "Este texto não tem a forma que este campo aceita.",
       "invalidType": "Este campo aceita {{expected}}.",
       "invalidValue": "Este valor não é um dos que este campo aceita ({{allowed}}).",
+      "itemDependencyCycle": "O lote {{item}} espera, através de outros, por ele mesmo: um dependsOn fecha um ciclo.",
+      "itemDependencyUnknown": "O lote {{item}} espera por «{{dependsOn}}», um lote que a lista não tem.",
       "itemNotFound": "Esta execução não tem o lote {{index}}.",
       "itemStateConflict": "Este lote está {{status}}: {{control}} não se aplica a ele agora.",
       "workspaceBusy": "Outra execução trabalha em {{folder}}. Dê a esta uma worktree própria, ou espere {{runId}} terminar.",

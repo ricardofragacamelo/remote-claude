@@ -6,7 +6,8 @@ import type {
   SessionRegistry,
   StartSessionUseCase,
 } from '@application/session';
-import { WorkflowSessionNoCapacityError } from '@application/workflow';
+import type { GrantSessionRuleUseCase } from '@application/permission';
+import { WorkflowSessionGoneError, WorkflowSessionNoCapacityError } from '@application/workflow';
 import type {
   OpenedWorkflowSession,
   PermissionProfile,
@@ -14,7 +15,7 @@ import type {
   WorkflowSessions,
 } from '@application/workflow';
 import { UserId } from '@domain/auth';
-import { SessionId, SessionLimitReachedError } from '@domain/session';
+import { SessionId, SessionLimitReachedError, SessionNotFoundError } from '@domain/session';
 import type { EffortLevel, PermissionMode, SessionApproval } from '@domain/session';
 import type { Logger } from '@shared/logging/logger';
 
@@ -54,6 +55,8 @@ export class SessionModuleWorkflowSessions implements WorkflowSessions {
     private readonly registry: SessionRegistry,
     private readonly engines: EngineRegistry,
     private readonly logger: Logger,
+    // Plan 34, D-01: the session rule of a call approved while its session was parked.
+    private readonly granting: GrantSessionRuleUseCase | null = null,
   ) {}
 
   async open(opening: WorkflowSessionOpening): Promise<OpenedWorkflowSession> {
@@ -102,6 +105,10 @@ export class SessionModuleWorkflowSessions implements WorkflowSessions {
       if (error instanceof SessionLimitReachedError) {
         throw new WorkflowSessionNoCapacityError();
       }
+      // A conversation to resume that is not there — deleted, or of another machine (S-159).
+      if (opening.resume !== null && error instanceof SessionNotFoundError) {
+        throw new WorkflowSessionGoneError();
+      }
       throw error;
     }
   }
@@ -129,6 +136,24 @@ export class SessionModuleWorkflowSessions implements WorkflowSessions {
       'a run closes its session',
     );
     return this.closing.execute(sessionId, UserId.create(userId));
+  }
+
+  canResume(engine: string | null): boolean {
+    const port = this.engines.all.find((candidate) => candidate.engine.value === engine);
+    return (port ?? this.engines.default).capabilities.resume;
+  }
+
+  allowAgain(sessionId: string, userId: string, pattern: string, requestId: string): void {
+    this.logger.debug(
+      { op: 'workflow.session.allowAgain', layer: 'adapter', sessionId, requestId },
+      'a reopened session gets the rule of the call a person approved',
+    );
+    this.granting?.execute({
+      sessionId: SessionId.create(sessionId),
+      userId: UserId.create(userId),
+      pattern,
+      grantedFromRequestId: requestId,
+    });
   }
 
   freeSlots(): number {

@@ -1,4 +1,4 @@
-import { assertItemMove, isItemSettled, loopsAround } from '@domain/workflow';
+import { assertItemMove, dependentsOf, isItemSettled, loopsAround } from '@domain/workflow';
 import type { Handoff, ItemStatus, WorkflowDefinition, WorkflowStep } from '@domain/workflow';
 import type { RunItemRecord, RunStepRecord, StoredRun } from './ports/workflow-run.repository';
 
@@ -34,7 +34,13 @@ export function currentItemOf(
   loopSeq: number,
 ): RunItemRecord | null {
   const started = itemsOf(run, loopSeq).filter((item) => item.startedAt !== null);
-  return started.filter((item) => IN_COURSE.has(item.status)).at(-1) ?? started.at(-1) ?? null;
+  // One at work before one blocked: a batch parked while another runs is not the one in course (B-25).
+  return (
+    started.filter((item) => item.status !== 'blocked' && IN_COURSE.has(item.status)).at(-1) ??
+    started.filter((item) => IN_COURSE.has(item.status)).at(-1) ??
+    started.at(-1) ??
+    null
+  );
 }
 
 /** Where a batch is while its steps run, or wait for a person. */
@@ -180,4 +186,26 @@ export function lastWorkspace(run: Pick<StoredRun, 'steps'>): string | null {
     }
   }
   return null;
+}
+
+/**
+ * [item] skipped — and the batches still to run that declared they wait for it (plan 34, S-84): a
+ * person who skips a batch skips what was built on it.
+ */
+export function skippedWithDependents(
+  run: Pick<StoredRun, 'items'>,
+  item: RunItemRecord,
+  now: Date,
+): RunItemRecord[] {
+  const batches = itemsOf(run, item.loopSeq);
+  const dependents = dependentsOf(
+    batches.map((batch) => batch.value),
+    item.index,
+  );
+  return [
+    movedItem(item, 'skipped', now),
+    ...batches
+      .filter((batch) => dependents.includes(batch.index) && batch.status === 'pending')
+      .map((batch) => movedItem(batch, 'skipped', now)),
+  ];
 }

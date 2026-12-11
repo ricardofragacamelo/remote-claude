@@ -18,7 +18,7 @@ import type { ControlCaller, ControlOutcome } from './run-control-writes';
 import type { WorkflowRunExecutor } from './run-executor';
 import type { RunGit } from './run-git';
 import type { WorkflowRunRemediations } from './run-remediations';
-import { movedItem } from './run-items';
+import { movedItem, skippedWithDependents } from './run-items';
 import { nextSeq, positionOf, withHold, withVisit } from './run-scope';
 
 /** What a control of a batch may say besides itself: repeat it with its commit taken back (S-116). */
@@ -154,14 +154,14 @@ export class WorkflowItemControls {
     if (WORKING.has(item.status) || item.status === 'done') {
       throw new WorkflowItemStateConflictError(run.id, item.index, item.status, 'skip');
     }
-    const skipped = movedItem(item, 'skipped', this.clock.now());
+    const skipped = skippedWithDependents(run, item, this.clock.now());
     if (item.status === 'pending') {
-      return { kind: 'change', change: { items: [skipped] } };
+      return { kind: 'change', change: { items: skipped } };
     }
     // Blocked or failed with nothing open: it is skipped, and its loop goes on.
     return {
       kind: 'change',
-      change: { status: 'running', finishedAt: null, wait: null, items: [skipped] },
+      change: { status: 'running', finishedAt: null, wait: null, items: skipped },
       continueLoop: stepPlaces(definition).get(item.loop)?.step as WorkflowStep,
     };
   }

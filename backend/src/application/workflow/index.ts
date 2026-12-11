@@ -77,6 +77,7 @@ export { WorkflowActionRegistry, RunLimitReachedError } from './ports/workflow-a
 export type {
   ActionContext,
   ActionHandler,
+  PendingInteraction,
   ActionOutcome,
   StepSession,
   WaitFact,
@@ -103,6 +104,7 @@ export { entryAt, holdOf, positionIn, positionOf, scopeOf, withHold } from './ru
 export type { RunHold, RunPosition } from './run-scope';
 export {
   PERMISSION_PROFILES,
+  WorkflowSessionGoneError,
   WorkflowSessionNoCapacityError,
 } from './ports/workflow-sessions.port';
 export type {
@@ -260,6 +262,9 @@ export type { RunLog } from './ports/workflow-action.port';
 export { VerificationRelease } from './verification-release';
 export { ESCALATION_KEYS, remediationKey, RunEscalations } from './run-escalations';
 export { PROFILE_FROM, RunAutonomy } from './run-autonomy';
+export { RunParking } from './run-parking';
+export { answerPrompt, PARKED_KEYS, parkedQuestions } from './actions/parking';
+export type { Parked } from './actions/parking';
 export type { ProfileRemedy, RunProfile } from './run-executor';
 export {
   WORK_REMEDIATIONS,

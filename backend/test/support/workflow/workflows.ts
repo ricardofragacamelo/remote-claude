@@ -22,6 +22,7 @@ export const CEILINGS: WorkflowCeilings = {
   maxVisits: 10,
   maxParallel: 10,
   maxIterations: 50,
+  holdForMs: 600_000,
 };
 
 /** The home `~` means in the tests. */

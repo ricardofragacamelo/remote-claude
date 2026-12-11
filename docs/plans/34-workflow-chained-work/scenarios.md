@@ -181,7 +181,7 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 |---|---|---|---|---|---|---|
 | S-82 | `retryWithGuidance` com "use WebP" abre uma correção nova com o texto no prompt (`remediation.guidance`), e a execução volta a `running` | est | integration | — | B-16 | ✅ |
 | S-83 | `retryWithGuidance` com texto vazio é recusado | err | integration | `INVALID_INPUT` | B-16 | ✅ |
-| S-84 | `skipItem` marca o lote `skipped` e lista os dependentes que também serão pulados | eq | integration | — | B-16 · B-25 | ⬜ |
+| S-84 | `skipItem` marca o lote `skipped` e lista os dependentes que também serão pulados | eq | integration | — | B-16 · B-25 | ✅ |
 | S-85 | `resumeFrom` com passo e lote escolhidos retoma dali, e os lotes anteriores `done` não rodam de novo | est | integration | — | B-16 | ✅ |
 | S-86 | `resumeFrom` para um passo que não existe na versão que roda é recusado | err | integration | `WORKFLOW_STEP_NOT_FOUND` | B-16 | ✅ |
 | S-87 | `grantRuleAndRetry` abre a concessão já preenchida com o que foi negado; concedida, o lote roda de novo; recusada, nada muda | eq | integration | — | B-16 | ✅ |
@@ -271,44 +271,44 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-139 | uma pergunta de uma sessão de workflow não vence em `RC_QUESTION_TIMEOUT_MS`: vira decisão e espera | est | integration | — | B-23 | ⬜ |
-| S-140 | uma permissão de ferramenta numa sessão `rules-then-human` vira decisão `source: permission` e não é negada em `RC_PERMISSION_TIMEOUT_MS` | est | integration | — | B-23 | ⬜ |
-| S-141 | uma sessão humana (não de workflow) continua com os prazos de hoje | eq | integration | — | B-23 | ⬜ |
-| S-142 | `holdFor` do passo acima de 6 × `RC_WORKFLOW_HOLD_FOR_MS` é recusado; o padrão vem da variável | fron | unit | `WORKFLOW_INVALID` | B-23 | ⬜ |
-| S-143 | a variável nova está no `.env.example` com comentário e no catálogo gerado (`pnpm env:docs`) | eq | unit | — | B-23 | ⬜ |
+| S-139 | uma pergunta de uma sessão de workflow não vence em `RC_QUESTION_TIMEOUT_MS`: vira decisão e espera | est | integration | — | B-23 | ✅ |
+| S-140 | uma permissão de ferramenta numa sessão `rules-then-human` vira decisão `source: permission` e não é negada em `RC_PERMISSION_TIMEOUT_MS` | est | integration | — | B-23 | ✅ |
+| S-141 | uma sessão humana (não de workflow) continua com os prazos de hoje | eq | integration | — | B-23 | ✅ |
+| S-142 | `holdFor` do passo acima de 6 × `RC_WORKFLOW_HOLD_FOR_MS` é recusado; o padrão vem da variável | fron | unit | `WORKFLOW_INVALID` | B-23 | ✅ |
+| S-143 | a variável nova está no `.env.example` com comentário e no catálogo gerado (`pnpm env:docs`) | eq | unit | — | B-23 | ✅ |
 
 ## Estacionar e reabrir — B-24
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-144 | resposta antes do `holdFor`: a sessão viva recebe a resposta pelo `canUseTool`, sem estacionar | eq | integration | — | B-24 | ⬜ |
-| S-145 | `holdFor` vence: a sessão é interrompida e fechada, o lote fica `blocked`, a vaga é liberada e a espera é gravada | est | integration | — | B-24 | ⬜ |
-| S-146 | resposta chega um instante antes do `holdFor` vencer e outra um instante depois: as duas terminam com o lote seguindo, sem resposta perdida nem dupla | conc | integration | — | B-24 | ⬜ |
-| S-147 | a resposta de uma pergunta estacionada reabre a conversa com o prompt da D-01 e o lote continua | est | integration | — | B-24 | ⬜ |
-| S-148 | o mesmo para um plano aprovado e para um rejeitado com motivo | eq | integration | — | B-24 | ⬜ |
-| S-149 | permissão de ferramenta aprovada depois de estacionar: uma regra `session` é concedida na sessão reaberta, em nome de quem respondeu; a chamada repetida passa sem perguntar de novo, e a regra morre com a sessão (D-01) | eq | integration | — | B-24 | ⬜ |
-| S-150 | backend reinicia com uma conversa estacionada: a espera sobrevive, e a resposta que chega depois reabre | est | integration | — | B-24 | ⬜ |
-| S-151 | motor sem `resume`: não estaciona; depois do `holdFor` a sessão é encerrada e a vaga liberada, e a resposta faz o lote rodar de novo numa sessão nova, com a resposta no prompt (D-24) | eq | unit | — | B-24 | ⬜ |
-| S-152 | a mesma resposta entregue duas vezes reabre a conversa uma vez só | idem | integration | — | B-24 | ⬜ |
+| S-144 | resposta antes do `holdFor`: a sessão viva recebe a resposta pelo `canUseTool`, sem estacionar | eq | integration | — | B-24 | ✅ |
+| S-145 | `holdFor` vence: a sessão é interrompida e fechada, o lote fica `blocked`, a vaga é liberada e a espera é gravada | est | integration | — | B-24 | ✅ |
+| S-146 | resposta chega um instante antes do `holdFor` vencer e outra um instante depois: as duas terminam com o lote seguindo, sem resposta perdida nem dupla | conc | integration | — | B-24 | ✅ |
+| S-147 | a resposta de uma pergunta estacionada reabre a conversa com o prompt da D-01 e o lote continua | est | integration | — | B-24 | ✅ |
+| S-148 | o mesmo para um plano aprovado e para um rejeitado com motivo | eq | integration | — | B-24 | ✅ |
+| S-149 | permissão de ferramenta aprovada depois de estacionar: uma regra `session` é concedida na sessão reaberta, em nome de quem respondeu; a chamada repetida passa sem perguntar de novo, e a regra morre com a sessão (D-01) | eq | integration | — | B-24 | ✅ |
+| S-150 | backend reinicia com uma conversa estacionada: a espera sobrevive, e a resposta que chega depois reabre | est | integration | — | B-24 | ✅ |
+| S-151 | motor sem `resume`: não estaciona; depois do `holdFor` a sessão é encerrada e a vaga liberada, e a resposta faz o lote rodar de novo numa sessão nova, com a resposta no prompt (D-24) | eq | unit | — | B-24 | ✅ |
+| S-152 | a mesma resposta entregue duas vezes reabre a conversa uma vez só | idem | integration | — | B-24 | ✅ |
 
 ## Lotes independentes — B-25
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-153 | lote 2 `blocked` com `blocks: item` e lote 3 sem `dependsOn` do 2: o 3 começa; o 2 volta quando a resposta chega, depois do lote em curso | conc | integration | — | B-25 | ⬜ |
-| S-154 | sem `dependsOn` declarado, o lote seguinte depende do anterior e a execução espera | eq | unit | — | B-25 | ⬜ |
-| S-155 | `blocks: run` deixa a execução `waiting` | eq | integration | — | B-25 | ⬜ |
-| S-156 | `dependsOn` para um lote que não existe, ou em ciclo, é recusado na validação | err | unit | `WORKFLOW_INVALID` | B-25 | ⬜ |
-| S-157 | `needsDecision` em `balanced` não para a execução quando o próximo lote não depende | eq | integration | — | B-25 | ⬜ |
-| S-158 | todos os lotes restantes dependem do bloqueado: a execução fica `waiting`, sem girar | fron | integration | — | B-25 | ⬜ |
+| S-153 | lote 2 `blocked` com `blocks: item` e lote 3 sem `dependsOn` do 2: o 3 começa; o 2 volta quando a resposta chega, depois do lote em curso | conc | integration | — | B-25 | ✅ |
+| S-154 | sem `dependsOn` declarado, o lote seguinte depende do anterior e a execução espera | eq | unit | — | B-25 | ✅ |
+| S-155 | `blocks: run` deixa a execução `waiting` | eq | integration | — | B-25 | ✅ |
+| S-156 | `dependsOn` para um lote que não existe, ou em ciclo, é recusado na validação | err | unit | `WORKFLOW_INVALID` | B-25 | ✅ |
+| S-157 | `needsDecision` em `balanced` não para a execução quando o próximo lote não depende | eq | integration | — | B-25 | ✅ |
+| S-158 | todos os lotes restantes dependem do bloqueado: a execução fica `waiting`, sem girar | fron | integration | — | B-25 | ✅ |
 
 ## Conversa que não reabre — B-26
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-159 | a conversa estacionada não existe mais no store do motor: o lote falha com `sessionFailed`, oferecendo refazer o lote do zero ou parar | err | integration | — | B-26 | ⬜ |
-| S-160 | o diagnóstico da instalação lista as conversas estacionadas (execução, lote, desde quando) | eq | integration | — | B-26 | ⬜ |
-| S-161 | parar uma execução com conversa estacionada descarta a espera e libera a pasta | est | integration | — | B-26 | ⬜ |
+| S-159 | a conversa estacionada não existe mais no store do motor: o lote falha com `sessionFailed`, oferecendo refazer o lote do zero ou parar | err | integration | — | B-26 | ✅ |
+| S-160 | o diagnóstico da instalação lista as conversas estacionadas (execução, lote, desde quando) | eq | integration | — | B-26 | ✅ |
+| S-161 | parar uma execução com conversa estacionada descarta a espera e libera a pasta | est | integration | — | B-26 | ✅ |
 
 ## Os modelos do produto — B-27
 

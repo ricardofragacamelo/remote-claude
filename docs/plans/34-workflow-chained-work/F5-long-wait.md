@@ -28,7 +28,7 @@ e com a resposta no prompt.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-23 — Prazos das sessões de workflow 🔲
+### B-23 — Prazos das sessões de workflow ✅
 
 - os pedidos de uma sessão aberta por workflow (pergunta, plano e, em `rules-then-human`, permissão
   de ferramenta fora das regras) **não vencem** em `RC_QUESTION_TIMEOUT_MS` nem em
@@ -47,7 +47,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   ([13-environment-variables](../../architecture/shared/13-environment-variables.md), `pnpm env:docs`);
 - `deadline` + `onDeadline: recommended | stop`, quando o workflow pede, pelo prazo opcional do 31.
 
-### B-24 — Estacionar e reabrir 🔲
+### B-24 — Estacionar e reabrir ✅
 
 Com o desenho da [D-01](decisions.md#f0--spike-do-estacionamento):
 
@@ -73,7 +73,7 @@ Com o desenho da [D-01](decisions.md#f0--spike-do-estacionamento):
 
 Testes: integration com as fixtures `park-*.json` da F0; unit da corrida com relógio falso.
 
-### B-25 — Lotes independentes 🔲
+### B-25 — Lotes independentes ✅
 
 - `dependsOn` nos itens (lista do YAML, dos `inputs` ou do planejador) e
   `domain/workflow/services/item-dependencies.ts`: **sem declaração, o lote seguinte depende do
@@ -86,7 +86,7 @@ Testes: integration com as fixtures `park-*.json` da F0; unit da corrida com rel
 - todos os lotes restantes dependentes do bloqueado: `waiting`, sem girar (S-158);
 - "pular lote" (B-16, B-17) passa a listar os dependentes que também são pulados.
 
-### B-26 — Conversa que não reabre, e o diagnóstico 🔲
+### B-26 — Conversa que não reabre, e o diagnóstico ✅
 
 - conversa estacionada que não existe mais no store do motor (apagada, outra máquina): o lote falha
   com `sessionFailed`, com as remediações `retry` (lote do zero) e `stop` (S-159);

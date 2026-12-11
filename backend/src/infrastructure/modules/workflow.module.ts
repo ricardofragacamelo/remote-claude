@@ -38,6 +38,7 @@ import {
   RunCommands,
   PreflightAction,
   RunAutonomy,
+  RunParking,
   RunGit,
   GIT_PORT,
   RunEscalations,
@@ -79,6 +80,7 @@ import {
 import {
   EvaluatePermissionUseCase,
   GrantPermissionRuleUseCase,
+  GrantSessionRuleUseCase,
   RevokePermissionRulesUseCase,
 } from '@application/permission';
 import type { CommandRules } from '@application/workflow';
@@ -366,6 +368,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         SessionRegistry,
         EngineRegistry,
         LOGGER,
+        GrantSessionRuleUseCase,
       ],
       useFactory: (
         starting: StartSessionUseCase,
@@ -375,6 +378,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         registry: SessionRegistry,
         engines: EngineRegistry,
         logger: Logger,
+        granting: GrantSessionRuleUseCase,
       ): WorkflowSessions =>
         new SessionModuleWorkflowSessions(
           starting,
@@ -384,6 +388,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           registry,
           engines,
           logger,
+          granting,
         ),
     },
     {
@@ -439,7 +444,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         git: GitPort,
       ) =>
         new WorkflowActionRegistry([
-          new SessionStartAction(sessions),
+          new SessionStartAction(sessions, desk),
           new SessionPromptAction(sessions),
           new SessionControlAction('session.interrupt', sessions),
           new SessionControlAction('session.close', sessions),
@@ -702,6 +707,13 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
       inject: [WORKFLOW_RUN_REPOSITORY, WorkflowRunExecutor, CLOCK],
       useFactory: (runs: WorkflowRunRepository, executor: WorkflowRunExecutor, clock: Clock) =>
         new WorkflowBootRecovery(runs, executor, clock),
+    },
+    // Plan 34, B-24 — the questions a run's session holds before it parks.
+    {
+      provide: RunParking,
+      inject: [WorkflowRunExecutor, SCHEDULER],
+      useFactory: (executor: WorkflowRunExecutor, scheduler: Scheduler) =>
+        new RunParking(executor, scheduler),
     },
     WorkflowRunListeners,
     {

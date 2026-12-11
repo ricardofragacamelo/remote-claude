@@ -19,7 +19,16 @@ export interface WorkflowCeilings {
   readonly maxVisits: number;
   readonly maxParallel: number;
   readonly maxIterations: number;
+  /**
+   * How long a session of a run holds a question, a plan or a permission before it parks
+   * (`RC_WORKFLOW_HOLD_FOR_MS`, plan 34, D-27); a step's `holdFor` goes up to
+   * {@link HOLD_FOR_FACTOR} times it.
+   */
+  readonly holdForMs: number;
 }
+
+/** How many times the installation's `holdFor` a step may ask for (D-27, S-142). */
+export const HOLD_FOR_FACTOR = 6;
 
 /** The limits a run of a workflow keeps to — its own, or the defaults (S-40). */
 export interface WorkflowLimits {

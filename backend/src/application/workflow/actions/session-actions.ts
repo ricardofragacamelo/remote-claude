@@ -11,10 +11,15 @@ import type {
   ActionContext,
   ActionHandler,
   ActionOutcome,
+  PendingInteraction,
   StepSession,
   WaitFact,
 } from '../ports/workflow-action.port';
-import { WorkflowSessionNoCapacityError } from '../ports/workflow-sessions.port';
+import type { DecisionDesk } from '../ports/decision-desk.port';
+import {
+  WorkflowSessionGoneError,
+  WorkflowSessionNoCapacityError,
+} from '../ports/workflow-sessions.port';
 import type {
   OpenedWorkflowSession,
   PermissionProfile,
@@ -24,7 +29,11 @@ import type {
 } from '../ports/workflow-sessions.port';
 import type { StoredRun } from '../ports/workflow-run.repository';
 import { itemAt } from '../run-items';
+import { answerPrompt, noteQuestions, PARKED_KEYS, parkedOf, parkedQuestions } from './parking';
+import type { Parked } from './parking';
 import {
+  awaitingDecision,
+  deciderOf,
   entrySession,
   rawText,
   requiredText,
@@ -224,16 +233,58 @@ function allowOf(fields: Readonly<Record<string, unknown>>): readonly WorkflowAl
 export class SessionStartAction implements ActionHandler {
   readonly action = 'session.start';
 
-  constructor(private readonly sessions: WorkflowSessions) {}
+  constructor(
+    private readonly sessions: WorkflowSessions,
+    // Plan 34, B-24: where a parked session asks again what it was waiting for.
+    private readonly desk: DecisionDesk | null = null,
+  ) {}
 
   async start(context: ActionContext): Promise<ActionOutcome> {
     await context.claimSession();
     return this.openAndPrompt(context);
   }
 
+  /**
+   * Its `holdFor` ran out with a person still to answer (plan 34, B-24, S-145): the session is
+   * interrupted and closed — its conversation kept, its slot given back —, and what it asked becomes
+   * a decision of the run, which the step waits for.
+   */
+  async park(context: ActionContext, interaction: PendingInteraction): Promise<ActionOutcome> {
+    const session = entrySession(context) as StepSession;
+    const { run } = context;
+    // A note's questions come with the turn over: nothing to interrupt.
+    if (interaction.fromNote !== true) {
+      await this.sessions.interrupt(session.id, run.userId);
+    }
+    await this.sessions.close(session.id, run.userId);
+    const item = itemAt(run, context.definition, context.step.name);
+    const decisionId = await (this.desk as DecisionDesk).open({
+      ...deciderOf(context),
+      title: PARKED_KEYS.title,
+      titleKey: PARKED_KEYS.title,
+      titleParams: { step: context.step.name, kind: interaction.kind },
+      context: interaction.plan ?? null,
+      questions: parkedQuestions(interaction),
+      evidence: [{ kind: 'session', ref: session.id }],
+      blocks: item === null || interaction.blocksRun === true ? 'run' : 'item',
+      deadline: null,
+      onDeadline: null,
+    });
+    const parked: Parked = { interaction, session, since: new Date().toISOString() };
+    return {
+      ...awaitingDecision(context, decisionId),
+      session,
+      output: { parked: { ...parked } },
+    } as ActionOutcome;
+  }
+
   async resume(context: ActionContext, fact: WaitFact): Promise<ActionOutcome> {
     if (fact.kind === 'capacity') {
       return this.openAndPrompt(context);
+    }
+    const parked = fact.kind === 'decision' ? parkedOf(context) : null;
+    if (parked !== null) {
+      return this.unpark(context, parked, fact);
     }
     const session = entrySession(context);
     if (session === null) {
@@ -243,33 +294,70 @@ export class SessionStartAction implements ActionHandler {
       return noWaitOutput(session);
     }
     const outcome = turnOutcome(fact, session, dialectOf(context.step.fields));
+    // The note asks a person what only a person can answer: the batch parks on it (S-157).
+    const asked = outcome.kind === 'succeeded' ? noteQuestions(outcome.output, context) : null;
+    if (asked !== null) {
+      return this.park(context, asked);
+    }
     if (outcome.kind === 'succeeded' && context.step.fields['closeAfter'] !== false) {
       await this.sessions.close(session.id, context.run.userId);
     }
     return outcome;
   }
 
-  private async openAndPrompt(context: ActionContext): Promise<ActionOutcome> {
-    const { run, step, definition } = context;
-    const engine = rawText(step, 'engine') ?? definition.engine;
+  /**
+   * The answer to what a parked session asked (S-147…S-149): its conversation reopened with the
+   * answer as a prompt (D-01) — and, for a call approved, a rule of the reopened session that lets
+   * the same call run; on an engine that cannot reopen one, a new session of the step with the answer
+   * in its prompt (D-24, S-151). A conversation gone fails the step, for a person to run the batch
+   * again or stop (S-159).
+   */
+  private async unpark(
+    context: ActionContext,
+    parked: Parked,
+    fact: WaitFact,
+  ): Promise<ActionOutcome> {
+    if (fact.data['status'] !== 'answered') {
+      return failed('sessionFailed', { cause: 'parkedUnanswered' });
+    }
+    const said = answerPrompt(parked.interaction, fact);
+    const engine = rawText(context.step, 'engine') ?? context.definition.engine;
+    if (!this.sessions.canResume(engine)) {
+      const prompt = `${requiredText(context, 'prompt')}\n\nWhile you waited, a person answered:\n${said.text}`;
+      return this.openAndPrompt(context, { resume: null, prompt });
+    }
+    try {
+      return await this.openAndPrompt(context, {
+        resume: parked.session.conversation,
+        prompt: said.text,
+        ...(said.approved && parked.interaction.permission !== undefined
+          ? {
+              allow: {
+                pattern: parked.interaction.permission.pattern,
+                by: String(fact.data['by'] ?? context.run.userId),
+                requestId: parked.interaction.requestId,
+              },
+            }
+          : {}),
+      });
+    } catch (error) {
+      if (error instanceof WorkflowSessionGoneError) {
+        return failed('sessionFailed', { cause: 'conversationGone' });
+      }
+      throw error;
+    }
+  }
+
+  private async openAndPrompt(
+    context: ActionContext,
+    again: Reopening | null = null,
+  ): Promise<ActionOutcome> {
+    const { run } = context;
     const workspace = workFolderIn(run, requiredText(context, 'workspace'));
-    const prompt = requiredText(context, 'prompt');
-    const resumeId = textField(context, 'resume');
-    const dialect = dialectOf(step.fields);
+    const prompt = again?.prompt ?? requiredText(context, 'prompt');
     let opened;
     try {
-      opened = await this.sessions.open({
-        ...openerOf(context),
-        workspace,
-        engine,
-        model: rawText(step, 'model'),
-        effort: rawText(step, 'effort'),
-        permissions: step.fields['permissions'] as PermissionProfile,
-        allow: allowOf(step.fields),
-        outputSchema: dialect === null ? null : jsonSchemaOf(dialect),
-        resume:
-          context.resume?.conversation ?? (resumeId === null ? null : { engine, id: resumeId }),
-      });
+      opened = await this.sessions.open(stepOpening(context, workspace, again));
     } catch (error) {
       if (error instanceof WorkflowSessionNoCapacityError) {
         return { kind: 'waiting', wait: { kind: 'capacity', reference: null } };
@@ -282,9 +370,48 @@ export class SessionStartAction implements ActionHandler {
       title: textField(context, 'title'),
       workspace,
     };
+    if (again?.allow !== undefined) {
+      this.sessions.allowAgain(
+        session.id,
+        again.allow.by,
+        again.allow.pattern,
+        again.allow.requestId,
+      );
+    }
     await this.sessions.prompt(session.id, run.userId, prompt);
     return afterPrompt(session, waitForOf(context), prompt);
   }
+}
+
+/** The session [context]'s step opens, in [workspace] — reopening a conversation when [again] says. */
+function stepOpening(
+  context: ActionContext,
+  workspace: string,
+  again: Reopening | null,
+): WorkflowSessionOpening {
+  const { step, definition } = context;
+  const engine = rawText(step, 'engine') ?? definition.engine;
+  const resumeId = textField(context, 'resume');
+  const dialect = dialectOf(step.fields);
+  const named = resumeId === null ? null : { engine, id: resumeId };
+  return {
+    ...openerOf(context),
+    workspace,
+    engine,
+    model: rawText(step, 'model'),
+    effort: rawText(step, 'effort'),
+    permissions: step.fields['permissions'] as PermissionProfile,
+    allow: allowOf(step.fields),
+    outputSchema: dialect === null ? null : jsonSchemaOf(dialect),
+    resume: again === null ? (context.resume?.conversation ?? named) : again.resume,
+  };
+}
+
+/** How a parked step opens its session again: the conversation, the prompt, the rule (B-24). */
+interface Reopening {
+  readonly resume: { readonly engine: string | null; readonly id: string } | null;
+  readonly prompt: string;
+  readonly allow?: { readonly pattern: string; readonly by: string; readonly requestId: string };
 }
 
 /** A short session that only reads and answers in [dialect] — a diagnosis, a review (plan 34). */

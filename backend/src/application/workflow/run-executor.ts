@@ -9,6 +9,7 @@ import {
   isRunActive,
   loopOf,
   nextOf,
+  parseDuration,
   PLAN_32_REMEDIATIONS,
   reached,
   runError,
@@ -32,7 +33,7 @@ import type {
   StoredRun,
   WorkflowRunRepository,
 } from './ports/workflow-run.repository';
-import { handoffIn, itemAt, itemOnStart, itemText } from './run-items';
+import { handoffIn, itemAt, itemOnStart, itemText, movedItem } from './run-items';
 import { LoopFlow } from './run-loop-flow';
 import type { RunEscalations } from './run-escalations';
 import type { RunGit } from './run-git';
@@ -63,6 +64,7 @@ import { RunLimitReachedError } from './ports/workflow-action.port';
 import type {
   ActionContext,
   ActionOutcome,
+  PendingInteraction,
   StepSession,
   WaitFact,
   WorkflowActionRegistry,
@@ -135,6 +137,8 @@ export class WorkflowRunExecutor {
     remediationContext: (step) => this.remediationContext(step, null),
     escalated: (runId, definition, entry) => this.escalate(runId, definition, entry),
     committed: (run, definition, item) => this.committed(run, definition, item),
+    resumeParked: (run, definition, entry, answer, steps, items) =>
+      this.resumeParked(run, definition, entry, answer, steps, items),
     now: () => this.clock.now(),
     matcher: () => this.matcher,
   });
@@ -590,8 +594,7 @@ export class WorkflowRunExecutor {
       );
     }
     if (outcome.kind === 'waiting') {
-      await this.wait(run, definition, step, entry, outcome, session);
-      return false;
+      return this.wait(run, definition, step, entry, outcome, session);
     }
     const raised =
       outcome.limits === undefined
@@ -693,25 +696,118 @@ export class WorkflowRunExecutor {
     entry: RunStepRecord,
     outcome: Extract<ActionOutcome, { kind: 'waiting' }>,
     session: StepSession | null,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const waiting = waitingEntry(entry, outcome, session);
-    const started = entry.startedAt ?? this.clock.now();
     const wakeAt = outcome.wait.wakeAt ?? null;
-    const timeoutAt = step.timeoutMs === null ? null : new Date(started.getTime() + step.timeoutMs);
+    const parked = outcome.output?.['parked'] as { interaction?: PendingInteraction } | undefined;
     const after = await this.write(run, definition, 'stepWaiting', {
       status: 'waiting',
       steps: [waiting],
+      items: this.parkedItems(run, definition, step, entry, outcome),
       wait: {
         kind: outcome.wait.kind,
         reference: outcome.wait.reference,
-        // A time waited for is the wait's own end; any other wait ends at the step's deadline.
-        until: outcome.wait.kind === 'time' ? wakeAt : timeoutAt,
+        until: waitUntil(step, entry, outcome, parked !== undefined, this.clock.now()),
       },
       ...(outcome.decision === undefined ? {} : { decision: outcome.decision }),
     });
-    if (after !== null && wakeAt !== null) {
+    if (after === null) {
+      return false;
+    }
+    if (wakeAt !== null) {
       this.armWake(after, entry.seq, wakeAt);
     }
+    // Parked with `blocks: item`: the batches that do not wait for it go on (B-25, S-153).
+    const loop = loopOf(definition, step.name);
+    const goesOn = parked !== undefined && parked.interaction?.blocksRun !== true;
+    return goesOn && loop !== null ? this.loops.pastParked(after, definition, loop) : false;
+  }
+
+  /**
+   * The batch of a step that parks, `blocked`; of one whose conversation reopened, at work again
+   * (plan 34, B-24).
+   */
+  private parkedItems(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    step: WorkflowStep,
+    entry: RunStepRecord,
+    outcome: Extract<ActionOutcome, { kind: 'waiting' }>,
+  ): readonly RunItemRecord[] {
+    const item = entry.item === null ? null : batchAtEntry(run, definition, step, entry);
+    if (item === null) {
+      return [];
+    }
+    if (outcome.output?.['parked'] !== undefined) {
+      return [movedItem(item, 'blocked', this.clock.now())];
+    }
+    const reopened = entry.output?.['parked'] !== undefined && item.status === 'blocked';
+    return reopened ? [movedItem(item, 'running', this.clock.now())] : [];
+  }
+
+  /**
+   * A parked batch goes on (plan 34, B-25): the run waits again for its decision, at its step — and,
+   * with the answer that came while another batch ran, wakes with it at once, after this.
+   */
+  private async resumeParked(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+    answer: Readonly<Record<string, unknown>> | null,
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+  ): Promise<boolean> {
+    const link = [...run.decisions].reverse().find((decision) => decision.stepSeq === entry.seq);
+    const reference = link?.decisionId ?? null;
+    const now = this.clock.now();
+    const after = await this.write(run, definition, 'parkedResumed', {
+      status: 'waiting',
+      steps,
+      items,
+      position: positionOf(
+        entry.step,
+        entry.seq,
+        entry.attempt,
+        now,
+        null,
+        entry.item?.index ?? null,
+      ),
+      wait: { kind: 'decision', reference, until: null },
+    });
+    if (after !== null && answer !== null) {
+      this.unattended(
+        run.id,
+        this.wake(run.id, { kind: 'decision', reference, data: answer }).then(() => undefined),
+      );
+    }
+    return false;
+  }
+
+  /**
+   * The answer to a batch parked while another runs (plan 34, B-25): kept on its step, for when the
+   * batch in course ends.
+   *
+   * @returns whether a parked batch took it
+   */
+  answerParked(
+    runId: string,
+    decisionId: string,
+    data: Readonly<Record<string, unknown>>,
+  ): Promise<boolean> {
+    return this.exclusive(runId, async () => {
+      const loaded = await this.loaded(runId);
+      const link = loaded?.run.decisions.find((decision) => decision.decisionId === decisionId);
+      const entry = link === undefined ? null : entryAt((loaded as Loaded).run, link.stepSeq);
+      const parked = entry?.output?.['parked'] as Record<string, unknown> | undefined;
+      if (loaded === null || entry === null || entry.status !== 'waiting' || parked === undefined) {
+        return false;
+      }
+      const kept = { ...entry, output: { ...entry.output, parked: { ...parked, answer: data } } };
+      return (
+        (await this.write(loaded.run, loaded.definition, 'parkedAnswered', { steps: [kept] })) !==
+        null
+      );
+    });
   }
 
   /**
@@ -907,6 +1003,57 @@ export class WorkflowRunExecutor {
    *
    * @returns whether it woke the run
    */
+  /**
+   * How long the session [sessionId] of [runId] holds a person's question before it parks — the
+   * `holdFor` of its step, or the installation's (plan 34, D-27); `null` when the run does not wait
+   * for that session's turn.
+   */
+  holdForAt(runId: string, sessionId: string): Promise<number | null> {
+    // In the run's line: a session asks as soon as it is prompted, before its step wrote the wait.
+    return this.exclusive(runId, async () => {
+      const loaded = await this.loaded(runId);
+      const at = loaded === null ? null : turnOf(loaded, sessionId);
+      if (at === null) {
+        return null;
+      }
+      const said = at.step.fields['holdFor'];
+      const parsed = said === undefined ? null : parseDuration(String(said));
+      return parsed ?? this.installation.ceilings.holdForMs;
+    });
+  }
+
+  /**
+   * The session [sessionId] of [runId] parks (plan 34, B-24, S-145): its step's handler closes it and
+   * asks again, as a decision, what it waited for — when the run still waits for its turn and
+   * [stillAsked] says nobody answered in between (S-146).
+   *
+   * @returns whether it parked
+   */
+  park(
+    runId: string,
+    sessionId: string,
+    interaction: PendingInteraction,
+    stillAsked: () => boolean,
+  ): Promise<boolean> {
+    return this.exclusive(runId, async () => {
+      const loaded = await this.loaded(runId);
+      const at = loaded === null ? null : turnOf(loaded, sessionId);
+      const handler = at === null ? undefined : this.actions.handlerOf(at.step.action);
+      const parking = handler?.park;
+      if (loaded === null || at === null || parking === undefined || !stillAsked()) {
+        return false;
+      }
+      const { run, definition } = loaded;
+      const holder: Holder = { run };
+      const context = this.contextOf(holder, definition, at.step, at.entry, null);
+      const outcome = await this.guarded(() => parking.call(handler, context, interaction));
+      if (await this.settle(run, definition, at.step, at.entry, outcome)) {
+        await this.drive(runId);
+      }
+      return true;
+    });
+  }
+
   wake(runId: string, fact: WaitFact): Promise<boolean> {
     return this.exclusive(runId, async () => {
       const loaded = await this.loaded(runId);
@@ -1252,6 +1399,50 @@ export function stepAt(
 }
 
 /** The entry at the run's position and its step. */
+/**
+ * When a wait ends by itself: a time waited for, at its end; a session that parked waits for a person
+ * with no deadline of its own (plan 34, D-25); any other wait, at the step's deadline.
+ */
+function waitUntil(
+  step: WorkflowStep,
+  entry: RunStepRecord,
+  outcome: Extract<ActionOutcome, { kind: 'waiting' }>,
+  parking: boolean,
+  now: Date,
+): Date | null {
+  if (outcome.wait.kind === 'time') {
+    return outcome.wait.wakeAt ?? null;
+  }
+  if (parking || step.timeoutMs === null) {
+    return null;
+  }
+  return new Date((entry.startedAt ?? now).getTime() + step.timeoutMs);
+}
+
+/** The step of [loaded] waiting for the turn of [sessionId], when that is what it waits for. */
+function turnOf(
+  loaded: Loaded,
+  sessionId: string,
+): { readonly entry: RunStepRecord; readonly step: WorkflowStep } | null {
+  const wait = loaded.run.wait;
+  return wait?.kind === 'turn' && wait.reference === sessionId ? stepAtPosition(loaded) : null;
+}
+
+/** The batch [entry] ran for — its loop's, by the entry's place. */
+function batchAtEntry(
+  run: StoredRun,
+  definition: WorkflowDefinition,
+  step: WorkflowStep,
+  entry: RunStepRecord,
+): RunItemRecord | null {
+  const loop = loopOf(definition, step.name);
+  const index = entry.item?.index;
+  return loop === null || index === undefined
+    ? null
+    : ([...run.items].reverse().find((item) => item.loop === loop.name && item.index === index) ??
+        null);
+}
+
 /** [entry] waiting for what [outcome] says, with the session, the prompt and what it keeps. */
 function waitingEntry(
   entry: RunStepRecord,

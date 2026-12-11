@@ -7181,8 +7181,8 @@ abstract class AppLocalizations {
   /// Plan 32, F4 — the engine of the workflows
   ///
   /// In en, this message translates to:
-  /// **'{active} workflow runs in course; {discarded} triggers refused since the backend started.'**
-  String diagnosticsCheckWorkflows(String active, String discarded);
+  /// **'{active} workflow runs in course, {parked} of them parked waiting for a person; {discarded} triggers refused since the backend started.'**
+  String diagnosticsCheckWorkflows(String active, String discarded, String parked);
 
   /// Plan 32, F4 — the engine of the workflows
   ///

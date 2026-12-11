@@ -106,6 +106,7 @@ function host(refuse = false) {
       return Promise.resolve();
     },
     committed: (_run, _definition, item) => Promise.resolve(item),
+    resumeParked: () => Promise.resolve(false),
     now: () => NOW,
     matcher: () => ({ accepts: () => true, test: () => false }),
   };

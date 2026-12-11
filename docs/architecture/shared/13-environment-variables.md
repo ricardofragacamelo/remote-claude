@@ -127,6 +127,7 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WORKFLOW_MAX_SESSIONS` | `200` | How many sessions one run may open. |
 | `RC_WORKFLOW_MAX_VISITS` | `10` | How many times one step may run in one execution — the ceiling of a correction loop. |
 | `RC_WORKFLOW_MAX_PARALLEL` | `10` | How many runs of one workflow may run at once with `concurrency: parallel` (D-17). |
+| `RC_WORKFLOW_HOLD_FOR_MS` | `600000` | How long, in milliseconds, a session of a run holds a question, a plan or a tool permission before it parks: closed, its conversation kept and its slot given back, reopened when the answer comes (plan 34, D-27). A session step's `holdFor` may ask for up to six times this. Default 10 minutes. |
 | `RC_WORKFLOW_MAX_WATCHERS` | `20` | How many folders the workflows of the installation may watch at once with `files.changed` (D-09). Each is an operating-system watch that lives with no screen open; 0 turns the trigger off. |
 | `RC_WORKFLOW_HELD_MAX` | `20` | While the global switch pauses the workflows, their triggers wait in a queue (D-18): at most this many per workflow, each for at most this long — lifting the switch never sets off a burst. |
 | `RC_WORKFLOW_HELD_TTL` | `24h` | How long a held trigger waits for the switch to be lifted, as a duration — past it, it is dropped. |

@@ -4307,8 +4307,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get workflowErrorImportUnsupported => 'Este arquivo não se lê como um workflow.';
 
   @override
-  String diagnosticsCheckWorkflows(String active, String discarded) {
-    return '$active execuções de workflow em curso; $discarded disparos recusados desde que o backend subiu.';
+  String diagnosticsCheckWorkflows(String active, String discarded, String parked) {
+    return '$active execuções de workflow em curso, $parked delas estacionadas esperando uma pessoa; $discarded disparos recusados desde que o backend subiu.';
   }
 
   @override

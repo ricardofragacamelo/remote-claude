@@ -1,4 +1,4 @@
-import { parseExpression, valuesAt } from '@domain/workflow';
+import { dependenciesOf, parseExpression, valuesAt } from '@domain/workflow';
 import type { WorkflowDefinition } from '@domain/workflow';
 import type {
   ActionContext,
@@ -66,6 +66,11 @@ export class ForeachAction implements ActionHandler {
     }
     if (read.values.length > this.maxItems) {
       return Promise.resolve(this.invalid('items', `atMost${String(this.maxItems)}`));
+    }
+    // A list from the inputs or a planner: its `dependsOn` checked when the run reads it (S-156).
+    const graph = dependenciesOf(read.values);
+    if ('messageKey' in graph) {
+      return Promise.resolve(this.invalid('items', graph.messageKey));
     }
     const origin = read.person ? 'user' : 'agent';
     const batches: NewItem[] = read.values.map((value) => ({

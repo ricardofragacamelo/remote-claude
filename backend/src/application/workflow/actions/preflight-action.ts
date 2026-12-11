@@ -15,6 +15,7 @@ import type { WorkflowSessions } from '../ports/workflow-sessions.port';
 import { branchNameOf } from '../run-git';
 import { awaitingDecision, deciderOf, entrySession, runEndOf, textField } from './action-fields';
 import { listOf } from './loop-actions';
+import { labelledOptions } from './parking';
 import { promptedTurn, readOnlyOpening } from './session-actions';
 import { AUTHORIZE_KEYS } from './verify-action';
 
@@ -514,16 +515,12 @@ function reviewQuestions(fact: WaitFact): Question[] {
     .ambiguities;
   return ambiguities.slice(0, 8).map((ambiguity, index) => {
     const options = (ambiguity['options'] as string[]).slice(0, 4);
-    const recommended = options.indexOf(String(ambiguity['recommended']));
-    const why = typeof ambiguity['why'] === 'string' ? { why: ambiguity['why'] } : {};
+    const why = typeof ambiguity['why'] === 'string' ? ambiguity['why'] : null;
     return {
       id: `review:${String(index)}`,
       prompt: String(ambiguity['question']),
       kind: 'single' as const,
-      options: options.map((label, at) => ({ id: `o${String(at + 1)}`, label })),
-      ...(recommended < 0
-        ? {}
-        : { recommendation: { option: `o${String(recommended + 1)}`, ...why } }),
+      ...labelledOptions(options, String(ambiguity['recommended']), why),
       meaning: { kind: 'review' as const },
     };
   });

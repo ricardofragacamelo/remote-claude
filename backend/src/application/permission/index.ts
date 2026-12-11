@@ -22,6 +22,8 @@ export type { RuleLookup, RuleLookupFailureReporter } from './permission-rule-bo
 export { answersPayload, requestedPayload } from './permission-payloads';
 export type { AnswerPayload } from './permission-payloads';
 export { GrantPermissionRuleUseCase } from './grant-permission-rule.use-case';
+export { GrantSessionRuleUseCase } from './grant-session-rule.use-case';
+export type { GrantSessionRuleCommand } from './grant-session-rule.use-case';
 export { RevokePermissionRuleUseCase } from './revoke-permission-rule.use-case';
 export { RevokePermissionRulesUseCase } from './revoke-permission-rules.use-case';
 export { RestorePermissionRulesUseCase } from './restore-permission-rules.use-case';

@@ -4,8 +4,10 @@ import { PermissionRequest } from '@domain/permission';
 import { UserId } from '@domain/auth';
 import { SessionId } from '@domain/session';
 import {
+  PERMISSION_NOW,
   PERMISSION_OWNER,
   PERMISSION_SESSION,
+  TEST_PERMISSION_SETTINGS,
   aPermissionModule,
   aPermissionQuestion,
 } from '../../../support/builders/permission.builder';
@@ -366,3 +368,34 @@ function scopesOffered(harness: PermissionHarness): readonly Readonly<Record<str
   };
   return payload.suggestions;
 }
+
+describe('the requests of a run’s session — plan 34, B-23', () => {
+  const LONG = 172_800_000;
+  const ofRun = { kind: 'workflow' as const, runId: 'run-1', item: null, depth: 1 };
+  const expiryOf = (outcome: unknown) =>
+    (outcome as { request: PermissionRequest }).request.expiresAt.getTime() -
+    PERMISSION_NOW.getTime();
+
+  it('a question and a permission of a run wait the run’s ceiling, not a person’s — S-139, S-140', async () => {
+    const module = aPermissionModule({ ...TEST_PERMISSION_SETTINGS, workflowTimeoutMs: LONG });
+    const outcome = await module.request.execute({ ...aPermissionQuestion(), startedBy: ofRun });
+
+    expect(outcome.kind).toBe('pending');
+    expect(expiryOf(outcome)).toBe(LONG);
+  });
+
+  it('a person’s session keeps the timeouts it had; a run with no ceiling set takes them too — S-141', async () => {
+    const module = aPermissionModule({ ...TEST_PERMISSION_SETTINGS, workflowTimeoutMs: LONG });
+    const person = await module.request.execute({
+      ...aPermissionQuestion(),
+      startedBy: { kind: 'human' },
+    });
+    expect(expiryOf(person)).toBe(TEST_PERMISSION_SETTINGS.timeoutMs);
+
+    const bare = await aPermissionModule().request.execute({
+      ...aPermissionQuestion(),
+      startedBy: ofRun,
+    });
+    expect(expiryOf(bare)).toBe(TEST_PERMISSION_SETTINGS.timeoutMs);
+  });
+});

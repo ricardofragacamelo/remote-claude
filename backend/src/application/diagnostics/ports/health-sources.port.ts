@@ -111,6 +111,17 @@ export interface WorkflowCensus {
       readonly bytes?: number;
       readonly at: string;
     }[];
+    /**
+     * The conversations parked waiting for a person (plan 34, B-26, S-160): whose, which run and
+     * batch, since when, what they wait for. Absent where nothing parks.
+     */
+    readonly parked?: readonly {
+      readonly userId: string;
+      readonly runId: string;
+      readonly item: number | null;
+      readonly since: string;
+      readonly kind: string;
+    }[];
   }>;
 }
 export const WORKFLOW_CENSUS = Symbol('WorkflowCensus');

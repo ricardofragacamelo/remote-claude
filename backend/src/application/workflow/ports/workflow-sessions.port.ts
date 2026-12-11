@@ -49,6 +49,14 @@ export interface OpenedWorkflowSession {
 }
 
 /** The installation has no free slot for a session: the step waits for one (S-132). */
+/** The conversation a parked step would reopen is not there any more (plan 34, S-159). */
+export class WorkflowSessionGoneError extends Error {
+  constructor() {
+    super('the conversation to reopen is gone');
+    this.name = 'WorkflowSessionGoneError';
+  }
+}
+
 export class WorkflowSessionNoCapacityError extends Error {
   constructor() {
     super('the installation has no free slot for a session');
@@ -82,4 +90,13 @@ export interface WorkflowSessions {
 
   /** The sessions this installation could still open now — what the preflight warns of (S-125). */
   freeSlots(): number;
+
+  /** Whether a conversation of [engine] — the default one, `null` — can be opened again (D-02). */
+  canResume(engine: string | null): boolean;
+
+  /**
+   * A rule of [sessionId] alone that lets the call [pattern] names run — the tool a person approved
+   * after its session parked, asked again by the reopened one (plan 34, D-01).
+   */
+  allowAgain(sessionId: string, userId: string, pattern: string, requestId: string): void;
 }

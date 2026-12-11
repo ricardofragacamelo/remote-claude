@@ -468,6 +468,9 @@ describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', (
           ],
           discards: { rate: 2, depth: 1 },
           recent: [{ workflowId: 'w', reason: 'rate', at: AT.toISOString() }],
+          parked: [
+            { userId: 'u1', runId: 'r1', item: 2, since: AT.toISOString(), kind: 'question' },
+          ],
           refusedImports: [
             { userId: 'u1', from: 'upload', reason: 'unsafeEntry', at: AT.toISOString() },
             { userId: 'u3', from: 'text', reason: 'notYaml', at: AT.toISOString() },
@@ -487,12 +490,13 @@ describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', (
     expect(outcome).toMatchObject({
       status: 'ok',
       messageKey: 'diagnostics.check.workflows',
-      params: { active: 3, discarded: 3 },
+      params: { active: 3, discarded: 3, parked: 1 },
       operator: { details: { discards: { rate: 2, depth: 1 }, refusedImports: 4 } },
     });
     expect(outcome.owned?.get('u1')).toEqual({
       details: {
         mine: 2,
+        parked: [{ runId: 'r1', item: 2, since: AT.toISOString(), kind: 'question' }],
         refusedImports: [{ from: 'upload', reason: 'unsafeEntry', at: AT.toISOString() }],
       },
     });

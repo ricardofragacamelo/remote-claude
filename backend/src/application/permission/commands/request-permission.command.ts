@@ -1,5 +1,5 @@
 import type { UserId } from '@domain/auth';
-import type { PermissionMode, SessionApproval, SessionId } from '@domain/session';
+import type { PermissionMode, SessionApproval, SessionId, SessionStarter } from '@domain/session';
 import type { CanonicalTool } from '@domain/engine';
 
 /** One invocation the engine is holding its loop open for. */
@@ -33,4 +33,10 @@ export interface RequestPermissionCommand {
    * nothing approved, when absent.
    */
   readonly approval?: SessionApproval;
+
+  /**
+   * Who opened the session (plan 34, B-23): a run's request does not run out at the person's
+   * timeout — the run parks it after its `holdFor`, and waits for the answer.
+   */
+  readonly startedBy?: SessionStarter;
 }

@@ -475,6 +475,9 @@ export const environmentSchema = z.object({
   RC_WORKFLOW_MAX_SESSIONS: z.coerce.number().int().min(1).max(10_000).default(200),
   RC_WORKFLOW_MAX_VISITS: z.coerce.number().int().min(1).max(1_000).default(10),
   RC_WORKFLOW_MAX_PARALLEL: z.coerce.number().int().min(1).max(100).default(10),
+  // How long a session of a run holds a question, a plan or a permission before it parks (plan 34,
+  // D-27): between a second and a day; a step's `holdFor` goes up to six times it.
+  RC_WORKFLOW_HOLD_FOR_MS: z.coerce.number().int().min(1_000).max(86_400_000).default(600_000),
   RC_WORKFLOW_MAX_WATCHERS: z.coerce.number().int().min(0).max(1_000).default(20),
   RC_WORKFLOW_HELD_MAX: z.coerce.number().int().min(1).max(1_000).default(20),
   RC_WORKFLOW_HELD_TTL: workflowDuration('24h'),
@@ -831,6 +834,8 @@ export interface AppConfig {
     readonly timeoutMs: number;
     /** How long a question of the agent waits — longer than a permission (plan 24, D-07). */
     readonly questionTimeoutMs: number;
+    /** How long a request of a run's session waits — the ceiling of a run (plan 34, B-23). */
+    readonly workflowTimeoutMs: number;
     readonly extensionMs: number;
     readonly maxExtensions: number;
     readonly ruleLifetimeMs: number;
@@ -1178,6 +1183,7 @@ export function loadConfig(
     permission: {
       timeoutMs: env.RC_PERMISSION_TIMEOUT_MS,
       questionTimeoutMs: env.RC_QUESTION_TIMEOUT_MS,
+      workflowTimeoutMs: env.RC_WORKFLOW_MAX_TIMEOUT,
       extensionMs: env.RC_PERMISSION_EXTENSION_MS,
       maxExtensions: env.RC_PERMISSION_MAX_EXTENSIONS,
       ruleLifetimeMs: env.RC_PERMISSION_RULE_LIFETIME_MS,
@@ -1197,6 +1203,7 @@ export function loadConfig(
         maxVisits: env.RC_WORKFLOW_MAX_VISITS,
         maxParallel: env.RC_WORKFLOW_MAX_PARALLEL,
         maxIterations: WORKFLOW_MAX_ITERATIONS,
+        holdForMs: env.RC_WORKFLOW_HOLD_FOR_MS,
       },
       maxWatchers: env.RC_WORKFLOW_MAX_WATCHERS,
       held: { max: env.RC_WORKFLOW_HELD_MAX, ttlMs: env.RC_WORKFLOW_HELD_TTL },

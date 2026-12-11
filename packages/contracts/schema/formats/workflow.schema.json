@@ -967,6 +967,11 @@
         "closeAfter": {
           "type": "boolean"
         },
+        "holdFor": {
+          "$ref": "#/$defs/duration",
+          "x-plan": 34,
+          "description": "How long the session holds a question, a plan or a permission before it parks: closed, its conversation kept, reopened when the answer comes. Up to six times the installation's `RC_WORKFLOW_HOLD_FOR_MS`."
+        },
         "resume": {
           "$ref": "#/$defs/template"
         }

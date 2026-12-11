@@ -76,12 +76,7 @@ const PROFILES: Readonly<Record<AutonomyProfileName, Table>> = {
  * of plan 35 —, and what holds until it does (D-21): the person. The table keeps the choice; the run
  * reads it through {@link decides}.
  */
-const UNTIL_PLAN_35: ReadonlySet<string> = new Set([
-  'responder',
-  'reviewer',
-  'reviewerThenHuman',
-  'humanNonBlocking',
-]);
+const UNTIL_PLAN_35: ReadonlySet<string> = new Set(['responder', 'reviewer', 'reviewerThenHuman']);
 
 /** A workflow's profile, with the lines it wrote over. */
 export interface AutonomyTable {

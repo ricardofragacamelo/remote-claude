@@ -15,6 +15,7 @@ import type { WorkflowCeilings } from '../value-objects/workflow-limits.value-ob
 import { comparisonsOf, PATTERN_MAX_LENGTH } from './condition';
 import type { Condition, PatternMatcher } from './condition';
 import { FlowGraph, namedTargets } from './flow-graph';
+import { dependenciesOf } from './item-dependencies';
 import { analyzeTemplate, TEMPLATE_ROOTS } from './template';
 import { fieldNames } from './value-path';
 
@@ -353,6 +354,14 @@ class Validator {
       this.definition.verify === null
     ) {
       this.findings.error([...step.path, 'action'], 'workflow.error.verifyCommandMissing', {});
+    }
+    // The batches a YAML lists wait for what they say, or the one before; nothing else (S-156).
+    const items = step.fields['items'];
+    if (step.action === 'foreach' && Array.isArray(items)) {
+      const graph = dependenciesOf(items);
+      if ('messageKey' in graph) {
+        this.findings.error([...step.path, 'items'], graph.messageKey, graph.params);
+      }
     }
   }
 

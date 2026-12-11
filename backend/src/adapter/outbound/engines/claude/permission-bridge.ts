@@ -131,7 +131,9 @@ export class PermissionBridge implements SessionPermissionGate, AgentLoopRelease
         projectPath: live?.session.workspace.value ?? null,
         permissionMode: live?.session.permissionMode ?? 'readOnly',
         // What the session approved in advance when it opened (plan 32, B-27).
-        ...(live === null ? {} : { approval: live.session.approval }),
+        ...(live === null
+          ? {}
+          : { approval: live.session.approval, startedBy: live.session.startedBy }),
         toolUseId: question.toolUseId,
         toolName: question.toolName,
         input: question.input,

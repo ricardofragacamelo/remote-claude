@@ -138,6 +138,7 @@ describe('processEnvironment', () => {
       'RC_WEB_PORT',
       'RC_WORKFLOW_HELD_MAX',
       'RC_WORKFLOW_HELD_TTL',
+      'RC_WORKFLOW_HOLD_FOR_MS',
       'RC_WORKFLOW_IMPORT_MAX_ALIASES',
       'RC_WORKFLOW_IMPORT_MAX_ENTRIES',
       'RC_WORKFLOW_IMPORT_MAX_FILE_BYTES',

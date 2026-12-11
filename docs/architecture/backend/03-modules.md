@@ -1492,6 +1492,17 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   estimativa (lotes × custo por lote das últimas 10 execuções) passa, ambiguidades que uma sessão
   `read-only` encontra no material —, e avisa do resto (sem git, sem vaga, sem histórico). As
   respostas vão para `steps.preflight.output.decisions`; cancelar para a execução antes do branch.
+- **A espera longa** (plano 34, F5): o pedido de uma sessão aberta por workflow — pergunta, plano,
+  ferramenta fora das regras — não vence no prazo de uma pessoa (espera o teto de uma execução). O
+  `RunParking` o segura pelo `holdFor` do passo (`RC_WORKFLOW_HOLD_FOR_MS`, até 6×); vencido, a
+  sessão **estaciona**: interrompida e fechada, a conversa guardada, a vaga liberada, e o que ela
+  perguntou vira uma decisão da execução — espera `decision`, durável. A resposta reabre a conversa
+  com `resume` e o prompt da D-01 (a chamada aprovada ganha uma regra `session` na sessão reaberta);
+  num motor sem `resume`, o passo abre uma sessão nova com a resposta no prompt. As perguntas de uma
+  nota de passagem (`needsDecision`) estacionam o lote do mesmo jeito. Com `blocks: item`, o laço
+  segue com os lotes que não dependem do estacionado (`dependsOn`; sem ele, cada lote depende do
+  anterior) e volta a ele quando a resposta chega, depois do lote em curso
+  ([34 · D-67…D-74](../../plans/34-workflow-chained-work/decisions.md#f5--espera-longa)).
 - **Perfis de autonomia** (`autonomy`): a tabela do §9.7 no domínio, `balanced` por padrão, linhas
   sobrescritas no YAML; as que dependem do respondedor valem "humano" até o plano 35. `supervised`
   escala a verificação que falha na hora; `autonomous` tenta uma vez por lote com o diagnóstico de

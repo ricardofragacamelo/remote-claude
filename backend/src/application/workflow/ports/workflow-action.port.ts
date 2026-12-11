@@ -127,6 +127,47 @@ export interface ActionHandler {
   /** Without one, the fact is the output: the step succeeds with its data. */
   readonly resume?:
     ((context: ActionContext, fact: WaitFact) => Promise<ActionOutcome>) | undefined;
+  /**
+   * The session of the step asked a person and its `holdFor` ran out (plan 34, B-24): it parks —
+   * closed, its conversation kept, the question a decision of the run. Only the steps that hold a
+   * session have it.
+   */
+  readonly park?:
+    | ((context: ActionContext, interaction: PendingInteraction) => Promise<ActionOutcome>)
+    | undefined;
+}
+
+/**
+ * What a session of a run asked a person and still waits for (plan 34, B-24): a question, a plan to
+ * approve or a tool outside the rules — what the run asks again when the session parks, and what the
+ * reopened conversation is told of the answer.
+ */
+export interface PendingInteraction {
+  readonly requestId: string;
+  readonly kind: 'question' | 'plan' | 'permission';
+  /** A question: each one, its options by label. */
+  readonly questions?: readonly {
+    readonly prompt: string;
+    readonly multiSelect: boolean;
+    readonly options: readonly string[];
+    /** The option recommended, as written, and why — the questions of a note say them (B-25). */
+    readonly recommended?: string | null;
+    readonly why?: string | null;
+  }[];
+  /** The questions came in a note, the turn over: the batch waits — and the run, when [blocksRun]. */
+  readonly fromNote?: boolean;
+  readonly blocksRun?: boolean;
+  /** A plan: its text. */
+  readonly plan?: string;
+  /**
+   * A tool outside the rules: its kind, what it would act on, and the pattern of the rule that lets
+   * the same call run in the reopened session (D-01).
+   */
+  readonly permission?: {
+    readonly kind: string;
+    readonly subject: string;
+    readonly pattern: string;
+  };
 }
 
 /** The run opened all the sessions it may (`maxSessions`) — the step fails before opening one more. */

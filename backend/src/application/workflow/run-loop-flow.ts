@@ -2,7 +2,9 @@ import {
   assertStepMove,
   evaluateCondition,
   firstChildOf,
+  dependenciesOf,
   isItemSettled,
+  isReady,
   nextOf,
   remainingStuck,
   runError,
@@ -58,6 +60,18 @@ export interface LoopHost {
     kind: RunNoticeKind,
     item?: RunItemRecord,
   ): void;
+  /**
+   * A batch parked earlier goes on (plan 34, B-25): its answer came while another batch ran, or the
+   * run waits for it — [answer] given, the run wakes with it; absent, the run waits for the decision.
+   */
+  resumeParked(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    entry: RunStepRecord,
+    answer: Readonly<Record<string, unknown>> | null,
+    steps: readonly RunStepRecord[],
+    items: readonly RunItemRecord[],
+  ): Promise<boolean>;
   /** The batch failed and escalates (B-18): the decision with the remediations of its error. */
   escalated(runId: string, definition: WorkflowDefinition, entry: RunStepRecord): Promise<void>;
   /** A batch that ended done, with the commit the run's git made of it (B-20). */
@@ -136,6 +150,78 @@ export function maxIterationsOf(
  * starting the next, finishing the loop — each one transition, guarded like every other (D-19), so
  * a run woken twice by the same fact never runs a batch twice (S-27).
  */
+/**
+ * What a `foreach` does next (B-25): a parked batch whose answer came goes on first, after the one
+ * that ran (S-153); then the next ready one; with batches left all waiting for one parked, the run
+ * waits for its decision (S-154, S-158).
+ */
+function nextOfForeach(
+  run: StoredRun,
+  entry: RunStepRecord,
+  steps: readonly RunStepRecord[],
+  all: readonly RunItemRecord[],
+): RunItemRecord | ParkedBatch | null {
+  const parked = parkedBatches(run, entry.seq, steps);
+  const answered = parked.find((candidate) => candidate.answer !== null);
+  const next = answered === undefined ? nextBatch(all) : answered;
+  return next !== null && next !== 'blocked' ? next : (parked[0] ?? null);
+}
+
+/** Where a batch no longer holds the ones that wait for it: done, skipped or failed (D-67). */
+const RESOLVED: ReadonlySet<string> = new Set(['done', 'skipped', 'failed']);
+
+/** A batch parked waiting for a person, and the answer kept for it when one came (B-25). */
+export interface ParkedBatch {
+  readonly parked: RunStepRecord;
+  readonly answer: Readonly<Record<string, unknown>> | null;
+}
+
+/** The batches of the loop entry [loopSeq] parked now: their step waits for its decision. */
+export function parkedBatches(
+  run: StoredRun,
+  loopSeq: number,
+  steps: readonly RunStepRecord[],
+): ParkedBatch[] {
+  const latest = new Map(run.steps.map((entry) => [entry.seq, entry]));
+  for (const entry of steps) {
+    latest.set(entry.seq, entry);
+  }
+  return [...latest.values()]
+    .filter(
+      (entry) =>
+        entry.seq > loopSeq &&
+        entry.status === 'waiting' &&
+        entry.item !== null &&
+        typeof entry.output?.['parked'] === 'object',
+    )
+    .map((entry) => {
+      const parked = entry.output?.['parked'] as { answer?: Readonly<Record<string, unknown>> };
+      return { parked: entry, answer: parked.answer ?? null };
+    });
+}
+
+/**
+ * The next batch of a `foreach` to run (B-25): the first still pending whose batches it waits for
+ * are settled — done, skipped or failed; a dependency orders the waiting, it does not ask for
+ * success (D-67). One done or skipped is not run again, and one a person asked for again (B-17)
+ * runs before the rest. `blocked` when batches are left and every one waits for one in course.
+ */
+export function nextBatch(all: readonly RunItemRecord[]): RunItemRecord | 'blocked' | null {
+  const graph = dependenciesOf(all.map((item) => item.value));
+  const pending = all.filter((item) => item.status === 'pending');
+  if (pending.length === 0) {
+    return null;
+  }
+  if ('messageKey' in graph) {
+    return pending[0] as RunItemRecord;
+  }
+  const settled = (index: number) => {
+    const item = all.find((candidate) => candidate.index === index);
+    return item === undefined || RESOLVED.has(item.status);
+  };
+  return pending.find((item) => isReady(graph, item.index, settled)) ?? 'blocked';
+}
+
 export class LoopFlow {
   constructor(private readonly host: LoopHost) {}
 
@@ -180,21 +266,56 @@ export class LoopFlow {
     }
     const now = this.host.now();
     const current = latestItem(run, entry.seq, items);
-    const moved =
-      current === null || isItemSettled(current.status) ? current : movedItem(current, status, now);
-    // A batch that passed leaves its commit (B-20) — written with it, in the same transition.
-    const ended =
-      moved !== null && moved !== current && moved.status === 'done'
-        ? await this.host.committed(run, definition, moved)
-        : moved;
+    const ended = await this.ended(run, definition, current, status);
     const changed = withItem(items, ended);
     const next = this.nextItem(run, definition, loop, entry, ended, steps, changed);
     if (next === 'limit' || next === 'noProgress') {
       return this.exceeded(run, definition, loop, entry, changed, ended, next);
     }
+    if (next !== null && 'parked' in next) {
+      return this.host.resumeParked(run, definition, next.parked, next.answer, steps, changed);
+    }
     return next === null
       ? this.finish(run, definition, loop, entry, steps, changed, 'loopFinished')
       : this.startItem(run, definition, loop, movedItem(next, 'running', now), steps, changed);
+  }
+
+  /** The batch in course, ended — with its commit, when it passed (B-20), in the same transition. */
+  private async ended(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    current: RunItemRecord | null,
+    status: 'done' | 'failed',
+  ): Promise<RunItemRecord | null> {
+    if (current === null || isItemSettled(current.status)) {
+      return current;
+    }
+    const moved = movedItem(current, status, this.host.now());
+    return moved.status === 'done' ? this.host.committed(run, definition, moved) : moved;
+  }
+
+  /**
+   * After a batch parked with `blocks: item` (plan 34, B-25, S-153): the next batch that does not
+   * wait for it starts; with none, the run waits for the decision — `false`.
+   */
+  async pastParked(
+    run: StoredRun,
+    definition: WorkflowDefinition,
+    loop: WorkflowStep,
+  ): Promise<boolean> {
+    const entry = loopEntryOf(run, loop.name, []);
+    const next = entry === null ? null : nextBatch(itemsOf(run, entry.seq));
+    if (next === null || next === 'blocked') {
+      return false;
+    }
+    return this.startItem(
+      run,
+      definition,
+      loop,
+      movedItem(next, 'running', this.host.now()),
+      [],
+      [],
+    );
   }
 
   /**
@@ -262,13 +383,11 @@ export class LoopFlow {
     ended: RunItemRecord | null,
     steps: readonly RunStepRecord[],
     items: readonly RunItemRecord[],
-  ): RunItemRecord | null | 'limit' | 'noProgress' {
+  ): RunItemRecord | ParkedBatch | null | 'limit' | 'noProgress' {
     const index = (ended?.index ?? -1) + 1;
     const all = itemsOf({ items: withAll(run.items, items) }, entry.seq);
     if (loop.action === 'foreach') {
-      // The first batch still to run, in order — one done or skipped is not run again, and one a
-      // person asked for again (B-17) runs before the rest.
-      return all.find((item) => item.status === 'pending') ?? null;
+      return nextOfForeach(run, entry, steps, all);
     }
     const scope = scopeOf(run, definition, this.host.now(), steps, loop.name);
     const until = loop.fields['until'] as Condition;

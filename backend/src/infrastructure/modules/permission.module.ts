@@ -10,6 +10,7 @@ import {
   ExportPermissionRulesUseCase,
   ExtendPermissionUseCase,
   GrantPermissionRuleUseCase,
+  GrantSessionRuleUseCase,
   ImportPermissionRulesUseCase,
   ListPermissionRulesUseCase,
   ListRuleHistoryUseCase,
@@ -200,6 +201,17 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
         settings: PermissionSettings,
         folders: RuleFolderResolver,
       ) => new GrantPermissionRuleUseCase(rules, trail, ids, clock, settings, folders),
+    },
+    {
+      // Plan 34, D-01: the session rule of a call approved while a run's session was parked.
+      provide: GrantSessionRuleUseCase,
+      inject: [PermissionRegistry, ID_GENERATOR, CLOCK, PERMISSION_SETTINGS],
+      useFactory: (
+        registry: PermissionRegistry,
+        ids: IdGenerator,
+        clock: Clock,
+        settings: PermissionSettings,
+      ) => new GrantSessionRuleUseCase(registry, ids, clock, settings),
     },
     // The data step of plan 28 · B-33: the rules out of the engine's grammar, and the kind of every
     // record of a call — once per boot, after the SQL migrations.
@@ -585,6 +597,7 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
     // The command of a verification of a run asks, grants and takes back rules (plan 34, B-11).
     EvaluatePermissionUseCase,
     GrantPermissionRuleUseCase,
+    GrantSessionRuleUseCase,
     RevokePermissionRulesUseCase,
   ],
 })

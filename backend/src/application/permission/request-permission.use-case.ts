@@ -70,8 +70,7 @@ export class RequestPermissionUseCase {
     // The questions of an `AskUserQuestion`, normalised once, here — what every screen renders
     // and what an answer is checked against. A question waits longer than a permission (D-07).
     const interaction = command.tool.interaction ?? null;
-    const timeoutMs =
-      interaction === null ? this.settings.timeoutMs : this.settings.questionTimeoutMs;
+    const timeoutMs = this.timeoutOf(command, interaction);
     const request = PermissionRequest.open({
       id: command.requestId,
       sessionId: command.sessionId,
@@ -114,6 +113,18 @@ export class RequestPermissionUseCase {
     this.events.requested({ request });
 
     return { kind: 'pending', request };
+  }
+
+  /**
+   * How long a request waits: a question longer than a permission (D-07); a run's session the
+   * ceiling of a run — it parks after its `holdFor` (plan 34, S-139).
+   */
+  private timeoutOf(command: RequestPermissionCommand, interaction: unknown): number {
+    const personal =
+      interaction === null ? this.settings.timeoutMs : this.settings.questionTimeoutMs;
+    return command.startedBy?.kind === 'workflow'
+      ? (this.settings.workflowTimeoutMs ?? personal)
+      : personal;
   }
 
   /**

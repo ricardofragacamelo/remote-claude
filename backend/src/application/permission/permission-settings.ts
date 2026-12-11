@@ -18,6 +18,13 @@ export interface PermissionSettings {
    */
   readonly questionTimeoutMs: number;
 
+  /**
+   * How long a request of a session a workflow opened waits (plan 34, B-23, D-25): a run never has
+   * its question denied at a person's timeout; it parks after its `holdFor`. The ceiling of a run's
+   * own timeout — the request cannot outlive the run. Absent, {@link timeoutMs}.
+   */
+  readonly workflowTimeoutMs?: number;
+
   /** How much further out one extension pushes the deadline. */
   readonly extensionMs: number;
 

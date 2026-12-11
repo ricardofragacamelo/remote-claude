@@ -13,7 +13,11 @@ import type {
   WorkflowTrigger,
 } from '../value-objects/workflow-definition.value-object';
 import type { IssuePath, WorkflowIssue } from '../value-objects/workflow-issue.value-object';
-import { DEFAULT_MAX_VISITS, resolveLimits } from '../value-objects/workflow-limits.value-object';
+import {
+  DEFAULT_MAX_VISITS,
+  HOLD_FOR_FACTOR,
+  resolveLimits,
+} from '../value-objects/workflow-limits.value-object';
 import type { WorkflowCeilings } from '../value-objects/workflow-limits.value-object';
 import type { Condition } from './condition';
 
@@ -111,12 +115,26 @@ class Builder {
     }
   }
 
+  /** A `holdFor` past {@link HOLD_FOR_FACTOR} times the installation's (plan 34, D-27, S-142). */
+  private holdFor(raw: Raw, path: IssuePath): void {
+    const held =
+      raw['holdFor'] === undefined ? null : this.duration(raw['holdFor'], [...path, 'holdFor']);
+    const ceiling = HOLD_FOR_FACTOR * this.context.ceilings.holdForMs;
+    if (held !== null && held > ceiling) {
+      this.problem([...path, 'holdFor'], 'workflow.error.aboveCeiling', {
+        field: 'holdFor',
+        ceiling,
+      });
+    }
+  }
+
   step(name: string, raw: Raw, path: IssuePath, following: string | null): WorkflowStep {
     const children = raw['steps'];
     const maxVisits = raw['maxVisits'];
     this.ceiling(raw, path, 'maxVisits');
     // The iterations of a `repeat` (plan 34, S-31), under the same ceiling as the workflow's.
     this.ceiling(raw, path, 'maxIterations');
+    this.holdFor(raw, path);
 
     return {
       name,

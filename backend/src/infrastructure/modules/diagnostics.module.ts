@@ -104,6 +104,32 @@ import { WorkspaceModule } from './workspace.module';
  * (docs/architecture/backend/03-modules.md#diagnostics). Nobody depends on it but the gateway,
  * which hands it `diag.logs.*`.
  */
+/**
+ * The conversations of runs parked waiting for a person (plan 34, B-26, S-160): the runs that wait,
+ * read whole, and the steps of theirs that parked.
+ */
+async function parkedConversations(runs: WorkflowRunRepository) {
+  const waiting = (await runs.activeRuns()).filter((run) => run.status !== 'queued');
+  const found = [];
+  for (const head of waiting) {
+    const run = await runs.read(head.id, null);
+    for (const entry of run?.steps ?? []) {
+      const parked = entry.output?.['parked'] as
+        { since: string; interaction: { kind: string } } | undefined;
+      if (entry.status === 'waiting' && parked !== undefined) {
+        found.push({
+          userId: head.userId,
+          runId: head.id,
+          item: entry.item?.index ?? null,
+          since: parked.since,
+          kind: parked.interaction.kind,
+        });
+      }
+    }
+  }
+  return found;
+}
+
 @Module({
   imports: [
     AuthModule,
@@ -145,6 +171,7 @@ import { WorkspaceModule } from './workspace.module';
             userId: run.userId,
             status: run.status,
           })),
+          parked: await parkedConversations(runs),
           discards: admission.discards(),
           recent: admission.recentDiscards(),
           refusedImports: [

@@ -21,7 +21,7 @@ const LINES = Object.keys(AUTONOMY_CHOICES) as AutonomyLine[];
 const row = (raw: unknown) => LINES.map((line) => decides(autonomyOf(raw), line));
 
 describe('the profiles of autonomy — plan 34, B-22', () => {
-  it('reads the table of §9.7 line by line, the responder’s lines the person’s for now — S-131', () => {
+  it('reads the table of §9.7 line by line, the responder’s and the reviewer’s lines the person’s for now — S-131', () => {
     // planner, questions, plans, needsDecision, verification, toolPermission, restart, budget
     expect(row('supervised')).toEqual([
       'human',
@@ -37,7 +37,7 @@ describe('the profiles of autonomy — plan 34, B-22', () => {
       'human',
       'human',
       'human',
-      'human',
+      'humanNonBlocking',
       'fix',
       'human',
       'human',

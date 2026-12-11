@@ -22,7 +22,7 @@ import type {
   RunTransition,
   StoredRun,
 } from './ports/workflow-run.repository';
-import { itemAt, lastWorkspace, loopEntryOf, movedItem } from './run-items';
+import { itemAt, lastWorkspace, loopEntryOf, movedItem, skippedWithDependents } from './run-items';
 import { maxVisitsOf, nextSeq, positionOf, withHold, withVisit } from './run-scope';
 
 /** What a remediation of the chained work names beyond the verb (plan 34, B-16). */
@@ -178,7 +178,7 @@ export class WorkRemediations {
         status: 'running',
         finishedAt: null,
         wait: null,
-        items: [movedItem(item, 'skipped', now)],
+        items: skippedWithDependents(run, item, now),
       },
       continueLoop: loop,
     };

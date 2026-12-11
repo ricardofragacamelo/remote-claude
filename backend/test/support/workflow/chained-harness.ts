@@ -6,6 +6,7 @@ import {
   PreflightAction,
   RunAutonomy,
   RunGit,
+  RunParking,
   RunCommands,
   RunEscalations,
   SessionStartAction,
@@ -55,7 +56,7 @@ export function chainedHarness() {
   const notify = new ScriptedAction('notify');
   const registry = new WorkflowActionRegistry([
     notify,
-    new SessionStartAction(sessions),
+    new SessionStartAction(sessions, desk),
     new DecisionRequestAction(desk, base.clock),
     new ForeachAction(50),
     new RepeatAction(),
@@ -101,6 +102,7 @@ export function chainedHarness() {
   executor.attachProfile(new RunAutonomy(remediations));
   const runGit = new RunGit(git, record, base.clock);
   executor.attachGit(runGit);
+  const parking = new RunParking(executor, scheduler);
   const controls = new WorkflowRunControls(
     base.runs,
     executor,
@@ -161,6 +163,7 @@ export function chainedHarness() {
     rules,
     git,
     runGit,
+    parking,
     trail,
     commands,
     notify,

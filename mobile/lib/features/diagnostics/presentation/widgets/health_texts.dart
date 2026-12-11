@@ -69,7 +69,7 @@ final Map<String, Said> checkSentences = <String, Said>{
   'diagnostics.check.terminalsAtLimit': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsCheckTerminalsAtLimit(_p(p, 'limit')),
   'diagnostics.check.workflows': (AppLocalizations l10n, Map<String, String> p) =>
-      l10n.diagnosticsCheckWorkflows(_p(p, 'active'), _p(p, 'discarded')),
+      l10n.diagnosticsCheckWorkflows(_p(p, 'active'), _p(p, 'discarded'), _p(p, 'parked')),
   'diagnostics.reason.checkTimeout': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsReasonCheckTimeout,
   'diagnostics.reason.checkCrashed': (AppLocalizations l10n, Map<String, String> p) =>
