@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano concluído nas tarefas (40/40); o fechamento (`pnpm verify:full` e o e2e completo do app) roda depois do commit da F9
+**Fase corrente:** nenhuma — plano concluído (2026-12-11): `pnpm verify:full` com os onze portões verdes no ciclo 32 (e2e web 294/294), `pnpm test:e2e:mobile` 62/62 e `pnpm test:e2e:live` 2/2 (S-225, S-226)
 **Última atualização:** 2026-12-11
 **Bloqueios:** nenhum — os planos 31 e 32 estão concluídos, e o spike da F0 fechou D-01, D-02 e D-24 (2026-12-10)
 
@@ -107,6 +107,7 @@ Um registro por **ciclo**, conforme o
 | 30 | 2026-12-11 | fechamento | 8 — integração | `pnpm verify:full`: portões 1–7 verdes; o 8 parado no teto de 15 min, com a última parte (widgets do app) imprimindo "All tests passed" — lentidão de um portão que cresceu, não defeito | o portão 8 ganha 30 min, como o 7 ([D-97](decisions.md#f9--e2e)); o teste dos portões confere | ✗ → ciclo 31 |
 | 31 | 2026-12-11 | fechamento | 9 — e2e | `pnpm verify:full`: portões 1–8 verdes (o 8 em 954 s, acima do teto antigo); no 9, 289 verdes e 2 vermelhos: o 32·S-225, que lia a aba de erros como antes da F7 (a mensagem sem o passo, o botão "Try again") e achou `skipItem` oferecido num passo fora de lote; e o 21·S-74 (busca do leitor de PDF), deste plano nada tocou e verde sozinho | o e2e do 32 lê o formato da F7; `skipItem` só num lote ([D-98](decisions.md#f9--e2e)); as duas specs verdes sozinhas | ✗ → ciclo 32 |
 | 32 | 2026-12-11 | fechamento | — | — | — | ✅ `pnpm verify:full` com os onze portões verdes (cobertura 1579 s, integração 926 s, e2e 294/294 em 1046 s) |
+| — | 2026-12-11 | fechamento | e2e do app | — | — | ✅ `pnpm test:e2e:mobile` completo, 62/62 em 22 min (os intermitentes conhecidos 05·S-79, 17·S-116 e 28·S-125 passaram) |
 
 ---
 
@@ -158,7 +159,7 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-07 | As fronteiras com o 31 e o 32 se movem | 🔲 aberto | reler os dois ao começar a F1 |
 | R-08 | A estimativa de custo do pré-voo erra | aceito | só avisa |
 | R-09 | O plano 15 está ⛔ | 🔲 aberto | avaliar e conceder regra já existem; a validade cabe no teto (D-12 ✅) |
-| R-10 | O e2e é longo | 🔲 aberto | o web da F9 roda em 1,3 min (o caso de pausar e parar leva 49 s pelas esperas de 15 s); o do app, em 55 s |
+| R-10 | O e2e é longo | aceito | o web da F9 roda em 1,3 min (o caso de pausar e parar leva 49 s pelas esperas de 15 s); o do app, em 55 s |
 | R-11 | Outra sessão na mesma árvore roda `verify` | 🔲 aberto | — |
 
 ---
