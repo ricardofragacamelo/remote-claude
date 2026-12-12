@@ -219,16 +219,16 @@ plano estende as pastas deles, não abre outras.
 | # | Assunto | Estado |
 |---|---|---|
 | R-01 | **O spike mostra que estacionar perde a chamada ou corrompe a conversa** (um `tool_use` sem resultado que o histórico não lê, ou o agente que não refaz a chamada). Mitigação: a F5 só começa com a D-01 decidida; o recuo é encerrar a sessão depois do `holdFor` e rodar o lote de novo numa sessão nova quando a resposta chega ([D-24](decisions.md#f5--espera-longa)) | **fechado** — o spike aprovou (discovery 01 §16) |
-| R-02 | **O modelo não coopera com a saída estruturada** e a nota de passagem volta inválida. Mitigação: `invalidOutput` com `retry`, cenário S-11; o lote contra o agente real (B-40) mede a taxa | **aberto** |
-| R-03 | **O comando de verificação é shell no projeto do usuário.** Mitigação: só roda o que uma regra concedida por humano autoriza, avaliado pela mesma gramática de uma chamada do agente ([D-10](decisions.md#f2--verificação)); o log nunca vai para o log de I/O | **aberto** |
-| R-04 | **O log de verificação traz segredo** impresso por um teste. Mitigação: fica no registro do usuário, com teto; a exportação avisa (plano 33) | **aberto** |
-| R-05 | **Execução longa esgota as vagas de sessão** (`RC_SESSION_MAX_CONCURRENT`). Mitigação: uma sessão por vez por execução, estacionamento libera a vaga, `noCapacity` espera | **aberto** |
-| R-06 | **Git briga com o usuário** editando a mesma pasta. Mitigação: árvore suja vira decisão no pré-voo, trava de pasta, worktree opcional ([D-18](decisions.md#f4--pré-voo-autonomia-e-git), [D-19](decisions.md#f4--pré-voo-autonomia-e-git)) | **aberto** |
-| R-07 | **As fronteiras com o 31 e o 32 se movem** (tabela de logs, eventos de item, tipos de pergunta da caixa, `permissions` no `session.start`). Mitigação: as suposições estão escritas nas tasks (B-03, B-12, B-23, B-32); a F1 começa relendo os dois planos fechados | **aberto** |
+| R-02 | **O modelo não coopera com a saída estruturada** e a nota de passagem volta inválida. Mitigação: `invalidOutput` com `retry`, cenário S-11; o lote contra o agente real (B-40) mede a taxa | **fechado** |
+| R-03 | **O comando de verificação é shell no projeto do usuário.** Mitigação: só roda o que uma regra concedida por humano autoriza, avaliado pela mesma gramática de uma chamada do agente ([D-10](decisions.md#f2--verificação)); o log nunca vai para o log de I/O | **fechado** |
+| R-04 | **O log de verificação traz segredo** impresso por um teste. Mitigação: fica no registro do usuário, com teto; a exportação avisa (plano 33) | **aceito** |
+| R-05 | **Execução longa esgota as vagas de sessão** (`RC_SESSION_MAX_CONCURRENT`). Mitigação: uma sessão por vez por execução, estacionamento libera a vaga, `noCapacity` espera | **fechado** |
+| R-06 | **Git briga com o usuário** editando a mesma pasta. Mitigação: árvore suja vira decisão no pré-voo, trava de pasta, worktree opcional ([D-18](decisions.md#f4--pré-voo-autonomia-e-git), [D-19](decisions.md#f4--pré-voo-autonomia-e-git)) | **fechado** |
+| R-07 | **As fronteiras com o 31 e o 32 se movem** (tabela de logs, eventos de item, tipos de pergunta da caixa, `permissions` no `session.start`). Mitigação: as suposições estão escritas nas tasks (B-03, B-12, B-23, B-32); a F1 começa relendo os dois planos fechados | **fechado** |
 | R-08 | **A estimativa de custo do pré-voo erra**. Mitigação: só avisa, nunca decide; sem histórico, não estima ([D-23](decisions.md#f4--pré-voo-autonomia-e-git)) | **aceito** |
-| R-09 | **O plano 15 está ⛔** — só pela B-19 (lembrete por push). Avaliar e conceder regra (`EvaluatePermissionUseCase`, `GrantPermissionRuleUseCase`) já existem e são o que este plano usa. O teto de validade cobre uma execução de 48 h: "durante a execução" é escopo `project` com validade igual ao `timeout` ([D-12](decisions.md#f2--verificação)) | **aberto** |
-| R-10 | **O e2e é longo** (lotes, correções, estacionamento). Mitigação: `holdFor` e prazos curtos por variável no e2e, projeto de teste de verificação instantânea, fixtures roteirizadas | **aberto** |
-| R-11 | **Outra sessão na mesma árvore** roda `verify` ao mesmo tempo (memória do projeto). Mitigação: conferir os processos antes de cada `pnpm verify` | **aberto** |
+| R-09 | **O plano 15 está ⛔** — só pela B-19 (lembrete por push). Avaliar e conceder regra (`EvaluatePermissionUseCase`, `GrantPermissionRuleUseCase`) já existem e são o que este plano usa. O teto de validade cobre uma execução de 48 h: "durante a execução" é escopo `project` com validade igual ao `timeout` ([D-12](decisions.md#f2--verificação)) | **fechado** |
+| R-10 | **O e2e é longo** (lotes, correções, estacionamento). Mitigação: `holdFor` e prazos curtos por variável no e2e, projeto de teste de verificação instantânea, fixtures roteirizadas | **aceito** |
+| R-11 | **Outra sessão na mesma árvore** roda `verify` ao mesmo tempo (memória do projeto). Mitigação: conferir os processos antes de cada `pnpm verify` | **aceito** |
 
 ---
 

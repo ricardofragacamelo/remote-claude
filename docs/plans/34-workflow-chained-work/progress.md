@@ -152,15 +152,15 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 |---|---|---|---|
 | R-01 | O spike reprova o estacionamento | ✅ fechado | o spike aprovou (discovery 01 §16); D-01, D-02, D-24 ✅ |
 | R-02 | O modelo não coopera com a saída estruturada | ✅ fechado | B-40, 2026-12-11, CLI 2.1.309 e Agent SDK 0.3.277: a nota de passagem e o diagnóstico vieram válidos de primeira (diagnóstico com confiança `high` e `retryWithGuidance` sugerido); US$ 0,87 nos dois casos |
-| R-03 | O comando de verificação é shell no projeto do usuário | 🔲 aberto | — |
-| R-04 | O log de verificação traz segredo | 🔲 aberto | — |
-| R-05 | Execução longa esgota as vagas de sessão | 🔲 aberto | — |
-| R-06 | Git briga com o usuário na mesma pasta | 🔲 aberto | com worktree, ela mora em `.remote-claude/worktrees/` da pasta, fora do `git status` dela (D-89) |
-| R-07 | As fronteiras com o 31 e o 32 se movem | 🔲 aberto | reler os dois ao começar a F1 |
+| R-03 | O comando de verificação é shell no projeto do usuário | ✅ fechado | só roda com regra concedida por humano, pela mesma avaliação de uma chamada do agente (S-49, S-50), e um `deny` vence (S-54); o log de I/O traz comando e código, nunca a saída (S-48); a regra "durante a execução" é revogada no fim (D-90) |
+| R-04 | O log de verificação traz segredo | aceito | o log fica só no registro do usuário, com teto e começo e fim preservados (S-46, D-11, `RC_WORKFLOW_RUN_LOG_MAX_BYTES`); filtrar segredo segue fora, como no R-04 do [plano 33](../33-workflow-run-exchange/README.md), que avisa antes de exportar |
+| R-05 | Execução longa esgota as vagas de sessão | ✅ fechado | o spike aprovou o estacionamento, que libera a vaga (S-145, S-147, S-150); sem `resume`, a sessão é encerrada depois do `holdFor` (S-151, D-24); parar descarta a espera (S-161); sem vaga, o pré-voo só avisa (S-125) |
+| R-06 | Git briga com o usuário na mesma pasta | ✅ fechado | o git passa pela porta, sem `push` (S-105…S-111); com worktree, ela mora em `.remote-claude/worktrees/` da pasta, fora do `git status` dela (D-89) |
+| R-07 | As fronteiras com o 31 e o 32 se movem | ✅ fechado | os dois estavam fechados durante todo o plano; a caixa do 31 foi estendida, não alterada (D-31), e um registro `run@1` exportado pelo 32 continua válido (S-06) |
 | R-08 | A estimativa de custo do pré-voo erra | aceito | só avisa |
-| R-09 | O plano 15 está ⛔ | 🔲 aberto | avaliar e conceder regra já existem; a validade cabe no teto (D-12 ✅) |
+| R-09 | O plano 15 está ⛔ | ✅ fechado | o plano usou só o que o 15 já entregou (avaliar e conceder regra); a validade cabe no teto (D-12 ✅); os lembretes vêm do [plano 31](../31-workflow-decisions/README.md) (D-25), e nada do plano ficou travado pelo 15 |
 | R-10 | O e2e é longo | aceito | o web da F9 roda em 1,3 min (o caso de pausar e parar leva 49 s pelas esperas de 15 s); o do app, em 55 s |
-| R-11 | Outra sessão na mesma árvore roda `verify` | 🔲 aberto | — |
+| R-11 | Outra sessão na mesma árvore roda `verify` | aceito | é do ambiente, não do produto: os processos foram conferidos antes de cada `pnpm verify`, e nenhum dos 32 ciclos caiu por isso |
 
 ---
 
