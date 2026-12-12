@@ -227,6 +227,7 @@ export function aPermissionModule(
         ? {
             responder,
             handOver,
+            settlement,
             scheduler,
             report: (error) => {
               claimFailures.push(error);

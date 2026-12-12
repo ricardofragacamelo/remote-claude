@@ -1,7 +1,10 @@
 import type { ClaimOutcome, QuestionResponder } from '@application/permission';
 import { factSubjectOf, type SessionRegistry } from '@application/session';
-import type { AnswerClaims, TriggerFact } from '@application/workflow';
+import type { AnswerClaims, Responders, TriggerFact } from '@application/workflow';
 import type { PermissionRequest } from '@domain/permission';
+
+/** What a responder that asks a question is told — the agent reads it (D-15). */
+export const RESPONDER_ASKS = 'Do not ask: answer with "unsure" instead, and say why.';
 
 /**
  * The workflow module's answer to the permission module's question "does a workflow take this?"
@@ -13,9 +16,15 @@ export class WorkflowQuestionResponder implements QuestionResponder {
   constructor(
     private readonly claims: AnswerClaims,
     private readonly sessions: SessionRegistry,
+    private readonly responders: Responders,
   ) {}
 
   async claim(request: PermissionRequest): Promise<ClaimOutcome> {
+    // A responder that asks back would wake another responder, or a person who never asked it
+    // anything: it answers `unsure` instead (D-15).
+    if (this.responders.isResponder(request.sessionId.value)) {
+      return { kind: 'refused', reason: RESPONDER_ASKS };
+    }
     const fact = this.factOf(request);
     if (fact === null) {
       return { kind: 'none' };

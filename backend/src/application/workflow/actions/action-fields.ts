@@ -162,3 +162,8 @@ export function runEndOf(run: Pick<StoredRun, 'startedAt' | 'limits'>): Date {
   const started = (run.startedAt as Date).getTime();
   return new Date(started + Number(run.limits['timeoutMs']));
 }
+
+/** A step that looks again by itself at [at] — the end of a `wait: { for }`, a place sought again. */
+export function waitingUntil(at: Date): ActionOutcome {
+  return { kind: 'waiting', wait: { kind: 'time', reference: null, wakeAt: at } };
+}

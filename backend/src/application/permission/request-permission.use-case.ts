@@ -10,6 +10,7 @@ import type { PermissionEvents } from './ports/permission-events.port';
 import type { PermissionRequestRepository } from './ports/permission-request.repository';
 import type { ClaimOutcome, QuestionResponder } from './ports/question-responder.port';
 import type { HandOverToHumanUseCase } from './hand-over-to-human.use-case';
+import type { PermissionSettlement } from './settle-permission';
 import { requestedPayload } from './permission-payloads';
 import type { PermissionAutoAnswer } from './permission-auto-answer';
 import type { PermissionDeadlines } from './permission-deadlines';
@@ -27,6 +28,8 @@ export type ClaimFailureReporter = (error: unknown, requestId: string) => void;
 export interface WorkflowAnswering {
   readonly responder: QuestionResponder;
   readonly handOver: HandOverToHumanUseCase;
+  /** What settles a question refused at once (D-15). */
+  readonly settlement: PermissionSettlement;
   readonly scheduler: Scheduler;
   readonly report: ClaimFailureReporter;
 }
@@ -121,7 +124,7 @@ export class RequestPermissionUseCase {
     }
 
     await this.put(request, timeoutMs, now);
-    return { kind: 'pending', request };
+    return outcomeOf(request);
   }
 
   /**
@@ -131,6 +134,12 @@ export class RequestPermissionUseCase {
    */
   private async put(request: PermissionRequest, personalWaitMs: number, now: Date): Promise<void> {
     const claim = await this.claimOf(request);
+    if (claim.kind === 'refused') {
+      await this.answering?.settlement.settle(request, refusal(request, claim.reason, now), {
+        announce: true,
+      });
+      return;
+    }
     if (claim.kind === 'claimed') {
       await this.claimed(request, claim, personalWaitMs, now);
       return;
@@ -243,6 +252,20 @@ export class RequestPermissionUseCase {
 }
 
 const NOBODY: ClaimOutcome = { kind: 'none' };
+
+/** The refusal a workflow gives a question that may not be asked (D-15): the owner's, with why. */
+function refusal(request: PermissionRequest, reason: string, at: Date): PermissionResolution {
+  return {
+    decision: 'deny',
+    reason,
+    scope: 'once',
+    resolvedBy: request.userId,
+    resolvedFrom: null,
+    auto: true,
+    via: 'workflow',
+    at,
+  };
+}
 
 /** A request that is already known, as an outcome. */
 function outcomeOf(request: PermissionRequest): PermissionOutcome {

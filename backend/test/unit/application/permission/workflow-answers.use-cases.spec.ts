@@ -129,6 +129,23 @@ describe('a workflow answering a question or a plan — plan 35, F1', () => {
       ]);
     });
 
+    it('refuses at once what a responder itself asks, with why, and asks nobody — S-72', async () => {
+      harness.responder.refuses('Do not ask: answer with "unsure" instead.');
+
+      const outcome = await harness.request.execute(asking());
+
+      expect(outcome).toMatchObject({
+        kind: 'settled',
+        resolution: {
+          decision: 'deny',
+          via: 'workflow',
+          reason: expect.stringContaining('unsure'),
+        },
+      });
+      expect(harness.events.askedIds).toEqual([]);
+      expect(harness.broadcaster.types).toEqual(['permission.resolved']);
+    });
+
     it('asks the person when the port throws, and says so — S-13', async () => {
       harness.responder.fails(new Error('index unavailable'));
 

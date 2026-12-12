@@ -27,6 +27,10 @@ export class FakeQuestionResponder implements QuestionResponder {
     this.next = () => Promise.resolve({ kind: 'conflict', workflows });
   }
 
+  refuses(reason: string): void {
+    this.next = () => Promise.resolve({ kind: 'refused', reason });
+  }
+
   fails(error: Error): void {
     this.next = () => Promise.reject(error);
   }

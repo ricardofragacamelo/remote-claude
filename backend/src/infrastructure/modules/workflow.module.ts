@@ -6,6 +6,8 @@ import { Module } from '@nestjs/common';
 import {
   AnswerClaims,
   AnswerConflicts,
+  Responders,
+  ResponderAction,
   PlanDecideAction,
   QUESTION_ANSWERS,
   QuestionAnswerAction,
@@ -121,6 +123,7 @@ import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matche
 import { PermissionQuestionAnswers } from '@adapter/outbound/workflow/permission-question-answers';
 import { SessionModeSetterAdapter } from '@adapter/outbound/workflow/session-mode-setter';
 import { WorkflowQuestionResponder } from '@adapter/outbound/workflow/workflow-question-responder';
+import { InterruptResponderOnHandOver } from '@adapter/outbound/workflow/responder-deadline.listener';
 import type { QuestionResponders } from '@application/permission';
 import type { QuestionAnswers } from '@application/workflow';
 import { DecisionModuleDecisionDesk } from '@adapter/outbound/workflow/decision-module.decision-desk';
@@ -490,6 +493,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         APP_CONFIG,
         GIT_PORT,
         QUESTION_ANSWERS,
+        Responders,
       ],
       useFactory: (
         sessions: WorkflowSessions,
@@ -505,6 +509,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         config: AppConfig,
         git: GitPort,
         answers: QuestionAnswers,
+        responders: Responders,
       ) =>
         new WorkflowActionRegistry([
           new SessionStartAction(sessions, desk),
@@ -525,12 +530,24 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
             defaultTimeoutMs: VERIFY_TIMEOUT_MS,
           }),
           // Plan 35 — a workflow answers a question or a plan of a session.
-          new QuestionAnswerAction(answers),
-          new PlanDecideAction(answers),
+          new QuestionAnswerAction(
+            answers,
+            new ResponderAction('question.answer', sessions, answers, responders, clock),
+          ),
+          new PlanDecideAction(
+            answers,
+            new ResponderAction('plan.decide', sessions, answers, responders, clock),
+          ),
         ]),
     },
     // Plan 35 — who takes a question or a plan, and how a run answers it.
     { provide: AnswerConflicts, useFactory: () => new AnswerConflicts() },
+    {
+      provide: Responders,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => new Responders(config.workflow.maxResponders),
+    },
+    InterruptResponderOnHandOver,
     {
       provide: AnswerClaims,
       inject: [
@@ -594,9 +611,14 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
     {
       // The workflow module's responder in the permission module's slot (plan 35, B-10).
       provide: WorkflowQuestionResponder,
-      inject: [QUESTION_RESPONDER, AnswerClaims, SessionRegistry],
-      useFactory: (slot: QuestionResponders, claims: AnswerClaims, sessions: SessionRegistry) => {
-        const responder = new WorkflowQuestionResponder(claims, sessions);
+      inject: [QUESTION_RESPONDER, AnswerClaims, SessionRegistry, Responders],
+      useFactory: (
+        slot: QuestionResponders,
+        claims: AnswerClaims,
+        sessions: SessionRegistry,
+        responders: Responders,
+      ) => {
+        const responder = new WorkflowQuestionResponder(claims, sessions, responders);
         slot.use(responder);
         return responder;
       },

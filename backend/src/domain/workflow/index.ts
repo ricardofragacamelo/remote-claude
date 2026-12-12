@@ -40,7 +40,7 @@ export {
   checkAnswerStep,
   respondWithinOf,
 } from './services/answer-actions';
-export type { AnswerReport, AnswerStepContext } from './services/answer-actions';
+export type { AnswerReport, AnswerStepContext, AnswerWarn } from './services/answer-actions';
 export { fixedAnswersFor } from './services/fixed-answers';
 export type { FixedAnswerProblem, FixedAnswers } from './services/fixed-answers';
 export type { PathSegment } from './services/value-path';

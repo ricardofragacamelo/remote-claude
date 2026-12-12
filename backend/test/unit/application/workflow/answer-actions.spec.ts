@@ -15,6 +15,7 @@ import type {
   QuestionAnswerCommand,
   QuestionAnswerResult,
   QuestionAnswers,
+  WaitFact,
 } from '@application/workflow';
 
 import { context, run, step } from '../../../support/workflow/action-context';
@@ -316,6 +317,56 @@ describe('plan.decide with a fixed decision — plan 35, B-12', () => {
 
     expect(outcome).toEqual({ kind: 'succeeded', output: { by: 'reviewer' } });
   });
+});
+
+describe('an answer step woken by the fact it waited for — plan 35, B-13', () => {
+  const turn: WaitFact = { kind: 'turn', reference: null, data: { outcome: 'completed' } };
+
+  it.each([
+    [
+      'question.answer',
+      (handler: ActionHandler) => new QuestionAnswerAction(new ScriptedAnswers(), handler),
+    ],
+    [
+      'plan.decide',
+      (handler: ActionHandler) => new PlanDecideAction(new ScriptedAnswers(), handler),
+    ],
+  ] as const)('wakes the responder of %s, with the fact', async (action, build) => {
+    const woken: unknown[] = [];
+    const responder: ActionHandler = {
+      action,
+      start: () => Promise.resolve({ kind: 'waiting', wait: { kind: 'turn', reference: null } }),
+      resume(_context, fact) {
+        woken.push(fact, this.action);
+        return Promise.resolve({ kind: 'succeeded', output: { by: 'responder' } });
+      },
+    };
+
+    const outcome = await build(responder).resume(asked({ responder: {} }, action), turn);
+
+    expect(outcome).toEqual({ kind: 'succeeded', output: { by: 'responder' } });
+    // Called on the responder itself: a class keeps its collaborators on `this`.
+    expect(woken).toEqual([turn, action]);
+  });
+
+  it.each([
+    ['question.answer', new QuestionAnswerAction(new ScriptedAnswers())],
+    ['plan.decide', new PlanDecideAction(new ScriptedAnswers())],
+    [
+      'question.answer, with a responder that never waits',
+      new QuestionAnswerAction(new ScriptedAnswers(), {
+        action: 'question.answer',
+        start: () => Promise.resolve({ kind: 'succeeded', output: {} }),
+      }),
+    ],
+  ] as const)(
+    'keeps the fact as the output of %s, with nothing to wake',
+    async (_name, handler) => {
+      const outcome = await handler.resume(asked({}), turn);
+
+      expect(outcome).toEqual({ kind: 'succeeded', output: { outcome: 'completed' } });
+    },
+  );
 });
 
 describe('what an answer step reads of its run', () => {

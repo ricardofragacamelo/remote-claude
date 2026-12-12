@@ -15,7 +15,7 @@ volta ao humano **com a recomendação** do respondedor (UC-08, UC-10).
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-13 — O respondedor de pergunta 🔲
+### B-13 — O respondedor de pergunta ✅
 
 O campo `responder` de `question.answer`: `role` (texto), `workspace`, `session`
 (`persistent`·`perQuestion`), `allowUnsure` (padrão `true`), `minConfidence`
@@ -33,7 +33,7 @@ em `readOnly`**, não configuráveis: o respondedor lê, não escreve, não roda
 - A pergunta que o **próprio** respondedor faz é recusada na hora, com motivo, e nunca reivindicada
   ([D-15](decisions.md#f3--sessão-respondedora)).
 
-### B-14 — `persistent` e `perQuestion` 🔲
+### B-14 — `persistent` e `perQuestion` ✅
 
 - `persistent` ([D-16](decisions.md#f3--sessão-respondedora)): uma conversa por versão de workflow
   e pasta, guardada na execução do 32 (referência `conversation { engine, id }`); cada pergunta
@@ -48,7 +48,7 @@ em `readOnly`**, não configuráveis: o respondedor lê, não escreve, não roda
   liberada, responde; vencido o prazo, é devolvida (`reason: 'timeout'`, com `noCapacity` no
   registro).
 
-### B-15 — O que fazer com a resposta do respondedor 🔲
+### B-15 — O que fazer com a resposta do respondedor ✅
 
 - escolha válida (`validateAnswers`) **e** confiança ≥ `minConfidence` → responde pela F1
   (`AnswerAsWorkflowUseCase`), e o passo registra "respondido pelo respondedor: «rótulo»,
@@ -62,7 +62,7 @@ em `readOnly`**, não configuráveis: o respondedor lê, não escreve, não roda
 - em toda devolução com escolha, ela vai como **recomendação** (`answers`, `why`, `confidence`), e a
   caixa do [31](../31-workflow-decisions/README.md) e o card a mostram (F5).
 
-### B-16 — O revisor de plano 🔲
+### B-16 — O revisor de plano ✅
 
 O campo `responder` de `plan.decide`, com a mesma forma da B-13. O prompt leva o papel e o plano
 (markdown da `PlanInteraction`, delimitado); a saída é `{ decision: approve|reject, reason,

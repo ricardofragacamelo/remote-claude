@@ -31,6 +31,7 @@ import {
   requiredRaw,
   requiredText,
   textField,
+  waitingUntil,
 } from './action-fields';
 import { labelOf, listOf } from './loop-actions';
 
@@ -209,14 +210,7 @@ export class WaitAction implements ActionHandler {
   start(context: ActionContext): Promise<ActionOutcome> {
     const duration = parseDuration(rawText(context.step, 'for') ?? '');
     if (duration !== null) {
-      return Promise.resolve({
-        kind: 'waiting',
-        wait: {
-          kind: 'time',
-          reference: null,
-          wakeAt: new Date(this.clock.now().getTime() + duration),
-        },
-      });
+      return Promise.resolve(waitingUntil(new Date(this.clock.now().getTime() + duration)));
     }
     return Promise.resolve(this.look(context));
   }

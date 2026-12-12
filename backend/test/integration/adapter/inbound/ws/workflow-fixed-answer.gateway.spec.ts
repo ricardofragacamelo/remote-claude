@@ -16,6 +16,7 @@ import { startTestApp, SUBJECT, writeTestAllowlist } from '../../../../support/a
 import type { TestApp } from '../../../../support/app/test-app';
 import { commandFrame, TestSocket } from '../../../../support/app/ws-client';
 import { waitFor } from '../../../../support/app/wait-for';
+import { deleteWorkflows } from '../../../../support/app/workflow-cleanup';
 
 /** The labels the recorded `AskUserQuestion` of `plan-turn` offers — its header is `README angle`. */
 const LITERAL = "Describe only what's true (Recommended)";
@@ -80,11 +81,7 @@ describe('a fixed answer of a workflow, over the socket', () => {
         await until(socket, 'session.closed').catch(() => undefined);
       }
     }
-    for (const id of await workflowIds()) {
-      await http()
-        .delete(`/workflows/${id}`)
-        .set({ authorization: `Bearer ${token}` });
-    }
+    await deleteWorkflows(harness, token);
   });
 
   afterAll(async () => {
@@ -98,12 +95,6 @@ describe('a fixed answer of a workflow, over the socket', () => {
 
   const http = (): request.Agent => request(harness.app.getHttpServer());
   const db = () => harness.app.get<PersistenceContext>(PERSISTENCE_CONTEXT).db;
-
-  async function workflowIds(): Promise<string[]> {
-    return (await db().execute<{ id: string }>(sql`SELECT id FROM workflows`)).rows.map(
-      (row) => row.id,
-    );
-  }
 
   async function active(yaml: string): Promise<string> {
     const created = await http()

@@ -5371,7 +5371,8 @@
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
-      "diagnoseUnavailable": "{{engine}} não devolve saída estruturada: este diagnóstico não vai achar nada."
+      "diagnoseUnavailable": "{{engine}} não devolve saída estruturada: este diagnóstico não vai achar nada.",
+      "responderNotPersistent": "{{engine}} não reabre uma conversa: este respondedor começa uma nova a cada pergunta."
     },
     "runError": {
       "sessionFailed": "A sessão deste passo terminou com falha ou caiu.",

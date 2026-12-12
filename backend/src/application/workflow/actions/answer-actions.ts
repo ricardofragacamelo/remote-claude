@@ -1,7 +1,13 @@
 import { fixedAnswersFor, parsePath, valuesAt } from '@domain/workflow';
 import { answerRecords } from '@domain/engine';
-import type { ActionContext, ActionHandler, ActionOutcome } from '../ports/workflow-action.port';
 import type {
+  ActionContext,
+  ActionHandler,
+  ActionOutcome,
+  WaitFact,
+} from '../ports/workflow-action.port';
+import type {
+  QuestionAnswerCommand,
   QuestionAnswerResult,
   QuestionAnswers,
   RunAnswerer,
@@ -70,6 +76,25 @@ function asWritten(value: unknown): unknown {
   );
 }
 
+/**
+ * A run's decision on a plan, as the permission module takes it: approve or refuse, why, and — once
+ * approved — the mode the session goes on in (D-14): `acceptEdits` when the step says so, else `ask`.
+ */
+export function planCommand(
+  context: ActionContext,
+  requestId: string,
+  decision: 'approve' | 'reject',
+  reason: string | null,
+): QuestionAnswerCommand {
+  return {
+    requestId,
+    answerer: answererOf(context),
+    decision: decision === 'approve' ? 'allow' : 'deny',
+    reason,
+    thenMode: context.step.fields['thenMode'] === 'acceptEdits' ? 'acceptEdits' : 'ask',
+  };
+}
+
 /** What a result of answering makes of the step (S-65): done, done by someone else, or failed. */
 export function outcomeOfAnswer(
   result: QuestionAnswerResult,
@@ -86,6 +111,20 @@ export function outcomeOfAnswer(
         error: { kind: 'invalidAnswer', params: { rule: result } },
       };
   }
+}
+
+/**
+ * Wakes the responder a step handed itself to (plan 35, B-13): only a responder waits — for its turn,
+ * or for a place —, a fixed answer never does; without one, the fact is the output, as the executor has it.
+ */
+function wake(
+  responder: ActionHandler | null,
+  context: ActionContext,
+  fact: WaitFact,
+): Promise<ActionOutcome> {
+  return responder?.resume === undefined
+    ? Promise.resolve({ kind: 'succeeded', output: { ...fact.data } })
+    : responder.resume.call(responder, context, fact);
 }
 
 /**
@@ -134,6 +173,10 @@ export class QuestionAnswerAction implements ActionHandler {
     });
     return outcomeOfAnswer(result, { answers: answerRecords(built.answers), answeredBy: 'fixed' });
   }
+
+  resume(context: ActionContext, fact: WaitFact): Promise<ActionOutcome> {
+    return wake(this.responder, context, fact);
+  }
 }
 
 /**
@@ -159,19 +202,18 @@ export class PlanDecideAction implements ActionHandler {
       await this.answers.handOver(requestId, 'invalidAnswer', null);
       return { kind: 'failed', error: { kind: 'invalidAnswer', params: { rule: 'shape' } } };
     }
-    const thenMode = context.step.fields['thenMode'] === 'acceptEdits' ? 'acceptEdits' : 'ask';
-    const result = await this.answers.answer({
-      requestId,
-      answerer: answererOf(context),
-      decision: decided.decision === 'approve' ? 'allow' : 'deny',
-      reason: decided.reason,
-      thenMode,
-    });
+    const result = await this.answers.answer(
+      planCommand(context, requestId, decided.decision, decided.reason),
+    );
     return outcomeOfAnswer(result, {
       decision: decided.decision,
       ...(decided.reason === null ? {} : { reason: decided.reason }),
       answeredBy: 'fixed',
     });
+  }
+
+  resume(context: ActionContext, fact: WaitFact): Promise<ActionOutcome> {
+    return wake(this.reviewer, context, fact);
   }
 
   /** The decision the step wrote, or the one an earlier step gave — `null` when there is none. */

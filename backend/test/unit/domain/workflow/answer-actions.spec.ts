@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { respondWithinOf, validateSemantics } from '@domain/workflow';
 import type { InstallationSnapshot } from '@domain/workflow';
+import { ALL_CAPABILITIES } from '../../../support/builders/session.builder';
 import { definitionOf, keysOf, snapshot, workflowText } from '../../../support/workflow/workflows';
 
 const ON_QUESTION = 'trigger: { on: session.questionAsked }';
@@ -94,6 +95,24 @@ describe('the answer steps in the validation — plan 35, B-09', () => {
     expect(
       errorsOf(answer('    responder: { prompt: architect, engine: bare }'), ON_QUESTION),
     ).toContain('workflow.error.responderNeedsStructuredOutput');
+  });
+
+  it('warns that a persistent responder starts over on an engine that cannot resume — S-75', () => {
+    const noResume = snapshot({
+      engines: new Map([['claude', { ...ALL_CAPABILITIES, resume: false }]]),
+    });
+
+    expect(
+      warningsOf(answer('    responder: { prompt: architect }'), ON_QUESTION, noResume),
+    ).toContain('workflow.warning.responderNotPersistent');
+    expect(
+      warningsOf(
+        answer('    responder: { prompt: architect, lifetime: perRequest }'),
+        ON_QUESTION,
+        noResume,
+      ),
+    ).not.toContain('workflow.warning.responderNotPersistent');
+    expect(warningsOf(answer('    responder: { prompt: architect }'), ON_QUESTION)).toEqual([]);
   });
 
   it('takes `respondWithin` up to 10 minutes, and not one second more — S-48', () => {

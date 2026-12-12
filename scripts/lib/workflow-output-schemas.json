@@ -5,7 +5,7 @@
       "status": {
         "type": "string",
         "enum": ["done", "partial", "blocked"],
-        "description": "done \u2014 the batch is finished; partial \u2014 part of it; blocked \u2014 needs a decision."
+        "description": "done — the batch is finished; partial — part of it; blocked — needs a decision."
       },
       "summary": {
         "type": "string",
@@ -163,6 +163,50 @@
       }
     },
     "required": ["ambiguities"],
+    "additionalProperties": false
+  },
+  "responder": {
+    "type": "object",
+    "properties": {
+      "q1": {
+        "type": "string",
+        "enum": [
+          "Describe only what's true (Recommended)",
+          "Frame it as a starting point",
+          "I'll tell you the purpose",
+          "unsure"
+        ],
+        "description": "The label chosen for q1."
+      },
+      "why": {
+        "type": "string",
+        "description": "Why, in one or two sentences."
+      },
+      "confidence": {
+        "type": "string",
+        "enum": ["low", "medium", "high"]
+      }
+    },
+    "required": ["q1", "why", "confidence"],
+    "additionalProperties": false
+  },
+  "reviewer": {
+    "type": "object",
+    "properties": {
+      "decision": {
+        "type": "string",
+        "enum": ["approve", "reject", "unsure"]
+      },
+      "reason": {
+        "type": "string",
+        "description": "Why — on a rejection, what the agent must change, said to the agent."
+      },
+      "confidence": {
+        "type": "string",
+        "enum": ["low", "medium", "high"]
+      }
+    },
+    "required": ["decision", "reason", "confidence"],
     "additionalProperties": false
   }
 }

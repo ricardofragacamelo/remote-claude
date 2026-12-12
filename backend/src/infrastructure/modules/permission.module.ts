@@ -482,6 +482,7 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
           {
             responder,
             handOver,
+            settlement,
             scheduler,
             // A workflow that fails to say whether it takes a question never leaves it unasked: the
             // question goes on to the person, and this is said (plan 35, S-13).

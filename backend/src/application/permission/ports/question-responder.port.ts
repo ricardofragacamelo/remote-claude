@@ -11,7 +11,12 @@ export type ClaimOutcome =
   /** Two or more wanted it: none answers, and the person is told who (D-11). */
   | { readonly kind: 'conflict'; readonly workflows: readonly WorkflowAnswerer[] }
   /** Nobody: the request goes on as it always did. */
-  | { readonly kind: 'none' };
+  | { readonly kind: 'none' }
+  /**
+   * Refused at once, with [reason] for the agent — the question of a responder itself, which answers
+   * `unsure` rather than ask (D-15): never taken, never put to the person.
+   */
+  | { readonly kind: 'refused'; readonly reason: string };
 
 /**
  * Who may answer a question or a plan instead of the person (plan 35, ADR-030).

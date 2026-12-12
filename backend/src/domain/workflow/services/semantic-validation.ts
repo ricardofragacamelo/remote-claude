@@ -362,6 +362,9 @@ class Validator {
       (path, key, params) => {
         this.findings.error(path, key, params);
       },
+      (path, key, params) => {
+        this.findings.warning(path, key, params);
+      },
     );
   }
 

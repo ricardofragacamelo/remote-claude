@@ -270,6 +270,20 @@ export {
   valueFrom,
 } from './actions/answer-actions';
 export { QUESTION_ANSWERS } from './ports/question-answers.port';
+export { Responders } from './responders';
+export type { ResponderConversation } from './responders';
+export { RESPONDER_RETRY_MS, ResponderAction } from './actions/responder-action';
+export {
+  CUT_MARK,
+  PLAN_PROMPT_MAX,
+  answerDialect,
+  questionResponderPrompt,
+  planText,
+  questionsOf,
+  reviewDialect,
+  planReviewerPrompt,
+} from './actions/responder-prompt';
+export type { ResponderContext, ResponderQuestion } from './actions/responder-prompt';
 export type {
   ClaimState,
   HandOverWhy,

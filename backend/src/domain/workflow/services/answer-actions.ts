@@ -30,6 +30,13 @@ export function respondWithinOf(step: WorkflowStep): number {
   return Math.min(ms ?? RESPOND_WITHIN_DEFAULT_MS, RESPOND_WITHIN_MAX_MS);
 }
 
+/** A warning a check found: the step saves, and runs as it can. */
+export type AnswerWarn = (
+  path: IssuePath,
+  messageKey: string,
+  params: Readonly<Record<string, unknown>>,
+) => void;
+
 /** An error a check found: where, and its key. */
 export type AnswerReport = (
   path: IssuePath,
@@ -57,12 +64,13 @@ export function checkAnswerStep(
   step: WorkflowStep,
   context: AnswerStepContext,
   report: AnswerReport,
+  warn: AnswerWarn = noWarning,
 ): void {
   if (!ANSWER_ACTIONS.has(step.action)) {
     return;
   }
   checkPlace(step, context, report);
-  checkResponder(step, context, report);
+  checkResponder(step, context, report, warn);
   if (step.action === 'plan.decide') {
     checkPlanDecision(step, report);
   } else {
@@ -93,11 +101,15 @@ function checkPlace(step: WorkflowStep, context: AnswerStepContext, report: Answ
   }
 }
 
-/** A responder needs an engine that answers in a fixed shape (D-20). */
+/**
+ * A responder needs an engine that answers in a fixed shape (D-20); `persistent` on one that cannot
+ * reopen a conversation starts a new one at each question (S-75).
+ */
 function checkResponder(
   step: WorkflowStep,
   context: AnswerStepContext,
   report: AnswerReport,
+  warn: AnswerWarn,
 ): void {
   if (
     step.fields['responder'] !== undefined &&
@@ -108,6 +120,21 @@ function checkResponder(
       engine: context.responderEngine,
     });
   }
+  const responder = step.fields['responder'];
+  if (
+    isRecord(responder) &&
+    responder['lifetime'] !== 'perRequest' &&
+    context.responderCapabilities !== null &&
+    !context.responderCapabilities.resume
+  ) {
+    warn([...step.path, 'responder'], 'workflow.warning.responderNotPersistent', {
+      engine: context.responderEngine,
+    });
+  }
+}
+
+function noWarning(): void {
+  // A caller that reads no warning.
 }
 
 function checkPlanDecision(step: WorkflowStep, report: AnswerReport): void {

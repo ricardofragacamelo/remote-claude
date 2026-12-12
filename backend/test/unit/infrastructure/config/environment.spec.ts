@@ -46,6 +46,7 @@ const complete: RawEnvironment = {
   RC_WORKFLOW_MAX_COST_USD: '',
   RC_WORKFLOW_MAX_SESSIONS: '200',
   RC_WORKFLOW_CLAIM_TIMEOUT_MS: '2000',
+  RC_WORKFLOW_MAX_RESPONDERS: '2',
   RC_WORKFLOW_MAX_VISITS: '10',
   RC_WORKFLOW_HOLD_FOR_MS: '600000',
   RC_WORKFLOW_MAX_PARALLEL: '10',
@@ -237,6 +238,7 @@ describe('loadConfig', () => {
           maxIterations: 50,
           holdForMs: 600_000,
         },
+        maxResponders: 2,
         maxWatchers: 20,
         held: { max: 20, ttlMs: 86_400_000 },
         imports: {
@@ -1529,6 +1531,18 @@ describe('the reminders of a decision — plan 31, D-10', () => {
   });
 });
 
+describe('how many responders may be alive at once — plan 35, D-17', () => {
+  it('reads it, with 2 when absent, and refuses a value out of its bounds', () => {
+    expect(loadConfig(withChange({ RC_WORKFLOW_MAX_RESPONDERS: '5' })).workflow.maxResponders).toBe(
+      5,
+    );
+    expect(
+      loadConfig(withChange({ RC_WORKFLOW_MAX_RESPONDERS: undefined })).workflow.maxResponders,
+    ).toBe(2);
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_MAX_RESPONDERS: '0' }))).toThrow();
+  });
+});
+
 describe('how long a workflow is waited for to take a question — plan 35, B-05', () => {
   it('reads it, with 2 s when absent, and refuses a value out of its bounds', () => {
     expect(
@@ -1572,6 +1586,7 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
     });
 
     expect(loadConfig(absent).workflow).toEqual({
+      maxResponders: 2,
       ceilings: {
         maxDepth: 5,
         maxRunsPerHour: 60,

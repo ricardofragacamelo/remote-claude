@@ -2,10 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionQuestionAnswers } from '@adapter/outbound/workflow/permission-question-answers';
 import { SessionModeSetterAdapter } from '@adapter/outbound/workflow/session-mode-setter';
-import { WorkflowQuestionResponder } from '@adapter/outbound/workflow/workflow-question-responder';
+import {
+  RESPONDER_ASKS,
+  WorkflowQuestionResponder,
+} from '@adapter/outbound/workflow/workflow-question-responder';
 import type { AnswerAsWorkflowUseCase, HandOverToHumanUseCase } from '@application/permission';
 import { PermissionRegistry } from '@application/permission';
 import type { SetSessionPermissionModeUseCase } from '@application/session';
+import { Responders } from '@application/workflow';
 import type { AnswerClaim, AnswerClaims, TriggerFact } from '@application/workflow';
 import { PermissionNotClaimedError, PermissionRequest } from '@domain/permission';
 import { SessionId } from '@domain/session';
@@ -71,7 +75,11 @@ describe('the responder of the workflow module — plan 35, B-10', () => {
       respondWithinMs: 60_000,
     });
 
-    const outcome = await new WorkflowQuestionResponder(script.claims, registry).claim(aRequest());
+    const outcome = await new WorkflowQuestionResponder(
+      script.claims,
+      registry,
+      new Responders(2),
+    ).claim(aRequest());
 
     expect(outcome).toEqual({
       kind: 'claimed',
@@ -89,9 +97,11 @@ describe('the responder of the workflow module — plan 35, B-10', () => {
     const { registry } = aRegistry();
     const script = claims({ kind: 'none', reason: 'noWorkflow' });
 
-    const outcome = await new WorkflowQuestionResponder(script.claims, registry).claim(
-      aRequest('ExitPlanMode', { plan: '# Plan' }),
-    );
+    const outcome = await new WorkflowQuestionResponder(
+      script.claims,
+      registry,
+      new Responders(2),
+    ).claim(aRequest('ExitPlanMode', { plan: '# Plan' }));
 
     expect(outcome).toEqual({ kind: 'none' });
     expect(script.facts[0]).toMatchObject({ on: 'session.planProposed', data: { plan: '# Plan' } });
@@ -100,7 +110,7 @@ describe('the responder of the workflow module — plan 35, B-10', () => {
   it('shows a question with no list and a plan with no text as they are', async () => {
     const { registry } = aRegistry();
     const script = claims({ kind: 'none', reason: 'noWorkflow' });
-    const responder = new WorkflowQuestionResponder(script.claims, registry);
+    const responder = new WorkflowQuestionResponder(script.claims, registry, new Responders(2));
     const question = aRequest();
     Object.defineProperty(question, 'interaction', {
       value: { kind: 'question', malformed: false },
@@ -127,7 +137,11 @@ describe('the responder of the workflow module — plan 35, B-10', () => {
       ],
     });
 
-    expect(await new WorkflowQuestionResponder(script.claims, registry).claim(aRequest())).toEqual({
+    expect(
+      await new WorkflowQuestionResponder(script.claims, registry, new Responders(2)).claim(
+        aRequest(),
+      ),
+    ).toEqual({
       kind: 'conflict',
       workflows: [
         { workflowId: 'a', workflowName: 'A', runId: null, step: null },
@@ -136,17 +150,39 @@ describe('the responder of the workflow module — plan 35, B-10', () => {
     });
   });
 
+  it('refuses what a responder itself asks, without showing it to any workflow — S-72', async () => {
+    const script = claims({ kind: 'none', reason: 'noWorkflow' });
+    const responders = new Responders(2);
+    responders.reserve();
+    responders.opened(SESSION_ID, 'req-0');
+
+    const outcome = await new WorkflowQuestionResponder(
+      script.claims,
+      aRegistry().registry,
+      responders,
+    ).claim(aRequest());
+
+    expect(outcome).toEqual({ kind: 'refused', reason: RESPONDER_ASKS });
+    expect(script.facts).toEqual([]);
+  });
+
   it('takes nothing of a session no longer live, nor of a tool', async () => {
     const script = claims({ kind: 'none', reason: 'noWorkflow' });
     const empty = aRegistry([]).registry;
 
-    expect(await new WorkflowQuestionResponder(script.claims, empty).claim(aRequest())).toEqual({
+    expect(
+      await new WorkflowQuestionResponder(script.claims, empty, new Responders(2)).claim(
+        aRequest(),
+      ),
+    ).toEqual({
       kind: 'none',
     });
     expect(
-      await new WorkflowQuestionResponder(script.claims, aRegistry().registry).claim(
-        aRequest('Bash', { command: 'ls' }),
-      ),
+      await new WorkflowQuestionResponder(
+        script.claims,
+        aRegistry().registry,
+        new Responders(2),
+      ).claim(aRequest('Bash', { command: 'ls' })),
     ).toEqual({ kind: 'none' });
     expect(script.facts).toEqual([]);
   });
