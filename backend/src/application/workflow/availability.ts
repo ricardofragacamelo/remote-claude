@@ -49,5 +49,13 @@ export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
   ]),
   triggers: PLAN_32_AVAILABILITY.triggers,
   plans: PLAN_32_AVAILABILITY.plans,
-  fields: new Set(['output:handoff', 'limits.maxIterations', 'verify', 'autonomy', 'git']),
+  fields: new Set([
+    'output:handoff',
+    'limits.maxIterations',
+    'verify',
+    'autonomy',
+    'git',
+    // Plan 35, B-20: the architect and the reviewer a workflow writes over.
+    'responders',
+  ]),
 };

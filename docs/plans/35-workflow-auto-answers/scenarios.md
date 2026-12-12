@@ -162,17 +162,17 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-91 | cada célula da tabela da B-18 (três perfis × pergunta e plano) leva a quem deve — humano, arquiteto ou revisor | eq | unit | — | B-18 | ⬜ |
-| S-92 | numa sessão de lote, a pergunta é reivindicada pela **execução dona** da sessão, não por um gatilho | eq | integration | — | B-17 | ⬜ |
-| S-93 | `balanced`: a primeira recusa do revisor volta ao agente; a segunda leva o plano ao humano, com as duas recusas como contexto | fron | integration | — | B-18 | ⬜ |
-| S-94 | `autonomous`: três recusas voltam ao agente; a terceira leva ao humano; a contagem é por lote | fron | unit | — | B-18 | ⬜ |
-| S-95 | `supervised`: nenhuma pergunta nem plano é reivindicado | eq | unit | — | B-18 | ⬜ |
-| S-96 | `needsDecision` no `autonomous`, arquiteto escolhe a mesma opção → vale, e entra em `decisionsTaken` | eq | integration | — | B-19 | ⬜ |
-| S-97 | `needsDecision` no `autonomous`, arquiteto escolhe outra ou `unsure` → decisão humana com as duas recomendações | eq | integration | — | B-19 | ⬜ |
-| S-98 | `needsDecision` no `balanced` → humano, sem parar a execução quando o lote seguinte não depende (regra do 34, regressão) | est | integration | — | B-19 | ⬜ |
-| S-99 | `autonomy: { profile: balanced, plans: human }` → perguntas pelo arquiteto, planos pelo humano | eq | unit | — | B-20 | ⬜ |
-| S-100 | sobrescrever uma linha de permissão de ferramenta, ou `agent` num motor sem `structuredOutput` → erro de validação | err | unit | `400` `details[]` | B-20 | ⬜ |
-| S-101 | a execução reinicia (backend caiu) no meio de uma revisão → a contagem de recusas é a gravada, não zerada | est | integration | — | B-18 | ⬜ |
+| S-91 | cada célula da tabela da B-18 (três perfis × pergunta e plano) leva a quem deve — humano, arquiteto ou revisor | eq | unit | — | B-18 | ✅ |
+| S-92 | numa sessão de lote, a pergunta é reivindicada pela **execução dona** da sessão, não por um gatilho | eq | integration | — | B-17 | ✅ |
+| S-93 | `balanced`: a primeira recusa do revisor volta ao agente; a segunda leva o plano ao humano, com as duas recusas como contexto | fron | unit ([D-50](decisions.md#f4--perfis)) | — | B-18 | ✅ |
+| S-94 | `autonomous`: três recusas voltam ao agente; a terceira leva ao humano; a contagem é por lote | fron | unit | — | B-18 | ✅ |
+| S-95 | `supervised`: nenhuma pergunta nem plano é reivindicado | eq | unit | — | B-18 | ✅ |
+| S-96 | `needsDecision` no `autonomous`, arquiteto escolhe a mesma opção → vale, e entra em `decisionsTaken` | eq | integration | — | B-19 | ✅ |
+| S-97 | `needsDecision` no `autonomous`, arquiteto escolhe outra ou `unsure` → decisão humana com as duas recomendações | eq | integration | — | B-19 | ✅ |
+| S-98 | `needsDecision` no `balanced` → humano, sem parar a execução quando o lote seguinte não depende (regra do 34, regressão) | est | integration | — | B-19 | ✅ |
+| S-99 | `autonomy: { profile: balanced, plans: human }` → perguntas pelo arquiteto, planos pelo humano | eq | unit | — | B-20 | ✅ |
+| S-100 | sobrescrever uma linha de permissão de ferramenta, ou `agent` num motor sem `structuredOutput` → erro de validação | err | unit | `400` `details[]` | B-20 | ✅ |
+| S-101 | a execução reinicia (backend caiu) no meio de uma revisão → a contagem de recusas é a gravada, não zerada | est | integration | — | B-18 | ✅ |
 
 ## Clientes — B-21…B-24
 

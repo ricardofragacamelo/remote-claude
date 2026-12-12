@@ -33,6 +33,13 @@ export class InMemoryPermissionRequestRepository implements PermissionRequestRep
     return Promise.resolve();
   }
 
+  /** The refusals a workflow's step left, as a test sets them (plan 35, B-18). */
+  refusals = 0;
+
+  countWorkflowRefusals(): Promise<number> {
+    return Promise.resolve(this.refusals);
+  }
+
   /** The ids that were written a second time, which is what "it changed" means here. */
   get settled(): readonly string[] {
     return this.updated;

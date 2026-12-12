@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 
 import type { PermissionRequestRepository } from '@application/permission';
 import type { PermissionRequest } from '@domain/permission';
@@ -45,5 +45,33 @@ export class DrizzlePermissionRequestRepository implements PermissionRequestRepo
         .set(toRow(request, this.context.clock.now()))
         .where(eq(permissionRequests.id, request.id)),
     );
+  }
+
+  async countWorkflowRefusals(
+    sessionIds: readonly string[],
+    runId: string,
+    step: string,
+  ): Promise<number> {
+    if (sessionIds.length === 0) {
+      return 0;
+    }
+    const rows = await runLogged(
+      this.context.logger,
+      'permission.countWorkflowRefusals',
+      this.context.db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(permissionRequests)
+        .where(
+          and(
+            inArray(permissionRequests.sessionId, [...sessionIds]),
+            eq(permissionRequests.via, 'workflow'),
+            eq(permissionRequests.decision, 'deny'),
+            sql`${permissionRequests.answeredBy} ->> 'runId' = ${runId}`,
+            sql`${permissionRequests.answeredBy} ->> 'step' = ${step}`,
+          ),
+        ),
+    );
+    // `count(*)` always answers one row.
+    return rows.reduce((total, row) => total + row.count, 0);
   }
 }

@@ -5364,6 +5364,7 @@
       "answerTwice": "This path already answers the request at {{step}}: a request is answered once.",
       "respondWithinTooLong": "A workflow answers within {{max}} at most.",
       "responderNeedsStructuredOutput": "{{engine}} cannot answer in a fixed shape, and a responder needs it to choose among the options.",
+      "profileNeedsStructuredOutput": "{{engine}} cannot answer in a fixed shape, and the line {{line}} of the profile needs it: leave it to the person, or run on an engine that can.",
       "thenModeNotAllowed": "A plan approved by a workflow goes on in ask or acceptEdits — never in {{mode}}: a workflow never approves a tool.",
       "rejectWithoutReason": "Refusing a plan needs a reason: the agent reads it to try again.",
       "answersCount": "Answer between 1 and {{max}} questions.",

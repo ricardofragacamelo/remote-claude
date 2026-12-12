@@ -57,6 +57,7 @@ export function context(
     definition: {
       engine: null,
       steps: new Map([own, ...steps].map((entry) => [entry.name, entry])),
+      responders: { architect: null, reviewer: null },
     } as unknown as WorkflowDefinition,
     step: own,
     seq: 1,

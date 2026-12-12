@@ -1,5 +1,6 @@
 import {
   HANDOFF_DIALECT,
+  decides,
   handoffOf,
   isHandoff,
   jsonSchemaOf,
@@ -16,6 +17,7 @@ import type {
   WaitFact,
 } from '../ports/workflow-action.port';
 import type { DecisionDesk } from '../ports/decision-desk.port';
+import type { Consulting, NoteConsultant } from '../ports/note-consultant.port';
 import {
   WorkflowSessionGoneError,
   WorkflowSessionNoCapacityError,
@@ -237,11 +239,33 @@ export class SessionStartAction implements ActionHandler {
     private readonly sessions: WorkflowSessions,
     // Plan 34, B-24: where a parked session asks again what it was waiting for.
     private readonly desk: DecisionDesk | null = null,
+    // Plan 35, B-19: who reads a note's open decisions first, in `autonomous`.
+    private readonly consultant: NoteConsultant | null = null,
   ) {}
 
   async start(context: ActionContext): Promise<ActionOutcome> {
     await context.claimSession();
     return this.openAndPrompt(context);
+  }
+
+  /**
+   * The note's open decisions go to the architect first when the profile says so (plan 35, B-19) —
+   * `null` when it does not, and the batch parks on them as always.
+   */
+  private async consulted(
+    context: ActionContext,
+    outcome: ActionOutcome,
+    asked: PendingInteraction,
+  ): Promise<ActionOutcome | null> {
+    if (
+      this.consultant === null ||
+      decides(context.definition.autonomy, 'needsDecision') !== 'responder'
+    ) {
+      return null;
+    }
+    const output = 'output' in outcome ? (outcome.output ?? null) : null;
+    const session = ('session' in outcome ? outcome.session : null) ?? entrySession(context);
+    return this.consultant.consult(context, { output, session }, asked);
   }
 
   /**
@@ -286,18 +310,31 @@ export class SessionStartAction implements ActionHandler {
     if (parked !== null) {
       return this.unpark(context, parked, fact);
     }
+    const consulting = consultingOf(context);
+    if (consulting !== null && this.consultant !== null) {
+      // The architect's turn ended (plan 35, B-19): the batch goes on, or parks with both advices.
+      return this.consultant.concluded(context, consulting, fact, (asked) =>
+        this.park(withSession(context, consulting.session), asked),
+      );
+    }
     const session = entrySession(context);
     if (session === null) {
       return failed('sessionFailed', { cause: 'noSession' });
     }
-    if (fact.kind === 'close') {
-      return noWaitOutput(session);
-    }
+    return fact.kind === 'close' ? noWaitOutput(session) : this.turnEnded(context, fact, session);
+  }
+
+  /** The batch's turn ended: its output — parked on what its note asks, or done. */
+  private async turnEnded(
+    context: ActionContext,
+    fact: WaitFact,
+    session: StepSession,
+  ): Promise<ActionOutcome> {
     const outcome = turnOutcome(fact, session, dialectOf(context.step.fields));
     // The note asks a person what only a person can answer: the batch parks on it (S-157).
     const asked = outcome.kind === 'succeeded' ? noteQuestions(outcome.output, context) : null;
     if (asked !== null) {
-      return this.park(context, asked);
+      return (await this.consulted(context, outcome, asked)) ?? this.park(context, asked);
     }
     if (outcome.kind === 'succeeded' && context.step.fields['closeAfter'] !== false) {
       await this.sessions.close(session.id, context.run.userId);
@@ -440,7 +477,7 @@ export async function promptedTurn(
   workspace: string,
   userId: string,
   prompt: string,
-): Promise<ActionOutcome> {
+): Promise<Extract<ActionOutcome, { kind: 'waiting' }>> {
   const session = {
     id: opened.sessionId,
     conversation: opened.conversation,
@@ -541,4 +578,24 @@ export class SessionControlAction implements ActionHandler {
     }
     return { kind: 'succeeded', output: null, session };
   }
+}
+
+/** What a batch keeps while the architect reads its note — `null` when it is not consulting. */
+function consultingOf(context: ActionContext): Consulting | null {
+  const own = context.run.steps.find((entry) => entry.seq === context.seq);
+  const consulting = own?.output?.['consulting'];
+  return typeof consulting === 'object' && consulting !== null ? (consulting as Consulting) : null;
+}
+
+/** [context] with its entry holding [session] — the batch's, while its architect's turn is over. */
+function withSession(context: ActionContext, session: StepSession | null): ActionContext {
+  return {
+    ...context,
+    run: {
+      ...context.run,
+      steps: context.run.steps.map((entry) =>
+        entry.seq === context.seq ? { ...entry, session } : entry,
+      ),
+    },
+  };
 }

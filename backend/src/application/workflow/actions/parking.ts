@@ -43,7 +43,8 @@ export function noteQuestions(
     requestId: `note:${context.run.id}:${String(context.seq)}`,
     kind: 'question',
     fromNote: true,
-    blocksRun: choice === 'human',
+    // Only `humanNonBlocking` lets the run go on while the person decides (plan 34, D-22).
+    blocksRun: choice !== 'humanNonBlocking',
     questions: handoff.needsDecision.map((question) => ({
       prompt: question.question,
       multiSelect: false,

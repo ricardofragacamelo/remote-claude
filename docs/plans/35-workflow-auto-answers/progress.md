@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** [F4 — Perfis](F4-profiles.md)
+**Fase corrente:** [F5 — Clientes](F5-clients.md)
 **Última atualização:** 2026-12-12
 **Bloqueios:** o plano começa com o [32 — Motor e persistência](../32-workflow-engine/README.md)
 concluído (F0…F3, F5, F6) e a F4 com o [34 — Trabalho encadeado](../34-workflow-chained-work/README.md)
@@ -21,7 +21,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -38,10 +38,10 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-answer-port.md) | B-04…B-08 | 5/5 | ✅ |
 | [F2](F2-fixed-answer.md) | B-09…B-12 | 4/4 | ✅ |
 | [F3](F3-responder.md) | B-13…B-16 | 4/4 | ✅ |
-| [F4](F4-profiles.md) | B-17…B-20 | 0/4 | 🔲 |
+| [F4](F4-profiles.md) | B-17…B-20 | 4/4 | ✅ |
 | [F5](F5-clients.md) | B-21…B-24 | 0/4 | 🔲 |
 | [F6](F6-e2e.md) | B-25…B-27 | 0/3 | 🔲 |
-| **Total** | **B-01…B-27** | **16/27** | 🔄 |
+| **Total** | **B-01…B-27** | **20/27** | 🔄 |
 
 ---
 
@@ -49,7 +49,7 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 122 | 31 | 0 | 91 | 0 |
+| [Matriz](scenarios.md) | 122 | 20 | 0 | 102 | 0 |
 
 ---
 
@@ -60,7 +60,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 45 | 0 | 0 | 45 | 0 |
+| [Decisões](decisions.md) | 50 | 0 | 0 | 50 | 0 |
 
 ---
 
@@ -79,6 +79,9 @@ Um registro por **ciclo**, conforme o
 | 6 | 2026-12-12 | F2 | — | — | — | ✅ `pnpm verify` verde (portões 1–7), no primeiro ciclo |
 | 7 | 2026-12-12 | F3 | 7. coverage (backend) | `responder-invalid-turn.json` é escrita à mão (D-25) e o spec da forma das fixtures não a tinha na lista das que nada provoca de propósito; e a S-118 (plano 22), instável sob carga, já conhecida | a fixture na lista, com um teste que prova a saída fora das opções; a S-118 não muda | 🔴 → reinício do portão 1 |
 | 8 | 2026-12-12 | F3 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
+| 9 | 2026-12-12 | F4 | 6. unit (raiz) | cinco specs de `scripts/` estouraram o tempo (hook de 10 s, teste de 5 s) — a máquina carregada pela montagem da cópia da F5 (rsync, geração de contratos e de l10n) em paralelo | nada a corrigir no código; nada pesado roda junto com o portão 6 | 🔴 → reinício do portão 1 |
+| 10 | 2026-12-12 | F4 | 7. coverage | o portão bateu no teto de 30 min: as suítes da cópia da F5 (web, app, duplicação) rodaram junto e tomaram a máquina | nada a corrigir no código; nada roda junto com o `pnpm verify`, do portão 1 ao 7 | 🔴 → reinício do portão 1 |
+| 11 | 2026-12-12 | F4 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
 
 ---
 
@@ -95,6 +98,9 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | 2026-12-12 | S-14 e S-35 em nível unitário | o teto da porta é do `Scheduler` (o relógio manual o dispara), e a regra de silêncio do push é do `NotifyPermissionUseCase` — a integração não prova mais que o unitário | S-14, S-35 |
 | 2026-12-12 | A conversa `persistent` e a espera por vaga em memória, no `Responders` ([D-42](decisions.md#f3--sessão-respondedora)) | uma execução nasce por pergunta: não há execução que guarde a conversa | B-14 |
 | 2026-12-12 | S-36, S-72, S-74, S-76, S-77, S-122, S-82…S-84 em unitário; S-36 termina `skipped` ([D-43](decisions.md#f3--sessão-respondedora)) | o fake SDK toca a gravação de uma vez: sem turno parado no meio nem corrida | cenários |
+| 2026-12-12 | A contagem de recusas lida do histórico de pedidos ([D-47](decisions.md#f4--perfis)) | já está gravada: um reinício conta o que foi escrito (S-101) | B-18 |
+| 2026-12-12 | Sobrescritas com os valores da tabela do 34 e `responders.<quem>.prompt` ([D-48](decisions.md#f4--perfis)) | os nomes que o schema já tinha | B-20 |
+| 2026-12-12 | A marca `[structured:recorded]` do fake SDK ([D-49](decisions.md#f4--perfis)) | o respondedor ao lado de um lote com nota roteirizada | testes |
 | 2026-12-12 | S-65 e S-67 em nível unitário | a resposta fixa é instantânea: a pessoa só responde antes numa corrida de microssegundos; a reentrega de um passo que já respondeu acha o pedido liquidado e termina `skipped`, sem segunda resolução (S-27 prova o lado do `permission`) | S-65, S-67 |
 
 ---
@@ -121,7 +127,7 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | R-04 | Corrida entre o humano e o workflow no mesmo pedido | 🔲 aberto | — |
 | R-05 | Laço: a pergunta do respondedor dispara outro workflow | ✅ mitigado | a pergunta do respondedor é recusada na hora, nunca reivindicada (D-15, D-41) |
 | R-06 | O fake SDK não devolve saída estruturada (ligado à D-25) | ✅ mitigado | o gravador grava com `outputFormat` desde o 34; D-25 decidida |
-| R-07 | Os perfis do 34 mudam de forma antes da F4 | 🔲 aberto | — |
+| R-07 | Os perfis do 34 mudam de forma antes da F4 | ✅ mitigado | a tabela do 34 foi relida: as linhas e os valores dela são os da F4 (D-48), e a S-131 do 34 agora espera as linhas ligadas |
 | R-08 | O prazo da pergunta corre enquanto o workflow responde | ✅ mitigado | o prazo da pessoa só começa na devolução; o do workflow é o `respondWithin`, que interrompe o respondedor (S-82) |
 
 ---

@@ -56,6 +56,9 @@ export const WHERE_SHORTCUTS = new Set(['workspace', 'session.origin', 'kind']);
 /** The roots a path inside a `foreach` or a `repeat` may start at, besides the usual ones. */
 const LOOP_ROOTS = ['item', 'iteration'];
 
+/** The choices of a profile an agent answers (plan 35, B-20). */
+const AGENT_CHOICES: ReadonlySet<string> = new Set(['responder', 'reviewer', 'reviewerThenHuman']);
+
 class Findings {
   readonly errors: WorkflowIssue[] = [];
   readonly warnings: WorkflowIssue[] = [];
@@ -114,6 +117,7 @@ class Validator {
     });
     this.trigger();
     this.cost();
+    this.profile();
     return { errors: this.findings.errors, warnings: this.findings.warnings };
   }
 
@@ -334,6 +338,27 @@ class Validator {
         action: step.action,
         trigger: this.definition.trigger.on,
       });
+    }
+  }
+
+  /**
+   * A line of the profile written over to an agent — the architect, the reviewer — needs an engine
+   * that answers in a fixed shape (plan 35, B-20, S-100): without it, that line would never answer.
+   */
+  private profile(): void {
+    const engine = this.engineOf(null);
+    const capabilities = this.snapshot.engines.get(engine);
+    if (capabilities === undefined || capabilities.structuredOutput) {
+      return;
+    }
+    const table = this.definition.autonomy;
+    for (const line of table.overridden) {
+      if (AGENT_CHOICES.has(table.lines[line])) {
+        this.findings.error(['autonomy', line], 'workflow.error.profileNeedsStructuredOutput', {
+          engine,
+          line,
+        });
+      }
     }
   }
 

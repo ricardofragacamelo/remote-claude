@@ -76,6 +76,19 @@ export type RunRetention =
  * A workflow, as the text says it (plan 32, B-05): derived from the text, never written back — the
  * text is what is kept, comments and order included.
  */
+/** The architect or the reviewer of a profile, as a workflow writes it over (plan 35, B-20). */
+export interface ProfileResponderSettings {
+  readonly prompt?: string;
+  readonly minConfidence?: 'low' | 'medium' | 'high';
+  readonly model?: string;
+}
+
+/** The two responders of a profile — `null` where the workflow keeps the product's. */
+export interface ProfileResponders {
+  readonly architect: ProfileResponderSettings | null;
+  readonly reviewer: ProfileResponderSettings | null;
+}
+
 export interface WorkflowDefinition {
   readonly name: string;
   readonly description: string | null;
@@ -90,6 +103,8 @@ export interface WorkflowDefinition {
   readonly verify: string | null;
   /** Who decides what in its runs (plan 34, B-22): the profile and the lines written over. */
   readonly autonomy: AutonomyTable;
+  /** The architect and the reviewer of the profile, as the workflow writes them over (plan 35, B-20). */
+  readonly responders: ProfileResponders;
   /** What its runs do with git (plan 34, B-20); `null` when it writes no `git`. */
   readonly git: GitPolicy | null;
   readonly runs: RunRetention | null;

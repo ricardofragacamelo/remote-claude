@@ -5,6 +5,8 @@ import { parseDuration } from '../value-objects/duration.value-object';
 import type {
   FallbackRule,
   NextRule,
+  ProfileResponderSettings,
+  ProfileResponders,
   RunRetention,
   StepTarget,
   WorkflowDefinition,
@@ -244,6 +246,7 @@ export function buildDefinition(
       notifyOn: Array.isArray(raw['notifyOn']) ? raw['notifyOn'].map(String) : [],
       verify: typeof raw['verify'] === 'string' ? raw['verify'] : null,
       autonomy: autonomyOf(raw['autonomy']),
+      responders: respondersOf(raw['responders']),
       git: gitPolicyOf(raw['git']),
       runs: retentionOf(raw['runs']),
       steps,
@@ -272,4 +275,29 @@ function triggerOf(builder: Builder, raw: Raw): WorkflowTrigger {
     filter['workspace'] = builder.folder(filter['workspace'], ['trigger', 'where', 'workspace']);
   }
   return { on: String(on), where: filter, fields };
+}
+
+/** One responder a workflow wrote over, its fields as the schema let them through — or `null`. */
+function profileResponderOf(record: unknown): ProfileResponderSettings | null {
+  if (!isRecord(record)) {
+    return null;
+  }
+  const minimum = record['minConfidence'];
+  return {
+    ...(typeof record['prompt'] === 'string' ? { prompt: record['prompt'] } : {}),
+    ...(minimum === 'low' || minimum === 'medium' || minimum === 'high'
+      ? { minConfidence: minimum }
+      : {}),
+    ...(typeof record['model'] === 'string' ? { model: record['model'] } : {}),
+  };
+}
+
+/** The architect and the reviewer of the profile, as `responders` writes them (plan 35, B-20). */
+function respondersOf(raw: unknown): ProfileResponders {
+  const record =
+    typeof raw === 'object' && raw !== null ? (raw as Readonly<Record<string, unknown>>) : {};
+  return {
+    architect: profileResponderOf(record['architect']),
+    reviewer: profileResponderOf(record['reviewer']),
+  };
 }

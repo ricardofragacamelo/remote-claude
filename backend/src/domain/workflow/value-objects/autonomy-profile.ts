@@ -71,13 +71,6 @@ const PROFILES: Readonly<Record<AutonomyProfileName, Table>> = {
   },
 };
 
-/**
- * The choices that need someone that does not exist yet — the responder and the reviewing session
- * of plan 35 —, and what holds until it does (D-21): the person. The table keeps the choice; the run
- * reads it through {@link decides}.
- */
-const UNTIL_PLAN_35: ReadonlySet<string> = new Set(['responder', 'reviewer', 'reviewerThenHuman']);
-
 /** A workflow's profile, with the lines it wrote over. */
 export interface AutonomyTable {
   readonly profile: AutonomyProfileName;
@@ -121,11 +114,10 @@ export function autonomyOf(raw: unknown): AutonomyTable {
   return { profile: base.profile, lines, overridden };
 }
 
-/** Who decides [line] in this run — with the person in place of what plan 35 brings (D-21). */
-export function decides<L extends AutonomyLine>(
-  table: AutonomyTable,
-  line: L,
-): AutonomyChoice<L> | 'human' {
-  const choice = table.lines[line];
-  return UNTIL_PLAN_35.has(choice) ? 'human' : choice;
+/**
+ * Who decides [line] in this run. Every choice is someone now: the responder and the reviewer of
+ * plan 35 answer what the profile gives them (plan 35, B-18).
+ */
+export function decides<L extends AutonomyLine>(table: AutonomyTable, line: L): AutonomyChoice<L> {
+  return table.lines[line];
 }

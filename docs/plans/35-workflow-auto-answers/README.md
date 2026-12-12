@@ -102,7 +102,7 @@ concluído; F0…F3 dependem só do [32](../32-workflow-engine/README.md).
 | F1 | [A porta de resposta](F1-answer-port.md) | `QuestionResponder`, reivindicação, resolução pelo workflow, devolução com recomendação, prazo do respondedor, persistência e trilha | B-04…B-08 | ✅ |
 | F2 | [Resposta fixa](F2-fixed-answer.md) | `question.answer` e `plan.decide` no formato e na validação; o adapter do workflow; resposta fixa e tirada de passo | B-09…B-12 | ✅ |
 | F3 | [Sessão respondedora](F3-responder.md) | o respondedor de pergunta e o revisor de plano, `persistent`/`perQuestion`, saída com enum, devolução com recomendação | B-13…B-16 | ✅ |
-| F4 | [Perfis](F4-profiles.md) | `balanced` e `autonomous` respondendo pelo respondedor e pelo revisor, tetos de recusa, `needsDecision`, sobrescritas | B-17…B-20 | 🔲 |
+| F4 | [Perfis](F4-profiles.md) | `balanced` e `autonomous` respondendo pelo respondedor e pelo revisor, tetos de recusa, `needsDecision`, sobrescritas | B-17…B-20 | ✅ |
 | F5 | [Clientes](F5-clients.md) | web e app: marca, recomendação, linha respondida, passos no painel, conflito | B-21…B-24 | 🔲 |
 | F6 | [E2E](F6-e2e.md) | tudo acima pela porta do usuário, no web e no app | B-25…B-27 | 🔲 |
 
@@ -184,7 +184,7 @@ fixar; se ela for outra, vale a dele.
 | R-04 | **Corrida entre o humano e o workflow.** Os dois resolvem o mesmo `requestId`; vale a primeira que chega ao `PermissionRegistry`, como entre dois clientes hoje. Cenários S-24, S-25 | **aberto** |
 | R-05 | **Laço**: o respondedor é uma sessão, e as perguntas dele disparariam outro workflow. Mitigação: o padrão de gatilho do 32 passou a `origin: any` ([32 · D-16](../32-workflow-engine/decisions.md#f3--gatilhos)), então a barreira é a profundidade — a sessão do respondedor herda a da execução, e a reivindicação acima do `maxDepth` não acontece —; a pergunta do próprio respondedor é recusada com motivo ([D-15](decisions.md#f3--sessão-respondedora)); e quem quer cortar na raiz escreve `origin: human` no `where` | **mitigado** |
 | R-06 | **O fake SDK não sabe devolver saída estruturada.** O respondedor depende dela, e o e2e dele também. A capacidade é do 32, e o gravador já grava com `outputFormat` desde o 34: as fixtures são gravadas, só a saída inválida à mão ([D-25](decisions.md#f6--e2e)) | **mitigado** |
-| R-07 | **Os perfis do 34 mudam de forma** antes desta F4. Mitigação: a F4 só começa com o 34 concluído e relê a tabela dele | **aberto** |
+| R-07 | **Os perfis do 34 mudam de forma** antes desta F4. Mitigação: a F4 só começa com o 34 concluído e relê a tabela dele | **mitigado** |
 | R-08 | **O prazo da pergunta corre enquanto o workflow responde**, e o humano receberia a pergunta com o relógio quase vencido. Mitigação: o prazo humano só arma na devolução; enquanto o workflow responde, vale o prazo do respondedor ([D-04](decisions.md#f1--a-porta-de-resposta)) | **mitigado** |
 
 ---

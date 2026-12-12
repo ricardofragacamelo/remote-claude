@@ -1,6 +1,6 @@
 import type { ClaimOutcome, QuestionResponder } from '@application/permission';
 import { factSubjectOf, type SessionRegistry } from '@application/session';
-import type { AnswerClaims, Responders, TriggerFact } from '@application/workflow';
+import type { AnswerClaims, ProfileAnswers, Responders, TriggerFact } from '@application/workflow';
 import type { PermissionRequest } from '@domain/permission';
 
 /** What a responder that asks a question is told — the agent reads it (D-15). */
@@ -17,6 +17,7 @@ export class WorkflowQuestionResponder implements QuestionResponder {
     private readonly claims: AnswerClaims,
     private readonly sessions: SessionRegistry,
     private readonly responders: Responders,
+    private readonly profiles: ProfileAnswers | null = null,
   ) {}
 
   async claim(request: PermissionRequest): Promise<ClaimOutcome> {
@@ -28,6 +29,14 @@ export class WorkflowQuestionResponder implements QuestionResponder {
     const fact = this.factOf(request);
     if (fact === null) {
       return { kind: 'none' };
+    }
+    // A session a run opened is its run's to answer, as its profile says — not a trigger's (B-17).
+    const session = fact.data['session'] as {
+      readonly workflowRunId: string | null;
+      readonly workspace: string;
+    };
+    if (session.workflowRunId !== null && this.profiles !== null) {
+      return this.ofProfile(request, session.workflowRunId, session.workspace);
     }
     const claim = await this.claims.claim(request.id, fact);
     switch (claim.kind) {
@@ -50,6 +59,24 @@ export class WorkflowQuestionResponder implements QuestionResponder {
       default:
         return { kind: 'none' };
     }
+  }
+
+  private async ofProfile(
+    request: PermissionRequest,
+    runId: string,
+    workspace: string,
+  ): Promise<ClaimOutcome> {
+    const claim = await (this.profiles as ProfileAnswers).claim({
+      runId,
+      sessionId: request.sessionId.value,
+      requestId: request.id,
+      kind: request.interaction?.kind === 'plan' ? 'plan' : 'question',
+      interaction: request.interaction,
+      workspace,
+    });
+    return claim.kind === 'claimed'
+      ? { kind: 'claimed', answerer: claim.answerer, respondWithinMs: claim.respondWithinMs }
+      : { kind: 'none' };
   }
 
   /** The request as the fact a trigger reads, under the key the claim and the bus share (D-12). */

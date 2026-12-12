@@ -72,6 +72,8 @@ export interface QuestionAnswers {
   ): Promise<boolean>;
   /** Where the request stands for [answerer] — what a responder looks at before and after it works. */
   state(requestId: string, answerer: RunAnswerer): ClaimState;
+  /** How many requests of [sessionIds] the [step] of run [runId] refused — kept, not in memory. */
+  refusals(sessionIds: readonly string[], runId: string, step: string): Promise<number>;
 }
 
 export const QUESTION_ANSWERS = Symbol('QuestionAnswers');

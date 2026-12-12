@@ -2,6 +2,7 @@ import type {
   AnswerAsWorkflowUseCase,
   HandOverToHumanUseCase,
   PermissionRegistry,
+  PermissionRequestRepository,
 } from '@application/permission';
 import type {
   ClaimState,
@@ -25,7 +26,12 @@ export class PermissionQuestionAnswers implements QuestionAnswers {
     private readonly answers: AnswerAsWorkflowUseCase,
     private readonly handOvers: HandOverToHumanUseCase,
     private readonly registry: PermissionRegistry,
+    private readonly requests: PermissionRequestRepository | null = null,
   ) {}
+
+  refusals(sessionIds: readonly string[], runId: string, step: string): Promise<number> {
+    return this.requests?.countWorkflowRefusals(sessionIds, runId, step) ?? Promise.resolve(0);
+  }
 
   state(requestId: string, answerer: WorkflowAnswerer): ClaimState {
     const request = this.registry.find(requestId);

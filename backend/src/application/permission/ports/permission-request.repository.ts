@@ -24,6 +24,16 @@ export interface PermissionRequestRepository {
    * that is not used every day is the one that drifts.
    */
   update(request: PermissionRequest): Promise<void>;
+
+  /**
+   * How many requests of [sessionIds] a workflow's [step] of run [runId] refused (plan 35, B-18) —
+   * the refusals of the plans of a batch, read from what was written, so a restart counts them all.
+   */
+  countWorkflowRefusals(
+    sessionIds: readonly string[],
+    runId: string,
+    step: string,
+  ): Promise<number>;
 }
 
 export const PERMISSION_REQUEST_REPOSITORY = Symbol('PermissionRequestRepository');

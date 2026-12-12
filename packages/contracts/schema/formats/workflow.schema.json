@@ -39,6 +39,20 @@
         "$ref": "#/$defs/input"
       }
     },
+    "responders": {
+      "x-plan": 35,
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The architect and the reviewer of the profile (plan 35, B-20): their role, how sure they must be, the model. Absent, the ones of the product — a read-only session each, answering in a fixed shape.",
+      "properties": {
+        "architect": {
+          "$ref": "#/$defs/profileResponder"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/profileResponder"
+        }
+      }
+    },
     "autonomy": {
       "x-plan": 34,
       "description": "Who decides what (proposal §9.7): a profile, or a profile and the lines it writes over (`{ profile: balanced, plans: human }`). `balanced` when absent. The planner's list, a tool outside the rules and the budget are the person's in every profile, and no line writes them over.",
@@ -1329,6 +1343,25 @@
         },
         "error": {
           "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "profileResponder": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "The role it answers as, in place of the product's."
+        },
+        "minConfidence": {
+          "enum": ["low", "medium", "high"]
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 200
         }
       }
     },

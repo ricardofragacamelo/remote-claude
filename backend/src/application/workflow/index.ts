@@ -271,6 +271,15 @@ export {
 } from './actions/answer-actions';
 export { QUESTION_ANSWERS } from './ports/question-answers.port';
 export { Responders } from './responders';
+export { NoteArchitect, noteDialect, notePrompt } from './actions/note-architect';
+export type { Consulting, NoteConsultant } from './ports/note-consultant.port';
+export { PROFILE_ROLES, ProfileAnswers, REVIEW_CEILINGS, batchSessions } from './profile-answers';
+export type {
+  ProfileClaim,
+  ProfileDefinitions,
+  ProfileObserver,
+  ProfileRequest,
+} from './profile-answers';
 export type { ResponderConversation } from './responders';
 export { RESPONDER_RETRY_MS, ResponderAction } from './actions/responder-action';
 export {

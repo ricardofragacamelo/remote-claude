@@ -667,8 +667,10 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
     GrantPermissionRuleUseCase,
     GrantSessionRuleUseCase,
     RevokePermissionRulesUseCase,
-    // What a workflow answers and hands back through (plan 35, B-06, B-07, F2).
+    // What a workflow answers and hands back through (plan 35, B-06, B-07, F2), and what counts the
+    // refusals of its reviewer (B-18).
     PermissionSettlement,
+    PERMISSION_REQUEST_REPOSITORY,
     HandOverToHumanUseCase,
     QUESTION_RESPONDER,
   ],

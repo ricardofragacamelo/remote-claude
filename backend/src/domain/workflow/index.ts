@@ -21,6 +21,8 @@ export type {
   WorkflowLimits,
 } from './value-objects/workflow-limits.value-object';
 export type {
+  ProfileResponderSettings,
+  ProfileResponders,
   FallbackRule,
   NextRule,
   RunRetention,

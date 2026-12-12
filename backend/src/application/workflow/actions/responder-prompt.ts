@@ -57,12 +57,14 @@ export function answerDialect(
       ? { type: 'list', of: choice, description: `The labels chosen for ${question.id}.` }
       : { ...choice, description: `The label chosen for ${question.id}.` };
   }
-  return {
-    ...fields,
-    why: { type: 'text', description: 'Why, in one or two sentences.' },
-    confidence: { type: 'enum', enum: ['low', 'medium', 'high'] },
-  };
+  return { ...fields, ...WHY_AND_CONFIDENCE };
 }
+
+/** What a responder says beside its choice: why, and how sure — the same for every dialect. */
+export const WHY_AND_CONFIDENCE: Readonly<Record<string, unknown>> = {
+  why: { type: 'text', description: 'Why, in one or two sentences.' },
+  confidence: { type: 'enum', enum: ['low', 'medium', 'high'] },
+};
 
 /** What the reviewer answers (B-16): approve or reject, why, and how sure. */
 export function reviewDialect(allowUnsure: boolean): Readonly<Record<string, unknown>> {

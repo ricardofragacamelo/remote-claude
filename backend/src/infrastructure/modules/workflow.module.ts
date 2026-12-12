@@ -6,6 +6,8 @@ import { Module } from '@nestjs/common';
 import {
   AnswerClaims,
   AnswerConflicts,
+  NoteArchitect,
+  ProfileAnswers,
   Responders,
   ResponderAction,
   PlanDecideAction,
@@ -96,6 +98,7 @@ import {
   HandOverToHumanUseCase,
   PermissionRegistry,
   PermissionSettlement,
+  PERMISSION_REQUEST_REPOSITORY,
   QUESTION_RESPONDER,
   RevokePermissionRulesUseCase,
 } from '@application/permission';
@@ -124,7 +127,7 @@ import { PermissionQuestionAnswers } from '@adapter/outbound/workflow/permission
 import { SessionModeSetterAdapter } from '@adapter/outbound/workflow/session-mode-setter';
 import { WorkflowQuestionResponder } from '@adapter/outbound/workflow/workflow-question-responder';
 import { InterruptResponderOnHandOver } from '@adapter/outbound/workflow/responder-deadline.listener';
-import type { QuestionResponders } from '@application/permission';
+import type { PermissionRequestRepository, QuestionResponders } from '@application/permission';
 import type { QuestionAnswers } from '@application/workflow';
 import { DecisionModuleDecisionDesk } from '@adapter/outbound/workflow/decision-module.decision-desk';
 import { YamlRunCodec } from '@adapter/outbound/workflow/yaml-run.codec';
@@ -512,7 +515,8 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         responders: Responders,
       ) =>
         new WorkflowActionRegistry([
-          new SessionStartAction(sessions, desk),
+          // Plan 35, B-19: the architect reads a note's open decisions first, in `autonomous`.
+          new SessionStartAction(sessions, desk, new NoteArchitect(sessions)),
           new SessionPromptAction(sessions),
           new SessionControlAction('session.interrupt', sessions),
           new SessionControlAction('session.close', sessions),
@@ -588,6 +592,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         HandOverToHumanUseCase,
         CLOCK,
         SetSessionPermissionModeUseCase,
+        PERMISSION_REQUEST_REPOSITORY,
       ],
       useFactory: (
         registry: PermissionRegistry,
@@ -595,6 +600,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         handOver: HandOverToHumanUseCase,
         clock: Clock,
         setMode: SetSessionPermissionModeUseCase,
+        requests: PermissionRequestRepository,
       ) =>
         new PermissionQuestionAnswers(
           new AnswerAsWorkflowUseCase(
@@ -606,19 +612,62 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           ),
           handOver,
           registry,
+          requests,
+        ),
+    },
+    {
+      // The architect and the reviewer of the profiles, beside the batches (plan 35, B-17).
+      provide: ProfileAnswers,
+      inject: [
+        WORKFLOW_RUN_REPOSITORY,
+        WorkflowRunExecutor,
+        WORKFLOW_SESSIONS,
+        QUESTION_ANSWERS,
+        Responders,
+        SCHEDULER,
+        CLOCK,
+        LOGGER,
+      ],
+      useFactory: (
+        runs: WorkflowRunRepository,
+        executor: WorkflowRunExecutor,
+        sessions: WorkflowSessions,
+        answers: QuestionAnswers,
+        responders: Responders,
+        scheduler: Scheduler,
+        clock: Clock,
+        logger: Logger,
+      ) =>
+        new ProfileAnswers(
+          runs,
+          executor,
+          {
+            question: new ResponderAction('question.answer', sessions, answers, responders, clock),
+            plan: new ResponderAction('plan.decide', sessions, answers, responders, clock),
+          },
+          answers,
+          scheduler,
+          clock,
+          (runId, requestId, said) => {
+            logger.debug(
+              { op: 'workflow.profile', layer: 'adapter', runId, requestId, said },
+              'a responder of the profile answered a request of the run',
+            );
+          },
         ),
     },
     {
       // The workflow module's responder in the permission module's slot (plan 35, B-10).
       provide: WorkflowQuestionResponder,
-      inject: [QUESTION_RESPONDER, AnswerClaims, SessionRegistry, Responders],
+      inject: [QUESTION_RESPONDER, AnswerClaims, SessionRegistry, Responders, ProfileAnswers],
       useFactory: (
         slot: QuestionResponders,
         claims: AnswerClaims,
         sessions: SessionRegistry,
         responders: Responders,
+        profiles: ProfileAnswers,
       ) => {
-        const responder = new WorkflowQuestionResponder(claims, sessions, responders);
+        const responder = new WorkflowQuestionResponder(claims, sessions, responders, profiles);
         slot.use(responder);
         return responder;
       },

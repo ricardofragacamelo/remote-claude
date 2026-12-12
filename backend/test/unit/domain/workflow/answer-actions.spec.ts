@@ -166,4 +166,22 @@ describe('the answer steps in the validation — plan 35, B-09', () => {
       600_000,
     );
   });
+
+  it('refuses a line of the profile given to an agent on an engine with no structured output — S-100', () => {
+    const bare = (autonomy: string) =>
+      `engine: bare\nautonomy: ${autonomy}\ntrigger: { on: manual }`;
+    const notice = 'steps:\n  tell: { action: notify, message: m }';
+
+    expect(errorsOf(notice, bare('{ profile: supervised, questions: responder }'))).toEqual([
+      'workflow.error.profileNeedsStructuredOutput',
+    ]);
+    expect(errorsOf(notice, bare('{ profile: balanced, plans: human }'))).toEqual([]);
+    expect(errorsOf(notice, bare('balanced'))).toEqual([]);
+    expect(
+      errorsOf(
+        notice,
+        'autonomy: { profile: supervised, plans: reviewer }\ntrigger: { on: manual }',
+      ),
+    ).toEqual([]);
+  });
 });

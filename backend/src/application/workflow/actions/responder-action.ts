@@ -98,7 +98,10 @@ function settingsOf(context: ActionContext): ResponderSettings {
 /** What the responder read, for the record: the batch in course, when there is one. */
 function contextOf(context: ActionContext, settings: ResponderSettings): ResponderContext {
   const item = itemAt(context.run, context.definition, context.step.name);
-  return { role: settings.role, workspace: settings.workspace, batch: item?.label ?? null };
+  // A responder of the profile answers beside a batch, not in its loop: the batch comes with it (B-17).
+  const beside = recordField(context.step, 'responder')?.['batch'];
+  const batch = item?.label ?? (typeof beside === 'string' ? beside : null);
+  return { role: settings.role, workspace: settings.workspace, batch };
 }
 
 /** The answer of the responder, read from its structured output — or what was wrong with it. */

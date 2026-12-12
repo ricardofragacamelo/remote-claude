@@ -5364,6 +5364,7 @@
       "answerTwice": "Este caminho já responde o pedido em {{step}}: um pedido é respondido uma vez.",
       "respondWithinTooLong": "Um workflow responde em no máximo {{max}}.",
       "responderNeedsStructuredOutput": "{{engine}} não responde numa forma fixa, e o respondedor precisa dela para escolher entre as opções.",
+      "profileNeedsStructuredOutput": "{{engine}} não responde numa forma fixa, e a linha {{line}} do perfil precisa dela: deixe-a com a pessoa, ou rode num motor que responda.",
       "thenModeNotAllowed": "Um plano aprovado por workflow segue em ask ou acceptEdits — nunca em {{mode}}: workflow nunca aprova ferramenta.",
       "rejectWithoutReason": "Recusar um plano exige motivo: o agente o lê para tentar de novo.",
       "answersCount": "Responda de 1 a {{max}} perguntas.",

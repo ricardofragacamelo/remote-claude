@@ -82,6 +82,13 @@ const HOLD_TAG = /\[hold(?::ran)?\]/i;
  */
 const HOLD_RAN_TAG = /\[hold:ran\]/i;
 
+/**
+ * `[structured:recorded]`: the turn keeps the structured output its recording has, over the
+ * `structuredOutput` of the script — a responder beside a batch whose note the script writes (plan 35,
+ * B-17).
+ */
+const RECORDED_OUTPUT_TAG = /\[structured:recorded\]/i;
+
 /** `[fixture:tool-turn]`, the way a prompt asks for a particular recording. */
 const FIXTURE_TAG = /\[fixture:([a-z0-9-]+)\]/i;
 
@@ -731,6 +738,7 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
     await this.fire('UserPromptSubmit', { prompt, prompt_id: this.promptId });
 
     this.holdsPastTheHooks = HOLD_RAN_TAG.test(prompt);
+    this.keepsRecordedOutput = RECORDED_OUTPUT_TAG.test(prompt);
     this.queueReplay(HOLD_TAG.test(prompt));
   }
 
@@ -750,7 +758,9 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
   private queueReplay(held: boolean): void {
     const replay = structuredIn(
       [...this.fixture.messages, ...((this.script.extraMessages ?? []) as SDKMessage[])],
-      this.options.outputFormat === undefined ? undefined : this.script.structuredOutput,
+      this.options.outputFormat === undefined || this.keepsRecordedOutput
+        ? undefined
+        : this.script.structuredOutput,
     );
     const split = firstToolCallIn(replay);
 
@@ -773,6 +783,9 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
 
   /** Whether a held turn is held past its hooks (`[hold:ran]`) rather than as its tool is announced. */
   private holdsPastTheHooks = false;
+
+  /** Whether this turn keeps its recording's structured output (`[structured:recorded]`). */
+  private keepsRecordedOutput = false;
 
   /** Whether this turn still owes its hooks. */
   private hooksPending = false;

@@ -45,6 +45,10 @@ class ScriptedAnswers implements QuestionAnswers {
     return Promise.resolve(this.result);
   }
 
+  refusals(): Promise<number> {
+    return Promise.resolve(0);
+  }
+
   state(): ClaimState {
     return 'claimed';
   }

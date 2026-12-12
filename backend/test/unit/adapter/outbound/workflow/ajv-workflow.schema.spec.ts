@@ -19,6 +19,7 @@ describe('the schema of a workflow, by ajv — plan 32, B-06, D-35', () => {
     expect(triggers.get('schedule')).toBe(37);
     expect(triggers.size).toBe(11);
     expect(Object.fromEntries(fields)).toEqual({
+      responders: 35,
       autonomy: 34,
       git: 34,
       verify: 34,

@@ -6,15 +6,26 @@ import {
   RESPONDER_ASKS,
   WorkflowQuestionResponder,
 } from '@adapter/outbound/workflow/workflow-question-responder';
-import type { AnswerAsWorkflowUseCase, HandOverToHumanUseCase } from '@application/permission';
+import type {
+  AnswerAsWorkflowUseCase,
+  HandOverToHumanUseCase,
+  PermissionRequestRepository,
+} from '@application/permission';
 import { PermissionRegistry } from '@application/permission';
 import type { SetSessionPermissionModeUseCase } from '@application/session';
 import { Responders } from '@application/workflow';
-import type { AnswerClaim, AnswerClaims, TriggerFact } from '@application/workflow';
+import type {
+  AnswerClaim,
+  AnswerClaims,
+  ProfileAnswers,
+  ProfileClaim,
+  ProfileRequest,
+  TriggerFact,
+} from '@application/workflow';
 import { PermissionNotClaimedError, PermissionRequest } from '@domain/permission';
 import { SessionId } from '@domain/session';
 import { PERMISSION_NOW, PERMISSION_OWNER } from '../../../../support/builders/permission.builder';
-import { SESSION_ID, aRegistry } from '../../../../support/builders/session.builder';
+import { SESSION_ID, aRegistry, aSession } from '../../../../support/builders/session.builder';
 import { claudeTool } from '../../../../support/builders/tool.builder';
 
 const QUESTIONS = {
@@ -188,6 +199,59 @@ describe('the responder of the workflow module — plan 35, B-10', () => {
   });
 });
 
+describe('the questions of a session a run opened — plan 35, B-17', () => {
+  const answerer = { workflowId: 'w', workflowName: 'Lotes', runId: 'run-1', step: 'architect' };
+
+  /** A session the run `run-1` opened, live; and its profile, saying [said]. */
+  function ofRun(said: ProfileClaim) {
+    const { registry } = aRegistry([
+      aSession({ startedBy: { kind: 'workflow', runId: 'run-1', item: null, depth: 1 } }),
+    ]);
+    const asked: ProfileRequest[] = [];
+    const profiles = {
+      claim: (request: ProfileRequest) => {
+        asked.push(request);
+        return Promise.resolve(said);
+      },
+    } as unknown as ProfileAnswers;
+    const script = claims({ kind: 'none', reason: 'noWorkflow' });
+    return {
+      asked,
+      facts: script.facts,
+      responder: new WorkflowQuestionResponder(
+        script.claims,
+        registry,
+        new Responders(2),
+        profiles,
+      ),
+    };
+  }
+
+  it('gives a question and a plan to the run that owns the session, never to a trigger — S-92', async () => {
+    const taken = ofRun({ kind: 'claimed', answerer, respondWithinMs: 180_000 });
+
+    expect(await taken.responder.claim(aRequest())).toEqual({
+      kind: 'claimed',
+      answerer,
+      respondWithinMs: 180_000,
+    });
+    await taken.responder.claim(aRequest('ExitPlanMode', { plan: '# Plan' }));
+
+    expect(taken.asked.map((request) => [request.runId, request.kind, request.requestId])).toEqual([
+      ['run-1', 'question', 'req-1'],
+      ['run-1', 'plan', 'req-1'],
+    ]);
+    expect(taken.facts).toEqual([]);
+  });
+
+  it('leaves to the person what the profile of the run does not take — S-95', async () => {
+    const left = ofRun({ kind: 'none', reason: 'profile' });
+
+    expect(await left.responder.claim(aRequest())).toEqual({ kind: 'none' });
+    expect(left.facts).toEqual([]);
+  });
+});
+
 describe('a run answering through the permission module — plan 35, B-06', () => {
   const answerer = { workflowId: 'w', workflowName: 'deps', runId: 'run-1', step: 'answer' };
 
@@ -217,6 +281,22 @@ describe('a run answering through the permission module — plan 35, B-06', () =
     expect(await answered.answers.answer(command)).toBe('answered');
     expect(await refused.answers.answer(command)).toBe('notClaimed');
     await expect(broken.answers.answer(command)).rejects.toThrow('database down');
+  });
+
+  it('counts the refusals of a step of the run in the history, and none with no history — S-101', async () => {
+    const counted = vi.fn(() => Promise.resolve(2));
+    const unused = { execute: () => Promise.reject(new Error('unused')) };
+    const withHistory = new PermissionQuestionAnswers(
+      unused as unknown as AnswerAsWorkflowUseCase,
+      unused as unknown as HandOverToHumanUseCase,
+      new PermissionRegistry(),
+      { countWorkflowRefusals: counted } as unknown as PermissionRequestRepository,
+    );
+
+    expect(await withHistory.refusals(['s-1', 's-2'], 'run-1', 'reviewer')).toBe(2);
+    expect(counted).toHaveBeenCalledWith(['s-1', 's-2'], 'run-1', 'reviewer');
+    const without = adapter(() => Promise.reject(new Error('unused'))).answers;
+    expect(await without.refusals(['s-1'], 'run-1', 'reviewer')).toBe(0);
   });
 
   it('hands a request back through the permission module', async () => {

@@ -7,7 +7,12 @@ import {
   TOOL_COMPLETED_FACT,
 } from '@application/shared';
 import type { SessionFact } from '@application/shared';
-import { RunParking, WorkflowRunExecutor, WorkflowRunRemediations } from '@application/workflow';
+import {
+  ProfileAnswers,
+  RunParking,
+  WorkflowRunExecutor,
+  WorkflowRunRemediations,
+} from '@application/workflow';
 import type { PermissionRequestedEvent, PermissionResolvedEvent } from '@application/permission';
 import { SessionRegistry } from '@application/session';
 import { LOGGER, type Logger } from '@shared/logging/logger';
@@ -41,6 +46,8 @@ export class WorkflowRunListeners {
     // Plan 34, B-24: the questions a run's session holds before it parks, and the sessions' owners.
     @Inject(RunParking) private readonly parking: RunParking | null = null,
     @Inject(SessionRegistry) private readonly registry: SessionRegistry | null = null,
+    // Plan 35, B-17: the architect and the reviewer a profile runs beside a batch.
+    @Inject(ProfileAnswers) private readonly profiles: ProfileAnswers | null = null,
   ) {}
 
   /**
@@ -90,8 +97,8 @@ export class WorkflowRunListeners {
       if (fact.turn.costUsd !== null) {
         await this.executor.recordCost(runId, fact.session.id, fact.turn.costUsd);
       }
-      await this.executor.wake(runId, {
-        kind: 'turn',
+      const turn = {
+        kind: 'turn' as const,
         reference: fact.session.id,
         data: {
           turnId: fact.turn.turnId,
@@ -103,7 +110,13 @@ export class WorkflowRunListeners {
           lastMessage: fact.lastMessage,
           denied: this.taken(fact.session.id),
         },
-      });
+      };
+      // The turn of an architect or a reviewer of the profile: its answer, not a step's (plan 35).
+      if (this.profiles?.isAnswering(fact.session.id) === true) {
+        await this.profiles.turnEnded(fact.session.id, turn);
+        return;
+      }
+      await this.executor.wake(runId, turn);
     });
   }
 

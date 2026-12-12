@@ -16,7 +16,7 @@ respondedores pré-configurados" (proposta §13.3) deixa de ser promessa.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-17 — Os respondedores dos perfis 🔲
+### B-17 — Os respondedores dos perfis ✅
 
 - Dois respondedores pré-configurados no código do módulo `workflow`
   ([D-23](decisions.md#f4--perfis)): o **arquiteto** (responde perguntas das sessões de lote, com
@@ -27,7 +27,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   sessão (não um gatilho): a `QuestionResponder` da F2 ganha esse caminho — sessão de
   `origin: workflow` com perfil que responde → `WorkflowAnswerer` da execução dona.
 
-### B-18 — Perguntas e planos pelo perfil 🔲
+### B-18 — Perguntas e planos pelo perfil ✅
 
 Releia a tabela de perfis do 34 antes de começar (R-07). O alvo, da proposta §9.7:
 
@@ -40,7 +40,7 @@ Releia a tabela de perfis do 34 antes de começar (R-07). O alvo, da proposta §
   plano vai ao humano com as recusas anteriores e os motivos como contexto da decisão;
 - "não souber" é a devolução da F3 (`unsure`, confiança baixa, saída inválida, tempo).
 
-### B-19 — `needsDecision` no `autonomous` 🔲
+### B-19 — `needsDecision` no `autonomous` ✅
 
 Uma `needsDecision` da nota de passagem (34) no perfil `autonomous` vai ao arquiteto, com as
 opções e a `recommended` da própria sessão:
@@ -51,7 +51,7 @@ opções e a `recommended` da própria sessão:
 - nos outros perfis nada muda: continua humano, sem parar a execução quando o lote seguinte não
   depende (regra do 34).
 
-### B-20 — Sobrescritas no YAML 🔲
+### B-20 — Sobrescritas no YAML ✅
 
 `autonomy: { profile, questions, plans, handoffDecisions }`, cada linha `human` ou `agent`, e
 `responders: { architect: { role, minConfidence, model }, reviewer: { … } }` para trocar o papel e
