@@ -14,7 +14,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 
 ## Panorama
 
-**Última atualização:** 2026-12-11
+**Última atualização:** 2026-12-12
 
 ```
 00-bootstrap                      ████████████████████ 100%   ✅ concluído
@@ -100,10 +100,10 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 10/10 | 48/48 | 259/259 | 83/83 | ✅ |
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 6/6 | 30/30 | 154/154 | 46/46 | ✅ |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 10/10 | 40/40 | 226/226 | 98/98 | ✅ |
-| [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/121 | 23/25 | 🔲 |
+| [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/122 | 25/25 | 🔲 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **209/236** | **1126/1229** | **4652/5246** | **1016/1043** | ⛔ |
+| **Total** | **209/236** | **1126/1229** | **4652/5247** | **1018/1043** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -355,7 +355,6 @@ O que está em aberto **hoje** é a tabela gerada abaixo — uma linha por plano
 |---|---|---|
 | [10-mobile-chat-layout](10-mobile-chat-layout/decisions.md) | D-19 | 1 |
 | [19-distribution](19-distribution/decisions.md) | D-02, D-03, D-06…D-08 | 5 |
-| [35-workflow-auto-answers](35-workflow-auto-answers/decisions.md) | D-17, D-25 | 2 |
 | [36-workflow-visual-editor](36-workflow-visual-editor/decisions.md) | D-02, D-04, D-07, D-12 | 4 |
 | [37-workflow-mail-webhook-schedule](37-workflow-mail-webhook-schedule/decisions.md) | D-06…D-16, D-18, D-21 | 13 |
 <!-- open-decisions:end -->

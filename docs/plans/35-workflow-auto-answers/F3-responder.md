@@ -3,7 +3,7 @@
 Plano: [35 — Respostas automáticas](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
 
 **Depende de:** [F2](F2-fixed-answer.md), e das decisões da [F3](decisions.md#f3--sessão-respondedora):
-D-15, D-16, D-18, D-19 e D-20 (✅); **D-17 (🔲) bloqueia a B-14**.
+D-15…D-20 (✅).
 **Entrega:** uma pergunta ou um plano é levado a uma sessão com um papel (o "arquiteto", o
 "revisor"), que devolve uma escolha estruturada. A escolha válida e confiante responde; o resto
 volta ao humano **com a recomendação** do respondedor (UC-08, UC-10).
@@ -35,17 +35,18 @@ em `readOnly`**, não configuráveis: o respondedor lê, não escreve, não roda
 
 ### B-14 — `persistent` e `perQuestion` 🔲
 
-Bloqueada pela [D-17](decisions.md#f3--sessão-respondedora) até ela ser decidida.
-
 - `persistent` ([D-16](decisions.md#f3--sessão-respondedora)): uma conversa por versão de workflow
   e pasta, guardada na execução do 32 (referência `conversation { engine, id }`); cada pergunta
   retoma a conversa (capacidade `resume`) e a fecha ao terminar — a vaga não fica presa entre
   perguntas. Sem `resume`, cai para `perQuestion` com aviso de validação.
 - Fila: o mesmo respondedor responde uma pergunta por vez; a segunda espera, dentro do
   `respondWithin` dela.
-- Teto de respondedores vivos na instalação: o número sai da [D-17](decisions.md#f3--sessão-respondedora).
-  Sem vaga, o pedido é devolvido (`reason: 'failed'`, com o erro `noCapacity` no registro), nunca
-  fica parado.
+- Teto de respondedores vivos na instalação ([D-17](decisions.md#f3--sessão-respondedora)): o
+  respondedor ocupa vaga no limite global do `SessionRegistry` **e** conta no teto próprio
+  `RC_WORKFLOW_MAX_RESPONDERS` (padrão 2), documentado no `.env.example` e no catálogo
+  (`pnpm env:docs`). Sem vaga, a pergunta espera na fila dentro do `respondWithin` dela; vaga
+  liberada, responde; vencido o prazo, é devolvida (`reason: 'timeout'`, com `noCapacity` no
+  registro).
 
 ### B-15 — O que fazer com a resposta do respondedor 🔲
 
@@ -81,7 +82,7 @@ conversa `persistent`.
 
 ## Cenários cobertos
 
-S-68…S-90.
+S-68…S-90 e S-122.
 
 ---
 

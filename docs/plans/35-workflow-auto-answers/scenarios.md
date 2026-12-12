@@ -137,7 +137,8 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 | S-74 | `persistent`: duas perguntas seguidas retomam a mesma conversa, e a vaga é liberada entre uma e outra | est | integration | — | B-14 | ⬜ |
 | S-75 | `persistent` num motor sem `resume` → aviso na validação, e cada pergunta numa conversa nova | eq | unit | — | B-14 | ⬜ |
 | S-76 | duas perguntas chegam ao mesmo respondedor ao mesmo tempo → a segunda espera a primeira, dentro do prazo dela | conc | integration | — | B-14 | ⬜ |
-| S-77 | sem vaga de respondedor (o teto da D-17) → devolve com `failed` e `noCapacity` no registro | fron | integration | — | B-14 | ⬜ |
+| S-77 | sem vaga de respondedor (o teto `RC_WORKFLOW_MAX_RESPONDERS` ou o limite global, D-17) até vencer o `respondWithin` → devolve com `timeout` e `noCapacity` no registro | fron | integration | — | B-14 | ⬜ |
+| S-122 | sem vaga de respondedor, e uma vaga se libera antes do `respondWithin` → a pergunta que esperava é respondida, sem devolução nem push | est | integration | — | B-14 | ⬜ |
 | S-78 | escolha válida com confiança `high` e `minConfidence: medium` → responde, e o passo registra o rótulo e o porquê | eq | integration | — | B-15 | ⬜ |
 | S-79 | confiança `low` com `minConfidence: medium` → devolve `lowConfidence`, com a escolha como recomendação; confiança `medium` exata → responde | fron | unit | — | B-15 | ⬜ |
 | S-80 | `unsure` com `allowUnsure: true` → devolve `unsure`, sem recomendação; com `allowUnsure: false` → o passo falha | eq | unit | — | B-15 | ⬜ |

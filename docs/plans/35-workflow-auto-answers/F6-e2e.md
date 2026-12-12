@@ -16,13 +16,12 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-25 — As fixtures do respondedor e do revisor 🔲
 
-Bloqueada pela [D-25](decisions.md#f6--e2e) até ela ser decidida.
-
 Em `backend/test/fakes/agent-sdk/fixtures/`: `responder-turn.json` (saída estruturada com um rótulo
 válido e confiança alta), uma variante `unsure`, uma de confiança baixa, e `reviewer-turn.json`
 (aprova e recusa). A `question-turn.json` e a `plan-turn.json` existentes são as sessões de origem.
-Gravadas pelo gravador do plano 24 se ele souber gravar saída estruturada; senão, escritas à mão a
-partir de uma gravação conferida, com o motivo no `progress.md`.
+Gravadas ([D-25](decisions.md#f6--e2e)): entradas novas em `WORKFLOW_SCENARIOS`
+(`scripts/lib/workflow-recordings.mjs`), com o `outputFormat` do respondedor e do revisor. Só a
+saída inválida é escrita à mão (`handWritten: true`), como a `invalid-handoff-turn` do 34.
 
 ### B-26 — E2E do web 🔲
 

@@ -11,11 +11,10 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-06
+**Última atualização:** 2026-12-12
 **Bloqueios:** o plano começa com o [32 — Motor e persistência](../32-workflow-engine/README.md)
 concluído (F0…F3, F5, F6) e a F4 com o [34 — Trabalho encadeado](../34-workflow-chained-work/README.md)
-concluído. Decisões em aberto: [D-17](decisions.md#f3--sessão-respondedora) (bloqueia a B-14) e
-[D-25](decisions.md#f6--e2e) (bloqueia a B-25).
+concluído. Nenhuma decisão em aberto: D-17 e D-25 decididas pelo usuário em 2026-12-12.
 
 ```
 F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -50,7 +49,7 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 121 | 121 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 122 | 122 | 0 | 0 | 0 |
 
 ---
 
@@ -61,7 +60,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 25 | 2 | 0 | 23 | 0 |
+| [Decisões](decisions.md) | 25 | 0 | 0 | 25 | 0 |
 
 ---
 
@@ -104,10 +103,10 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 |---|---|---|---|
 | R-01 | Injeção de prompt pela pergunta, no respondedor | 🔲 aberto | — |
 | R-02 | Um revisor aprova um plano ruim | 🔲 aberto | — |
-| R-03 | O respondedor ocupa vaga de sessão e custa (ligado à D-17) | 🔲 aberto | — |
+| R-03 | O respondedor ocupa vaga de sessão e custa (ligado à D-17) | 🔲 aberto | D-17 decidida: teto próprio 2 + limite global, espera dentro do `respondWithin` |
 | R-04 | Corrida entre o humano e o workflow no mesmo pedido | 🔲 aberto | — |
 | R-05 | Laço: a pergunta do respondedor dispara outro workflow | 🔲 aberto | — |
-| R-06 | O fake SDK não devolve saída estruturada (ligado à D-25) | 🔲 aberto | — |
+| R-06 | O fake SDK não devolve saída estruturada (ligado à D-25) | ✅ mitigado | o gravador grava com `outputFormat` desde o 34; D-25 decidida |
 | R-07 | Os perfis do 34 mudam de forma antes da F4 | 🔲 aberto | — |
 | R-08 | O prazo da pergunta corre enquanto o workflow responde | 🔲 aberto | — |
 
