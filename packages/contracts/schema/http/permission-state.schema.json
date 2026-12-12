@@ -49,8 +49,12 @@
     },
     "via": {
       "type": "string",
-      "enum": ["rule", "allowAll", "readOnly", "sessionPolicy", "rulesOnly"],
-      "description": "Present when `status` is `resolved` and nobody was asked."
+      "enum": ["rule", "allowAll", "readOnly", "sessionPolicy", "rulesOnly", "workflow"],
+      "description": "Present when `status` is `resolved` and nobody was asked — `workflow` when a workflow the person turned on answered (plan 35)."
+    },
+    "answeredBy": {
+      "$ref": "../definitions/workflow-answerer.schema.json",
+      "description": "Present when `via` is `workflow`: the workflow, run and step that answered (plan 35)."
     },
     "answers": {
       "type": "array",

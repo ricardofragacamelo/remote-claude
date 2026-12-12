@@ -2236,6 +2236,12 @@ export interface PermissionRequestedPayloadReachesItem {
   readonly patterns: readonly string[];
 }
 
+/** The request came back from a workflow (plan 35): why, and what it would have answered — what a client that missed `permission.handedOver` (a reconnection, a push opened later) draws the card with. Absent otherwise. */
+export interface PermissionRequestedPayloadHandedOver {
+  readonly reason: 'unsure' | 'lowConfidence' | 'invalidAnswer' | 'invalidOutput' | 'timeout' | 'failed' | 'conflict';
+  readonly recommendation?: PermissionRecommendation;
+}
+
 /** The one `request` that travels server to client, and the reason the whole protocol is a socket instead of a stream: `canUseTool` has blocked the agent loop and it stays blocked until somebody answers or the deadline passes. Answered with the `permission.resolve` response. */
 export interface PermissionRequestedPayload {
   /** Idempotency is by **this** field, never by `toolUseId`. */
@@ -2270,6 +2276,8 @@ export interface PermissionRequestedPayload {
   readonly reaches?: readonly PermissionRequestedPayloadReachesItem[];
   /** Set when the request is a question rather than a permission. Absent on every other request. */
   readonly interaction?: Interaction;
+  /** The request came back from a workflow (plan 35): why, and what it would have answered — what a client that missed `permission.handedOver` (a reconnection, a push opened later) draws the card with. Absent otherwise. */
+  readonly handedOver?: PermissionRequestedPayloadHandedOver;
   /** A workflow the person turned on is answering this question or plan (plan 35): the card is shown marked, still answerable — the person may answer first —, and no push went out. Absent when nobody took it, and always on a tool. */
   readonly handledBy?: WorkflowAnswerer;
 }
@@ -3770,8 +3778,10 @@ export interface PermissionStatePayload {
   readonly resolvedFrom?: 'web' | 'mobile';
   /** Present when `status` is `resolved` and the engine named a tool call. */
   readonly toolUseId?: string;
-  /** Present when `status` is `resolved` and nobody was asked. */
-  readonly via?: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly';
+  /** Present when `status` is `resolved` and nobody was asked — `workflow` when a workflow the person turned on answered (plan 35). */
+  readonly via?: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly' | 'workflow';
+  /** Present when `via` is `workflow`: the workflow, run and step that answered (plan 35). */
+  readonly answeredBy?: WorkflowAnswerer;
   /** Present when `status` is `resolved`, the request was a question and the decision `allow`. */
   readonly answers?: readonly PermissionStatePayloadAnswersItem[];
   /** Present when `status` is `resolved` and the request was a question — the phone a push opened draws it with what was answered. */
@@ -9512,6 +9522,21 @@ export function isPermissionRequestedPayloadReachesItem(value: unknown): value i
   return [
     typeof record['reach'] === 'string',
     Array.isArray(record['patterns']),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link PermissionRequestedPayloadHandedOver}. Unknown fields are accepted.
+ */
+export function isPermissionRequestedPayloadHandedOver(value: unknown): value is PermissionRequestedPayloadHandedOver {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['reason'] === 'string',
   ].every(Boolean);
 }
 

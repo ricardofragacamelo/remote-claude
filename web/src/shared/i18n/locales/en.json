@@ -1227,7 +1227,10 @@
       "workflowRunExported": "You exported workflow runs: {{subject}}.",
       "workflowRunImported": "You imported a workflow run, read-only: {{subject}}.",
       "workflowVerified": "A run verified a batch with the command of the project: {{subject}}.",
-      "workflowCommitted": "A run committed a batch on its branch: {{subject}}."
+      "workflowCommitted": "A run committed a batch on its branch: {{subject}}.",
+      "permissionWorkflowClaimed": "The workflow {{subject}} took a question of {{agent}} to answer it.",
+      "permissionWorkflowAnswered": "The workflow {{subject}} answered a question of {{agent}} for you.",
+      "permissionHandedOver": "A question of {{agent}} came back to you from a workflow."
     },
     "eventFile": {
       "restore": "put back",

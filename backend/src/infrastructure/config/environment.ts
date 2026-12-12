@@ -473,6 +473,8 @@ export const environmentSchema = z.object({
   RC_WORKFLOW_MAX_TIMEOUT: workflowDuration('48h'),
   RC_WORKFLOW_MAX_COST_USD: workflowCostCeiling,
   RC_WORKFLOW_MAX_SESSIONS: z.coerce.number().int().min(1).max(10_000).default(200),
+  // How long a workflow is waited for to say whether it answers a question (plan 35, B-05).
+  RC_WORKFLOW_CLAIM_TIMEOUT_MS: z.coerce.number().int().min(100).max(60_000).default(2_000),
   RC_WORKFLOW_MAX_VISITS: z.coerce.number().int().min(1).max(1_000).default(10),
   RC_WORKFLOW_MAX_PARALLEL: z.coerce.number().int().min(1).max(100).default(10),
   // How long a session of a run holds a question, a plan or a permission before it parks (plan 34,
@@ -836,6 +838,8 @@ export interface AppConfig {
     readonly questionTimeoutMs: number;
     /** How long a request of a run's session waits — the ceiling of a run (plan 34, B-23). */
     readonly workflowTimeoutMs: number;
+    /** How long a workflow is waited for to take a question or a plan (plan 35, B-05). */
+    readonly claimTimeoutMs: number;
     readonly extensionMs: number;
     readonly maxExtensions: number;
     readonly ruleLifetimeMs: number;
@@ -1184,6 +1188,7 @@ export function loadConfig(
       timeoutMs: env.RC_PERMISSION_TIMEOUT_MS,
       questionTimeoutMs: env.RC_QUESTION_TIMEOUT_MS,
       workflowTimeoutMs: env.RC_WORKFLOW_MAX_TIMEOUT,
+      claimTimeoutMs: env.RC_WORKFLOW_CLAIM_TIMEOUT_MS,
       extensionMs: env.RC_PERMISSION_EXTENSION_MS,
       maxExtensions: env.RC_PERMISSION_MAX_EXTENSIONS,
       ruleLifetimeMs: env.RC_PERMISSION_RULE_LIFETIME_MS,

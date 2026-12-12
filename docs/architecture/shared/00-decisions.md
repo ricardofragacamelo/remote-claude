@@ -1356,8 +1356,8 @@ humano.
 - **A resposta passa pelo pedido que já existe:** a mesma validação do humano (`validateAnswers`),
   a mesma regra de que recusar exige motivo, a mesma liquidação (`PermissionSettlement`) e a primeira
   resposta vence — o humano pode responder antes, e a resposta tardia do workflow é um no-op. A
-  resolução sai com `auto: true`, `via: 'workflow'`, `resolvedBy` ausente e `answeredBy` (o
-  workflow, a execução, o passo).
+  resolução sai com `auto: true`, `via: 'workflow'`, `resolvedBy` = o dono que ativou o workflow
+  (como numa regra — 35 · D-28) e `answeredBy` (o workflow, a execução, o passo).
 - **Quem não sabe devolve, com recomendação:** `unsure`, confiança baixa, resposta fora das opções,
   saída inválida, tempo, falha ou dois workflows em conflito → `permission.handedOver` com o motivo
   (código fechado) e, quando houve, a recomendação; o push que a reivindicação segurou sai agora, e o

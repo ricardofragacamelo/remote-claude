@@ -131,6 +131,28 @@
       "$ref": "../definitions/interaction.schema.json",
       "description": "Set when the request is a question rather than a permission. Absent on every other request."
     },
+    "handedOver": {
+      "type": "object",
+      "required": ["reason"],
+      "description": "The request came back from a workflow (plan 35): why, and what it would have answered — what a client that missed `permission.handedOver` (a reconnection, a push opened later) draws the card with. Absent otherwise.",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "unsure",
+            "lowConfidence",
+            "invalidAnswer",
+            "invalidOutput",
+            "timeout",
+            "failed",
+            "conflict"
+          ]
+        },
+        "recommendation": {
+          "$ref": "../definitions/permission-recommendation.schema.json"
+        }
+      }
+    },
     "handledBy": {
       "$ref": "../definitions/workflow-answerer.schema.json",
       "description": "A workflow the person turned on is answering this question or plan (plan 35): the card is shown marked, still answerable — the person may answer first —, and no push went out. Absent when nobody took it, and always on a tool."

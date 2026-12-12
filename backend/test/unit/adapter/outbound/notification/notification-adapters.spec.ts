@@ -270,6 +270,16 @@ describe('the consumers on the bus', () => {
     expect(JSON.stringify(notify.announced)).not.toContain('rm -rf');
   });
 
+  it('says a request came back from a workflow — plan 35, B-07', async () => {
+    new NotifyOnPermissionRequested(asNotify(), logger.logger).handle({
+      request: request(),
+      handedOver: true,
+    });
+    await settle();
+
+    expect(notify.announced[0]).toMatchObject({ requestId: 'req-1', handedOver: true });
+  });
+
   it('announces a question of Claude as one, with nothing of what it asks — plan 24, S-52', async () => {
     const question = PermissionRequest.open({
       id: 'req-2',

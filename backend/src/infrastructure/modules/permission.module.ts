@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 
 import {
+  HandOverToHumanUseCase,
+  QUESTION_RESPONDER,
+  QuestionResponders,
   ApplyPermissionModeUseCase,
   ChangePermissionRuleExpiryUseCase,
   DescribePermissionRuleUseCase,
@@ -67,6 +70,7 @@ import type { Scheduler } from '@application/shared';
 import type { SessionId } from '@domain/session';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { LOGGER, type Logger } from '@shared/logging/logger';
+import { RecordWorkflowAnswerFacts } from '@adapter/outbound/permission/workflow-answer-trail.listeners';
 import { PermissionController } from '@adapter/inbound/http/permission/permission.controller';
 import { PermissionRulesController } from '@adapter/inbound/http/permission-rules/permission-rules.controller';
 import { ContractCommandHandler } from '@adapter/inbound/ws/contract-command.gateway-handler';
@@ -445,6 +449,10 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
         CLOCK,
         PERMISSION_SETTINGS,
         PermissionSettlement,
+        QUESTION_RESPONDER,
+        HandOverToHumanUseCase,
+        SCHEDULER,
+        LOGGER,
       ],
       useFactory: (
         registry: PermissionRegistry,
@@ -456,6 +464,10 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
         clock: Clock,
         settings: PermissionSettings,
         settlement: PermissionSettlement,
+        responder: QuestionResponders,
+        handOver: HandOverToHumanUseCase,
+        scheduler: Scheduler,
+        logger: Logger,
       ) =>
         new RequestPermissionUseCase(
           registry,
@@ -467,8 +479,63 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
           clock,
           settings,
           new SessionApprovalPolicy(settlement),
+          {
+            responder,
+            handOver,
+            scheduler,
+            // A workflow that fails to say whether it takes a question never leaves it unasked: the
+            // question goes on to the person, and this is said (plan 35, S-13).
+            report: (error, requestId) => {
+              logger.warn(
+                { op: 'permission.claim', layer: 'application', requestId, err: error },
+                'the workflow responder failed; the request goes to the person',
+              );
+            },
+          },
         ),
     },
+    // Who may answer a question or a plan instead of the person (plan 35): nobody, until the workflow
+    // module puts its own responder in the slot.
+    { provide: QUESTION_RESPONDER, useFactory: () => new QuestionResponders() },
+    {
+      provide: HandOverToHumanUseCase,
+      inject: [
+        PermissionRegistry,
+        PERMISSION_REQUEST_REPOSITORY,
+        PermissionDeadlines,
+        PERMISSION_BROADCASTER,
+        PERMISSION_EVENTS,
+        CLOCK,
+        PERMISSION_SETTINGS,
+        LOGGER,
+      ],
+      useFactory: (
+        registry: PermissionRegistry,
+        requests: PermissionRequestRepository,
+        deadlines: PermissionDeadlines,
+        broadcaster: PermissionBroadcaster,
+        events: PermissionEvents,
+        clock: Clock,
+        settings: PermissionSettings,
+        logger: Logger,
+      ) =>
+        new HandOverToHumanUseCase(
+          registry,
+          requests,
+          deadlines,
+          broadcaster,
+          events,
+          clock,
+          settings,
+          (requestId: string) => {
+            logger.warn(
+              { op: 'permission.handOver', layer: 'application', requestId },
+              'a recommendation that does not fit its request was dropped',
+            );
+          },
+        ),
+    },
+    RecordWorkflowAnswerFacts,
     {
       provide: ApplyPermissionModeUseCase,
       inject: [PermissionRegistry, PermissionAutoAnswer, CLOCK],
@@ -599,6 +666,10 @@ export const PERMISSION_SETTINGS = Symbol('PermissionSettings');
     GrantPermissionRuleUseCase,
     GrantSessionRuleUseCase,
     RevokePermissionRulesUseCase,
+    // What a workflow answers and hands back through (plan 35, B-06, B-07, F2).
+    PermissionSettlement,
+    HandOverToHumanUseCase,
+    QUESTION_RESPONDER,
   ],
 })
 export class PermissionModule {}

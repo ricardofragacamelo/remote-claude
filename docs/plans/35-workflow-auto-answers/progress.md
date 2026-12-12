@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** [F1 — A porta de resposta](F1-answer-port.md)
+**Fase corrente:** [F2 — Resposta fixa](F2-fixed-answer.md)
 **Última atualização:** 2026-12-12
 **Bloqueios:** o plano começa com o [32 — Motor e persistência](../32-workflow-engine/README.md)
 concluído (F0…F3, F5, F6) e a F4 com o [34 — Trabalho encadeado](../34-workflow-chained-work/README.md)
@@ -18,7 +18,7 @@ concluído. Nenhuma decisão em aberto: D-17 e D-25 decididas pelo usuário em 2
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -35,13 +35,13 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-norms.md) | B-01…B-03 | 3/3 | ✅ |
-| [F1](F1-answer-port.md) | B-04…B-08 | 0/5 | 🔲 |
+| [F1](F1-answer-port.md) | B-04…B-08 | 5/5 | ✅ |
 | [F2](F2-fixed-answer.md) | B-09…B-12 | 0/4 | 🔲 |
 | [F3](F3-responder.md) | B-13…B-16 | 0/4 | 🔲 |
 | [F4](F4-profiles.md) | B-17…B-20 | 0/4 | 🔲 |
 | [F5](F5-clients.md) | B-21…B-24 | 0/4 | 🔲 |
 | [F6](F6-e2e.md) | B-25…B-27 | 0/3 | 🔲 |
-| **Total** | **B-01…B-27** | **3/27** | 🔄 |
+| **Total** | **B-01…B-27** | **8/27** | 🔄 |
 
 ---
 
@@ -49,7 +49,7 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 122 | 117 | 0 | 5 | 0 |
+| [Matriz](scenarios.md) | 122 | 84 | 0 | 38 | 0 |
 
 ---
 
@@ -60,7 +60,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 27 | 0 | 0 | 27 | 0 |
+| [Decisões](decisions.md) | 32 | 0 | 0 | 32 | 0 |
 
 ---
 
@@ -74,6 +74,8 @@ Um registro por **ciclo**, conforme o
 | 1 | 2026-12-12 | F0 | 2. lint | variável desestruturada sem uso no teste de contrato (S-04) | o campo é tirado com `Object.fromEntries` | 🔴 → reinício do portão 1 |
 | 2 | 2026-12-12 | F0 | 7. coverage (web) | bomba de data fora do plano: `RuleDetailPanel.spec.tsx` (plano 15) encurta para "7 dias a partir de agora" uma regra que expira em 2026-12-19 — a partir de hoje, 7 dias passam do vencimento e o diálogo não aplica; falha sozinho também | o spec fixa só o `Date` em 2026-09-20 (`vi.useFakeTimers({ toFake: ['Date'] })`) | 🔴 → reinício do portão 1 |
 | 3 | 2026-12-12 | F0 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
+| 4 | 2026-12-12 | F1 | 6. unit (backend) | o spec do mapper de `permission_requests` esperava a linha sem as quatro colunas novas — o pré-teste rodou só os specs do `permission`, não o de persistência | as colunas no esperado, e um caso novo para o pedido reivindicado, devolvido e respondido; a suíte unitária inteira do backend rodada antes do reinício | 🔴 → reinício do portão 1 |
+| 5 | 2026-12-12 | F1 | — | — | — | ✅ `pnpm verify` verde (portões 1–7) |
 
 ---
 
@@ -83,7 +85,11 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-12 | `resolvedBy` de uma resposta de workflow é o dono que o ativou ([D-28](decisions.md#f1--a-porta-de-resposta)) | a `CHECK` do banco exige autor em todo `allow` automático; uma regra já faz assim | D-01, ADR-030, doc 05 |
+| 2026-12-12 | S-10 provado pela política `rulesOnly` ([D-29](decisions.md#f1--a-porta-de-resposta)) | nenhuma regra nomeia uma pergunta | S-10 |
+| 2026-12-12 | `handedOver` no payload de `permission.requested`; `answeredBy` e `via: 'workflow'` no `GET` de estado ([D-31](decisions.md#f1--a-porta-de-resposta)) | um cliente que perdeu o evento (reconexão, push aberto depois) desenha o card da devolução | contrato, S-38 |
+| 2026-12-12 | S-07 e S-12 (porta com um workflow ativo de verdade) e S-36 (passo `cancelled`) vão com a reivindicação do workflow (B-10, F2) e com o respondedor (F3) | só existem com o adapter do workflow; na F1 a porta é falsa — os mesmos efeitos estão provados com ela (S-06, S-11, S-13) | S-07, S-12, S-36 |
+| 2026-12-12 | S-14 e S-35 em nível unitário | o teto da porta é do `Scheduler` (o relógio manual o dispara), e a regra de silêncio do push é do `NotifyPermissionUseCase` — a integração não prova mais que o unitário | S-14, S-35 |
 
 ---
 

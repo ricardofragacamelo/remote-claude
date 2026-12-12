@@ -6,7 +6,8 @@
     },
     "question": {
       "title": "{{agent}} tem uma pergunta para você",
-      "body": "Abra para responder."
+      "body": "Abra para responder.",
+      "handedOver": "O workflow não soube responder. Abra para responder."
     },
     "device": {
       "approved": {

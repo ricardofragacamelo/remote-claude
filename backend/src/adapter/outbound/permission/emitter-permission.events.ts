@@ -2,15 +2,22 @@ import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import type {
+  PermissionClaimedEvent,
   PermissionEvents,
+  PermissionHandedOverEvent,
   PermissionRequestedEvent,
   PermissionResolvedEvent,
 } from '@application/permission';
+import type { PermissionRequest } from '@domain/permission';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 
 /** The names on the bus. `<module>.<fact in the past>`, exactly like the events on the wire. */
 export const PERMISSION_REQUESTED = 'permission.requested';
 export const PERMISSION_RESOLVED = 'permission.resolved';
+/** A workflow took a question or a plan to answer it (plan 35). */
+export const PERMISSION_CLAIMED = 'permission.claimed';
+/** A question or a plan a workflow was answering came back to the person (plan 35). */
+export const PERMISSION_HANDED_OVER = 'permission.handedOver';
 
 /**
  * The internal bus, over `EventEmitter2`.
@@ -66,6 +73,37 @@ export class EmitterPermissionEvents implements PermissionEvents {
     });
   }
 
+  claimed(event: PermissionClaimedEvent): void {
+    // Ids and kind — never the question (plan 35, S-40).
+    this.logger.debug(
+      {
+        ...lineOf('permission.claim', event.request),
+        workflowId: event.request.handledBy?.workflowId,
+        runId: event.request.handledBy?.runId,
+      },
+      'a workflow took the request to answer it',
+    );
+
+    this.publish(PERMISSION_CLAIMED, event.request.sessionId.value, event.request.id, () => {
+      this.emitter.emit(PERMISSION_CLAIMED, event);
+    });
+  }
+
+  handedOver(event: PermissionHandedOverEvent): void {
+    this.logger.debug(
+      {
+        ...lineOf('permission.handOver', event.request),
+        reason: event.reason,
+        recommended: event.request.recommendation !== null,
+      },
+      'the request came back to the person',
+    );
+
+    this.publish(PERMISSION_HANDED_OVER, event.request.sessionId.value, event.request.id, () => {
+      this.emitter.emit(PERMISSION_HANDED_OVER, event);
+    });
+  }
+
   /**
    * Emits, and swallows whatever a consumer threw.
    *
@@ -84,4 +122,15 @@ export class EmitterPermissionEvents implements PermissionEvents {
       );
     }
   }
+}
+
+/** What every line about a request a workflow answers carries: ids and kind, never the text (S-40). */
+function lineOf(op: string, request: PermissionRequest): Readonly<Record<string, unknown>> {
+  return {
+    op,
+    layer: 'adapter',
+    sessionId: request.sessionId.value,
+    requestId: request.id,
+    kind: request.interaction?.kind,
+  };
 }

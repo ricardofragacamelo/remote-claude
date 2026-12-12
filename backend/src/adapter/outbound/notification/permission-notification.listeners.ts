@@ -73,6 +73,7 @@ export class NotifyOnPermissionRequested extends PushConsumer {
           // else's server (S-19).
           toolName: request.toolName,
           question: request.interaction !== null,
+          ...(event.handedOver === true ? { handedOver: true } : {}),
         }),
       'the question could not be announced to the devices of this user',
     );

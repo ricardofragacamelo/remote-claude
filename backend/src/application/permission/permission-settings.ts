@@ -25,6 +25,12 @@ export interface PermissionSettings {
    */
   readonly workflowTimeoutMs?: number;
 
+  /**
+   * How long a workflow is waited for to say whether it takes a question or a plan (plan 35, B-05) —
+   * past it, the request goes to the person as if no workflow existed.
+   */
+  readonly claimTimeoutMs: number;
+
   /** How much further out one extension pushes the deadline. */
   readonly extensionMs: number;
 

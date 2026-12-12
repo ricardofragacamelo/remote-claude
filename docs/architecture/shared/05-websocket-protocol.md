@@ -645,7 +645,8 @@ uma `interaction` de `kind` `question` ou `plan` chega a um workflow.
   olhando pode responder antes. **Nenhum push** sai enquanto o workflow responde, e o `expiresAt` é o
   prazo do respondedor (`respondWithin` do passo: 3 min por padrão, 10 min no teto), não o humano.
 - **A resposta do workflow** é validada como a do humano e liquidada pelo mesmo caminho: a primeira
-  vence. `permission.resolved` sai com `auto: true`, `via: 'workflow'`, sem `resolvedBy`, e com
+  vence. `permission.resolved` sai com `auto: true`, `via: 'workflow'`, `resolvedBy` = o dono que
+  ativou o workflow (como numa regra — [35 · D-28](../../plans/35-workflow-auto-answers/decisions.md#f1--a-porta-de-resposta)), e com
   `answeredBy: { workflowId, workflowName, runId, step }` — o que a linha da ferramenta diz
   ("respondida pelo workflow «nome»") e o link para a execução.
 - **A devolução** é o evento `permission.handedOver`, para todas as conexões da sessão:

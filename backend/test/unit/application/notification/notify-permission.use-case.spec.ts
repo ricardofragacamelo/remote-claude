@@ -102,6 +102,15 @@ describe('announcing a question', () => {
 
   // S-16: they have already been asked. A notification on top of the card is the noise that
   // teaches people to dismiss notifications.
+  // Plan 35, S-35: the question a workflow handed back follows the same rule — whoever has the screen
+  // open saw the card come back; whoever has not gets the push the claim held back.
+  it('hands a question back by push only to whom is not watching — plan 35, S-35', async () => {
+    const back = { ...command, question: true, handedOver: true };
+
+    expect(await notify([phone], true).execute(back)).toBe('somebodyIsWatching');
+    expect(await notify([phone]).execute(back)).toBe('announced');
+  });
+
   it('sends nothing when somebody is watching — S-16', async () => {
     expect(await notify([phone], true).execute(command)).toBe('somebodyIsWatching');
     expect(sender.sent).toEqual([]);

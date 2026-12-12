@@ -198,6 +198,20 @@ describe('sending a question of the agent — plan 24, D-22', () => {
   });
 });
 
+describe('sending a question a workflow handed back — plan 35, B-07', () => {
+  it('says the workflow could not answer, and nothing of the question — S-28', async () => {
+    await sender().send(PushMessage.questionHandedOver(target, reference, { agent: 'Claude' }));
+
+    expect(provider.message['notification']).toEqual(
+      new PushTranslator().handedOver('pt-BR', { agent: 'Claude' }),
+    );
+    expect(provider.message['data']).toMatchObject({
+      kind: 'permissionRequested',
+      requestId: 'req-1',
+    });
+  });
+});
+
 describe('withdrawing one', () => {
   const withdrawal = (): PushMessage => PushMessage.permissionResolved(target, reference);
 

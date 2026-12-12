@@ -19,6 +19,12 @@ export interface NotifyPermissionCommand {
 
   /** Whether it is a question of the agent rather than a permission — the words differ (plan 24, D-22). */
   readonly question: boolean;
+
+  /**
+   * The question comes back from a workflow that did not answer it (plan 35, B-07) — the words say
+   * so, and still nothing of the question.
+   */
+  readonly handedOver?: boolean;
 }
 
 /** What the use case did, so the caller can log it and a test can assert on it. */

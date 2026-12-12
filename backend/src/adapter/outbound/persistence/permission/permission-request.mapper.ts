@@ -1,4 +1,4 @@
-import { answersPayload } from '@application/permission';
+import { answererPayload, answersPayload, recommendationPayload } from '@application/permission';
 import type { PermissionRequest, PermissionResolution } from '@domain/permission';
 import type { permissionRequests } from '@infra/database/schema';
 
@@ -16,6 +16,7 @@ type SettlementColumns = Pick<
   | 'ruleId'
   | 'via'
   | 'answers'
+  | 'answeredBy'
   | 'resolvedAt'
 >;
 
@@ -30,6 +31,7 @@ const UNSETTLED: SettlementColumns = {
   ruleId: null,
   via: null,
   answers: null,
+  answeredBy: null,
   resolvedAt: null,
 };
 
@@ -54,6 +56,11 @@ export function toRow(request: PermissionRequest, now: Date): PermissionRequestI
     riskHint: request.riskHint,
     status: request.status,
     ...settlementOf(request.resolution),
+    // A workflow answering it, what it recommended and why it came back (plan 35, B-08).
+    handledBy: request.handledBy === null ? null : answererPayload(request.handledBy),
+    recommendation:
+      request.recommendation === null ? null : recommendationPayload(request.recommendation),
+    handedOverReason: request.handedOverReason,
     extensionsUsed: request.extensionsUsed,
     requestedAt: request.requestedAt,
     expiresAt: request.expiresAt,
@@ -78,6 +85,7 @@ function settlementOf(resolution: PermissionResolution | null): SettlementColumn
     via: resolution.via ?? null,
     // As the contract carries them — what the history of a session hands a screen as it is.
     answers: resolution.answers === undefined ? null : answersPayload(resolution.answers),
+    answeredBy: resolution.answeredBy === undefined ? null : answererPayload(resolution.answeredBy),
     resolvedAt: resolution.at,
   };
 }

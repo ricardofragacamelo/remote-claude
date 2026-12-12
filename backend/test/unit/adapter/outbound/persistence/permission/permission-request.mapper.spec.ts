@@ -55,6 +55,10 @@ describe('the permission request mapper', () => {
       ruleId: null,
       via: null,
       answers: null,
+      answeredBy: null,
+      handledBy: null,
+      recommendation: null,
+      handedOverReason: null,
       extensionsUsed: 0,
       requestedAt: PERMISSION_NOW,
       expiresAt: new Date(PERMISSION_NOW.getTime() + 1_000),
@@ -152,6 +156,73 @@ describe('the permission request mapper', () => {
     expect(toRow(request, written)).toMatchObject({
       extensionsUsed: 1,
       expiresAt: new Date(PERMISSION_NOW.getTime() + 5_000),
+    });
+  });
+
+  it('writes what a workflow did with a question — taken, handed back, answered (plan 35, B-08)', () => {
+    const input = {
+      questions: [
+        {
+          question: 'Which?',
+          header: 'Packages',
+          multiSelect: false,
+          options: [
+            { label: 'pnpm', description: '' },
+            { label: 'npm', description: '' },
+          ],
+        },
+      ],
+    };
+    const tool = claudeTool('AskUserQuestion', input);
+    const open = () =>
+      PermissionRequest.open({
+        ...{ id: 'request-2', sessionId: PERMISSION_SESSION, userId: PERMISSION_OWNER },
+        projectPath: null,
+        toolUseId: 'toolu-2',
+        toolName: 'AskUserQuestion',
+        input,
+        tool,
+        interaction: tool.interaction ?? null,
+        riskHint: 'read',
+        requestedAt: PERMISSION_NOW,
+        expiresAt: PERMISSION_NOW,
+      });
+    const answerer = { workflowId: 'w', workflowName: 'deps', runId: null, step: null };
+
+    const taken = open();
+    taken.claim(answerer, written, 1);
+    expect(toRow(taken, written)).toMatchObject({
+      handledBy: { workflowId: 'w', workflowName: 'deps' },
+      recommendation: null,
+      handedOverReason: null,
+    });
+
+    const back = open();
+    back.claim(answerer, written, 1);
+    back.handOver('lowConfidence', { why: null, confidence: 'low', decision: 'approve' }, written);
+    expect(toRow(back, written)).toMatchObject({
+      handledBy: null,
+      recommendation: { decision: 'approve', confidence: 'low' },
+      handedOverReason: 'lowConfidence',
+    });
+
+    const answered = open();
+    answered.claim(answerer, written, 1);
+    answered.resolve({
+      decision: 'allow',
+      reason: null,
+      scope: 'once',
+      resolvedBy: PERMISSION_OWNER,
+      resolvedFrom: null,
+      auto: true,
+      via: 'workflow',
+      answeredBy: { ...answerer, runId: 'run-1', step: 'answer' },
+      answers: [{ questionId: 'q1', selected: ['pnpm'], other: null }],
+      at: written,
+    });
+    expect(toRow(answered, written)).toMatchObject({
+      via: 'workflow',
+      answeredBy: { workflowId: 'w', runId: 'run-1', step: 'answer' },
     });
   });
 });

@@ -54,6 +54,15 @@ export const permissionRequests = pgTable(
      * `NULL` on every other request, and on a row written before `0019` (plan 24, D-12).
      */
     answers: jsonb('answers'),
+    /**
+     * A question or a plan a workflow answers (plan 35, migration 0054): the workflow that took it,
+     * while it does; what it would have answered and why it came back, once it did; and the workflow,
+     * run and step that answered. `NULL` on every other request, and on a row written before.
+     */
+    handledBy: jsonb('handled_by'),
+    recommendation: jsonb('recommendation'),
+    handedOverReason: text('handed_over_reason'),
+    answeredBy: jsonb('answered_by'),
     extensionsUsed: integer('extensions_used').notNull().default(0),
     requestedAt: timestamp('requested_at', { withTimezone: true }).notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
@@ -81,7 +90,11 @@ export const permissionRequests = pgTable(
     ),
     check(
       'permission_requests_via_known',
-      sql`${table.via} IS NULL OR ${table.via} IN ('rule', 'allowAll', 'readOnly', 'sessionPolicy', 'rulesOnly')`,
+      sql`${table.via} IS NULL OR ${table.via} IN ('rule', 'allowAll', 'readOnly', 'sessionPolicy', 'rulesOnly', 'workflow')`,
+    ),
+    check(
+      'permission_requests_handed_over_reason_known',
+      sql`${table.handedOverReason} IS NULL OR ${table.handedOverReason} IN ('unsure', 'lowConfidence', 'invalidAnswer', 'invalidOutput', 'timeout', 'failed', 'conflict')`,
     ),
     check(
       'permission_requests_risk_hint_known',

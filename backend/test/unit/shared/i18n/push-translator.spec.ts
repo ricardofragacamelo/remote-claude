@@ -66,6 +66,21 @@ describe('a question of the agent — plan 24, D-22', () => {
   });
 });
 
+describe('a question a workflow handed back — plan 35, B-07', () => {
+  it('says the workflow could not answer, in the language of the device', () => {
+    const english = translator.handedOver('en', { agent: 'Claude' });
+
+    expect(english).toEqual({
+      title: 'Claude has a question for you',
+      body: 'The workflow could not answer it. Open to answer.',
+    });
+    expect(translator.handedOver('pt-BR', { agent: 'Claude' }).body).toBe(
+      'O workflow não soube responder. Abra para responder.',
+    );
+    expect(translator.handedOver('fr', { agent: 'Claude' })).toEqual(english);
+  });
+});
+
 describe('the approval of a device — plan 17, F3', () => {
   // S-120 · in the device's language, with the same fallback as a question.
   it('answers in the language of the device, and falls back to en', () => {

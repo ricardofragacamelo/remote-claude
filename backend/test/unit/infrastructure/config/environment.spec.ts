@@ -45,6 +45,7 @@ const complete: RawEnvironment = {
   RC_WORKFLOW_MAX_TIMEOUT: '48h',
   RC_WORKFLOW_MAX_COST_USD: '',
   RC_WORKFLOW_MAX_SESSIONS: '200',
+  RC_WORKFLOW_CLAIM_TIMEOUT_MS: '2000',
   RC_WORKFLOW_MAX_VISITS: '10',
   RC_WORKFLOW_HOLD_FOR_MS: '600000',
   RC_WORKFLOW_MAX_PARALLEL: '10',
@@ -258,6 +259,7 @@ describe('loadConfig', () => {
       permission: {
         timeoutMs: 120_000,
         questionTimeoutMs: 600_000,
+        claimTimeoutMs: 2_000,
         workflowTimeoutMs: 172_800_000,
         extensionMs: 120_000,
         maxExtensions: 3,
@@ -1524,6 +1526,19 @@ describe('the reminders of a decision — plan 31, D-10', () => {
         ConfigurationError,
       );
     }
+  });
+});
+
+describe('how long a workflow is waited for to take a question — plan 35, B-05', () => {
+  it('reads it, with 2 s when absent, and refuses a value out of its bounds', () => {
+    expect(
+      loadConfig(withChange({ RC_WORKFLOW_CLAIM_TIMEOUT_MS: '500' })).permission.claimTimeoutMs,
+    ).toBe(500);
+    expect(
+      loadConfig(withChange({ RC_WORKFLOW_CLAIM_TIMEOUT_MS: undefined })).permission.claimTimeoutMs,
+    ).toBe(2_000);
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_CLAIM_TIMEOUT_MS: '50' }))).toThrow();
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_CLAIM_TIMEOUT_MS: '60001' }))).toThrow();
   });
 });
 

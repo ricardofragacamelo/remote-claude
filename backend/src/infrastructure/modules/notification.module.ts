@@ -289,6 +289,7 @@ function permissionMessage(
     readonly expiresAt: Date;
     readonly toolName: string;
     readonly question: boolean;
+    readonly handedOver?: boolean;
   },
   agent: string,
 ): PushMessage {
@@ -298,7 +299,11 @@ function permissionMessage(
     expiresAt: command.expiresAt.toISOString(),
   };
 
-  // A question says nothing of itself, not even the tool's name (plan 24, D-22).
+  // A question says nothing of itself, not even the tool's name (plan 24, D-22); one a workflow
+  // handed back says that, and nothing more (plan 35, B-07).
+  if (command.handedOver === true) {
+    return PushMessage.questionHandedOver(target, reference, { agent });
+  }
   return command.question
     ? PushMessage.questionAsked(target, reference, { agent })
     : PushMessage.permissionRequested(target, reference, { agent, toolName: command.toolName });

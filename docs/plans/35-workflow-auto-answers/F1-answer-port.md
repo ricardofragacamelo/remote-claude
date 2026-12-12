@@ -15,7 +15,7 @@ recomendação. Nada aqui conhece o formato do workflow: a porta é implementada
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-04 — O domínio 🔲
+### B-04 — O domínio ✅
 
 Em `backend/src/domain/permission/`, sem framework:
 
@@ -31,7 +31,7 @@ Em `backend/src/domain/permission/`, sem framework:
   ([mode-approval.ts](../../../backend/src/domain/permission/services/mode-approval.ts)) — é o
   ponto que faz "nunca ferramenta" ser verdade por construção, e não por cuidado de quem chama.
 
-### B-05 — A porta e o passo novo do `RequestPermissionUseCase` 🔲
+### B-05 — A porta e o passo novo do `RequestPermissionUseCase` ✅
 
 - `backend/src/application/permission/ports/question-responder.port.ts`: `QuestionResponder`, com
   `claim(request): Promise<WorkflowAnswerer | { conflict: readonly WorkflowRef[] } | null>`. O
@@ -54,7 +54,7 @@ Em `backend/src/domain/permission/`, sem framework:
 - O `PermissionDeadlines` ganha o prazo do respondedor, com o mesmo mecanismo do prazo humano: ao
   vencer, chama a devolução (B-07) com `reason: 'timeout'`.
 
-### B-06 — A resposta pelo workflow 🔲
+### B-06 — A resposta pelo workflow ✅
 
 `backend/src/application/permission/answer-as-workflow.use-case.ts` — o caminho pelo qual o
 `workflow` responde, chamado pelo adapter da F2, e não o `ResolvePermissionUseCase` do humano
@@ -74,7 +74,7 @@ Em `backend/src/domain/permission/`, sem framework:
   [D-14](decisions.md#f2--resposta-fixa)) é aplicado pelo `ApplyPermissionModeUseCase` que já existe,
   e `allowAll` é recusado aqui também — defesa em profundidade além da validação do formato.
 
-### B-07 — Devolver ao humano 🔲
+### B-07 — Devolver ao humano ✅
 
 `backend/src/application/permission/hand-over-to-human.use-case.ts`:
 
@@ -86,7 +86,7 @@ Em `backend/src/domain/permission/`, sem framework:
   que não existe;
 - idempotente: devolver um pedido já devolvido ou já resolvido não faz nada.
 
-### B-08 — Persistência e trilha 🔲
+### B-08 — Persistência e trilha ✅
 
 - Migration nova em `backend/src/infrastructure/database/migrations/`: em `permission_requests`,
   `handled_by jsonb null`, `recommendation jsonb null`, `handed_over_reason text null`, e o

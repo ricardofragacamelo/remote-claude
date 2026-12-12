@@ -34,21 +34,39 @@ export class PermissionDeadlines {
     private readonly reportFailure: DeadlineFailureReporter,
   ) {}
 
+  /**
+   * Arms the responder's deadline of a request a workflow took (plan 35, D-04): at [request]'s
+   * `expiresAt`, [onTimeout] hands it back to the person. In the same slot as the person's, so an
+   * answer disarms it like any other, and the hand-over replaces it with the person's.
+   */
+  armResponder(request: PermissionRequest, onTimeout: () => Promise<unknown>): void {
+    this.at(request, onTimeout);
+  }
+
   /** Arms — or re-arms, after an extension — the refusal that silence earns. */
   arm(request: PermissionRequest): void {
+    this.at(request, () =>
+      this.settlement.settle(request, PermissionRequest.expiry(this.clock.now()), {
+        announce: true,
+      }),
+    );
+  }
+
+  /**
+   * [task] at [request]'s `expiresAt`, in its one slot of the registry. Not awaited, because a
+   * scheduler callback has nobody to return a promise to — and for exactly that reason a rejection is
+   * caught here rather than escaping as an unhandled one. A failure leaves the request pending, which
+   * the session's own teardown settles.
+   */
+  private at(request: PermissionRequest, task: () => Promise<unknown>): void {
     const delay = request.expiresAt.getTime() - this.clock.now().getTime();
 
     this.registry.arm(
       request.id,
       this.scheduler.after(delay, () => {
-        // Not awaited, because a scheduler callback has nobody to return a promise to — and for
-        // exactly that reason the rejection is caught here rather than escaping as an unhandled
-        // one. A failure leaves the request pending, which the session's own teardown settles.
-        void this.settlement
-          .settle(request, PermissionRequest.expiry(this.clock.now()), { announce: true })
-          .catch((error: unknown) => {
-            this.reportFailure(error, request.id);
-          });
+        void task().catch((error: unknown) => {
+          this.reportFailure(error, request.id);
+        });
       }),
     );
   }

@@ -1,4 +1,4 @@
-import type { ToolKind } from '@domain/engine';
+import type { Interaction, ToolKind } from '@domain/engine';
 import type { PermissionMode } from '@domain/session';
 
 /**
@@ -10,6 +10,20 @@ import type { PermissionMode } from '@domain/session';
  * question of any engine is one (plan 28, B-20).
  */
 export const HUMAN_ONLY_KINDS: ReadonlySet<ToolKind> = new Set(['question', 'plan']);
+
+/**
+ * Whether a workflow may take a request to answer it (plan 35, ADR-030): a question or a plan, and
+ * never anything else — a tool asking leave has no `interaction`, so it is never claimable, whatever
+ * calls this. A question that could not be read (`malformed`) only takes a refusal, which is the
+ * person's to give.
+ */
+export function claimable(request: { readonly interaction: Interaction | null }): boolean {
+  const interaction = request.interaction;
+  if (interaction === null || !HUMAN_ONLY_KINDS.has(interaction.kind)) {
+    return false;
+  }
+  return interaction.kind !== 'question' || !interaction.malformed;
+}
 
 /**
  * Whether the mode alone answers an invocation that no rule answered.

@@ -34,7 +34,7 @@ export type PushParams = Readonly<Record<string, string>>;
  * What a request asks of the person: leave to run a tool, or an answer to a question of the agent
  * (plan 24, D-22). It chooses the words; the tap opens the same screen either way.
  */
-export type PushSubject = 'permission' | 'question';
+export type PushSubject = 'permission' | 'question' | 'handedOver';
 
 /**
  * One notification, for one device.
@@ -91,6 +91,18 @@ export class PushMessage {
     params: PushParams,
   ): PushMessage {
     return new PushMessage('permissionRequested', target, reference, params, 'question');
+  }
+
+  /**
+   * A question or a plan a workflow was answering comes back to the person (plan 35, B-07): the push
+   * the claim held back, with words of its own — nothing of the question either.
+   */
+  static questionHandedOver(
+    target: PushTarget,
+    reference: PermissionReference,
+    params: PushParams,
+  ): PushMessage {
+    return new PushMessage('permissionRequested', target, reference, params, 'handedOver');
   }
 
   /**

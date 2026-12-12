@@ -136,6 +136,7 @@ describe('processEnvironment', () => {
       'RC_TRUSTED_PROXIES',
       'RC_USAGE_RETENTION_DAYS',
       'RC_WEB_PORT',
+      'RC_WORKFLOW_CLAIM_TIMEOUT_MS',
       'RC_WORKFLOW_HELD_MAX',
       'RC_WORKFLOW_HELD_TTL',
       'RC_WORKFLOW_HOLD_FOR_MS',

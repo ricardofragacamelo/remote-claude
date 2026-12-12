@@ -31,57 +31,57 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-06 | `claimable` é `true` para `interaction.kind` `question` e `plan`, e `false` para um pedido de ferramenta (sem `interaction`) de qualquer `kind` (`shell`, `edit`, `mcp`…) | eq | unit | — | B-04 | ⬜ |
+| S-06 | `claimable` é `true` para `interaction.kind` `question` e `plan`, e `false` para um pedido de ferramenta (sem `interaction`) de qualquer `kind` (`shell`, `edit`, `mcp`…) | eq | unit | — | B-04 | ✅ |
 | S-07 | um pedido de ferramenta **nunca** chega à porta, mesmo com um workflow ativo cujo `where` casaria | eq | integration | — | B-05 | ⬜ |
-| S-08 | pergunta com a porta devolvendo um `WorkflowAnswerer` → `permission.requested` com `handledBy`, **sem** `events.requested` (sem push), com o prazo do respondedor armado e o humano não | eq | unit | — | B-05 | ⬜ |
-| S-09 | pergunta com a porta devolvendo `null` → o fluxo de hoje, byte a byte: payload sem `handledBy`, push, prazo humano (regressão) | eq | integration | — | B-05 | ⬜ |
-| S-10 | uma regra de `deny` que casa com a pergunta recusa antes da porta, que nem é chamada | eq | unit | — | B-05 | ⬜ |
-| S-11 | sessão em Permitir tudo e em `readOnly`: a pergunta não é respondida pelo modo e segue para a porta (o `readOnly` só recusa o que muda arquivo) | eq | unit | — | B-05 | ⬜ |
+| S-08 | pergunta com a porta devolvendo um `WorkflowAnswerer` → `permission.requested` com `handledBy`, **sem** `events.requested` (sem push), com o prazo do respondedor armado e o humano não | eq | unit | — | B-05 | ✅ |
+| S-09 | pergunta com a porta devolvendo `null` → o fluxo de hoje, byte a byte: payload sem `handledBy`, push, prazo humano (regressão) | eq | integration | — | B-05 | ✅ |
+| S-10 | uma regra de `deny` que casa com a pergunta recusa antes da porta, que nem é chamada | eq | unit | — | B-05 | ✅ |
+| S-11 | sessão em Permitir tudo e em `readOnly`: a pergunta não é respondida pelo modo e segue para a porta (o `readOnly` só recusa o que muda arquivo) | eq | unit | — | B-05 | ✅ |
 | S-12 | a porta recebe o pedido com o `userId` da sessão, e um workflow de outro usuário com o mesmo `where` não reivindica (o filtro da B-10) | err | integration | — | B-05, B-10 | ⬜ |
-| S-13 | a porta lança → o pedido segue como "nada" (push, prazo humano), e o erro é logado em `warn` com o `requestId` | err | unit | — | B-05 | ⬜ |
-| S-14 | a porta demora além do teto de espera → "nada", e a resposta tardia da porta é ignorada | fron | integration | — | B-05 | ⬜ |
-| S-15 | a porta devolve `conflict` → push, prazo humano e `permission.handedOver` com `reason: 'conflict'` | eq | unit | — | B-05 | ⬜ |
-| S-16 | o prazo do respondedor vence → devolução com `reason: 'timeout'`, e o prazo humano arma **inteiro** a partir dali | est | unit | — | B-05 | ⬜ |
-| S-17 | `claim` num pedido já resolvido, ou num pedido já reivindicado por outro workflow, é recusado pela entidade | est | unit | — | B-04 | ⬜ |
+| S-13 | a porta lança → o pedido segue como "nada" (push, prazo humano), e o erro é logado em `warn` com o `requestId` | err | unit | — | B-05 | ✅ |
+| S-14 | a porta demora além do teto de espera → "nada", e a resposta tardia da porta é ignorada | fron | integration | — | B-05 | ✅ |
+| S-15 | a porta devolve `conflict` → push, prazo humano e `permission.handedOver` com `reason: 'conflict'` | eq | unit | — | B-05 | ✅ |
+| S-16 | o prazo do respondedor vence → devolução com `reason: 'timeout'`, e o prazo humano arma **inteiro** a partir dali | est | unit | — | B-05 | ✅ |
+| S-17 | `claim` num pedido já resolvido, ou num pedido já reivindicado por outro workflow, é recusado pela entidade | est | unit | — | B-04 | ✅ |
 
 ## A resposta pelo workflow — B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-18 | resposta válida a uma pergunta → `permission.resolved` com `auto: true`, `via: 'workflow'`, `resolvedBy` ausente, `answeredBy` e `answers`; o agente recebe as respostas | eq | integration | — | B-06 | ⬜ |
-| S-19 | quatro perguntas, uma múltipla com quatro escolhas (o máximo) → aceita | fron | unit | — | B-06 | ⬜ |
-| S-20 | resposta com rótulo que não existe, pergunta faltando ou duas escolhas numa única → não resolve; devolve com `reason: 'invalidAnswer'` | err | unit | — | B-06 | ⬜ |
-| S-21 | plano aprovado → `allow`, e o modo `ask` aplicado; recusado → `deny` com o motivo, que o agente recebe | eq | integration | — | B-06 | ⬜ |
-| S-22 | plano recusado sem motivo → recusado pela regra do humano | err | unit | `PERMISSION_REASON_REQUIRED` | B-06 | ⬜ |
-| S-23 | `thenMode: allowAll` chegando ao caso de uso (validação furada) → recusado aqui também; o plano vai ao humano | err | unit | — | B-06 | ⬜ |
-| S-24 | o humano responde enquanto o respondedor pensa → vale a do humano; a do workflow chega depois e vira no-op logado | conc | integration | — | B-06 | ⬜ |
-| S-25 | workflow e humano resolvem no mesmo instante (o mesmo `requestId`, duas chamadas em paralelo) → uma vale, a outra é no-op; um `permission.resolved` só | conc | integration | — | B-06 | ⬜ |
-| S-26 | um workflow que não é o que reivindicou tenta responder → recusado | err | unit | `PermissionNotClaimedError` (interno) | B-06 | ⬜ |
-| S-27 | a mesma resposta do workflow entregue duas vezes → um `permission.resolved`, uma linha na trilha | idem | integration | — | B-06 | ⬜ |
+| S-18 | resposta válida a uma pergunta → `permission.resolved` com `auto: true`, `via: 'workflow'`, `resolvedBy` ausente, `answeredBy` e `answers`; o agente recebe as respostas | eq | integration | — | B-06 | ✅ |
+| S-19 | quatro perguntas, uma múltipla com quatro escolhas (o máximo) → aceita | fron | unit | — | B-06 | ✅ |
+| S-20 | resposta com rótulo que não existe, pergunta faltando ou duas escolhas numa única → não resolve; devolve com `reason: 'invalidAnswer'` | err | unit | — | B-06 | ✅ |
+| S-21 | plano aprovado → `allow`, e o modo `ask` aplicado; recusado → `deny` com o motivo, que o agente recebe | eq | integration | — | B-06 | ✅ |
+| S-22 | plano recusado sem motivo → recusado pela regra do humano | err | unit | `PERMISSION_REASON_REQUIRED` | B-06 | ✅ |
+| S-23 | `thenMode: allowAll` chegando ao caso de uso (validação furada) → recusado aqui também; o plano vai ao humano | err | unit | — | B-06 | ✅ |
+| S-24 | o humano responde enquanto o respondedor pensa → vale a do humano; a do workflow chega depois e vira no-op logado | conc | integration | — | B-06 | ✅ |
+| S-25 | workflow e humano resolvem no mesmo instante (o mesmo `requestId`, duas chamadas em paralelo) → uma vale, a outra é no-op; um `permission.resolved` só | conc | integration | — | B-06 | ✅ |
+| S-26 | um workflow que não é o que reivindicou tenta responder → recusado | err | unit | `PermissionNotClaimedError` (interno) | B-06 | ✅ |
+| S-27 | a mesma resposta do workflow entregue duas vezes → um `permission.resolved`, uma linha na trilha | idem | integration | — | B-06 | ✅ |
 
 ## Devolver ao humano — B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-28 | devolução com recomendação válida → `permission.handedOver` com a recomendação, push com a chave de devolução e sem o texto da pergunta, prazo humano armado | eq | integration | — | B-07 | ⬜ |
-| S-29 | cada motivo (`unsure`, `lowConfidence`, `invalidAnswer`, `invalidOutput`, `timeout`, `failed`, `conflict`) chega ao cliente com o código fechado | eq | unit | — | B-07 | ⬜ |
-| S-30 | recomendação com um rótulo que não é opção → descartada e logada; o pedido vai sem recomendação | err | unit | — | B-07 | ⬜ |
-| S-31 | devolução sem recomendação (sessão caída) → só o motivo | eq | unit | — | B-07 | ⬜ |
-| S-32 | devolver um pedido já resolvido não faz nada (nem evento, nem push) | est | unit | — | B-07 | ⬜ |
-| S-33 | devolver duas vezes o mesmo pedido → um evento, um push | idem | unit | — | B-07 | ⬜ |
-| S-34 | o prazo humano vence depois da devolução → `deny` automático, como hoje para pergunta | est | integration | — | B-07 | ⬜ |
-| S-35 | quem está com a tela aberta durante a reivindicação não recebe push na devolução (a regra de silêncio da central), e quem não está recebe | eq | integration | — | B-07 | ⬜ |
+| S-28 | devolução com recomendação válida → `permission.handedOver` com a recomendação, push com a chave de devolução e sem o texto da pergunta, prazo humano armado | eq | integration | — | B-07 | ✅ |
+| S-29 | cada motivo (`unsure`, `lowConfidence`, `invalidAnswer`, `invalidOutput`, `timeout`, `failed`, `conflict`) chega ao cliente com o código fechado | eq | unit | — | B-07 | ✅ |
+| S-30 | recomendação com um rótulo que não é opção → descartada e logada; o pedido vai sem recomendação | err | unit | — | B-07 | ✅ |
+| S-31 | devolução sem recomendação (sessão caída) → só o motivo | eq | unit | — | B-07 | ✅ |
+| S-32 | devolver um pedido já resolvido não faz nada (nem evento, nem push) | est | unit | — | B-07 | ✅ |
+| S-33 | devolver duas vezes o mesmo pedido → um evento, um push | idem | unit | — | B-07 | ✅ |
+| S-34 | o prazo humano vence depois da devolução → `deny` automático, como hoje para pergunta | est | integration | — | B-07 | ✅ |
+| S-35 | quem está com a tela aberta durante a reivindicação não recebe push na devolução (a regra de silêncio da central), e quem não está recebe | eq | integration | — | B-07 | ✅ |
 | S-36 | a sessão de origem fecha enquanto o workflow responde → o pedido acaba como hoje (sessão encerrada), e a execução registra o passo como `cancelled` | est | integration | — | B-07 | ⬜ |
 
 ## Persistência e trilha — B-08
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-37 | a migration nova aplica e reverte num banco com pedidos antigos; os antigos ficam com `handled_by` e `answered_by` nulos | est | integration | — | B-08 | ⬜ |
-| S-38 | reivindicação, devolução e resposta ficam gravadas e voltam no replay do `session.attach` e no `GET` de estado | eq | integration | — | B-08 | ⬜ |
-| S-39 | a trilha explica a resolução como "respondida pelo workflow «nome», execução «id»", e a reivindicação e a devolução como fatos | eq | integration | — | B-08 | ⬜ |
-| S-40 | o log `debug` das bordas novas leva ids, `kind` e motivo, e nunca o texto da pergunta, da resposta ou do porquê | eq | unit | — | B-08 | ⬜ |
-| S-41 | o `dependency-cruiser` recusa um import de `application/workflow` dentro de `application/permission` | err | unit | regra de arquitetura | B-08 | ⬜ |
+| S-37 | a migration nova aplica e reverte num banco com pedidos antigos; os antigos ficam com `handled_by` e `answered_by` nulos | est | integration | — | B-08 | ✅ |
+| S-38 | reivindicação, devolução e resposta ficam gravadas e voltam no replay do `session.attach` e no `GET` de estado | eq | integration | — | B-08 | ✅ |
+| S-39 | a trilha explica a resolução como "respondida pelo workflow «nome», execução «id»", e a reivindicação e a devolução como fatos | eq | integration | — | B-08 | ✅ |
+| S-40 | o log `debug` das bordas novas leva ids, `kind` e motivo, e nunca o texto da pergunta, da resposta ou do porquê | eq | unit | — | B-08 | ✅ |
+| S-41 | o `dependency-cruiser` recusa um import de `application/workflow` dentro de `application/permission` | err | unit | regra de arquitetura | B-08 | ✅ |
 
 ## As ações no formato — B-09
 

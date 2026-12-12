@@ -6,7 +6,8 @@
     },
     "question": {
       "title": "{{agent}} has a question for you",
-      "body": "Open to answer."
+      "body": "Open to answer.",
+      "handedOver": "The workflow could not answer it. Open to answer."
     },
     "device": {
       "approved": {

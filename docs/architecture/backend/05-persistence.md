@@ -506,6 +506,14 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
   carrega as execuções de um modelo do produto — um por modelo e usuário (índice único parcial
   `workflows_template_key`), nunca listado nem ativado, com uma versão por texto que uma execução usou
   ([34 · D-75](../../plans/34-workflow-chained-work/decisions.md#f6--modelos)).
+- A migration `0054` ([plano 35](../../plans/35-workflow-auto-answers/README.md)) acrescenta a
+  `permission_requests` o que um workflow fez com uma pergunta ou um plano: `handled_by` (o workflow
+  que a pegou, enquanto responde), `recommendation` e `handed_over_reason` (o que recomendou e por que
+  a devolveu à pessoa — código fechado, com `CHECK`) e `answered_by` (o workflow, a execução e o passo
+  que respondeu); `via` ganha `workflow`. A `CHECK` de `audit_events` ganha
+  `permission.workflowClaimed`, `permission.workflowAnswered` e `permission.handedOver`. Uma resposta de
+  workflow grava `resolved_by` = o dono que o ativou, como uma regra — a `CHECK`
+  `permission_requests_auto_allow_needs_author` vale igual ([35 · D-28](../../plans/35-workflow-auto-answers/decisions.md#f1--a-porta-de-resposta)).
 - A migration `0042` acrescenta à `CHECK` de `audit_events` os quatro fatos da trilha do workflow:
   `workflow.activated`, `workflow.deactivated`, `workflow.triggered` e `workflow.remediated`
   ([32 · B-24](../../plans/32-workflow-engine/F4-engine.md#b-24--trilha-log-e-avisos-)).

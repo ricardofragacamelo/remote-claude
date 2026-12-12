@@ -59,6 +59,15 @@ describe('PushMessage', () => {
       });
     });
 
+    it('is a question a workflow handed back, with words of its own — plan 35, B-07', () => {
+      expect(PushMessage.questionHandedOver(target, reference, { agent: 'Claude' })).toMatchObject({
+        kind: 'permissionRequested',
+        subject: 'handedOver',
+        reference,
+        isSilent: false,
+      });
+    });
+
     it('leaves a permission a permission', () => {
       expect(PushMessage.permissionRequested(target, reference, {}).subject).toBe('permission');
     });

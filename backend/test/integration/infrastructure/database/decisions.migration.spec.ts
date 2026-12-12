@@ -80,8 +80,16 @@ describe('migration 0040 — the decision box', () => {
   });
 
   it('takes every kind of the trail the domain knew, decision.answered included', async () => {
-    // The kinds of the workflows came with 0042 (plan 32); its own spec checks them.
-    const known = AUDIT_EVENT_KINDS.filter((kind) => !kind.startsWith('workflow.'));
+    // The kinds of the workflows came with 0042 (plan 32), and those of a workflow's answers with 0054
+    // (plan 35); their own specs check them.
+    const later: readonly string[] = [
+      'permission.workflowClaimed',
+      'permission.workflowAnswered',
+      'permission.handedOver',
+    ];
+    const known = AUDIT_EVENT_KINDS.filter(
+      (kind) => !kind.startsWith('workflow.') && !later.includes(kind),
+    );
     for (const [index, kind] of known.entries()) {
       await query(
         `INSERT INTO "audit_events" ("id", "user_id", "kind", "subject_id", "subject_label", "at")

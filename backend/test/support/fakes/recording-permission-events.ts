@@ -1,5 +1,7 @@
 import type {
+  PermissionClaimedEvent,
   PermissionEvents,
+  PermissionHandedOverEvent,
   PermissionRequestedEvent,
   PermissionResolvedEvent,
 } from '@application/permission';
@@ -16,6 +18,12 @@ export class RecordingPermissionEvents implements PermissionEvents {
 
   /** The questions that were put to somebody, in order. Only the ones nothing settled first. */
   readonly asked: PermissionRequestedEvent[] = [];
+
+  /** The requests a workflow took (plan 35), in order. */
+  readonly claimedEvents: PermissionClaimedEvent[] = [];
+
+  /** The requests that came back to the person (plan 35), in order. */
+  readonly handedOverEvents: PermissionHandedOverEvent[] = [];
 
   private readonly subscribers: ((event: PermissionResolvedEvent) => void)[] = [];
 
@@ -34,6 +42,14 @@ export class RecordingPermissionEvents implements PermissionEvents {
     for (const consumer of this.subscribers) {
       consumer(event);
     }
+  }
+
+  claimed(event: PermissionClaimedEvent): void {
+    this.claimedEvents.push(event);
+  }
+
+  handedOver(event: PermissionHandedOverEvent): void {
+    this.handedOverEvents.push(event);
   }
 
   /** The ids of the requests that were settled, in order. */

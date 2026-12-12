@@ -6,10 +6,12 @@ import type {
   Interaction,
   PermissionDecision,
   PermissionOrigin,
+  PermissionRecommendation,
   PermissionRequest,
   PermissionResolution,
   PermissionVia,
   QuestionAnswer,
+  WorkflowAnswerer,
 } from '@domain/permission';
 
 /** One answer, as the contract's `QuestionAnswer` carries it: the free answer absent when there is none. */
@@ -44,7 +46,61 @@ export type ResolvedPermissionPayload = {
 
   /** What the person answered, when the request was a question (plan 24, D-14). */
   readonly answers?: readonly AnswerPayload[];
+
+  /** The workflow that answered, when `via` is `workflow` (plan 35, D-01). */
+  readonly answeredBy?: AnswererPayload;
 };
+
+/** A workflow, as the contract's `WorkflowAnswerer` carries it: the run and step absent when unknown. */
+export type AnswererPayload = {
+  readonly workflowId: string;
+  readonly workflowName: string;
+  readonly runId?: string;
+  readonly step?: string;
+};
+
+/** The contract's `WorkflowAnswerer` of [answerer]. */
+export function answererPayload(answerer: WorkflowAnswerer): AnswererPayload {
+  return {
+    workflowId: answerer.workflowId,
+    workflowName: answerer.workflowName,
+    ...(answerer.runId === null ? {} : { runId: answerer.runId }),
+    ...(answerer.step === null ? {} : { step: answerer.step }),
+  };
+}
+
+/** The contract's `PermissionRecommendation` of [recommendation]. */
+export function recommendationPayload(
+  recommendation: PermissionRecommendation,
+): Readonly<Record<string, unknown>> {
+  return {
+    ...(recommendation.answers === undefined
+      ? {}
+      : { answers: answersPayload(recommendation.answers) }),
+    ...(recommendation.decision === undefined ? {} : { decision: recommendation.decision }),
+    ...(recommendation.why === null ? {} : { why: recommendation.why }),
+    confidence: recommendation.confidence,
+  };
+}
+
+/**
+ * A request that came back from a workflow, as the contract's `permission.handedOver` describes it
+ * (plan 35, D-02): why, what the workflow would have answered, the person's deadline — and, in a
+ * conflict, who wanted it.
+ */
+export function handedOverPayload(
+  request: PermissionRequest,
+  conflict: readonly WorkflowAnswerer[] = [],
+): Readonly<Record<string, unknown>> {
+  const recommendation = request.recommendation;
+  return {
+    requestId: request.id,
+    reason: request.handedOverReason,
+    expiresAt: request.expiresAt.toISOString(),
+    ...(recommendation === null ? {} : { recommendation: recommendationPayload(recommendation) }),
+    ...(conflict.length === 0 ? {} : { conflict: conflict.map(answererPayload) }),
+  };
+}
 
 /**
  * A request, as the contract's `permission.requested` describes it.
@@ -76,9 +132,26 @@ export function requestedPayload(
     expiresAt: request.expiresAt.toISOString(),
   };
 
+  const handledBy = request.handledBy;
+  // While a workflow answers it, the card says so — and stays answerable (plan 35, B-05).
+  const handled = handledBy === null ? {} : { handledBy: answererPayload(handledBy) };
+  // Once back from a workflow, the card says why and what it would have answered — for a client that
+  // missed the event: a reconnection, a push opened later.
+  const reason = request.handedOverReason;
+  const recommended = request.recommendation;
+  const back =
+    reason === null
+      ? {}
+      : {
+          handedOver: {
+            reason,
+            ...(recommended === null ? {} : { recommendation: recommendationPayload(recommended) }),
+          },
+        };
+
   return request.interaction === null
     ? { ...common, ...permissionFields(request, ruleLifetimeMs) }
-    : { ...common, ...interactionFields(request.interaction) };
+    : { ...common, ...interactionFields(request.interaction), ...handled, ...back };
 }
 
 /** What asking leave to run a tool adds: the detail, refusal first, the scopes and the reaches. */
@@ -197,5 +270,8 @@ export function resolvedPayload(
       : { toolUseId: request.toolUseId }),
     ...(resolution.via === undefined ? {} : { via: resolution.via }),
     ...(resolution.answers === undefined ? {} : { answers: answersPayload(resolution.answers) }),
+    ...(resolution.answeredBy === undefined
+      ? {}
+      : { answeredBy: answererPayload(resolution.answeredBy) }),
   };
 }

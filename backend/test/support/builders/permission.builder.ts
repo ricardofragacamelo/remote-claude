@@ -1,5 +1,7 @@
 import { QueryAuditTrailUseCase, RecordAuditEventUseCase } from '@application/audit';
 import {
+  AnswerAsWorkflowUseCase,
+  HandOverToHumanUseCase,
   ApplyPermissionModeUseCase,
   ChangePermissionRuleExpiryUseCase,
   DescribePermissionUseCase,
@@ -39,6 +41,7 @@ import { RecordingPermissionBroadcaster } from '../fakes/recording-permission-br
 import { RecordingPermissionEvents } from '../fakes/recording-permission-events';
 import { SequentialIds } from '../fakes/sequential-ids';
 import { StubRuleFolderResolver } from '../fakes/stub-rule-folder-resolver';
+import { FakeQuestionResponder, RecordingModeSetter } from '../fakes/fake-question-responder';
 import { SESSION_ID } from './session.builder';
 import { claudeClassifiers, claudeTool } from './tool.builder';
 
@@ -56,6 +59,7 @@ const TEST_RETENTION_DAYS = 90;
 export const TEST_PERMISSION_SETTINGS: PermissionSettings = {
   timeoutMs: 1_000,
   questionTimeoutMs: 10_000,
+  claimTimeoutMs: 2_000,
   extensionMs: 2_000,
   maxExtensions: 2,
   ruleLifetimeMs: 60_000,
@@ -107,6 +111,15 @@ export interface PermissionHarness {
   readonly folders: StubRuleFolderResolver;
   readonly trailReader: InMemoryAuditTrailReader;
   readonly eventReader: InMemoryAuditEventReader;
+  /** The workflow that may take a question or a plan (plan 35) — takes nothing until told. */
+  readonly responder: FakeQuestionResponder;
+  /** Failures of the responder, reported instead of leaving a question unasked (S-13). */
+  readonly claimFailures: readonly unknown[];
+  /** Recommendations dropped for not fitting their request (S-30). */
+  readonly droppedRecommendations: readonly string[];
+  readonly handOver: HandOverToHumanUseCase;
+  readonly answerAsWorkflow: AnswerAsWorkflowUseCase;
+  readonly modes: RecordingModeSetter;
 }
 
 /** The session most permission tests ask about. */
@@ -130,6 +143,7 @@ export const PERMISSION_NOW = new Date('2026-09-19T12:00:00.000Z');
  */
 export function aPermissionModule(
   settings: PermissionSettings = TEST_PERMISSION_SETTINGS,
+  options: { readonly workflows?: boolean } = {},
 ): PermissionHarness {
   const registry = new PermissionRegistry();
   const requests = new InMemoryPermissionRequestRepository();
@@ -164,6 +178,22 @@ export function aPermissionModule(
   const deadlines = new PermissionDeadlines(registry, settlement, scheduler, clock, (error) => {
     deadlineFailures.push(error);
   });
+  const responder = new FakeQuestionResponder();
+  const claimFailures: unknown[] = [];
+  const droppedRecommendations: string[] = [];
+  const handOver = new HandOverToHumanUseCase(
+    registry,
+    requests,
+    deadlines,
+    broadcaster,
+    events,
+    clock,
+    settings,
+    (requestId: string) => {
+      droppedRecommendations.push(requestId);
+    },
+  );
+  const modes = new RecordingModeSetter();
 
   return {
     registry,
@@ -191,6 +221,18 @@ export function aPermissionModule(
       clock,
       settings,
       new SessionApprovalPolicy(settlement),
+      // A workflow that may take a question (plan 35) only where a spec asks for one: the wait for it
+      // arms a timer of its own, which the other specs' deadlines would have to count.
+      options.workflows === true
+        ? {
+            responder,
+            handOver,
+            scheduler,
+            report: (error) => {
+              claimFailures.push(error);
+            },
+          }
+        : null,
     ),
     applyMode: new ApplyPermissionModeUseCase(registry, autoAnswer, clock),
     resolve: new ResolvePermissionUseCase(registry, settlement, grant, clock),
@@ -234,6 +276,12 @@ export function aPermissionModule(
     folders,
     trailReader,
     eventReader,
+    responder,
+    claimFailures,
+    droppedRecommendations,
+    handOver,
+    answerAsWorkflow: new AnswerAsWorkflowUseCase(registry, settlement, handOver, clock, modes),
+    modes,
   };
 }
 

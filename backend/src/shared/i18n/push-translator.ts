@@ -87,21 +87,29 @@ export class PushTranslator {
    * the person actually receives (S-18).
    */
   permission(locale: string, params: PushTextParams): PushText {
-    const language = languageOf(locale);
-
-    return {
-      title: this.instance.t('push.permission.title', { lng: language, ...params }),
-      body: this.instance.t('push.permission.body', { lng: language, ...params }),
-    };
+    return this.words(locale, params, 'push.permission.title', 'push.permission.body');
   }
 
   /** The agent asked something (plan 24, D-22) — words of ours, never the question's. */
   question(locale: string, params: PushTextParams): PushText {
+    return this.words(locale, params, 'push.question.title', 'push.question.body');
+  }
+
+  /**
+   * A question a workflow was answering comes back to the person (plan 35, B-07) — words of ours,
+   * never the question's nor the workflow's.
+   */
+  handedOver(locale: string, params: PushTextParams): PushText {
+    return this.words(locale, params, 'push.question.title', 'push.question.handedOver');
+  }
+
+  /** A title and a body by their keys, in the language of [locale] — `en` when it is not spoken. */
+  private words(locale: string, params: PushTextParams, title: string, body: string): PushText {
     const language = languageOf(locale);
 
     return {
-      title: this.instance.t('push.question.title', { lng: language, ...params }),
-      body: this.instance.t('push.question.body', { lng: language, ...params }),
+      title: this.instance.t(title, { lng: language, ...params }),
+      body: this.instance.t(body, { lng: language, ...params }),
     };
   }
 

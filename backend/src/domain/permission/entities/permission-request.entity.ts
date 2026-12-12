@@ -1,12 +1,19 @@
 import type { UserId } from '@domain/auth';
 import type { CanonicalTool, Interaction, QuestionAnswer } from '@domain/engine';
 import type { SessionId } from '@domain/session';
+import { PermissionNotClaimableError } from '../errors/permission-claim.errors';
 import { PermissionExtensionLimitReachedError } from '../errors/permission-extension-limit.error';
 import { PermissionReasonRequiredError } from '../errors/permission-reason-required.error';
 import { PermissionRequestExpiredError } from '../errors/permission-request-expired.error';
 import { PermissionRequestNotFoundError } from '../errors/permission-request-not-found.error';
 import type { PermissionScope } from '../value-objects/permission-scope.value-object';
 import type { RiskHint } from '../value-objects/risk-hint.value-object';
+import { claimable } from '../services/mode-approval';
+import type {
+  HandOverReason,
+  PermissionRecommendation,
+  WorkflowAnswerer,
+} from '../value-objects/workflow-answerer.value-object';
 
 /** Yes or no. There is no third value: silence is handled by the deadline, and it denies. */
 export type PermissionDecision = 'allow' | 'deny';
@@ -20,9 +27,11 @@ export type PermissionRequestStatus = 'pending' | 'resolved' | 'expired';
 /**
  * What answered a request nobody was asked about: a rule, Permitir tudo, the read-only gate — or the
  * policy the session opened with (plan 32, B-27): its list approved in advance (`sessionPolicy`), or
- * nobody to ask (`rulesOnly`).
+ * nobody to ask (`rulesOnly`) — or a workflow the person turned on, which answers a question or a
+ * plan and never a tool (`workflow`, plan 35).
  */
-export type PermissionVia = 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly';
+export type PermissionVia =
+  'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly' | 'workflow';
 
 /** How a request was settled. */
 export interface PermissionAnswer {
@@ -79,6 +88,12 @@ export interface PermissionAnswer {
    * against the questions the server published, in their order. Absent on every other settlement.
    */
   readonly answers?: readonly QuestionAnswer[];
+
+  /**
+   * The workflow, run and step that answered, when `via` is `workflow` (plan 35, D-01). `resolvedBy`
+   * is then the owner who turned it on — the author of the authorisation, as with a rule.
+   */
+  readonly answeredBy?: WorkflowAnswerer;
 
   readonly at: Date;
 }
@@ -159,6 +174,10 @@ export class PermissionRequest {
   private settled: PermissionResolution | null = null;
   private extensions = 0;
   private deadline: Date;
+  private claimant: WorkflowAnswerer | null = null;
+  private recommended: PermissionRecommendation | null = null;
+  private handOverReason: HandOverReason | null = null;
+  private personalWait: number | null = null;
 
   private constructor(
     readonly id: string,
@@ -247,6 +266,71 @@ export class PermissionRequest {
     return this.settled === null;
   }
 
+  /** The workflow answering it, while one is (plan 35) — `null` before, and once handed back. */
+  get handledBy(): WorkflowAnswerer | null {
+    return this.claimant;
+  }
+
+  /** What the workflow would have answered, once it handed the request back — or `null`. */
+  get recommendation(): PermissionRecommendation | null {
+    return this.recommended;
+  }
+
+  /** Why the request came back to the person, once it did — or `null`. */
+  get handedOverReason(): HandOverReason | null {
+    return this.handOverReason;
+  }
+
+  /** How long the person waits once the request comes back from a workflow — set by the claim. */
+  get personalWaitMs(): number | null {
+    return this.personalWait;
+  }
+
+  /**
+   * A workflow takes the request to answer it (plan 35, B-04): the person's deadline gives way to
+   * the responder's, [respondBy], and the person's own wait, [personalWaitMs], is kept for when it
+   * comes back (D-04). Only a pending question or plan that nobody took and that never came back to
+   * the person.
+   *
+   * @throws {PermissionNotClaimableError} a tool, a request settled, taken or handed back (S-17)
+   */
+  claim(answerer: WorkflowAnswerer, respondBy: Date, personalWaitMs: number): void {
+    if (
+      !claimable(this) ||
+      this.settled !== null ||
+      this.claimant !== null ||
+      this.handOverReason !== null
+    ) {
+      throw new PermissionNotClaimableError(this.id);
+    }
+    this.claimant = answerer;
+    this.deadline = respondBy;
+    this.personalWait = personalWaitMs;
+  }
+
+  /**
+   * The request comes back to the person (plan 35, B-07): the mark goes, the recommendation stays,
+   * and the person's deadline is [deadline], counted from now. Only once, only while pending, and only
+   * a request a workflow took — or one two workflows wanted (`conflict`), which none took.
+   *
+   * @returns `false` when there was nothing to hand back (S-32, S-33)
+   */
+  handOver(
+    reason: HandOverReason,
+    recommendation: PermissionRecommendation | null,
+    deadline: Date,
+  ): boolean {
+    const taken = this.claimant !== null || reason === 'conflict';
+    if (this.settled !== null || this.handOverReason !== null || !taken) {
+      return false;
+    }
+    this.claimant = null;
+    this.handOverReason = reason;
+    this.recommended = recommendation;
+    this.deadline = deadline;
+    return true;
+  }
+
   /**
    * Settles the request, if it is not settled already.
    *
@@ -303,7 +387,9 @@ export class PermissionRequest {
 
     const target = now.getTime() + incrementMs;
 
-    if (target <= this.deadline.getTime()) {
+    // While a workflow answers it, the deadline is the responder's, and the person's starts only when
+    // it comes back (plan 35, D-04): there is nothing of the person's to extend yet.
+    if (target <= this.deadline.getTime() || this.claimant !== null) {
       return {
         expiresAt: this.deadline,
         remainingExtensions: maxExtensions - this.extensions,

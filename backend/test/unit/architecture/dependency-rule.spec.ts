@@ -268,6 +268,16 @@ describe('the Dependency Rule, as the build enforces it', () => {
     ).toBe(true);
   });
 
+  it('refuses `permission` reaching `workflow` — plan 35, S-41', async () => {
+    expect(
+      broke(
+        await violations(),
+        'nobody-reaches-workflow',
+        'application/permission/reaches-workflow.ts',
+      ),
+    ).toBe(true);
+  });
+
   it('refuses `workflow` reaching `decision` itself rather than by its port — plan 32, D-27', async () => {
     expect(
       broke(

@@ -9,7 +9,7 @@ import { PushAccessTokenCache } from './push-access-token.cache';
 import { PUSH_ACCESS_TOKENS, PUSH_TEXT } from './push.tokens';
 import { readPushCredentials } from './push-credentials';
 import type { PushCredentials } from './push-credentials';
-import type { PushTranslator } from '@shared/i18n/push-translator';
+import type { PushText, PushTranslator } from '@shared/i18n/push-translator';
 
 /** Statuses that mean the token is gone for good, not that the call went badly. */
 const TOKEN_IS_GONE = new Set([404, 410]);
@@ -161,13 +161,20 @@ export class HttpPushSender implements PushSender {
       return silently(message, data);
     }
 
-    return shown(
-      message,
-      data,
-      message.subject === 'question'
-        ? this.text.question(message.target.locale.value, message.params)
-        : this.text.permission(message.target.locale.value, message.params),
-    );
+    return shown(message, data, this.textOf(message));
+  }
+
+  /** The words of a question, a permission, or a question a workflow handed back (plan 35). */
+  private textOf(message: PushMessage): PushText {
+    const locale = message.target.locale.value;
+    switch (message.subject) {
+      case 'question':
+        return this.text.question(locale, message.params);
+      case 'handedOver':
+        return this.text.handedOver(locale, message.params);
+      default:
+        return this.text.permission(locale, message.params);
+    }
   }
 
   /**

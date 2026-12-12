@@ -11330,6 +11330,37 @@ class PermissionRequestedPayloadReachesItem {
   }
 }
 
+/// The request came back from a workflow (plan 35): why, and what it would have answered — what a client that missed `permission.handedOver` (a reconnection, a push opened later) draws the card with. Absent otherwise.
+class PermissionRequestedPayloadHandedOver {
+  const PermissionRequestedPayloadHandedOver({
+    required this.reason,
+    this.recommendation,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory PermissionRequestedPayloadHandedOver.fromJson(Map<String, Object?> json) => PermissionRequestedPayloadHandedOver(
+        reason: json['reason']! as String,
+        recommendation: json['recommendation'] == null ? null : PermissionRecommendation.fromJson(json['recommendation']! as Map<String, Object?>),
+      );
+
+  final String reason;
+
+  final PermissionRecommendation? recommendation;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'reason': reason,
+    };
+
+    if (recommendation != null) {
+      json['recommendation'] = recommendation?.toJson();
+    }
+
+    return json;
+  }
+}
+
 /// The one `request` that travels server to client, and the reason the whole protocol is a socket instead of a stream: `canUseTool` has blocked the agent loop and it stays blocked until somebody answers or the deadline passes. Answered with the `permission.resolve` response.
 class PermissionRequestedPayload {
   const PermissionRequestedPayload({
@@ -11349,6 +11380,7 @@ class PermissionRequestedPayload {
     this.suggestions,
     this.reaches,
     this.interaction,
+    this.handedOver,
     this.handledBy,
   });
 
@@ -11370,6 +11402,7 @@ class PermissionRequestedPayload {
         suggestions: json['suggestions'] == null ? null : (json['suggestions']! as List<Object?>).map((item) => PermissionRequestedPayloadSuggestionsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         reaches: json['reaches'] == null ? null : (json['reaches']! as List<Object?>).map((item) => PermissionRequestedPayloadReachesItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         interaction: json['interaction'] == null ? null : Interaction.fromJson(json['interaction']! as Map<String, Object?>),
+        handedOver: json['handedOver'] == null ? null : PermissionRequestedPayloadHandedOver.fromJson(json['handedOver']! as Map<String, Object?>),
         handledBy: json['handledBy'] == null ? null : WorkflowAnswerer.fromJson(json['handledBy']! as Map<String, Object?>),
       );
 
@@ -11421,6 +11454,9 @@ class PermissionRequestedPayload {
   /// Set when the request is a question rather than a permission. Absent on every other request.
   final Interaction? interaction;
 
+  /// The request came back from a workflow (plan 35): why, and what it would have answered — what a client that missed `permission.handedOver` (a reconnection, a push opened later) draws the card with. Absent otherwise.
+  final PermissionRequestedPayloadHandedOver? handedOver;
+
   /// A workflow the person turned on is answering this question or plan (plan 35): the card is shown marked, still answerable — the person may answer first —, and no push went out. Absent when nobody took it, and always on a tool.
   final WorkflowAnswerer? handledBy;
 
@@ -11455,6 +11491,10 @@ class PermissionRequestedPayload {
 
     if (interaction != null) {
       json['interaction'] = interaction?.toJson();
+    }
+
+    if (handedOver != null) {
+      json['handedOver'] = handedOver?.toJson();
     }
 
     if (handledBy != null) {
@@ -18712,6 +18752,7 @@ class PermissionStatePayload {
     this.resolvedFrom,
     this.toolUseId,
     this.via,
+    this.answeredBy,
     this.answers,
     this.interaction,
   });
@@ -18728,6 +18769,7 @@ class PermissionStatePayload {
         resolvedFrom: json['resolvedFrom'] as String?,
         toolUseId: json['toolUseId'] as String?,
         via: json['via'] as String?,
+        answeredBy: json['answeredBy'] == null ? null : WorkflowAnswerer.fromJson(json['answeredBy']! as Map<String, Object?>),
         answers: json['answers'] == null ? null : (json['answers']! as List<Object?>).map((item) => PermissionStatePayloadAnswersItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         interaction: json['interaction'] == null ? null : Interaction.fromJson(json['interaction']! as Map<String, Object?>),
       );
@@ -18758,8 +18800,11 @@ class PermissionStatePayload {
   /// Present when `status` is `resolved` and the engine named a tool call.
   final String? toolUseId;
 
-  /// Present when `status` is `resolved` and nobody was asked.
+  /// Present when `status` is `resolved` and nobody was asked — `workflow` when a workflow the person turned on answered (plan 35).
   final String? via;
+
+  /// Present when `via` is `workflow`: the workflow, run and step that answered (plan 35).
+  final WorkflowAnswerer? answeredBy;
 
   /// Present when `status` is `resolved`, the request was a question and the decision `allow`.
   final List<PermissionStatePayloadAnswersItem>? answers;
@@ -18807,6 +18852,10 @@ class PermissionStatePayload {
 
     if (via != null) {
       json['via'] = via;
+    }
+
+    if (answeredBy != null) {
+      json['answeredBy'] = answeredBy?.toJson();
     }
 
     if (answers != null) {

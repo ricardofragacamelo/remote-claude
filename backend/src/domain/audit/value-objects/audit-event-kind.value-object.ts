@@ -137,6 +137,11 @@ export const AUDIT_EVENT_KINDS = [
   'workflow.verified',
   // A commit a run made (plan 34, B-20): the branch, the sha, the batch, the folder — never the diff.
   'workflow.committed',
+  // A question or a plan a workflow answers (plan 35, B-08): taken, answered, handed back to the
+  // person — the name of the workflow, the run, the reason; never the question nor the answer.
+  'permission.workflowClaimed',
+  'permission.workflowAnswered',
+  'permission.handedOver',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

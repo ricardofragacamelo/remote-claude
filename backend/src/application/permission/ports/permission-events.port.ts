@@ -1,4 +1,4 @@
-import type { PermissionRequest } from '@domain/permission';
+import type { HandOverReason, PermissionRequest } from '@domain/permission';
 
 /**
  * A permission request was settled, however it was settled.
@@ -20,6 +20,23 @@ export interface PermissionResolvedEvent {
  */
 export interface PermissionRequestedEvent {
   readonly request: PermissionRequest;
+
+  /**
+   * The question comes back from a workflow that did not answer it (plan 35, B-07): the push says so,
+   * with words of its own — still nothing of the question.
+   */
+  readonly handedOver?: boolean;
+}
+
+/** A workflow took a question or a plan to answer it (plan 35, B-05) — no push, nobody asked yet. */
+export interface PermissionClaimedEvent {
+  readonly request: PermissionRequest;
+}
+
+/** A question or a plan a workflow was answering came back to the person (plan 35, B-07). */
+export interface PermissionHandedOverEvent {
+  readonly request: PermissionRequest;
+  readonly reason: HandOverReason;
 }
 
 /**
@@ -44,6 +61,12 @@ export interface PermissionEvents {
   requested(event: PermissionRequestedEvent): void;
 
   resolved(event: PermissionResolvedEvent): void;
+
+  /** A workflow took a request to answer it: the trail writes it, nobody is notified. */
+  claimed(event: PermissionClaimedEvent): void;
+
+  /** A request came back to the person: the trail writes it, and the workflow stops answering. */
+  handedOver(event: PermissionHandedOverEvent): void;
 }
 
 export const PERMISSION_EVENTS = Symbol('PermissionEvents');

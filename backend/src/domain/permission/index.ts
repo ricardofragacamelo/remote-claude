@@ -37,6 +37,7 @@ export type {
 export {
   HUMAN_ONLY_KINDS,
   READ_ONLY_REFUSED_KINDS,
+  claimable,
   answeredByMode,
   answeredByRule,
   refusedByMode,
@@ -91,6 +92,22 @@ export { RISK_HINTS } from './value-objects/risk-hint.value-object';
 export type { RiskHint } from './value-objects/risk-hint.value-object';
 export { PermissionExtensionLimitReachedError } from './errors/permission-extension-limit.error';
 export { PermissionNotOwnedError } from './errors/permission-not-owned.error';
+export {
+  PermissionNotClaimableError,
+  PermissionNotClaimedError,
+} from './errors/permission-claim.errors';
+export {
+  CONFIDENCES,
+  HAND_OVER_REASONS,
+  confidenceReaches,
+  sameAnswerer,
+} from './value-objects/workflow-answerer.value-object';
+export type {
+  Confidence,
+  HandOverReason,
+  PermissionRecommendation,
+  WorkflowAnswerer,
+} from './value-objects/workflow-answerer.value-object';
 export { PermissionReasonRequiredError } from './errors/permission-reason-required.error';
 export { PermissionRequestExpiredError } from './errors/permission-request-expired.error';
 export { PermissionRequestNotFoundError } from './errors/permission-request-not-found.error';

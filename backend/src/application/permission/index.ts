@@ -8,6 +8,19 @@ export { PermissionSettlement } from './settle-permission';
 export type { SettlementOptions } from './settle-permission';
 export type { PermissionSettings } from './permission-settings';
 export { RequestPermissionUseCase } from './request-permission.use-case';
+export type { ClaimFailureReporter, WorkflowAnswering } from './request-permission.use-case';
+export { AnswerAsWorkflowUseCase } from './answer-as-workflow.use-case';
+export type { WorkflowAnswerCommand, WorkflowAnswerOutcome } from './answer-as-workflow.use-case';
+export { HandOverToHumanUseCase } from './hand-over-to-human.use-case';
+export type { HandOverCommand, RecommendationReporter } from './hand-over-to-human.use-case';
+export {
+  NO_QUESTION_RESPONDER,
+  QUESTION_RESPONDER,
+  QuestionResponders,
+} from './ports/question-responder.port';
+export type { ClaimOutcome, QuestionResponder } from './ports/question-responder.port';
+export { SESSION_MODE_SETTER } from './ports/session-mode-setter.port';
+export type { SessionModeSetter } from './ports/session-mode-setter.port';
 export { PermissionAutoAnswer } from './permission-auto-answer';
 export { SessionApprovalPolicy } from './session-approval-policy';
 export { ApplyPermissionModeUseCase } from './apply-permission-mode.use-case';
@@ -19,8 +32,14 @@ export { EndSessionPermissionsUseCase } from './end-session-permissions.use-case
 export { DescribePermissionUseCase } from './describe-permission.use-case';
 export { PermissionRuleBook } from './permission-rule-book';
 export type { RuleLookup, RuleLookupFailureReporter } from './permission-rule-book';
-export { answersPayload, requestedPayload } from './permission-payloads';
-export type { AnswerPayload } from './permission-payloads';
+export {
+  answererPayload,
+  answersPayload,
+  handedOverPayload,
+  recommendationPayload,
+  requestedPayload,
+} from './permission-payloads';
+export type { AnswerPayload, AnswererPayload } from './permission-payloads';
 export { GrantPermissionRuleUseCase } from './grant-permission-rule.use-case';
 export { GrantSessionRuleUseCase } from './grant-session-rule.use-case';
 export type { GrantSessionRuleCommand } from './grant-session-rule.use-case';
@@ -50,7 +69,9 @@ export type { ResolvePermissionCommand } from './commands/resolve-permission.com
 export type { PermissionBroadcaster, PermissionFrame } from './ports/permission-broadcaster.port';
 export { PERMISSION_BROADCASTER } from './ports/permission-broadcaster.port';
 export type {
+  PermissionClaimedEvent,
   PermissionEvents,
+  PermissionHandedOverEvent,
   PermissionRequestedEvent,
   PermissionResolvedEvent,
 } from './ports/permission-events.port';

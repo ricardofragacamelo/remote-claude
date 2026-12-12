@@ -125,6 +125,7 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WORKFLOW_MAX_TIMEOUT` | `48h` | The longest a run may take, as a duration (48h, 90m). |
 | `RC_WORKFLOW_MAX_COST_USD` | *(empty)* | The most one run may cost, in US$. Empty is no ceiling: each workflow says its own. |
 | `RC_WORKFLOW_MAX_SESSIONS` | `200` | How many sessions one run may open. |
+| `RC_WORKFLOW_CLAIM_TIMEOUT_MS` | `2000` | How long, in ms, a workflow is waited for to say whether it answers a question or a plan of a session (plan 35). Past it, the question goes to the person as if no workflow existed — a workflow never leaves a question unasked. |
 | `RC_WORKFLOW_MAX_VISITS` | `10` | How many times one step may run in one execution — the ceiling of a correction loop. |
 | `RC_WORKFLOW_MAX_PARALLEL` | `10` | How many runs of one workflow may run at once with `concurrency: parallel` (D-17). |
 | `RC_WORKFLOW_HOLD_FOR_MS` | `600000` | How long, in milliseconds, a session of a run holds a question, a plan or a tool permission before it parks: closed, its conversation kept and its slot given back, reopened when the answer comes (plan 34, D-27). A session step's `holdFor` may ask for up to six times this. Default 10 minutes. |
