@@ -7856,6 +7856,12 @@ abstract class AppLocalizations {
   /// **'The same failure came back, and trying again would learn nothing.'**
   String get workflowRunErrorNoProgress;
 
+  /// Plan 35, F2 — Run error: invalidAnswer
+  ///
+  /// In en, this message translates to:
+  /// **'The answer did not fit the question asked, and it went to you.'**
+  String get workflowRunErrorInvalidAnswer;
+
   /// Plan 32, F8 — A run error this build does not know
   ///
   /// In en, this message translates to:

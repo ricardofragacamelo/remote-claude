@@ -1,5 +1,5 @@
 import { canonicalToolPayload, interactionPayload } from '@application/session';
-import { toolKindKey } from '@domain/engine';
+import { answerRecords, toolKindKey } from '@domain/engine';
 import { reachesFor } from '@domain/permission';
 import type { CanonicalTool } from '@domain/engine';
 import type {
@@ -202,11 +202,7 @@ function interactionFields(interaction: Interaction): Readonly<Record<string, un
 
 /** Answers as the contract carries them: by question, the free answer absent when there is none. */
 export function answersPayload(answers: readonly QuestionAnswer[]): readonly AnswerPayload[] {
-  return answers.map((answer) => ({
-    questionId: answer.questionId,
-    selected: [...answer.selected],
-    ...(answer.other === null ? {} : { other: answer.other }),
-  }));
+  return answerRecords(answers);
 }
 
 /**

@@ -22,7 +22,8 @@ export type {
 } from './value-objects/canonical-tool.value-object';
 export { isKnownToolKind, KNOWN_TOOL_KINDS } from './value-objects/tool-kind.value-object';
 export { pathsChangedBy, toolKindKey } from './value-objects/canonical-tool.value-object';
-export { QUESTION_LIMITS } from './value-objects/interaction.value-object';
+export { QUESTION_LIMITS, answerRecords } from './value-objects/interaction.value-object';
+export type { AnswerRecord } from './value-objects/interaction.value-object';
 export {
   PERMISSION_MODES,
   canonicalPermissionMode,

@@ -752,6 +752,8 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
     PromptSessionUseCase,
     InterruptSessionUseCase,
     CloseSessionUseCase,
+    // The mode a plan a workflow approved goes on in (plan 35, D-14).
+    SetSessionPermissionModeUseCase,
     RegistrySessionOwnership,
     SessionRegistryModule,
     EngineRegistry,

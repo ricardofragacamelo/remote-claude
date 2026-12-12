@@ -43,6 +43,9 @@ export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
     'verify',
     'diagnose',
     'preflight',
+    // Plan 35: a workflow answers a question or a plan of a session.
+    'question.answer',
+    'plan.decide',
   ]),
   triggers: PLAN_32_AVAILABILITY.triggers,
   plans: PLAN_32_AVAILABILITY.plans,

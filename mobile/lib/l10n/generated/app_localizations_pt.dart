@@ -4714,6 +4714,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'A mesma falha voltou, e tentar de novo não ensinaria nada.';
 
   @override
+  String get workflowRunErrorInvalidAnswer =>
+      'A resposta não serviu para a pergunta feita, e ela foi para você.';
+
+  @override
   String get workflowRunErrorUnknown =>
       'Este passo terminou com um erro que esta versão do app não conhece.';
 

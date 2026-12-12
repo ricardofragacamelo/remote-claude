@@ -53,6 +53,11 @@ export type ActionOutcome =
       readonly logs?: readonly RunLog[];
       /** Limits the step raised — the budget a preflight answer raised (plan 34, B-21). */
       readonly limits?: Readonly<Record<string, unknown>>;
+      /**
+       * The step had nothing left to do — the person answered the request first (plan 35, S-65): it
+       * ends `skipped`, and the run goes on as after a success.
+       */
+      readonly skipped?: boolean;
     }
   | {
       readonly kind: 'waiting';

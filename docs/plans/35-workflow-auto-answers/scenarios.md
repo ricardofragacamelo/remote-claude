@@ -32,12 +32,12 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-06 | `claimable` é `true` para `interaction.kind` `question` e `plan`, e `false` para um pedido de ferramenta (sem `interaction`) de qualquer `kind` (`shell`, `edit`, `mcp`…) | eq | unit | — | B-04 | ✅ |
-| S-07 | um pedido de ferramenta **nunca** chega à porta, mesmo com um workflow ativo cujo `where` casaria | eq | integration | — | B-05 | ⬜ |
+| S-07 | um pedido de ferramenta **nunca** chega à porta, mesmo com um workflow ativo cujo `where` casaria | eq | integration | — | B-05 | ✅ |
 | S-08 | pergunta com a porta devolvendo um `WorkflowAnswerer` → `permission.requested` com `handledBy`, **sem** `events.requested` (sem push), com o prazo do respondedor armado e o humano não | eq | unit | — | B-05 | ✅ |
 | S-09 | pergunta com a porta devolvendo `null` → o fluxo de hoje, byte a byte: payload sem `handledBy`, push, prazo humano (regressão) | eq | integration | — | B-05 | ✅ |
 | S-10 | uma regra de `deny` que casa com a pergunta recusa antes da porta, que nem é chamada | eq | unit | — | B-05 | ✅ |
 | S-11 | sessão em Permitir tudo e em `readOnly`: a pergunta não é respondida pelo modo e segue para a porta (o `readOnly` só recusa o que muda arquivo) | eq | unit | — | B-05 | ✅ |
-| S-12 | a porta recebe o pedido com o `userId` da sessão, e um workflow de outro usuário com o mesmo `where` não reivindica (o filtro da B-10) | err | integration | — | B-05, B-10 | ⬜ |
+| S-12 | a porta recebe o pedido com o `userId` da sessão, e um workflow de outro usuário com o mesmo `where` não reivindica (o filtro da B-10) | err | integration | — | B-05, B-10 | ✅ |
 | S-13 | a porta lança → o pedido segue como "nada" (push, prazo humano), e o erro é logado em `warn` com o `requestId` | err | unit | — | B-05 | ✅ |
 | S-14 | a porta demora além do teto de espera → "nada", e a resposta tardia da porta é ignorada | fron | integration | — | B-05 | ✅ |
 | S-15 | a porta devolve `conflict` → push, prazo humano e `permission.handedOver` com `reason: 'conflict'` | eq | unit | — | B-05 | ✅ |
@@ -87,42 +87,42 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-42 | `question.answer` com `answers`, com `from` e com `responder` validam; com dois deles juntos, ou nenhum, não | eq | unit | `400` `details[]` | B-09 | ⬜ |
-| S-43 | `plan.decide` com `decision: reject` sem `reason` → erro | err | unit | `400` `details[]` | B-09 | ⬜ |
-| S-44 | `question.answer` num workflow com `trigger.on: manual` ou `session.turnCompleted` → erro; `plan.decide` sob `session.questionAsked` → erro | err | unit | `400` `details[]` | B-09 | ⬜ |
-| S-45 | duas ações de resposta alcançáveis no mesmo caminho → erro | err | unit | `400` `details[]` | B-09 | ⬜ |
-| S-46 | `thenMode: allowAll` → erro com a explicação | err | unit | `400` `details[]` | B-09 | ⬜ |
-| S-47 | o motor do gatilho sem `questions` → aviso, e o workflow salva; `responder` num motor sem `structuredOutput` → erro | eq | unit | `400` `details[]` (só o segundo) | B-09 | ⬜ |
-| S-48 | `respondWithin` de 10 min (o teto) aceito; de 10 min e 1 s recusado | fron | unit | `400` `details[]` | B-09 | ⬜ |
-| S-49 | `other` com o `maxLength` de `QUESTION_LIMITS` aceito, e com um caractere a mais recusado | fron | unit | `400` `details[]` | B-09 | ⬜ |
-| S-50 | o mesmo workflow importado pela tela do 32 passa pelas mesmas regras; numa instalação sem a ação, é "ação desconhecida" | eq | integration | `400` `details[]` | B-09 | ⬜ |
+| S-42 | `question.answer` com `answers`, com `from` e com `responder` validam; com dois deles juntos, ou nenhum, não | eq | unit | `400` `details[]` | B-09 | ✅ |
+| S-43 | `plan.decide` com `decision: reject` sem `reason` → erro | err | unit | `400` `details[]` | B-09 | ✅ |
+| S-44 | `question.answer` num workflow com `trigger.on: manual` ou `session.turnCompleted` → erro; `plan.decide` sob `session.questionAsked` → erro | err | unit | `400` `details[]` | B-09 | ✅ |
+| S-45 | duas ações de resposta alcançáveis no mesmo caminho → erro | err | unit | `400` `details[]` | B-09 | ✅ |
+| S-46 | `thenMode: allowAll` → erro com a explicação | err | unit | `400` `details[]` | B-09 | ✅ |
+| S-47 | o motor do gatilho sem `questions` → aviso, e o workflow salva; `responder` num motor sem `structuredOutput` → erro | eq | unit | `400` `details[]` (só o segundo) | B-09 | ✅ |
+| S-48 | `respondWithin` de 10 min (o teto) aceito; de 10 min e 1 s recusado | fron | unit | `400` `details[]` | B-09 | ✅ |
+| S-49 | `other` com o `maxLength` de `QUESTION_LIMITS` aceito, e com um caractere a mais recusado | fron | unit | `400` `details[]` | B-09 | ✅ |
+| S-50 | o mesmo workflow importado pela tela do 32 passa pelas mesmas regras; numa instalação sem a ação, é "ação desconhecida" | eq | integration | `400` `details[]` | B-09 | ✅ |
 
 ## A reivindicação no workflow — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-51 | um workflow ativo cujo `where` casa com a pasta e o `header` → reivindica, e a execução é criada em `queued` com a chave `(workflowId, requestId)` | eq | integration | — | B-10 | ⬜ |
-| S-52 | o `where` não casa (outra pasta, outro `header`) → `null` | eq | unit | — | B-10 | ⬜ |
-| S-53 | dois workflows ativos casam → `conflict`, nenhuma execução criada, os dois marcados em conflito | conc | integration | — | B-10 | ⬜ |
-| S-54 | um workflow casa, mas está desativado, na versão inativa, com o interruptor global ligado ou acima do `maxRunsPerHour` → não reivindica | est | integration | — | B-10 | ⬜ |
-| S-55 | sessão de `origin: workflow` não é reivindicada por gatilho de origem padrão (`human`) | eq | unit | — | B-10 | ⬜ |
-| S-56 | o fato `session.questionAsked` chega pelo barramento depois da reivindicação → nenhuma segunda execução (chave gravada) | idem | integration | — | B-10 | ⬜ |
-| S-57 | um workflow só com `notify` sob `session.questionAsked` não reivindica, e notifica pelo barramento como no 32 | eq | integration | — | B-10 | ⬜ |
+| S-51 | um workflow ativo cujo `where` casa com a pasta e o `header` → reivindica, e a execução é criada em `queued` com a chave `(workflowId, requestId)` | eq | integration | — | B-10 | ✅ |
+| S-52 | o `where` não casa (outra pasta, outro `header`) → `null` | eq | unit | — | B-10 | ✅ |
+| S-53 | dois workflows ativos casam → `conflict`, nenhuma execução criada, os dois marcados em conflito | conc | integration | — | B-10 | ✅ |
+| S-54 | um workflow casa, mas está desativado, na versão inativa, com o interruptor global ligado ou acima do `maxRunsPerHour` → não reivindica | est | integration | — | B-10 | ✅ |
+| S-55 | sessão de `origin: workflow` não é reivindicada por gatilho de origem padrão (`human`) | eq | unit | — | B-10 | ✅ |
+| S-56 | o fato `session.questionAsked` chega pelo barramento depois da reivindicação → nenhuma segunda execução (chave gravada) | idem | integration | — | B-10 | ✅ |
+| S-57 | um workflow só com `notify` sob `session.questionAsked` não reivindica, e notifica pelo barramento como no 32 | eq | integration | — | B-10 | ✅ |
 
 ## Resposta e decisão fixas — B-11, B-12
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-58 | UC-07: `Pacotes: pnpm` responde a pergunta de `header` "Pacotes" sem card e sem push; o agente recebe `pnpm` | eq | integration | — | B-11 | ⬜ |
-| S-59 | a pergunta nomeada por `q2` em vez do `header` → responde a segunda | eq | unit | — | B-11 | ⬜ |
-| S-60 | lista de rótulos numa pergunta múltipla, e `{ other: "bun" }` → as duas formas chegam ao agente certas | eq | unit | — | B-11 | ⬜ |
-| S-61 | rótulo que não é opção da pergunta real → passo falha com `invalidAnswer`, a pergunta vai ao humano | err | integration | — | B-11 | ⬜ |
-| S-62 | `header` que não existe, ou repetido no pedido → `invalidAnswer`, devolve | err | unit | — | B-11 | ⬜ |
-| S-63 | pedido de quatro perguntas e o YAML responde as quatro → aceita; responde três → `invalidAnswer` (toda pergunta é obrigatória, plano 24 · D-04) | fron | unit | — | B-11 | ⬜ |
-| S-64 | `from: steps.x.output.answers` com a forma certa responde; com a forma errada, `invalidAnswer` | eq | unit | — | B-11 | ⬜ |
-| S-65 | o humano responde antes → o passo termina `skipped` "respondida por você antes", e a execução segue o `next` | conc | integration | — | B-11 | ⬜ |
-| S-66 | UC-10 fixo: `plan.decide` com `approve` → o agente sai do plano em `ask`; com `reject` + motivo interpolado → o agente recebe o motivo | eq | integration | — | B-12 | ⬜ |
-| S-67 | a execução reentregue depois de responder (reinício do backend do 32) não responde de novo | idem | integration | — | B-11, B-12 | ⬜ |
+| S-58 | UC-07: `Pacotes: pnpm` responde a pergunta de `header` "Pacotes" sem card e sem push; o agente recebe `pnpm` | eq | integration | — | B-11 | ✅ |
+| S-59 | a pergunta nomeada por `q2` em vez do `header` → responde a segunda | eq | unit | — | B-11 | ✅ |
+| S-60 | lista de rótulos numa pergunta múltipla, e `{ other: "bun" }` → as duas formas chegam ao agente certas | eq | unit | — | B-11 | ✅ |
+| S-61 | rótulo que não é opção da pergunta real → passo falha com `invalidAnswer`, a pergunta vai ao humano | err | integration | — | B-11 | ✅ |
+| S-62 | `header` que não existe, ou repetido no pedido → `invalidAnswer`, devolve | err | unit | — | B-11 | ✅ |
+| S-63 | pedido de quatro perguntas e o YAML responde as quatro → aceita; responde três → `invalidAnswer` (toda pergunta é obrigatória, plano 24 · D-04) | fron | unit | — | B-11 | ✅ |
+| S-64 | `from: steps.x.output.answers` com a forma certa responde; com a forma errada, `invalidAnswer` | eq | unit | — | B-11 | ✅ |
+| S-65 | o humano responde antes → o passo termina `skipped` "respondida por você antes", e a execução segue o `next` | conc | integration | — | B-11 | ✅ |
+| S-66 | UC-10 fixo: `plan.decide` com `approve` → o agente sai do plano em `ask`; com `reject` + motivo interpolado → o agente recebe o motivo | eq | integration | — | B-12 | ✅ |
+| S-67 | a execução reentregue depois de responder (reinício do backend do 32) não responde de novo | idem | integration | — | B-11, B-12 | ✅ |
 
 ## A sessão respondedora — B-13…B-15
 

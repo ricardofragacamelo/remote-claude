@@ -97,6 +97,16 @@ describe('a question or a plan of a session, as its fact — plan 32, B-15', () 
     ]);
   });
 
+  it('says a question a workflow took, once — not again when it comes back — plan 35, S-57', () => {
+    const { facts, published, session } = listener();
+    const event = requested(session.id, { kind: 'question', questions: [{ header: 'Pacotes' }] });
+
+    facts.onClaimed(event);
+    facts.onRequested({ ...(event as object), handedOver: true } as never);
+
+    expect(published).toMatchObject([{ name: 'session.questionAsked', requestId: 'r1' }]);
+  });
+
   it('says nothing of a plain tool request, nor of a session no longer live', () => {
     const { facts, published } = listener();
     facts.onRequested(

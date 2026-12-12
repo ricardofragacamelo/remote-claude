@@ -90,3 +90,19 @@ export interface PlanInteraction {
 
 /** What a permission request asks of the person beyond leave to run a tool. */
 export type Interaction = QuestionInteraction | PlanInteraction;
+
+/** One answer as the wire and the records carry it: by question, the free answer absent when none. */
+export interface AnswerRecord {
+  readonly questionId: string;
+  readonly selected: readonly string[];
+  readonly other?: string;
+}
+
+/** [answers] as the wire and the records carry them (plan 24, D-14; plan 35, B-11). */
+export function answerRecords(answers: readonly QuestionAnswer[]): readonly AnswerRecord[] {
+  return answers.map((answer) => ({
+    questionId: answer.questionId,
+    selected: [...answer.selected],
+    ...(answer.other === null ? {} : { other: answer.other }),
+  }));
+}

@@ -12,6 +12,7 @@ import type {
   WorkflowIssue,
 } from '../value-objects/workflow-issue.value-object';
 import type { WorkflowCeilings } from '../value-objects/workflow-limits.value-object';
+import { ANSWER_ACTIONS, checkAnswerStep } from './answer-actions';
 import { comparisonsOf, PATTERN_MAX_LENGTH } from './condition';
 import type { Condition, PatternMatcher } from './condition';
 import { FlowGraph, namedTargets } from './flow-graph';
@@ -323,6 +324,7 @@ class Validator {
     if (step.action === 'session.start') {
       this.sessionStart(step);
     }
+    this.answer(step);
     this.chainedWork(step);
     if (step.action === 'repeat' && isRecord(step.fields['until'])) {
       this.condition(step.fields['until'] as Condition, [...step.path, 'until'], step, true);
@@ -333,6 +335,34 @@ class Validator {
         trigger: this.definition.trigger.on,
       });
     }
+  }
+
+  /** The rules of a step that answers a question or a plan (plan 35, B-09). */
+  private answer(step: WorkflowStep): void {
+    const responder = step.fields['responder'];
+    const engine =
+      isRecord(responder) && typeof responder['engine'] === 'string'
+        ? responder['engine']
+        : this.engineOf(null);
+    const flow = this.currentFlow;
+    const earlier =
+      flow === undefined
+        ? undefined
+        : [...flow.graph.before(step.name)].find((name) =>
+            ANSWER_ACTIONS.has(flow.steps.get(name)?.action ?? ''),
+          );
+    checkAnswerStep(
+      step,
+      {
+        trigger: this.definition.trigger.on,
+        earlier: earlier ?? null,
+        responderEngine: engine,
+        responderCapabilities: this.snapshot.engines.get(engine) ?? null,
+      },
+      (path, key, params) => {
+        this.findings.error(path, key, params);
+      },
+    );
   }
 
   /**

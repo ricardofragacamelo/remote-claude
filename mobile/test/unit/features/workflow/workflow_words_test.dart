@@ -55,6 +55,7 @@ void main() {
             'definitionChanged',
             'verificationFailed',
             'noProgress',
+            'invalidAnswer',
             'future',
           ])
             runErrorText(
@@ -70,7 +71,7 @@ void main() {
               ),
             ),
         };
-        expect(errors, hasLength(12));
+        expect(errors, hasLength(13));
         // Plan 34, F2: the exit code of a verification is said, not its output.
         expect(errors.where((String text) => text.contains('137')), hasLength(1));
         expect(

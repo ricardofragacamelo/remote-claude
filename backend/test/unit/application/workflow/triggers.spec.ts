@@ -73,7 +73,7 @@ describe('a fact, as a trigger reads it — plan 32, B-17', () => {
         at,
         session: subject(),
         requestId: 'r2',
-        interaction: { plan: 'p' },
+        interaction: { kind: 'plan', markdown: 'p' },
       },
       {
         name: 'session.planProposed',
@@ -113,7 +113,12 @@ describe('a fact, as a trigger reads it — plan 32, B-17', () => {
       [
         'session.planProposed',
         0,
-        { session: subject(), requestId: 'r2', plan: 'p', interaction: { plan: 'p' } },
+        {
+          session: subject(),
+          requestId: 'r2',
+          plan: 'p',
+          interaction: { kind: 'plan', markdown: 'p' },
+        },
       ],
       [
         'session.planProposed',

@@ -16,7 +16,7 @@ resposta não serve.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-09 — As ações no formato e na validação 🔲
+### B-09 — As ações no formato e na validação ✅
 
 No schema de `workflow@1` do [32](../32-workflow-engine/README.md), que já conhece as duas ações
 ([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)) — aqui elas ganham o
@@ -45,7 +45,7 @@ Regras novas na validação semântica do 32 (`400` com `details[]` no salvar e 
   acima do `maxLength` de `QUESTION_LIMITS`); se casa com as opções reais só se sabe na hora, e é
   um erro **do passo** (B-11), não da validação.
 
-### B-10 — A reivindicação: o adapter do workflow 🔲
+### B-10 — A reivindicação: o adapter do workflow ✅
 
 `backend/src/adapter/outbound/workflow/workflow-question-responder.ts` implementa a
 `QuestionResponder` da F1 (o lugar exato segue a estrutura do 32):
@@ -67,7 +67,7 @@ Regras novas na validação semântica do 32 (`400` com `details[]` no salvar e 
   pode rodar agora **não reivindica** — a pergunta vai ao humano como se ele não existisse, e o
   motivo fica no log.
 
-### B-11 — Executar `question.answer` com resposta fixa 🔲
+### B-11 — Executar `question.answer` com resposta fixa ✅
 
 No executor do 32, a ação `question.answer`:
 
@@ -82,7 +82,7 @@ No executor do 32, a ação `question.answer`:
 - a saída do passo (`answers`, `answeredBy`) entra no registro da execução do 32, e a execução
   termina como qualquer outra.
 
-### B-12 — Executar `plan.decide` com decisão fixa 🔲
+### B-12 — Executar `plan.decide` com decisão fixa ✅
 
 - `approve` → `allow`, e o `thenMode` aplicado; `reject` → `deny` com o `reason` do YAML
   (interpolado pelos templates do 32, delimitado quando vier de outra sessão);

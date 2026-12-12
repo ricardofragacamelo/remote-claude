@@ -17,6 +17,8 @@ export const RUN_ERROR_KINDS = [
   'verificationFailed',
   // Plan 34: the same failure twice, or a `repeat` whose work left does not shrink (B-14).
   'noProgress',
+  // Plan 35: the answer did not fit the question asked, and the request went to the person (B-11).
+  'invalidAnswer',
 ] as const;
 
 export type RunErrorKind = (typeof RUN_ERROR_KINDS)[number];
@@ -34,6 +36,7 @@ export const RUN_ERROR_MESSAGES: Readonly<Record<RunErrorKind, string>> = {
   definitionChanged: 'workflow.runError.definitionChanged',
   verificationFailed: 'workflow.runError.verificationFailed',
   noProgress: 'workflow.runError.noProgress',
+  invalidAnswer: 'workflow.runError.invalidAnswer',
 };
 
 /** The remediations this plan applies. The others of the catalogue are offered once a plan brings them. */
@@ -71,6 +74,7 @@ export const DEFAULT_REMEDIATIONS: Readonly<Record<RunErrorKind, readonly string
     'editAndResume',
     'stop',
   ],
+  invalidAnswer: ['stop'],
   noProgress: ['retryWithGuidance', 'skipItem', 'takeOver', 'resumeFrom', 'editAndResume', 'stop'],
 };
 

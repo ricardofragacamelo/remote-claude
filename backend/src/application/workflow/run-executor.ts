@@ -607,20 +607,31 @@ export class WorkflowRunExecutor {
     if (raised === null) {
       return false;
     }
-    return this.succeeded(raised, definition, step, { ...entry, session }, outcome.output);
+    return this.succeeded(
+      raised,
+      definition,
+      step,
+      { ...entry, session },
+      outcome.output,
+      outcome.skipped,
+    );
   }
 
-  /** [entry] succeeded with [output]: the run goes where its `next` says. */
+  /**
+   * [entry] succeeded with [output] — or had nothing to do, `skipped` (plan 35, S-65): the run goes
+   * where its `next` says.
+   */
   private succeeded(
     run: StoredRun,
     definition: WorkflowDefinition,
     step: WorkflowStep,
     entry: RunStepRecord,
     output: Readonly<Record<string, unknown>> | null,
+    skipped = false,
   ): Promise<boolean> {
     const done: RunStepRecord = {
       ...entry,
-      status: assertStepMove(entry.status, 'succeeded'),
+      status: assertStepMove(entry.status, skipped ? 'skipped' : 'succeeded'),
       finishedAt: this.clock.now(),
       output,
     };

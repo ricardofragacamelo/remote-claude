@@ -41,7 +41,8 @@ function dataOf(fact: SessionFact): Readonly<Record<string, unknown>> {
       return {
         session: fact.session,
         requestId: fact.requestId,
-        plan: fact.interaction['plan'] ?? null,
+        // The text of the plan — `markdown` in the interaction (plan 28, B-20).
+        plan: fact.interaction['markdown'] ?? null,
         interaction: fact.interaction,
       };
     case 'tool.completed':

@@ -21,8 +21,9 @@ export const RUN_TRANSITIONS: Readonly<Record<RunStatus, readonly RunStatus[]>> 
 /** Where one execution of a step may go from each state. Settled entries never move again. */
 export const STEP_TRANSITIONS: Readonly<Record<StepStatus, readonly StepStatus[]>> = {
   pending: ['running', 'skipped', 'cancelled'],
-  running: ['waiting', 'succeeded', 'failed', 'cancelled'],
-  waiting: ['running', 'succeeded', 'failed', 'cancelled'],
+  // A step whose request the person answered first ends `skipped` (plan 35, S-65).
+  running: ['waiting', 'succeeded', 'failed', 'skipped', 'cancelled'],
+  waiting: ['running', 'succeeded', 'failed', 'skipped', 'cancelled'],
   succeeded: [],
   failed: [],
   skipped: [],

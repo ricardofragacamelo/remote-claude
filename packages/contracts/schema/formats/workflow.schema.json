@@ -1335,6 +1335,7 @@
     "responder": {
       "type": "object",
       "additionalProperties": false,
+      "description": "The session that chooses the answer (plan 35, B-13): read-only, its output held to the options. `prompt` is its role.",
       "properties": {
         "engine": {
           "$ref": "#/$defs/engine"
@@ -1344,10 +1345,24 @@
           "maxLength": 200
         },
         "prompt": {
-          "$ref": "#/$defs/template"
+          "$ref": "#/$defs/template",
+          "description": "The role it answers as — the architect, the reviewer."
         },
         "lifetime": {
-          "enum": ["perRequest", "persistent"]
+          "enum": ["perRequest", "persistent"],
+          "description": "`persistent` (default): one conversation per workflow and folder, resumed at each question; `perRequest`: a new one each time (D-16)."
+        },
+        "workspace": {
+          "$ref": "#/$defs/template",
+          "description": "The folder it reads — the session's own, when absent."
+        },
+        "allowUnsure": {
+          "type": "boolean",
+          "description": "Whether it may say it does not know — the request goes to the person (default `true`); `false` fails the step instead."
+        },
+        "minConfidence": {
+          "enum": ["low", "medium", "high"],
+          "description": "Below it, the answer goes to the person as a recommendation (D-18, default `medium`)."
         }
       }
     },
@@ -1418,7 +1433,8 @@
           "$ref": "#/$defs/responder"
         },
         "thenMode": {
-          "enum": ["ask", "acceptEdits"]
+          "enum": ["ask", "acceptEdits", "allowAll"],
+          "description": "The mode the session goes on in once the plan is approved (D-14) — `ask` when absent. `allowAll` is named only to be refused with why: a workflow never approves a tool."
         },
         "respondWithin": {
           "$ref": "#/$defs/duration"

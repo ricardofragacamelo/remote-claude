@@ -258,6 +258,27 @@ export { RunCommands } from './run-commands';
 export type { CommandWake } from './run-commands';
 export { AUTHORIZE_KEYS, checkLogName, VerifyAction } from './actions/verify-action';
 export type { VerifySettings } from './actions/verify-action';
+// Plan 35 — a workflow answers a question or a plan of a session.
+export { AnswerClaims, AnswerConflicts, CLAIMED_FACTS, answerStepOf } from './answer-claims';
+export type { AnswerClaim, ClaimObserver, ClaimingWorkflow } from './answer-claims';
+export {
+  PlanDecideAction,
+  QuestionAnswerAction,
+  answererOf,
+  outcomeOfAnswer,
+  requestIdOf,
+  valueFrom,
+} from './actions/answer-actions';
+export { QUESTION_ANSWERS } from './ports/question-answers.port';
+export type {
+  ClaimState,
+  HandOverWhy,
+  QuestionAnswerCommand,
+  RunAnswerer,
+  RunRecommendation,
+  QuestionAnswerResult,
+  QuestionAnswers,
+} from './ports/question-answers.port';
 export type { RunLog } from './ports/workflow-action.port';
 export { VerificationRelease } from './verification-release';
 export { ESCALATION_KEYS, remediationKey, RunEscalations } from './run-escalations';

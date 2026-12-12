@@ -5359,7 +5359,15 @@
       "watchLimit": "Esta instalação observa no máximo {{max}} pastas. Desative outro workflow de pasta antes.",
       "workspaceNotAllowed": "{{workspace}} não é uma pasta que você pode abrir aqui.",
       "templateUnknown": "Não existe o modelo {{template}}.",
-      "evidenceNotFound": "Não há o que mostrar aqui: a execução não guardou esse log, trabalha fora do git, ou não deixou commit."
+      "evidenceNotFound": "Não há o que mostrar aqui: a execução não guardou esse log, trabalha fora do git, ou não deixou commit.",
+      "answerActionNotForTrigger": "{{action}} responde um pedido que {{trigger}} nunca traz: use session.questionAsked para pergunta, session.planProposed para plano.",
+      "answerTwice": "Este caminho já responde o pedido em {{step}}: um pedido é respondido uma vez.",
+      "respondWithinTooLong": "Um workflow responde em no máximo {{max}}.",
+      "responderNeedsStructuredOutput": "{{engine}} não responde numa forma fixa, e o respondedor precisa dela para escolher entre as opções.",
+      "thenModeNotAllowed": "Um plano aprovado por workflow segue em ask ou acceptEdits — nunca em {{mode}}: workflow nunca aprova ferramenta.",
+      "rejectWithoutReason": "Recusar um plano exige motivo: o agente o lê para tentar de novo.",
+      "answersCount": "Responda de 1 a {{max}} perguntas.",
+      "answerInvalid": "A resposta de {{question}} não é um rótulo, uma lista de rótulos nem { other: texto } dentro dos limites."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
@@ -5376,7 +5384,8 @@
       "deliveryFailed": "O aviso não pôde ser entregue.",
       "definitionChanged": "Este passo não roda nesta instalação como o workflow foi escrito ({{action}}).",
       "verificationFailed": "O comando do projeto não passou (código de saída {{exitCode}}).",
-      "noProgress": "A mesma falha voltou, e tentar de novo não ensinaria nada."
+      "noProgress": "A mesma falha voltou, e tentar de novo não ensinaria nada.",
+      "invalidAnswer": "A resposta não serviu para a pergunta feita, e ela foi para você."
     },
     "navigation": {
       "entry": "Workflows",

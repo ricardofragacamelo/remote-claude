@@ -219,6 +219,7 @@ String runErrorText(AppLocalizations l10n, RunError error) {
     'definitionChanged' => l10n.workflowRunErrorDefinitionChanged(param('action')),
     'verificationFailed' => l10n.workflowRunErrorVerificationFailed(param('exitCode')),
     'noProgress' => l10n.workflowRunErrorNoProgress,
+    'invalidAnswer' => l10n.workflowRunErrorInvalidAnswer,
     _ => l10n.workflowRunErrorUnknown,
   };
 }

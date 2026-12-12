@@ -3050,6 +3050,8 @@
   "@workflowRunErrorVerificationFailed": { "description": "Plan 34, F2 — Run error: verificationFailed", "placeholders": {"exitCode": {"type": "String"}} },
   "workflowRunErrorNoProgress": "The same failure came back, and trying again would learn nothing.",
   "@workflowRunErrorNoProgress": { "description": "Plan 34, F3 — Run error: noProgress" },
+  "workflowRunErrorInvalidAnswer": "The answer did not fit the question asked, and it went to you.",
+  "@workflowRunErrorInvalidAnswer": { "description": "Plan 35, F2 — Run error: invalidAnswer" },
   "workflowRunErrorUnknown": "This step ended with an error this version of the app does not know.",
   "@workflowRunErrorUnknown": { "description": "Plan 32, F8 — A run error this build does not know" },
   "workflowStartTitle": "Run {name}",

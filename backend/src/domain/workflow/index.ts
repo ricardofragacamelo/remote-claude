@@ -32,6 +32,17 @@ export type {
   WorkflowTrigger,
 } from './value-objects/workflow-definition.value-object';
 export { fieldNames, parsePath, valuesAt } from './services/value-path';
+export {
+  ANSWER_ACTIONS,
+  RESPOND_WITHIN_DEFAULT_MS,
+  RESPOND_WITHIN_MAX_MS,
+  THEN_MODES,
+  checkAnswerStep,
+  respondWithinOf,
+} from './services/answer-actions';
+export type { AnswerReport, AnswerStepContext } from './services/answer-actions';
+export { fixedAnswersFor } from './services/fixed-answers';
+export type { FixedAnswerProblem, FixedAnswers } from './services/fixed-answers';
 export type { PathSegment } from './services/value-path';
 export {
   analyzeTemplate,

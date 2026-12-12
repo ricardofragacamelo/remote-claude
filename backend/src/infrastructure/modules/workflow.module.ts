@@ -4,6 +4,11 @@ import { homedir } from 'node:os';
 import { Module } from '@nestjs/common';
 
 import {
+  AnswerClaims,
+  AnswerConflicts,
+  PlanDecideAction,
+  QUESTION_ANSWERS,
+  QuestionAnswerAction,
   Activations,
   FolderTriggers,
   WorkflowActionRegistry,
@@ -73,6 +78,7 @@ import {
   InterruptSessionUseCase,
   PromptSessionUseCase,
   SessionRegistry,
+  SetSessionPermissionModeUseCase,
   StartSessionUseCase,
 } from '@application/session';
 import {
@@ -81,9 +87,14 @@ import {
   ReadDecisionsUseCase,
 } from '@application/decision';
 import {
+  AnswerAsWorkflowUseCase,
   EvaluatePermissionUseCase,
   GrantPermissionRuleUseCase,
   GrantSessionRuleUseCase,
+  HandOverToHumanUseCase,
+  PermissionRegistry,
+  PermissionSettlement,
+  QUESTION_RESPONDER,
   RevokePermissionRulesUseCase,
 } from '@application/permission';
 import type { CommandRules } from '@application/workflow';
@@ -107,6 +118,11 @@ import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schem
 import { ChokidarWorkflowFolderWatcher } from '@adapter/outbound/workflow/chokidar-folder.watcher';
 import { EngineRegistryWorkflowInstallation } from '@adapter/outbound/workflow/engine-registry.workflow-installation';
 import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matcher';
+import { PermissionQuestionAnswers } from '@adapter/outbound/workflow/permission-question-answers';
+import { SessionModeSetterAdapter } from '@adapter/outbound/workflow/session-mode-setter';
+import { WorkflowQuestionResponder } from '@adapter/outbound/workflow/workflow-question-responder';
+import type { QuestionResponders } from '@application/permission';
+import type { QuestionAnswers } from '@application/workflow';
 import { DecisionModuleDecisionDesk } from '@adapter/outbound/workflow/decision-module.decision-desk';
 import { YamlRunCodec } from '@adapter/outbound/workflow/yaml-run.codec';
 import { YazlRunArchiveWriter } from '@adapter/outbound/workflow/yazl.run-archive-writer';
@@ -473,6 +489,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         AuditWorkflowTrail,
         APP_CONFIG,
         GIT_PORT,
+        QUESTION_ANSWERS,
       ],
       useFactory: (
         sessions: WorkflowSessions,
@@ -487,6 +504,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         trail: AuditWorkflowTrail,
         config: AppConfig,
         git: GitPort,
+        answers: QuestionAnswers,
       ) =>
         new WorkflowActionRegistry([
           new SessionStartAction(sessions, desk),
@@ -506,7 +524,82 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
             logMaxBytes: config.workflow.runImports.logBytes,
             defaultTimeoutMs: VERIFY_TIMEOUT_MS,
           }),
+          // Plan 35 — a workflow answers a question or a plan of a session.
+          new QuestionAnswerAction(answers),
+          new PlanDecideAction(answers),
         ]),
+    },
+    // Plan 35 — who takes a question or a plan, and how a run answers it.
+    { provide: AnswerConflicts, useFactory: () => new AnswerConflicts() },
+    {
+      provide: AnswerClaims,
+      inject: [
+        TriggerIndex,
+        WorkflowAdmission,
+        WORKFLOW_REPOSITORY,
+        INSTALLATION,
+        AnswerConflicts,
+        LOGGER,
+      ],
+      useFactory: (
+        index: TriggerIndex,
+        admission: WorkflowAdmission,
+        workflows: WorkflowRepository,
+        installation: WorkflowInstallation,
+        conflicts: AnswerConflicts,
+        logger: Logger,
+      ) =>
+        new AnswerClaims(
+          index,
+          admission,
+          workflows,
+          installation.matcher,
+          conflicts,
+          (workflowId, requestId, reason) => {
+            logger.debug(
+              { op: 'workflow.claim', layer: 'adapter', workflowId, requestId, reason },
+              'a workflow that would answer the request did not take it',
+            );
+          },
+        ),
+    },
+    {
+      provide: QUESTION_ANSWERS,
+      inject: [
+        PermissionRegistry,
+        PermissionSettlement,
+        HandOverToHumanUseCase,
+        CLOCK,
+        SetSessionPermissionModeUseCase,
+      ],
+      useFactory: (
+        registry: PermissionRegistry,
+        settlement: PermissionSettlement,
+        handOver: HandOverToHumanUseCase,
+        clock: Clock,
+        setMode: SetSessionPermissionModeUseCase,
+      ) =>
+        new PermissionQuestionAnswers(
+          new AnswerAsWorkflowUseCase(
+            registry,
+            settlement,
+            handOver,
+            clock,
+            new SessionModeSetterAdapter(setMode),
+          ),
+          handOver,
+          registry,
+        ),
+    },
+    {
+      // The workflow module's responder in the permission module's slot (plan 35, B-10).
+      provide: WorkflowQuestionResponder,
+      inject: [QUESTION_RESPONDER, AnswerClaims, SessionRegistry],
+      useFactory: (slot: QuestionResponders, claims: AnswerClaims, sessions: SessionRegistry) => {
+        const responder = new WorkflowQuestionResponder(claims, sessions);
+        slot.use(responder);
+        return responder;
+      },
     },
     {
       provide: WorkflowRunExecutor,
