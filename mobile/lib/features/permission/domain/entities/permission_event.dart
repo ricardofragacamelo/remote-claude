@@ -7,6 +7,7 @@ library;
 import 'package:equatable/equatable.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_outcome.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_request.dart';
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 
 /// Why an extension was refused.
 enum ExtensionRefusal {
@@ -64,6 +65,23 @@ final class PermissionDeadlineMoved extends PermissionEvent {
 }
 
 /// The server refused an extension this phone asked for.
+/// A question or a plan a workflow was answering came back to the person (plan 35, B-23): the same
+/// card, with why, what the workflow would have answered, and the person's deadline.
+final class PermissionHandedOver extends PermissionEvent {
+  const PermissionHandedOver({
+    required this.requestId,
+    required this.expiresAt,
+    required this.handOver,
+  });
+
+  final String requestId;
+  final DateTime expiresAt;
+  final HandOver handOver;
+
+  @override
+  List<Object?> get props => <Object?>[requestId, expiresAt, handOver];
+}
+
 final class PermissionExtensionRefused extends PermissionEvent {
   const PermissionExtensionRefused({required this.requestId, required this.refusal});
 

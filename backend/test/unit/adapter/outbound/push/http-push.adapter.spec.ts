@@ -199,7 +199,8 @@ describe('sending a question of the agent — plan 24, D-22', () => {
 });
 
 describe('sending a question a workflow handed back — plan 35, B-07', () => {
-  it('says the workflow could not answer, and nothing of the question — S-28', async () => {
+  // The tap opens the request's own card: its data is a request's, read by the app's deep link (S-111).
+  it('says the workflow could not answer, and nothing of the question — S-28, S-111', async () => {
     await sender().send(PushMessage.questionHandedOver(target, reference, { agent: 'Claude' }));
 
     expect(provider.message['notification']).toEqual(

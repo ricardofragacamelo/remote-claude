@@ -131,7 +131,15 @@ RunStep runStepOf(wire.WorkflowRunStep step) {
     itemIndex: step.item?.index,
     cost: step.cost,
     sessionId: step.session?.id,
+    answeredBy: _textIn(output, 'answeredBy'),
+    handedOver: _textIn(output, 'handedOver'),
   );
+}
+
+/// A field of an output that is text — `null` when it is absent or is not.
+String? _textIn(Map<String, Object?>? output, String field) {
+  final Object? value = output?[field];
+  return value is String ? value : null;
 }
 
 /// The session of a step, as the phone shows it — its title, and whether its conversation is here.

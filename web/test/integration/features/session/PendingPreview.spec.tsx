@@ -28,6 +28,8 @@ function aRequest(name: string, input: Record<string, unknown>): PermissionReque
     suggestions: [{ scope: 'once', labelKey: 'permission.scope.once', rule: null }],
     reaches: [],
     interaction: null,
+    handledBy: null,
+    handedOver: null,
     isAnswering: false,
   };
 }

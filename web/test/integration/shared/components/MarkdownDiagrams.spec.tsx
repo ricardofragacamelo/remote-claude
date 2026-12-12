@@ -238,6 +238,8 @@ describe('every Markdown of the product — plan 21, S-53, S-66', () => {
     const request = {
       requestId: 'plan-1',
       ...aToolCall('ExitPlanMode', { plan: RICH }),
+      handledBy: null,
+      handedOver: null,
     } as unknown as PermissionRequest;
     render(
       <ul>

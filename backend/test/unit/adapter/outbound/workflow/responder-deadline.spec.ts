@@ -61,7 +61,35 @@ describe('the responder of a request handed back by its deadline — plan 35, S-
     await flush();
 
     expect(log.lines.map((line) => line.msg)).toContain(
-      'the responder of a request handed back could not be interrupted',
+      'the responder of a request no longer the run`s could not be interrupted',
     );
+  });
+});
+
+describe('the responder of a request settled by somebody else — plan 35, S-117', () => {
+  /** [request] as it was settled — by the person, or by the workflow itself. */
+  const settledVia = (request: PermissionRequest, via: string | undefined): PermissionRequest =>
+    ({
+      id: request.id,
+      userId: request.userId,
+      resolution: { via },
+    }) as unknown as PermissionRequest;
+
+  it('is interrupted when the person answered first, never by its own answer', () => {
+    const responders = new Responders(2);
+    responders.reserve();
+    responders.opened('responder-session', 'req-1');
+    const sessions = new FakeWorkflowSessions();
+    const listener = new InterruptResponderOnHandOver(
+      responders,
+      sessions,
+      new RecordingLogger().logger,
+    );
+
+    listener.settled({ request: settledVia(aRequest('req-1'), 'workflow') });
+    expect(sessions.interrupted).toEqual([]);
+    // A person's answer comes with no `via`.
+    listener.settled({ request: settledVia(aRequest('req-1'), undefined) });
+    expect(sessions.interrupted).toEqual(['responder-session']);
   });
 });

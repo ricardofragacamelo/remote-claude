@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import type { PermissionOutcome } from '../types/permission';
+import type { PermissionOutcome, WorkflowRef } from '../types/permission';
 
 /** How a request was settled, in words: by the deadline, by a rule, by Permitir tudo, by this screen, or by whom. */
 function sentenceOf(outcome: PermissionOutcome, t: TFunction): string {
@@ -38,6 +38,7 @@ const AUTOMATIC_REFUSALS: Readonly<Record<NonNullable<PermissionOutcome['via']> 
     allowAll: 'permission.outcome.ruleDenied',
     sessionPolicy: 'permission.outcome.ruleDenied',
     rulesOnly: 'permission.outcome.rulesOnly',
+    workflow: 'permission.outcome.ruleDenied',
   };
 
 /** Who answered yes in advance: Permitir tudo, the list of a workflow's session (plan 32, B-27), or a rule. */
@@ -50,6 +51,7 @@ const AUTOMATIC_APPROVALS: Readonly<
   allowAll: 'permission.outcome.allowAll',
   sessionPolicy: 'permission.outcome.sessionPolicy',
   rulesOnly: 'permission.outcome.rule',
+  workflow: 'permission.outcome.rule',
 };
 
 /**
@@ -76,6 +78,39 @@ export function PermissionOutcomeLine({
   readonly outcome: PermissionOutcome;
 }): React.JSX.Element {
   const { t } = useTranslation();
+  const workflow = outcome.via === 'workflow' ? outcome.answeredBy : null;
+
+  if (workflow !== null) {
+    return <AnsweredByWorkflow outcome={outcome} workflow={workflow} />;
+  }
 
   return <p className="ml-5 text-ui-xs text-muted-foreground">{sentenceOf(outcome, t)}</p>;
+}
+
+/**
+ * A question or a plan a workflow answered (plan 35, B-21, S-105): "answered by the workflow «name»",
+ * with the run it answered in a link away — as a rule and Permitir tudo say their own.
+ */
+function AnsweredByWorkflow({
+  outcome,
+  workflow,
+}: {
+  readonly outcome: PermissionOutcome;
+  readonly workflow: WorkflowRef;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <p className="ml-5 text-ui-xs text-muted-foreground">
+      {t('permission.workflow.answered', {
+        decision: t(`permission.verdict.${outcome.decision}`),
+        workflow: workflow.workflowName,
+      })}
+      {workflow.runId === null ? null : (
+        <a className="ml-2 underline" href={`/workflows/runs/${workflow.runId}`}>
+          {t('permission.workflow.openRun')}
+        </a>
+      )}
+    </p>
+  );
 }

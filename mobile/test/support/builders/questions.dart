@@ -2,6 +2,7 @@
 /// a multiple choice, a single choice with previews, and a single choice with a recommended option.
 library;
 
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_request.dart';
 import 'package:remote_claude/features/permission/domain/entities/question.dart';
 
@@ -54,7 +55,11 @@ PermissionRequest aQuestionRequest({
   String requestId = 'request-q',
   QuestionInteraction interaction = threeQuestions,
   DateTime? expiresAt,
+  WorkflowRef? handledBy,
+  HandOver? handedOver,
 }) => aPermissionRequest(
+  handledBy: handledBy,
+  handedOver: handedOver,
   requestId: requestId,
   toolUseId: 'toolu-q',
   call: questionCall(count: 3, rawInput: const <String, Object?>{'questions': <Object?>[]}),

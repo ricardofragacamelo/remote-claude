@@ -3,6 +3,7 @@ import type { StoreApi } from 'zustand/vanilla';
 import type { Envelope } from '@remote-claude/contracts';
 
 import { toExtension, toOutcome, toRequest } from '../services/permission.service';
+import { toHandOver } from '../services/workflow-answer.service';
 import type { PermissionOutcome, PermissionRequest, QuestionDraft } from '../types/permission';
 
 /** The questions of one session, and how the last few were settled. */
@@ -106,6 +107,25 @@ export function createPermissionQueueStore(): PermissionQueueStore {
           };
         }
 
+        // A request a workflow handed back stays the same card (plan 35, B-21): the mark goes, the
+        // recommendation comes, and the person's deadline starts — never a second card.
+        const back = toHandOver(frame);
+        if (back !== null) {
+          return {
+            ...state,
+            pending: state.pending.map((request) =>
+              request.requestId === back.requestId
+                ? {
+                    ...request,
+                    handledBy: null,
+                    handedOver: back.handOver,
+                    expiresAt: back.expiresAt,
+                  }
+                : request,
+            ),
+          };
+        }
+
         return state;
       }),
 
@@ -137,6 +157,7 @@ export function createPermissionQueueStore(): PermissionQueueStore {
                   answeredHere: false,
                   interaction: expired.interaction,
                   answers: null,
+                  answeredBy: null,
                 },
               ],
               drafts: withoutDraft(state.drafts, requestId),

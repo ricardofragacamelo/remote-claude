@@ -7611,6 +7611,7 @@ class WorkflowSummary {
     required this.activeValid,
     required this.lastRun,
     required this.updatedAt,
+    this.conflictsWith,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -7624,6 +7625,7 @@ class WorkflowSummary {
         activeValid: json['activeValid'] as bool?,
         lastRun: json['lastRun'] == null ? null : WorkflowSummaryLastRun.fromJson(json['lastRun']! as Map<String, Object?>),
         updatedAt: json['updatedAt']! as String,
+        conflictsWith: json['conflictsWith'] == null ? null : (json['conflictsWith']! as List<Object?>).map((item) => WorkflowAnswerer.fromJson(item! as Map<String, Object?>)).toList(growable: false),
       );
 
   final String id;
@@ -7647,6 +7649,9 @@ class WorkflowSummary {
 
   final String updatedAt;
 
+  /// The workflows this one wanted the same question or plan with, last time — none of them answered it, and the person did (plan 35, D-11). Absent when there was no conflict.
+  final List<WorkflowAnswerer>? conflictsWith;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -7660,6 +7665,10 @@ class WorkflowSummary {
       'lastRun': lastRun?.toJson(),
       'updatedAt': updatedAt,
     };
+
+    if (conflictsWith != null) {
+      json['conflictsWith'] = conflictsWith?.map((item) => item.toJson()).toList(growable: false);
+    }
 
     return json;
   }
@@ -7684,6 +7693,10 @@ bool workflowSummaryLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['activeVersion'] is int && (json['activeVersion']! as int) < 1) {
+    return false;
+  }
+
+  if (json['conflictsWith'] is List<Object?> && (json['conflictsWith']! as List<Object?>).length > 20) {
     return false;
   }
 

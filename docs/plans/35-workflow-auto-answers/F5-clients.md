@@ -15,7 +15,7 @@ linha da ferramenta; e acompanha os passos de resposta no painel da execução.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-21 — Web: o card e a linha respondida 🔲
+### B-21 — Web: o card e a linha respondida ✅
 
 Em `web/src/features/permission/` (Component → Hook → Service → api — [web/01](../../architecture/web/01-architecture.md)):
 
@@ -31,7 +31,7 @@ Em `web/src/features/permission/` (Component → Hook → Service → api — [w
   "respondida pelo workflow «nome»", com link para a execução, como hoje faz para regra e
   Permitir tudo.
 
-### B-22 — Web: a caixa, o painel da execução e o conflito 🔲
+### B-22 — Web: a caixa, o painel da execução e o conflito ✅
 
 - caixa de decisões do [31](../31-workflow-decisions/README.md): o pedido reivindicado no fim, com a
   marca; o devolvido com a recomendação ([D-06](decisions.md#f1--a-porta-de-resposta));
@@ -41,7 +41,7 @@ Em `web/src/features/permission/` (Component → Hook → Service → api — [w
 - tela de workflows: o selo "em conflito com «outro»", com a explicação
   ([D-11](decisions.md#f2--resposta-fixa)).
 
-### B-23 — App: o card e a linha respondida 🔲
+### B-23 — App: o card e a linha respondida ✅
 
 Em `mobile/lib/features/permission/`: os mesmos campos no mapper
 ([permission_mapper.dart](../../../mobile/lib/features/permission/data/mappers/permission_mapper.dart))
@@ -52,7 +52,7 @@ e no [plan_approval_card.dart](../../../mobile/lib/features/permission/presentat
 [permission_outcome_line.dart](../../../mobile/lib/features/permission/presentation/widgets/permission_outcome_line.dart)
 com "respondida pelo workflow". O push de devolução abre o card certo (deep link do plano 24).
 
-### B-24 — App: a caixa e o painel da execução 🔲
+### B-24 — App: a caixa e o painel da execução ✅
 
 A caixa do 31 e o painel vertical do 32 no app, com as mesmas marcas da B-22. O conflito aparece na
 lista de workflows do app (só leitura).

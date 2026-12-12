@@ -198,6 +198,12 @@ class _WorkflowTile extends StatelessWidget {
                 ? l10n.workflowsNeverRan
                 : l10n.workflowsLastRun(runStatusText(l10n, runStatusNamed(last.status))),
           ),
+          // Read only on the phone: the trigger is narrowed on the web (plan 35, B-24).
+          if (workflow.conflictsWith.isNotEmpty)
+            Text(
+              l10n.workflowConflictBadge(workflow.conflictsWith.join(', ')),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
         ],
       ),
       isThreeLine: true,

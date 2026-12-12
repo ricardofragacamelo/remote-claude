@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:remote_claude/core/theme/app_theme.dart';
 import 'package:remote_claude/core/widgets/agent_names.dart';
 import 'package:remote_claude/core/widgets/content_column.dart';
+import 'package:remote_claude/features/permission/presentation/widgets/workflow_notices.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_queue.dart';
 import 'package:remote_claude/features/permission/domain/entities/plan_interaction.dart';
 import 'package:remote_claude/features/permission/presentation/widgets/permission_card_view.dart';
@@ -104,6 +105,7 @@ class _PlanApprovalCardState extends State<PlanApprovalCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(l10n.permissionPlanTitle, style: theme.textTheme.titleSmall),
+            WorkflowNotices(request: widget.card.request),
             const SizedBox(height: Tokens.spaceSm),
             // The plan, whole and selectable. It is prose, not a command: no monospace.
             SelectableText(widget.plan.markdown, style: theme.textTheme.bodyMedium),

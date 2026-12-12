@@ -37,6 +37,11 @@ WorkflowItem _itemFrom(wire.WorkflowSummary item) {
     activeVersion: item.activeVersion,
     valid: item.valid,
     lastRun: last == null ? null : WorkflowLastRun(id: last.id, status: last.status),
+    conflictsWith: <String>[
+      for (final wire.WorkflowAnswerer other
+          in item.conflictsWith ?? const <wire.WorkflowAnswerer>[])
+        other.workflowName,
+    ],
   );
 }
 

@@ -76,6 +76,8 @@ describe('the permission queue', () => {
         isAnswering: false,
         reaches: [],
         interaction: null,
+        handledBy: null,
+        handedOver: null,
       },
     ]);
   });
@@ -115,6 +117,7 @@ describe('the permission queue', () => {
         answeredHere: false,
         interaction: null,
         answers: null,
+        answeredBy: null,
       },
     ]);
   });
@@ -183,6 +186,7 @@ describe('the permission queue', () => {
       answeredHere: false,
       interaction: null,
       answers: null,
+      answeredBy: null,
     });
   });
 

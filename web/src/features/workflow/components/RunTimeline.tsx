@@ -85,6 +85,7 @@ function StepBody({
           <pre className="whitespace-pre-wrap">{JSON.stringify(step.output, null, 2)}</pre>
         </section>
       )}
+      <AnswerSummary step={step} />
       {step.error !== null && <p role="note">{t(step.error.messageKey, step.error.params)}</p>}
       {step.session !== null && (
         <Conversation
@@ -93,6 +94,34 @@ function StepBody({
         />
       )}
     </>
+  );
+}
+
+/** Who answered a request for this step — `question.answer` and `plan.decide` (plan 35, B-22). */
+const ANSWERED_BY: Readonly<Record<string, string>> = {
+  fixed: 'workflow.answered.fixed',
+  responder: 'workflow.answered.responder',
+  person: 'workflow.answered.person',
+};
+
+/**
+ * What an answer step came to (plan 35, B-22, S-108): who answered — the fixed answer, the responder,
+ * or the person, first — and, when the request went back to the person, why.
+ */
+function AnswerSummary({ step }: { readonly step: WorkflowRunStep }): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const by = step.output?.['answeredBy'];
+  const key = typeof by === 'string' ? ANSWERED_BY[by] : undefined;
+  if (key === undefined) {
+    return null;
+  }
+  const back = step.output?.['handedOver'];
+  return (
+    <p role="status" className="text-ui-sm">
+      {typeof back === 'string'
+        ? t('workflow.answered.handedOver', { reason: t(`permission.handedOver.${back}`) })
+        : t(key)}
+    </p>
   );
 }
 

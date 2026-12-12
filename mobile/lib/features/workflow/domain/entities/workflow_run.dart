@@ -210,6 +210,8 @@ class RunStep extends Equatable {
     this.itemIndex,
     this.cost,
     this.sessionId,
+    this.answeredBy,
+    this.handedOver,
   });
 
   final int seq;
@@ -237,6 +239,12 @@ class RunStep extends Equatable {
   /// The id of its session — what "take over" opens the chat of (plan 34, B-35).
   final String? sessionId;
 
+  /// Who answered the request of an answer step — `fixed`, `responder` or `person` (plan 35, B-24).
+  final String? answeredBy;
+
+  /// Why the request of an answer step went back to the person, when it did.
+  final String? handedOver;
+
   RunStep withError(RunError raised) => RunStep(
     seq: seq,
     step: step,
@@ -248,6 +256,8 @@ class RunStep extends Equatable {
     itemIndex: itemIndex,
     cost: cost,
     sessionId: sessionId,
+    answeredBy: answeredBy,
+    handedOver: handedOver,
   );
 
   @override
@@ -262,6 +272,8 @@ class RunStep extends Equatable {
     itemIndex,
     cost,
     sessionId,
+    answeredBy,
+    handedOver,
   ];
 }
 

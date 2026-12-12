@@ -43,4 +43,25 @@ describe('the order of the box — D-15, D-25', () => {
     ).toEqual(['a', 'b', 'r2', 'r1']);
     expect(groupOf(item('x', {}))).toBe(3);
   });
+
+  it('puts a request a workflow is answering after everything — plan 35, D-06, S-107', () => {
+    const decisions = [
+      item('handled', {
+        blocks: 'session',
+        deadline: at(1),
+        request: { handledBy: { workflowId: 'w' } },
+      }),
+      item('rest', { createdAt: at(9) }),
+      item('request', { blocks: 'session', deadline: at(30), request: {} }),
+    ];
+
+    expect([...decisions].sort(compareOpenDecisions).map((decision) => decision.id)).toEqual([
+      'request',
+      'rest',
+      'handled',
+    ]);
+    expect(
+      groupOf(item('back', { blocks: 'session', request: { handedOver: { reason: 'unsure' } } })),
+    ).toBe(1);
+  });
 });

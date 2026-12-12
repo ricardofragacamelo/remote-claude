@@ -127,6 +127,40 @@ export interface ScopeSuggestion {
  * is a `response` that names it. Idempotency, on the other hand, is by `requestId` and never by
  * `toolUseId`.
  */
+/** A workflow, as the contract names it: which one, and — once it answered — the run and step. */
+export interface WorkflowRef {
+  readonly workflowId: string;
+  readonly workflowName: string;
+  readonly runId: string | null;
+  readonly step: string | null;
+}
+
+/** Why a workflow handed a request back to the person (plan 35, D-02). */
+export type HandOverReason =
+  | 'unsure'
+  | 'lowConfidence'
+  | 'invalidAnswer'
+  | 'invalidOutput'
+  | 'timeout'
+  | 'failed'
+  | 'conflict';
+
+/** What the workflow would have answered (D-24): a question's answers, or a plan's decision. */
+export interface WorkflowRecommendation {
+  readonly answers: readonly QuestionAnswer[] | null;
+  readonly decision: 'approve' | 'reject' | null;
+  /** The agent's text — shown as text, never as markup. */
+  readonly why: string | null;
+  readonly confidence: 'low' | 'medium' | 'high';
+}
+
+/** A request that came back from a workflow: why, what it recommends, and who wanted it. */
+export interface HandOver {
+  readonly reason: HandOverReason;
+  readonly recommendation: WorkflowRecommendation | null;
+  readonly conflict: readonly WorkflowRef[];
+}
+
 export interface PermissionRequest extends ToolCall {
   readonly requestId: string;
   readonly frameId: string;
@@ -157,6 +191,12 @@ export interface PermissionRequest extends ToolCall {
    */
   readonly interaction: Interaction | null;
 
+  /** The workflow answering it, while one is (plan 35) — the card stays answerable. */
+  readonly handledBy: WorkflowRef | null;
+
+  /** Why it came back from a workflow, and what it recommends — `null` when it did not. */
+  readonly handedOver: HandOver | null;
+
   /**
    * An answer of ours is in flight.
    *
@@ -178,7 +218,11 @@ export interface PermissionOutcome {
    * What answered when nobody was asked: a rule, Permitir tudo, or a read-only session, which refuses
    * every call that changes something (plan 28, B-26). `null` otherwise.
    */
-  readonly via: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly' | null;
+  readonly via:
+    'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly' | 'workflow' | null;
+
+  /** The workflow that answered, when `via` is `workflow` (plan 35, D-01). */
+  readonly answeredBy: WorkflowRef | null;
 
   /** Who answered, when somebody did. */
   readonly resolvedBy: string | null;

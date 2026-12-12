@@ -16,6 +16,7 @@ import 'package:remote_claude/core/widgets/side_menu.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
 import 'package:remote_claude/features/workflow/domain/repositories/workflow_feed.dart';
+import 'package:remote_claude/features/workflow/presentation/workflow_words.dart';
 import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/features/workflow/workflow_providers.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
@@ -129,6 +130,23 @@ void main() {
       await tester.tap(find.byTooltip(l10n.workflowsHelpOpen));
       await tester.pumpAndSettle();
       expect(find.textContaining('Only its active version runs'), findsOneWidget);
+    });
+
+    testWidgets('plan 35, B-24 · a workflow in conflict says with which, to narrow on the web', (
+      WidgetTester tester,
+    ) async {
+      repo.workflows = WorkflowList(
+        items: <WorkflowItem>[
+          aWorkflow(conflictsWith: <String>['weekly']),
+          aWorkflow(id: 'wf-2', name: 'weekly', conflictsWith: <String>['nightly']),
+        ],
+        paused: false,
+        held: 0,
+      );
+      await pump(tester, const WorkflowsPage());
+
+      expect(find.text(l10n.workflowConflictBadge('weekly')), findsOneWidget);
+      expect(find.text(l10n.workflowConflictBadge('nightly')), findsOneWidget);
     });
 
     testWidgets('S-210 · turning one off asks first; kept, nothing changes', (
@@ -449,6 +467,47 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Review the change'), findsOneWidget);
       expect(find.text('{\n  "ok": true\n}'), findsOneWidget);
+    });
+
+    testWidgets('S-112 · an answer step says who answered, and why it went back to the person', (
+      WidgetTester tester,
+    ) async {
+      repo.runById['run-1'] = aRun(
+        steps: const <RunStep>[
+          RunStep(seq: 1, step: 'fixed', status: StepStatus.succeeded, answeredBy: 'fixed'),
+          RunStep(seq: 2, step: 'architect', status: StepStatus.succeeded, answeredBy: 'responder'),
+          RunStep(seq: 3, step: 'late', status: StepStatus.skipped, answeredBy: 'person'),
+          RunStep(
+            seq: 4,
+            step: 'doubt',
+            status: StepStatus.succeeded,
+            answeredBy: 'responder',
+            handedOver: 'lowConfidence',
+          ),
+        ],
+      );
+      await pump(tester, const WorkflowRunPage(runId: 'run-1'));
+
+      final List<(int, String, StepStatus, String)> steps = <(int, String, StepStatus, String)>[
+        (1, 'fixed', StepStatus.succeeded, l10n.workflowAnsweredFixed),
+        (2, 'architect', StepStatus.succeeded, l10n.workflowAnsweredResponder),
+        (3, 'late', StepStatus.skipped, l10n.workflowAnsweredPerson),
+        (
+          4,
+          'doubt',
+          StepStatus.succeeded,
+          l10n.workflowAnsweredHandedOver(l10n.permissionHandedOverLowConfidence),
+        ),
+      ];
+      for (final (int seq, String name, StepStatus status, String said) in steps) {
+        final Finder tile = find.text(
+          l10n.workflowRunStep(seq, name, stepStatusText(l10n, status)),
+        );
+        await tester.dragUntilVisible(tile, find.byType(ListView).first, const Offset(0, -200));
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.text(said), findsOneWidget);
+      }
     });
 
     testWidgets('S-214 · the controls of its state; pause goes, abort asks first', (

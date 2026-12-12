@@ -73,6 +73,8 @@ describe('an inline card', () => {
       suggestions: [],
       reaches: [],
       interaction: null,
+      handledBy: null,
+      handedOver: null,
       isAnswering: false,
     };
     const requests = {

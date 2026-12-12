@@ -90,6 +90,26 @@ describe('the workflows screen — plan 32, F7', () => {
     expect(onOpenRun).toHaveBeenLastCalledWith('run-2');
   });
 
+  it('marks the workflows that wanted the same request, with what to do about it — plan 35, S-109', async () => {
+    const answerer = (id: string) => ({ workflowId: id, workflowName: id });
+    show({
+      items: [
+        aSummary('architect', { conflictsWith: [answerer('reviewer')] }),
+        aSummary('reviewer', { conflictsWith: [answerer('architect')] }),
+        aSummary('alone'),
+      ],
+    });
+
+    const architect = await screen.findByRole('rowheader', { name: /^architect/ });
+    const badge = within(architect).getByRole('note');
+    expect(badge).toHaveTextContent(t('workflow.conflict.badge', { workflows: 'reviewer' }));
+    expect(badge).toHaveAttribute('title', t('workflow.conflict.why'));
+    expect(
+      within(screen.getByRole('rowheader', { name: /^reviewer/ })).getByRole('note'),
+    ).toHaveTextContent(t('workflow.conflict.badge', { workflows: 'architect' }));
+    expect(within(screen.getByRole('rowheader', { name: 'alone' })).queryByRole('note')).toBeNull();
+  });
+
   it('keeps a newer invalid version out of review: the active one stays active — S-188', async () => {
     show({
       items: [aSummary('broken-next', { latestVersion: 3, activeVersion: 2, valid: false })],

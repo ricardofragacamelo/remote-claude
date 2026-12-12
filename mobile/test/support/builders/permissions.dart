@@ -1,6 +1,7 @@
 /// Permission requests, built for a test.
 library;
 
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 import 'package:remote_claude/core/conversation/tool_call.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_event.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_outcome.dart';
@@ -33,6 +34,8 @@ PermissionRequest aPermissionRequest({
   List<RuleReach> reaches = const <RuleReach>[],
   QuestionInteraction? interaction,
   PlanInteraction? plan,
+  WorkflowRef? handledBy,
+  HandOver? handedOver,
 }) => PermissionRequest(
   requestId: requestId,
   sessionId: sessionId,
@@ -49,6 +52,8 @@ PermissionRequest aPermissionRequest({
   reaches: reaches,
   interaction: interaction,
   plan: plan,
+  handledBy: handledBy,
+  handedOver: handedOver,
 );
 
 /// The server asking [request], on the frame [frameId].

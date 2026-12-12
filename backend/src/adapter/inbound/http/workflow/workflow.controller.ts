@@ -22,7 +22,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { WorkflowDefinitions, WorkflowManualRuns } from '@application/workflow';
+import { AnswerConflicts, WorkflowDefinitions, WorkflowManualRuns } from '@application/workflow';
 import type { UserId } from '@domain/auth';
 import { WorkflowVersionRequiredError } from '@domain/workflow';
 import { InputValidationError } from '@shared/errors/input-validation.error';
@@ -59,11 +59,13 @@ export class WorkflowController {
   constructor(
     @Inject(WorkflowDefinitions) private readonly definitions: WorkflowDefinitions,
     @Inject(WorkflowManualRuns) private readonly runs: WorkflowManualRuns,
+    // Plan 35, D-11: the workflows that wanted the same question, for the list to mark them.
+    @Inject(AnswerConflicts) private readonly conflicts: AnswerConflicts,
   ) {}
 
   @Get()
   async list(@CurrentUser() userId: UserId): Promise<WorkflowListPayload> {
-    return toListPayload(await this.definitions.list(userId.value));
+    return toListPayload(await this.definitions.list(userId.value), (id) => this.conflicts.of(id));
   }
 
   /** A new workflow, version 1, inactive — invalid is saved and marked (D-10). */

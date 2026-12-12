@@ -4,6 +4,7 @@ import type { SessionSetPermissionModePayload } from '@remote-claude/contracts';
 
 import { Button } from '@/shared/components/ui/button';
 import { PermissionCountdown } from './PermissionCountdown';
+import { WorkflowNotices } from './WorkflowNotices';
 import type {
   PermissionDecision,
   PermissionRequest,
@@ -93,6 +94,8 @@ export function PlanApprovalCard({
         <h3 className="text-sm font-semibold">{t('permission.plan.title')}</h3>
         <PermissionCountdown remainingMs={remainingMs} />
       </div>
+
+      <WorkflowNotices request={request} />
 
       <div className="max-h-96 overflow-auto rounded bg-muted p-3">
         <Suspense fallback={<p className="whitespace-pre-wrap">{plan.markdown}</p>}>

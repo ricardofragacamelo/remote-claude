@@ -825,6 +825,29 @@
       "undo": "Undo",
       "shortenedToast": "Shortened.",
       "extendedToast": "Extended."
+    },
+    "workflow": {
+      "handling": "Being answered by the workflow {{workflow}} — you can still answer it first.",
+      "answered": "{{decision}} by the workflow {{workflow}}",
+      "recommended": "Recommended by the workflow",
+      "choice": "Recommended by the workflow: {{choice}} ({{confidence}})",
+      "openRun": "Open the run",
+      "approve": "approve the plan",
+      "reject": "reject the plan"
+    },
+    "handedOver": {
+      "unsure": "The workflow did not know what to answer.",
+      "lowConfidence": "The workflow was not sure enough to answer for you.",
+      "invalidAnswer": "The answer of the workflow did not fit this question.",
+      "invalidOutput": "The workflow answered in a form it cannot read.",
+      "timeout": "The workflow did not answer in time.",
+      "failed": "The workflow failed to answer.",
+      "conflict": "Two workflows wanted this question — {{workflows}} — and none answers."
+    },
+    "confidence": {
+      "low": "low confidence",
+      "medium": "medium confidence",
+      "high": "high confidence"
     }
   },
   "audit": {
@@ -5966,6 +5989,16 @@
       "optionReuse": "Use the branch that exists",
       "optionSuffix": "Create another branch",
       "optionRaise": "Raise the budget"
+    },
+    "answered": {
+      "fixed": "Answered by the workflow, with the answer it was written with.",
+      "responder": "Answered by the responder of the workflow.",
+      "person": "The person answered first: the step had nothing left to do.",
+      "handedOver": "Handed back to the person: {{reason}}"
+    },
+    "conflict": {
+      "badge": "In conflict with {{workflows}}",
+      "why": "This workflow and the other ones wanted the same request, so none answered it and the person did. Narrow the trigger of one of them so a single workflow answers it."
     }
   }
 }

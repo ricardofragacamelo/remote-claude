@@ -43,6 +43,7 @@ class WorkflowItem extends Equatable {
     required this.valid,
     this.activeVersion,
     this.lastRun,
+    this.conflictsWith = const <String>[],
   });
 
   final String id;
@@ -56,6 +57,10 @@ class WorkflowItem extends Equatable {
   final bool valid;
   final WorkflowLastRun? lastRun;
 
+  /// The names of the workflows that wanted the same request as this one, last time — none answered
+  /// it, the person did (plan 35, D-11).
+  final List<String> conflictsWith;
+
   /// What it is now — the same reading as the web's (S-188, S-210).
   WorkflowState get state {
     final int? active = activeVersion;
@@ -66,7 +71,15 @@ class WorkflowItem extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[id, name, latestVersion, activeVersion, valid, lastRun];
+  List<Object?> get props => <Object?>[
+    id,
+    name,
+    latestVersion,
+    activeVersion,
+    valid,
+    lastRun,
+    conflictsWith,
+  ];
 }
 
 /// The list, and where the global switch stands.

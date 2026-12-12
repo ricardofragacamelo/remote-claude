@@ -18,6 +18,15 @@ String outcomeSentence(AppLocalizations l10n, PermissionOutcome outcome) {
     return l10n.permissionOutcomeExpired;
   }
 
+  final String? workflow = outcome.via == AnswerVia.workflow
+      ? outcome.answeredBy?.workflowName
+      : null;
+  if (workflow != null) {
+    return allowed
+        ? l10n.permissionWorkflowAnsweredAllowed(workflow)
+        : l10n.permissionWorkflowAnsweredRefused(workflow);
+  }
+
   if (outcome.auto) {
     return _automaticSentence(l10n, outcome.via, allowed: allowed);
   }

@@ -825,6 +825,29 @@
       "undo": "Desfazer",
       "shortenedToast": "Encurtada.",
       "extendedToast": "Estendida."
+    },
+    "workflow": {
+      "handling": "Sendo respondida pelo workflow {{workflow}} — você ainda pode responder antes.",
+      "answered": "{{decision}} pelo workflow {{workflow}}",
+      "recommended": "Recomendado pelo workflow",
+      "choice": "Recomendado pelo workflow: {{choice}} ({{confidence}})",
+      "openRun": "Abrir a execução",
+      "approve": "aprovar o plano",
+      "reject": "recusar o plano"
+    },
+    "handedOver": {
+      "unsure": "O workflow não soube o que responder.",
+      "lowConfidence": "O workflow não teve certeza suficiente para responder por você.",
+      "invalidAnswer": "A resposta do workflow não serviu para esta pergunta.",
+      "invalidOutput": "O workflow respondeu numa forma que não se lê.",
+      "timeout": "O workflow não respondeu a tempo.",
+      "failed": "O workflow falhou ao responder.",
+      "conflict": "Dois workflows quiseram esta pergunta — {{workflows}} — e nenhum responde."
+    },
+    "confidence": {
+      "low": "confiança baixa",
+      "medium": "confiança média",
+      "high": "confiança alta"
     }
   },
   "audit": {
@@ -5966,6 +5989,16 @@
       "optionReuse": "Usar o branch que existe",
       "optionSuffix": "Criar outro branch",
       "optionRaise": "Aumentar o orçamento"
+    },
+    "answered": {
+      "fixed": "Respondida pelo workflow, com a resposta escrita nele.",
+      "responder": "Respondida pelo respondedor do workflow.",
+      "person": "A pessoa respondeu antes: o passo não teve mais o que fazer.",
+      "handedOver": "Devolvida à pessoa: {{reason}}"
+    },
+    "conflict": {
+      "badge": "Em conflito com {{workflows}}",
+      "why": "Este workflow e os outros quiseram o mesmo pedido, então nenhum respondeu e a pessoa respondeu. Estreite o gatilho de um deles para que um só workflow responda."
     }
   }
 }

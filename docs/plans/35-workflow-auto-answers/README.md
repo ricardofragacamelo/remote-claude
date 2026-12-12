@@ -103,7 +103,7 @@ concluído; F0…F3 dependem só do [32](../32-workflow-engine/README.md).
 | F2 | [Resposta fixa](F2-fixed-answer.md) | `question.answer` e `plan.decide` no formato e na validação; o adapter do workflow; resposta fixa e tirada de passo | B-09…B-12 | ✅ |
 | F3 | [Sessão respondedora](F3-responder.md) | o respondedor de pergunta e o revisor de plano, `persistent`/`perQuestion`, saída com enum, devolução com recomendação | B-13…B-16 | ✅ |
 | F4 | [Perfis](F4-profiles.md) | `balanced` e `autonomous` respondendo pelo respondedor e pelo revisor, tetos de recusa, `needsDecision`, sobrescritas | B-17…B-20 | ✅ |
-| F5 | [Clientes](F5-clients.md) | web e app: marca, recomendação, linha respondida, passos no painel, conflito | B-21…B-24 | 🔲 |
+| F5 | [Clientes](F5-clients.md) | web e app: marca, recomendação, linha respondida, passos no painel, conflito | B-21…B-24 | ✅ |
 | F6 | [E2E](F6-e2e.md) | tudo acima pela porta do usuário, no web e no app | B-25…B-27 | 🔲 |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada

@@ -2048,6 +2048,64 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String permissionWorkflowHandling(String workflow) {
+    return 'Being answered by the workflow $workflow — you can still answer it first.';
+  }
+
+  @override
+  String permissionWorkflowAnsweredAllowed(String workflow) {
+    return 'Answered by the workflow $workflow';
+  }
+
+  @override
+  String permissionWorkflowAnsweredRefused(String workflow) {
+    return 'Refused by the workflow $workflow';
+  }
+
+  @override
+  String get permissionWorkflowRecommended => 'Recommended by the workflow';
+
+  @override
+  String get permissionWorkflowApprove => 'approve the plan';
+
+  @override
+  String get permissionWorkflowReject => 'reject the plan';
+
+  @override
+  String get permissionHandedOverUnsure => 'The workflow did not know what to answer.';
+
+  @override
+  String get permissionHandedOverLowConfidence =>
+      'The workflow was not sure enough to answer for you.';
+
+  @override
+  String get permissionHandedOverInvalidAnswer =>
+      'The answer of the workflow did not fit this question.';
+
+  @override
+  String get permissionHandedOverInvalidOutput => 'The workflow answered in a form it cannot read.';
+
+  @override
+  String get permissionHandedOverTimeout => 'The workflow did not answer in time.';
+
+  @override
+  String get permissionHandedOverFailed => 'The workflow failed to answer.';
+
+  @override
+  String permissionHandedOverConflict(String workflows) {
+    return 'Two workflows wanted this question — $workflows — and none answers.';
+  }
+
+  @override
+  String get permissionConfidenceLow => 'low confidence';
+
+  @override
+  String get permissionConfidenceMedium => 'medium confidence';
+
+  @override
+  String get permissionConfidenceHigh => 'high confidence';
+
+  @override
   String get permissionPlanTitle => 'Approve the plan?';
 
   @override
@@ -5378,5 +5436,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String decisionsListCountOf(int count, int max) {
     return '$count of at most $max item(s)';
+  }
+
+  @override
+  String get workflowAnsweredFixed =>
+      'Answered by the workflow, with the answer it was written with.';
+
+  @override
+  String get workflowAnsweredResponder => 'Answered by the responder of the workflow.';
+
+  @override
+  String get workflowAnsweredPerson =>
+      'The person answered first: the step had nothing left to do.';
+
+  @override
+  String workflowAnsweredHandedOver(String reason) {
+    return 'Handed back to the person: $reason';
+  }
+
+  @override
+  String workflowConflictBadge(String workflows) {
+    return 'In conflict with $workflows — narrow a trigger on the web.';
   }
 }

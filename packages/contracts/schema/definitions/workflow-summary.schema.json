@@ -69,6 +69,14 @@
     },
     "updatedAt": {
       "type": "string"
+    },
+    "conflictsWith": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "The workflows this one wanted the same question or plan with, last time — none of them answered it, and the person did (plan 35, D-11). Absent when there was no conflict.",
+      "items": {
+        "$ref": "./workflow-answerer.schema.json"
+      }
     }
   }
 }

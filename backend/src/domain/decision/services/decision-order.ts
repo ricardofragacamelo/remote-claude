@@ -6,6 +6,8 @@ export interface Orderable {
   readonly blocks: DecisionBlocks | null;
   readonly deadline: Date | null;
   readonly createdAt: Date;
+  /** The card of a request of a session, when the decision projects one — `handledBy` while a workflow answers it. */
+  readonly request?: Readonly<Record<string, unknown>> | null;
 }
 
 /**
@@ -20,8 +22,14 @@ const GROUP: Readonly<Record<DecisionBlocks | 'none', number>> = {
   none: 3,
 };
 
+/** A request a workflow is answering waits for nobody yet: it goes last, after everything (plan 35, D-06). */
+const ANSWERED_BY_A_WORKFLOW = 4;
+
 /** The group a decision falls in. */
 export function groupOf(decision: Orderable): number {
+  if (decision.request?.['handledBy'] !== undefined) {
+    return ANSWERED_BY_A_WORKFLOW;
+  }
   return GROUP[decision.blocks ?? 'none'];
 }
 

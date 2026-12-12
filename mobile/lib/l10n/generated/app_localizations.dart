@@ -3453,6 +3453,102 @@ abstract class AppLocalizations {
   /// **'The plan {agent} proposes'**
   String permissionPlanLabel(String agent);
 
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'Being answered by the workflow {workflow} — you can still answer it first.'**
+  String permissionWorkflowHandling(String workflow);
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by the workflow {workflow}'**
+  String permissionWorkflowAnsweredAllowed(String workflow);
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by the workflow {workflow}'**
+  String permissionWorkflowAnsweredRefused(String workflow);
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended by the workflow'**
+  String get permissionWorkflowRecommended;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'approve the plan'**
+  String get permissionWorkflowApprove;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'reject the plan'**
+  String get permissionWorkflowReject;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow did not know what to answer.'**
+  String get permissionHandedOverUnsure;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow was not sure enough to answer for you.'**
+  String get permissionHandedOverLowConfidence;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'The answer of the workflow did not fit this question.'**
+  String get permissionHandedOverInvalidAnswer;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow answered in a form it cannot read.'**
+  String get permissionHandedOverInvalidOutput;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow did not answer in time.'**
+  String get permissionHandedOverTimeout;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow failed to answer.'**
+  String get permissionHandedOverFailed;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'Two workflows wanted this question — {workflows} — and none answers.'**
+  String permissionHandedOverConflict(String workflows);
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'low confidence'**
+  String get permissionConfidenceLow;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'medium confidence'**
+  String get permissionConfidenceMedium;
+
+  /// Plan 35, F5 — a workflow answering a question or a plan
+  ///
+  /// In en, this message translates to:
+  /// **'high confidence'**
+  String get permissionConfidenceHigh;
+
   /// Title of the plan card
   ///
   /// In en, this message translates to:
@@ -9007,6 +9103,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} of at most {max} item(s)'**
   String decisionsListCountOf(int count, int max);
+
+  /// Plan 35, F5 — what an answer step came to, and a workflow in conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by the workflow, with the answer it was written with.'**
+  String get workflowAnsweredFixed;
+
+  /// Plan 35, F5 — what an answer step came to, and a workflow in conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by the responder of the workflow.'**
+  String get workflowAnsweredResponder;
+
+  /// Plan 35, F5 — what an answer step came to, and a workflow in conflict
+  ///
+  /// In en, this message translates to:
+  /// **'The person answered first: the step had nothing left to do.'**
+  String get workflowAnsweredPerson;
+
+  /// Plan 35, F5 — what an answer step came to, and a workflow in conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Handed back to the person: {reason}'**
+  String workflowAnsweredHandedOver(String reason);
+
+  /// Plan 35, F5 — what an answer step came to, and a workflow in conflict
+  ///
+  /// In en, this message translates to:
+  /// **'In conflict with {workflows} — narrow a trigger on the web.'**
+  String workflowConflictBadge(String workflows);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

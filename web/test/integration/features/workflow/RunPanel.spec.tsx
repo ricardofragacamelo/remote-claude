@@ -233,6 +233,35 @@ describe('the panel of one run — plan 32, B-38', () => {
     expect(within(items[1] as HTMLElement).queryByRole('region')).toBeNull();
   });
 
+  it('says who answered each answer step, and why one went back to the person — plan 35, S-108', async () => {
+    const user = userEvent.setup();
+    const answer = (seq: number, output: Record<string, unknown>) =>
+      aRunStep(seq, { step: `answer${String(seq)}`, action: 'question.answer', output });
+    mount(
+      aRun(RUN, {
+        steps: [
+          answer(1, { answeredBy: 'fixed' }),
+          answer(2, { answeredBy: 'responder', confidence: 'high' }),
+          answer(3, { answeredBy: 'person' }),
+          answer(4, { answeredBy: 'responder', handedOver: 'lowConfidence' }),
+          answer(5, { answeredBy: 'nobody' }),
+        ],
+      }),
+    );
+    await shown();
+
+    for (const seq of [1, 2, 3, 4, 5]) {
+      await user.click(screen.getByText(new RegExp(`#${String(seq)} answer`)));
+    }
+
+    expect(screen.getAllByRole('status').map((line) => line.textContent)).toEqual([
+      t('workflow.answered.fixed'),
+      t('workflow.answered.responder'),
+      t('workflow.answered.person'),
+      t('workflow.answered.handedOver', { reason: t('permission.handedOver.lowConfidence') }),
+    ]);
+  });
+
   it('says no step has started yet', async () => {
     mount(aRun(RUN, { steps: [] }));
 

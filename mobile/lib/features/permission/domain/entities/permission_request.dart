@@ -10,6 +10,7 @@ import 'package:equatable/equatable.dart';
 import 'package:remote_claude/core/conversation/tool_call.dart';
 import 'package:remote_claude/features/permission/domain/entities/plan_interaction.dart';
 import 'package:remote_claude/features/permission/domain/entities/question.dart';
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 
 /// How dangerous the backend judged an invocation. Derived there, never here.
 ///
@@ -99,6 +100,8 @@ class PermissionRequest extends Equatable {
     this.reaches = const <RuleReach>[],
     this.interaction,
     this.plan,
+    this.handledBy,
+    this.handedOver,
   });
 
   /// Idempotency is by **this**, never by [toolUseId].
@@ -151,6 +154,12 @@ class PermissionRequest extends Equatable {
   /// its `interaction` of kind `plan` — and `null` for every other request (plan 28, B-20).
   final PlanInteraction? plan;
 
+  /// The workflow answering it, while one is (plan 35) — the card stays answerable.
+  final WorkflowRef? handledBy;
+
+  /// Why it came back from a workflow, and what it recommends — `null` when it did not.
+  final HandOver? handedOver;
+
   /// Whether the deadline has already refused it at [now].
   bool isExpiredAt(DateTime now) => !now.isBefore(expiresAt);
 
@@ -182,7 +191,19 @@ class PermissionRequest extends Equatable {
   String get command => description ?? const JsonEncoder.withIndent('  ').convert(call.rawInput);
 
   /// This question with another deadline — what an extension does.
-  PermissionRequest withDeadline(DateTime deadline) => PermissionRequest(
+  /// The same request, back from the workflow that was answering it (plan 35, B-23): the mark
+  /// goes, the recommendation comes, and the person's deadline starts.
+  PermissionRequest withHandOver(HandOver handOver, DateTime deadline) =>
+      _copy(expiresAt: deadline, handledBy: null, handedOver: handOver);
+
+  PermissionRequest withDeadline(DateTime deadline) =>
+      _copy(expiresAt: deadline, handledBy: handledBy, handedOver: handedOver);
+
+  PermissionRequest _copy({
+    required DateTime expiresAt,
+    required WorkflowRef? handledBy,
+    required HandOver? handedOver,
+  }) => PermissionRequest(
     requestId: requestId,
     sessionId: sessionId,
     toolUseId: toolUseId,
@@ -192,12 +213,14 @@ class PermissionRequest extends Equatable {
     description: description,
     riskHint: riskHint,
     defaultToNo: defaultToNo,
-    expiresAt: deadline,
+    expiresAt: expiresAt,
     scopes: scopes,
     rule: rule,
     reaches: reaches,
     interaction: interaction,
     plan: plan,
+    handledBy: handledBy,
+    handedOver: handedOver,
   );
 
   @override
@@ -217,5 +240,7 @@ class PermissionRequest extends Equatable {
     reaches,
     interaction,
     plan,
+    handledBy,
+    handedOver,
   ];
 }

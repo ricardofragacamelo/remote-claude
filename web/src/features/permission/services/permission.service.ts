@@ -5,6 +5,7 @@ import type { AppError } from '@/shared/api/errors';
 import type { WsClient } from '@/shared/api/ws-client';
 import { isRecord, readText as text } from '@/shared/lib/json';
 import { readToolCall } from '@/shared/lib/tool-call';
+import { readHandOver, readWorkflowRef } from './workflow-answer.service';
 import type {
   PermissionDecision,
   PermissionOutcome,
@@ -146,6 +147,8 @@ export function requestFromPayload(
     expiresAt,
     ...offersOf(payload),
     interaction: readInteraction(payload['interaction']),
+    handledBy: readWorkflowRef(payload['handledBy']),
+    handedOver: readHandOver(payload['handedOver']),
     isAnswering: false,
   };
 }
@@ -381,6 +384,7 @@ export function toOutcome(frame: Envelope): PermissionOutcome | null {
     // The questions are the card's, and the store fills them in from it; the answers are the frame's.
     interaction: null,
     answers: readAnswers(payload['answers']),
+    answeredBy: readWorkflowRef(payload['answeredBy']),
   };
 }
 
@@ -391,6 +395,7 @@ const VIAS: readonly NonNullable<PermissionOutcome['via']>[] = [
   'readOnly',
   'sessionPolicy',
   'rulesOnly',
+  'workflow',
 ];
 
 function viaOf(value: string | null): PermissionOutcome['via'] {
@@ -401,15 +406,20 @@ function viaOf(value: string | null): PermissionOutcome['via'] {
 export function toExtension(
   frame: Envelope,
 ): { readonly requestId: string; readonly expiresAt: string } | null {
-  const payload = frame.payload;
+  return deadlineIn(frame, PERMISSION_FRAMES.extended);
+}
 
-  if (frame.type !== PERMISSION_FRAMES.extended || payload === undefined) {
+/** The request and its new deadline a frame of [type] carries — `null` when it is not one. */
+export function deadlineIn(
+  frame: Envelope,
+  type: string,
+): { readonly requestId: string; readonly expiresAt: string } | null {
+  const payload = frame.payload;
+  if (frame.type !== type || payload === undefined) {
     return null;
   }
-
   const requestId = text(payload, 'requestId');
   const expiresAt = text(payload, 'expiresAt');
-
   return requestId === null || expiresAt === null ? null : { requestId, expiresAt };
 }
 

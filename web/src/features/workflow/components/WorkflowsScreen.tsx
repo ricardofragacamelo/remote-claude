@@ -220,6 +220,7 @@ function WorkflowRow(props: WorkflowRowProps): React.JSX.Element {
       </td>
       <th scope="row" className="text-left font-medium">
         {workflow.name}
+        <ConflictBadge workflow={workflow} />
       </th>
       <td data-state={state}>{t(STATES[state], { version: workflow.latestVersion })}</td>
       <td>
@@ -235,6 +236,32 @@ function WorkflowRow(props: WorkflowRowProps): React.JSX.Element {
         <RowActions {...props} state={state} />
       </td>
     </tr>
+  );
+}
+
+/**
+ * The workflows this one wanted the same request with (plan 35, B-22, D-11, S-109): none of them
+ * answered it — the person did. Said beside its name, with what to do about it.
+ */
+function ConflictBadge({
+  workflow,
+}: {
+  readonly workflow: WorkflowSummary;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const others = workflow.conflictsWith ?? [];
+  if (others.length === 0) {
+    return null;
+  }
+  const names = others.map((other) => other.workflowName).join(', ');
+  return (
+    <span
+      role="note"
+      title={t('workflow.conflict.why')}
+      className="ml-2 rounded border border-border px-1 text-ui-xs font-normal"
+    >
+      {t('workflow.conflict.badge', { workflows: names })}
+    </span>
   );
 }
 

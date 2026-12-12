@@ -57,6 +57,7 @@ WorkflowItem aWorkflow({
   int? activeVersion = 1,
   bool valid = true,
   WorkflowLastRun? lastRun,
+  List<String> conflictsWith = const <String>[],
 }) => WorkflowItem(
   id: id,
   name: name,
@@ -64,6 +65,7 @@ WorkflowItem aWorkflow({
   activeVersion: activeVersion,
   valid: valid,
   lastRun: lastRun,
+  conflictsWith: conflictsWith,
 );
 
 /// Answers what the test set, and records what it was asked.

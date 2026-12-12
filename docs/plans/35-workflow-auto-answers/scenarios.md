@@ -178,17 +178,17 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-102 | web: pergunta reivindicada mostra "sendo respondida pelo workflow «nome»" e o card continua respondível | eq | integration | — | B-21 | ⬜ |
-| S-103 | web: `permission.handedOver` aplicado no mesmo card, com a recomendação acima das opções e a recomendada pré-selecionada | est | integration | — | B-21 | ⬜ |
-| S-104 | web: cada motivo de devolução tem o texto traduzido nos dois idiomas | eq | unit | — | B-21 | ⬜ |
-| S-105 | web: a linha da ferramenta diz "respondida pelo workflow «nome»", com link para a execução | eq | integration | — | B-21 | ⬜ |
-| S-106 | web: o porquê da recomendação é texto do agente e aparece como texto (marcação não renderiza) | err | unit | — | B-21 | ⬜ |
-| S-107 | web: a caixa mostra o pedido reivindicado no fim, e o devolvido na posição normal, com a recomendação | est | integration | — | B-22 | ⬜ |
-| S-108 | web: o painel da execução mostra o passo de resposta com quem respondeu (fixa, arquiteto, revisor, humano antes) | eq | integration | — | B-22 | ⬜ |
-| S-109 | web: a tela de workflows mostra o selo de conflito nos dois workflows | eq | integration | — | B-22 | ⬜ |
-| S-110 | app: o card reivindicado, a devolução com a recomendação em botão grande e o toque que confirma | eq | integration | — | B-23 | ⬜ |
-| S-111 | app: o push da devolução abre o card certo | eq | integration | — | B-23 | ⬜ |
-| S-112 | app: a caixa e o painel vertical mostram as mesmas marcas do web | eq | integration | — | B-24 | ⬜ |
+| S-102 | web: pergunta reivindicada mostra "sendo respondida pelo workflow «nome»" e o card continua respondível | eq | integration | — | B-21 | ✅ |
+| S-103 | web: `permission.handedOver` aplicado no mesmo card, com a recomendação acima das opções e a recomendada pré-selecionada | est | integration | — | B-21 | ✅ |
+| S-104 | web: cada motivo de devolução tem o texto traduzido nos dois idiomas | eq | unit | — | B-21 | ✅ |
+| S-105 | web: a linha da ferramenta diz "respondida pelo workflow «nome»", com link para a execução | eq | integration | — | B-21 | ✅ |
+| S-106 | web: o porquê da recomendação é texto do agente e aparece como texto (marcação não renderiza) | err | unit | — | B-21 | ✅ |
+| S-107 | web: a caixa mostra o pedido reivindicado no fim, e o devolvido na posição normal, com a recomendação | est | integration | — | B-22 | ✅ |
+| S-108 | web: o painel da execução mostra o passo de resposta com quem respondeu (fixa, arquiteto, revisor, humano antes) | eq | integration | — | B-22 | ✅ |
+| S-109 | web: a tela de workflows mostra o selo de conflito nos dois workflows | eq | integration | — | B-22 | ✅ |
+| S-110 | app: o card reivindicado, a devolução com a recomendação em botão grande e o toque que confirma | eq | integration | — | B-23 | ✅ |
+| S-111 | app: o push da devolução abre o card certo | eq | unit ([D-54](decisions.md#f5--clientes)) | — | B-23 | ✅ |
+| S-112 | app: a caixa e o painel vertical mostram as mesmas marcas do web | eq | integration | — | B-24 | ✅ |
 
 ## E2E — B-25…B-27
 

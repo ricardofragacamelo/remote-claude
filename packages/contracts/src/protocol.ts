@@ -1472,6 +1472,8 @@ export interface WorkflowSummary {
   readonly activeValid: boolean | null;
   readonly lastRun: WorkflowSummaryLastRun | null;
   readonly updatedAt: string;
+  /** The workflows this one wanted the same question or plan with, last time — none of them answered it, and the person did (plan 35, D-11). Absent when there was no conflict. */
+  readonly conflictsWith?: readonly WorkflowAnswerer[];
 }
 
 /** One input of a model's form (plan 34, B-28): its name, its kind, the key of its label, and its default. */
@@ -4970,6 +4972,7 @@ export const WORKFLOW_SUMMARY_LIMITS = {
   trigger: { maxLength: 64 },
   latestVersion: { minimum: 1 },
   activeVersion: { minimum: 1 },
+  conflictsWith: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowTemplateInput}. */
@@ -8050,6 +8053,7 @@ export function isWorkflowSummary(value: unknown): value is WorkflowSummary {
     withinMaxLength(record['trigger'], 64),
     atLeast(record['latestVersion'], 1),
     atLeast(record['activeVersion'], 1),
+    withinMaxItems(record['conflictsWith'], 20),
   ].every(Boolean);
 }
 

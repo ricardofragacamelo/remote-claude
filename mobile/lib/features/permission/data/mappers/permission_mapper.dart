@@ -13,6 +13,7 @@ library;
 import 'package:remote_claude/core/network/contracts/protocol.g.dart' hide QuestionAnswer;
 import 'package:remote_claude/core/conversation/tool_call.dart';
 import 'package:remote_claude/core/network/tool_wire.dart';
+import 'package:remote_claude/features/permission/data/mappers/workflow_answer_mapper.dart';
 import 'package:remote_claude/features/permission/data/mappers/wire_fields.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_event.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_lookup.dart';
@@ -20,6 +21,7 @@ import 'package:remote_claude/features/permission/domain/entities/permission_out
 import 'package:remote_claude/features/permission/domain/entities/permission_request.dart';
 import 'package:remote_claude/features/permission/domain/entities/plan_interaction.dart';
 import 'package:remote_claude/features/permission/domain/entities/question.dart';
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 
 /// The frames of the permission round trip, by name. Nothing else in the app spells them.
 abstract final class PermissionFrames {
@@ -28,6 +30,7 @@ abstract final class PermissionFrames {
   static const String resolved = 'permission.resolved';
   static const String extend = 'permission.extend';
   static const String extended = 'permission.extended';
+  static const String handedOver = 'permission.handedOver';
 }
 
 /// The event a frame carries, or `null` when it is not a permission frame this build can read.
@@ -48,6 +51,9 @@ PermissionEvent? permissionEventFrom(Envelope frame) {
 
     case PermissionFrames.extended:
       return _extended(payload);
+
+    case PermissionFrames.handedOver:
+      return _handedOver(payload);
 
     default:
       return null;
@@ -116,6 +122,8 @@ PermissionRequest? permissionRequestFrom(
     // What is asked beyond leave to run a tool, by the interaction's kind — never by the tool.
     interaction: questionInteractionFrom(payload['interaction']),
     plan: planInteractionFrom(payload['interaction']),
+    handledBy: workflowRefFrom(payload['handledBy']),
+    handedOver: handOverFrom(payload['handedOver']),
   );
 }
 
@@ -199,6 +207,7 @@ PermissionOutcome? permissionOutcomeFrom(Map<String, Object?> payload) {
     'readOnly' => AnswerVia.readOnly,
     'sessionPolicy' => AnswerVia.sessionPolicy,
     'rulesOnly' => AnswerVia.rulesOnly,
+    'workflow' => AnswerVia.workflow,
     _ => null,
   };
 
@@ -226,6 +235,7 @@ PermissionOutcome? permissionOutcomeFrom(Map<String, Object?> payload) {
     // The event carries the answers; the server's revalidation the questions too (plan 24, S-94).
     interaction: questionInteractionFrom(payload['interaction']),
     answers: questionAnswersFrom(payload['answers']),
+    answeredBy: workflowRefFrom(payload['answeredBy']),
   );
 }
 
@@ -271,6 +281,16 @@ PermissionEvent? _extended(Map<String, Object?> payload) {
           expiresAt: expiresAt,
           remainingExtensions: remaining,
         );
+}
+
+/// A request a workflow handed back (plan 35, D-02), or `null` when the frame is not one.
+PermissionEvent? _handedOver(Map<String, Object?> payload) {
+  final String? requestId = wireText(payload, 'requestId');
+  final DateTime? expiresAt = wireInstant(payload, 'expiresAt');
+  final HandOver? handOver = handOverFrom(payload);
+  return requestId == null || expiresAt == null || handOver == null
+      ? null
+      : PermissionHandedOver(requestId: requestId, expiresAt: expiresAt, handOver: handOver);
 }
 
 /// The scopes this build honours, `once` always first, and the rule the persisted ones would grant.

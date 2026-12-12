@@ -22,6 +22,7 @@ import 'package:remote_claude/core/theme/app_theme.dart';
 import 'package:remote_claude/core/widgets/agent_names.dart';
 import 'package:remote_claude/core/widgets/content_column.dart';
 import 'package:remote_claude/core/widgets/markdown/safe_markdown.dart';
+import 'package:remote_claude/features/permission/presentation/widgets/workflow_notices.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_queue.dart';
 import 'package:remote_claude/features/permission/domain/entities/question.dart';
 import 'package:remote_claude/features/permission/presentation/widgets/permission_card_view.dart';
@@ -98,6 +99,7 @@ class _QuestionCardState extends State<QuestionCard> {
           children: <Widget>[
             Text(questionTitleOf(context, card.request), style: theme.textTheme.titleSmall),
             const SizedBox(height: Tokens.spaceSm),
+            WorkflowNotices(request: card.request),
             if (interaction.malformed) Text(l10n.permissionQuestionMalformed(agent)),
             if (_declining || interaction.malformed)
               _DeclineForm(

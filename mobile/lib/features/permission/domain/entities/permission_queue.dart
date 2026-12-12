@@ -135,7 +135,27 @@ class PermissionQueue extends Equatable {
   final Map<String, QuestionDraft> drafts;
 
   /// The draft of [requestId], or an empty one.
-  QuestionDraft draftOf(String requestId) => drafts[requestId] ?? const QuestionDraft();
+  QuestionDraft draftOf(String requestId) =>
+      drafts[requestId] ?? _recommended(requestId) ?? const QuestionDraft();
+
+  /// What a workflow recommended for [requestId], chosen already: one tap confirms it (plan 35,
+  /// D-24) — until the person chooses otherwise.
+  QuestionDraft? _recommended(String requestId) {
+    final List<QuestionAnswer>? answers = cardOf(
+      requestId,
+    )?.request.handedOver?.recommendation?.answers;
+    if (answers == null || answers.isEmpty) {
+      return null;
+    }
+    return QuestionDraft(
+      selected: <String, List<String>>{
+        for (final QuestionAnswer answer in answers) answer.questionId: answer.selected,
+      },
+      other: <String, String?>{
+        for (final QuestionAnswer answer in answers) answer.questionId: answer.other,
+      },
+    );
+  }
 
   /// This queue keeping [draft] for [requestId].
   PermissionQueue saveDraft(String requestId, QuestionDraft draft) =>
@@ -174,6 +194,12 @@ class PermissionQueue extends Equatable {
         request: card.request.withDeadline(event.expiresAt),
         remainingExtensions: event.remainingExtensions,
       ),
+    ),
+    // The same card, back from a workflow (plan 35, B-23): never a second card.
+    PermissionHandedOver() => _change(
+      event.requestId,
+      (PermissionCard card) =>
+          card._copy(request: card.request.withHandOver(event.handOver, event.expiresAt)),
     ),
     PermissionExtensionRefused(refusal: ExtensionRefusal.ceiling) => _change(
       event.requestId,

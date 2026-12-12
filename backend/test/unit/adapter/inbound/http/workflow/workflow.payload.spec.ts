@@ -10,6 +10,25 @@ function stored(parsed: StoredVersion['parsed']): StoredVersion {
 }
 
 describe('the list of workflows, as the contract says it — S-58', () => {
+  it('marks a workflow that conflicted with others, and only that one — plan 35, S-109', () => {
+    const workflow = (id: string) => ({
+      id,
+      name: id.toUpperCase(),
+      latest: stored({ trigger: { on: 'session.questionAsked' } }),
+      active: null,
+      lastRun: null,
+      updatedAt: WORKFLOW_NOW,
+    });
+
+    const payload = toListPayload(
+      { items: [workflow('a'), workflow('b')], paused: false, held: 0 },
+      (id) => (id === 'a' ? [{ workflowId: 'c', workflowName: 'C' }] : []),
+    );
+
+    expect(payload.items[0]?.conflictsWith).toEqual([{ workflowId: 'c', workflowName: 'C' }]);
+    expect(payload.items[1]).not.toHaveProperty('conflictsWith');
+  });
+
   it('names the trigger of the latest version, and the last run when there is one', () => {
     const payload = toListPayload({
       items: [

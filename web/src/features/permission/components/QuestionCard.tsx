@@ -18,8 +18,10 @@ import {
   otherOf,
   toggleOther,
   writeOther,
+  recommendedDraft,
 } from '../lib/question-draft';
 import { PermissionCountdown } from './PermissionCountdown';
+import { WorkflowNotices } from './WorkflowNotices';
 import type {
   PermissionRequest,
   Question,
@@ -51,6 +53,14 @@ export interface QuestionCardProps {
 }
 
 /**
+ * What the card shows chosen: the person's draft — or, on a request a workflow handed back, what it
+ * would have answered, chosen already: one touch confirms it (plan 35, D-24) — or nothing yet.
+ */
+function draftOf(draft: QuestionDraft | undefined, request: PermissionRequest): QuestionDraft {
+  return draft ?? recommendedDraft(request.handedOver?.recommendation ?? null) ?? EMPTY_DRAFT;
+}
+
+/**
  * A question of the agent (`AskUserQuestion`), answered (plan 24, B-14) — the card of the extension
  * of the VS Code, the mould of plans 09 and 10
  * (docs/architecture/web/03-ui-system.md#a-pergunta--questioncard):
@@ -74,7 +84,7 @@ export function QuestionCard(props: QuestionCardProps): React.JSX.Element {
   // when a tab was clicked — the tab keeps it, as a tab list does.
   const [follow, setFollow] = useState(false);
   const self = useRef<HTMLLIElement>(null);
-  const draft = props.draft ?? EMPTY_DRAFT;
+  const draft = draftOf(props.draft, request);
   const ready = !interaction.malformed && allAnswered(interaction, draft);
   const save = (next: QuestionDraft): void => {
     props.onDraft(request.requestId, next);
@@ -118,6 +128,8 @@ export function QuestionCard(props: QuestionCardProps): React.JSX.Element {
           </h3>
           <PermissionCountdown remainingMs={remainingMs} />
         </div>
+
+        <WorkflowNotices request={request} />
 
         {interaction.malformed && <p className="text-sm">{t('permission.question.malformed')}</p>}
 

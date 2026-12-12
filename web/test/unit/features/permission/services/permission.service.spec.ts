@@ -168,6 +168,7 @@ describe('reading the permission frames', () => {
       answeredHere: false,
       interaction: null,
       answers: null,
+      answeredBy: null,
     });
   });
 

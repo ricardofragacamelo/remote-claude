@@ -1,6 +1,7 @@
 /// How a question stopped being a question.
 library;
 
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 import 'package:equatable/equatable.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_request.dart';
 import 'package:remote_claude/features/permission/domain/entities/question.dart';
@@ -12,7 +13,7 @@ enum AnswerOrigin { web, mobile, unknown }
 /// session's read-only mode, which refuses every call that changes something (plan 28, B-26), or the
 /// policy a workflow opened the session with — its list approved in advance, or rules alone with
 /// nobody to ask (plan 32, B-27).
-enum AnswerVia { rule, allowAll, readOnly, sessionPolicy, rulesOnly }
+enum AnswerVia { rule, allowAll, readOnly, sessionPolicy, rulesOnly, workflow }
 
 /// The settlement of one request.
 ///
@@ -30,6 +31,7 @@ class PermissionOutcome extends Equatable {
     this.via,
     this.interaction,
     this.answers,
+    this.answeredBy,
   });
 
   /// The deadline passed with nobody answering — on the server, or on this screen's countdown.
@@ -41,9 +43,13 @@ class PermissionOutcome extends Equatable {
       origin = AnswerOrigin.unknown,
       expired = true,
       via = null,
-      answers = null;
+      answers = null,
+      answeredBy = null;
 
   final String requestId;
+
+  /// The workflow that answered, when [via] is [AnswerVia.workflow] (plan 35, D-01).
+  final WorkflowRef? answeredBy;
   final PermissionDecision decision;
 
   /// The server decided, with nobody answering: the deadline, or a rule — of this session, this
@@ -95,5 +101,6 @@ class PermissionOutcome extends Equatable {
     via,
     interaction,
     answers,
+    answeredBy,
   ];
 }

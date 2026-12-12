@@ -360,6 +360,33 @@ describe('the decision box — plan 31, F2', () => {
   });
 });
 
+describe('a request a workflow answers, in the box — plan 35, B-22', () => {
+  /** The projected decision of [requestId], its request carrying what a workflow did with it. */
+  function answering(requestId: string, extra: Record<string, unknown>): DecisionViewPayload {
+    const projected = aProjectedPayload(requestId);
+    return { ...projected, request: { ...projected.request, ...extra } } as DecisionViewPayload;
+  }
+
+  it('marks the request a workflow is answering, and gives the one handed back its recommendation — S-107', async () => {
+    aBox([
+      answering('r1', {
+        handedOver: {
+          reason: 'unsure',
+          recommendation: null,
+        },
+      }),
+      answering('r2', { handledBy: { workflowId: 'w', workflowName: 'deps' } }),
+    ]);
+    render(<DecisionsScreen onOpenSession={onOpenSession} />);
+
+    // The box draws them in the order the server sends: the one being answered last (D-06).
+    expect(
+      await screen.findByText(t('permission.workflow.handling', { workflow: 'deps' })),
+    ).toBeInTheDocument();
+    expect(screen.getByText(t('permission.handedOver.unsure'))).toBeInTheDocument();
+  });
+});
+
 describe('a decision by its link — S-80', () => {
   it('marks an open one seen, shows how an answered one ended, and says when there is none', async () => {
     const box = aBox(

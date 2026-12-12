@@ -94,6 +94,46 @@ void main() {
       expect(await repository().inputsOf('wf-1', 1), isEmpty);
     });
 
+    test(
+      'reads the workflows a conflict named, and who answered an answer step — plan 35, B-24',
+      () async {
+        http.adapter.body = jsonEncode(<String, Object?>{
+          'items': <Object?>[
+            <String, Object?>{
+              ...aWireSummary(),
+              'conflictsWith': <Object?>[
+                <String, Object?>{'workflowId': 'wf-2', 'workflowName': 'weekly'},
+              ],
+            },
+            aWireSummary(id: 'wf-2'),
+          ],
+          'paused': false,
+          'held': 0,
+        });
+        final WorkflowList list = await repository().list();
+        expect(list.items.first.conflictsWith, <String>['weekly']);
+        expect(list.items.last.conflictsWith, isEmpty);
+
+        http.adapter.body = jsonEncode(
+          aWireRun(
+            steps: <Map<String, Object?>>[
+              aWireStep(output: <String, Object?>{'answeredBy': 'responder', 'confidence': 'high'}),
+              aWireStep(
+                seq: 2,
+                output: <String, Object?>{'answeredBy': 'responder', 'handedOver': 'unsure'},
+              ),
+              aWireStep(seq: 3, output: <String, Object?>{'answeredBy': 7}),
+            ],
+          ),
+        );
+        final WorkflowRun run = await repository().run('run-1');
+        expect(
+          run.steps.map((RunStep step) => (step.answeredBy, step.handedOver)),
+          <(String?, String?)>[('responder', null), ('responder', 'unsure'), (null, null)],
+        );
+      },
+    );
+
     test('turns on, off, pauses and starts', () async {
       http.adapter.body = jsonEncode(aWireDetail());
       await repository().activate(

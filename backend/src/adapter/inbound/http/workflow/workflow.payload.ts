@@ -1,3 +1,4 @@
+import type { ClaimingWorkflow } from '@application/workflow';
 import type {
   WorkflowCheck,
   WorkflowDetailPayload,
@@ -97,9 +98,18 @@ export function toDetailPayload(workflow: StoredWorkflow): WorkflowDetailPayload
   };
 }
 
-export function toListPayload(list: WorkflowList): WorkflowListPayload {
+/** The workflows [workflowId] conflicted with, last time (plan 35, D-11) — none by default. */
+export type ConflictsOf = (workflowId: string) => readonly ClaimingWorkflow[];
+
+const NO_CONFLICT: ConflictsOf = () => [];
+
+export function toListPayload(
+  list: WorkflowList,
+  conflictsOf: ConflictsOf = NO_CONFLICT,
+): WorkflowListPayload {
   return {
     items: list.items.map((item): WorkflowSummary => ({
+      ...conflictsWith(conflictsOf(item.id)),
       id: item.id,
       name: item.name,
       trigger: triggerOf(item.latest),
@@ -127,4 +137,11 @@ export function toVersionListPayload(
   active: number | null,
 ): WorkflowVersionListPayload {
   return { items: versions.map(toVersionHead), activeVersion: active };
+}
+
+/** The `conflictsWith` of a summary — absent when there was no conflict. */
+function conflictsWith(conflicts: readonly ClaimingWorkflow[]): {
+  readonly conflictsWith?: readonly ClaimingWorkflow[];
+} {
+  return conflicts.length === 0 ? {} : { conflictsWith: [...conflicts] };
 }

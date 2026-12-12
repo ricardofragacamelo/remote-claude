@@ -1585,7 +1585,7 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 
 | Rota | Resposta | Erros |
 |---|---|---|
-| `GET /workflows` | `200` `WorkflowList` — os do usuário, o interruptor global e os disparos guardados | `401` |
+| `GET /workflows` | `200` `WorkflowList` — os do usuário, o interruptor global e os disparos guardados; cada resumo traz `conflictsWith[]` quando, da última vez, outro workflow quis o mesmo pedido ([plano 35 · D-52](../../plans/35-workflow-auto-answers/decisions.md#f5--clientes)) | `401` |
 | `POST /workflows` `{ yaml }` | `201` `WorkflowDetail`, a versão 1 inativa, válida ou marcada | `400 INVALID_INPUT`, `401`, `413 PAYLOAD_TOO_LARGE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` |
 | `GET /workflows/:id` | `200` `WorkflowDetail` — a última versão, a ativa e a última ativação (`lastActivation`, a vigente ou a encerrada: o que o app pode religar sem revisão, [32 · D-68](../../plans/32-workflow-engine/decisions.md#f8--mobile)) | `401`, `404 WORKFLOW_NOT_FOUND` (também o de outra pessoa) |
 | `PUT /workflows/:id` `If-Match` `{ yaml }` | `200` `WorkflowDetail` — versão nova inativa, ou a mesma quando o conteúdo é igual | `400`, `401`, `404`, `412 WORKFLOW_CHANGED` (`params.currentVersion`, o diff), `428 PRECONDITION_REQUIRED` |

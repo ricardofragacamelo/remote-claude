@@ -248,3 +248,28 @@ String costText(AppLocalizations l10n, RunCost cost) {
       ? l10n.workflowRunCost(cost.amount, cost.unit)
       : l10n.workflowRunCostOf(cost.amount, budget, cost.unit);
 }
+
+/// Who answered the request of an answer step, and why it went back to the person when it did
+/// (plan 35, B-24, S-112) — `null` for a step that answers nothing.
+String? answeredText(AppLocalizations l10n, RunStep step) {
+  final String? back = step.handedOver;
+  if (back != null) {
+    return l10n.workflowAnsweredHandedOver(_handedOverReason(l10n, back));
+  }
+  return switch (step.answeredBy) {
+    'fixed' => l10n.workflowAnsweredFixed,
+    'responder' => l10n.workflowAnsweredResponder,
+    'person' => l10n.workflowAnsweredPerson,
+    _ => null,
+  };
+}
+
+/// Why a request went back to the person, in the words the card says it with.
+String _handedOverReason(AppLocalizations l10n, String reason) => switch (reason) {
+  'unsure' => l10n.permissionHandedOverUnsure,
+  'lowConfidence' => l10n.permissionHandedOverLowConfidence,
+  'invalidAnswer' => l10n.permissionHandedOverInvalidAnswer,
+  'invalidOutput' => l10n.permissionHandedOverInvalidOutput,
+  'timeout' => l10n.permissionHandedOverTimeout,
+  _ => l10n.permissionHandedOverFailed,
+};

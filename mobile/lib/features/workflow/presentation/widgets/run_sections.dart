@@ -228,6 +228,7 @@ class _StepTile extends StatelessWidget {
       children: <Widget>[
         ..._block(context, l10n.workflowRunPrompt, step.prompt),
         ..._block(context, l10n.workflowRunOutput, step.output),
+        if (answeredText(l10n, step) case final String answered) NoteLine(answered),
         if (error != null) NoteLine(runErrorText(l10n, error)),
         // A session of an imported run whose conversation is not here (plan 33, B-17).
         if (step.session?.available == false) NoteLine(l10n.workflowRunConversationElsewhere),

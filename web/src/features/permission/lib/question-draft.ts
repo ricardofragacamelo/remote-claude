@@ -3,6 +3,7 @@ import type {
   QuestionAnswer,
   QuestionDraft,
   QuestionInteraction,
+  WorkflowRecommendation,
 } from '../types/permission';
 
 /** Nothing chosen yet, on the first question. */
@@ -100,4 +101,22 @@ export function answersOf(
 /** The option the agent recommends — its label ends in "(Recommended)". Shown, never pre-chosen. */
 export function isRecommended(label: string): boolean {
   return /\(recommended\)\s*$/i.test(label);
+}
+
+/**
+ * The answers a workflow recommended, as a draft — what the card shows chosen when the request came
+ * back from it (plan 35, D-24); `null` when it recommended no answer.
+ */
+export function recommendedDraft(
+  recommendation: WorkflowRecommendation | null,
+): QuestionDraft | null {
+  const answers = recommendation?.answers ?? null;
+  if (answers === null || answers.length === 0) {
+    return null;
+  }
+  return {
+    step: 0,
+    selected: Object.fromEntries(answers.map((answer) => [answer.questionId, answer.selected])),
+    other: Object.fromEntries(answers.map((answer) => [answer.questionId, answer.other])),
+  };
 }
