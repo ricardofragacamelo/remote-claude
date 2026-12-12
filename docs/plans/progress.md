@@ -52,7 +52,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 32-workflow-engine                ████████████████████ 100%   ✅ concluído
 33-workflow-run-exchange          ████████████████████ 100%   ✅ concluído
 34-workflow-chained-work          ████████████████████ 100%   ✅ concluído
-35-workflow-auto-answers          ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+35-workflow-auto-answers          ██░░░░░░░░░░░░░░░░░░  11%   🔄 em andamento
 36-workflow-visual-editor         ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 ```
@@ -100,10 +100,10 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | 10/10 | 48/48 | 259/259 | 83/83 | ✅ |
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 6/6 | 30/30 | 154/154 | 46/46 | ✅ |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 10/10 | 40/40 | 226/226 | 98/98 | ✅ |
-| [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 0/7 | 0/27 | 0/122 | 25/25 | 🔲 |
+| [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 1/7 | 3/27 | 5/122 | 27/27 | 🔄 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 0/7 | 0/33 | 0/160 | 12/16 | 🔲 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **209/236** | **1126/1229** | **4652/5247** | **1018/1043** | ⛔ |
+| **Total** | **210/236** | **1129/1229** | **4657/5247** | **1020/1045** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

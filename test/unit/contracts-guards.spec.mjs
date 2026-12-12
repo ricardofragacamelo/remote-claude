@@ -34,6 +34,10 @@ import {
   isErrorPayload,
   isLogEntry,
   isPermissionExtendPayload,
+  isPermissionHandedOverPayload,
+  isPermissionRecommendation,
+  isPermissionResolvedPayload,
+  isWorkflowAnswerer,
   isPermissionRequestedFrame,
   isPermissionResolvePayload,
   isMessageCompletedPayload,
@@ -158,6 +162,7 @@ describe('the generated protocol surface', () => {
       'message.delta',
       'permission.extend',
       'permission.extended',
+      'permission.handedOver',
       'permission.requested',
       'permission.resolve',
       'permission.resolved',
@@ -1460,5 +1465,55 @@ describe('isDeviceRegisterPayload — plan 17, B-03', () => {
   it('refuses a model or a system version past its bound — S-03', () => {
     expect(isDeviceRegisterPayload({ ...older, model: 'm'.repeat(101) })).toBe(false);
     expect(isDeviceRegisterPayload({ ...older, osVersion: 'v'.repeat(51) })).toBe(false);
+  });
+});
+
+describe('the answers of a workflow (plan 35)', () => {
+  const handedOver = {
+    requestId: 'r-1',
+    reason: 'lowConfidence',
+    expiresAt: '2026-12-12T10:00:00.000Z',
+    recommendation: {
+      answers: [{ questionId: 'q1', selected: ['pnpm'] }],
+      why: 'the lockfile is pnpm',
+      confidence: 'low',
+    },
+  };
+
+  it('carries the hand-over, its recommendation and who wanted it — S-02', () => {
+    expect(FRAME_TYPES).toContain('permission.handedOver');
+    expect(isPermissionHandedOverPayload(handedOver)).toBe(true);
+    expect(isPermissionRecommendation(handedOver.recommendation)).toBe(true);
+    expect(
+      isWorkflowAnswerer({ workflowId: 'w', workflowName: 'deps', runId: 'run', step: 'a' }),
+    ).toBe(true);
+  });
+
+  it('refuses a hand-over without its reason or deadline, and a recommendation past its bounds — S-03', () => {
+    expect(isPermissionHandedOverPayload({ ...handedOver, reason: undefined })).toBe(false);
+    expect(isPermissionHandedOverPayload({ ...handedOver, expiresAt: undefined })).toBe(false);
+    const many = Array.from({ length: 11 }, (_, i) => ({
+      workflowId: `w${String(i)}`,
+      workflowName: 'n',
+    }));
+    expect(isPermissionHandedOverPayload({ ...handedOver, conflict: many })).toBe(false);
+    expect(isPermissionRecommendation({ confidence: 'high', why: 'w'.repeat(2001) })).toBe(false);
+    expect(isPermissionRecommendation({ why: 'no confidence' })).toBe(false);
+    expect(isWorkflowAnswerer({ workflowId: 'w' })).toBe(false);
+  });
+
+  it('keeps reading a request and a resolution with fields it does not know — S-04', () => {
+    const resolved = {
+      requestId: 'r-1',
+      decision: 'allow',
+      auto: true,
+      via: 'workflow',
+      answeredBy: { workflowId: 'w', workflowName: 'deps', runId: 'run', step: 'answer' },
+    };
+    expect(isPermissionResolvedPayload(resolved)).toBe(true);
+    const older = Object.fromEntries(
+      Object.entries(resolved).filter(([key]) => key !== 'answeredBy'),
+    );
+    expect(isPermissionResolvedPayload(older)).toBe(true);
   });
 });

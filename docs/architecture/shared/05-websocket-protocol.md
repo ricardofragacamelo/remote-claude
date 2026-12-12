@@ -632,6 +632,43 @@ mesmo `permission.resolve` com `allow`, e o modo em que a sessão segue é o `se
 o cliente manda depois; recusar é `deny` com o motivo, que volta ao agente. Os dois clientes escolhem o
 card do plano por esse `kind`, e não pelo nome da ferramenta. Capacidade `planApproval`.
 
+### Quando um workflow responde — `handledBy`, `answeredBy`, `permission.handedOver`
+
+Uma pergunta ou um plano pode ser respondido por um **workflow que o dono da sessão ativou**
+([ADR-030](00-decisions.md#adr-030--um-workflow-ativado-responde-pergunta-e-plano-nunca-ferramenta),
+[plano 35](../../plans/35-workflow-auto-answers/README.md)). Nunca uma permissão de ferramenta: só
+uma `interaction` de `kind` `question` ou `plan` chega a um workflow.
+
+- **A reivindicação** acontece depois das regras e do modo (um `deny` de regra recusa antes) e antes
+  de publicar. Reivindicado, o `permission.requested` sai com `handledBy: { workflowId, workflowName }`
+  — o card aparece marcado "sendo respondida pelo workflow «nome»", **ainda respondível**: quem está
+  olhando pode responder antes. **Nenhum push** sai enquanto o workflow responde, e o `expiresAt` é o
+  prazo do respondedor (`respondWithin` do passo: 3 min por padrão, 10 min no teto), não o humano.
+- **A resposta do workflow** é validada como a do humano e liquidada pelo mesmo caminho: a primeira
+  vence. `permission.resolved` sai com `auto: true`, `via: 'workflow'`, sem `resolvedBy`, e com
+  `answeredBy: { workflowId, workflowName, runId, step }` — o que a linha da ferramenta diz
+  ("respondida pelo workflow «nome»") e o link para a execução.
+- **A devolução** é o evento `permission.handedOver`, para todas as conexões da sessão:
+
+  ```jsonc
+  { "kind": "event", "type": "permission.handedOver",
+    "payload": { "requestId": "req_…", "reason": "lowConfidence",
+                 "expiresAt": "…",               // o prazo humano, inteiro, contado daqui
+                 "recommendation": { "answers": [ { "questionId": "q1", "selected": ["pnpm"] } ],
+                                     "why": "…", "confidence": "low" } } }
+  ```
+
+  `reason` é um código fechado — `unsure`, `lowConfidence`, `invalidAnswer`, `invalidOutput`,
+  `timeout`, `failed`, `conflict` —, traduzido pelo cliente. A `recommendation` é conferida contra as
+  perguntas publicadas antes de sair (nunca um rótulo que não é opção); num plano, leva `decision`
+  (`approve`·`reject`). O `why` é texto do agente: mostrado como texto, nunca no push. Em `conflict`
+  (dois workflows quiseram o mesmo pedido, e nenhum responde), `conflict[]` lista os dois. O cliente
+  aplica a devolução **no mesmo card** (o mesmo `requestId`): tira a marca, mostra a recomendação acima
+  das opções, pré-seleciona a recomendada e o novo `expiresAt`. O push que a reivindicação segurou sai
+  agora, com a chave da devolução.
+- Os campos novos são opcionais: um cliente que não os conhece continua lendo os dois eventos. O replay
+  do `session.attach` e o `GET` de estado do pedido carregam `handledBy` enquanto o workflow responde.
+
 ### Regras não negociáveis
 
 1. **Idempotência por `requestId`.** Múltiplos clientes observam a mesma sessão, e o cliente

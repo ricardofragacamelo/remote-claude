@@ -67,6 +67,7 @@ export const FRAME_TYPES = [
   'message.completed',
   'message.delta',
   'permission.extended',
+  'permission.handedOver',
   'permission.requested',
   'permission.resolved',
   'prompt.dequeued',
@@ -841,6 +842,28 @@ export interface OpenFolderEntry {
   readonly state: 'available' | 'notAllowed' | 'missing';
 }
 
+/** The answer to one question of an `interaction`, by its id: the labels chosen and the free answer, never the engine's own joined string. */
+export interface QuestionAnswer {
+  /** The `id` of the question in the request's `interaction`. */
+  readonly questionId: string;
+  /** The labels chosen, exactly as the request gave them. Empty when only the free answer was given. */
+  readonly selected: readonly string[];
+  /** The free answer ("Other"), when there is one. Never blank. */
+  readonly other?: string;
+}
+
+/** What a workflow's responder would have answered, when it handed the request back to the person (plan 35, D-24): the answers of a question, or the decision on a plan — checked against the request before it is sent, never a label that is not an option. `why` is the agent's text: a screen shows it as text, and a push never carries it. */
+export interface PermissionRecommendation {
+  /** A question: the answer recommended, by question, in the request's order. */
+  readonly answers?: readonly QuestionAnswer[];
+  /** A plan: what the reviewer recommends. */
+  readonly decision?: 'approve' | 'reject';
+  /** Why — written by the agent, shown as text. */
+  readonly why?: string;
+  /** How sure the responder said it was. */
+  readonly confidence: 'low' | 'medium' | 'high';
+}
+
 /** One thing the redundancy/overlap/conflict analysis says about a rule or a draft, against the caller's active rules (plan 15, B-15). */
 export interface PermissionRuleFinding {
   readonly kind: 'identical' | 'redundant' | 'shadowedByDeny' | 'overlapsDeny' | 'tooBroad' | 'unreachable';
@@ -968,16 +991,6 @@ export interface ProjectMcpServer {
   readonly approvedSnapshot: ProjectMcpServerApprovedSnapshot | null;
 }
 
-/** The answer to one question of an `interaction`, by its id: the labels chosen and the free answer, never the engine's own joined string. */
-export interface QuestionAnswer {
-  /** The `id` of the question in the request's `interaction`. */
-  readonly questionId: string;
-  /** The labels chosen, exactly as the request gave them. Empty when only the free answer was given. */
-  readonly selected: readonly string[];
-  /** The free answer ("Other"), when there is one. Never blank. */
-  readonly other?: string;
-}
-
 /** A version of a part of an engine's installation, as `GET /engines/:engine/installation` reads it (plan 13, B-11) — or why there is none, in the engine's own open-ended words. Never a failure. Distinct from `ComponentVersion` (diag's, with a closed two-value reason): this `reason` is whatever string the installation facts read off the engine, not one of a fixed set. */
 export interface ReadVersion {
   readonly version: string | null;
@@ -1084,6 +1097,17 @@ export interface WorkflowActivation {
   readonly contentHash: string;
   readonly activatedAt: string;
   readonly activatedBy: string;
+}
+
+/** The workflow that took a question or a plan of a session to answer it (plan 35, D-01): which one, by its name as the person wrote it, and — once it answered — the run and the step that did. */
+export interface WorkflowAnswerer {
+  readonly workflowId: string;
+  /** The name the person gave the workflow — what a screen says ("being answered by the workflow «name»"). */
+  readonly workflowName: string;
+  /** The run that answers — what a link to its timeline opens. Absent when two workflows conflicted and none runs. */
+  readonly runId?: string;
+  /** The `id` of the step that answered (`question.answer`, `plan.decide`). */
+  readonly step?: string;
 }
 
 /** One problem the validation of a workflow found (plan 32, B-06, B-09): where it is — the path in the text and, when the text has it, the line and the column — and what it is, as a key and its parameters the client translates. An error keeps the workflow from being activated; a warning does not. */
@@ -2182,6 +2206,19 @@ export interface PermissionExtendedPayload {
   readonly remainingExtensions: number;
 }
 
+/** A question or a plan a workflow was answering comes back to the person (plan 35, D-02): the workflow did not know, ran out of time, or two workflows wanted it. The card already on screen keeps its `requestId` and loses the "being answered" mark; the person's deadline starts here, in full (D-04). */
+export interface PermissionHandedOverPayload {
+  readonly requestId: string;
+  /** Why it came back — a closed code the client translates: the responder said it does not know (`unsure`), was not sure enough (`lowConfidence`), answered something that is not an option (`invalidAnswer`) or not in the shape asked (`invalidOutput`), ran out of time (`timeout`), failed (`failed`), or two workflows wanted the same request and none answers (`conflict`). */
+  readonly reason: 'unsure' | 'lowConfidence' | 'invalidAnswer' | 'invalidOutput' | 'timeout' | 'failed' | 'conflict';
+  /** What the responder would have answered, when it said something — absent otherwise. */
+  readonly recommendation?: PermissionRecommendation;
+  /** The person's deadline, counted from now — ISO 8601 in UTC. */
+  readonly expiresAt: string;
+  /** `conflict`: the workflows that wanted the request. */
+  readonly conflict?: readonly WorkflowAnswerer[];
+}
+
 export interface PermissionRequestedPayloadSuggestionsItem {
   readonly scope: 'once' | 'session' | 'project' | 'always';
   /** An i18n key. The server never sends prose. */
@@ -2233,6 +2270,8 @@ export interface PermissionRequestedPayload {
   readonly reaches?: readonly PermissionRequestedPayloadReachesItem[];
   /** Set when the request is a question rather than a permission. Absent on every other request. */
   readonly interaction?: Interaction;
+  /** A workflow the person turned on is answering this question or plan (plan 35): the card is shown marked, still answerable — the person may answer first —, and no push went out. Absent when nobody took it, and always on a tool. */
+  readonly handledBy?: WorkflowAnswerer;
 }
 
 /** A permission request is settled. It reaches **every** connection, including the one that answered — that is how a second client learns it lost the race, and who won it. */
@@ -2249,10 +2288,12 @@ export interface PermissionResolvedPayload {
   readonly resolvedFrom?: 'web' | 'mobile';
   /** The tool call the request was about, when the engine named one — what lets a screen say the decision on that tool's line. A request a rule settles is never put to anybody, so this is the only place that line learns it (plan 10, B-20). Matching is still by `requestId`. */
   readonly toolUseId?: string;
-  /** Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26), a call the list of a session opened by a workflow approved in advance (`sessionPolicy`), or a call refused because that session runs on rules alone, with nobody to ask (`rulesOnly`, plan 32, B-27). Absent when a human answered or the deadline passed. */
-  readonly via?: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly';
+  /** Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26), a call the list of a session opened by a workflow approved in advance (`sessionPolicy`), or a call refused because that session runs on rules alone, with nobody to ask (`rulesOnly`, plan 32, B-27), or a question or a plan a workflow the person turned on answered (`workflow`, plan 35 — never a tool). Absent when a human answered or the deadline passed. */
+  readonly via?: 'rule' | 'allowAll' | 'readOnly' | 'sessionPolicy' | 'rulesOnly' | 'workflow';
   /** What the person answered, when the request was a question and the decision `allow` — what lets another screen show the question answered, and the tool's line say what was chosen. */
   readonly answers?: readonly QuestionAnswer[];
+  /** The workflow, run and step that answered, when `via` is `workflow` (plan 35, D-01) — what the tool's line says and links to. */
+  readonly answeredBy?: WorkflowAnswerer;
 }
 
 /** A prompt left the queue: it started, or somebody took it out. The positions of the ones behind it move up by one. */
@@ -4605,6 +4646,19 @@ export const MCP_SERVER_LIMITS = {
   headerNames: { maxItems: 64 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link QuestionAnswer}. */
+export const QUESTION_ANSWER_LIMITS = {
+  questionId: { maxLength: 8 },
+  selected: { maxItems: 4 },
+  other: { maxLength: 2000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link PermissionRecommendation}. */
+export const PERMISSION_RECOMMENDATION_LIMITS = {
+  answers: { maxItems: 4 },
+  why: { maxLength: 2000 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link PermissionRuleFinding}. */
 export const PERMISSION_RULE_FINDING_LIMITS = {
   ruleIds: { maxItems: 20 },
@@ -4627,13 +4681,6 @@ export const PROJECT_MCP_SERVER_LIMITS = {
   args: { maxItems: 64 },
   env: { maxItems: 64 },
   headers: { maxItems: 64 },
-} as const;
-
-/** The bounds the schema gives the fields of {@link QuestionAnswer}. */
-export const QUESTION_ANSWER_LIMITS = {
-  questionId: { maxLength: 8 },
-  selected: { maxItems: 4 },
-  other: { maxLength: 2000 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link UsageBudget}. */
@@ -4673,6 +4720,12 @@ export const WORKFLOW_ACTIVATION_LIMITS = {
   version: { minimum: 1 },
   contentHash: { maxLength: 128 },
   activatedBy: { maxLength: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowAnswerer}. */
+export const WORKFLOW_ANSWERER_LIMITS = {
+  workflowName: { maxLength: 200 },
+  step: { maxLength: 200 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowIssue}. */
@@ -5072,6 +5125,11 @@ export const DIAG_LOGS_APPENDED_PAYLOAD_LIMITS = {
   entries: { maxItems: 500 },
   lastCursor: { maxLength: 64 },
   gap: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link PermissionHandedOverPayload}. */
+export const PERMISSION_HANDED_OVER_PAYLOAD_LIMITS = {
+  conflict: { maxItems: 10 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link PermissionRequestedPayload}. */
@@ -6854,6 +6912,42 @@ export function isOpenFolderEntry(value: unknown): value is OpenFolderEntry {
 }
 
 /**
+ * Whether `value` carries every required field of {@link QuestionAnswer}. Unknown fields are accepted.
+ */
+export function isQuestionAnswer(value: unknown): value is QuestionAnswer {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['questionId'] === 'string',
+    Array.isArray(record['selected']),
+    withinMaxLength(record['questionId'], 8),
+    withinMaxItems(record['selected'], 4),
+    withinMaxLength(record['other'], 2000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link PermissionRecommendation}. Unknown fields are accepted.
+ */
+export function isPermissionRecommendation(value: unknown): value is PermissionRecommendation {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['confidence'] === 'string',
+    withinMaxItems(record['answers'], 4),
+    withinMaxLength(record['why'], 2000),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link PermissionRuleFinding}. Unknown fields are accepted.
  */
 export function isPermissionRuleFinding(value: unknown): value is PermissionRuleFinding {
@@ -7015,25 +7109,6 @@ export function isProjectMcpServer(value: unknown): value is ProjectMcpServer {
     withinMaxItems(record['args'], 64),
     withinMaxItems(record['env'], 64),
     withinMaxItems(record['headers'], 64),
-  ].every(Boolean);
-}
-
-/**
- * Whether `value` carries every required field of {@link QuestionAnswer}. Unknown fields are accepted.
- */
-export function isQuestionAnswer(value: unknown): value is QuestionAnswer {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['questionId'] === 'string',
-    Array.isArray(record['selected']),
-    withinMaxLength(record['questionId'], 8),
-    withinMaxItems(record['selected'], 4),
-    withinMaxLength(record['other'], 2000),
   ].every(Boolean);
 }
 
@@ -7238,6 +7313,24 @@ export function isWorkflowActivation(value: unknown): value is WorkflowActivatio
     atLeast(record['version'], 1),
     withinMaxLength(record['contentHash'], 128),
     withinMaxLength(record['activatedBy'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowAnswerer}. Unknown fields are accepted.
+ */
+export function isWorkflowAnswerer(value: unknown): value is WorkflowAnswerer {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['workflowId'] === 'string',
+    typeof record['workflowName'] === 'string',
+    withinMaxLength(record['workflowName'], 200),
+    withinMaxLength(record['step'], 200),
   ].every(Boolean);
 }
 
@@ -9369,6 +9462,24 @@ export function isPermissionExtendedPayload(value: unknown): value is Permission
     typeof record['requestId'] === 'string',
     typeof record['expiresAt'] === 'string',
     typeof record['remainingExtensions'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link PermissionHandedOverPayload}. Unknown fields are accepted.
+ */
+export function isPermissionHandedOverPayload(value: unknown): value is PermissionHandedOverPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['requestId'] === 'string',
+    typeof record['reason'] === 'string',
+    typeof record['expiresAt'] === 'string',
+    withinMaxItems(record['conflict'], 10),
   ].every(Boolean);
 }
 
@@ -15085,6 +15196,26 @@ export function isPermissionExtendedFrame(value: unknown): value is PermissionEx
   );
 }
 
+/** A question or a plan a workflow was answering comes back to the person (plan 35, D-02): the workflow did not know, ran out of time, or two workflows wanted it. The card already on screen keeps its `requestId` and loses the "being answered" mark; the person's deadline starts here, in full (D-04). */
+export interface PermissionHandedOverFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'permission.handedOver';
+  readonly payload: PermissionHandedOverPayload;
+}
+
+/** Whether `value` is a {@link PermissionHandedOverFrame}. */
+export function isPermissionHandedOverFrame(value: unknown): value is PermissionHandedOverFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'permission.handedOver' &&
+    isPermissionHandedOverPayload(value.payload)
+  );
+}
+
 /** The one `request` that travels server to client, and the reason the whole protocol is a socket instead of a stream: `canUseTool` has blocked the agent loop and it stays blocked until somebody answers or the deadline passes. Answered with the `permission.resolve` response. */
 export interface PermissionRequestedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'request';
@@ -15758,6 +15889,7 @@ export interface EventPayloads {
   'message.completed': MessageCompletedPayload;
   'message.delta': MessageDeltaPayload;
   'permission.extended': PermissionExtendedPayload;
+  'permission.handedOver': PermissionHandedOverPayload;
   'permission.resolved': PermissionResolvedPayload;
   'prompt.dequeued': PromptDequeuedPayload;
   'prompt.queued': PromptQueuedPayload;
@@ -15802,6 +15934,7 @@ export const SILENT_EVENT_TYPES = [
   'diag.logs.reset',
   'diag.pong',
   'permission.extended',
+  'permission.handedOver',
   'permission.resolved',
   'prompt.dequeued',
   'prompt.queued',

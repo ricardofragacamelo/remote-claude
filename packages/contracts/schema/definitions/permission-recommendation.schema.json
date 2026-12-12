@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/permission-recommendation.json",
+  "title": "PermissionRecommendation",
+  "description": "What a workflow's responder would have answered, when it handed the request back to the person (plan 35, D-24): the answers of a question, or the decision on a plan — checked against the request before it is sent, never a label that is not an option. `why` is the agent's text: a screen shows it as text, and a push never carries it.",
+  "type": "object",
+  "required": ["confidence"],
+  "properties": {
+    "answers": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "A question: the answer recommended, by question, in the request's order.",
+      "items": { "$ref": "./question-answer.schema.json" }
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["approve", "reject"],
+      "description": "A plan: what the reviewer recommends."
+    },
+    "why": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Why — written by the agent, shown as text."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["low", "medium", "high"],
+      "description": "How sure the responder said it was."
+    }
+  }
+}

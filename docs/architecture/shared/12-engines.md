@@ -132,6 +132,18 @@ Cada item é um **`kind` canônico** e um escopo, nunca o nome de uma ferramenta
 um `file.*`, o comando de um `shell`. Um `kind` cujo alvo o motor não extrai não pode ter escopo, e a
 validação do workflow o recusa.
 
+### As respostas de um workflow
+
+Um workflow responde **pergunta e plano**, nunca ferramenta
+([ADR-030](00-decisions.md#adr-030--um-workflow-ativado-responde-pergunta-e-plano-nunca-ferramenta),
+[plano 35](../../plans/35-workflow-auto-answers/README.md)). O núcleo decide pelo `interaction.kind`
+(`question`, `plan`) — nunca pelo nome da ferramenta que o motor usa para perguntar ou para apresentar
+um plano. As ações dependem de capacidades declaradas: `question.answer` sob um motor com
+`questions`, `plan.decide` sob um com `planApproval` (sem elas, a validação avisa: o workflow nunca
+dispara), e o **respondedor** — a sessão que escolhe a resposta — exige `structuredOutput`: sem ela, a
+validação recusa o workflow, porque responder por texto livre lido com expressão regular é a porta de
+injeção que o enum dos rótulos fecha. O respondedor abre em `readOnly`.
+
 ---
 
 ## O portão de neutralidade

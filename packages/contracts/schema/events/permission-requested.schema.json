@@ -130,6 +130,10 @@
     "interaction": {
       "$ref": "../definitions/interaction.schema.json",
       "description": "Set when the request is a question rather than a permission. Absent on every other request."
+    },
+    "handledBy": {
+      "$ref": "../definitions/workflow-answerer.schema.json",
+      "description": "A workflow the person turned on is answering this question or plan (plan 35): the card is shown marked, still answerable — the person may answer first —, and no push went out. Absent when nobody took it, and always on a tool."
     }
   }
 }

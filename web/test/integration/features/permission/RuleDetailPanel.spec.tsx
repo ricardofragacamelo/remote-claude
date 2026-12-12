@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
@@ -79,8 +79,20 @@ function mockApiGet(
   });
 }
 
+/**
+ * The day the fixtures were written about: the rule expires on 2026-12-19, and "7 days from now"
+ * shortens it only while now is well before that — a clock left real turned the two shorten cases red
+ * on 2026-12-12 (plan 35, cycle 2). Only `Date` is faked: the screen's own timers stay real.
+ */
+const FIXTURE_NOW = new Date('2026-09-20T12:00:00.000Z');
+
 describe('the rule detail panel — plan 15, B-22', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: FIXTURE_NOW });
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 

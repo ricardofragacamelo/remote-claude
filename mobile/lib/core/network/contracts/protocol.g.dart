@@ -69,6 +69,7 @@ const List<String> frameTypes = <String>[
   'message.completed',
   'message.delta',
   'permission.extended',
+  'permission.handedOver',
   'permission.requested',
   'permission.resolved',
   'prompt.dequeued',
@@ -115,6 +116,7 @@ const List<String> silentEventTypes = <String>[
   'diag.logs.reset',
   'diag.pong',
   'permission.extended',
+  'permission.handedOver',
   'permission.resolved',
   'prompt.dequeued',
   'prompt.queued',
@@ -506,6 +508,12 @@ const String permissionExtendedKind = 'event';
 
 /// `type` of a permission.extended frame.
 const String permissionExtendedType = 'permission.extended';
+
+/// `kind` of a permission.handedOver frame.
+const String permissionHandedOverKind = 'event';
+
+/// `type` of a permission.handedOver frame.
+const String permissionHandedOverType = 'permission.handedOver';
 
 /// `kind` of a permission.requested frame.
 const String permissionRequestedKind = 'request';
@@ -4190,6 +4198,126 @@ class OpenFolderEntry {
   }
 }
 
+/// The answer to one question of an `interaction`, by its id: the labels chosen and the free answer, never the engine's own joined string.
+class QuestionAnswer {
+  const QuestionAnswer({
+    required this.questionId,
+    required this.selected,
+    this.other,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory QuestionAnswer.fromJson(Map<String, Object?> json) => QuestionAnswer(
+        questionId: json['questionId']! as String,
+        selected: (json['selected']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        other: json['other'] as String?,
+      );
+
+  /// The `id` of the question in the request's `interaction`.
+  final String questionId;
+
+  /// The labels chosen, exactly as the request gave them. Empty when only the free answer was given.
+  final List<String> selected;
+
+  /// The free answer ("Other"), when there is one. Never blank.
+  final String? other;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'questionId': questionId,
+      'selected': selected,
+    };
+
+    if (other != null) {
+      json['other'] = other;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [QuestionAnswer].
+bool questionAnswerLimitsHold(Map<String, Object?> json) {
+  if (json['questionId'] is String && (json['questionId']! as String).length > 8) {
+    return false;
+  }
+
+  if (json['selected'] is List<Object?> && (json['selected']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['other'] is String && (json['other']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What a workflow's responder would have answered, when it handed the request back to the person (plan 35, D-24): the answers of a question, or the decision on a plan — checked against the request before it is sent, never a label that is not an option. `why` is the agent's text: a screen shows it as text, and a push never carries it.
+class PermissionRecommendation {
+  const PermissionRecommendation({
+    this.answers,
+    this.decision,
+    this.why,
+    required this.confidence,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory PermissionRecommendation.fromJson(Map<String, Object?> json) => PermissionRecommendation(
+        answers: json['answers'] == null ? null : (json['answers']! as List<Object?>).map((item) => QuestionAnswer.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        decision: json['decision'] as String?,
+        why: json['why'] as String?,
+        confidence: json['confidence']! as String,
+      );
+
+  /// A question: the answer recommended, by question, in the request's order.
+  final List<QuestionAnswer>? answers;
+
+  /// A plan: what the reviewer recommends.
+  final String? decision;
+
+  /// Why — written by the agent, shown as text.
+  final String? why;
+
+  /// How sure the responder said it was.
+  final String confidence;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'confidence': confidence,
+    };
+
+    if (answers != null) {
+      json['answers'] = answers?.map((item) => item.toJson()).toList(growable: false);
+    }
+
+    if (decision != null) {
+      json['decision'] = decision;
+    }
+
+    if (why != null) {
+      json['why'] = why;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [PermissionRecommendation].
+bool permissionRecommendationLimitsHold(Map<String, Object?> json) {
+  if (json['answers'] is List<Object?> && (json['answers']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  if (json['why'] is String && (json['why']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
 /// One thing the redundancy/overlap/conflict analysis says about a rule or a draft, against the caller's active rules (plan 15, B-15).
 class PermissionRuleFinding {
   const PermissionRuleFinding({
@@ -4753,62 +4881,6 @@ bool projectMcpServerLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['headers'] is List<Object?> && (json['headers']! as List<Object?>).length > 64) {
-    return false;
-  }
-
-  return true;
-}
-
-/// The answer to one question of an `interaction`, by its id: the labels chosen and the free answer, never the engine's own joined string.
-class QuestionAnswer {
-  const QuestionAnswer({
-    required this.questionId,
-    required this.selected,
-    this.other,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory QuestionAnswer.fromJson(Map<String, Object?> json) => QuestionAnswer(
-        questionId: json['questionId']! as String,
-        selected: (json['selected']! as List<Object?>).map((item) => item! as String).toList(growable: false),
-        other: json['other'] as String?,
-      );
-
-  /// The `id` of the question in the request's `interaction`.
-  final String questionId;
-
-  /// The labels chosen, exactly as the request gave them. Empty when only the free answer was given.
-  final List<String> selected;
-
-  /// The free answer ("Other"), when there is one. Never blank.
-  final String? other;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'questionId': questionId,
-      'selected': selected,
-    };
-
-    if (other != null) {
-      json['other'] = other;
-    }
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [QuestionAnswer].
-bool questionAnswerLimitsHold(Map<String, Object?> json) {
-  if (json['questionId'] is String && (json['questionId']! as String).length > 8) {
-    return false;
-  }
-
-  if (json['selected'] is List<Object?> && (json['selected']! as List<Object?>).length > 4) {
-    return false;
-  }
-
-  if (json['other'] is String && (json['other']! as String).length > 2000) {
     return false;
   }
 
@@ -5385,6 +5457,66 @@ bool workflowActivationLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['activatedBy'] is String && (json['activatedBy']! as String).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The workflow that took a question or a plan of a session to answer it (plan 35, D-01): which one, by its name as the person wrote it, and — once it answered — the run and the step that did.
+class WorkflowAnswerer {
+  const WorkflowAnswerer({
+    required this.workflowId,
+    required this.workflowName,
+    this.runId,
+    this.step,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowAnswerer.fromJson(Map<String, Object?> json) => WorkflowAnswerer(
+        workflowId: json['workflowId']! as String,
+        workflowName: json['workflowName']! as String,
+        runId: json['runId'] as String?,
+        step: json['step'] as String?,
+      );
+
+  final String workflowId;
+
+  /// The name the person gave the workflow — what a screen says ("being answered by the workflow «name»").
+  final String workflowName;
+
+  /// The run that answers — what a link to its timeline opens. Absent when two workflows conflicted and none runs.
+  final String? runId;
+
+  /// The `id` of the step that answered (`question.answer`, `plan.decide`).
+  final String? step;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'workflowId': workflowId,
+      'workflowName': workflowName,
+    };
+
+    if (runId != null) {
+      json['runId'] = runId;
+    }
+
+    if (step != null) {
+      json['step'] = step;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowAnswerer].
+bool workflowAnswererLimitsHold(Map<String, Object?> json) {
+  if (json['workflowName'] is String && (json['workflowName']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['step'] is String && (json['step']! as String).length > 200) {
     return false;
   }
 
@@ -11061,6 +11193,68 @@ class PermissionExtendedPayload {
   }
 }
 
+/// A question or a plan a workflow was answering comes back to the person (plan 35, D-02): the workflow did not know, ran out of time, or two workflows wanted it. The card already on screen keeps its `requestId` and loses the "being answered" mark; the person's deadline starts here, in full (D-04).
+class PermissionHandedOverPayload {
+  const PermissionHandedOverPayload({
+    required this.requestId,
+    required this.reason,
+    this.recommendation,
+    required this.expiresAt,
+    this.conflict,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory PermissionHandedOverPayload.fromJson(Map<String, Object?> json) => PermissionHandedOverPayload(
+        requestId: json['requestId']! as String,
+        reason: json['reason']! as String,
+        recommendation: json['recommendation'] == null ? null : PermissionRecommendation.fromJson(json['recommendation']! as Map<String, Object?>),
+        expiresAt: json['expiresAt']! as String,
+        conflict: json['conflict'] == null ? null : (json['conflict']! as List<Object?>).map((item) => WorkflowAnswerer.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String requestId;
+
+  /// Why it came back — a closed code the client translates: the responder said it does not know (`unsure`), was not sure enough (`lowConfidence`), answered something that is not an option (`invalidAnswer`) or not in the shape asked (`invalidOutput`), ran out of time (`timeout`), failed (`failed`), or two workflows wanted the same request and none answers (`conflict`).
+  final String reason;
+
+  /// What the responder would have answered, when it said something — absent otherwise.
+  final PermissionRecommendation? recommendation;
+
+  /// The person's deadline, counted from now — ISO 8601 in UTC.
+  final String expiresAt;
+
+  /// `conflict`: the workflows that wanted the request.
+  final List<WorkflowAnswerer>? conflict;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'requestId': requestId,
+      'reason': reason,
+      'expiresAt': expiresAt,
+    };
+
+    if (recommendation != null) {
+      json['recommendation'] = recommendation?.toJson();
+    }
+
+    if (conflict != null) {
+      json['conflict'] = conflict?.map((item) => item.toJson()).toList(growable: false);
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [PermissionHandedOverPayload].
+bool permissionHandedOverPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['conflict'] is List<Object?> && (json['conflict']! as List<Object?>).length > 10) {
+    return false;
+  }
+
+  return true;
+}
+
 class PermissionRequestedPayloadSuggestionsItem {
   const PermissionRequestedPayloadSuggestionsItem({
     required this.scope,
@@ -11155,6 +11349,7 @@ class PermissionRequestedPayload {
     this.suggestions,
     this.reaches,
     this.interaction,
+    this.handledBy,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -11175,6 +11370,7 @@ class PermissionRequestedPayload {
         suggestions: json['suggestions'] == null ? null : (json['suggestions']! as List<Object?>).map((item) => PermissionRequestedPayloadSuggestionsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         reaches: json['reaches'] == null ? null : (json['reaches']! as List<Object?>).map((item) => PermissionRequestedPayloadReachesItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         interaction: json['interaction'] == null ? null : Interaction.fromJson(json['interaction']! as Map<String, Object?>),
+        handledBy: json['handledBy'] == null ? null : WorkflowAnswerer.fromJson(json['handledBy']! as Map<String, Object?>),
       );
 
   /// Idempotency is by **this** field, never by `toolUseId`.
@@ -11225,6 +11421,9 @@ class PermissionRequestedPayload {
   /// Set when the request is a question rather than a permission. Absent on every other request.
   final Interaction? interaction;
 
+  /// A workflow the person turned on is answering this question or plan (plan 35): the card is shown marked, still answerable — the person may answer first —, and no push went out. Absent when nobody took it, and always on a tool.
+  final WorkflowAnswerer? handledBy;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -11258,6 +11457,10 @@ class PermissionRequestedPayload {
       json['interaction'] = interaction?.toJson();
     }
 
+    if (handledBy != null) {
+      json['handledBy'] = handledBy?.toJson();
+    }
+
     return json;
   }
 }
@@ -11286,6 +11489,7 @@ class PermissionResolvedPayload {
     this.toolUseId,
     this.via,
     this.answers,
+    this.answeredBy,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -11298,6 +11502,7 @@ class PermissionResolvedPayload {
         toolUseId: json['toolUseId'] as String?,
         via: json['via'] as String?,
         answers: json['answers'] == null ? null : (json['answers']! as List<Object?>).map((item) => QuestionAnswer.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        answeredBy: json['answeredBy'] == null ? null : WorkflowAnswerer.fromJson(json['answeredBy']! as Map<String, Object?>),
       );
 
   /// The request that was settled. A client matches it against the card it is showing, never against `toolUseId`.
@@ -11318,11 +11523,14 @@ class PermissionResolvedPayload {
   /// The tool call the request was about, when the engine named one — what lets a screen say the decision on that tool's line. A request a rule settles is never put to anybody, so this is the only place that line learns it (plan 10, B-20). Matching is still by `requestId`.
   final String? toolUseId;
 
-  /// Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26), a call the list of a session opened by a workflow approved in advance (`sessionPolicy`), or a call refused because that session runs on rules alone, with nobody to ask (`rulesOnly`, plan 32, B-27). Absent when a human answered or the deadline passed.
+  /// Why nobody was asked, when nobody was: a rule the user granted earlier (`rule`), the session running in Permitir tudo (`allowAll`), a call that changes something refused because the session is read-only (`readOnly`, plan 28, B-26), a call the list of a session opened by a workflow approved in advance (`sessionPolicy`), or a call refused because that session runs on rules alone, with nobody to ask (`rulesOnly`, plan 32, B-27), or a question or a plan a workflow the person turned on answered (`workflow`, plan 35 — never a tool). Absent when a human answered or the deadline passed.
   final String? via;
 
   /// What the person answered, when the request was a question and the decision `allow` — what lets another screen show the question answered, and the tool's line say what was chosen.
   final List<QuestionAnswer>? answers;
+
+  /// The workflow, run and step that answered, when `via` is `workflow` (plan 35, D-01) — what the tool's line says and links to.
+  final WorkflowAnswerer? answeredBy;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
@@ -11350,6 +11558,10 @@ class PermissionResolvedPayload {
 
     if (answers != null) {
       json['answers'] = answers?.map((item) => item.toJson()).toList(growable: false);
+    }
+
+    if (answeredBy != null) {
+      json['answeredBy'] = answeredBy?.toJson();
     }
 
     return json;

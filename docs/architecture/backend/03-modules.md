@@ -1398,6 +1398,17 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   `SessionFacts`), e a política de permissão de uma sessão aberta por workflow chega ao `permission`
   como dado da sessão (`SessionApproval`: a `policy` `human`·`rulesOnly` e a lista `allow`, congelada
   ao abrir) — o `permission` não sabe de onde veio
+- **Respostas automáticas** ([plano 35](../../plans/35-workflow-auto-answers/README.md),
+  [ADR-030](../shared/00-decisions.md#adr-030--um-workflow-ativado-responde-pergunta-e-plano-nunca-ferramenta)):
+  o `permission` **declara** a porta `QuestionResponder` (`application/permission/ports/`), que o
+  `RequestPermissionUseCase` consulta depois das regras e do modo, só para um pedido `claimable()`
+  (uma `interaction` de `kind` `question` ou `plan` — nunca ferramenta); o `workflow` a **implementa**
+  num adapter (`adapter/outbound/workflow/workflow-question-responder.ts`), que lê o índice de ativos e
+  cria a execução na mesma transação da chave `(workflowId, requestId)`. A resposta volta pelo caso de
+  uso do próprio `permission` (`AnswerAsWorkflowUseCase`, e a devolução pelo `HandOverToHumanUseCase`),
+  que o `workflow` chama por uma porta sua. **`application/permission` nunca importa
+  `application/workflow`** — regra do `dependency-cruiser`. Sem o módulo de workflow registrado, a
+  porta é a nula: ninguém reivindica.
   ([32 · D-50](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 - **O banco é a fonte da verdade** (D-19): uma transição de execução é um método do repositório que
   grava numa transação o estado, a posição, o custo, a linha nova da linha do tempo e, quando há, a

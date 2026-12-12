@@ -1323,3 +1323,68 @@ a ferramenta recebe: um `.zip` escrito por qualquer pessoa, com conteúdo que um
   backend, no idioma do `Accept-Language` ([02-i18n](02-i18n.md)).
 - A ajuda das telas diz o que o pacote contém, por que a exportação fica gravada e que filtrar
   segredos dos logs fica com quem exporta.
+
+## ADR-030 — Um workflow ativado responde pergunta e plano; nunca ferramenta
+
+**Status:** aceita · 2026-12-12 · decidida no planejamento do
+[plano 35](../../plans/35-workflow-auto-answers/README.md) ([D-03](../../plans/35-workflow-auto-answers/decisions.md#f0--normas-e-contrato)),
+escrita na [B-01](../../plans/35-workflow-auto-answers/F0-norms.md). Abre uma exceção à fronteira
+que o [plano 24](../../plans/24-structured-questions/decisions.md) (D-25) e o
+[plano 28](../../plans/28-agent-neutral-core/README.md) fecharam (`HUMAN_ONLY_KINDS`): até aqui, só
+uma pessoa respondia uma pergunta estruturada ou aprovava um plano.
+
+**Contexto.** Um trabalho encadeado ([plano 34](../../plans/34-workflow-chained-work/README.md))
+roda por horas, sessão após sessão, e cada pergunta e cada plano de cada lote param a execução até
+alguém pegar o celular. A [proposta de workflow](../../discovery/02-workflow-de-sessoes.md) (§13)
+pede que um workflow responda essas perguntas — com uma resposta fixa ou com uma sessão
+respondedora — sem abrir o que não pode abrir: rodar um comando continua sendo das regras e do
+humano.
+
+**Decisão.**
+
+- **O que muda:** um pedido cuja `interaction` é de `kind` `question` ou `plan` pode ser
+  **reivindicado** por um workflow que um humano ativou, do **dono** da sessão, cujo gatilho
+  (`session.questionAsked`, `session.planProposed`) casa com o pedido e que tem uma ação de resposta
+  (`question.answer`, `plan.decide`) alcançável. O pedido reivindicado vai à tela marcado
+  (`handledBy`), **sem push**, com o prazo do respondedor no lugar do humano.
+- **O que não muda:** uma regra de `allow` e o Permitir tudo continuam sem responder esses `kind`;
+  uma regra de `deny` que casa continua recusando **antes** de qualquer workflow; e a permissão de
+  **ferramenta** nunca é reivindicada — `claimable()` só é verdadeiro para `HUMAN_ONLY_KINDS`, o que
+  torna isso verdade por construção, não por cuidado de quem chama. Um plano aprovado por um
+  workflow não aprova nenhuma ferramenta que o agente chamar depois, e o modo seguinte nunca é
+  `allowAll`.
+- **A resposta passa pelo pedido que já existe:** a mesma validação do humano (`validateAnswers`),
+  a mesma regra de que recusar exige motivo, a mesma liquidação (`PermissionSettlement`) e a primeira
+  resposta vence — o humano pode responder antes, e a resposta tardia do workflow é um no-op. A
+  resolução sai com `auto: true`, `via: 'workflow'`, `resolvedBy` ausente e `answeredBy` (o
+  workflow, a execução, o passo).
+- **Quem não sabe devolve, com recomendação:** `unsure`, confiança baixa, resposta fora das opções,
+  saída inválida, tempo, falha ou dois workflows em conflito → `permission.handedOver` com o motivo
+  (código fechado) e, quando houve, a recomendação; o push que a reivindicação segurou sai agora, e o
+  prazo humano começa ali, inteiro.
+- **O respondedor é uma sessão `readOnly`**, com saída estruturada nativa presa a um enum dos
+  rótulos válidos; o texto da pergunta entra delimitado e rotulado como dado; uma pergunta do
+  próprio respondedor é recusada na hora.
+
+**Alternativas descartadas.**
+
+- **Responder pergunta por regra de `allow`** (como uma ferramenta): uma regra não sabe qual opção
+  escolher, e uma regra "sempre `pnpm`" esconderia a decisão de quem a lê. O workflow diz o que
+  responde, e é ativado por versão.
+- **Republicar `permission.requested` na devolução:** o mesmo `requestId` chegaria duas vezes com
+  conteúdo diferente, e a idempotência dos clientes descartaria o segundo.
+- **Deixar o prazo humano correr enquanto o workflow responde:** o humano receberia a pergunta com o
+  relógio quase vencido.
+- **Responder por texto livre lido com expressão regular:** a porta de injeção que o enum fecha — o
+  respondedor exige a capacidade `structuredOutput`.
+
+**Consequências.**
+
+- O `permission` declara a porta `QuestionResponder`; o `workflow` a implementa num adapter, e
+  responde pelo caso de uso próprio (`AnswerAsWorkflowUseCase`) — `application/permission` nunca
+  importa `application/workflow` ([backend/03](../backend/03-modules.md)).
+- O contrato ganha `handledBy` em `permission.requested`, `via: 'workflow'` e `answeredBy` em
+  `permission.resolved` e o evento `permission.handedOver`
+  ([05-websocket-protocol](05-websocket-protocol.md#o-fluxo-de-permissão)).
+- `permission_requests` grava a reivindicação, a recomendação, o motivo da devolução e quem
+  respondeu; a trilha explica "respondida pelo workflow «nome», execução «id»".

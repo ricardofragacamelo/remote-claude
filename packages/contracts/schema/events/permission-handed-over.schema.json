@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/permission-handed-over.json",
+  "title": "PermissionHandedOver",
+  "description": "A question or a plan a workflow was answering comes back to the person (plan 35, D-02): the workflow did not know, ran out of time, or two workflows wanted it. The card already on screen keeps its `requestId` and loses the \"being answered\" mark; the person's deadline starts here, in full (D-04).",
+  "x-kind": "event",
+  "x-type": "permission.handedOver",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["requestId", "reason", "expiresAt"],
+  "properties": {
+    "requestId": { "type": "string" },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "unsure",
+        "lowConfidence",
+        "invalidAnswer",
+        "invalidOutput",
+        "timeout",
+        "failed",
+        "conflict"
+      ],
+      "description": "Why it came back — a closed code the client translates: the responder said it does not know (`unsure`), was not sure enough (`lowConfidence`), answered something that is not an option (`invalidAnswer`) or not in the shape asked (`invalidOutput`), ran out of time (`timeout`), failed (`failed`), or two workflows wanted the same request and none answers (`conflict`)."
+    },
+    "recommendation": {
+      "$ref": "../definitions/permission-recommendation.schema.json",
+      "description": "What the responder would have answered, when it said something — absent otherwise."
+    },
+    "expiresAt": {
+      "type": "string",
+      "description": "The person's deadline, counted from now — ISO 8601 in UTC."
+    },
+    "conflict": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "`conflict`: the workflows that wanted the request.",
+      "items": { "$ref": "../definitions/workflow-answerer.schema.json" }
+    }
+  }
+}

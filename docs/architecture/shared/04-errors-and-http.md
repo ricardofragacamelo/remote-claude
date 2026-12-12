@@ -303,6 +303,28 @@ extensão dele, que entrega a `fixKey` com o item ([18 · D-17](../../plans/18-l
 Motivo que só um motor tem, se aparecer, é `HEALTH_<MOTOR>_*` e mora no catálogo da extensão, nunca
 nesta tabela.
 
+## Motivos de devolução de um workflow
+
+Quando um workflow que respondia uma pergunta ou um plano o devolve à pessoa
+([ADR-030](00-decisions.md#adr-030--um-workflow-ativado-responde-pergunta-e-plano-nunca-ferramenta),
+[plano 35](../../plans/35-workflow-auto-answers/README.md)), o motivo é um **código fechado** do
+evento `permission.handedOver`, traduzido pelo cliente — **não** é erro HTTP, e nenhum código HTTP novo
+entra: a resposta de um workflow não passa pela API.
+
+| `reason` | Quando |
+|---|---|
+| `unsure` | o respondedor disse que não sabe |
+| `lowConfidence` | respondeu com confiança abaixo do `minConfidence` do passo — a escolha vai como recomendação |
+| `invalidAnswer` | a resposta (fixa, de um passo anterior ou do respondedor) não serve para as perguntas reais |
+| `invalidOutput` | a saída do respondedor não valida no schema |
+| `timeout` | o `respondWithin` do passo venceu — com o respondedor sem vaga, inclusive (`noCapacity` no registro da execução) |
+| `failed` | a sessão respondedora caiu, ou o passo falhou por outro motivo |
+| `conflict` | dois workflows quiseram o mesmo pedido, e nenhum responde |
+
+No registro da execução, o passo leva o `kind` de erro de workflow que o
+[plano 32](../../plans/32-workflow-engine/README.md) cataloga (`invalidAnswer`, `invalidOutput`,
+`timeout`, `sessionFailed`, `noCapacity`), ao lado do motivo da devolução.
+
 ---
 
 ## Erro no WebSocket

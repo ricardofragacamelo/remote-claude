@@ -21,11 +21,11 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | a ADR nova e as emendas (05, backend/03, 12-engines, 04) existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ⬜ |
-| S-02 | `handledBy` em `permission.requested`, `via: 'workflow'` e `answeredBy` em `permission.resolved` e o frame `permission.handedOver` saem iguais em TypeScript e Dart (`pnpm contracts:check`); o frame novo está no `contracts-guards.spec.mjs` | eq | unit | — | B-02 | ⬜ |
-| S-03 | o guard gerado recusa `permission.handedOver` com `reason` fora do enum, `why` acima do `maxLength` e `confidence` desconhecida | fron | unit | `INVALID_INPUT` | B-02 | ⬜ |
-| S-04 | um cliente que não conhece `handledBy` nem `answeredBy` (campos opcionais) continua lendo `permission.requested` e `permission.resolved` | eq | unit | — | B-02 | ⬜ |
-| S-05 | as chaves novas existem em `en` e `pt-BR` no backend (push), no web e no app, nenhuma tem nome de motor, e nenhuma é órfã (`pnpm i18n:check`, `pnpm neutral:check`) | eq | unit | — | B-03 | ⬜ |
+| S-01 | a ADR nova e as emendas (05, backend/03, 12-engines, 04) existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ✅ |
+| S-02 | `handledBy` em `permission.requested`, `via: 'workflow'` e `answeredBy` em `permission.resolved` e o frame `permission.handedOver` saem iguais em TypeScript e Dart (`pnpm contracts:check`); o frame novo está no `contracts-guards.spec.mjs` | eq | unit | — | B-02 | ✅ |
+| S-03 | o guard gerado recusa `permission.handedOver` com `reason` fora do enum, `why` acima do `maxLength` e `confidence` desconhecida | fron | unit | `INVALID_INPUT` | B-02 | ✅ |
+| S-04 | um cliente que não conhece `handledBy` nem `answeredBy` (campos opcionais) continua lendo `permission.requested` e `permission.resolved` | eq | unit | — | B-02 | ✅ |
+| S-05 | as chaves novas existem em `en` e `pt-BR` no backend (push), no web e no app, nenhuma tem nome de motor, e nenhuma é órfã (`pnpm i18n:check`, `pnpm neutral:check`) | eq | unit | — | B-03 | ✅ |
 
 ## Reivindicar — B-04, B-05
 
