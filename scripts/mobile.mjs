@@ -283,6 +283,8 @@ const SHARED_BY_NAME = new Set([
   'conversation-losses',
   // Plan 31, F4 · B-20/B-21: the decision box, one wording for the browser and the phone.
   'decision-inbox',
+  // Plan 35, F6 · B-26/B-27: the workflows that answer a session, the same examples on both ends.
+  'workflow-auto-answers',
 ]);
 
 /** The key the examples of plan 32's workflows are compiled in under — no scenario is named so. */

@@ -12,6 +12,7 @@ import 'package:remote_claude/core/conversation/conversation_key.dart';
 import 'package:remote_claude/core/error/failure.dart';
 import 'package:remote_claude/core/navigation/routes.dart';
 import 'package:remote_claude/core/widgets/scrolling_box.dart';
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 import 'package:remote_claude/features/permission/permission.dart';
 import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/features/session/domain/entities/tool_diff.dart';
@@ -721,6 +722,26 @@ void main() {
 
       expect(find.text(l10n.permissionQuestionDeclined('ask me later')), findsOneWidget);
       expect(find.text(l10n.sessionToolQuestion('Tone')), findsOneWidget);
+    });
+
+    testWidgets('plan 35, S-121 · answered by a workflow, it says which, beside the answers', (
+      WidgetTester tester,
+    ) async {
+      await pumpQuestion(
+        tester,
+        tool(call: questionCall(), status: ToolStatus.succeeded, summary: 'answered'),
+        const PermissionOutcome(
+          requestId: 'r',
+          decision: PermissionDecision.allow,
+          auto: true,
+          via: AnswerVia.workflow,
+          answeredBy: WorkflowRef(workflowId: 'w', workflowName: 'deps', runId: 'run-1'),
+          interaction: QuestionInteraction(questions: <Question>[tone]),
+        ),
+      );
+
+      expect(find.text(l10n.permissionWorkflowAnsweredAllowed('deps')), findsOneWidget);
+      expect(find.byType(AnsweredQuestions), findsOneWidget);
     });
 
     testWidgets('S-96 · still open, it waits for an answer rather than running', (

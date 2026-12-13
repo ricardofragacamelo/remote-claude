@@ -88,6 +88,7 @@ class PermissionOutcome extends Equatable {
     via: via,
     interaction: questions ?? interaction,
     answers: answers,
+    answeredBy: answeredBy,
   );
 
   @override

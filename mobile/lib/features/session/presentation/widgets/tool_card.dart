@@ -158,15 +158,26 @@ class _ToolCardState extends ConsumerState<ToolCard> {
     final QuestionInteraction? live = settled?.interaction;
 
     if (settled != null && live != null) {
+      final Widget answered = AnsweredQuestions(
+        interaction: live,
+        answers: settled.answers,
+        end: questionEndOf(settled),
+        reason: tool.summary,
+      );
+      // Who answered it, when a workflow did — as the web says it (plan 35, S-105, S-121).
       return _answeredLine(
         context,
         tool,
-        AnsweredQuestions(
-          interaction: live,
-          answers: settled.answers,
-          end: questionEndOf(settled),
-          reason: tool.summary,
-        ),
+        live,
+        settled.via == AnswerVia.workflow
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  PermissionOutcomeLine(outcome: settled),
+                  answered,
+                ],
+              )
+            : answered,
       );
     }
 
@@ -177,6 +188,7 @@ class _ToolCardState extends ConsumerState<ToolCard> {
         : _answeredLine(
             context,
             tool,
+            recorded.interaction,
             AnsweredQuestions(
               interaction: recorded.interaction,
               answers: recorded.answers,
@@ -187,16 +199,20 @@ class _ToolCardState extends ConsumerState<ToolCard> {
           );
   }
 
-  Widget _answeredLine(BuildContext context, ToolExecution tool, AnsweredQuestions answered) =>
-      _toolFrame(
-        _ToolLine(
-          tool: tool,
-          open: true,
-          onToggle: () {},
-          label: questionLabel(AppLocalizations.of(context), answered.interaction),
-        ),
-        body: answered,
-      );
+  Widget _answeredLine(
+    BuildContext context,
+    ToolExecution tool,
+    QuestionInteraction interaction,
+    Widget answered,
+  ) => _toolFrame(
+    _ToolLine(
+      tool: tool,
+      open: true,
+      onToggle: () {},
+      label: questionLabel(AppLocalizations.of(context), interaction),
+    ),
+    body: answered,
+  );
 }
 
 /// The card of a tool: its line, and under it what the line opened to, when it opened to anything.

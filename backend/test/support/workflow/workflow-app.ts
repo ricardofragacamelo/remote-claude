@@ -15,6 +15,7 @@ import type { IdentityServer } from '../identity/identity-server';
 import { startTestApp, SUBJECT, writeTestAllowlist } from '../app/test-app';
 import type { TestApp } from '../app/test-app';
 import { waitFor } from '../app/wait-for';
+import { truncated } from '../app/workflow-cleanup';
 
 /** What a suite changes of the scripted SDK between its tests. */
 export type MutableScript = { -readonly [K in keyof ScriptOptions]: ScriptOptions[K] };
@@ -89,7 +90,8 @@ export async function startWorkflowApp(environment: Readonly<Record<string, stri
 
   /** Every row of the workflows, the runs, the trail and the centre, gone between tests. */
   async function reset(): Promise<void> {
-    await query(
+    await truncated(
+      harness,
       sql`TRUNCATE TABLE "workflows", "workflow_runs", "workflow_settings", "audit_events", "notifications", "permission_requests", "permission_rules", "decisions" CASCADE`,
     );
     // The index of the active workflows lives in memory: emptied with the tables it reads.

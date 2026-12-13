@@ -15,7 +15,7 @@ import { startTestApp, SUBJECT, writeTestAllowlist } from '../../../../support/a
 import type { TestApp } from '../../../../support/app/test-app';
 import { commandFrame, TestSocket } from '../../../../support/app/ws-client';
 import { waitFor } from '../../../../support/app/wait-for';
-import { deleteWorkflows } from '../../../../support/app/workflow-cleanup';
+import { deleteWorkflows, truncated } from '../../../../support/app/workflow-cleanup';
 
 /** The label `plan-turn` recommends, and what `responder-turn` answers. */
 const LITERAL = "Describe only what's true (Recommended)";
@@ -75,7 +75,8 @@ describe('a responder of a workflow, over the socket', () => {
   });
 
   beforeEach(async () => {
-    await db().execute(
+    await truncated(
+      harness,
       sql`TRUNCATE TABLE "workflows", "workflow_runs", "workflow_settings" CASCADE`,
     );
   });

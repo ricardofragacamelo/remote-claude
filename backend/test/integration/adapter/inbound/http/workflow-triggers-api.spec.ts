@@ -12,6 +12,7 @@ import { startIdentityServer } from '../../../../support/identity/identity-serve
 import type { IdentityServer } from '../../../../support/identity/identity-server';
 import { startTestApp, SUBJECT } from '../../../../support/app/test-app';
 import type { TestApp } from '../../../../support/app/test-app';
+import { truncated } from '../../../../support/app/workflow-cleanup';
 import { waitFor } from '../../../../support/app/wait-for';
 
 const FORM = `format: remote-claude/workflow@1
@@ -58,8 +59,10 @@ describe('the triggers of the workflows', () => {
   });
 
   beforeEach(async () => {
-    const db = harness.app.get<PersistenceContext>(PERSISTENCE_CONTEXT).db;
-    await db.execute(sql`TRUNCATE TABLE "workflows", "workflow_runs", "workflow_settings" CASCADE`);
+    await truncated(
+      harness,
+      sql`TRUNCATE TABLE "workflows", "workflow_runs", "workflow_settings" CASCADE`,
+    );
   });
 
   const http = (): request.Agent => request(harness.app.getHttpServer());

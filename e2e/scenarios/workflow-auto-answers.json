@@ -1,0 +1,30 @@
+{
+  "id": "35·S-114…S-120",
+  "title": "the workflows that answer a session's questions and plans: a fixed answer, a responder that knows and one that does not, a reviewer that refuses, the person first, two workflows in conflict, and a tool no workflow touches",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "fixture": "plan-turn",
+    "card": "Claude Code's question",
+    "planCard": "The plan Claude Code proposes",
+    "option": "Describe only what's true (Recommended)",
+    "other": "Frame it as a starting point",
+    "submit": "Send answers",
+    "fixedName": "Fixed README answer",
+    "responderName": "README architect",
+    "reviewerName": "Plan reviewer",
+    "handling": "Being answered by the workflow {{workflow}} — you can still answer it first.",
+    "recommended": "Recommended by the workflow",
+    "lowConfidence": "The workflow was not sure enough to answer for you.",
+    "conflict": "Two workflows wanted this question — {{workflows}} — and none answers.",
+    "conflictBadge": "In conflict with {{workflows}}",
+    "answeredBy": "by the workflow {{workflow}}",
+    "openRun": "Open the run",
+    "workflowsScreen": "/workflows",
+    "approvePlan": "Approve the plan",
+    "toolExpired": "Refused — nobody answered in time",
+    "toolLine": "Write /workspace/README.md"
+  }
+}

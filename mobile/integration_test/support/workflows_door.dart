@@ -8,6 +8,7 @@
 library;
 
 import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:remote_claude/core/config/app_config.dart';
 
 import 'e2e_environment.dart';
@@ -32,6 +33,15 @@ class WorkflowsDoor {
     : _browser = backendAsThePerson(build, accessToken);
 
   final Dio _browser;
+
+  /// A door to the workflows of the person of [accessToken], with none of them now — nor after the
+  /// test, whatever it leaves.
+  static Future<WorkflowsDoor> emptied(BuildConfig config, String accessToken) async {
+    final WorkflowsDoor door = WorkflowsDoor(config, accessToken: accessToken);
+    await door.forget();
+    addTearDown(door.forget);
+    return door;
+  }
 
   /// Every workflow of the person deleted, and the global switch on — each test starts with none. A
   /// workflow left on would start runs in the tests after it; the switch left off would hold them.

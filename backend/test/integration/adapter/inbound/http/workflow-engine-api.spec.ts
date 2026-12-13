@@ -21,6 +21,7 @@ import { startIdentityServer } from '../../../../support/identity/identity-serve
 import type { IdentityServer } from '../../../../support/identity/identity-server';
 import { startTestApp, SUBJECT } from '../../../../support/app/test-app';
 import type { TestApp } from '../../../../support/app/test-app';
+import { truncated } from '../../../../support/app/workflow-cleanup';
 import { waitFor } from '../../../../support/app/wait-for';
 
 /** The action these tests drive, by the name of the step: what each start comes to. */
@@ -86,8 +87,8 @@ describe('the engine of the workflows', () => {
   });
 
   beforeEach(async () => {
-    const db = harness.app.get<PersistenceContext>(PERSISTENCE_CONTEXT).db;
-    await db.execute(
+    await truncated(
+      harness,
       sql`TRUNCATE TABLE "workflows", "workflow_runs", "workflow_settings", "audit_events", "notifications" CASCADE`,
     );
     notify.starts.length = 0;

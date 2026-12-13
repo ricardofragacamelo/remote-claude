@@ -350,6 +350,9 @@ test.describe('B-23 — accessibility and the keyboard', () => {
 
     await pages.focus();
     await page.keyboard.press('Control+f');
+    // The field takes the focus once the bar is drawn — typed before that, the letters fall on the
+    // pages and the search never starts.
+    await expect(reader.getByRole('textbox', { name: `Find in ${expected.reader}` })).toBeFocused();
     await page.keyboard.type(expected.search);
     // The search starts where the reader is — page 9, after the outline took it there.
     await expect(reader.getByRole('search').getByRole('status')).toHaveText(

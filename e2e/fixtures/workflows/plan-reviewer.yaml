@@ -1,0 +1,14 @@
+# A reviewer (plan 35, B-16): a read-only session decides the plan of the recording — here, as
+# `__FIXTURE__` did. `__FOLDER__` is the folder of the test.
+format: remote-claude/workflow@1
+name: Plan reviewer
+trigger:
+  on: session.planProposed
+  where:
+    workspace: __FOLDER__
+steps:
+  decide:
+    action: plan.decide
+    thenMode: ask
+    responder:
+      prompt: "You are the reviewer of this project's plans. [fixture:__FIXTURE__]"

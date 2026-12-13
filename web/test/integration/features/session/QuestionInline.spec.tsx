@@ -122,6 +122,40 @@ describe('a question of Claude in the conversation — plan 24, F3', () => {
     expect(screen.queryByText(/"questions"/)).toBeNull();
   });
 
+  it('says a workflow answered it, with its run, beside the answers — plan 35, S-105', () => {
+    opened();
+    says('tool.started', {
+      toolUseId: 'toolu-q',
+      ...aToolCall('AskUserQuestion', { questions: QUESTIONS }),
+    });
+    asks({ handledBy: { workflowId: 'w', workflowName: 'deps' } });
+
+    says('permission.resolved', {
+      requestId: 'req-q',
+      decision: 'allow',
+      auto: true,
+      resolvedBy: 'me',
+      toolUseId: 'toolu-q',
+      via: 'workflow',
+      answeredBy: { workflowId: 'w', workflowName: 'deps', runId: 'run-1', step: 'answer' },
+      answers: ANSWERED,
+    });
+    says('tool.completed', { toolUseId: 'toolu-q', status: 'succeeded', summary: 'answered' });
+
+    expect(document.querySelector('[data-answered-questions="answered"]')).not.toBeNull();
+    expect(
+      within(conversation()).getByText(
+        t('permission.workflow.answered', {
+          decision: t('permission.verdict.allow'),
+          workflow: 'deps',
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(conversation()).getByRole('link', { name: t('permission.workflow.openRun') }),
+    ).toHaveAttribute('href', '/workflows/runs/run-1');
+  });
+
   it('says why it was not answered, and that one still open is waiting — S-78', () => {
     opened();
     says('tool.started', {

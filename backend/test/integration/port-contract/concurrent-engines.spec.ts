@@ -86,6 +86,9 @@ describe('a Claude session and a test-engine session in the same folder — S-12
       (builder) =>
         withTestEngine()(builder.overrideProvider(QUERY_FACTORY).useValue(scripted.createQuery)),
       allowlist,
+      // Every request here is answered by hand, or must stay open: the suite's 400 ms would expire
+      // one while the other session's turn runs, and its own resolution would read as a leak.
+      { RC_PERMISSION_TIMEOUT_MS: '60000' },
     );
     token = await identity.accessToken({ subject: SUBJECT });
   });
@@ -187,8 +190,8 @@ describe('a Claude session and a test-engine session in the same folder — S-12
     const testRequested = await until(test.socket, 'permission.requested');
 
     // Answer only Claude's. If the gate confused the two sessions, the test engine's own request
-    // would resolve here too — collected below, over a window the auto-deny deadline has not yet
-    // reached (`RC_PERMISSION_TIMEOUT_MS`, the suite's default).
+    // would resolve here too — collected below, over a window far from the auto-deny deadline
+    // (`RC_PERMISSION_TIMEOUT_MS`, a minute in this file).
     claude.socket.send(
       commandFrame('permission.resolve', {
         requestId: claudeRequested.payload?.['requestId'],

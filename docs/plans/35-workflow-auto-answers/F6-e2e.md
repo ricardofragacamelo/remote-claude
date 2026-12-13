@@ -14,7 +14,7 @@ usuário, no web e no app. Ao fim, o portão completo do plano.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-25 — As fixtures do respondedor e do revisor 🔲
+### B-25 — As fixtures do respondedor e do revisor ✅
 
 Em `backend/test/fakes/agent-sdk/fixtures/`: `responder-turn.json` (saída estruturada com um rótulo
 válido e confiança alta), uma variante `unsure`, uma de confiança baixa, e `reviewer-turn.json`
@@ -23,7 +23,7 @@ Gravadas ([D-25](decisions.md#f6--e2e)): entradas novas em `WORKFLOW_SCENARIOS`
 (`scripts/lib/workflow-recordings.mjs`), com o `outputFormat` do respondedor e do revisor. Só a
 saída inválida é escrita à mão (`handWritten: true`), como a `invalid-handoff-turn` do 34.
 
-### B-26 — E2E do web 🔲
+### B-26 — E2E do web ✅
 
 `e2e/specs/workflow-auto-answers.spec.ts` (Playwright, pela UI): importar e ativar um workflow de
 resposta fixa (a importação é do 32) e ver a pergunta respondida sem card, com "respondida pelo
@@ -33,7 +33,7 @@ responde antes, com o workflow terminando `skipped`; dois workflows em conflito;
 **ferramenta** que nenhum workflow toca. Inclui a checagem de acessibilidade dos componentes novos
 (axe), como os specs do plano 14.
 
-### B-27 — E2E do app 🔲
+### B-27 — E2E do app ✅
 
 `mobile/integration_test/workflow_auto_answers_test.dart`: o card "sendo respondida", a devolução
 com a recomendação e o toque que confirma, a linha respondida pelo workflow, o painel da execução

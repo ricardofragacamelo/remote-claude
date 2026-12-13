@@ -277,8 +277,13 @@ class SessionRobot {
 
   /// Answers the question on screen with the button that says [label] — the card is in the
   /// conversation, in the place of its tool (B-20); the pill brings it into view when it is away.
+  /// A tall card — 200 % type — may sit built but wholly out of the view, with no pill over the
+  /// box: then the conversation is scrolled to the button, as a person would.
   Future<void> answer(String label) async {
     await openQuestions();
+    if (find.text(label).evaluate().isEmpty) {
+      await seeInConversation(find.text(label));
+    }
     final Finder button = find.text(label).first;
     await tester.ensureVisible(button);
     await tester.pump(const Duration(milliseconds: 300));

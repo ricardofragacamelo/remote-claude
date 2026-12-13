@@ -194,15 +194,15 @@ tudo, `validateAnswers`, o prazo de pergunta) e atribuído a tasks.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-113 | as fixtures do respondedor e do revisor existem e o fake SDK as devolve como saída estruturada | eq | integration | — | B-25 | ⬜ |
-| S-114 | web: importar e ativar um workflow de resposta fixa; a pergunta da sessão é respondida sem card, e a linha diz "respondida pelo workflow" | eq | e2e | — | B-26 | ⬜ |
-| S-115 | web: o respondedor `unsure` devolve; o card mostra a recomendação, a central recebe o aviso, e um clique responde | est | e2e | — | B-26 | ⬜ |
-| S-116 | web: o revisor recusa o plano e o agente refaz; aprova na segunda | est | e2e | — | B-26 | ⬜ |
-| S-117 | web: o humano responde antes do respondedor; o workflow termina `skipped` | conc | e2e | — | B-26 | ⬜ |
-| S-118 | web: dois workflows em conflito — a pergunta chega ao humano e a tela de workflows mostra o conflito | conc | e2e | — | B-26 | ⬜ |
-| S-119 | web: uma permissão de ferramenta numa sessão com workflow ativo chega ao humano como hoje (nenhum workflow a toca) | eq | e2e | — | B-26 | ⬜ |
-| S-120 | web: os componentes novos passam na checagem de acessibilidade (axe) | eq | e2e | — | B-26 | ⬜ |
-| S-121 | app: card reivindicado, devolução com recomendação confirmada por toque, linha respondida pelo workflow | eq | e2e | — | B-27 | ⬜ |
+| S-113 | as fixtures do respondedor e do revisor existem e o fake SDK as devolve como saída estruturada | eq | integration | — | B-25 | ✅ |
+| S-114 | web: importar e ativar um workflow de resposta fixa; a pergunta da sessão é respondida sem card, e a linha diz "respondida pelo workflow" | eq | e2e | — | B-26 | ✅ |
+| S-115 | web: o respondedor `unsure` devolve; o card mostra a recomendação, a central recebe o aviso, e um clique responde | est | e2e | — | B-26 | ✅ |
+| S-116 | web: o revisor recusa o plano e o agente refaz; aprova na segunda | est | e2e | — | B-26 | ✅ |
+| S-117 | web: o humano responde antes do respondedor; o workflow termina `skipped` | conc | e2e | — | B-26 | ✅ |
+| S-118 | web: dois workflows em conflito — a pergunta chega ao humano e a tela de workflows mostra o conflito | conc | e2e | — | B-26 | ✅ |
+| S-119 | web: uma permissão de ferramenta numa sessão com workflow ativo chega ao humano como hoje (nenhum workflow a toca) | eq | e2e | — | B-26 | ✅ |
+| S-120 | web: os componentes novos passam na checagem de acessibilidade (axe) | eq | e2e | — | B-26 | ✅ |
+| S-121 | app: card reivindicado, devolução com recomendação confirmada por toque, linha respondida pelo workflow | eq | e2e | — | B-27 | ✅ |
 
 ---
 

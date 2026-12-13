@@ -46,6 +46,7 @@ const viewer = vi.hoisted(() => {
   class PDFViewer {
     readonly options: Record<string, unknown>;
     readonly setDocument = vi.fn();
+    readonly scrollPageIntoView = vi.fn();
     currentPageNumber = 1;
     currentScaleValue = 'auto';
     constructor(options: Record<string, unknown>) {
@@ -253,23 +254,107 @@ describe('the reader of pdf.js behind the port — plan 21, B-05', () => {
 
   it('goes to a destination the document has, and says false for one it does not (S-35)', async () => {
     const ref = { num: 1, gen: 0 };
-    const { view, linkService } = mounted(
+    const { view, made, linkService } = mounted(
       aProxy({ chapter: [ref, { name: 'XYZ' }], nowhere: [{ num: 99, gen: 0 }] }),
     );
 
     await expect(view.goToDestination('chapter')).resolves.toBe(true);
-    expect(linkService.goToDestination).toHaveBeenCalledWith('chapter');
+    expect(made.scrollPageIntoView).toHaveBeenCalledWith({
+      pageNumber: 2,
+      destArray: [ref, { name: 'XYZ' }],
+    });
     await expect(view.goToDestination([2, { name: 'Fit' }])).resolves.toBe(true);
-    expect(linkService.goToDestination).toHaveBeenLastCalledWith([2, { name: 'Fit' }]);
+    expect(made.scrollPageIntoView).toHaveBeenLastCalledWith({
+      pageNumber: 3,
+      destArray: [2, { name: 'Fit' }],
+    });
+    // The reader scrolls itself: pdf.js's own jump would take the focus whenever it liked.
+    expect(linkService.goToDestination).not.toHaveBeenCalled();
 
-    linkService.goToDestination.mockClear();
+    made.scrollPageIntoView.mockClear();
     for (const dest of ['missing', 'nowhere', 'explodes', [7], ['x'], [] as unknown[]]) {
       await expect(view.goToDestination(dest)).resolves.toBe(false);
     }
-    expect(linkService.goToDestination).not.toHaveBeenCalled();
+    expect(made.scrollPageIntoView).not.toHaveBeenCalled();
 
     view.destroy();
     await expect(view.goToDestination('chapter')).resolves.toBe(false);
+  });
+
+  /** The text of [page] drawn, as pdf.js says it — with the layer the focus goes to. */
+  function drawn(eventBus: InstanceType<typeof viewer.EventBus>, page: number): HTMLElement {
+    const div = document.createElement('div');
+    div.tabIndex = -1;
+    document.body.append(div);
+    eventBus.dispatch('textlayerrendered', { pageNumber: page, source: { textLayer: { div } } });
+    return div;
+  }
+
+  /** A field outside the reader, where the person can put the focus. */
+  function aField(): HTMLInputElement {
+    const field = document.createElement('input');
+    document.body.append(field);
+    return field;
+  }
+
+  it('gives the page the focus once its text is drawn, when nobody moved it since the jump (S-74)', async () => {
+    const { view, eventBus } = mounted(aProxy({ chapter: [1] }));
+    const outline = aField();
+    outline.focus();
+
+    await view.goToDestination('chapter');
+    // Another page drawn first: the focus waits for the one the jump went to.
+    drawn(eventBus, 1);
+    expect(document.activeElement).toBe(outline);
+    const layer = drawn(eventBus, 2);
+    expect(document.activeElement).toBe(layer);
+
+    // Once: the same page drawn again — a zoom — does not take the focus back.
+    outline.focus();
+    drawn(eventBus, 2);
+    expect(document.activeElement).toBe(outline);
+    view.destroy();
+  });
+
+  it('gives the page the focus when the one that had it is gone — the sidebar closed (S-74)', async () => {
+    const { view, eventBus } = mounted(aProxy({ chapter: [1] }));
+    const entry = aField();
+    entry.focus();
+
+    await view.goToDestination('chapter');
+    entry.remove();
+    const layer = drawn(eventBus, 2);
+
+    expect(document.activeElement).toBe(layer);
+    view.destroy();
+  });
+
+  it('leaves the focus where the person put it after the jump — the find field (S-74)', async () => {
+    const { view, eventBus } = mounted(aProxy({ chapter: [1] }));
+    aField().focus();
+
+    await view.goToDestination('chapter');
+    const find = aField();
+    find.focus();
+    drawn(eventBus, 2);
+
+    expect(document.activeElement).toBe(find);
+    view.destroy();
+  });
+
+  it('takes no focus for a drawn text without a layer, nor after the reader is gone', async () => {
+    const { view, eventBus } = mounted(aProxy({ chapter: [1] }));
+    const field = aField();
+    field.focus();
+
+    await view.goToDestination('chapter');
+    eventBus.dispatch('textlayerrendered', { pageNumber: 2, source: { textLayer: null } });
+    expect(document.activeElement).toBe(field);
+
+    await view.goToDestination('chapter');
+    view.destroy();
+    drawn(eventBus, 2);
+    expect(document.activeElement).toBe(field);
   });
 
   it('finds through the bus, says each result with the search it answers, and closes (S-46, S-48)', () => {

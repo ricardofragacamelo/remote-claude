@@ -1,0 +1,13 @@
+# A fixed answer (plan 35, UC-07): the README question of the recording is answered by the workflow,
+# never asked to the person. `__FOLDER__` is the folder of the test.
+format: remote-claude/workflow@1
+name: Fixed README answer
+trigger:
+  on: session.questionAsked
+  where:
+    workspace: __FOLDER__
+steps:
+  answer:
+    action: question.answer
+    answers: # by the header of the question, as a person reads it
+      README angle: "Describe only what's true (Recommended)"

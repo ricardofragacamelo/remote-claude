@@ -14,6 +14,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { AnsweredQuestions, PermissionOutcomeLine } from '@/features/permission';
+import type { PermissionOutcome } from '@/features/permission';
 import { DialogFrame } from '@/shared/components/DialogFrame';
 import { Button } from '@/shared/components/ui/button';
 import type { ConversationRef } from '@/shared/lib/conversation';
@@ -77,8 +78,7 @@ export function ToolRow({ tool, context }: ToolRowProps): React.JSX.Element {
   // generic input and output — and its decision is the answers, not "allowed by you" (plan 24,
   // B-15).
   const question = questionOf(tool, outcome);
-  // The decision in words, under the line — a question says it with its answers instead.
-  const decision = question === null ? outcome : undefined;
+  const decision = decisionLineOf(question, outcome);
   // Open by default once it is a question — which, read from the history, it becomes only when its
   // end arrives — until the person folds or unfolds it.
   const [toggled, setToggled] = useState<boolean | null>(null);
@@ -110,6 +110,17 @@ export function ToolRow({ tool, context }: ToolRowProps): React.JSX.Element {
       {open && <ToolBody tool={tool} context={context} result={result} question={question} />}
     </li>
   );
+}
+
+/**
+ * The decision in words, under the line — a question says it with its answers instead, and says who
+ * answered it when a workflow did (plan 35, S-105).
+ */
+function decisionLineOf(
+  question: QuestionView | null,
+  outcome: PermissionOutcome | undefined,
+): PermissionOutcome | undefined {
+  return question === null || outcome?.via === 'workflow' ? outcome : undefined;
 }
 
 /**

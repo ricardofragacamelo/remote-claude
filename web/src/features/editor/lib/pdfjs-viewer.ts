@@ -20,6 +20,12 @@ interface FindEvent {
 }
 
 /** What the viewer is told to translate with. */
+/** The text of a page drawn — the event pdf.js says it with. */
+interface TextLayerEvent {
+  readonly pageNumber: number;
+  readonly source: { readonly textLayer?: { readonly div: HTMLElement } | null };
+}
+
 type ViewerL10n = NonNullable<ConstructorParameters<typeof PDFViewer>[0]['l10n']>;
 
 /**
@@ -80,6 +86,40 @@ function isRef(value: unknown): value is { num: number; gen: number } {
   );
 }
 
+/** Where a destination leads: its page, from 1, and the explicit destination pdf.js scrolls to. */
+interface Destination {
+  readonly page: number;
+  readonly explicit: unknown[];
+}
+
+/**
+ * Where a destination leads — `null` for one the document does not have: a name it does not
+ * define, a reference to no page, a shape pdf.js would refuse.
+ */
+async function destinationOf(
+  proxy: PDFDocumentProxy,
+  dest: PdfDestination,
+): Promise<Destination | null> {
+  try {
+    const explicit: unknown = typeof dest === 'string' ? await proxy.getDestination(dest) : dest;
+    if (!Array.isArray(explicit)) {
+      return null;
+    }
+    const target: unknown = explicit[0];
+    const index = isRef(target)
+      ? await proxy.getPageIndex(target)
+      : Number.isInteger(target)
+        ? (target as number)
+        : null;
+
+    return index !== null && index >= 0 && index < proxy.numPages
+      ? { page: index + 1, explicit: [...(explicit as unknown[])] }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The page a destination leads to, from 1 — `null` for one the document does not have: a name it
  * does not define, a reference to no page, a shape pdf.js would refuse.
@@ -88,19 +128,7 @@ export async function pageOfDestination(
   proxy: PDFDocumentProxy,
   dest: PdfDestination,
 ): Promise<number | null> {
-  try {
-    const explicit = typeof dest === 'string' ? await proxy.getDestination(dest) : dest;
-    const target: unknown = Array.isArray(explicit) ? explicit[0] : undefined;
-    const index = isRef(target)
-      ? await proxy.getPageIndex(target)
-      : Number.isInteger(target)
-        ? (target as number)
-        : null;
-
-    return index !== null && index >= 0 && index < proxy.numPages ? index + 1 : null;
-  } catch {
-    return null;
-  }
+  return (await destinationOf(proxy, dest))?.page ?? null;
 }
 
 /** The result of a search, from what pdf.js says — the text it answers for comes with it. */
@@ -145,6 +173,19 @@ export function mountViewer(
   });
   let live = true;
   let query = '';
+  // A jump in flight: its page takes the focus once its text is drawn — unless the person put the
+  // focus somewhere else meanwhile, the find field opened right after an entry of the outline (S-74).
+  let arrival: { page: number; from: Element | null } | null = null;
+  const arrived = (event: TextLayerEvent): void => {
+    if (arrival === null || event.pageNumber !== arrival.page) {
+      return;
+    }
+    const now = container.ownerDocument.activeElement;
+    if (now === arrival.from || now === container.ownerDocument.body) {
+      event.source.textLayer?.div.focus();
+    }
+    arrival = null;
+  };
   const listeners: [string, (event: never) => void][] = [
     [
       'pagesinit',
@@ -170,6 +211,7 @@ export function mountViewer(
     ],
     ['updatefindcontrolstate', (event: FindEvent) => host.onFind(findResultOf(event, query))],
     ['updatefindmatchescount', (event: FindEvent) => host.onFind(findResultOf(event, query))],
+    ['textlayerrendered', arrived],
   ];
   const guarded = listeners.map(([name, listener]) => {
     const once = (event: never): void => {
@@ -191,13 +233,16 @@ export function mountViewer(
       viewer.currentPageNumber = page;
     },
     goToDestination: async (dest) => {
-      const page = await pageOfDestination(proxy, dest);
+      const target = await destinationOf(proxy, dest);
 
-      if (page === null || !live) {
+      if (target === null || !live) {
         return false;
       }
 
-      await linkService.goToDestination(typeof dest === 'string' ? dest : [...dest]);
+      // pdf.js's own jump would focus the page whenever its text is drawn, over whatever the person
+      // did since: the reader scrolls and owns that focus (`arrived`).
+      arrival = { page: target.page, from: container.ownerDocument.activeElement };
+      viewer.scrollPageIntoView({ pageNumber: target.page, destArray: target.explicit });
       return true;
     },
     setScale: (scale) => {

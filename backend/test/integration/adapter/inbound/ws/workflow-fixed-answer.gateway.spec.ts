@@ -16,7 +16,7 @@ import { startTestApp, SUBJECT, writeTestAllowlist } from '../../../../support/a
 import type { TestApp } from '../../../../support/app/test-app';
 import { commandFrame, TestSocket } from '../../../../support/app/ws-client';
 import { waitFor } from '../../../../support/app/wait-for';
-import { deleteWorkflows } from '../../../../support/app/workflow-cleanup';
+import { deleteWorkflows, truncated } from '../../../../support/app/workflow-cleanup';
 
 /** The labels the recorded `AskUserQuestion` of `plan-turn` offers — its header is `README angle`. */
 const LITERAL = "Describe only what's true (Recommended)";
@@ -70,8 +70,10 @@ describe('a fixed answer of a workflow, over the socket', () => {
   });
 
   beforeEach(async () => {
-    const db = harness.app.get<PersistenceContext>(PERSISTENCE_CONTEXT).db;
-    await db.execute(sql`TRUNCATE TABLE "workflows", "workflow_runs", "workflow_settings" CASCADE`);
+    await truncated(
+      harness,
+      sql`TRUNCATE TABLE "workflows", "workflow_runs", "workflow_settings" CASCADE`,
+    );
   });
 
   afterEach(async () => {

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remote_claude/features/permission/domain/entities/workflow_answer.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_event.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_outcome.dart';
 import 'package:remote_claude/features/permission/domain/entities/permission_queue.dart';
@@ -306,10 +307,14 @@ void main() {
         decision: PermissionDecision.allow,
         auto: true,
         toolUseId: 't',
+        via: AnswerVia.workflow,
+        // Who answered survives too: the line of the tool says it (plan 35, S-121).
+        answeredBy: WorkflowRef(workflowId: 'w', workflowName: 'deps'),
       );
 
       expect(outcome.about(null), outcome);
       expect(outcome.about('u').toolUseId, 'u');
+      expect(outcome.about('u').answeredBy?.workflowName, 'deps');
     });
   });
 }

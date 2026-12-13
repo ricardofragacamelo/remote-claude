@@ -91,6 +91,14 @@ const container = await new PostgreSqlContainer('postgres:18-alpine').start()
 Exige Docker no dev e no CI. É o custo aceito para não descobrir em produção que o
 comportamento do Postgres difere do banco de mentira.
 
+### Teste de desempenho — `*.performance.spec.ts`
+
+Teste que mede tempo de relógio contra um alvo (um p95 abaixo de N ms) leva o sufixo
+`.performance.spec.ts`. A rodada paralela de `test:integration` e `test:coverage` o exclui, e ele
+roda depois, sozinho e um arquivo por vez, em `pnpm test:performance` — dentro da suíte inteira, a
+CPU disputada por todos os workers mede a máquina, não a consulta. Não entra na cobertura: o
+código que ele toca precisa estar coberto pelos specs comuns (planos 11 e 35).
+
 ### Shells de verdade — zsh e fish, pré-requisitos só de teste
 
 A shell integration do terminal ([plano 12](../../plans/12-integrated-terminal/README.md), B-15) é

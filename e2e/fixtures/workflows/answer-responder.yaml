@@ -1,0 +1,13 @@
+# A responder (plan 35, B-13): a read-only session answers the README question as the architect —
+# here, the recording `__FIXTURE__` of what it said. `__FOLDER__` is the folder of the test.
+format: remote-claude/workflow@1
+name: README architect
+trigger:
+  on: session.questionAsked
+  where:
+    workspace: __FOLDER__
+steps:
+  answer:
+    action: question.answer
+    responder:
+      prompt: 'You are the architect of this project. [fixture:__FIXTURE__]'
