@@ -1,0 +1,60 @@
+# Plano 38 — Decisões em aberto e gaps
+
+Toda decisão que este plano ainda não tomou, e todo gap que impede tomá-la. Existe para
+**facilitar a decisão** — e para que nenhuma seja tomada por omissão.
+
+Plano: [README.md](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
+
+**Estado:** 🔲 aberta · 🔄 em análise · ✅ decidida · ⛔ travada por terceiro
+
+Decisão em aberto **não** impede planejar; impede **começar a fase** que depende dela.
+
+As quatro primeiras são do usuário (2026-12-14, por perguntas interativas). As outras foram
+decididas no planejamento pelo que o código e as normas de hoje pedem, com o motivo escrito.
+
+---
+
+## F0 — Normas, ADR e contrato
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| D-01 | Onde roda a sessão de construção | — | B-06 | 2026-12-14, pelo usuário: **no agente local**, pela porta de motor — mesmo login, mesma conta, mesmo seletor de modelo, contando no teto de sessões. A alternativa (a API do provedor com chave própria) criaria uma credencial nova e fugiria da premissa do produto | ✅ |
+| D-02 | Como o que o modelo escreve entra no workflow | — | B-14 | 2026-12-14, pelo usuário: **proposta com diff** — o modelo devolve um texto completo; o editor valida e mostra o diff e o desenho; a pessoa aplica ou descarta. Nada entra no texto sem o clique, e salvar continua sendo da pessoa | ✅ |
+| D-03 | O que vai no contexto, além do formato `workflow@1` | — | B-07 | 2026-12-14, pelo usuário: **tudo o que foi oferecido** — o texto atual e os erros dele, o catálogo de ações da instalação, os modelos do produto (plano 34) e os modelos e perfis de agente que os passos podem usar | ✅ |
+| D-04 | Que ferramentas a sessão usa | uma ferramenta do produto dentro da sessão exige um servidor MCP no processo, e a ADR-018 obriga `mcpServers` vazio e estrito, com guarda em tempo de execução | B-06, B-09 | 2026-12-14, pelo usuário: **validar + ler a pasta**. Implementação, decidida no planejamento: **ler** é a sessão somente leitura com a pasta escolhida como diretório de trabalho (o modo `readOnly` do núcleo recusa edição, escrita, remoção e shell antes de qualquer regra); **validar** é o **laço do backend** (D-05), não uma ferramenta — o efeito para a pessoa é o mesmo (o modelo confere e corrige antes de propor), sem afrouxar a ADR-018. Se um dia a porta de motor ganhar ferramentas do produto, o laço vira ferramenta numa ADR nova | ✅ |
+| D-05 | O laço de validação | — | B-09 | 2026-12-14, no planejamento: cada proposta passa pelo `WorkflowValidator`; com erros, o backend manda à mesma sessão os erros (código, caminho, linha) e pede o texto completo corrigido, **até 3 rodadas automáticas** por pedido da pessoa. Esgotado o teto, a proposta chega **marcada inválida, com os erros** — a pessoa pode aplicar mesmo assim (o editor aceita texto inválido, e salvar o marca, 32 · D-10) ou pedir outra coisa. O painel mostra "corrigindo (n de 3)" | ✅ |
+| D-06 | Que sessão é essa para o resto do produto | as sessões internas de hoje recebem os servidores MCP da pessoa e publicam fatos que os gatilhos de sessão ouvem | B-05 | 2026-12-14, no planejamento: **origem nova `builder`** no `SessionStarter` (ao lado de `human` e `workflow`), com o dono e o workflow. Ela **não dispara gatilho** de workflow, **não recebe os servidores MCP** da pessoa e **aparece** na lista de sessões ao vivo com o rótulo "Assistente de workflow" — a vaga que ela ocupa fica visível, como a dos respondedores do 35 | ✅ |
+| D-07 | Onde a conversa vive | — | B-08 | 2026-12-14, no planejamento: **em memória**, junto da sessão — sem tabela. Reiniciar o backend encerra a conversa, e o painel diz isso e oferece começar outra. O texto que importa já está no editor ou salvo como versão | ✅ |
+| D-08 | Como o web sabe do andamento | o feed de workflow é por *watch* (`watchId`), e um frame novo mudaria o contrato WS nas três pontas | B-10 | 2026-12-14, no planejamento: **polling do `GET` da conversa, a cada 1 s, só enquanto ela está `thinking` ou `fixing`**, e parado nos outros estados — como a lista de sessões e a de aparelhos já fazem ([web/04](../../architecture/web/04-state-and-data.md)). Um turno leva de segundos a minutos; um segundo de atraso não se nota, e o mesmo `GET` reabre o estado depois de recarregar. Nenhum frame novo: o contrato WS muda só na origem `builder` de `session.started` | ✅ |
+| D-09 | A forma da resposta | — | B-07, B-09 | 2026-12-14, no planejamento: **saída estruturada fixa por sessão** (`structuredOutput`, 12-engines), `{ reply: string, yaml: string \| null }` — `reply` é o que o assistente diz (Markdown, teto de 8 000 caracteres), `yaml` é o workflow inteiro proposto ou `null` quando ele só responde ou pergunta | ✅ |
+| D-10 | Quando o contexto vai | o esquema tem ~40 KB | B-07 | 2026-12-14, no planejamento: **o contexto inteiro vai só no primeiro turno** (guia, esquema, catálogo, modelos do produto, modelos e perfis, texto atual e erros); nos seguintes, só o pedido e — quando a pessoa mexeu no texto desde a última proposta — o texto atual e os erros dele | ✅ |
+| D-11 | Em que língua o assistente responde | — | B-07 | 2026-12-14, no planejamento: **na do cliente** (`en` ou `pt-BR`), mandada ao abrir; o texto do workflow segue o que a pessoa escreve. O guia e as instruções do prompt são do código, em inglês | ✅ |
+| D-12 | Quantas conversas e por quanto tempo | — | B-11 | 2026-12-14, no planejamento: **uma conversa por aba do editor**, sem teto próprio — o teto de sessões do plano 05 governa, e a recusa dele chega traduzida. Sair do editor encerra a conversa; o TTL ocioso das sessões é a rede de segurança. Um turno enquanto outro roda é `409 WORKFLOW_BUILDER_BUSY` | ✅ |
+| D-13 | Pasta e modelo | — | B-06, B-13 | 2026-12-14, no planejamento: **pasta obrigatória**, entre as permitidas (a resolução de workspace de sempre), lembrada por workflow no navegador; **modelo opcional** — vazio, valem os padrões (pasta, usuário, instalação) | ✅ |
+| D-14 | Capacidade do motor | — | B-06 | 2026-12-14, no planejamento: exige `structuredOutput` **e** `readOnly`; sem uma delas, `409 ENGINE_CAPABILITY_UNAVAILABLE` antes de abrir sessão, traduzido no painel com o `{agent}` | ✅ |
+| D-15 | A ADR | — | B-01 | 2026-12-14, no planejamento: **ADR-032** (a 031 está reservada para o plano 37) | ✅ |
+| D-16 | Onde a origem `builder` fica gravada | `session_origins.origin_kind` tem a restrição `IN ('human', 'workflow')` (migration 0041) | B-05 | 2026-12-14, no planejamento: **migration nova** que troca a restrição por `IN ('human', 'workflow', 'builder')`; a linha de uma sessão `builder` guarda só o tipo (sem execução, sem lote, profundidade 0) | ✅ |
+
+## F1 — A sessão de construção
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| — | — | — | — | — | — |
+
+## F2 — A conversa
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| — | — | — | — | — | — |
+
+## F3 — O painel no editor
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| — | — | — | — | — | — |
+
+## F4 — E2E
+
+| ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
+|---|---|---|---|---|---|
+| — | — | — | — | — | — |

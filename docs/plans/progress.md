@@ -55,6 +55,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 35-workflow-auto-answers          ████████████████████ 100%   ✅ concluído
 36-workflow-visual-editor         ████████████████████ 100%   ✅ concluído
 37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+38-workflow-builder-assistant     ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 ```
 
 ---
@@ -103,7 +104,8 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 7/7 | 27/27 | 122/122 | 61/61 | ✅ |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 7/7 | 33/33 | 161/161 | 50/50 | ✅ |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **223/236** | **1186/1229** | **4935/5248** | **1092/1113** | ⛔ |
+| [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 0/5 | 0/18 | 0/88 | 16/16 | 🔲 |
+| **Total** | **223/241** | **1186/1247** | **4935/5336** | **1108/1129** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -332,6 +334,7 @@ empacota o que todos eles entregam, e por isso é o último:
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | deixar um workflow responder as perguntas e os planos das sessões — por resposta fixa ou por uma sessão respondedora —, e o humano só quando ela não souber | 32, 34 |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | desenhar e editar o workflow num canvas sincronizado com o YAML, testar sem rodar, e acompanhar a execução no desenho do fluxo, com "retomar daqui" — no app, o desenho em somente leitura | 32; a F4 depois do 33 e do 34 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | receber por email o resumo de uma execução, chamar um webhook permitido e disparar workflows por horário | 32, 33 |
+| [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | pedir em texto, no editor, que o agente local monte ou corrija o workflow, com o contexto da linguagem, das ações, dos modelos do produto e da pasta, e aceitar a proposta validada por um diff | 13, 34, 35, 36 |
 
 ---
 
