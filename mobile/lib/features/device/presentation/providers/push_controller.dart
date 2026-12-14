@@ -203,8 +203,9 @@ class PushController extends _$PushController {
     ref.read(deepLinkControllerProvider.notifier).request(decisionRouteFor(decisionId));
   }
 
-  /// The tap on a notice of a run (plan 32, B-43, S-219): it opens the run, which the screen reads
-  /// from the server before drawing — it may have moved on since.
+  /// The tap on a notice of a run (plan 32, B-43, S-219): it opens the flow of the run (plan 36,
+  /// B-29), the node it stopped at in relief, over its panel — "back" lands on the run. Both read the
+  /// server before drawing: it may have moved on since.
   void _onWorkflowRunOpening(String runId) {
     _log().info(
       'push opened',
@@ -212,7 +213,7 @@ class PushController extends _$PushController {
       fields: <String, Object?>{'kind': 'workflowRun', 'runId': runId},
     );
 
-    ref.read(deepLinkControllerProvider.notifier).request(workflowRunRouteFor(runId));
+    ref.read(deepLinkControllerProvider.notifier).request(workflowRunFlowRouteFor(runId));
   }
 
   /// The tap. It navigates, and it never renders from the payload.

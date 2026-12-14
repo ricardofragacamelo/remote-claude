@@ -20,6 +20,7 @@ import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/files/files.dart';
 import 'package:remote_claude/features/decision/decision.dart';
 import 'package:remote_claude/features/workflow/workflow.dart';
+import 'package:remote_claude/features/workflow_flow/workflow_flow.dart';
 import 'package:remote_claude/features/permission/permission.dart';
 import 'package:remote_claude/features/session/session.dart';
 import 'package:remote_claude/features/transcript/transcript.dart';
@@ -107,8 +108,26 @@ GoRoute workflowPageRoute() => GoRoute(
           name: 'workflow-run',
           builder: (BuildContext context, GoRouterState state) =>
               WorkflowRunPage(runId: state.pathParameters['runId'] ?? ''),
+          routes: <RouteBase>[
+            // Its flow, under it (plan 36, B-29).
+            GoRoute(
+              path: 'flow',
+              name: 'workflow-run-flow',
+              builder: (BuildContext context, GoRouterState state) => RunFlowPage(
+                runId: state.pathParameters['runId'] ?? '',
+                node: state.uri.queryParameters[workflowFlowNodeParameter],
+              ),
+            ),
+          ],
         ),
       ],
+    ),
+    // The flow of a workflow, without a run (plan 36, B-30).
+    GoRoute(
+      path: ':workflowId/flow',
+      name: 'workflow-flow',
+      builder: (BuildContext context, GoRouterState state) =>
+          WorkflowFlowPage(workflowId: state.pathParameters['workflowId'] ?? ''),
     ),
     GoRoute(
       path: ':workflowId/run',

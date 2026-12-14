@@ -4997,6 +4997,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este log foi cortado: só o começo e o fim foram guardados.';
 
   @override
+  String get decisionSeeInFlow => 'Ver no fluxo';
+
+  @override
   String get workflowEvidenceSeeLog => 'Ver o log';
 
   @override
@@ -5467,4 +5470,225 @@ class AppLocalizationsPt extends AppLocalizations {
   String workflowConflictBadge(String workflows) {
     return 'Em conflito com $workflows — estreite um gatilho na web.';
   }
+
+  @override
+  String get workflowFlowTitle => 'Fluxo';
+
+  @override
+  String get workflowFlowOpen => 'Fluxo';
+
+  @override
+  String get workflowFlowView => 'Ver o fluxo';
+
+  @override
+  String get workflowFlowHelpBody =>
+      'As etapas desta execução desenhadas como um fluxo, nos mesmos lugares em que a web as desenha. Cada passo diz o que é e em que pé a execução está nele — em cor, ícone e palavras; a legenda explica. Pince e arraste para andar pelo desenho, e “Enquadrar” volta ao fluxo inteiro. Toque num passo para ver as execuções dele e, quando falhou, o que dá para fazer. O desenho acompanha a execução enquanto ela anda.';
+
+  @override
+  String get workflowFlowWorkflowHelpBody =>
+      'Os passos deste workflow desenhados como um fluxo — a versão ativa, ou a mais recente quando nenhuma está ativa. Somente leitura: o fluxo é editado na web. Pince e arraste para andar pelo desenho, e “Enquadrar” volta ao fluxo inteiro; a legenda explica o que cada forma e cada linha quer dizer.';
+
+  @override
+  String get workflowFlowReadOnly => 'Somente leitura — o fluxo é editado na web.';
+
+  @override
+  String get workflowFlowLoading => 'Carregando o desenho…';
+
+  @override
+  String get workflowFlowEmpty => 'Ainda não há o que desenhar.';
+
+  @override
+  String get workflowFlowEmptyBody =>
+      'Esta versão não tem fluxo para desenhar — o texto dela não se lê como um workflow. Abra na web para corrigir.';
+
+  @override
+  String get workflowFlowOffline =>
+      'Sem conexão — este é o último desenho. Ele é lido de novo quando a conexão voltar.';
+
+  @override
+  String get workflowFlowFit => 'Enquadrar o fluxo inteiro';
+
+  @override
+  String get workflowFlowLegend => 'Legenda';
+
+  @override
+  String get workflowFlowLegendKinds => 'Tipos de passo';
+
+  @override
+  String get workflowFlowLegendEdges => 'Tipos de ligação';
+
+  @override
+  String get workflowFlowLegendStates => 'Estados numa execução';
+
+  @override
+  String get workflowFlowLegendNext => 'o passo que vem depois';
+
+  @override
+  String get workflowFlowLegendBranch => 'seguida quando a condição vale';
+
+  @override
+  String get workflowFlowLegendElse => 'seguida quando nenhuma condição antes dela vale';
+
+  @override
+  String get workflowFlowLegendLoopBack => 'volta, no máximo o número de visitas indicado';
+
+  @override
+  String get workflowFlowLegendError => 'seguida quando o passo falha';
+
+  @override
+  String get workflowFlowLegendExhausted => 'seguida quando o passo esgotou as visitas';
+
+  @override
+  String get workflowFlowKindTrigger => 'Gatilho';
+
+  @override
+  String get workflowFlowKindSession => 'Sessão';
+
+  @override
+  String get workflowFlowKindHuman => 'Decisão';
+
+  @override
+  String get workflowFlowKindNotify => 'Aviso';
+
+  @override
+  String get workflowFlowKindWait => 'Espera';
+
+  @override
+  String get workflowFlowKindCheck => 'Verificação';
+
+  @override
+  String get workflowFlowKindRun => 'Execução filha';
+
+  @override
+  String get workflowFlowKindAnswer => 'Resposta';
+
+  @override
+  String get workflowFlowKindGroup => 'Grupo';
+
+  @override
+  String get workflowFlowKindEnd => 'Fim';
+
+  @override
+  String get workflowFlowKindFail => 'Falha';
+
+  @override
+  String get workflowFlowKindMissing => 'Passo inexistente';
+
+  @override
+  String get workflowFlowKindStep => 'Passo';
+
+  @override
+  String get workflowFlowStateDone => 'Concluído';
+
+  @override
+  String get workflowFlowStateRunning => 'Em andamento';
+
+  @override
+  String get workflowFlowStateWaiting => 'Esperando você';
+
+  @override
+  String get workflowFlowStateFailed => 'Falhou';
+
+  @override
+  String get workflowFlowStateSkipped => 'Pulado';
+
+  @override
+  String get workflowFlowStateNotRun => 'Não executado';
+
+  @override
+  String get workflowFlowEdgeNext => 'segue';
+
+  @override
+  String get workflowFlowEdgeBranch => 'se';
+
+  @override
+  String get workflowFlowEdgeElse => 'senão';
+
+  @override
+  String get workflowFlowEdgeLoopBack => 'volta';
+
+  @override
+  String get workflowFlowEdgeError => 'no erro';
+
+  @override
+  String get workflowFlowEdgeExhausted => 'ao esgotar';
+
+  @override
+  String workflowFlowNodeLabel(String name, String kind) {
+    return '$name — $kind';
+  }
+
+  @override
+  String workflowFlowNodeLabelState(String name, String kind, String state) {
+    return '$name — $kind, $state';
+  }
+
+  @override
+  String workflowFlowNodeErrors(int count) {
+    return 'Erros: $count';
+  }
+
+  @override
+  String workflowFlowNodeSteps(int count) {
+    return '$count passos dentro';
+  }
+
+  @override
+  String get workflowFlowNodeUnreachable => 'Nenhuma execução chega a este passo';
+
+  @override
+  String get workflowFlowNodeHere => 'Está aqui';
+
+  @override
+  String workflowFlowNodeVisits(int count) {
+    return '×$count';
+  }
+
+  @override
+  String get workflowFlowBatch => 'Lote';
+
+  @override
+  String workflowFlowBatchItem(String label, String status) {
+    return '$label — $status';
+  }
+
+  @override
+  String workflowFlowBatchIteration(int index) {
+    return 'Iteração $index';
+  }
+
+  @override
+  String get workflowFlowExecutions => 'Execuções';
+
+  @override
+  String get workflowFlowNoExecutions => 'Este passo não executou.';
+
+  @override
+  String get workflowFlowRemediations => 'O que dá para fazer';
+
+  @override
+  String workflowFlowConfirmTitle(String action) {
+    return '$action?';
+  }
+
+  @override
+  String get workflowFlowImported =>
+      'Uma execução importada: só o histórico — nada a remediar aqui.';
+
+  @override
+  String workflowFlowStaleApplied(String action, String from, String ago) {
+    return 'Já aplicada: $action, por você, $from, há $ago. A execução foi lida de novo.';
+  }
+
+  @override
+  String get workflowFlowStaleFromWeb => 'na web';
+
+  @override
+  String get workflowFlowStaleFromMobile => 'no celular';
+
+  @override
+  String get workflowFlowStaleFromProfile => 'pelo perfil da execução';
+
+  @override
+  String get workflowFlowStaleFromElsewhere => 'em outra tela';
 }

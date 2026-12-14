@@ -267,35 +267,35 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-133 | o repositório lê `GET /workflow-runs/:id/graph` e o controlador expõe nós, arestas, posições e estados | eq | unit | — | B-27 | ⬜ |
-| S-134 | eventos `workflow.*` da execução aberta disparam no máximo um pedido por janela, e a resposta velha é descartada | conc | unit | — | B-27 | ⬜ |
-| S-135 | sem rede, o controlador mantém o último grafo e expõe o estado de conexão; voltando, relê | err | unit | — | B-27 | ⬜ |
-| S-136 | trocar de execução cancela a assinatura da anterior | est | unit | — | B-27 | ⬜ |
+| S-133 | o repositório lê `GET /workflow-runs/:id/graph` e o controlador expõe nós, arestas, posições e estados | eq | unit | — | B-27 | ✅ |
+| S-134 | eventos `workflow.*` da execução aberta disparam no máximo um pedido por janela, e a resposta velha é descartada | conc | unit | — | B-27 | ✅ |
+| S-135 | sem rede, o controlador mantém o último grafo e expõe o estado de conexão; voltando, relê | err | unit | — | B-27 | ✅ |
+| S-136 | trocar de execução cancela a assinatura da anterior | est | unit | — | B-27 | ✅ |
 
 ## App — desenho — B-28
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-137 | o fluxo se desenha nas posições do backend, com as arestas pelos pontos de dobra, a forma e o ícone de cada tipo de nó | eq | integration | — | B-28 | ⬜ |
-| S-138 | pinça e arraste dão zoom e deslocamento, com limites; "enquadrar" volta ao todo | fron | integration | — | B-28 | ⬜ |
-| S-139 | cada nó tem `Semantics` com o nome do passo e o estado traduzido; a legenda abre por um botão | eq | integration | — | B-28 | ⬜ |
-| S-140 | o estado é cor, ícone e texto (D-15), nos temas claro e escuro | eq | integration | — | B-28 | ⬜ |
-| S-141 | o seletor de lote troca o caminho desenhado | eq | integration | — | B-28 | ⬜ |
+| S-137 | o fluxo se desenha nas posições do backend, com as arestas pelos pontos de dobra, a forma e o ícone de cada tipo de nó | eq | integration | — | B-28 | ✅ |
+| S-138 | pinça e arraste dão zoom e deslocamento, com limites; "enquadrar" volta ao todo | fron | integration | — | B-28 | ✅ |
+| S-139 | cada nó tem `Semantics` com o nome do passo e o estado traduzido; a legenda abre por um botão | eq | integration | — | B-28 | ✅ |
+| S-140 | o estado é cor, ícone e texto (D-15), nos temas claro e escuro | eq | integration | — | B-28 | ✅ |
+| S-141 | o seletor de lote troca o caminho desenhado | eq | integration | — | B-28 | ✅ |
 
 ## App — o nó tocado — B-29
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-142 | tocar num nó abre a folha com as execuções dele, como no web | eq | integration | — | B-29 | ⬜ |
-| S-143 | uma remediação destrutiva (parar, pular lote) pede confirmação antes de enviar | est | integration | — | B-29 | ⬜ |
-| S-144 | "Editar e retomar" aparece no app como "abrir no web" (proposta §11.4) | eq | integration | — | B-29 | ⬜ |
-| S-145 | a remediação já aplicada noutro cliente responde `409`, e a folha mostra quem aplicou, de onde | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-29 | ⬜ |
+| S-142 | tocar num nó abre a folha com as execuções dele, como no web | eq | integration | — | B-29 | ✅ |
+| S-143 | uma remediação destrutiva (parar, pular lote) pede confirmação antes de enviar | est | integration | — | B-29 | ✅ |
+| S-144 | "Editar e retomar" aparece no app como "abrir no web" (proposta §11.4) | eq | integration | — | B-29 | ✅ |
+| S-145 | a remediação já aplicada noutro cliente responde `409`, e a folha mostra quem aplicou, de onde | conc | integration | `WORKFLOW_REMEDIATION_STALE` | B-29 | ✅ |
 
 ## App — fluxo sem estado — B-30
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-146 | "Ver o fluxo" na lista de workflows do app desenha a versão ativa (ou a mais recente) sem estado, somente leitura | eq | integration | — | B-30 | ⬜ |
+| S-146 | "Ver o fluxo" na lista de workflows do app desenha a versão ativa (ou a mais recente) sem estado, somente leitura | eq | integration | — | B-30 | ✅ |
 
 ## E2E — B-31…B-33
 

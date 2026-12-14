@@ -85,6 +85,10 @@ não fixou.
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
 | D-16 | Como o app desenha: nativo, com as posições do backend, ou o React Flow num WebView (como o Mermaid da [ADR-024](../../architecture/shared/00-decisions.md#adr-024--o-app-desenha-mermaid-num-webview-fora-da-tela-sem-rede-e-sem-navegação))? | — | B-28 | 2026-12-06, no planejamento: **nativo** — `CustomPainter` para as arestas (com os pontos de dobra do layout) e widgets posicionados para os nós, dentro de um `InteractiveViewer`. Com as posições prontas (D-03), não há o que um WebView resolva, e nó nativo é tocável e tem `Semantics` sem ponte | ✅ |
+| D-39 | As rotas do fluxo no app | — | B-27, B-29, B-30 | 2026-12-14, na execução: `/workflows/runs/:runId/flow` (debaixo da execução, para "voltar" cair nela) com `?node=` para o nó em destaque, e `/workflows/:workflowId/flow` para o fluxo sem estado (S-146) | ✅ |
+| D-40 | A janela de releitura do grafo no app | — | B-27 | 2026-12-14, na execução: **400 ms**, como no web (D-33), com um número de pedido — a resposta de um pedido mais velho que o último é descartada (S-134); a volta do segundo plano relê | ✅ |
+| D-41 | O estado do nó no app: cor, pulsar e zoom | — | B-28 | 2026-12-14, na execução: as cores e os ícones do tema Material nos dois temas, mais o texto do estado (S-140); "em andamento" **não pulsa** no app (o desenho é um `CustomPainter`, e o texto basta); zoom de 0,1 a 2,5 com "enquadrar" (S-138) | ✅ |
+| D-42 | O que um push de execução e a caixa de decisões abrem no app | — | B-29 | 2026-12-14, na execução: o push abre o **fluxo** da execução, por cima do painel — o push não carrega o passo, e o fluxo sem `node` destaca o primeiro erro aberto, senão o nó onde a execução está (`RunFlow.relief`); a decisão abre o fluxo com o passo do seu `sourceRef` em destaque. O `editAndResume` aparece como "abrir no web" (S-144) — o app não edita | ✅ |
 
 ## F6 — E2E
 

@@ -180,6 +180,7 @@ class DecisionItem extends Equatable {
     this.requestId,
     this.titleKey,
     this.runId,
+    this.runStep,
     this.evidenceLog,
     this.evidenceDiffItem,
   });
@@ -219,6 +220,9 @@ class DecisionItem extends Equatable {
   /// The run a decision of a workflow belongs to — where its log and its diff are read.
   final String? runId;
 
+  /// The step of the run that opened it — what "see in the flow" draws in relief (plan 36, B-29).
+  final String? runStep;
+
   /// The log of a verification, and the batch whose diff, that back it (plan 34, S-209).
   final String? evidenceLog;
   final int? evidenceDiffItem;
@@ -248,6 +252,7 @@ class DecisionItem extends Equatable {
     requestId,
     titleKey,
     runId,
+    runStep,
     evidenceLog,
     evidenceDiffItem,
   ];

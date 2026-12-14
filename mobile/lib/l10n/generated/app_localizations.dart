@@ -8348,6 +8348,12 @@ abstract class AppLocalizations {
   /// **'This log was cut: only its start and its end were kept.'**
   String get workflowEvidenceTruncated;
 
+  /// Plan 36, B-29 — a decision of a run opens its flow, the step in relief
+  ///
+  /// In en, this message translates to:
+  /// **'See in the flow'**
+  String get decisionSeeInFlow;
+
   /// Plan 34, F8 — workflowEvidenceSeeLog
   ///
   /// In en, this message translates to:
@@ -9133,6 +9139,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In conflict with {workflows} — narrow a trigger on the web.'**
   String workflowConflictBadge(String workflows);
+
+  /// Plan 36, F5 — The title of the flow screen
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get workflowFlowTitle;
+
+  /// Plan 36, F5 — The entry of the run screen that opens its flow
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get workflowFlowOpen;
+
+  /// Plan 36, F5 — The choice of a workflow's sheet that draws its flow
+  ///
+  /// In en, this message translates to:
+  /// **'View the flow'**
+  String get workflowFlowView;
+
+  /// Plan 36, F5 — The help of a run's flow
+  ///
+  /// In en, this message translates to:
+  /// **'The steps of this run drawn as a flow, in the places the web draws them. Each step says what it is and where the run stands on it — in colour, icon and words; the legend explains them. Pinch and drag to move around, and “Fit” brings the whole flow back. Tap a step to see its executions and, when it failed, what can be done about it. The drawing follows the run as it goes.'**
+  String get workflowFlowHelpBody;
+
+  /// Plan 36, F5 — The help of a workflow's flow
+  ///
+  /// In en, this message translates to:
+  /// **'The steps of this workflow drawn as a flow — the active version, or the latest when none is active. Read only: the flow is edited on the web. Pinch and drag to move around, and “Fit” brings the whole flow back; the legend explains what each shape and line means.'**
+  String get workflowFlowWorkflowHelpBody;
+
+  /// Plan 36, F5 — Under the flow of a workflow
+  ///
+  /// In en, this message translates to:
+  /// **'Read only — the flow is edited on the web.'**
+  String get workflowFlowReadOnly;
+
+  /// Plan 36, F5 — While the flow loads
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the drawing…'**
+  String get workflowFlowLoading;
+
+  /// Plan 36, F5 — A flow with nothing to draw
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to draw yet.'**
+  String get workflowFlowEmpty;
+
+  /// Plan 36, F5 — Why a flow has nothing to draw
+  ///
+  /// In en, this message translates to:
+  /// **'This version has no flow to draw — its text does not read as a workflow. Open it on the web to fix it.'**
+  String get workflowFlowEmptyBody;
+
+  /// Plan 36, F5 — The flow kept while offline
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — this is the last drawing. It is read again when the connection returns.'**
+  String get workflowFlowOffline;
+
+  /// Plan 36, F5 — The button that zooms the flow back to the whole drawing
+  ///
+  /// In en, this message translates to:
+  /// **'Fit the whole flow'**
+  String get workflowFlowFit;
+
+  /// Plan 36, F5 — The button and the title of the legend
+  ///
+  /// In en, this message translates to:
+  /// **'Legend'**
+  String get workflowFlowLegend;
+
+  /// Plan 36, F5 — A section of the legend
+  ///
+  /// In en, this message translates to:
+  /// **'Kinds of step'**
+  String get workflowFlowLegendKinds;
+
+  /// Plan 36, F5 — A section of the legend
+  ///
+  /// In en, this message translates to:
+  /// **'Kinds of link'**
+  String get workflowFlowLegendEdges;
+
+  /// Plan 36, F5 — A section of the legend
+  ///
+  /// In en, this message translates to:
+  /// **'States in a run'**
+  String get workflowFlowLegendStates;
+
+  /// Plan 36, F5 — Legend: what a next link means
+  ///
+  /// In en, this message translates to:
+  /// **'the step that follows'**
+  String get workflowFlowLegendNext;
+
+  /// Plan 36, F5 — Legend: what a branch means
+  ///
+  /// In en, this message translates to:
+  /// **'taken when its condition holds'**
+  String get workflowFlowLegendBranch;
+
+  /// Plan 36, F5 — Legend: what an otherwise link means
+  ///
+  /// In en, this message translates to:
+  /// **'taken when no condition before it holds'**
+  String get workflowFlowLegendElse;
+
+  /// Plan 36, F5 — Legend: what a loop back means
+  ///
+  /// In en, this message translates to:
+  /// **'goes back, at most the number of visits shown'**
+  String get workflowFlowLegendLoopBack;
+
+  /// Plan 36, F5 — Legend: what an error link means
+  ///
+  /// In en, this message translates to:
+  /// **'taken when the step fails'**
+  String get workflowFlowLegendError;
+
+  /// Plan 36, F5 — Legend: what an exhausted link means
+  ///
+  /// In en, this message translates to:
+  /// **'taken when the step used up its visits'**
+  String get workflowFlowLegendExhausted;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger'**
+  String get workflowFlowKindTrigger;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get workflowFlowKindSession;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get workflowFlowKindHuman;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get workflowFlowKindNotify;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Wait'**
+  String get workflowFlowKindWait;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get workflowFlowKindCheck;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Child run'**
+  String get workflowFlowKindRun;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get workflowFlowKindAnswer;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get workflowFlowKindGroup;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get workflowFlowKindEnd;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Failure'**
+  String get workflowFlowKindFail;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Missing step'**
+  String get workflowFlowKindMissing;
+
+  /// Plan 36, F5 — Kind of node
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get workflowFlowKindStep;
+
+  /// Plan 36, F5 — State of a node in a run (D-15)
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get workflowFlowStateDone;
+
+  /// Plan 36, F5 — State of a node in a run (D-15)
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get workflowFlowStateRunning;
+
+  /// Plan 36, F5 — State of a node in a run (D-15)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get workflowFlowStateWaiting;
+
+  /// Plan 36, F5 — State of a node in a run (D-15)
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get workflowFlowStateFailed;
+
+  /// Plan 36, F5 — State of a node in a run (D-15)
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get workflowFlowStateSkipped;
+
+  /// Plan 36, F5 — State of a node in a run (D-15)
+  ///
+  /// In en, this message translates to:
+  /// **'Not run'**
+  String get workflowFlowStateNotRun;
+
+  /// Plan 36, F5 — Kind of link
+  ///
+  /// In en, this message translates to:
+  /// **'next'**
+  String get workflowFlowEdgeNext;
+
+  /// Plan 36, F5 — Kind of link
+  ///
+  /// In en, this message translates to:
+  /// **'if'**
+  String get workflowFlowEdgeBranch;
+
+  /// Plan 36, F5 — Kind of link
+  ///
+  /// In en, this message translates to:
+  /// **'otherwise'**
+  String get workflowFlowEdgeElse;
+
+  /// Plan 36, F5 — Kind of link
+  ///
+  /// In en, this message translates to:
+  /// **'back'**
+  String get workflowFlowEdgeLoopBack;
+
+  /// Plan 36, F5 — Kind of link
+  ///
+  /// In en, this message translates to:
+  /// **'on error'**
+  String get workflowFlowEdgeError;
+
+  /// Plan 36, F5 — Kind of link
+  ///
+  /// In en, this message translates to:
+  /// **'when exhausted'**
+  String get workflowFlowEdgeExhausted;
+
+  /// Plan 36, F5 — What a screen reader says of a node without a run
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — {kind}'**
+  String workflowFlowNodeLabel(String name, String kind);
+
+  /// Plan 36, F5 — What a screen reader says of a node in a run
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — {kind}, {state}'**
+  String workflowFlowNodeLabelState(String name, String kind, String state);
+
+  /// Plan 36, F5 — The validation errors of a node
+  ///
+  /// In en, this message translates to:
+  /// **'Errors: {count}'**
+  String workflowFlowNodeErrors(int count);
+
+  /// Plan 36, F5 — A closed group
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps inside'**
+  String workflowFlowNodeSteps(int count);
+
+  /// Plan 36, F5 — A node no run reaches
+  ///
+  /// In en, this message translates to:
+  /// **'No run reaches this step'**
+  String get workflowFlowNodeUnreachable;
+
+  /// Plan 36, F5 — The node the run is at
+  ///
+  /// In en, this message translates to:
+  /// **'Is here'**
+  String get workflowFlowNodeHere;
+
+  /// Plan 36, F5 — How many times the run went through a node
+  ///
+  /// In en, this message translates to:
+  /// **'×{count}'**
+  String workflowFlowNodeVisits(int count);
+
+  /// Plan 36, F5 — The batch selector of a run's flow
+  ///
+  /// In en, this message translates to:
+  /// **'Batch'**
+  String get workflowFlowBatch;
+
+  /// Plan 36, F5 — One batch in the selector
+  ///
+  /// In en, this message translates to:
+  /// **'{label} — {status}'**
+  String workflowFlowBatchItem(String label, String status);
+
+  /// Plan 36, F5 — A batch of a repeat, which has no label
+  ///
+  /// In en, this message translates to:
+  /// **'Iteration {index}'**
+  String workflowFlowBatchIteration(int index);
+
+  /// Plan 36, F5 — The executions of a node, in its sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Executions'**
+  String get workflowFlowExecutions;
+
+  /// Plan 36, F5 — A node with no execution
+  ///
+  /// In en, this message translates to:
+  /// **'This step has not run.'**
+  String get workflowFlowNoExecutions;
+
+  /// Plan 36, F5 — The remediations of a failed node
+  ///
+  /// In en, this message translates to:
+  /// **'What can be done'**
+  String get workflowFlowRemediations;
+
+  /// Plan 36, F5 — The question before a destructive remediation
+  ///
+  /// In en, this message translates to:
+  /// **'{action}?'**
+  String workflowFlowConfirmTitle(String action);
+
+  /// Plan 36, F5 — A node of an imported run
+  ///
+  /// In en, this message translates to:
+  /// **'An imported run: its history only — nothing to remedy here.'**
+  String get workflowFlowImported;
+
+  /// Plan 36, F5 — A remediation another screen applied first (409)
+  ///
+  /// In en, this message translates to:
+  /// **'Already applied: {action}, by you, {from}, {ago} ago. The run was read again.'**
+  String workflowFlowStaleApplied(String action, String from, String ago);
+
+  /// Plan 36, F5 — Where a remediation was applied from
+  ///
+  /// In en, this message translates to:
+  /// **'on the web'**
+  String get workflowFlowStaleFromWeb;
+
+  /// Plan 36, F5 — Where a remediation was applied from
+  ///
+  /// In en, this message translates to:
+  /// **'on the phone'**
+  String get workflowFlowStaleFromMobile;
+
+  /// Plan 36, F5 — Where a remediation was applied from
+  ///
+  /// In en, this message translates to:
+  /// **'by the profile of the run'**
+  String get workflowFlowStaleFromProfile;
+
+  /// Plan 36, F5 — Where a remediation was applied from
+  ///
+  /// In en, this message translates to:
+  /// **'on another screen'**
+  String get workflowFlowStaleFromElsewhere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

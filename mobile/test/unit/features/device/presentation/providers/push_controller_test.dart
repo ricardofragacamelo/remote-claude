@@ -222,7 +222,7 @@ void main() {
     });
 
     test(
-      'S-219 · a tap on a notice of a run opens the run by its address, and is logged',
+      'S-219 · a tap on a notice of a run opens its flow over the run by its address — plan 36, B-29 — and is logged',
       () async {
         final ProviderContainer container = build();
         await container.read(pushControllerProvider.future);
@@ -230,7 +230,7 @@ void main() {
         gateway.openWorkflowRun('run 1');
         await settle();
 
-        expect(container.read(deepLinkControllerProvider), '/workflows/runs/run%201');
+        expect(container.read(deepLinkControllerProvider), '/workflows/runs/run%201/flow');
         expect(written.withOp('push.opened').single['runId'], 'run 1');
         expect(written.withOp('push.opened').single['kind'], 'workflowRun');
       },

@@ -133,6 +133,20 @@ const String workflowRunsRoute = '/workflows/runs';
 /// Nested under the runs, so "back" lands on them.
 String workflowRunRouteFor(String runId) => '$workflowRunsRoute/${Uri.encodeComponent(runId)}';
 
+/// The flow of one run (plan 36, B-29), under the run so "back" lands on it — with [node] drawn in
+/// relief, when a push or a decision led to one.
+String workflowRunFlowRouteFor(String runId, {String? node}) => Uri(
+  path: '${workflowRunRouteFor(runId)}/flow',
+  queryParameters: node == null ? null : <String, String>{workflowFlowNodeParameter: node},
+).toString();
+
+/// The query parameter naming the node a run's flow draws in relief.
+const String workflowFlowNodeParameter = 'node';
+
+/// The flow of one workflow — its active version, or the latest — without a run (plan 36, B-30).
+String workflowFlowRouteFor(String workflowId) =>
+    '$workflowsRoute/${Uri.encodeComponent(workflowId)}/flow';
+
 /// A run by hand of one workflow, from its active version (plan 32, B-42).
 String workflowStartRouteFor(String workflowId) =>
     '$workflowsRoute/${Uri.encodeComponent(workflowId)}/run';

@@ -18,7 +18,6 @@ import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_template.dart';
-import 'package:remote_claude/features/workflow/domain/repositories/workflow_feed.dart';
 import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/features/workflow/workflow_providers.dart';
 import 'package:remote_claude/features/workspace/workspace_providers.dart';

@@ -8,7 +8,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:remote_claude/core/error/failure_messages.dart';
+import 'package:remote_claude/core/navigation/routes.dart';
 import 'package:remote_claude/core/theme/app_theme.dart';
 import 'package:remote_claude/features/decision/domain/entities/decision_item.dart';
 import 'package:remote_claude/features/decision/presentation/decision_answers.dart';
@@ -366,6 +368,12 @@ class _RunEvidence extends StatelessWidget {
     return Wrap(
       spacing: Tokens.spaceSm,
       children: <Widget>[
+        if (decision.runStep case final String step)
+          TextButton(
+            onPressed: () =>
+                unawaited(context.push<void>(workflowRunFlowRouteFor(runId, node: step))),
+            child: Text(l10n.decisionSeeInFlow),
+          ),
         if (decision.evidenceLog case final String log)
           TextButton(
             onPressed: () => unawaited(

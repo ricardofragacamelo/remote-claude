@@ -149,6 +149,18 @@ import_lint:
       from: "package:remote_claude/features/workspace/**"
       except: []
 
+    # The flow of a run (plan 36, F5) reads the run, its watch and its remediations through the
+    # workflow's barrel; the workflow opens the flow by its route only — an import back would be the
+    # cycle these rules refuse.
+    no_cross_feature_internals_workflow_from_workflow_flow:
+      target: "package:remote_claude/features/workflow_flow/**"
+      from: "package:remote_claude/features/workflow/**"
+      except: ["package:remote_claude/features/workflow/workflow.dart"]
+    workflow_never_imports_workflow_flow:
+      target: "package:remote_claude/features/workflow/**"
+      from: "package:remote_claude/features/workflow_flow/**"
+      except: []
+
     # The arrow points at `core/`, always. `core/` knowing a feature is a cycle waiting to be
     # written.
     core_cannot_import_features:

@@ -15,7 +15,7 @@ remediações — o que a proposta (§11.4) pede para quem opera o trabalho do c
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-27 — Os dados 🔲
+### B-27 — Os dados ✅
 
 Feature `mobile/lib/features/workflow_flow/` (o nome segue o do plano 32 se ele fixar outro), no
 padrão do [mobile/03](../../architecture/mobile/03-state-and-data.md):
@@ -30,7 +30,7 @@ padrão do [mobile/03](../../architecture/mobile/03-state-and-data.md):
 
 Unit: S-133…S-136.
 
-### B-28 — O desenho nativo 🔲
+### B-28 — O desenho nativo ✅
 
 [D-16](decisions.md#f5--fluxo-no-app): `FlowCanvas` dentro de um `InteractiveViewer` — `FlowPainter`
 (`CustomPainter`) desenha as arestas pelos pontos de dobra do layout, e cada nó é um widget
@@ -40,7 +40,7 @@ tipo de nó; estado em cor, ícone e texto, nos dois temas (S-140); zoom e deslo
 
 Widget: S-137…S-141.
 
-### B-29 — O nó tocado 🔲
+### B-29 — O nó tocado ✅
 
 Tocar num nó abre `FlowNodeSheet` com as execuções dele (o mesmo conteúdo do web — S-142) e, num nó
 que falhou, as remediações que o servidor lista, como botões grandes; as destrutivas (parar, pular
@@ -50,7 +50,7 @@ remediação já aplicada mostra quem e de onde (S-145). O painel da execução 
 
 Widget: S-142…S-145.
 
-### B-30 — O fluxo sem estado 🔲
+### B-30 — O fluxo sem estado ✅
 
 "Ver o fluxo" na lista de workflows do app (plano 32) desenha a versão ativa, ou a mais recente, sem
 estado e sem edição — o app não edita (proposta §11.4).

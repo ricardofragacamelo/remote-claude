@@ -96,6 +96,8 @@ class _WorkflowsPageState extends ConsumerState<WorkflowsPage> {
     switch (choice) {
       case RunWorkflow():
         unawaited(context.push(workflowStartRouteFor(workflow.id)));
+      case ViewFlow():
+        unawaited(context.push(workflowFlowRouteFor(workflow.id)));
       case OpenLastRun(:final String runId):
         unawaited(context.push(workflowRunRouteFor(runId)));
       case TurnOff():

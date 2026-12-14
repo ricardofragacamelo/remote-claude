@@ -273,3 +273,22 @@ String _handedOverReason(AppLocalizations l10n, String reason) => switch (reason
   'timeout' => l10n.permissionHandedOverTimeout,
   _ => l10n.permissionHandedOverFailed,
 };
+
+/// What was applied to an error, and from where — the run panel's and its flow's (plan 36, B-29).
+String appliedText(AppLocalizations l10n, RunRemediation done) {
+  final String action = remediationText(l10n, done.action);
+  return done.from == 'mobile'
+      ? l10n.workflowRunAppliedMobile(action)
+      : l10n.workflowRunAppliedWeb(action);
+}
+
+/// Where the text of remediation [action] on the error of entry [seq] of [run] starts: the guidance
+/// of the diagnosis, or a rule drafted from the command it refused.
+String remedyDraftOf(WorkflowRun? run, int seq, String action) {
+  final RunError? error = run?.steps.where((RunStep step) => step.seq == seq).firstOrNull?.error;
+  if (action == 'retryWithGuidance') {
+    return error?.guidance ?? '';
+  }
+  final String? command = error?.params['command'];
+  return command == null ? '' : 'shell($command)';
+}

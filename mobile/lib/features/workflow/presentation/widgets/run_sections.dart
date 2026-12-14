@@ -86,7 +86,7 @@ class RunBody extends StatelessWidget {
         _Section(
           title: l10n.workflowRunTimeline,
           none: l10n.workflowRunNoSteps,
-          children: <Widget>[for (final RunStep step in run.steps) _StepTile(step: step)],
+          children: <Widget>[for (final RunStep step in run.steps) RunStepTile(step: step)],
         ),
         _Section(
           title: l10n.workflowRunDecisions,
@@ -140,6 +140,24 @@ class _Section extends StatelessWidget {
 /// drawn (plan 34, B-35, S-206).
 const Set<String> webOnlyRemediations = <String>{'editAndResume', 'resumeFrom'};
 
+/// What an error offers, as large buttons — the ones the app leaves to the web said as such; held
+/// while [choose] is `null` (the run panel's and its flow's, plan 36, B-29).
+List<Widget> remedyChoices(
+  AppLocalizations l10n,
+  List<String> actions,
+  ValueChanged<String>? choose,
+) => <Widget>[
+  for (final String action in actions)
+    if (webOnlyRemediations.contains(action))
+      NoteLine(l10n.workflowRemedyOnWeb(remediationText(l10n, action)))
+    else
+      FilledButton.tonal(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+        onPressed: choose == null ? null : () => choose(action),
+        child: Text(remediationText(l10n, action)),
+      ),
+];
+
 class _ErrorCard extends StatelessWidget {
   const _ErrorCard({
     required this.step,
@@ -184,34 +202,19 @@ class _ErrorCard extends StatelessWidget {
                 onPressed: () => open(log),
                 child: Text(l10n.workflowEvidenceSeeLog),
               ),
-            if (done != null) Semantics(liveRegion: true, child: Text(_appliedText(l10n, done))),
-            if (error.open)
-              for (final String action in error.remediations)
-                if (webOnlyRemediations.contains(action))
-                  NoteLine(l10n.workflowRemedyOnWeb(remediationText(l10n, action)))
-                else
-                  FilledButton.tonal(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                    onPressed: choose == null ? null : () => choose(action),
-                    child: Text(remediationText(l10n, action)),
-                  ),
+            if (done != null) Semantics(liveRegion: true, child: Text(appliedText(l10n, done))),
+            if (error.open) ...remedyChoices(l10n, error.remediations, choose),
           ],
         ),
       ),
     );
   }
-
-  String _appliedText(AppLocalizations l10n, RunRemediation done) {
-    final String action = remediationText(l10n, done.action);
-    return done.from == 'mobile'
-        ? l10n.workflowRunAppliedMobile(action)
-        : l10n.workflowRunAppliedWeb(action);
-  }
 }
 
-/// One entry of the timeline, opened for its prompt, its output and its error.
-class _StepTile extends StatelessWidget {
-  const _StepTile({required this.step});
+/// One entry of the timeline, opened for its prompt, its output and its error — the same in the
+/// run's timeline and in the sheet of a node of its flow (plan 36, B-29).
+class RunStepTile extends StatelessWidget {
+  const RunStepTile({required this.step, super.key});
 
   final RunStep step;
 

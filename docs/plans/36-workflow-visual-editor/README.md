@@ -96,7 +96,7 @@ paralelo ao resto da F4 web.
 | F2 | [YAML sincronizado](F2-yaml-sync.md) | o `Document` sob o Monaco, operações do canvas como edições de texto, seleção e erros nos dois lados, texto ilegível | B-10…B-14 | ✅ |
 | F3 | [Ferramentas do editor](F3-editor-tools.md) | formulário do nó, paleta, arestas, layout manual, salvar e conflito, histórico de versões, dry-run | B-15…B-21 | ✅ |
 | F4 | [Fluxo com o estado da execução](F4-run-flow.md) | sobreposição do registro no grafo; aba Fluxo; nó clicado com remediações; retomar daqui; editar e retomar; importada | B-22…B-26 | ✅ |
-| F5 | [Fluxo no app](F5-mobile-flow.md) | dados ao vivo, desenho nativo, folha do nó com remediações, fluxo sem estado na lista de workflows | B-27…B-30 | 🔲 |
+| F5 | [Fluxo no app](F5-mobile-flow.md) | dados ao vivo, desenho nativo, folha do nó com remediações, fluxo sem estado na lista de workflows | B-27…B-30 | ✅ |
 | F6 | [E2E](F6-e2e.md) | tudo acima pela porta do usuário, no web e no app, e os portões completos | B-31…B-33 | 🔲 |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada

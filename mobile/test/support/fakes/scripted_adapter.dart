@@ -15,6 +15,9 @@ class ScriptedAdapter implements HttpClientAdapter {
   /// The body to answer with, as it would arrive on the wire.
   String body = '{}';
 
+  /// A body of its own for a path, over [body] — what two routes read one after the other answer.
+  final Map<String, String> bodyByPath = <String, String>{};
+
   /// A body of bytes to answer with instead of [body] — an image, say —, of [contentType].
   List<int>? bytes;
 
@@ -50,7 +53,7 @@ class ScriptedAdapter implements HttpClientAdapter {
     final List<int>? raw = bytes;
 
     return raw == null
-        ? ResponseBody.fromString(body, answered, headers: headers)
+        ? ResponseBody.fromString(bodyByPath[options.uri.path] ?? body, answered, headers: headers)
         : ResponseBody.fromBytes(raw, answered, headers: headers);
   }
 

@@ -61,6 +61,9 @@ import 'package:remote_claude/features/workflow/data/datasources/workflow_ws_dat
 import 'package:remote_claude/features/workflow/domain/repositories/workflow_repository.dart';
 import 'package:remote_claude/features/workflow/domain/usecases/share_run.dart';
 import 'package:remote_claude/features/workflow/workflow_providers.dart';
+import 'package:remote_claude/features/workflow_flow/data/datasources/flow_api_data_source.dart';
+import 'package:remote_claude/features/workflow_flow/domain/repositories/run_graph_repository.dart';
+import 'package:remote_claude/features/workflow_flow/flow_providers.dart';
 import 'package:remote_claude/features/audit/data/datasources/audit_api_data_source.dart';
 import 'package:remote_claude/features/audit/domain/repositories/audit_repository.dart';
 import 'package:remote_claude/features/audit/domain/usecases/read_audit_trail.dart';
@@ -222,6 +225,11 @@ void main() {
     expect(container.read(shareRunProvider), isA<ShareRun>());
   });
 
+  test('the flow feature assembles end to end', () {
+    expect(container.read(flowApiDataSourceProvider), isA<FlowApiDataSource>());
+    expect(container.read(runGraphRepositoryProvider), isA<RunGraphRepository>());
+  });
+
   test('the decision feature assembles end to end', () {
     expect(container.read(decisionApiDataSourceProvider), isA<DecisionApiDataSource>());
     expect(container.read(decisionRepositoryProvider), isA<DecisionRepository>());
@@ -368,7 +376,13 @@ void main() {
     // One level of a folder hangs under the roots of the picker.
     expect(under(workspacesRoute), <String>['browse']);
     // A run hangs under the runs, so "back" from one a push opened lands on them (plan 32, B-43).
-    expect(under(workflowsRoute), <String>['models', 'runs', ':workflowId/run']);
+    // The flow of a workflow beside its run by hand (plan 36, B-30).
+    expect(under(workflowsRoute), <String>[
+      'models',
+      'runs',
+      ':workflowId/flow',
+      ':workflowId/run',
+    ]);
     expect(
       router.configuration.routes
           .whereType<GoRoute>()
@@ -380,6 +394,22 @@ void main() {
           .whereType<GoRoute>()
           .map((GoRoute route) => route.path),
       <String>[':runId'],
+    );
+    // A run's flow hangs under the run, so "back" from it lands there (plan 36, B-29).
+    expect(
+      router.configuration.routes
+          .whereType<GoRoute>()
+          .firstWhere((GoRoute route) => route.path == workflowsRoute)
+          .routes
+          .whereType<GoRoute>()
+          .firstWhere((GoRoute route) => route.path == 'runs')
+          .routes
+          .whereType<GoRoute>()
+          .single
+          .routes
+          .whereType<GoRoute>()
+          .map((GoRoute route) => route.path),
+      <String>['flow'],
     );
 
     // One conversation hangs under the list of its workspace, so "back" lands on that list.

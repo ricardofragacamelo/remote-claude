@@ -65,6 +65,7 @@ DecisionItem? _itemFrom(wire.Decision decision) {
     requestId: decision.permissionRequestId,
     titleKey: _keyOf(decision.titleKey, decision.titleParams),
     runId: decision.source == 'workflow' ? _text(decision.sourceRef?['runId']) : null,
+    runStep: decision.source == 'workflow' ? _text(decision.sourceRef?['step']) : null,
     evidenceLog: _evidence(decision.evidence, 'verification'),
     evidenceDiffItem: int.tryParse(_evidence(decision.evidence, 'diff') ?? ''),
   );

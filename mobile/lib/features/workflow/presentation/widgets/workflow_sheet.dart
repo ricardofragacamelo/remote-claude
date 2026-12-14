@@ -37,6 +37,11 @@ final class TurnOnAgain extends WorkflowChoice {
   final WorkflowActivation activation;
 }
 
+/// Draw its flow — the active version, or the latest (plan 36, B-30).
+final class ViewFlow extends WorkflowChoice {
+  const ViewFlow();
+}
+
 /// Open its last run.
 final class OpenLastRun extends WorkflowChoice {
   const OpenLastRun(this.runId);
@@ -101,6 +106,11 @@ class WorkflowSheet extends ConsumerWidget {
           onPressed: () => choose(TurnOnAgain(again)),
         ),
       if (detail.reviewWaits) NoteLine(l10n.workflowsReviewOnWeb),
+      TextButton.icon(
+        icon: const Icon(Icons.account_tree_outlined),
+        label: Text(l10n.workflowFlowView),
+        onPressed: () => choose(const ViewFlow()),
+      ),
       if (lastRun != null)
         TextButton.icon(
           icon: const Icon(Icons.history),

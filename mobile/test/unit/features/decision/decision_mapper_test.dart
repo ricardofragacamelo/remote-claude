@@ -147,7 +147,7 @@ void main() {
         'd-w',
         extra: <String, Object?>{
           'source': 'workflow',
-          'sourceRef': <String, Object?>{'runId': 'run-1', 'seq': 2},
+          'sourceRef': <String, Object?>{'runId': 'run-1', 'seq': 2, 'step': 'check'},
           'title': 'workflow.decision.escalatedTitle',
           'titleKey': 'workflow.decision.escalatedTitle',
           'titleParams': <String, Object?>{'item': 'a', 'step': null},
@@ -189,6 +189,7 @@ void main() {
       const DecisionKey('workflow.decision.escalatedTitle', <String, String>{'item': 'a'}),
     );
     expect(decision?.runId, 'run-1');
+    expect(decision?.runStep, 'check');
     expect(decision?.evidenceLog, 'check-1-1');
     expect(decision?.evidenceDiffItem, 3);
     final DecisionQuestionItem question = decision!.questions.single;

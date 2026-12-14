@@ -74,6 +74,13 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
       onRetry: () => unawaited(_run.refresh()),
       onLifecycle: _run.lifecycleChanged,
       actions: <Widget>[
+        // Its flow, drawn as the web draws it (plan 36, B-29) — opened by its route: the flow
+        // feature reads the run through this feature's barrel, and is never imported back.
+        IconButton(
+          tooltip: l10n.workflowFlowOpen,
+          icon: const Icon(Icons.account_tree_outlined),
+          onPressed: () => unawaited(context.push<void>(workflowRunFlowRouteFor(widget.runId))),
+        ),
         PopupMenuButton<RunShareFormat>(
           tooltip: l10n.workflowRunShareMenu,
           icon: const Icon(Icons.ios_share),
@@ -167,18 +174,12 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
   }
 
   Future<void> _remedyWritten(WorkflowRun run, int errorSeq, String action) async {
-    final RunError? error = run.steps
-        .where((RunStep step) => step.seq == errorSeq)
-        .firstOrNull
-        ?.error;
     final String? written = await askRemedyText(
       context,
       runId: widget.runId,
       errorSeq: errorSeq,
       action: action,
-      draft: action == 'retryWithGuidance'
-          ? (error?.guidance ?? '')
-          : (error?.params['command'] == null ? '' : 'shell(${error!.params['command']})'),
+      draft: remedyDraftOf(run, errorSeq, action),
     );
     if (written == null || !mounted) {
       return;

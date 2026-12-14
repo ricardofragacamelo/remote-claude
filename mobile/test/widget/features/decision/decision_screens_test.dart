@@ -581,6 +581,44 @@ void main() {
       expect(repo.answers.single.$2.single.items, isNull);
     });
 
+    testWidgets('S-131 · a decision of a run opens its flow, the step of the decision in relief — '
+        'plan 36, B-29', (WidgetTester tester) async {
+      repo.decisions['d-flow'] = DecisionItem(
+        id: 'd-flow',
+        source: 'workflow',
+        title: 'Ship it?',
+        runId: 'run-1',
+        runStep: 'check',
+        status: DecisionStatus.open,
+        createdAt: _created,
+        questions: const <DecisionQuestionItem>[
+          DecisionQuestionItem(
+            id: 'ship',
+            prompt: 'Ship it?',
+            kind: DecisionQuestionKind.single,
+            options: <DecisionOptionItem>[DecisionOptionItem(id: 'yes', label: 'Yes')],
+          ),
+        ],
+      );
+      await tester.pumpRouted(<RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: DecisionPage(decisionId: 'd-flow')),
+        ),
+        GoRoute(
+          path: '/workflows/runs/:runId/flow',
+          builder: (_, GoRouterState state) =>
+              Text('flow ${state.pathParameters['runId']} ${state.uri.queryParameters['node']}'),
+        ),
+      ], overrides: withRuns());
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text(l10n.decisionSeeInFlow));
+      await tester.tap(find.text(l10n.decisionSeeInFlow));
+      await tester.pumpAndSettle();
+      expect(find.text('flow run-1 check'), findsOneWidget);
+    });
+
     testWidgets('S-209 · a remediation in the person\'s words, each consequence, the recommended '
         'marked; its log and its diff open', (WidgetTester tester) async {
       repo.decisions['d-esc'] = DecisionItem(
