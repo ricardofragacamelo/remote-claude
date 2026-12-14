@@ -97,7 +97,7 @@ paralelo ao resto da F4 web.
 | F3 | [Ferramentas do editor](F3-editor-tools.md) | formulário do nó, paleta, arestas, layout manual, salvar e conflito, histórico de versões, dry-run | B-15…B-21 | ✅ |
 | F4 | [Fluxo com o estado da execução](F4-run-flow.md) | sobreposição do registro no grafo; aba Fluxo; nó clicado com remediações; retomar daqui; editar e retomar; importada | B-22…B-26 | ✅ |
 | F5 | [Fluxo no app](F5-mobile-flow.md) | dados ao vivo, desenho nativo, folha do nó com remediações, fluxo sem estado na lista de workflows | B-27…B-30 | ✅ |
-| F6 | [E2E](F6-e2e.md) | tudo acima pela porta do usuário, no web e no app, e os portões completos | B-31…B-33 | 🔲 |
+| F6 | [E2E](F6-e2e.md) | tudo acima pela porta do usuário, no web e no app, e os portões completos | B-31…B-33 | ✅ |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada
 
@@ -191,14 +191,14 @@ fixar outros na F0 dele; a separação entre o **desenho** (reusado pelo editor 
 | # | Assunto | Estado |
 |---|---|---|
 | R-01 | **A licença do elkjs é EPL-2.0**, não MIT. Fechado em 2026-12-13 pela [D-02](decisions.md#f0--normas-adr-e-contrato): o layout usa o dagre (MIT), com os grupos desenhados como moldura em volta dos filhos | **fechado** |
-| R-02 | **A ida e volta pela lib `yaml` reformata o que ninguém tocou** (aspas, indentação, quebra de string longa). Mitigação: as operações editam nós do `Document` e o teste prova que o texto fora do trecho editado sai byte a byte igual (S-47…S-57); se a lib não segurar, a operação aplica a edição mínima por intervalo de texto | **aberto** |
-| R-03 | **O chunk do editor engorda** com React Flow, `yaml` e o que vier do Monaco para YAML. Mitigação: tudo atrás de `import()`, o `editor-bundle` estendido reprova o primeiro chunk com elas (B-04); [D-04](decisions.md#f0--normas-adr-e-contrato) mede antes de trazer o `monaco-yaml` | **aberto** |
-| R-04 | **Validar a cada tecla** pesa e reordena respostas. Mitigação: debounce, cancelamento do pedido anterior e descarte da resposta velha pelo número do pedido (S-64, S-65) | **aberto** |
-| R-05 | **Grafo grande** — um workflow com centenas de passos fica lento para o layout e ilegível. Mitigação: teto medido ([D-07](decisions.md#f1--canvas)), grupos recolhíveis e a lista acessível como alternativa | **aberto** |
-| R-06 | **O plano 34 não fecha a tempo**, e a F4 fica sem grupos com lote, sem `resumeFrom` e sem `editAndResume`. Mitigação: a projeção trata grupo de forma genérica (ação com `steps` dentro, pelo catálogo), e a F4 só começa com o 34 fechado; F1…F3 não dependem dele | **aberto** |
-| R-07 | **O desenho diverge entre web e app.** Mitigação: posições e estado vêm do mesmo endpoint (D-03); o e2e das duas pontas confere os mesmos nós e estados no mesmo cenário (S-157) | **aberto** |
-| R-08 | **Canvas que só se usa com mouse.** Mitigação: navegação por teclado entre nós, a lista de passos como alternativa equivalente, ações da paleta por menu, e o axe no e2e (S-40, S-151) | **aberto** |
-| R-09 | **O contrato do 32 muda** (`validate`, versões) depois que este plano começar. Mitigação: este plano só **acrescenta** campos (`graph`, `errors[].line`) às respostas do 32, na F0, com o teste de contrato da raiz | **aberto** |
+| R-02 | **A ida e volta pela lib `yaml` reformata o que ninguém tocou** (aspas, indentação, quebra de string longa). Mitigação: as operações editam nós do `Document` e o teste prova que o texto fora do trecho editado sai byte a byte igual (S-47…S-57); se a lib não segurar, a operação aplica a edição mínima por intervalo de texto | **fechado** — as operações editam nós do `Document`, e os cenários de ida e volta provam o texto fora do trecho igual byte a byte |
+| R-03 | **O chunk do editor engorda** com React Flow, `yaml` e o que vier do Monaco para YAML. Mitigação: tudo atrás de `import()`, o `editor-bundle` estendido reprova o primeiro chunk com elas (B-04); [D-04](decisions.md#f0--normas-adr-e-contrato) mede antes de trazer o `monaco-yaml` | **fechado** — tudo atrás de `import()`; `editor-bundle` verde com o `monaco-yaml` (D-04, D-28) |
+| R-04 | **Validar a cada tecla** pesa e reordena respostas. Mitigação: debounce, cancelamento do pedido anterior e descarte da resposta velha pelo número do pedido (S-64, S-65) | **fechado** — debounce, cancelamento e descarte pela ordem do pedido (S-64, S-65) |
+| R-05 | **Grafo grande** — um workflow com centenas de passos fica lento para o layout e ilegível. Mitigação: teto medido ([D-07](decisions.md#f1--canvas)), grupos recolhíveis e a lista acessível como alternativa | **fechado** — teto medido, grupos recolhidos e a lista como vista principal acima dele (D-07) |
+| R-06 | **O plano 34 não fecha a tempo**, e a F4 fica sem grupos com lote, sem `resumeFrom` e sem `editAndResume`. Mitigação: a projeção trata grupo de forma genérica (ação com `steps` dentro, pelo catálogo), e a F4 só começa com o 34 fechado; F1…F3 não dependem dele | **fechado** — o plano 34 fechou antes da F4 começar |
+| R-07 | **O desenho diverge entre web e app.** Mitigação: posições e estado vêm do mesmo endpoint (D-03); o e2e das duas pontas confere os mesmos nós e estados no mesmo cenário (S-157) | **fechado** — posições e estado do mesmo endpoint; S-157 confere os mesmos nós e estados nas duas pontas |
+| R-08 | **Canvas que só se usa com mouse.** Mitigação: navegação por teclado entre nós, a lista de passos como alternativa equivalente, ações da paleta por menu, e o axe no e2e (S-40, S-151) | **fechado** — teclado entre nós, lista equivalente, paleta por menu; axe no e2e (S-40, S-151) |
+| R-09 | **O contrato do 32 muda** (`validate`, versões) depois que este plano começar. Mitigação: este plano só **acrescenta** campos (`graph`, `errors[].line`) às respostas do 32, na F0, com o teste de contrato da raiz | **fechado** — o plano só acrescentou campos às respostas do 32, com o teste de contrato da raiz |
 
 ---
 

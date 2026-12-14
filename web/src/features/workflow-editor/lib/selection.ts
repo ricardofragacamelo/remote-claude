@@ -13,7 +13,14 @@ export function linesOf(graph: WorkflowGraph, id: string | null): LineRange | nu
   const lines = graph.nodes.find((node) => node.id === id)?.lines ?? null;
   return lines === null
     ? null
-    : { startLine: lines.start, startColumn: 1, endLine: lines.end + 1, endColumn: 1 };
+    : // To the end of its last line — the engines clamp the column. Ending at the first column of the
+      // next line would put the cursor, the end of the selection, in the step below (D-46).
+      {
+        startLine: lines.start,
+        startColumn: 1,
+        endLine: lines.end,
+        endColumn: Number.MAX_SAFE_INTEGER,
+      };
 }
 
 /** The step the line [line] is in — the innermost, when a group holds it (S-58). */

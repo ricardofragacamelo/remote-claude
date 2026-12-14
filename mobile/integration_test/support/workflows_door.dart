@@ -109,6 +109,12 @@ class WorkflowsDoor {
     '/workflow-runs/${Uri.encodeComponent(runId)}',
   )).data!;
 
+  /// A run drawn on its flow, as the web reads it (plan 36, B-22): `GET /workflow-runs/:id/graph`.
+  Future<Map<String, Object?>> graph(String runId) async =>
+      (await _browser.get<Map<String, Object?>>(
+        '/workflow-runs/${Uri.encodeComponent(runId)}/graph',
+      )).data!;
+
   /// The ids of the runs of [workflowId], newest first.
   Future<List<String>> runsOf(String workflowId) async {
     final Response<Map<String, Object?>> page = await _browser.get<Map<String, Object?>>(

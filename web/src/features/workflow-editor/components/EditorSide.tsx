@@ -15,6 +15,7 @@ import { EditorTabs } from './EditorTabs';
 import type { EditorTab } from './EditorTabs';
 import { GoneDialog, SaveConflictDialog } from './SaveConflictDialog';
 import { StepPanel } from './StepPanel';
+import { nodeOfText } from '../lib/step-reading';
 import { VersionHistory } from './VersionHistory';
 
 /** What the panel under the text needs of the editor. */
@@ -79,7 +80,12 @@ function SideTab(props: EditorSideProps): React.JSX.Element {
 
 /** The chosen step: what it is, its form and its ways out — drawn anew for each step. */
 function StepTab(props: EditorSideProps): React.JSX.Element {
-  const chosen = props.graph.nodes.find((node) => node.id === props.selected) ?? null;
+  const selected = props.selected;
+  // A step the drawing has not caught up with — just added, its required fields empty — is read
+  // from the text, so its form can fill them (B-15).
+  const chosen =
+    props.graph.nodes.find((node) => node.id === selected) ??
+    (selected === null ? null : nodeOfText(props.document.text, selected, props.actions));
   const action = props.actions.find((entry) => entry.action === chosen?.action) ?? null;
   return (
     <StepPanel
@@ -89,7 +95,7 @@ function StepTab(props: EditorSideProps): React.JSX.Element {
       graph={props.graph}
       text={props.document.text}
       tools={props.tools}
-      locked={props.check.stale !== null}
+      locked={props.check.stale === 'unreadable'}
       onRenamed={props.onSelect}
     />
   );

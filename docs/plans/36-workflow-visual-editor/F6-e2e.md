@@ -15,7 +15,7 @@ Leia antes: [06-testing-strategy §E2E](../../architecture/shared/06-testing-str
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-31 — Web: o editor 🔲
+### B-31 — Web: o editor ✅
 
 `e2e/specs/workflow-editor.spec.ts`:
 
@@ -30,7 +30,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - "Testar" com lotes, parar numa condição sem exemplo, escolher o ramo, ver os prompts (S-153);
 - o axe no editor (S-151).
 
-### B-32 — Web e app: o fluxo da execução 🔲
+### B-32 — Web e app: o fluxo da execução ✅
 
 Um cenário novo em `e2e/scenarios/` com o SDK falso (`backend/test/fakes/agent-sdk/`), sobre os
 cenários de execução que os planos 32 e 34 criarem — um trabalho em lotes em que a verificação de
@@ -45,7 +45,7 @@ um lote falha e passa depois de uma remediação.
   nós e estados que o web (S-157); tocar no nó falho e aplicar a remediação (S-158). O login é o do
   e2e de hoje.
 
-### B-33 — Os portões completos 🔲
+### B-33 — Os portões completos ✅
 
 `pnpm verify:full` e `pnpm test:e2e:mobile` — o portão 9 só roda o e2e do web. Antes, conferir se
 outra sessão está rodando validação na mesma árvore.

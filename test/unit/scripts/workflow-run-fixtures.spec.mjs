@@ -65,6 +65,18 @@ describe('the packages of runs of plan 33 — S-142', () => {
     expect(names(fixtures['two-runs.zip'] ?? Buffer.alloc(0))).toEqual(['first.zip', 'second.zip']);
   });
 
+  it('gives the run each suite imports a package of its own, never one another suite imports', () => {
+    const fixtures = runFixtures();
+
+    expect(names(fixtures['flow-run.zip'] ?? Buffer.alloc(0))).toEqual([
+      'run.yaml',
+      'workflow.yaml',
+    ]);
+    expect(fixtures['flow-run.zip']?.equals(fixtures['imported-run.zip'] ?? Buffer.alloc(0))).toBe(
+      false,
+    );
+  });
+
   it('writes records of run@1 a valid package carries, the header in a comment', () => {
     const alone = (runFixtures()['alone.run.yaml'] ?? Buffer.alloc(0)).toString('utf8');
 

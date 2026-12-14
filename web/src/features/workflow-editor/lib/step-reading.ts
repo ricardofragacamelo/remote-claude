@@ -1,6 +1,6 @@
 import { isMap, isSeq, parseDocument } from 'yaml';
 import type { YAMLMap } from 'yaml';
-import type { WorkflowGraph } from '@remote-claude/contracts';
+import type { WorkflowAction, WorkflowGraph, WorkflowGraphNode } from '@remote-claude/contracts';
 
 /** One way out of a step, as the form lists it: a branch with its condition, or the `next`. */
 export interface StepExit {
@@ -97,4 +97,47 @@ export function stepsBefore(graph: WorkflowGraph, id: string): readonly string[]
   return graph.nodes
     .filter((node) => seen.has(node.id) && !node.id.startsWith('$'))
     .map((node) => node.id);
+}
+
+/** The kinds a node may be drawn as — what the `node` of an action of the catalogue names. */
+const NODE_KINDS: ReadonlySet<string> = new Set([
+  'session',
+  'human',
+  'notify',
+  'wait',
+  'check',
+  'run',
+  'answer',
+  'group',
+]);
+
+/**
+ * Step [id] as the text writes it, for a step the drawing does not have yet (plan 36, B-15): one
+ * just added from the palette, its required fields still empty, keeps the text out of the format —
+ * and so out of the drawing — until its form fills them. `null` when the text has no such step.
+ */
+export function nodeOfText(
+  text: string,
+  id: string,
+  actions: readonly WorkflowAction[],
+): WorkflowGraphNode | null {
+  const reading = readStep(text, id);
+  if (reading === null) {
+    return null;
+  }
+  const action = typeof reading.fields['action'] === 'string' ? reading.fields['action'] : null;
+  const kind = actions.find((entry) => entry.action === action)?.node ?? 'step';
+  return {
+    id,
+    name: id,
+    kind: (NODE_KINDS.has(kind) ? kind : 'step') as WorkflowGraphNode['kind'],
+    action,
+    group: null,
+    params: {},
+    capabilities: [],
+    position: { x: 0, y: 0, width: 0, height: 0, source: 'auto' },
+    errors: [],
+    lines: null,
+    unreachable: false,
+  };
 }

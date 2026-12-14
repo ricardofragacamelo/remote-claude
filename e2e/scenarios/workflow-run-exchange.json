@@ -57,6 +57,7 @@
     "trail": {
       "exported": "You exported workflow runs: {{subject}}.",
       "imported": "You imported a workflow run, read-only: {{subject}}."
-    }
+    },
+    "runsEmpty": "No runs here"
   }
 }

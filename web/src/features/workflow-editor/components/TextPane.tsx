@@ -24,12 +24,16 @@ export function TextPane({ engine, model, readOnly, onView }: TextPaneProps): Re
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<CodeView | null>(null);
   const preferences = useEditorPreferences((state) => state.preferences);
-  const options: ViewOptions = viewOptionsOf(preferences, {
-    label: t('workflowEditor.text.label'),
-    light: false,
-    readOnly,
-    indentation: YAML_INDENTATION,
-  });
+  const options: ViewOptions = {
+    ...viewOptionsOf(preferences, {
+      label: t('workflowEditor.text.label'),
+      light: false,
+      readOnly,
+      indentation: YAML_INDENTATION,
+    }),
+    // The actions of the catalog suggested as typed, and a field explained under the mouse (D-04).
+    assisted: true,
+  };
   // The latest of each, read by the effect that makes the view once per engine and model — kept
   // from an effect, never written during the render.
   const latest = useRef({ options, onView });

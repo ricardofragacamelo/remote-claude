@@ -100,6 +100,9 @@
       "@typescript-eslint/typescript-estree>minimatch": "^11.0.8",
       "cross-spawn@7": "^7.1.1",
       "ws@8": "^8.23.1"
+    },
+    "patchedDependencies": {
+      "monaco-worker-manager@2.0.1": "patches/monaco-worker-manager@2.0.1.patch"
     }
   }
 }

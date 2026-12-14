@@ -510,6 +510,18 @@ describe('the view of the Monaco adapter', () => {
     });
   });
 
+  it('suggests as typed and explains under the mouse only in a view assisted — plan 36, D-04', () => {
+    const { view, editor } = aView();
+
+    view.update({ ...VIEW_OPTIONS, assisted: true });
+    expect(editor?.options).toMatchObject({
+      quickSuggestions: true,
+      suggestOnTriggerCharacters: true,
+      wordBasedSuggestions: 'off',
+      hover: { enabled: 'on' },
+    });
+  });
+
   it('drops the minimap and folding in the light mode, whatever the preferences say — S-255', () => {
     const { view, editor } = aView();
 

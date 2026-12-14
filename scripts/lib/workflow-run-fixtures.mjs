@@ -248,6 +248,9 @@ export function runFixtures() {
     'hostile-future.zip': packageOf(
       fixtureRecord({ id: 'run-elsewhere-6', format: 'remote-claude/run@9' }),
     ),
+    // The run plan 36 draws frozen (S-159) — its own package, so that importing it leaves the
+    // first import of `imported-run.zip` to the suite of plan 33 (S-145, S-147).
+    'flow-run.zip': packageOf(fixtureRecord({ id: 'run-elsewhere-7' })),
   };
 }
 

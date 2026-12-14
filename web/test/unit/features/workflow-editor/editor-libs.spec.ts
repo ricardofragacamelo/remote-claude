@@ -5,7 +5,12 @@ import { useEditorTools } from '@/features/workflow-editor/hooks/useEditorTools'
 import type { WorkflowDocument } from '@/features/workflow-editor/hooks/useWorkflowDocument';
 import { draftOf, whenOf } from '@/features/workflow-editor/lib/condition-rows';
 import { fieldProblem } from '@/features/workflow-editor/lib/field-values';
-import { inputNames, readStep, stepsBefore } from '@/features/workflow-editor/lib/step-reading';
+import {
+  inputNames,
+  nodeOfText,
+  readStep,
+  stepsBefore,
+} from '@/features/workflow-editor/lib/step-reading';
 import { applyOperation } from '@/features/workflow-editor/lib/workflow-document';
 import type { DocumentOperation } from '@/features/workflow-editor/lib/workflow-document';
 import { providers } from '../../../support/render';
@@ -157,6 +162,21 @@ describe('reading a step from the text — plan 36, B-15', () => {
     expect(readStep(TEXT, 'nope')).toBeNull();
     expect(readStep('steps: [unclosed', 'a')).toBeNull();
     expect(readStep('just text', 'a')).toBeNull();
+  });
+
+  it('reads a step the drawing does not have yet as a node, its kind by the catalogue', () => {
+    const actions = [anAction('notify', { node: 'notify' }), anAction('odd', { node: 'nowhere' })];
+    expect(nodeOfText(TEXT, 'pick', actions)).toMatchObject({
+      id: 'pick',
+      kind: 'notify',
+      action: 'notify',
+    });
+    expect(nodeOfText('steps:\n  x: { action: odd }\n', 'x', actions)?.kind).toBe('step');
+    expect(nodeOfText('steps:\n  x: { prompt: p }\n', 'x', actions)).toMatchObject({
+      kind: 'step',
+      action: null,
+    });
+    expect(nodeOfText(TEXT, 'nope', actions)).toBeNull();
   });
 
   it('names the inputs a text declares — none when it declares none', () => {

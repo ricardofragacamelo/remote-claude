@@ -36,6 +36,7 @@ const expected = exchange.expect as {
   runsScreen: string;
   runScreen: string;
   runsCaption: string;
+  runsEmpty: string;
   openExport: string;
   exportTitle: string;
   export: string;
@@ -221,6 +222,16 @@ test(`${exchange.id} — a package of another installation imported, read-only, 
   try {
     const other = await elsewhere.newPage();
     await theRuns(other);
+    // Counted, not found: a suite before this one may have imported a run of its own (plan 36, S-159).
+    const imported = other
+      .getByRole('list', { name: expected.runsCaption })
+      .getByText(expected.badge, { exact: true });
+    await expect(
+      other
+        .getByRole('list', { name: expected.runsCaption })
+        .or(other.getByText(expected.runsEmpty, { exact: true })),
+    ).toBeVisible();
+    const before = await imported.count();
 
     const dialog = await importPreviewed(page, 'imported-run.zip');
     await expect(dialog.getByRole('list', { name: expected.packages })).toContainText(
@@ -234,9 +245,7 @@ test(`${exchange.id} — a package of another installation imported, read-only, 
     for (const name of expected.controls) {
       await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
     }
-    await expect(
-      other.getByRole('list', { name: expected.runsCaption }).getByText(expected.badge),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(imported).toHaveCount(before + 1, { timeout: 15_000 });
   } finally {
     await elsewhere.close();
   }

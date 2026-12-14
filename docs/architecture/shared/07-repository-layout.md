@@ -13,6 +13,8 @@ remote-claude/
 ├── pnpm-workspace.yaml
 ├── package.json               ← só scripts de orquestração; sem dependência de runtime
 ├── tsconfig.base.json         ← config de TS herdada pelos workspaces
+├── patches/                   ← correções de dependência do `pnpm patch` (`patchedDependencies`
+│                                 no package.json) — cada uma com o porquê no decisions do plano
 ├── docker-compose.yml         ← Postgres 18 para desenvolvimento
 │
 ├── docs/

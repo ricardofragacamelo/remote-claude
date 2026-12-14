@@ -178,6 +178,23 @@ describe('the choice and the errors on both sides — plan 36, B-12', () => {
     expect(canvasNode('review')).toBeInTheDocument();
   });
 
+  it('keeps the node chosen when the text tells of the selection that choice made — D-46', async () => {
+    anEditorBackend();
+    const user = open();
+    const area = (await textbox()) as HTMLTextAreaElement;
+    await waitFor(() => {
+      expect(canvasNode('review')).not.toBeNull();
+    });
+
+    await user.click(canvasNode('review') as HTMLElement);
+    // A browser tells of a selection the page made too — the cursor is its end, in the node.
+    area.dispatchEvent(new Event('select'));
+    await waitFor(() => {
+      expect(canvasNode('review')).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(area.value.slice(area.selectionStart, area.selectionEnd)).not.toMatch(/\n$/);
+  });
+
   it('marks an error on the text, the node and the list, and a click on it goes to both — S-59, S-60, S-61', async () => {
     const errors = [
       {

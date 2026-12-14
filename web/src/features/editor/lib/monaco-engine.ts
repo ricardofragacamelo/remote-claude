@@ -204,10 +204,14 @@ class MonacoModel implements port.TextModel {
   }
 }
 
-/** What Monaco is told for the preferences — and nothing that would bring a language's intelligence. */
+/**
+ * What Monaco is told for the preferences — and nothing that would bring a language's intelligence,
+ * but for a view `assisted`: there the completion `describeYaml` gave shows as typed and on hover.
+ */
 function editorOptions(
   options: port.ViewOptions,
 ): monaco.editor.IEditorOptions & monaco.editor.IGlobalEditorOptions {
+  const assisted = options.assisted === true;
   return {
     ariaLabel: options.label,
     fontSize: options.fontSize,
@@ -217,11 +221,11 @@ function editorOptions(
     folding: !options.light,
     readOnly: options.readOnly,
     automaticLayout: true,
-    quickSuggestions: false,
-    suggestOnTriggerCharacters: false,
+    quickSuggestions: assisted,
+    suggestOnTriggerCharacters: assisted,
     wordBasedSuggestions: 'off',
     parameterHints: { enabled: false },
-    hover: { enabled: 'off' },
+    hover: { enabled: assisted ? 'on' : 'off' },
     codeLens: false,
     lightbulb: { enabled: monaco.editor.ShowLightbulbIconMode.Off },
     inlayHints: { enabled: 'off' },

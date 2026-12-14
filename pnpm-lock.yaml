@@ -28,6 +28,11 @@ overrides:
   cross-spawn@7: ^7.1.1
   ws@8: ^8.23.1
 
+patchedDependencies:
+  monaco-worker-manager@2.0.1:
+    hash: a24e3200bdb0d318589390abc30c17b7e7db0198fcf60ded21283943059cc387
+    path: patches/monaco-worker-manager@2.0.1.patch
+
 importers:
 
   .:
@@ -11442,7 +11447,7 @@ snapshots:
 
   monaco-types@0.1.2: {}
 
-  monaco-worker-manager@2.0.1(monaco-editor@0.57.0):
+  monaco-worker-manager@2.0.1(patch_hash=a24e3200bdb0d318589390abc30c17b7e7db0198fcf60ded21283943059cc387)(monaco-editor@0.57.0):
     dependencies:
       monaco-editor: 0.57.0
 
@@ -11454,7 +11459,7 @@ snapshots:
       monaco-languageserver-types: 0.4.1
       monaco-marker-data-provider: 1.2.5
       monaco-types: 0.1.2
-      monaco-worker-manager: 2.0.1(monaco-editor@0.57.0)
+      monaco-worker-manager: 2.0.1(patch_hash=a24e3200bdb0d318589390abc30c17b7e7db0198fcf60ded21283943059cc387)(monaco-editor@0.57.0)
       path-browserify: 1.0.1
       prettier: 3.9.6
       proxy-disposable: 1.0.0

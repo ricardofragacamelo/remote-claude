@@ -367,6 +367,45 @@ describe('the palette and the links — plan 36, B-16', () => {
     expect(value.indexOf('  notify:')).toBeLessThan(value.indexOf('  tell:'));
   });
 
+  it('opens the form of a step just added, out of the format until its fields are filled — B-15', async () => {
+    let format = false;
+    setCanvasLoader(() => Promise.resolve(FakeCanvas));
+    const message = {
+      ...anAction('x').fields[0]!,
+      name: 'message',
+      labelKey: 'workflowField.message.label',
+      helpKey: 'workflowField.message.help',
+    };
+    anEditorBackend({
+      details: {
+        'wf-1': aDetail('wf-1', { ...aVersion(3, TEXT), graph: GRAPH }, { name: 'review' }),
+      },
+      actions: ACTIONS.map((action) =>
+        action.action === 'notify' ? { ...action, fields: [message] } : action,
+      ),
+      validate: () =>
+        Promise.resolve(format ? aValidation(null, { valid: false }) : aValidation(GRAPH)),
+    });
+    render(<WorkflowEditor workflowId="wf-1" onBack={vi.fn()} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: t('workflowEditor.tab.palette') }));
+    format = true;
+    await user.click(button(t('workflowAction.notify.label')));
+    await user.click(button(t('workflowEditor.palette.add')));
+    expect(await screen.findByText(t('workflowEditor.text.format'))).toBeVisible();
+
+    await user.click(button(t('workflowEditor.tab.step')));
+    const form = await screen.findByRole('form', {
+      name: t('workflowEditor.form.title', { step: 'notify' }),
+    });
+    const field = within(form).getByLabelText(
+      t('workflowEditor.form.requiredLabel', { label: t('workflowField.message.label') }),
+    );
+    await write(user, field, 'hello');
+    await user.tab();
+    expect((await area()).value).toContain('    message: hello');
+  });
+
   it('adds the step of an action dropped on the canvas, and links two nodes by the canvas', async () => {
     const { user } = open();
     await user.click(await screen.findByRole('button', { name: 'drop' }));
@@ -848,6 +887,54 @@ describe('leaving with changes — plan 36, S-33', () => {
     });
     fireEvent.click(document.body);
     expect(aCheck().valid).toBe(true);
+  });
+
+  it('opens the copy a conflict made without asking to leave: the text is in it — S-90', async () => {
+    setCanvasLoader(() => Promise.resolve(FakeCanvas));
+    anEditorBackend({
+      details: { 'wf-1': anEditedWorkflow(GRAPH) },
+      actions: ACTIONS,
+      answer: (verb, path) => {
+        if (verb === 'put') {
+          return Promise.reject(
+            new AppError('WORKFLOW_CHANGED', 'workflow.error.changed', 'trace-1', {
+              currentVersion: 4,
+            }),
+          );
+        }
+        if (verb === 'post' && path === '/workflows') {
+          return Promise.resolve({ ...anEditedWorkflow(GRAPH), id: 'wf-9' });
+        }
+        return path === '/workflows/wf-1/versions/4'
+          ? Promise.resolve(aVersion(4, EDITED_TEXT))
+          : undefined;
+      },
+    });
+    function Copying(): React.JSX.Element {
+      const navigate = useNavigate();
+      return (
+        <WorkflowEditor
+          workflowId="wf-1"
+          guard
+          onBack={vi.fn()}
+          onOpenWorkflow={(id) => {
+            void navigate({ to: '/workflows/runs/$runId', params: { runId: id } });
+          }}
+        />
+      );
+    }
+    const view = renderRouted(<Copying />);
+    const user = userEvent.setup();
+    typeInto(await area(), `${EDITED_TEXT}# mine\n`);
+    await user.click(screen.getByRole('button', { name: t('workflowEditor.top.save') }));
+    await user.click(
+      await screen.findByRole('button', { name: t('workflowEditor.conflict.copy') }),
+    );
+
+    await waitFor(() => {
+      expect(view.path()).toBe('/workflows/runs/wf-9');
+    });
+    expect(screen.queryByRole('dialog', { name: t('workflowEditor.leave.title') })).toBeNull();
   });
 
   it('saves and leaves; a save that fails stays, the text kept', async () => {

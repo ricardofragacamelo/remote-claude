@@ -1,0 +1,11 @@
+# A wait for a condition that never holds, failing at its timeout — a failed node with a remediation
+# and no session (plan 36, B-32): what the flow of a run is read and remedied on, by the app too.
+format: remote-claude/workflow@1
+name: Look and fail
+trigger: { on: manual }
+steps:
+  look:
+    action: wait
+    until: { run.id: { exists: false } }
+    timeout: 3s
+  tell: { action: notify, message: The condition held. }

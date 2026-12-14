@@ -1,0 +1,36 @@
+diff --git a/index.js b/index.js
+index 6527afac750ef88957e5d7b02b9cb04c4000df5d..e66748b74e33406883e3804b1f614f1a0bb86886 100644
+--- a/index.js
++++ b/index.js
+@@ -40,11 +40,11 @@ export function createWorkerManager(monaco, options) {
+             }
+             lastUsedTime = Date.now();
+             if (!worker) {
+-                worker = monaco.editor.createWebWorker({
+-                    createData,
+-                    label,
+-                    moduleId,
+-                });
++                // Monaco 0.55+ takes the worker itself, and the worker reads its create data from
++                // the first message it is sent — no longer `{ createData, label, moduleId }`.
++                const webWorker = globalThis.MonacoEnvironment.getWorker(moduleId, label);
++                webWorker.postMessage(createData);
++                worker = monaco.editor.createWebWorker({ worker: webWorker });
+             }
+             return worker.withSyncedResources(resources);
+         },
+diff --git a/worker.js b/worker.js
+index 8fe26e59cc2ddf7342c5d96b066a3a13a4b4a284..ffbf10f5723f497aaa1f64da7abed7e640dd9b99 100644
+--- a/worker.js
++++ b/worker.js
+@@ -5,7 +5,7 @@ import { initialize as initializeWorker } from 'monaco-editor/esm/vs/editor/edit
+  * @param fn - The function that creates the web worker.
+  */
+ export function initialize(fn) {
+-    self.onmessage = () => {
+-        initializeWorker((ctx, createData) => Object.create(fn(ctx, createData)));
+-    };
++    // Monaco 0.55+ reads the create data from the first message itself: waiting for one here
++    // would swallow it.
++    initializeWorker((ctx, createData) => Object.create(fn(ctx, createData)));
+ }

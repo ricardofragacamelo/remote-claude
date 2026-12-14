@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F6 — E2E
+**Fase corrente:** — (plano concluído em 2026-12-14)
 **Última atualização:** 2026-12-14
 **Bloqueios:** nenhum — os planos [32](../32-workflow-engine/README.md), [33](../33-workflow-run-exchange/README.md) e [34](../34-workflow-chained-work/README.md) estão concluídos, e as quatro decisões abertas (D-02, D-04, D-07, D-12) foram decididas em 2026-12-13
 
@@ -21,7 +21,7 @@ F2 ████████████████████ 100%   ✅ concl
 F3 ████████████████████ 100%   ✅ concluída
 F4 ████████████████████ 100%   ✅ concluída
 F5 ████████████████████ 100%   ✅ concluída
-F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F6 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -38,8 +38,8 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F3](F3-editor-tools.md) | B-15…B-21 | 7/7 | ✅ |
 | [F4](F4-run-flow.md) | B-22…B-26 | 5/5 | ✅ |
 | [F5](F5-mobile-flow.md) | B-27…B-30 | 4/4 | ✅ |
-| [F6](F6-e2e.md) | B-31…B-33 | 0/3 | 🔲 |
-| **Total** | **B-01…B-33** | **30/33** | 🔄 |
+| [F6](F6-e2e.md) | B-31…B-33 | 3/3 | ✅ |
+| **Total** | **B-01…B-33** | **33/33** | ✅ |
 
 ---
 
@@ -47,7 +47,7 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 160 | 16 | 0 | 144 | 0 |
+| [Matriz](scenarios.md) | 160 | 0 | 0 | 160 | 0 |
 
 ---
 
@@ -58,7 +58,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 42 | 0 | 0 | 42 | 0 |
+| [Decisões](decisions.md) | 49 | 0 | 0 | 49 | 0 |
 
 ---
 
@@ -81,6 +81,9 @@ Um registro por **ciclo**, conforme o
 | 10 | 2026-12-14 | F3 | — | — | — | ✅ `pnpm verify` verde de primeira (portão 7 em 1591 s) |
 | 11 | 2026-12-14 | F4 | — | — | — | ✅ `pnpm verify` verde de primeira (portão 7 em 1565 s) |
 | 12 | 2026-12-14 | F5 | — | — | — | ✅ `pnpm verify` verde de primeira (portão 7 em 1581 s) |
+| 13 | 2026-12-14 | F6 | 9 · e2e (`verify:full`; 1 a 8 verdes) | dois: o S-159 importava o mesmo pacote que o S-145 do plano 33 importa primeiro (D-49); e o S-149 escolheu `tell` ao clicar em `start` — o Monaco montou durante o clique, e a seleção de um nó punha o cursor no passo de baixo (D-46). O trace mostrou ainda o worker do `monaco-yaml` sem nascer (D-47) e, com ele de pé, a explicação e as sugestões desligadas (D-48) | pacote `flow-run.zip` do S-159 e contagem no S-145; seleção até o fim da última linha do nó, com teste de integração que falha no código antigo; `pnpm patch` do `monaco-worker-manager`; vista `assisted` no texto do workflow; e2e novo da explicação e do completar no navegador (S-68). Os três specs juntos: 21/21 | 🔄 reiniciado do portão 1 |
+| 14 | 2026-12-14 | F6 | — | — | — | ✅ `pnpm verify:full` verde, os onze portões (7 em 1572 s, 8 em 968 s, 9 em 1122 s) |
+| 15 | 2026-12-14 | F6 | `pnpm test:e2e:mobile` (65/66) | um vermelho por rodada, ambos do `limits_test.dart` (plano 05), que o plano 36 não toca — no app ele só acrescentou rotas, telas do fluxo, operações de log, o protocolo gerado e as traduções, nada do caminho de autenticação nem de sessão. Na suíte completa, 05·S-41/S-78 não viu a recusa do teto a tempo; o arquivo sozinho, duas vezes, passou nele e falhou no 05·S-79 (o `HttpException` de `AuthController._renew`, a pendência aberta desde o plano 24, D-39) — que passou na suíte completa. Os dois do plano 36 (36·S-157, S-158) passaram | nenhuma: os dois são instabilidades conhecidas fora do escopo, registradas como no fechamento do plano 35 (ciclo 20); cada um passou pelo menos uma vez nesta rodada | ✅ fechado com a pendência S-79 registrada |
 
 ---
 
@@ -111,14 +114,14 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 | # | Risco | Estado | Observação |
 |---|---|---|---|
 | R-01 | licença EPL-2.0 do `elkjs` (D-02) | ✅ fechado | 2026-12-13: D-02 escolheu o `dagre` (MIT); os grupos viram moldura |
-| R-02 | a ida e volta pela lib `yaml` reformata o texto não tocado | 🔲 aberto | — |
-| R-03 | o chunk do editor engorda | 🔲 aberto | 2026-12-13: a D-04 traz o `monaco-yaml` sempre; o orçamento do chunk do editor pode subir, medido na B-14 — o primeiro chunk continua sem ele |
-| R-04 | validar a cada tecla pesa e reordena respostas | 🔲 aberto | — |
-| R-05 | grafo grande lento e ilegível (D-07) | 🔲 aberto | — |
-| R-06 | o plano 34 não fecha a tempo para a F4 | 🔲 aberto | — |
-| R-07 | o desenho diverge entre web e app | 🔲 aberto | — |
-| R-08 | canvas que só se usa com mouse | 🔲 aberto | — |
-| R-09 | o contrato do plano 32 muda depois que este começar | 🔲 aberto | — |
+| R-02 | a ida e volta pela lib `yaml` reformata o texto não tocado | ✅ fechado | mitigação entregue: edição de nós do `Document`, texto fora do trecho igual byte a byte nos cenários |
+| R-03 | o chunk do editor engorda | ✅ fechado | 2026-12-14: `editor-bundle` verde com o `monaco-yaml`; o primeiro chunk sem ele |
+| R-04 | validar a cada tecla pesa e reordena respostas | ✅ fechado | debounce, cancelamento e descarte pela ordem do pedido (S-64, S-65) |
+| R-05 | grafo grande lento e ilegível (D-07) | ✅ fechado | teto medido e grupos recolhidos com a lista como vista principal (D-07) |
+| R-06 | o plano 34 não fecha a tempo para a F4 | ✅ fechado | o plano 34 fechou antes da F4 |
+| R-07 | o desenho diverge entre web e app | ✅ fechado | S-157 confere nós e estados iguais no web e no app |
+| R-08 | canvas que só se usa com mouse | ✅ fechado | teclado, lista equivalente, paleta por menu, axe no e2e (S-40, S-151) |
+| R-09 | o contrato do plano 32 muda depois que este começar | ✅ fechado | só campos acrescentados, com o teste de contrato da raiz |
 
 ---
 

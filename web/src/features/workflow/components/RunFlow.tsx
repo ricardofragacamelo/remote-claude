@@ -125,18 +125,17 @@ function DrawnRun(
   );
 }
 
-/** The version drawn, a run frozen, the batch drawn, and canvas or list. */
-function FlowHead({
-  drawn,
-  view,
-  onView,
-  onItem,
-}: {
+/** What the head of the drawing shows, and what it changes. */
+interface FlowHeadProps {
   readonly drawn: WorkflowRunFlowPayload;
   readonly view: FlowView;
   onView(view: FlowView): void;
   onItem(item: number): void;
-}): React.JSX.Element {
+}
+
+/** The version drawn, a run frozen, the batch drawn, and canvas or list. */
+function FlowHead(props: FlowHeadProps): React.JSX.Element {
+  const { drawn, view, onView, onItem } = props;
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-end gap-3">

@@ -1,0 +1,9 @@
+{
+  "id": "36·S-157…S-158",
+  "title": "the flow of a run on the phone: the run the web draws, with the same nodes and the same states; the failed node tapped and its remediation applied from the phone",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "example": "look-and-fail",
+    "failing": "look"
+  }
+}

@@ -86,6 +86,13 @@ export interface ViewOptions {
    * whatever the preferences say.
    */
   readonly light: boolean;
+
+  /**
+   * Suggestions as the text is typed and a field explained under the mouse — the completion an
+   * engine was given by `describeYaml` (plan 36, D-04). Off for every other file: highlighting only,
+   * by the user's decision (07 · D-09).
+   */
+  readonly assisted?: boolean;
 }
 
 /** An action of the menu a selection opens in the editor — "Add selection to chat" (B-42). */

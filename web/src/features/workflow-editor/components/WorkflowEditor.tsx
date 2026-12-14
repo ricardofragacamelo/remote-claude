@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowDetailPayload, WorkflowGraph, WorkflowIssue } from '@remote-claude/contracts';
 
@@ -218,6 +218,28 @@ function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
   };
 }
 
+/**
+ * The copy a conflict made, opened (S-90): the text here is in it, so it counts as saved — leaving
+ * asks nothing — and the copy opens once the editor says so, never twice.
+ */
+function useOpenCopy(
+  document: WorkflowDocument,
+  onOpenWorkflow: ((id: string) => void) | undefined,
+): (id: string) => void {
+  const [copied, setCopied] = useState<string | null>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (copied !== null && !document.dirty && !opened.current) {
+      opened.current = true;
+      onOpenWorkflow?.(copied);
+    }
+  }, [copied, document.dirty, onOpenWorkflow]);
+  return (id) => {
+    document.saved();
+    setCopied(id);
+  };
+}
+
 /** The nodes and the links a test went through — what the canvas stands out (S-105). */
 function walkedBy(graph: WorkflowGraph, test: DryRunState): ReadonlySet<string> {
   const result = test.result;
@@ -252,6 +274,7 @@ function EditorBody({
   const editing = useEditing(engine, workflow);
   const tools = useEditorTools(editing.document);
   const actions = useEditorActions(workflow, editing);
+  const openCopy = useOpenCopy(editing.document, onOpenWorkflow);
   useWorkflowText(engine, catalog.data?.actions ?? null);
   const { layout, columnsChanged, rowsChanged } = useEditorLayout(workflow.id);
   const newer = workflow.latest.head.number > actions.save.base;
@@ -369,9 +392,7 @@ function EditorBody({
             tools.rearrange();
           }
         }}
-        onCopied={(id) => {
-          onOpenWorkflow?.(id);
-        }}
+        onCopied={openCopy}
       />
       {guard && <LeaveGuard dirty={editing.document.dirty} onSave={actions.saveText} />}
     </div>

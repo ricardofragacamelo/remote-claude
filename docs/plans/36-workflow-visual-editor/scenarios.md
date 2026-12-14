@@ -182,7 +182,7 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 | S-85 | salvar sem mudança não cria versão; o editor diz "nada mudou" | idem | integration | — | B-18 | ✅ |
 | S-86 | salvar um texto inválido salva e marca (proposta D-16); o "Salvar e ativar" fica desligado com o motivo | est | integration | — | B-18 | ✅ |
 | S-87 | "Salvar e ativar" salva e abre a revisão de ativação do plano 32, com o diff contra a versão ativa | eq | integration | — | B-18 | ✅ |
-| S-88 | duas abas editando o mesmo workflow: a segunda a salvar recebe `412` e vê o diff, com as três saídas da D-11; cada uma faz o que diz | conc | e2e | `WORKFLOW_CHANGED` | B-18 | ⬜ |
+| S-88 | duas abas editando o mesmo workflow: a segunda a salvar recebe `412` e vê o diff, com as três saídas da D-11; cada uma faz o que diz | conc | e2e | `WORKFLOW_CHANGED` | B-18 | ✅ |
 | S-89 | com o editor aberto, uma versão salva noutra tela (evento `workflow.definitionChanged`) mostra o aviso na hora, antes de a pessoa tentar salvar | conc | integration | — | B-18 | ✅ |
 | S-90 | o workflow apagado noutra tela enquanto o editor está aberto: salvar responde `404`, e o editor oferece copiar o texto para um workflow novo | err | integration | `WORKFLOW_NOT_FOUND` | B-18 | ✅ |
 
@@ -243,7 +243,7 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 | S-121 | clicar num nó abre as execuções dele como estão no registro: horário, duração, custo, prompt, nota de passagem, verificação e erro com diagnóstico | eq | integration | — | B-24 | ✅ |
 | S-122 | um nó que falhou mostra como botões só as remediações que o servidor lista para aquele erro, e aplicar uma chama o endpoint de remediação do plano 32 | eq | integration | — | B-24 | ✅ |
 | S-123 | "Retomar daqui" num nó aparece só quando `resumeFrom` é oferecido, e leva o nó e o lote escolhidos | eq | integration | — | B-24 | ✅ |
-| S-124 | a mesma remediação aplicada em duas telas: a segunda recebe `409` e mostra quem aplicou, de onde | conc | e2e | `WORKFLOW_REMEDIATION_STALE` | B-24 | ⬜ |
+| S-124 | a mesma remediação aplicada em duas telas: a segunda recebe `409` e mostra quem aplicou, de onde | conc | e2e | `WORKFLOW_REMEDIATION_STALE` | B-24 | ✅ |
 | S-125 | clicar duas vezes no botão da remediação envia um pedido só (o botão desliga enquanto o primeiro voa) | idem | integration | — | B-24 | ✅ |
 | S-126 | abrir o painel pelo endereço com `?node=check&item=3` abre a aba Fluxo com esse nó selecionado e esse lote escolhido | eq | integration | — | B-24 | ✅ |
 
@@ -301,17 +301,17 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-147 | web: criar um workflow vazio, acrescentar três passos pela paleta, ligá-los e salvar; o texto salvo tem os três passos e o comentário escrito à mão no topo | eq | e2e | — | B-31 | ⬜ |
-| S-148 | web: escrever um passo no texto faz o nó aparecer; quebrar a indentação mostra o aviso e preserva o desenho; consertar volta ao normal | est | e2e | — | B-31 | ⬜ |
-| S-149 | web: renomear um passo pelo formulário atualiza os `goto` e os templates no texto | eq | e2e | — | B-31 | ⬜ |
-| S-150 | web: duas abas salvando o mesmo workflow — o conflito com o diff, e "copiar o meu para um workflow novo" | conc | e2e | `WORKFLOW_CHANGED` | B-31 | ⬜ |
-| S-151 | web: o editor e a aba Fluxo passam no axe | eq | e2e | — | B-31 | ⬜ |
-| S-152 | web: histórico — diff entre a versão 1 e a 2, restaurar a 1 cria a 3 | est | e2e | — | B-31 | ⬜ |
-| S-153 | web: testar com lotes, parar numa condição sem exemplo, escolher o ramo, ver os prompts | eq | e2e | — | B-31 | ⬜ |
-| S-154 | web: disparar uma execução com o SDK falso e ver o nó corrente mudar de cor ao vivo até o fim | est | e2e | — | B-32 | ⬜ |
-| S-155 | web: uma execução com verificação que falha — clicar no nó falho, ver o erro e o diagnóstico, aplicar uma remediação pelo botão e ver o nó voltar a andar | est | e2e | — | B-32 | ⬜ |
-| S-156 | web: "Ver no fluxo" a partir da caixa de decisões abre o nó da decisão | eq | e2e | — | B-32 | ⬜ |
-| S-157 | app: a mesma execução do S-154 desenhada no app tem os mesmos nós e os mesmos estados que o web | eq | e2e | — | B-32 | ⬜ |
-| S-158 | app: tocar no nó falho e aplicar a remediação, e o web ver o nó voltar a andar | conc | e2e | — | B-32 | ⬜ |
-| S-159 | web: uma execução importada (pacote do plano 33) desenha o fluxo sem controles | eq | e2e | — | B-32 | ⬜ |
-| S-160 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-33 | ⬜ |
+| S-147 | web: criar um workflow vazio, acrescentar três passos pela paleta, ligá-los e salvar; o texto salvo tem os três passos e o comentário escrito à mão no topo | eq | e2e | — | B-31 | ✅ |
+| S-148 | web: escrever um passo no texto faz o nó aparecer; quebrar a indentação mostra o aviso e preserva o desenho; consertar volta ao normal | est | e2e | — | B-31 | ✅ |
+| S-149 | web: renomear um passo pelo formulário atualiza os `goto` e os templates no texto | eq | e2e | — | B-31 | ✅ |
+| S-150 | web: duas abas salvando o mesmo workflow — o conflito com o diff, e "copiar o meu para um workflow novo" | conc | e2e | `WORKFLOW_CHANGED` | B-31 | ✅ |
+| S-151 | web: o editor e a aba Fluxo passam no axe | eq | e2e | — | B-31 | ✅ |
+| S-152 | web: histórico — diff entre a versão 1 e a 2, restaurar a 1 cria a 3 | est | e2e | — | B-31 | ✅ |
+| S-153 | web: testar com lotes, parar numa condição sem exemplo, escolher o ramo, ver os prompts | eq | e2e | — | B-31 | ✅ |
+| S-154 | web: disparar uma execução com o SDK falso e ver o nó corrente mudar de cor ao vivo até o fim | est | e2e | — | B-32 | ✅ |
+| S-155 | web: uma execução com verificação que falha — clicar no nó falho, ver o erro e o diagnóstico, aplicar uma remediação pelo botão e ver o nó voltar a andar | est | e2e | — | B-32 | ✅ |
+| S-156 | web: "Ver no fluxo" a partir da caixa de decisões abre o nó da decisão | eq | e2e | — | B-32 | ✅ |
+| S-157 | app: a mesma execução do S-154 desenhada no app tem os mesmos nós e os mesmos estados que o web | eq | e2e | — | B-32 | ✅ |
+| S-158 | app: tocar no nó falho e aplicar a remediação, e o web ver o nó voltar a andar | conc | e2e | — | B-32 | ✅ |
+| S-159 | web: uma execução importada (pacote do plano 33) desenha o fluxo sem controles | eq | e2e | — | B-32 | ✅ |
+| S-160 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-33 | ✅ |

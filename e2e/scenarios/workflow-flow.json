@@ -1,0 +1,29 @@
+{
+  "id": "36·S-154…S-159",
+  "title": "the flow of a run in the browser: the node a run is at drawn live to its end; a failed node chosen, its error read and its remediation applied, the node going on; the same remediation from two tabs, the second told it was handled and by whom; a decision of a run opening its flow, the step in relief; an imported run drawn with no control; and the tab under the axe",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "flowTab": "Flow",
+    "list": "List",
+    "listLabel": "Steps of the run",
+    "states": {
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "notRun": "Not run"
+    },
+    "node": "{{step}} in this run",
+    "remediations": "Remediations",
+    "retry": "Retry",
+    "invalidOutput": "What the agent answered did not have the form this step asks for.",
+    "applied": "Applied from the web: Retry",
+    "stale": "Already applied: Retry, by you, on the web",
+    "seeInFlow": "See in the flow",
+    "decisionTitle": "Ship the release of the workflow?",
+    "imported": "An imported run: its states are frozen, and nothing can be applied to it here.",
+    "resumeHere": "Resume from here"
+  }
+}

@@ -184,12 +184,15 @@ describe('the choice between the text and the drawing — plan 36, B-12', () => 
   );
 
   it('selects the whole lines of a node, and finds the innermost node of a line', () => {
-    expect(linesOf(graph, 'inner')).toEqual({
+    const lines = linesOf(graph, 'inner');
+    expect(lines).toEqual({
       startLine: 8,
       startColumn: 1,
-      endLine: 11,
-      endColumn: 1,
+      endLine: 10,
+      endColumn: Number.MAX_SAFE_INTEGER,
     });
+    // The cursor, at the end of the selection, stays in the node chosen (D-46).
+    expect(holds(graph, 'inner', lines?.endLine ?? 0)).toBe(true);
     expect(linesOf(graph, '$end')).toBeNull();
     expect(linesOf(graph, null)).toBeNull();
     expect(nodeAtLine(graph, 9)).toBe('inner');
