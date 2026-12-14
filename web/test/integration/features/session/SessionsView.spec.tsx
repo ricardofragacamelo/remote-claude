@@ -783,6 +783,18 @@ describe('the row of a session a workflow opened', () => {
     expect(await axe(row)).toHaveNoViolations();
   });
 
+  it('says the workflow assistant opened a session — plan 38, S-81', async () => {
+    routeApi({
+      ...aFolder(),
+      [LIVE_PATH]: [{ sessions: [aLiveDto({ origin: 'builder', workflowId: 'W1' })] }],
+    });
+    renderRouted(<SessionsView folder={WORKSPACE} />);
+
+    const row = (await screen.findByText('Live one')).closest('li') as HTMLElement;
+    expect(within(row).getByText(t('sessions.row.assistant'))).toBeVisible();
+    expect(within(row).queryByRole('link')).toBeNull();
+  });
+
   it('has no badge on a session a person opened — S-206', async () => {
     routeApi(aFolder());
     renderRouted(<SessionsView folder={WORKSPACE} />);

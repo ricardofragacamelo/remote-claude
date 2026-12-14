@@ -9535,6 +9535,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'on another screen'**
   String get workflowFlowStaleFromElsewhere;
+
+  /// A live session the workflow assistant of the web editor opened (plan 38)
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow assistant'**
+  String get folderSessionAssistant;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

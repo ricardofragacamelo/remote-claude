@@ -29,6 +29,9 @@ export interface LiveSessionSummary {
 
   /** The run of a workflow that opened it (plan 32, B-39) — `null` for one a person opened. */
   readonly workflowRunId: string | null;
+
+  /** The assistant of the editor opened it (plan 38, S-81). */
+  readonly assistant: boolean;
 }
 
 /** A page of the conversations of a folder, as the history lists them. */

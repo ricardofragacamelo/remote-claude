@@ -3609,5 +3609,8 @@
   "workflowFlowStaleFromProfile": "by the profile of the run",
   "@workflowFlowStaleFromProfile": {"description": "Plan 36, F5 — Where a remediation was applied from"},
   "workflowFlowStaleFromElsewhere": "on another screen",
-  "@workflowFlowStaleFromElsewhere": {"description": "Plan 36, F5 — Where a remediation was applied from"}
+  "@workflowFlowStaleFromElsewhere": {"description": "Plan 36, F5 — Where a remediation was applied from"},
+
+  "folderSessionAssistant": "Workflow assistant",
+  "@folderSessionAssistant": { "description": "A live session the workflow assistant of the web editor opened (plan 38)" }
 }

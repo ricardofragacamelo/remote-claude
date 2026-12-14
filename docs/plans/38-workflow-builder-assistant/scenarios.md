@@ -95,29 +95,29 @@ clique.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-61 | os services chamam as quatro rotas com o id codificado no caminho | eq | unit | — | B-12 | ⬜ |
-| S-62 | o hook abre, manda turno, lê e encerra; lê de novo a cada 1 s só enquanto a conversa está `thinking` ou `fixing`, e para nos outros estados | est | unit | — | B-12 | ⬜ |
-| S-63 | o hook encerra a conversa ao desmontar o editor, e não encerra duas vezes | idem | unit | — | B-12 | ⬜ |
-| S-64 | o editor ganha a aba "Assistente" no painel lateral, ao lado de Passo, Ações, Testes e Versões | eq | integration | — | B-13 | ⬜ |
-| S-65 | sem conversa, a aba mostra a pasta (obrigatória, entre as permitidas, lembrada por workflow), o modelo (opcional, do catálogo do motor) e "Começar" | eq | integration | — | B-13 | ⬜ |
-| S-66 | sem pasta escolhida, "Começar" fica desligado e diz por quê | fron | integration | — | B-13 | ⬜ |
-| S-67 | com a conversa aberta, a caixa de pedido manda o pedido e o texto atual do editor; Enter manda, Shift+Enter quebra a linha | eq | integration | — | B-13 | ⬜ |
-| S-68 | enquanto pensa, a caixa fica desligada e o painel diz "pensando" ou "corrigindo (n de 3)" ao vivo | est | integration | — | B-13 | ⬜ |
-| S-69 | a resposta aparece como Markdown, abaixo do pedido, na ordem da conversa | eq | integration | — | B-13 | ⬜ |
-| S-70 | uma recusa (capacidade do motor, teto de sessões, pasta) aparece traduzida, com o `{agent}`, e mantém o que foi escolhido | err | integration | — | B-13 | ⬜ |
-| S-71 | a proposta mostra o diff entre o texto atual do editor e o proposto, e o estado (válida ou com os erros) | eq | integration | — | B-14 | ⬜ |
-| S-72 | "Aplicar no editor" troca o texto do editor numa edição só (Ctrl+Z volta), redesenha o canvas e marca o editor como não salvo — sem salvar | est | integration | — | B-14 | ⬜ |
-| S-73 | "Descartar" some com a proposta e não toca o texto | eq | integration | — | B-14 | ⬜ |
-| S-74 | se o texto do editor mudou depois da proposta, o painel avisa que aplicar substitui as mudanças, e o diff é contra o texto atual | conc | integration | — | B-14 | ⬜ |
-| S-75 | a proposta inválida pode ser aplicada, e o aviso diz que ela tem erros | fron | integration | — | B-14 | ⬜ |
-| S-76 | aplicar a mesma proposta duas vezes não muda nada da segunda | idem | integration | — | B-14 | ⬜ |
-| S-77 | a conversa encerrada (`ended`) diz por quê e oferece "Começar outra" | est | integration | — | B-15 | ⬜ |
-| S-78 | o painel fala português, passa no axe, e cada controle tem nome acessível | eq | integration | — | B-15 | ⬜ |
-| S-79 | a ajuda do editor explica o assistente: o que ele recebe, que só lê a pasta, que nada entra sem clique e que salvar não ativa | eq | integration | — | B-15 | ⬜ |
-| S-80 | o painel fica fora do primeiro chunk (o `editor-bundle` continua verde) | eq | unit | — | B-15 | ⬜ |
-| S-81 | a lista de sessões do web mostra a sessão `builder` com o rótulo "Assistente de workflow" | eq | integration | — | B-16 | ⬜ |
-| S-82 | a lista de sessões do app mostra a sessão `builder` com o mesmo rótulo, traduzido | eq | integration | — | B-16 | ⬜ |
-| S-83 | o app lê uma `session.started` com a origem `builder` e não confunde a sessão com uma de execução | eq | unit | — | B-16 | ⬜ |
+| S-61 | os services chamam as quatro rotas com o id codificado no caminho | eq | unit | — | B-12 | ✅ |
+| S-62 | o hook abre, manda turno, lê e encerra; lê de novo a cada 1 s só enquanto a conversa está `thinking` ou `fixing`, e para nos outros estados | est | unit | — | B-12 | ✅ |
+| S-63 | o hook encerra a conversa ao desmontar o editor, e não encerra duas vezes | idem | unit | — | B-12 | ✅ |
+| S-64 | o editor ganha a aba "Assistente" no painel lateral, ao lado de Passo, Ações, Testes e Versões | eq | integration | — | B-13 | ✅ |
+| S-65 | sem conversa, a aba mostra a pasta (obrigatória, entre as permitidas, lembrada por workflow), o modelo (opcional, do catálogo do motor) e "Começar" | eq | integration | — | B-13 | ✅ |
+| S-66 | sem pasta escolhida, "Começar" fica desligado e diz por quê | fron | integration | — | B-13 | ✅ |
+| S-67 | com a conversa aberta, a caixa de pedido manda o pedido e o texto atual do editor; Enter manda, Shift+Enter quebra a linha | eq | integration | — | B-13 | ✅ |
+| S-68 | enquanto pensa, a caixa fica desligada e o painel diz "pensando" ou "corrigindo (n de 3)" ao vivo | est | integration | — | B-13 | ✅ |
+| S-69 | a resposta aparece como Markdown, abaixo do pedido, na ordem da conversa | eq | integration | — | B-13 | ✅ |
+| S-70 | uma recusa (capacidade do motor, teto de sessões, pasta) aparece traduzida, com o `{agent}`, e mantém o que foi escolhido | err | integration | — | B-13 | ✅ |
+| S-71 | a proposta mostra o diff entre o texto atual do editor e o proposto, e o estado (válida ou com os erros) | eq | integration | — | B-14 | ✅ |
+| S-72 | "Aplicar no editor" troca o texto do editor numa edição só (Ctrl+Z volta), redesenha o canvas e marca o editor como não salvo — sem salvar | est | integration | — | B-14 | ✅ |
+| S-73 | "Descartar" some com a proposta e não toca o texto | eq | integration | — | B-14 | ✅ |
+| S-74 | se o texto do editor mudou depois da proposta, o painel avisa que aplicar substitui as mudanças, e o diff é contra o texto atual | conc | integration | — | B-14 | ✅ |
+| S-75 | a proposta inválida pode ser aplicada, e o aviso diz que ela tem erros | fron | integration | — | B-14 | ✅ |
+| S-76 | aplicar a mesma proposta duas vezes não muda nada da segunda | idem | integration | — | B-14 | ✅ |
+| S-77 | a conversa encerrada (`ended`) diz por quê e oferece "Começar outra" | est | integration | — | B-15 | ✅ |
+| S-78 | o painel fala português, passa no axe, e cada controle tem nome acessível | eq | integration | — | B-15 | ✅ |
+| S-79 | a ajuda do editor explica o assistente: o que ele recebe, que só lê a pasta, que nada entra sem clique e que salvar não ativa | eq | integration | — | B-15 | ✅ |
+| S-80 | o painel fica fora do primeiro chunk (o `editor-bundle` continua verde) | eq | unit | — | B-15 | ✅ |
+| S-81 | a lista de sessões do web mostra a sessão `builder` com o rótulo "Assistente de workflow" | eq | integration | — | B-16 | ✅ |
+| S-82 | a lista de sessões do app mostra a sessão `builder` com o mesmo rótulo, traduzido | eq | integration | — | B-16 | ✅ |
+| S-83 | o app lê uma `session.started` com a origem `builder` e não confunde a sessão com uma de execução | eq | unit | — | B-16 | ✅ |
 
 ## E2E — B-17…B-18
 

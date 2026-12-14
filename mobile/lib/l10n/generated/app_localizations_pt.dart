@@ -5691,4 +5691,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workflowFlowStaleFromElsewhere => 'em outra tela';
+
+  @override
+  String get folderSessionAssistant => 'Assistente de workflow';
 }

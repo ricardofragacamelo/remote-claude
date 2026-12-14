@@ -59,6 +59,8 @@ class LiveSessionTile extends StatelessWidget {
           if (origin != null) Text(origin),
           // Opened by a workflow: which, and the way to its run (plan 32, S-218).
           if (runId != null) WorkflowSessionBadge(runId: runId),
+          // Opened by the workflow assistant of the editor (plan 38, S-82).
+          if (session.assistant) Text(l10n.folderSessionAssistant),
           if (session.pendingPermissions > 0)
             Row(
               children: <Widget>[

@@ -235,6 +235,7 @@ describe('the gestures as edits — plan 36, B-11, B-16, S-53', () => {
       redo: vi.fn(),
       saved: vi.fn(),
       reload: vi.fn(),
+      replace: vi.fn(),
     } satisfies WorkflowDocument;
     const hook = renderHook(() => useEditorTools(document), { wrapper: providers() });
     return { hook, text: () => text };

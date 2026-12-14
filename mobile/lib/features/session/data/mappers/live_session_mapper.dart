@@ -53,6 +53,7 @@ LiveSessionSummary? liveSessionFrom(Object? entry) {
     openedFrom: _originFrom(entry['openedFrom']),
     pendingPermissions: pending is int && pending > 0 ? pending : 0,
     workflowRunId: _runOf(entry['workflowRunId']),
+    assistant: entry['origin'] == 'builder',
   );
 }
 

@@ -20,6 +20,11 @@ export interface WorkflowDocument {
   redo(): void;
   /** The text now is the one saved. */
   saved(): void;
+  /**
+   * Puts [text] in place of the text as **one** edit, kept in the history — a proposal of the assistant
+   * applied (plan 38, S-72). The same text again changes nothing (S-76).
+   */
+  replace(text: string): void;
   /** Replaces the text with one saved elsewhere, forgetting the history — a conflict resolved, a restore. */
   reload(text: string): void;
 }
@@ -95,6 +100,12 @@ export function useWorkflowDocument(
     },
     redo: () => {
       model?.redo();
+    },
+    replace: (next) => {
+      if (model !== null && model.getValue() !== next) {
+        logger.debug({ op: 'workflowEditor.replace', chars: next.length }, 'proposal applied');
+        model.setValue(next);
+      }
     },
     saved: () => {
       if (model !== null) {

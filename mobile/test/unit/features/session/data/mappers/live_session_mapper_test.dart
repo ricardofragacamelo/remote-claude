@@ -66,6 +66,17 @@ void main() {
     expect(liveSessionFrom(row())?.workflowRunId, isNull);
   });
 
+  test('plan 38 · S-82 · a session the workflow assistant opened says so, and names no run', () {
+    final LiveSessionSummary? assistant = liveSessionFrom(<String, Object?>{
+      ...row(),
+      'origin': 'builder',
+      'workflowId': 'W1',
+    });
+    expect(assistant?.assistant, isTrue);
+    expect(assistant?.workflowRunId, isNull);
+    expect(liveSessionFrom(row())?.assistant, isFalse);
+  });
+
   test('S-153 · an empty folder is an answer, not a failure', () {
     expect(liveSessionsFrom(<String, Object?>{'sessions': <Object?>[]}), isEmpty);
   });

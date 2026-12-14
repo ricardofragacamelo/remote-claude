@@ -111,6 +111,17 @@ describe('fetchLiveSessions — plan 08, B-07', () => {
     expect((await fetchLiveSessions(WORKSPACE))[0]?.resumedFrom).toEqual(conversationRef(EDITOR));
   });
 
+  it('reads a session the workflow assistant opened — plan 38, S-81', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({
+      sessions: [aLiveDto({ origin: 'builder', workflowId: 'W1' }), aLiveDto({ origin: 'human' })],
+    });
+
+    expect((await fetchLiveSessions(WORKSPACE)).map((live) => live.assistant)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
   it('reads the run of a workflow that opened a session, and none for one a person opened — plan 32, B-39', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({
       sessions: [

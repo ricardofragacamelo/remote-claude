@@ -113,6 +113,11 @@ void main() {
         'run-1',
       );
       expect(opened(<String, Object?>{'origin': 'human'}).workflowRunId, isNull);
+      // The assistant of the editor is not a run (plan 38, S-83).
+      expect(
+        opened(<String, Object?>{'origin': 'builder', 'workflowId': 'W1'}).workflowRunId,
+        isNull,
+      );
       expect(opened(<String, Object?>{'workflowRunId': 7}).workflowRunId, isNull);
     },
   );

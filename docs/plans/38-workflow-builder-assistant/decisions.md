@@ -58,7 +58,9 @@ decididas no planejamento pelo que o código e as normas de hoje pedem, com o mo
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| D-26 | Onde a conversa vive no web | o painel é uma aba, e trocar de aba desmontaria quem a guarda | B-12, B-13 | 2026-12-14, na execução da F3: **no editor** (`useEditorActions`), passada ao painel — trocar de aba mantém a conversa; sair do editor a encerra, uma vez. Uma recarga da página não desmonta nada: a sessão fica até o TTL ocioso (D-12) | ✅ |
+| D-27 | Onde a pasta fica lembrada | — | B-13 | 2026-12-14, na execução da F3: no armazenamento do navegador do produto (`visitor-storage`, `workflowBuilder.folder.<id>`) — um caminho, nunca um token; trocar de pasta zera o modelo escolhido | ✅ |
+| D-28 | Como a lista de sessões mostra a origem | — | B-16 | 2026-12-14, na execução da F3: um **texto** "Assistente de workflow" ao lado da linha, no web e no app — sem link, porque a conversa não tem endereço próprio | ✅ |
 
 ## F4 — E2E
 

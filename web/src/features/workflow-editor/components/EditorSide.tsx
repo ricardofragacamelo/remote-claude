@@ -9,7 +9,10 @@ import type { EditorTools } from '../hooks/useEditorTools';
 import type { SaveControl } from '../hooks/useSaveWorkflow';
 import type { TextCheck } from '../hooks/useWorkflowValidation';
 import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
+import type { BuilderControl } from '../hooks/useBuilderConversation';
+import type { BuilderSetup } from '../hooks/useBuilderSetup';
 import { ActionPalette } from './ActionPalette';
+import { BuilderPanel } from './BuilderPanel';
 import { DryRunPanel } from './DryRunPanel';
 import { EditorTabs } from './EditorTabs';
 import type { EditorTab } from './EditorTabs';
@@ -31,13 +34,16 @@ export interface EditorSideProps {
   readonly check: TextCheck;
   readonly tools: EditorTools;
   readonly test: DryRunState;
+  /** The conversation with the assistant — kept by the editor, so a tab switch keeps it (plan 38). */
+  readonly builder: BuilderControl;
+  readonly setup: BuilderSetup;
   onActivate(version: number): void;
   onRestored(version: number, text: string): void;
 }
 
 /**
- * The panel under the text (plan 36, B-15…B-21): the chosen step and its form, the palette, the test
- * and the history of versions — one at a time.
+ * The panel under the text (plan 36, B-15…B-21): the chosen step and its form, the palette, the test,
+ * the history of versions and the assistant (plan 38) — one at a time.
  */
 export function EditorSide(props: EditorSideProps): React.JSX.Element {
   return (
@@ -67,6 +73,8 @@ function SideTab(props: EditorSideProps): React.JSX.Element {
           }}
         />
       );
+    case 'builder':
+      return <BuilderPanel builder={props.builder} setup={props.setup} document={props.document} />;
     case 'history':
       return (
         <VersionHistory

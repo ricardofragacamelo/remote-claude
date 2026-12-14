@@ -137,10 +137,16 @@ export function LiveSessionRow({
         labelKey="sessions.row.openSession"
         actions={actions}
         beside={
-          session.workflowRunId !== null && (
+          session.workflowRunId !== null ? (
             <span className="flex shrink-0 items-center text-ui-xs">
               <WorkflowSessionBadge runId={session.workflowRunId} />
             </span>
+          ) : (
+            session.assistant && (
+              <span className="shrink-0 text-ui-xs text-muted-foreground">
+                {t('sessions.row.assistant')}
+              </span>
+            )
           )
         }
       >

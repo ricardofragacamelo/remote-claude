@@ -5681,4 +5681,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workflowFlowStaleFromElsewhere => 'on another screen';
+
+  @override
+  String get folderSessionAssistant => 'Workflow assistant';
 }

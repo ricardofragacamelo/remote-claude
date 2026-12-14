@@ -20,6 +20,8 @@ import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
 import { useWorkflowText } from '../hooks/useWorkflowText';
 import type { TextCheck } from '../hooks/useWorkflowValidation';
 import { useWorkflowValidation } from '../hooks/useWorkflowValidation';
+import { useBuilderConversation } from '../hooks/useBuilderConversation';
+import { useBuilderSetup } from '../hooks/useBuilderSetup';
 import { useDryRun } from '../hooks/useDryRun';
 import type { DryRunState } from '../hooks/useDryRun';
 import { useEditorTools } from '../hooks/useEditorTools';
@@ -195,6 +197,8 @@ function TextSlot({
 function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
   const save = useSaveWorkflow(workflow.id, workflow.latest.head.number);
   const test = useDryRun(workflow.id);
+  const builder = useBuilderConversation(workflow.id);
+  const setup = useBuilderSetup(workflow.id);
   const [tab, setTab] = useState<EditorTab>('step');
   const [activating, setActivating] = useState<number | 'latest' | null>(null);
   const [rearranging, setRearranging] = useState(false);
@@ -208,6 +212,8 @@ function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
   return {
     save,
     test,
+    builder,
+    setup,
     tab,
     setTab,
     activating,
@@ -367,6 +373,8 @@ function EditorBody({
                 check={editing.check}
                 tools={tools}
                 test={actions.test}
+                builder={actions.builder}
+                setup={actions.setup}
                 onActivate={actions.setActivating}
                 onRestored={(version, text) => {
                   editing.document.reload(text);

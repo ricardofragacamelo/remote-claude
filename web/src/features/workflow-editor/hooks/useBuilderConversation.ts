@@ -1,0 +1,139 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import type { WorkflowBuilderConversation } from '@remote-claude/contracts';
+
+import type { AppError } from '@/shared/api/errors';
+import { logger } from '@/shared/logging/logger';
+import {
+  endBuilderConversation,
+  fetchBuilderConversation,
+  openBuilderConversation,
+  sendBuilderTurn,
+} from '../services/workflow-builder.service';
+
+/** How often the panel reads the conversation while the agent answers (plan 38, D-08). */
+export const BUILDER_POLL_MS = 1000;
+
+const builderKeys = {
+  conversation: (id: string) => ['workflowBuilder', 'conversation', id] as const,
+};
+
+/** Whether the agent is still answering — the only states that are read again (S-62). */
+export function isAnswering(conversation: WorkflowBuilderConversation | null): boolean {
+  return conversation?.state === 'thinking' || conversation?.state === 'fixing';
+}
+
+/** The conversation with the assistant of one editor, and what the panel does to it. */
+export interface BuilderControl {
+  readonly conversation: WorkflowBuilderConversation | null;
+  /** Why opening or sending failed, or the conversation was lost (S-70). */
+  readonly error: AppError | null;
+  readonly opening: boolean;
+  readonly sending: boolean;
+  start(workspace: string, model: string | null): void;
+  send(prompt: string, yaml: string): void;
+  /** Ends the conversation — the panel offers to start another (S-77). */
+  end(): void;
+}
+
+/**
+ * One conversation with the workflow assistant per editor (plan 38, B-12; D-08, D-12): opens it,
+ * sends the requests with the text of the editor, reads it again each second while it thinks, and
+ * ends it when the editor goes away — once (S-63).
+ */
+export function useBuilderConversation(workflowId: string): BuilderControl {
+  const { i18n } = useTranslation();
+  const client = useQueryClient();
+  const [id, setId] = useState<string | null>(null);
+  const live = useRef<string | null>(null);
+
+  const query = useQuery<WorkflowBuilderConversation, AppError>({
+    queryKey: builderKeys.conversation(id ?? ''),
+    queryFn: () => fetchBuilderConversation(String(id)),
+    enabled: id !== null,
+    refetchInterval: (current) =>
+      isAnswering(current.state.data ?? null) ? BUILDER_POLL_MS : false,
+    refetchOnWindowFocus: false,
+  });
+
+  const adopt = useCallback(
+    (conversation: WorkflowBuilderConversation) => {
+      client.setQueryData(builderKeys.conversation(conversation.id), conversation);
+    },
+    [client],
+  );
+
+  const opening = useMutation<
+    WorkflowBuilderConversation,
+    AppError,
+    { workspace: string; model: string | null }
+  >({
+    mutationFn: ({ workspace, model }) =>
+      openBuilderConversation({
+        workflowId,
+        workspace,
+        model,
+        locale: i18n.language === 'pt-BR' ? 'pt-BR' : 'en',
+      }),
+    onSuccess: (conversation) => {
+      logger.debug(
+        { op: 'workflowBuilder.open', conversation: conversation.id },
+        'assistant opened',
+      );
+      adopt(conversation);
+      live.current = conversation.id;
+      setId(conversation.id);
+    },
+  });
+
+  const sending = useMutation<
+    WorkflowBuilderConversation,
+    AppError,
+    { prompt: string; yaml: string }
+  >({
+    mutationFn: (body) => sendBuilderTurn(String(id), body),
+    onSuccess: adopt,
+  });
+
+  const close = useCallback((which: string | null) => {
+    if (which === null) {
+      return;
+    }
+    live.current = null;
+    endBuilderConversation(which).catch((error: unknown) => {
+      logger.debug(
+        { op: 'workflowBuilder.end', conversation: which, err: String(error) },
+        'ending the assistant failed — its session ends idle',
+      );
+    });
+  }, []);
+
+  useEffect(
+    () => () => {
+      close(live.current);
+    },
+    [close],
+  );
+
+  return {
+    conversation: id === null ? null : (query.data ?? null),
+    error: opening.error ?? sending.error ?? query.error ?? null,
+    opening: opening.isPending,
+    sending: sending.isPending,
+    start: (workspace, model) => {
+      opening.mutate({ workspace, model });
+    },
+    send: (prompt, yaml) => {
+      if (id !== null) {
+        sending.mutate({ prompt, yaml });
+      }
+    },
+    end: () => {
+      close(id);
+      opening.reset();
+      sending.reset();
+      setId(null);
+    },
+  };
+}

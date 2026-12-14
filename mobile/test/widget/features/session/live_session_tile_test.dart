@@ -15,7 +15,7 @@ import '../../../support/fakes/fake_workflow_feed.dart';
 import '../../../support/fakes/fake_workflow_repository.dart';
 import '../../../support/pump_app.dart';
 
-LiveSessionSummary _live({String? workflowRunId}) => LiveSessionSummary(
+LiveSessionSummary _live({String? workflowRunId, bool assistant = false}) => LiveSessionSummary(
   sessionId: 's-1',
   workspacePath: '/w',
   status: SessionStatus.running,
@@ -25,6 +25,7 @@ LiveSessionSummary _live({String? workflowRunId}) => LiveSessionSummary(
   openedFrom: SessionOrigin.web,
   pendingPermissions: 0,
   workflowRunId: workflowRunId,
+  assistant: assistant,
 );
 
 void main() {
@@ -64,6 +65,14 @@ void main() {
     await tester.tap(find.text(l10n.workflowBadgeOpened('nightly')));
     await tester.pumpAndSettle();
     expect(find.text('run run-1'), findsOneWidget);
+  });
+
+  testWidgets('plan 38 · S-82 · opened by the workflow assistant, the tile says so', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, _live(assistant: true));
+    expect(find.text(l10n.folderSessionAssistant), findsOneWidget);
+    expect(find.text(l10n.workflowBadgeUnnamed), findsNothing);
   });
 
   testWidgets('opened by a person, the tile has no badge', (WidgetTester tester) async {

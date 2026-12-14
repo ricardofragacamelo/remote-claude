@@ -3466,7 +3466,8 @@
       "writtenAgo": "Escrita {{when}}",
       "lastWritten": "Escrita por último {{when}}",
       "liveDetails": "{{status}} · {{model}} · {{since}}",
-      "originOnBranch": "{{origin}} · {{branch}}"
+      "originOnBranch": "{{origin}} · {{branch}}",
+      "assistant": "Assistente de workflow"
     },
     "code": {
       "copy": "Copiar o código",
@@ -6141,7 +6142,7 @@
       "loading": "Abrindo o workflow…"
     },
     "help": {
-      "what": "O desenho à esquerda e o texto à direita são o mesmo workflow: o que muda num aparece no outro. Escolher um passo mostra o que ele é embaixo do texto.",
+      "what": "O desenho à esquerda e o texto à direita são o mesmo workflow: o que muda num aparece no outro. Escolher um passo mostra o que ele é embaixo do texto. A aba Assistente pede um workflow ao agente de código: ele recebe a linguagem, as ações e os modelos desta instalação, só lê a pasta que você escolher, e a proposta só entra no texto quando você aplica — e salvar continua sem ativar.",
       "states": "Um passo com o ícone de alerta tem erros que a validação achou. Um passo tracejado não existe — algo aponta para ele. Um passo apagado nunca é alcançado.",
       "notRecorded": "Abrir e olhar um workflow não executa nem muda nada. Só Salvar cria uma versão nova, e uma versão só executa depois de ativada."
     },
@@ -6296,7 +6297,8 @@
       "step": "Passo",
       "palette": "Ações",
       "test": "Resultado do teste",
-      "history": "Versões"
+      "history": "Versões",
+      "builder": "Assistente"
     },
     "rearrange": {
       "title": "Reorganizar o desenho?",
@@ -6325,6 +6327,38 @@
       "ready": "A versão {{version}} está salva e válida.",
       "back": "Voltar à execução para retomar",
       "giveUp": "Desistir e voltar"
+    },
+    "builder": {
+      "title": "Assistente de workflow",
+      "intro": "Descreva o workflow que você quer, e o {{agent}} escreve ou corrige o texto. Ele só lê a pasta que você escolher, e nada entra no editor até você aplicar.",
+      "folder": "Pasta que o assistente lê",
+      "noFolder": "Escolha uma pasta",
+      "model": "Modelo",
+      "defaultModel": "O padrão",
+      "needsFolder": "Escolha a pasta antes de começar.",
+      "start": "Começar",
+      "prompt": "Pedido",
+      "promptHint": "Ex.: revise a pasta a cada mudança e me avise quando os testes falharem",
+      "send": "Enviar",
+      "end": "Encerrar",
+      "you": "Você disse: ",
+      "thinking": "O {{agent}} está pensando…",
+      "fixing": "Corrigindo a proposta ({{round}} de {{max}})…",
+      "proposal": "Proposta",
+      "valid": "A proposta passa na validação.",
+      "invalid": "A proposta ainda tem erros ({{count}}).",
+      "invalidNote": "Você pode aplicar mesmo assim e corrigir o resto no editor.",
+      "current": "Texto atual",
+      "proposed": "Proposto",
+      "changed": "O texto mudou depois deste pedido: aplicar substitui as suas mudanças.",
+      "apply": "Aplicar no editor",
+      "applied": "Aplicada",
+      "discard": "Descartar",
+      "ended": "Esta conversa terminou: {{reason}}.",
+      "endedClosed": "a sessão dela foi encerrada",
+      "endedIdle": "ela ficou parada tempo demais",
+      "endedFailed": "o {{agent}} parou de funcionar",
+      "again": "Começar outra"
     }
   },
   "workflowAction": {

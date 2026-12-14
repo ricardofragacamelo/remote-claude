@@ -1823,5 +1823,7 @@
   "workflowFlowStaleFromWeb": "na web",
   "workflowFlowStaleFromMobile": "no celular",
   "workflowFlowStaleFromProfile": "pelo perfil da execução",
-  "workflowFlowStaleFromElsewhere": "em outra tela"
+  "workflowFlowStaleFromElsewhere": "em outra tela",
+
+  "folderSessionAssistant": "Assistente de workflow"
 }

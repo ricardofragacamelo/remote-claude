@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { PressedChoice } from '@/shared/components/PressedChoice';
 
 /** What the panel under the text shows. */
-export type EditorTab = 'step' | 'palette' | 'test' | 'history';
+export type EditorTab = 'step' | 'palette' | 'test' | 'history' | 'builder';
 
-const TABS: readonly EditorTab[] = ['step', 'palette', 'test', 'history'];
+const TABS: readonly EditorTab[] = ['step', 'palette', 'test', 'history', 'builder'];
 
 /** The words of each tab — named in full for the check of the catalogues. */
 const TAB_KEYS: Readonly<Record<EditorTab, string>> = {
@@ -13,9 +13,10 @@ const TAB_KEYS: Readonly<Record<EditorTab, string>> = {
   palette: 'workflowEditor.tab.palette',
   test: 'workflowEditor.tab.test',
   history: 'workflowEditor.tab.history',
+  builder: 'workflowEditor.tab.builder',
 };
 
-/** The choice of what the panel under the text shows: the step, the palette, the test, the history. */
+/** What the panel under the text shows: the step, the palette, the test, the history, the assistant. */
 export function EditorTabs({
   tab,
   onTab,

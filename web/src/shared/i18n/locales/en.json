@@ -3466,7 +3466,8 @@
       "writtenAgo": "Written {{when}}",
       "lastWritten": "Last written {{when}}",
       "liveDetails": "{{status}} · {{model}} · {{since}}",
-      "originOnBranch": "{{origin}} · {{branch}}"
+      "originOnBranch": "{{origin}} · {{branch}}",
+      "assistant": "Workflow assistant"
     },
     "code": {
       "copy": "Copy the code",
@@ -6141,7 +6142,7 @@
       "loading": "Opening the workflow…"
     },
     "help": {
-      "what": "The drawing on the left and the text on the right are the same workflow: a change in one shows in the other. Choosing a step shows what it is below the text.",
+      "what": "The drawing on the left and the text on the right are the same workflow: a change in one shows in the other. Choosing a step shows what it is below the text. The Assistant tab asks the coding agent for a workflow: it gets the language, the actions and the models of this installation, only reads the folder you choose, and its proposal goes into the text only when you apply it — saving still does not activate.",
       "states": "A step with a warning icon has errors the validation found. A dashed step does not exist — something points at it. A faded step is never reached.",
       "notRecorded": "Opening and looking at a workflow runs nothing and changes nothing. Only Save creates a new version, and a version only runs once activated."
     },
@@ -6296,7 +6297,8 @@
       "step": "Step",
       "palette": "Actions",
       "test": "Test results",
-      "history": "Versions"
+      "history": "Versions",
+      "builder": "Assistant"
     },
     "rearrange": {
       "title": "Rearrange the drawing?",
@@ -6325,6 +6327,38 @@
       "ready": "Version {{version}} is saved and valid.",
       "back": "Back to the run, to resume",
       "giveUp": "Give up and go back"
+    },
+    "builder": {
+      "title": "Workflow assistant",
+      "intro": "Describe the workflow you want, and {{agent}} writes or fixes its text. It only reads the folder you choose, and nothing goes into the editor until you apply it.",
+      "folder": "Folder the assistant reads",
+      "noFolder": "Choose a folder",
+      "model": "Model",
+      "defaultModel": "The default",
+      "needsFolder": "Choose the folder before starting.",
+      "start": "Start",
+      "prompt": "Request",
+      "promptHint": "E.g. review the folder after each change and tell me when the tests fail",
+      "send": "Send",
+      "end": "End",
+      "you": "You said: ",
+      "thinking": "{{agent}} is thinking…",
+      "fixing": "Fixing the proposal ({{round}} of {{max}})…",
+      "proposal": "Proposal",
+      "valid": "The proposal passes the validation.",
+      "invalid": "The proposal still has errors ({{count}}).",
+      "invalidNote": "You can apply it anyway and fix the rest in the editor.",
+      "current": "Text now",
+      "proposed": "Proposed",
+      "changed": "The text changed after this request: applying replaces your changes.",
+      "apply": "Apply in the editor",
+      "applied": "Applied",
+      "discard": "Discard",
+      "ended": "This conversation ended: {{reason}}.",
+      "endedClosed": "its session was closed",
+      "endedIdle": "it stayed idle too long",
+      "endedFailed": "{{agent}} stopped working",
+      "again": "Start another"
     }
   },
   "workflowAction": {
