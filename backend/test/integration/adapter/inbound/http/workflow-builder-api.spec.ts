@@ -152,6 +152,26 @@ describe('the conversations with the workflow assistant', () => {
     expect(validated.body.valid).toBe(true);
   });
 
+  it('replays the recordings a request names to the correction the backend sends on its own — plan 38, B-17', async () => {
+    const { body: conversation } = await open();
+    await w
+      .http()
+      .post(`/workflow-builder/conversations/${conversation.id as string}/turns`)
+      .set(w.auth())
+      .send({
+        prompt: '[fixtures~:builder-broken-turn,builder-valid-turn] notify the team',
+        yaml: '',
+      })
+      .expect(202);
+
+    const done = await settled(conversation.id as string);
+    expect(done.turns[0]).toMatchObject({
+      reply: 'Here is a workflow that notifies the team.',
+      proposal: { valid: true, rounds: 1 },
+    });
+    expect((done.turns[0]?.['proposal'] as { yaml: string }).yaml).toContain('message: "Done"');
+  });
+
   it('marks the proposal after the last round, and fails an output the engine gave up on — S-45, S-40', async () => {
     answers({ reply: 'Aqui.', yaml: BROKEN });
     const { body: conversation } = await open();

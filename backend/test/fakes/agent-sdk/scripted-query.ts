@@ -107,6 +107,13 @@ const SEQUENCE_TAG = /\[fixtures:([a-z0-9-]+(?:,[a-z0-9-]+)+)\]/i;
  */
 const SHARED_SEQUENCE_TAG = /\[fixtures\*:([a-z0-9-]+(?:,[a-z0-9-]+)+)\]/i;
 
+/**
+ * `[fixtures~:first,then]`, a sequence the **session** keeps (plan 38, B-17): its prompt replays the
+ * first, and every later prompt of the same session that names no recording replays the next — what
+ * the backend's own prompts look like, the correction the workflow assistant sends back on its own.
+ */
+const KEPT_SEQUENCE_TAG = /\[fixtures~:([a-z0-9-]+(?:,[a-z0-9-]+)+)\]/i;
+
 /** How many turns this process has opened with each prompt that carries a sequence. */
 const sequenced = new Map<string, number>();
 
@@ -715,7 +722,9 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
     // backend per run, and starting a second one per scenario would cost more than it proves.
     this.turns += 1;
     const recording = spokenIn(
-      loadFixture(fixtureNamedIn(prompt) ?? this.script.fixture ?? 'text-turn'),
+      loadFixture(
+        fixtureNamedIn(prompt) ?? this.keptNext(prompt) ?? this.script.fixture ?? 'text-turn',
+      ),
       this.writesRoot,
     );
     const conversation = this.conversation;
@@ -893,6 +902,24 @@ export class ScriptedQuery implements AsyncGenerator<SDKMessage, void> {
 
   /** How many turns this run has replayed — what makes each turn's tool use ids its own. */
   private turns = 0;
+
+  /** The sequence a `[fixtures~:…]` prompt left to this session, and how far it went. */
+  private kept: { readonly sequence: readonly string[]; next: number } | null = null;
+
+  /** The next recording of the kept sequence — set again by a prompt that carries one. */
+  private keptNext(prompt: string): string | null {
+    const named = KEPT_SEQUENCE_TAG.exec(prompt)?.[1];
+    if (named !== undefined) {
+      this.kept = { sequence: named.split(','), next: 0 };
+    }
+    if (this.kept === null) {
+      return null;
+    }
+    const { sequence } = this.kept;
+    const at = Math.min(this.kept.next, sequence.length - 1);
+    this.kept.next += 1;
+    return sequence[at] ?? null;
+  }
 
   /** How many times this run has consulted `canUseTool` — one fresh `requestId` per call. */
   private asks = 0;

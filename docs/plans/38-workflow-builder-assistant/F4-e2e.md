@@ -12,13 +12,13 @@ Plano: [38 — Assistente de construção de workflow](README.md) · Cenários: 
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-17 — Web: o assistente
+### B-17 — Web: o assistente ✅
 
 `e2e/specs/workflow-builder.spec.ts` e `e2e/scenarios/workflow-builder.json`, com o SDK falso
 roteirizado: pedir, ver o laço corrigir, ver o diff, aplicar, salvar e conferir o texto (S-84, S-85);
 descartar e sair encerrando a sessão (S-86); o axe (S-87).
 
-### B-18 — Os portões completos
+### B-18 — Os portões completos ✅
 
 `pnpm verify:full` e `pnpm test:e2e:mobile`. Antes, conferir se outra sessão está rodando validação
 na mesma árvore.

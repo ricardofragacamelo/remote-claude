@@ -467,8 +467,34 @@ class MonacoDiffView implements port.CodeDiffView {
 /** The dark theme of the editor: Monaco's, with what it draws below the contrast of WCAG AA mended. */
 const DARK_THEME = 'remote-claude-dark';
 
+/**
+ * The light theme: Monaco's, with the colours it draws below 4.5:1 on the backgrounds of a diff
+ * mended — the keys of YAML, numbers, comments and attribute names darker, the diff paler (plan 38,
+ * S-87: a proposal of the assistant shown as a diff failed the axe).
+ */
+const LIGHT_THEME = 'remote-claude-light';
+
+/** The colours of the light theme a diff draws on: each 4.5:1 or more with every token below. */
+const LIGHT_DIFF_COLORS: Readonly<Record<string, string>> = {
+  'diffEditor.insertedLineBackground': '#9bb95520',
+  'diffEditor.insertedTextBackground': '#9ccc2c30',
+  'diffEditor.removedLineBackground': '#ff000018',
+  'diffEditor.removedTextBackground': '#ff000028',
+};
+
+/** The tokens of the light theme drawn darker than Monaco's own. */
+const LIGHT_RULES: readonly { readonly token: string; readonly foreground: string }[] = [
+  { token: 'type', foreground: '005A5A' },
+  { token: 'number', foreground: '05603C' },
+  { token: 'comment', foreground: '006400' },
+  { token: 'attribute.name', foreground: 'B00000' },
+];
+
 /** Monaco's theme for each of the app's two. */
-const THEMES: Readonly<Record<port.EditorTheme, string>> = { light: 'vs', dark: DARK_THEME };
+const THEMES: Readonly<Record<port.EditorTheme, string>> = {
+  light: LIGHT_THEME,
+  dark: DARK_THEME,
+};
 
 /**
  * The editor of the desktop: Monaco, in a chunk of its own that only an open file loads, served by
@@ -482,6 +508,12 @@ export function createMonacoEngine(): port.CodeEditorEngine {
     inherit: true,
     rules: [{ token: 'comment', foreground: '6A9955' }],
     colors: {},
+  });
+  monaco.editor.defineTheme(LIGHT_THEME, {
+    base: 'vs',
+    inherit: true,
+    rules: LIGHT_RULES.map((rule) => ({ ...rule })),
+    colors: { ...LIGHT_DIFF_COLORS },
   });
 
   return {

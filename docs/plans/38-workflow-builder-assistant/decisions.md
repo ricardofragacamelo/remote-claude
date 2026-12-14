@@ -66,4 +66,5 @@ decididas no planejamento pelo que o código e as normas de hoje pedem, com o mo
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| D-29 | O que fazer com o contraste do diff que o axe reprovou | a proposta como diff (S-87) mostrou o tema claro do Monaco abaixo de 4,5:1: a chave do YAML (`#008080`) sobre o fundo verde da linha inserida, 4,1:1 — nenhum outro e2e tinha passado o axe com um diff aberto | B-17 | 2026-12-14, na execução da F4: **corrigir o tema**, como o escuro já era (plano 07, S-289) — `remote-claude-light`, o `vs` com as chaves, os números, os comentários e os nomes de atributo mais escuros e os fundos do diff mais pálidos; o teste do motor confere cada token corrigido a 4,5:1 sobre o branco e sobre cada fundo do diff | ✅ |
+| D-30 | Como o e2e roteiriza a correção que o backend manda sozinho | a correção do laço é um prompt do backend, sem etiqueta: o SDK falso repetiria a gravação padrão | B-17 | 2026-12-14, na execução da F4: a etiqueta `[fixtures~:…]` — uma sequência que a **sessão** guarda: o pedido toca a primeira gravação, e cada prompt seguinte da mesma sessão sem etiqueta toca a próxima; e as duas gravações escritas à mão do assistente (`builder-broken-turn`, `builder-valid-turn`) | ✅ |

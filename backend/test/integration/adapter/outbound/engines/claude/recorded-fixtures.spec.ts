@@ -110,6 +110,9 @@ describe('the recorded fixtures of the Agent SDK', () => {
       'invalid-handoff-turn.json',
       // Plan 35, D-25: the same, for the answer of a responder held to the options.
       'responder-invalid-turn.json',
+      // Plan 38, B-17: the answers of the workflow assistant, the broken one and its correction.
+      'builder-broken-turn.json',
+      'builder-valid-turn.json',
     ];
 
     it.each(files.filter((file) => !HAND_WRITTEN.includes(file)))(

@@ -123,8 +123,8 @@ clique.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-84 | web: abrir o assistente num workflow novo, escolher a pasta, pedir um workflow; o motor falso propõe um texto inválido, o laço corrige, e a proposta válida aparece com o diff | est | e2e | — | B-17 | ⬜ |
-| S-85 | web: aplicar a proposta, ver o desenho com os passos novos, salvar, e conferir o texto salvo | eq | e2e | — | B-17 | ⬜ |
-| S-86 | web: descartar uma proposta deixa o texto como estava; sair do editor encerra a sessão (a lista de sessões não a tem mais) | est | e2e | — | B-17 | ⬜ |
-| S-87 | web: o painel do assistente passa no axe | eq | e2e | — | B-17 | ⬜ |
-| S-88 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-18 | ⬜ |
+| S-84 | web: abrir o assistente num workflow novo, escolher a pasta, pedir um workflow; o motor falso propõe um texto inválido, o laço corrige, e a proposta válida aparece com o diff | est | e2e | — | B-17 | ✅ |
+| S-85 | web: aplicar a proposta, ver o desenho com os passos novos, salvar, e conferir o texto salvo | eq | e2e | — | B-17 | ✅ |
+| S-86 | web: descartar uma proposta deixa o texto como estava; sair do editor encerra a sessão (a lista de sessões não a tem mais) | est | e2e | — | B-17 | ✅ |
+| S-87 | web: o painel do assistente passa no axe | eq | e2e | — | B-17 | ✅ |
+| S-88 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-18 | ✅ |

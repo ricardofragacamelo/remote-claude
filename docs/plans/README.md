@@ -53,7 +53,7 @@ Voltar para o [índice geral](../architecture/README.md).
 | 35 | [Respostas automáticas](35-workflow-auto-answers/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 36 | [Editor e fluxo visual](36-workflow-visual-editor/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 37 | [Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
-| 38 | [Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 🔄 em andamento | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 38 | [Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

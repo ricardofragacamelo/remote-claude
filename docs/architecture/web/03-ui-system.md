@@ -131,7 +131,9 @@ verificada:
   `h-header` (36 px), `w-rail` (48 px), `size-touch` (44 px), `font-ui-strong`;
 - **ícones só do `lucide-react`**; ícone sem texto tem `aria-label` traduzido **e** tooltip — o
   `IconButton` de `shared/components/` exige os dois pelo tipo;
-- contraste AA nos dois temas, verificado pelo axe;
+- contraste AA nos dois temas, verificado pelo axe — também no editor de código: os temas do Monaco
+  são os dele com o que fica abaixo de 4,5:1 corrigido (o escuro, os comentários; o claro, as chaves
+  do YAML, os números, os comentários, os nomes de atributo e os fundos do diff — [plano 38 · D-29](../../plans/38-workflow-builder-assistant/decisions.md#f4--e2e));
 - cor literal em classe (`bg-[#…]`, `text-red-500`) em componente de feature, e ícone de outra
   biblioteca, são recusados pelo lint — a regra que não é verificada por máquina não existe.
 

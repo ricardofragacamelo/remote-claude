@@ -679,13 +679,58 @@ describe('the diff of the Monaco adapter — plan 07, B-38', () => {
 });
 
 describe('the theme — plan 07, S-207', () => {
-  it("is Monaco's light, or its dark with the comments mended, as the app's", () => {
+  it("is Monaco's light or dark, each with what fails AA mended, as the app's", () => {
     const engine = createMonacoEngine();
 
     engine.setTheme('dark');
     expect(monaco.theme.current).toBe('remote-claude-dark');
     engine.setTheme('light');
-    expect(monaco.theme.current).toBe('vs');
+    expect(monaco.theme.current).toBe('remote-claude-light');
+  });
+
+  it('draws every mended token of the light theme at 4.5:1 or more on white and on each diff background — plan 38, S-87', () => {
+    createMonacoEngine();
+
+    const light = monaco.theme.defined.get('remote-claude-light') as {
+      base: string;
+      inherit: boolean;
+      rules: { token: string; foreground: string }[];
+      colors: Record<string, string>;
+    };
+    expect(light).toMatchObject({ base: 'vs', inherit: true });
+    // A colour with alpha over white — the line — and the text's over the line.
+    const over = (rgba: string, under: string): string => {
+      const alpha = Number.parseInt(rgba.slice(7, 9), 16) / 255;
+      return [1, 3, 5]
+        .map((at) => {
+          const top = Number.parseInt(rgba.slice(at, at + 2), 16);
+          const bottom = Number.parseInt(under.slice(at - 1, at + 1), 16);
+          return Math.round(top * alpha + bottom * (1 - alpha))
+            .toString(16)
+            .padStart(2, '0');
+        })
+        .join('');
+    };
+    const inserted = over(light.colors['diffEditor.insertedLineBackground'] ?? '', 'ffffff');
+    const removed = over(light.colors['diffEditor.removedLineBackground'] ?? '', 'ffffff');
+    const backgrounds = [
+      'ffffff',
+      inserted,
+      over(light.colors['diffEditor.insertedTextBackground'] ?? '', inserted),
+      removed,
+      over(light.colors['diffEditor.removedTextBackground'] ?? '', removed),
+    ];
+    expect(light.rules.map((rule) => rule.token)).toEqual([
+      'type',
+      'number',
+      'comment',
+      'attribute.name',
+    ]);
+    for (const rule of light.rules) {
+      for (const background of backgrounds) {
+        expect(contrast(rule.foreground, background)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it('draws comments of the dark theme at 4.5:1 or more on its background — S-289', () => {

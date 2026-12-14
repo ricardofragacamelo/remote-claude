@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — e2e
+**Fase corrente:** — (plano concluído em 2026-12-14)
 **Última atualização:** 2026-12-14
 **Bloqueios:** nenhum
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -34,8 +34,8 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-builder-session.md) | B-05…B-07 | 3/3 | ✅ |
 | [F2](F2-conversation.md) | B-08…B-11 | 4/4 | ✅ |
 | [F3](F3-web-panel.md) | B-12…B-16 | 5/5 | ✅ |
-| [F4](F4-e2e.md) | B-17, B-18 | 0/2 | 🔲 |
-| **Total** | **B-01…B-18** | **16/18** | 🔄 |
+| [F4](F4-e2e.md) | B-17, B-18 | 2/2 | ✅ |
+| **Total** | **B-01…B-18** | **18/18** | ✅ |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 88 | 5 | 0 | 83 | 0 |
+| [Matriz](scenarios.md) | 88 | 0 | 0 | 88 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 28 | 0 | 0 | 28 | 0 |
+| [Decisões](decisions.md) | 30 | 0 | 0 | 30 | 0 |
 
 ---
 
@@ -71,6 +71,8 @@ Um registro por **ciclo**, conforme o
 | 4 | 2026-12-14 | F2 | 7 — cobertura | `test/unit/scripts/parking-spike.spec.mjs` (plano 34) estourou o prazo padrão de 5 s: 2 s sozinho, 9,3 s com os testes de scripts da raiz rodando ao lado das builds do portão 7 — nenhuma linha do plano 38 no caminho | o prazo próprio de 30 s no arquivo, com o motivo, como `plumbing` e `verify-run` já têm | ❌ |
 | 5 | 2026-12-14 | F2 | — | — | — | ✅ `pnpm verify` exit 0 |
 | 6 | 2026-12-14 | F3 | — | — | — | ✅ `pnpm verify` exit 0 |
+| 7 | 2026-12-14 | F4 | — (o spec sozinho) | o axe do S-87 reprovou o contraste do tema claro do Monaco no diff | o tema `remote-claude-light` (D-29) | ✅ `pnpm test:e2e specs/workflow-builder.spec.ts` 3/3 |
+| 8 | 2026-12-14 | F4 | — | — | — | ✅ `pnpm verify:full` exit 0 (os 11 portões) e `pnpm test:e2e:mobile` exit 0 (66/66) |
 
 ---
 
@@ -100,12 +102,12 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 
 | # | Risco | Estado | Observação |
 |---|---|---|---|
-| R-01 | contexto grande (esquema de ~40 KB) | 🔲 aberto | vai inteiro só no primeiro turno (D-10) |
-| R-02 | o modelo inventa campo ou ação | 🔲 aberto | laço de validação (D-05) |
-| R-03 | injeção por arquivo da pasta | 🔲 aberto | somente leitura; nada aplicado sem o clique |
-| R-04 | motor sem saída estruturada ou somente leitura | 🔲 aberto | 409 traduzido no painel (D-14) |
-| R-05 | a sessão ocupa vaga no teto | 🔲 aberto | uma conversa por aba, encerrada ao sair (D-12) |
-| R-06 | o guia envelhece | 🔲 aberto | teste do guia contra o esquema (S-08) |
+| R-01 | contexto grande (esquema de ~40 KB) | ✅ fechado: o guia e o esquema vão só no primeiro turno, medido contra o teto de tamanho (S-10, D-10) | vai inteiro só no primeiro turno (D-10) |
+| R-02 | o modelo inventa campo ou ação | ✅ fechado: o laço valida pelo backend e corrige até 3 vezes; o que não passa chega como proposta com avisos (S-43…S-45) | laço de validação (D-05) |
+| R-03 | injeção por arquivo da pasta | ✅ fechado: a sessão abre em `readOnly` (S-16) e nada entra no texto sem o clique de aplicar (S-74, S-86) | somente leitura; nada aplicado sem o clique |
+| R-04 | motor sem saída estruturada ou somente leitura | ✅ fechado: o motor sem saída estruturada ou sem modo somente leitura é recusado sem abrir sessão (S-19) e o painel traduz a recusa (S-70) | 409 traduzido no painel (D-14) |
+| R-05 | a sessão ocupa vaga no teto | ✅ fechado: uma conversa por aba, encerrada ao sair do editor (S-86); com o teto cheio, abrir é recusado (S-21) | uma conversa por aba, encerrada ao sair (D-12) |
+| R-06 | o guia envelhece | ✅ fechado: o teste do guia contra o esquema roda no portão 6 (S-08) | teste do guia contra o esquema (S-08) |
 
 ---
 
