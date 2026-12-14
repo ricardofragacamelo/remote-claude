@@ -1,0 +1,111 @@
+import { useCallback, useEffect, useState } from 'react';
+
+import type { CodeEditorEngine, TextModel } from '@/features/editor';
+import { logger } from '@/shared/logging/logger';
+import { applyOperation } from '../lib/workflow-document';
+import type { DocumentOperation, OperationResult } from '../lib/workflow-document';
+import { openedVersion } from '../lib/workflow-models';
+import { useWorkflowModel } from './useWorkflowModel';
+
+/** The text of a workflow being edited, and what the canvas does to it. */
+export interface WorkflowDocument {
+  readonly model: TextModel | null;
+  /** The text as it is now. */
+  readonly text: string;
+  /** The text is not the one saved — undoing back to it is clean again (S-44). */
+  readonly dirty: boolean;
+  /** One gesture of the canvas, as **one** edit of the text (S-43). */
+  apply(operation: DocumentOperation): OperationResult;
+  undo(): void;
+  redo(): void;
+  /** The text now is the one saved. */
+  saved(): void;
+  /** Replaces the text with one saved elsewhere, forgetting the history — a conflict resolved, a restore. */
+  reload(text: string): void;
+}
+
+/** What the screen last heard of a model — tied to the model it heard it of. */
+interface Heard {
+  readonly model: TextModel;
+  readonly text: string;
+  readonly version: number;
+}
+
+/**
+ * The text as the source of truth (plan 36, B-10; D-01, D-09): it lives in one model of the editor of
+ * plan 07 — Monaco from `md` up, the simplified mode below (S-46) — and the canvas edits it with one
+ * edit per gesture, so Ctrl+Z undoes the gesture whole, from either side. "Dirty" is "the version of
+ * the model is not the one saved" (S-44).
+ */
+export function useWorkflowDocument(
+  engine: CodeEditorEngine | null,
+  workflowId: string,
+  source: string,
+): WorkflowDocument {
+  const [opened] = useState(source);
+  const model = useWorkflowModel(engine, workflowId, opened);
+  const [heard, setHeard] = useState<Heard | null>(null);
+  const [baseline, setBaseline] = useState<{
+    readonly model: TextModel;
+    readonly version: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (model === null) {
+      return undefined;
+    }
+    return model.onDidChange(() => {
+      setHeard({ model, text: model.getValue(), version: model.version() });
+    });
+  }, [model]);
+
+  const now = heard !== null && heard.model === model ? heard : null;
+  const savedVersion =
+    baseline !== null && baseline.model === model
+      ? baseline.version
+      : model === null
+        ? null
+        : openedVersion(model);
+
+  const apply = useCallback(
+    (operation: DocumentOperation): OperationResult => {
+      if (model === null) {
+        return { kind: 'refused', reason: 'unreadable' };
+      }
+      const result = applyOperation(model.getValue(), operation);
+      logger.debug(
+        { op: 'workflowEditor.operation', operation: operation.kind, outcome: result.kind },
+        'canvas gesture',
+      );
+      if (result.kind === 'edited') {
+        model.setValue(result.text);
+      }
+      return result;
+    },
+    [model],
+  );
+
+  return {
+    model,
+    text: now?.text ?? opened,
+    dirty: now !== null && now.version !== savedVersion,
+    apply,
+    undo: () => {
+      model?.undo();
+    },
+    redo: () => {
+      model?.redo();
+    },
+    saved: () => {
+      if (model !== null) {
+        setBaseline({ model, version: model.version() });
+      }
+    },
+    reload: (next) => {
+      if (model !== null) {
+        model.reload(next);
+        setBaseline({ model, version: model.version() });
+      }
+    },
+  };
+}

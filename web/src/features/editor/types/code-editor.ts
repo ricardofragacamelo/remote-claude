@@ -17,6 +17,20 @@ export interface TextModelInit {
   readonly content: string;
   readonly eol: LineEnding;
   readonly language: string;
+  /**
+   * Where the model is, for what reads its language by place — the schema of a workflow reaches only
+   * the models of the workflow editor (plan 36, B-14). Absent for a file of a folder.
+   */
+  readonly path?: string;
+}
+
+/** A problem a validation found at a place of the text — drawn under it (plan 36, B-12). */
+export interface TextMarker {
+  readonly line: number;
+  readonly column: number;
+  /** Translated. */
+  readonly message: string;
+  readonly severity: 'error' | 'warning';
 }
 
 /**
@@ -49,6 +63,9 @@ export interface TextModel {
 
   /** Told after every change of the text or of the version. Answers the way to stop. */
   onDidChange(listener: () => void): () => void;
+
+  /** The problems to draw under the text — the last ones given replace the ones before (plan 36, B-12). */
+  setMarkers(markers: readonly TextMarker[]): void;
   dispose(): void;
 }
 
@@ -172,4 +189,11 @@ export interface CodeEditorEngine {
    * character of the text is escaped (plan 08, D-04). Absent on an engine that colours nothing.
    */
   colorize?(code: string, language: string): Promise<string>;
+
+  /**
+   * Completes and explains the YAML of the models whose path matches [fileMatch] by [schema] — never
+   * validating them: the markers are the backend's (plan 36, B-14; D-04). `null` takes it out. Absent
+   * on an engine without completion — the simplified mode.
+   */
+  describeYaml?(fileMatch: string, schema: Readonly<Record<string, unknown>> | null): Promise<void>;
 }

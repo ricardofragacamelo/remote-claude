@@ -96,54 +96,54 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-42 | abrir o editor carrega o texto da versão mais recente no Monaco (linguagem YAML); o canvas é desenhado a partir do grafo da mesma versão | eq | integration | — | B-10 | ⬜ |
-| S-43 | uma operação do canvas vira **uma** edição do modelo de texto; o texto fica sujo; Ctrl+Z no canvas ou no texto desfaz o gesto inteiro | eq | unit | — | B-10 | ⬜ |
-| S-44 | desfazer até o estado salvo deixa o editor limpo de novo (a versão alternativa do modelo do plano 07) | est | unit | — | B-10 | ⬜ |
-| S-45 | três gestos mistos (canvas, texto, canvas) se desfazem na ordem inversa e se refazem na ordem certa | est | unit | — | B-10 | ⬜ |
-| S-46 | abaixo do `md`, o editor de texto é o modo simplificado (o adaptador `plain` do plano 07), e as operações do canvas continuam editando o texto | eq | integration | — | B-10 | ⬜ |
+| S-42 | abrir o editor carrega o texto da versão mais recente no Monaco (linguagem YAML); o canvas é desenhado a partir do grafo da mesma versão | eq | integration | — | B-10 | ✅ |
+| S-43 | uma operação do canvas vira **uma** edição do modelo de texto; o texto fica sujo; Ctrl+Z no canvas ou no texto desfaz o gesto inteiro | eq | unit | — | B-10 | ✅ |
+| S-44 | desfazer até o estado salvo deixa o editor limpo de novo (a versão alternativa do modelo do plano 07) | est | unit | — | B-10 | ✅ |
+| S-45 | três gestos mistos (canvas, texto, canvas) se desfazem na ordem inversa e se refazem na ordem certa | est | unit | — | B-10 | ✅ |
+| S-46 | abaixo do `md`, o editor de texto é o modo simplificado (o adaptador `plain` do plano 07), e as operações do canvas continuam editando o texto | eq | integration | — | B-10 | ✅ |
 
 ## Operações do canvas — B-11
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-47 | acrescentar um passo depois de outro insere o bloco no lugar certo da lista, e o texto antes e depois do trecho sai byte a byte igual | eq | unit | — | B-11 | ⬜ |
-| S-48 | um comentário acima de um passo, um comentário na mesma linha de um campo e um comentário no fim do arquivo sobrevivem a acrescentar, mover, ligar e remover passos | eq | unit | — | B-11 | ⬜ |
-| S-49 | strings com aspas simples, duplas, bloco `|` e `>` fora do trecho editado continuam no estilo em que estavam | eq | unit | — | B-11 | ⬜ |
-| S-50 | ligar A a B escreve `next: B` em A; ligar A a C quando A já tem `next: B` transforma em lista de ramos, com o novo ramo antes do "senão" | eq | unit | — | B-11 | ⬜ |
-| S-51 | renomear `check` para `verify-batch` atualiza todo `next`, `goto`, `onError`, `onExhausted` e `{{ steps.check.output… }}`, numa edição só (D-10) | eq | unit | — | B-11 | ⬜ |
-| S-52 | renomear para um nome que já existe, vazio ou reservado é recusado na hora, sem tocar o texto | err | unit | — | B-11 | ⬜ |
-| S-53 | remover um passo referenciado por dois outros pede confirmação listando os dois; confirmado, remove e as duas referências aparecem como erro (D-10) | est | unit | — | B-11 | ⬜ |
-| S-54 | mover um passo para dentro de um grupo move o bloco para o `steps` do grupo, com a indentação certa | eq | unit | — | B-11 | ⬜ |
-| S-55 | mover um nó grava a posição no bloco `layout`, criado no fim do arquivo se não existir, e atualizado no lugar se existir | eq | unit | — | B-11 | ⬜ |
-| S-56 | um texto com 0 passos aceita o primeiro passo pela paleta e vira um workflow válido de um passo | fron | unit | — | B-11 | ⬜ |
-| S-57 | aplicar a mesma operação de posição duas vezes com o mesmo valor não muda o texto na segunda (nenhuma edição vazia no histórico) | idem | unit | — | B-11 | ⬜ |
+| S-47 | acrescentar um passo depois de outro insere o bloco no lugar certo da lista, e o texto antes e depois do trecho sai byte a byte igual | eq | unit | — | B-11 | ✅ |
+| S-48 | um comentário acima de um passo, um comentário na mesma linha de um campo e um comentário no fim do arquivo sobrevivem a acrescentar, mover, ligar e remover passos | eq | unit | — | B-11 | ✅ |
+| S-49 | strings com aspas simples, duplas, bloco `|` e `>` fora do trecho editado continuam no estilo em que estavam | eq | unit | — | B-11 | ✅ |
+| S-50 | ligar A a B escreve `next: B` em A; ligar A a C quando A já tem `next: B` transforma em lista de ramos, com o novo ramo antes do "senão" | eq | unit | — | B-11 | ✅ |
+| S-51 | renomear `check` para `verify-batch` atualiza todo `next`, `goto`, `onError`, `onExhausted` e `{{ steps.check.output… }}`, numa edição só (D-10) | eq | unit | — | B-11 | ✅ |
+| S-52 | renomear para um nome que já existe, vazio ou reservado é recusado na hora, sem tocar o texto | err | unit | — | B-11 | ✅ |
+| S-53 | remover um passo referenciado por dois outros pede confirmação listando os dois; confirmado, remove e as duas referências aparecem como erro (D-10) | est | unit | — | B-11 | ✅ |
+| S-54 | mover um passo para dentro de um grupo move o bloco para o `steps` do grupo, com a indentação certa | eq | unit | — | B-11 | ✅ |
+| S-55 | mover um nó grava a posição no bloco `layout`, criado no fim do arquivo se não existir, e atualizado no lugar se existir | eq | unit | — | B-11 | ✅ |
+| S-56 | um texto com 0 passos aceita o primeiro passo pela paleta e vira um workflow válido de um passo | fron | unit | — | B-11 | ✅ |
+| S-57 | aplicar a mesma operação de posição duas vezes com o mesmo valor não muda o texto na segunda (nenhuma edição vazia no histórico) | idem | unit | — | B-11 | ✅ |
 
 ## Seleção e erros — B-12
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-58 | clicar num nó revela e destaca as linhas do passo no Monaco; mover o cursor para dentro de outro passo seleciona o nó dele | eq | integration | — | B-12 | ⬜ |
-| S-59 | um erro de validação com `line`/`column` sublinha a linha no Monaco, marca o nó com ícone e texto, e entra na lista de erros; clicar na lista leva aos dois | eq | integration | — | B-12 | ⬜ |
-| S-60 | um erro que não tem passo (campo de topo, como `limits`) aparece no texto e na lista, e não marca nó nenhum | fron | integration | — | B-12 | ⬜ |
-| S-61 | corrigir o erro no texto tira o sublinhado, a marca do nó e a linha da lista na próxima validação | est | integration | — | B-12 | ⬜ |
+| S-58 | clicar num nó revela e destaca as linhas do passo no Monaco; mover o cursor para dentro de outro passo seleciona o nó dele | eq | integration | — | B-12 | ✅ |
+| S-59 | um erro de validação com `line`/`column` sublinha a linha no Monaco, marca o nó com ícone e texto, e entra na lista de erros; clicar na lista leva aos dois | eq | integration | — | B-12 | ✅ |
+| S-60 | um erro que não tem passo (campo de topo, como `limits`) aparece no texto e na lista, e não marca nó nenhum | fron | integration | — | B-12 | ✅ |
+| S-61 | corrigir o erro no texto tira o sublinhado, a marca do nó e a linha da lista na próxima validação | est | integration | — | B-12 | ✅ |
 
 ## Texto → canvas — B-13
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-62 | escrever um passo novo no texto faz o nó aparecer no canvas depois do debounce, sem tirar o foco do Monaco | eq | integration | — | B-13 | ⬜ |
-| S-63 | um texto que não parseia (indentação quebrada) mantém o último grafo válido acinzentado, com o aviso "o texto não se lê", e desliga a edição pelo canvas até o texto voltar a se ler | err | integration | — | B-13 | ⬜ |
-| S-64 | digitar rápido gera no máximo um pedido em voo; o pedido anterior é cancelado | conc | integration | — | B-13 | ⬜ |
-| S-65 | uma resposta velha que chega depois de uma nova é descartada pelo número do pedido, e o canvas não volta atrás | conc | integration | — | B-13 | ⬜ |
-| S-66 | o backend fora do ar durante a edição mostra o aviso de conexão e mantém o texto e o último grafo; voltando, a próxima tecla revalida | err | integration | `NETWORK_UNREACHABLE` | B-13 | ⬜ |
-| S-67 | um texto acima do teto de tamanho do formato é recusado pela validação com o motivo, e o editor diz isso em vez de travar | fron | integration | `PAYLOAD_TOO_LARGE` | B-13 | ⬜ |
+| S-62 | escrever um passo novo no texto faz o nó aparecer no canvas depois do debounce, sem tirar o foco do Monaco | eq | integration | — | B-13 | ✅ |
+| S-63 | um texto que não parseia (indentação quebrada) mantém o último grafo válido acinzentado, com o aviso "o texto não se lê", e desliga a edição pelo canvas até o texto voltar a se ler | err | integration | — | B-13 | ✅ |
+| S-64 | digitar rápido gera no máximo um pedido em voo; o pedido anterior é cancelado | conc | integration | — | B-13 | ✅ |
+| S-65 | uma resposta velha que chega depois de uma nova é descartada pelo número do pedido, e o canvas não volta atrás | conc | integration | — | B-13 | ✅ |
+| S-66 | o backend fora do ar durante a edição mostra o aviso de conexão e mantém o texto e o último grafo; voltando, a próxima tecla revalida | err | integration | `NETWORK_UNREACHABLE` | B-13 | ✅ |
+| S-67 | um texto acima do teto de tamanho do formato é recusado pela validação com o motivo, e o editor diz isso em vez de travar | fron | integration | `PAYLOAD_TOO_LARGE` | B-13 | ✅ |
 
 ## Monaco para o formato — B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-68 | dentro de um passo, `action: ` completa com as ações do catálogo; depois de escolher, os campos obrigatórios dela são sugeridos | eq | integration | — | B-14 | ⬜ |
-| S-69 | passar o mouse num campo mostra a ajuda traduzida do catálogo | eq | integration | — | B-14 | ⬜ |
+| S-68 | dentro de um passo, `action: ` completa com as ações do catálogo; depois de escolher, os campos obrigatórios dela são sugeridos | eq | integration | — | B-14 | ✅ |
+| S-69 | passar o mouse num campo mostra a ajuda traduzida do catálogo | eq | integration | — | B-14 | ✅ |
 
 ## Formulário do nó — B-15
 

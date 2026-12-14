@@ -1,5 +1,6 @@
 import * as monaco from 'monaco-editor/editor/editor.api';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
+import YamlWorker from 'monaco-yaml/yaml.worker?worker';
 
 // The editor's own behaviours — find and replace, go to line, multi-cursor, folding, the minimap,
 // sticky scroll, the diff editor. No language service comes with them.
@@ -44,10 +45,45 @@ import type * as port from '../types/code-editor';
 import { withEol } from './text';
 
 /**
- * The editor's one worker — the diff and the word ranges run there — bundled by our build and
- * served from our origin: **no byte comes from a CDN** (07 · D-09). No language worker exists.
+ * The editor's worker — the diff and the word ranges run there — bundled by our build and served
+ * from our origin: **no byte comes from a CDN** (07 · D-09). The one language worker is YAML's, and
+ * only the workflow editor's models are given a schema to complete by (plan 36, D-04).
  */
-globalThis.MonacoEnvironment = { getWorker: () => new EditorWorker() };
+globalThis.MonacoEnvironment = {
+  getWorker: (_: string, label: string) =>
+    label === 'yaml' ? new YamlWorker() : new EditorWorker(),
+};
+
+/** The completion of YAML, configured once — later schemas update it. */
+let yaml: { update(options: Record<string, unknown>): Promise<unknown> } | null = null;
+
+/** Completes and explains the YAML of the models [fileMatch] names by [schema]; never validates. */
+async function describeYaml(
+  fileMatch: string,
+  schema: Readonly<Record<string, unknown>> | null,
+): Promise<void> {
+  const options = {
+    validate: false,
+    completion: true,
+    hover: true,
+    enableSchemaRequest: false,
+    schemas:
+      schema === null
+        ? []
+        : [{ uri: 'inmemory://workflow-editor/schema.json', fileMatch: [fileMatch], schema }],
+  };
+  if (yaml === null) {
+    const { configureMonacoYaml } = await import('monaco-yaml');
+    yaml = configureMonacoYaml(monaco as never, options);
+    return;
+  }
+  await yaml.update(options);
+}
+
+const SEVERITIES = {
+  error: monaco.MarkerSeverity.Error,
+  warning: monaco.MarkerSeverity.Warning,
+} as const;
 
 /**
  * JSON has no grammar among Monaco's — only a language service, which is left out. A small one, so a
@@ -92,6 +128,21 @@ class MonacoModel implements port.TextModel {
       );
       this.inner.pushStackElement();
     }
+  }
+
+  setMarkers(markers: readonly port.TextMarker[]): void {
+    monaco.editor.setModelMarkers(
+      this.inner,
+      'workflow',
+      markers.map((marker) => ({
+        startLineNumber: marker.line,
+        startColumn: marker.column,
+        endLineNumber: marker.line,
+        endColumn: this.inner.getLineMaxColumn(marker.line),
+        message: marker.message,
+        severity: SEVERITIES[marker.severity],
+      })),
+    );
   }
 
   reload(text: string): void {
@@ -432,13 +483,20 @@ export function createMonacoEngine(): port.CodeEditorEngine {
   return {
     kind: 'monaco',
     createModel: (init: port.TextModelInit) => {
-      const model = monaco.editor.createModel(init.content, init.language);
+      const model = monaco.editor.createModel(
+        init.content,
+        init.language,
+        init.path === undefined
+          ? undefined
+          : monaco.Uri.from({ scheme: 'inmemory', path: `/${init.path}` }),
+      );
       model.setEOL(EOL_SEQUENCE[init.eol]);
       return new MonacoModel(model);
     },
     createView: (host, options) => new MonacoView(host, options),
     createDiffView: (host, content, options) => new MonacoDiffView(host, content, options),
     colorize: (code, language) => monaco.editor.colorize(code, language, { tabSize: 2 }),
+    describeYaml,
     setTheme: (theme) => {
       monaco.editor.setTheme(THEMES[theme]);
     },

@@ -53,6 +53,7 @@ não fixou.
 |---|---|---|---|---|---|
 | D-09 | Um desfazer para os dois lados, ou um por lado? | — | B-10 | 2026-12-06, no planejamento: **um só**, o do Monaco. Cada operação do canvas é aplicada como **uma** edição do modelo de texto, e Ctrl+Z desfaz o gesto inteiro, de qualquer lado. Dois históricos divergiriam no primeiro gesto misto | ✅ |
 | D-10 | Renomear um passo atualiza as referências a ele? Remover um passo referenciado faz o quê? | — | B-11 | 2026-12-06, no planejamento: **renomear atualiza** todo `next`, `goto`, `onError`, `onExhausted` e caminho de template `steps.<nome>.…`, na mesma edição. **Remover pede confirmação listando as referências**, remove o passo e deixa as referências como erro de validação marcado — nunca religa sozinho, porque o lugar certo para ir é decisão de quem escreve | ✅ |
+| D-28 | Como o worker do `monaco-yaml` (D-04) acha o worker do editor, que o Monaco 0.57 serve por outro caminho? | alias no Vite · fixar `monaco-worker-manager` numa versão nova · escrever um worker nosso | B-14 | 2026-12-14, na execução: **alias** em `web/vite.config.ts` de `monaco-editor/esm/vs/editor/editor.worker.js` para `monaco-editor/editor/editor.worker.js` — o mesmo arquivo, pelo caminho que os `exports` servem. Não há versão do `monaco-worker-manager` que use o caminho novo, e um worker nosso duplicaria o do pacote. O `yaml.worker` sai em chunk próprio, só carregado pelo editor | ✅ |
 
 ## F3 — Ferramentas do editor
 

@@ -6103,7 +6103,10 @@
     "text": {
       "label": "Texto do workflow (YAML)",
       "loading": "Carregando o editor de texto…",
-      "resize": "Redimensionar o texto e o passo"
+      "resize": "Redimensionar o texto e o passo",
+      "unreadable": "O texto não se lê como YAML — o desenho mostra a última versão que se leu, e não se edita até o texto voltar a se ler.",
+      "format": "O texto não segue o formato de um workflow — veja os erros. O desenho mostra a última versão que se leu.",
+      "actionHelp": "O que o passo faz."
     },
     "node": {
       "none": "Escolha um passo no desenho ou na lista para vê-lo aqui.",
@@ -6112,6 +6115,11 @@
       "lines": "Linhas {{start}} a {{end}} do texto",
       "errors": "Erros deste passo",
       "action": "{{label}} — {{help}}"
+    },
+    "errors": {
+      "title": "Erros do texto",
+      "heading": "Erros: {{count}}",
+      "atLine": "Linha {{line}}: {{message}}"
     }
   },
   "workflowAction": {

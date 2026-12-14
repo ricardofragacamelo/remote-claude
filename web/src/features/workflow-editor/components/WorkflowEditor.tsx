@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowDetailPayload, WorkflowGraph } from '@remote-claude/contracts';
+import type { WorkflowDetailPayload, WorkflowGraph, WorkflowIssue } from '@remote-claude/contracts';
 
 import { useCodeEditorEngine } from '@/features/editor';
+import type { CodeEditorEngine, CodeView } from '@/features/editor';
 import { wholeGraph } from '@/features/workflow-flow';
 import { Button } from '@/shared/components/ui/button';
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -13,11 +14,18 @@ import {
 } from '@/shared/components/ui/resizable';
 import { useActionCatalog, useEditedWorkflow } from '../hooks/useEditedWorkflow';
 import { useEditorLayout } from '../hooks/useEditorLayout';
-import { useWorkflowModel } from '../hooks/useWorkflowModel';
+import { useWorkflowDocument } from '../hooks/useWorkflowDocument';
+import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
+import { useWorkflowText } from '../hooks/useWorkflowText';
+import type { TextCheck } from '../hooks/useWorkflowValidation';
+import { useWorkflowValidation } from '../hooks/useWorkflowValidation';
+import { holds, linesOf, nodeAtLine, nodeOfIssue } from '../lib/selection';
 import { EditorTopBar } from './EditorTopBar';
+import { ErrorList } from './ErrorList';
 import { FlowPanel } from './FlowPanel';
 import { NodePanel } from './NodePanel';
 import { TextPane } from './TextPane';
+import { TextNotice } from './TextNotice';
 
 export interface WorkflowEditorProps {
   readonly workflowId: string;
@@ -34,49 +42,151 @@ const EMPTY_GRAPH: WorkflowGraph = {
   collapsed: false,
 };
 
-/** The text of the workflow, once the editor and the model are there. */
+/** What the editor shares between its panes: the text, its check, the chosen node and the view. */
+interface Editing {
+  readonly document: WorkflowDocument;
+  readonly check: TextCheck;
+  readonly graph: WorkflowGraph;
+  readonly selected: string | null;
+  choose(id: string | null): void;
+  go(issue: WorkflowIssue): void;
+  setView(view: CodeView | null): void;
+}
+
+/**
+ * The text and the drawing kept together (plan 36, B-10…B-13): the text is the source; the check of
+ * the text redraws the canvas; choosing a node selects its lines, and moving the cursor into a step
+ * chooses its node (S-58); the errors are markers on the text, marks on the nodes and a list (S-59).
+ */
+function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPayload): Editing {
+  const { t } = useTranslation();
+  const document = useWorkflowDocument(engine, workflow.id, workflow.latest.source);
+  const check = useWorkflowValidation(document.text, {
+    graph: workflow.latest.graph ?? null,
+    errors: workflow.latest.check.errors,
+    valid: workflow.latest.check.valid,
+  });
+  const graph = useMemo(
+    () => (check.graph === null ? EMPTY_GRAPH : wholeGraph(check.graph)),
+    [check.graph],
+  );
+  const [selected, setSelected] = useState<string | null>(null);
+  const [view, setView] = useState<CodeView | null>(null);
+
+  useEffect(() => {
+    document.model?.setMarkers(
+      check.errors.flatMap((issue) =>
+        issue.line === null
+          ? []
+          : [
+              {
+                line: issue.line,
+                column: issue.column ?? 1,
+                message: t(issue.messageKey, issue.params),
+                severity: 'error' as const,
+              },
+            ],
+      ),
+    );
+  }, [document.model, check.errors, t]);
+
+  useEffect(() => {
+    if (view === null) {
+      return undefined;
+    }
+    return view.onCursorChange(() => {
+      const line = view.position().line;
+      // The cursor inside the node chosen keeps it — a choice in the drawing moves the cursor there.
+      setSelected((current) =>
+        holds(graph, current, line) ? current : (nodeAtLine(graph, line) ?? current),
+      );
+    });
+  }, [view, graph]);
+
+  const choose = useCallback(
+    (id: string | null) => {
+      setSelected(id);
+      const range = linesOf(graph, id);
+      if (range !== null) {
+        view?.setSelection(range);
+      }
+    },
+    [graph, view],
+  );
+
+  const go = useCallback(
+    (issue: WorkflowIssue) => {
+      if (issue.line !== null) {
+        view?.setSelection({
+          startLine: issue.line,
+          startColumn: issue.column ?? 1,
+          endLine: issue.line,
+          endColumn: issue.column ?? 1,
+        });
+        view?.focus();
+      }
+      setSelected(nodeOfIssue(graph, issue));
+    },
+    [graph, view],
+  );
+
+  return { document, check, graph, selected, choose, go, setView };
+}
+
+/** The text pane: the editor, or why it is not there, with the notices of the text above it. */
 function TextSlot({
-  workflowId,
-  source,
+  engine,
+  error,
+  retry,
+  editing,
 }: {
-  readonly workflowId: string;
-  readonly source: string;
+  readonly engine: CodeEditorEngine | null;
+  readonly error: ReturnType<typeof useCodeEditorEngine>['error'];
+  retry(): void;
+  readonly editing: Editing;
 }): React.JSX.Element {
   const { t } = useTranslation();
-  const { engine, error, retry } = useCodeEditorEngine();
-  const model = useWorkflowModel(engine, workflowId, source);
   if (error !== null) {
     return <ErrorState error={error} onRetry={retry} />;
   }
-  if (engine === null || model === null) {
+  if (engine === null || editing.document.model === null) {
     return (
       <p role="status" className="p-3 text-muted-foreground">
         {t('workflowEditor.text.loading')}
       </p>
     );
   }
-  return <TextPane engine={engine} model={model} readOnly />;
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <TextNotice check={editing.check} />
+      <div className="min-h-0 flex-1">
+        <TextPane
+          engine={engine}
+          model={editing.document.model}
+          readOnly={false}
+          onView={editing.setView}
+        />
+      </div>
+      <ErrorList errors={editing.check.errors} onGo={editing.go} />
+    </div>
+  );
 }
 
 /** The editor once the workflow is read. */
 function EditorBody({
   workflow,
-  workflowId,
   onBack,
 }: {
   readonly workflow: WorkflowDetailPayload;
-  readonly workflowId: string;
   onBack(): void;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const catalog = useActionCatalog();
-  const { layout, columnsChanged, rowsChanged } = useEditorLayout(workflowId);
-  const [selected, setSelected] = useState<string | null>(null);
-  const graph = useMemo(
-    () => (workflow.latest.graph == null ? EMPTY_GRAPH : wholeGraph(workflow.latest.graph)),
-    [workflow],
-  );
-  const chosen = graph.nodes.find((node) => node.id === selected) ?? null;
+  const { engine, error, retry } = useCodeEditorEngine();
+  const editing = useEditing(engine, workflow);
+  useWorkflowText(engine, catalog.data?.actions ?? null);
+  const { layout, columnsChanged, rowsChanged } = useEditorLayout(workflow.id);
+  const chosen = editing.graph.nodes.find((node) => node.id === editing.selected) ?? null;
   const action = catalog.data?.actions.find((entry) => entry.action === chosen?.action) ?? null;
 
   return (
@@ -90,11 +200,14 @@ function EditorBody({
       >
         <ResizablePanel id="flow" minSize="25">
           <FlowPanel
-            workflowId={workflowId}
+            workflowId={workflow.id}
             name={workflow.name}
-            graph={graph}
-            selected={selected}
-            onSelect={setSelected}
+            graph={editing.graph}
+            selected={editing.selected}
+            onSelect={editing.choose}
+            dimmed={editing.check.stale !== null}
+            onUndo={editing.document.undo}
+            onRedo={editing.document.redo}
           />
         </ResizablePanel>
         <ResizableHandle aria-label={t('workflowEditor.flow.resize')} />
@@ -105,7 +218,7 @@ function EditorBody({
             onLayoutChanged={rowsChanged}
           >
             <ResizablePanel id="text" minSize="15">
-              <TextSlot workflowId={workflowId} source={workflow.latest.source} />
+              <TextSlot engine={engine} error={error} retry={retry} editing={editing} />
             </ResizablePanel>
             <ResizableHandle aria-label={t('workflowEditor.text.resize')} />
             <ResizablePanel id="node" minSize="15">
@@ -145,5 +258,5 @@ export function WorkflowEditor({ workflowId, onBack }: WorkflowEditorProps): Rea
       </p>
     );
   }
-  return <EditorBody workflow={detail.data} workflowId={workflowId} onBack={onBack} />;
+  return <EditorBody workflow={detail.data} onBack={onBack} />;
 }

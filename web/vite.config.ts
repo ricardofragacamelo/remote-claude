@@ -31,6 +31,16 @@ const server = devServer(process.env);
  */
 export default defineConfig({
   plugins: [react(), tailwind(), tsconfigPaths()],
+  resolve: {
+    alias: [
+      // The worker of `monaco-yaml` (plan 36, D-04) reaches the editor's worker by its old path,
+      // which the `exports` of Monaco 0.5x no longer serve: the same file, by the path they do.
+      {
+        find: 'monaco-editor/esm/vs/editor/editor.worker.js',
+        replacement: 'monaco-editor/editor/editor.worker.js',
+      },
+    ],
+  },
   define: browserDefine(browserEnvironment(process.env, manifest.version)),
   server,
   preview: { port: server.port, strictPort: true },

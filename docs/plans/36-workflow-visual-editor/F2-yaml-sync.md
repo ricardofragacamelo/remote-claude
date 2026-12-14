@@ -19,7 +19,7 @@ seria escrita duas vezes.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-10 — O texto como fonte da verdade 🔲
+### B-10 — O texto como fonte da verdade ✅
 
 Hook `useWorkflowDocument` no `workflow-editor`:
 
@@ -37,7 +37,7 @@ Hook `useWorkflowDocument` no `workflow-editor`:
 
 Unit: S-42…S-46.
 
-### B-11 — As operações do canvas 🔲
+### B-11 — As operações do canvas ✅
 
 `web/src/features/workflow-editor/lib/workflow-document.ts`, funções puras `(texto, operação) →
 texto`, sobre o `Document`:
@@ -59,7 +59,7 @@ mínima por intervalo de texto, com o mesmo teste.
 
 Unit: S-47…S-57.
 
-### B-12 — Seleção e erros nos dois lados 🔲
+### B-12 — Seleção e erros nos dois lados ✅
 
 - Clicar num nó revela e destaca no Monaco o intervalo de linhas que o grafo traz; o cursor dentro
   de um passo seleciona o nó dele (S-58).
@@ -69,7 +69,7 @@ Unit: S-47…S-57.
 
 Integration: S-58…S-61.
 
-### B-13 — Texto → canvas 🔲
+### B-13 — Texto → canvas ✅
 
 Hook `useWorkflowValidation`: a cada mudança do texto, depois de um debounce, `POST
 /workflows/validate` com o texto, e o `graph` e os `errors` da resposta redesenham.
@@ -85,7 +85,7 @@ Hook `useWorkflowValidation`: a cada mudança do texto, depois de um debounce, `
 
 Integration: S-62…S-67.
 
-### B-14 — O Monaco para o formato 🔲
+### B-14 — O Monaco para o formato ✅
 
 Conforme a [D-04](decisions.md#f0--normas-adr-e-contrato): completar `action:` com as ações do
 catálogo e sugerir os campos obrigatórios da escolhida; explicar um campo ao passar o mouse com a

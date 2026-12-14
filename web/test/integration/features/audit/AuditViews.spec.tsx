@@ -204,8 +204,10 @@ describe('the saved views of the trail', () => {
     await user.click(screen.getByRole('button', { name: t('audit.views.confirmSave') }));
     answer(VIEW);
 
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
-    const keys = post.mock.calls.map(([, body]) => (body as { requestKey: string }).requestKey);
+    // Only the saves of the view count: the shell around may post its own (its log) meanwhile.
+    const saves = () => post.mock.calls.filter(([path]) => path === '/audit/views');
+    await waitFor(() => expect(saves()).toHaveLength(2));
+    const keys = saves().map(([, body]) => (body as { requestKey: string }).requestKey);
     expect(keys[0]).toBe(keys[1]);
   });
 

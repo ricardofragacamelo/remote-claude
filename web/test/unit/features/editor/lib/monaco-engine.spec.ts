@@ -36,6 +36,9 @@ const monaco = vi.hoisted(() => {
     getValue(): string {
       return this.value.replace(/\r?\n/g, this.eol);
     }
+    getLineMaxColumn(): number {
+      return 99;
+    }
     getFullModelRange(): string {
       return 'all';
     }
@@ -106,7 +109,10 @@ const monaco = vi.hoisted(() => {
   class FakeEditor {
     model: FakeModel | null = null;
     options: Record<string, unknown>;
-    position: { lineNumber: number; column: number } | null = { lineNumber: 1, column: 1 };
+    position: { lineNumber: number; column: number } | null = {
+      lineNumber: 1,
+      column: 1,
+    };
     selection: { empty: boolean } | null = { empty: true };
     scroll = 0;
     focused = 0;
@@ -176,7 +182,9 @@ const monaco = vi.hoisted(() => {
     }
     addAction(action: Record<string, unknown>) {
       this.actions.push(action);
-      return { dispose: () => this.actions.splice(this.actions.indexOf(action), 1) };
+      return {
+        dispose: () => this.actions.splice(this.actions.indexOf(action), 1),
+      };
     }
     dispose(): void {
       this.disposed = true;
@@ -201,7 +209,14 @@ const monaco = vi.hoisted(() => {
     }
   }
 
-  const made = { editors: [] as FakeEditor[], diffs: [] as FakeDiff[], models: [] as FakeModel[] };
+  const made = {
+    editors: [] as FakeEditor[],
+    diffs: [] as FakeDiff[],
+    models: [] as FakeModel[],
+    markers: [] as unknown[][],
+    uris: [] as unknown[],
+    yaml: [] as unknown[],
+  };
   const keys = ['K', 'S', 'A', 'F'];
 
   return {
@@ -209,6 +224,8 @@ const monaco = vi.hoisted(() => {
     theme: { current: '', defined: new Map<string, unknown>() },
     languages: { registered: [] as unknown[], tokens: [] as unknown[] },
     api: {
+      MarkerSeverity: { Error: 8, Warning: 4 },
+      Uri: { from: (parts: unknown) => parts },
       KeyMod: {
         CtrlCmd: 2048,
         Shift: 1024,
@@ -231,10 +248,14 @@ const monaco = vi.hoisted(() => {
       editor: {
         EndOfLineSequence: { LF: 0, CRLF: 1 },
         ShowLightbulbIconMode: { Off: 'off' },
-        createModel: (value: string, language: string) => {
+        createModel: (value: string, language: string, uri?: unknown) => {
           const model = new FakeModel(value, language);
           made.models.push(model);
+          made.uris.push(uri);
           return model;
+        },
+        setModelMarkers: (_: FakeModel, owner: string, markers: unknown[]) => {
+          made.markers.push([owner, ...markers]);
         },
         setModelLanguage: (model: FakeModel, language: string) => {
           model.language = language;
@@ -271,6 +292,24 @@ vi.mock('monaco-editor/editor/editor.api', () => ({
     },
   },
 }));
+vi.mock('monaco-yaml/yaml.worker?worker', () => ({
+  default: class Worker {
+    readonly kind = 'yaml worker';
+  },
+}));
+
+vi.mock('monaco-yaml', () => ({
+  configureMonacoYaml: (_: unknown, options: unknown) => {
+    monaco.made.yaml.push(['configure', options]);
+    return {
+      update: (next: unknown) => {
+        monaco.made.yaml.push(['update', next]);
+        return Promise.resolve(undefined);
+      },
+    };
+  },
+}));
+
 vi.mock('monaco-editor/editor/editor.worker?worker', () => ({
   default: class Worker {
     readonly kind = 'editor worker';
@@ -320,10 +359,11 @@ beforeEach(() => {
 describe('loading the Monaco adapter — plan 07, B-31', () => {
   it('serves the one worker from our build, and gives JSON a grammar of its own', () => {
     const environment = globalThis.MonacoEnvironment as unknown as {
-      getWorker(): { kind: string };
+      getWorker(id: string, label: string): { kind: string };
     };
 
-    expect(environment.getWorker().kind).toBe('editor worker');
+    expect(environment.getWorker('', 'editorWorkerService').kind).toBe('editor worker');
+    expect(environment.getWorker('', 'yaml').kind).toBe('yaml worker');
     expect(monaco.languages.registered).toEqual([
       expect.objectContaining({ id: 'json', extensions: ['.json', '.jsonc'] }),
     ]);
@@ -334,7 +374,11 @@ describe('loading the Monaco adapter — plan 07, B-31', () => {
 describe('the model of the Monaco adapter', () => {
   it('maps the port onto a Monaco text model', () => {
     const engine = createMonacoEngine();
-    const model = engine.createModel({ content: 'a\nb', eol: 'crlf', language: 'typescript' });
+    const model = engine.createModel({
+      content: 'a\nb',
+      eol: 'crlf',
+      language: 'typescript',
+    });
     const inner = monaco.made.models[0];
     const listener = vi.fn();
     const stop = model.onDidChange(listener);
@@ -368,12 +412,82 @@ describe('the model of the Monaco adapter', () => {
   });
 });
 
+describe('what the workflow editor asks of Monaco — plan 36, B-12, B-14', () => {
+  it('draws the markers of a model under their lines, and places a model by its path', async () => {
+    const engine = createMonacoEngine();
+    const model = engine.createModel({
+      content: 'a: 1\nb: 2',
+      eol: 'lf',
+      language: 'yaml',
+      path: 'workflow-editor/w.workflow.yaml',
+    });
+    model.setMarkers([
+      { line: 2, column: 3, message: 'bad', severity: 'error' },
+      { line: 1, column: 1, message: 'hm', severity: 'warning' },
+    ]);
+
+    expect(monaco.made.uris.at(-1)).toEqual({
+      scheme: 'inmemory',
+      path: '/workflow-editor/w.workflow.yaml',
+    });
+    expect(monaco.made.markers.at(-1)).toEqual([
+      'workflow',
+      {
+        startLineNumber: 2,
+        startColumn: 3,
+        endLineNumber: 2,
+        endColumn: 99,
+        message: 'bad',
+        severity: 8,
+      },
+      {
+        startLineNumber: 1,
+        startColumn: 1,
+        endLineNumber: 1,
+        endColumn: 99,
+        message: 'hm',
+        severity: 4,
+      },
+    ]);
+    engine.createModel({ content: 'x', eol: 'lf', language: 'yaml' });
+    expect(monaco.made.uris.at(-1)).toBeUndefined();
+  });
+
+  it('completes the YAML of the matching models by a schema, never validating, and updates it', async () => {
+    const engine = createMonacoEngine();
+    await engine.describeYaml?.('**/*.workflow.yaml', { type: 'object' });
+    await engine.describeYaml?.('**/*.workflow.yaml', null);
+
+    expect(monaco.made.yaml).toEqual([
+      [
+        'configure',
+        expect.objectContaining({
+          validate: false,
+          completion: true,
+          hover: true,
+          schemas: [
+            expect.objectContaining({
+              fileMatch: ['**/*.workflow.yaml'],
+              schema: { type: 'object' },
+            }),
+          ],
+        }),
+      ],
+      ['update', expect.objectContaining({ schemas: [] })],
+    ]);
+  });
+});
+
 describe('the view of the Monaco adapter', () => {
   function aView() {
     const engine = createMonacoEngine();
     const view = engine.createView(document.createElement('div'), VIEW_OPTIONS);
     const editor = monaco.made.editors[0];
-    const model = engine.createModel({ content: 'x', eol: 'lf', language: 'plaintext' });
+    const model = engine.createModel({
+      content: 'x',
+      eol: 'lf',
+      language: 'plaintext',
+    });
 
     return { engine, view, editor, model };
   }
@@ -425,7 +539,12 @@ describe('the view of the Monaco adapter', () => {
     expect(view.position()).toEqual({ line: 3, column: 4 });
     expect(view.selection()).toBeNull();
     if (editor !== undefined) editor.selection = { empty: false };
-    expect(view.selection()).toEqual({ startLine: 1, startColumn: 2, endLine: 3, endColumn: 4 });
+    expect(view.selection()).toEqual({
+      startLine: 1,
+      startColumn: 2,
+      endLine: 3,
+      endColumn: 4,
+    });
     // Every cursor that selects something, and none that only sits somewhere (08 · S-251).
     expect(view.selections()).toEqual([{ startLine: 1, startColumn: 2, endLine: 3, endColumn: 4 }]);
     expect(view.selectionLength()).toBe(3);

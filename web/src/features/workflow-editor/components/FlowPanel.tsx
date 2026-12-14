@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowGraph } from '@remote-claude/contracts';
 
@@ -14,6 +14,21 @@ export interface FlowPanelProps {
   onSelect(id: string | null): void;
   /** Greyed, and no gesture edits: the text does not read (S-63). */
   readonly dimmed?: boolean;
+  /** Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) on the drawing undo and redo the text (D-09). */
+  onUndo?(): void;
+  onRedo?(): void;
+}
+
+/** The keys of the history, whatever the system calls its modifier. */
+function historyKey(event: KeyboardEvent): 'undo' | 'redo' | null {
+  if (!(event.ctrlKey || event.metaKey)) {
+    return null;
+  }
+  const key = event.key.toLowerCase();
+  if (key === 'y' || (key === 'z' && event.shiftKey)) {
+    return 'redo';
+  }
+  return key === 'z' ? 'undo' : null;
 }
 
 /** What the left of the editor shows: the canvas, or the list of steps that is its equal (S-39). */
@@ -32,9 +47,32 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
   const closedByPerson = useMemo(() => new Set(layout.closed), [layout.closed]);
   const openedByPerson = useMemo(() => new Set(layout.opened), [layout.opened]);
   const view: LeftView = chosen ?? (graph.collapsed ? 'list' : 'canvas');
+  const holder = useRef<HTMLElement>(null);
+  const history = useRef({ undo: props.onUndo, redo: props.onRedo });
+  useEffect(() => {
+    history.current = { undo: props.onUndo, redo: props.onRedo };
+  });
+
+  // One undo for both sides (D-09): the drawing hands its history keys to the text.
+  useEffect(() => {
+    const element = holder.current as HTMLElement;
+    const onKey = (event: KeyboardEvent): void => {
+      const which = historyKey(event);
+      const run = which === null ? undefined : history.current[which];
+      if (run !== undefined) {
+        event.preventDefault();
+        run();
+      }
+    };
+    element.addEventListener('keydown', onKey);
+    return () => {
+      element.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   return (
     <section
+      ref={holder}
       aria-label={t('workflowEditor.flow.title')}
       className="flex h-full min-h-0 flex-col gap-2 p-2"
     >

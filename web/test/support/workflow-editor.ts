@@ -3,6 +3,7 @@ import type {
   WorkflowAction,
   WorkflowDetailPayload,
   WorkflowGraph,
+  WorkflowValidationPayload,
 } from '@remote-claude/contracts';
 
 import { api } from '@/shared/api/api';
@@ -65,6 +66,19 @@ export function anEditedWorkflow(
 export interface EditorBackendState {
   readonly details?: Readonly<Record<string, WorkflowDetailPayload>>;
   readonly actions?: readonly WorkflowAction[];
+  /** What `POST /workflows/validate` answers for a text — a valid one with no graph by default. */
+  readonly validate?: (
+    yaml: string,
+    signal: AbortSignal | undefined,
+  ) => Promise<WorkflowValidationPayload>;
+}
+
+/** An answer of the validation: valid, with [graph]. */
+export function aValidation(
+  graph: WorkflowGraph | null,
+  overrides: Partial<WorkflowValidationPayload> = {},
+): WorkflowValidationPayload {
+  return { valid: true, errors: [], warnings: [], outline: null, graph, ...overrides };
 }
 
 /** One call the editor made. */
@@ -99,6 +113,18 @@ export function anEditorBackend(state: EditorBackendState = {}) {
     const found = details[decodeURIComponent(id)];
     return (found === undefined ? notFound() : Promise.resolve(found)) as never;
   });
+
+  vi.spyOn(api, 'post').mockImplementation(
+    (path: string, body: unknown, options?: { signal?: AbortSignal }) => {
+      calls.push({ verb: 'post', path, body });
+      if (path === '/workflows/validate') {
+        const yaml = (body as { yaml: string }).yaml;
+        return (state.validate?.(yaml, options?.signal) ??
+          Promise.resolve(aValidation(null))) as never;
+      }
+      return Promise.reject(new AppError('NOT_FOUND', 'common.error.notFound', 'trace-1')) as never;
+    },
+  );
 
   return { calls };
 }

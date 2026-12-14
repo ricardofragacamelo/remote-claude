@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { Suspense, lazy, useCallback } from 'react';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
@@ -11,8 +11,15 @@ import {
   WorkflowsScreen,
   workflowHelpExtras,
 } from '@/features/workflow';
-import { WorkflowEditor } from '@/features/workflow-editor';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
+
+/**
+ * The editor of a workflow, a chunk of its own (plan 36, B-04, S-06): the YAML document and the
+ * completion of the format it carries never reach the first page.
+ */
+const WorkflowEditor = lazy(() =>
+  import('@/features/workflow-editor').then((module) => ({ default: module.WorkflowEditor })),
+);
 
 /** Opens one run's panel. */
 function useRunOpener(): (runId: string) => void {
@@ -93,12 +100,20 @@ export function WorkflowEditorRoute(): React.JSX.Element {
       wide
     >
       <div className="h-[calc(100vh-12rem)] min-h-96 rounded border">
-        <WorkflowEditor
-          workflowId={workflowId}
-          onBack={() => {
-            void navigate({ to: '/workflows' });
-          }}
-        />
+        <Suspense
+          fallback={
+            <p role="status" className="p-6 text-muted-foreground">
+              {t('workflowEditor.screen.loading')}
+            </p>
+          }
+        >
+          <WorkflowEditor
+            workflowId={workflowId}
+            onBack={() => {
+              void navigate({ to: '/workflows' });
+            }}
+          />
+        </Suspense>
       </div>
     </ScreenFrame>
   );

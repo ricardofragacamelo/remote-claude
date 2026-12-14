@@ -7,6 +7,7 @@ import type {
   DiffContent,
   LineEnding,
   TextModel,
+  TextMarker,
   TextModelInit,
   TextPosition,
   ViewOptions,
@@ -33,6 +34,7 @@ class PlainModel implements TextModel {
   private undos: Snapshot[] = [];
   private redos: Snapshot[] = [];
   private readonly listeners = new Set<() => void>();
+  private problems: readonly TextMarker[] = [];
 
   constructor(init: TextModelInit) {
     this.text = withEol(init.content, 'lf');
@@ -52,6 +54,16 @@ class PlainModel implements TextModel {
       this.text = next;
       this.bump();
     }
+  }
+
+  /** The simplified mode draws no marker: the list of errors of its screen says them (plan 36, B-12). */
+  setMarkers(markers: readonly TextMarker[]): void {
+    this.problems = markers;
+  }
+
+  /** The markers given last — what a test reads. */
+  markers(): readonly TextMarker[] {
+    return this.problems;
   }
 
   reload(text: string): void {

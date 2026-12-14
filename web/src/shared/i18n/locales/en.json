@@ -6103,7 +6103,10 @@
     "text": {
       "label": "Text of the workflow (YAML)",
       "loading": "Loading the text editor…",
-      "resize": "Resize the text and the step"
+      "resize": "Resize the text and the step",
+      "unreadable": "The text does not read as YAML — the drawing shows the last version that read, and it cannot be edited until the text reads again.",
+      "format": "The text does not follow the format of a workflow — see its errors. The drawing shows the last version that read.",
+      "actionHelp": "What the step does."
     },
     "node": {
       "none": "Choose a step in the drawing or in the list to see it here.",
@@ -6112,6 +6115,11 @@
       "lines": "Lines {{start}} to {{end}} of the text",
       "errors": "Errors of this step",
       "action": "{{label}} — {{help}}"
+    },
+    "errors": {
+      "title": "Errors of the text",
+      "heading": "Errors: {{count}}",
+      "atLine": "Line {{line}}: {{message}}"
     }
   },
   "workflowAction": {
