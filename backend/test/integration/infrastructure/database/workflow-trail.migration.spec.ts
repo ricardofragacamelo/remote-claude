@@ -54,6 +54,9 @@ describe('migration 0042 — the trail of the workflows', () => {
         'permission.workflowClaimed',
         'permission.workflowAnswered',
         'permission.handedOver',
+        'workflow.builderOpened',
+        'workflow.builderProposed',
+        'workflow.builderClosed',
       ].includes(kind),
   );
 

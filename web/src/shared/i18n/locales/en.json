@@ -1253,7 +1253,10 @@
       "workflowCommitted": "A run committed a batch on its branch: {{subject}}.",
       "permissionWorkflowClaimed": "The workflow {{subject}} took a question of {{agent}} to answer it.",
       "permissionWorkflowAnswered": "The workflow {{subject}} answered a question of {{agent}} for you.",
-      "permissionHandedOver": "A question of {{agent}} came back to you from a workflow."
+      "permissionHandedOver": "A question of {{agent}} came back to you from a workflow.",
+      "workflowBuilderOpened": "The workflow assistant opened a session for a workflow: {{subject}}.",
+      "workflowBuilderProposed": "The workflow assistant proposed a text for a workflow: {{subject}}.",
+      "workflowBuilderClosed": "A conversation with the workflow assistant ended: {{subject}}."
     },
     "eventFile": {
       "restore": "put back",

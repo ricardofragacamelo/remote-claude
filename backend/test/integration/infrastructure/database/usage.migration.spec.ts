@@ -128,6 +128,9 @@ describe('migration 0037 — usage and cost', () => {
       'permission.workflowClaimed',
       'permission.workflowAnswered',
       'permission.handedOver',
+      'workflow.builderOpened',
+      'workflow.builderProposed',
+      'workflow.builderClosed',
     ];
     const known = AUDIT_EVENT_KINDS.filter(
       (kind) => !later.includes(kind) && !kind.startsWith('workflow.'),

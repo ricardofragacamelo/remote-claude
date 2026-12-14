@@ -26,7 +26,10 @@ export const sessionOrigins = pgTable(
     userId: text('user_id').notNull(),
     workspacePath: text('workspace_path').notNull(),
     openedAt: timestamp('opened_at', { withTimezone: true }).notNull(),
-    /** Who opened it: a person, or a run of a workflow (plan 32, B-16). Old rows read as a person. */
+    /**
+     * Who opened it: a person, a run of a workflow (plan 32, B-16) or the workflow assistant (plan 38).
+     * Old rows read as a person.
+     */
     originKind: text('origin_kind').notNull().default('human'),
     /** The run that opened it, when a workflow did. */
     workflowRunId: text('workflow_run_id'),
@@ -36,7 +39,10 @@ export const sessionOrigins = pgTable(
     depth: integer('depth').notNull().default(0),
   },
   (table) => [
-    check('session_origins_origin_kind_known', sql`${table.originKind} IN ('human', 'workflow')`),
+    check(
+      'session_origins_origin_kind_known',
+      sql`${table.originKind} IN ('human', 'workflow', 'builder')`,
+    ),
     primaryKey({ name: 'session_origins_pkey', columns: [table.engine, table.conversationId] }),
     index('session_origins_session_id_idx').on(table.sessionId),
   ],

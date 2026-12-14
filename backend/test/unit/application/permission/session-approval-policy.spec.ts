@@ -130,6 +130,37 @@ describe('the list a session approved in advance — plan 32, B-27, D-23', () =>
   });
 });
 
+describe('the session of the workflow assistant — plan 38, S-17', () => {
+  it('refuses an edit and a command before any rule, with no card', async () => {
+    const harness = aPermissionModule();
+    const assistant = {
+      permissionMode: 'readOnly' as const,
+      startedBy: { kind: 'builder' as const, workflowId: 'W1' },
+    };
+    const nobody: SessionApproval = { policy: 'rulesOnly', allow: [] };
+
+    const edited = await harness.request.execute({
+      ...edit(`${PERMISSION_PROJECT}/src/a.ts`, nobody),
+      ...assistant,
+    });
+    const ran = await harness.request.execute({
+      ...shell('rm -rf src', nobody),
+      requestId: 'request-sh',
+      ...assistant,
+    });
+
+    for (const outcome of [edited, ran]) {
+      expect(outcome).toEqual({
+        kind: 'settled',
+        resolution: expect.objectContaining({ decision: 'deny', via: 'readOnly' }),
+      });
+    }
+    expect(harness.broadcaster.frames.map((entry) => entry.frame.type)).not.toContain(
+      'permission.requested',
+    );
+  });
+});
+
 describe('a session with nobody to ask — plan 32, B-27, D-26', () => {
   it('refuses at once what no rule allows, with no card — S-136', async () => {
     const harness = aPermissionModule();

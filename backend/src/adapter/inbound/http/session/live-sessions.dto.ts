@@ -36,10 +36,12 @@ export interface LiveSessionDto {
   readonly permissionMode: string;
   readonly startedAt: string;
   readonly openedFrom: string;
-  /** Who opened it: a person, or a run of a workflow (plan 32, B-16). */
-  readonly origin: 'human' | 'workflow';
+  /** Who opened it: a person, a run of a workflow (plan 32, B-16), or the assistant (plan 38). */
+  readonly origin: 'human' | 'workflow' | 'builder';
   readonly workflowRunId: string | null;
   readonly item: number | null;
+  /** The workflow the assistant helps with — only on its sessions (plan 38, S-15). */
+  readonly workflowId?: string;
   readonly pendingPermissions: number;
 }
 

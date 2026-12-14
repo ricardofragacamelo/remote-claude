@@ -179,6 +179,20 @@ describe('whether a trigger reacts — plan 32, B-17', () => {
     expect(triggerMatches(runs, turn('x'), matcher).matches).toBe(false);
   });
 
+  it('never reacts to a session of the workflow assistant, whatever it asks — plan 38, S-13', () => {
+    const assistant = subject({ origin: 'builder' });
+    const anyone = definitionOf(
+      triggered('trigger:\n  on: session.turnCompleted\n  where: { session.origin: any }'),
+    ).definition.trigger;
+    const bare = definitionOf(triggered('trigger:\n  on: session.turnCompleted')).definition
+      .trigger;
+
+    expect(triggerMatches(review, turn('concluída', assistant), matcher).matches).toBe(false);
+    expect(triggerMatches(anyone, turn('x', assistant), matcher).matches).toBe(false);
+    expect(triggerMatches(bare, turn('x', assistant), matcher).matches).toBe(false);
+    expect(triggerMatches(bare, turn('x'), matcher).matches).toBe(true);
+  });
+
   it('matches the kind of a tool, and says why a comparison could not be made', () => {
     const shell = definitionOf(
       triggered(

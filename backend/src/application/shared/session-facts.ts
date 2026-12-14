@@ -30,7 +30,7 @@ export interface SessionFactSubject {
   readonly workspace: string;
   readonly engine: string;
   readonly conversation: { readonly engine: string; readonly id: string } | null;
-  readonly origin: 'human' | 'workflow';
+  readonly origin: 'human' | 'workflow' | 'builder';
   readonly workflowRunId: string | null;
   readonly item: number | null;
   readonly depth: number;

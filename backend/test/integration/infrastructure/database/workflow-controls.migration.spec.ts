@@ -58,6 +58,9 @@ describe('migration 0043 — the controls of a run and the channel of a request'
         'permission.workflowClaimed',
         'permission.workflowAnswered',
         'permission.handedOver',
+        'workflow.builderOpened',
+        'workflow.builderProposed',
+        'workflow.builderClosed',
       ].includes(kind),
   );
 

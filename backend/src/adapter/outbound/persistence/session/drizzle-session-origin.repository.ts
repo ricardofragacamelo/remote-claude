@@ -88,5 +88,6 @@ function starterColumns(starter: SessionStarter) {
         itemIndex: starter.item,
         depth: starter.depth,
       }
-    : { originKind: 'human', workflowRunId: null, itemIndex: null, depth: 0 };
+    : // A person's, or the assistant's — the kind only (plan 38, D-16).
+      { originKind: starter.kind, workflowRunId: null, itemIndex: null, depth: 0 };
 }

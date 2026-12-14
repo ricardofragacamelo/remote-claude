@@ -170,7 +170,7 @@ export class AjvWorkflowSchema implements WorkflowSchema {
   private readonly known: WorkflowCatalogue;
   private readonly shapes: readonly ActionShape[];
 
-  constructor(schema: Node = WORKFLOW_SCHEMA) {
+  constructor(private readonly schema: Node = WORKFLOW_SCHEMA) {
     const ajv = new Ajv2020({
       allErrors: true,
       discriminator: true,
@@ -187,6 +187,11 @@ export class AjvWorkflowSchema implements WorkflowSchema {
 
   actions(): readonly ActionShape[] {
     return this.shapes;
+  }
+
+  /** The schema itself — what the assistant's first turn carries (plan 38, D-10). */
+  source(): Readonly<Record<string, unknown>> {
+    return this.schema;
   }
 
   catalogue(): WorkflowCatalogue {

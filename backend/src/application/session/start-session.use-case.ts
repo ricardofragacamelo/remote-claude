@@ -476,7 +476,7 @@ export class StartSessionUseCase {
       // transition, be dropped by `observe`, and leave the status frozen for the life of the
       // session.
       session.observe('idle');
-      await this.composeMcpServers(command.userId, engine, workspace, handle, session.id);
+      await this.composeMcpServers(command, engine, workspace, handle, session.id);
       this.registry.add({ session, handle, conversation });
       this.facts?.started(session, conversation);
 
@@ -535,13 +535,15 @@ export class StartSessionUseCase {
    * adapter already logs it, the same way it logs every failed control request.
    */
   private async composeMcpServers(
-    userId: StartSessionCommand['userId'],
+    { userId, startedBy }: Pick<StartSessionCommand, 'userId' | 'startedBy'>,
     engine: AgentEnginePort,
     workspace: WorkspacePath,
     handle: AgentSessionHandle,
     sessionId: SessionId,
   ): Promise<void> {
-    if (this.mcpServers === null || !hasCapability(handle.capabilities, 'mcp')) {
+    // The assistant of the editor opens with nothing of the person's (plan 38, S-14).
+    const nothing = startedBy?.kind === 'builder';
+    if (nothing || this.mcpServers === null || !hasCapability(handle.capabilities, 'mcp')) {
       return;
     }
 

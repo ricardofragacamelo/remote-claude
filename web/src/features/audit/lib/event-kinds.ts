@@ -112,6 +112,10 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     'permission.workflowClaimed': kind(Workflow, 'audit.eventKind.permissionWorkflowClaimed'),
     'permission.workflowAnswered': kind(Workflow, 'audit.eventKind.permissionWorkflowAnswered'),
     'permission.handedOver': kind(Inbox, 'audit.eventKind.permissionHandedOver'),
+    // The workflow assistant of the editor (plan 38, B-11): opened, proposed, ended.
+    'workflow.builderOpened': kind(Workflow, 'audit.eventKind.workflowBuilderOpened'),
+    'workflow.builderProposed': kind(Workflow, 'audit.eventKind.workflowBuilderProposed'),
+    'workflow.builderClosed': kind(Workflow, 'audit.eventKind.workflowBuilderClosed'),
   }),
 );
 

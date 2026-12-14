@@ -176,6 +176,21 @@ describe('DrizzleSessionOriginRepository', () => {
     ]);
   });
 
+  it('writes the session of the assistant as its kind only — plan 38, D-16', async () => {
+    await build().record({ ...origin(44), startedBy: { kind: 'builder', workflowId: 'W1' } });
+
+    const rows = await connection.db.execute<{
+      origin_kind: string;
+      workflow_run_id: null;
+      depth: number;
+    }>(
+      sql`SELECT origin_kind, workflow_run_id, depth FROM session_origins
+          WHERE conversation_id = ${conversationId(44)}`,
+    );
+
+    expect(rows.rows).toEqual([{ origin_kind: 'builder', workflow_run_id: null, depth: 0 }]);
+  });
+
   it('reads a row written before the origin existed as a person’s — plan 32, S-73', async () => {
     await connection.db.execute(
       sql`INSERT INTO session_origins (engine, conversation_id, session_id, user_id, workspace_path, opened_at)

@@ -1253,7 +1253,10 @@
       "workflowCommitted": "Uma execução commitou um lote no branch dela: {{subject}}.",
       "permissionWorkflowClaimed": "O workflow {{subject}} pegou uma pergunta do {{agent}} para responder.",
       "permissionWorkflowAnswered": "O workflow {{subject}} respondeu por você uma pergunta do {{agent}}.",
-      "permissionHandedOver": "Uma pergunta do {{agent}} voltou para você de um workflow."
+      "permissionHandedOver": "Uma pergunta do {{agent}} voltou para você de um workflow.",
+      "workflowBuilderOpened": "O assistente de workflow abriu uma sessão para um workflow: {{subject}}.",
+      "workflowBuilderProposed": "O assistente de workflow propôs um texto para um workflow: {{subject}}.",
+      "workflowBuilderClosed": "Uma conversa com o assistente de workflow terminou: {{subject}}."
     },
     "eventFile": {
       "restore": "restaurado",

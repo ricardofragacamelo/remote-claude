@@ -18,6 +18,7 @@ import { UserId } from '@domain/auth';
 import { SessionId, SessionLimitReachedError, SessionNotFoundError } from '@domain/session';
 import type { EffortLevel, PermissionMode, SessionApproval } from '@domain/session';
 import type { Logger } from '@shared/logging/logger';
+import { SessionDriver } from './session-driver';
 
 /**
  * What each profile of a step opens the session with (plan 32, B-27, D-08): its mode — `null` for
@@ -46,18 +47,25 @@ export function approvalOf(opening: WorkflowSessionOpening): SessionApproval {
  * the run as origin and the profile's policy, driven like a person's — prompts into the queue,
  * interrupts and closes — and checked for an owner like one.
  */
-export class SessionModuleWorkflowSessions implements WorkflowSessions {
+export class SessionModuleWorkflowSessions extends SessionDriver implements WorkflowSessions {
   constructor(
     private readonly starting: StartSessionUseCase,
-    private readonly prompting: PromptSessionUseCase,
-    private readonly interrupting: InterruptSessionUseCase,
-    private readonly closing: CloseSessionUseCase,
+    prompting: PromptSessionUseCase,
+    interrupting: InterruptSessionUseCase,
+    closing: CloseSessionUseCase,
     private readonly registry: SessionRegistry,
     private readonly engines: EngineRegistry,
-    private readonly logger: Logger,
+    logger: Logger,
     // Plan 34, D-01: the session rule of a call approved while its session was parked.
     private readonly granting: GrantSessionRuleUseCase | null = null,
-  ) {}
+  ) {
+    super(prompting, interrupting, closing, logger, {
+      op: 'workflow.session',
+      prompt: 'a step of a run prompts its session',
+      interrupt: 'a run interrupts its session',
+      close: 'a run closes its session',
+    });
+  }
 
   async open(opening: WorkflowSessionOpening): Promise<OpenedWorkflowSession> {
     const fields = {
@@ -111,31 +119,6 @@ export class SessionModuleWorkflowSessions implements WorkflowSessions {
       }
       throw error;
     }
-  }
-
-  async prompt(sessionId: string, userId: string, text: string): Promise<void> {
-    this.logger.debug(
-      { op: 'workflow.session', layer: 'adapter', sessionId, chars: text.length },
-      'a step of a run prompts its session',
-    );
-    const send = await this.prompting.execute(sessionId, text, UserId.create(userId), 'web');
-    send();
-  }
-
-  interrupt(sessionId: string, userId: string): Promise<void> {
-    this.logger.debug(
-      { op: 'workflow.session', layer: 'adapter', sessionId },
-      'a run interrupts its session',
-    );
-    return this.interrupting.execute(sessionId, UserId.create(userId));
-  }
-
-  close(sessionId: string, userId: string): Promise<void> {
-    this.logger.debug(
-      { op: 'workflow.session', layer: 'adapter', sessionId },
-      'a run closes its session',
-    );
-    return this.closing.execute(sessionId, UserId.create(userId));
   }
 
   canResume(engine: string | null): boolean {

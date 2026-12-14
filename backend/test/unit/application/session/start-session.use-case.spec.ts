@@ -972,6 +972,55 @@ describe('StartSessionUseCase', () => {
         ...overrides,
       });
 
+    it('opens the assistant of the editor without the person’s MCP servers — plan 38, S-14, S-22', async () => {
+      claude.capabilities = { ...ALL_CAPABILITIES, structuredOutput: true, mcp: true };
+      Object.assign(claude.handle, { setMcpServers: () => Promise.resolve() });
+      const composed: unknown[] = [];
+      const withServers = (command: Partial<StartSessionCommand>) =>
+        new StartSessionUseCase(
+          workspaces,
+          registry,
+          new EngineRegistry([claude], 'claude'),
+          broadcaster,
+          clock,
+          ids,
+          defaults,
+          { origins },
+          { conversations, trail: new RecordAuditEventUseCase(trail, new SequentialIds()) },
+          null,
+          null,
+          {
+            composeFor: (request: unknown) => {
+              composed.push(request);
+              return Promise.resolve([]);
+            },
+          },
+        ).execute({
+          workspacePath: '/srv/projects/app',
+          model: null,
+          permissionMode: null,
+          resumeFrom: null,
+          userId: owner,
+          openedFrom: 'web',
+          ...command,
+        });
+
+      const assistant = await withServers({
+        permissionMode: 'readOnly',
+        outputSchema: SCHEMA,
+        startedBy: { kind: 'builder', workflowId: 'W1' },
+      });
+      expect(composed).toEqual([]);
+      expect(assistant.session.startedBy).toEqual({ kind: 'builder', workflowId: 'W1' });
+      await withServers({ permissionMode: 'readOnly', outputSchema: SCHEMA });
+      expect(composed).toHaveLength(1);
+      // The engine is started alike: it never learns who opened the session, so its security
+      // assertion holds for the assistant as for anyone (S-22).
+      expect(Object.keys(claude.starts[0] ?? {}).sort()).toEqual(
+        Object.keys(claude.starts[1] ?? {}).sort(),
+      );
+    });
+
     it('refuses a schema the engine cannot answer, before anything is spawned — S-127', async () => {
       claude.capabilities = { ...ALL_CAPABILITIES, structuredOutput: false };
 

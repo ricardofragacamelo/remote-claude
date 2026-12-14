@@ -49,7 +49,8 @@ export function triggerMatches(
     return { matches: false, notes: [] };
   }
   const where = trigger.where ?? {};
-  if (!shortcutsHold(where, fact.data)) {
+  // The assistant of the editor never sets a workflow off — whatever the trigger asks (plan 38, S-13).
+  if (sessionOf(fact.data)?.['origin'] === 'builder' || !shortcutsHold(where, fact.data)) {
     return { matches: false, notes: [] };
   }
   const condition = Object.fromEntries(

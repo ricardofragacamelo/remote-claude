@@ -42,7 +42,9 @@ decididas no planejamento pelo que o código e as normas de hoje pedem, com o mo
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| D-20 | Onde ficam os fatos da trilha do assistente | a S-59 pede abrir, encerrar e o laço na trilha, e `audit_events.kind` tem `CHECK` | B-05, B-11 | 2026-12-14, na execução da F1: três tipos novos — `workflow.builderOpened`, `workflow.builderProposed` (válida ou não, quantas rodadas) e `workflow.builderClosed` —, na mesma migration `0055` que aceita a origem `builder`, e explicados na tela da trilha | ✅ |
+| D-21 | Onde o modelo desconhecido é recusado | o `StartSessionUseCase` não confere o modelo contra o catálogo | B-06 | 2026-12-14, na execução da F1: no caso de uso da conversa, antes de abrir a sessão — `422 MODEL_NOT_AVAILABLE` quando o catálogo do motor responde e não tem o modelo; sem catálogo, o modelo vai como veio | ✅ |
+| D-22 | Que motor a sessão usa | — | B-06 | 2026-12-14, na execução da F1: **o padrão da instalação**; o assistente não oferece escolha de motor — o modelo é escolhido no catálogo dele | ✅ |
 
 ## F2 — A conversa
 

@@ -36,7 +36,35 @@ export type {
 } from './workflow-graphs';
 export { WorkflowDrawings } from './workflow-drawings';
 export { DRY_RUN_STEP_LIMIT, WorkflowDryRuns } from './workflow-dry-runs';
-export { GUIDE_EXAMPLE, LANGUAGE_GUIDE } from './builder';
+export {
+  BUILDER_MAX_ROUNDS,
+  BUILDER_OUTPUT_SCHEMA,
+  BuilderFactsReader,
+  correctionTurn,
+  cutReply,
+  FIRST_TURN_MAX,
+  firstTurn,
+  GUIDE_EXAMPLE,
+  issuesText,
+  LANGUAGE_GUIDE,
+  laterTurn,
+  REPLY_CUT,
+  REPLY_MAX,
+  templatesFor,
+} from './builder';
+export type {
+  BuilderFacts,
+  BuilderModel,
+  BuilderModels,
+  BuilderSessionOpening,
+  BuilderSessions,
+  ContextAction,
+  ContextIssue,
+  FactsRequest,
+  OpenedBuilderSession,
+  TextState,
+  WorkflowSchemaSource,
+} from './builder';
 export { WorkflowRunGraphs } from './workflow-run-graphs';
 export type { RunGraph, RunGraphObserver } from './workflow-run-graphs';
 export type { DryRunAsk } from './workflow-dry-runs';

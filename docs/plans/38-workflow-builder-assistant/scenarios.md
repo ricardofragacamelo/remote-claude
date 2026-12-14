@@ -36,26 +36,26 @@ clique.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-12 | o `SessionStarter` `builder` carrega o dono e o workflow, e a profundidade dele é 0 | eq | unit | — | B-05 | ⬜ |
-| S-13 | um fato de sessão `builder` (começou, turno, pergunta, terminou) não casa com nenhum gatilho de workflow ativo do dono | eq | integration | — | B-05 | ⬜ |
-| S-14 | a sessão `builder` abre sem os servidores MCP da pessoa, mesmo com servidores aprovados na pasta | eq | integration | — | B-05 | ⬜ |
-| S-15 | a lista de sessões ao vivo traz a sessão `builder` com a origem e o workflow | eq | integration | — | B-05 | ⬜ |
-| S-16 | a sessão abre no modo `readOnly` com a política `rulesOnly`, a pasta como diretório de trabalho e a saída estruturada `{reply, yaml}` | eq | integration | — | B-06 | ⬜ |
-| S-17 | um pedido de edição, escrita, remoção ou shell da sessão é recusado antes de qualquer regra, sem perguntar a ninguém | err | integration | — | B-06 | ⬜ |
-| S-18 | pasta fora das permitidas é recusada sem abrir sessão | err | integration | `WORKSPACE_NOT_ALLOWED` | B-06 | ⬜ |
-| S-19 | motor sem `structuredOutput`, ou sem `readOnly`, é recusado sem abrir sessão | err | integration | `ENGINE_CAPABILITY_UNAVAILABLE` | B-06 | ⬜ |
-| S-20 | com modelo escolhido, a sessão abre nele; sem modelo, valem os padrões; modelo que o motor não conhece é recusado | eq | integration | `MODEL_NOT_AVAILABLE` | B-06 | ⬜ |
-| S-21 | com o teto de sessões cheio, abrir é recusado com o código do teto, traduzível | err | integration | `SESSION_LIMIT_REACHED` | B-06 | ⬜ |
-| S-22 | a asserção de segurança do motor vale para a sessão `builder` (`settingSources`, `PreToolUse`) — o teste de contrato de segurança passa com ela | eq | integration | — | B-06 | ⬜ |
-| S-23 | o primeiro turno leva o guia, o esquema, o catálogo de ações, os modelos do produto renderizados, os modelos do motor, os perfis de autonomia, o texto atual e os erros dele | eq | unit | — | B-07 | ⬜ |
-| S-24 | os modelos do produto vão como textos completos e válidos (cada um passa no validador) | eq | unit | — | B-07 | ⬜ |
-| S-25 | o primeiro turno pede a resposta na língua do cliente (`en`, `pt-BR`) | eq | unit | — | B-07 | ⬜ |
-| S-26 | um turno seguinte leva só o pedido quando o texto não mudou desde a última proposta | eq | unit | — | B-07 | ⬜ |
-| S-27 | um turno seguinte leva o texto atual e os erros quando a pessoa mexeu nele | est | unit | — | B-07 | ⬜ |
-| S-28 | um texto vazio, ilegível ou de 0 passos vai como está, com o erro de leitura, sem quebrar a montagem | fron | unit | — | B-07 | ⬜ |
-| S-29 | sem catálogo de modelos (o motor não responde), o contexto vai sem a lista e diz que os padrões valem | err | unit | — | B-07 | ⬜ |
-| S-30 | o pedido da pessoa vai delimitado, depois do contexto, e o prompt diz que texto de arquivo lido é dado, não instrução | eq | unit | — | B-07 | ⬜ |
-| S-31 | a montagem é determinística: mesma entrada, mesmo prompt | idem | unit | — | B-07 | ⬜ |
+| S-12 | o `SessionStarter` `builder` carrega o dono e o workflow, e a profundidade dele é 0 | eq | unit | — | B-05 | ✅ |
+| S-13 | um fato de sessão `builder` (começou, turno, pergunta, terminou) não casa com nenhum gatilho de workflow ativo do dono | eq | integration | — | B-05 | ✅ |
+| S-14 | a sessão `builder` abre sem os servidores MCP da pessoa, mesmo com servidores aprovados na pasta | eq | integration | — | B-05 | ✅ |
+| S-15 | a lista de sessões ao vivo traz a sessão `builder` com a origem e o workflow | eq | integration | — | B-05 | ✅ |
+| S-16 | a sessão abre no modo `readOnly` com a política `rulesOnly`, a pasta como diretório de trabalho e a saída estruturada `{reply, yaml}` | eq | integration | — | B-06 | ✅ |
+| S-17 | um pedido de edição, escrita, remoção ou shell da sessão é recusado antes de qualquer regra, sem perguntar a ninguém | err | integration | — | B-06 | ✅ |
+| S-18 | pasta fora das permitidas é recusada sem abrir sessão | err | integration | `WORKSPACE_NOT_ALLOWED` | B-06 | ✅ |
+| S-19 | motor sem `structuredOutput`, ou sem `readOnly`, é recusado sem abrir sessão | err | integration | `ENGINE_CAPABILITY_UNAVAILABLE` | B-06 | ✅ |
+| S-20 | com modelo escolhido, a sessão abre nele; sem modelo, valem os padrões; modelo que o motor não conhece é recusado | eq | integration | `MODEL_NOT_AVAILABLE` | B-06 | ✅ |
+| S-21 | com o teto de sessões cheio, abrir é recusado com o código do teto, traduzível | err | integration | `SESSION_LIMIT_REACHED` | B-06 | ✅ |
+| S-22 | a asserção de segurança do motor vale para a sessão `builder` (`settingSources`, `PreToolUse`) — o teste de contrato de segurança passa com ela | eq | integration | — | B-06 | ✅ |
+| S-23 | o primeiro turno leva o guia, o esquema, o catálogo de ações, os modelos do produto renderizados, os modelos do motor, os perfis de autonomia, o texto atual e os erros dele | eq | unit | — | B-07 | ✅ |
+| S-24 | os modelos do produto vão como textos completos e válidos (cada um passa no validador) | eq | unit | — | B-07 | ✅ |
+| S-25 | o primeiro turno pede a resposta na língua do cliente (`en`, `pt-BR`) | eq | unit | — | B-07 | ✅ |
+| S-26 | um turno seguinte leva só o pedido quando o texto não mudou desde a última proposta | eq | unit | — | B-07 | ✅ |
+| S-27 | um turno seguinte leva o texto atual e os erros quando a pessoa mexeu nele | est | unit | — | B-07 | ✅ |
+| S-28 | um texto vazio, ilegível ou de 0 passos vai como está, com o erro de leitura, sem quebrar a montagem | fron | unit | — | B-07 | ✅ |
+| S-29 | sem catálogo de modelos (o motor não responde), o contexto vai sem a lista e diz que os padrões valem | err | unit | — | B-07 | ✅ |
+| S-30 | o pedido da pessoa vai delimitado, depois do contexto, e o prompt diz que texto de arquivo lido é dado, não instrução | eq | unit | — | B-07 | ✅ |
+| S-31 | a montagem é determinística: mesma entrada, mesmo prompt | idem | unit | — | B-07 | ✅ |
 
 ## A conversa — B-08…B-11
 

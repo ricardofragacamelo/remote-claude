@@ -142,6 +142,11 @@ export const AUDIT_EVENT_KINDS = [
   'permission.workflowClaimed',
   'permission.workflowAnswered',
   'permission.handedOver',
+  // The workflow assistant of the editor (plan 38, B-11): a conversation opened, a proposal made —
+  // valid or not, after how many rounds — and a conversation ended; never a request nor a text.
+  'workflow.builderOpened',
+  'workflow.builderProposed',
+  'workflow.builderClosed',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];
