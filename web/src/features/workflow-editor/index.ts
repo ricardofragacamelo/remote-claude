@@ -4,3 +4,4 @@
  */
 export { WorkflowEditor } from './components/WorkflowEditor';
 export type { WorkflowEditorProps } from './components/WorkflowEditor';
+export type { ResumeEditing } from './components/ResumeBanner';

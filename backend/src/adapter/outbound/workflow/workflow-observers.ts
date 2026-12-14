@@ -7,6 +7,7 @@ import type {
   DefinitionChange,
   WorkflowChanges,
   WorkflowNotices,
+  RunGraphObserver,
   RunImportNotices,
   StoredRunHead,
 } from '@application/workflow';
@@ -14,10 +15,11 @@ import { LOGGER, type Logger } from '@shared/logging/logger';
 
 /**
  * The layout of a workflow's graph, logged (plan 36, B-06): its size and its time at `debug`, a grid
- * past the deadline or a failed library at `warn` — never the text (S-24).
+ * past the deadline or a failed library at `warn` — never the text (S-24). A run drawn on its flow, at
+ * `debug`, by its ids and sizes (B-22).
  */
 @Injectable()
-export class LoggingGraphObserver implements GraphObserver {
+export class LoggingGraphObserver implements GraphObserver, RunGraphObserver {
   constructor(@Inject(LOGGER) private readonly logger: Logger) {}
 
   laidOut(nodes: number, edges: number, elapsedMs: number, degraded: boolean): void {
@@ -31,6 +33,13 @@ export class LoggingGraphObserver implements GraphObserver {
     this.logger.warn(
       { op: 'workflow.graph', layer: 'adapter', nodes, elapsedMs, reason, outcome: 'degraded' },
       'workflow graph laid out as a grid',
+    );
+  }
+
+  overlaid(drawn: Parameters<RunGraphObserver['overlaid']>[0]): void {
+    this.logger.debug(
+      { op: 'workflow.runGraph', layer: 'adapter', ...drawn },
+      'workflow run drawn on its flow',
     );
   }
 }

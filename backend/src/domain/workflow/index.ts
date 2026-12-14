@@ -86,6 +86,16 @@ export type { DefinitionContext } from './services/build-definition';
 export { FlowGraph, namedTargets, targetsOf } from './services/flow-graph';
 export { labelOf, listOf } from './services/batch-list';
 export { dryRun } from './services/dry-run';
+export { overlayRun } from './services/run-overlay';
+export type {
+  NodeOverlay,
+  NodeState,
+  OverlaidGraph,
+  RunOverlay,
+  RunTrace,
+  TraceEntry,
+  TraceItem,
+} from './services/run-overlay';
 export type {
   DecidedBy,
   DryRunOption,

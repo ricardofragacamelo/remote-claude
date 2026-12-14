@@ -56,10 +56,26 @@ function aBackend(extra: (path: string) => unknown = () => undefined) {
     },
     runs: [aRunSummary('run-1')],
     open: {
-      'run-1': aRun('run-1', { steps: [aRunStep(1, { session: aStepSession('ses-1') })] }),
+      'run-1': aRun('run-1', {
+        steps: [aRunStep(1, { session: aStepSession('ses-1') })],
+      }),
       'run-3': aRun('run-3', {
         status: 'failed',
         steps: [aRunStep(1, { status: 'failed', error: aStepError() })],
+      }),
+      // A run whose definition changed under it: "edit and resume" (plan 36, B-25).
+      'run-4': aRun('run-4', {
+        status: 'failed',
+        steps: [
+          aRunStep(1, {
+            step: 'check',
+            status: 'failed',
+            error: aStepError({
+              kind: 'definitionChanged',
+              remediations: ['editAndResume', 'stop'],
+            }),
+          }),
+        ],
       }),
       'run-2': aRun('run-2', {
         origin: 'imported',
@@ -83,7 +99,9 @@ function aBackend(extra: (path: string) => unknown = () => undefined) {
         return TEMPLATES;
       }
       return path === '/workspaces/open-folders'
-        ? { folders: [{ path: RUN_FOLDER, rootLabel: 'srv', state: 'available' }] }
+        ? {
+            folders: [{ path: RUN_FOLDER, rootLabel: 'srv', state: 'available' }],
+          }
         : listedEngines(path);
     },
   });
@@ -105,15 +123,25 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     const app = mountApp('/workflows');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: t('workflow.screen.title') }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: t('workflow.screen.title'),
+      }),
     ).toBeVisible();
-    await user.click(await screen.findByRole('button', { name: t('workflow.runStatus.running') }));
+    await user.click(
+      await screen.findByRole('button', {
+        name: t('workflow.runStatus.running'),
+      }),
+    );
 
     await waitFor(() => {
       expect(app.path()).toBe('/workflows/runs/run-1');
     });
     expect(
-      await screen.findByRole('heading', { level: 1, name: t('workflow.panel.title') }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: t('workflow.panel.title'),
+      }),
     ).toBeVisible();
   });
 
@@ -135,12 +163,50 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
       expect(app.path()).toBe('/workflows/wf-review/edit');
     });
     expect(
-      await screen.findByRole('heading', { level: 1, name: t('workflowEditor.screen.title') }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: t('workflowEditor.screen.title'),
+      }),
     ).toBeVisible();
     await user.click(await screen.findByRole('button', { name: t('workflowEditor.top.back') }));
     await waitFor(() => {
       expect(app.path()).toBe('/workflows');
     });
+    setCanvasLoader();
+  });
+
+  it('edits to resume: from an error to the editor of the run, and back to resume in the version saved â€” plan 36, S-127', async () => {
+    setCanvasLoader(() => Promise.resolve(() => <div />));
+    const user = userEvent.setup();
+    aBackend((path) => {
+      if (path === '/workflows/wf-review') {
+        return anEditedWorkflow(null, { id: 'wf-review', name: 'Review' });
+      }
+      return path === '/workflow-actions' ? { actions: [] } : undefined;
+    });
+    const app = mountApp('/workflows/runs/run-4?tab=errors');
+
+    await user.click(
+      await screen.findByRole('button', { name: t('workflow.remediation.editAndResume') }),
+    );
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows/wf-review/edit');
+    });
+    expect(app.search()).toEqual({ run: 'run-4', error: 1, step: 'check', version: 1 });
+
+    await user.click(await screen.findByRole('button', { name: t('workflowEditor.resume.back') }));
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows/runs/run-4');
+    });
+    expect(app.search()).toMatchObject({ tab: 'flow', node: 'check', resume: 1, version: 3 });
+    const ask = await screen.findByRole('dialog', {
+      name: t('workflow.resumeEdit.title', { version: 3 }),
+    });
+    await user.click(screen.getByRole('button', { name: t('workflow.resumeEdit.cancel') }));
+    await waitFor(() => {
+      expect(app.search()).toEqual({ tab: 'flow', node: 'check' });
+    });
+    expect(ask).not.toBeInTheDocument();
     setCanvasLoader();
   });
 
@@ -150,7 +216,10 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     const app = mountApp('/workflows/runs');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: t('workflow.runsScreen.title') }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: t('workflow.runsScreen.title'),
+      }),
     ).toBeVisible();
     await user.click(await screen.findByRole('button', { name: 'Review' }));
 
@@ -171,7 +240,10 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     await waitFor(() => {
       expect(app.path()).toBe('/workbench');
     });
-    expect(app.search()).toMatchObject({ folder: RUN_FOLDER, session: 'ses-1' });
+    expect(app.search()).toMatchObject({
+      folder: RUN_FOLDER,
+      session: 'ses-1',
+    });
   });
 
   it('opens, read-only, the conversation of an imported run this installation has â€” plan 33, S-125', async () => {
@@ -180,13 +252,18 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     const app = mountApp('/workflows/runs/run-2');
 
     await user.click(
-      await screen.findByRole('button', { name: t('workflow.runImported.openConversation') }),
+      await screen.findByRole('button', {
+        name: t('workflow.runImported.openConversation'),
+      }),
     );
 
     await waitFor(() => {
       expect(app.path()).toBe('/workbench');
     });
-    expect(app.search()).toMatchObject({ folder: RUN_FOLDER, conversation: 'conv-2' });
+    expect(app.search()).toMatchObject({
+      folder: RUN_FOLDER,
+      conversation: 'conv-2',
+    });
   });
 
   it('runs a model at /workflows/run, its help a click away, and opens the run â€” plan 34, B-30, S-196', async () => {
@@ -202,7 +279,10 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     const app = mountApp('/workflows/run');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: t('workflow.templates.title') }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: t('workflow.templates.title'),
+      }),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: t('workflow.navigation.run') })).toHaveAttribute(
       'aria-current',
@@ -215,7 +295,9 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     );
     await user.click(
       screen.getByRole('button', {
-        name: t('help.learnMore.label', { topic: t('workflow.topic.autonomyHeading') }),
+        name: t('help.learnMore.label', {
+          topic: t('workflow.topic.autonomyHeading'),
+        }),
       }),
     );
     await waitFor(() => {
@@ -223,7 +305,9 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     });
     expect(screen.getByText(t('workflow.topic.autonomyBody'))).toBeInTheDocument();
 
-    const folder = screen.getByRole('combobox', { name: t('workflow.runForm.folder') });
+    const folder = screen.getByRole('combobox', {
+      name: t('workflow.runForm.folder'),
+    });
     await user.selectOptions(folder, await screen.findByRole('option', { name: RUN_FOLDER }));
     await user.click(screen.getByRole('button', { name: t('workflow.runForm.customize') }));
     await waitFor(() => {
@@ -242,7 +326,9 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     await user.click(await screen.findByRole('tab', { name: t('workflow.panel.errors') }));
     await user.click(
       screen.getByRole('button', {
-        name: t('help.learnMore.label', { topic: t('workflow.topic.remediationsHeading') }),
+        name: t('help.learnMore.label', {
+          topic: t('workflow.topic.remediationsHeading'),
+        }),
       }),
     );
     await waitFor(() => {
@@ -263,7 +349,10 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     mountApp('/workflows/runs', 'pt-BR');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: pt('workflow.runsScreen.title') }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: pt('workflow.runsScreen.title'),
+      }),
     ).toBeVisible();
   });
 });

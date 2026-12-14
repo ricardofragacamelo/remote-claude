@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button';
@@ -65,6 +66,7 @@ export function OpenedDecisionCard({
         {titleOf(t, decision)}
       </h3>
       <WorkflowHelp decision={decision} />
+      <SeeInFlow decision={decision} />
       {decision.context === null ? null : (
         <Suspense fallback={<p className="text-ui-sm">{decision.context}</p>}>
           <Markdown source={decision.context} />
@@ -119,6 +121,29 @@ export function OpenedDecisionCard({
         </div>
       )}
     </article>
+  );
+}
+
+/**
+ * "See in the flow" on a decision a step of a run opened (plan 36, B-26, S-131): the panel of the run
+ * on its flow, the step of the decision chosen. A run the retention took says so there (S-132).
+ */
+function SeeInFlow({ decision }: { readonly decision: Decision }): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const runId = runOf(decision);
+  const step = decision.sourceRef?.['step'];
+  if (runId === null || typeof step !== 'string') {
+    return null;
+  }
+  return (
+    <Link
+      to="/workflows/runs/$runId"
+      params={{ runId }}
+      search={{ tab: 'flow', node: step }}
+      className="self-start text-ui-sm underline"
+    >
+      {t('decisions.card.seeInFlow')}
+    </Link>
   );
 }
 

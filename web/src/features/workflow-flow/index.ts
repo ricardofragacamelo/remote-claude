@@ -15,3 +15,4 @@ export type { DrawnState, NodeState } from './lib/flow-graph';
 export { KIND_LOOKS, STATE_LOOKS, nodeName } from './lib/flow-words';
 export { ACTION_DRAG } from './types/flow';
 export type { WorkflowGraphViewProps } from './types/flow';
+export { RUN_GRAPH_SETTLE_MS, runGraphKeys, useRunGraph } from './hooks/useRunGraph';

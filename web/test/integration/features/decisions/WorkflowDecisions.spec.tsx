@@ -8,7 +8,7 @@ import { DecisionsScreen } from '@/features/decisions';
 import { useDecisionDrafts } from '@/features/decisions/store/decision-drafts.store';
 import { api } from '@/shared/api/api';
 import { aDecisionPayload } from '../../../support/decisions';
-import { render, translator } from '../../../support/render';
+import { renderRouted, translator } from '../../../support/render';
 
 const t = translator('en');
 
@@ -88,16 +88,34 @@ function aBox(open: DecisionViewPayload[]) {
   const answers: { id: string; body: unknown }[] = [];
   vi.spyOn(api, 'get').mockImplementation(((path: string) => {
     if (path === '/decisions?status=open') {
-      return Promise.resolve({ items: open, open: open.length, nextCursor: null });
+      return Promise.resolve({
+        items: open,
+        open: open.length,
+        nextCursor: null,
+      });
     }
     if (path.startsWith('/decisions?status=recent')) {
-      return Promise.resolve({ items: [], open: open.length, nextCursor: null });
+      return Promise.resolve({
+        items: [],
+        open: open.length,
+        nextCursor: null,
+      });
     }
     if (path === '/workflow-runs/run-1/logs/check-1-4') {
-      return Promise.resolve({ name: 'check-1-4', text: 'FAIL\n…', truncated: true, size: 5 });
+      return Promise.resolve({
+        name: 'check-1-4',
+        text: 'FAIL\n…',
+        truncated: true,
+        size: 5,
+      });
     }
     if (path === '/workflow-runs/run-1/diff?item=1') {
-      return Promise.resolve({ text: '+ added', truncated: false, from: 'abc', to: null });
+      return Promise.resolve({
+        text: '+ added',
+        truncated: false,
+        from: 'abc',
+        to: null,
+      });
     }
     return new Promise(() => undefined);
   }) as never);
@@ -130,22 +148,28 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
   it('shows the batches of a planner to cut, reorder and rename, and answers with the list approved — S-192', async () => {
     const { answers } = aBox([LIST]);
     const user = userEvent.setup();
-    render(<DecisionsScreen onOpenSession={vi.fn()} />);
+    renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
 
     const card = await screen.findByRole('article', { name: 'The batches' });
     expect(
       within(card).getByText(t('decisions.list.countOf', { count: 3, max: 3 })),
     ).toBeInTheDocument();
     await user.click(
-      within(card).getByRole('button', { name: t('workflow.listField.remove', { number: 2 }) }),
+      within(card).getByRole('button', {
+        name: t('workflow.listField.remove', { number: 2 }),
+      }),
     );
     await user.click(
-      within(card).getByRole('button', { name: t('workflow.listField.up', { number: 2 }) }),
+      within(card).getByRole('button', {
+        name: t('workflow.listField.up', { number: 2 }),
+      }),
     );
     const first = within(card).getByLabelText(t('workflow.listField.item', { number: 1 }));
     await user.clear(first);
     await user.type(first, 'all screens');
-    const answer = within(card).getByRole('button', { name: t('decisions.card.answer') });
+    const answer = within(card).getByRole('button', {
+      name: t('decisions.card.answer'),
+    });
     expect(answer).toBeDisabled();
     await user.click(within(card).getByRole('radio', { name: t('decisions.list.approve') }));
     await user.click(answer);
@@ -156,7 +180,11 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
           id: 'd-list',
           body: {
             answers: [
-              { questionId: 'batches', selected: ['approve'], items: ['all screens', 'models'] },
+              {
+                questionId: 'batches',
+                selected: ['approve'],
+                items: ['all screens', 'models'],
+              },
             ],
           },
         },
@@ -177,18 +205,22 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
     });
     const { answers } = aBox([tooMany]);
     const user = userEvent.setup();
-    render(<DecisionsScreen onOpenSession={vi.fn()} />);
+    renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
 
     const card = await screen.findByRole('article', { name: 'Too many' });
     expect(within(card).getByText(t('decisions.list.tooMany', { max: 3 }))).toBeInTheDocument();
     expect(within(card).getByRole('radio', { name: t('decisions.list.approve') })).toBeDisabled();
     await user.click(
-      within(card).getByRole('button', { name: t('workflow.listField.remove', { number: 4 }) }),
+      within(card).getByRole('button', {
+        name: t('workflow.listField.remove', { number: 4 }),
+      }),
     );
     expect(within(card).getByRole('radio', { name: t('decisions.list.approve') })).toBeEnabled();
     for (let left = 3; left > 0; left -= 1) {
       await user.click(
-        within(card).getByRole('button', { name: t('workflow.listField.remove', { number: 1 }) }),
+        within(card).getByRole('button', {
+          name: t('workflow.listField.remove', { number: 1 }),
+        }),
       );
     }
     expect(within(card).getByRole('radio', { name: t('decisions.list.approve') })).toBeDisabled();
@@ -222,9 +254,11 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
       ],
     });
     aBox([empty]);
-    render(<DecisionsScreen onOpenSession={vi.fn()} />);
+    renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
 
-    const card = await screen.findByRole('article', { name: 'Nothing proposed' });
+    const card = await screen.findByRole('article', {
+      name: 'Nothing proposed',
+    });
     expect(within(card).getByText(t('decisions.list.empty'))).toBeInTheDocument();
     expect(within(card).getByText(t('decisions.list.count', { count: 0 }))).toBeInTheDocument();
     expect(within(card).getByRole('radio', { name: t('decisions.list.approve') })).toBeDisabled();
@@ -233,20 +267,27 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
   it('draws a remediation with each consequence and the recommended one marked, in the person’s words — S-193', async () => {
     const { answers } = aBox([ESCALATED]);
     const user = userEvent.setup();
-    render(<DecisionsScreen onOpenSession={vi.fn()} />);
+    renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
 
-    const title = t('workflow.decision.escalatedTitle', { item: 'routes', step: 'check' });
+    const title = t('workflow.decision.escalatedTitle', {
+      item: 'routes',
+      step: 'check',
+    });
     const card = await screen.findByRole('article', { name: title });
     expect(within(card).getByText(t('workflow.decision.escalatedPrompt'))).toBeInTheDocument();
     for (const name of ['retryWithGuidance', 'skipItem', 'stop']) {
       expect(
         within(card).getByText(
-          t('decisions.card.consequence', { consequence: t(`workflow.consequence.${name}`) }),
+          t('decisions.card.consequence', {
+            consequence: t(`workflow.consequence.${name}`),
+          }),
         ),
       ).toBeInTheDocument();
     }
     const recommended = within(card)
-      .getByRole('radio', { name: new RegExp(t('workflow.remediation.retryWithGuidance')) })
+      .getByRole('radio', {
+        name: new RegExp(t('workflow.remediation.retryWithGuidance')),
+      })
       .closest('label');
     expect(recommended).toHaveTextContent(t('decisions.card.recommended'));
 
@@ -262,7 +303,11 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
     await waitFor(() => {
       expect(answers[0]?.body).toEqual({
         answers: [
-          { questionId: 'remediation', selected: ['retryWithGuidance'], text: 'import the helper' },
+          {
+            questionId: 'remediation',
+            selected: ['retryWithGuidance'],
+            text: 'import the helper',
+          },
         ],
       });
     });
@@ -271,7 +316,7 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
   it('opens the log, saying it was cut, and the diff of the batch — S-194', async () => {
     aBox([ESCALATED]);
     const user = userEvent.setup();
-    const view = render(<DecisionsScreen onOpenSession={vi.fn()} />);
+    const view = renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
 
     await user.click(await screen.findByRole('button', { name: t('decisions.card.seeLog') }));
     let dialog = await screen.findByRole('dialog');
@@ -280,7 +325,11 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
     ).toBeInTheDocument();
     expect(within(dialog).getByRole('textbox')).toHaveValue('FAIL\n…');
     expect(await axe(dialog)).toHaveNoViolations();
-    await user.click(within(dialog).getByRole('button', { name: t('workflow.evidence.close') }));
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: t('workflow.evidence.close'),
+      }),
+    );
 
     await user.click(screen.getByRole('button', { name: t('decisions.card.seeDiff') }));
     dialog = await screen.findByRole('dialog', {
@@ -295,12 +344,19 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
   });
 
   it('shows the evidence of a run as text on a decision that is not a run’s', async () => {
-    aBox([aDecisionPayload('d-plain', { evidence: [{ kind: 'verification', ref: 'check-1' }] })]);
-    render(<DecisionsScreen onOpenSession={vi.fn()} />);
+    aBox([
+      aDecisionPayload('d-plain', {
+        evidence: [{ kind: 'verification', ref: 'check-1' }],
+      }),
+    ]);
+    renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
 
     expect(
       await screen.findByText(
-        t('decisions.card.evidenceRef', { kind: 'verification', ref: 'check-1' }),
+        t('decisions.card.evidenceRef', {
+          kind: 'verification',
+          ref: 'check-1',
+        }),
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: t('decisions.card.seeLog') })).toBeNull();
@@ -308,9 +364,33 @@ describe('the decisions of the chained work, in the box — plan 34, B-32', () =
 
   it('has no accessibility violation, with a list and a remediation in the box — S-197', async () => {
     aBox([LIST, ESCALATED]);
-    const view = render(<DecisionsScreen onOpenSession={vi.fn()} />);
+    const view = renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
     await screen.findByRole('article', { name: 'The batches' });
 
     expect(await axe(view.container)).toHaveNoViolations();
+  });
+});
+
+describe('a decision of a run, on its flow — plan 36, B-26', () => {
+  it('opens the panel of the run on the flow, the step of the decision chosen — S-131', async () => {
+    aBox([LIST]);
+    const view = renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
+    const card = await screen.findByRole('article', { name: 'The batches' });
+
+    await userEvent
+      .setup()
+      .click(within(card).getByRole('link', { name: t('decisions.card.seeInFlow') }));
+
+    await waitFor(() => {
+      expect(view.path()).toBe('/workflows/runs/run-1');
+    });
+    expect(view.search()).toEqual({ tab: 'flow', node: 'plan' });
+  });
+
+  it('offers no flow for a decision that names no step', async () => {
+    aBox([aWorkflowDecision('d-bare', { title: 'Bare', sourceRef: { runId: 'run-1' } })]);
+    renderRouted(<DecisionsScreen onOpenSession={vi.fn()} />);
+    const card = await screen.findByRole('article', { name: 'Bare' });
+    expect(within(card).queryByRole('link', { name: t('decisions.card.seeInFlow') })).toBeNull();
   });
 });

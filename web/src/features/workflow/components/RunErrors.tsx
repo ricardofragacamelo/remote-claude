@@ -23,64 +23,45 @@ export interface RunErrorsProps {
   readonly controls: RunControls;
   /** `resumeFrom` is chosen on the timeline, by step and batch (D-30). */
   onResumeFrom(): void;
+  /** `editAndResume` opens the editor on the version that ran (plan 36, B-25). */
+  onEditAndResume?(step: WorkflowRunStep): void;
+  /** "See in the flow": the step of the error, drawn (plan 36, B-26). */
+  onSeeInFlow?(step: WorkflowRunStep): void;
+}
+
+/** What the remediations of a run's errors need: the choice of one, and the dialogs it opens. */
+export interface ErrorRemedies {
+  choose(step: WorkflowRunStep, error: WorkflowRunError, action: string): void;
+  showLog(name: string): void;
+  readonly dialogs: React.JSX.Element;
 }
 
 /**
- * The errors of the run, the resolved ones included (S-183): each with its diagnosis, what was
- * applied to it — by whom, from where —, its log, and, while open, its remediations as buttons
- * (S-188); the ones that ask for something open a dialog first.
+ * The remediations of a run's errors (plan 34, B-32; plan 36, B-24): `resumeFrom` goes where the step
+ * and the batch are chosen, `editAndResume` to the editor when there is one, the ones that ask for
+ * something open a dialog first, the others apply at once.
  */
-export function RunErrors({ run, controls, onResumeFrom }: RunErrorsProps): React.JSX.Element {
-  const { t } = useTranslation();
+export function useErrorRemedies(
+  run: WorkflowRun,
+  controls: RunControls,
+  onResumeFrom: (step: WorkflowRunStep) => void,
+  onEditAndResume?: (step: WorkflowRunStep) => void,
+): ErrorRemedies {
   const [asked, setAsked] = useState<AskedRemediation | null>(null);
   const [log, setLog] = useState<string | null>(null);
-  const failed = errorsOf(run.steps);
-  if (failed.length === 0) {
-    return <p className="text-ui-sm">{t('workflow.panel.noErrors')}</p>;
-  }
   const choose = (step: WorkflowRunStep, error: WorkflowRunError, action: string): void => {
     if (action === 'resumeFrom') {
-      onResumeFrom();
+      onResumeFrom(step);
+    } else if (action === 'editAndResume' && onEditAndResume !== undefined) {
+      onEditAndResume(step);
     } else if (ASKING.has(action)) {
       setAsked({ seq: step.seq, step, error, action });
     } else {
       controls.remedy.mutate({ error: step.seq, action });
     }
   };
-
-  return (
+  const dialogs = (
     <>
-      <ul className="flex flex-col gap-2 text-ui-sm">
-        {failed.map(({ step, error }) => (
-          <li key={step.seq} className="flex flex-col gap-1 rounded border border-border p-2">
-            <ErrorHead run={run} step={step} error={error} />
-            {error.log !== null && (
-              <Button variant="outline" className="self-start" onClick={() => setLog(error.log)}>
-                {t('workflow.evidence.seeLog')}
-              </Button>
-            )}
-            {error.open && run.origin === 'native' && (
-              <div
-                className="flex flex-wrap items-center gap-1"
-                role="group"
-                aria-label={t('workflow.panel.remediations')}
-              >
-                {error.remediations.map((action) => (
-                  <Button
-                    key={action}
-                    variant="outline"
-                    disabled={controls.remedy.isPending}
-                    onClick={() => choose(step, error, action)}
-                  >
-                    {t(keyOf(REMEDIATION_KEYS, action, 'workflow.remediation.unknown'))}
-                  </Button>
-                ))}
-                <LearnMore section="remediations" topic={t('workflow.topic.remediationsHeading')} />
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
       {asked !== null && (
         <RemediationDialog
           run={run}
@@ -95,6 +76,105 @@ export function RunErrors({ run, controls, onResumeFrom }: RunErrorsProps): Reac
           evidence={{ kind: 'log', name: log }}
           onClose={() => setLog(null)}
         />
+      )}
+    </>
+  );
+  return { choose, showLog: setLog, dialogs };
+}
+
+/**
+ * The errors of the run, the resolved ones included (S-183): each with its diagnosis, what was
+ * applied to it — by whom, from where —, its log, and, while open, its remediations as buttons
+ * (S-188); the ones that ask for something open a dialog first.
+ */
+export function RunErrors({
+  run,
+  controls,
+  onResumeFrom,
+  onEditAndResume,
+  onSeeInFlow,
+}: RunErrorsProps): React.JSX.Element {
+  const { t } = useTranslation();
+  const remedies = useErrorRemedies(run, controls, onResumeFrom, onEditAndResume);
+  const failed = errorsOf(run.steps);
+  if (failed.length === 0) {
+    return <p className="text-ui-sm">{t('workflow.panel.noErrors')}</p>;
+  }
+  return (
+    <>
+      <ul className="flex flex-col gap-2 text-ui-sm">
+        {failed.map(({ step, error }) => (
+          <li key={step.seq} className="flex flex-col gap-1 rounded border border-border p-2">
+            <ErrorEntry
+              run={run}
+              step={step}
+              error={error}
+              controls={controls}
+              remedies={remedies}
+            />
+            {onSeeInFlow !== undefined && (
+              <Button variant="outline" className="self-start" onClick={() => onSeeInFlow(step)}>
+                {t('workflow.flow.see')}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {remedies.dialogs}
+    </>
+  );
+}
+
+export interface ErrorEntryProps {
+  readonly run: WorkflowRun;
+  readonly step: WorkflowRunStep;
+  readonly error: WorkflowRunError;
+  readonly controls: RunControls;
+  readonly remedies: ErrorRemedies;
+}
+
+/**
+ * One error: what failed and why, its log, and — open, on a run of here — **only** the remediations
+ * the server offers for it, each a button that is off while a remediation flies (S-122, S-125).
+ */
+export function ErrorEntry({
+  run,
+  step,
+  error,
+  controls,
+  remedies,
+}: ErrorEntryProps): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ErrorHead run={run} step={step} error={error} />
+      {error.log !== null && (
+        <Button
+          variant="outline"
+          className="self-start"
+          onClick={() => remedies.showLog(error.log as string)}
+        >
+          {t('workflow.evidence.seeLog')}
+        </Button>
+      )}
+      {error.open && run.origin === 'native' && (
+        <div
+          className="flex flex-wrap items-center gap-1"
+          role="group"
+          aria-label={t('workflow.panel.remediations')}
+        >
+          {error.remediations.map((action) => (
+            <Button
+              key={action}
+              variant="outline"
+              disabled={controls.remedy.isPending}
+              onClick={() => remedies.choose(step, error, action)}
+            >
+              {t(keyOf(REMEDIATION_KEYS, action, 'workflow.remediation.unknown'))}
+            </Button>
+          ))}
+          <LearnMore section="remediations" topic={t('workflow.topic.remediationsHeading')} />
+        </div>
       )}
     </>
   );

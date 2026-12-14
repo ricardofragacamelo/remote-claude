@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowRun } from '@remote-claude/contracts';
+import type { WorkflowRun, WorkflowRunStep } from '@remote-claude/contracts';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { Button } from '@/shared/components/ui/button';
@@ -17,6 +17,9 @@ import { ImportedRunBadge } from './ImportedRunBadge';
 import { RetentionNotice } from './RetentionNotice';
 import { RunBatchTabs } from './RunBatchTabs';
 import { RunControlsBar } from './RunControlsBar';
+import { ResumeAfterEdit } from './ResumeAfterEdit';
+import { RunFlow } from './RunFlow';
+import type { FlowSpot } from './RunFlow';
 import { RunErrors } from './RunErrors';
 import { RunExportDialog } from './RunExportDialog';
 import { RunHead } from './RunHead';
@@ -33,21 +36,46 @@ export interface RunPanelProps {
    * (plan 33, B-17, S-125).
    */
   onOpenConversation?(conversation: { readonly folder: string; readonly id: string }): void;
+  /** Where the panel opens — a tab, and on the flow a node and a batch (plan 36, S-126). */
+  readonly place?: RunPlace;
+  /** The tab, the node or the batch changed: what the address keeps. */
+  onPlace?(place: RunPlace): void;
+  /**
+   * `editAndResume` (plan 36, B-25): the editor of the workflow on the version that ran, to come back
+   * to the run with a newer one. Without it, the dialog of plan 34 guides by export and import.
+   */
+  onEditAndResume?(request: EditAndResume): void;
 }
 
-type Tab = 'batches' | 'timeline' | 'notes' | 'decisions' | 'errors' | 'commits' | 'cost' | 'text';
+/** Where a run's panel stands, as its address says it. */
+export interface RunPlace {
+  readonly tab?: string;
+  readonly node?: string;
+  readonly item?: number;
+  /** Back from the editor with a newer version: the error to resume, in that version (S-127). */
+  readonly resume?: { readonly error: number; readonly version: number };
+}
+
+/** What "edit and resume" carries to the editor, and back (plan 36, B-25). */
+export interface EditAndResume {
+  readonly runId: string;
+  readonly workflowId: string;
+  readonly version: number;
+  readonly error: number;
+  readonly step: string;
+  readonly item: number | null;
+}
+
+type Tab =
+  'flow' | 'batches' | 'timeline' | 'notes' | 'decisions' | 'errors' | 'commits' | 'cost' | 'text';
 
 /**
- * One run (plan 32, B-38; plan 34, B-31, B-32; proposal §11.1, without the Flow tab of plan 36): the
- * head live — state, batches done, duration, cost against the budget, decisions waiting —, the
- * controls of its state, a row per batch, the tabs — notes, errors with their remediations, commits,
- * cost — and, once it ended, the report.
+ * One run (plan 32, B-38; plan 34, B-31, B-32; plan 36, B-23; proposal §11.1): the head live —
+ * state, batches done, duration, cost against the budget, decisions waiting —, the controls of its
+ * state, the flow of the version that ran, a row per batch, the tabs — notes, errors with their
+ * remediations, commits, cost — and, once it ended, the report.
  */
-export function RunPanel({
-  runId,
-  onWatchSession,
-  onOpenConversation,
-}: RunPanelProps): React.JSX.Element {
+export function RunPanel({ runId, ...rest }: RunPanelProps): React.JSX.Element {
   const { t } = useTranslation();
   const run = useWorkflowRun(runId);
 
@@ -63,17 +91,12 @@ export function RunPanel({
       />
     );
   }
-  return (
-    <LoadedRun
-      run={run.data}
-      onWatchSession={onWatchSession}
-      {...(onOpenConversation === undefined ? {} : { onOpenConversation })}
-    />
-  );
+  return <LoadedRun run={run.data} {...rest} />;
 }
 
 /** The tabs of the panel, in order, and whether only a run with batches has them. */
 const TABS: readonly (readonly [Tab, string, boolean])[] = [
+  ['flow', 'workflow.panel.flow', false],
   ['batches', 'workflow.panel.batches', true],
   ['timeline', 'workflow.panel.timeline', false],
   ['notes', 'workflow.panel.notes', true],
@@ -84,6 +107,73 @@ const TABS: readonly (readonly [Tab, string, boolean])[] = [
   ['text', 'workflow.panel.text', false],
 ];
 
+/** A tab the address names, when it is one. */
+function tabOf(value: string | undefined): Tab | null {
+  return TABS.find(([tab]) => tab === value)?.[0] ?? null;
+}
+
+/** A spot of the flow, as the address keeps it. */
+function placeOf(spot: FlowSpot): RunPlace {
+  return {
+    tab: 'flow',
+    ...(spot.node === null ? {} : { node: spot.node }),
+    ...(spot.item === null ? {} : { item: spot.item }),
+  };
+}
+
+/** "Edit and resume" of a step of [run] — none for an imported run, or one of a loose version. */
+function editAndResumeOf(
+  run: WorkflowRun,
+  onEditAndResume: RunPanelProps['onEditAndResume'],
+): ((step: WorkflowRunStep) => void) | undefined {
+  const workflowId = run.workflow.id;
+  if (onEditAndResume === undefined || workflowId === null || run.origin !== 'native') {
+    return undefined;
+  }
+  return (step) => {
+    onEditAndResume({
+      runId: run.id,
+      workflowId,
+      version: run.workflow.version,
+      error: step.seq,
+      step: step.step,
+      item: step.item?.index ?? null,
+    });
+  };
+}
+
+/** What the tabs pass on, when the screen gives it: the conversation opener, the editor. */
+function extrasOf(
+  run: WorkflowRun,
+  onOpenConversation: RunPanelProps['onOpenConversation'],
+  onEditAndResume: RunPanelProps['onEditAndResume'],
+) {
+  const editAndResume = editAndResumeOf(run, onEditAndResume);
+  return {
+    opener: onOpenConversation === undefined ? {} : { onOpenConversation },
+    editor: editAndResume === undefined ? {} : { onEditAndResume: editAndResume },
+  };
+}
+
+/** Back from the editor with a version saved for a run of here: where to resume (S-127). */
+function BackFromEditor({
+  run,
+  controls,
+  place,
+  onDone,
+}: {
+  readonly run: WorkflowRun;
+  readonly controls: RunControls;
+  readonly place: RunPlace | undefined;
+  onDone(): void;
+}): React.JSX.Element | null {
+  const resume = place?.resume;
+  if (resume === undefined || run.origin !== 'native') {
+    return null;
+  }
+  return <ResumeAfterEdit run={run} controls={controls} resume={resume} onDone={onDone} />;
+}
+
 /** The refusal of the last thing asked of the run, whichever it was. */
 function refusalOf(controls: RunControls) {
   return (
@@ -91,19 +181,45 @@ function refusalOf(controls: RunControls) {
   );
 }
 
+/** The tab shown, the spot of the flow, and how both reach the address. */
+function usePlace(place: RunPlace | undefined, onPlace: RunPanelProps['onPlace']) {
+  const [chosen, setChosen] = useState<Tab | null>(tabOf(place?.tab));
+  const [spot, setSpot] = useState<FlowSpot>({
+    node: place?.node ?? null,
+    item: place?.item ?? null,
+  });
+  return {
+    chosen,
+    spot,
+    setTab: (tab: Tab): void => {
+      setChosen(tab);
+      onPlace?.(tab === 'flow' ? placeOf(spot) : { tab });
+    },
+    moveSpot: (next: FlowSpot): void => {
+      setChosen('flow');
+      setSpot(next);
+      onPlace?.(placeOf(next));
+    },
+  };
+}
+
 /** The panel of a run read. */
 function LoadedRun({
   run,
   onWatchSession,
   onOpenConversation,
+  place,
+  onPlace,
+  onEditAndResume,
 }: Omit<RunPanelProps, 'runId'> & { readonly run: WorkflowRun }): React.JSX.Element {
   const { t } = useTranslation();
   const controls = useRunControls(run.id);
-  const [chosen, setTab] = useState<Tab | null>(null);
+  const { chosen, spot, setTab, moveSpot } = usePlace(place, onPlace);
   const now = useClock(inCourse(run.status));
   const batches = batchesOf(run);
   const chained = (run.items ?? []).length > 0;
   const tab = chosen ?? (chained ? 'batches' : 'timeline');
+  const { opener, editor } = extrasOf(run, onOpenConversation, onEditAndResume);
 
   return (
     <div className="flex flex-col gap-3">
@@ -127,6 +243,16 @@ function LoadedRun({
             </TabsTrigger>
           ))}
         </TabsList>
+        <TabsContent value="flow">
+          <RunFlow
+            run={run}
+            controls={controls}
+            spot={spot}
+            onSpot={moveSpot}
+            {...editor}
+            {...opener}
+          />
+        </TabsContent>
         <TabsContent value="batches">
           <BatchList
             run={run}
@@ -137,23 +263,34 @@ function LoadedRun({
           />
         </TabsContent>
         <TabsContent value="timeline">
-          <RunTimeline
-            run={run}
-            controls={controls}
-            {...(onOpenConversation === undefined ? {} : { onOpenConversation })}
-          />
+          <RunTimeline run={run} controls={controls} {...opener} />
         </TabsContent>
         <TabsContent value="decisions">
           <Decisions run={run} />
         </TabsContent>
         <TabsContent value="errors">
-          <RunErrors run={run} controls={controls} onResumeFrom={() => setTab('timeline')} />
+          <RunErrors
+            run={run}
+            controls={controls}
+            onResumeFrom={() => setTab('timeline')}
+            onSeeInFlow={(step) => moveSpot({ node: step.step, item: step.item?.index ?? null })}
+            {...editor}
+          />
         </TabsContent>
         <RunBatchTabs run={run} batches={batches} />
         <TabsContent value="text">
           <RunText runId={run.id} shown={tab === 'text'} />
         </TabsContent>
       </Tabs>
+      <BackFromEditor
+        run={run}
+        controls={controls}
+        place={place}
+        onDone={() => {
+          // The way back from the editor is used once: the address keeps the place, not it.
+          onPlace?.(tab === 'flow' ? placeOf(spot) : { tab });
+        }}
+      />
     </div>
   );
 }

@@ -5248,7 +5248,8 @@
       "openSession": "Open the session",
       "seeLog": "See the log",
       "seeDiff": "See the diff",
-      "sure": "Confidence: {{confidence}}"
+      "sure": "Confidence: {{confidence}}",
+      "seeInFlow": "See in the flow"
     },
     "outcome": {
       "byYou": "Answered by you {{when}}.",
@@ -5644,7 +5645,8 @@
       "remediations": "Remediations",
       "errorAt": "{{step}}: {{message}}",
       "errorResolved": "Resolved.",
-      "diagnosis": "Probable cause: {{cause}}"
+      "diagnosis": "Probable cause: {{cause}}",
+      "flow": "Flow"
     },
     "status": {
       "label": "Workflow runs in progress: {{count}}, the newest of {{name}}",
@@ -6004,6 +6006,32 @@
     },
     "dryRun": {
       "pathMissing": "{{path}} has no value here."
+    },
+    "flow": {
+      "see": "See in the flow",
+      "loading": "Drawing the run…",
+      "label": "Flow of {{name}}, version {{version}}",
+      "listLabel": "Steps of the run",
+      "version": "Drawn: version {{version}}",
+      "imported": "An imported run: its states are frozen, and nothing can be applied to it here.",
+      "batch": "Batch",
+      "batchOption": "{{loop}} · {{batch}}",
+      "view": "Show the flow as",
+      "canvas": "Drawing",
+      "list": "List",
+      "choose": "Choose a step to see what it did in this run.",
+      "node": "{{step}} in this run",
+      "notRun": "This step did not run here.",
+      "resumeHere": "Resume from here",
+      "execution": "#{{seq}} · {{status}} · {{at}} · {{duration}}",
+      "notStarted": "not started",
+      "cost": "Cost: {{cost}}"
+    },
+    "resumeEdit": {
+      "title": "Resume in version {{version}}",
+      "description": "The run goes on in the version saved, from the step you choose.",
+      "cancel": "Not now",
+      "apply": "Resume"
     }
   },
   "workflowFlow": {
@@ -6265,6 +6293,15 @@
       "openNewer": "Open it",
       "saved": "Saved as version {{version}} — off until activated.",
       "unchanged": "Nothing changed: no version was made."
+    },
+    "resume": {
+      "title": "Editing to resume a run",
+      "banner": "A run of version {{version}} stopped at {{step}}.",
+      "save": "Save the fix as a new version to resume the run with it.",
+      "invalid": "Version {{version}} has errors: the run cannot resume in it. Fix them and save again.",
+      "ready": "Version {{version}} is saved and valid.",
+      "back": "Back to the run, to resume",
+      "giveUp": "Give up and go back"
     }
   },
   "workflowAction": {

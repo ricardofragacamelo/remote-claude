@@ -90,7 +90,10 @@ function aFailedRun(overrides: Partial<WorkflowRun> = {}): WorkflowRun {
       aRunStep(3, {
         step: 'notify',
         status: 'failed',
-        error: aStepError({ messageKey: 'workflow.runError.deliveryFailed', open: false }),
+        error: aStepError({
+          messageKey: 'workflow.runError.deliveryFailed',
+          open: false,
+        }),
       }),
     ],
     ...overrides,
@@ -147,7 +150,11 @@ describe('the panel of one run — plan 32, B-38', () => {
     expect(head('workflow.panel.status')).toBe(t('workflow.runStatus.running'));
     expect(head('workflow.panel.duration')).toBe('2m 05s');
     expect(head('workflow.panel.spent')).toBe(
-      t('workflow.panel.spentOf', { amount: '0.75', budget: '2.00', unit: 'usd' }),
+      t('workflow.panel.spentOf', {
+        amount: '0.75',
+        budget: '2.00',
+        unit: 'usd',
+      }),
     );
     expect(head('workflow.panel.waiting')).toBe(t('workflow.panel.waitingCount', { count: 1 }));
   });
@@ -162,7 +169,10 @@ describe('the panel of one run — plan 32, B-38', () => {
     watch.watching();
 
     watch.runUpdated(
-      aRunSummary(RUN, { status: 'paused', cost: { amount: '1.10', unit: 'usd', budget: null } }),
+      aRunSummary(RUN, {
+        status: 'paused',
+        cost: { amount: '1.10', unit: 'usd', budget: null },
+      }),
     );
     await waitFor(() => {
       expect(head('workflow.panel.status')).toBe(t('workflow.runStatus.paused'));
@@ -198,11 +208,17 @@ describe('the panel of one run — plan 32, B-38', () => {
     mount(
       aRun(RUN, {
         steps: [
-          aRunStep(1, { step: 'plan', prompt: 'Plan the change', output: { files: 2 } }),
+          aRunStep(1, {
+            step: 'plan',
+            prompt: 'Plan the change',
+            output: { files: 2 },
+          }),
           aRunStep(2, {
             step: 'review',
             status: 'failed',
-            error: aStepError({ messageKey: 'workflow.runError.sessionFailed' }),
+            error: aStepError({
+              messageKey: 'workflow.runError.sessionFailed',
+            }),
           }),
           aRunStep(3, { step: 'odd', status: 'teleporting' as never }),
         ],
@@ -217,12 +233,22 @@ describe('the panel of one run — plan 32, B-38', () => {
         step: 'plan',
         status: t('workflow.stepStatus.succeeded'),
       }),
-      t('workflow.panel.step', { seq: 2, step: 'review', status: t('workflow.stepStatus.failed') }),
-      t('workflow.panel.step', { seq: 3, step: 'odd', status: t('workflow.stepStatus.unknown') }),
+      t('workflow.panel.step', {
+        seq: 2,
+        step: 'review',
+        status: t('workflow.stepStatus.failed'),
+      }),
+      t('workflow.panel.step', {
+        seq: 3,
+        step: 'odd',
+        status: t('workflow.stepStatus.unknown'),
+      }),
     ]);
 
     await user.click(screen.getByText(/#1 plan/));
-    const prompt = screen.getByRole('region', { name: t('workflow.panel.prompt') });
+    const prompt = screen.getByRole('region', {
+      name: t('workflow.panel.prompt'),
+    });
     expect(prompt).toHaveTextContent('Plan the change');
     expect(screen.getByRole('region', { name: t('workflow.panel.output') })).toHaveTextContent(
       '"files": 2',
@@ -236,7 +262,11 @@ describe('the panel of one run — plan 32, B-38', () => {
   it('says who answered each answer step, and why one went back to the person — plan 35, S-108', async () => {
     const user = userEvent.setup();
     const answer = (seq: number, output: Record<string, unknown>) =>
-      aRunStep(seq, { step: `answer${String(seq)}`, action: 'question.answer', output });
+      aRunStep(seq, {
+        step: `answer${String(seq)}`,
+        action: 'question.answer',
+        output,
+      });
     mount(
       aRun(RUN, {
         steps: [
@@ -258,7 +288,9 @@ describe('the panel of one run — plan 32, B-38', () => {
       t('workflow.answered.fixed'),
       t('workflow.answered.responder'),
       t('workflow.answered.person'),
-      t('workflow.answered.handedOver', { reason: t('permission.handedOver.lowConfidence') }),
+      t('workflow.answered.handedOver', {
+        reason: t('permission.handedOver.lowConfidence'),
+      }),
     ]);
   });
 
@@ -284,15 +316,22 @@ describe('the panel of one run — plan 32, B-38', () => {
     expect(
       within(errors).getByText(at('notify', 'workflow.runError.deliveryFailed')),
     ).toBeInTheDocument();
-    const retry = within(errors).getByRole('button', { name: t('workflow.remediation.retry') });
+    const retry = within(errors).getByRole('button', {
+      name: t('workflow.remediation.retry'),
+    });
     const unknown = within(errors).getByRole('button', {
       name: t('workflow.remediation.unknown'),
     });
-    expect(within(errors).getAllByRole('button')).toHaveLength(2);
+    // Only the remediations offered, beside "see in the flow" on each error (plan 36, B-26).
+    expect(within(errors).getAllByRole('button', { name: t('workflow.flow.see') })).toHaveLength(2);
+    expect(within(errors).getAllByRole('button')).toHaveLength(4);
 
     await user.click(retry);
     expect(backend.posts).toEqual([
-      { path: `/workflow-runs/${RUN}/remediations`, body: { error: 2, action: 'retry' } },
+      {
+        path: `/workflow-runs/${RUN}/remediations`,
+        body: { error: 2, action: 'retry' },
+      },
     ]);
     await waitFor(() => {
       expect(retry).toBeDisabled();
@@ -316,7 +355,11 @@ describe('the panel of one run — plan 32, B-38', () => {
     await shown();
     const errors = await openTab('workflow.panel.errors');
 
-    await user.click(within(errors).getByRole('button', { name: t('workflow.remediation.retry') }));
+    await user.click(
+      within(errors).getByRole('button', {
+        name: t('workflow.remediation.retry'),
+      }),
+    );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       t('workflow.error.remediationStale'),
@@ -338,7 +381,9 @@ describe('the panel of one run — plan 32, B-38', () => {
 
     // The last one applied to an error is the one said.
     expect(within(errors).getByRole('status')).toHaveTextContent(
-      t('workflow.panel.appliedWeb', { action: t('workflow.remediation.unknown') }),
+      t('workflow.panel.appliedWeb', {
+        action: t('workflow.remediation.unknown'),
+      }),
     );
 
     await waitFor(() => {
@@ -349,7 +394,9 @@ describe('the panel of one run — plan 32, B-38', () => {
 
     expect(
       await within(errors).findByText(
-        t('workflow.panel.appliedMobile', { action: t('workflow.remediation.stop') }),
+        t('workflow.panel.appliedMobile', {
+          action: t('workflow.remediation.stop'),
+        }),
       ),
     ).toBeInTheDocument();
   });
@@ -410,7 +457,9 @@ describe('the panel of one run — plan 32, B-38', () => {
     backend.respond(held.reply);
     await shown();
 
-    const pause = screen.getByRole('button', { name: t('workflow.control.pause') });
+    const pause = screen.getByRole('button', {
+      name: t('workflow.control.pause'),
+    });
     await user.click(pause);
     expect(backend.posts).toEqual([{ path: `/workflow-runs/${RUN}/pause`, body: {} }]);
     await waitFor(() => {
@@ -433,7 +482,9 @@ describe('the panel of one run — plan 32, B-38', () => {
     await shown();
 
     await user.click(screen.getByRole('button', { name: t('workflow.control.abort') }));
-    let dialog = await screen.findByRole('dialog', { name: t('workflow.abort.title') });
+    let dialog = await screen.findByRole('dialog', {
+      name: t('workflow.abort.title'),
+    });
     expect(dialog).toHaveTextContent(t('workflow.abort.description'));
     // The destructive action is not where the focus lands.
     expect(
@@ -465,7 +516,13 @@ describe('the panel of one run — plan 32, B-38', () => {
     const user = userEvent.setup();
     const { view } = mount(
       aRun(RUN, {
-        position: { step: 'plan', seq: 1, item: null, attempt: 1, since: '2026-12-06T12:00:00Z' },
+        position: {
+          step: 'plan',
+          seq: 1,
+          item: null,
+          attempt: 1,
+          since: '2026-12-06T12:00:00Z',
+        },
         steps: [
           aRunStep(1, { session: aStepSession('ses-1') }),
           aRunStep(2, { session: aStepSession('ses-2') }),
@@ -474,7 +531,10 @@ describe('the panel of one run — plan 32, B-38', () => {
     );
     await shown();
     await user.click(screen.getByRole('button', { name: t('workflow.panel.watch') }));
-    expect(onWatchSession).toHaveBeenLastCalledWith({ id: 'ses-1', folder: RUN_FOLDER });
+    expect(onWatchSession).toHaveBeenLastCalledWith({
+      id: 'ses-1',
+      folder: RUN_FOLDER,
+    });
     view.unmount();
 
     mount(
@@ -489,16 +549,25 @@ describe('the panel of one run — plan 32, B-38', () => {
     );
     await shown();
     await user.click(screen.getByRole('button', { name: t('workflow.panel.watch') }));
-    expect(onWatchSession).toHaveBeenLastCalledWith({ id: 'ses-2', folder: RUN_FOLDER });
+    expect(onWatchSession).toHaveBeenLastCalledWith({
+      id: 'ses-2',
+      folder: RUN_FOLDER,
+    });
   });
 
   it('offers no "Watch" without a session, nor with one whose folder is not known — S-205', async () => {
     const runs = [
       aRun(RUN, { steps: [] }),
       aRun(RUN, { steps: [aRunStep(1)] }),
-      aRun(RUN, { steps: [aRunStep(1, { session: aStepSession('ses-1', null) })] }),
       aRun(RUN, {
-        steps: [aRunStep(1, { session: { id: 'ses-1', conversation: null, title: null } })],
+        steps: [aRunStep(1, { session: aStepSession('ses-1', null) })],
+      }),
+      aRun(RUN, {
+        steps: [
+          aRunStep(1, {
+            session: { id: 'ses-1', conversation: null, title: null },
+          }),
+        ],
       }),
     ];
     for (const run of runs) {
@@ -518,8 +587,12 @@ describe('the panel of one run — plan 32, B-38', () => {
     );
     await shown();
 
-    const field = screen.getByRole('textbox', { name: t('workflow.panel.guidance') });
-    const send = screen.getByRole('button', { name: t('workflow.panel.guide') });
+    const field = screen.getByRole('textbox', {
+      name: t('workflow.panel.guidance'),
+    });
+    const send = screen.getByRole('button', {
+      name: t('workflow.panel.guide'),
+    });
     expect(send).toBeDisabled();
     await user.type(field, '   ');
     expect(send).toBeDisabled();
@@ -541,14 +614,19 @@ describe('the panel of one run — plan 32, B-38', () => {
   it('keeps the guidance and says why when it was refused', async () => {
     const user = userEvent.setup();
     const { backend } = mount(
-      aRun(RUN, { status: 'waiting', steps: [aRunStep(1, { session: aStepSession('ses-1') })] }),
+      aRun(RUN, {
+        status: 'waiting',
+        steps: [aRunStep(1, { session: aStepSession('ses-1') })],
+      }),
     );
     backend.respond(() =>
       Promise.reject(aRefusal('WORKFLOW_RUN_STATE_CONFLICT', 'workflow.error.runStateConflict')),
     );
     await shown();
 
-    const field = screen.getByRole('textbox', { name: t('workflow.panel.guidance') });
+    const field = screen.getByRole('textbox', {
+      name: t('workflow.panel.guidance'),
+    });
     await user.type(field, 'Hurry{Enter}');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -559,7 +637,10 @@ describe('the panel of one run — plan 32, B-38', () => {
 
   it('offers no guidance to a paused run, but still "Watch"', async () => {
     mount(
-      aRun(RUN, { status: 'paused', steps: [aRunStep(1, { session: aStepSession('ses-1') })] }),
+      aRun(RUN, {
+        status: 'paused',
+        steps: [aRunStep(1, { session: aStepSession('ses-1') })],
+      }),
     );
     await shown();
 
@@ -620,7 +701,10 @@ describe('the panel of one run — plan 32, B-38', () => {
         title: 'Ship?',
         from: t('workflow.panel.fromMobile'),
       }),
-      t('workflow.panel.decisionAnswered', { title: 'Tag?', from: t('workflow.panel.fromWeb') }),
+      t('workflow.panel.decisionAnswered', {
+        title: 'Tag?',
+        from: t('workflow.panel.fromWeb'),
+      }),
     ]);
   });
 
@@ -648,13 +732,19 @@ describe('the panel of one run — plan 32, B-38', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual([
-      t('workflow.panel.stepCost', { step: 'plan', amount: '0.30', unit: 'usd' }),
+      t('workflow.panel.stepCost', {
+        step: 'plan',
+        amount: '0.30',
+        unit: 'usd',
+      }),
       t('workflow.panel.spentOnly', { amount: '0.90', unit: 'usd' }),
     ]);
   });
 
   it('reads the run@1 text only when its tab is opened, and shows it read only — S-202', async () => {
-    const { backend } = mount(aRun(RUN), { text: 'format: remote-claude/run@1\nid: run-1\n' });
+    const { backend } = mount(aRun(RUN), {
+      text: 'format: remote-claude/run@1\nid: run-1\n',
+    });
     await shown();
     expect(backend.bytes).not.toHaveBeenCalled();
 

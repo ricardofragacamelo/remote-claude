@@ -18,7 +18,7 @@ pelo registro, ao vivo —, com o nó clicado mostrando as execuções e as reme
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-22 — O estado da execução no grafo 🔲
+### B-22 — O estado da execução no grafo ✅
 
 `domain/workflow/services/run-overlay.ts`, função pura ([D-14](decisions.md#f4--fluxo-com-o-estado-da-execução)):
 recebe o grafo da versão que rodou e o registro (as linhas de passo, as decisões, os erros e as
@@ -34,7 +34,7 @@ erro.
 
 Unit e integration: S-107…S-114.
 
-### B-23 — A aba Fluxo 🔲
+### B-23 — A aba Fluxo ✅
 
 No painel da execução do plano 32, a aba **Fluxo** usa o `WorkflowGraphView` da F1 com o estado:
 
@@ -48,7 +48,7 @@ No painel da execução do plano 32, a aba **Fluxo** usa o `WorkflowGraphView` d
 
 Integration: S-115…S-120.
 
-### B-24 — O nó clicado 🔲
+### B-24 — O nó clicado ✅
 
 Clicar num nó abre, ao lado do desenho, as execuções dele como estão no registro: horário, duração,
 custo, prompt enviado, nota de passagem, verificação, erro com diagnóstico (S-121).
@@ -62,7 +62,7 @@ custo, prompt enviado, nota de passagem, verificação, erro com diagnóstico (S
 
 Integration: S-121…S-123, S-125, S-126; o S-124 é e2e (F6).
 
-### B-25 — Editar e retomar pelo editor 🔲
+### B-25 — Editar e retomar pelo editor ✅
 
 A remediação `editAndResume` (do [plano 34](../34-workflow-chained-work/README.md), que até aqui a
 oferece como exportar, editar e importar) passa a abrir **o editor deste plano** na versão que rodou.
@@ -72,7 +72,7 @@ oferece retomar, e diz por quê (S-129).
 
 Integration: S-127…S-129.
 
-### B-26 — Execução importada e "ver no fluxo" 🔲
+### B-26 — Execução importada e "ver no fluxo" ✅
 
 - Uma execução importada (plano 33) desenha o fluxo pela versão avulsa que veio no pacote, com os
   estados congelados e **sem** botão de remediação nem "retomar daqui" (S-130).

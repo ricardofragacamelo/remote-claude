@@ -1,4 +1,9 @@
-import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphNode } from '@remote-claude/contracts';
+import type {
+  WorkflowGraph,
+  WorkflowGraphEdge,
+  WorkflowGraphNode,
+  WorkflowRunFlowPayload,
+} from '@remote-claude/contracts';
 
 /**
  * Graphs as the backend projects and places them (plan 36), for the specs of the drawing and of the
@@ -135,4 +140,42 @@ export function reviewGraph(): WorkflowGraph {
     ],
     { groups: [{ id: 'each', children: ['inner'], collapsed: false }] },
   );
+}
+
+/**
+ * The drawing of a run as `GET /workflow-runs/:id/graph` answers it (plan 36, B-22): `review` done,
+ * then `tell` running, the trigger and the end around them — overrides change any of it.
+ */
+export function aRunFlow(overrides: Partial<WorkflowRunFlowPayload> = {}): WorkflowRunFlowPayload {
+  return {
+    runId: 'run-1',
+    workflowId: 'wf-review',
+    version: 2,
+    versions: [2],
+    imported: false,
+    graph: aGraph(
+      [
+        aNode('$trigger', 'trigger'),
+        aNode('review', 'session', { x: 0, y: 100 }, { action: 'session.start' }),
+        aNode('tell', 'notify', { x: 0, y: 200 }, { action: 'notify' }),
+        aNode('$end', 'end', { x: 0, y: 300 }),
+      ],
+      [anEdge('$trigger', 'review'), anEdge('review', 'tell'), anEdge('tell', '$end')],
+    ),
+    states: [
+      { node: '$trigger', state: 'notRun', visits: 0, current: false, seqs: [] },
+      { node: 'review', state: 'done', visits: 1, current: false, seqs: [1] },
+      { node: 'tell', state: 'running', visits: 1, current: true, seqs: [2] },
+      { node: '$end', state: 'notRun', visits: 0, current: false, seqs: [] },
+    ],
+    edges: [
+      { edge: '$trigger>review:next', count: 1 },
+      { edge: 'review>tell:next', count: 1 },
+    ],
+    items: [],
+    item: null,
+    current: 'tell',
+    errors: [],
+    ...overrides,
+  };
 }

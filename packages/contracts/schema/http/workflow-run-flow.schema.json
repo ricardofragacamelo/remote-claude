@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-run-flow.json",
+  "title": "WorkflowRunFlow",
+  "description": "`GET /workflow-runs/:id/graph?item=`: a run drawn on the flow of the version it ran, with the state of each node for the batch asked or the current one (plan 36, B-22). `404` for a run of somebody else, as for one that does not exist.",
+  "x-kind": "http",
+  "x-type": "workflows.runFlow",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflow-runs/:id/graph"
+    }
+  ],
+  "$ref": "../definitions/workflow-run-graph.schema.json"
+}

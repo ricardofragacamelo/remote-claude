@@ -15,6 +15,8 @@ import {
 } from '@/features/agent-settings';
 import { CALLBACK_PATH } from '@/features/auth';
 import { readDevicesSearch } from '@/features/devices';
+import { readRunSearch } from '@/features/workflow';
+import { readEditorSearch } from './editor-search';
 import { validateLogsSearch } from '@/features/diagnostics';
 import { readNewRuleSearch, readRulesSearch } from '@/features/permission';
 import { firstSectionId, settingsSections } from '@/features/settings';
@@ -257,10 +259,14 @@ const workflowsRoute = createRoute({
   component: WorkflowsRoute,
 });
 
-/** The editor of one workflow (plan 36, B-08): the canvas, the text and the form of a node. */
+/**
+ * The editor of one workflow (plan 36, B-08): the canvas, the text and the form of a node — and, from
+ * a run, the run it edits for (B-25).
+ */
 const workflowEditorRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/workflows/$workflowId/edit',
+  validateSearch: readEditorSearch,
   component: WorkflowEditorRoute,
 });
 
@@ -278,10 +284,14 @@ const workflowRunsRoute = createRoute({
   component: RunsRoute,
 });
 
-/** One run, its panel (plan 32, B-38) — what a push, the badge of a session and the list open. */
+/**
+ * One run, its panel (plan 32, B-38) — what a push, the badge of a session and the list open; its
+ * tab, and on the flow the node and the batch, in the search (plan 36, S-126).
+ */
 const workflowRunRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/workflows/runs/$runId',
+  validateSearch: readRunSearch,
   component: RunRoute,
 });
 

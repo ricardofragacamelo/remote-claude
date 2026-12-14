@@ -27,6 +27,8 @@ import { useSaveWorkflow } from '../hooks/useSaveWorkflow';
 import { EditorDialogs, EditorSide } from './EditorSide';
 import type { EditorTab } from './EditorTabs';
 import { LeaveGuard } from './LeaveGuard';
+import { ResumeBanner } from './ResumeBanner';
+import type { ResumeBannerProps, ResumeEditing } from './ResumeBanner';
 import { SaveNotice } from './SaveNotice';
 import { holds, linesOf, nodeAtLine, nodeOfIssue } from '../lib/selection';
 import { EditorTopBar } from './EditorTopBar';
@@ -42,6 +44,10 @@ export interface WorkflowEditorProps {
   onOpenWorkflow?(id: string): void;
   /** Asks before leaving with a change not saved — inside the router only (S-33). */
   readonly guard?: boolean;
+  /** Editing to resume a run (plan 36, B-25): the run, and the way back to it. */
+  readonly resuming?: ResumeEditing;
+  onResume?(version: number): void;
+  onGiveUp?(): void;
 }
 
 const EMPTY_GRAPH: WorkflowGraph = {
@@ -231,11 +237,13 @@ function EditorBody({
   onBack,
   onOpenWorkflow,
   guard,
+  resume,
 }: {
   readonly workflow: WorkflowDetailPayload;
   onBack(): void;
   onOpenWorkflow?(id: string): void;
   readonly guard: boolean;
+  readonly resume: Omit<ResumeBannerProps, 'workflow' | 'dirty'> | null;
 }): React.JSX.Element {
   const { t } = useTranslation();
   useWorkflowFeed();
@@ -269,6 +277,9 @@ function EditorBody({
         }}
         activateBlocked={editing.check.valid ? null : t('workflowEditor.top.invalid')}
       />
+      {resume !== null && (
+        <ResumeBanner {...resume} workflow={workflow} dirty={editing.document.dirty} />
+      )}
       <SaveNotice
         state={actions.save.state}
         newer={newer}
@@ -378,6 +389,9 @@ export function WorkflowEditor({
   onBack,
   onOpenWorkflow,
   guard = false,
+  resuming,
+  onResume,
+  onGiveUp,
 }: WorkflowEditorProps): React.JSX.Element {
   const { t } = useTranslation();
   const detail = useEditedWorkflow(workflowId);
@@ -404,6 +418,11 @@ export function WorkflowEditor({
       workflow={detail.data}
       onBack={onBack}
       guard={guard}
+      resume={
+        resuming === undefined
+          ? null
+          : { resuming, onResume: onResume ?? onBack, onGiveUp: onGiveUp ?? onBack }
+      }
       {...(onOpenWorkflow === undefined ? {} : { onOpenWorkflow })}
     />
   );

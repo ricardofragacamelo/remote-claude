@@ -2,6 +2,7 @@ import type {
   WorkflowRun,
   WorkflowRunControlPayload,
   WorkflowRunDiffPayload,
+  WorkflowRunFlowPayload,
   WorkflowRunLogPayload,
   WorkflowRunPagePayload,
 } from '@remote-claude/contracts';
@@ -25,6 +26,7 @@ import {
   WorkflowItemControls,
   WorkflowRunControls,
   WorkflowRunEvidence,
+  WorkflowRunGraphs,
   WorkflowRunReads,
   WorkflowRunRemediations,
   RunRetentionSweep,
@@ -61,6 +63,7 @@ import type {
 } from './workflow.dto';
 import { toRunRecord } from '@application/workflow';
 import { toRunSummary } from '@application/workflow';
+import { toRunGraphPayload } from './workflow.payload';
 
 /**
  * The runs of the workflows (plan 32, B-23). Every route is the caller's and only theirs: a run of
@@ -79,6 +82,7 @@ export class WorkflowRunController {
     @Inject(RUN_CONVERSATIONS) private readonly conversations: RunConversations,
     @Inject(WorkflowItemControls) private readonly items: WorkflowItemControls,
     @Inject(WorkflowRunEvidence) private readonly evidence: WorkflowRunEvidence,
+    @Inject(WorkflowRunGraphs) private readonly drawings: WorkflowRunGraphs,
   ) {}
 
   /** The caller's runs, newest first (B-30) — what a screen reads, and reads again after reconnecting. */
@@ -97,6 +101,19 @@ export class WorkflowRunController {
     });
     const now = this.clock.now();
     return { items: page.items.map((run) => toRunSummary(run, now)), nextCursor: page.nextCursor };
+  }
+
+  /**
+   * The run drawn on the flow of the version it ran (plan 36, B-22): the state of each node for the
+   * batch asked, or the current one. `404` for somebody else's, as for one that does not exist (S-113).
+   */
+  @Get(':id/graph')
+  async graph(
+    @Param('id', new ZodPipe(runIdSchema)) id: string,
+    @Query(new ZodPipe(runDiffQuerySchema)) query: RunDiffQueryDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowRunFlowPayload> {
+    return toRunGraphPayload(await this.drawings.of(id, userId.value, query.item ?? null));
   }
 
   /** One run, whole, as run@1 (S-157): `404` for somebody else's, as for one that does not exist. */

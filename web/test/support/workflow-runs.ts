@@ -4,6 +4,7 @@ import type {
   WorkflowRun,
   WorkflowRunControlPayload,
   WorkflowRunError,
+  WorkflowRunFlowPayload,
   WorkflowRunItem,
   WorkflowRunRemediation,
   WorkflowRunStep,
@@ -49,7 +50,13 @@ export function aRunSummary(
     startedAt: STARTED,
     finishedAt: null,
     cost: { amount: '0.40', unit: 'usd', budget: null },
-    position: { step: 'review', seq: 1, item: null, attempt: 1, since: STARTED },
+    position: {
+      step: 'review',
+      seq: 1,
+      item: null,
+      attempt: 1,
+      since: STARTED,
+    },
     origin: 'native',
     sessions: 1,
     durationMs: 65_000,
@@ -127,8 +134,20 @@ export function aRun(id: string, overrides: Partial<WorkflowRun> = {}): Workflow
   return {
     format: 'remote-claude/run@1',
     id,
-    workflow: { id: head.workflowId, name: head.workflowName, version: 1, hash: 'sha256:abc' },
-    trigger: { on: 'manual', by: 'user-1', from: 'web', at: STARTED, eventId: null, data: {} },
+    workflow: {
+      id: head.workflowId,
+      name: head.workflowName,
+      version: 1,
+      hash: 'sha256:abc',
+    },
+    trigger: {
+      on: 'manual',
+      by: 'user-1',
+      from: 'web',
+      at: STARTED,
+      eventId: null,
+      data: {},
+    },
     inputs: {},
     status: 'running',
     position: head.position,
@@ -200,6 +219,11 @@ export interface RunsBackendOptions {
     readonly preview?: unknown;
     readonly result?: unknown;
   };
+  /** The drawing of a run, by the batch asked — `null` when none is (plan 36, B-22). */
+  readonly graph?: (
+    runId: string,
+    item: number | null,
+  ) => WorkflowRunFlowPayload | AppError | 'never' | undefined;
 }
 
 function answer<T>(value: T | AppError | 'never' | undefined): Promise<T> {
@@ -224,6 +248,10 @@ function listed(runs: readonly WorkflowRunSummary[], path: string): WorkflowRunS
 
 /** One run, a log or a diff of one, or any other `GET` the options answer. */
 function runOrOther(options: RunsBackendOptions, path: string): Promise<unknown> {
+  const drawing = graphAnswer(options, path);
+  if (drawing !== null) {
+    return drawing;
+  }
   if (/^\/workflow-runs\/[^/]+\/(logs\/|diff)/.test(path)) {
     return answer(options.evidence?.(path) as AppError | undefined);
   }
@@ -232,6 +260,18 @@ function runOrOther(options: RunsBackendOptions, path: string): Promise<unknown>
   }
   const other = options.other?.(path);
   return other === undefined ? NEVER : Promise.resolve(other);
+}
+
+/** The drawing of a run, when [path] asks for one — `null` otherwise. */
+function graphAnswer(options: RunsBackendOptions, path: string): Promise<unknown> | null {
+  const drawing = /^\/workflow-runs\/([^/]+)\/graph(?:\?item=(\d+))?$/.exec(path);
+  if (drawing === null) {
+    return null;
+  }
+  const [, runId = '', item] = drawing;
+  return answer(
+    options.graph?.(decodeURIComponent(runId), item === undefined ? null : Number(item)),
+  );
 }
 
 /**
@@ -293,7 +333,10 @@ export function aRunsBackend(options: RunsBackendOptions = {}) {
       ? Promise.reject(reply)
       : reply === undefined
         ? NEVER
-        : Promise.resolve({ status: path.endsWith('preview=true') ? 200 : 201, body: reply });
+        : Promise.resolve({
+            status: path.endsWith('preview=true') ? 200 : 201,
+            body: reply,
+          });
   }) as never);
 
   vi.spyOn(api, 'post').mockImplementation(((path: string, body: unknown) => {

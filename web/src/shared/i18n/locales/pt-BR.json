@@ -5248,7 +5248,8 @@
       "openSession": "Abrir a sessão",
       "seeLog": "Ver o log",
       "seeDiff": "Ver o diff",
-      "sure": "Confiança: {{confidence}}"
+      "sure": "Confiança: {{confidence}}",
+      "seeInFlow": "Ver no fluxo"
     },
     "outcome": {
       "byYou": "Respondida por você {{when}}.",
@@ -5644,7 +5645,8 @@
       "remediations": "Remediações",
       "errorAt": "{{step}}: {{message}}",
       "errorResolved": "Resolvido.",
-      "diagnosis": "Causa provável: {{cause}}"
+      "diagnosis": "Causa provável: {{cause}}",
+      "flow": "Fluxo"
     },
     "status": {
       "label": "Execuções de workflow em andamento: {{count}}, a mais nova de {{name}}",
@@ -6004,6 +6006,32 @@
     },
     "dryRun": {
       "pathMissing": "{{path}} não tem valor aqui."
+    },
+    "flow": {
+      "see": "Ver no fluxo",
+      "loading": "Desenhando a execução…",
+      "label": "Fluxo de {{name}}, versão {{version}}",
+      "listLabel": "Passos da execução",
+      "version": "Desenhada: versão {{version}}",
+      "imported": "Uma execução importada: os estados estão congelados, e nada se aplica a ela aqui.",
+      "batch": "Lote",
+      "batchOption": "{{loop}} · {{batch}}",
+      "view": "Mostrar o fluxo como",
+      "canvas": "Desenho",
+      "list": "Lista",
+      "choose": "Escolha um passo para ver o que ele fez nesta execução.",
+      "node": "{{step}} nesta execução",
+      "notRun": "Este passo não rodou aqui.",
+      "resumeHere": "Retomar daqui",
+      "execution": "#{{seq}} · {{status}} · {{at}} · {{duration}}",
+      "notStarted": "não começou",
+      "cost": "Custo: {{cost}}"
+    },
+    "resumeEdit": {
+      "title": "Retomar na versão {{version}}",
+      "description": "A execução segue na versão salva, a partir do passo que você escolher.",
+      "cancel": "Agora não",
+      "apply": "Retomar"
     }
   },
   "workflowFlow": {
@@ -6265,6 +6293,15 @@
       "openNewer": "Abrir",
       "saved": "Salvo como versão {{version}} — desligada até ser ativada.",
       "unchanged": "Nada mudou: nenhuma versão foi criada."
+    },
+    "resume": {
+      "title": "Editando para retomar uma execução",
+      "banner": "Uma execução da versão {{version}} parou em {{step}}.",
+      "save": "Salve a correção como versão nova para retomar a execução com ela.",
+      "invalid": "A versão {{version}} tem erros: a execução não retoma nela. Corrija e salve de novo.",
+      "ready": "A versão {{version}} está salva e válida.",
+      "back": "Voltar à execução para retomar",
+      "giveUp": "Desistir e voltar"
     }
   },
   "workflowAction": {

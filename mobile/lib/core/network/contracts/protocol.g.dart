@@ -23994,6 +23994,9 @@ typedef WorkflowActionsPayload = WorkflowActionCatalog;
 /// `POST /workflows/:id/dry-run`: what a run of the flow would do, with no effect at all (plan 36, B-20).
 typedef WorkflowDryRunResultPayload = WorkflowDryRun;
 
+/// `GET /workflow-runs/:id/graph?item=`: a run drawn on the flow of the version it ran, with the state of each node for the batch asked or the current one (plan 36, B-22). `404` for a run of somebody else, as for one that does not exist.
+typedef WorkflowRunFlowPayload = WorkflowRunGraph;
+
 /// `GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02).
 typedef WorkflowRunDetailPayload = WorkflowRun;
 

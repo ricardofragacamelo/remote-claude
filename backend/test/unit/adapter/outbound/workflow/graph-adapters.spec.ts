@@ -21,6 +21,22 @@ describe('the adapters of the drawing — plan 36, B-05, B-06', () => {
     ]);
   });
 
+  it('logs a run drawn on its flow at debug, by its ids and sizes (B-22)', () => {
+    const log = new RecordingLogger();
+    new LoggingGraphObserver(log.logger).overlaid({
+      runId: 'run-1',
+      version: 2,
+      status: 'running',
+      item: 1,
+      nodes: 12,
+      executions: 30,
+    });
+
+    expect(log.withOp('workflow.runGraph')).toEqual([
+      expect.objectContaining({ level: 'debug', runId: 'run-1', nodes: 12, executions: 30 }),
+    ]);
+  });
+
   it('tells the lines a key takes, and nothing for a path that is not there whole', () => {
     const reading = new YamlWorkflowSourceReader().read(
       'steps:\n  a:\n    action: notify\n    message: m\n  b: x\n  c:\nlist: [1]\n',

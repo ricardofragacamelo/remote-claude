@@ -7,13 +7,17 @@ import { ACTION_DRAG } from '@/features/workflow-flow';
 import { ActionPalette } from '@/features/workflow-editor/components/ActionPalette';
 import { DryRunPanel } from '@/features/workflow-editor/components/DryRunPanel';
 import { EdgeConditionEditor } from '@/features/workflow-editor/components/EdgeConditionEditor';
+import { ResumeBanner } from '@/features/workflow-editor/components/ResumeBanner';
 import { SaveNotice } from '@/features/workflow-editor/components/SaveNotice';
+import { WorkflowEditor } from '@/features/workflow-editor';
+import { setCanvasLoader } from '@/features/workflow-flow';
 import { useDryRun } from '@/features/workflow-editor/hooks/useDryRun';
 import { useSaveWorkflow } from '@/features/workflow-editor/hooks/useSaveWorkflow';
 import type { DryRunState } from '@/features/workflow-editor/hooks/useDryRun';
 import { AppError } from '@/shared/api/errors';
 import { providers, render, translator } from '../../../support/render';
-import { anAction, anEditorBackend } from '../../../support/workflow-editor';
+import { aDetail, aVersion } from '../../../support/workflow-definitions';
+import { anAction, anEditedWorkflow, anEditorBackend } from '../../../support/workflow-editor';
 
 const t = translator('en');
 
@@ -263,5 +267,66 @@ describe('saving, by the hook — plan 36, B-18', () => {
       result.current.dismiss();
     });
     expect(result.current.state.kind).toBe('idle');
+  });
+});
+
+describe('editing to resume a run — plan 36, B-25', () => {
+  const resuming = { runId: 'run-1', version: 2, step: 'review' };
+
+  function banner(latest: number, valid: boolean, dirty = false) {
+    const onResume = vi.fn();
+    const onGiveUp = vi.fn();
+    render(
+      <ResumeBanner
+        resuming={resuming}
+        workflow={aDetail('wf-1', aVersion(latest, 'steps: {}', { valid }))}
+        dirty={dirty}
+        onResume={onResume}
+        onGiveUp={onGiveUp}
+      />,
+    );
+    return { onResume, onGiveUp, user: userEvent.setup() };
+  }
+
+  it('asks to save the fix first, with the version of the run unchanged or the text not saved', () => {
+    banner(2, true);
+    expect(screen.getByRole('status')).toHaveTextContent(t('workflowEditor.resume.save'));
+    expect(screen.queryByRole('button', { name: t('workflowEditor.resume.back') })).toBeNull();
+  });
+
+  it('goes back to resume in the version saved and valid — S-127', async () => {
+    const { onResume, user } = banner(3, true);
+    expect(
+      screen.getByRole('region', { name: t('workflowEditor.resume.title') }),
+    ).toHaveTextContent(t('workflowEditor.resume.banner', { step: 'review', version: 2 }));
+    await user.click(screen.getByRole('button', { name: t('workflowEditor.resume.back') }));
+    expect(onResume).toHaveBeenCalledWith(3);
+  });
+
+  it('says a version with errors cannot resume the run, and gives up on asking — S-129, S-128', async () => {
+    const { onGiveUp, user } = banner(3, false);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      t('workflowEditor.resume.invalid', { version: 3 }),
+    );
+    expect(screen.queryByRole('button', { name: t('workflowEditor.resume.back') })).toBeNull();
+    await user.click(screen.getByRole('button', { name: t('workflowEditor.resume.giveUp') }));
+    expect(onGiveUp).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the save first while the text has changes not saved', () => {
+    banner(3, true, true);
+    expect(screen.getByRole('status')).toHaveTextContent(t('workflowEditor.resume.save'));
+  });
+
+  it('shows the banner in the editor, going back by "back" when nothing else is given', async () => {
+    setCanvasLoader(() => Promise.resolve(() => <div />));
+    anEditorBackend({ details: { 'wf-1': anEditedWorkflow() } });
+    const onBack = vi.fn();
+    render(<WorkflowEditor workflowId="wf-1" onBack={onBack} resuming={resuming} />);
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: t('workflowEditor.resume.giveUp') }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    setCanvasLoader();
   });
 });

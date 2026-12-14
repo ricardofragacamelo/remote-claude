@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — fluxo com o estado da execução
+**Fase corrente:** F5 — fluxo no app
 **Última atualização:** 2026-12-14
 **Bloqueios:** nenhum — os planos [32](../32-workflow-engine/README.md), [33](../33-workflow-run-exchange/README.md) e [34](../34-workflow-chained-work/README.md) estão concluídos, e as quatro decisões abertas (D-02, D-04, D-07, D-12) foram decididas em 2026-12-13
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -36,10 +36,10 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-canvas.md) | B-05…B-09 | 5/5 | ✅ |
 | [F2](F2-yaml-sync.md) | B-10…B-14 | 5/5 | ✅ |
 | [F3](F3-editor-tools.md) | B-15…B-21 | 7/7 | ✅ |
-| [F4](F4-run-flow.md) | B-22…B-26 | 0/5 | 🔲 |
+| [F4](F4-run-flow.md) | B-22…B-26 | 5/5 | ✅ |
 | [F5](F5-mobile-flow.md) | B-27…B-30 | 0/4 | 🔲 |
 | [F6](F6-e2e.md) | B-31…B-33 | 0/3 | 🔲 |
-| **Total** | **B-01…B-33** | **21/33** | 🔄 |
+| **Total** | **B-01…B-33** | **26/33** | 🔄 |
 
 ---
 
@@ -47,7 +47,7 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 160 | 55 | 0 | 105 | 0 |
+| [Matriz](scenarios.md) | 160 | 30 | 0 | 130 | 0 |
 
 ---
 
@@ -58,7 +58,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 32 | 0 | 0 | 32 | 0 |
+| [Decisões](decisions.md) | 38 | 0 | 0 | 38 | 0 |
 
 ---
 
@@ -79,6 +79,7 @@ Um registro por **ciclo**, conforme o
 | 8 | 2026-12-14 | F2 | 7 · cobertura | `AuditViews` S-103 (plano 17) contou três `api.post` em vez de dois: sob a carga de suítes rodadas na cópia de rascunho durante o portão 7, um POST do próprio shell entrou na janela do teste | o teste conta só os POSTs de `/audit/views`; nenhuma suíte roda na cópia enquanto os portões 6 e 7 rodam | 🔄 reiniciado do portão 1 |
 | 9 | 2026-12-14 | F2 | — | — | — | ✅ `pnpm verify` verde (portão 7 em 1526 s) |
 | 10 | 2026-12-14 | F3 | — | — | — | ✅ `pnpm verify` verde de primeira (portão 7 em 1591 s) |
+| 11 | 2026-12-14 | F4 | — | — | — | ✅ `pnpm verify` verde de primeira (portão 7 em 1565 s) |
 
 ---
 

@@ -59,16 +59,27 @@ export function providers(
 export function renderRouted(
   ui: ReactElement,
   locale: Locale = 'en',
-): RenderResult & { path(): string; search(): Readonly<Record<string, unknown>> } {
+): RenderResult & {
+  path(): string;
+  search(): Readonly<Record<string, unknown>>;
+} {
   const root = createRootRoute({ component: Outlet });
-  const index = createRoute({ getParentRoute: () => root, path: '/', component: () => ui });
+  const index = createRoute({
+    getParentRoute: () => root,
+    path: '/',
+    component: () => ui,
+  });
   const session = createRoute({
     getParentRoute: () => root,
     path: '/sessions/$sessionId',
     component: () => null,
   });
 
-  const rules = createRoute({ getParentRoute: () => root, path: '/rules', component: () => null });
+  const rules = createRoute({
+    getParentRoute: () => root,
+    path: '/rules',
+    component: () => null,
+  });
   const history = createRoute({
     getParentRoute: () => root,
     path: '/history',
@@ -79,17 +90,40 @@ export function renderRouted(
     path: '/workbench',
     component: () => null,
   });
-  const audit = createRoute({ getParentRoute: () => root, path: '/audit', component: () => null });
+  const audit = createRoute({
+    getParentRoute: () => root,
+    path: '/audit',
+    component: () => null,
+  });
   const devices = createRoute({
     getParentRoute: () => root,
     path: '/devices',
     component: () => null,
   });
 
-  const usage = createRoute({ getParentRoute: () => root, path: '/usage', component: () => null });
+  const usage = createRoute({
+    getParentRoute: () => root,
+    path: '/usage',
+    component: () => null,
+  });
+  const run = createRoute({
+    getParentRoute: () => root,
+    path: '/workflows/runs/$runId',
+    component: () => null,
+  });
 
   const router = createRouter({
-    routeTree: root.addChildren([index, session, rules, history, workbench, audit, devices, usage]),
+    routeTree: root.addChildren([
+      index,
+      session,
+      rules,
+      history,
+      workbench,
+      audit,
+      devices,
+      usage,
+      run,
+    ]),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   });
 

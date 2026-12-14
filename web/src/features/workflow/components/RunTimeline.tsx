@@ -1,12 +1,12 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowRun, WorkflowRunStep } from '@remote-claude/contracts';
 
 import { Button } from '@/shared/components/ui/button';
 import type { RunControls } from '../hooks/useWorkflowRuns';
-import { batchesOf, batchName, errorsOf } from '../lib/batches';
+import { errorsOf } from '../lib/batches';
 import { keyOf, STEP_STATUS_KEYS } from '../lib/labels';
 import { ErrorLine } from './ErrorLine';
+import { ResumePlaceFields, useResumePlace } from './ResumePlace';
 
 export interface RunTimelineProps {
   readonly run: WorkflowRun;
@@ -63,7 +63,7 @@ export function RunTimeline({
 }
 
 /** What a step asked, gave back and failed with — and its conversation, on an imported run. */
-function StepBody({
+export function StepBody({
   step,
   onOpenConversation,
 }: {
@@ -167,71 +167,21 @@ function ResumeFrom({
   readonly controls: RunControls;
 }): React.JSX.Element {
   const { t } = useTranslation();
-  const names = [...new Set(run.steps.map((step) => step.step))];
-  const batches = batchesOf(run);
-  const [step, setStep] = useState(failed.step);
-  const [item, setItem] = useState<string>(failed.item === null ? '' : String(failed.item.index));
+  const place = useResumePlace(failed.step, failed.item === null ? '' : String(failed.item.index));
   return (
     <form
       className="flex flex-wrap items-end gap-2 rounded border border-border p-2 text-ui-sm"
       aria-label={t('workflow.resume.label')}
       onSubmit={(event) => {
         event.preventDefault();
-        controls.remedy.mutate({
-          error: failed.seq,
-          action: 'resumeFrom',
-          step,
-          ...(item === '' ? {} : { item: Number(item) }),
-        });
+        controls.remedy.mutate({ error: failed.seq, action: 'resumeFrom', ...place.request });
       }}
     >
-      <Choice
-        label={t('workflow.resume.step')}
-        value={step}
-        options={names.map((name) => [name, name] as const)}
-        onChange={setStep}
-      />
-      {batches.length > 0 && (
-        <Choice
-          label={t('workflow.resume.batch')}
-          value={item}
-          options={[
-            ['', t('workflow.resume.noBatch')] as const,
-            ...batches.map((batch) => [String(batch.index), batchName(batch)] as const),
-          ]}
-          onChange={setItem}
-        />
-      )}
+      <ResumePlaceFields run={run} place={place} />
       <Button type="submit" disabled={controls.remedy.isPending}>
         {t('workflow.resume.apply')}
       </Button>
       <ErrorLine error={controls.remedy.error} />
     </form>
-  );
-}
-
-/** A labelled choice among [options], each a value and its words. */
-function Choice({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly options: readonly (readonly [string, string])[];
-  onChange(value: string): void;
-}): React.JSX.Element {
-  return (
-    <label className="flex flex-col gap-1">
-      {label}
-      <select value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map(([option, words]) => (
-          <option key={option} value={option}>
-            {words}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

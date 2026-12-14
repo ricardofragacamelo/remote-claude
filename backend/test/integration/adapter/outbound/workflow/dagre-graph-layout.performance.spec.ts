@@ -1,66 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  DEFAULT_GRAPH_SETTINGS,
-  WorkflowActionCatalogue,
-  WorkflowGraphs,
-} from '@application/workflow';
-import type { WorkflowInstallation } from '@application/workflow';
-import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
+import { DEFAULT_GRAPH_SETTINGS } from '@application/workflow';
 import { DagreGraphLayout } from '@adapter/outbound/workflow/dagre-graph-layout';
 import {
-  definitionOf,
-  rawOf,
-  snapshot,
-  workflowText,
-} from '../../../../support/workflow/workflows';
-
-function installation(): WorkflowInstallation {
-  const shot = snapshot();
-  return {
-    engines: () => shot.engines,
-    defaultEngine: () => shot.defaultEngine,
-    ceilings: shot.ceilings,
-    home: '/home/someone',
-    availability: () => ({
-      actions: new Set(['notify', 'foreach']),
-      triggers: new Set(['manual']),
-      plans: new Set([34]),
-    }),
-    matcher: shot.matcher,
-  };
-}
-
-/**
- * A workflow of [steps] steps the way large ones are written: groups of ten — a `foreach` whose last
- * step loops back to its first — chained one after the other.
- */
-export function largeWorkflow(steps: number): string {
-  const groups: string[] = [];
-  for (let group = 0; group * 10 < steps; group += 1) {
-    const inner = Array.from({ length: Math.min(9, steps - group * 10 - 1) }, (_, index) => {
-      const name = `g${String(group)}-s${String(index)}`;
-      const back = index === 8 ? `, next: g${String(group)}-s0` : '';
-      const visits = index === 0 ? ', maxVisits: 3' : '';
-      return `      ${name}: { action: notify, message: m${back}${visits} }`;
-    });
-    groups.push(
-      `  g${String(group)}:\n    action: foreach\n    items: [a, b]\n    steps:\n${inner.join('\n')}`,
-    );
-  }
-  return workflowText(`steps:\n${groups.join('\n')}`);
-}
+  graphInstallation,
+  graphTools,
+  largeWorkflow,
+} from '../../../../support/workflow/graph-tools';
+import { definitionOf, rawOf } from '../../../../support/workflow/workflows';
 
 function laidOutIn(steps: number): { ms: number; collapsed: boolean } {
-  const shapes = installation();
-  const graphs = new WorkflowGraphs(
-    new WorkflowActionCatalogue(new AjvWorkflowSchema(), shapes),
-    shapes,
-    new DagreGraphLayout(),
-    { ...DEFAULT_GRAPH_SETTINGS, deadlineMs: Number.POSITIVE_INFINITY },
-    { laidOut: () => undefined, degraded: () => undefined },
-    () => performance.now(),
-  );
+  const { graphs } = graphTools({
+    shapes: graphInstallation(['notify', 'foreach'], [34]),
+    layout: new DagreGraphLayout(),
+    settings: { ...DEFAULT_GRAPH_SETTINGS, deadlineMs: Number.POSITIVE_INFINITY },
+    clock: () => performance.now(),
+  });
   const text = largeWorkflow(steps);
   const started = performance.now();
   const view = graphs.of({

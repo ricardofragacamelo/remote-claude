@@ -7,7 +7,7 @@ export type { WorkflowsScreenProps, WorkflowState } from './components/Workflows
 export { RunsScreen } from './components/RunsScreen';
 export type { RunsScreenProps } from './components/RunsScreen';
 export { RunPanel } from './components/RunPanel';
-export type { RunPanelProps } from './components/RunPanel';
+export type { EditAndResume, RunPanelProps, RunPlace } from './components/RunPanel';
 export { WorkflowSessionBadge } from './components/WorkflowSessionBadge';
 export { WorkflowStatusItem } from './components/WorkflowStatusItem';
 export { RunExportDialog } from './components/RunExportDialog';
@@ -25,3 +25,5 @@ export { ActivationDialog } from './components/ActivationDialog';
 export type { ActivationDialogProps } from './components/ActivationDialog';
 export { WorkflowFolder } from './components/FolderFields';
 export { useWorkflowFeed } from './hooks/useWorkflowFeed';
+export { placeOfSearch, readRunSearch, searchOfPlace } from './lib/run-search';
+export type { RunSearch } from './lib/run-search';

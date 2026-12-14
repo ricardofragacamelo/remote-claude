@@ -4,8 +4,12 @@ import { useTranslation } from 'react-i18next';
 
 import { saveByLink } from '@/features/explorer';
 import { workbenchLocation } from './workbench-location';
+import { editorSearchOf, resumingOf } from './editor-search';
+import type { RunTarget } from './editor-search';
 import {
   RunPanel,
+  placeOfSearch,
+  searchOfPlace,
   RunsScreen,
   TemplatesScreen,
   WorkflowsScreen,
@@ -91,7 +95,29 @@ export function TemplatesRoute(): React.JSX.Element {
 export function WorkflowEditorRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const { workflowId } = useParams({ from: '/_frame/workflows/$workflowId/edit' });
+  const search = useSearch({ from: '/_frame/workflows/$workflowId/edit' });
   const navigate = useNavigate();
+  const toRun = (target: RunTarget): void => {
+    void navigate({
+      to: '/workflows/runs/$runId',
+      params: { runId: target.runId },
+      search: target.search,
+    });
+  };
+  // Editing to resume a run (plan 36, B-25): the run and the way back to it, from the address.
+  const way = resumingOf(search);
+  const resume =
+    way === null
+      ? {}
+      : {
+          resuming: way.resuming,
+          onResume: (version: number) => {
+            toRun(way.back(version));
+          },
+          onGiveUp: () => {
+            toRun(way.giveUp);
+          },
+        };
   return (
     <ScreenFrame
       title={t('workflowEditor.screen.title')}
@@ -117,6 +143,7 @@ export function WorkflowEditorRoute(): React.JSX.Element {
             onOpenWorkflow={(id) => {
               void navigate({ to: '/workflows/$workflowId/edit', params: { workflowId: id } });
             }}
+            {...resume}
           />
         </Suspense>
       </div>
@@ -143,6 +170,7 @@ export function RunsRoute(): React.JSX.Element {
 export function RunRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const { runId } = useParams({ from: '/_frame/workflows/runs/$runId' });
+  const search = useSearch({ from: '/_frame/workflows/runs/$runId' });
   const navigate = useNavigate();
   return (
     <ScreenFrame
@@ -152,7 +180,25 @@ export function RunRoute(): React.JSX.Element {
       extra={workflowHelpExtras(t)}
     >
       <RunPanel
+        key={runId}
         runId={runId}
+        place={placeOfSearch(search)}
+        onPlace={(place) => {
+          // The tab, the node and the batch live in the address — a link opens them (S-126).
+          void navigate({
+            to: '/workflows/runs/$runId',
+            params: { runId },
+            search: searchOfPlace(place),
+            replace: true,
+          });
+        }}
+        onEditAndResume={(request) => {
+          void navigate({
+            to: '/workflows/$workflowId/edit',
+            params: { workflowId: request.workflowId },
+            search: editorSearchOf(request),
+          });
+        }}
         onWatchSession={(session) => {
           void navigate({
             to: '/workbench',

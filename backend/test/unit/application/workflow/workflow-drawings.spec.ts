@@ -1,50 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  WorkflowActionCatalogue,
-  WorkflowDrawings,
-  WorkflowGraphs,
-  WorkflowValidator,
-  gridLevel,
-} from '@application/workflow';
-import type { GraphLayout, WorkflowInstallation } from '@application/workflow';
-import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
-import { YamlWorkflowSourceReader } from '@adapter/outbound/workflow/yaml-workflow-source.reader';
-import { snapshot, workflowText } from '../../../support/workflow/workflows';
-
-function installation(): WorkflowInstallation {
-  const shot = snapshot();
-  return {
-    engines: () => shot.engines,
-    defaultEngine: () => shot.defaultEngine,
-    ceilings: shot.ceilings,
-    home: '/home/someone',
-    availability: () => ({
-      actions: new Set(['session.start', 'notify', 'wait']),
-      triggers: new Set(['manual']),
-      plans: new Set(),
-    }),
-    matcher: shot.matcher,
-  };
-}
-
-/** A layout that puts every box in the grid — the shape of the answer, without a library. */
-const GRID: GraphLayout = { layout: (boxes) => gridLevel(boxes) };
+import { WorkflowDrawings } from '@application/workflow';
+import type { WorkflowValidator } from '@application/workflow';
+import { graphTools } from '../../../support/workflow/graph-tools';
+import { workflowText } from '../../../support/workflow/workflows';
 
 function drawings(): { drawings: WorkflowDrawings; validator: WorkflowValidator } {
-  const shapes = installation();
-  const schema = new AjvWorkflowSchema();
-  const validator = new WorkflowValidator(new YamlWorkflowSourceReader(), schema, shapes, {
-    allowed: () => Promise.resolve(true),
-  });
-  const graphs = new WorkflowGraphs(
-    new WorkflowActionCatalogue(schema, shapes),
-    shapes,
-    GRID,
-    { maxOpenSteps: 200, deadlineMs: 2_000 },
-    { laidOut: () => undefined, degraded: () => undefined },
-    () => 0,
-  );
+  const { validator, graphs } = graphTools();
   return { drawings: new WorkflowDrawings(validator, graphs), validator };
 }
 

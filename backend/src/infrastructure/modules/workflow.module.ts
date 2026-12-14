@@ -32,6 +32,7 @@ import {
   WorkflowDefinitions,
   WorkflowDrawings,
   WorkflowDryRuns,
+  WorkflowRunGraphs,
   WorkflowGraphs,
   WorkflowManualRuns,
   WorkflowTriggers,
@@ -281,6 +282,23 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         validator: WorkflowValidator,
         installation: WorkflowInstallation,
       ) => new WorkflowDryRuns(definitions, validator, installation),
+    },
+    {
+      provide: WorkflowRunGraphs,
+      inject: [
+        WORKFLOW_RUN_REPOSITORY,
+        WORKFLOW_REPOSITORY,
+        WorkflowValidator,
+        WorkflowGraphs,
+        LoggingGraphObserver,
+      ],
+      useFactory: (
+        runs: WorkflowRunRepository,
+        workflows: WorkflowRepository,
+        validator: WorkflowValidator,
+        graphs: WorkflowGraphs,
+        observer: LoggingGraphObserver,
+      ) => new WorkflowRunGraphs(runs, workflows, validator, graphs, observer),
     },
     {
       provide: WorkflowDrawings,

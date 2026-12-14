@@ -1,4 +1,4 @@
-import type { ClaimingWorkflow } from '@application/workflow';
+import type { ClaimingWorkflow, RunGraph } from '@application/workflow';
 import type {
   WorkflowCheck,
   WorkflowDryRun,
@@ -6,6 +6,7 @@ import type {
   WorkflowGraph,
   WorkflowListPayload,
   WorkflowOutline,
+  WorkflowRunGraph,
   WorkflowSummary,
   WorkflowVersion,
   WorkflowVersionHead,
@@ -79,6 +80,30 @@ export function toGraphPayload(graph: WorkflowGraphView): WorkflowGraph {
     height: graph.height,
     layoutDegraded: graph.layoutDegraded,
     collapsed: graph.collapsed,
+  };
+}
+
+/** A run drawn on its flow, as the contract says it (plan 36, B-22). */
+export function toRunGraphPayload(run: RunGraph): WorkflowRunGraph {
+  return {
+    runId: run.runId,
+    workflowId: run.workflowId,
+    version: run.version,
+    versions: [...run.versions],
+    imported: run.imported,
+    graph: toGraphPayload(run.graph),
+    states: run.overlay.states.map((state) => ({ ...state, seqs: [...state.seqs] })),
+    edges: run.overlay.edges.map((edge) => ({ ...edge })),
+    items: run.items.map((item) => ({
+      ...item,
+      status: item.status as WorkflowRunGraph['items'][number]['status'],
+    })),
+    item: run.overlay.item,
+    current: run.overlay.current,
+    errors: run.overlay.errors.map((error) => ({
+      ...error,
+      remediations: [...error.remediations],
+    })),
   };
 }
 

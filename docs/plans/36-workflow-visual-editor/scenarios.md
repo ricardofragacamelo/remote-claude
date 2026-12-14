@@ -216,52 +216,52 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-107 | uma execução terminada com sucesso dá todo nó percorrido como concluído, com a contagem de visitas, e as arestas percorridas com a contagem | eq | unit | — | B-22 | ⬜ |
-| S-108 | uma execução em andamento dá o nó corrente como "em andamento" e o marca como `current`; esperando decisão, o nó humano fica "esperando humano" | eq | unit | — | B-22 | ⬜ |
-| S-109 | um passo que falhou e foi remediado mostra as duas visitas, a que falhou e a que passou, e o nó fica com o estado da última | est | unit | — | B-22 | ⬜ |
-| S-110 | com um grupo de lotes, o estado por nó vem **por lote**; sem lote escolhido, vem o do lote corrente (ou o último) | eq | unit | — | B-22 | ⬜ |
-| S-111 | um nó que não rodou fica "não executado"; um lote pulado deixa os nós dele "pulados" | eq | unit | — | B-22 | ⬜ |
-| S-112 | uma execução que seguiu numa versão nova (`editAndResume`) desenha a versão nova a partir do ponto da troca, e o painel diz qual versão está desenhada | est | unit | — | B-22 | ⬜ |
-| S-113 | `GET /workflow-runs/:id/graph` de execução de outro usuário responde `404`; de execução que não existe, `404` | err | integration | `WORKFLOW_RUN_NOT_FOUND` | B-22 | ⬜ |
-| S-114 | uma execução com centenas de passos executados responde dentro do orçamento de tempo do endpoint | fron | integration | — | B-22 | ⬜ |
+| S-107 | uma execução terminada com sucesso dá todo nó percorrido como concluído, com a contagem de visitas, e as arestas percorridas com a contagem | eq | unit | — | B-22 | ✅ |
+| S-108 | uma execução em andamento dá o nó corrente como "em andamento" e o marca como `current`; esperando decisão, o nó humano fica "esperando humano" | eq | unit | — | B-22 | ✅ |
+| S-109 | um passo que falhou e foi remediado mostra as duas visitas, a que falhou e a que passou, e o nó fica com o estado da última | est | unit | — | B-22 | ✅ |
+| S-110 | com um grupo de lotes, o estado por nó vem **por lote**; sem lote escolhido, vem o do lote corrente (ou o último) | eq | unit | — | B-22 | ✅ |
+| S-111 | um nó que não rodou fica "não executado"; um lote pulado deixa os nós dele "pulados" | eq | unit | — | B-22 | ✅ |
+| S-112 | uma execução que seguiu numa versão nova (`editAndResume`) desenha a versão nova a partir do ponto da troca, e o painel diz qual versão está desenhada | est | unit | — | B-22 | ✅ |
+| S-113 | `GET /workflow-runs/:id/graph` de execução de outro usuário responde `404`; de execução que não existe, `404` | err | integration | `WORKFLOW_RUN_NOT_FOUND` | B-22 | ✅ |
+| S-114 | uma execução com centenas de passos executados responde dentro do orçamento de tempo do endpoint | fron | integration | — | B-22 | ✅ |
 
 ## Aba Fluxo — B-23
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-115 | a aba Fluxo desenha a versão que rodou, com cada nó no estado dele (cor, ícone e texto — D-15) e a legenda | eq | integration | — | B-23 | ⬜ |
-| S-116 | um evento `workflow.stepUpdated` muda a cor do nó sem recarregar a tela | est | integration | — | B-23 | ⬜ |
-| S-117 | uma rajada de eventos gera no máximo um pedido do grafo por janela de debounce, e a resposta velha é descartada | conc | integration | — | B-23 | ⬜ |
-| S-118 | o seletor de lote no grupo troca o caminho desenhado para o do lote escolhido | eq | integration | — | B-23 | ⬜ |
-| S-119 | com `prefers-reduced-motion`, o nó em andamento não pulsa e o estado continua legível | eq | integration | — | B-23 | ⬜ |
-| S-120 | reconectar o WebSocket relê o grafo pelo REST e o desenho volta a bater com o registro | est | integration | — | B-23 | ⬜ |
+| S-115 | a aba Fluxo desenha a versão que rodou, com cada nó no estado dele (cor, ícone e texto — D-15) e a legenda | eq | integration | — | B-23 | ✅ |
+| S-116 | um evento `workflow.stepUpdated` muda a cor do nó sem recarregar a tela | est | integration | — | B-23 | ✅ |
+| S-117 | uma rajada de eventos gera no máximo um pedido do grafo por janela de debounce, e a resposta velha é descartada | conc | integration | — | B-23 | ✅ |
+| S-118 | o seletor de lote no grupo troca o caminho desenhado para o do lote escolhido | eq | integration | — | B-23 | ✅ |
+| S-119 | com `prefers-reduced-motion`, o nó em andamento não pulsa e o estado continua legível | eq | integration | — | B-23 | ✅ |
+| S-120 | reconectar o WebSocket relê o grafo pelo REST e o desenho volta a bater com o registro | est | integration | — | B-23 | ✅ |
 
 ## O nó clicado e as remediações — B-24
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-121 | clicar num nó abre as execuções dele como estão no registro: horário, duração, custo, prompt, nota de passagem, verificação e erro com diagnóstico | eq | integration | — | B-24 | ⬜ |
-| S-122 | um nó que falhou mostra como botões só as remediações que o servidor lista para aquele erro, e aplicar uma chama o endpoint de remediação do plano 32 | eq | integration | — | B-24 | ⬜ |
-| S-123 | "Retomar daqui" num nó aparece só quando `resumeFrom` é oferecido, e leva o nó e o lote escolhidos | eq | integration | — | B-24 | ⬜ |
+| S-121 | clicar num nó abre as execuções dele como estão no registro: horário, duração, custo, prompt, nota de passagem, verificação e erro com diagnóstico | eq | integration | — | B-24 | ✅ |
+| S-122 | um nó que falhou mostra como botões só as remediações que o servidor lista para aquele erro, e aplicar uma chama o endpoint de remediação do plano 32 | eq | integration | — | B-24 | ✅ |
+| S-123 | "Retomar daqui" num nó aparece só quando `resumeFrom` é oferecido, e leva o nó e o lote escolhidos | eq | integration | — | B-24 | ✅ |
 | S-124 | a mesma remediação aplicada em duas telas: a segunda recebe `409` e mostra quem aplicou, de onde | conc | e2e | `WORKFLOW_REMEDIATION_STALE` | B-24 | ⬜ |
-| S-125 | clicar duas vezes no botão da remediação envia um pedido só (o botão desliga enquanto o primeiro voa) | idem | integration | — | B-24 | ⬜ |
-| S-126 | abrir o painel pelo endereço com `?node=check&item=3` abre a aba Fluxo com esse nó selecionado e esse lote escolhido | eq | integration | — | B-24 | ⬜ |
+| S-125 | clicar duas vezes no botão da remediação envia um pedido só (o botão desliga enquanto o primeiro voa) | idem | integration | — | B-24 | ✅ |
+| S-126 | abrir o painel pelo endereço com `?node=check&item=3` abre a aba Fluxo com esse nó selecionado e esse lote escolhido | eq | integration | — | B-24 | ✅ |
 
 ## Editar e retomar — B-25
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-127 | "Editar e retomar" num erro abre o editor na versão que rodou; salvar e ativar volta ao painel pedindo o passo de onde retomar | eq | integration | — | B-25 | ⬜ |
-| S-128 | desistir no editor (sair sem salvar) volta ao painel com o erro e as remediações intactos | est | integration | — | B-25 | ⬜ |
-| S-129 | a versão nova não ativa (inválida) não oferece retomar, e diz por quê | err | integration | — | B-25 | ⬜ |
+| S-127 | "Editar e retomar" num erro abre o editor na versão que rodou; salvar e ativar volta ao painel pedindo o passo de onde retomar | eq | integration | — | B-25 | ✅ |
+| S-128 | desistir no editor (sair sem salvar) volta ao painel com o erro e as remediações intactos | est | integration | — | B-25 | ✅ |
+| S-129 | a versão nova não ativa (inválida) não oferece retomar, e diz por quê | err | integration | — | B-25 | ✅ |
 
 ## Importada e "ver no fluxo" — B-26
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-130 | uma execução importada desenha o fluxo pela versão avulsa do pacote, com os estados congelados e sem nenhum botão de remediação | eq | integration | — | B-26 | ⬜ |
-| S-131 | "Ver no fluxo" numa decisão da caixa (plano 31) abre o painel da execução na aba Fluxo, com o nó da decisão em destaque | eq | integration | — | B-26 | ⬜ |
-| S-132 | "Ver no fluxo" numa decisão cuja execução já foi apagada pela retenção mostra que a execução não existe mais, em vez de um desenho vazio | err | integration | `WORKFLOW_RUN_NOT_FOUND` | B-26 | ⬜ |
+| S-130 | uma execução importada desenha o fluxo pela versão avulsa do pacote, com os estados congelados e sem nenhum botão de remediação | eq | integration | — | B-26 | ✅ |
+| S-131 | "Ver no fluxo" numa decisão da caixa (plano 31) abre o painel da execução na aba Fluxo, com o nó da decisão em destaque | eq | integration | — | B-26 | ✅ |
+| S-132 | "Ver no fluxo" numa decisão cuja execução já foi apagada pela retenção mostra que a execução não existe mais, em vez de um desenho vazio | err | integration | `WORKFLOW_RUN_NOT_FOUND` | B-26 | ✅ |
 
 ## App — dados — B-27
 

@@ -21,3 +21,12 @@ export function searchChoice<T extends string>(
     ? (value as T)
     : undefined;
 }
+
+/**
+ * A place parameter of a route's search — a batch, an entry of a timeline: a whole number, zero or
+ * more, as the router reads it or as typed — `undefined` for anything else.
+ */
+export function searchIndex(value: unknown): number | undefined {
+  const raw = typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value) : value;
+  return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : undefined;
+}

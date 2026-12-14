@@ -14973,6 +14973,12 @@ export type WorkflowDryRunResultPayload = WorkflowDryRun;
 /** Whether `value` is a {@link WorkflowDryRunResultPayload}. */
 export const isWorkflowDryRunResultPayload = isWorkflowDryRun;
 
+/** `GET /workflow-runs/:id/graph?item=`: a run drawn on the flow of the version it ran, with the state of each node for the batch asked or the current one (plan 36, B-22). `404` for a run of somebody else, as for one that does not exist. */
+export type WorkflowRunFlowPayload = WorkflowRunGraph;
+
+/** Whether `value` is a {@link WorkflowRunFlowPayload}. */
+export const isWorkflowRunFlowPayload = isWorkflowRunGraph;
+
 /** `GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02). */
 export type WorkflowRunDetailPayload = WorkflowRun;
 
