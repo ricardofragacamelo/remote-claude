@@ -1,6 +1,7 @@
 import type { ClaimingWorkflow } from '@application/workflow';
 import type {
   WorkflowCheck,
+  WorkflowDryRun,
   WorkflowDetailPayload,
   WorkflowGraph,
   WorkflowListPayload,
@@ -12,6 +13,7 @@ import type {
 } from '@remote-claude/contracts';
 
 import { outlineOf } from '@application/workflow';
+import type { DryRunResult } from '@domain/workflow';
 import type {
   LocatedIssue,
   StoredVersion,
@@ -39,6 +41,25 @@ function issues(found: readonly LocatedIssue[]): WorkflowCheck['errors'] {
 /** The outline as the contract says it (the `type` of an input is one the schema took). */
 function outline(version: Pick<StoredVersion, 'valid' | 'parsed'>): WorkflowOutline | null {
   return outlineOf(version) as WorkflowOutline | null;
+}
+
+/** What a dry-run came to, as the contract says it (plan 36, B-20). */
+export function toDryRunPayload(result: DryRunResult): WorkflowDryRun {
+  return {
+    status: result.status,
+    path: result.path.map((step) => ({
+      ...step,
+      errors: step.errors.map((error) => ({ ...error, params: { ...error.params } })),
+    })),
+    pending:
+      result.pending === null
+        ? null
+        : { ...result.pending, options: result.pending.options.map((option) => ({ ...option })) },
+    end: result.end,
+    reason: result.reason,
+    edges: [...result.edges],
+    batches: result.batches.map((batch) => ({ loop: batch.loop, labels: [...batch.labels] })),
+  };
 }
 
 /** A graph placed, as the contract says it (plan 36, B-03). */
@@ -176,8 +197,15 @@ export function toListPayload(
 export function toVersionListPayload(
   versions: readonly StoredVersion[],
   active: number | null,
+  runs: ReadonlyMap<number, number> = new Map(),
 ): WorkflowVersionListPayload {
-  return { items: versions.map(toVersionHead), activeVersion: active };
+  return {
+    items: versions.map((version) => ({
+      ...toVersionHead(version),
+      runs: runs.get(version.number) ?? 0,
+    })),
+    activeVersion: active,
+  };
 }
 
 /** The `conflictsWith` of a summary — absent when there was no conflict. */

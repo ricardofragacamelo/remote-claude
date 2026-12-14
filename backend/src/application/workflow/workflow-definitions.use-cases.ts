@@ -161,12 +161,15 @@ export class WorkflowDefinitions {
   ): Promise<{
     readonly versions: readonly StoredVersion[];
     readonly active: number | null;
+    /** How many runs used each version, by its number (plan 36, S-91). */
+    readonly runs: ReadonlyMap<number, number>;
   }> {
     const workflow = await this.read(workflowId, userId);
-    return {
-      versions: await this.workflows.versions(workflowId),
-      active: workflow.active?.version ?? null,
-    };
+    const [versions, runs] = await Promise.all([
+      this.workflows.versions(workflowId),
+      this.workflows.runsByVersion(workflowId),
+    ]);
+    return { versions, active: workflow.active?.version ?? null, runs };
   }
 
   /** @throws {WorkflowNotFoundError} the workflow, or that version of it, does not exist */

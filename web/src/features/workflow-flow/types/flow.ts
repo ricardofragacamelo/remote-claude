@@ -26,4 +26,9 @@ export interface WorkflowGraphViewProps {
   /** The gestures that edit: dragging a node to a place, linking two nodes (F3). */
   onMoved?(id: string, x: number, y: number): void;
   onLinked?(from: string, to: string): void;
+  /** An action of the palette dropped on the canvas (B-16) — the drag carries its name. */
+  onDropAction?(action: string): void;
 }
+
+/** What the palette's drag carries to the canvas (plan 36, B-16). */
+export const ACTION_DRAG = 'application/x-workflow-action';

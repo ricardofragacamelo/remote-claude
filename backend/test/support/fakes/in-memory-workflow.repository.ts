@@ -83,6 +83,13 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
     return Promise.resolve([...(this.entries.get(workflowId)?.versions ?? [])].reverse());
   }
 
+  /** The runs each version had, by workflow — what a test sets (plan 36, S-91). */
+  readonly runCounts = new Map<string, ReadonlyMap<number, number>>();
+
+  runsByVersion(workflowId: string): Promise<ReadonlyMap<number, number>> {
+    return Promise.resolve(this.runCounts.get(workflowId) ?? new Map());
+  }
+
   version(workflowId: string, number: number): Promise<StoredVersion | null> {
     return Promise.resolve(
       this.entries.get(workflowId)?.versions.find((version) => version.number === number) ?? null,

@@ -721,6 +721,9 @@
         },
         "optional": {
           "type": "boolean"
+        },
+        "example": {
+          "description": "A value the output may give — what the dry-run of the editor decides a condition on that output by (plan 36, D-12). Never sent to the engine."
         }
       }
     },

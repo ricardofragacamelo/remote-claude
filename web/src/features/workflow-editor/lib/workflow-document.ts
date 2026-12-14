@@ -487,13 +487,18 @@ function stepMap(found: Found): YAMLMap | null {
   return isMap(found.pair.value) ? found.pair.value : null;
 }
 
+/** The map of step [name], when it is one in the text. */
+function stepMapNamed(document: Document, name: string): YAMLMap | null {
+  const found = findStep(document, name);
+  return found === null ? null : stepMap(found);
+}
+
 function setField(
   text: string,
   document: Document,
   op: Extract<DocumentOperation, { kind: 'setField' }>,
 ): OperationResult {
-  const found = findStep(document, op.step);
-  const map = found === null ? null : stepMap(found);
+  const map = stepMapNamed(document, op.step);
   if (map === null) {
     return refused('notFound');
   }
@@ -511,8 +516,7 @@ function link(
   document: Document,
   op: Extract<DocumentOperation, { kind: 'link' }>,
 ): OperationResult {
-  const found = findStep(document, op.from);
-  const map = found === null ? null : stepMap(found);
+  const map = stepMapNamed(document, op.from);
   if (map === null || findStep(document, op.to) === null) {
     return refused('notFound');
   }
@@ -600,8 +604,7 @@ function unlink(
   document: Document,
   op: Extract<DocumentOperation, { kind: 'unlink' }>,
 ): OperationResult {
-  const found = findStep(document, op.from);
-  const map = found === null ? null : stepMap(found);
+  const map = stepMapNamed(document, op.from);
   if (map === null) {
     return refused('notFound');
   }
@@ -651,8 +654,7 @@ function setCondition(
   document: Document,
   op: Extract<DocumentOperation, { kind: 'setCondition' }>,
 ): OperationResult {
-  const found = findStep(document, op.step);
-  const map = found === null ? null : stepMap(found);
+  const map = stepMapNamed(document, op.step);
   const next = map?.get('next', true);
   const branch = isSeq(next) ? next.items[op.branch] : undefined;
   if (!isMap(branch)) {

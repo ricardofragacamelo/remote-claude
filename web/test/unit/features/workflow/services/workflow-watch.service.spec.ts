@@ -66,13 +66,19 @@ describe('watching the runs — B-30, B-35', () => {
     transport.receive({
       type: 'workflow.definitionChanged',
       seq: 4,
-      payload: { watchId: 'w1', workflowId: 'wf-1', change: 'activated', version: 2 },
+      payload: {
+        watchId: 'w1',
+        workflowId: 'wf-1',
+        change: 'activated',
+        version: 2,
+      },
     });
 
     expect(listener.onRun).toHaveBeenCalledWith(aRunSummary('r1'));
     expect(listener.onStep).toHaveBeenCalledWith('r1', aStep(1));
     expect(listener.onRemediation).toHaveBeenCalledWith('r1', aRemediation());
     expect(listener.onDefinition).toHaveBeenCalledTimes(1);
+    expect(listener.onDefinition).toHaveBeenCalledWith(expect.anything());
     expect(listener.onStale).not.toHaveBeenCalled();
   });
 
@@ -123,9 +129,17 @@ describe('watching the runs — B-30, B-35', () => {
     const { transport, listener } = aWatching();
 
     transport.receive(runUpdated(1, 'other'));
-    transport.receive({ type: 'audit.appended', seq: 1, payload: { watchId: 'w1' } });
+    transport.receive({
+      type: 'audit.appended',
+      seq: 1,
+      payload: { watchId: 'w1' },
+    });
     transport.receive({ type: 'workflow.runUpdated', seq: 1 });
-    transport.receive({ type: 'workflow.runUpdated', seq: 1, payload: { watchId: 'w1' } });
+    transport.receive({
+      type: 'workflow.runUpdated',
+      seq: 1,
+      payload: { watchId: 'w1' },
+    });
 
     expect(Object.values(listener).every((spy) => spy.mock.calls.length === 0)).toBe(true);
   });

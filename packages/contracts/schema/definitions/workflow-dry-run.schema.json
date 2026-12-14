@@ -39,7 +39,7 @@
       "items": {
         "type": "string"
       },
-      "description": "The edges of the graph it went through — what the canvas highlights."
+      "description": "The links it went along, as `from>to` — two steps in a row, then the end it reached: what the canvas highlights."
     },
     "batches": {
       "type": "array",

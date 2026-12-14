@@ -7022,7 +7022,7 @@ class WorkflowDryRun {
   /// The reason of a `fail`, interpolated.
   final String? reason;
 
-  /// The edges of the graph it went through — what the canvas highlights.
+  /// The links it went along, as `from>to` — two steps in a row, then the end it reached: what the canvas highlights.
   final List<String> edges;
 
   final List<WorkflowDryRunBatches> batches;
@@ -9384,6 +9384,7 @@ class WorkflowVersionHead {
     required this.importedFileName,
     required this.createdAt,
     required this.createdBy,
+    this.runs,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -9395,6 +9396,7 @@ class WorkflowVersionHead {
         importedFileName: json['importedFileName'] as String?,
         createdAt: json['createdAt']! as String,
         createdBy: json['createdBy']! as String,
+        runs: json['runs'] as int?,
       );
 
   final int number;
@@ -9412,6 +9414,9 @@ class WorkflowVersionHead {
 
   final String createdBy;
 
+  /// How many runs used this version (plan 36, S-91) — only in the list of versions; absent elsewhere.
+  final int? runs;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -9423,6 +9428,10 @@ class WorkflowVersionHead {
       'createdAt': createdAt,
       'createdBy': createdBy,
     };
+
+    if (runs != null) {
+      json['runs'] = runs;
+    }
 
     return json;
   }
@@ -9443,6 +9452,10 @@ bool workflowVersionHeadLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['createdBy'] is String && (json['createdBy']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['runs'] is int && (json['runs']! as int) < 0) {
     return false;
   }
 
@@ -23977,6 +23990,9 @@ typedef UsageBudgetViewPayload = UsageBudget;
 
 /// `GET /workflow-actions`: the catalogue of actions of `workflow@1` the editor's palette, form and help are drawn from (plan 36, B-07).
 typedef WorkflowActionsPayload = WorkflowActionCatalog;
+
+/// `POST /workflows/:id/dry-run`: what a run of the flow would do, with no effect at all (plan 36, B-20).
+typedef WorkflowDryRunResultPayload = WorkflowDryRun;
 
 /// `GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02).
 typedef WorkflowRunDetailPayload = WorkflowRun;

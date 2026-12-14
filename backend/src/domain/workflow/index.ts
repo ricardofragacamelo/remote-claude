@@ -84,6 +84,15 @@ export {
 export type { RetainedRun, RetentionNotice } from './services/run-retention';
 export type { DefinitionContext } from './services/build-definition';
 export { FlowGraph, namedTargets, targetsOf } from './services/flow-graph';
+export { labelOf, listOf } from './services/batch-list';
+export { dryRun } from './services/dry-run';
+export type {
+  DecidedBy,
+  DryRunOption,
+  DryRunRequest,
+  DryRunResult,
+  DryRunStep,
+} from './services/dry-run';
 export {
   CONDITION_SUMMARY_MAX,
   conditionSummary,

@@ -1372,7 +1372,7 @@ export interface WorkflowDryRun {
   readonly end: 'end' | 'fail' | null;
   /** The reason of a `fail`, interpolated. */
   readonly reason: string | null;
-  /** The edges of the graph it went through — what the canvas highlights. */
+  /** The links it went along, as `from>to` — two steps in a row, then the end it reached: what the canvas highlights. */
   readonly edges: readonly string[];
   readonly batches: readonly WorkflowDryRunBatches[];
 }
@@ -1775,6 +1775,8 @@ export interface WorkflowVersionHead {
   readonly importedFileName: string | null;
   readonly createdAt: string;
   readonly createdBy: string;
+  /** How many runs used this version (plan 36, S-91) — only in the list of versions; absent elsewhere. */
+  readonly runs?: number;
 }
 
 /** One version of a workflow (plan 32, B-12): immutable, numbered, with the whole text as it was saved — comments, order and `layout` included — and what its validation found. */
@@ -5440,6 +5442,7 @@ export const WORKFLOW_VERSION_HEAD_LIMITS = {
   contentHash: { maxLength: 128 },
   importedFileName: { maxLength: 255 },
   createdBy: { maxLength: 200 },
+  runs: { minimum: 0 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowVersion}. */
@@ -9094,6 +9097,7 @@ export function isWorkflowVersionHead(value: unknown): value is WorkflowVersionH
     withinMaxLength(record['contentHash'], 128),
     withinMaxLength(record['importedFileName'], 255),
     withinMaxLength(record['createdBy'], 200),
+    atLeast(record['runs'], 0),
   ].every(Boolean);
 }
 
@@ -14962,6 +14966,12 @@ export type WorkflowActionsPayload = WorkflowActionCatalog;
 
 /** Whether `value` is a {@link WorkflowActionsPayload}. */
 export const isWorkflowActionsPayload = isWorkflowActionCatalog;
+
+/** `POST /workflows/:id/dry-run`: what a run of the flow would do, with no effect at all (plan 36, B-20). */
+export type WorkflowDryRunResultPayload = WorkflowDryRun;
+
+/** Whether `value` is a {@link WorkflowDryRunResultPayload}. */
+export const isWorkflowDryRunResultPayload = isWorkflowDryRun;
 
 /** `GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02). */
 export type WorkflowRunDetailPayload = WorkflowRun;

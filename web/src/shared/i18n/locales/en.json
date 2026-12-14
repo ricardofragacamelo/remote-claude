@@ -5391,7 +5391,8 @@
       "thenModeNotAllowed": "A plan approved by a workflow goes on in ask or acceptEdits — never in {{mode}}: a workflow never approves a tool.",
       "rejectWithoutReason": "Refusing a plan needs a reason: the agent reads it to try again.",
       "answersCount": "Answer between 1 and {{max}} questions.",
-      "answerInvalid": "The answer to {{question}} is not a label, a list of labels or { other: text } within its bounds."
+      "answerInvalid": "The answer to {{question}} is not a label, a list of labels or { other: text } within its bounds.",
+      "dryRunStepLimit": "The test went through {{limit}} steps without reaching an end — a loop with no way out."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
@@ -6000,6 +6001,9 @@
     "conflict": {
       "badge": "In conflict with {{workflows}}",
       "why": "This workflow and the other ones wanted the same request, so none answered it and the person did. Narrow the trigger of one of them so a single workflow answers it."
+    },
+    "dryRun": {
+      "pathMissing": "{{path}} has no value here."
     }
   },
   "workflowFlow": {
@@ -6077,7 +6081,8 @@
       "pending": "A newer version waits for review",
       "test": "Test",
       "save": "Save",
-      "saveAndActivate": "Save and activate"
+      "saveAndActivate": "Save and activate",
+      "invalid": "The text has errors: fix them before activating."
     },
     "screen": {
       "title": "Workflow editor",
@@ -6098,7 +6103,8 @@
       "degraded": "The drawing took too long to lay out, so the steps are in a grid, in the order of the text.",
       "canvasLabel": "Flow of {{name}}",
       "listLabel": "Steps of the workflow",
-      "resize": "Resize the drawing and the text"
+      "resize": "Resize the drawing and the text",
+      "rearrange": "Rearrange"
     },
     "text": {
       "label": "Text of the workflow (YAML)",
@@ -6120,6 +6126,145 @@
       "title": "Errors of the text",
       "heading": "Errors: {{count}}",
       "atLine": "Line {{line}}: {{message}}"
+    },
+    "conflict": {
+      "title": "Another version was saved",
+      "description": "Version {{version}} was saved after the one you opened. Compare them and choose what to do with yours.",
+      "copy": "Copy mine to a new workflow",
+      "discard": "Discard mine and open the saved one",
+      "overwrite": "Save mine over it",
+      "theirs": "Saved: version {{version}}",
+      "mine": "Yours, not saved"
+    },
+    "gone": {
+      "title": "This workflow was deleted",
+      "description": "It was deleted on another screen while you edited it. Your text can still become a new workflow.",
+      "close": "Close"
+    },
+    "history": {
+      "title": "Versions",
+      "choose": "Choose two versions to compare them.",
+      "compare": "Compare version {{number}}",
+      "version": "Version {{number}}",
+      "active": "Active",
+      "runs": "Runs: {{count}}",
+      "editor": "Editor",
+      "import": "Import",
+      "template": "Model",
+      "restore": "Restore",
+      "restoreAction": "Restore",
+      "activate": "Activate",
+      "loading": "Reading the versions…"
+    },
+    "test": {
+      "title": "Test",
+      "noEffect": "Testing opens no session, sends no notice and records nothing: it shows the path the flow would take.",
+      "run": "Test the text",
+      "path": "Steps of the test",
+      "inBatch": "{{step}} · batch {{batch}}",
+      "choose": "Choose a branch",
+      "stopped": "The test stopped at {{step}}: its condition reads an output nobody produced. Which branch?",
+      "otherwise": "Otherwise, to {{to}}",
+      "branch": "To {{to}}, if {{condition}}",
+      "first": "Always follow the first",
+      "failed": "The flow would fail: {{reason}}",
+      "ended": "The flow would reach its end."
+    },
+    "palette": {
+      "title": "Actions",
+      "unavailable": "This installation does not run it yet — it comes with plan {{plan}}.",
+      "after": "Add after",
+      "first": "At the start",
+      "add": "Add the step"
+    },
+    "condition": {
+      "title": "Condition to {{to}}",
+      "path": "Path",
+      "operator": "Operator",
+      "value": "Value",
+      "add": "Add a comparison",
+      "all": "All",
+      "any": "Any",
+      "not": "Not",
+      "save": "Save the condition",
+      "equals": "equals",
+      "notEquals": "is not",
+      "in": "is one of",
+      "contains": "contains",
+      "startsWith": "starts with",
+      "matches": "matches",
+      "lessThan": "is less than",
+      "greaterThan": "is greater than",
+      "exists": "exists",
+      "isEmpty": "is empty"
+    },
+    "exits": {
+      "title": "Where {{step}} goes",
+      "following": "To the next step of the list.",
+      "to": "To {{to}}",
+      "when": "To {{to}}, on a condition",
+      "unlink": "Unlink {{to}}",
+      "linkTo": "Link to",
+      "link": "Link",
+      "visits": "Visits of the loop",
+      "loop": "Loop back"
+    },
+    "form": {
+      "title": "Fields of {{step}}",
+      "name": "Name of the step",
+      "none": "(none)",
+      "noFolder": "Choose a folder",
+      "inText": "Edit it in the text.",
+      "help": "Help on {{field}}",
+      "requiredLabel": "{{label}} (required)",
+      "required": "{{field}} is required.",
+      "duration": "{{field}} is a duration like 30s, 5m, 2h or 1h30m.",
+      "number": "{{field}} is a whole number.",
+      "ceiling": "{{field}} is at most {{max}} in this installation.",
+      "capability": "{{agent}} does not give a structured output: this step would not get one."
+    },
+    "refusal": {
+      "unreadable": "The text does not read — fix it first.",
+      "notFound": "That step is not in the text.",
+      "nameTaken": "Another step already has that name.",
+      "nameEmpty": "A step needs a name.",
+      "nameReserved": "That name is kept for the drawing.",
+      "nameInvalid": "A name starts with a lowercase letter and has only lowercase letters, digits and hyphens.",
+      "afterOtherwise": "A branch cannot come after the otherwise: nothing would ever reach it.",
+      "needsMaxVisits": "A step that goes back to itself needs its visits first."
+    },
+    "remove": {
+      "title": "Remove {{step}}?",
+      "description": "{{steps}} point at it. Their links will show as errors until you change them.",
+      "keep": "Keep it",
+      "confirm": "Remove",
+      "action": "Remove {{step}}"
+    },
+    "tab": {
+      "label": "Show",
+      "step": "Step",
+      "palette": "Actions",
+      "test": "Test results",
+      "history": "Versions"
+    },
+    "rearrange": {
+      "title": "Rearrange the drawing?",
+      "description": "The positions you placed by hand go, and the layout places every step again.",
+      "cancel": "Keep my positions",
+      "confirm": "Rearrange"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "description": "The text has changes not saved.",
+      "stay": "Stay",
+      "discard": "Discard",
+      "save": "Save and leave"
+    },
+    "save": {
+      "newer": "A newer version was saved on another screen.",
+      "openNewer": "Open it",
+      "saved": "Saved as version {{version}} — off until activated.",
+      "unchanged": "Nothing changed: no version was made."
     }
   },
   "workflowAction": {

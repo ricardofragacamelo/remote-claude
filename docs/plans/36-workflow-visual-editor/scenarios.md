@@ -77,7 +77,7 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 |---|---|---|---|---|---|---|
 | S-31 | "Editar" na lista de workflows abre o editor com o canvas, o texto e o formulário, na disposição do §16.1, com o nome, o estado de ativação e a versão no topo | eq | integration | — | B-08 | ✅ |
 | S-32 | os tamanhos dos painéis arrastados sobrevivem a fechar e abrir o editor | est | integration | — | B-08 | ✅ |
-| S-33 | sair do editor com mudança não salva pergunta antes (salvar · descartar · ficar); sem mudança, sai sem perguntar | est | integration | — | B-08 (F3) | ⬜ |
+| S-33 | sair do editor com mudança não salva pergunta antes (salvar · descartar · ficar); sem mudança, sai sem perguntar | est | integration | — | B-08 (F3) | ✅ |
 | S-34 | abrir um workflow que não existe, ou de outro usuário, mostra a tela de erro com o código, e não um editor vazio | err | integration | `WORKFLOW_NOT_FOUND` | B-08 | ✅ |
 
 ## Canvas — B-09
@@ -149,68 +149,68 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-70 | o formulário de um `session.start` mostra cada campo do catálogo com o controle do tipo (texto, duração, enum, lista, caminho, template), e o botão (?) de cada um abre a ajuda | eq | integration | — | B-15 | ⬜ |
-| S-71 | mudar um campo no formulário reescreve só aquele valor no texto, preservando o resto do bloco | eq | integration | — | B-15 | ⬜ |
-| S-72 | um campo de template completa `{{ steps.` só com os passos que rodam **antes** deste, e `{{ inputs.` com os `inputs` declarados | eq | integration | — | B-15 | ⬜ |
-| S-73 | um campo de caminho abre o seletor de pasta do plano 07 restrito às raízes permitidas | eq | integration | — | B-15 | ⬜ |
-| S-74 | uma duração inválida (`10x`), um número fora do teto da instalação e um obrigatório vazio são marcados no campo, com a mensagem traduzida, antes de ir para o texto | err | integration | — | B-15 | ⬜ |
-| S-75 | um campo que depende de capacidade do motor (saída estruturada) mostra o aviso quando o motor escolhido não a tem, com o nome do motor vindo do diretório de motores | est | integration | — | B-15 | ⬜ |
+| S-70 | o formulário de um `session.start` mostra cada campo do catálogo com o controle do tipo (texto, duração, enum, lista, caminho, template), e o botão (?) de cada um abre a ajuda | eq | integration | — | B-15 | ✅ |
+| S-71 | mudar um campo no formulário reescreve só aquele valor no texto, preservando o resto do bloco | eq | integration | — | B-15 | ✅ |
+| S-72 | um campo de template completa `{{ steps.` só com os passos que rodam **antes** deste, e `{{ inputs.` com os `inputs` declarados | eq | integration | — | B-15 | ✅ |
+| S-73 | um campo de caminho abre o seletor de pasta do plano 07 restrito às raízes permitidas | eq | integration | — | B-15 | ✅ |
+| S-74 | uma duração inválida (`10x`), um número fora do teto da instalação e um obrigatório vazio são marcados no campo, com a mensagem traduzida, antes de ir para o texto | err | integration | — | B-15 | ✅ |
+| S-75 | um campo que depende de capacidade do motor (saída estruturada) mostra o aviso quando o motor escolhido não a tem, com o nome do motor vindo do diretório de motores | est | integration | — | B-15 | ✅ |
 
 ## Paleta e arestas — B-16
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-76 | arrastar uma ação da paleta para o canvas cria o passo com um nome único sugerido (`notify-2`) e os campos obrigatórios vazios marcados | eq | integration | — | B-16 | ⬜ |
-| S-77 | a paleta funciona por teclado: abrir, escolher a ação, escolher depois de qual passo | eq | integration | — | B-16 | ⬜ |
-| S-78 | editar a condição de uma aresta com o construtor (caminho, operador, valor, `all`/`any`/`not`) reescreve o `when` no texto | eq | integration | — | B-16 | ⬜ |
-| S-79 | tentar pôr um ramo depois do "senão" é recusado com a explicação; ligar um nó a ele mesmo sem `maxVisits` pede o teto antes | err | integration | — | B-16 | ⬜ |
-| S-80 | desligar a única aresta de saída de um passo volta ao `next` omitido (o passo seguinte da lista), e o desenho mostra isso | est | integration | — | B-16 | ⬜ |
+| S-76 | arrastar uma ação da paleta para o canvas cria o passo com um nome único sugerido (`notify-2`) e os campos obrigatórios vazios marcados | eq | integration | — | B-16 | ✅ |
+| S-77 | a paleta funciona por teclado: abrir, escolher a ação, escolher depois de qual passo | eq | integration | — | B-16 | ✅ |
+| S-78 | editar a condição de uma aresta com o construtor (caminho, operador, valor, `all`/`any`/`not`) reescreve o `when` no texto | eq | integration | — | B-16 | ✅ |
+| S-79 | tentar pôr um ramo depois do "senão" é recusado com a explicação; ligar um nó a ele mesmo sem `maxVisits` pede o teto antes | err | integration | — | B-16 | ✅ |
+| S-80 | desligar a única aresta de saída de um passo volta ao `next` omitido (o passo seguinte da lista), e o desenho mostra isso | est | integration | — | B-16 | ✅ |
 
 ## Layout manual — B-17
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-81 | arrastar um nó grava a posição no `layout`; "Reorganizar" pede confirmação, remove o bloco `layout` e volta ao automático | eq | integration | — | B-17 | ⬜ |
-| S-82 | reorganizar duas vezes seguidas não muda o texto na segunda | idem | integration | — | B-17 | ⬜ |
-| S-83 | recolher e expandir um grupo não muda o texto (é estado da vista, não do workflow) | est | integration | — | B-17 | ⬜ |
+| S-81 | arrastar um nó grava a posição no `layout`; "Reorganizar" pede confirmação, remove o bloco `layout` e volta ao automático | eq | integration | — | B-17 | ✅ |
+| S-82 | reorganizar duas vezes seguidas não muda o texto na segunda | idem | integration | — | B-17 | ✅ |
+| S-83 | recolher e expandir um grupo não muda o texto (é estado da vista, não do workflow) | est | integration | — | B-17 | ✅ |
 
 ## Salvar e conflito — B-18
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-84 | salvar envia o texto com `If-Match` da versão lida, recebe a versão nova (inativa) e o editor fica limpo, com o número novo no topo | eq | integration | — | B-18 | ⬜ |
-| S-85 | salvar sem mudança não cria versão; o editor diz "nada mudou" | idem | integration | — | B-18 | ⬜ |
-| S-86 | salvar um texto inválido salva e marca (proposta D-16); o "Salvar e ativar" fica desligado com o motivo | est | integration | — | B-18 | ⬜ |
-| S-87 | "Salvar e ativar" salva e abre a revisão de ativação do plano 32, com o diff contra a versão ativa | eq | integration | — | B-18 | ⬜ |
+| S-84 | salvar envia o texto com `If-Match` da versão lida, recebe a versão nova (inativa) e o editor fica limpo, com o número novo no topo | eq | integration | — | B-18 | ✅ |
+| S-85 | salvar sem mudança não cria versão; o editor diz "nada mudou" | idem | integration | — | B-18 | ✅ |
+| S-86 | salvar um texto inválido salva e marca (proposta D-16); o "Salvar e ativar" fica desligado com o motivo | est | integration | — | B-18 | ✅ |
+| S-87 | "Salvar e ativar" salva e abre a revisão de ativação do plano 32, com o diff contra a versão ativa | eq | integration | — | B-18 | ✅ |
 | S-88 | duas abas editando o mesmo workflow: a segunda a salvar recebe `412` e vê o diff, com as três saídas da D-11; cada uma faz o que diz | conc | e2e | `WORKFLOW_CHANGED` | B-18 | ⬜ |
-| S-89 | com o editor aberto, uma versão salva noutra tela (evento `workflow.definitionChanged`) mostra o aviso na hora, antes de a pessoa tentar salvar | conc | integration | — | B-18 | ⬜ |
-| S-90 | o workflow apagado noutra tela enquanto o editor está aberto: salvar responde `404`, e o editor oferece copiar o texto para um workflow novo | err | integration | `WORKFLOW_NOT_FOUND` | B-18 | ⬜ |
+| S-89 | com o editor aberto, uma versão salva noutra tela (evento `workflow.definitionChanged`) mostra o aviso na hora, antes de a pessoa tentar salvar | conc | integration | — | B-18 | ✅ |
+| S-90 | o workflow apagado noutra tela enquanto o editor está aberto: salvar responde `404`, e o editor oferece copiar o texto para um workflow novo | err | integration | `WORKFLOW_NOT_FOUND` | B-18 | ✅ |
 
 ## Histórico de versões — B-19
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-91 | o histórico lista as versões da mais nova para a mais velha, com número, quando, quem, origem (editor, importação, modelo, restauração), a ativa marcada e quantas execuções usaram cada uma | eq | integration | — | B-19 | ⬜ |
-| S-92 | escolher duas versões quaisquer mostra o diff entre elas no `DiffPane` do plano 07 | eq | integration | — | B-19 | ⬜ |
-| S-93 | restaurar a versão 3 cria a versão seguinte com o texto da 3, inativa; a 3 continua como estava | est | integration | — | B-19 | ⬜ |
-| S-94 | ativar uma versão anterior abre a revisão com o diff contra a ativa | est | integration | — | B-19 | ⬜ |
-| S-95 | um workflow com uma versão só mostra o histórico sem a escolha de diff | fron | integration | — | B-19 | ⬜ |
+| S-91 | o histórico lista as versões da mais nova para a mais velha, com número, quando, quem, origem (editor, importação, modelo, restauração), a ativa marcada e quantas execuções usaram cada uma | eq | integration | — | B-19 | ✅ |
+| S-92 | escolher duas versões quaisquer mostra o diff entre elas no `DiffPane` do plano 07 | eq | integration | — | B-19 | ✅ |
+| S-93 | restaurar a versão 3 cria a versão seguinte com o texto da 3, inativa; a 3 continua como estava | est | integration | — | B-19 | ✅ |
+| S-94 | ativar uma versão anterior abre a revisão com o diff contra a ativa | est | integration | — | B-19 | ✅ |
+| S-95 | um workflow com uma versão só mostra o histórico sem a escolha de diff | fron | integration | — | B-19 | ✅ |
 
 ## Dry-run — B-20, B-21
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-96 | testar o exemplo do §9.8 com três lotes nos inputs mostra o caminho por lote e os prompts com `{{ batch }}` e `{{ inputs.spec }}` já interpolados | eq | integration | — | B-20 | ⬜ |
-| S-97 | testar não abre sessão, não notifica, não cria execução, não grava trilha de execução e não conta no limite de execuções por hora | eq | integration | — | B-20 | ⬜ |
-| S-98 | testar o texto não salvo (D-13) dá o caminho do texto atual, não o da última versão | eq | integration | — | B-20 | ⬜ |
-| S-99 | uma condição sobre a saída de um passo com `example` no esquema segue o ramo que o exemplo decide | eq | unit | — | B-20 | ⬜ |
-| S-100 | uma condição sobre saída sem exemplo para e pergunta qual ramo (D-12); escolher continua dali; "seguir sempre o primeiro" vai até o fim | est | integration | — | B-20, B-21 | ⬜ |
-| S-101 | um template com caminho inexistente aparece como erro do passo no teste, com o caminho, e o resto do caminho continua | err | unit | — | B-20 | ⬜ |
-| S-102 | um laço de correção com `maxVisits: 3` percorre no máximo três vezes no teste e segue pelo `onExhausted` | fron | unit | — | B-20 | ⬜ |
-| S-103 | um laço sem saída (que a validação deixou passar como texto salvo inválido) para no teto de passos simulados com o aviso, em vez de girar | err | unit | `WORKFLOW_DRY_RUN_STEP_LIMIT` | B-20 | ⬜ |
-| S-104 | inputs que não batem com o `inputs` declarado (tipo errado, obrigatório faltando) são recusados com `details[]` | err | integration | `INVALID_INPUT` | B-20 | ⬜ |
-| S-105 | o painel de teste destaca o caminho no canvas, lista os passos na ordem com o prompt de cada um, e o formulário dos inputs vem pré-preenchido com os `example` | eq | integration | — | B-21 | ⬜ |
-| S-106 | testar duas vezes com os mesmos inputs e as mesmas escolhas dá o mesmo resultado | idem | integration | — | B-20 | ⬜ |
+| S-96 | testar o exemplo do §9.8 com três lotes nos inputs mostra o caminho por lote e os prompts com `{{ batch }}` e `{{ inputs.spec }}` já interpolados | eq | integration | — | B-20 | ✅ |
+| S-97 | testar não abre sessão, não notifica, não cria execução, não grava trilha de execução e não conta no limite de execuções por hora | eq | integration | — | B-20 | ✅ |
+| S-98 | testar o texto não salvo (D-13) dá o caminho do texto atual, não o da última versão | eq | integration | — | B-20 | ✅ |
+| S-99 | uma condição sobre a saída de um passo com `example` no esquema segue o ramo que o exemplo decide | eq | unit | — | B-20 | ✅ |
+| S-100 | uma condição sobre saída sem exemplo para e pergunta qual ramo (D-12); escolher continua dali; "seguir sempre o primeiro" vai até o fim | est | integration | — | B-20, B-21 | ✅ |
+| S-101 | um template com caminho inexistente aparece como erro do passo no teste, com o caminho, e o resto do caminho continua | err | unit | — | B-20 | ✅ |
+| S-102 | um laço de correção com `maxVisits: 3` percorre no máximo três vezes no teste e segue pelo `onExhausted` | fron | unit | — | B-20 | ✅ |
+| S-103 | um laço sem saída (que a validação deixou passar como texto salvo inválido) para no teto de passos simulados com o aviso, em vez de girar | err | unit | `WORKFLOW_DRY_RUN_STEP_LIMIT` | B-20 | ✅ |
+| S-104 | inputs que não batem com o `inputs` declarado (tipo errado, obrigatório faltando) são recusados com `details[]` | err | integration | `INVALID_INPUT` | B-20 | ✅ |
+| S-105 | o painel de teste destaca o caminho no canvas, lista os passos na ordem com o prompt de cada um, e o formulário dos inputs vem pré-preenchido com os `example` | eq | integration | — | B-21 | ✅ |
+| S-106 | testar duas vezes com os mesmos inputs e as mesmas escolhas dá o mesmo resultado | idem | integration | — | B-20 | ✅ |
 
 ## Estado da execução no grafo — B-22
 

@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import type { WorkflowGraph } from '@remote-claude/contracts';
 
 import { FlowCanvas, FlowLegend, FlowStepList, closedGroups } from '@/features/workflow-flow';
+import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { Button } from '@/shared/components/ui/button';
+import { PressedChoice } from '@/shared/components/PressedChoice';
 import { useEditorLayout } from '../hooks/useEditorLayout';
 
 export interface FlowPanelProps {
@@ -17,6 +19,13 @@ export interface FlowPanelProps {
   /** Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) on the drawing undo and redo the text (D-09). */
   onUndo?(): void;
   onRedo?(): void;
+  /** The gestures that edit the text (B-16, B-17) and the path of a test to stand out (B-21). */
+  readonly gestures?: Pick<
+    WorkflowGraphViewProps,
+    'onMoved' | 'onLinked' | 'onDropAction' | 'highlighted'
+  >;
+  /** "Rearrange": the positions written by hand go, the layout places all (S-81). */
+  onRearrange?(): void;
 }
 
 /** The keys of the history, whatever the system calls its modifier. */
@@ -76,19 +85,26 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
       aria-label={t('workflowEditor.flow.title')}
       className="flex h-full min-h-0 flex-col gap-2 p-2"
     >
-      <div role="group" aria-label={t('workflowEditor.flow.view')} className="flex gap-2">
-        {(['canvas', 'list'] as const).map((each) => (
+      <div className="flex gap-2">
+        <PressedChoice<LeftView>
+          label={t('workflowEditor.flow.view')}
+          value={view}
+          options={[
+            ['canvas', t('workflowEditor.flow.canvas')],
+            ['list', t('workflowEditor.flow.list')],
+          ]}
+          onChange={setChosen}
+        />
+        {props.onRearrange !== undefined && (
           <Button
-            key={each}
-            variant={view === each ? 'primary' : 'outline'}
-            aria-pressed={view === each}
-            onClick={() => {
-              setChosen(each);
-            }}
+            variant="outline"
+            className="ml-auto"
+            disabled={props.dimmed === true}
+            onClick={props.onRearrange}
           >
-            {t(each === 'canvas' ? 'workflowEditor.flow.canvas' : 'workflowEditor.flow.list')}
+            {t('workflowEditor.flow.rearrange')}
           </Button>
-        ))}
+        )}
       </div>
       {graph.collapsed && (
         <p role="note" className="text-ui-sm text-muted-foreground">
@@ -113,6 +129,7 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
               toggleGroup(id, closedGroups(graph, closedByPerson, openedByPerson).has(id));
             }}
             {...(props.dimmed === undefined ? {} : { dimmed: props.dimmed })}
+            {...(props.dimmed === true ? {} : (props.gestures ?? {}))}
           />
         ) : (
           <FlowStepList

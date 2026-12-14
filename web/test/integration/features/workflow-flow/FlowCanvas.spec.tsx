@@ -9,6 +9,8 @@ import { reactFlowPage } from '../../../support/react-flow';
 import { render, translator } from '../../../support/render';
 import { aGraph, aNode, anEdge, reviewGraph } from '../../../support/workflow-graph';
 import { edgeText } from '@/features/workflow-flow/components/FlowEdge';
+import { gestures } from '@/features/workflow-flow/components/WorkflowGraphView';
+import { ACTION_DRAG } from '@/features/workflow-flow';
 
 const t = translator('en');
 
@@ -140,7 +142,11 @@ describe('the canvas of a flow — plan 36, B-09', () => {
   });
 
   it('moves the focus to a node chosen elsewhere while the canvas has it — S-39', async () => {
-    const props = { graph: reviewGraph(), label: 'Flow of review', onSelect: vi.fn() };
+    const props = {
+      graph: reviewGraph(),
+      label: 'Flow of review',
+      onSelect: vi.fn(),
+    };
     const view = render(
       <div style={{ width: 800, height: 600 }}>
         <FlowCanvas {...props} selected="review" />
@@ -246,6 +252,52 @@ describe('the canvas of a flow — plan 36, B-09', () => {
 
     expect(await screen.findByText(t('workflowFlow.canvas.empty'))).toBeVisible();
     expect(screen.getByRole('region', { name: 'Flow of review' }).className).toContain('grayscale');
+  });
+});
+
+describe('the gestures that edit — plan 36, B-16, B-17', () => {
+  it('hands a dragged node its place, rounded, and a link its two ends', () => {
+    const onMoved = vi.fn();
+    const onLinked = vi.fn();
+    const { dragged, linked } = gestures({ onMoved, onLinked });
+    dragged(
+      new MouseEvent('mouseup') as unknown as Parameters<typeof dragged>[0],
+      { id: 'review', position: { x: 10.4, y: 20.6 } } as Parameters<typeof dragged>[1],
+      [],
+    );
+    linked({ source: 'review', target: 'tell', sourceHandle: null, targetHandle: null });
+    expect(onMoved).toHaveBeenCalledWith('review', 10, 21);
+    expect(onLinked).toHaveBeenCalledWith('review', 'tell');
+    const quiet = gestures({});
+    expect(() => {
+      quiet.linked({ source: 'a', target: 'b', sourceHandle: null, targetHandle: null });
+    }).not.toThrow();
+  });
+
+  it('adds the action of the palette dropped on it, and lets any other drag pass', async () => {
+    const onDropAction = vi.fn();
+    canvas({ onDropAction, onMoved: vi.fn(), onLinked: vi.fn() });
+    const canvasElement = await screen.findByRole('region', { name: 'Flow of review' });
+    const carrying = (action: string) => ({
+      types: action === '' ? [] : [ACTION_DRAG],
+      getData: (type: string) => (type === ACTION_DRAG ? action : ''),
+    });
+    const over = new Event('dragover', { bubbles: true, cancelable: true });
+    Object.assign(over, { dataTransfer: carrying('notify') });
+    canvasElement.dispatchEvent(over);
+    expect(over.defaultPrevented).toBe(true);
+    const other = new Event('dragover', { bubbles: true, cancelable: true });
+    Object.assign(other, { dataTransfer: carrying('') });
+    canvasElement.dispatchEvent(other);
+    expect(other.defaultPrevented).toBe(false);
+
+    for (const action of ['notify', '']) {
+      const drop = new Event('drop', { bubbles: true, cancelable: true });
+      Object.assign(drop, { dataTransfer: carrying(action) });
+      canvasElement.dispatchEvent(drop);
+    }
+    expect(onDropAction).toHaveBeenCalledTimes(1);
+    expect(onDropAction).toHaveBeenCalledWith('notify');
   });
 });
 

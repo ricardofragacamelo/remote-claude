@@ -40,7 +40,9 @@ export function EditorTopBar(props: EditorTopBarProps): React.JSX.Element {
       </Button>
       <h1 className="truncate text-ui font-ui-strong">{workflow.name}</h1>
       <span className="text-ui-sm text-muted-foreground">
-        {t('workflowEditor.top.version', { number: workflow.latest.head.number })}
+        {t('workflowEditor.top.version', {
+          number: workflow.latest.head.number,
+        })}
       </span>
       <span className="rounded border px-1.5 text-ui-sm">{t(activationKey(workflow))}</span>
       <div className="ml-auto flex items-center gap-2">

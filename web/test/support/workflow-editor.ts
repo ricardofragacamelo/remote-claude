@@ -78,7 +78,14 @@ export function aValidation(
   graph: WorkflowGraph | null,
   overrides: Partial<WorkflowValidationPayload> = {},
 ): WorkflowValidationPayload {
-  return { valid: true, errors: [], warnings: [], outline: null, graph, ...overrides };
+  return {
+    valid: true,
+    errors: [],
+    warnings: [],
+    outline: null,
+    graph,
+    ...overrides,
+  };
 }
 
 /** One call the editor made. */
@@ -92,20 +99,36 @@ function notFound(): Promise<never> {
   return Promise.reject(new AppError('WORKFLOW_NOT_FOUND', 'workflow.error.notFound', 'trace-1'));
 }
 
+/** Answers a call the test decides — `undefined` leaves it to the default of the fake. */
+export type EditorAnswer = (
+  verb: 'get' | 'post' | 'put',
+  path: string,
+  body: unknown,
+) => Promise<unknown> | undefined;
+
 /**
- * The backend of the editor in memory (plan 36): the workflow, the catalogue of actions — every call
- * recorded, in order.
+ * The backend of the editor in memory (plan 36): the workflow, the catalogue of actions, the
+ * validation — every call recorded, in order; [answer] decides any call first.
  */
-export function anEditorBackend(state: EditorBackendState = {}) {
+export function anEditorBackend(
+  state: EditorBackendState & { readonly answer?: EditorAnswer } = {},
+) {
   const calls: EditorCall[] = [];
   const details = state.details ?? { 'wf-1': anEditedWorkflow() };
   const actions = state.actions ?? [
     anAction('session.start'),
     anAction('notify', { node: 'notify' }),
   ];
+  const decided = (verb: 'get' | 'post' | 'put', path: string, body: unknown) => {
+    calls.push({ verb, path, body });
+    return state.answer?.(verb, path, body);
+  };
 
   vi.spyOn(api, 'get').mockImplementation((path: string) => {
-    calls.push({ verb: 'get', path, body: undefined });
+    const answered = decided('get', path, undefined);
+    if (answered !== undefined) {
+      return answered as never;
+    }
     if (path === '/workflow-actions') {
       return Promise.resolve({ actions }) as never;
     }
@@ -116,15 +139,23 @@ export function anEditorBackend(state: EditorBackendState = {}) {
 
   vi.spyOn(api, 'post').mockImplementation(
     (path: string, body: unknown, options?: { signal?: AbortSignal }) => {
-      calls.push({ verb: 'post', path, body });
+      const answered = decided('post', path, body);
+      if (answered !== undefined) {
+        return answered as never;
+      }
       if (path === '/workflows/validate') {
         const yaml = (body as { yaml: string }).yaml;
         return (state.validate?.(yaml, options?.signal) ??
           Promise.resolve(aValidation(null))) as never;
       }
-      return Promise.reject(new AppError('NOT_FOUND', 'common.error.notFound', 'trace-1')) as never;
+      return notFound() as never;
     },
   );
+
+  vi.spyOn(api, 'put').mockImplementation((path: string, body: unknown) => {
+    const answered = decided('put', path, body);
+    return (answered ?? notFound()) as never;
+  });
 
   return { calls };
 }

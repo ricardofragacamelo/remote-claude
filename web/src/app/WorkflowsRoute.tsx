@@ -108,9 +108,14 @@ export function WorkflowEditorRoute(): React.JSX.Element {
           }
         >
           <WorkflowEditor
+            key={workflowId}
             workflowId={workflowId}
+            guard
             onBack={() => {
               void navigate({ to: '/workflows' });
+            }}
+            onOpenWorkflow={(id) => {
+              void navigate({ to: '/workflows/$workflowId/edit', params: { workflowId: id } });
             }}
           />
         </Suspense>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { WorkflowGraph, WorkflowIssue } from '@remote-claude/contracts';
+import type { WorkflowGraph, WorkflowIssue, WorkflowOutline } from '@remote-claude/contracts';
 
 import { AppError } from '@/shared/api/errors';
 import { logger } from '@/shared/logging/logger';
@@ -15,6 +15,8 @@ export interface TextCheck {
   readonly graph: WorkflowGraph | null;
   readonly errors: readonly WorkflowIssue[];
   readonly valid: boolean;
+  /** The outline of the text while it is valid — the inputs the test asks for (B-21). */
+  readonly outline: WorkflowOutline | null;
   /** Why the graph on screen is not the text's: it does not parse, or it does not follow the format. */
   readonly stale: 'unreadable' | 'format' | null;
   /** The validation could not be asked — offline, or the text past the ceiling (S-66, S-67). */
@@ -36,12 +38,14 @@ export function useWorkflowValidation(
     readonly graph: WorkflowGraph | null;
     readonly errors: readonly WorkflowIssue[];
     readonly valid: boolean;
+    readonly outline: WorkflowOutline | null;
   },
 ): TextCheck {
   const [check, setCheck] = useState<TextCheck>({
     graph: initial.graph,
     errors: initial.errors,
     valid: initial.valid,
+    outline: initial.outline,
     stale: null,
     failure: null,
     checking: false,
@@ -78,6 +82,7 @@ export function useWorkflowValidation(
             graph: graph ?? current.graph,
             errors: answer.errors,
             valid: answer.valid,
+            outline: answer.outline,
             stale: graph !== null ? null : readable(text) ? 'format' : 'unreadable',
             failure: null,
             checking: false,

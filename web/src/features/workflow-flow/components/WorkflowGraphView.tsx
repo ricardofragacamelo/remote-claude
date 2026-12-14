@@ -11,6 +11,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
+import type { Connection, OnNodeDrag } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowGraphNode } from '@remote-claude/contracts';
 
@@ -18,6 +19,7 @@ import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { closedGroups, hiddenBy, nodeTowards } from '../lib/flow-graph';
 import type { DrawnState } from '../lib/flow-graph';
+import { ACTION_DRAG } from '../types/flow';
 import type { WorkflowGraphViewProps } from '../types/flow';
 import { FlowEdge } from './FlowEdge';
 import type { FlowEdgeType } from './FlowEdge';
@@ -113,6 +115,17 @@ function flowEdges(props: WorkflowGraphViewProps, hidden: ReadonlySet<string>): 
   }));
 }
 
+/** The gestures that edit, as React Flow hands them: a node dragged, two nodes linked (B-16, B-17). */
+export function gestures(props: Pick<WorkflowGraphViewProps, 'onMoved' | 'onLinked'>) {
+  const dragged: OnNodeDrag<FlowNodeType> = (_, node) => {
+    props.onMoved?.(node.id, Math.round(node.position.x), Math.round(node.position.y));
+  };
+  const linked = (connection: Connection): void => {
+    props.onLinked?.(connection.source, connection.target);
+  };
+  return { dragged, linked };
+}
+
 const ARROWS: Readonly<Record<string, 'up' | 'down' | 'left' | 'right'>> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
@@ -183,6 +196,35 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
   );
   const edges = useMemo(() => flowEdges(props, hiddenBy(graph, closed)), [props, graph, closed]);
   const chosen = graph.nodes.find((node) => node.id === selected);
+  const { dragged, linked } = gestures(props);
+  const latestDrop = useRef(props.onDropAction);
+  useEffect(() => {
+    latestDrop.current = props.onDropAction;
+  });
+
+  // An action of the palette dropped here adds its step (B-16) — a listener of the element, the
+  // canvas being no control of its own.
+  useEffect(() => {
+    const element = holder.current as HTMLElement;
+    const over = (event: DragEvent): void => {
+      if (event.dataTransfer?.types.includes(ACTION_DRAG) === true) {
+        event.preventDefault();
+      }
+    };
+    const drop = (event: DragEvent): void => {
+      const action = event.dataTransfer?.getData(ACTION_DRAG) ?? '';
+      if (action !== '') {
+        event.preventDefault();
+        latestDrop.current?.(action);
+      }
+    };
+    element.addEventListener('dragover', over);
+    element.addEventListener('drop', drop);
+    return () => {
+      element.removeEventListener('dragover', over);
+      element.removeEventListener('drop', drop);
+    };
+  }, []);
 
   // A node chosen elsewhere — in the list, in the text — is the one the keys go on from.
   useEffect(() => {
@@ -215,6 +257,8 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         forceColorMode={theme}
+        onNodeDragStop={dragged}
+        onConnect={linked}
         onPaneClick={() => {
           onSelect(null);
         }}

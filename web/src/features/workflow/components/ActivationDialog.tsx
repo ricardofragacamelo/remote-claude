@@ -13,6 +13,8 @@ import type { SensitiveKind } from '../lib/sensitive';
 
 export interface ActivationDialogProps {
   readonly workflowId: string;
+  /** A version other than the latest — turning an earlier one on again (plan 36, S-94). */
+  readonly version?: number;
   onClose(): void;
 }
 
@@ -34,10 +36,11 @@ const KINDS: Readonly<Record<SensitiveKind, string>> = {
  */
 export function ActivationDialog({
   workflowId,
+  version: chosen,
   onClose,
 }: ActivationDialogProps): React.JSX.Element {
   const { t } = useTranslation();
-  const { detail, activeVersion, latest } = useReview(workflowId);
+  const { detail, activeVersion, latest } = useReview(workflowId, chosen);
   const { activate } = useWorkflows();
   const confirm = confirmOf(latest, (version, contentHash) => {
     activate.mutate({ id: workflowId, version, contentHash }, { onSuccess: onClose });
@@ -59,7 +62,7 @@ export function ActivationDialog({
       }
     >
       {detail.error === null ? (
-        <ActivationBody workflowId={workflowId} activeVersion={activeVersion} />
+        <ActivationBody workflowId={workflowId} activeVersion={activeVersion} reviewed={latest} />
       ) : (
         <ErrorState error={detail.error} />
       )}
@@ -72,12 +75,14 @@ export function ActivationDialog({
  * The versions under review: the latest one is handed over only once the review is on screen — the
  * active text read, when there is one — so nothing is turned on unseen.
  */
-function useReview(workflowId: string) {
+function useReview(workflowId: string, chosen: number | undefined) {
   const detail = useWorkflowDetail(workflowId);
   const activeVersion = detail.data?.active?.version ?? null;
   const active = useWorkflowVersion(workflowId, activeVersion);
+  const earlier = useWorkflowVersion(workflowId, chosen ?? null);
   const reviewed = activeVersion === null || active.data !== undefined;
-  return { detail, activeVersion, latest: reviewed ? detail.data?.latest : undefined };
+  const version = chosen === undefined ? detail.data?.latest : earlier.data;
+  return { detail, activeVersion, latest: reviewed ? version : undefined };
 }
 
 /** What "turn on" does, or `null` when there is nothing to turn on — or nothing reviewed yet (S-190). */
@@ -131,14 +136,16 @@ function ActivationFooter({
 function ActivationBody({
   workflowId,
   activeVersion,
+  reviewed,
 }: {
   readonly workflowId: string;
   readonly activeVersion: number | null;
+  /** The version under review, once there is one to show. */
+  readonly reviewed: WorkflowVersion | undefined;
 }): React.JSX.Element {
   const { t } = useTranslation();
-  const detail = useWorkflowDetail(workflowId);
   const active = useWorkflowVersion(workflowId, activeVersion);
-  const latest = detail.data?.latest;
+  const latest = reviewed;
   if (latest === undefined || (activeVersion !== null && active.data === undefined)) {
     return (
       <LoadStatus

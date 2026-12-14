@@ -47,6 +47,29 @@ export const manualRunSchema = z
 
 export type ManualRunDto = z.infer<typeof manualRunSchema>;
 
+/**
+ * What a dry-run is asked with (plan 36, B-20; D-13): the text on the editor — saved or not — or a
+ * version, the inputs, the branches chosen before, and "always the first".
+ */
+export const dryRunSchema = z
+  .object({
+    yaml: z.string().max(WORKFLOW_TEXT_MAX).nullable().default(null),
+    version: z.number().int().min(1).max(1_000_000).nullable().default(null),
+    inputs: z.record(z.string(), z.unknown()).default({}),
+    choices: z
+      .array(
+        z
+          .object({ key: z.string().min(1).max(200), branch: z.number().int().min(0).max(50) })
+          .strict(),
+      )
+      .max(500)
+      .default([]),
+    firstBranch: z.boolean().default(false),
+  })
+  .strict();
+
+export type DryRunDto = z.infer<typeof dryRunSchema>;
+
 /** The id of a run in a route. */
 export const runIdSchema = workflowIdSchema;
 

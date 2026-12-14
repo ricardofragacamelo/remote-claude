@@ -19,3 +19,9 @@ export { EvidenceDialog } from './components/EvidenceDialog';
 export type { RunEvidence } from './components/EvidenceDialog';
 export { EditableList } from './components/TemplateFields';
 export { workflowHelpExtras } from './lib/help';
+// The editor of plan 36 reuses the review of an activation, the folders a workflow may name and the
+// live watch of the workflows (B-15, B-18, B-19).
+export { ActivationDialog } from './components/ActivationDialog';
+export type { ActivationDialogProps } from './components/ActivationDialog';
+export { WorkflowFolder } from './components/FolderFields';
+export { useWorkflowFeed } from './hooks/useWorkflowFeed';

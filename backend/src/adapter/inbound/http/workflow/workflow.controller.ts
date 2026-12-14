@@ -3,6 +3,7 @@ import type {
   WorkflowListPayload,
   WorkflowPausePayload,
   WorkflowRunStartedPayload,
+  WorkflowDryRunResultPayload,
   WorkflowValidationPayload,
   WorkflowVersionDetailPayload,
   WorkflowVersionListPayload,
@@ -26,6 +27,7 @@ import {
   AnswerConflicts,
   WorkflowDefinitions,
   WorkflowDrawings,
+  WorkflowDryRuns,
   WorkflowManualRuns,
 } from '@application/workflow';
 import type { UserId } from '@domain/auth';
@@ -37,6 +39,7 @@ import { BearerAuthGuard, CurrentUser } from '../auth/bearer.guard';
 import { CallingDevice, callingFrom } from '../devices/calling-device';
 import {
   activationSchema,
+  dryRunSchema,
   manualRunSchema,
   pauseSchema,
   versionNumberSchema,
@@ -44,9 +47,16 @@ import {
   workflowIdSchema,
   workflowTextSchema,
 } from './workflow.dto';
-import type { ActivationDto, ManualRunDto, PauseDto, WorkflowTextDto } from './workflow.dto';
+import type {
+  ActivationDto,
+  DryRunDto,
+  ManualRunDto,
+  PauseDto,
+  WorkflowTextDto,
+} from './workflow.dto';
 import {
   toCheckPayload,
+  toDryRunPayload,
   toDetailPayload,
   toListPayload,
   toVersionListPayload,
@@ -68,6 +78,8 @@ export class WorkflowController {
     @Inject(AnswerConflicts) private readonly conflicts: AnswerConflicts,
     // Plan 36, B-06: the graph each answer of a text or a version carries.
     @Inject(WorkflowDrawings) private readonly drawings: WorkflowDrawings,
+    // Plan 36, B-20: a run of the flow with no effect at all.
+    @Inject(WorkflowDryRuns) private readonly dryRuns: WorkflowDryRuns,
   ) {}
 
   @Get()
@@ -150,8 +162,8 @@ export class WorkflowController {
     @Param('id', new ZodPipe(workflowIdSchema)) id: string,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowVersionListPayload> {
-    const { versions, active } = await this.definitions.versions(id, userId.value);
-    return toVersionListPayload(versions, active);
+    const { versions, active, runs } = await this.definitions.versions(id, userId.value);
+    return toVersionListPayload(versions, active, runs);
   }
 
   @Get(':id/versions/:number')
@@ -190,6 +202,22 @@ export class WorkflowController {
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowRunStartedPayload> {
     return this.runs.start(id, userId.value, body.inputs, callingFrom(installId));
+  }
+
+  /**
+   * The flow walked with no effect (plan 36, B-20; S-97): no session, no notice, no run, no trail.
+   * The text and the inputs never reach the I/O log.
+   */
+  @Post(':id/dry-run')
+  @HttpCode(200)
+  @OmitFromLog('yaml', 'inputs')
+  async dryRun(
+    @Param('id', new ZodPipe(workflowIdSchema)) id: string,
+    @Body(new ZodPipe(dryRunSchema)) body: DryRunDto,
+    @CurrentUser() userId: UserId,
+  ): Promise<WorkflowDryRunResultPayload> {
+    const result = await this.dryRuns.run(id, userId.value, body);
+    return toDryRunPayload(result);
   }
 
   /** Turns on the version reviewed — the hash of its text says which (S-60…S-62). */

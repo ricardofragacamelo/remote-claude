@@ -89,6 +89,15 @@ export class WorkflowActionCatalogue {
     return NODE_KINDS[action] ?? 'step';
   }
 
+  /** The ceiling of a field: the installation's for the visits and the iterations (S-74), else the format's. */
+  private ceilingOf(field: FieldShape): number | null {
+    const { ceilings } = this.installation;
+    if (field.name === 'maxVisits') {
+      return ceilings.maxVisits;
+    }
+    return field.name === 'maxIterations' ? ceilings.maxIterations : field.max;
+  }
+
   private entry(shape: ActionShape): CatalogAction {
     const key = actionKey(shape.action);
     const available = this.installation.availability().actions.has(shape.action);
@@ -103,6 +112,7 @@ export class WorkflowActionCatalogue {
       helpKey: `workflowAction.${key}.help`,
       fields: shape.fields.map((field) => ({
         ...field,
+        max: this.ceilingOf(field),
         capability: FIELD_CAPABILITIES[field.name] ?? null,
         labelKey: `workflowField.${field.name}.label`,
         helpKey: `workflowField.${field.name}.help`,

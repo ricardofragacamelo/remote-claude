@@ -17,7 +17,10 @@ import {
 } from '../../../../support/workflow-unit';
 
 /** The watches the feed took, and how many it stopped — the socket is the watch service's spec. */
-const watch = vi.hoisted(() => ({ listeners: [] as WorkflowWatchListener[], stopped: 0 }));
+const watch = vi.hoisted(() => ({
+  listeners: [] as WorkflowWatchListener[],
+  stopped: 0,
+}));
 
 vi.mock('@/features/workflow/services/workflow-watch.service', () => ({
   watchWorkflows: (listener: WorkflowWatchListener) => {
@@ -71,13 +74,28 @@ describe('one watch for every screen that wants the runs live — B-35', () => {
     const { client, wrapper } = aQueryClient();
     client.setQueryData(workflowKeys.list(), { items: [] });
     client.setQueryData(workflowKeys.run('r9'), aRun('r9'));
+    client.setQueryData([...workflowKeys.detail('wf-1'), 'editor'], { id: 'wf-1' });
+    client.setQueryData([...workflowKeys.detail('wf-2'), 'editor'], { id: 'wf-2' });
     renderHook(() => useWorkflowFeed(), { wrapper });
 
     act(() => {
-      feed().onDefinition();
+      feed().onDefinition(null);
     });
-
     expect(client.getQueryState(workflowKeys.list())?.isInvalidated).toBe(true);
+    expect(client.getQueryState([...workflowKeys.detail('wf-1'), 'editor'])?.isInvalidated).toBe(
+      false,
+    );
+
+    act(() => {
+      feed().onDefinition('wf-1');
+    });
+    // An editor open on it reads it again — the version saved elsewhere (plan 36, S-89).
+    expect(client.getQueryState([...workflowKeys.detail('wf-1'), 'editor'])?.isInvalidated).toBe(
+      true,
+    );
+    expect(client.getQueryState([...workflowKeys.detail('wf-2'), 'editor'])?.isInvalidated).toBe(
+      false,
+    );
     expect(client.getQueryState(workflowKeys.run('r9'))?.isInvalidated).toBe(false);
   });
 });

@@ -22,8 +22,12 @@ const retain = sharedHolder((client: QueryClient) =>
     onItem: (runId, item) => {
       applyItem(client, runId, item);
     },
-    onDefinition: () => {
+    onDefinition: (workflowId) => {
       void client.invalidateQueries({ queryKey: workflowKeys.list() });
+      if (workflowId !== null) {
+        // An editor open on it hears of a version saved elsewhere at once (plan 36, S-89).
+        void client.invalidateQueries({ queryKey: workflowKeys.detail(workflowId) });
+      }
     },
     onImported: () => {
       void client.invalidateQueries({ queryKey: workflowKeys.runs() });

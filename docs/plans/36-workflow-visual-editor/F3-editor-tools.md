@@ -15,7 +15,7 @@ versões e testar o fluxo antes de ativar.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-15 — O formulário do nó 🔲
+### B-15 — O formulário do nó ✅
 
 `NodeForm`, gerado do catálogo da B-07 para a ação do nó selecionado: um controle por tipo de campo
 (texto, número, duração, enum, lista, caminho, template, permissões, esquema de saída), o (?) de
@@ -31,7 +31,7 @@ ajuda em cada campo com a chave do catálogo, e a validação do campo antes de 
 
 Integration: S-70…S-75.
 
-### B-16 — Paleta e arestas 🔲
+### B-16 — Paleta e arestas ✅
 
 - `ActionPalette`: as ações do catálogo, arrastáveis para o canvas e alcançáveis por teclado
   (abrir, escolher a ação, escolher depois de qual passo — S-77). O passo novo nasce com nome único
@@ -43,7 +43,7 @@ Integration: S-70…S-75.
 
 Integration: S-76…S-80.
 
-### B-17 — Posição manual e reorganizar 🔲
+### B-17 — Posição manual e reorganizar ✅
 
 Arrastar um nó grava a posição no bloco `layout` (operação da B-11, no fim do gesto, não a cada
 pixel). "Reorganizar" pede confirmação e remove o bloco, voltando ao layout automático (S-81);
@@ -52,7 +52,7 @@ disposição do editor, e não toca o texto (S-83).
 
 Integration: S-81…S-83.
 
-### B-18 — Salvar, salvar e ativar, conflito 🔲
+### B-18 — Salvar, salvar e ativar, conflito ✅
 
 - "Salvar" envia o texto com `If-Match` da versão lida (`PUT /workflows/:id`, plano 32); a resposta
   é a versão nova, inativa, e o editor fica limpo (S-84). Conteúdo igual não cria versão (S-85).
@@ -66,7 +66,7 @@ Integration: S-81…S-83.
 
 Integration: S-84…S-87, S-89, S-90; o S-88 é e2e (F6).
 
-### B-19 — Histórico de versões 🔲
+### B-19 — Histórico de versões ✅
 
 `VersionHistory`, sobre as rotas de versões do plano 32: a lista (número, quando, quem, origem —
 editor, importação, modelo, restauração —, a ativa marcada, quantas execuções usaram), o diff entre
@@ -76,7 +76,7 @@ seguinte com aquele texto, inativa — S-93) e **ativar uma anterior** pela revi
 
 Integration: S-91…S-95.
 
-### B-20 — Dry-run no backend 🔲
+### B-20 — Dry-run no backend ✅
 
 `POST /workflows/:id/dry-run` (e o mesmo sobre texto não salvo, [D-13](decisions.md#f3--ferramentas-do-editor)),
 com `domain/workflow/services/dry-run.ts`:
@@ -96,7 +96,7 @@ com `domain/workflow/services/dry-run.ts`:
 
 Unit e integration: S-96…S-104, S-106.
 
-### B-21 — O painel "Testar" 🔲
+### B-21 — O painel "Testar" ✅
 
 `DryRunPanel` e hook `useDryRun`: o formulário dos inputs, gerado do `inputs` do workflow e
 pré-preenchido com os `example`; o caminho destacado no canvas; a lista dos passos na ordem com o

@@ -31,6 +31,7 @@ import {
   DEFAULT_GRAPH_SETTINGS,
   WorkflowDefinitions,
   WorkflowDrawings,
+  WorkflowDryRuns,
   WorkflowGraphs,
   WorkflowManualRuns,
   WorkflowTriggers,
@@ -271,6 +272,15 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           observer,
           () => performance.now(),
         ),
+    },
+    {
+      provide: WorkflowDryRuns,
+      inject: [WorkflowDefinitions, WorkflowValidator, INSTALLATION],
+      useFactory: (
+        definitions: WorkflowDefinitions,
+        validator: WorkflowValidator,
+        installation: WorkflowInstallation,
+      ) => new WorkflowDryRuns(definitions, validator, installation),
     },
     {
       provide: WorkflowDrawings,

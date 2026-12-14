@@ -5391,7 +5391,8 @@
       "thenModeNotAllowed": "Um plano aprovado por workflow segue em ask ou acceptEdits — nunca em {{mode}}: workflow nunca aprova ferramenta.",
       "rejectWithoutReason": "Recusar um plano exige motivo: o agente o lê para tentar de novo.",
       "answersCount": "Responda de 1 a {{max}} perguntas.",
-      "answerInvalid": "A resposta de {{question}} não é um rótulo, uma lista de rótulos nem { other: texto } dentro dos limites."
+      "answerInvalid": "A resposta de {{question}} não é um rótulo, uma lista de rótulos nem { other: texto } dentro dos limites.",
+      "dryRunStepLimit": "O teste passou de {{limit}} passos sem chegar ao fim — um laço sem saída."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
@@ -6000,6 +6001,9 @@
     "conflict": {
       "badge": "Em conflito com {{workflows}}",
       "why": "Este workflow e os outros quiseram o mesmo pedido, então nenhum respondeu e a pessoa respondeu. Estreite o gatilho de um deles para que um só workflow responda."
+    },
+    "dryRun": {
+      "pathMissing": "{{path}} não tem valor aqui."
     }
   },
   "workflowFlow": {
@@ -6077,7 +6081,8 @@
       "pending": "Uma versão mais nova espera revisão",
       "test": "Testar",
       "save": "Salvar",
-      "saveAndActivate": "Salvar e ativar"
+      "saveAndActivate": "Salvar e ativar",
+      "invalid": "O texto tem erros: corrija antes de ativar."
     },
     "screen": {
       "title": "Editor de workflow",
@@ -6098,7 +6103,8 @@
       "degraded": "O desenho demorou demais para se organizar, então os passos estão em grade, na ordem do texto.",
       "canvasLabel": "Fluxo de {{name}}",
       "listLabel": "Passos do workflow",
-      "resize": "Redimensionar o desenho e o texto"
+      "resize": "Redimensionar o desenho e o texto",
+      "rearrange": "Reorganizar"
     },
     "text": {
       "label": "Texto do workflow (YAML)",
@@ -6120,6 +6126,145 @@
       "title": "Erros do texto",
       "heading": "Erros: {{count}}",
       "atLine": "Linha {{line}}: {{message}}"
+    },
+    "conflict": {
+      "title": "Outra versão foi salva",
+      "description": "A versão {{version}} foi salva depois da que você abriu. Compare as duas e escolha o que fazer com a sua.",
+      "copy": "Copiar a minha para um workflow novo",
+      "discard": "Descartar a minha e abrir a salva",
+      "overwrite": "Salvar a minha por cima",
+      "theirs": "Salva: versão {{version}}",
+      "mine": "A sua, não salva"
+    },
+    "gone": {
+      "title": "Este workflow foi apagado",
+      "description": "Ele foi apagado em outra tela enquanto você editava. O seu texto ainda pode virar um workflow novo.",
+      "close": "Fechar"
+    },
+    "history": {
+      "title": "Versões",
+      "choose": "Escolha duas versões para compará-las.",
+      "compare": "Comparar a versão {{number}}",
+      "version": "Versão {{number}}",
+      "active": "Ativa",
+      "runs": "Execuções: {{count}}",
+      "editor": "Editor",
+      "import": "Importação",
+      "template": "Modelo",
+      "restore": "Restauração",
+      "restoreAction": "Restaurar",
+      "activate": "Ativar",
+      "loading": "Lendo as versões…"
+    },
+    "test": {
+      "title": "Testar",
+      "noEffect": "Testar não abre sessão, não envia aviso nem grava nada: mostra o caminho que o fluxo faria.",
+      "run": "Testar o texto",
+      "path": "Passos do teste",
+      "inBatch": "{{step}} · lote {{batch}}",
+      "choose": "Escolha um ramo",
+      "stopped": "O teste parou em {{step}}: a condição lê uma saída que ninguém produziu. Qual ramo?",
+      "otherwise": "Senão, para {{to}}",
+      "branch": "Para {{to}}, se {{condition}}",
+      "first": "Seguir sempre o primeiro",
+      "failed": "O fluxo falharia: {{reason}}",
+      "ended": "O fluxo chegaria ao fim."
+    },
+    "palette": {
+      "title": "Ações",
+      "unavailable": "Esta instalação ainda não executa — chega com o plano {{plan}}.",
+      "after": "Acrescentar depois de",
+      "first": "No começo",
+      "add": "Acrescentar o passo"
+    },
+    "condition": {
+      "title": "Condição para {{to}}",
+      "path": "Caminho",
+      "operator": "Operador",
+      "value": "Valor",
+      "add": "Acrescentar comparação",
+      "all": "Todas",
+      "any": "Qualquer uma",
+      "not": "Negar",
+      "save": "Salvar a condição",
+      "equals": "é igual a",
+      "notEquals": "é diferente de",
+      "in": "é um de",
+      "contains": "contém",
+      "startsWith": "começa com",
+      "matches": "casa com",
+      "lessThan": "é menor que",
+      "greaterThan": "é maior que",
+      "exists": "existe",
+      "isEmpty": "está vazio"
+    },
+    "exits": {
+      "title": "Para onde {{step}} vai",
+      "following": "Para o passo seguinte da lista.",
+      "to": "Para {{to}}",
+      "when": "Para {{to}}, com condição",
+      "unlink": "Desligar {{to}}",
+      "linkTo": "Ligar a",
+      "link": "Ligar",
+      "visits": "Visitas do laço",
+      "loop": "Voltar"
+    },
+    "form": {
+      "title": "Campos de {{step}}",
+      "name": "Nome do passo",
+      "none": "(nenhum)",
+      "noFolder": "Escolha uma pasta",
+      "inText": "Edite no texto.",
+      "help": "Ajuda sobre {{field}}",
+      "requiredLabel": "{{label}} (obrigatório)",
+      "required": "{{field}} é obrigatório.",
+      "duration": "{{field}} é uma duração como 30s, 5m, 2h ou 1h30m.",
+      "number": "{{field}} é um número inteiro.",
+      "ceiling": "{{field}} é no máximo {{max}} nesta instalação.",
+      "capability": "{{agent}} não dá saída estruturada: este passo não receberia uma."
+    },
+    "refusal": {
+      "unreadable": "O texto não se lê — corrija antes.",
+      "notFound": "Esse passo não está no texto.",
+      "nameTaken": "Outro passo já tem esse nome.",
+      "nameEmpty": "Um passo precisa de nome.",
+      "nameReserved": "Esse nome é reservado ao desenho.",
+      "nameInvalid": "Um nome começa com letra minúscula e só tem letras minúsculas, dígitos e hífens.",
+      "afterOtherwise": "Um ramo não pode vir depois do senão: nada chegaria a ele.",
+      "needsMaxVisits": "Um passo que volta a si mesmo precisa das visitas antes."
+    },
+    "remove": {
+      "title": "Remover {{step}}?",
+      "description": "{{steps}} apontam para ele. As ligações vão aparecer como erro até você mudá-las.",
+      "keep": "Manter",
+      "confirm": "Remover",
+      "action": "Remover {{step}}"
+    },
+    "tab": {
+      "label": "Mostrar",
+      "step": "Passo",
+      "palette": "Ações",
+      "test": "Resultado do teste",
+      "history": "Versões"
+    },
+    "rearrange": {
+      "title": "Reorganizar o desenho?",
+      "description": "As posições que você pôs à mão somem, e o layout posiciona todos os passos de novo.",
+      "cancel": "Manter as posições",
+      "confirm": "Reorganizar"
+    },
+    "leave": {
+      "title": "Sair sem salvar?",
+      "description": "O texto tem mudanças não salvas.",
+      "stay": "Ficar",
+      "discard": "Descartar",
+      "save": "Salvar e sair"
+    },
+    "save": {
+      "newer": "Uma versão mais nova foi salva em outra tela.",
+      "openNewer": "Abrir",
+      "saved": "Salvo como versão {{version}} — desligada até ser ativada.",
+      "unchanged": "Nada mudou: nenhuma versão foi criada."
     }
   },
   "workflowAction": {

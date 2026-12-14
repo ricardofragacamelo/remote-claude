@@ -13,4 +13,5 @@ export type { CanvasComponent, CanvasLoader } from './lib/canvas-loader';
 export { closedGroups, wholeGraph } from './lib/flow-graph';
 export type { DrawnState, NodeState } from './lib/flow-graph';
 export { KIND_LOOKS, STATE_LOOKS, nodeName } from './lib/flow-words';
+export { ACTION_DRAG } from './types/flow';
 export type { WorkflowGraphViewProps } from './types/flow';

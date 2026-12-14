@@ -213,6 +213,20 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
     return rows.map(toVersion);
   }
 
+  async runsByVersion(workflowId: string): Promise<ReadonlyMap<number, number>> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflow.runsByVersion',
+      this.context.db
+        .select({ number: workflowVersions.number, runs: count(workflowRuns.id) })
+        .from(workflowVersions)
+        .innerJoin(workflowRuns, eq(workflowRuns.versionId, workflowVersions.id))
+        .where(eq(workflowVersions.workflowId, workflowId))
+        .groupBy(workflowVersions.number),
+    );
+    return new Map(rows.map((row) => [row.number, row.runs]));
+  }
+
   async version(workflowId: string, number: number): Promise<StoredVersion | null> {
     const [row] = await runLogged(
       this.context.logger,

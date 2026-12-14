@@ -35,6 +35,8 @@ export type {
   WorkflowGraphView,
 } from './workflow-graphs';
 export { WorkflowDrawings } from './workflow-drawings';
+export { DRY_RUN_STEP_LIMIT, WorkflowDryRuns } from './workflow-dry-runs';
+export type { DryRunAsk } from './workflow-dry-runs';
 export type { WorkflowInstallation } from './ports/workflow-installation.port';
 export type { WorkflowWorkspaces } from './ports/workflow-workspaces.port';
 export { outlineOf, WorkflowDefinitions } from './workflow-definitions.use-cases';

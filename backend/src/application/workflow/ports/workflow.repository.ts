@@ -116,6 +116,8 @@ export interface WorkflowRepository {
   list(userId: string): Promise<readonly WorkflowListing[]>;
   /** Every version, newest first. */
   versions(workflowId: string): Promise<readonly StoredVersion[]>;
+  /** How many runs used each version of a workflow, by its number (plan 36, S-91). */
+  runsByVersion(workflowId: string): Promise<ReadonlyMap<number, number>>;
   version(workflowId: string, number: number): Promise<StoredVersion | null>;
   /** The version a run pinned, by its id — deleted workflow or not (§18). */
   versionById(versionId: string): Promise<StoredVersion | null>;

@@ -53,7 +53,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 33-workflow-run-exchange          ████████████████████ 100%   ✅ concluído
 34-workflow-chained-work          ████████████████████ 100%   ✅ concluído
 35-workflow-auto-answers          ████████████████████ 100%   ✅ concluído
-36-workflow-visual-editor         ████████░░░░░░░░░░░░  42%   🔄 em andamento
+36-workflow-visual-editor         █████████████░░░░░░░  64%   🔄 em andamento
 37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 ```
 
@@ -101,9 +101,9 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 6/6 | 30/30 | 154/154 | 46/46 | ✅ |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 10/10 | 40/40 | 226/226 | 98/98 | ✅ |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 7/7 | 27/27 | 122/122 | 61/61 | ✅ |
-| [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 3/7 | 14/33 | 68/160 | 28/28 | 🔄 |
+| [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 4/7 | 21/33 | 105/160 | 32/32 | 🔄 |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **219/236** | **1167/1229** | **4842/5247** | **1070/1091** | ⛔ |
+| **Total** | **220/236** | **1174/1229** | **4879/5247** | **1074/1095** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-dry-run-result.json",
+  "title": "WorkflowDryRunResult",
+  "description": "`POST /workflows/:id/dry-run`: what a run of the flow would do, with no effect at all (plan 36, B-20).",
+  "x-kind": "http",
+  "x-type": "workflows.dryRun",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows/:id/dry-run"
+    }
+  ],
+  "$ref": "../definitions/workflow-dry-run.schema.json"
+}

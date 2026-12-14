@@ -4,6 +4,7 @@ import type { WorkflowDetailPayload, WorkflowGraph, WorkflowIssue } from '@remot
 
 import { useCodeEditorEngine } from '@/features/editor';
 import type { CodeEditorEngine, CodeView } from '@/features/editor';
+import { useWorkflowFeed } from '@/features/workflow';
 import { wholeGraph } from '@/features/workflow-flow';
 import { Button } from '@/shared/components/ui/button';
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -19,17 +20,28 @@ import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
 import { useWorkflowText } from '../hooks/useWorkflowText';
 import type { TextCheck } from '../hooks/useWorkflowValidation';
 import { useWorkflowValidation } from '../hooks/useWorkflowValidation';
+import { useDryRun } from '../hooks/useDryRun';
+import type { DryRunState } from '../hooks/useDryRun';
+import { useEditorTools } from '../hooks/useEditorTools';
+import { useSaveWorkflow } from '../hooks/useSaveWorkflow';
+import { EditorDialogs, EditorSide } from './EditorSide';
+import type { EditorTab } from './EditorTabs';
+import { LeaveGuard } from './LeaveGuard';
+import { SaveNotice } from './SaveNotice';
 import { holds, linesOf, nodeAtLine, nodeOfIssue } from '../lib/selection';
 import { EditorTopBar } from './EditorTopBar';
 import { ErrorList } from './ErrorList';
 import { FlowPanel } from './FlowPanel';
-import { NodePanel } from './NodePanel';
 import { TextPane } from './TextPane';
 import { TextNotice } from './TextNotice';
 
 export interface WorkflowEditorProps {
   readonly workflowId: string;
   onBack(): void;
+  /** Opens the editor of another workflow — the copy a conflict made (D-11, S-90). */
+  onOpenWorkflow?(id: string): void;
+  /** Asks before leaving with a change not saved — inside the router only (S-33). */
+  readonly guard?: boolean;
 }
 
 const EMPTY_GRAPH: WorkflowGraph = {
@@ -65,6 +77,7 @@ function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPay
     graph: workflow.latest.graph ?? null,
     errors: workflow.latest.check.errors,
     valid: workflow.latest.check.valid,
+    outline: workflow.latest.check.outline,
   });
   const graph = useMemo(
     () => (check.graph === null ? EMPTY_GRAPH : wholeGraph(check.graph)),
@@ -172,26 +185,98 @@ function TextSlot({
   );
 }
 
+/** What the editor does on its own: save, test, review an activation, rearrange (plan 36, F3). */
+function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
+  const save = useSaveWorkflow(workflow.id, workflow.latest.head.number);
+  const test = useDryRun(workflow.id);
+  const [tab, setTab] = useState<EditorTab>('step');
+  const [activating, setActivating] = useState<number | 'latest' | null>(null);
+  const [rearranging, setRearranging] = useState(false);
+  const saveText = useCallback(async (): Promise<boolean> => {
+    const saved = await save.save(editing.document.text, editing.document.dirty);
+    if (saved !== null) {
+      editing.document.saved();
+    }
+    return saved !== null || !editing.document.dirty;
+  }, [save, editing.document]);
+  return {
+    save,
+    test,
+    tab,
+    setTab,
+    activating,
+    setActivating,
+    rearranging,
+    setRearranging,
+    saveText,
+  };
+}
+
+/** The nodes and the links a test went through — what the canvas stands out (S-105). */
+function walkedBy(graph: WorkflowGraph, test: DryRunState): ReadonlySet<string> {
+  const result = test.result;
+  if (result === null) {
+    return new Set();
+  }
+  const pairs = new Set(result.edges);
+  return new Set([
+    ...result.path.map((step) => step.step),
+    ...graph.edges.filter((edge) => pairs.has(`${edge.from}>${edge.to}`)).map((edge) => edge.id),
+  ]);
+}
+
 /** The editor once the workflow is read. */
 function EditorBody({
   workflow,
   onBack,
+  onOpenWorkflow,
+  guard,
 }: {
   readonly workflow: WorkflowDetailPayload;
   onBack(): void;
+  onOpenWorkflow?(id: string): void;
+  readonly guard: boolean;
 }): React.JSX.Element {
   const { t } = useTranslation();
+  useWorkflowFeed();
   const catalog = useActionCatalog();
   const { engine, error, retry } = useCodeEditorEngine();
   const editing = useEditing(engine, workflow);
+  const tools = useEditorTools(editing.document);
+  const actions = useEditorActions(workflow, editing);
   useWorkflowText(engine, catalog.data?.actions ?? null);
   const { layout, columnsChanged, rowsChanged } = useEditorLayout(workflow.id);
-  const chosen = editing.graph.nodes.find((node) => node.id === editing.selected) ?? null;
-  const action = catalog.data?.actions.find((entry) => entry.action === chosen?.action) ?? null;
+  const newer = workflow.latest.head.number > actions.save.base;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <EditorTopBar workflow={workflow} onBack={onBack} />
+      <EditorTopBar
+        workflow={workflow}
+        onBack={onBack}
+        busy={actions.save.state.kind === 'saving'}
+        onTest={() => {
+          actions.setTab('test');
+        }}
+        onSave={() => {
+          void actions.saveText();
+        }}
+        onSaveAndActivate={() => {
+          void actions.saveText().then((saved) => {
+            if (saved) {
+              actions.setActivating('latest');
+            }
+          });
+        }}
+        activateBlocked={editing.check.valid ? null : t('workflowEditor.top.invalid')}
+      />
+      <SaveNotice
+        state={actions.save.state}
+        newer={newer}
+        onOpenNewer={() => {
+          editing.document.reload(workflow.latest.source);
+          actions.save.adopt(workflow.latest.head.number);
+        }}
+      />
       <ResizablePanelGroup
         orientation="horizontal"
         className="min-h-0 flex-1"
@@ -208,6 +293,20 @@ function EditorBody({
             dimmed={editing.check.stale !== null}
             onUndo={editing.document.undo}
             onRedo={editing.document.redo}
+            onRearrange={() => {
+              actions.setRearranging(true);
+            }}
+            gestures={{
+              onMoved: tools.move,
+              onLinked: tools.link,
+              onDropAction: (name) => {
+                const added = tools.add(name, editing.selected);
+                if (added !== null) {
+                  editing.choose(added);
+                }
+              },
+              highlighted: walkedBy(editing.graph, actions.test),
+            }}
           />
         </ResizablePanel>
         <ResizableHandle aria-label={t('workflowEditor.flow.resize')} />
@@ -222,11 +321,48 @@ function EditorBody({
             </ResizablePanel>
             <ResizableHandle aria-label={t('workflowEditor.text.resize')} />
             <ResizablePanel id="node" minSize="15">
-              <NodePanel node={chosen} action={action} />
+              <EditorSide
+                workflowId={workflow.id}
+                tab={actions.tab}
+                onTab={actions.setTab}
+                graph={editing.graph}
+                selected={editing.selected}
+                onSelect={editing.choose}
+                actions={catalog.data?.actions ?? []}
+                document={editing.document}
+                check={editing.check}
+                tools={tools}
+                test={actions.test}
+                onActivate={actions.setActivating}
+                onRestored={(version, text) => {
+                  editing.document.reload(text);
+                  actions.save.adopt(version);
+                }}
+              />
             </ResizablePanel>
           </ResizablePanelGroup>
         </ResizablePanel>
       </ResizablePanelGroup>
+      <EditorDialogs
+        workflowId={workflow.id}
+        save={actions.save}
+        document={editing.document}
+        activating={actions.activating}
+        rearranging={actions.rearranging}
+        onActivated={() => {
+          actions.setActivating(null);
+        }}
+        onRearranged={(confirmed) => {
+          actions.setRearranging(false);
+          if (confirmed) {
+            tools.rearrange();
+          }
+        }}
+        onCopied={(id) => {
+          onOpenWorkflow?.(id);
+        }}
+      />
+      {guard && <LeaveGuard dirty={editing.document.dirty} onSave={actions.saveText} />}
     </div>
   );
 }
@@ -237,7 +373,12 @@ function EditorBody({
  * workflow that is not the person's — or not at all — is an error screen with its code, never an
  * empty editor (S-34).
  */
-export function WorkflowEditor({ workflowId, onBack }: WorkflowEditorProps): React.JSX.Element {
+export function WorkflowEditor({
+  workflowId,
+  onBack,
+  onOpenWorkflow,
+  guard = false,
+}: WorkflowEditorProps): React.JSX.Element {
   const { t } = useTranslation();
   const detail = useEditedWorkflow(workflowId);
 
@@ -258,5 +399,12 @@ export function WorkflowEditor({ workflowId, onBack }: WorkflowEditorProps): Rea
       </p>
     );
   }
-  return <EditorBody workflow={detail.data} onBack={onBack} />;
+  return (
+    <EditorBody
+      workflow={detail.data}
+      onBack={onBack}
+      guard={guard}
+      {...(onOpenWorkflow === undefined ? {} : { onOpenWorkflow })}
+    />
+  );
 }

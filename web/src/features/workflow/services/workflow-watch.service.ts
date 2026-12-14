@@ -26,8 +26,8 @@ export interface WorkflowWatchListener {
   onRemediation(runId: string, remediation: WorkflowRunRemediation): void;
   /** A batch of a run was added or moved (plan 34, B-09). */
   onItem(runId: string, item: WorkflowRunItem): void;
-  /** A workflow of the user changed — the list is read again. */
-  onDefinition(): void;
+  /** A workflow of the user changed — the list is read again, and that workflow (plan 36, S-89). */
+  onDefinition(workflowId: string | null): void;
   /** A run was imported, here or on another screen (plan 33, B-19, S-112) — the lists read again. */
   onImported(run: WorkflowRunSummary): void;
   /** A frame was lost, or the socket came back: what is open is read again by its route. */
@@ -49,7 +49,7 @@ function deliver(frame: Envelope, listener: WorkflowWatchListener): void {
   } else if (frame.type === 'workflow.itemUpdated' && isWorkflowItemUpdatedPayload(payload)) {
     listener.onItem(payload.runId, payload.item);
   } else if (isWorkflowDefinitionChangedPayload(payload)) {
-    listener.onDefinition();
+    listener.onDefinition(payload.workflowId);
   }
 }
 

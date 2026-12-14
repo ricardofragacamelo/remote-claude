@@ -65,7 +65,9 @@ function open(id = 'wf-1') {
 describe('the editor of a workflow — plan 36, B-08', () => {
   it('opens with the canvas, the text and the chosen step, and its name, state and version on top — S-31', async () => {
     anEditorBackend({
-      details: { 'wf-1': anEditedWorkflow(reviewGraph(), { active: anActivation(2) }) },
+      details: {
+        'wf-1': anEditedWorkflow(reviewGraph(), { active: anActivation(2) }),
+      },
     });
     const { user } = open();
 
@@ -78,32 +80,47 @@ describe('the editor of a workflow — plan 36, B-08', () => {
       }),
     ).toBeVisible();
     expect(
-      await screen.findByRole('textbox', { name: t('workflowEditor.text.label') }),
+      await screen.findByRole('textbox', {
+        name: t('workflowEditor.text.label'),
+      }),
     ).toHaveValue(anEditedWorkflow().latest.source);
     expect(screen.getByText(t('workflowEditor.node.none'))).toBeVisible();
+    // A text that reads and is valid can be tested, saved and activated from the start (F3).
     for (const name of ['test', 'save', 'saveAndActivate'] as const) {
-      expect(screen.getByRole('button', { name: t(`workflowEditor.top.${name}`) })).toBeDisabled();
+      expect(screen.getByRole('button', { name: t(`workflowEditor.top.${name}`) })).toBeEnabled();
     }
 
     await user.click(document.querySelector('[data-canvas-node="send-back"]') as HTMLElement);
-    const chosen = screen.getByRole('region', { name: t('workflowEditor.node.title') });
+    const chosen = screen.getByRole('region', {
+      name: t('workflowEditor.node.title'),
+    });
     expect(chosen).toHaveTextContent(
-      t('workflowEditor.node.heading', { name: 'send-back', kind: t('workflowFlow.kind.notify') }),
+      t('workflowEditor.node.heading', {
+        name: 'send-back',
+        kind: t('workflowFlow.kind.notify'),
+      }),
     );
     expect(chosen).toHaveTextContent(t('workflowEditor.node.lines', { start: 5, end: 9 }));
     expect(
-      within(chosen).getByRole('list', { name: t('workflowEditor.node.errors') }),
+      within(chosen).getByRole('list', {
+        name: t('workflowEditor.node.errors'),
+      }),
     ).toHaveTextContent(t('workflow.error.missingField', { field: 'message' }));
 
     await user.click(document.querySelector('[data-canvas-node="review"]') as HTMLElement);
-    expect(chosen).toHaveTextContent(t('workflowAction.sessionStart.help'));
+    // The panel of a step is drawn anew for each step: what was typed in one never shows in another.
+    expect(screen.getByRole('region', { name: t('workflowEditor.node.title') })).toHaveTextContent(
+      t('workflowAction.sessionStart.help'),
+    );
   });
 
   it('has no violation of the axe — S-40', async () => {
     anEditorBackend();
     setCanvasLoader(() => Promise.resolve(FakeCanvas));
     const { container } = render(<WorkflowEditor workflowId="wf-1" onBack={vi.fn()} />);
-    await screen.findByRole('textbox', { name: t('workflowEditor.text.label') });
+    await screen.findByRole('textbox', {
+      name: t('workflowEditor.text.label'),
+    });
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -128,19 +145,28 @@ describe('the editor of a workflow — plan 36, B-08', () => {
     await user.click(screen.getByRole('button', { name: 'toggle' }));
     expect(readEditorLayout('wf-1').closed).toEqual(['each']);
     await user.click(screen.getByRole('button', { name: 'toggle' }));
-    expect(readEditorLayout('wf-1')).toMatchObject({ closed: [], opened: ['each'] });
+    expect(readEditorLayout('wf-1')).toMatchObject({
+      closed: [],
+      opened: ['each'],
+    });
   });
 
   it('shows the list of steps instead of the canvas, and first when the graph is too large — S-39, D-07', async () => {
     anEditorBackend({
       details: {
-        'wf-1': anEditedWorkflow({ ...reviewGraph(), collapsed: true, layoutDegraded: true }),
+        'wf-1': anEditedWorkflow({
+          ...reviewGraph(),
+          collapsed: true,
+          layoutDegraded: true,
+        }),
       },
     });
     const { user } = open();
 
     expect(
-      await screen.findByRole('list', { name: t('workflowEditor.flow.listLabel') }),
+      await screen.findByRole('list', {
+        name: t('workflowEditor.flow.listLabel'),
+      }),
     ).toBeVisible();
     expect(screen.getByText(t('workflowEditor.flow.collapsed'))).toBeVisible();
     expect(screen.getByText(t('workflowEditor.flow.degraded'))).toBeVisible();
@@ -185,7 +211,9 @@ describe('the editor of a workflow — plan 36, B-08', () => {
     expect(await screen.findByText(t('editor.load.failed'))).toBeVisible();
     await user.click(screen.getByRole('button', { name: t('common.action.retry') }));
     expect(
-      await screen.findByRole('textbox', { name: t('workflowEditor.text.label') }),
+      await screen.findByRole('textbox', {
+        name: t('workflowEditor.text.label'),
+      }),
     ).toBeVisible();
   });
 
