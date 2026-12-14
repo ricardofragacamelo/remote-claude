@@ -97,6 +97,7 @@ describe('checking the text of a workflow — plan 32, B-05…B-10', () => {
       ],
       warnings: [],
       format: 'unreadable',
+      span: null,
       raw: null,
       definition: null,
     });
@@ -307,6 +308,7 @@ describe('checking the text of a workflow — plan 32, B-05…B-10', () => {
     });
     const schema = {
       catalogue: () => real.catalogue(),
+      actions: () => real.actions(),
       check: () => [
         issue(['steps', 'a']),
         issue(['steps', 'a']),

@@ -31,66 +31,66 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 | S-04 | `graph`, o catálogo de ações, o erro com `line`/`column` e o dry-run saem iguais em TypeScript e Dart (`pnpm contracts:check`); os códigos novos estão no catálogo de erros das três pontas; o teste de contrato da raiz conhece as respostas novas | eq | unit | — | B-03 | ✅ |
 | S-05 | uma resposta do `validate` do plano 32 **sem** `graph` (cliente antigo, campo ausente) continua válida pelo guard; o campo é acréscimo, não troca | est | unit | — | B-03 | ✅ |
 | S-06 | o primeiro chunk do web não contém `@xyflow/react` nem `yaml`; o `editor-bundle` reprova um build que os puser lá | eq | integration | — | B-04 | ✅ |
-| S-07 | abrir o editor de workflow carrega o chunk do canvas uma vez; abrir de novo na mesma página não baixa outra vez; uma falha de rede no chunk mostra "tentar de novo", e tentar de novo tenta | err | integration | `NETWORK_UNREACHABLE` | B-04 | ⬜ |
+| S-07 | abrir o editor de workflow carrega o chunk do canvas uma vez; abrir de novo na mesma página não baixa outra vez; uma falha de rede no chunk mostra "tentar de novo", e tentar de novo tenta | err | integration | `NETWORK_UNREACHABLE` | B-04 | ✅ |
 
 ## Projeção do grafo — B-05
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-08 | o exemplo do §6.1 da proposta vira: `$trigger` → `review` → (`notify-ok` \| `send-back`) → `$end`, com a aresta de `review` para `notify-ok` rotulada pela condição e a outra como "senão" | eq | unit | — | B-05 | ⬜ |
-| S-09 | `next` omitido liga ao passo seguinte da lista; `next: end` liga a `$end`; `next: { fail: "motivo" }` liga a `$fail` com o motivo no rótulo | eq | unit | — | B-05 | ⬜ |
-| S-10 | um `goto` para trás com `maxVisits: 3` vira uma aresta do tipo `loopBack` com "×3" nos parâmetros do rótulo | eq | unit | — | B-05 | ⬜ |
-| S-11 | `onError: { goto: x }` e `onExhausted: { goto: y }` viram arestas dos tipos `error` e `exhausted`, distintas de `next` | eq | unit | — | B-05 | ⬜ |
-| S-12 | uma ação marcada como contêiner no catálogo (`steps` dentro) vira um grupo com os filhos dentro; um grupo dentro de outro vira grupo aninhado | eq | unit | — | B-05 | ⬜ |
-| S-13 | um passo `decision.request` vira um nó do tipo `human`; um `session.start` vira `session`, com a capacidade do motor (perguntas, planos) nos parâmetros do nó, e não o nome dele | eq | unit | — | B-05 | ⬜ |
-| S-14 | um workflow com um passo só (o mínimo) vira `$trigger` → passo → `$end` | fron | unit | — | B-05 | ⬜ |
-| S-15 | um workflow com o máximo de passos do teto (D-07) é projetado; um acima é projetado com os grupos marcados como recolhidos | fron | unit | — | B-05 | ⬜ |
-| S-16 | um `goto` para um passo que não existe vira uma aresta para um nó-fantasma marcado com o erro, em vez de sumir; um passo inalcançável é desenhado e marcado | err | unit | — | B-05 | ⬜ |
-| S-17 | um texto que não passa na validação semântica ainda é projetado no que se lê; um texto que não parseia não é projetado (o cliente mantém o último grafo — S-63) | err | unit | — | B-05 | ⬜ |
-| S-18 | a projeção é pura: o mesmo workflow dá o mesmo grafo, nó por nó e aresta por aresta, em duas chamadas | idem | unit | — | B-05 | ⬜ |
-| S-19 | o nome de passo `$trigger`, `$end` ou `$fail` é recusado pela validação (os ids reservados da D-08) | err | unit | `WORKFLOW_INVALID` | B-05 | ⬜ |
+| S-08 | o exemplo do §6.1 da proposta vira: `$trigger` → `review` → (`notify-ok` \| `send-back`) → `$end`, com a aresta de `review` para `notify-ok` rotulada pela condição e a outra como "senão" | eq | unit | — | B-05 | ✅ |
+| S-09 | `next` omitido liga ao passo seguinte da lista; `next: end` liga a `$end`; `next: { fail: "motivo" }` liga a `$fail` com o motivo no rótulo | eq | unit | — | B-05 | ✅ |
+| S-10 | um `goto` para trás com `maxVisits: 3` vira uma aresta do tipo `loopBack` com "×3" nos parâmetros do rótulo | eq | unit | — | B-05 | ✅ |
+| S-11 | `onError: { goto: x }` e `onExhausted: { goto: y }` viram arestas dos tipos `error` e `exhausted`, distintas de `next` | eq | unit | — | B-05 | ✅ |
+| S-12 | uma ação marcada como contêiner no catálogo (`steps` dentro) vira um grupo com os filhos dentro; um grupo dentro de outro vira grupo aninhado | eq | unit | — | B-05 | ✅ |
+| S-13 | um passo `decision.request` vira um nó do tipo `human`; um `session.start` vira `session`, com a capacidade do motor (perguntas, planos) nos parâmetros do nó, e não o nome dele | eq | unit | — | B-05 | ✅ |
+| S-14 | um workflow com um passo só (o mínimo) vira `$trigger` → passo → `$end` | fron | unit | — | B-05 | ✅ |
+| S-15 | um workflow com o máximo de passos do teto (D-07) é projetado; um acima é projetado com os grupos marcados como recolhidos | fron | unit | — | B-05 | ✅ |
+| S-16 | um `goto` para um passo que não existe vira uma aresta para um nó-fantasma marcado com o erro, em vez de sumir; um passo inalcançável é desenhado e marcado | err | unit | — | B-05 | ✅ |
+| S-17 | um texto que não passa na validação semântica ainda é projetado no que se lê; um texto que não parseia não é projetado (o cliente mantém o último grafo — S-63) | err | unit | — | B-05 | ✅ |
+| S-18 | a projeção é pura: o mesmo workflow dá o mesmo grafo, nó por nó e aresta por aresta, em duas chamadas | idem | unit | — | B-05 | ✅ |
+| S-19 | o nome de passo `$trigger`, `$end` ou `$fail` é recusado pela validação (os ids reservados da D-08) | err | unit | `WORKFLOW_INVALID` | B-05 | ✅ |
 
 ## Layout — B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-20 | sem bloco `layout`, todo nó recebe posição calculada, e as arestas recebem os pontos de dobra; nenhum nó se sobrepõe a outro | eq | integration | — | B-06 | ⬜ |
-| S-21 | com bloco `layout` para dois nós, esses dois ficam exatamente onde o bloco diz (`source: layout`), e só os outros são calculados (`source: auto`) | eq | integration | — | B-06 | ⬜ |
-| S-22 | o bloco `layout` com um nome de passo que não existe mais é ignorado, sem erro, e o resto do grafo se posiciona | err | integration | — | B-06 | ⬜ |
-| S-23 | o layout é determinístico: o mesmo grafo dá as mesmas posições em duas chamadas e em dois processos | idem | integration | — | B-06 | ⬜ |
-| S-24 | o layout que passa do prazo (D-07) devolve o grafo com posições de reserva (em grade, pela ordem) e o aviso `layoutDegraded`, e loga em `warn`; nunca um `500` | err | integration | — | B-06 | ⬜ |
-| S-25 | `GET /workflows/:id` e `POST /workflows/validate` trazem o `graph`; uma versão antiga (`GET …/versions/:n`) traz o grafo daquela versão | eq | integration | — | B-06 | ⬜ |
-| S-26 | dez pedidos de validação simultâneos do mesmo usuário são atendidos sem misturar grafos entre eles | conc | integration | — | B-06 | ⬜ |
+| S-20 | sem bloco `layout`, todo nó recebe posição calculada, e as arestas recebem os pontos de dobra; nenhum nó se sobrepõe a outro | eq | integration | — | B-06 | ✅ |
+| S-21 | com bloco `layout` para dois nós, esses dois ficam exatamente onde o bloco diz (`source: layout`), e só os outros são calculados (`source: auto`) | eq | integration | — | B-06 | ✅ |
+| S-22 | o bloco `layout` com um nome de passo que não existe mais é ignorado, sem erro, e o resto do grafo se posiciona | err | integration | — | B-06 | ✅ |
+| S-23 | o layout é determinístico: o mesmo grafo dá as mesmas posições em duas chamadas e em dois processos | idem | integration | — | B-06 | ✅ |
+| S-24 | o layout que passa do prazo (D-07) devolve o grafo com posições de reserva (em grade, pela ordem) e o aviso `layoutDegraded`, e loga em `warn`; nunca um `500` | err | integration | — | B-06 | ✅ |
+| S-25 | `GET /workflows/:id` e `POST /workflows/validate` trazem o `graph`; uma versão antiga (`GET …/versions/:n`) traz o grafo daquela versão | eq | integration | — | B-06 | ✅ |
+| S-26 | dez pedidos de validação simultâneos do mesmo usuário são atendidos sem misturar grafos entre eles | conc | integration | — | B-06 | ✅ |
 
 ## Catálogo de ações — B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-27 | `GET /workflow-actions` lista cada ação do esquema `workflow@1`, com os campos, tipos, obrigatórios, valores de enum, se é contêiner, e as chaves de rótulo e ajuda | eq | integration | — | B-07 | ⬜ |
-| S-28 | uma ação acrescentada ao esquema aparece no catálogo sem mudança no web (teste com um esquema de prova) | est | unit | — | B-07 | ⬜ |
-| S-29 | toda chave de rótulo e de ajuda do catálogo existe em `en` e `pt-BR` no web (D-17; `pnpm i18n:check`) | eq | unit | — | B-07 | ⬜ |
-| S-30 | sem sessão autenticada, `GET /workflow-actions` responde `401` | err | integration | `UNAUTHENTICATED` | B-07 | ⬜ |
+| S-27 | `GET /workflow-actions` lista cada ação do esquema `workflow@1`, com os campos, tipos, obrigatórios, valores de enum, se é contêiner, e as chaves de rótulo e ajuda | eq | integration | — | B-07 | ✅ |
+| S-28 | uma ação acrescentada ao esquema aparece no catálogo sem mudança no web (teste com um esquema de prova) | est | unit | — | B-07 | ✅ |
+| S-29 | toda chave de rótulo e de ajuda do catálogo existe em `en` e `pt-BR` no web (D-17; `pnpm i18n:check`) | eq | unit | — | B-07 | ✅ |
+| S-30 | sem sessão autenticada, `GET /workflow-actions` responde `401` | err | integration | `UNAUTHENTICATED` | B-07 | ✅ |
 
 ## Tela do editor — B-08
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-31 | "Editar" na lista de workflows abre o editor com o canvas, o texto e o formulário, na disposição do §16.1, com o nome, o estado de ativação e a versão no topo | eq | integration | — | B-08 | ⬜ |
-| S-32 | os tamanhos dos painéis arrastados sobrevivem a fechar e abrir o editor | est | integration | — | B-08 | ⬜ |
-| S-33 | sair do editor com mudança não salva pergunta antes (salvar · descartar · ficar); sem mudança, sai sem perguntar | est | integration | — | B-08 | ⬜ |
-| S-34 | abrir um workflow que não existe, ou de outro usuário, mostra a tela de erro com o código, e não um editor vazio | err | integration | `WORKFLOW_NOT_FOUND` | B-08 | ⬜ |
+| S-31 | "Editar" na lista de workflows abre o editor com o canvas, o texto e o formulário, na disposição do §16.1, com o nome, o estado de ativação e a versão no topo | eq | integration | — | B-08 | ✅ |
+| S-32 | os tamanhos dos painéis arrastados sobrevivem a fechar e abrir o editor | est | integration | — | B-08 | ✅ |
+| S-33 | sair do editor com mudança não salva pergunta antes (salvar · descartar · ficar); sem mudança, sai sem perguntar | est | integration | — | B-08 (F3) | ⬜ |
+| S-34 | abrir um workflow que não existe, ou de outro usuário, mostra a tela de erro com o código, e não um editor vazio | err | integration | `WORKFLOW_NOT_FOUND` | B-08 | ✅ |
 
 ## Canvas — B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-35 | cada tipo de nó (gatilho, sessão, humano, aviso, espera, grupo, fim, falha) se desenha com a forma, o ícone e o rótulo traduzido dele, nos temas claro e escuro | eq | integration | — | B-09 | ⬜ |
-| S-36 | aresta de condição mostra o resumo da condição; "senão" se distingue; laço de volta e aresta de erro têm traço próprio, e a legenda explica cada um | eq | integration | — | B-09 | ⬜ |
-| S-37 | zoom, enquadrar tudo e o minimapa funcionam; enquadrar com um grafo de um nó só não dá zoom infinito | fron | integration | — | B-09 | ⬜ |
-| S-38 | Tab entra no canvas, setas andam entre nós vizinhos, Enter abre o formulário do nó, Esc volta | eq | integration | — | B-09 | ⬜ |
-| S-39 | a lista de passos (a alternativa acessível) tem um item por nó, na ordem do texto, com o tipo e o estado de erro, e selecionar na lista seleciona no canvas | eq | integration | — | B-09 | ⬜ |
-| S-40 | o editor não tem violação do axe (rótulos, contraste, papéis) | eq | integration | — | B-09 | ⬜ |
-| S-41 | um grupo recolhido mostra o número de passos dentro, e expandir mostra os filhos nas posições dadas | est | integration | — | B-09 | ⬜ |
+| S-35 | cada tipo de nó (gatilho, sessão, humano, aviso, espera, grupo, fim, falha) se desenha com a forma, o ícone e o rótulo traduzido dele, nos temas claro e escuro | eq | integration | — | B-09 | ✅ |
+| S-36 | aresta de condição mostra o resumo da condição; "senão" se distingue; laço de volta e aresta de erro têm traço próprio, e a legenda explica cada um | eq | integration | — | B-09 | ✅ |
+| S-37 | zoom, enquadrar tudo e o minimapa funcionam; enquadrar com um grafo de um nó só não dá zoom infinito | fron | integration | — | B-09 | ✅ |
+| S-38 | Tab entra no canvas, setas andam entre nós vizinhos, Enter abre o formulário do nó, Esc volta | eq | integration | — | B-09 | ✅ |
+| S-39 | a lista de passos (a alternativa acessível) tem um item por nó, na ordem do texto, com o tipo e o estado de erro, e selecionar na lista seleciona no canvas | eq | integration | — | B-09 | ✅ |
+| S-40 | o editor não tem violação do axe (rótulos, contraste, papéis) | eq | integration | — | B-09 | ✅ |
+| S-41 | um grupo recolhido mostra o número de passos dentro, e expandir mostra os filhos nas posições dadas | est | integration | — | B-09 | ✅ |
 
 ## O texto como fonte — B-10
 

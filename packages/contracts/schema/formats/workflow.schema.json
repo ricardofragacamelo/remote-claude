@@ -927,7 +927,8 @@
           "const": "session.start"
         },
         "workspace": {
-          "$ref": "#/$defs/template"
+          "$ref": "#/$defs/template",
+          "x-control": "path"
         },
         "prompt": {
           "$ref": "#/$defs/template"
@@ -1323,7 +1324,8 @@
         },
         "workspace": {
           "$ref": "#/$defs/template",
-          "description": "The folder the command runs in (plan 34, B-12); absent, the folder of the last session of the run."
+          "description": "The folder the command runs in (plan 34, B-12); absent, the folder of the last session of the run.",
+          "x-control": "path"
         }
       }
     },

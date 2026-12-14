@@ -11,6 +11,7 @@ import {
   WorkflowsScreen,
   workflowHelpExtras,
 } from '@/features/workflow';
+import { WorkflowEditor } from '@/features/workflow-editor';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 
 /** Opens one run's panel. */
@@ -32,6 +33,7 @@ export function WorkflowsRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const onOpenRun = useRunOpener();
   const { created } = useSearch({ from: '/_frame/workflows' });
+  const navigate = useNavigate();
   return (
     <ScreenFrame
       title={t('workflow.screen.title')}
@@ -41,6 +43,9 @@ export function WorkflowsRoute(): React.JSX.Element {
       <WorkflowsScreen
         onSave={saveByLink}
         onOpenRun={onOpenRun}
+        onEdit={(workflowId) => {
+          void navigate({ to: '/workflows/$workflowId/edit', params: { workflowId } });
+        }}
         {...(created === undefined ? {} : { highlight: created })}
       />
     </ScreenFrame>
@@ -68,6 +73,33 @@ export function TemplatesRoute(): React.JSX.Element {
           void navigate({ to: '/workflows', search: { created: workflowId } });
         }}
       />
+    </ScreenFrame>
+  );
+}
+
+/**
+ * `/workflows/$workflowId/edit` — the editor of a workflow (plan 36, B-08): its help says what the
+ * canvas and the text are, what the states of a drawing mean and that nothing runs while editing.
+ */
+export function WorkflowEditorRoute(): React.JSX.Element {
+  const { t } = useTranslation();
+  const { workflowId } = useParams({ from: '/_frame/workflows/$workflowId/edit' });
+  const navigate = useNavigate();
+  return (
+    <ScreenFrame
+      title={t('workflowEditor.screen.title')}
+      purpose={t('workflowEditor.screen.purpose')}
+      help="workflowEditor.help"
+      wide
+    >
+      <div className="h-[calc(100vh-12rem)] min-h-96 rounded border">
+        <WorkflowEditor
+          workflowId={workflowId}
+          onBack={() => {
+            void navigate({ to: '/workflows' });
+          }}
+        />
+      </div>
     </ScreenFrame>
   );
 }

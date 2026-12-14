@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F1 — canvas
+**Fase corrente:** F2 — sincronia com o YAML
 **Última atualização:** 2026-12-14
 **Bloqueios:** nenhum — os planos [32](../32-workflow-engine/README.md), [33](../33-workflow-run-exchange/README.md) e [34](../34-workflow-chained-work/README.md) estão concluídos, e as quatro decisões abertas (D-02, D-04, D-07, D-12) foram decididas em 2026-12-13
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -33,13 +33,13 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
-| [F1](F1-canvas.md) | B-05…B-09 | 0/5 | 🔲 |
+| [F1](F1-canvas.md) | B-05…B-09 | 5/5 | ✅ |
 | [F2](F2-yaml-sync.md) | B-10…B-14 | 0/5 | 🔲 |
 | [F3](F3-editor-tools.md) | B-15…B-21 | 0/7 | 🔲 |
 | [F4](F4-run-flow.md) | B-22…B-26 | 0/5 | 🔲 |
 | [F5](F5-mobile-flow.md) | B-27…B-30 | 0/4 | 🔲 |
 | [F6](F6-e2e.md) | B-31…B-33 | 0/3 | 🔲 |
-| **Total** | **B-01…B-33** | **4/33** | 🔄 |
+| **Total** | **B-01…B-33** | **9/33** | 🔄 |
 
 ---
 
@@ -47,7 +47,7 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 160 | 154 | 0 | 6 | 0 |
+| [Matriz](scenarios.md) | 160 | 120 | 0 | 40 | 0 |
 
 ---
 
@@ -58,7 +58,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 22 | 0 | 0 | 22 | 0 |
+| [Decisões](decisions.md) | 27 | 0 | 0 | 27 | 0 |
 
 ---
 
@@ -71,6 +71,10 @@ Um registro por **ciclo**, conforme o
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-13 | F0 | 2 · lint | `no-unused-vars` num `_id` desestruturado do teste de contrato da raiz (S-03) | o nó sem `id` montado com `id: undefined`; `eslint` da raiz entra nas verificações prévias | 🔄 reiniciado do portão 1 |
 | 2 | 2026-12-13 | F0 | — | — | — | ✅ `pnpm verify` verde (portão 7 em 1607 s, perto do teto de 30 min — sobe na F1, D-27) |
+| 3 | 2026-12-13 | F1 | 6 · unit | `workflow-exchange.spec.ts` (S-173 do plano 32) compara três pré-visualizações por `toEqual`, e o resultado da validação passou a levar o `span` — uma função por leitura | a comparação lê a forma serializada; as suítes unitárias inteiras de backend e web entram nas verificações prévias | 🔄 reiniciado do portão 1 |
+| 4 | 2026-12-13 | F1 | 7 · cobertura | `useEditorLayout`, `WorkflowEditor`, `workflow-models` e `WorkflowGraphView` abaixo de 90 %: as mudanças de layout só vêm de um arrastar, que o jsdom não faz, e o arrastar e o ligar de nós entraram antes da F3, que os usa | os ajustes de painel viram funções do hook, testadas; testes do cache de modelos, do editor de texto que não carrega e do clique no fundo do canvas; arrastar e ligar saem da F1 (voltam com teste na F3); a cobertura prévia passa a ler o `json-summary`, não a tabela | 🔄 reiniciado do portão 1 |
+| 5 | 2026-12-13 | F1 | 7 · cobertura | erro não tratado `Maximum update depth exceeded` no S-38 do canvas, só sob a carga da cobertura: o `fitView` animado das setas deixava transições do d3 rodando no jsdom, e o stub de medidas reportava de novo a cada `observe` | as setas enquadram sem animação; o stub do React Flow reporta cada elemento uma vez; três execuções seguidas limpas | 🔄 reiniciado do portão 1 |
+| 6 | 2026-12-14 | F1 | — | — | — | ✅ `pnpm verify` verde (portão 7 em 1676 s, sob o teto de 45 min da D-27) |
 
 ---
 

@@ -5416,6 +5416,7 @@ class WorkflowActionField {
     required this.required,
     required this.options,
     required this.max,
+    required this.capability,
     required this.labelKey,
     required this.helpKey,
   });
@@ -5427,6 +5428,7 @@ class WorkflowActionField {
         required: json['required']! as bool,
         options: (json['options']! as List<Object?>).map((item) => item! as String).toList(growable: false),
         max: json['max'] as int?,
+        capability: json['capability'] as String?,
         labelKey: json['labelKey']! as String,
         helpKey: json['helpKey']! as String,
       );
@@ -5444,6 +5446,9 @@ class WorkflowActionField {
   /// The ceiling of a number or of a list, when the format has one.
   final int? max;
 
+  /// The capability of an engine the field needs (`structuredOutput`), never an engine's name — the form warns when the session's engine lacks it.
+  final String? capability;
+
   final String labelKey;
 
   final String helpKey;
@@ -5456,6 +5461,7 @@ class WorkflowActionField {
       'required': required,
       'options': options,
       'max': max,
+      'capability': capability,
       'labelKey': labelKey,
       'helpKey': helpKey,
     };
@@ -5471,6 +5477,10 @@ bool workflowActionFieldLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['capability'] is String && (json['capability']! as String).length > 64) {
     return false;
   }
 
@@ -23964,6 +23974,9 @@ typedef UsageBudgetAlertViewPayload = UsageBudgetAlert;
 
 /// `POST /usage/budgets`, `PATCH /usage/budgets/:budgetId` and `DELETE /usage/budgets/:budgetId` (plan 16, B-24): one budget. Creating the same values again answers the existing one; deleting twice answers the same deleted one (S-95, S-97).
 typedef UsageBudgetViewPayload = UsageBudget;
+
+/// `GET /workflow-actions`: the catalogue of actions of `workflow@1` the editor's palette, form and help are drawn from (plan 36, B-07).
+typedef WorkflowActionsPayload = WorkflowActionCatalog;
 
 /// `GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02).
 typedef WorkflowRunDetailPayload = WorkflowRun;

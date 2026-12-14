@@ -2,6 +2,7 @@ import type { ClaimingWorkflow } from '@application/workflow';
 import type {
   WorkflowCheck,
   WorkflowDetailPayload,
+  WorkflowGraph,
   WorkflowListPayload,
   WorkflowOutline,
   WorkflowSummary,
@@ -17,6 +18,7 @@ import type {
   ActivationRecord,
   StoredWorkflow,
   WorkflowCheckResult,
+  WorkflowGraphView,
   WorkflowList,
 } from '@application/workflow';
 
@@ -39,13 +41,45 @@ function outline(version: Pick<StoredVersion, 'valid' | 'parsed'>): WorkflowOutl
   return outlineOf(version) as WorkflowOutline | null;
 }
 
-/** What the validation found, as the contract says it. */
-export function toCheckPayload(check: WorkflowCheckResult): WorkflowCheck {
+/** A graph placed, as the contract says it (plan 36, B-03). */
+export function toGraphPayload(graph: WorkflowGraphView): WorkflowGraph {
+  return {
+    nodes: graph.nodes.map((node) => ({
+      ...node,
+      params: { ...node.params },
+      capabilities: [...node.capabilities],
+      position: { ...node.position },
+      errors: issues(node.errors),
+      lines: node.lines === null ? null : { ...node.lines },
+    })),
+    edges: graph.edges.map((edge) => ({ ...edge, points: edge.points.map((at) => ({ ...at })) })),
+    groups: graph.groups.map((group) => ({ ...group, children: [...group.children] })),
+    width: graph.width,
+    height: graph.height,
+    layoutDegraded: graph.layoutDegraded,
+    collapsed: graph.collapsed,
+  };
+}
+
+/** The graph, when there is one to carry — the field is an addition, absent when nobody drew it (R-09). */
+function withGraph(graph: WorkflowGraphView | null | undefined): { graph?: WorkflowGraph | null } {
+  if (graph === undefined) {
+    return {};
+  }
+  return { graph: graph === null ? null : toGraphPayload(graph) };
+}
+
+/** What the validation found, as the contract says it — with its graph when one was drawn (plan 36). */
+export function toCheckPayload(
+  check: WorkflowCheckResult,
+  graph?: WorkflowGraphView | null,
+): WorkflowCheck {
   return {
     valid: check.valid,
     errors: issues(check.errors),
     warnings: issues(check.warnings),
     outline: check.valid && check.raw !== null ? outline({ valid: true, parsed: check.raw }) : null,
+    ...withGraph(graph),
   };
 }
 
@@ -61,8 +95,12 @@ export function toVersionHead(version: StoredVersion): WorkflowVersionHead {
   };
 }
 
-export function toVersionPayload(version: StoredVersion): WorkflowVersion {
+export function toVersionPayload(
+  version: StoredVersion,
+  graph?: WorkflowGraphView | null,
+): WorkflowVersion {
   return {
+    ...withGraph(graph),
     head: toVersionHead(version),
     source: version.source,
     format: version.format,
@@ -87,11 +125,14 @@ function activationPayload(activation: ActivationRecord | null): WorkflowDetailP
       };
 }
 
-export function toDetailPayload(workflow: StoredWorkflow): WorkflowDetailPayload {
+export function toDetailPayload(
+  workflow: StoredWorkflow,
+  graph?: WorkflowGraphView | null,
+): WorkflowDetailPayload {
   return {
     id: workflow.id,
     name: workflow.name,
-    latest: toVersionPayload(workflow.latest),
+    latest: toVersionPayload(workflow.latest, graph),
     active: activationPayload(workflow.active),
     lastActivation: activationPayload(workflow.lastActivation),
     outline: outline(workflow.latest),

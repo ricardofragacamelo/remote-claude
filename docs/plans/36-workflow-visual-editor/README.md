@@ -92,7 +92,7 @@ paralelo ao resto da F4 web.
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
 | F0 | [Normas, ADR e contrato](F0-norms.md) | ADR do editor visual; web/03, mobile/04, backend/03, 05 e 04 emendados; contrato do grafo, do catálogo e do dry-run; `editor-bundle` com as bibliotecas do canvas | B-01…B-04 | ✅ |
-| F1 | [Canvas](F1-canvas.md) | projeção do grafo e layout no backend; catálogo de ações; a tela do editor e o canvas | B-05…B-09 | 🔲 |
+| F1 | [Canvas](F1-canvas.md) | projeção do grafo e layout no backend; catálogo de ações; a tela do editor e o canvas | B-05…B-09 | ✅ |
 | F2 | [YAML sincronizado](F2-yaml-sync.md) | o `Document` sob o Monaco, operações do canvas como edições de texto, seleção e erros nos dois lados, texto ilegível | B-10…B-14 | 🔲 |
 | F3 | [Ferramentas do editor](F3-editor-tools.md) | formulário do nó, paleta, arestas, layout manual, salvar e conflito, histórico de versões, dry-run | B-15…B-21 | 🔲 |
 | F4 | [Fluxo com o estado da execução](F4-run-flow.md) | sobreposição do registro no grafo; aba Fluxo; nó clicado com remediações; retomar daqui; editar e retomar; importada | B-22…B-26 | 🔲 |

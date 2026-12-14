@@ -21,6 +21,8 @@ export interface WorkflowsScreenProps {
   /** Saves a download — where the app asks where, or by a link to its blob. */
   onSave(blob: Blob, fileName: string): void;
   onOpenRun(runId: string): void;
+  /** Opens the editor of a workflow (plan 36, B-08) — absent where there is none to open. */
+  onEdit?(workflowId: string): void;
   /** A workflow just created from a model, marked in the list (plan 34, B-30). */
   readonly highlight?: string;
 }
@@ -62,6 +64,7 @@ type Dialog =
 export function WorkflowsScreen({
   onSave,
   onOpenRun,
+  onEdit,
   highlight,
 }: WorkflowsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -144,6 +147,7 @@ export function WorkflowsScreen({
                 }}
                 onExportTo={() => setDialog({ kind: 'exportTo', workflow })}
                 onOpenRun={onOpenRun}
+                {...(onEdit === undefined ? {} : { onEdit: () => onEdit(workflow.id) })}
               />
             ))}
           </tbody>
@@ -199,6 +203,7 @@ interface WorkflowRowProps {
   onExport(): void;
   onExportTo(): void;
   onOpenRun(runId: string): void;
+  onEdit?(): void;
 }
 
 function WorkflowRow(props: WorkflowRowProps): React.JSX.Element {
@@ -272,6 +277,11 @@ function RowActions(
   const { workflow, state } = props;
   return (
     <>
+      {props.onEdit !== undefined && (
+        <Button variant="outline" onClick={props.onEdit}>
+          {t('workflow.list.edit')}
+        </Button>
+      )}
       {(state === 'inactive' || state === 'pending') && (
         <Button onClick={props.onActivate}>{t('workflow.list.activate')}</Button>
       )}

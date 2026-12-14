@@ -210,8 +210,11 @@ describe('importing workflows — plan 32, B-33', () => {
       WORKFLOW_OWNER,
     );
 
-    expect(uploaded).toEqual(pasted);
-    expect(folder).toEqual(pasted);
+    // The lines of each step are read from each text by a function of its own (plan 36, B-05):
+    // the same text is the same answer everywhere else.
+    const read = (preview: typeof pasted) => JSON.parse(JSON.stringify(preview)) as unknown;
+    expect(read(uploaded)).toEqual(read(pasted));
+    expect(read(folder)).toEqual(read(pasted));
   });
 
   it('refuses past the ceilings, a file that is not a workflow, and another type — each in the trail — S-175, S-179, S-180', async () => {

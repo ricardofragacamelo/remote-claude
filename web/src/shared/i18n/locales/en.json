@@ -5454,7 +5454,8 @@
       "select": "Select",
       "selectOne": "Select {{name}}",
       "state": "State",
-      "why": "Why?"
+      "why": "Why?",
+      "edit": "Open editor"
     },
     "state": {
       "active": "Active",
@@ -5999,6 +6000,418 @@
     "conflict": {
       "badge": "In conflict with {{workflows}}",
       "why": "This workflow and the other ones wanted the same request, so none answered it and the person did. Narrow the trigger of one of them so a single workflow answers it."
+    }
+  },
+  "workflowFlow": {
+    "kind": {
+      "trigger": "Trigger",
+      "session": "Session",
+      "human": "Decision",
+      "notify": "Notice",
+      "wait": "Wait",
+      "check": "Check",
+      "run": "Child run",
+      "answer": "Answer",
+      "group": "Group",
+      "end": "End",
+      "fail": "Failure",
+      "missing": "Missing step",
+      "step": "Step"
+    },
+    "state": {
+      "done": "Done",
+      "running": "Running",
+      "waiting": "Waiting for you",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "notRun": "Not run"
+    },
+    "edge": {
+      "next": "next",
+      "branch": "if",
+      "else": "otherwise",
+      "loopBack": "back",
+      "error": "on error",
+      "exhausted": "when exhausted",
+      "walked": "{{count}}× taken"
+    },
+    "legend": {
+      "title": "Legend",
+      "kinds": "Kinds of step",
+      "edges": "Kinds of link",
+      "states": "States in a run",
+      "next": "the step that follows",
+      "branch": "taken when its condition holds",
+      "else": "taken when no condition before it holds",
+      "loopBack": "goes back, at most the number of visits shown",
+      "error": "taken when the step fails",
+      "exhausted": "taken when the step used up its visits",
+      "entry": "{{name}} — {{meaning}}"
+    },
+    "node": {
+      "label": "{{name}} — {{kind}}",
+      "errors": "Errors: {{count}}",
+      "steps": "{{count}} steps inside",
+      "unreachable": "No run reaches this step",
+      "here": "Is here",
+      "labelState": "{{name}} — {{kind}}, {{state}}",
+      "visits": "×{{count}}"
+    },
+    "canvas": {
+      "keys": "Arrow keys move between steps, Enter opens the chosen one, Escape leaves the drawing.",
+      "selected": "Chosen: {{name}}",
+      "controls": "Zoom and fit",
+      "minimap": "Overview of the drawing",
+      "empty": "Nothing to draw yet.",
+      "retry": "Try again",
+      "loading": "Loading the drawing…",
+      "loadFailed": "The drawing could not be loaded. Check the connection and try again."
+    }
+  },
+  "workflowEditor": {
+    "top": {
+      "back": "Back to the workflows",
+      "version": "version {{number}}",
+      "inactive": "Off",
+      "active": "On",
+      "pending": "A newer version waits for review",
+      "test": "Test",
+      "save": "Save",
+      "saveAndActivate": "Save and activate"
+    },
+    "screen": {
+      "title": "Workflow editor",
+      "purpose": "Draw the flow and write the text of a workflow — both edit the same text.",
+      "loading": "Opening the workflow…"
+    },
+    "help": {
+      "what": "The drawing on the left and the text on the right are the same workflow: a change in one shows in the other. Choosing a step shows what it is below the text.",
+      "states": "A step with a warning icon has errors the validation found. A dashed step does not exist — something points at it. A faded step is never reached.",
+      "notRecorded": "Opening and looking at a workflow runs nothing and changes nothing. Only Save creates a new version, and a version only runs once activated."
+    },
+    "flow": {
+      "title": "Flow",
+      "view": "Show the flow as",
+      "canvas": "Drawing",
+      "list": "List",
+      "collapsed": "This workflow is large: its groups are drawn closed and the list of steps is shown first.",
+      "degraded": "The drawing took too long to lay out, so the steps are in a grid, in the order of the text.",
+      "canvasLabel": "Flow of {{name}}",
+      "listLabel": "Steps of the workflow",
+      "resize": "Resize the drawing and the text"
+    },
+    "text": {
+      "label": "Text of the workflow (YAML)",
+      "loading": "Loading the text editor…",
+      "resize": "Resize the text and the step"
+    },
+    "node": {
+      "none": "Choose a step in the drawing or in the list to see it here.",
+      "title": "Chosen step",
+      "heading": "{{name}} · {{kind}}",
+      "lines": "Lines {{start}} to {{end}} of the text",
+      "errors": "Errors of this step",
+      "action": "{{label}} — {{help}}"
+    }
+  },
+  "workflowAction": {
+    "sessionStart": {
+      "label": "Open a session",
+      "help": "Opens a session of the agent in a folder, sends the prompt and waits as the step says."
+    },
+    "sessionPrompt": {
+      "label": "Send a prompt",
+      "help": "Sends another prompt to a session an earlier step opened."
+    },
+    "sessionInterrupt": {
+      "label": "Interrupt a session",
+      "help": "Stops the turn a session is in, keeping the session open."
+    },
+    "sessionClose": {
+      "label": "Close a session",
+      "help": "Closes a session an earlier step opened."
+    },
+    "notify": {
+      "label": "Send a notice",
+      "help": "Sends a notice to the notification centre and to the phone."
+    },
+    "decisionRequest": {
+      "label": "Ask a decision",
+      "help": "Puts a decision in the decision box and waits for the answer."
+    },
+    "wait": {
+      "label": "Wait",
+      "help": "Waits for a time, or until a condition holds."
+    },
+    "workflowRun": {
+      "label": "Run a workflow",
+      "help": "Starts another workflow and waits for it to end."
+    },
+    "preflight": {
+      "label": "Check before starting",
+      "help": "Gathers in one decision what would stop the run halfway: commands without a rule, a dirty folder, the budget."
+    },
+    "foreach": {
+      "label": "For each batch",
+      "help": "Runs its steps once for each item of a list, a new session per batch."
+    },
+    "repeat": {
+      "label": "Repeat until",
+      "help": "Runs its steps again until a condition holds or the iterations end."
+    },
+    "verify": {
+      "label": "Verify",
+      "help": "Runs the verification command of the project; its exit code decides."
+    },
+    "diagnose": {
+      "label": "Diagnose",
+      "help": "Opens a read-only session that explains an error, without fixing anything."
+    },
+    "questionAnswer": {
+      "label": "Answer a question",
+      "help": "Answers the question of a session, with fixed answers or by a responder."
+    },
+    "planDecide": {
+      "label": "Decide a plan",
+      "help": "Approves or rejects the plan a session presents."
+    },
+    "emailSend": {
+      "label": "Send an email",
+      "help": "Sends an email with the report of the run."
+    },
+    "webhookCall": {
+      "label": "Call a webhook",
+      "help": "Calls an address with the result of the run."
+    }
+  },
+  "workflowField": {
+    "workspace": {
+      "label": "Folder",
+      "help": "The folder the step works in — one of the allowed roots."
+    },
+    "prompt": {
+      "label": "Prompt",
+      "help": "What the session is asked. A name between double braces, like inputs.topic, is filled in when it runs."
+    },
+    "title": {
+      "label": "Title",
+      "help": "The title shown for it."
+    },
+    "engine": {
+      "label": "Agent",
+      "help": "The agent the session runs on; empty is the installation's default."
+    },
+    "model": {
+      "label": "Model",
+      "help": "The model of the agent, when it offers more than one."
+    },
+    "effort": {
+      "label": "Effort",
+      "help": "How much the agent thinks, when it offers levels."
+    },
+    "permissions": {
+      "label": "Permissions",
+      "help": "Who approves what the agent does: a person, the rules, or only the list of this step."
+    },
+    "allow": {
+      "label": "Allowed",
+      "help": "What the session may do on its own under the automatic permissions."
+    },
+    "output": {
+      "label": "Output",
+      "help": "What the session gives back at the end: a handoff note or fields of your own."
+    },
+    "waitFor": {
+      "label": "Wait for",
+      "help": "Whether the step waits for the end of the turn, for the session to close, or for nothing."
+    },
+    "closeAfter": {
+      "label": "Close after",
+      "help": "Closes the session when the step ends."
+    },
+    "holdFor": {
+      "label": "Hold for",
+      "help": "How long the session holds a question before it parks and frees its place."
+    },
+    "resume": {
+      "label": "Resume",
+      "help": "A conversation to continue instead of starting a new one."
+    },
+    "session": {
+      "label": "Session",
+      "help": "The session an earlier step opened."
+    },
+    "message": {
+      "label": "Message",
+      "help": "The text of the notice."
+    },
+    "severity": {
+      "label": "Severity",
+      "help": "How the notice is marked."
+    },
+    "channels": {
+      "label": "Channels",
+      "help": "Where the notice goes."
+    },
+    "context": {
+      "label": "Context",
+      "help": "What the person reads before deciding."
+    },
+    "questions": {
+      "label": "Questions",
+      "help": "The questions of the decision, each with its options."
+    },
+    "evidence": {
+      "label": "Evidence",
+      "help": "What the decision shows to back it: a session, a log."
+    },
+    "blocks": {
+      "label": "Blocks",
+      "help": "Whether waiting blocks the run or only one batch."
+    },
+    "deadline": {
+      "label": "Deadline",
+      "help": "How long the decision waits before the recommendation answers."
+    },
+    "onDeadline": {
+      "label": "At the deadline",
+      "help": "What happens when nobody answered in time."
+    },
+    "for": {
+      "label": "Duration",
+      "help": "How long to wait, like 10m or 2h."
+    },
+    "until": {
+      "label": "Until",
+      "help": "The condition that ends it."
+    },
+    "workflow": {
+      "label": "Workflow",
+      "help": "The workflow to run."
+    },
+    "inputs": {
+      "label": "Inputs",
+      "help": "The inputs of the workflow it runs."
+    },
+    "checks": {
+      "label": "Checks",
+      "help": "What to check before the run starts."
+    },
+    "commands": {
+      "label": "Commands",
+      "help": "The commands the run will need rules for."
+    },
+    "review": {
+      "label": "Review",
+      "help": "Material a read-only session reads for ambiguities."
+    },
+    "items": {
+      "label": "Items",
+      "help": "The list of batches, or a template that gives it."
+    },
+    "as": {
+      "label": "Name of the item",
+      "help": "The name each batch is read by in the templates inside."
+    },
+    "steps": {
+      "label": "Steps",
+      "help": "The steps it holds."
+    },
+    "onItemFailure": {
+      "label": "When a batch fails",
+      "help": "Whether to ask, skip the batch or stop the run."
+    },
+    "maxIterations": {
+      "label": "Iterations",
+      "help": "At most how many times it turns."
+    },
+    "command": {
+      "label": "Command",
+      "help": "The command to run, exactly as written."
+    },
+    "error": {
+      "label": "Error",
+      "help": "The error to explain."
+    },
+    "answers": {
+      "label": "Answers",
+      "help": "The fixed answers, by question."
+    },
+    "from": {
+      "label": "From",
+      "help": "The session whose request it answers."
+    },
+    "responder": {
+      "label": "Responder",
+      "help": "The session that chooses the answer."
+    },
+    "respondWithin": {
+      "label": "Respond within",
+      "help": "How long the responder has."
+    },
+    "decision": {
+      "label": "Decision",
+      "help": "Approve or reject."
+    },
+    "reason": {
+      "label": "Reason",
+      "help": "Why — what the session reads."
+    },
+    "thenMode": {
+      "label": "Then",
+      "help": "The mode the session goes on in."
+    },
+    "to": {
+      "label": "To",
+      "help": "Who receives it."
+    },
+    "subject": {
+      "label": "Subject",
+      "help": "The subject of the email."
+    },
+    "body": {
+      "label": "Body",
+      "help": "What is sent."
+    },
+    "includeContent": {
+      "label": "Include the content",
+      "help": "Sends the content of the run, not only its outline."
+    },
+    "url": {
+      "label": "Address",
+      "help": "The address called."
+    },
+    "method": {
+      "label": "Method",
+      "help": "The HTTP method of the call."
+    },
+    "next": {
+      "label": "Next",
+      "help": "Where the run goes after this step: the next of the list, a step, the end, or branches with conditions."
+    },
+    "timeout": {
+      "label": "Time limit",
+      "help": "How long the step may take, like 30m."
+    },
+    "maxVisits": {
+      "label": "Visits",
+      "help": "At most how many times a loop may come back to this step."
+    },
+    "onError": {
+      "label": "On error",
+      "help": "What a failure of the step does: fail the run, go on, or go to a step."
+    },
+    "onExhausted": {
+      "label": "When exhausted",
+      "help": "What happens when the step used up its visits."
+    },
+    "notes": {
+      "label": "Notes",
+      "help": "Notes of your own about the step — the run never reads them."
+    },
+    "remediations": {
+      "label": "Remediations",
+      "help": "Narrows the remediations a failure of this step offers."
     }
   }
 }

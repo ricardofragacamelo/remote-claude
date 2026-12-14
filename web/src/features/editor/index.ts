@@ -46,4 +46,9 @@ export type {
   ProvidedSide,
 } from './types/editor';
 export { createFile, readFile } from './services/files.service';
+// The text of a workflow in the editor of plan 36 (B-10): the engine, the preferences and the views.
+export { useCodeEditorEngine } from './hooks/useCodeEditorEngine';
+export { useEditorPreferences } from './store/preferences.store';
+export { viewOptionsOf } from './lib/view-options';
+export type { CodeEditorEngine, CodeView, TextModel, ViewOptions } from './types/code-editor';
 export type { ReadResult, TextWrite, WrittenFile } from './services/files.service';

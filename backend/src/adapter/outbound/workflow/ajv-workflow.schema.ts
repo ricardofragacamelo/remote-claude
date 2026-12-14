@@ -3,8 +3,10 @@ import { createRequire } from 'node:module';
 import Ajv2020 from 'ajv/dist/2020';
 import type { ErrorObject, ValidateFunction } from 'ajv';
 
-import type { WorkflowSchema } from '@application/workflow';
+import type { ActionShape, WorkflowSchema } from '@application/workflow';
 import type { IssuePath, WorkflowCatalogue, WorkflowIssue } from '@domain/workflow';
+import { actionShapesOf } from './workflow-action-shapes';
+import { derefOf } from './workflow-schema-refs';
 
 type Node = Readonly<Record<string, unknown>>;
 
@@ -14,16 +16,9 @@ const WORKFLOW_SCHEMA = createRequire(import.meta.url)(
 ) as Node;
 
 /** The keys of the vendor: metadata to a validator. */
-const VENDOR_KEYWORDS = ['x-generate', 'x-plan'];
+const VENDOR_KEYWORDS = ['x-generate', 'x-plan', 'x-control'];
 
-function defs(schema: Node): Node {
-  return schema['$defs'] as Node;
-}
-
-function deref(schema: Node, ref: unknown): Node {
-  const name = String(ref).replace('#/$defs/', '');
-  return defs(schema)[name] as Node;
-}
+const deref = derefOf;
 
 function planOf(node: Node): number | null {
   return typeof node['x-plan'] === 'number' ? node['x-plan'] : null;
@@ -173,6 +168,7 @@ function telling(errors: readonly ErrorObject[]): ErrorObject[] {
 export class AjvWorkflowSchema implements WorkflowSchema {
   private readonly validate: ValidateFunction;
   private readonly known: WorkflowCatalogue;
+  private readonly shapes: readonly ActionShape[];
 
   constructor(schema: Node = WORKFLOW_SCHEMA) {
     const ajv = new Ajv2020({
@@ -186,6 +182,11 @@ export class AjvWorkflowSchema implements WorkflowSchema {
     ajv.addVocabulary(VENDOR_KEYWORDS);
     this.validate = ajv.compile(schema);
     this.known = catalogueOf(schema);
+    this.shapes = actionShapesOf(schema);
+  }
+
+  actions(): readonly ActionShape[] {
+    return this.shapes;
   }
 
   catalogue(): WorkflowCatalogue {

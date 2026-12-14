@@ -1,7 +1,12 @@
 import { isMap, isScalar, isSeq, LineCounter, parseDocument } from 'yaml';
 import type { Document, Node } from 'yaml';
 
-import type { SourcePosition, SourceReading, WorkflowSourceReader } from '@application/workflow';
+import type {
+  LineSpan,
+  SourcePosition,
+  SourceReading,
+  WorkflowSourceReader,
+} from '@application/workflow';
 import type { IssuePath } from '@domain/workflow';
 
 /** The most aliases one document may expand (plan 32, D-30): past it is a resource attack, not a workflow. */
@@ -42,6 +47,7 @@ export class YamlWorkflowSourceReader implements WorkflowSourceReader {
         const offset = offsetOf(document, path);
         return offset === null ? null : position(offset);
       },
+      span: (path) => spanOf(document, path, lines),
     };
   }
 }
@@ -67,6 +73,32 @@ function offsetOf(document: Document, path: IssuePath): number | null {
     }
   }
   return offset;
+}
+
+/**
+ * The lines the key [path] names takes, from its key to the end of its value (plan 36, B-05) — `null`
+ * when the path is not there whole.
+ */
+function spanOf(document: Document, path: IssuePath, lines: LineCounter): LineSpan | null {
+  let node: unknown = document.contents;
+  let start: number | null = null;
+  for (const part of path) {
+    if (!isMap(node)) {
+      return null;
+    }
+    const pair = node.items.find((item) => isScalar(item.key) && item.key.value === part);
+    if (pair === undefined) {
+      return null;
+    }
+    start = rangeStart(pair.key);
+    node = pair.value;
+  }
+  const range = (node as Node | null | undefined)?.range;
+  if (start === null || range === undefined || range === null) {
+    return null;
+  }
+  const end = Math.max(start, range[1] - 1);
+  return { start: lines.linePos(start).line, end: lines.linePos(end).line };
 }
 
 function rangeStart(node: unknown): number | null {

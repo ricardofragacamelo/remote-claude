@@ -6,7 +6,7 @@ import type {
   WorkflowIssue,
   WorkflowStep,
 } from '@domain/workflow';
-import type { SourcePosition, SourceReading } from './ports/workflow-source-reader.port';
+import type { LineSpan, SourcePosition, SourceReading } from './ports/workflow-source-reader.port';
 import type { WorkflowSourceReader } from './ports/workflow-source-reader.port';
 import type { WorkflowSchema } from './ports/workflow-schema.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
@@ -32,6 +32,15 @@ export interface WorkflowCheckResult {
   readonly raw: Readonly<Record<string, unknown>> | null;
   /** The definition, when the text passed the schema. */
   readonly definition: WorkflowDefinition | null;
+  /** The lines each part of the text takes — `null` when it did not read as YAML (plan 36, B-05). */
+  readonly span: ((path: IssuePath) => LineSpan | null) | null;
+}
+
+/** A text read as a workflow, as far as drawing it needs: past the schema, never against the installation. */
+export interface ReadWorkflow {
+  readonly definition: WorkflowDefinition;
+  readonly raw: Readonly<Record<string, unknown>>;
+  readonly span: (path: IssuePath) => LineSpan | null;
 }
 
 /** What a text whose `format` is not ours is told (S-13). */
@@ -118,6 +127,7 @@ export class WorkflowValidator {
         verdict,
         raw,
         this.locate(reading, [...availability.issues, ...schemaIssues]),
+        reading.span,
       );
     }
 
@@ -151,7 +161,29 @@ export class WorkflowValidator {
       format: verdict,
       raw,
       definition: built.definition,
+      span: reading.span,
     };
+  }
+
+  /**
+   * [text] read as far as drawing it needs (plan 36, B-05): YAML, our format, the schema, the
+   * definition — never the installation, which a stored version is checked against when saved.
+   * `null` when it does not read that far (D-20).
+   */
+  read(text: string): ReadWorkflow | null {
+    const reading = this.reader.read(text);
+    if (reading.kind === 'unreadable' || formatOf(reading.value) !== 'current') {
+      return null;
+    }
+    const raw = reading.value as Readonly<Record<string, unknown>>;
+    if (this.schema.check(raw).length > 0) {
+      return null;
+    }
+    const built = buildDefinition(raw, {
+      home: this.installation.home,
+      ceilings: this.installation.ceilings,
+    });
+    return { definition: built.definition, raw, span: reading.span };
   }
 
   /** A text that is not YAML at all (S-12). */
@@ -186,8 +218,9 @@ export class WorkflowValidator {
     format: WorkflowCheckResult['format'],
     raw: Readonly<Record<string, unknown>> | null,
     errors: readonly LocatedIssue[],
+    span: WorkflowCheckResult['span'] = null,
   ): WorkflowCheckResult {
-    return { valid: false, errors, warnings: [], format, raw, definition: null };
+    return { valid: false, errors, warnings: [], format, raw, definition: null, span };
   }
 
   /** Every issue at its place, in the order of the text (S-17). */

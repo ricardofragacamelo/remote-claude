@@ -90,6 +90,27 @@ describe('the workflows screen — plan 32, F7', () => {
     expect(onOpenRun).toHaveBeenLastCalledWith('run-2');
   });
 
+  it('opens the editor of a workflow from its row — plan 36, B-08, S-31', async () => {
+    aWorkflowsBackend({ items: FOUR });
+    const onEdit = vi.fn();
+    render(<WorkflowsScreen onSave={onSave} onOpenRun={onOpenRun} onEdit={onEdit} />);
+    const user = userEvent.setup();
+
+    const pending = await screen.findByRole('rowheader', { name: 'pending-one' });
+    await user.click(
+      within(pending.closest('tr') as HTMLElement).getByRole('button', {
+        name: t('workflow.list.edit'),
+      }),
+    );
+    expect(onEdit).toHaveBeenCalledWith('pending-one');
+  });
+
+  it('offers no editor where the screen has none to open', async () => {
+    show();
+    await screen.findByRole('rowheader', { name: 'pending-one' });
+    expect(screen.queryByRole('button', { name: t('workflow.list.edit') })).toBeNull();
+  });
+
   it('marks the workflows that wanted the same request, with what to do about it — plan 35, S-109', async () => {
     const answerer = (id: string) => ({ workflowId: id, workflowName: id });
     show({

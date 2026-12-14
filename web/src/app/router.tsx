@@ -27,7 +27,13 @@ import { AuditRoute, readAuditSearch } from './AuditRoute';
 import type { AuditSearch } from '@/features/audit';
 import { Callback } from './Callback';
 import { DecisionRoute, DecisionsRoute } from './DecisionsRoute';
-import { RunRoute, RunsRoute, TemplatesRoute, WorkflowsRoute } from './WorkflowsRoute';
+import {
+  RunRoute,
+  RunsRoute,
+  TemplatesRoute,
+  WorkflowEditorRoute,
+  WorkflowsRoute,
+} from './WorkflowsRoute';
 import { DevicesRoute } from './DevicesRoute';
 import { DiagnosticsHealthRoute } from './DiagnosticsHealthRoute';
 import { DiagnosticsLogsRoute } from './DiagnosticsLogsRoute';
@@ -251,6 +257,13 @@ const workflowsRoute = createRoute({
   component: WorkflowsRoute,
 });
 
+/** The editor of one workflow (plan 36, B-08): the canvas, the text and the form of a node. */
+const workflowEditorRoute = createRoute({
+  getParentRoute: () => frameRoute,
+  path: '/workflows/$workflowId/edit',
+  component: WorkflowEditorRoute,
+});
+
 /** "Run a model" (plan 34, B-30) — a static segment, never one run's id. */
 const templatesRoute = createRoute({
   getParentRoute: () => frameRoute,
@@ -435,6 +448,7 @@ export const routeTree = rootRoute.addChildren([
     auditEventRoute,
     decisionsRoute,
     workflowsRoute,
+    workflowEditorRoute,
     templatesRoute,
     workflowRunsRoute,
     workflowRunRoute,

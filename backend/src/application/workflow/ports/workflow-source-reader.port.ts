@@ -6,6 +6,12 @@ export interface SourcePosition {
   readonly column: number;
 }
 
+/** The lines a part of the text takes, 1-based and inclusive (plan 36, B-05). */
+export interface LineSpan {
+  readonly start: number;
+  readonly end: number;
+}
+
 /** A text read as a workflow — or why it could not be read at all (S-12). */
 export type SourceReading =
   | {
@@ -19,6 +25,8 @@ export type SourceReading =
       readonly value: unknown;
       /** Where [path] is in the text — the key it names, or the closest part of it that exists. */
       readonly locate: (path: IssuePath) => SourcePosition | null;
+      /** The lines the key [path] names takes — its key and its value; `null` when it is not there. */
+      readonly span: (path: IssuePath) => LineSpan | null;
     };
 
 /**

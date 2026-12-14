@@ -22,7 +22,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { AnswerConflicts, WorkflowDefinitions, WorkflowManualRuns } from '@application/workflow';
+import {
+  AnswerConflicts,
+  WorkflowDefinitions,
+  WorkflowDrawings,
+  WorkflowManualRuns,
+} from '@application/workflow';
 import type { UserId } from '@domain/auth';
 import { WorkflowVersionRequiredError } from '@domain/workflow';
 import { InputValidationError } from '@shared/errors/input-validation.error';
@@ -61,6 +66,8 @@ export class WorkflowController {
     @Inject(WorkflowManualRuns) private readonly runs: WorkflowManualRuns,
     // Plan 35, D-11: the workflows that wanted the same question, for the list to mark them.
     @Inject(AnswerConflicts) private readonly conflicts: AnswerConflicts,
+    // Plan 36, B-06: the graph each answer of a text or a version carries.
+    @Inject(WorkflowDrawings) private readonly drawings: WorkflowDrawings,
   ) {}
 
   @Get()
@@ -75,7 +82,8 @@ export class WorkflowController {
     @Body(new ZodPipe(workflowTextSchema)) body: WorkflowTextDto,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowDetailPayload> {
-    return toDetailPayload(await this.definitions.create(userId.value, body.yaml));
+    const created = await this.definitions.create(userId.value, body.yaml);
+    return toDetailPayload(created, this.drawings.ofVersion(created.latest));
   }
 
   /** What the validation finds, with nothing saved (S-66). */
@@ -86,7 +94,8 @@ export class WorkflowController {
     @Body(new ZodPipe(workflowTextSchema)) body: WorkflowTextDto,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowValidationPayload> {
-    return toCheckPayload(await this.definitions.validate(userId.value, body.yaml));
+    const check = await this.definitions.validate(userId.value, body.yaml);
+    return toCheckPayload(check, this.drawings.ofCheck(check));
   }
 
   /** The global switch (D-15). */
@@ -103,7 +112,8 @@ export class WorkflowController {
     @Param('id', new ZodPipe(workflowIdSchema)) id: string,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowDetailPayload> {
-    return toDetailPayload(await this.definitions.read(id, userId.value));
+    const workflow = await this.definitions.read(id, userId.value);
+    return toDetailPayload(workflow, this.drawings.ofVersion(workflow.latest));
   }
 
   /** The next version — `If-Match` names the one the client read (D-03, S-49, S-51). */
@@ -122,9 +132,8 @@ export class WorkflowController {
     if (expected === null) {
       throw new WorkflowVersionRequiredError(id);
     }
-    return toDetailPayload(
-      (await this.definitions.save(id, userId.value, body.yaml, expected)).workflow,
-    );
+    const { workflow } = await this.definitions.save(id, userId.value, body.yaml, expected);
+    return toDetailPayload(workflow, this.drawings.ofVersion(workflow.latest));
   }
 
   @Delete(':id')
@@ -151,7 +160,8 @@ export class WorkflowController {
     @Param('number', new ZodPipe(versionNumberSchema)) number: number,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowVersionDetailPayload> {
-    return toVersionPayload(await this.definitions.version(id, userId.value, number));
+    const version = await this.definitions.version(id, userId.value, number);
+    return toVersionPayload(version, this.drawings.ofVersion(version));
   }
 
   /** Version [number] again, as the next one (§18). */
@@ -162,7 +172,8 @@ export class WorkflowController {
     @Param('number', new ZodPipe(versionNumberSchema)) number: number,
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowDetailPayload> {
-    return toDetailPayload((await this.definitions.restore(id, userId.value, number)).workflow);
+    const { workflow } = await this.definitions.restore(id, userId.value, number);
+    return toDetailPayload(workflow, this.drawings.ofVersion(workflow.latest));
   }
 
   /**

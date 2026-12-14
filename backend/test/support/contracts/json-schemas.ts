@@ -32,6 +32,7 @@ const VENDOR_KEYWORDS = [
   'x-required-when',
   'x-generate',
   'x-plan',
+  'x-control',
 ];
 
 type Node = Record<string, unknown>;

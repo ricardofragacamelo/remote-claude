@@ -14,7 +14,7 @@ web abre o editor de um workflow e desenha o fluxo — ainda sem editar por ele.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-05 — A projeção do grafo 🔲
+### B-05 — A projeção do grafo ✅
 
 Em `domain/workflow/services/workflow-graph.ts`, função pura, sem framework: recebe o workflow já
 parseado (a forma do plano 32) e devolve nós, arestas e grupos.
@@ -35,7 +35,7 @@ parseado (a forma do plano 32) e devolve nós, arestas e grupos.
 
 Unit: S-08…S-19.
 
-### B-06 — O layout 🔲
+### B-06 — O layout ✅
 
 Porta `GraphLayout` em `application/workflow/ports/`, adapter em `adapter/outbound/workflow/` com a
 biblioteca da [D-02](decisions.md#f0--normas-adr-e-contrato).
@@ -53,7 +53,7 @@ biblioteca da [D-02](decisions.md#f0--normas-adr-e-contrato).
 
 Integration: S-20…S-26.
 
-### B-07 — O catálogo de ações 🔲
+### B-07 — O catálogo de ações ✅
 
 `application/workflow/action-catalog.ts` deriva, do JSON Schema do `workflow@1` (o do plano 32,
 fonte única), a lista das ações com os campos, tipos, obrigatórios, enums, tetos, se é contêiner e a
@@ -66,7 +66,7 @@ agora em `en` e `pt-BR` no web e no app, com o mapa compartilhado.
 
 Unit e integration: S-27…S-30.
 
-### B-08 — A tela do editor 🔲
+### B-08 — A tela do editor ✅
 
 Feature `web/src/features/workflow-editor/` (Component → Hook → Service → api, como o
 [web/01](../../architecture/web/01-architecture.md) pede), rota `/workflows/:id/edit`, aberta pelo
@@ -82,7 +82,7 @@ Feature `web/src/features/workflow-editor/` (Component → Hook → Service → 
 
 Integration: S-31…S-34.
 
-### B-09 — O canvas 🔲
+### B-09 — O canvas ✅
 
 Feature `web/src/features/workflow-flow/` com o **desenho**, exportado pelo barril — o editor (esta
 fase) e a aba Fluxo do painel (F4) usam o mesmo componente, com e sem estado.

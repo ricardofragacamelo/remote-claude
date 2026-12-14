@@ -1101,6 +1101,8 @@ export interface WorkflowActionField {
   readonly options: readonly string[];
   /** The ceiling of a number or of a list, when the format has one. */
   readonly max: number | null;
+  /** The capability of an engine the field needs (`structuredOutput`), never an engine's name — the form warns when the session's engine lacks it. */
+  readonly capability: string | null;
   readonly labelKey: string;
   readonly helpKey: string;
 }
@@ -4998,6 +5000,7 @@ export const USAGE_TURN_LIMITS = {
 export const WORKFLOW_ACTION_FIELD_LIMITS = {
   name: { maxLength: 64 },
   options: { maxItems: 50 },
+  capability: { maxLength: 64 },
   labelKey: { maxLength: 120 },
   helpKey: { maxLength: 120 },
 } as const;
@@ -7765,10 +7768,12 @@ export function isWorkflowActionField(value: unknown): value is WorkflowActionFi
     typeof record['required'] === 'boolean',
     Array.isArray(record['options']),
     nullOr(record['max'], typeof record['max'] === 'number'),
+    nullOr(record['capability'], typeof record['capability'] === 'string'),
     typeof record['labelKey'] === 'string',
     typeof record['helpKey'] === 'string',
     withinMaxLength(record['name'], 64),
     withinMaxItems(record['options'], 50),
+    withinMaxLength(record['capability'], 64),
     withinMaxLength(record['labelKey'], 120),
     withinMaxLength(record['helpKey'], 120),
   ].every(Boolean);
@@ -14951,6 +14956,12 @@ export type UsageBudgetViewPayload = UsageBudget;
 
 /** Whether `value` is a {@link UsageBudgetViewPayload}. */
 export const isUsageBudgetViewPayload = isUsageBudget;
+
+/** `GET /workflow-actions`: the catalogue of actions of `workflow@1` the editor's palette, form and help are drawn from (plan 36, B-07). */
+export type WorkflowActionsPayload = WorkflowActionCatalog;
+
+/** Whether `value` is a {@link WorkflowActionsPayload}. */
+export const isWorkflowActionsPayload = isWorkflowActionCatalog;
 
 /** `GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02). */
 export type WorkflowRunDetailPayload = WorkflowRun;

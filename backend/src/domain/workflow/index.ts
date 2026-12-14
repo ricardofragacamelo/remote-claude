@@ -85,6 +85,27 @@ export type { RetainedRun, RetentionNotice } from './services/run-retention';
 export type { DefinitionContext } from './services/build-definition';
 export { FlowGraph, namedTargets, targetsOf } from './services/flow-graph';
 export {
+  CONDITION_SUMMARY_MAX,
+  conditionSummary,
+  projectWorkflowGraph,
+} from './services/workflow-graph';
+export type { NodeKindOf } from './services/workflow-graph';
+export {
+  END_NODE,
+  FAIL_NODE,
+  MISSING_NODE_PREFIX,
+  RESERVED_NODE_IDS,
+  TRIGGER_NODE,
+} from './value-objects/workflow-graph.value-object';
+export type {
+  GraphEdge,
+  GraphEdgeKind,
+  GraphGroup,
+  GraphNode,
+  GraphNodeKind,
+  ProjectedGraph,
+} from './value-objects/workflow-graph.value-object';
+export {
   insideWorkspace,
   normalizePath,
   validateSemantics,

@@ -5454,7 +5454,8 @@
       "select": "Selecionar",
       "selectOne": "Selecionar {{name}}",
       "state": "Estado",
-      "why": "Por quê?"
+      "why": "Por quê?",
+      "edit": "Abrir no editor"
     },
     "state": {
       "active": "Ativo",
@@ -5999,6 +6000,418 @@
     "conflict": {
       "badge": "Em conflito com {{workflows}}",
       "why": "Este workflow e os outros quiseram o mesmo pedido, então nenhum respondeu e a pessoa respondeu. Estreite o gatilho de um deles para que um só workflow responda."
+    }
+  },
+  "workflowFlow": {
+    "kind": {
+      "trigger": "Gatilho",
+      "session": "Sessão",
+      "human": "Decisão",
+      "notify": "Aviso",
+      "wait": "Espera",
+      "check": "Verificação",
+      "run": "Execução filha",
+      "answer": "Resposta",
+      "group": "Grupo",
+      "end": "Fim",
+      "fail": "Falha",
+      "missing": "Passo inexistente",
+      "step": "Passo"
+    },
+    "state": {
+      "done": "Concluído",
+      "running": "Em andamento",
+      "waiting": "Esperando você",
+      "failed": "Falhou",
+      "skipped": "Pulado",
+      "notRun": "Não executado"
+    },
+    "edge": {
+      "next": "segue",
+      "branch": "se",
+      "else": "senão",
+      "loopBack": "volta",
+      "error": "no erro",
+      "exhausted": "ao esgotar",
+      "walked": "percorrida {{count}}×"
+    },
+    "legend": {
+      "title": "Legenda",
+      "kinds": "Tipos de passo",
+      "edges": "Tipos de ligação",
+      "states": "Estados numa execução",
+      "next": "o passo que vem depois",
+      "branch": "seguida quando a condição vale",
+      "else": "seguida quando nenhuma condição antes dela vale",
+      "loopBack": "volta, no máximo o número de visitas indicado",
+      "error": "seguida quando o passo falha",
+      "exhausted": "seguida quando o passo esgotou as visitas",
+      "entry": "{{name}} — {{meaning}}"
+    },
+    "node": {
+      "label": "{{name}} — {{kind}}",
+      "errors": "Erros: {{count}}",
+      "steps": "{{count}} passos dentro",
+      "unreachable": "Nenhuma execução chega a este passo",
+      "here": "Está aqui",
+      "labelState": "{{name}} — {{kind}}, {{state}}",
+      "visits": "×{{count}}"
+    },
+    "canvas": {
+      "keys": "As setas andam entre os passos, Enter abre o escolhido, Esc sai do desenho.",
+      "selected": "Escolhido: {{name}}",
+      "controls": "Zoom e enquadrar",
+      "minimap": "Visão geral do desenho",
+      "empty": "Ainda não há o que desenhar.",
+      "retry": "Tentar de novo",
+      "loading": "Carregando o desenho…",
+      "loadFailed": "Não foi possível carregar o desenho. Confira a conexão e tente de novo."
+    }
+  },
+  "workflowEditor": {
+    "top": {
+      "back": "Voltar aos workflows",
+      "version": "versão {{number}}",
+      "inactive": "Desligado",
+      "active": "Ligado",
+      "pending": "Uma versão mais nova espera revisão",
+      "test": "Testar",
+      "save": "Salvar",
+      "saveAndActivate": "Salvar e ativar"
+    },
+    "screen": {
+      "title": "Editor de workflow",
+      "purpose": "Desenhe o fluxo e escreva o texto de um workflow — os dois editam o mesmo texto.",
+      "loading": "Abrindo o workflow…"
+    },
+    "help": {
+      "what": "O desenho à esquerda e o texto à direita são o mesmo workflow: o que muda num aparece no outro. Escolher um passo mostra o que ele é embaixo do texto.",
+      "states": "Um passo com o ícone de alerta tem erros que a validação achou. Um passo tracejado não existe — algo aponta para ele. Um passo apagado nunca é alcançado.",
+      "notRecorded": "Abrir e olhar um workflow não executa nem muda nada. Só Salvar cria uma versão nova, e uma versão só executa depois de ativada."
+    },
+    "flow": {
+      "title": "Fluxo",
+      "view": "Mostrar o fluxo como",
+      "canvas": "Desenho",
+      "list": "Lista",
+      "collapsed": "Este workflow é grande: os grupos aparecem recolhidos e a lista de passos vem primeiro.",
+      "degraded": "O desenho demorou demais para se organizar, então os passos estão em grade, na ordem do texto.",
+      "canvasLabel": "Fluxo de {{name}}",
+      "listLabel": "Passos do workflow",
+      "resize": "Redimensionar o desenho e o texto"
+    },
+    "text": {
+      "label": "Texto do workflow (YAML)",
+      "loading": "Carregando o editor de texto…",
+      "resize": "Redimensionar o texto e o passo"
+    },
+    "node": {
+      "none": "Escolha um passo no desenho ou na lista para vê-lo aqui.",
+      "title": "Passo escolhido",
+      "heading": "{{name}} · {{kind}}",
+      "lines": "Linhas {{start}} a {{end}} do texto",
+      "errors": "Erros deste passo",
+      "action": "{{label}} — {{help}}"
+    }
+  },
+  "workflowAction": {
+    "sessionStart": {
+      "label": "Abrir sessão",
+      "help": "Abre uma sessão do agente numa pasta, envia o prompt e espera conforme o passo diz."
+    },
+    "sessionPrompt": {
+      "label": "Enviar prompt",
+      "help": "Envia outro prompt a uma sessão que um passo anterior abriu."
+    },
+    "sessionInterrupt": {
+      "label": "Interromper sessão",
+      "help": "Para o turno em que uma sessão está, mantendo a sessão aberta."
+    },
+    "sessionClose": {
+      "label": "Fechar sessão",
+      "help": "Fecha uma sessão que um passo anterior abriu."
+    },
+    "notify": {
+      "label": "Enviar aviso",
+      "help": "Envia um aviso para a central de notificações e para o celular."
+    },
+    "decisionRequest": {
+      "label": "Pedir decisão",
+      "help": "Põe uma decisão na caixa de decisões e espera a resposta."
+    },
+    "wait": {
+      "label": "Esperar",
+      "help": "Espera um tempo, ou até uma condição valer."
+    },
+    "workflowRun": {
+      "label": "Executar workflow",
+      "help": "Dispara outro workflow e espera ele terminar."
+    },
+    "preflight": {
+      "label": "Conferir antes de começar",
+      "help": "Junta numa decisão o que travaria a execução no meio: comandos sem regra, pasta suja, orçamento."
+    },
+    "foreach": {
+      "label": "Para cada lote",
+      "help": "Roda os passos dele uma vez para cada item de uma lista, uma sessão nova por lote."
+    },
+    "repeat": {
+      "label": "Repetir até",
+      "help": "Roda os passos dele de novo até uma condição valer ou as iterações acabarem."
+    },
+    "verify": {
+      "label": "Verificar",
+      "help": "Roda o comando de verificação do projeto; o código de saída decide."
+    },
+    "diagnose": {
+      "label": "Diagnosticar",
+      "help": "Abre uma sessão somente leitura que explica um erro, sem corrigir nada."
+    },
+    "questionAnswer": {
+      "label": "Responder pergunta",
+      "help": "Responde a pergunta de uma sessão, com respostas fixas ou por um respondedor."
+    },
+    "planDecide": {
+      "label": "Decidir plano",
+      "help": "Aprova ou recusa o plano que uma sessão apresenta."
+    },
+    "emailSend": {
+      "label": "Enviar e-mail",
+      "help": "Envia um e-mail com o relatório da execução."
+    },
+    "webhookCall": {
+      "label": "Chamar webhook",
+      "help": "Chama um endereço com o resultado da execução."
+    }
+  },
+  "workflowField": {
+    "workspace": {
+      "label": "Pasta",
+      "help": "A pasta em que o passo trabalha — uma das raízes liberadas."
+    },
+    "prompt": {
+      "label": "Prompt",
+      "help": "O que a sessão recebe. Um nome entre chaves duplas, como inputs.topic, é preenchido quando roda."
+    },
+    "title": {
+      "label": "Título",
+      "help": "O título mostrado para ele."
+    },
+    "engine": {
+      "label": "Agente",
+      "help": "O agente em que a sessão roda; vazio é o padrão da instalação."
+    },
+    "model": {
+      "label": "Modelo",
+      "help": "O modelo do agente, quando ele oferece mais de um."
+    },
+    "effort": {
+      "label": "Esforço",
+      "help": "Quanto o agente pensa, quando ele oferece níveis."
+    },
+    "permissions": {
+      "label": "Permissões",
+      "help": "Quem aprova o que o agente faz: uma pessoa, as regras, ou só a lista deste passo."
+    },
+    "allow": {
+      "label": "Permitido",
+      "help": "O que a sessão pode fazer sozinha nas permissões automáticas."
+    },
+    "output": {
+      "label": "Saída",
+      "help": "O que a sessão devolve no fim: uma nota de passagem ou campos seus."
+    },
+    "waitFor": {
+      "label": "Esperar por",
+      "help": "Se o passo espera o fim do turno, a sessão fechar, ou nada."
+    },
+    "closeAfter": {
+      "label": "Fechar depois",
+      "help": "Fecha a sessão quando o passo termina."
+    },
+    "holdFor": {
+      "label": "Segurar por",
+      "help": "Quanto tempo a sessão segura uma pergunta antes de estacionar e liberar a vaga."
+    },
+    "resume": {
+      "label": "Retomar",
+      "help": "Uma conversa para continuar em vez de começar outra."
+    },
+    "session": {
+      "label": "Sessão",
+      "help": "A sessão que um passo anterior abriu."
+    },
+    "message": {
+      "label": "Mensagem",
+      "help": "O texto do aviso."
+    },
+    "severity": {
+      "label": "Gravidade",
+      "help": "Como o aviso é marcado."
+    },
+    "channels": {
+      "label": "Canais",
+      "help": "Para onde o aviso vai."
+    },
+    "context": {
+      "label": "Contexto",
+      "help": "O que a pessoa lê antes de decidir."
+    },
+    "questions": {
+      "label": "Perguntas",
+      "help": "As perguntas da decisão, cada uma com as opções dela."
+    },
+    "evidence": {
+      "label": "Evidências",
+      "help": "O que a decisão mostra para embasar: uma sessão, um log."
+    },
+    "blocks": {
+      "label": "Bloqueia",
+      "help": "Se esperar bloqueia a execução ou só um lote."
+    },
+    "deadline": {
+      "label": "Prazo",
+      "help": "Quanto a decisão espera antes de a recomendação responder."
+    },
+    "onDeadline": {
+      "label": "No prazo",
+      "help": "O que acontece quando ninguém respondeu a tempo."
+    },
+    "for": {
+      "label": "Duração",
+      "help": "Quanto esperar, como 10m ou 2h."
+    },
+    "until": {
+      "label": "Até",
+      "help": "A condição que encerra."
+    },
+    "workflow": {
+      "label": "Workflow",
+      "help": "O workflow a executar."
+    },
+    "inputs": {
+      "label": "Entradas",
+      "help": "As entradas do workflow que ele executa."
+    },
+    "checks": {
+      "label": "Conferências",
+      "help": "O que conferir antes de a execução começar."
+    },
+    "commands": {
+      "label": "Comandos",
+      "help": "Os comandos para os quais a execução vai precisar de regra."
+    },
+    "review": {
+      "label": "Revisão",
+      "help": "Material que uma sessão somente leitura lê em busca de ambiguidades."
+    },
+    "items": {
+      "label": "Itens",
+      "help": "A lista de lotes, ou um template que a dá."
+    },
+    "as": {
+      "label": "Nome do item",
+      "help": "O nome pelo qual cada lote é lido nos templates de dentro."
+    },
+    "steps": {
+      "label": "Passos",
+      "help": "Os passos que ele contém."
+    },
+    "onItemFailure": {
+      "label": "Quando um lote falha",
+      "help": "Se pergunta, pula o lote ou para a execução."
+    },
+    "maxIterations": {
+      "label": "Iterações",
+      "help": "No máximo quantas vezes ele gira."
+    },
+    "command": {
+      "label": "Comando",
+      "help": "O comando a rodar, exatamente como escrito."
+    },
+    "error": {
+      "label": "Erro",
+      "help": "O erro a explicar."
+    },
+    "answers": {
+      "label": "Respostas",
+      "help": "As respostas fixas, por pergunta."
+    },
+    "from": {
+      "label": "De",
+      "help": "A sessão cujo pedido ele responde."
+    },
+    "responder": {
+      "label": "Respondedor",
+      "help": "A sessão que escolhe a resposta."
+    },
+    "respondWithin": {
+      "label": "Responder em",
+      "help": "Quanto tempo o respondedor tem."
+    },
+    "decision": {
+      "label": "Decisão",
+      "help": "Aprovar ou recusar."
+    },
+    "reason": {
+      "label": "Motivo",
+      "help": "Por quê — o que a sessão lê."
+    },
+    "thenMode": {
+      "label": "Depois",
+      "help": "O modo em que a sessão continua."
+    },
+    "to": {
+      "label": "Para",
+      "help": "Quem recebe."
+    },
+    "subject": {
+      "label": "Assunto",
+      "help": "O assunto do e-mail."
+    },
+    "body": {
+      "label": "Corpo",
+      "help": "O que é enviado."
+    },
+    "includeContent": {
+      "label": "Incluir o conteúdo",
+      "help": "Envia o conteúdo da execução, não só o resumo."
+    },
+    "url": {
+      "label": "Endereço",
+      "help": "O endereço chamado."
+    },
+    "method": {
+      "label": "Método",
+      "help": "O método HTTP da chamada."
+    },
+    "next": {
+      "label": "Próximo",
+      "help": "Para onde a execução vai depois deste passo: o seguinte da lista, um passo, o fim, ou ramos com condição."
+    },
+    "timeout": {
+      "label": "Tempo limite",
+      "help": "Quanto o passo pode demorar, como 30m."
+    },
+    "maxVisits": {
+      "label": "Visitas",
+      "help": "No máximo quantas vezes um laço pode voltar a este passo."
+    },
+    "onError": {
+      "label": "No erro",
+      "help": "O que uma falha do passo faz: falhar a execução, seguir, ou ir a um passo."
+    },
+    "onExhausted": {
+      "label": "Ao esgotar",
+      "help": "O que acontece quando o passo esgotou as visitas."
+    },
+    "notes": {
+      "label": "Notas",
+      "help": "Notas suas sobre o passo — a execução nunca as lê."
+    },
+    "remediations": {
+      "label": "Remediações",
+      "help": "Restringe as remediações que uma falha deste passo oferece."
     }
   }
 }

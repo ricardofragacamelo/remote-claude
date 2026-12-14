@@ -1,13 +1,40 @@
 /** Public surface of the `workflow` application layer (plan 32). */
 export { PLAN_32_AVAILABILITY, WORKFLOW_AVAILABILITY } from './availability';
 export { pathText, WorkflowValidator } from './validate-workflow';
-export type { LocatedIssue, WorkflowCheckResult } from './validate-workflow';
+export type { LocatedIssue, ReadWorkflow, WorkflowCheckResult } from './validate-workflow';
 export type {
+  LineSpan,
   SourcePosition,
   SourceReading,
   WorkflowSourceReader,
 } from './ports/workflow-source-reader.port';
-export type { WorkflowSchema } from './ports/workflow-schema.port';
+export type {
+  ActionShape,
+  FieldShape,
+  FieldType,
+  WorkflowSchema,
+} from './ports/workflow-schema.port';
+export type {
+  GraphLayout,
+  LayoutBox,
+  LayoutLink,
+  LayoutPoint,
+  LevelLayout,
+} from './ports/graph-layout.port';
+export { actionKey, WorkflowActionCatalogue } from './action-catalog';
+export type { CatalogAction, CatalogField } from './action-catalog';
+export { GraphPlacement, gridLevel, GROUP_HEADER, GROUP_PADDING } from './graph-placement';
+export type { Placement, PlacedBox } from './graph-placement';
+export { DEFAULT_GRAPH_SETTINGS, WorkflowGraphs } from './workflow-graphs';
+export type {
+  GraphObserver,
+  GraphSettings,
+  GraphSource,
+  PlacedNode,
+  Stopwatch,
+  WorkflowGraphView,
+} from './workflow-graphs';
+export { WorkflowDrawings } from './workflow-drawings';
 export type { WorkflowInstallation } from './ports/workflow-installation.port';
 export type { WorkflowWorkspaces } from './ports/workflow-workspaces.port';
 export { outlineOf, WorkflowDefinitions } from './workflow-definitions.use-cases';

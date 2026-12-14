@@ -4,10 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 
 import { useAuthStore } from '@/features/auth';
+import { setCanvasLoader } from '@/features/workflow-flow';
 import * as authService from '@/features/auth/services/auth.service';
 import { listedEngines } from '../../support/engines';
 import { mountApp } from '../../support/app';
 import { translator } from '../../support/render';
+import { anEditedWorkflow } from '../../support/workflow-editor';
 import {
   aRun,
   aRunsBackend,
@@ -42,7 +44,7 @@ const TEMPLATES = {
 };
 
 /** The frame's own reads, the workflows, their runs and one run, whole. */
-function aBackend() {
+function aBackend(extra: (path: string) => unknown = () => undefined) {
   const workflows = aWorkflowList(['wf-review', 'Review']);
   return aRunsBackend({
     workflows: {
@@ -73,6 +75,10 @@ function aBackend() {
       }),
     },
     other: (path) => {
+      const answered = extra(path);
+      if (answered !== undefined) {
+        return answered;
+      }
       if (path === '/workflow-templates') {
         return TEMPLATES;
       }
@@ -109,6 +115,33 @@ describe('the workflows and their runs, screens of their own — plan 32, B-36�
     expect(
       await screen.findByRole('heading', { level: 1, name: t('workflow.panel.title') }),
     ).toBeVisible();
+  });
+
+  it('opens the editor of a workflow from the list, and comes back — plan 36, B-08, S-31', async () => {
+    const CANVAS = 'canvas';
+    setCanvasLoader(() => Promise.resolve(() => <p>{CANVAS}</p>));
+    const user = userEvent.setup();
+    aBackend((path) => {
+      if (path === '/workflows/wf-review') {
+        return anEditedWorkflow(null, { id: 'wf-review', name: 'Review' });
+      }
+      return path === '/workflow-actions' ? { actions: [] } : undefined;
+    });
+    const app = mountApp('/workflows');
+
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.edit') }));
+
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows/wf-review/edit');
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: t('workflowEditor.screen.title') }),
+    ).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: t('workflowEditor.top.back') }));
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows');
+    });
+    setCanvasLoader();
   });
 
   it('lists the runs at /workflows/runs, and opens one — S-197', async () => {

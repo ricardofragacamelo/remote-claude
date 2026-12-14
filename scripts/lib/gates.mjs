@@ -38,9 +38,11 @@ export const GATE_TIMEOUT_MS = 900_000;
  * It runs the root, the backend, the web and the app, one after another and with coverage on — the
  * longest of the fast gates, and the one that grows with every test written. At the fifteen
  * minutes the others have, it was stopped at ~860 s with nothing wrong in the code (plan 25,
- * D-28): a stopped gate says nothing about the code, and that is not what a gate is for.
+ * D-28): a stopped gate says nothing about the code, and that is not what a gate is for. At thirty
+ * minutes it reached 1607 s on an idle machine in plan 36 (F0), with the editor and the flow of that
+ * plan still to come; raised to forty-five before it is hit rather than after (plan 36, D-27).
  */
-export const COVERAGE_GATE_TIMEOUT_MS = 1_800_000;
+export const COVERAGE_GATE_TIMEOUT_MS = 2_700_000;
 
 /**
  * How long the integration gate may run: the backend's suite against real PostgreSQL and the

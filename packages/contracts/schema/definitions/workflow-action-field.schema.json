@@ -4,7 +4,7 @@
   "title": "WorkflowActionField",
   "description": "One field of an action of the catalogue (plan 36, B-07): what the form of a node draws for it.",
   "type": "object",
-  "required": ["name", "type", "required", "options", "max", "labelKey", "helpKey"],
+  "required": ["name", "type", "required", "options", "max", "capability", "labelKey", "helpKey"],
   "properties": {
     "name": {
       "type": "string",
@@ -48,6 +48,12 @@
       "type": "integer",
       "description": "The ceiling of a number or of a list, when the format has one.",
       "x-nullable": true
+    },
+    "capability": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "The capability of an engine the field needs (`structuredOutput`), never an engine's name — the form warns when the session's engine lacks it."
     },
     "labelKey": {
       "type": "string",

@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import type {
   AdmissionObserver,
+  GraphObserver,
   DefinitionChange,
   WorkflowChanges,
   WorkflowNotices,
@@ -10,6 +11,29 @@ import type {
   StoredRunHead,
 } from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
+
+/**
+ * The layout of a workflow's graph, logged (plan 36, B-06): its size and its time at `debug`, a grid
+ * past the deadline or a failed library at `warn` — never the text (S-24).
+ */
+@Injectable()
+export class LoggingGraphObserver implements GraphObserver {
+  constructor(@Inject(LOGGER) private readonly logger: Logger) {}
+
+  laidOut(nodes: number, edges: number, elapsedMs: number, degraded: boolean): void {
+    this.logger.debug(
+      { op: 'workflow.graph', layer: 'adapter', nodes, edges, elapsedMs, degraded },
+      'workflow graph laid out',
+    );
+  }
+
+  degraded(nodes: number, elapsedMs: number, reason: 'late' | 'failed'): void {
+    this.logger.warn(
+      { op: 'workflow.graph', layer: 'adapter', nodes, elapsedMs, reason, outcome: 'degraded' },
+      'workflow graph laid out as a grid',
+    );
+  }
+}
 
 /** A run created in `queued`, on the bus — the executor takes it (plan 32, B-19). */
 export const WORKFLOW_RUN_ADMITTED = 'workflow.runAdmitted';

@@ -27,7 +27,11 @@ import {
   WORKFLOW_REPOSITORY,
   WORKFLOW_RUN_REPOSITORY,
   WorkflowAdmission,
+  WorkflowActionCatalogue,
+  DEFAULT_GRAPH_SETTINGS,
   WorkflowDefinitions,
+  WorkflowDrawings,
+  WorkflowGraphs,
   WorkflowManualRuns,
   WorkflowTriggers,
   WorkflowValidator,
@@ -115,6 +119,8 @@ import type { Scheduler } from '@application/shared';
 import { ResolveWorkspaceUseCase } from '@application/workspace';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { WorkflowController } from '@adapter/inbound/http/workflow/workflow.controller';
+import { WorkflowActionController } from '@adapter/inbound/http/workflow/workflow-action.controller';
+import { DagreGraphLayout } from '@adapter/outbound/workflow/dagre-graph-layout';
 import { WorkflowTemplateController } from '@adapter/inbound/http/workflow/workflow-template.controller';
 import { WorkflowRunController } from '@adapter/inbound/http/workflow/workflow-run.controller';
 import { DrizzleWorkflowRepository } from '@adapter/outbound/persistence/workflow/drizzle-workflow.repository';
@@ -157,6 +163,7 @@ import { WorkflowRunListeners } from '@adapter/outbound/workflow/workflow-run.li
 import {
   BusWorkflowNotices,
   LoggingAdmissionObserver,
+  LoggingGraphObserver,
 } from '@adapter/outbound/workflow/workflow-observers';
 import { WorkflowTriggerListeners } from '@adapter/outbound/workflow/workflow-trigger.listeners';
 import { WorkspaceModuleWorkflowWorkspaces } from '@adapter/outbound/workflow/workspace-module.workflow-workspaces';
@@ -204,6 +211,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
   ],
   controllers: [
     WorkflowController,
+    WorkflowActionController,
     WorkflowRunController,
     WorkflowExchangeController,
     WorkflowRunExchangeController,
@@ -240,6 +248,36 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         ),
     },
     LoggingAdmissionObserver,
+    LoggingGraphObserver,
+    {
+      provide: WorkflowActionCatalogue,
+      inject: [INSTALLATION],
+      useFactory: (installation: WorkflowInstallation) =>
+        new WorkflowActionCatalogue(new AjvWorkflowSchema(), installation),
+    },
+    {
+      provide: WorkflowGraphs,
+      inject: [WorkflowActionCatalogue, INSTALLATION, LoggingGraphObserver],
+      useFactory: (
+        catalogue: WorkflowActionCatalogue,
+        installation: WorkflowInstallation,
+        observer: LoggingGraphObserver,
+      ) =>
+        new WorkflowGraphs(
+          catalogue,
+          installation,
+          new DagreGraphLayout(),
+          DEFAULT_GRAPH_SETTINGS,
+          observer,
+          () => performance.now(),
+        ),
+    },
+    {
+      provide: WorkflowDrawings,
+      inject: [WorkflowValidator, WorkflowGraphs],
+      useFactory: (validator: WorkflowValidator, graphs: WorkflowGraphs) =>
+        new WorkflowDrawings(validator, graphs),
+    },
     BusWorkflowNotices,
     {
       provide: TriggerIndex,

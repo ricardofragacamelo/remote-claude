@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-actions.json",
+  "title": "WorkflowActions",
+  "description": "`GET /workflow-actions`: the catalogue of actions of `workflow@1` the editor's palette, form and help are drawn from (plan 36, B-07).",
+  "x-kind": "http",
+  "x-type": "workflows.actions",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflow-actions"
+    }
+  ],
+  "$ref": "../definitions/workflow-action-catalog.schema.json"
+}
