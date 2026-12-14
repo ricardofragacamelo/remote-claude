@@ -99,6 +99,26 @@ dá as da sessão. A lista é o `EngineCapabilities` do domínio (e do contrato)
 um motor ([27 · D-10](../../plans/27-conversation-losses/decisions.md#f2--contrato)). O cliente esconde o
 que o motor da sessão não tem; com o Claude como motor único, nada some.
 
+
+### A sessão do assistente de construção
+
+O assistente do editor de workflow ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
+[ADR-032](../shared/00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica))
+abre uma sessão comum pelo `StartSessionUseCase`, com três diferenças, todas no núcleo:
+
+- **A origem `builder`** no `SessionStarter` (`{ kind: 'builder', workflowId }`), ao lado de `human` e
+  `workflow`. Os fatos dela não entram no casamento de gatilhos, e a composição de servidores MCP a
+  pula — ela abre só com o que o motor traz, como manda a
+  [ADR-018](../shared/00-decisions.md#adr-018--a-extensão-do-claude-só-entra-pelo-produto).
+- **Somente leitura e saída estruturada**: modo `readOnly`, política `rulesOnly`, a pasta escolhida
+  como diretório de trabalho e o esquema `{ reply, yaml }`. O núcleo recusa edição, escrita,
+  remoção e shell antes de qualquer regra, como em toda sessão `readOnly`.
+- **O contexto e o laço são da aplicação** (`application/workflow/builder`): o primeiro turno leva o
+  guia da linguagem, o esquema, o catálogo de ações, os modelos do produto, os modelos do motor, os
+  perfis de autonomia e o texto atual com os erros; cada proposta passa pelo `WorkflowValidator`, e
+  as que falham voltam à mesma sessão com os erros, até 3 rodadas. A asserção de segurança do motor
+  vale para ela como para qualquer sessão.
+
 ---
 
 ## A ferramenta canônica

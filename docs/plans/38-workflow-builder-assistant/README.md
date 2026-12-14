@@ -76,7 +76,7 @@ Três escolhas guiam o desenho:
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Normas, ADR e contrato](F0-norms.md) | ADR-032; normas; contrato; guia da linguagem | B-01…B-04 | 🔲 |
+| F0 | [Normas, ADR e contrato](F0-norms.md) | ADR-032; normas; contrato; guia da linguagem | B-01…B-04 | ✅ |
 | F1 | [A sessão de construção](F1-builder-session.md) | origem `builder`; abertura somente leitura; contexto | B-05…B-07 | 🔲 |
 | F2 | [A conversa](F2-conversation.md) | casos de uso e rotas; laço de validação; andamento; limites | B-08…B-11 | 🔲 |
 | F3 | [O painel no editor](F3-web-panel.md) | painel "Assistente"; proposta com diff; a origem no web e no app | B-12…B-16 | 🔲 |

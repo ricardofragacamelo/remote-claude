@@ -155,6 +155,16 @@ do diretório de motores (`GET /engines`), e a frase fala de `{agent}`. O catál
 capacidade que cada ação exige, e o formulário decide por ela, com `hasCapability` — nenhuma chave de
 i18n, rótulo de ação ou texto da ajuda nomeia um motor.
 
+### O assistente de construção
+
+O assistente do editor ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
+[ADR-032](00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica))
+é uma sessão do motor de origem `builder` e exige, como o respondedor, `structuredOutput` **e**
+`readOnly`: sem uma delas, abrir é `409 ENGINE_CAPABILITY_UNAVAILABLE`, antes de qualquer processo,
+e o painel diz isso com o `{agent}`. O guia da linguagem e as instruções que a sessão recebe são do
+núcleo e não nomeiam motor nem ferramenta; a lista de modelos vem do catálogo do motor
+(`GET /engines/:engine/models`), e a falta dele não impede abrir — valem os padrões.
+
 ---
 
 ## O portão de neutralidade

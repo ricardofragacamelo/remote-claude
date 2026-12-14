@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-builder-turn-request.json",
+  "title": "WorkflowBuilderTurnRequest",
+  "description": "One request of the person to the workflow assistant (plan 38, B-03; D-10): what they ask, and the text in the editor now — saved or not.",
+  "type": "object",
+  "required": ["prompt", "yaml"],
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "yaml": {
+      "type": "string",
+      "maxLength": 262144,
+      "description": "The text in the editor when the request was sent — empty for a workflow with nothing written."
+    }
+  }
+}

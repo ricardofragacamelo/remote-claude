@@ -55,7 +55,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 35-workflow-auto-answers          ████████████████████ 100%   ✅ concluído
 36-workflow-visual-editor         ████████████████████ 100%   ✅ concluído
 37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
-38-workflow-builder-assistant     ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+38-workflow-builder-assistant     ████░░░░░░░░░░░░░░░░  22%   🔄 em andamento
 ```
 
 ---
@@ -104,8 +104,8 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 7/7 | 27/27 | 122/122 | 61/61 | ✅ |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 7/7 | 33/33 | 161/161 | 50/50 | ✅ |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 0/5 | 0/18 | 0/88 | 16/16 | 🔲 |
-| **Total** | **223/241** | **1186/1247** | **4935/5336** | **1108/1129** | ⛔ |
+| [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 1/5 | 4/18 | 11/88 | 19/19 | 🔄 |
+| **Total** | **224/241** | **1190/1247** | **4946/5336** | **1111/1132** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

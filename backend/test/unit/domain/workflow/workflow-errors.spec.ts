@@ -25,6 +25,10 @@ import {
   WorkflowRunImportRejectedError,
   WorkflowRunImportUnsupportedError,
   RUN_IMPORT_RULES,
+  WorkflowBuilderBusyError,
+  WorkflowBuilderEndedError,
+  WorkflowBuilderNotFoundError,
+  WorkflowBuilderOutputInvalidError,
 } from '@domain/workflow';
 import { httpStatusFor } from '@shared/errors/error-catalogue';
 
@@ -83,6 +87,10 @@ const errors = [
   new WorkflowRunExportTooLargeError({ limit: 200, count: 201, bytes: 10, maxBytes: 20 }),
   new WorkflowRunImportUnsupportedError('remote-claude/run@2'),
   new WorkflowRunImportRejectedError([{ rule: 'parentPath', field: '../etc/passwd' }]),
+  new WorkflowBuilderNotFoundError('c1'),
+  new WorkflowBuilderBusyError('c1'),
+  new WorkflowBuilderEndedError('c1', 'idle'),
+  new WorkflowBuilderOutputInvalidError(),
 ];
 
 describe('the errors of the workflow — plan 32, S-05', () => {
@@ -148,6 +156,14 @@ describe('the errors of the workflow — plan 32, S-05', () => {
       fileName: null,
     });
     expect(new WorkflowNotFoundError('w1').params).toEqual({});
+  });
+
+  it('says why an assistant conversation refuses — plan 38, S-38, S-54, S-56', () => {
+    expect(new WorkflowBuilderNotFoundError('c1').params).toEqual({});
+    expect(new WorkflowBuilderNotFoundError('c1').conversationId).toBe('c1');
+    expect(new WorkflowBuilderBusyError('c1').params).toEqual({});
+    expect(new WorkflowBuilderEndedError('c1', 'failed').params).toEqual({ reason: 'failed' });
+    expect(new WorkflowBuilderOutputInvalidError().params).toEqual({});
   });
 
   it('refuses a file for one of four reasons — D-04 — and a zip with an entry that leaves it — D-61', () => {

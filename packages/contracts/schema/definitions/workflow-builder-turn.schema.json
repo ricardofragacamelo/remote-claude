@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-builder-turn.json",
+  "title": "WorkflowBuilderTurn",
+  "description": "One request of the person and what the assistant answered (plan 38, B-08): the request, the reply in Markdown, the proposal when there is one, or why it failed.",
+  "type": "object",
+  "required": ["id", "prompt", "at", "status", "reply", "proposal", "failure"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "at": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "answered", "failed"]
+    },
+    "reply": {
+      "type": "string",
+      "maxLength": 8100,
+      "description": "What the assistant said; cut at 8 000 characters, with the cut mark.",
+      "x-nullable": true
+    },
+    "proposal": {
+      "$ref": "./workflow-builder-proposal.schema.json",
+      "x-nullable": true
+    },
+    "failure": {
+      "$ref": "./workflow-builder-failure.schema.json",
+      "x-nullable": true
+    }
+  }
+}

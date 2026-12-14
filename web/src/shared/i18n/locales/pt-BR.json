@@ -5393,7 +5393,11 @@
       "rejectWithoutReason": "Recusar um plano exige motivo: o agente o lê para tentar de novo.",
       "answersCount": "Responda de 1 a {{max}} perguntas.",
       "answerInvalid": "A resposta de {{question}} não é um rótulo, uma lista de rótulos nem { other: texto } dentro dos limites.",
-      "dryRunStepLimit": "O teste passou de {{limit}} passos sem chegar ao fim — um laço sem saída."
+      "dryRunStepLimit": "O teste passou de {{limit}} passos sem chegar ao fim — um laço sem saída.",
+      "builderNotFound": "Esta conversa com o assistente não existe mais. Comece outra.",
+      "builderBusy": "O assistente ainda está respondendo o pedido anterior.",
+      "builderEnded": "Esta conversa terminou porque a sessão dela foi encerrada. Comece outra.",
+      "builderOutputInvalid": "A resposta não veio na forma que o assistente lê. Peça de novo."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",

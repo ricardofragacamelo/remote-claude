@@ -36,6 +36,7 @@ export type {
 } from './workflow-graphs';
 export { WorkflowDrawings } from './workflow-drawings';
 export { DRY_RUN_STEP_LIMIT, WorkflowDryRuns } from './workflow-dry-runs';
+export { GUIDE_EXAMPLE, LANGUAGE_GUIDE } from './builder';
 export { WorkflowRunGraphs } from './workflow-run-graphs';
 export type { RunGraph, RunGraphObserver } from './workflow-run-graphs';
 export type { DryRunAsk } from './workflow-dry-runs';

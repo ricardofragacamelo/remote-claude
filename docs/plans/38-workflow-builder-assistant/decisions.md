@@ -34,6 +34,9 @@ decididas no planejamento pelo que o código e as normas de hoje pedem, com o mo
 | D-14 | Capacidade do motor | — | B-06 | 2026-12-14, no planejamento: exige `structuredOutput` **e** `readOnly`; sem uma delas, `409 ENGINE_CAPABILITY_UNAVAILABLE` antes de abrir sessão, traduzido no painel com o `{agent}` | ✅ |
 | D-15 | A ADR | — | B-01 | 2026-12-14, no planejamento: **ADR-032** (a 031 está reservada para o plano 37) | ✅ |
 | D-16 | Onde a origem `builder` fica gravada | `session_origins.origin_kind` tem a restrição `IN ('human', 'workflow')` (migration 0041) | B-05 | 2026-12-14, no planejamento: **migration nova** que troca a restrição por `IN ('human', 'workflow', 'builder')`; a linha de uma sessão `builder` guarda só o tipo (sem execução, sem lote, profundidade 0) | ✅ |
+| D-17 | A forma da origem `builder` | — | B-05 | 2026-12-14, na execução da F0: **`{ kind: 'builder', workflowId }`**, sem o `userId` que o planejamento listou — o dono já é o da sessão (`ownerId`), e guardá-lo duas vezes abriria a chance de discordarem | ✅ |
+| D-18 | Quando os envelopes HTTP entram | o portão de contrato recusa um `x-route` que nenhuma rota registra | B-03, B-08 | 2026-12-14, na execução da F0: as **definições** (abrir, turno, conversa, turno, proposta, falha) e a origem em `session.started` na F0; os **envelopes** `http/` com `x-route` na F2, junto do controller, e o `DELETE` (`204`, sem corpo) nas exceções de rota | ✅ |
+| D-19 | Quem recusa campo a mais e `locale` desconhecido | o gerador de guard aceita campos desconhecidos e não confere `enum` nem `minLength` | B-03 | 2026-12-14, na execução da F0: **o zod do backend** (`workflow-builder.dto.ts`, `.strict()`), testado em S-03 e S-04; o guard gerado confere o que sabe (obrigatórios e tetos) no teste de contrato da raiz | ✅ |
 
 ## F1 — A sessão de construção
 

@@ -5393,7 +5393,11 @@
       "rejectWithoutReason": "Refusing a plan needs a reason: the agent reads it to try again.",
       "answersCount": "Answer between 1 and {{max}} questions.",
       "answerInvalid": "The answer to {{question}} is not a label, a list of labels or { other: text } within its bounds.",
-      "dryRunStepLimit": "The test went through {{limit}} steps without reaching an end — a loop with no way out."
+      "dryRunStepLimit": "The test went through {{limit}} steps without reaching an end — a loop with no way out.",
+      "builderNotFound": "This conversation with the assistant no longer exists. Start another one.",
+      "builderBusy": "The assistant is still answering the request before.",
+      "builderEnded": "This conversation ended because its session closed. Start another one.",
+      "builderOutputInvalid": "The answer did not come in the form the assistant reads. Ask again."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",

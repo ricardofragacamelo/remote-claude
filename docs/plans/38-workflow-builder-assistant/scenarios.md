@@ -20,17 +20,17 @@ clique.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | a ADR-032 e as normas emendadas existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01, B-02 | ⬜ |
-| S-02 | nenhum texto novo das normas, do guia, do prompt ou das chaves de i18n nomeia um motor ou uma ferramenta de motor (`pnpm neutral:check`) | eq | unit | — | B-01, B-04 | ⬜ |
-| S-03 | o guard gerado aceita o corpo de abrir (`workspace`, `model` opcional, `locale`) e recusa `workspace` vazio, `locale` fora de `en`/`pt-BR` e campo a mais | err | unit | `INVALID_INPUT` | B-03 | ⬜ |
-| S-04 | o guard gerado aceita o turno (`prompt` de 1 a 4 000 caracteres, `yaml` até o teto do formato) e recusa prompt vazio, prompt de 4 001 e `yaml` acima do teto | fron | unit | `INVALID_INPUT` | B-03 | ⬜ |
-| S-05 | a resposta da conversa (estado, rodada, turnos com pedido, resposta, proposta com `valid` e erros) bate com o esquema nas três pontas (teste de contrato da raiz) | eq | unit | — | B-03 | ⬜ |
-| S-06 | o protocolo gerado do web e do app aceita a origem `builder` sem quebrar a leitura de um servidor antigo (sem o campo: pessoa) | fron | unit | — | B-03 | ⬜ |
-| S-07 | `session.started` aceita a origem `builder`, e os três clientes a leem | eq | unit | — | B-03 | ⬜ |
-| S-08 | o guia nomeia cada gatilho, cada ação e cada operador de condição do esquema; um nome novo no esquema sem o guia faz o teste falhar | eq | unit | — | B-04 | ⬜ |
-| S-09 | o exemplo completo do guia passa no `WorkflowValidator` sem erro | eq | unit | — | B-04 | ⬜ |
-| S-10 | o guia cabe no teto de tamanho do contexto (medido; acima dele o teste falha) | fron | unit | — | B-04 | ⬜ |
-| S-11 | o guia explica o que nunca entra num workflow (aprovar ferramenta, `bypass`) e que salvar não ativa | eq | unit | — | B-04 | ⬜ |
+| S-01 | a ADR-032 e as normas emendadas existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01, B-02 | ✅ |
+| S-02 | nenhum texto novo das normas, do guia, do prompt ou das chaves de i18n nomeia um motor ou uma ferramenta de motor (`pnpm neutral:check`) | eq | unit | — | B-01, B-04 | ✅ |
+| S-03 | o guard gerado aceita o corpo de abrir (`workspace`, `model` opcional, `locale`) e recusa `workspace` vazio, `locale` fora de `en`/`pt-BR` e campo a mais | err | unit | `INVALID_INPUT` | B-03 | ✅ |
+| S-04 | o guard gerado aceita o turno (`prompt` de 1 a 4 000 caracteres, `yaml` até o teto do formato) e recusa prompt vazio, prompt de 4 001 e `yaml` acima do teto | fron | unit | `INVALID_INPUT` | B-03 | ✅ |
+| S-05 | a resposta da conversa (estado, rodada, turnos com pedido, resposta, proposta com `valid` e erros) bate com o esquema nas três pontas (teste de contrato da raiz) | eq | unit | — | B-03 | ✅ |
+| S-06 | o protocolo gerado do web e do app aceita a origem `builder` sem quebrar a leitura de um servidor antigo (sem o campo: pessoa) | fron | unit | — | B-03 | ✅ |
+| S-07 | `session.started` aceita a origem `builder`, e os três clientes a leem | eq | unit | — | B-03 | ✅ |
+| S-08 | o guia nomeia cada gatilho, cada ação e cada operador de condição do esquema; um nome novo no esquema sem o guia faz o teste falhar | eq | unit | — | B-04 | ✅ |
+| S-09 | o exemplo completo do guia passa no `WorkflowValidator` sem erro | eq | unit | — | B-04 | ✅ |
+| S-10 | o guia cabe no teto de tamanho do contexto (medido; acima dele o teste falha) | fron | unit | — | B-04 | ✅ |
+| S-11 | o guia explica o que nunca entra num workflow (aprovar ferramenta, `bypass`) e que salvar não ativa | eq | unit | — | B-04 | ✅ |
 
 ## A sessão de construção — B-05…B-07
 

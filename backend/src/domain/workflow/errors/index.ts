@@ -31,3 +31,8 @@ export { WorkflowItemStateConflictError } from './workflow-item-state-conflict.e
 export { WorkflowStepNotFoundError } from './workflow-step-not-found.error';
 export { WorkflowEvidenceNotFoundError } from './workflow-evidence-not-found.error';
 export { WorkflowDryRunStepLimitError } from './workflow-dry-run-step-limit.error';
+export { WorkflowBuilderNotFoundError } from './workflow-builder-not-found.error';
+export { WorkflowBuilderBusyError } from './workflow-builder-busy.error';
+export { WorkflowBuilderEndedError } from './workflow-builder-ended.error';
+export type { WorkflowBuilderEndedReason } from './workflow-builder-ended.error';
+export { WorkflowBuilderOutputInvalidError } from './workflow-builder-output-invalid.error';

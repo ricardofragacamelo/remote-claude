@@ -16,7 +16,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-05 — A origem `builder`
 
-`SessionStarter` ganha `{ kind: 'builder', userId, workflowId }`. Os fatos de uma sessão `builder`
+`SessionStarter` ganha `{ kind: 'builder', workflowId }` (o dono é o da sessão — D-17). Os fatos de uma sessão `builder`
 não entram no casamento de gatilhos; a composição de servidores MCP a pula; a lista de sessões ao vivo
 e o `session.started` levam a origem.
 

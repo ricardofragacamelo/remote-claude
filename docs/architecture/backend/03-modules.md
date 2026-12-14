@@ -1532,6 +1532,13 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   confiança alta e retoma sozinho uma vez depois de um reinício — o que o perfil aplica fica com
   `from: profile` ([34 · D-59…D-66](../../plans/34-workflow-chained-work/decisions.md#f4--pré-voo-autonomia-e-git)).
 
+- **O assistente de construção** ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
+  [ADR-032](../shared/00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica)):
+  `application/workflow/builder/` guarda o guia da linguagem (`language-guide.ts`), a montagem do
+  contexto (`builder-context.ts`), as conversas em memória e os casos de uso; a porta `BuilderSessions`
+  abre a sessão `builder` por um adaptador sobre os casos de uso do `session`, como `WorkflowSessions` —
+  o `workflow` nunca importa o `session`. O fim de um turno chega pelo fato `session.turnCompleted`,
+  filtrado pela origem.
 - **O editor visual e o fluxo** ([plano 36](../../plans/36-workflow-visual-editor/README.md),
   [ADR-029](../shared/00-decisions.md#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona)):
   a projeção do grafo (`domain/workflow/services/workflow-graph.ts`) e o estado de uma execução
@@ -1608,6 +1615,8 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `GET /workflow-actions` (plano 36) | `200` `WorkflowActionCatalog` — cada ação do `workflow@1`, com os campos, os tipos, os obrigatórios, os enums, se é contêiner, a capacidade de motor que exige, se esta instalação a executa (`available`) e as chaves de rótulo e ajuda | `401` |
 | `POST /workflows/:id/dry-run` `{ yaml? \| version?, inputs, choices[], firstBranch? }` (plano 36) | `200` `WorkflowDryRun` — o caminho por lote, os prompts interpolados, a condição pendente quando para; **sem efeito nenhum** | `400 INVALID_INPUT` (os inputs que não batem, em `details[]`), `401`, `404 WORKFLOW_NOT_FOUND`, `409 WORKFLOW_INVALID` (o texto não se lê como workflow), `413`, `422 WORKFLOW_DRY_RUN_STEP_LIMIT` (`params.limit`) |
 | `GET /workflow-runs/:id/graph[?item=]` (plano 36) | `200` `WorkflowRunGraph` — o grafo da versão desenhada, o estado por nó do lote escolhido (ou do corrente), as arestas percorridas, o nó corrente, os lotes e as remediações oferecidas por erro | `400 INVALID_INPUT`, `401`, `404 WORKFLOW_RUN_NOT_FOUND` (também a de outra pessoa) |
+| `POST /workflow-builder/conversations` `{ workflowId, workspace, model?, locale }` (plano 38) | `201` `WorkflowBuilderConversation` — a sessão `builder` aberta, a conversa `idle` | `400 INVALID_INPUT`, `401`, `403 WORKSPACE_NOT_ALLOWED`, `404 WORKFLOW_NOT_FOUND`, `409 ENGINE_CAPABILITY_UNAVAILABLE` · `SESSION_LIMIT_REACHED`, `422 MODEL_NOT_AVAILABLE` |
+| `POST /workflow-builder/conversations/:id/turns` `{ prompt, yaml }` · `GET …/:id` · `DELETE …/:id` (plano 38) | `202` · `200` `WorkflowBuilderConversation`; `204`, e de novo `204` | `400`, `401`, `404 WORKFLOW_BUILDER_NOT_FOUND`, `409 WORKFLOW_BUILDER_BUSY` · `WORKFLOW_BUILDER_ENDED` |
 | `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
 | `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL` · `WORKFLOW_WORKSPACE_BUSY` (`params.runId`, `params.folder` — plano 34), `429 RATE_LIMITED` (`scope: workflowRuns`) |

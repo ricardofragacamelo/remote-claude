@@ -163,7 +163,7 @@ Normalizados a partir do `SDKMessage` do Agent SDK. **Nunca emita `SDKMessage` c
 
 | `type` | Linha do tempo | Payload | Origem no SDK |
 |---|---|---|---|
-| `session.started` | calado | `{ sessionId, workspacePath, model, permissionMode, engine, conversation, resumedFrom?, capabilities, effort?, outputStyle?, defaultsFrom?, origin?, workflowRunId?, item? }` — `origin` diz quem a abriu (`human`·`workflow`; ausente, uma pessoa), `workflowRunId` e `item` a execução e o lote quando foi um workflow ([plano 32 · B-16](../../plans/32-workflow-engine/F3-triggers.md#b-16--a-origem-da-sessão-)); `engine` é o motor da sessão, `capabilities` o que ela sabe fazer (o cliente esconde o que falta, [12-engines](12-engines.md#capacidades)); `defaultsFrom` diz de onde veio o modelo que a sessão usa: `client`·`folder`·`user`·`installation` ([plano 13 · B-15](../../plans/13-claude-settings/F1-models-and-modes.md#b-15--aplicar-no-sessionstart-)) | `system:init` |
+| `session.started` | calado | `{ sessionId, workspacePath, model, permissionMode, engine, conversation, resumedFrom?, capabilities, effort?, outputStyle?, defaultsFrom?, origin?, workflowRunId?, item?, workflowId? }` — `origin` diz quem a abriu (`human`·`workflow`·`builder`; ausente, uma pessoa), `workflowRunId` e `item` a execução e o lote quando foi um workflow ([plano 32 · B-16](../../plans/32-workflow-engine/F3-triggers.md#b-16--a-origem-da-sessão-)), `workflowId` o workflow quando foi o assistente do editor ([plano 38](../../plans/38-workflow-builder-assistant/README.md)); `engine` é o motor da sessão, `capabilities` o que ela sabe fazer (o cliente esconde o que falta, [12-engines](12-engines.md#capacidades)); `defaultsFrom` diz de onde veio o modelo que a sessão usa: `client`·`folder`·`user`·`installation` ([plano 13 · B-15](../../plans/13-claude-settings/F1-models-and-modes.md#b-15--aplicar-no-sessionstart-)) | `system:init` |
 | `session.mcpStatusChanged` | calado | `{ servers: [{ name, status, source, toolCount, error? }] }` — a lista inteira, sempre; `status` `connected`·`failed`·`needs-auth`·`pending`·`disabled`; `source` `ours`·`project`·`plugin`·`other`, lido do `source` do SDK, nunca do nome; `error` redigido. Evento **da sessão**, com o `seq` dela: depois que os servidores compostos chegam ao CLI, depois de cada comando que mudou algo, e quando um servidor é desligado por ter saído do store ou sido desligado lá (apertar vale já) | derivado de `mcpServerStatus()` |
 | `session.statusChanged` | calado | `{ status }` — `idle`·`thinking`·`running`·`waitingPermission`·`closed` | derivado |
 | `message.delta` | conversa | `{ messageId, delta, blockType?, parentToolUseId? }` — `blockType`: `text`·`thinking` | `stream_event` |
@@ -1175,6 +1175,24 @@ GET  /workflow-runs/:id/graph[?item=n]    → 200 WorkflowRunGraph
 - **O editor ouve `workflow.definitionChanged`** do workflow aberto: uma versão salva noutra tela
   avisa na hora, antes de a pessoa tentar salvar.
 - O `graph` é **acréscimo** às respostas do plano 32: um cliente que não o lê continua válido.
+
+### O assistente de construção (REST, plano 38)
+
+O assistente do editor ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
+[ADR-032](00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica))
+**não tem evento novo**. A conversa vive em memória, e o web a lê pelo REST:
+
+```
+POST   /workflow-builder/conversations           → 201 WorkflowBuilderConversation  (abre a sessão)
+POST   /workflow-builder/conversations/:id/turns → 202 WorkflowBuilderConversation  (o pedido, com o texto atual)
+GET    /workflow-builder/conversations/:id       → 200 WorkflowBuilderConversation
+DELETE /workflow-builder/conversations/:id       → 204                              (idempotente)
+```
+
+- **O andamento é por polling**: enquanto a conversa está `thinking` ou `fixing`, o web relê o `GET`
+  a cada segundo; nos outros estados, para. Nenhum frame WebSocket muda.
+- A sessão do assistente sai em `session.started` com `origin: 'builder'` e o `workflowId`, e entra na
+  lista de sessões ao vivo como qualquer outra — mas não dispara gatilho de workflow.
 
 ### Os modelos do produto (REST, plano 34 · F6)
 

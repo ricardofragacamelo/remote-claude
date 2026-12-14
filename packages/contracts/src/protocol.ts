@@ -1162,30 +1162,6 @@ export interface WorkflowIssue {
   readonly params: Readonly<Record<string, unknown>>;
 }
 
-export interface WorkflowOutlineInputsItem {
-  readonly name: string;
-  readonly type: 'text' | 'number' | 'boolean' | 'enum' | 'list' | 'path';
-  readonly label: string;
-  /** The default, as text — a list as JSON. */
-  readonly defaultValue: string | null;
-  readonly options: readonly string[];
-  /** Whether the form refuses to run without it. */
-  readonly mandatory: boolean;
-  readonly example: string | null;
-}
-
-export interface WorkflowOutlineStepsItem {
-  readonly name: string;
-  readonly action: string;
-}
-
-/** What a screen needs of a valid version without reading YAML (plan 32, B-37): the trigger, the inputs the form of a manual run asks, and the steps in the order of the text. */
-export interface WorkflowOutline {
-  readonly trigger: string;
-  readonly inputs: readonly WorkflowOutlineInputsItem[];
-  readonly steps: readonly WorkflowOutlineStepsItem[];
-}
-
 /** Where a node of a workflow's graph is drawn (plan 36, B-06): its box in pixels of the canvas, and whether the `layout` block of the text fixed it or the layout computed it. */
 export interface WorkflowGraphPosition {
   readonly x: number;
@@ -1274,6 +1250,94 @@ export interface WorkflowGraph {
   readonly layoutDegraded: boolean;
   /** The graph passes the ceiling of steps: its groups are drawn closed, and the list of steps is the main view (D-07). */
   readonly collapsed: boolean;
+}
+
+/** The workflow the assistant proposes (plan 38, B-09; D-02, D-05): the whole text, whether the validation of the editor accepts it, its errors when it does not — after the last round of correction — and its graph when it reads as a workflow. Nothing is applied: the person applies or discards it. */
+export interface WorkflowBuilderProposal {
+  readonly yaml: string;
+  readonly valid: boolean;
+  readonly errors: readonly WorkflowIssue[];
+  /** How many rounds of correction it took. */
+  readonly rounds: number;
+  /** `null` when the text does not read as a workflow. */
+  readonly graph: WorkflowGraph | null;
+}
+
+/** Why a turn of the assistant failed (plan 38, B-08, B-11): the error code and its message, as a key and parameters the client translates — an output that did not match the schema, an engine that refused. */
+export interface WorkflowBuilderFailure {
+  readonly code: string;
+  readonly messageKey: string;
+  readonly params: Readonly<Record<string, unknown>>;
+}
+
+/** One request of the person and what the assistant answered (plan 38, B-08): the request, the reply in Markdown, the proposal when there is one, or why it failed. */
+export interface WorkflowBuilderTurn {
+  readonly id: string;
+  readonly prompt: string;
+  readonly at: string;
+  readonly status: 'pending' | 'answered' | 'failed';
+  /** What the assistant said; cut at 8 000 characters, with the cut mark. */
+  readonly reply: string | null;
+  readonly proposal: WorkflowBuilderProposal | null;
+  readonly failure: WorkflowBuilderFailure | null;
+}
+
+/** A conversation with the workflow assistant (plan 38, B-08, B-10; D-07, D-08): its session, the folder it reads, where it is now — `thinking` while the agent answers, `fixing` while the backend sends it back the errors of its proposal, `ended` when its session ended — the round of correction, and the turns, oldest first. Lives in memory: a restart forgets it. */
+export interface WorkflowBuilderConversation {
+  readonly id: string;
+  readonly workflowId: string;
+  readonly sessionId: string;
+  readonly workspace: string;
+  readonly model: string | null;
+  readonly state: 'idle' | 'thinking' | 'fixing' | 'ready' | 'ended';
+  /** The round of correction in course, 0 outside one. */
+  readonly round: number;
+  readonly maxRounds: number;
+  /** Why its session ended, while `ended`: closed elsewhere, idle too long, the engine failed. */
+  readonly endedReason: 'closed' | 'idle' | 'failed' | null;
+  readonly turns: readonly WorkflowBuilderTurn[];
+}
+
+/** What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13): the workflow it helps with, the folder its session reads — required, one of the allowed —, the model — `null` for the defaults — and the language it answers in. */
+export interface WorkflowBuilderOpen {
+  readonly workflowId: string;
+  /** The folder the session reads, as the workspace resolution of every session takes it. */
+  readonly workspace: string;
+  /** A model of the engine's catalogue; absent or `null`, the defaults (folder, user, installation). */
+  readonly model?: string | null;
+  /** The language of the replies. */
+  readonly locale: 'en' | 'pt-BR';
+}
+
+/** One request of the person to the workflow assistant (plan 38, B-03; D-10): what they ask, and the text in the editor now — saved or not. */
+export interface WorkflowBuilderTurnRequest {
+  readonly prompt: string;
+  /** The text in the editor when the request was sent — empty for a workflow with nothing written. */
+  readonly yaml: string;
+}
+
+export interface WorkflowOutlineInputsItem {
+  readonly name: string;
+  readonly type: 'text' | 'number' | 'boolean' | 'enum' | 'list' | 'path';
+  readonly label: string;
+  /** The default, as text — a list as JSON. */
+  readonly defaultValue: string | null;
+  readonly options: readonly string[];
+  /** Whether the form refuses to run without it. */
+  readonly mandatory: boolean;
+  readonly example: string | null;
+}
+
+export interface WorkflowOutlineStepsItem {
+  readonly name: string;
+  readonly action: string;
+}
+
+/** What a screen needs of a valid version without reading YAML (plan 32, B-37): the trigger, the inputs the form of a manual run asks, and the steps in the order of the text. */
+export interface WorkflowOutline {
+  readonly trigger: string;
+  readonly inputs: readonly WorkflowOutlineInputsItem[];
+  readonly steps: readonly WorkflowOutlineStepsItem[];
 }
 
 /** What the validation of a text found against this installation (plan 32, B-06, B-09): errors keep it from being activated, warnings do not; the outline of a valid text. */
@@ -2739,12 +2803,14 @@ export interface SessionStartedPayload {
   readonly outputStyle?: string;
   /** Where the model the session runs with came from: what the client sent in `session.start`, the default of the nearest folder, the user's default, or the installation's — a default that went stale falls back to it (plan 13, B-15). */
   readonly defaultsFrom?: 'client' | 'folder' | 'user' | 'installation';
-  /** Who opened it: a person, or a workflow (plan 32, B-16). Absent from an older server: a person. */
-  readonly origin?: 'human' | 'workflow';
+  /** Who opened it: a person, a workflow (plan 32, B-16), or the workflow assistant of the editor (plan 38, B-05). Absent from an older server: a person. */
+  readonly origin?: 'human' | 'workflow' | 'builder';
   /** The run that opened it, when a workflow did. */
   readonly workflowRunId?: string | null;
   /** The batch of that run, inside a `foreach` or a `repeat` (plan 34). */
   readonly item?: number | null;
+  /** The workflow the assistant helps with, when the assistant opened it (plan 38). */
+  readonly workflowId?: string | null;
 }
 
 /** Where the session stands. Derived by us, not read off a single message of the engine. */
@@ -5043,28 +5109,6 @@ export const WORKFLOW_ISSUE_LIMITS = {
   messageKey: { maxLength: 200 },
 } as const;
 
-/** The bounds the schema gives the fields of {@link WorkflowOutlineInputsItem}. */
-export const WORKFLOW_OUTLINE_INPUTS_ITEM_LIMITS = {
-  name: { maxLength: 64 },
-  label: { maxLength: 200 },
-  defaultValue: { maxLength: 2000 },
-  options: { maxItems: 50 },
-  example: { maxLength: 500 },
-} as const;
-
-/** The bounds the schema gives the fields of {@link WorkflowOutlineStepsItem}. */
-export const WORKFLOW_OUTLINE_STEPS_ITEM_LIMITS = {
-  name: { maxLength: 64 },
-  action: { maxLength: 64 },
-} as const;
-
-/** The bounds the schema gives the fields of {@link WorkflowOutline}. */
-export const WORKFLOW_OUTLINE_LIMITS = {
-  trigger: { maxLength: 64 },
-  inputs: { maxItems: 20 },
-  steps: { maxItems: 500 },
-} as const;
-
 /** The bounds the schema gives the fields of {@link WorkflowGraphPosition}. */
 export const WORKFLOW_GRAPH_POSITION_LIMITS = {
   width: { minimum: 0 },
@@ -5112,6 +5156,73 @@ export const WORKFLOW_GRAPH_LIMITS = {
   groups: { maxItems: 300 },
   width: { minimum: 0 },
   height: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderProposal}. */
+export const WORKFLOW_BUILDER_PROPOSAL_LIMITS = {
+  yaml: { maxLength: 262144 },
+  errors: { maxItems: 500 },
+  rounds: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderFailure}. */
+export const WORKFLOW_BUILDER_FAILURE_LIMITS = {
+  code: { maxLength: 100 },
+  messageKey: { maxLength: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderTurn}. */
+export const WORKFLOW_BUILDER_TURN_LIMITS = {
+  id: { maxLength: 128 },
+  prompt: { maxLength: 4000 },
+  reply: { maxLength: 8100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderConversation}. */
+export const WORKFLOW_BUILDER_CONVERSATION_LIMITS = {
+  id: { maxLength: 128 },
+  workflowId: { maxLength: 128 },
+  sessionId: { maxLength: 128 },
+  workspace: { maxLength: 4096 },
+  model: { maxLength: 200 },
+  round: { minimum: 0 },
+  maxRounds: { minimum: 1 },
+  turns: { maxItems: 100 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderOpen}. */
+export const WORKFLOW_BUILDER_OPEN_LIMITS = {
+  workflowId: { maxLength: 128 },
+  workspace: { maxLength: 4096 },
+  model: { maxLength: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderTurnRequest}. */
+export const WORKFLOW_BUILDER_TURN_REQUEST_LIMITS = {
+  prompt: { maxLength: 4000 },
+  yaml: { maxLength: 262144 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowOutlineInputsItem}. */
+export const WORKFLOW_OUTLINE_INPUTS_ITEM_LIMITS = {
+  name: { maxLength: 64 },
+  label: { maxLength: 200 },
+  defaultValue: { maxLength: 2000 },
+  options: { maxItems: 50 },
+  example: { maxLength: 500 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowOutlineStepsItem}. */
+export const WORKFLOW_OUTLINE_STEPS_ITEM_LIMITS = {
+  name: { maxLength: 64 },
+  action: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowOutline}. */
+export const WORKFLOW_OUTLINE_LIMITS = {
+  trigger: { maxLength: 64 },
+  inputs: { maxItems: 20 },
+  steps: { maxItems: 500 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowCheck}. */
@@ -5635,6 +5746,7 @@ export const SESSION_STARTED_PAYLOAD_LIMITS = {
   outputStyle: { maxLength: 128 },
   workflowRunId: { maxLength: 128 },
   item: { minimum: 0 },
+  workflowId: { maxLength: 128 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link SessionTasksChangedPayloadTasksItem}. */
@@ -7890,70 +8002,6 @@ export function isWorkflowIssue(value: unknown): value is WorkflowIssue {
 }
 
 /**
- * Whether `value` carries every required field of {@link WorkflowOutlineInputsItem}. Unknown fields are accepted.
- */
-export function isWorkflowOutlineInputsItem(value: unknown): value is WorkflowOutlineInputsItem {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['name'] === 'string',
-    typeof record['type'] === 'string',
-    typeof record['label'] === 'string',
-    nullOr(record['defaultValue'], typeof record['defaultValue'] === 'string'),
-    Array.isArray(record['options']),
-    typeof record['mandatory'] === 'boolean',
-    nullOr(record['example'], typeof record['example'] === 'string'),
-    withinMaxLength(record['name'], 64),
-    withinMaxLength(record['label'], 200),
-    withinMaxLength(record['defaultValue'], 2000),
-    withinMaxItems(record['options'], 50),
-    withinMaxLength(record['example'], 500),
-  ].every(Boolean);
-}
-
-/**
- * Whether `value` carries every required field of {@link WorkflowOutlineStepsItem}. Unknown fields are accepted.
- */
-export function isWorkflowOutlineStepsItem(value: unknown): value is WorkflowOutlineStepsItem {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['name'] === 'string',
-    typeof record['action'] === 'string',
-    withinMaxLength(record['name'], 64),
-    withinMaxLength(record['action'], 64),
-  ].every(Boolean);
-}
-
-/**
- * Whether `value` carries every required field of {@link WorkflowOutline}. Unknown fields are accepted.
- */
-export function isWorkflowOutline(value: unknown): value is WorkflowOutline {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const record = value as Readonly<Record<string, unknown>>;
-
-  return [
-    typeof record['trigger'] === 'string',
-    Array.isArray(record['inputs']),
-    Array.isArray(record['steps']),
-    withinMaxLength(record['trigger'], 64),
-    withinMaxItems(record['inputs'], 20),
-    withinMaxItems(record['steps'], 500),
-  ].every(Boolean);
-}
-
-/**
  * Whether `value` carries every required field of {@link WorkflowGraphPosition}. Unknown fields are accepted.
  */
 export function isWorkflowGraphPosition(value: unknown): value is WorkflowGraphPosition {
@@ -8112,6 +8160,205 @@ export function isWorkflowGraph(value: unknown): value is WorkflowGraph {
     withinMaxItems(record['groups'], 300),
     atLeast(record['width'], 0),
     atLeast(record['height'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderProposal}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderProposal(value: unknown): value is WorkflowBuilderProposal {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['yaml'] === 'string',
+    typeof record['valid'] === 'boolean',
+    Array.isArray(record['errors']),
+    typeof record['rounds'] === 'number',
+    nullOr(record['graph'], isWorkflowGraph(record['graph'])),
+    withinMaxLength(record['yaml'], 262144),
+    withinMaxItems(record['errors'], 500),
+    atLeast(record['rounds'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderFailure}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderFailure(value: unknown): value is WorkflowBuilderFailure {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['code'] === 'string',
+    typeof record['messageKey'] === 'string',
+    isNonNullObject(record['params']),
+    withinMaxLength(record['code'], 100),
+    withinMaxLength(record['messageKey'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderTurn}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderTurn(value: unknown): value is WorkflowBuilderTurn {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['prompt'] === 'string',
+    typeof record['at'] === 'string',
+    typeof record['status'] === 'string',
+    nullOr(record['reply'], typeof record['reply'] === 'string'),
+    nullOr(record['proposal'], isWorkflowBuilderProposal(record['proposal'])),
+    nullOr(record['failure'], isWorkflowBuilderFailure(record['failure'])),
+    withinMaxLength(record['id'], 128),
+    withinMaxLength(record['prompt'], 4000),
+    withinMaxLength(record['reply'], 8100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderConversation}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderConversation(value: unknown): value is WorkflowBuilderConversation {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['workflowId'] === 'string',
+    typeof record['sessionId'] === 'string',
+    typeof record['workspace'] === 'string',
+    nullOr(record['model'], typeof record['model'] === 'string'),
+    typeof record['state'] === 'string',
+    typeof record['round'] === 'number',
+    typeof record['maxRounds'] === 'number',
+    nullOr(record['endedReason'], typeof record['endedReason'] === 'string'),
+    Array.isArray(record['turns']),
+    withinMaxLength(record['id'], 128),
+    withinMaxLength(record['workflowId'], 128),
+    withinMaxLength(record['sessionId'], 128),
+    withinMaxLength(record['workspace'], 4096),
+    withinMaxLength(record['model'], 200),
+    atLeast(record['round'], 0),
+    atLeast(record['maxRounds'], 1),
+    withinMaxItems(record['turns'], 100),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderOpen}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderOpen(value: unknown): value is WorkflowBuilderOpen {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['workflowId'] === 'string',
+    typeof record['workspace'] === 'string',
+    typeof record['locale'] === 'string',
+    withinMaxLength(record['workflowId'], 128),
+    withinMaxLength(record['workspace'], 4096),
+    withinMaxLength(record['model'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderTurnRequest}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderTurnRequest(value: unknown): value is WorkflowBuilderTurnRequest {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['prompt'] === 'string',
+    typeof record['yaml'] === 'string',
+    withinMaxLength(record['prompt'], 4000),
+    withinMaxLength(record['yaml'], 262144),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowOutlineInputsItem}. Unknown fields are accepted.
+ */
+export function isWorkflowOutlineInputsItem(value: unknown): value is WorkflowOutlineInputsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['name'] === 'string',
+    typeof record['type'] === 'string',
+    typeof record['label'] === 'string',
+    nullOr(record['defaultValue'], typeof record['defaultValue'] === 'string'),
+    Array.isArray(record['options']),
+    typeof record['mandatory'] === 'boolean',
+    nullOr(record['example'], typeof record['example'] === 'string'),
+    withinMaxLength(record['name'], 64),
+    withinMaxLength(record['label'], 200),
+    withinMaxLength(record['defaultValue'], 2000),
+    withinMaxItems(record['options'], 50),
+    withinMaxLength(record['example'], 500),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowOutlineStepsItem}. Unknown fields are accepted.
+ */
+export function isWorkflowOutlineStepsItem(value: unknown): value is WorkflowOutlineStepsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['name'] === 'string',
+    typeof record['action'] === 'string',
+    withinMaxLength(record['name'], 64),
+    withinMaxLength(record['action'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowOutline}. Unknown fields are accepted.
+ */
+export function isWorkflowOutline(value: unknown): value is WorkflowOutline {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['trigger'] === 'string',
+    Array.isArray(record['inputs']),
+    Array.isArray(record['steps']),
+    withinMaxLength(record['trigger'], 64),
+    withinMaxItems(record['inputs'], 20),
+    withinMaxItems(record['steps'], 500),
   ].every(Boolean);
 }
 
@@ -10829,6 +11076,7 @@ export function isSessionStartedPayload(value: unknown): value is SessionStarted
     withinMaxLength(record['outputStyle'], 128),
     withinMaxLength(record['workflowRunId'], 128),
     atLeast(record['item'], 0),
+    withinMaxLength(record['workflowId'], 128),
   ].every(Boolean);
 }
 

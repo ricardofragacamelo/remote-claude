@@ -5807,175 +5807,6 @@ bool workflowIssueLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-class WorkflowOutlineInputsItem {
-  const WorkflowOutlineInputsItem({
-    required this.name,
-    required this.type,
-    required this.label,
-    required this.defaultValue,
-    required this.options,
-    required this.mandatory,
-    required this.example,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory WorkflowOutlineInputsItem.fromJson(Map<String, Object?> json) => WorkflowOutlineInputsItem(
-        name: json['name']! as String,
-        type: json['type']! as String,
-        label: json['label']! as String,
-        defaultValue: json['defaultValue'] as String?,
-        options: (json['options']! as List<Object?>).map((item) => item! as String).toList(growable: false),
-        mandatory: json['mandatory']! as bool,
-        example: json['example'] as String?,
-      );
-
-  final String name;
-
-  final String type;
-
-  final String label;
-
-  /// The default, as text — a list as JSON.
-  final String? defaultValue;
-
-  final List<String> options;
-
-  /// Whether the form refuses to run without it.
-  final bool mandatory;
-
-  final String? example;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'name': name,
-      'type': type,
-      'label': label,
-      'defaultValue': defaultValue,
-      'options': options,
-      'mandatory': mandatory,
-      'example': example,
-    };
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [WorkflowOutlineInputsItem].
-bool workflowOutlineInputsItemLimitsHold(Map<String, Object?> json) {
-  if (json['name'] is String && (json['name']! as String).length > 64) {
-    return false;
-  }
-
-  if (json['label'] is String && (json['label']! as String).length > 200) {
-    return false;
-  }
-
-  if (json['defaultValue'] is String && (json['defaultValue']! as String).length > 2000) {
-    return false;
-  }
-
-  if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 50) {
-    return false;
-  }
-
-  if (json['example'] is String && (json['example']! as String).length > 500) {
-    return false;
-  }
-
-  return true;
-}
-
-class WorkflowOutlineStepsItem {
-  const WorkflowOutlineStepsItem({
-    required this.name,
-    required this.action,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory WorkflowOutlineStepsItem.fromJson(Map<String, Object?> json) => WorkflowOutlineStepsItem(
-        name: json['name']! as String,
-        action: json['action']! as String,
-      );
-
-  final String name;
-
-  final String action;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'name': name,
-      'action': action,
-    };
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [WorkflowOutlineStepsItem].
-bool workflowOutlineStepsItemLimitsHold(Map<String, Object?> json) {
-  if (json['name'] is String && (json['name']! as String).length > 64) {
-    return false;
-  }
-
-  if (json['action'] is String && (json['action']! as String).length > 64) {
-    return false;
-  }
-
-  return true;
-}
-
-/// What a screen needs of a valid version without reading YAML (plan 32, B-37): the trigger, the inputs the form of a manual run asks, and the steps in the order of the text.
-class WorkflowOutline {
-  const WorkflowOutline({
-    required this.trigger,
-    required this.inputs,
-    required this.steps,
-  });
-
-  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
-  factory WorkflowOutline.fromJson(Map<String, Object?> json) => WorkflowOutline(
-        trigger: json['trigger']! as String,
-        inputs: (json['inputs']! as List<Object?>).map((item) => WorkflowOutlineInputsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
-        steps: (json['steps']! as List<Object?>).map((item) => WorkflowOutlineStepsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
-      );
-
-  final String trigger;
-
-  final List<WorkflowOutlineInputsItem> inputs;
-
-  final List<WorkflowOutlineStepsItem> steps;
-
-  /// A JSON map with the absent optional fields left out.
-  Map<String, Object?> toJson() {
-    final Map<String, Object?> json = <String, Object?>{
-      'trigger': trigger,
-      'inputs': inputs.map((item) => item.toJson()).toList(growable: false),
-      'steps': steps.map((item) => item.toJson()).toList(growable: false),
-    };
-
-    return json;
-  }
-}
-
-/// Whether [json] keeps within the bounds the schema gives [WorkflowOutline].
-bool workflowOutlineLimitsHold(Map<String, Object?> json) {
-  if (json['trigger'] is String && (json['trigger']! as String).length > 64) {
-    return false;
-  }
-
-  if (json['inputs'] is List<Object?> && (json['inputs']! as List<Object?>).length > 20) {
-    return false;
-  }
-
-  if (json['steps'] is List<Object?> && (json['steps']! as List<Object?>).length > 500) {
-    return false;
-  }
-
-  return true;
-}
-
 /// Where a node of a workflow's graph is drawn (plan 36, B-06): its box in pixels of the canvas, and whether the `layout` block of the text fixed it or the layout computed it.
 class WorkflowGraphPosition {
   const WorkflowGraphPosition({
@@ -6444,6 +6275,564 @@ bool workflowGraphLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['height'] is int && (json['height']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The workflow the assistant proposes (plan 38, B-09; D-02, D-05): the whole text, whether the validation of the editor accepts it, its errors when it does not — after the last round of correction — and its graph when it reads as a workflow. Nothing is applied: the person applies or discards it.
+class WorkflowBuilderProposal {
+  const WorkflowBuilderProposal({
+    required this.yaml,
+    required this.valid,
+    required this.errors,
+    required this.rounds,
+    required this.graph,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderProposal.fromJson(Map<String, Object?> json) => WorkflowBuilderProposal(
+        yaml: json['yaml']! as String,
+        valid: json['valid']! as bool,
+        errors: (json['errors']! as List<Object?>).map((item) => WorkflowIssue.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        rounds: json['rounds']! as int,
+        graph: json['graph'] == null ? null : WorkflowGraph.fromJson(json['graph']! as Map<String, Object?>),
+      );
+
+  final String yaml;
+
+  final bool valid;
+
+  final List<WorkflowIssue> errors;
+
+  /// How many rounds of correction it took.
+  final int rounds;
+
+  /// `null` when the text does not read as a workflow.
+  final WorkflowGraph? graph;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'yaml': yaml,
+      'valid': valid,
+      'errors': errors.map((item) => item.toJson()).toList(growable: false),
+      'rounds': rounds,
+      'graph': graph?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderProposal].
+bool workflowBuilderProposalLimitsHold(Map<String, Object?> json) {
+  if (json['yaml'] is String && (json['yaml']! as String).length > 262144) {
+    return false;
+  }
+
+  if (json['errors'] is List<Object?> && (json['errors']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  if (json['rounds'] is int && (json['rounds']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Why a turn of the assistant failed (plan 38, B-08, B-11): the error code and its message, as a key and parameters the client translates — an output that did not match the schema, an engine that refused.
+class WorkflowBuilderFailure {
+  const WorkflowBuilderFailure({
+    required this.code,
+    required this.messageKey,
+    required this.params,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderFailure.fromJson(Map<String, Object?> json) => WorkflowBuilderFailure(
+        code: json['code']! as String,
+        messageKey: json['messageKey']! as String,
+        params: json['params']! as Map<String, Object?>,
+      );
+
+  final String code;
+
+  final String messageKey;
+
+  final Map<String, Object?> params;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'code': code,
+      'messageKey': messageKey,
+      'params': params,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderFailure].
+bool workflowBuilderFailureLimitsHold(Map<String, Object?> json) {
+  if (json['code'] is String && (json['code']! as String).length > 100) {
+    return false;
+  }
+
+  if (json['messageKey'] is String && (json['messageKey']! as String).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// One request of the person and what the assistant answered (plan 38, B-08): the request, the reply in Markdown, the proposal when there is one, or why it failed.
+class WorkflowBuilderTurn {
+  const WorkflowBuilderTurn({
+    required this.id,
+    required this.prompt,
+    required this.at,
+    required this.status,
+    required this.reply,
+    required this.proposal,
+    required this.failure,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderTurn.fromJson(Map<String, Object?> json) => WorkflowBuilderTurn(
+        id: json['id']! as String,
+        prompt: json['prompt']! as String,
+        at: json['at']! as String,
+        status: json['status']! as String,
+        reply: json['reply'] as String?,
+        proposal: json['proposal'] == null ? null : WorkflowBuilderProposal.fromJson(json['proposal']! as Map<String, Object?>),
+        failure: json['failure'] == null ? null : WorkflowBuilderFailure.fromJson(json['failure']! as Map<String, Object?>),
+      );
+
+  final String id;
+
+  final String prompt;
+
+  final String at;
+
+  final String status;
+
+  /// What the assistant said; cut at 8 000 characters, with the cut mark.
+  final String? reply;
+
+  final WorkflowBuilderProposal? proposal;
+
+  final WorkflowBuilderFailure? failure;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'prompt': prompt,
+      'at': at,
+      'status': status,
+      'reply': reply,
+      'proposal': proposal?.toJson(),
+      'failure': failure?.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderTurn].
+bool workflowBuilderTurnLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['prompt'] is String && (json['prompt']! as String).length > 4000) {
+    return false;
+  }
+
+  if (json['reply'] is String && (json['reply']! as String).length > 8100) {
+    return false;
+  }
+
+  return true;
+}
+
+/// A conversation with the workflow assistant (plan 38, B-08, B-10; D-07, D-08): its session, the folder it reads, where it is now — `thinking` while the agent answers, `fixing` while the backend sends it back the errors of its proposal, `ended` when its session ended — the round of correction, and the turns, oldest first. Lives in memory: a restart forgets it.
+class WorkflowBuilderConversation {
+  const WorkflowBuilderConversation({
+    required this.id,
+    required this.workflowId,
+    required this.sessionId,
+    required this.workspace,
+    required this.model,
+    required this.state,
+    required this.round,
+    required this.maxRounds,
+    required this.endedReason,
+    required this.turns,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderConversation.fromJson(Map<String, Object?> json) => WorkflowBuilderConversation(
+        id: json['id']! as String,
+        workflowId: json['workflowId']! as String,
+        sessionId: json['sessionId']! as String,
+        workspace: json['workspace']! as String,
+        model: json['model'] as String?,
+        state: json['state']! as String,
+        round: json['round']! as int,
+        maxRounds: json['maxRounds']! as int,
+        endedReason: json['endedReason'] as String?,
+        turns: (json['turns']! as List<Object?>).map((item) => WorkflowBuilderTurn.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String id;
+
+  final String workflowId;
+
+  final String sessionId;
+
+  final String workspace;
+
+  final String? model;
+
+  final String state;
+
+  /// The round of correction in course, 0 outside one.
+  final int round;
+
+  final int maxRounds;
+
+  /// Why its session ended, while `ended`: closed elsewhere, idle too long, the engine failed.
+  final String? endedReason;
+
+  final List<WorkflowBuilderTurn> turns;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'workflowId': workflowId,
+      'sessionId': sessionId,
+      'workspace': workspace,
+      'model': model,
+      'state': state,
+      'round': round,
+      'maxRounds': maxRounds,
+      'endedReason': endedReason,
+      'turns': turns.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderConversation].
+bool workflowBuilderConversationLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['workflowId'] is String && (json['workflowId']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['sessionId'] is String && (json['sessionId']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['workspace'] is String && (json['workspace']! as String).length > 4096) {
+    return false;
+  }
+
+  if (json['model'] is String && (json['model']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['round'] is int && (json['round']! as int) < 0) {
+    return false;
+  }
+
+  if (json['maxRounds'] is int && (json['maxRounds']! as int) < 1) {
+    return false;
+  }
+
+  if (json['turns'] is List<Object?> && (json['turns']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13): the workflow it helps with, the folder its session reads — required, one of the allowed —, the model — `null` for the defaults — and the language it answers in.
+class WorkflowBuilderOpen {
+  const WorkflowBuilderOpen({
+    required this.workflowId,
+    required this.workspace,
+    this.model,
+    required this.locale,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderOpen.fromJson(Map<String, Object?> json) => WorkflowBuilderOpen(
+        workflowId: json['workflowId']! as String,
+        workspace: json['workspace']! as String,
+        model: json['model'] as String?,
+        locale: json['locale']! as String,
+      );
+
+  final String workflowId;
+
+  /// The folder the session reads, as the workspace resolution of every session takes it.
+  final String workspace;
+
+  /// A model of the engine's catalogue; absent or `null`, the defaults (folder, user, installation).
+  final String? model;
+
+  /// The language of the replies.
+  final String locale;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'workflowId': workflowId,
+      'workspace': workspace,
+      'locale': locale,
+    };
+
+    if (model != null) {
+      json['model'] = model;
+    }
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderOpen].
+bool workflowBuilderOpenLimitsHold(Map<String, Object?> json) {
+  if (json['workflowId'] is String && (json['workflowId']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['workspace'] is String && (json['workspace']! as String).length > 4096) {
+    return false;
+  }
+
+  if (json['model'] is String && (json['model']! as String).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// One request of the person to the workflow assistant (plan 38, B-03; D-10): what they ask, and the text in the editor now — saved or not.
+class WorkflowBuilderTurnRequest {
+  const WorkflowBuilderTurnRequest({
+    required this.prompt,
+    required this.yaml,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderTurnRequest.fromJson(Map<String, Object?> json) => WorkflowBuilderTurnRequest(
+        prompt: json['prompt']! as String,
+        yaml: json['yaml']! as String,
+      );
+
+  final String prompt;
+
+  /// The text in the editor when the request was sent — empty for a workflow with nothing written.
+  final String yaml;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'prompt': prompt,
+      'yaml': yaml,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderTurnRequest].
+bool workflowBuilderTurnRequestLimitsHold(Map<String, Object?> json) {
+  if (json['prompt'] is String && (json['prompt']! as String).length > 4000) {
+    return false;
+  }
+
+  if (json['yaml'] is String && (json['yaml']! as String).length > 262144) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowOutlineInputsItem {
+  const WorkflowOutlineInputsItem({
+    required this.name,
+    required this.type,
+    required this.label,
+    required this.defaultValue,
+    required this.options,
+    required this.mandatory,
+    required this.example,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowOutlineInputsItem.fromJson(Map<String, Object?> json) => WorkflowOutlineInputsItem(
+        name: json['name']! as String,
+        type: json['type']! as String,
+        label: json['label']! as String,
+        defaultValue: json['defaultValue'] as String?,
+        options: (json['options']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        mandatory: json['mandatory']! as bool,
+        example: json['example'] as String?,
+      );
+
+  final String name;
+
+  final String type;
+
+  final String label;
+
+  /// The default, as text — a list as JSON.
+  final String? defaultValue;
+
+  final List<String> options;
+
+  /// Whether the form refuses to run without it.
+  final bool mandatory;
+
+  final String? example;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'name': name,
+      'type': type,
+      'label': label,
+      'defaultValue': defaultValue,
+      'options': options,
+      'mandatory': mandatory,
+      'example': example,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowOutlineInputsItem].
+bool workflowOutlineInputsItemLimitsHold(Map<String, Object?> json) {
+  if (json['name'] is String && (json['name']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['label'] is String && (json['label']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['defaultValue'] is String && (json['defaultValue']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['example'] is String && (json['example']! as String).length > 500) {
+    return false;
+  }
+
+  return true;
+}
+
+class WorkflowOutlineStepsItem {
+  const WorkflowOutlineStepsItem({
+    required this.name,
+    required this.action,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowOutlineStepsItem.fromJson(Map<String, Object?> json) => WorkflowOutlineStepsItem(
+        name: json['name']! as String,
+        action: json['action']! as String,
+      );
+
+  final String name;
+
+  final String action;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'name': name,
+      'action': action,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowOutlineStepsItem].
+bool workflowOutlineStepsItemLimitsHold(Map<String, Object?> json) {
+  if (json['name'] is String && (json['name']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['action'] is String && (json['action']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What a screen needs of a valid version without reading YAML (plan 32, B-37): the trigger, the inputs the form of a manual run asks, and the steps in the order of the text.
+class WorkflowOutline {
+  const WorkflowOutline({
+    required this.trigger,
+    required this.inputs,
+    required this.steps,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowOutline.fromJson(Map<String, Object?> json) => WorkflowOutline(
+        trigger: json['trigger']! as String,
+        inputs: (json['inputs']! as List<Object?>).map((item) => WorkflowOutlineInputsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        steps: (json['steps']! as List<Object?>).map((item) => WorkflowOutlineStepsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String trigger;
+
+  final List<WorkflowOutlineInputsItem> inputs;
+
+  final List<WorkflowOutlineStepsItem> steps;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'trigger': trigger,
+      'inputs': inputs.map((item) => item.toJson()).toList(growable: false),
+      'steps': steps.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowOutline].
+bool workflowOutlineLimitsHold(Map<String, Object?> json) {
+  if (json['trigger'] is String && (json['trigger']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['inputs'] is List<Object?> && (json['inputs']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  if (json['steps'] is List<Object?> && (json['steps']! as List<Object?>).length > 500) {
     return false;
   }
 
@@ -13842,6 +14231,7 @@ class SessionStartedPayload {
     this.origin,
     this.workflowRunId,
     this.item,
+    this.workflowId,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -13860,6 +14250,7 @@ class SessionStartedPayload {
         origin: json['origin'] as String?,
         workflowRunId: json['workflowRunId'] as String?,
         item: json['item'] as int?,
+        workflowId: json['workflowId'] as String?,
       );
 
   final String sessionId;
@@ -13893,7 +14284,7 @@ class SessionStartedPayload {
   /// Where the model the session runs with came from: what the client sent in `session.start`, the default of the nearest folder, the user's default, or the installation's — a default that went stale falls back to it (plan 13, B-15).
   final String? defaultsFrom;
 
-  /// Who opened it: a person, or a workflow (plan 32, B-16). Absent from an older server: a person.
+  /// Who opened it: a person, a workflow (plan 32, B-16), or the workflow assistant of the editor (plan 38, B-05). Absent from an older server: a person.
   final String? origin;
 
   /// The run that opened it, when a workflow did.
@@ -13901,6 +14292,9 @@ class SessionStartedPayload {
 
   /// The batch of that run, inside a `foreach` or a `repeat` (plan 34).
   final int? item;
+
+  /// The workflow the assistant helps with, when the assistant opened it (plan 38).
+  final String? workflowId;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
@@ -13942,6 +14336,10 @@ class SessionStartedPayload {
       json['item'] = item;
     }
 
+    if (workflowId != null) {
+      json['workflowId'] = workflowId;
+    }
+
     return json;
   }
 }
@@ -13957,6 +14355,10 @@ bool sessionStartedPayloadLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['item'] is int && (json['item']! as int) < 0) {
+    return false;
+  }
+
+  if (json['workflowId'] is String && (json['workflowId']! as String).length > 128) {
     return false;
   }
 

@@ -962,6 +962,17 @@ usam **o mesmo desenho** — a feature `workflow-flow`, exportada pelo barril �
   tem o seletor de lote no grupo e, ao clicar num nó, as execuções dele e **só** as remediações que o
   servidor oferece, como botões. O endereço guarda `?tab=flow&node=…&item=…`. Uma execução importada
   se desenha sem nenhum controle.
+- **O assistente** ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
+  [ADR-032](../shared/00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica))
+  é a aba **Assistente** do painel lateral, ao lado de Passo, Ações, Testes e Versões. Sem conversa,
+  ela pede a pasta (obrigatória, entre as permitidas, lembrada por workflow) e o modelo (opcional, do
+  catálogo do motor) e oferece **Começar**. Com a conversa aberta, a caixa de pedido manda o pedido e o
+  texto atual (Enter manda, Shift+Enter quebra a linha); enquanto o agente pensa, a caixa fica
+  desligada e o painel diz "pensando" ou "corrigindo (n de 3)". A resposta aparece em Markdown, e a
+  **proposta** como diff (`TextDiff`) contra o texto atual, com o estado — válida, ou com os erros — e
+  **Aplicar no editor** (uma edição só, desfazível, sem salvar) e **Descartar**. Se o texto mudou depois
+  da proposta, o painel avisa que aplicar substitui as mudanças. Sair do editor encerra a conversa. O
+  painel fica no mesmo chunk do editor.
 
 ### Os registros — onde os planos seguintes encaixam
 

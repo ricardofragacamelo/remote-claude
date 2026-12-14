@@ -42,6 +42,9 @@ import {
   isWorkflowCheck,
   isWorkflowDryRun,
   isWorkflowDryRunRequest,
+  isWorkflowBuilderConversation,
+  isWorkflowBuilderOpen,
+  isWorkflowBuilderTurnRequest,
   isWorkflowGraph,
   isWorkflowGraphNode,
   isWorkflowRunGraph,
@@ -1148,6 +1151,13 @@ describe('the live log', () => {
       isSessionStartedPayload({ ...started, origin: 'workflow', workflowRunId: 'r1', item: 2 }),
     ).toBe(true);
     expect(isSessionStartedPayload({ ...started, item: -1 })).toBe(false);
+    // Plan 38, S-06, S-07: the assistant's origin, and a server that does not send it.
+    expect(
+      isSessionStartedPayload({ ...started, origin: 'builder', workflowId: 'w1', item: null }),
+    ).toBe(true);
+    expect(isSessionStartedPayload({ ...started, origin: undefined, workflowId: undefined })).toBe(
+      true,
+    );
     expect(isSessionStartedPayload({ ...started, workflowRunId: 'r'.repeat(129) })).toBe(false);
   });
 
@@ -1669,5 +1679,77 @@ describe('the answers of a workflow (plan 35)', () => {
       expect(isWorkflowCheck({ ...check, graph })).toBe(true);
       expect(isWorkflowGraph({ nodes: [] })).toBe(false);
     });
+  });
+});
+
+describe('the workflow assistant — plan 38, B-03', () => {
+  it('carries what a conversation opens with — S-03', () => {
+    const open = { workflowId: 'w1', workspace: '/home/someone/app', model: null, locale: 'pt-BR' };
+    expect(isWorkflowBuilderOpen(open)).toBe(true);
+    expect(isWorkflowBuilderOpen({ ...open, model: undefined })).toBe(true);
+    expect(isWorkflowBuilderOpen({ ...open, workspace: undefined })).toBe(false);
+    expect(isWorkflowBuilderOpen({ ...open, workspace: 'x'.repeat(4097) })).toBe(false);
+  });
+
+  it('carries a request within its ceilings — S-04', () => {
+    expect(isWorkflowBuilderTurnRequest({ prompt: 'p'.repeat(4000), yaml: '' })).toBe(true);
+    expect(isWorkflowBuilderTurnRequest({ prompt: 'p'.repeat(4001), yaml: '' })).toBe(false);
+    expect(isWorkflowBuilderTurnRequest({ prompt: 'p', yaml: 'y'.repeat(262145) })).toBe(false);
+    expect(isWorkflowBuilderTurnRequest({ prompt: 'p' })).toBe(false);
+  });
+
+  it('carries the whole conversation: state, round, turns and proposals — S-05', () => {
+    const conversation = {
+      id: 'c1',
+      workflowId: 'w1',
+      sessionId: 's1',
+      workspace: '/home/someone/app',
+      model: null,
+      state: 'fixing',
+      round: 2,
+      maxRounds: 3,
+      endedReason: null,
+      turns: [
+        {
+          id: 't1',
+          prompt: 'make a review',
+          at: '2026-12-14T10:00:00.000Z',
+          status: 'answered',
+          reply: 'Here it is.',
+          proposal: {
+            yaml: 'format: remote-claude/workflow@1',
+            valid: false,
+            errors: [
+              {
+                path: 'steps',
+                line: 1,
+                column: 1,
+                messageKey: 'workflow.error.required',
+                params: {},
+              },
+            ],
+            rounds: 3,
+            graph: null,
+          },
+          failure: null,
+        },
+        {
+          id: 't2',
+          prompt: 'again',
+          at: '2026-12-14T10:01:00.000Z',
+          status: 'failed',
+          reply: null,
+          proposal: null,
+          failure: {
+            code: 'WORKFLOW_BUILDER_OUTPUT_INVALID',
+            messageKey: 'workflow.error.builderOutputInvalid',
+            params: {},
+          },
+        },
+      ],
+    };
+    expect(isWorkflowBuilderConversation(conversation)).toBe(true);
+    expect(isWorkflowBuilderConversation({ ...conversation, turns: undefined })).toBe(false);
+    expect(isWorkflowBuilderConversation({ ...conversation, state: undefined })).toBe(false);
   });
 });

@@ -51,6 +51,12 @@ guarda os modos **canônicos**: em `claude_defaults.permission_mode`, `default` 
 `readOnly`, e a `CHECK` `claude_defaults_mode_known` dá lugar à `claude_defaults_mode_canonical`
 (`ask`, `acceptEdits`, `readOnly`, `allowAll`). É idempotente: rodada duas vezes, não muda nada.
 
+A migration `0055` ([plano 38 · B-05](../../plans/38-workflow-builder-assistant/F1-builder-session.md#b-05--a-origem-builder))
+troca a `CHECK` `session_origins_origin_kind_known` da `0041` — que aceitava `human` e `workflow` — por uma
+que aceita também `builder`: a sessão do assistente do editor grava só o tipo, sem execução, sem lote e
+com profundidade 0. A conversa dela vive em memória e não tem tabela
+([ADR-032](../shared/00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica)).
+
 A migration `0012` acrescenta `session.resumed` e `session.forked` ao CHECK de
 `audit_events.kind`: retomar é fato da trilha, gravado antes do subprocesso, com a conversa
 continuada como sujeito e o workspace como rótulo — nunca o resumo, que é o primeiro prompt.

@@ -1463,3 +1463,74 @@ humano.
   ([05-websocket-protocol](05-websocket-protocol.md#o-fluxo-de-permissão)).
 - `permission_requests` grava a reivindicação, a recomendação, o motivo da devolução e quem
   respondeu; a trilha explica "respondida pelo workflow «nome», execução «id»".
+
+---
+
+## ADR-032 — Assistente de construção de workflow: o agente local propõe, o backend valida, a pessoa aplica
+
+**Status:** aceita · 2026-12-14 · as quatro escolhas centrais são do usuário
+([plano 38, D-01…D-04](../../plans/38-workflow-builder-assistant/decisions.md#f0--normas-adr-e-contrato));
+o resto foi decidido no planejamento do [plano 38](../../plans/38-workflow-builder-assistant/README.md)
+e está escrito na [B-01](../../plans/38-workflow-builder-assistant/F0-norms.md). A ADR-031 está
+reservada para o [plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md).
+
+**Contexto.** O editor do [plano 36](#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona)
+desenha e valida, mas escrever um workflow ainda pede saber a linguagem `workflow@1` — os gatilhos,
+as ações, os templates, os limites. O usuário pediu, no editor, um campo onde descreve o que quer e
+um modelo monta o workflow, numa sessão que recebe como a linguagem funciona e o que esta instalação
+oferece.
+
+**Decisão.**
+
+- **Roda no agente local**, pela porta de motor, como qualquer sessão: mesmo login, mesma conta, o
+  mesmo catálogo de modelos e o teto de sessões do [plano 05](../../plans/05-hardening-operations/README.md).
+  Nenhuma credencial nova, nenhuma chamada direta à API de um provedor.
+- **Uma origem nova, `builder`**, ao lado de `human` e `workflow` no `SessionStarter`, com o dono e o
+  workflow. Uma sessão `builder` **não dispara gatilho** de workflow (os fatos dela não entram no
+  casamento), **não recebe os servidores MCP** da pessoa, é **somente leitura** (`readOnly`, política
+  `rulesOnly`) com a pasta escolhida como diretório de trabalho, e aparece na lista ao vivo como
+  "Assistente de workflow".
+- **A resposta é saída estruturada**, fixa por sessão: `{ reply, yaml }` — o que o assistente diz,
+  em Markdown com teto, e o workflow inteiro proposto ou `null`. Exige as capacidades
+  `structuredOutput` e `readOnly`; sem uma delas, `409 ENGINE_CAPABILITY_UNAVAILABLE` antes de abrir.
+- **Validar é um laço do backend, não uma ferramenta do produto.** Cada proposta passa pelo
+  `WorkflowValidator` — o mesmo do editor e do `POST /workflows/validate`. Com erros, a mesma sessão
+  recebe os erros (código, caminho, linha) e o pedido do texto completo corrigido, até **3 rodadas**
+  por pedido da pessoa; esgotado o teto, a proposta chega marcada inválida, com os erros.
+- **O contexto vai inteiro só no primeiro turno:** o guia da linguagem (neutro de motor, em código,
+  testado contra o esquema), o esquema `workflow@1`, o catálogo de ações, os modelos do produto
+  renderizados, os modelos do motor, os perfis de autonomia, o texto atual e os erros dele. Nos
+  turnos seguintes, só o pedido — e o texto atual quando a pessoa o mudou. O pedido vai delimitado,
+  e o prompt diz que o que vem de arquivo lido é dado, não instrução.
+- **Nada entra no texto sem o clique.** O editor mostra a proposta como diff contra o texto atual;
+  "Aplicar" troca o texto numa edição só, desfazível, e não salva. Salvar continua sendo da pessoa, e
+  salvar não ativa.
+- **A conversa vive em memória**, junto da sessão — sem tabela. Reiniciar o backend a esquece; o
+  texto que importa está no editor ou numa versão. O web acompanha o andamento por polling do `GET`
+  da conversa enquanto ela pensa — nenhum frame WebSocket novo.
+
+**Alternativas descartadas.**
+
+- **A API do provedor com chave própria da instalação:** mais rápida, mas cria uma credencial que o
+  produto não tem e foge da premissa de operar o agente local.
+- **Uma ferramenta `validate` dentro da sessão:** exigiria um servidor MCP no processo, e a
+  [ADR-018](#adr-018--a-extensão-do-claude-só-entra-pelo-produto) obriga
+  `mcpServers` vazio e estrito, com guarda em tempo de execução. O laço do backend dá o mesmo
+  resultado — nenhuma proposta chega quebrada sem aviso — sem abrir essa porta.
+- **Aplicar direto no texto:** uma resposta ruim apagaria o que a pessoa escreveu até ela desfazer.
+- **Um frame `workflow.builder` no WebSocket:** mudaria o contrato nas três pontas por um painel que
+  só o web tem; o polling curto, só enquanto a conversa pensa, já é o padrão da lista de sessões.
+- **Gravar a conversa no banco:** uma tabela e uma retenção por uma conversa descartável.
+
+**Consequências.**
+
+- `domain/session` ganha a variante `builder` do `SessionStarter`; `session.started`, a lista de
+  sessões ao vivo e `session_origins.origin_kind` aceitam `builder` (migration nova; a de 0041 não
+  muda).
+- `application/workflow/builder` declara a porta `BuilderSessions` e mantém as conversas; o
+  `session` continua sem importar `workflow` ([backend/03](../backend/03-modules.md)).
+- O contrato HTTP ganha `/workflow-builder/conversations` e os códigos `WORKFLOW_BUILDER_NOT_FOUND`,
+  `WORKFLOW_BUILDER_BUSY`, `WORKFLOW_BUILDER_ENDED` e `WORKFLOW_BUILDER_OUTPUT_INVALID`
+  ([04-errors-and-http](04-errors-and-http.md)).
+- O editor web ganha a aba "Assistente", atrás do mesmo `import()` do editor; o app só mostra a
+  origem na lista de sessões.

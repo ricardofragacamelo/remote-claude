@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-builder-proposal.json",
+  "title": "WorkflowBuilderProposal",
+  "description": "The workflow the assistant proposes (plan 38, B-09; D-02, D-05): the whole text, whether the validation of the editor accepts it, its errors when it does not — after the last round of correction — and its graph when it reads as a workflow. Nothing is applied: the person applies or discards it.",
+  "type": "object",
+  "required": ["yaml", "valid", "errors", "rounds", "graph"],
+  "properties": {
+    "yaml": {
+      "type": "string",
+      "maxLength": 262144
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "./workflow-issue.schema.json"
+      }
+    },
+    "rounds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many rounds of correction it took."
+    },
+    "graph": {
+      "$ref": "./workflow-graph.schema.json",
+      "x-nullable": true,
+      "description": "`null` when the text does not read as a workflow."
+    }
+  }
+}
