@@ -50,7 +50,9 @@ decididas no planejamento pelo que o código e as normas de hoje pedem, com o mo
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| D-23 | Quantos turnos uma conversa guarda | a conversa vive em memória e não tem teto | B-08 | 2026-12-14, na execução da F2: **100**; passado disso, o mais antigo sai — o texto que importa está no editor | ✅ |
+| D-24 | O que diz um turno que o motor não completou | o fato traz só o `outcome` canônico, não o código do motor | B-11 | 2026-12-14, na execução da F2: `code` `AGENT_UNAVAILABLE` e a chave `workflow.builder.<outcome>` (`failed`, `limitReached`, `budgetExceeded`, `cancelled`), com o `{agent}`; uma recusa da sessão ao receber o pedido vai com o código e a chave dela; uma saída que o motor desistiu de moldar é `WORKFLOW_BUILDER_OUTPUT_INVALID`, mesmo com o turno `failed` | ✅ |
+| D-25 | Qual resposta leva o turno quando o laço corrige | a correção também traz um `reply` | B-09 | 2026-12-14, na execução da F2: **a primeira** (a explicação à pessoa); a de uma correção só aparece quando ela encerra o laço sem texto (S-46) | ✅ |
 
 ## F3 — O painel no editor
 

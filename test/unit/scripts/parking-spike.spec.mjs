@@ -2,9 +2,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PARK_SCENARIOS, recordParking } from '../../../scripts/lib/parking-spike.mjs';
+
+// A parked run and its resumption are two replays of the fake: 2 s alone, 9 s inside gate 7, where
+// the root scripts tests run beside the builds of the other workspaces (plan 38, progress, cycle 4).
+vi.setConfig({ testTimeout: 30_000 });
 
 /** @param {string} name */
 const scenario = (name) => {

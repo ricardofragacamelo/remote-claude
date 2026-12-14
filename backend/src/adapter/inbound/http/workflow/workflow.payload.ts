@@ -35,7 +35,8 @@ function triggerOf(version: StoredVersion): string {
   return typeof on === 'string' ? on : '';
 }
 
-function issues(found: readonly LocatedIssue[]): WorkflowCheck['errors'] {
+/** The issues of a check, as the contract says them — also a proposal's (plan 38). */
+export function toIssuesPayload(found: readonly LocatedIssue[]): WorkflowCheck['errors'] {
   return found.map((issue) => ({ ...issue, params: { ...issue.params } }));
 }
 
@@ -71,7 +72,7 @@ export function toGraphPayload(graph: WorkflowGraphView): WorkflowGraph {
       params: { ...node.params },
       capabilities: [...node.capabilities],
       position: { ...node.position },
-      errors: issues(node.errors),
+      errors: toIssuesPayload(node.errors),
       lines: node.lines === null ? null : { ...node.lines },
     })),
     edges: graph.edges.map((edge) => ({ ...edge, points: edge.points.map((at) => ({ ...at })) })),
@@ -122,8 +123,8 @@ export function toCheckPayload(
 ): WorkflowCheck {
   return {
     valid: check.valid,
-    errors: issues(check.errors),
-    warnings: issues(check.warnings),
+    errors: toIssuesPayload(check.errors),
+    warnings: toIssuesPayload(check.warnings),
     outline: check.valid && check.raw !== null ? outline({ valid: true, parsed: check.raw }) : null,
     ...withGraph(graph),
   };
@@ -152,8 +153,8 @@ export function toVersionPayload(
     format: version.format,
     check: {
       valid: version.valid,
-      errors: issues(version.errors),
-      warnings: issues(version.warnings),
+      errors: toIssuesPayload(version.errors),
+      warnings: toIssuesPayload(version.warnings),
       outline: outline(version),
     },
   };

@@ -13,6 +13,22 @@ export {
 } from './builder-context';
 export type { BuilderFacts, ContextAction, ContextIssue, TextState } from './builder-context';
 export { BuilderFactsReader, templatesFor } from './builder-facts';
+export { BuilderConversations, MAX_TURNS } from './builder-conversations';
+export type {
+  BuilderProposal,
+  BuilderTurn,
+  Conversation,
+  ConversationState,
+  TurnFailure,
+} from './builder-conversations';
+export { endedReasonOf, WorkflowBuilder } from './builder.use-cases';
+export type {
+  BuilderObserver,
+  BuilderRequest,
+  BuilderTurnEnd,
+  BuilderWorkflows,
+  OpenConversation,
+} from './builder.use-cases';
 export type { FactsRequest, WorkflowSchemaSource } from './builder-facts';
 export type {
   BuilderModel,

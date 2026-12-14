@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  LoggingBuilderObserver,
+  WorkflowBuilderListeners,
+} from '@adapter/outbound/workflow/workflow-builder.listeners';
+import type { SessionFact, SessionFactSubject } from '@application/shared';
+import type { Conversation, WorkflowBuilder } from '@application/workflow';
+import { RecordingLogger } from '../../../../support/fakes/recording-logger';
+
+const subject = (origin: SessionFactSubject['origin']): SessionFactSubject => ({
+  id: 's1',
+  userId: 'auth|owner',
+  workspace: '/srv/app',
+  engine: 'stub',
+  conversation: null,
+  origin,
+  workflowRunId: null,
+  item: null,
+  depth: 0,
+});
+
+const turn = (origin: SessionFactSubject['origin']): SessionFact =>
+  ({
+    name: 'session.turnCompleted',
+    eventId: 'e1',
+    at: new Date(),
+    session: subject(origin),
+    turn: {
+      turnId: 't',
+      outcome: 'completed',
+      costUsd: null,
+      durationMs: 1,
+      structured: { reply: 'r', yaml: null },
+      outputInvalid: false,
+    },
+    lastMessage: 'secret text',
+  }) as SessionFact;
+
+const closed = (origin: SessionFactSubject['origin']): SessionFact =>
+  ({
+    name: 'session.closed',
+    eventId: 'e2',
+    at: new Date(),
+    session: subject(origin),
+    reason: 'idleTimeout',
+  }) as SessionFact;
+
+function listeners(fail = false) {
+  const heard: unknown[] = [];
+  const log = new RecordingLogger();
+  const builder = {
+    turnEnded: (end: unknown) =>
+      fail ? Promise.reject(new Error('boom')) : Promise.resolve(void heard.push(['turn', end])),
+    sessionEnded: (id: string, reason: string) =>
+      Promise.resolve(void heard.push(['closed', id, reason])),
+  } as unknown as WorkflowBuilder;
+  return { bus: new WorkflowBuilderListeners(builder, log.logger), heard, log };
+}
+
+describe('the facts of the assistant’s sessions — plan 38, B-09, B-11', () => {
+  it('hands the end of a turn and of a session of origin builder to the conversations', async () => {
+    const { bus, heard } = listeners();
+
+    await bus.onTurnCompleted(turn('builder'));
+    await bus.onClosed(closed('builder'));
+
+    expect(heard).toEqual([
+      [
+        'turn',
+        {
+          sessionId: 's1',
+          outcome: 'completed',
+          structured: { reply: 'r', yaml: null },
+          outputInvalid: false,
+        },
+      ],
+      ['closed', 's1', 'idleTimeout'],
+    ]);
+  });
+
+  it('leaves the facts of every other session, and of another name, alone', async () => {
+    const { bus, heard } = listeners();
+
+    await bus.onTurnCompleted(turn('human'));
+    await bus.onTurnCompleted(closed('builder'));
+    await bus.onClosed(closed('workflow'));
+    await bus.onClosed(turn('builder'));
+
+    expect(heard).toEqual([]);
+  });
+
+  it('logs a failure without the text, and never throws at whoever published', async () => {
+    const { bus, log } = listeners(true);
+
+    await expect(bus.onTurnCompleted(turn('builder'))).resolves.toBeUndefined();
+    expect(log.withOp('workflow.builder')[0]?.msg).toBe(
+      'the workflow assistant could not take a fact of its session',
+    );
+    expect(JSON.stringify(log.lines)).not.toContain('secret text');
+  });
+});
+
+describe('the moves of a conversation, in the log — plan 38, S-52', () => {
+  it('says the state, the round and a gesture that found the session gone, never a text', () => {
+    const log = new RecordingLogger();
+    const observer = new LoggingBuilderObserver(log.logger);
+    const conversation = {
+      id: 'c1',
+      sessionId: 's1',
+      state: 'fixing',
+      round: 2,
+      turns: [{ prompt: 'secret request' }],
+    } as unknown as Conversation;
+
+    observer.changed(conversation, 'thinking');
+    observer.ignored(conversation, 'close', new Error('gone'));
+
+    expect(log.withOp('workflow.builder')).toEqual([
+      expect.objectContaining({ from: 'thinking', state: 'fixing', round: 2, turns: 1 }),
+      expect.objectContaining({ gesture: 'close' }),
+    ]);
+    expect(JSON.stringify(log.lines)).not.toContain('secret request');
+  });
+});

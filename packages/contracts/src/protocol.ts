@@ -15215,6 +15215,12 @@ export type WorkflowActionsPayload = WorkflowActionCatalog;
 /** Whether `value` is a {@link WorkflowActionsPayload}. */
 export const isWorkflowActionsPayload = isWorkflowActionCatalog;
 
+/** The conversations with the workflow assistant of the editor (plan 38, B-08; ADR-032): opened (`201`), a request sent (`202`), read while it thinks — the web polls (D-08). Ending it (`DELETE`, `204`) has no body. */
+export type WorkflowBuilderConversationResponsePayload = WorkflowBuilderConversation;
+
+/** Whether `value` is a {@link WorkflowBuilderConversationResponsePayload}. */
+export const isWorkflowBuilderConversationResponsePayload = isWorkflowBuilderConversation;
+
 /** `POST /workflows/:id/dry-run`: what a run of the flow would do, with no effect at all (plan 36, B-20). */
 export type WorkflowDryRunResultPayload = WorkflowDryRun;
 

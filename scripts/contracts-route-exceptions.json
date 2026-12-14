@@ -205,6 +205,11 @@
       "method": "POST",
       "path": "/workflow-runs/export",
       "reason": "a file download (`application/zip`) of one package per run — no JSON body to describe (plan 33, B-10)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflow-builder/conversations/:id",
+      "reason": "void-returning handler (WorkflowBuilderController#end) — 204, no body (plan 38, B-08)"
     }
   ]
 }

@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F2 — a conversa
+**Fase corrente:** F3 — o painel no editor
 **Última atualização:** 2026-12-14
 **Bloqueios:** nenhum
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
 F1 ████████████████████ 100%   ✅ concluída
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
@@ -32,10 +32,10 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 |---|---|---|---|
 | [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-builder-session.md) | B-05…B-07 | 3/3 | ✅ |
-| [F2](F2-conversation.md) | B-08…B-11 | 0/4 | 🔲 |
+| [F2](F2-conversation.md) | B-08…B-11 | 4/4 | ✅ |
 | [F3](F3-web-panel.md) | B-12…B-16 | 0/5 | 🔲 |
 | [F4](F4-e2e.md) | B-17, B-18 | 0/2 | 🔲 |
-| **Total** | **B-01…B-18** | **7/18** | 🔄 |
+| **Total** | **B-01…B-18** | **11/18** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 88 | 57 | 0 | 31 | 0 |
+| [Matriz](scenarios.md) | 88 | 28 | 0 | 60 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 22 | 0 | 0 | 22 | 0 |
+| [Decisões](decisions.md) | 25 | 0 | 0 | 25 | 0 |
 
 ---
 
@@ -68,6 +68,8 @@ Um registro por **ciclo**, conforme o
 | 1 | 2026-12-14 | F0 | 4 — arquitetura | `no-orphans`: o `language-guide.ts` ainda não tinha quem o importasse (a montagem do contexto é da F1) | o barril `application/workflow/builder/index.ts`, exportado pelo do `workflow` | ❌ |
 | 2 | 2026-12-14 | F0 | — | — | — | ✅ `pnpm verify` exit 0 (o portão 7 em 1 769 s; o teto dele é 45 min desde o 36 · D-27) |
 | 3 | 2026-12-14 | F1 | — | — | — | ✅ `pnpm verify` exit 0 (antes, nas checagens: complexidade de `launch` e `shortcutsHold`, e o clone dos dois adaptadores de sessão — o `SessionDriver` comum) |
+| 4 | 2026-12-14 | F2 | 7 — cobertura | `test/unit/scripts/parking-spike.spec.mjs` (plano 34) estourou o prazo padrão de 5 s: 2 s sozinho, 9,3 s com os testes de scripts da raiz rodando ao lado das builds do portão 7 — nenhuma linha do plano 38 no caminho | o prazo próprio de 30 s no arquivo, com o motivo, como `plumbing` e `verify-run` já têm | ❌ |
+| 5 | 2026-12-14 | F2 | — | — | — | ✅ `pnpm verify` exit 0 |
 
 ---
 

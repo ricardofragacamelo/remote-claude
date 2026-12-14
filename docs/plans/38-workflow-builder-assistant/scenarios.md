@@ -61,35 +61,35 @@ clique.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-32 | `POST /workflow-builder/conversations` abre a sessão e devolve `201` com a conversa vazia, `idle` | eq | integration | — | B-08 | ⬜ |
-| S-33 | abrir para um workflow que não existe, ou de outro usuário, é `404` | err | integration | `WORKFLOW_NOT_FOUND` | B-08 | ⬜ |
-| S-34 | `POST …/turns` devolve `202`, a conversa passa a `thinking` e o turno guarda o pedido | est | integration | — | B-08 | ⬜ |
-| S-35 | a resposta com `yaml` válido vira proposta `valid: true`, com o grafo, e a conversa volta a `ready` | est | integration | — | B-08 | ⬜ |
-| S-36 | a resposta com `yaml: null` vira turno só com `reply`, sem proposta | eq | integration | — | B-08 | ⬜ |
-| S-37 | `GET …/conversations/:id` devolve o estado inteiro: turnos, propostas, estado e rodada | eq | integration | — | B-08 | ⬜ |
-| S-38 | conversa de outro usuário, ou que não existe, é `404` em ler, turno e encerrar | err | integration | `WORKFLOW_BUILDER_NOT_FOUND` | B-08 | ⬜ |
-| S-39 | `DELETE …/conversations/:id` encerra a sessão e devolve `204`; de novo, `204` | idem | integration | — | B-08 | ⬜ |
-| S-40 | a saída que não bate com o esquema (`outputInvalid`) vira turno `failed` com a mensagem traduzível, e a conversa aceita outro pedido | err | integration | `WORKFLOW_BUILDER_OUTPUT_INVALID` | B-08 | ⬜ |
-| S-41 | `reply` acima do teto é cortado com a marca de corte, sem perder a proposta | fron | unit | — | B-08 | ⬜ |
-| S-42 | toda entrada e saída das rotas e da sessão é logada em `debug`, sem o texto do pedido nem do workflow | eq | integration | — | B-08 | ⬜ |
-| S-43 | proposta inválida volta à sessão com os erros (código, caminho, linha) e o pedido de texto completo corrigido; a conversa fica `fixing`, rodada 1 | est | integration | — | B-09 | ⬜ |
-| S-44 | a correção válida na rodada 2 chega como proposta `valid: true`, e só ela aparece | est | integration | — | B-09 | ⬜ |
-| S-45 | depois de 3 rodadas ainda inválida, a proposta chega `valid: false` com os erros, e a conversa volta a `ready` | fron | integration | — | B-09 | ⬜ |
-| S-46 | uma correção que responde `yaml: null` encerra o laço com o `reply` dela, sem proposta | err | integration | — | B-09 | ⬜ |
-| S-47 | a rodada recomeça do zero a cada pedido da pessoa | est | unit | — | B-09 | ⬜ |
-| S-48 | o texto ilegível como YAML entra no laço como erro de leitura, como os outros | err | unit | — | B-09 | ⬜ |
-| S-49 | o laço valida com o mesmo validador do editor: o que ele aceita, o `POST /workflows/validate` aceita | eq | integration | — | B-09 | ⬜ |
-| S-50 | o `GET` diz o estado a cada instante: `thinking` logo depois do turno, `fixing` com a rodada durante o laço, `ready` no fim | est | integration | — | B-10 | ⬜ |
-| S-51 | o `GET` de outro usuário não vê a conversa, nem pelo id | err | integration | `WORKFLOW_BUILDER_NOT_FOUND` | B-10 | ⬜ |
-| S-52 | cada mudança de estado é logada em `debug` com a conversa, o estado e a rodada, sem texto | eq | integration | — | B-10 | ⬜ |
-| S-53 | ler a conversa duas vezes no mesmo estado devolve o mesmo corpo | idem | integration | — | B-10 | ⬜ |
-| S-54 | um turno enquanto outro roda é `409`, e o primeiro segue | conc | integration | `WORKFLOW_BUILDER_BUSY` | B-11 | ⬜ |
-| S-55 | duas conversas do mesmo workflow em duas abas correm cada uma com a sua sessão | conc | integration | — | B-11 | ⬜ |
-| S-56 | a sessão que termina sozinha (TTL ocioso, queda do motor) leva a conversa a `ended`, e um turno nela é `409` | est | integration | `WORKFLOW_BUILDER_ENDED` | B-11 | ⬜ |
-| S-57 | encerrar durante `thinking` interrompe a sessão, e a resposta que chegar depois é descartada | conc | integration | — | B-11 | ⬜ |
-| S-58 | reiniciar o backend esquece as conversas: o `GET` é `404`, e a sessão não é retomada | est | integration | `WORKFLOW_BUILDER_NOT_FOUND` | B-11 | ⬜ |
-| S-59 | abrir, encerrar e o laço entram na trilha de auditoria com quem e de onde, sem o texto | eq | integration | — | B-11 | ⬜ |
-| S-60 | o turno que a sessão recusa (cota do motor, erro do motor) vira `failed` com o código do motor traduzível | err | integration | — | B-11 | ⬜ |
+| S-32 | `POST /workflow-builder/conversations` abre a sessão e devolve `201` com a conversa vazia, `idle` | eq | integration | — | B-08 | ✅ |
+| S-33 | abrir para um workflow que não existe, ou de outro usuário, é `404` | err | integration | `WORKFLOW_NOT_FOUND` | B-08 | ✅ |
+| S-34 | `POST …/turns` devolve `202`, a conversa passa a `thinking` e o turno guarda o pedido | est | integration | — | B-08 | ✅ |
+| S-35 | a resposta com `yaml` válido vira proposta `valid: true`, com o grafo, e a conversa volta a `ready` | est | integration | — | B-08 | ✅ |
+| S-36 | a resposta com `yaml: null` vira turno só com `reply`, sem proposta | eq | integration | — | B-08 | ✅ |
+| S-37 | `GET …/conversations/:id` devolve o estado inteiro: turnos, propostas, estado e rodada | eq | integration | — | B-08 | ✅ |
+| S-38 | conversa de outro usuário, ou que não existe, é `404` em ler, turno e encerrar | err | integration | `WORKFLOW_BUILDER_NOT_FOUND` | B-08 | ✅ |
+| S-39 | `DELETE …/conversations/:id` encerra a sessão e devolve `204`; de novo, `204` | idem | integration | — | B-08 | ✅ |
+| S-40 | a saída que não bate com o esquema (`outputInvalid`) vira turno `failed` com a mensagem traduzível, e a conversa aceita outro pedido | err | integration | `WORKFLOW_BUILDER_OUTPUT_INVALID` | B-08 | ✅ |
+| S-41 | `reply` acima do teto é cortado com a marca de corte, sem perder a proposta | fron | unit | — | B-08 | ✅ |
+| S-42 | toda entrada e saída das rotas e da sessão é logada em `debug`, sem o texto do pedido nem do workflow | eq | integration | — | B-08 | ✅ |
+| S-43 | proposta inválida volta à sessão com os erros (código, caminho, linha) e o pedido de texto completo corrigido; a conversa fica `fixing`, rodada 1 | est | integration | — | B-09 | ✅ |
+| S-44 | a correção válida na rodada 2 chega como proposta `valid: true`, e só ela aparece | est | integration | — | B-09 | ✅ |
+| S-45 | depois de 3 rodadas ainda inválida, a proposta chega `valid: false` com os erros, e a conversa volta a `ready` | fron | integration | — | B-09 | ✅ |
+| S-46 | uma correção que responde `yaml: null` encerra o laço com o `reply` dela, sem proposta | err | integration | — | B-09 | ✅ |
+| S-47 | a rodada recomeça do zero a cada pedido da pessoa | est | unit | — | B-09 | ✅ |
+| S-48 | o texto ilegível como YAML entra no laço como erro de leitura, como os outros | err | unit | — | B-09 | ✅ |
+| S-49 | o laço valida com o mesmo validador do editor: o que ele aceita, o `POST /workflows/validate` aceita | eq | integration | — | B-09 | ✅ |
+| S-50 | o `GET` diz o estado a cada instante: `thinking` logo depois do turno, `fixing` com a rodada durante o laço, `ready` no fim | est | integration | — | B-10 | ✅ |
+| S-51 | o `GET` de outro usuário não vê a conversa, nem pelo id | err | integration | `WORKFLOW_BUILDER_NOT_FOUND` | B-10 | ✅ |
+| S-52 | cada mudança de estado é logada em `debug` com a conversa, o estado e a rodada, sem texto | eq | integration | — | B-10 | ✅ |
+| S-53 | ler a conversa duas vezes no mesmo estado devolve o mesmo corpo | idem | integration | — | B-10 | ✅ |
+| S-54 | um turno enquanto outro roda é `409`, e o primeiro segue | conc | integration | `WORKFLOW_BUILDER_BUSY` | B-11 | ✅ |
+| S-55 | duas conversas do mesmo workflow em duas abas correm cada uma com a sua sessão | conc | integration | — | B-11 | ✅ |
+| S-56 | a sessão que termina sozinha (TTL ocioso, queda do motor) leva a conversa a `ended`, e um turno nela é `409` | est | integration | `WORKFLOW_BUILDER_ENDED` | B-11 | ✅ |
+| S-57 | encerrar durante `thinking` interrompe a sessão, e a resposta que chegar depois é descartada | conc | integration | — | B-11 | ✅ |
+| S-58 | reiniciar o backend esquece as conversas: o `GET` é `404`, e a sessão não é retomada | est | integration | `WORKFLOW_BUILDER_NOT_FOUND` | B-11 | ✅ |
+| S-59 | abrir, encerrar e o laço entram na trilha de auditoria com quem e de onde, sem o texto | eq | integration | — | B-11 | ✅ |
+| S-60 | o turno que a sessão recusa (cota do motor, erro do motor) vira `failed` com o código do motor traduzível | err | integration | — | B-11 | ✅ |
 
 ## O painel no editor — B-12…B-16
 

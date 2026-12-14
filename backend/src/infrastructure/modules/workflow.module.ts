@@ -30,6 +30,9 @@ import {
   WorkflowActionCatalogue,
   DEFAULT_GRAPH_SETTINGS,
   WorkflowDefinitions,
+  BuilderConversations,
+  BuilderFactsReader,
+  WorkflowBuilder,
   WorkflowDrawings,
   WorkflowDryRuns,
   WorkflowRunGraphs,
@@ -156,6 +159,14 @@ import {
   WorkflowExchangeController,
 } from '@adapter/inbound/http/workflow/workflow-exchange.controller';
 import { SessionModuleWorkflowSessions } from '@adapter/outbound/workflow/session-module.workflow-sessions';
+import { SessionModuleBuilderSessions } from '@adapter/outbound/workflow/session-module.builder-sessions';
+import { AgentSettingsBuilderModels } from '@adapter/outbound/workflow/agent-settings.builder-models';
+import {
+  LoggingBuilderObserver,
+  WorkflowBuilderListeners,
+} from '@adapter/outbound/workflow/workflow-builder.listeners';
+import { WorkflowBuilderController } from '@adapter/inbound/http/workflow-builder/workflow-builder.controller';
+import { ReadModelsUseCase } from '@application/agent-settings';
 import {
   AuditWorkflowTrail,
   BusRunEvents,
@@ -179,6 +190,7 @@ import {
   WorkflowTriggerSweepJob,
   WorkflowTriggersBoot,
 } from '../jobs/workflow-jobs';
+import { AgentSettingsModule } from './agent-settings.module';
 import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
 import { DecisionModule } from './decision.module';
@@ -202,6 +214,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
  */
 @Module({
   imports: [
+    AgentSettingsModule,
     AuditModule,
     AuthModule,
     DecisionModule,
@@ -218,6 +231,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
     WorkflowExchangeController,
     WorkflowRunExchangeController,
     WorkflowTemplateController,
+    WorkflowBuilderController,
   ],
   providers: [
     { provide: WORKFLOW_REPOSITORY, useClass: DrizzleWorkflowRepository },
@@ -488,6 +502,67 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         ),
     },
     WorkflowTriggerListeners,
+    WorkflowBuilderListeners,
+    { provide: BuilderConversations, useFactory: () => new BuilderConversations() },
+    {
+      provide: WorkflowBuilder,
+      inject: [
+        WorkflowDefinitions,
+        StartSessionUseCase,
+        PromptSessionUseCase,
+        InterruptSessionUseCase,
+        CloseSessionUseCase,
+        EngineRegistry,
+        ReadModelsUseCase,
+        WorkflowActionCatalogue,
+        WorkflowValidator,
+        WorkflowDrawings,
+        BuilderConversations,
+        AuditWorkflowTrail,
+        ID_GENERATOR,
+        CLOCK,
+        LOGGER,
+      ],
+      useFactory: (
+        definitions: WorkflowDefinitions,
+        starting: StartSessionUseCase,
+        prompting: PromptSessionUseCase,
+        interrupting: InterruptSessionUseCase,
+        closing: CloseSessionUseCase,
+        engines: EngineRegistry,
+        readModels: ReadModelsUseCase,
+        catalogue: WorkflowActionCatalogue,
+        validator: WorkflowValidator,
+        drawings: WorkflowDrawings,
+        conversations: BuilderConversations,
+        trail: WorkflowTrail,
+        ids: IdGenerator,
+        clock: Clock,
+        logger: Logger,
+      ) => {
+        const models = new AgentSettingsBuilderModels(readModels, engines, logger);
+        return new WorkflowBuilder(
+          definitions,
+          new SessionModuleBuilderSessions(
+            starting,
+            prompting,
+            interrupting,
+            closing,
+            engines,
+            logger,
+          ),
+          models,
+          new BuilderFactsReader(new AjvWorkflowSchema(), catalogue, models),
+          validator,
+          drawings,
+          conversations,
+          trail,
+          new LoggingBuilderObserver(logger),
+          ids,
+          clock,
+        );
+      },
+    },
     BusRunEvents,
     AuditWorkflowTrail,
     { provide: WorkflowRunWatchers, useFactory: () => new WorkflowRunWatchers() },

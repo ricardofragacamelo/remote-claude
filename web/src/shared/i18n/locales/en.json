@@ -6049,6 +6049,12 @@
       "confirm": "Create and open the editor",
       "paste": "Paste a text",
       "cancel": "Cancel"
+    },
+    "builder": {
+      "failed": "{{agent}} could not answer. Ask again.",
+      "limitReached": "{{agent}} reached a limit of its account. Try again later.",
+      "budgetExceeded": "The budget for {{agent}} is spent. Raise it to go on.",
+      "cancelled": "The answer was cancelled. Ask again."
     }
   },
   "workflowFlow": {

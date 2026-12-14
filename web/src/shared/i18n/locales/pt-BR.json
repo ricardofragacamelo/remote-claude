@@ -6049,6 +6049,12 @@
       "confirm": "Criar e abrir o editor",
       "paste": "Colar um texto",
       "cancel": "Cancelar"
+    },
+    "builder": {
+      "failed": "O {{agent}} não conseguiu responder. Peça de novo.",
+      "limitReached": "O {{agent}} chegou a um limite da conta. Tente mais tarde.",
+      "budgetExceeded": "O orçamento do {{agent}} acabou. Aumente para continuar.",
+      "cancelled": "A resposta foi cancelada. Peça de novo."
     }
   },
   "workflowFlow": {
