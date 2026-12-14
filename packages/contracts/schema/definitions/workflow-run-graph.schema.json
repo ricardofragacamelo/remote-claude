@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-graph.json",
+  "title": "WorkflowRunGraph",
+  "description": "A run drawn on the flow of the version that ran (plan 36, B-22; D-14): the graph, the state of each node for the batch shown, the edges it went through, where it is, its batches and the remediations offered. Computed by the backend — a client never derives a state.",
+  "type": "object",
+  "required": [
+    "runId",
+    "workflowId",
+    "version",
+    "versions",
+    "imported",
+    "graph",
+    "states",
+    "edges",
+    "items",
+    "item",
+    "current",
+    "errors"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "workflowId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "`null` for an imported run of a loose version.",
+      "x-nullable": true
+    },
+    "version": {
+      "type": "integer",
+      "description": "The version drawn — the newer one after an `editAndResume` (S-112).",
+      "minimum": 1
+    },
+    "versions": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "integer"
+      },
+      "description": "Every version the run went through, in order."
+    },
+    "imported": {
+      "type": "boolean",
+      "description": "An imported run: drawn with no control."
+    },
+    "graph": {
+      "$ref": "./workflow-graph.schema.json"
+    },
+    "states": {
+      "type": "array",
+      "maxItems": 1200,
+      "items": {
+        "$ref": "./workflow-run-node-state.schema.json"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 4000,
+      "items": {
+        "$ref": "./workflow-run-edge-state.schema.json"
+      }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "./workflow-run-graph-item.schema.json"
+      }
+    },
+    "item": {
+      "type": "integer",
+      "description": "The batch whose states are drawn; `null` for a run without batches.",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "current": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The node the run is at; `null` once it ended.",
+      "x-nullable": true
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "./workflow-run-graph-error.schema.json"
+      }
+    }
+  }
+}

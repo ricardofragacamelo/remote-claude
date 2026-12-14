@@ -1532,6 +1532,19 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   confiança alta e retoma sozinho uma vez depois de um reinício — o que o perfil aplica fica com
   `from: profile` ([34 · D-59…D-66](../../plans/34-workflow-chained-work/decisions.md#f4--pré-voo-autonomia-e-git)).
 
+- **O editor visual e o fluxo** ([plano 36](../../plans/36-workflow-visual-editor/README.md),
+  [ADR-029](../shared/00-decisions.md#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona)):
+  a projeção do grafo (`domain/workflow/services/workflow-graph.ts`) e o estado de uma execução
+  sobre ele (`run-overlay.ts`) são funções puras do domínio; o dry-run (`dry-run.ts`) percorre o
+  fluxo com os avaliadores de condição e de template e **nenhuma porta de efeito** — não abre sessão,
+  não notifica, não cria execução, não grava trilha nem conta no `maxRunsPerHour`. O layout é a porta
+  `GraphLayout` (`application/workflow/ports/graph-layout.port.ts`), com o adaptador do `@dagrejs/dagre`
+  em `adapter/outbound/workflow/`; a seta é a de sempre — `adapter → application → domain`, e o
+  domínio não sabe de layout. O catálogo de ações (`application/workflow/action-catalog.ts`) é
+  derivado do JSON Schema do `workflow@1`, a fonte única do formulário, da paleta e da ajuda. O grafo
+  só **acrescenta** às respostas do plano 32. Log `debug` com o tamanho do grafo e o tempo do layout,
+  nunca o texto.
+
 - **Avisos** (`notifyOn`): o `workflow` publica `workflow.runNotice` no barramento; o `notification`
   guarda na central e manda o push (`workflowRun`), salvo quando uma tela do dono assiste à execução.
   O fim de uma execução sai uma vez em `workflow.runFinished`. Os avisos de lote (`itemDone`,
@@ -1587,11 +1600,14 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 |---|---|---|
 | `GET /workflows` | `200` `WorkflowList` — os do usuário, o interruptor global e os disparos guardados; cada resumo traz `conflictsWith[]` quando, da última vez, outro workflow quis o mesmo pedido ([plano 35 · D-52](../../plans/35-workflow-auto-answers/decisions.md#f5--clientes)) | `401` |
 | `POST /workflows` `{ yaml }` | `201` `WorkflowDetail`, a versão 1 inativa, válida ou marcada | `400 INVALID_INPUT`, `401`, `413 PAYLOAD_TOO_LARGE`, `422 WORKFLOW_IMPORT_UNSUPPORTED` |
-| `GET /workflows/:id` | `200` `WorkflowDetail` — a última versão, a ativa e a última ativação (`lastActivation`, a vigente ou a encerrada: o que o app pode religar sem revisão, [32 · D-68](../../plans/32-workflow-engine/decisions.md#f8--mobile)) | `401`, `404 WORKFLOW_NOT_FOUND` (também o de outra pessoa) |
+| `GET /workflows/:id` | `200` `WorkflowDetail` — a última versão (com o `graph` dela, plano 36), a ativa e a última ativação (`lastActivation`, a vigente ou a encerrada: o que o app pode religar sem revisão, [32 · D-68](../../plans/32-workflow-engine/decisions.md#f8--mobile)) | `401`, `404 WORKFLOW_NOT_FOUND` (também o de outra pessoa) |
 | `PUT /workflows/:id` `If-Match` `{ yaml }` | `200` `WorkflowDetail` — versão nova inativa, ou a mesma quando o conteúdo é igual | `400`, `401`, `404`, `412 WORKFLOW_CHANGED` (`params.currentVersion`, o diff), `428 PRECONDITION_REQUIRED` |
 | `DELETE /workflows/:id` | `204`; desativa antes; lógico enquanto uma execução usa uma versão dele | `401`, `404` |
 | `GET /workflows/:id/versions` · `GET /workflows/:id/versions/:n` · `POST …/versions/:n/restore` | as versões, uma com o texto, restaurar (versão nova) | `401`, `404` |
 | `POST /workflows/validate` `{ yaml }` | `200` `WorkflowValidation`, sem gravar | `400`, `401`, `413` |
+| `GET /workflow-actions` (plano 36) | `200` `WorkflowActionCatalog` — cada ação do `workflow@1`, com os campos, os tipos, os obrigatórios, os enums, se é contêiner, a capacidade de motor que exige, se esta instalação a executa (`available`) e as chaves de rótulo e ajuda | `401` |
+| `POST /workflows/:id/dry-run` `{ yaml? \| version?, inputs, choices[], firstBranch? }` (plano 36) | `200` `WorkflowDryRun` — o caminho por lote, os prompts interpolados, a condição pendente quando para; **sem efeito nenhum** | `400 INVALID_INPUT` (os inputs que não batem, em `details[]`), `401`, `404 WORKFLOW_NOT_FOUND`, `409 WORKFLOW_INVALID` (o texto não se lê como workflow), `413`, `422 WORKFLOW_DRY_RUN_STEP_LIMIT` (`params.limit`) |
+| `GET /workflow-runs/:id/graph[?item=]` (plano 36) | `200` `WorkflowRunGraph` — o grafo da versão desenhada, o estado por nó do lote escolhido (ou do corrente), as arestas percorridas, o nó corrente, os lotes e as remediações oferecidas por erro | `400 INVALID_INPUT`, `401`, `404 WORKFLOW_RUN_NOT_FOUND` (também a de outra pessoa) |
 | `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
 | `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL` · `WORKFLOW_WORKSPACE_BUSY` (`params.runId`, `params.folder` — plano 34), `429 RATE_LIMITED` (`scope: workflowRuns`) |

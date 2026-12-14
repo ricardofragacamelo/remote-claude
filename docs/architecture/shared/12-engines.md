@@ -144,6 +144,17 @@ dispara), e o **respondedor** — a sessão que escolhe a resposta — exige `st
 validação recusa o workflow, porque responder por texto livre lido com expressão regular é a porta de
 injeção que o enum dos rótulos fecha. O respondedor abre em `readOnly`.
 
+### O nó de sessão no editor e no fluxo
+
+O desenho de um workflow ([plano 36](../../plans/36-workflow-visual-editor/README.md),
+[ADR-029](00-decisions.md#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona))
+mostra o nó de sessão **pelas capacidades** do motor que o passo usará — `questions`, `planApproval`,
+`structuredOutput` —, que o grafo leva nos parâmetros do nó; nunca pelo nome dele. Onde uma tela
+precisa dizer **qual** motor (o aviso de que o motor escolhido não tem saída estruturada), o nome vem
+do diretório de motores (`GET /engines`), e a frase fala de `{agent}`. O catálogo de ações diz a
+capacidade que cada ação exige, e o formulário decide por ela, com `hasCapability` — nenhuma chave de
+i18n, rótulo de ação ou texto da ajuda nomeia um motor.
+
 ---
 
 ## O portão de neutralidade

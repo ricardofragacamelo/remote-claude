@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-dry-run-pending.json",
+  "title": "WorkflowDryRunPending",
+  "description": "Where a dry-run stopped (plan 36, D-12): a condition on an output nobody produced and no `example` decides — the step, the place to answer by, and the branches to choose from.",
+  "type": "object",
+  "required": ["key", "step", "options"],
+  "properties": {
+    "key": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The place it stopped — the step, the batch and the visit —, which the next request echoes in its choice."
+    },
+    "step": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "./workflow-dry-run-option.schema.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-graph-lines.json",
+  "title": "WorkflowGraphLines",
+  "description": "The lines of the text a step takes, 1-based and inclusive (plan 36, B-05) — what the editor reveals when its node is chosen.",
+  "type": "object",
+  "required": ["start", "end"],
+  "properties": {
+    "start": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "end": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

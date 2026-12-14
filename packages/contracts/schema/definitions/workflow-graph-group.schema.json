@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-graph-group.json",
+  "title": "WorkflowGraphGroup",
+  "description": "A group of a workflow's graph (plan 36, B-05): a step whose action the catalogue marks as a container, with the steps inside it.",
+  "type": "object",
+  "required": ["id", "children", "collapsed"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The container step's node."
+    },
+    "children": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "string"
+      },
+      "description": "Its nodes, in the order of the text."
+    },
+    "collapsed": {
+      "type": "boolean",
+      "description": "Drawn closed — the graph passes the ceiling of steps it draws open (D-07)."
+    }
+  }
+}

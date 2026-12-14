@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-dry-run-option.json",
+  "title": "WorkflowDryRunOption",
+  "description": "A branch the person may choose where a dry-run stopped (plan 36, D-12).",
+  "type": "object",
+  "required": ["branch", "to", "condition"],
+  "properties": {
+    "branch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "to": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "condition": {
+      "type": "string",
+      "maxLength": 500,
+      "x-nullable": true
+    }
+  }
+}

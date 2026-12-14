@@ -6,6 +6,7 @@ import {
   initialChunks,
   isMonacoModule,
   isPreviewModule,
+  isWorkflowEditorModule,
 } from '../../../scripts/lib/editor-bundle.mjs';
 
 /**
@@ -13,6 +14,10 @@ import {
  * Rollup's; `web/test/integration/features/editor/editor-bundle.spec.ts` runs the real build.
  */
 
+const XYFLOW =
+  '/repo/node_modules/.pnpm/@xyflow+react@13.1.0/node_modules/@xyflow/react/dist/esm/index.js';
+const YAML_LIB = '/repo/node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/browser/index.js';
+const MONACO_YAML = '/repo/node_modules/.pnpm/monaco-yaml@5.5.1/node_modules/monaco-yaml/index.js';
 const PDFJS = '/repo/node_modules/.pnpm/pdfjs-dist@6.3.289/node_modules/pdfjs-dist/build/pdf.mjs';
 
 const MONACO =
@@ -71,6 +76,18 @@ describe('a module of the previews', () => {
   });
 });
 
+describe('a module of the workflow editor — plan 36, S-06', () => {
+  it('is one of React Flow, of the YAML document or of the completion of the format, under node_modules', () => {
+    expect(isWorkflowEditorModule(XYFLOW)).toBe(true);
+    expect(isWorkflowEditorModule(YAML_LIB)).toBe(true);
+    expect(isWorkflowEditorModule(MONACO_YAML)).toBe(true);
+    expect(isWorkflowEditorModule('/repo/web/src/features/workflow-flow/lib/yaml/x.ts')).toBe(
+      false,
+    );
+    expect(isWorkflowEditorModule(MONACO)).toBe(false);
+  });
+});
+
 describe('the chunks of the first page', () => {
   it('are the entries and what they import statically — never what a dynamic import reaches', () => {
     const entry = aChunk('index.js', { isEntry: true, imports: ['vendor.js', 'missing.js'] });
@@ -98,6 +115,7 @@ describe('the editor in a build', () => {
       worker,
       previews,
       pdfWorker,
+      aChunk('canvas.js', { modules: [XYFLOW, YAML_LIB] }),
       anAsset('logo.png', new Uint8Array()),
     ]);
 
@@ -108,6 +126,8 @@ describe('the editor in a build', () => {
       cdnHits: [],
       initialPreviewModules: [],
       pdfWorker: 'assets/pdf.worker.min-def.mjs',
+      initialWorkflowEditorModules: [],
+      workflowEditorChunks: ['canvas.js'],
     });
     expect(editorBundleProblems(bundle)).toEqual([]);
   });
@@ -115,7 +135,7 @@ describe('the editor in a build', () => {
   it('says so when the first page carries Monaco, the worker is missing and a file names a CDN', () => {
     const eager = aChunk('index.js', {
       isEntry: true,
-      modules: [MONACO, PDFJS],
+      modules: [MONACO, PDFJS, XYFLOW, MONACO_YAML],
       code: 'loader.config({ paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor" } })',
     });
     const bundle = analyseEditorBundle([
@@ -131,6 +151,8 @@ describe('the editor in a build', () => {
       'names a CDN — index.html: unpkg.com',
       `the first page loads ${PDFJS}`,
       'the PDF worker is not emitted by our build',
+      `the first page loads ${XYFLOW}`,
+      `the first page loads ${MONACO_YAML}`,
     ]);
   });
 });

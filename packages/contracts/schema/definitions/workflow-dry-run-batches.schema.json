@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-dry-run-batches.json",
+  "title": "WorkflowDryRunBatches",
+  "description": "The batches a container of a dry-run expanded from the inputs (plan 36, B-20).",
+  "type": "object",
+  "required": ["loop", "labels"],
+  "properties": {
+    "loop": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "labels": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-graph-error.json",
+  "title": "WorkflowRunGraphError",
+  "description": "An error of the run that still waits, with the remediations the server offers for it (plan 36, B-24).",
+  "type": "object",
+  "required": ["seq", "node", "item", "remediations"],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "node": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "item": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "remediations": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

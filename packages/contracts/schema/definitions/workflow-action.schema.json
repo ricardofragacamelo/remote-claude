@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-action.json",
+  "title": "WorkflowAction",
+  "description": "One action of the `workflow@1` format, as the editor offers it (plan 36, B-07; D-06): derived from the JSON Schema of the format, with its fields, what node it draws, whether it holds steps, and whether this installation runs it.",
+  "type": "object",
+  "required": [
+    "action",
+    "node",
+    "container",
+    "available",
+    "plan",
+    "capability",
+    "labelKey",
+    "helpKey",
+    "fields"
+  ],
+  "properties": {
+    "action": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "node": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "The `kind` of the node it draws — one of the kinds of `WorkflowGraphNode`."
+    },
+    "container": {
+      "type": "boolean",
+      "description": "It holds `steps` of its own — drawn as a group."
+    },
+    "available": {
+      "type": "boolean",
+      "description": "This installation runs it; the palette shows the others disabled, with the plan that brings them."
+    },
+    "plan": {
+      "type": "integer",
+      "description": "The plan that brings its executor, when this installation does not run it.",
+      "x-nullable": true
+    },
+    "capability": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The capability of an engine it needs (`structuredOutput`…), never an engine's name.",
+      "x-nullable": true
+    },
+    "labelKey": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "helpKey": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "fields": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "$ref": "./workflow-action-field.schema.json"
+      }
+    }
+  }
+}

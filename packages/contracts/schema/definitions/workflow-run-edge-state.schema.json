@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-edge-state.json",
+  "title": "WorkflowRunEdgeState",
+  "description": "An edge a run went through, and how many times (plan 36, B-22).",
+  "type": "object",
+  "required": ["edge", "count"],
+  "properties": {
+    "edge": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

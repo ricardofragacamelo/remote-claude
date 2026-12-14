@@ -1149,6 +1149,33 @@ Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow
 ---
 
 
+### O desenho do fluxo (REST, plano 36)
+
+O editor visual e a aba **Fluxo** ([plano 36](../../plans/36-workflow-visual-editor/README.md),
+[ADR-029](00-decisions.md#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona))
+**não têm evento novo**. O grafo — nós, arestas, grupos, posições e pontos de dobra, calculados no
+backend — chega pelo REST:
+
+```
+GET  /workflows/:id                       → 200 WorkflowDetail        (+ graph da última versão)
+GET  /workflows/:id/versions/:n           → 200 WorkflowVersionDetail (+ graph daquela versão)
+POST /workflows/validate                  → 200 WorkflowValidation    (+ graph do texto, quando se lê)
+GET  /workflow-actions                    → 200 WorkflowActionCatalog
+POST /workflows/:id/dry-run               → 200 WorkflowDryRun
+GET  /workflow-runs/:id/graph[?item=n]    → 200 WorkflowRunGraph
+```
+
+- **O desenho de uma execução se atualiza pelos eventos `workflow.*` da assinatura que já existe**:
+  cada `stepUpdated`, `runUpdated`, `errorRaised`, `remediationApplied` ou `itemUpdated` da execução
+  aberta dispara uma releitura de `GET /workflow-runs/:id/graph`, com debounce, e a resposta mais
+  velha que chega depois de uma nova é descartada pelo número do pedido. O estado de um nó nunca é
+  calculado no cliente.
+- **Reconectar relê**: um buraco no `seq` ou uma connection nova relê o grafo pelo REST, como relê o
+  registro.
+- **O editor ouve `workflow.definitionChanged`** do workflow aberto: uma versão salva noutra tela
+  avisa na hora, antes de a pessoa tentar salvar.
+- O `graph` é **acréscimo** às respostas do plano 32: um cliente que não o lê continua válido.
+
 ### Os modelos do produto (REST, plano 34 · F6)
 
 Os modelos não têm evento próprio: uma execução de modelo é uma execução como outra, assistida pelo

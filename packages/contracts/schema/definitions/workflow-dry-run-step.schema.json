@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-dry-run-step.json",
+  "title": "WorkflowDryRunStep",
+  "description": "One step a dry-run went through, in order (plan 36, B-20): the batch and the visit, the text it would send — interpolated — and where it went, and how that was decided.",
+  "type": "object",
+  "required": [
+    "index",
+    "step",
+    "action",
+    "loop",
+    "item",
+    "label",
+    "visit",
+    "prompt",
+    "next",
+    "decidedBy",
+    "errors"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "step": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "action": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "loop": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "The container of the batch it ran in; `null` outside one."
+    },
+    "item": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true,
+      "description": "The batch, by its index in the container."
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 500,
+      "x-nullable": true,
+      "description": "The batch as written."
+    },
+    "visit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 100000,
+      "description": "The prompt of a session, or the message of a notice, interpolated; `null` for a step that sends no text.",
+      "x-nullable": true
+    },
+    "next": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The node it went to; `null` while a choice is pending.",
+      "x-nullable": true
+    },
+    "decidedBy": {
+      "type": "string",
+      "enum": ["flow", "condition", "example", "choice", "first"],
+      "x-nullable": true,
+      "description": "How the branch was chosen: `flow` — no branch; `condition` — the condition read what it had; `example` — the `example` of an output; `choice` — the person chose; `first` — \"always the first\"."
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "./workflow-dry-run-issue.schema.json"
+      }
+    }
+  }
+}

@@ -15,6 +15,7 @@ async function analysed(): Promise<{
   lazyChunks: string[];
   worker: string | null;
   cdnHits: string[];
+  initialWorkflowEditorModules: string[];
   problems: string[];
 }> {
   try {
@@ -38,6 +39,8 @@ describe('the editor in the build — plan 07, S-204', () => {
     expect(bundle.lazyChunks.some((name) => name.includes('monaco-engine'))).toBe(true);
     expect(bundle.worker).toMatch(/editor\.worker-.*\.js$/);
     expect(bundle.cdnHits).toEqual([]);
+    // Plan 36, S-06: the canvas, the YAML document and the completion of the format stay out too.
+    expect(bundle.initialWorkflowEditorModules).toEqual([]);
     expect(bundle.problems).toEqual([]);
   }, 240_000);
 });

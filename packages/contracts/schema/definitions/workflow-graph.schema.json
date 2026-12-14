@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-graph.json",
+  "title": "WorkflowGraph",
+  "description": "A workflow as a graph to draw (plan 36, B-05, B-06; ADR-029): the nodes, the edges and the groups the backend projects from the text, placed by its layout. The editor, the panel of a run and the app draw the same one.",
+  "type": "object",
+  "required": ["nodes", "edges", "groups", "width", "height", "layoutDegraded", "collapsed"],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "maxItems": 1200,
+      "items": {
+        "$ref": "./workflow-graph-node.schema.json"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 4000,
+      "items": {
+        "$ref": "./workflow-graph-edge.schema.json"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "$ref": "./workflow-graph-group.schema.json"
+      }
+    },
+    "width": {
+      "type": "integer",
+      "description": "The size of the whole drawing.",
+      "minimum": 0
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "layoutDegraded": {
+      "type": "boolean",
+      "description": "The layout passed its time: the nodes are in a grid, in the order of the text (D-07)."
+    },
+    "collapsed": {
+      "type": "boolean",
+      "description": "The graph passes the ceiling of steps: its groups are drawn closed, and the list of steps is the main view (D-07)."
+    }
+  }
+}

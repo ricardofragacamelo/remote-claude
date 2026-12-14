@@ -38,6 +38,13 @@ import {
   isPermissionRecommendation,
   isPermissionResolvedPayload,
   isWorkflowAnswerer,
+  isWorkflowActionCatalog,
+  isWorkflowCheck,
+  isWorkflowDryRun,
+  isWorkflowDryRunRequest,
+  isWorkflowGraph,
+  isWorkflowGraphNode,
+  isWorkflowRunGraph,
   isPermissionRequestedFrame,
   isPermissionResolvePayload,
   isMessageCompletedPayload,
@@ -1515,5 +1522,152 @@ describe('the answers of a workflow (plan 35)', () => {
       Object.entries(resolved).filter(([key]) => key !== 'answeredBy'),
     );
     expect(isPermissionResolvedPayload(older)).toBe(true);
+  });
+
+  describe('the graph of a workflow — plan 36', () => {
+    const position = { x: 0, y: 0, width: 160, height: 48, source: 'auto' };
+    /**
+     * @param {string} id
+     * @param {string} kind
+     */
+    const node = (id, kind) => ({
+      id,
+      name: id.startsWith('$') ? '' : id,
+      kind,
+      action: kind === 'session' ? 'session.start' : null,
+      group: null,
+      params: {},
+      capabilities: kind === 'session' ? ['structuredOutput'] : [],
+      position,
+      errors: [],
+      lines: kind === 'session' ? { start: 7, end: 12 } : null,
+      unreachable: false,
+    });
+    const graph = {
+      nodes: [node('$trigger', 'trigger'), node('review', 'session'), node('$end', 'end')],
+      edges: [
+        {
+          id: '$trigger>review:next',
+          from: '$trigger',
+          to: 'review',
+          kind: 'next',
+          branch: null,
+          condition: null,
+          maxVisits: null,
+          reason: null,
+          points: [{ x: 80, y: 48 }],
+        },
+      ],
+      groups: [{ id: 'each', children: ['review'], collapsed: false }],
+      width: 400,
+      height: 300,
+      layoutDegraded: false,
+      collapsed: false,
+    };
+
+    it('accepts a graph within its bounds, and refuses a node without id or a position that is no number — S-03', () => {
+      expect(isWorkflowGraph(graph)).toBe(true);
+      expect(isWorkflowGraphNode({ ...node('review', 'session'), id: undefined })).toBe(false);
+      expect(
+        isWorkflowGraphNode({ ...node('review', 'session'), position: { ...position, x: '10' } }),
+      ).toBe(false);
+      expect(isWorkflowGraph({ ...graph, nodes: undefined })).toBe(false);
+    });
+
+    it('reads the catalogue, the dry-run and the run drawn on the graph — S-04', () => {
+      const field = {
+        name: 'prompt',
+        type: 'template',
+        required: true,
+        options: [],
+        max: null,
+        labelKey: 'workflowField.prompt.label',
+        helpKey: 'workflowField.prompt.help',
+      };
+      expect(
+        isWorkflowActionCatalog({
+          actions: [
+            {
+              action: 'session.start',
+              node: 'session',
+              container: false,
+              available: true,
+              plan: null,
+              capability: null,
+              labelKey: 'workflowAction.sessionStart.label',
+              helpKey: 'workflowAction.sessionStart.help',
+              fields: [field],
+            },
+          ],
+        }),
+      ).toBe(true);
+      const dryRun = {
+        status: 'pending',
+        path: [
+          {
+            index: 0,
+            step: 'review',
+            action: 'session.start',
+            loop: 'each',
+            item: 0,
+            label: 'models',
+            visit: 1,
+            prompt: 'Review models',
+            next: null,
+            decidedBy: null,
+            errors: [{ messageKey: 'workflow.dryRun.pathMissing', params: { path: 'x' } }],
+          },
+        ],
+        pending: {
+          key: 'review/0/1',
+          step: 'review',
+          options: [{ branch: 0, to: 'done', condition: 'steps.review.output.ok = true' }],
+        },
+        end: null,
+        reason: null,
+        edges: [],
+        batches: [{ loop: 'each', labels: ['models'] }],
+      };
+      expect(isWorkflowDryRun(dryRun)).toBe(true);
+      expect(isWorkflowDryRun({ ...dryRun, status: undefined })).toBe(false);
+      expect(
+        isWorkflowDryRunRequest({
+          yaml: 'format: x',
+          version: null,
+          inputs: {},
+          choices: [{ key: 'review/-/1', branch: 1 }],
+          firstBranch: false,
+        }),
+      ).toBe(true);
+      const runGraph = {
+        runId: 'r1',
+        workflowId: null,
+        version: 2,
+        versions: [1, 2],
+        imported: true,
+        graph,
+        states: [{ node: 'review', state: 'failed', visits: 2, current: false, seqs: [1, 3] }],
+        edges: [{ edge: '$trigger>review:next', count: 1 }],
+        items: [{ loop: 'each', index: 0, label: 'models', status: 'failed' }],
+        item: 0,
+        current: null,
+        errors: [{ seq: 3, node: 'review', item: 0, remediations: ['retry', 'stop'] }],
+      };
+      expect(isWorkflowRunGraph(runGraph)).toBe(true);
+      expect(
+        isWorkflowRunGraph({
+          ...runGraph,
+          graph: undefined,
+        }),
+      ).toBe(false);
+    });
+
+    it('keeps an answer of the validation without the graph valid: the graph is an addition — S-05', () => {
+      const check = { valid: true, errors: [], warnings: [], outline: null };
+      expect(isWorkflowCheck(check)).toBe(true);
+      expect(isWorkflowCheck({ ...check, graph: null })).toBe(true);
+      expect(isWorkflowCheck({ ...check, graph })).toBe(true);
+      expect(isWorkflowGraph({ nodes: [] })).toBe(false);
+    });
   });
 });

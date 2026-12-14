@@ -36,6 +36,9 @@ export const CDN_HOSTS = ['cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com
  * @property {string[]} initialPreviewModules modules of pdf.js, of the markdown renderer or of Mermaid the first
  *   page would load — none, or it fails
  * @property {string | null} pdfWorker the PDF worker, as our build emits it
+ * @property {string[]} initialWorkflowEditorModules modules of the workflow editor's libraries the first
+ *   page would load — none, or it fails (plan 36, S-06)
+ * @property {string[]} workflowEditorChunks the chunks holding them, every one reached only by a dynamic import
  */
 
 /**
@@ -48,6 +51,21 @@ export const PREVIEW_LIBRARIES = ['pdfjs-dist', 'react-markdown', 'remark-gfm', 
 export function isPreviewModule(id) {
   return (
     id.includes('/node_modules/') && PREVIEW_LIBRARIES.some((name) => id.includes(`/${name}/`))
+  );
+}
+
+/**
+ * The libraries of the workflow editor and of the drawn flow (plan 36, B-04; ADR-029) — the canvas,
+ * the YAML document under it and the completion of the format. Like the previews, never in the first
+ * page: only a chunk a dynamic import reaches may carry them.
+ */
+export const WORKFLOW_EDITOR_LIBRARIES = ['@xyflow/react', '@xyflow/system', 'yaml', 'monaco-yaml'];
+
+/** @param {string} id */
+export function isWorkflowEditorModule(id) {
+  return (
+    id.includes('/node_modules/') &&
+    WORKFLOW_EDITOR_LIBRARIES.some((name) => id.includes(`/node_modules/${name}/`))
   );
 }
 
@@ -115,6 +133,15 @@ export function analyseEditorBundle(output) {
     pdfWorker:
       output.find((file) => /pdf\.worker(\.min)?-[^/]*\.m?js$/.test(file.fileName))?.fileName ??
       null,
+    initialWorkflowEditorModules: initial.flatMap((chunk) =>
+      Object.keys(chunk.modules).filter(isWorkflowEditorModule),
+    ),
+    workflowEditorChunks: chunks
+      .filter(
+        (chunk) =>
+          !initial.includes(chunk) && Object.keys(chunk.modules).some(isWorkflowEditorModule),
+      )
+      .map((chunk) => chunk.fileName),
     cdnHits: output.flatMap((file) =>
       CDN_HOSTS.filter((host) => textOf(file).includes(host)).map(
         (host) => `${file.fileName}: ${host}`,
@@ -139,5 +166,6 @@ export function editorBundleProblems(bundle) {
     ...bundle.cdnHits.map((hit) => `names a CDN — ${hit}`),
     ...bundle.initialPreviewModules.map((id) => `the first page loads ${id}`),
     ...(bundle.pdfWorker === null ? ['the PDF worker is not emitted by our build'] : []),
+    ...bundle.initialWorkflowEditorModules.map((id) => `the first page loads ${id}`),
   ];
 }

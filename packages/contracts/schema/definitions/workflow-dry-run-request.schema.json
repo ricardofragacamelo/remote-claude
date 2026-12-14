@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-dry-run-request.json",
+  "title": "WorkflowDryRunRequest",
+  "description": "What a dry-run is asked with (plan 36, B-20; D-13): the text — saved or not — or a version, the inputs, and the branches already chosen.",
+  "type": "object",
+  "required": ["inputs", "choices", "firstBranch"],
+  "properties": {
+    "yaml": {
+      "type": "string",
+      "maxLength": 262144,
+      "description": "The text to test, saved or not.",
+      "x-nullable": true
+    },
+    "version": {
+      "type": "integer",
+      "description": "A saved version, when no `yaml` is given.",
+      "minimum": 1,
+      "x-nullable": true
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "choices": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "./workflow-dry-run-choice.schema.json"
+      }
+    },
+    "firstBranch": {
+      "type": "boolean",
+      "description": "Always follow the first branch instead of stopping."
+    }
+  }
+}

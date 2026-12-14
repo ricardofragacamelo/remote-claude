@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-action-catalog.json",
+  "title": "WorkflowActionCatalog",
+  "description": "The actions of the `workflow@1` format (plan 36, B-07): what the palette, the form of a node and the help of each field are drawn from.",
+  "type": "object",
+  "required": ["actions"],
+  "properties": {
+    "actions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "./workflow-action.schema.json"
+      }
+    }
+  }
+}

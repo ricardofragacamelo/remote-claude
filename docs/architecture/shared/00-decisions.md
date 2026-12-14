@@ -1324,6 +1324,81 @@ a ferramenta recebe: um `.zip` escrito por qualquer pessoa, com conteúdo que um
 - A ajuda das telas diz o que o pacote contém, por que a exportação fica gravada e que filtrar
   segredos dos logs fica com quem exporta.
 
+## ADR-029 — Editor visual de workflow: o texto é a fonte, o backend projeta e posiciona
+
+**Status:** aceita · 2026-12-13 · decidida no planejamento do
+[plano 36](../../plans/36-workflow-visual-editor/README.md) ([D-01…D-06](../../plans/36-workflow-visual-editor/decisions.md#f0--normas-adr-e-contrato),
+[D-16](../../plans/36-workflow-visual-editor/decisions.md#f5--fluxo-no-app)), escrita na
+[B-01](../../plans/36-workflow-visual-editor/F0-norms.md). Segue a
+[ADR-027](#adr-027--workflows-e-execuções-no-banco-com-aprovação-só-pela-lista-allow-do-perfil-auto):
+o que se guarda de um workflow é o **texto**, e o editor visual não pode mudar isso.
+
+**Contexto.** Até o plano 36, um workflow se escreve num editor qualquer e entra por importação, e
+uma execução se acompanha por listas. A proposta (§16) pede um canvas sincronizado com o YAML e o
+mesmo desenho colorido pelo registro da execução — no web, que edita, e no app, que só lê. Quatro
+perguntas decidem a forma: quem é a fonte da verdade, onde o grafo é montado e posicionado, com que
+biblioteca, e como o app desenha.
+
+**Decisão.**
+
+- **O texto é a fonte da verdade.** O canvas não tem modelo próprio: cada gesto nele é uma edição do
+  `Document` da lib `yaml` aplicada como **uma** edição do modelo de texto do editor (a porta
+  `CodeEditorEngine` do plano 07). Um desfazer só serve aos dois lados, e o texto fora do trecho
+  editado sai byte a byte igual — comentários, aspas, blocos `|` e `>` e a ordem. Posição manual
+  vai para o bloco `layout`, sempre no fim, que o motor ignora.
+- **O backend projeta o grafo e calcula o layout** — uma implementação só para o editor, o painel e
+  o app. A projeção (`workflow-graph`) e o estado da execução sobre ela (`run-overlay`) são funções
+  puras do domínio; o layout é a porta `GraphLayout`, e o grafo vai pronto, com as posições e os
+  pontos de dobra, em `GET /workflows/:id`, `GET /workflows/:id/versions/:n`,
+  `POST /workflows/validate` e `GET /workflow-runs/:id/graph`.
+- **Layout pelo `@dagrejs/dagre` (MIT)**, no backend. A proposta recomendava o `elkjs`; ele é
+  **EPL-2.0**, e entrar no pacote da distribuição pediria aceite e aviso de licença. Com o dagre, um
+  grupo (`foreach`, `repeat` — toda ação que o catálogo marca como contêiner) é **desenhado como
+  moldura em volta dos filhos**: o layout posiciona cada grupo por dentro e depois o grafo de fora,
+  com o grupo como um nó do tamanho dos filhos. O layout é determinístico (sem semente, ordem
+  estável) e tem teto de passos e prazo; passou do prazo, posições de reserva em grade e o aviso
+  `layoutDegraded` — nunca um `500`.
+- **React Flow (`@xyflow/react`, MIT) no web**, atrás de `import()`, junto da lib `yaml` e do
+  `monaco-yaml`: nada disso chega ao primeiro chunk, e o `editor-bundle` reprova o build que os
+  puser lá.
+- **O Monaco completa e explica pelo `monaco-yaml`**, com o JSON Schema do `workflow@1`
+  ([D-04](../../plans/36-workflow-visual-editor/decisions.md#f0--normas-adr-e-contrato)); os
+  **marcadores de erro são só os do backend** — os diagnósticos do worker ficam desligados, e há uma
+  validação só. O worker entra pelo mesmo carregador do Monaco, no chunk dele.
+- **Formulário, paleta e ajuda vêm de um catálogo de ações do backend** (`GET /workflow-actions`),
+  derivado do mesmo JSON Schema que valida o formato. O web não conhece ação pelo nome; ação nova
+  aparece no editor sem tela nova.
+- **O app desenha nativo** com as posições do backend: um `CustomPainter` para as arestas e widgets
+  posicionados para os nós, dentro de um `InteractiveViewer`. Não se repete o WebView da
+  [ADR-024](#adr-024--o-app-desenha-mermaid-num-webview-fora-da-tela-sem-rede-e-sem-navegação): lá o
+  WebView existe porque o layout do Mermaid só roda em JavaScript; aqui as posições chegam prontas,
+  e nó nativo é tocável e tem `Semantics` sem ponte. O app nunca edita (proposta §11.4).
+
+**Alternativas descartadas.**
+
+- **Um modelo de grafo próprio, serializado para YAML** a cada gesto: perde comentário, ordem e
+  estilo de string — exatamente o que a ADR-027 guarda ao guardar o texto.
+- **Layout em cada cliente**: duas implementações (TypeScript e Dart) que divergem, e o app sem a
+  biblioteca de layout a não ser por um WebView.
+- **`elkjs`**: grupos mais bem desenhados, ao custo de uma licença EPL-2.0 na distribuição.
+- **Validar no worker do `monaco-yaml`** além do backend: duas validações que discordam; a do
+  backend é a que conhece a instalação (motores, pastas, tetos).
+- **WebView com React Flow no app**: uma ponte para cada toque e cada rótulo de acessibilidade, para
+  desenhar posições que já chegam calculadas.
+
+**Consequências.**
+
+- O módulo `workflow` do backend ganha `workflow-graph`, `run-overlay`, `dry-run`, o catálogo de
+  ações e a porta `GraphLayout` com o adaptador do dagre
+  ([backend/03](../backend/03-modules.md#workflow)).
+- O contrato ganha `workflow-graph`, `workflow-action-catalog`, `workflow-dry-run` e
+  `workflow-run-graph`; o `graph` é **acréscimo** às respostas do plano 32, nunca troca.
+- O web ganha as features `workflow-flow` (o desenho, com e sem estado) e `workflow-editor`
+  ([web/03](../web/03-ui-system.md#editor-de-workflow-e-fluxo)); o app, `workflow_flow`
+  ([mobile/04](../mobile/04-ui.md#fluxo-de-workflow)).
+- Nenhum evento WebSocket novo: o desenho se atualiza pelos eventos `workflow.*` do plano 32 e relê
+  pelo REST ([05](05-websocket-protocol.md)).
+
 ## ADR-030 — Um workflow ativado responde pergunta e plano; nunca ferramenta
 
 **Status:** aceita · 2026-12-12 · decidida no planejamento do

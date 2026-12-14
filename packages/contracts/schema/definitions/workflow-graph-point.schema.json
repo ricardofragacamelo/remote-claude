@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-graph-point.json",
+  "title": "WorkflowGraphPoint",
+  "description": "A bend of an edge of a workflow's graph, in pixels of the canvas (plan 36, B-06).",
+  "type": "object",
+  "required": ["x", "y"],
+  "properties": {
+    "x": {
+      "type": "integer"
+    },
+    "y": {
+      "type": "integer"
+    }
+  }
+}

@@ -21,6 +21,11 @@
     "check": {
       "$ref": "./workflow-check.schema.json",
       "description": "What the validation found when it was saved."
+    },
+    "graph": {
+      "$ref": "./workflow-graph.schema.json",
+      "x-nullable": true,
+      "description": "The graph of this version (plan 36): in `GET /workflows/:id` and `GET /workflows/:id/versions/:n`; `null` when its text does not read as a workflow. Absent in a list — an addition, never a change (R-09)."
     }
   }
 }

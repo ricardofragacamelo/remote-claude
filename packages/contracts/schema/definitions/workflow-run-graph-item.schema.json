@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-run-graph-item.json",
+  "title": "WorkflowRunGraphItem",
+  "description": "A batch of the run, for the batch selector of a group (plan 36, B-23).",
+  "type": "object",
+  "required": ["loop", "index", "label", "status"],
+  "properties": {
+    "loop": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 500,
+      "x-nullable": true
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "running", "verifying", "fixing", "blocked", "done", "skipped", "failed"]
+    }
+  }
+}

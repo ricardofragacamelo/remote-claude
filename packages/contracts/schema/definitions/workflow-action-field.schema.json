@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-action-field.json",
+  "title": "WorkflowActionField",
+  "description": "One field of an action of the catalogue (plan 36, B-07): what the form of a node draws for it.",
+  "type": "object",
+  "required": ["name", "type", "required", "options", "max", "labelKey", "helpKey"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "text",
+        "template",
+        "number",
+        "boolean",
+        "duration",
+        "enum",
+        "list",
+        "path",
+        "permissions",
+        "output",
+        "object",
+        "steps",
+        "condition",
+        "next",
+        "fallback",
+        "engine",
+        "items"
+      ],
+      "description": "The control the form draws."
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string"
+      },
+      "description": "The values of an `enum` field."
+    },
+    "max": {
+      "type": "integer",
+      "description": "The ceiling of a number or of a list, when the format has one.",
+      "x-nullable": true
+    },
+    "labelKey": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "helpKey": {
+      "type": "string",
+      "maxLength": 120
+    }
+  }
+}

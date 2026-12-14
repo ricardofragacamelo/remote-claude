@@ -27,6 +27,11 @@
       "$ref": "./workflow-outline.schema.json",
       "x-nullable": true,
       "description": "`null` while the text is invalid."
+    },
+    "graph": {
+      "$ref": "./workflow-graph.schema.json",
+      "x-nullable": true,
+      "description": "Only in the answer of `POST /workflows/validate` (plan 36): the graph of the text, when it read as a workflow; `null` when it did not. Absent elsewhere — an addition, never a change (R-09)."
     }
   }
 }

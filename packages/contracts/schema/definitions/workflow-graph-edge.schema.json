@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-graph-edge.json",
+  "title": "WorkflowGraphEdge",
+  "description": "One edge of a workflow's graph (plan 36, B-05): where a step can go, and why — the `next` (omitted or written), a branch with its condition, the otherwise, a loop back with its `maxVisits`, an `onError` or an `onExhausted`.",
+  "type": "object",
+  "required": ["id", "from", "to", "kind", "branch", "condition", "maxVisits", "reason", "points"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Unique in the graph: the two ends, the kind and the branch."
+    },
+    "from": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "to": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["next", "branch", "else", "loopBack", "error", "exhausted"]
+    },
+    "branch": {
+      "type": "integer",
+      "description": "Its place in the `next` list of its step; `null` for one that is not a branch.",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "condition": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "The `when` of a branch, written short with symbols (`steps.review.output.verdict = approved`) — the same in every language; `null` for the others.",
+      "x-nullable": true
+    },
+    "maxVisits": {
+      "type": "integer",
+      "description": "The `maxVisits` of the step a loop goes back to; `null` for the others.",
+      "minimum": 1,
+      "x-nullable": true
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "The reason of a `next: { fail }`, as written; `null` for the others.",
+      "x-nullable": true
+    },
+    "points": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "./workflow-graph-point.schema.json"
+      },
+      "description": "The bends the layout gives it, from its start to its end."
+    }
+  }
+}

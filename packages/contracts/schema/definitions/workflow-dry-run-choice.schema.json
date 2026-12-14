@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-dry-run-choice.json",
+  "title": "WorkflowDryRunChoice",
+  "description": "A branch already chosen in an earlier answer of the same dry-run (plan 36, D-12).",
+  "type": "object",
+  "required": ["key", "branch"],
+  "properties": {
+    "key": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The `key` of the pending answer it chose for."
+    },
+    "branch": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

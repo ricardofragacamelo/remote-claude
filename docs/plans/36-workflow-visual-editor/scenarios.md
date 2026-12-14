@@ -25,12 +25,12 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | a ADR do editor visual e as normas emendadas (web/03, mobile/04, backend/03, 05, 04) existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01, B-02 | ⬜ |
-| S-02 | nenhum texto novo das normas, do catálogo ou das chaves de i18n nomeia um motor ou uma ferramenta de motor; o nó de sessão fala de `{agent}` (`pnpm neutral:check`) | eq | unit | — | B-02 | ⬜ |
-| S-03 | o guard gerado aceita um `graph` com nós, arestas, grupos e posições dentro dos limites, e recusa nó sem `id`, aresta para nó inexistente no mesmo grafo e posição não numérica | err | unit | `INVALID_INPUT` | B-03 | ⬜ |
-| S-04 | `graph`, o catálogo de ações, o erro com `line`/`column` e o dry-run saem iguais em TypeScript e Dart (`pnpm contracts:check`); os códigos novos estão no catálogo de erros das três pontas; o teste de contrato da raiz conhece as respostas novas | eq | unit | — | B-03 | ⬜ |
-| S-05 | uma resposta do `validate` do plano 32 **sem** `graph` (cliente antigo, campo ausente) continua válida pelo guard; o campo é acréscimo, não troca | est | unit | — | B-03 | ⬜ |
-| S-06 | o primeiro chunk do web não contém `@xyflow/react` nem `yaml`; o `editor-bundle` reprova um build que os puser lá | eq | integration | — | B-04 | ⬜ |
+| S-01 | a ADR do editor visual e as normas emendadas (web/03, mobile/04, backend/03, 05, 04) existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01, B-02 | ✅ |
+| S-02 | nenhum texto novo das normas, do catálogo ou das chaves de i18n nomeia um motor ou uma ferramenta de motor; o nó de sessão fala de `{agent}` (`pnpm neutral:check`) | eq | unit | — | B-02 | ✅ |
+| S-03 | o guard gerado aceita um `graph` com nós, arestas, grupos e posições dentro dos limites, e recusa nó sem `id`, aresta para nó inexistente no mesmo grafo e posição não numérica | err | unit | `INVALID_INPUT` | B-03 | ✅ |
+| S-04 | `graph`, o catálogo de ações, o erro com `line`/`column` e o dry-run saem iguais em TypeScript e Dart (`pnpm contracts:check`); os códigos novos estão no catálogo de erros das três pontas; o teste de contrato da raiz conhece as respostas novas | eq | unit | — | B-03 | ✅ |
+| S-05 | uma resposta do `validate` do plano 32 **sem** `graph` (cliente antigo, campo ausente) continua válida pelo guard; o campo é acréscimo, não troca | est | unit | — | B-03 | ✅ |
+| S-06 | o primeiro chunk do web não contém `@xyflow/react` nem `yaml`; o `editor-bundle` reprova um build que os puser lá | eq | integration | — | B-04 | ✅ |
 | S-07 | abrir o editor de workflow carrega o chunk do canvas uma vez; abrir de novo na mesma página não baixa outra vez; uma falha de rede no chunk mostra "tentar de novo", e tentar de novo tenta | err | integration | `NETWORK_UNREACHABLE` | B-04 | ⬜ |
 
 ## Projeção do grafo — B-05
@@ -68,7 +68,7 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 |---|---|---|---|---|---|---|
 | S-27 | `GET /workflow-actions` lista cada ação do esquema `workflow@1`, com os campos, tipos, obrigatórios, valores de enum, se é contêiner, e as chaves de rótulo e ajuda | eq | integration | — | B-07 | ⬜ |
 | S-28 | uma ação acrescentada ao esquema aparece no catálogo sem mudança no web (teste com um esquema de prova) | est | unit | — | B-07 | ⬜ |
-| S-29 | toda chave de rótulo e de ajuda do catálogo existe em `en` e `pt-BR` no web e no app (`pnpm i18n:check`) | eq | unit | — | B-07 | ⬜ |
+| S-29 | toda chave de rótulo e de ajuda do catálogo existe em `en` e `pt-BR` no web (D-17; `pnpm i18n:check`) | eq | unit | — | B-07 | ⬜ |
 | S-30 | sem sessão autenticada, `GET /workflow-actions` responde `401` | err | integration | `UNAUTHENTICATED` | B-07 | ⬜ |
 
 ## Tela do editor — B-08

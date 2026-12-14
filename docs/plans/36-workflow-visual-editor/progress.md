@@ -10,12 +10,12 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-06
-**Bloqueios:** o [plano 32](../32-workflow-engine/README.md) ainda não começou (a F0 espera por ele); a F4 espera também o [plano 34](../34-workflow-chained-work/README.md) e, para a B-26, o [plano 33](../33-workflow-run-exchange/README.md); a [D-02](decisions.md#f0--normas-adr-e-contrato) (licença da biblioteca de layout) bloqueia a B-01
+**Fase corrente:** F1 — canvas
+**Última atualização:** 2026-12-14
+**Bloqueios:** nenhum — os planos [32](../32-workflow-engine/README.md), [33](../33-workflow-run-exchange/README.md) e [34](../34-workflow-chained-work/README.md) estão concluídos, e as quatro decisões abertas (D-02, D-04, D-07, D-12) foram decididas em 2026-12-13
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
 F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -32,14 +32,14 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-norms.md) | B-01…B-04 | 0/4 | 🔲 |
+| [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
 | [F1](F1-canvas.md) | B-05…B-09 | 0/5 | 🔲 |
 | [F2](F2-yaml-sync.md) | B-10…B-14 | 0/5 | 🔲 |
 | [F3](F3-editor-tools.md) | B-15…B-21 | 0/7 | 🔲 |
 | [F4](F4-run-flow.md) | B-22…B-26 | 0/5 | 🔲 |
 | [F5](F5-mobile-flow.md) | B-27…B-30 | 0/4 | 🔲 |
 | [F6](F6-e2e.md) | B-31…B-33 | 0/3 | 🔲 |
-| **Total** | **B-01…B-33** | **0/33** | 🔲 |
+| **Total** | **B-01…B-33** | **4/33** | 🔄 |
 
 ---
 
@@ -47,7 +47,7 @@ F6 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 160 | 160 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 160 | 154 | 0 | 6 | 0 |
 
 ---
 
@@ -58,7 +58,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 16 | 4 | 0 | 12 | 0 |
+| [Decisões](decisions.md) | 22 | 0 | 0 | 22 | 0 |
 
 ---
 
@@ -69,7 +69,8 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-12-13 | F0 | 2 · lint | `no-unused-vars` num `_id` desestruturado do teste de contrato da raiz (S-03) | o nó sem `id` montado com `id: undefined`; `eslint` da raiz entra nas verificações prévias | 🔄 reiniciado do portão 1 |
+| 2 | 2026-12-13 | F0 | — | — | — | ✅ `pnpm verify` verde (portão 7 em 1607 s, perto do teto de 30 min — sobe na F1, D-27) |
 
 ---
 
@@ -99,9 +100,9 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 
 | # | Risco | Estado | Observação |
 |---|---|---|---|
-| R-01 | licença EPL-2.0 do `elkjs` (D-02) | 🔲 aberto | — |
+| R-01 | licença EPL-2.0 do `elkjs` (D-02) | ✅ fechado | 2026-12-13: D-02 escolheu o `dagre` (MIT); os grupos viram moldura |
 | R-02 | a ida e volta pela lib `yaml` reformata o texto não tocado | 🔲 aberto | — |
-| R-03 | o chunk do editor engorda | 🔲 aberto | — |
+| R-03 | o chunk do editor engorda | 🔲 aberto | 2026-12-13: a D-04 traz o `monaco-yaml` sempre; o orçamento do chunk do editor pode subir, medido na B-14 — o primeiro chunk continua sem ele |
 | R-04 | validar a cada tecla pesa e reordena respostas | 🔲 aberto | — |
 | R-05 | grafo grande lento e ilegível (D-07) | 🔲 aberto | — |
 | R-06 | o plano 34 não fecha a tempo para a F4 | 🔲 aberto | — |

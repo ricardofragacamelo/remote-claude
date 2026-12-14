@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-graph-node.json",
+  "title": "WorkflowGraphNode",
+  "description": "One node of a workflow's graph (plan 36, B-05; D-08): a step, by its name, or one of the reserved ones — `$trigger`, `$end`, `$fail` — or the ghost of a step a `goto` names and the text lacks (`$missing:<name>`). Drawn by its `kind`, never by the action's name.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "action",
+    "group",
+    "params",
+    "capabilities",
+    "position",
+    "errors",
+    "lines",
+    "unreachable"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The step's name, or a reserved id."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "What the node is called on the canvas: the step's name; empty for a reserved node."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "trigger",
+        "session",
+        "human",
+        "notify",
+        "wait",
+        "check",
+        "run",
+        "answer",
+        "group",
+        "end",
+        "fail",
+        "missing",
+        "step"
+      ],
+      "description": "What the node is drawn as — from the catalogue of actions, never from the action's name in a client."
+    },
+    "action": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The action of the step; `null` for a reserved node.",
+      "x-nullable": true
+    },
+    "group": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The group the node is inside — a container step's id; `null` at the top.",
+      "x-nullable": true
+    },
+    "params": {
+      "type": "object",
+      "description": "What the node's label names: the trigger's `on`, the reason of a fail, the number of steps of a group — short values, never a structure."
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string"
+      },
+      "description": "The capabilities of the engine a session step will run on (`questions`, `planApproval`, `structuredOutput`) — never its name (12-engines)."
+    },
+    "position": {
+      "$ref": "./workflow-graph-position.schema.json"
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "./workflow-issue.schema.json"
+      },
+      "description": "The errors of the validation that belong to this step."
+    },
+    "lines": {
+      "$ref": "./workflow-graph-lines.schema.json",
+      "x-nullable": true,
+      "description": "`null` for a reserved node, or when the text has no place for it."
+    },
+    "unreachable": {
+      "type": "boolean",
+      "description": "No run can reach it from the first step."
+    }
+  }
+}

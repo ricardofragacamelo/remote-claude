@@ -920,6 +920,49 @@ assinatura `decision.follow` enquanto o web está aberto e relê no foco e na re
   lista do que vai ser respondido e pede confirmação; o resultado volta para cada card (D-14). Os
   pedidos das sessões não entram.
 
+### Editor de workflow e fluxo
+
+O editor visual de um workflow e a aba **Fluxo** do painel de uma execução
+([plano 36](../../plans/36-workflow-visual-editor/README.md),
+[ADR-029](../shared/00-decisions.md#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona))
+usam **o mesmo desenho** — a feature `workflow-flow`, exportada pelo barril —, com e sem estado.
+
+- **A disposição** (proposta §16.1), na rota `/workflows/:id/edit`: o canvas à esquerda; o texto em
+  cima e o formulário do nó embaixo, à direita; painéis redimensionáveis, com os tamanhos guardados
+  como as outras preferências de disposição. A barra do topo leva o nome, a versão, o estado de
+  ativação, **Testar**, **Salvar** e **Salvar e ativar**. Sair com mudança não salva pergunta
+  (salvar · descartar · ficar).
+- **O texto é a fonte**: cada gesto no canvas é uma edição do texto, e um Ctrl+Z desfaz o gesto de
+  qualquer lado. Texto que não se lê mantém o último desenho acinzentado, com o aviso, e desliga a
+  edição pelo canvas até voltar a se ler — o texto nunca é tocado por isso.
+- **Os tipos de nó**, cada um com forma, ícone e rótulo traduzido: gatilho (pílula, `play`), sessão
+  (retângulo, `bot`), humano (losango, `user-round`), aviso (retângulo, `bell`), espera (retângulo,
+  `hourglass`), verificação (retângulo, `list-checks`), execução filha (retângulo, `workflow`), grupo
+  (moldura com o número de passos quando recolhido), fim (círculo, `flag`), falha (círculo,
+  `octagon-x`) e o nó-fantasma do `goto` para um passo que não existe (tracejado, com o erro). As
+  arestas: `next` contínua; ramo com o resumo da condição no rótulo; "senão" tracejada; laço de volta
+  curva, com `×n` do `maxVisits`; erro e esgotado em cor de alerta. A **legenda** explica cada uma.
+- **O estado é cor, ícone e texto**, sempre os três ([36 · D-15](../../plans/36-workflow-visual-editor/decisions.md#f4--fluxo-com-o-estado-da-execução)):
+  concluído, em andamento, esperando humano, falhou, pulado, não executado. "Em andamento" pulsa
+  **só** sem `prefers-reduced-motion`; o nó corrente leva o marcador "está aqui"; as arestas
+  percorridas ficam em destaque, com a contagem.
+- **Teclado**: Tab entra no canvas, as setas andam entre nós vizinhos, Enter abre o nó, Esc volta. A
+  **lista de passos** é a alternativa acessível do canvas — um item por nó, na ordem do texto, com o
+  tipo e os erros, a seleção sincronizada com o desenho —, e tudo o que o canvas faz a lista e os
+  menus também fazem (a paleta por teclado, ligar pelo formulário).
+- **Erros nos três lugares**: o sublinhado no texto, a marca no nó (ícone e texto) e a lista de
+  erros; clicar na lista leva ao texto e ao nó. Erro de campo de topo não marca nó.
+- **Testar** (dry-run) abre o painel com o formulário dos inputs (pré-preenchido pelos `example`), o
+  caminho destacado no canvas e os passos na ordem com o prompt de cada um; numa condição que
+  depende de uma saída que ninguém produziu, o painel pergunta o ramo, com "seguir sempre o
+  primeiro". Testar não abre sessão nem notifica — a tela diz isso.
+- **Carregado sob demanda**: o React Flow, a lib `yaml` e o `monaco-yaml` ficam num chunk que só um
+  `import()` alcança; falhar ao carregar mostra "tentar de novo", e tentar de novo tenta.
+- **No painel da execução**, a aba Fluxo desenha a versão que rodou, diz qual versão está desenhada,
+  tem o seletor de lote no grupo e, ao clicar num nó, as execuções dele e **só** as remediações que o
+  servidor oferece, como botões. O endereço guarda `?tab=flow&node=…&item=…`. Uma execução importada
+  se desenha sem nenhum controle.
+
 ### Os registros — onde os planos seguintes encaixam
 
 A casca é o contrato de onde cada plano põe o que é dele. Registrar é declarar; a casca decide onde

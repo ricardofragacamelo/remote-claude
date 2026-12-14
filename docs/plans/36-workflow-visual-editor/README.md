@@ -91,7 +91,7 @@ paralelo ao resto da F4 web.
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Normas, ADR e contrato](F0-norms.md) | ADR do editor visual; web/03, mobile/04, backend/03, 05 e 04 emendados; contrato do grafo, do catálogo e do dry-run; `editor-bundle` com as bibliotecas do canvas | B-01…B-04 | 🔲 |
+| F0 | [Normas, ADR e contrato](F0-norms.md) | ADR do editor visual; web/03, mobile/04, backend/03, 05 e 04 emendados; contrato do grafo, do catálogo e do dry-run; `editor-bundle` com as bibliotecas do canvas | B-01…B-04 | ✅ |
 | F1 | [Canvas](F1-canvas.md) | projeção do grafo e layout no backend; catálogo de ações; a tela do editor e o canvas | B-05…B-09 | 🔲 |
 | F2 | [YAML sincronizado](F2-yaml-sync.md) | o `Document` sob o Monaco, operações do canvas como edições de texto, seleção e erros nos dois lados, texto ilegível | B-10…B-14 | 🔲 |
 | F3 | [Ferramentas do editor](F3-editor-tools.md) | formulário do nó, paleta, arestas, layout manual, salvar e conflito, histórico de versões, dry-run | B-15…B-21 | 🔲 |
@@ -190,7 +190,7 @@ fixar outros na F0 dele; a separação entre o **desenho** (reusado pelo editor 
 
 | # | Assunto | Estado |
 |---|---|---|
-| R-01 | **A licença do elkjs é EPL-2.0**, não MIT. Para uma biblioteca que roda no backend e entra no pacote da distribuição ([plano 19](../19-distribution/README.md)), isso pede aceite e aviso de licença. Mitigação: [D-02](decisions.md#f0--normas-adr-e-contrato) decide antes da B-06; a alternativa é o dagre (MIT), com grupos mais pobres | **aberto** |
+| R-01 | **A licença do elkjs é EPL-2.0**, não MIT. Fechado em 2026-12-13 pela [D-02](decisions.md#f0--normas-adr-e-contrato): o layout usa o dagre (MIT), com os grupos desenhados como moldura em volta dos filhos | **fechado** |
 | R-02 | **A ida e volta pela lib `yaml` reformata o que ninguém tocou** (aspas, indentação, quebra de string longa). Mitigação: as operações editam nós do `Document` e o teste prova que o texto fora do trecho editado sai byte a byte igual (S-47…S-57); se a lib não segurar, a operação aplica a edição mínima por intervalo de texto | **aberto** |
 | R-03 | **O chunk do editor engorda** com React Flow, `yaml` e o que vier do Monaco para YAML. Mitigação: tudo atrás de `import()`, o `editor-bundle` estendido reprova o primeiro chunk com elas (B-04); [D-04](decisions.md#f0--normas-adr-e-contrato) mede antes de trazer o `monaco-yaml` | **aberto** |
 | R-04 | **Validar a cada tecla** pesa e reordena respostas. Mitigação: debounce, cancelamento do pedido anterior e descarte da resposta velha pelo número do pedido (S-64, S-65) | **aberto** |

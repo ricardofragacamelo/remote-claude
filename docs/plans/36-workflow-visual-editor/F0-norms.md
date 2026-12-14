@@ -16,7 +16,7 @@ portão que mantém o canvas fora do primeiro chunk.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — ADR do editor visual 🔲
+### B-01 — ADR do editor visual ✅
 
 A **ADR-029** em [00-decisions](../../architecture/shared/00-decisions.md) (reservada em 2026-12-06 na reconciliação dos planos 31…37, pela ordem de execução: 32 → ADR-027, 33 → ADR-028, 36 → ADR-029, 35 → ADR-030, 37 → ADR-031),
 registrando de uma vez:
@@ -35,7 +35,7 @@ registrando de uma vez:
 Alternativas descartadas, com o motivo: modelo de grafo próprio serializado para YAML (perde
 comentário), layout em cada cliente (duas implementações), WebView no app.
 
-### B-02 — As normas 🔲
+### B-02 — As normas ✅
 
 - [web/03-ui-system](../../architecture/web/03-ui-system.md): uma seção "Editor de workflow e fluxo" —
   a disposição do §16.1 da proposta; os tipos de nó com forma, ícone e cor; o estado como cor, ícone
@@ -53,7 +53,7 @@ comentário), layout em cada cliente (duas implementações), WebView no app.
 - [12-engines](../../architecture/shared/12-engines.md): o nó de sessão mostra o motor pelo
   diretório de motores e as capacidades por `hasCapability`, nunca pelo nome.
 
-### B-03 — O contrato 🔲
+### B-03 — O contrato ✅
 
 Em `packages/contracts/schema/http/`, gerados por `pnpm contracts:generate` para TypeScript e Dart:
 
@@ -77,7 +77,7 @@ Em `packages/contracts/schema/http/`, gerados por `pnpm contracts:generate` para
 O teste de contrato da raiz (`test/unit/contracts-guards.spec.mjs`) ganha as respostas novas, e
 `pnpm contracts:check` confere TS e Dart iguais.
 
-### B-04 — O canvas fora do primeiro chunk 🔲
+### B-04 — O canvas fora do primeiro chunk ✅
 
 O [editor-bundle](../../../scripts/lib/editor-bundle.mjs) ganha a lista das bibliotecas do editor
 de workflow (`@xyflow/react`, `yaml`, e o que a D-04 trouxer), com a mesma regra das de prévia:
