@@ -43,6 +43,7 @@ const expected = editor.expect as {
   conflict: { title: string; copy: string };
   history: { compare: string; version: string; restore: string };
   assist: { actionHelp: string; notify: string };
+  create: { new: string; title: string; name: string; confirm: string; emptyHelp: string };
   test: {
     button: string;
     run: string;
@@ -310,6 +311,30 @@ test(`${editor.id} — a test with batches stops at a condition, goes on by the 
   await page.getByRole('button', { name: said(expected.test.otherwise, { to: 'done' }) }).click();
   await expect(page.getByText(expected.test.ended)).toBeVisible();
   await expect(path.locator('[data-step="done"]')).toBeVisible();
+});
+
+test(`${editor.id} — "New workflow" on an empty list makes one by its name and opens the editor (S-161, D-50)`, async ({
+  page,
+}) => {
+  await openSignedIn(page, editor.user, '/workflows');
+  await expect(page.getByText(expected.create.emptyHelp, { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: expected.create.new, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: expected.create.title });
+  await dialog.getByLabel(expected.create.name).fill('Made from the list');
+  await dialog.getByRole('button', { name: expected.create.confirm }).click();
+
+  await expect(page).toHaveURL(/\/workflows\/[^/]+\/edit$/);
+  await expect(page.getByRole('heading', { level: 1, name: expected.editorTitle })).toBeVisible();
+  await page.getByRole('button', { name: expected.list, exact: true }).click();
+  await expect(page.getByRole('list', { name: expected.listLabel })).toBeVisible();
+  await expect(page.locator('[data-step="start"]')).toBeVisible();
+
+  const workflowId = /\/workflows\/([^/]+)\/edit$/.exec(page.url())?.[1] ?? '';
+  expect(await versionsOf(suite.user(), workflowId)).toEqual([1]);
+  const text = await savedText(workflowId, 1);
+  expect(text).toContain('name: "Made from the list"\n');
+  expect(text).toContain('    action: notify\n');
 });
 
 test(`${editor.id} — the text suggests the actions of the catalog and explains a field, by its own worker (S-68, D-47)`, async ({

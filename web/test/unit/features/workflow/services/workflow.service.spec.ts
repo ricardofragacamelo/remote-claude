@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   activateWorkflow,
+  createWorkflow,
   controlRun,
   deactivateWorkflow,
   exportWorkflow,
@@ -68,6 +69,14 @@ describe('what the chained work asks over REST — plan 34, B-30…B-32', () => 
 });
 
 describe('the workflows over REST — B-35', () => {
+  it('creates a workflow from its text — plan 36, D-50', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ id: 'w-1' });
+
+    await expect(createWorkflow('name: x')).resolves.toEqual({ id: 'w-1' });
+
+    expect(post).toHaveBeenCalledWith('/workflows', { yaml: 'name: x' });
+  });
+
   it('lists, reads one and reads a version, the id encoded in the path', async () => {
     const get = vi.spyOn(api, 'get').mockResolvedValue({});
 

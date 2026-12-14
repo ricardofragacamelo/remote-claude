@@ -16,6 +16,7 @@ import { ErrorLine } from './ErrorLine';
 import { ExportToDialog } from './ExportToDialog';
 import { ImportDialog } from './ImportDialog';
 import { ManualRunDialog } from './ManualRunDialog';
+import { NewWorkflowDialog } from './NewWorkflowDialog';
 
 export interface WorkflowsScreenProps {
   /** Saves a download — where the app asks where, or by a link to its blob. */
@@ -53,7 +54,8 @@ type Dialog =
   | { readonly kind: 'run'; readonly workflow: WorkflowSummary }
   | { readonly kind: 'exportTo'; readonly workflow: WorkflowSummary }
   | { readonly kind: 'import'; readonly initial: 'paste' | 'upload' | 'folder' }
-  | { readonly kind: 'pause' };
+  | { readonly kind: 'pause' }
+  | { readonly kind: 'new' };
 
 /**
  * The workflows of the user (plan 32, B-36): each with its state — active, inactive, invalid, or a
@@ -97,6 +99,11 @@ export function WorkflowsScreen({
         held={workflows.list.held}
         selected={selected.size}
         onImport={(initial) => setDialog({ kind: 'import', initial })}
+        // With an editor to open, "New" makes the workflow and opens it there (D-50); without one,
+        // it is still the import on its paste tab (plan 32, D-33).
+        onNew={() =>
+          setDialog(onEdit === undefined ? { kind: 'import', initial: 'paste' } : { kind: 'new' })
+        }
         onExportSelected={() => {
           exports.many.mutate([...selected], {
             onSuccess: (blob) => onSave(blob, 'workflows.zip'),
@@ -153,7 +160,15 @@ export function WorkflowsScreen({
           </tbody>
         </table>
       )}
-      <Dialogs dialog={dialog} workflows={items} onClose={close} onOpenRun={onOpenRun} />
+      {dialog?.kind === 'new' && onEdit !== undefined ? (
+        <NewWorkflowDialog
+          onCreated={onEdit}
+          onPaste={() => setDialog({ kind: 'import', initial: 'paste' })}
+          onClose={close}
+        />
+      ) : (
+        <Dialogs dialog={dialog} workflows={items} onClose={close} onOpenRun={onOpenRun} />
+      )}
     </div>
   );
 }
@@ -163,6 +178,7 @@ interface ToolbarProps {
   readonly held: number;
   readonly selected: number;
   onImport(initial: 'paste' | 'upload'): void;
+  onNew(): void;
   onExportSelected(): void;
   onSwitch(): void;
 }
@@ -172,13 +188,14 @@ function Toolbar({
   held,
   selected,
   onImport,
+  onNew,
   onExportSelected,
   onSwitch,
 }: ToolbarProps): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <div role="group" aria-label={t('workflow.list.actions')} className="flex flex-wrap gap-2">
-      <Button onClick={() => onImport('paste')}>{t('workflow.list.new')}</Button>
+      <Button onClick={onNew}>{t('workflow.list.new')}</Button>
       <Button variant="outline" onClick={() => onImport('upload')}>
         {t('workflow.list.import')}
       </Button>

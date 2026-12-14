@@ -315,3 +315,4 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 | S-158 | app: tocar no nó falho e aplicar a remediação, e o web ver o nó voltar a andar | conc | e2e | — | B-32 | ✅ |
 | S-159 | web: uma execução importada (pacote do plano 33) desenha o fluxo sem controles | eq | e2e | — | B-32 | ✅ |
 | S-160 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-33 | ✅ |
+| S-161 | web: "Novo workflow" numa lista vazia pede um nome, cria o workflow com um passo e abre o editor nele; nome vazio é recusado, a recusa do backend mantém o nome digitado, "Colar um texto" leva à importação (D-50) | eq | e2e | — | B-31 | ✅ |

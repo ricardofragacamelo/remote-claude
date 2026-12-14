@@ -101,9 +101,9 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md) | 6/6 | 30/30 | 154/154 | 46/46 | ✅ |
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 10/10 | 40/40 | 226/226 | 98/98 | ✅ |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 7/7 | 27/27 | 122/122 | 61/61 | ✅ |
-| [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 7/7 | 33/33 | 160/160 | 49/49 | ✅ |
+| [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 7/7 | 33/33 | 161/161 | 50/50 | ✅ |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
-| **Total** | **223/236** | **1186/1229** | **4934/5247** | **1091/1112** | ⛔ |
+| **Total** | **223/236** | **1186/1229** | **4935/5248** | **1092/1113** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

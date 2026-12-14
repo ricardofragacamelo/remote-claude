@@ -26,6 +26,7 @@ const t = translator('en');
 
 const onSave = vi.fn();
 const onOpenRun = vi.fn();
+const onEdit = vi.fn();
 
 /** One workflow in each state of the list (S-188). */
 const FOUR = [
@@ -56,6 +57,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   onSave.mockClear();
   onOpenRun.mockClear();
+  onEdit.mockClear();
 });
 
 describe('the workflows screen — plan 32, F7', () => {
@@ -413,5 +415,108 @@ describe('the workflows screen — plan 32, F7', () => {
     expect(screen.getByRole('button', { name: pt('workflow.switch.pause') })).toBeVisible();
     expect(within(row('pending-one')).getByText(pt('workflow.state.pending'))).toBeVisible();
     expect(await axe(view.container)).toHaveNoViolations();
+  });
+});
+
+/** The screen with an editor to open — "New" makes the workflow and opens it there (D-50). */
+function showWithEditor(state: WorkflowsState = { items: [] }, locale: 'en' | 'pt-BR' = 'en') {
+  const backend = aWorkflowsBackend(state);
+  const view = render(
+    <WorkflowsScreen onSave={onSave} onOpenRun={onOpenRun} onEdit={onEdit} />,
+    locale,
+  );
+  return { backend, view, user: userEvent.setup() };
+}
+
+const CREATED = aDetail('w-new', aVersion(1, PLAIN_TEXT));
+
+describe('"New workflow" opens the editor — plan 36, D-50', () => {
+  it('makes the workflow from a name, with one step, and opens its editor — S-161', async () => {
+    const { backend, user } = showWithEditor();
+    backend.answer('post', '/workflows', () => Promise.resolve(CREATED));
+    expect(await screen.findByText(t('workflow.list.emptyHelp'))).toBeVisible();
+
+    await user.click(button(t('workflow.list.new')));
+    const dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
+    const name = within(dialog).getByLabelText(t('workflow.create.name'));
+    expect(name).toHaveValue(t('workflow.create.defaultName'));
+    await user.clear(name);
+    await user.type(name, '  Review: the plan  ');
+    await user.click(within(dialog).getByRole('button', { name: t('workflow.create.confirm') }));
+
+    await waitFor(() => {
+      expect(onEdit).toHaveBeenCalledWith('w-new');
+    });
+    const [body] = backend.bodies('post', '/workflows') as { yaml: string }[];
+    expect(body?.yaml).toContain('name: "Review: the plan"\n');
+    expect(body?.yaml).toContain(`message: ${JSON.stringify(t('workflow.create.starter'))}`);
+  });
+
+  it('refuses an empty name, and Enter makes it once there is one', async () => {
+    const { backend, user } = showWithEditor();
+    backend.answer('post', '/workflows', () => Promise.resolve(CREATED));
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    const dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
+    const name = within(dialog).getByLabelText(t('workflow.create.name'));
+    const confirm = within(dialog).getByRole('button', { name: t('workflow.create.confirm') });
+
+    await user.clear(name);
+    await user.type(name, '   ');
+    expect(confirm).toBeDisabled();
+    await user.type(name, '{Enter}');
+    expect(backend.bodies('post', '/workflows')).toHaveLength(0);
+
+    await user.type(name, 'Daily');
+    await user.type(name, '{Enter}');
+    await waitFor(() => {
+      expect(onEdit).toHaveBeenCalledWith('w-new');
+    });
+    expect(backend.bodies('post', '/workflows')).toHaveLength(1);
+  });
+
+  it('keeps the name and says why when the backend refuses', async () => {
+    const { backend, user } = showWithEditor();
+    backend.answer('post', '/workflows', () =>
+      Promise.reject(aRefusal('WORKFLOW_NOT_FOUND', 'workflow.error.notFound')),
+    );
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    const dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
+    await user.click(within(dialog).getByRole('button', { name: t('workflow.create.confirm') }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      t('workflow.error.notFound'),
+    );
+    expect(within(dialog).getByLabelText(t('workflow.create.name'))).toHaveValue(
+      t('workflow.create.defaultName'),
+    );
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it('goes to the import on its paste tab by "Paste a text", and closes by "Cancel"', async () => {
+    const { user } = showWithEditor();
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    let dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
+    await user.click(within(dialog).getByRole('button', { name: t('workflow.create.cancel') }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    await user.click(button(t('workflow.list.new')));
+    dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
+    await user.click(within(dialog).getByRole('button', { name: t('workflow.create.paste') }));
+    const pasted = await screen.findByRole('dialog', { name: t('workflow.import.title') });
+    expect(within(pasted).getByRole('tab', { name: t('workflow.import.paste') })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('speaks Portuguese, and passes axe', async () => {
+    const pt = translator('pt-BR');
+    const { view, user } = showWithEditor({ items: [] }, 'pt-BR');
+    await user.click(await screen.findByRole('button', { name: pt('workflow.list.new') }));
+    const dialog = await screen.findByRole('dialog', { name: pt('workflow.create.title') });
+    expect(within(dialog).getByLabelText(pt('workflow.create.name'))).toHaveValue('Novo workflow');
+    expect(await axe(view.baseElement)).toHaveNoViolations();
   });
 });

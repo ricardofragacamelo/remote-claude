@@ -1,5 +1,5 @@
 {
-  "id": "36·S-147…S-153",
+  "id": "36·S-147…S-153, S-161",
   "title": "the editor of workflows in the browser: steps added from the palette, linked and saved with the comment written by hand kept; a step written in the text drawn, a broken text noticed with the drawing kept; a step renamed with its references; two tabs saving the same workflow, the conflict and its copy; the versions compared and restored; a test that stops at a condition and goes on by the branch chosen; and the editor under the axe",
   "user": {
     "username": "dev",
@@ -55,6 +55,13 @@
     "assist": {
       "actionHelp": "What the step does.",
       "notify": "notify"
+    },
+    "create": {
+      "new": "New workflow",
+      "title": "New workflow",
+      "name": "Name",
+      "confirm": "Create and open the editor",
+      "emptyHelp": "Create one and build it in the editor, or import a .yaml or a .zip of them."
     }
   }
 }

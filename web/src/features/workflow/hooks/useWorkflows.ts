@@ -12,6 +12,7 @@ import { logger } from '@/shared/logging/logger';
 import { workflowKeys } from '../lib/workflow-keys';
 import {
   activateWorkflow,
+  createWorkflow,
   deactivateWorkflow,
   fetchVersion,
   fetchWorkflow,
@@ -65,6 +66,18 @@ export function useWorkflows(): WorkflowsState {
     }),
     pause: useMutation({ mutationFn: setWorkflowsPaused, onSuccess: changed('workflow.pause') }),
   };
+}
+
+/** "New workflow": one made from a text, the list read again (plan 36, D-50). */
+export function useCreateWorkflow(): UseMutationResult<WorkflowDetailPayload, AppError, string> {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: createWorkflow,
+    onSuccess: () => {
+      logger.debug({ op: 'workflow.create' }, 'workflows changed');
+      void client.invalidateQueries({ queryKey: workflowKeys.all });
+    },
+  });
 }
 
 /** One workflow, whole: its latest and its active version (S-189). */

@@ -41,6 +41,11 @@ export function fetchWorkflows(): Promise<WorkflowListPayload> {
   return api.get('/workflows');
 }
 
+/** A new workflow, version 1, inactive — "New workflow" (plan 36, D-50). */
+export function createWorkflow(yaml: string): Promise<WorkflowDetailPayload> {
+  return api.post('/workflows', { yaml });
+}
+
 export function fetchWorkflow(id: string): Promise<WorkflowDetailPayload> {
   return api.get(`/workflows/${enc(id)}`);
 }

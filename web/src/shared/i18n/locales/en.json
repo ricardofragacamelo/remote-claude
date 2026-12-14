@@ -5427,7 +5427,7 @@
       "purpose": "Every run of every workflow, newest first — open one to follow it step by step."
     },
     "help": {
-      "what": "A workflow is a text file (remote-claude/workflow@1) that says what {{agent}} does, in which order and when. Only the active version of a workflow runs: saving or importing a new version does nothing until you activate it, after reading what changed. Export downloads the text; import reads a .yaml or a .zip of them, shows what each file is before anything is saved, and lets you choose whether it becomes a new workflow or a new version of one you have.",
+      "what": "A workflow is a text file (remote-claude/workflow@1) that says what {{agent}} does, in which order and when. Only the active version of a workflow runs: saving or importing a new version does nothing until you activate it, after reading what changed. Export downloads the text; import reads a .yaml or a .zip of them, shows what each file is before anything is saved, and lets you choose whether it becomes a new workflow or a new version of one you have. \"New workflow\" creates one with a name and opens it in the editor, where the drawing, the palette and the text stay in step; \"Open editor\" on a row does the same for one you already have.",
       "states": "Active: its triggers start runs. Inactive: nothing starts it. Pending: there is a newer version than the active one, waiting to be reviewed. Invalid: the latest version has errors — \"Why?\" shows them. Pausing all workflows holds new runs in a queue and stops the ones running at their next step; resuming lets them go on.",
       "notRecorded": "The text of a workflow is kept in this installation, never sent anywhere. Activating, importing, exporting and pausing are written to the audit trail, with who did it and from where."
     },
@@ -5442,7 +5442,7 @@
       "activate": "Activate",
       "deactivate": "Deactivate",
       "empty": "No workflows yet",
-      "emptyHelp": "Write one, or import a .yaml or a .zip of them.",
+      "emptyHelp": "Create one and build it in the editor, or import a .yaml or a .zip of them.",
       "export": "Export",
       "exportSelected": "Export selected ({{count}})",
       "exportTo": "Save in a folder",
@@ -6032,6 +6032,16 @@
       "description": "The run goes on in the version saved, from the step you choose.",
       "cancel": "Not now",
       "apply": "Resume"
+    },
+    "create": {
+      "title": "New workflow",
+      "description": "Give it a name. It opens in the editor with one step, to build on the canvas, by the palette or in the text.",
+      "name": "Name",
+      "defaultName": "New workflow",
+      "starter": "The first step. Replace it with what the workflow should do.",
+      "confirm": "Create and open the editor",
+      "paste": "Paste a text",
+      "cancel": "Cancel"
     }
   },
   "workflowFlow": {

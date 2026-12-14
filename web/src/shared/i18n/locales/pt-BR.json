@@ -5427,7 +5427,7 @@
       "purpose": "Todas as execuções de todos os workflows, das mais novas para as mais antigas — abra uma para acompanhá-la passo a passo."
     },
     "help": {
-      "what": "Um workflow é um arquivo de texto (remote-claude/workflow@1) que diz o que {{agent}} faz, em que ordem e quando. Só a versão ativa de um workflow executa: salvar ou importar uma versão nova não muda nada até você ativá-la, depois de ler o que mudou. Exportar baixa o texto; importar lê um .yaml ou um .zip deles, mostra o que é cada arquivo antes de salvar qualquer coisa e deixa você escolher se vira um workflow novo ou uma versão nova de um que você já tem.",
+      "what": "Um workflow é um arquivo de texto (remote-claude/workflow@1) que diz o que {{agent}} faz, em que ordem e quando. Só a versão ativa de um workflow executa: salvar ou importar uma versão nova não muda nada até você ativá-la, depois de ler o que mudou. Exportar baixa o texto; importar lê um .yaml ou um .zip deles, mostra o que é cada arquivo antes de salvar qualquer coisa e deixa você escolher se vira um workflow novo ou uma versão nova de um que você já tem. \"Novo workflow\" cria um com um nome e o abre no editor, onde o desenho, a paleta e o texto andam juntos; \"Abrir no editor\", na linha, faz o mesmo com um que você já tem.",
       "states": "Ativo: os gatilhos dele iniciam execuções. Inativo: nada o inicia. Pendente: há uma versão mais nova que a ativa, esperando revisão. Inválido: a última versão tem erros — \"Por quê?\" mostra quais. Pausar todos os workflows segura as execuções novas numa fila e para as que estão rodando no próximo passo; retomar deixa que sigam.",
       "notRecorded": "O texto de um workflow fica nesta instalação, nunca é enviado a lugar algum. Ativar, importar, exportar e pausar entram na trilha de auditoria, com quem fez e de onde."
     },
@@ -5442,7 +5442,7 @@
       "activate": "Ativar",
       "deactivate": "Desativar",
       "empty": "Nenhum workflow ainda",
-      "emptyHelp": "Escreva um, ou importe um .yaml ou um .zip deles.",
+      "emptyHelp": "Crie um e monte no editor, ou importe um .yaml ou um .zip deles.",
       "export": "Exportar",
       "exportSelected": "Exportar selecionados ({{count}})",
       "exportTo": "Salvar numa pasta",
@@ -6032,6 +6032,16 @@
       "description": "A execução segue na versão salva, a partir do passo que você escolher.",
       "cancel": "Agora não",
       "apply": "Retomar"
+    },
+    "create": {
+      "title": "Novo workflow",
+      "description": "Dê um nome. Ele abre no editor com um passo, para montar no desenho, pela paleta ou no texto.",
+      "name": "Nome",
+      "defaultName": "Novo workflow",
+      "starter": "O primeiro passo. Troque pelo que o workflow deve fazer.",
+      "confirm": "Criar e abrir o editor",
+      "paste": "Colar um texto",
+      "cancel": "Cancelar"
     }
   },
   "workflowFlow": {
