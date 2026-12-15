@@ -3,6 +3,7 @@ import type {
   WorkflowAction,
   WorkflowDetailPayload,
   WorkflowGraph,
+  WorkflowPattern,
   WorkflowValidationPayload,
 } from '@remote-claude/contracts';
 
@@ -67,6 +68,8 @@ export function anEditedWorkflow(
 export interface EditorBackendState {
   readonly details?: Readonly<Record<string, WorkflowDetailPayload>>;
   readonly actions?: readonly WorkflowAction[];
+  /** The ready-made patterns of the palette (plan 40) — none by default. */
+  readonly patterns?: readonly WorkflowPattern[];
   /** What `POST /workflows/validate` answers for a text — a valid one with no graph by default. */
   readonly validate?: (
     yaml: string,
@@ -132,6 +135,9 @@ export function anEditorBackend(
     }
     if (path === '/workflow-actions') {
       return Promise.resolve({ actions }) as never;
+    }
+    if (path === '/workflow-patterns') {
+      return Promise.resolve({ patterns: state.patterns ?? [] }) as never;
     }
     const [, id = ''] = /^\/workflows\/([^/]+)$/.exec(path) ?? [];
     const found = details[decodeURIComponent(id)];

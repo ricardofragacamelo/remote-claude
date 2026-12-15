@@ -162,12 +162,19 @@ const CONTROLS: Readonly<
   items: TextControl,
 };
 
-function FieldRow({
+/** What a row of a field needs of its form — the step's, or the top of the text's (plan 40, B-14). */
+export type FieldRowContext = Pick<
+  NodeFormProps,
+  'values' | 'before' | 'inputs' | 'capabilities' | 'engine' | 'onChange'
+>;
+
+/** One field of a form: its label, its help, its control, and what is wrong with its value. */
+export function FieldRow({
   field,
   props,
 }: {
   readonly field: WorkflowActionField;
-  readonly props: NodeFormProps;
+  readonly props: FieldRowContext;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const id = useId();

@@ -6092,7 +6092,8 @@
       "loopBack": "volta",
       "error": "no erro",
       "exhausted": "ao esgotar",
-      "walked": "percorrida {{count}}×"
+      "walked": "percorrida {{count}}×",
+      "insert": "Inserir um passo entre {{from}} e {{to}}"
     },
     "legend": {
       "title": "Legenda",
@@ -6114,7 +6115,9 @@
       "unreachable": "Nenhuma execução chega a este passo",
       "here": "Está aqui",
       "labelState": "{{name}} — {{kind}}, {{state}}",
-      "visits": "×{{count}}"
+      "visits": "×{{count}}",
+      "menu": "Ações de {{name}}",
+      "rename": "Novo nome de {{name}}"
     },
     "canvas": {
       "keys": "As setas andam entre os passos, Enter abre o escolhido, Esc sai do desenho.",
@@ -6133,6 +6136,20 @@
       "notify": "Avisos",
       "end": "Fim",
       "fail": "Falha"
+    },
+    "note": {
+      "label": "Nota: {{text}}",
+      "remove": "Apagar a nota",
+      "edit": "Texto da nota",
+      "left": "Faltam {{count}} caracteres",
+      "empty": "Clique duas vezes para escrever",
+      "list": "Notas"
+    },
+    "search": {
+      "none": "Nenhum passo",
+      "count": "{{at}} de {{of}}",
+      "label": "Buscar um passo",
+      "hint": "Nome, ação ou descrição"
     }
   },
   "workflowEditor": {
@@ -6156,7 +6173,11 @@
       "modeDesign": "Visual",
       "modeText": "Texto",
       "assistant": "Assistente",
-      "problems": "Problemas: {{count}}"
+      "problems": "Problemas: {{count}}",
+      "modeConfig": "Configuração",
+      "history": "Histórico das edições",
+      "focus": "Focar no desenho",
+      "unfocus": "Sair do foco"
     },
     "screen": {
       "title": "Editor de workflow",
@@ -6180,7 +6201,13 @@
       "resize": "Redimensionar o desenho e o texto",
       "rearrange": "Reorganizar",
       "sketch": "Desenho de um texto com problemas: os passos quebrados estão marcados.",
-      "emptyHint": "Nenhum passo ainda: arraste uma ação da paleta, ou clique numa."
+      "emptyHint": "Nenhum passo ainda: arraste uma ação da paleta, ou clique numa.",
+      "toDown": "Desenhar de cima para baixo",
+      "toRight": "Desenhar da esquerda para a direita",
+      "export": "Exportar o desenho como imagem",
+      "exportSvg": "Como SVG",
+      "exportPng": "Como PNG",
+      "exportFailed": "O navegador não conseguiu desenhar a imagem. Tente o SVG."
     },
     "text": {
       "label": "Texto do workflow (YAML)",
@@ -6197,7 +6224,11 @@
       "lines": "Linhas {{start}} a {{end}} do texto",
       "errors": "Erros deste passo",
       "action": "{{label}} — {{help}}",
-      "showText": "Ver no texto"
+      "showText": "Ver no texto",
+      "duplicate": "Duplicar",
+      "rename": "Renomear",
+      "addAfter": "Adicionar um passo depois",
+      "remove": "Apagar"
     },
     "conflict": {
       "title": "Outra versão foi salva",
@@ -6226,7 +6257,34 @@
       "restore": "Restauração",
       "restoreAction": "Restaurar",
       "activate": "Ativar",
-      "loading": "Lendo as versões…"
+      "loading": "Lendo as versões…",
+      "opened": "Aberto",
+      "typed": "Editou no texto",
+      "proposal": "Aplicou a proposta do assistente",
+      "addStep": "Adicionou o passo {{step}}",
+      "removeStep": "Apagou o passo {{step}}",
+      "rename": "Renomeou {{from}} para {{to}}",
+      "setField": "Mudou {{field}} de {{step}}",
+      "link": "Ligou {{from}} a {{to}}",
+      "unlink": "Desligou {{from}} de {{to}}",
+      "setCondition": "Mudou uma condição de {{step}}",
+      "position": "Moveu {{step}}",
+      "positions": "Moveu {{count}} passos",
+      "clearLayout": "Reorganizou o desenho",
+      "fix": "Corrigiu um problema",
+      "fixAll": "Corrigiu {{count}} problemas",
+      "moveInto": "Moveu {{step}} para um grupo",
+      "insertBetween": "Inseriu o passo {{step}}",
+      "duplicate": "Duplicou {{step}}",
+      "removeSteps": "Apagou {{steps}}",
+      "wrap": "Envolveu passos em {{group}}",
+      "paste": "Colou passos",
+      "addNote": "Escreveu uma nota",
+      "editNote": "Mudou uma nota",
+      "moveNote": "Moveu uma nota",
+      "removeNote": "Apagou uma nota",
+      "setLayout": "Girou o desenho",
+      "setTopField": "Mudou {{field}}"
     },
     "test": {
       "title": "Testar",
@@ -6256,7 +6314,12 @@
       "atEnd": "Clique ou arraste: entra no fim.",
       "afterStep": "Clique ou arraste: entra depois de “{{step}}”.",
       "nothing": "Nenhuma ação tem essas palavras.",
-      "notHere": "Não rodam aqui ({{count}})"
+      "notHere": "Não rodam aqui ({{count}})",
+      "patternsFailed": "Os padrões não carregaram. Os passos continuam aqui.",
+      "loading": "Carregando…",
+      "tabs": "O que adicionar",
+      "steps": "Passos",
+      "patterns": "Padrões"
     },
     "condition": {
       "title": "Condição para {{to}}",
@@ -6312,7 +6375,10 @@
       "nameReserved": "Esse nome é reservado ao desenho.",
       "nameInvalid": "Um nome começa com letra minúscula e só tem letras minúsculas, dígitos e hífens.",
       "afterOtherwise": "Um ramo não pode vir depois do senão: nada chegaria a ele.",
-      "needsMaxVisits": "Um passo que volta a si mesmo precisa das visitas antes."
+      "needsMaxVisits": "Um passo que volta a si mesmo precisa das visitas antes.",
+      "notContiguous": "Só passos em sequência, na mesma lista, entram num grupo.",
+      "notSteps": "O que foi colado não são passos de workflow.",
+      "tooManyNotes": "O desenho já tem 50 notas."
     },
     "remove": {
       "title": "Remover {{step}}?",
@@ -6406,6 +6472,75 @@
       "unfold": "Abrir os problemas",
       "request": "Corrija estes problemas do workflow:",
       "fixAll": "Corrigir todos ({{count}})"
+    },
+    "picker": {
+      "search": "Buscar uma ação"
+    },
+    "clipboard": {
+      "refused": "O navegador não deixou o editor usar a área de transferência. Permita, ou copie o texto no modo Texto."
+    },
+    "command": {
+      "removeSteps": "Workflow: apagar os passos escolhidos",
+      "duplicateStep": "Workflow: duplicar o passo",
+      "renameStep": "Workflow: renomear o passo",
+      "findStep": "Workflow: buscar um passo",
+      "copySteps": "Workflow: copiar os passos escolhidos",
+      "cutSteps": "Workflow: recortar os passos escolhidos",
+      "pasteSteps": "Workflow: colar passos",
+      "selectAllSteps": "Workflow: escolher todos os passos",
+      "save": "Workflow: salvar",
+      "saveAndActivate": "Workflow: salvar e ativar",
+      "test": "Workflow: testar",
+      "modeDesign": "Workflow: o desenho",
+      "modeText": "Workflow: o texto",
+      "modeConfig": "Workflow: a configuração",
+      "undo": "Workflow: desfazer",
+      "redo": "Workflow: refazer",
+      "fixAll": "Workflow: corrigir todos os problemas",
+      "assistant": "Workflow: abrir ou fechar o assistente",
+      "focus": "Workflow: modo foco",
+      "turnDrawing": "Workflow: girar o desenho",
+      "exportSvg": "Workflow: exportar o desenho como SVG",
+      "exportPng": "Workflow: exportar o desenho como PNG"
+    },
+    "selection": {
+      "title": "Os passos escolhidos",
+      "count": "{{count}} passos escolhidos",
+      "notRun": "Só passos em sequência, na mesma lista, entram num grupo.",
+      "wrapEach": "Envolver em \"para cada\"",
+      "wrapRepeat": "Envolver em \"repetir até\"",
+      "remove": "Apagar os {{count}} passos"
+    },
+    "config": {
+      "title": "A configuração do workflow",
+      "general": "Geral",
+      "trigger": "Gatilho",
+      "inputs": "Entradas",
+      "engine": "Agente e autonomia",
+      "limits": "Limites",
+      "checks": "Git e verificação",
+      "notices": "Avisos",
+      "other": "Outros",
+      "notYaml": "Isto não é um YAML que se leia — nada mudou. Corrija, ou escreva no modo Texto."
+    },
+    "stepName": {
+      "sessionStart": "Iniciar sessão",
+      "sessionPrompt": "Pedir à sessão",
+      "sessionInterrupt": "Interromper sessão",
+      "sessionClose": "Fechar sessão",
+      "notify": "Avisar",
+      "decisionRequest": "Decidir",
+      "wait": "Esperar",
+      "workflowRun": "Rodar workflow",
+      "preflight": "Preparar",
+      "foreach": "Para cada",
+      "repeat": "Repetir",
+      "verify": "Verificar",
+      "diagnose": "Diagnosticar",
+      "questionAnswer": "Responder",
+      "planDecide": "Decidir plano",
+      "emailSend": "Enviar email",
+      "webhookCall": "Chamar webhook"
     }
   },
   "workflowAction": {
@@ -6700,12 +6835,70 @@
       "help": "O que acontece quando o passo esgotou as visitas."
     },
     "notes": {
-      "label": "Notas",
-      "help": "Notas suas sobre o passo — a execução nunca as lê."
+      "label": "Descrição",
+      "help": "Para que serve este passo — duas linhas no nó, inteira no tooltip."
     },
     "remediations": {
       "label": "Remediações",
       "help": "Restringe as remediações que uma falha deste passo oferece."
+    },
+    "name": {
+      "label": "Nome",
+      "help": "Como o workflow aparece nas listas — único entre os seus."
+    },
+    "description": {
+      "label": "Descrição",
+      "help": "O que o workflow faz, em uma ou duas frases (até 500 caracteres)."
+    },
+    "trigger": {
+      "label": "Gatilho",
+      "help": "O que inicia uma execução: um clique, um fato de uma sessão, um horário."
+    },
+    "responders": {
+      "label": "Quem responde",
+      "help": "As sessões ou as respostas fixas que respondem perguntas e planos pela pessoa."
+    },
+    "autonomy": {
+      "label": "Autonomia",
+      "help": "Até onde as sessões do workflow vão sem perguntar."
+    },
+    "limits": {
+      "label": "Limites",
+      "help": "Até que profundidade, por quanto tempo e quantas vezes uma execução pode ir."
+    },
+    "git": {
+      "label": "Git",
+      "help": "O que as execuções fazem com os branches e os commits da pasta."
+    },
+    "verify": {
+      "label": "Verificação",
+      "help": "O comando que diz se o trabalho está pronto — os testes do projeto."
+    },
+    "notifyOn": {
+      "label": "Avisar quando",
+      "help": "Quais finais de uma execução mandam aviso."
+    },
+    "runs": {
+      "label": "Execuções",
+      "help": "Quantas execuções deste workflow rodam ao mesmo tempo, e o que espera."
+    }
+  },
+  "workflowPattern": {
+    "verifyUntilGreen": {
+      "title": "Trabalhar até as verificações passarem",
+      "description": "Uma sessão faz a tarefa, as verificações do projeto rodam e a sessão corrige o que elas apontam, até cinco vezes."
+    },
+    "decideEachBatch": {
+      "title": "Decidir cada lote",
+      "description": "Para cada item, uma pessoa decide se segue."
+    },
+    "decideAndTell": {
+      "title": "Decidir e avisar",
+      "description": "Uma pessoa decide, e um aviso diz que foi decidido."
+    },
+    "retryWithCeiling": {
+      "title": "Tentar de novo, com teto",
+      "description": "Roda uma verificação até passar, esperando um minuto entre as tentativas, no máximo três vezes."
     }
   }
 }

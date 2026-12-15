@@ -46,4 +46,6 @@ export interface WorkflowSchema {
   check(value: unknown): readonly WorkflowIssue[];
   /** Every action of the format, with its fields — what the editor's catalogue is drawn from (plan 36, B-07). */
   actions(): readonly ActionShape[];
+  /** The fields of the top of a text — what the mode Configuration draws (plan 40, B-14). */
+  topFields(): readonly FieldShape[];
 }

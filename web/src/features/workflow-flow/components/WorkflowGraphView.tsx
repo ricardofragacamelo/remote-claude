@@ -6,12 +6,13 @@ import {
   Controls,
   MarkerType,
   MiniMap,
+  Panel,
   Position,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
-import type { Connection, OnNodeDrag } from '@xyflow/react';
+import type { Connection, Node, OnNodeDrag, OnSelectionChangeFunc } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowGraphNode } from '@remote-claude/contracts';
 
@@ -20,13 +21,20 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import { closedGroups, hiddenBy, nodeTowards } from '../lib/flow-graph';
 import type { DrawnState } from '../lib/flow-graph';
 import { ACTION_DRAG, MINIMAP_FROM } from '../types/flow';
-import type { WorkflowGraphViewProps } from '../types/flow';
+import type { CanvasEditing, Move, WorkflowGraphViewProps } from '../types/flow';
 import { FlowEdge } from './FlowEdge';
 import type { FlowEdgeType } from './FlowEdge';
 import { FlowNode } from './FlowNode';
 import type { FlowNodeData, FlowNodeType } from './FlowNode';
+import { FlowNoteNode, NOTE_PREFIX } from './FlowNoteNode';
+import type { FlowNoteType } from './FlowNoteNode';
+import { FlowSearch } from './FlowSearch';
 
-const NODE_TYPES = { flow: FlowNode };
+const NODE_TYPES = { flow: FlowNode, note: FlowNoteNode };
+/** The size a note is drawn at (plan 40, B-12). */
+const NOTE_SIZE = { width: 200, height: 110 } as const;
+/** Every node the canvas draws: the steps and the notes. */
+type CanvasNode = FlowNodeType | FlowNoteType;
 const EDGE_TYPES = { flow: FlowEdge };
 const NO_SET: ReadonlySet<string> = new Set();
 const NO_STATES: ReadonlyMap<string, DrawnState> = new Map<string, DrawnState>();
@@ -45,6 +53,11 @@ function movable(props: WorkflowGraphViewProps, id: string): boolean {
   return props.onMoved !== undefined && props.dimmed !== true && !id.startsWith('$');
 }
 
+/** Whether the editing of plan 40 has the node among the steps chosen together (B-09). */
+function picked(props: WorkflowGraphViewProps, id: string): boolean {
+  return props.editing?.selection.has(id) ?? false;
+}
+
 /** The data of one node: the node, its state in a run, and how the screen sees it now. */
 function dataOf(
   props: WorkflowGraphViewProps,
@@ -61,11 +74,73 @@ function dataOf(
     current: props.current === node.id,
     closed,
     highlighted: (props.highlighted ?? NO_SET).has(node.id),
-    chosen: props.selected === node.id,
+    chosen: props.selected === node.id || picked(props, node.id),
     tabbable,
     connectable: props.onLinked !== undefined && props.dimmed !== true,
     draggable: movable(props, node.id),
+    direction: props.graph.direction === 'right' ? 'right' : 'down',
     ...handlers,
+    ...editingOf(props.editing, node.id),
+  };
+}
+
+/** What the editing of plan 40 adds to a step's node: its menu and its name edited in place. */
+function editingOf(
+  editing: CanvasEditing | undefined,
+  id: string,
+): Pick<FlowNodeData, 'menu' | 'renaming' | 'onRenamed'> {
+  if (editing === undefined || id.startsWith('$')) {
+    return {};
+  }
+  return {
+    menu: editing.menuOf(id),
+    renaming: editing.renaming === id,
+    onRenamed: editing.onRenamed,
+  };
+}
+
+/** The notes of the canvas as nodes (plan 40, B-12) — read in a run, edited in the editor. */
+function noteNodes(props: WorkflowGraphViewProps): FlowNoteType[] {
+  const { editing } = props;
+  return (props.graph.notes ?? []).map((note) => ({
+    id: `${NOTE_PREFIX}${note.id}`,
+    type: 'note',
+    position: { x: note.x, y: note.y },
+    width: NOTE_SIZE.width,
+    height: NOTE_SIZE.height,
+    draggable: editing !== undefined,
+    selectable: false,
+    zIndex: -1,
+    data:
+      editing === undefined
+        ? { note }
+        : { note, onEdit: editing.onNoteEdit, onRemove: editing.onNoteRemove },
+  }));
+}
+
+/** Where links leave a node and come into it — on the sides when the drawing flows right (D-05). */
+function sidesOf(
+  direction: string | undefined,
+): Pick<FlowNodeType, 'sourcePosition' | 'targetPosition'> {
+  return direction === 'right'
+    ? { sourcePosition: Position.Right, targetPosition: Position.Left }
+    : { sourcePosition: Position.Bottom, targetPosition: Position.Top };
+}
+
+/** Where a node is drawn and its size: inside its parent, and small when it is a group closed. */
+function placeOf(
+  node: WorkflowGraphNode,
+  parent: WorkflowGraphNode | undefined,
+  shut: boolean,
+): Pick<FlowNodeType, 'position' | 'width' | 'height' | 'parentId'> {
+  return {
+    position: {
+      x: node.position.x - (parent?.position.x ?? 0),
+      y: node.position.y - (parent?.position.y ?? 0),
+    },
+    ...(parent === undefined ? {} : { parentId: parent.id }),
+    width: shut ? CLOSED_SIZE.width : node.position.width,
+    height: shut ? CLOSED_SIZE.height : node.position.height,
   };
 }
 
@@ -85,25 +160,25 @@ function flowNodes(
     return {
       id: node.id,
       type: 'flow',
-      position: {
-        x: node.position.x - (parent?.position.x ?? 0),
-        y: node.position.y - (parent?.position.y ?? 0),
-      },
-      ...(parent === undefined ? {} : { parentId: parent.id }),
-      width: shut ? CLOSED_SIZE.width : node.position.width,
-      height: shut ? CLOSED_SIZE.height : node.position.height,
+      ...placeOf(node, parent, shut),
       hidden: hidden.has(node.id),
       draggable: movable(props, node.id),
-      sourcePosition: Position.Bottom,
-      targetPosition: Position.Top,
+      selected: picked(props, node.id),
+      ...sidesOf(props.graph.direction),
       data: dataOf(props, node, shut, node.id === stop, handlers),
     };
   });
 }
 
+/** Whether a step can go on a link: not on a loop back, and not out of an end or a ghost (B-07). */
+function insertable(edge: WorkflowGraphViewProps['graph']['edges'][number]): boolean {
+  return edge.kind !== 'loopBack' && (edge.from === '$trigger' || !edge.from.startsWith('$'));
+}
+
 function flowEdges(props: WorkflowGraphViewProps, hidden: ReadonlySet<string>): FlowEdgeType[] {
   const walked = props.walked ?? NO_COUNTS;
   const highlighted = props.highlighted ?? NO_SET;
+  const { editing } = props;
   return props.graph.edges.map((edge) => ({
     id: edge.id,
     source: edge.from,
@@ -111,19 +186,57 @@ function flowEdges(props: WorkflowGraphViewProps, hidden: ReadonlySet<string>): 
     type: 'flow',
     hidden: hidden.has(edge.from) || hidden.has(edge.to),
     markerEnd: { type: MarkerType.ArrowClosed },
-    data: { edge, count: walked.get(edge.id) ?? 0, highlighted: highlighted.has(edge.id) },
+    data: {
+      edge,
+      count: walked.get(edge.id) ?? 0,
+      highlighted: highlighted.has(edge.id),
+      ...(editing === undefined || !insertable(edge)
+        ? {}
+        : { insert: (close: () => void) => editing.renderInsert(edge, close) }),
+    },
   }));
 }
 
-/** The gestures that edit, as React Flow hands them: a node dragged, two nodes linked (B-16, B-17). */
-export function gestures(props: Pick<WorkflowGraphViewProps, 'onMoved' | 'onLinked'>) {
-  const dragged: OnNodeDrag<FlowNodeType> = (_, node) => {
-    props.onMoved?.(node.id, Math.round(node.position.x), Math.round(node.position.y));
+/** Where a node was dropped, in whole pixels. */
+function moveOf(node: Node): Move {
+  return { id: node.id, x: Math.round(node.position.x), y: Math.round(node.position.y) };
+}
+
+/**
+ * The gestures that edit, as React Flow hands them: a node dragged — or several, one edit (plan 40,
+ * S-43) —, a note dragged, two nodes linked (B-16, B-17).
+ */
+export function gestures(props: Pick<WorkflowGraphViewProps, 'onMoved' | 'onLinked' | 'editing'>) {
+  const dragged: OnNodeDrag<CanvasNode> = (_, node, moved) => {
+    const all = (moved.length === 0 ? [node] : moved).map(moveOf);
+    const notes = all.filter((each) => each.id.startsWith(NOTE_PREFIX));
+    const steps = all.filter((each) => !each.id.startsWith(NOTE_PREFIX));
+    for (const note of notes) {
+      props.editing?.onNoteMove(note.id.slice(NOTE_PREFIX.length), note.x, note.y);
+    }
+    if (steps.length > 1 && props.editing !== undefined) {
+      props.editing.onMovedMany(steps);
+    } else if (steps[0] !== undefined) {
+      props.onMoved?.(steps[0].id, steps[0].x, steps[0].y);
+    }
   };
   const linked = (connection: Connection): void => {
     props.onLinked?.(connection.source, connection.target);
   };
-  return { dragged, linked };
+  // The canvas's own selection — Shift+click, the lasso — handed to the editor once it differs.
+  const selectionChanged: OnSelectionChangeFunc<CanvasNode> = ({ nodes }) => {
+    const { editing } = props;
+    if (editing === undefined) {
+      return;
+    }
+    const ids = nodes.map((node) => node.id).filter((id) => !id.startsWith(NOTE_PREFIX));
+    const same =
+      ids.length === editing.selection.size && ids.every((id) => editing.selection.has(id));
+    if (!same) {
+      editing.onSelectMany(ids);
+    }
+  };
+  return { dragged, linked, selectionChanged };
 }
 
 const ARROWS: Readonly<Record<string, 'up' | 'down' | 'left' | 'right'>> = {
@@ -190,13 +303,18 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
     () => closedGroups(graph, props.closedByPerson ?? NO_SET, props.openedByPerson ?? NO_SET),
     [graph, props.closedByPerson, props.openedByPerson],
   );
-  const nodes = useMemo(
-    () => flowNodes(props, closed, { onChoose: onSelect, onOpen: open, onKey }),
+  const nodes = useMemo<CanvasNode[]>(
+    () => [
+      ...noteNodes(props),
+      ...flowNodes(props, closed, { onChoose: onSelect, onOpen: open, onKey }),
+    ],
     [props, closed, onSelect, open, onKey],
   );
   const edges = useMemo(() => flowEdges(props, hiddenBy(graph, closed)), [props, graph, closed]);
   const chosen = graph.nodes.find((node) => node.id === selected);
-  const { dragged, linked } = gestures(props);
+  const { dragged, linked, selectionChanged } = gestures(props);
+  const paneClicked = usePaneClick(props);
+  const { editing } = props;
   const latestDrop = useRef(props.onDropAction);
   useEffect(() => {
     latestDrop.current = props.onDropAction;
@@ -251,7 +369,7 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
           ? ''
           : t('workflowFlow.canvas.selected', { name: chosen.name || chosen.id })}
       </p>
-      <ReactFlow<FlowNodeType, FlowEdgeType>
+      <ReactFlow<CanvasNode, FlowEdgeType>
         nodes={nodes}
         edges={edges}
         nodeTypes={NODE_TYPES}
@@ -259,13 +377,17 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
         forceColorMode={theme}
         onNodeDragStop={dragged}
         onConnect={linked}
-        onPaneClick={() => {
-          onSelect(null);
-        }}
+        onSelectionChange={selectionChanged}
+        onPaneClick={paneClicked}
         nodesConnectable={props.onLinked !== undefined && props.dimmed !== true}
         nodesFocusable={false}
         edgesFocusable={false}
-        elementsSelectable={false}
+        elementsSelectable={editing !== undefined}
+        multiSelectionKeyCode="Shift"
+        selectionKeyCode="Shift"
+        selectNodesOnDrag={false}
+        deleteKeyCode={null}
+        zoomOnDoubleClick={editing === undefined}
         fitView
         fitViewOptions={{ maxZoom: 1.2 }}
         minZoom={0.1}
@@ -274,9 +396,7 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
       >
         <Background />
         <Controls showInteractive={false} aria-label={t('workflowFlow.canvas.controls')} />
-        {stepCount(graph) >= MINIMAP_FROM && (
-          <MiniMap pannable zoomable ariaLabel={t('workflowFlow.canvas.minimap')} />
-        )}
+        <CanvasOverlays props={props} holder={holder} />
       </ReactFlow>
       {graph.nodes.length === 0 && (
         <p className="absolute inset-0 grid place-items-center text-muted-foreground">
@@ -289,6 +409,66 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
         </p>
       )}
     </section>
+  );
+}
+
+/**
+ * A click on the empty canvas: it lets go of the chosen step — and, twice in the editor, writes a note
+ * where it was (plan 40, B-12).
+ */
+function usePaneClick(props: WorkflowGraphViewProps): (event: React.MouseEvent) => void {
+  const flow = useReactFlow();
+  const { editing, onSelect } = props;
+  return (event) => {
+    if (event.detail === 2 && editing !== undefined) {
+      const at = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
+      editing.onNoteAdd(Math.round(at.x), Math.round(at.y));
+      return;
+    }
+    onSelect(null);
+  };
+}
+
+/** The colour of a node on the minimap: none for a note, which is no step (plan 40, S-61). */
+function mapColor(node: Node): string {
+  return node.type === 'note' ? 'transparent' : 'var(--muted-foreground)';
+}
+
+/** What floats over the drawing: the minimap of a large flow, and the search of a step (B-11). */
+function CanvasOverlays({
+  props,
+  holder,
+}: {
+  readonly props: WorkflowGraphViewProps;
+  readonly holder: React.RefObject<HTMLDivElement | null>;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const { graph, editing, onSelect } = props;
+  return (
+    <>
+      {stepCount(graph) >= MINIMAP_FROM && (
+        <MiniMap
+          pannable
+          zoomable
+          ariaLabel={t('workflowFlow.canvas.minimap')}
+          nodeColor={mapColor}
+          nodeStrokeColor={mapColor}
+        />
+      )}
+      {editing?.searching === true && (
+        <Panel position="top-center">
+          <FlowSearch
+            nodes={graph.nodes}
+            labelOf={editing.labelOf}
+            onChoose={onSelect}
+            onClose={() => {
+              editing.onSearchClose();
+              holder.current?.querySelector<HTMLElement>('[data-node][tabindex="0"]')?.focus();
+            }}
+          />
+        </Panel>
+      )}
+    </>
   );
 }
 

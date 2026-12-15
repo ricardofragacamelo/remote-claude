@@ -129,6 +129,23 @@ describe('the direction and the notes of a drawing — plan 40, B-04', () => {
     expect(calls).toEqual([{ direction: 'right', notes: 1 }]);
   });
 
+  it('carries the notes of each step as its description, and none for the reserved nodes — D-04', () => {
+    const text = workflowText(`steps:
+  first: { action: notify, message: one, notes: "Tells the team." }
+  second: { action: notify, message: two }`);
+    const { graphs } = graphTools({ layout: new DagreGraphLayout() });
+    const view = graphs.of({
+      definition: definitionOf(text).definition,
+      raw: rawOf(text),
+      span: () => null,
+      issues: [],
+    });
+
+    expect(view.nodes.find((node) => node.id === 'first')?.description).toBe('Tells the team.');
+    expect(view.nodes.find((node) => node.id === 'second')?.description).toBeNull();
+    expect(view.nodes.find((node) => node.id === '$trigger')?.description).toBeNull();
+  });
+
   it('draws the same text the same way twice — S-24', () => {
     const layout = '{ $direction: right, $notes: [{ id: n1, x: 1, y: 2, text: t }] }';
     expect(drawn(layout)).toEqual(drawn(layout));

@@ -5635,20 +5635,29 @@ bool workflowActionLimitsHold(Map<String, Object?> json) {
 class WorkflowActionCatalog {
   const WorkflowActionCatalog({
     required this.actions,
+    this.top,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory WorkflowActionCatalog.fromJson(Map<String, Object?> json) => WorkflowActionCatalog(
         actions: (json['actions']! as List<Object?>).map((item) => WorkflowAction.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        top: json['top'] == null ? null : (json['top']! as List<Object?>).map((item) => WorkflowActionField.fromJson(item! as Map<String, Object?>)).toList(growable: false),
       );
 
   final List<WorkflowAction> actions;
+
+  /// The fields of the top of a text — name, description, trigger, inputs, limits… — that the mode Configuration draws (plan 40, B-14), with the same controls as a step's. Absent from an older server: none.
+  final List<WorkflowActionField>? top;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'actions': actions.map((item) => item.toJson()).toList(growable: false),
     };
+
+    if (top != null) {
+      json['top'] = top?.map((item) => item.toJson()).toList(growable: false);
+    }
 
     return json;
   }
@@ -5657,6 +5666,10 @@ class WorkflowActionCatalog {
 /// Whether [json] keeps within the bounds the schema gives [WorkflowActionCatalog].
 bool workflowActionCatalogLimitsHold(Map<String, Object?> json) {
   if (json['actions'] is List<Object?> && (json['actions']! as List<Object?>).length > 100) {
+    return false;
+  }
+
+  if (json['top'] is List<Object?> && (json['top']! as List<Object?>).length > 40) {
     return false;
   }
 
@@ -6023,6 +6036,7 @@ class WorkflowGraphNode {
     required this.errors,
     required this.lines,
     required this.unreachable,
+    this.description,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6038,6 +6052,7 @@ class WorkflowGraphNode {
         errors: (json['errors']! as List<Object?>).map((item) => WorkflowIssue.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         lines: json['lines'] == null ? null : WorkflowGraphLines.fromJson(json['lines']! as Map<String, Object?>),
         unreachable: json['unreachable']! as bool,
+        description: json['description'] as String?,
       );
 
   /// The step's name, or a reserved id.
@@ -6072,6 +6087,9 @@ class WorkflowGraphNode {
   /// No run can reach it from the first step.
   final bool unreachable;
 
+  /// The step's `notes`, as its description (plan 40, D-04): two lines on the node, the whole on its tooltip; `null` for a reserved node or a step with none. Absent from an older server.
+  final String? description;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -6087,6 +6105,10 @@ class WorkflowGraphNode {
       'lines': lines?.toJson(),
       'unreachable': unreachable,
     };
+
+    if (description != null) {
+      json['description'] = description;
+    }
 
     return json;
   }
@@ -6115,6 +6137,10 @@ bool workflowGraphNodeLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['errors'] is List<Object?> && (json['errors']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['description'] is String && (json['description']! as String).length > 2000) {
     return false;
   }
 

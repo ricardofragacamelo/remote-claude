@@ -1905,6 +1905,21 @@ describe('editing on the canvas — plan 40, B-02', () => {
     );
   });
 
+  it('reads a catalogue of actions with and without the fields of the top — plan 40, B-14', () => {
+    const top = {
+      name: 'name',
+      type: 'text',
+      required: true,
+      options: [],
+      max: null,
+      capability: null,
+      labelKey: 'workflowField.name.label',
+      helpKey: 'workflowField.name.help',
+    };
+    expect(isWorkflowActionCatalog({ actions: [] })).toBe(true);
+    expect(isWorkflowActionCatalog({ actions: [], top: [top] })).toBe(true);
+  });
+
   it('refuses a pattern without its text or its title — S-07', () => {
     const pattern = {
       id: 'verify-until-green',

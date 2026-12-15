@@ -94,3 +94,17 @@ export function actionShapesOf(schema: Node): ActionShape[] {
     };
   });
 }
+
+/** What the top of a text has that is no field of a form: the format, the steps, the drawing. */
+const NOT_FORM_FIELDS = new Set(['format', 'steps', 'layout']);
+
+/**
+ * The fields of the top of a text — name, description, trigger, inputs, limits… —, as the mode
+ * Configuration of the editor draws them (plan 40, B-14; D-11), with the same controls a step's
+ * fields have. A field added to the top of the schema shows up here with no change.
+ */
+export function topFieldsOf(schema: Node): FieldShape[] {
+  const properties = schema['properties'] as Node;
+  const required = (schema['required'] as string[] | undefined) ?? [];
+  return fieldsOf(properties, required).filter((field) => !NOT_FORM_FIELDS.has(field.name));
+}

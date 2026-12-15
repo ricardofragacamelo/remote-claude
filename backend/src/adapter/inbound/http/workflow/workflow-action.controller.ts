@@ -24,6 +24,7 @@ export class WorkflowActionController {
         ...action,
         fields: action.fields.map((field) => ({ ...field, options: [...field.options] })),
       })),
+      top: this.catalogue.top().map((field) => ({ ...field, options: [...field.options] })),
     };
   }
 }

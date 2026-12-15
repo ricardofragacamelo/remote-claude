@@ -311,6 +311,7 @@ describe('checking the text of a workflow — plan 32, B-05…B-10', () => {
     const schema = {
       catalogue: () => real.catalogue(),
       actions: () => real.actions(),
+      topFields: () => real.topFields(),
       check: () => [
         issue(['steps', 'a']),
         issue(['steps', 'a']),

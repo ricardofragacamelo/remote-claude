@@ -13,7 +13,9 @@ import { DryRunPanel } from './DryRunPanel';
 import { EditorTabs } from './EditorTabs';
 import type { EditorTab } from './EditorTabs';
 import { GoneDialog, SaveConflictDialog } from './SaveConflictDialog';
+import { SelectionPanel } from './SelectionPanel';
 import { StepPanel } from './StepPanel';
+import { isRun } from '../lib/document-gestures';
 import { nodeOfText } from '../lib/step-reading';
 import { VersionHistory } from './VersionHistory';
 
@@ -34,6 +36,9 @@ export interface EditorSideProps {
   /** "Show in the text": the text mode, the step's lines selected (plan 39, S-70). */
   onShowText(step: string): void;
   onRestored(version: number, text: string): void;
+  /** The steps chosen together on the canvas, in the order of the text (plan 40, B-09). */
+  readonly selection?: readonly string[];
+  onWrap?(steps: readonly string[], action: 'foreach' | 'repeat'): void;
 }
 
 /**
@@ -79,6 +84,23 @@ function SideTab(props: EditorSideProps): React.JSX.Element {
 
 /** The chosen step: what it is, its form and its ways out — drawn anew for each step. */
 function StepTab(props: EditorSideProps): React.JSX.Element {
+  const many = props.selection ?? [];
+  if (many.length > 1) {
+    return (
+      <SelectionPanel
+        steps={many}
+        run={isRun(props.document.text, many)}
+        ready={props.document.model !== null}
+        onRemove={() => {
+          props.tools.removeMany(many);
+          props.onSelect(null);
+        }}
+        onWrap={(action) => {
+          props.onWrap?.(many, action);
+        }}
+      />
+    );
+  }
   const selected = props.selected;
   // A step the drawing has not caught up with — just added, its required fields empty — is read
   // from the text, so its form can fill them (B-15).

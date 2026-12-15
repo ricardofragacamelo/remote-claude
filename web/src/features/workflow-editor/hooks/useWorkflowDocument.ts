@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { CodeEditorEngine, TextModel } from '@/features/editor';
 import { logger } from '@/shared/logging/logger';
+import type { HistoryState, HistoryWords } from '../lib/edit-history';
+import { historyWords } from '../lib/history-words';
 import { applyOperation } from '../lib/workflow-document';
 import type { DocumentOperation, OperationResult } from '../lib/workflow-document';
 import { openedVersion } from '../lib/workflow-models';
+import { useEditHistory } from './useEditHistory';
 import { useWorkflowModel } from './useWorkflowModel';
 
 /** The text of a workflow being edited, and what the canvas does to it. */
@@ -30,7 +33,13 @@ export interface WorkflowDocument {
   replace(text: string): void;
   /** Replaces the text with one saved elsewhere, forgetting the history — a conflict resolved, a restore. */
   reload(text: string): void;
+  /** The history of the edits, and going back or forth to one of them (plan 40, B-17). */
+  readonly history: HistoryState;
+  go(entry: number): void;
 }
+
+/** The words of a proposal of the assistant applied — the one edit that is no gesture (S-82). */
+const PROPOSAL: HistoryWords = { key: 'workflowEditor.history.proposal' };
 
 /** What the screen last heard of a model — tied to the model it heard it of. */
 interface Heard {
@@ -59,6 +68,7 @@ export function useWorkflowDocument(
     readonly model: TextModel;
     readonly version: number;
   } | null>(null);
+  const edits = useEditHistory(model);
 
   useEffect(() => {
     if (model === null) {
@@ -95,11 +105,12 @@ export function useWorkflowDocument(
         'canvas gesture',
       );
       if (result.kind === 'edited') {
+        edits.mark(historyWords(operation));
         model.setValue(result.text);
       }
       return result;
     },
-    [model],
+    [model, edits],
   );
 
   return {
@@ -118,6 +129,7 @@ export function useWorkflowDocument(
     replace: (next) => {
       if (model !== null && model.getValue() !== next) {
         logger.debug({ op: 'workflowEditor.replace', chars: next.length }, 'proposal applied');
+        edits.mark(PROPOSAL);
         model.setValue(next);
       }
     },
@@ -130,7 +142,10 @@ export function useWorkflowDocument(
       if (model !== null) {
         model.reload(next);
         setBaseline({ model, version: model.version() });
+        edits.reset();
       }
     },
+    history: edits.state,
+    go: edits.go,
   };
 }

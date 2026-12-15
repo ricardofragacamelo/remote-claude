@@ -1,8 +1,12 @@
 import {
   ArrowLeft,
+  Check,
   CircleAlert,
   CircleCheck,
   Ellipsis,
+  History as HistoryIcon,
+  Maximize2,
+  Minimize2,
   Redo2,
   Sparkles,
   Undo2,
@@ -11,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import type { WorkflowDetailPayload } from '@remote-claude/contracts';
 
 import { IconButton } from '@/shared/components/IconButton';
+import { IconMenu } from '@/shared/components/IconMenu';
 import { PressedChoice } from '@/shared/components/PressedChoice';
 import { Button } from '@/shared/components/ui/button';
 import {
@@ -22,6 +27,7 @@ import {
 import { useIsDesktop } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/lib/utils';
 import type { EditorMode } from '../hooks/useEditorLayout';
+import type { HistoryState } from '../lib/edit-history';
 
 /** What the bar says of the text, and what it does with it. */
 export interface EditorStatus {
@@ -52,7 +58,20 @@ export interface EditorTopBarProps {
   /** Why "Save and activate" is off — translated; `null` when it is on. */
   readonly activateBlocked: string | null;
   readonly busy: boolean;
+  /** The history of the edits, and going to one of them (plan 40, B-17). */
+  readonly edits?: { readonly state: HistoryState; onGo(entry: number): void };
+  /** The focus mode: on or off, and the way to change it (plan 40, B-21). */
+  readonly focus?: { readonly on: boolean; onToggle(): void };
 }
+
+/** The words of each mode — named in full for the check of the catalogues. */
+const MODE_KEYS: Readonly<Record<EditorMode, string>> = {
+  design: 'workflowEditor.top.modeDesign',
+  text: 'workflowEditor.top.modeText',
+  config: 'workflowEditor.top.modeConfig',
+};
+
+const MODES: readonly EditorMode[] = ['design', 'text', 'config'];
 
 /** The state of activation a workflow shows in the editor. */
 function activationKey(workflow: WorkflowDetailPayload): string {
@@ -119,23 +138,66 @@ function History({ status }: { readonly status: EditorStatus }): React.JSX.Eleme
   );
 }
 
-/** Below `md`, what does not fit: the mode and the history, in a menu (S-48). */
+/**
+ * The history of the edits (plan 40, B-17; D-12): each edit by its words, the newest on top, the one
+ * the text is at marked; choosing one undoes or redoes up to it.
+ */
+function EditsMenu({
+  edits,
+}: {
+  readonly edits: NonNullable<EditorTopBarProps['edits']>;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const { entries, current } = edits.state;
+  return (
+    <IconMenu
+      icon={HistoryIcon}
+      label={t('workflowEditor.top.history')}
+      align="start"
+      className="max-h-96 w-72 overflow-y-auto"
+    >
+      {entries
+        .map((entry, index) => ({ entry, index }))
+        .reverse()
+        .map(({ entry, index }) => (
+          <DropdownMenuItem
+            key={`${String(index)}:${String(entry.versions[0] ?? 0)}`}
+            aria-current={index === current ? 'step' : undefined}
+            className={cn(index > current && 'text-muted-foreground')}
+            onSelect={() => {
+              edits.onGo(index);
+            }}
+          >
+            <Check
+              aria-hidden
+              className={cn('size-3.5 shrink-0', index === current ? 'visible' : 'invisible')}
+            />
+            {t(entry.words.key, entry.words.params ?? {})}
+          </DropdownMenuItem>
+        ))}
+    </IconMenu>
+  );
+}
+
+/** Below `md`, what does not fit: the modes and the history, in a menu (S-48). */
 function MoreMenu(props: EditorTopBarProps): React.JSX.Element {
   const { t } = useTranslation();
-  const other: EditorMode = props.mode === 'design' ? 'text' : 'design';
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <IconButton icon={Ellipsis} label={t('workflowEditor.top.more')} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          onSelect={() => {
-            props.onMode(other);
-          }}
-        >
-          {t(other === 'design' ? 'workflowEditor.top.modeDesign' : 'workflowEditor.top.modeText')}
-        </DropdownMenuItem>
+        {MODES.filter((mode) => mode !== props.mode).map((mode) => (
+          <DropdownMenuItem
+            key={mode}
+            onSelect={() => {
+              props.onMode(mode);
+            }}
+          >
+            {t(MODE_KEYS[mode])}
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuItem disabled={!props.status.canUndo} onSelect={props.status.onUndo}>
           {t('workflowEditor.top.undo')}
         </DropdownMenuItem>
@@ -174,15 +236,21 @@ export function EditorTopBar(props: EditorTopBarProps): React.JSX.Element {
           <PressedChoice<EditorMode>
             label={t('workflowEditor.top.mode')}
             value={props.mode}
-            options={[
-              ['design', t('workflowEditor.top.modeDesign')],
-              ['text', t('workflowEditor.top.modeText')],
-            ]}
+            options={MODES.map((mode) => [mode, t(MODE_KEYS[mode])] as const)}
             onChange={props.onMode}
             size="sm"
           />
           <History status={status} />
+          {props.edits !== undefined && <EditsMenu edits={props.edits} />}
         </>
+      )}
+      {props.focus !== undefined && (
+        <IconButton
+          icon={props.focus.on ? Minimize2 : Maximize2}
+          label={t(props.focus.on ? 'workflowEditor.top.unfocus' : 'workflowEditor.top.focus')}
+          aria-pressed={props.focus.on}
+          onClick={props.focus.onToggle}
+        />
       )}
       <div className="ml-auto flex items-center gap-2">
         <Button variant="outline" size="sm" disabled={props.busy} onClick={props.onTest}>

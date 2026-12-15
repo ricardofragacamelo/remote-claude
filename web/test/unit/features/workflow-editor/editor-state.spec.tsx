@@ -68,10 +68,31 @@ describe('the layout the editor keeps — plan 36, S-32, S-83', () => {
       flowView: null,
       closed: ['a'],
       opened: [],
+      focus: false,
     });
     localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.columns`, JSON.stringify({}));
     localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.groups.wf-1`, JSON.stringify('x'));
     expect(readEditorLayout('wf-1')).toMatchObject({ columns: undefined, closed: [], opened: [] });
+  });
+});
+
+describe('the mode Configuration and the focus — plan 40, B-14, B-21', () => {
+  it('reads the mode Configuration and the focus kept, and a focus that is no flag as off — S-101', () => {
+    localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.mode`, JSON.stringify('config'));
+    localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.focus`, JSON.stringify(true));
+    expect(readEditorLayout('wf-1')).toMatchObject({ mode: 'config', focus: true });
+
+    localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.focus`, JSON.stringify('yes'));
+    expect(readEditorLayout('wf-1').focus).toBe(false);
+  });
+
+  it('keeps the focus set', () => {
+    const { result } = renderHook(() => useEditorLayout('wf-1'));
+    act(() => {
+      result.current.setFocus(true);
+    });
+    expect(result.current.layout.focus).toBe(true);
+    expect(readEditorLayout('wf-1').focus).toBe(true);
   });
 });
 

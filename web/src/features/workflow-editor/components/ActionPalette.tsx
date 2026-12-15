@@ -2,13 +2,15 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { WorkflowAction } from '@remote-claude/contracts';
+import type { WorkflowAction, WorkflowPattern } from '@remote-claude/contracts';
 
 import { ACTION_DRAG, CATEGORY_LOOKS, KIND_LOOKS, categoryOf } from '@/features/workflow-flow';
 import type { StepCategory } from '@/features/workflow-flow';
 import { IconButton } from '@/shared/components/IconButton';
+import { PressedChoice } from '@/shared/components/PressedChoice';
 import { cn } from '@/shared/lib/utils';
-import { catalogText } from '../lib/catalog-text';
+import { actionsFound, catalogText } from '../lib/catalog-text';
+import { PatternList } from './PatternList';
 
 export interface ActionPaletteProps {
   readonly actions: readonly WorkflowAction[];
@@ -21,7 +23,16 @@ export interface ActionPaletteProps {
   onFold(): void;
   /** The text is ready to take a step — not while its editor still loads (plan 39). */
   readonly ready?: boolean;
+  /** The tab of ready-made patterns (plan 40, B-13) — absent, the palette has only the steps. */
+  readonly patterns?: {
+    readonly list: readonly WorkflowPattern[] | undefined;
+    readonly failed: boolean;
+    onInsert(pattern: WorkflowPattern): void;
+  };
 }
+
+/** The two tabs of the palette (plan 40, B-13). */
+type PaletteTab = 'steps' | 'patterns';
 
 /** The order of the groups of the palette (plan 39, D-06). */
 const GROUPS: readonly StepCategory[] = ['agent', 'human', 'control', 'notify'];
@@ -35,14 +46,6 @@ const GROUP_KEYS: Readonly<Record<StepCategory, string>> = {
   end: 'workflowEditor.palette.groupControl',
   fail: 'workflowEditor.palette.groupControl',
 };
-
-/** Text compared without case or accent — "decisao" finds "Decisão" (S-54). */
-function plain(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-}
 
 /** The words of an action: its name and the line of what it does. */
 function wordsOf(t: TFunction, action: WorkflowAction): { name: string; help: string } {
@@ -139,20 +142,9 @@ function Item({
  */
 export function ActionPalette(props: ActionPaletteProps): React.JSX.Element {
   const { t } = useTranslation();
-  const id = useId();
-  const input = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState('');
-  useSearchKey(input, !props.folded);
-
-  const found = useMemo(() => {
-    const wanted = plain(query.trim());
-    return props.actions.filter((action) => {
-      const { name, help } = wordsOf(t, action);
-      return wanted === '' || plain(`${name} ${help}`).includes(wanted);
-    });
-  }, [props.actions, query, t]);
-  const available = found.filter((action) => action.available);
-  const unavailable = found.filter((action) => !action.available);
+  const [tab, setTab] = useState<PaletteTab>('steps');
+  const open = !props.folded;
+  const ready = props.ready !== false;
 
   return (
     <section
@@ -160,7 +152,7 @@ export function ActionPalette(props: ActionPaletteProps): React.JSX.Element {
       className="flex h-full min-h-0 flex-col border-r bg-sidebar text-sidebar-foreground"
     >
       <div className="flex items-center gap-1 border-b px-2 py-1">
-        {!props.folded && (
+        {open && (
           <h3 className="flex-1 text-ui-sm font-ui-strong uppercase tracking-wide">
             {t('workflowEditor.palette.title')}
           </h3>
@@ -168,65 +160,121 @@ export function ActionPalette(props: ActionPaletteProps): React.JSX.Element {
         <IconButton
           icon={props.folded ? ChevronsRight : ChevronsLeft}
           label={t(props.folded ? 'workflowEditor.palette.unfold' : 'workflowEditor.palette.fold')}
-          aria-expanded={!props.folded}
+          aria-expanded={open}
           onClick={props.onFold}
         />
       </div>
-      {!props.folded && (
-        <div className="flex flex-col gap-1 border-b p-2">
-          <label htmlFor={id} className="sr-only">
-            {t('workflowEditor.palette.search')}
-          </label>
-          <div className="flex items-center gap-1.5 rounded-md border bg-background px-2">
-            <Search aria-hidden className="size-3.5 text-muted-foreground" />
-            <input
-              ref={input}
-              id={id}
-              type="search"
-              value={query}
-              placeholder={t('workflowEditor.palette.searchHint')}
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
-              className="h-8 w-full bg-transparent text-ui outline-none"
-            />
-          </div>
-          <p className="text-ui-xs text-muted-foreground">
-            {props.after === null
-              ? t('workflowEditor.palette.atEnd')
-              : t('workflowEditor.palette.afterStep', { step: props.after })}
-          </p>
-        </div>
+      {open && props.patterns !== undefined && (
+        <PressedChoice<PaletteTab>
+          label={t('workflowEditor.palette.tabs')}
+          value={tab}
+          options={[
+            ['steps', t('workflowEditor.palette.steps')],
+            ['patterns', t('workflowEditor.palette.patterns')],
+          ]}
+          onChange={setTab}
+          size="sm"
+          className="border-b px-2 py-1"
+        />
       )}
+      {open && tab === 'patterns' && props.patterns !== undefined ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-1">
+          <PatternList
+            patterns={props.patterns.list}
+            failed={props.patterns.failed}
+            ready={ready}
+            onInsert={props.patterns.onInsert}
+          />
+        </div>
+      ) : (
+        <StepsTab
+          actions={props.actions}
+          after={props.after}
+          folded={props.folded}
+          ready={ready}
+          onAdd={props.onAdd}
+        />
+      )}
+    </section>
+  );
+}
+
+/** The search of the actions, and where a new step goes. */
+function PaletteSearch({
+  query,
+  onQuery,
+  after,
+}: {
+  readonly query: string;
+  onQuery(query: string): void;
+  readonly after: string | null;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  useSearchKey(input, true);
+  return (
+    <div className="flex flex-col gap-1 border-b p-2">
+      <label htmlFor={id} className="sr-only">
+        {t('workflowEditor.palette.search')}
+      </label>
+      <div className="flex items-center gap-1.5 rounded-md border bg-background px-2">
+        <Search aria-hidden className="size-3.5 text-muted-foreground" />
+        <input
+          ref={input}
+          id={id}
+          type="search"
+          data-palette-search
+          value={query}
+          placeholder={t('workflowEditor.palette.searchHint')}
+          onChange={(event) => {
+            onQuery(event.target.value);
+          }}
+          className="h-8 w-full bg-transparent text-ui outline-none"
+        />
+      </div>
+      <p className="text-ui-xs text-muted-foreground">
+        {after === null
+          ? t('workflowEditor.palette.atEnd')
+          : t('workflowEditor.palette.afterStep', { step: after })}
+      </p>
+    </div>
+  );
+}
+
+/** The tab of the steps: the search, the groups of the categories and what this installation lacks. */
+function StepsTab(props: {
+  readonly actions: readonly WorkflowAction[];
+  readonly after: string | null;
+  readonly folded: boolean;
+  readonly ready: boolean;
+  onAdd(action: WorkflowAction): void;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const found = useMemo(() => actionsFound(t, props.actions, query), [props.actions, query, t]);
+  const available = found.filter((action) => action.available);
+  const unavailable = found.filter((action) => !action.available);
+
+  return (
+    <>
+      {!props.folded && <PaletteSearch query={query} onQuery={setQuery} after={props.after} />}
       <div className="min-h-0 flex-1 overflow-y-auto p-1">
-        {available.length === 0 && unavailable.length === 0 && (
+        {found.length === 0 && (
           <p className="p-2 text-ui-sm text-muted-foreground">
             {t('workflowEditor.palette.nothing')}
           </p>
         )}
-        {GROUPS.map((group) => {
-          const inGroup = available.filter((action) => categoryOf(action.node) === group);
-          return inGroup.length === 0 ? null : (
-            <div key={group} role="group" aria-label={t(GROUP_KEYS[group])} className="mb-2">
-              {!props.folded && (
-                <h4 className="px-1.5 py-1 text-ui-xs uppercase text-muted-foreground">
-                  {t(GROUP_KEYS[group])}
-                </h4>
-              )}
-              <ul className="flex flex-col">
-                {inGroup.map((action) => (
-                  <Item
-                    key={action.action}
-                    action={action}
-                    folded={props.folded}
-                    onAdd={props.onAdd}
-                    ready={props.ready !== false}
-                  />
-                ))}
-              </ul>
-            </div>
-          );
-        })}
+        {GROUPS.map((group) => (
+          <Group
+            key={group}
+            group={group}
+            actions={available.filter((action) => categoryOf(action.node) === group)}
+            folded={props.folded}
+            ready={props.ready}
+            onAdd={props.onAdd}
+          />
+        ))}
         {unavailable.length > 0 && !props.folded && (
           <details className="mt-1">
             <summary className="cursor-pointer px-1.5 py-1 text-ui-xs uppercase text-muted-foreground">
@@ -239,13 +287,47 @@ export function ActionPalette(props: ActionPaletteProps): React.JSX.Element {
                   action={action}
                   folded={false}
                   onAdd={props.onAdd}
-                  ready={props.ready !== false}
+                  ready={props.ready}
                 />
               ))}
             </ul>
           </details>
         )}
       </div>
-    </section>
+    </>
+  );
+}
+
+/** One group of the palette: its title, and its actions. */
+function Group(props: {
+  readonly group: StepCategory;
+  readonly actions: readonly WorkflowAction[];
+  readonly folded: boolean;
+  readonly ready: boolean;
+  onAdd(action: WorkflowAction): void;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  if (props.actions.length === 0) {
+    return null;
+  }
+  return (
+    <div role="group" aria-label={t(GROUP_KEYS[props.group])} className="mb-2">
+      {!props.folded && (
+        <h4 className="px-1.5 py-1 text-ui-xs uppercase text-muted-foreground">
+          {t(GROUP_KEYS[props.group])}
+        </h4>
+      )}
+      <ul className="flex flex-col">
+        {props.actions.map((action) => (
+          <Item
+            key={action.action}
+            action={action}
+            folded={props.folded}
+            onAdd={props.onAdd}
+            ready={props.ready}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }

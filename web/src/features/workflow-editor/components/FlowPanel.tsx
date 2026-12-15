@@ -4,7 +4,13 @@ import type { WorkflowGraph } from '@remote-claude/contracts';
 
 import { FlowCanvas, FlowLegend, FlowStepList, closedGroups } from '@/features/workflow-flow';
 import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
+import type { FocusKeyContextProps } from '@/features/commands';
+import { ArrowDown, ArrowRight, ImageDown } from 'lucide-react';
+
+import { IconButton } from '@/shared/components/IconButton';
 import { Button } from '@/shared/components/ui/button';
+import { IconMenu } from '@/shared/components/IconMenu';
+import { DropdownMenuItem } from '@/shared/components/ui/dropdown-menu';
 import { PressedChoice } from '@/shared/components/PressedChoice';
 import { useEditorLayout } from '../hooks/useEditorLayout';
 
@@ -22,8 +28,19 @@ export interface FlowPanelProps {
   /** The gestures that edit the text (B-16, B-17) and the path of a test to stand out (B-21). */
   readonly gestures?: Pick<
     WorkflowGraphViewProps,
-    'onMoved' | 'onLinked' | 'onDropAction' | 'highlighted'
+    'onMoved' | 'onLinked' | 'onDropAction' | 'highlighted' | 'editing'
   >;
+  /** What makes the shortcuts of the canvas live while the focus is in it (plan 40, D-03). */
+  readonly focusKeys?: FocusKeyContextProps;
+  /** Why the last gesture on the canvas did nothing — said in words (plan 40, S-35, S-49). */
+  readonly notice?: string | null;
+  /** Which way the drawing flows, and the way to turn it (plan 40, B-16). */
+  readonly direction?: {
+    readonly value: 'down' | 'right';
+    onChange(value: 'down' | 'right'): void;
+  };
+  /** The drawing as an image, SVG or PNG (plan 40, B-19). */
+  onExport?(format: 'svg' | 'png'): void;
   /** "Rearrange": the positions written by hand go, the layout places all (S-81). */
   onRearrange?(): void;
 }
@@ -50,6 +67,53 @@ interface FlowToolbarProps {
   readonly sketch: boolean;
   readonly dimmed: boolean;
   onRearrange?(): void;
+  readonly direction?: FlowPanelProps['direction'];
+  onExport?(format: 'svg' | 'png'): void;
+}
+
+/** The way the drawing flows, turned by one button: down, or right (plan 40, B-16; D-05). */
+function DirectionButton({
+  direction,
+  dimmed,
+}: {
+  readonly direction: NonNullable<FlowPanelProps['direction']>;
+  readonly dimmed: boolean;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const right = direction.value === 'right';
+  return (
+    <IconButton
+      icon={right ? ArrowRight : ArrowDown}
+      label={t(right ? 'workflowEditor.flow.toDown' : 'workflowEditor.flow.toRight')}
+      disabled={dimmed}
+      onClick={() => {
+        direction.onChange(right ? 'down' : 'right');
+      }}
+    />
+  );
+}
+
+/** The drawing as an image: SVG or PNG (plan 40, B-19). */
+function ExportMenu({ onExport }: { onExport(format: 'svg' | 'png'): void }): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <IconMenu icon={ImageDown} label={t('workflowEditor.flow.export')}>
+      <DropdownMenuItem
+        onSelect={() => {
+          onExport('svg');
+        }}
+      >
+        {t('workflowEditor.flow.exportSvg')}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        onSelect={() => {
+          onExport('png');
+        }}
+      >
+        {t('workflowEditor.flow.exportPng')}
+      </DropdownMenuItem>
+    </IconMenu>
+  );
 }
 
 function FlowToolbar(props: FlowToolbarProps): React.JSX.Element {
@@ -72,6 +136,10 @@ function FlowToolbar(props: FlowToolbarProps): React.JSX.Element {
         </p>
       )}
       <div className="ml-auto flex items-center gap-2">
+        {props.direction !== undefined && (
+          <DirectionButton direction={props.direction} dimmed={props.dimmed} />
+        )}
+        {props.onExport !== undefined && <ExportMenu onExport={props.onExport} />}
         {props.onRearrange !== undefined && (
           <Button variant="outline" size="sm" disabled={props.dimmed} onClick={props.onRearrange}>
             {t('workflowEditor.flow.rearrange')}
@@ -81,6 +149,47 @@ function FlowToolbar(props: FlowToolbarProps): React.JSX.Element {
       </div>
     </div>
   );
+}
+
+/** What the drawing says above it: closed past the ceiling, a grid past the deadline, a gesture refused. */
+function FlowNotes({
+  graph,
+  notice,
+}: {
+  readonly graph: WorkflowGraph;
+  readonly notice: string | null;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <>
+      {graph.collapsed && (
+        <p role="note" className="px-2 py-1 text-ui-sm text-muted-foreground">
+          {t('workflowEditor.flow.collapsed')}
+        </p>
+      )}
+      {graph.layoutDegraded && (
+        <p role="note" className="px-2 py-1 text-ui-sm text-warning">
+          {t('workflowEditor.flow.degraded')}
+        </p>
+      )}
+      {notice !== null && (
+        <p role="alert" className="px-2 py-1 text-ui-sm text-destructive">
+          {notice}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** What the bar of the drawing does when the editor gives it: rearrange, turn, export. */
+function toolbarExtras(
+  props: FlowPanelProps,
+): Pick<FlowToolbarProps, 'onRearrange' | 'direction' | 'onExport'> {
+  return {
+    ...(props.onRearrange === undefined ? {} : { onRearrange: props.onRearrange }),
+    ...(props.direction === undefined ? {} : { direction: props.direction }),
+    ...(props.onExport === undefined ? {} : { onExport: props.onExport }),
+  };
 }
 
 /**
@@ -133,19 +242,10 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
         onView={setFlowView}
         sketch={graph.sketch === true}
         dimmed={props.dimmed === true}
-        {...(props.onRearrange === undefined ? {} : { onRearrange: props.onRearrange })}
+        {...toolbarExtras(props)}
       />
-      {graph.collapsed && (
-        <p role="note" className="px-2 py-1 text-ui-sm text-muted-foreground">
-          {t('workflowEditor.flow.collapsed')}
-        </p>
-      )}
-      {graph.layoutDegraded && (
-        <p role="note" className="px-2 py-1 text-ui-sm text-warning">
-          {t('workflowEditor.flow.degraded')}
-        </p>
-      )}
-      <div className="min-h-0 flex-1 overflow-auto">
+      <FlowNotes graph={graph} notice={props.notice ?? null} />
+      <div {...props.focusKeys} className="min-h-0 flex-1 overflow-auto">
         {view === 'canvas' ? (
           <FlowCanvas
             graph={graph}

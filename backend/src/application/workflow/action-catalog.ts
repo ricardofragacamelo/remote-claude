@@ -72,6 +72,7 @@ export function actionKey(action: string): string {
  */
 export class WorkflowActionCatalogue {
   private cached: readonly CatalogAction[] | null = null;
+  private cachedTop: readonly CatalogField[] | null = null;
 
   constructor(
     private readonly schema: WorkflowSchema,
@@ -81,6 +82,12 @@ export class WorkflowActionCatalogue {
   list(): readonly CatalogAction[] {
     this.cached ??= this.schema.actions().map((shape) => this.entry(shape));
     return this.cached;
+  }
+
+  /** The fields of the top of a text, as the mode Configuration draws them (plan 40, B-14). */
+  top(): readonly CatalogField[] {
+    this.cachedTop ??= this.schema.topFields().map((field) => this.field(field));
+    return this.cachedTop;
   }
 
   /** What [action] draws — a group when it holds steps, a plain step when the table does not know it. */
@@ -114,13 +121,17 @@ export class WorkflowActionCatalogue {
       labelKey: `workflowAction.${key}.label`,
       helpKey: `workflowAction.${key}.help`,
       starter: starterOf(shape.action) ?? '',
-      fields: shape.fields.map((field) => ({
-        ...field,
-        max: this.ceilingOf(field),
-        capability: FIELD_CAPABILITIES[field.name] ?? null,
-        labelKey: `workflowField.${field.name}.label`,
-        helpKey: `workflowField.${field.name}.help`,
-      })),
+      fields: shape.fields.map((field) => this.field(field)),
+    };
+  }
+
+  private field(field: FieldShape): CatalogField {
+    return {
+      ...field,
+      max: this.ceilingOf(field),
+      capability: FIELD_CAPABILITIES[field.name] ?? null,
+      labelKey: `workflowField.${field.name}.label`,
+      helpKey: `workflowField.${field.name}.help`,
     };
   }
 }

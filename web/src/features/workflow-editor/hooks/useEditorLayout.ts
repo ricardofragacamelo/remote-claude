@@ -3,8 +3,11 @@ import type { Layout, LayoutChangedMeta } from 'react-resizable-panels';
 
 import { readVisitor, writeVisitor } from '@/shared/lib/visitor-storage';
 
-/** The two ways of the editor (plan 39, D-05): the drawing with the palette, or the text. */
-export type EditorMode = 'design' | 'text';
+/**
+ * The ways of the editor (plan 39, D-05; plan 40, D-11): the drawing with the palette, the text, or
+ * the form of the top of the text.
+ */
+export type EditorMode = 'design' | 'text' | 'config';
 
 /** How the drawing is shown: the canvas, or the list of its steps. */
 export type FlowView = 'canvas' | 'list';
@@ -32,6 +35,8 @@ export interface EditorLayout {
   /** The groups the person closed and opened in this workflow — view state, never the text's. */
   readonly closed: readonly string[];
   readonly opened: readonly string[];
+  /** Only the drawing, or only the text, on the whole screen (plan 40, D-15). */
+  readonly focus: boolean;
 }
 
 const COLUMNS = 'workflowEditor.columns';
@@ -56,6 +61,12 @@ function arrangementsOf(value: unknown): Readonly<Record<string, Layout>> {
 }
 const ROWS = 'workflowEditor.rows';
 const MODE = 'workflowEditor.mode';
+const FOCUS = 'workflowEditor.focus';
+
+/** Whether the focus mode was on — anything not a boolean is off. */
+function focusOf(value: unknown): boolean | undefined {
+  return typeof value === 'boolean' ? value : undefined;
+}
 const FLOW_VIEW = 'workflowEditor.flowView';
 
 /** A view of the drawing this build knows, or none (S-52). */
@@ -66,7 +77,7 @@ const PANELS = 'workflowEditor.panels';
 
 /** A mode this build knows, or the default (S-52). */
 function modeOf(value: unknown): EditorMode | undefined {
-  return value === 'design' || value === 'text' ? value : undefined;
+  return value === 'design' || value === 'text' || value === 'config' ? value : undefined;
 }
 
 /** What is open, each flag read on its own — anything not a boolean falls to its default (S-52). */
@@ -117,6 +128,7 @@ export function readEditorLayout(workflowId: string): EditorLayout {
     panels,
     flowView: readVisitor(FLOW_VIEW, flowViewOf) ?? null,
     ...(readVisitor(groupsKey(workflowId), groups) ?? { closed: [], opened: [] }),
+    focus: readVisitor(FOCUS, focusOf) ?? false,
   };
 }
 
@@ -143,6 +155,12 @@ export function useEditorLayout(workflowId: string) {
   const setFlowView = useCallback((flowView: FlowView) => {
     writeVisitor(FLOW_VIEW, flowView);
     setLayout((current) => ({ ...current, flowView }));
+  }, []);
+
+  /** The focus mode on or off — kept with the layout (plan 40, S-101). */
+  const setFocus = useCallback((focus: boolean) => {
+    writeVisitor(FOCUS, focus);
+    setLayout((current) => ({ ...current, focus }));
   }, []);
 
   const setMode = useCallback((mode: EditorMode) => {
@@ -201,5 +219,14 @@ export function useEditorLayout(workflowId: string) {
     [keepRows],
   );
 
-  return { layout, columnsChanged, rowsChanged, toggleGroup, setMode, togglePanel, setFlowView };
+  return {
+    layout,
+    columnsChanged,
+    rowsChanged,
+    toggleGroup,
+    setMode,
+    togglePanel,
+    setFlowView,
+    setFocus,
+  };
 }

@@ -1,4 +1,7 @@
 import type { TFunction } from 'i18next';
+import type { WorkflowAction } from '@remote-claude/contracts';
+
+import { plainText } from '@/features/workflow-flow';
 
 const ACTION_PREFIX = 'workflowAction.';
 const FIELD_PREFIX = 'workflowField.';
@@ -13,4 +16,23 @@ export function catalogText(t: TFunction, key: string): string {
     return t(`workflowAction.${key.slice(ACTION_PREFIX.length)}`);
   }
   return t(`workflowField.${key.slice(FIELD_PREFIX.length)}`);
+}
+
+/**
+ * The actions whose words — the label and the line of what each does — hold [query], without case or
+ * accent (plan 39, S-54): the search of the palette and of the "+" of a link (plan 40, B-07).
+ */
+export function actionsFound(
+  t: TFunction,
+  actions: readonly WorkflowAction[],
+  query: string,
+): WorkflowAction[] {
+  const wanted = plainText(query.trim());
+  return actions.filter(
+    (action) =>
+      wanted === '' ||
+      plainText(`${catalogText(t, action.labelKey)} ${catalogText(t, action.helpKey)}`).includes(
+        wanted,
+      ),
+  );
 }

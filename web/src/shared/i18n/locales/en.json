@@ -6092,7 +6092,8 @@
       "loopBack": "back",
       "error": "on error",
       "exhausted": "when exhausted",
-      "walked": "{{count}}× taken"
+      "walked": "{{count}}× taken",
+      "insert": "Insert a step between {{from}} and {{to}}"
     },
     "legend": {
       "title": "Legend",
@@ -6114,7 +6115,9 @@
       "unreachable": "No run reaches this step",
       "here": "Is here",
       "labelState": "{{name}} — {{kind}}, {{state}}",
-      "visits": "×{{count}}"
+      "visits": "×{{count}}",
+      "menu": "Actions of {{name}}",
+      "rename": "New name of {{name}}"
     },
     "canvas": {
       "keys": "Arrow keys move between steps, Enter opens the chosen one, Escape leaves the drawing.",
@@ -6133,6 +6136,20 @@
       "notify": "Notices",
       "end": "End",
       "fail": "Failure"
+    },
+    "note": {
+      "label": "Note: {{text}}",
+      "remove": "Remove the note",
+      "edit": "Text of the note",
+      "left": "{{count}} characters left",
+      "empty": "Double-click to write",
+      "list": "Notes"
+    },
+    "search": {
+      "none": "No step",
+      "count": "{{at}} of {{of}}",
+      "label": "Find a step",
+      "hint": "Name, action or description"
     }
   },
   "workflowEditor": {
@@ -6156,7 +6173,11 @@
       "modeDesign": "Visual",
       "modeText": "Text",
       "assistant": "Assistant",
-      "problems": "Problems: {{count}}"
+      "problems": "Problems: {{count}}",
+      "modeConfig": "Configuration",
+      "history": "History of the edits",
+      "focus": "Focus on the drawing",
+      "unfocus": "Leave the focus"
     },
     "screen": {
       "title": "Workflow editor",
@@ -6180,7 +6201,13 @@
       "resize": "Resize the drawing and the text",
       "rearrange": "Rearrange",
       "sketch": "Drawing of a text with problems: the broken steps are marked.",
-      "emptyHint": "No step yet: drag an action from the palette, or click one."
+      "emptyHint": "No step yet: drag an action from the palette, or click one.",
+      "toDown": "Draw from top to bottom",
+      "toRight": "Draw from left to right",
+      "export": "Export the drawing as an image",
+      "exportSvg": "As SVG",
+      "exportPng": "As PNG",
+      "exportFailed": "The browser could not draw the image. Try the SVG."
     },
     "text": {
       "label": "Text of the workflow (YAML)",
@@ -6197,7 +6224,11 @@
       "lines": "Lines {{start}} to {{end}} of the text",
       "errors": "Errors of this step",
       "action": "{{label}} — {{help}}",
-      "showText": "Show in the text"
+      "showText": "Show in the text",
+      "duplicate": "Duplicate",
+      "rename": "Rename",
+      "addAfter": "Add a step after",
+      "remove": "Remove"
     },
     "conflict": {
       "title": "Another version was saved",
@@ -6226,7 +6257,34 @@
       "restore": "Restore",
       "restoreAction": "Restore",
       "activate": "Activate",
-      "loading": "Reading the versions…"
+      "loading": "Reading the versions…",
+      "opened": "Opened",
+      "typed": "Edited in the text",
+      "proposal": "Applied the proposal of the assistant",
+      "addStep": "Added the step {{step}}",
+      "removeStep": "Removed the step {{step}}",
+      "rename": "Renamed {{from}} to {{to}}",
+      "setField": "Changed {{field}} of {{step}}",
+      "link": "Linked {{from}} to {{to}}",
+      "unlink": "Unlinked {{from}} from {{to}}",
+      "setCondition": "Changed a condition of {{step}}",
+      "position": "Moved {{step}}",
+      "positions": "Moved {{count}} steps",
+      "clearLayout": "Rearranged the drawing",
+      "fix": "Corrected a problem",
+      "fixAll": "Corrected {{count}} problems",
+      "moveInto": "Moved {{step}} into a group",
+      "insertBetween": "Inserted the step {{step}}",
+      "duplicate": "Duplicated {{step}}",
+      "removeSteps": "Removed {{steps}}",
+      "wrap": "Wrapped steps in {{group}}",
+      "paste": "Pasted steps",
+      "addNote": "Wrote a note",
+      "editNote": "Changed a note",
+      "moveNote": "Moved a note",
+      "removeNote": "Removed a note",
+      "setLayout": "Turned the drawing",
+      "setTopField": "Changed {{field}}"
     },
     "test": {
       "title": "Test",
@@ -6256,7 +6314,12 @@
       "atEnd": "Click or drag: it goes at the end.",
       "afterStep": "Click or drag: it goes after “{{step}}”.",
       "nothing": "No action has these words.",
-      "notHere": "Not run here ({{count}})"
+      "notHere": "Not run here ({{count}})",
+      "patternsFailed": "The patterns did not load. The steps are still here.",
+      "loading": "Loading…",
+      "tabs": "What to add",
+      "steps": "Steps",
+      "patterns": "Patterns"
     },
     "condition": {
       "title": "Condition to {{to}}",
@@ -6312,7 +6375,10 @@
       "nameReserved": "That name is kept for the drawing.",
       "nameInvalid": "A name starts with a lowercase letter and has only lowercase letters, digits and hyphens.",
       "afterOtherwise": "A branch cannot come after the otherwise: nothing would ever reach it.",
-      "needsMaxVisits": "A step that goes back to itself needs its visits first."
+      "needsMaxVisits": "A step that goes back to itself needs its visits first.",
+      "notContiguous": "Only steps one after the other, in the same list, go into a group.",
+      "notSteps": "What was pasted is not steps of a workflow.",
+      "tooManyNotes": "The canvas already has 50 notes."
     },
     "remove": {
       "title": "Remove {{step}}?",
@@ -6406,6 +6472,75 @@
       "unfold": "Unfold the problems",
       "request": "Fix these problems of the workflow:",
       "fixAll": "Fix all ({{count}})"
+    },
+    "picker": {
+      "search": "Find an action"
+    },
+    "clipboard": {
+      "refused": "The browser did not let the editor use the clipboard. Allow it, or copy the text in the Text mode."
+    },
+    "command": {
+      "removeSteps": "Workflow: remove the chosen steps",
+      "duplicateStep": "Workflow: duplicate the step",
+      "renameStep": "Workflow: rename the step",
+      "findStep": "Workflow: find a step",
+      "copySteps": "Workflow: copy the chosen steps",
+      "cutSteps": "Workflow: cut the chosen steps",
+      "pasteSteps": "Workflow: paste steps",
+      "selectAllSteps": "Workflow: choose every step",
+      "save": "Workflow: save",
+      "saveAndActivate": "Workflow: save and activate",
+      "test": "Workflow: test",
+      "modeDesign": "Workflow: the drawing",
+      "modeText": "Workflow: the text",
+      "modeConfig": "Workflow: the configuration",
+      "undo": "Workflow: undo",
+      "redo": "Workflow: redo",
+      "fixAll": "Workflow: correct every problem",
+      "assistant": "Workflow: open or close the assistant",
+      "focus": "Workflow: focus mode",
+      "turnDrawing": "Workflow: turn the drawing",
+      "exportSvg": "Workflow: export the drawing as SVG",
+      "exportPng": "Workflow: export the drawing as PNG"
+    },
+    "selection": {
+      "title": "The steps chosen",
+      "count": "{{count}} steps chosen",
+      "notRun": "Only steps one after the other, in the same list, go into a group.",
+      "wrapEach": "Wrap in \"for each\"",
+      "wrapRepeat": "Wrap in \"repeat until\"",
+      "remove": "Remove the {{count}} steps"
+    },
+    "config": {
+      "title": "The configuration of the workflow",
+      "general": "General",
+      "trigger": "Trigger",
+      "inputs": "Inputs",
+      "engine": "Agent and autonomy",
+      "limits": "Limits",
+      "checks": "Git and checks",
+      "notices": "Notices",
+      "other": "Other",
+      "notYaml": "This is not YAML that reads — nothing was changed. Fix it, or write it in the Text mode."
+    },
+    "stepName": {
+      "sessionStart": "Start session",
+      "sessionPrompt": "Ask session",
+      "sessionInterrupt": "Interrupt session",
+      "sessionClose": "Close session",
+      "notify": "Notify",
+      "decisionRequest": "Decide",
+      "wait": "Wait",
+      "workflowRun": "Run workflow",
+      "preflight": "Preflight",
+      "foreach": "For each",
+      "repeat": "Repeat",
+      "verify": "Verify",
+      "diagnose": "Diagnose",
+      "questionAnswer": "Answer",
+      "planDecide": "Decide plan",
+      "emailSend": "Send email",
+      "webhookCall": "Call webhook"
     }
   },
   "workflowAction": {
@@ -6700,12 +6835,70 @@
       "help": "What happens when the step used up its visits."
     },
     "notes": {
-      "label": "Notes",
-      "help": "Notes of your own about the step — the run never reads them."
+      "label": "Description",
+      "help": "What this step is for — two lines on its node, the whole on its tooltip."
     },
     "remediations": {
       "label": "Remediations",
       "help": "Narrows the remediations a failure of this step offers."
+    },
+    "name": {
+      "label": "Name",
+      "help": "What the workflow is called in the lists — unique among yours."
+    },
+    "description": {
+      "label": "Description",
+      "help": "What the workflow does, in a sentence or two (up to 500 characters)."
+    },
+    "trigger": {
+      "label": "Trigger",
+      "help": "What starts a run: a click, a fact of a session, a schedule."
+    },
+    "responders": {
+      "label": "Who answers",
+      "help": "The sessions or the fixed answers that answer questions and plans for the person."
+    },
+    "autonomy": {
+      "label": "Autonomy",
+      "help": "How far the sessions of the workflow go without asking."
+    },
+    "limits": {
+      "label": "Limits",
+      "help": "How deep, how long and how many times a run may go."
+    },
+    "git": {
+      "label": "Git",
+      "help": "What the runs do with the branches and the commits of the folder."
+    },
+    "verify": {
+      "label": "Verification",
+      "help": "The command that says whether the work is done — the project's tests."
+    },
+    "notifyOn": {
+      "label": "Notify on",
+      "help": "Which ends of a run send a notice."
+    },
+    "runs": {
+      "label": "Runs",
+      "help": "How many runs of this workflow go at once, and what waits."
+    }
+  },
+  "workflowPattern": {
+    "verifyUntilGreen": {
+      "title": "Work until the checks pass",
+      "description": "A session does the task, the project's checks run, and the session fixes what they report — up to five times."
+    },
+    "decideEachBatch": {
+      "title": "Decide each batch",
+      "description": "For each item, a person decides whether to go on."
+    },
+    "decideAndTell": {
+      "title": "Decide and tell",
+      "description": "A person decides, and a notice says it was decided."
+    },
+    "retryWithCeiling": {
+      "title": "Try again, with a ceiling",
+      "description": "Runs a check until it passes, waiting a minute between tries, at most three times."
     }
   }
 }

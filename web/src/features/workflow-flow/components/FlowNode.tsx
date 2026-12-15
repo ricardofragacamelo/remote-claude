@@ -1,4 +1,5 @@
-import { Handle, Position } from '@xyflow/react';
+import { useState } from 'react';
+import { Handle, Position, useViewport } from '@xyflow/react';
 import type { Node, NodeProps } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -7,6 +8,9 @@ import type { WorkflowGraphNode } from '@remote-claude/contracts';
 import { cn } from '@/shared/lib/utils';
 import type { NodeState } from '../lib/flow-graph';
 import { CATEGORY_LOOKS, KIND_LOOKS, STATE_LOOKS, categoryOf, nodeName } from '../lib/flow-words';
+import { nodeFormAt } from '../types/flow';
+import type { NodeForm, NodeMenuItem } from '../types/flow';
+import { NodeMenu, RenameField } from './NodeMenu';
 import { ErrorCount, StateBadge } from './StateBadge';
 
 /** What a node of the canvas carries: the node of the graph and how the screen sees it now. */
@@ -27,6 +31,74 @@ export interface FlowNodeData extends Record<string, unknown> {
   onOpen(id: string): void;
   /** A key pressed on the node: the arrows, Enter and Esc (S-38). */
   onKey(id: string, event: React.KeyboardEvent): void;
+  /** The menu of the node — absent in a run, and for a reserved node (plan 40, B-08). */
+  readonly menu?: readonly NodeMenuItem[];
+  /** Its name being edited where it is drawn (B-08), and the end of it — `null` given up. */
+  readonly renaming?: boolean;
+  onRenamed?(id: string, name: string | null): void;
+  /** Which way the drawing flows: where a link leaves the node and comes into it (plan 40, D-05). */
+  readonly direction?: 'down' | 'right';
+}
+
+/**
+ * What makes the node a control: a button pressed when chosen — but not while its name is edited,
+ * when the field is the control and a button around it would be a control in a control (axe).
+ */
+function controlOf(
+  data: FlowNodeData,
+  label: string,
+): Pick<React.HTMLAttributes<HTMLDivElement>, 'role' | 'tabIndex' | 'aria-label' | 'aria-pressed'> {
+  if (data.renaming === true) {
+    return {};
+  }
+  return {
+    role: 'button',
+    tabIndex: data.tabbable ? 0 : -1,
+    'aria-label': label,
+    'aria-pressed': data.chosen,
+  };
+}
+
+/** The gestures on a node: a click chooses it, a double click opens it, its menu opens by key or click. */
+function handlersOf(
+  data: FlowNodeData,
+  askMenu: () => void,
+): Pick<
+  React.HTMLAttributes<HTMLDivElement>,
+  'onClick' | 'onDoubleClick' | 'onContextMenu' | 'onKeyDown'
+> {
+  const id = data.node.id;
+  return {
+    onClick: (event) => {
+      // Shift adds to the choice — the canvas's own selection does it (plan 40, D-08).
+      if (!event.shiftKey) {
+        data.onChoose(id);
+      }
+    },
+    onDoubleClick: () => {
+      data.onOpen(id);
+    },
+    onContextMenu: (event) => {
+      if (data.menu !== undefined) {
+        event.preventDefault();
+        data.onChoose(id);
+        askMenu();
+      }
+    },
+    onKeyDown: (event) => {
+      if (data.menu !== undefined && opensMenu(event)) {
+        event.preventDefault();
+        askMenu();
+        return;
+      }
+      data.onKey(id, event);
+    },
+  };
+}
+
+/** The keys that open the menu of a node, as a right click does (B-08). */
+function opensMenu(event: React.KeyboardEvent): boolean {
+  return event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey);
 }
 
 export type FlowNodeType = Node<FlowNodeData, 'flow'>;
@@ -79,17 +151,34 @@ function useLabel(data: FlowNodeData): { name: string; label: string; kind: stri
   return { name, label, kind };
 }
 
-/** The tooltip of a node: its whole name, and the messages of its errors (plan 39, S-66, S-68). */
+/**
+ * The tooltip of a node: its whole name, its whole description (plan 40, S-74) and the messages of its
+ * errors (plan 39, S-66, S-68).
+ */
 function tipOf(t: TFunction, name: string, node: WorkflowGraphNode): string {
-  return [name, ...node.errors.map((issue) => t(issue.messageKey, issue.params))].join('\n');
+  return [
+    name,
+    ...(node.description === null || node.description === undefined ? [] : [node.description]),
+    ...node.errors.map((issue) => t(issue.messageKey, issue.params)),
+  ].join('\n');
 }
 
 /** The handle of a link — drawn always, so the edges have their ends; seen only where linking is on. */
-function Link({ type, on }: { readonly type: 'source' | 'target'; readonly on: boolean }) {
+function Link({
+  type,
+  on,
+  across,
+}: {
+  readonly type: 'source' | 'target';
+  readonly on: boolean;
+  /** The drawing flows right: links leave on the right and come in on the left (plan 40, D-05). */
+  readonly across: boolean;
+}) {
+  const sides = across ? [Position.Left, Position.Right] : [Position.Top, Position.Bottom];
   return (
     <Handle
       type={type}
-      position={type === 'target' ? Position.Top : Position.Bottom}
+      position={(type === 'target' ? sides[0] : sides[1]) as Position}
       isConnectable={on}
       className={on ? undefined : 'invisible'}
     />
@@ -114,6 +203,85 @@ function NodeNotes({ data }: { readonly data: FlowNodeData }): React.JSX.Element
   );
 }
 
+/** What a node says under its name: its description when it has one (plan 40, D-04), its kind else. */
+function Subtitle({
+  node,
+  kind,
+}: {
+  readonly node: WorkflowGraphNode;
+  readonly kind: string;
+}): React.JSX.Element | null {
+  if (node.name === '') {
+    return null;
+  }
+  const description = node.description ?? null;
+  return description === null || description === '' ? (
+    <span className="truncate text-ui-xs text-muted-foreground">{kind}</span>
+  ) : (
+    <span className="line-clamp-2 text-ui-xs text-muted-foreground">{description}</span>
+  );
+}
+
+/**
+ * What a node shows inside, by the zoom (plan 40, B-21; D-15): all of it near; afar, its icon and
+ * name; farther, only its name on the band of its category. Its accessible name is always the whole.
+ */
+function NodeBody({
+  data,
+  name,
+  kind,
+}: {
+  readonly data: FlowNodeData;
+  readonly name: string;
+  readonly kind: string;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const form: NodeForm = nodeFormAt(useViewport().zoom);
+  const { node } = data;
+  const KindIcon = KIND_LOOKS[node.kind].icon;
+  const round = KIND_LOOKS[node.kind].shape === 'round';
+  return (
+    <>
+      <div
+        className="flex min-w-0 flex-1 items-center gap-2"
+        data-form={form}
+        title={tipOf(t, name, node)}
+      >
+        {form !== 'strip' && (
+          <span
+            className={cn(
+              'flex size-7 shrink-0 items-center justify-center rounded',
+              CATEGORY_LOOKS[categoryOf(node.kind)].tile,
+            )}
+          >
+            <KindIcon aria-hidden className="size-4" />
+          </span>
+        )}
+        {round ? (
+          // A round node — the end, a failure — is its icon; its word still read and hovered.
+          <span className="sr-only">{name}</span>
+        ) : (
+          <span className="flex min-w-0 flex-1 flex-col">
+            {data.renaming === true ? (
+              <RenameField
+                name={node.name}
+                onDone={(value) => {
+                  data.onRenamed?.(node.id, value);
+                }}
+              />
+            ) : (
+              <span className="truncate font-ui-strong">{name}</span>
+            )}
+            {form === 'full' && <Subtitle node={node} kind={kind} />}
+          </span>
+        )}
+        <ErrorCount count={node.errors.length} className="ml-auto shrink-0" />
+      </div>
+      {form !== 'strip' && <NodeNotes data={data} />}
+    </>
+  );
+}
+
 /**
  * One node of the flow (plan 36, B-09; web/03 §editor de workflow e fluxo): its kind as a shape, an
  * icon and a word; its state — in a run — as a colour, an icon and a word, always the three (D-15);
@@ -123,64 +291,47 @@ function NodeNotes({ data }: { readonly data: FlowNodeData }): React.JSX.Element
 export function FlowNode({ data }: NodeProps<FlowNodeType>): React.JSX.Element {
   const { t } = useTranslation();
   const { node } = data;
-  const KindIcon = KIND_LOOKS[node.kind].icon;
   const { name, label, kind } = useLabel(data);
+  const [menuAsks, setMenuAsks] = useState(0);
+  const askMenu = (): void => {
+    setMenuAsks((count) => count + 1);
+  };
 
   return (
-    <div
-      role="button"
-      tabIndex={data.tabbable ? 0 : -1}
-      data-node={node.id}
-      data-kind={node.kind}
-      data-state={data.state ?? undefined}
-      aria-label={label}
-      aria-pressed={data.chosen}
-      aria-current={data.current ? 'step' : undefined}
-      style={{ pointerEvents: 'all' }}
-      onClick={() => {
-        data.onChoose(node.id);
-      }}
-      onDoubleClick={() => {
-        data.onOpen(node.id);
-      }}
-      onKeyDown={(event) => {
-        data.onKey(node.id, event);
-      }}
-      className={classesOf(data)}
-    >
-      <Link type="target" on={data.connectable} />
-      <div className="flex min-w-0 flex-1 items-center gap-2" title={tipOf(t, name, node)}>
-        <span
-          className={cn(
-            'flex size-7 shrink-0 items-center justify-center rounded',
-            CATEGORY_LOOKS[categoryOf(node.kind)].tile,
-          )}
-        >
-          <KindIcon aria-hidden className="size-4" />
-        </span>
-        {KIND_LOOKS[node.kind].shape === 'round' ? (
-          // A round node — the end, a failure — is its icon; its word still read and hovered.
-          <span className="sr-only">{name}</span>
-        ) : (
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate font-ui-strong">{name}</span>
-            {node.name !== '' && (
-              <span className="truncate text-ui-xs text-muted-foreground">{kind}</span>
-            )}
+    <div className="group relative h-full w-full">
+      <div
+        {...controlOf(data, label)}
+        data-node={node.id}
+        data-kind={node.kind}
+        data-state={data.state ?? undefined}
+        aria-current={data.current ? 'step' : undefined}
+        style={{ pointerEvents: 'all' }}
+        {...handlersOf(data, askMenu)}
+        className={cn(classesOf(data), data.menu !== undefined && 'pr-8')}
+      >
+        <Link type="target" on={data.connectable} across={data.direction === 'right'} />
+        <NodeBody data={data} name={name} kind={kind} />
+        {data.state !== null && (
+          <StateBadge state={data.state} visits={data.visits} className="ml-auto" />
+        )}
+        {data.current && (
+          <span className="rounded bg-primary px-1 text-primary-foreground">
+            {t('workflowFlow.node.here')}
           </span>
         )}
-        <ErrorCount count={node.errors.length} className="ml-auto shrink-0" />
+        <Link type="source" on={data.connectable} across={data.direction === 'right'} />
       </div>
-      <NodeNotes data={data} />
-      {data.state !== null && (
-        <StateBadge state={data.state} visits={data.visits} className="ml-auto" />
+      {data.menu !== undefined && (
+        // Beside the node, never inside it: a control inside a control is none (axe, plan 40).
+        <div className="absolute top-1.5 right-1.5">
+          <NodeMenu
+            name={name}
+            items={data.menu}
+            opener={{ count: menuAsks }}
+            visible={data.chosen}
+          />
+        </div>
       )}
-      {data.current && (
-        <span className="rounded bg-primary px-1 text-primary-foreground">
-          {t('workflowFlow.node.here')}
-        </span>
-      )}
-      <Link type="source" on={data.connectable} />
     </div>
   );
 }

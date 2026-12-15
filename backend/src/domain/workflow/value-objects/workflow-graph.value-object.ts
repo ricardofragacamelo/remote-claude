@@ -48,6 +48,8 @@ export interface GraphNode {
   /** Where the step is in the text — `null` for a reserved node or a ghost. */
   readonly path: IssuePath | null;
   readonly unreachable: boolean;
+  /** The step's `notes` — its description (plan 40, D-04); `null` for a reserved node or none. */
+  readonly description: string | null;
   /** The engine a session step will run on, as the text writes it — read for its capabilities, never shown. */
   readonly engine: string | null;
 }

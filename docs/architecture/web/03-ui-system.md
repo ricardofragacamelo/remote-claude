@@ -1054,8 +1054,11 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
 - **O histórico de edições** (⏱ na barra): cada edição com o rótulo traduzido, a digitação no texto
   agrupada por pausa; clicar numa linha desfaz ou refaz até ela, pela pilha do próprio texto. Some ao
   recarregar, como o desfazer.
-- **Exportar imagem** (SVG ou PNG em escala 2) do grafo inteiro, sem os controles, nas cores do tema,
-  pela biblioteca carregada sob demanda.
+- **Exportar imagem** (SVG ou PNG em escala 2) do grafo inteiro, sem os controles, nas cores do tema: o
+  SVG é desenhado a partir do grafo que o backend posiciona, e o PNG é esse SVG num canvas do navegador
+  — nenhuma biblioteca ([40 · D-21](../../plans/40-workflow-canvas-editing/decisions.md#f3--modos-e-vistas)).
+- **Os campos estruturados do topo** (entradas, limites, gatilho…) se editam, no modo Configuração, pelo
+  YAML do campo, lido ao sair dele; os outros, pelos controles do formulário do passo.
 - **Os atalhos** do canvas e da paleta valem no contexto `workflowEditor` (o foco dentro deles), e o
   editor de texto mantém os seus:
 

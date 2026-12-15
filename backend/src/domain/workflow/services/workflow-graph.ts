@@ -183,6 +183,7 @@ class Projection {
       params,
       path: null,
       unreachable: false,
+      description: null,
       engine: null,
     };
   }
@@ -212,6 +213,7 @@ class Projection {
       params: step.children === null ? {} : { count: step.children.size },
       path: step.path,
       unreachable,
+      description: step.notes,
       engine: typeof engine === 'string' ? engine : this.definition.engine,
     };
   }

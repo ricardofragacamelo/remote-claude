@@ -60,7 +60,8 @@ describe('the nodes and the canvas redrawn — plan 39, B-13, B-14', () => {
     });
     const review = nodeOf('review') as HTMLElement;
     expect(review).toHaveTextContent('review');
-    expect(review).toHaveTextContent(t('workflowFlow.kind.session'));
+    // The kind in words: in its accessible name at every zoom — on the node itself only near (plan 40, S-105).
+    expect(review.getAttribute('aria-label')).toContain(t('workflowFlow.kind.session'));
     expect(review.className).toContain('border-l-flow-agent');
     expect(nodeOf('send-back')?.className).toContain('border-l-flow-notify');
   });

@@ -12,6 +12,14 @@
       "items": {
         "$ref": "./workflow-action.schema.json"
       }
+    },
+    "top": {
+      "type": "array",
+      "maxItems": 40,
+      "description": "The fields of the top of a text — name, description, trigger, inputs, limits… — that the mode Configuration draws (plan 40, B-14), with the same controls as a step's. Absent from an older server: none.",
+      "items": {
+        "$ref": "./workflow-action-field.schema.json"
+      }
     }
   }
 }

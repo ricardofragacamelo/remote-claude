@@ -179,6 +179,12 @@ describe('the graph and the catalogue routes', () => {
     for (const entry of response.body.actions as { action: string; starter: unknown }[]) {
       expect(typeof entry.starter, entry.action).toBe('string');
     }
+    // The top of a text, for the mode Configuration (plan 40, B-14).
+    expect(response.body.top).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'name', labelKey: 'workflowField.name.label' }),
+      ]),
+    );
   });
 
   it('refuses the catalogue without a session — S-30', async () => {

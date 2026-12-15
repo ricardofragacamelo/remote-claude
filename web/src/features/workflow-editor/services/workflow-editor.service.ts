@@ -1,5 +1,6 @@
 import type {
   WorkflowActionsPayload,
+  WorkflowPatternsPayload,
   WorkflowDetailPayload,
   WorkflowDryRun,
   WorkflowDryRunRequest,
@@ -20,6 +21,11 @@ export function fetchEditedWorkflow(id: string): Promise<WorkflowDetailPayload> 
 /** The catalogue of actions: what the palette, the form and the help are drawn from (plan 36, B-07). */
 export function fetchWorkflowActions(): Promise<WorkflowActionsPayload> {
   return api.get('/workflow-actions');
+}
+
+/** The ready-made patterns of the palette (plan 40, B-13): steps that already work together. */
+export function fetchWorkflowPatterns(): Promise<WorkflowPatternsPayload> {
+  return api.get('/workflow-patterns');
 }
 
 /**

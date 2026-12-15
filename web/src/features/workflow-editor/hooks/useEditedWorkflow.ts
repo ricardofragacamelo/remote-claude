@@ -1,13 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import type { WorkflowActionsPayload, WorkflowDetailPayload } from '@remote-claude/contracts';
+import type {
+  WorkflowActionsPayload,
+  WorkflowDetailPayload,
+  WorkflowPatternsPayload,
+} from '@remote-claude/contracts';
 
 import type { AppError } from '@/shared/api/errors';
-import { fetchEditedWorkflow, fetchWorkflowActions } from '../services/workflow-editor.service';
+import {
+  fetchEditedWorkflow,
+  fetchWorkflowActions,
+  fetchWorkflowPatterns,
+} from '../services/workflow-editor.service';
 
 /** The query keys of the editor — under the workflow's own, so a change there reads this again. */
 export const editorKeys = {
   workflow: (id: string) => ['workflows', 'detail', id, 'editor'] as const,
   actions: () => ['workflow-actions'] as const,
+  patterns: () => ['workflow-patterns'] as const,
 };
 
 /**
@@ -28,6 +37,15 @@ export function useActionCatalog() {
   return useQuery<WorkflowActionsPayload, AppError>({
     queryKey: editorKeys.actions(),
     queryFn: fetchWorkflowActions,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+/** The ready-made patterns of the palette — the same for the whole session of the page (plan 40, B-13). */
+export function useWorkflowPatterns() {
+  return useQuery<WorkflowPatternsPayload, AppError>({
+    queryKey: editorKeys.patterns(),
+    queryFn: fetchWorkflowPatterns,
     staleTime: Number.POSITIVE_INFINITY,
   });
 }

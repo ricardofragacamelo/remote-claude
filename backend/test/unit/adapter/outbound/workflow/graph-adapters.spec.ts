@@ -84,6 +84,7 @@ describe('the adapters of the drawing — plan 36, B-05, B-06', () => {
             params: {},
             path: ['steps', 'a'],
             unreachable: false,
+            description: null,
             engine: null,
           },
         ],

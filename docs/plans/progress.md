@@ -57,7 +57,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 38-workflow-builder-assistant     ████████████████████ 100%   ✅ concluído
 39-workflow-editor-redesign       ████████████████████ 100%   ✅ concluído
-40-workflow-canvas-editing        █████░░░░░░░░░░░░░░░  26%   🔄 em andamento
+40-workflow-canvas-editing        ██████████████████░░  91%   🔄 em andamento
 41-workflow-assistant-modes       ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 42-workflow-data-test-run         ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 43-mobile-workflow-flow-parity    ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -112,12 +112,12 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
 | [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 5/5 | 18/18 | 88/88 | 30/30 | ✅ |
 | [39 — Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | 5/5 | 21/21 | 101/101 | 21/21 | ✅ |
-| [40 — Edição no desenho do workflow](40-workflow-canvas-editing/README.md) | 2/5 | 6/23 | 24/112 | 18/18 | 🔄 |
+| [40 — Edição no desenho do workflow](40-workflow-canvas-editing/README.md) | 4/5 | 21/23 | 104/112 | 22/22 | 🔄 |
 | [41 — O assistente de workflow, além do ao vivo](41-workflow-assistant-modes/README.md) | 0/5 | 0/17 | 0/94 | 13/13 | 🔲 |
 | [42 — Dados, teste e execução no editor de workflow](42-workflow-data-test-run/README.md) | 0/6 | 0/24 | 0/134 | 15/15 | 🔲 |
 | [43 — O desenho do workflow no app, em paridade com o editor](43-mobile-workflow-flow-parity/README.md) | 0/4 | 0/13 | 0/71 | 10/10 | 🔲 |
 | [44 — Criar e organizar workflows](44-workflow-create-organize/README.md) | 0/5 | 0/14 | 0/87 | 8/8 | 🔲 |
-| **Total** | **235/271** | **1231/1359** | **5148/5935** | **1207/1228** | ⛔ |
+| **Total** | **237/271** | **1246/1359** | **5228/5935** | **1211/1232** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

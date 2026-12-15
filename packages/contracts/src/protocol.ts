@@ -1134,6 +1134,8 @@ export interface WorkflowAction {
 /** The actions of the `workflow@1` format (plan 36, B-07): what the palette, the form of a node and the help of each field are drawn from. */
 export interface WorkflowActionCatalog {
   readonly actions: readonly WorkflowAction[];
+  /** The fields of the top of a text — name, description, trigger, inputs, limits… — that the mode Configuration draws (plan 40, B-14), with the same controls as a step's. Absent from an older server: none. */
+  readonly top?: readonly WorkflowActionField[];
 }
 
 /** One time a version of a workflow was turned on (plan 32, B-14): which version, its text by hash, when and by whom. */
@@ -1218,6 +1220,8 @@ export interface WorkflowGraphNode {
   readonly lines: WorkflowGraphLines | null;
   /** No run can reach it from the first step. */
   readonly unreachable: boolean;
+  /** The step's `notes`, as its description (plan 40, D-04): two lines on the node, the whole on its tooltip; `null` for a reserved node or a step with none. Absent from an older server. */
+  readonly description?: string | null;
 }
 
 /** A bend of an edge of a workflow's graph, in pixels of the canvas (plan 36, B-06). */
@@ -5160,6 +5164,7 @@ export const WORKFLOW_ACTION_LIMITS = {
 /** The bounds the schema gives the fields of {@link WorkflowActionCatalog}. */
 export const WORKFLOW_ACTION_CATALOG_LIMITS = {
   actions: { maxItems: 100 },
+  top: { maxItems: 40 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowActivation}. */
@@ -5210,6 +5215,7 @@ export const WORKFLOW_GRAPH_NODE_LIMITS = {
   group: { maxLength: 80 },
   capabilities: { maxItems: 10 },
   errors: { maxItems: 50 },
+  description: { maxLength: 2000 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowGraphEdge}. */
@@ -8062,6 +8068,7 @@ export function isWorkflowActionCatalog(value: unknown): value is WorkflowAction
   return [
     Array.isArray(record['actions']),
     withinMaxItems(record['actions'], 100),
+    withinMaxItems(record['top'], 40),
   ].every(Boolean);
 }
 
@@ -8215,6 +8222,7 @@ export function isWorkflowGraphNode(value: unknown): value is WorkflowGraphNode 
     withinMaxLength(record['group'], 80),
     withinMaxItems(record['capabilities'], 10),
     withinMaxItems(record['errors'], 50),
+    withinMaxLength(record['description'], 2000),
   ].every(Boolean);
 }
 

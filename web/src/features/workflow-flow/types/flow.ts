@@ -1,4 +1,5 @@
-import type { WorkflowGraph } from '@remote-claude/contracts';
+import type { ReactNode } from 'react';
+import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphNode } from '@remote-claude/contracts';
 
 import type { DrawnState } from '../lib/flow-graph';
 
@@ -30,6 +31,68 @@ export interface WorkflowGraphViewProps {
   onDropAction?(action: string): void;
   /** What a canvas with no step teaches — the editor's "drag an action here" (plan 39, S-62). */
   readonly emptyHint?: string;
+  /** The editing of plan 40 on the canvas — absent in a run, and while the text does not read. */
+  readonly editing?: CanvasEditing;
+}
+
+/** One item of the menu of a node (plan 40, B-08): its words, its shortcut, and what it does. */
+export interface NodeMenuItem {
+  readonly key: string;
+  readonly label: string;
+  /** The shortcut, as the bar shows it — `Del`, `Ctrl+D`. */
+  readonly shortcut?: string;
+  readonly destructive?: boolean;
+  readonly disabled?: boolean;
+  onSelect(): void;
+}
+
+/** A node moved, as a drag of several hands them over. */
+export interface Move {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The gestures of plan 40 the editor gives the canvas (B-07…B-12). */
+export interface CanvasEditing {
+  /** The steps chosen together (B-09) — `selected` is the one the keys go from. */
+  readonly selection: ReadonlySet<string>;
+  onSelectMany(ids: readonly string[]): void;
+  /** Several nodes dragged together — one edit, one undo (S-43). */
+  onMovedMany(moves: readonly Move[]): void;
+  /** What the "+" of a link opens (B-07): the editor's list of actions, closed by [close]. */
+  renderInsert(edge: WorkflowGraphEdge, close: () => void): ReactNode;
+  /** The items of the menu of a node (B-08). */
+  menuOf(id: string): readonly NodeMenuItem[];
+  /** The step being renamed in place, and its end — `null` when it was given up (B-08). */
+  readonly renaming: string | null;
+  onRenamed(id: string, name: string | null): void;
+  /** The notes of the canvas (B-12). */
+  onNoteAdd(x: number, y: number): void;
+  onNoteEdit(id: string, text: string): void;
+  onNoteMove(id: string, x: number, y: number): void;
+  onNoteRemove(id: string): void;
+  /** The search of a step (B-11): open, how to close it, and the words of a node's action. */
+  readonly searching: boolean;
+  onSearchClose(): void;
+  labelOf(node: WorkflowGraphNode): string;
+}
+
+/**
+ * The zoom below which a node is drawn shorter (plan 40, D-15): under `compact`, its icon and name;
+ * under `strip`, the band of its category with its name.
+ */
+export const SEMANTIC_ZOOM = { compact: 0.6, strip: 0.35 } as const;
+
+/** How much of a node the zoom lets the canvas draw. */
+export type NodeForm = 'full' | 'compact' | 'strip';
+
+/** The form of a node at [zoom] — the thresholds of {@link SEMANTIC_ZOOM}. */
+export function nodeFormAt(zoom: number): NodeForm {
+  if (zoom < SEMANTIC_ZOOM.strip) {
+    return 'strip';
+  }
+  return zoom < SEMANTIC_ZOOM.compact ? 'compact' : 'full';
 }
 
 /** The minimap shows from this many steps up; a small flow fits the screen without it (plan 39, S-61). */

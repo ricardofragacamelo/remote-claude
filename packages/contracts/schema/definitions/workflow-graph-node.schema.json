@@ -90,6 +90,12 @@
     "unreachable": {
       "type": "boolean",
       "description": "No run can reach it from the first step."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000,
+      "x-nullable": true,
+      "description": "The step's `notes`, as its description (plan 40, D-04): two lines on the node, the whole on its tooltip; `null` for a reserved node or a step with none. Absent from an older server."
     }
   }
 }

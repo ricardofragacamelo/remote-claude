@@ -3,9 +3,9 @@ import { createRequire } from 'node:module';
 import Ajv2020 from 'ajv/dist/2020';
 import type { ErrorObject, ValidateFunction } from 'ajv';
 
-import type { ActionShape, WorkflowSchema } from '@application/workflow';
+import type { ActionShape, FieldShape, WorkflowSchema } from '@application/workflow';
 import type { IssuePath, WorkflowCatalogue, WorkflowIssue } from '@domain/workflow';
-import { actionShapesOf } from './workflow-action-shapes';
+import { actionShapesOf, topFieldsOf } from './workflow-action-shapes';
 import { derefOf } from './workflow-schema-refs';
 
 type Node = Readonly<Record<string, unknown>>;
@@ -169,6 +169,7 @@ export class AjvWorkflowSchema implements WorkflowSchema {
   private readonly validate: ValidateFunction;
   private readonly known: WorkflowCatalogue;
   private readonly shapes: readonly ActionShape[];
+  private readonly top: readonly FieldShape[];
 
   constructor(private readonly schema: Node = WORKFLOW_SCHEMA) {
     const ajv = new Ajv2020({
@@ -183,10 +184,15 @@ export class AjvWorkflowSchema implements WorkflowSchema {
     this.validate = ajv.compile(schema);
     this.known = catalogueOf(schema);
     this.shapes = actionShapesOf(schema);
+    this.top = topFieldsOf(schema);
   }
 
   actions(): readonly ActionShape[] {
     return this.shapes;
+  }
+
+  topFields(): readonly FieldShape[] {
+    return this.top;
   }
 
   /** The schema itself — what the assistant's first turn carries (plan 38, D-10). */

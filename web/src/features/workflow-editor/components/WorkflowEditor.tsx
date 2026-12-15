@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type {
   WorkflowAction,
+  WorkflowActionField,
   WorkflowDetailPayload,
   WorkflowGraph,
   WorkflowGraphNode,
@@ -20,7 +21,18 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/shared/components/ui/resizable';
-import { useActionCatalog, useEditedWorkflow } from '../hooks/useEditedWorkflow';
+import {
+  useActionCatalog,
+  useEditedWorkflow,
+  useWorkflowPatterns,
+} from '../hooks/useEditedWorkflow';
+import { useCanvasEditing } from '../hooks/useCanvasEditing';
+import { useImageExport } from '../hooks/useImageExport';
+import { useWorkflowEditorCommands } from '../hooks/useWorkflowEditorCommands';
+import { ConfigurationPanel, lineOfTop } from './ConfigurationPanel';
+import { useFocusKeyContext } from '@/features/commands';
+import type { FocusKeyContextProps } from '@/features/commands';
+import { STEPS_FRAGMENT } from '../lib/document-gestures';
 import { useEditorLayout } from '../hooks/useEditorLayout';
 import type { EditorLayout } from '../hooks/useEditorLayout';
 import type { BuilderDraft } from '../lib/builder-draft';
@@ -48,6 +60,7 @@ import { ActionPalette } from './ActionPalette';
 import { BuilderPanel } from './BuilderPanel';
 import { EditorTopBar } from './EditorTopBar';
 import type { EditorStatus } from './EditorTopBar';
+import type { EditorTools } from '../hooks/useEditorTools';
 import { ProblemsPanel } from './ProblemsPanel';
 import { FlowPanel } from './FlowPanel';
 import { TextPane } from './TextPane';
@@ -84,6 +97,8 @@ interface Editing {
   readonly selected: string | null;
   choose(id: string | null): void;
   go(issue: WorkflowIssue): void;
+  /** The text shown on [line] once its view is there — "Show in the text" of a field of the top. */
+  showLine(line: number): void;
   setView(view: CodeView | null): void;
 }
 
@@ -131,6 +146,8 @@ function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPay
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<CodeView | null>(null);
+  // A line to show once the text is on screen — asked from the mode Configuration (plan 40, B-14).
+  const lineAsked = useRef<number | null>(null);
 
   useEffect(() => {
     document.model?.setMarkers(markersOf(check.errors, document.model.getValue(), t));
@@ -142,6 +159,12 @@ function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPay
     chosenNow.current = { graph, selected };
   });
   useEffect(() => {
+    const line = lineAsked.current;
+    if (view !== null && line !== null) {
+      lineAsked.current = null;
+      view.setSelection({ startLine: line, startColumn: 1, endLine: line, endColumn: 1 });
+      return;
+    }
     const range =
       view === null ? null : linesOf(chosenNow.current.graph, chosenNow.current.selected);
     if (range !== null) {
@@ -189,7 +212,11 @@ function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPay
     [graph, view],
   );
 
-  return { document, check, graph, selected, choose, go, setView };
+  const showLine = useCallback((line: number) => {
+    lineAsked.current = line;
+  }, []);
+
+  return { document, check, graph, selected, choose, go, showLine, setView };
 }
 
 /** The text pane: the editor, or why it is not there, with the notices of the text above it. */
@@ -343,6 +370,47 @@ function AssistantColumn({
  * or the text beside the drawing; the assistant to the right of either, when open. The columns of
  * each arrangement are kept on their own.
  */
+/** What the focus mode shows alone: the drawing, the text or the form of the mode. */
+function focusedOf(props: {
+  readonly layout: EditorLayout;
+  readonly drawing: React.ReactNode;
+  readonly text: React.ReactNode;
+  readonly config: React.ReactNode;
+}): React.ReactNode {
+  const modes = { design: props.drawing, text: props.text, config: props.config };
+  return <div className="min-h-0 min-w-0 flex-1">{modes[props.layout.mode]}</div>;
+}
+
+/** The mode Configuration: the form, and the assistant beside it when it is open (plan 40, B-14). */
+function ConfigColumns(props: {
+  readonly layout: EditorLayout;
+  readonly editorLayout: Pick<ReturnType<typeof useEditorLayout>, 'columnsChanged'>;
+  readonly config: React.ReactNode;
+  readonly assistant: React.ReactNode;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  if (!props.layout.panels.assistant) {
+    return <div className="flex min-h-0 min-w-0 flex-1">{props.config}</div>;
+  }
+  return (
+    <ResizablePanelGroup
+      key="config:assistant"
+      orientation="horizontal"
+      className="min-h-0 min-w-0 flex-1"
+      defaultLayout={props.layout.columns}
+      onLayoutChanged={props.editorLayout.columnsChanged}
+    >
+      <ResizablePanel id="config" minSize="40">
+        {props.config}
+      </ResizablePanel>
+      <ResizableHandle aria-label={t('workflowEditor.builder.resize')} />
+      <ResizablePanel id="assistant" minSize="18" defaultSize="28">
+        {props.assistant}
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}
+
 function EditorColumns(props: {
   readonly layout: EditorLayout;
   readonly editorLayout: Pick<ReturnType<typeof useEditorLayout>, 'columnsChanged'>;
@@ -351,9 +419,17 @@ function EditorColumns(props: {
   readonly inspector: React.ReactNode;
   readonly text: React.ReactNode;
   readonly assistant: React.ReactNode;
+  readonly config: React.ReactNode;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const { layout } = props;
+  if (layout.focus) {
+    // The focus mode: the drawing, the text or the form alone, the columns hidden (plan 40, D-15).
+    return <div className="flex min-h-0 flex-1">{focusedOf(props)}</div>;
+  }
+  if (layout.mode === 'config') {
+    return <ConfigColumns {...props} />;
+  }
   const design = layout.mode === 'design';
   // The two columns of the mode: what each holds, its size, and the words of the handle between.
   const columns = design
@@ -401,6 +477,121 @@ function EditorColumns(props: {
   );
 }
 
+/**
+ * What the editor does with its drawing and its commands (plan 40, B-16, B-18, B-19): the way the
+ * drawing flows, an image of it, every certain correction at once, saving and activating — and all of
+ * it in the palette of the app while the editor is open.
+ */
+function useDrawingControls(input: {
+  readonly editing: Editing;
+  readonly tools: EditorTools;
+  readonly actions: ReturnType<typeof useEditorActions>;
+  readonly workflow: WorkflowDetailPayload;
+  readonly layout: EditorLayout;
+  readonly editorLayout: ReturnType<typeof useEditorLayout>;
+  onNotice(message: string | null): void;
+}) {
+  const { editing, tools, actions, workflow, layout, editorLayout } = input;
+  const exportImage = useImageExport({
+    graph: editing.graph,
+    name: workflow.name,
+    version: workflow.latest.head.number,
+    onFailed: input.onNotice,
+  });
+  const direction: 'down' | 'right' = editing.graph.direction === 'right' ? 'right' : 'down';
+  const turn = (to: 'down' | 'right'): void => {
+    tools.direct(to);
+    // Places written by hand keep their spot in either way: the drawing offers to place them anew (D-05).
+    if (editing.graph.nodes.some((node) => node.position.source === 'layout')) {
+      actions.setRearranging(true);
+    }
+  };
+  const fixAll = (): void => {
+    tools.fixAll(editing.check.errors.filter(fixable).flatMap((issue) => issue.fix ?? []));
+  };
+  const saveAndActivate = (): void => {
+    void actions.saveText().then((saved) => {
+      if (saved) {
+        actions.setActivating('latest');
+      }
+    });
+  };
+  useWorkflowEditorCommands({
+    canUndo: editing.document.canUndo,
+    canRedo: editing.document.canRedo,
+    fixable: editing.check.errors.filter(fixable).length,
+    mode: layout.mode,
+    focus: layout.focus,
+    save: () => {
+      void actions.saveText();
+    },
+    saveAndActivate,
+    test: () => {
+      editorLayout.setMode('design');
+      actions.setTab('test');
+    },
+    setMode: editorLayout.setMode,
+    undo: editing.document.undo,
+    redo: editing.document.redo,
+    fixAll,
+    assistant: () => {
+      editorLayout.togglePanel('assistant');
+    },
+    toggleFocus: () => {
+      editorLayout.setFocus(!layout.focus);
+    },
+    turnDrawing: () => {
+      turn(direction === 'right' ? 'down' : 'right');
+    },
+    exportImage: (format) => {
+      void exportImage(format);
+    },
+  });
+  return { direction, turn, exportImage, fixAll, saveAndActivate };
+}
+
+/** No action, and no field of the top, while the catalogue loads. */
+const NO_ACTIONS: readonly WorkflowAction[] = [];
+const NO_FIELDS: readonly WorkflowActionField[] = [];
+
+/** The palette, with its tab of patterns, and the keys of the canvas live while it has the focus. */
+function PaletteColumn(props: {
+  readonly catalogue: readonly WorkflowAction[];
+  readonly editing: Editing;
+  readonly tools: EditorTools;
+  readonly folded: boolean;
+  onFold(): void;
+  onAdd(action: WorkflowAction): void;
+  readonly focusKeys: FocusKeyContextProps;
+  onNotice(message: string | null): void;
+}): React.JSX.Element {
+  const patterns = useWorkflowPatterns();
+  const { editing, tools } = props;
+  return (
+    <div {...props.focusKeys} className="h-full">
+      <ActionPalette
+        actions={props.catalogue}
+        after={afterOf(editing.graph, editing.selected)}
+        onAdd={props.onAdd}
+        folded={props.folded}
+        onFold={props.onFold}
+        ready={editing.document.model !== null}
+        patterns={{
+          list: patterns.data?.patterns,
+          failed: patterns.isError,
+          onInsert: (pattern) => {
+            const went = tools.paste(
+              `${STEPS_FRAGMENT}\n${pattern.yaml}`,
+              afterOf(editing.graph, editing.selected),
+            );
+            props.onNotice(went ? null : tools.lastRefusal());
+          },
+        }}
+      />
+    </div>
+  );
+}
+
 /** The editor once the workflow is read. */
 function EditorBody({
   workflow,
@@ -423,14 +614,43 @@ function EditorBody({
   const tools = useEditorTools(editing.document);
   const actions = useEditorActions(workflow, editing);
   const openCopy = useOpenCopy(editing.document, onOpenWorkflow);
-  const catalogue = catalog.data?.actions ?? [];
-  useWorkflowText(engine, catalog.data?.actions ?? null);
+  const catalogue = catalog.data?.actions ?? NO_ACTIONS;
+  const topFields = catalog.data?.top ?? NO_FIELDS;
+  useWorkflowText(engine, catalog.data === undefined ? null : catalogue);
   const editorLayout = useEditorLayout(workflow.id);
   const { layout } = editorLayout;
   const problems = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState<BuilderDraft | null>(null);
+  const [canvasNotice, setCanvasNotice] = useState<string | null>(null);
   const newer = workflow.latest.head.number > actions.save.base;
   const document = editing.document;
+  // The shortcuts of the canvas live while the focus is in it or in the palette (plan 40, D-03).
+  const focusKeys = useFocusKeyContext('workflowEditor');
+  const canvas = useCanvasEditing({
+    document,
+    tools,
+    graph: editing.graph,
+    actions: catalogue,
+    selected: editing.selected,
+    choose: editing.choose,
+    showText: (step) => {
+      editing.choose(step);
+      editorLayout.setMode('text');
+    },
+    focusPalette: () => {
+      globalThis.document.querySelector<HTMLInputElement>('[data-palette-search]')?.focus();
+    },
+    onNotice: setCanvasNotice,
+  });
+  const { direction, turn, exportImage, fixAll, saveAndActivate } = useDrawingControls({
+    editing,
+    tools,
+    actions,
+    workflow,
+    layout,
+    editorLayout,
+    onNotice: setCanvasNotice,
+  });
 
   const add = (action: WorkflowAction): void => {
     const added = tools.add(
@@ -454,6 +674,12 @@ function EditorBody({
       problems.current?.focus();
     },
   };
+  /** The certain correction of one problem — from the problems or beside a field of the top. */
+  const fixIssue = (issue: WorkflowIssue): void => {
+    if (issue.fix !== undefined) {
+      tools.fix(issue.fix);
+    }
+  };
   const askAssistant = (): void => {
     const words = (issue: WorkflowIssue): string => t(issue.messageKey, issue.params);
     setDraft({
@@ -468,12 +694,18 @@ function EditorBody({
       name={workflow.name}
       graph={editing.graph}
       selected={editing.selected}
-      onSelect={editing.choose}
+      onSelect={canvas.choose}
       dimmed={editing.check.stale !== null}
+      focusKeys={focusKeys}
+      notice={canvasNotice}
       onUndo={document.undo}
       onRedo={document.redo}
       onRearrange={() => {
         actions.setRearranging(true);
+      }}
+      direction={{ value: direction, onChange: turn }}
+      onExport={(format) => {
+        void exportImage(format);
       }}
       gestures={{
         onMoved: tools.move,
@@ -486,6 +718,7 @@ function EditorBody({
           }
         },
         highlighted: walkedBy(editing.graph, actions.test),
+        editing: canvas.editing,
       }}
     />
   );
@@ -509,14 +742,15 @@ function EditorBody({
         onSave={() => {
           void actions.saveText();
         }}
-        onSaveAndActivate={() => {
-          void actions.saveText().then((saved) => {
-            if (saved) {
-              actions.setActivating('latest');
-            }
-          });
-        }}
+        onSaveAndActivate={saveAndActivate}
         activateBlocked={editing.check.valid ? null : t('workflowEditor.top.invalid')}
+        edits={{ state: document.history, onGo: document.go }}
+        focus={{
+          on: layout.focus,
+          onToggle: () => {
+            editorLayout.setFocus(!layout.focus);
+          },
+        }}
       />
       {resume !== null && <ResumeBanner {...resume} workflow={workflow} dirty={document.dirty} />}
       <SaveNotice
@@ -531,15 +765,17 @@ function EditorBody({
         layout={layout}
         editorLayout={editorLayout}
         palette={
-          <ActionPalette
-            actions={catalogue}
-            after={afterOf(editing.graph, editing.selected)}
-            onAdd={add}
+          <PaletteColumn
+            catalogue={catalogue}
+            editing={editing}
+            tools={tools}
             folded={!layout.panels.palette}
             onFold={() => {
               editorLayout.togglePanel('palette');
             }}
-            ready={document.model !== null}
+            onAdd={add}
+            focusKeys={focusKeys}
+            onNotice={setCanvasNotice}
           />
         }
         drawing={drawing}
@@ -550,7 +786,7 @@ function EditorBody({
             onTab={actions.setTab}
             graph={editing.graph}
             selected={editing.selected}
-            onSelect={editing.choose}
+            onSelect={canvas.choose}
             actions={catalogue}
             document={document}
             check={editing.check}
@@ -565,32 +801,50 @@ function EditorBody({
               editing.choose(step);
               editorLayout.setMode('text');
             }}
+            selection={editing.graph.nodes
+              .filter((node) => canvas.selection.has(node.id))
+              .map((node) => node.id)}
+            onWrap={(steps, action) => {
+              const group = tools.wrap(steps, action);
+              if (group !== null) {
+                canvas.choose(group);
+              }
+            }}
           />
         }
         text={<TextSlot engine={engine} error={error} retry={retry} editing={editing} />}
         assistant={<AssistantColumn actions={actions} editing={editing} draft={draft} />}
+        config={
+          <ConfigurationPanel
+            fields={topFields}
+            text={document.text}
+            errors={editing.check.errors}
+            onChange={tools.topField}
+            onShowText={(field) => {
+              editing.showLine(lineOfTop(document.text, field));
+              editorLayout.setMode('text');
+            }}
+            onFix={fixIssue}
+          />
+        }
       />
-      <ProblemsPanel
-        ref={problems}
-        errors={editing.check.errors}
-        graph={editing.graph}
-        actions={catalogue}
-        open={layout.panels.problems}
-        onToggle={() => {
-          editorLayout.togglePanel('problems');
-        }}
-        onGo={editing.go}
-        onFix={(issue) => {
-          if (issue.fix !== undefined) {
-            tools.fix(issue.fix);
-          }
-        }}
-        onFixAll={() => {
-          tools.fixAll(editing.check.errors.filter(fixable).flatMap((issue) => issue.fix ?? []));
-        }}
-        onAsk={askAssistant}
-        ready={document.model !== null}
-      />
+      {!layout.focus && (
+        <ProblemsPanel
+          ref={problems}
+          errors={editing.check.errors}
+          graph={editing.graph}
+          actions={catalogue}
+          open={layout.panels.problems}
+          onToggle={() => {
+            editorLayout.togglePanel('problems');
+          }}
+          onGo={editing.go}
+          onFix={fixIssue}
+          onFixAll={fixAll}
+          onAsk={askAssistant}
+          ready={document.model !== null}
+        />
+      )}
       <EditorDialogs
         workflowId={workflow.id}
         save={actions.save}

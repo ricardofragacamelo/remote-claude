@@ -1,6 +1,48 @@
-import { isMap, isScalar, isSeq, parse, parseDocument, stringify, visit } from 'yaml';
+import { isMap, isScalar, isSeq, parse, visit } from 'yaml';
 import type { WorkflowIssueFix } from '@remote-claude/contracts';
 import type { Document, Node, Pair, Scalar, YAMLMap, YAMLSeq } from 'yaml';
+
+import {
+  applyEdits,
+  blockOf,
+  checkName,
+  columnOf,
+  contentEnd,
+  endOf,
+  everyStep,
+  fieldEdits,
+  findStep,
+  flowRemoval,
+  inline,
+  insertionPoint,
+  layoutEntry,
+  leadAt,
+  lineStart,
+  listOf,
+  nextLine,
+  pairOf,
+  read,
+  refused,
+  startOf,
+  stepBlock,
+  stepMapNamed,
+  targetNodes,
+} from './yaml-text';
+import { freeName, inTurn, layoutEntryRemoval, named } from './yaml-text';
+import type { Edit, OperationResult } from './yaml-text';
+import {
+  duplicate,
+  insertBetween,
+  layoutField,
+  noteGesture,
+  paste,
+  removeSteps,
+  wrap,
+} from './document-gestures';
+import type { GestureOperation } from './document-gestures';
+
+export { STEP_NAME, inline } from './yaml-text';
+export type { OperationResult, Refusal } from './yaml-text';
 
 /**
  * The gestures of the canvas as edits of the text (plan 36, B-11; D-01): every one is a pure function
@@ -8,12 +50,6 @@ import type { Document, Node, Pair, Scalar, YAMLMap, YAMLSeq } from 'yaml';
  * strings and order outside them come back byte for byte (R-02). The `yaml` library is used to find
  * where things are, never to write the document back.
  */
-
-/** A name a step may take: the format's own pattern (`#/$defs/name`). */
-export const STEP_NAME = /^[a-z][a-z0-9-]*$/;
-
-/** The names the drawing keeps for itself (D-08). */
-const RESERVED = new Set(['$trigger', '$end', '$fail']);
 
 /** What the editor asks of the text. */
 export type DocumentOperation =
@@ -56,6 +92,11 @@ export type DocumentOperation =
       readonly x: number;
       readonly y: number;
     }
+  /** Several nodes placed at once — one edit, one undo (plan 40, S-43). */
+  | {
+      readonly kind: 'positions';
+      readonly moves: readonly { readonly node: string; readonly x: number; readonly y: number }[];
+    }
   | { readonly kind: 'clearLayout' }
   /** The certain correction of a problem, as the backend sent it (plan 39, D-18). */
   | { readonly kind: 'fix'; readonly fix: WorkflowIssueFix }
@@ -65,249 +106,26 @@ export type DocumentOperation =
       readonly kind: 'moveInto';
       readonly name: string;
       readonly group: string | null;
-    };
-
-/** Why an operation was refused — the text untouched (S-52, S-79). */
-export type Refusal =
-  | 'unreadable'
-  | 'notFound'
-  | 'nameTaken'
-  | 'nameEmpty'
-  | 'nameReserved'
-  | 'nameInvalid'
-  | 'afterOtherwise'
-  | 'needsMaxVisits';
-
-/** What an operation came to: the new text, nothing to change (S-57), or why not. */
-export type OperationResult =
-  | { readonly kind: 'edited'; readonly text: string }
-  | { readonly kind: 'unchanged' }
-  | { readonly kind: 'refused'; readonly reason: Refusal };
-
-/** One replacement of a stretch of the text. */
-interface Edit {
-  readonly start: number;
-  readonly end: number;
-  readonly text: string;
-}
-
-/** A step found in the text: its pair, the map of steps it is in, and the group around it. */
-interface Found {
-  readonly pair: Pair<Scalar, Node | null>;
-  readonly list: YAMLMap;
-  readonly group: string | null;
-}
-
-const refused = (reason: Refusal): OperationResult => ({
-  kind: 'refused',
-  reason,
-});
-
-function applyEdits(text: string, edits: readonly Edit[]): OperationResult {
-  const sorted = [...edits].sort((a, b) => b.start - a.start);
-  let result = text;
-  for (const edit of sorted) {
-    result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
-  }
-  return result === text ? { kind: 'unchanged' } : { kind: 'edited', text: result };
-}
-
-function lineStart(text: string, offset: number): number {
-  return text.lastIndexOf('\n', offset - 1) + 1;
-}
-
-/** The offset just past the end of the line [offset] is on — its newline included. */
-function nextLine(text: string, offset: number): number {
-  const end = text.indexOf('\n', offset);
-  return end === -1 ? text.length : end + 1;
-}
-
-function columnOf(text: string, offset: number): number {
-  return offset - lineStart(text, offset);
-}
-
-/** Where a node starts — every node a parse gives has its range. */
-function startOf(node: unknown): number {
-  return ((node as Node).range as [number, number, number])[0];
-}
-
-/** Where the content of a node ends — its last character, before what trails it. */
-function endOf(node: unknown): number {
-  return ((node as Node).range as [number, number, number])[1];
-}
-
-/** Where the content of a value ends in the text — before the spaces and the newline that follow it. */
-function contentEnd(text: string, node: unknown): number {
-  let end = endOf(node);
-  while (end > startOf(node) && /\s/.test(text.charAt(end - 1))) {
-    end -= 1;
-  }
-  return end;
-}
-
-/** A value as YAML, on one line — quoted where the plain form would read as something else. */
-export function inline(value: unknown): string {
-  const flow = stringify(value, {
-    collectionStyle: 'flow',
-    lineWidth: 0,
-  }).trimEnd();
-  return flow;
-}
-
-/** The text as a YAML document whose top is a map — anything else is not a workflow to edit. */
-function read(text: string): Document | null {
-  const document = parseDocument(text, { keepSourceTokens: false });
-  return document.errors.length > 0 || !isMap(document.contents) ? null : document;
-}
-
-function stepsOf(map: unknown): YAMLMap | null {
-  if (!isMap(map)) {
-    return null;
-  }
-  const steps = map.get('steps', true);
-  return isMap(steps) ? steps : null;
-}
-
-/** Every step of the text, however deep, with where it is. */
-function everyStep(document: Document): Found[] {
-  const found: Found[] = [];
-  const walk = (list: YAMLMap, group: string | null): void => {
-    for (const pair of list.items as Pair<Scalar, Node | null>[]) {
-      found.push({ pair, list, group });
-      const inner = stepsOf(pair.value);
-      if (inner !== null) {
-        walk(inner, String(pair.key.value));
-      }
     }
-  };
-  const top = stepsOf(document.contents);
-  if (top !== null) {
-    walk(top, null);
-  }
-  return found;
-}
-
-function findStep(document: Document, name: string): Found | null {
-  return everyStep(document).find((step) => step.pair.key.value === name) ?? null;
-}
-
-/** The stretch a pair of a block map takes: its whole lines, from its key to the end of its value. */
-function blockOf(text: string, pair: Pair): { start: number; end: number } {
-  const valueEnd = pair.value === null ? endOf(pair.key) : endOf(pair.value);
-  return {
-    start: lineStart(text, startOf(pair.key)),
-    end: nextLine(text, Math.max(valueEnd - 1, 0)),
-  };
-}
-
-function pairOf(map: YAMLMap, key: string): Pair | null {
-  return (map.items.find((item) => isScalar(item.key) && item.key.value === key) as Pair) ?? null;
-}
-
-/** A line to add a key to a block map at the end of it, with the indentation of its keys. */
-function keyLine(text: string, map: YAMLMap, key: string, value: string): Edit {
-  const last = map.items.at(-1) as Pair;
-  const at = nextLine(text, Math.max(endOf(last.value ?? last.key) - 1, 0));
-  const indent = ' '.repeat(columnOf(text, startOf(last.key)));
-  const lead = at === text.length && !text.endsWith('\n') ? '\n' : '';
-  return { start: at, end: at, text: `${lead}${indent}${key}: ${value}\n` };
-}
-
-/** A key added to a flow map — `{ a: 1 }` becomes `{ a: 1, b: 2 }`. */
-function flowKey(text: string, map: YAMLMap, key: string, value: string): Edit {
-  const last = map.items.at(-1) as Pair | undefined;
-  if (last === undefined) {
-    const close = text.lastIndexOf('}', endOf(map));
-    return { start: close, end: close, text: ` ${key}: ${value} ` };
-  }
-  const at = endOf(last.value ?? last.key);
-  return { start: at, end: at, text: `, ${key}: ${value}` };
-}
-
-/** Sets or takes out [field] of the map of a step, changing only its own line. */
-function fieldEdits(text: string, map: YAMLMap, field: string, value: unknown): Edit[] {
-  const pair = pairOf(map, field);
-  if (value === undefined) {
-    if (pair === null) {
-      return [];
-    }
-    if (map.flow === true) {
-      return [flowRemoval(map, pair)];
-    }
-    return [{ ...blockOf(text, pair), text: '' }];
-  }
-  const written = inline(value);
-  if (pair !== null && pair.value !== null) {
-    const current = text.slice(startOf(pair.value), contentEnd(text, pair.value));
-    return current === written
-      ? []
-      : [{ start: startOf(pair.value), end: contentEnd(text, pair.value), text: written }];
-  }
-  if (map.flow === true || map.items.length === 0) {
-    return [flowKey(text, map, field, written)];
-  }
-  return [keyLine(text, map, field, written)];
-}
-
-/** A pair taken out of a flow map, with the comma that went with it. */
-function flowRemoval(map: YAMLMap, pair: Pair): Edit {
-  const index = map.items.indexOf(pair);
-  const start = startOf(pair.key);
-  const end = endOf(pair.value ?? pair.key);
-  if (index < map.items.length - 1) {
-    const next = startOf((map.items[index + 1] as Pair).key);
-    return { start, end: next, text: '' };
-  }
-  const previous = index === 0 ? null : (map.items[index - 1] as Pair);
-  const from = previous === null ? start : endOf(previous.value ?? previous.key);
-  return { start: from, end, text: '' };
-}
-
-function checkName(document: Document, name: string): Refusal | null {
-  if (name.trim() === '') {
-    return 'nameEmpty';
-  }
-  if (RESERVED.has(name)) {
-    return 'nameReserved';
-  }
-  if (!STEP_NAME.test(name)) {
-    return 'nameInvalid';
-  }
-  return findStep(document, name) === null ? null : 'nameTaken';
-}
-
-/** The lines of a new step, at [indent]. */
-function stepBlock(
-  indent: string,
-  name: string,
-  action: string,
-  fields: Readonly<Record<string, unknown>>,
-): string {
-  const lines = [`${indent}${name}:`, `${indent}  action: ${inline(action)}`];
-  for (const [key, value] of Object.entries(fields)) {
-    lines.push(`${indent}  ${key}: ${inline(value)}`);
-  }
-  return `${lines.join('\n')}\n`;
-}
-
-/** Where the steps of a group — or of the top — are, creating nothing. */
-function listOf(document: Document, group: string | null): YAMLMap | null {
-  if (group === null) {
-    return stepsOf(document.contents);
-  }
-  const found = findStep(document, group);
-  return found === null ? null : stepsOf(found.pair.value);
-}
+  /** A field of the top of the text — the mode Configuration (plan 40, B-14); `undefined` takes it out. */
+  | { readonly kind: 'setTopField'; readonly field: string; readonly value: unknown }
+  /** The gestures of plan 40 (B-07…B-13). */
+  | GestureOperation;
 
 function addStep(
   text: string,
   document: Document,
   op: Extract<DocumentOperation, { kind: 'addStep' }>,
 ): OperationResult {
-  const problem = checkName(document, op.name);
-  if (problem !== null) {
-    return refused(problem);
-  }
+  return named(document, op.name, () => addNamedStep(text, document, op));
+}
+
+/** A step added once its name is one it can take. */
+function addNamedStep(
+  text: string,
+  document: Document,
+  op: Extract<DocumentOperation, { kind: 'addStep' }>,
+): OperationResult {
   const list = listOf(document, op.group ?? null);
   if (list === null || list.items.length === 0) {
     return firstStep(text, document, op);
@@ -319,20 +137,6 @@ function addStep(
   const indent = ' '.repeat(columnOf(text, startOf((list.items[0] as Pair).key)));
   const block = stepBlock(indent, op.name, op.action, op.fields ?? {});
   return applyEdits(text, [{ start: at, end: at, text: `${leadAt(text, at)}${block}` }]);
-}
-
-/** Where a new step goes in [list]: after [after], or before the first — `null` when [after] is not there. */
-function insertionPoint(text: string, list: YAMLMap, after: string | null): number | null {
-  if (after === null) {
-    return lineStart(text, startOf((list.items[0] as Pair).key));
-  }
-  const pair = pairOf(list, after);
-  return pair === null ? null : blockOf(text, pair).end;
-}
-
-/** The newline a text that does not end in one needs before what is added at its end. */
-function leadAt(text: string, at: number): string {
-  return at === text.length && text !== '' && !text.endsWith('\n') ? '\n' : '';
 }
 
 /** The first step of a workflow with none — the `steps` written when it is not (S-56). */
@@ -362,7 +166,11 @@ function stepsFilled(steps: Pair, block: string): Edit {
     const at = endOf(steps.key) + 1;
     return { start: at, end: at, text: written };
   }
-  return { start: startOf(steps.value), end: endOf(steps.value), text: written };
+  return {
+    start: startOf(steps.value),
+    end: endOf(steps.value),
+    text: written,
+  };
 }
 
 /** The steps that name [name] as where to go — what removing it asks to confirm (S-53). */
@@ -380,22 +188,6 @@ export function referencesTo(text: string, name: string): readonly string[] {
     .map((step) => String(step.pair.key.value));
 }
 
-/** The scalars of a step that name where it goes: its `next`, its branches, its `onError` and `onExhausted`. */
-function targetNodes(step: Node | null): Scalar[] {
-  if (!isMap(step)) {
-    return [];
-  }
-  const next = step.get('next', true);
-  const nodes: unknown[] = isSeq(next)
-    ? next.items.map((item) => (isMap(item) ? item.get('goto', true) : null))
-    : [next];
-  for (const key of ['onError', 'onExhausted']) {
-    const fallback = step.get(key, true);
-    nodes.push(isMap(fallback) ? fallback.get('goto', true) : null);
-  }
-  return nodes.filter((node): node is Scalar => isScalar(node));
-}
-
 function removeStep(text: string, document: Document, name: string): OperationResult {
   const found = findStep(document, name);
   if (found === null) {
@@ -408,28 +200,6 @@ function removeStep(text: string, document: Document, name: string): OperationRe
   ];
   edits.push(...layoutEntryRemoval(text, document, name));
   return applyEdits(text, edits);
-}
-
-function layoutMap(document: Document): YAMLMap | null {
-  const layout = (document.contents as YAMLMap).get('layout', true);
-  return isMap(layout) ? layout : null;
-}
-
-/** The entry of [name] in the `layout` block, when there is one. */
-function layoutEntry(document: Document, name: string): Pair | null {
-  const layout = layoutMap(document);
-  return layout === null ? null : pairOf(layout, name);
-}
-
-function layoutEntryRemoval(text: string, document: Document, name: string): Edit[] {
-  const layout = layoutMap(document);
-  const entry = layoutEntry(document, name);
-  if (layout === null || entry === null) {
-    return [];
-  }
-  return layout.flow === true
-    ? [flowRemoval(layout, entry)]
-    : [{ ...blockOf(text, entry), text: '' }];
 }
 
 /** Every scalar of the text — keys and values — with its source, for a rename to find its name in. */
@@ -486,16 +256,6 @@ function targetEdits(step: Node | null, from: string, to: string): Edit[] {
   return targetNodes(step)
     .filter((node) => node.value === from)
     .map((node) => ({ start: startOf(node), end: endOf(node), text: to }));
-}
-
-function stepMap(found: Found): YAMLMap | null {
-  return isMap(found.pair.value) ? found.pair.value : null;
-}
-
-/** The map of step [name], when it is one in the text. */
-function stepMapNamed(document: Document, name: string): YAMLMap | null {
-  const found = findStep(document, name);
-  return found === null ? null : stepMap(found);
 }
 
 function setField(
@@ -632,7 +392,11 @@ function branchRemoval(text: string, map: YAMLMap, next: YAMLSeq, to: string): E
   }
   const remaining = kept.map((item) => (item as YAMLMap).toJSON() as Record<string, unknown>);
   return [
-    { start: startOf(next), end: contentEnd(text, next), text: inline(collapsed(remaining)) },
+    {
+      start: startOf(next),
+      end: contentEnd(text, next),
+      text: inline(collapsed(remaining)),
+    },
   ];
 }
 
@@ -674,19 +438,21 @@ function position(
   document: Document,
   op: Extract<DocumentOperation, { kind: 'position' }>,
 ): OperationResult {
-  const at = { x: Math.round(op.x), y: Math.round(op.y) };
-  const layout = layoutMap(document);
-  if (layout !== null) {
-    return applyEdits(text, fieldEdits(text, layout, op.node, at));
-  }
-  const block = `layout:\n  ${op.node}: ${inline(at)}\n`;
-  const existing = pairOf(document.contents as YAMLMap, 'layout');
-  if (existing !== null) {
-    // A `layout` that is no map — empty, or written by hand as something else — is written over.
-    return applyEdits(text, [{ ...blockOf(text, existing), text: block }]);
-  }
-  const lead = text.endsWith('\n') ? '' : '\n';
-  return applyEdits(text, [{ start: text.length, end: text.length, text: `${lead}${block}` }]);
+  // A `layout` that is no map — empty, or written by hand as something else — is written over.
+  return layoutField(text, document, op.node, { x: Math.round(op.x), y: Math.round(op.y) });
+}
+
+/** Every node of [moves] placed, one after the other on the text each leaves — one result. */
+function positions(
+  text: string,
+  op: Extract<DocumentOperation, { kind: 'positions' }>,
+): OperationResult {
+  return inTurn(
+    text,
+    op.moves,
+    (current, document, move) => position(current, document, { kind: 'position', ...move }),
+    true,
+  );
 }
 
 function clearLayout(text: string, document: Document): OperationResult {
@@ -745,7 +511,6 @@ type Operation<K extends DocumentOperation['kind']> = (
   op: Extract<DocumentOperation, { kind: K }>,
 ) => OperationResult;
 
-/** Each operation, by its kind. */
 /** The map a fix names by its dotted path from the top — `steps.ask` —, or `null` when it is gone. */
 function mapAt(document: Document, path: string): YAMLMap | null {
   let here: unknown = document.contents;
@@ -770,15 +535,7 @@ function applyFix(text: string, document: Document, fix: WorkflowIssueFix): Oper
 
 /** Every fix, one after the other on the text each leaves — one result, so one edit of the model. */
 function applyFixes(text: string, fixes: readonly WorkflowIssueFix[]): OperationResult {
-  let current = text;
-  for (const fix of fixes) {
-    const document = read(current);
-    const result = document === null ? refused('unreadable') : applyFix(current, document, fix);
-    if (result.kind === 'edited') {
-      current = result.text;
-    }
-  }
-  return current === text ? { kind: 'unchanged' } : { kind: 'edited', text: current };
+  return inTurn(text, fixes, applyFix, false);
 }
 
 const OPERATIONS: { readonly [K in DocumentOperation['kind']]: Operation<K> } = {
@@ -790,10 +547,23 @@ const OPERATIONS: { readonly [K in DocumentOperation['kind']]: Operation<K> } = 
   unlink,
   setCondition,
   position,
+  positions: (text, _document, op) => positions(text, op),
   clearLayout: (text, document) => clearLayout(text, document),
   moveInto,
   fix: (text, document, op) => applyFix(text, document, op.fix),
   fixAll: (text, _document, op) => applyFixes(text, op.fixes),
+  insertBetween,
+  duplicate,
+  removeSteps: (text, _document, op) => removeSteps(text, op),
+  wrap,
+  paste,
+  addNote: noteGesture,
+  editNote: noteGesture,
+  moveNote: noteGesture,
+  removeNote: noteGesture,
+  setLayout: (text, document, op) => layoutField(text, document, op.key, op.value),
+  setTopField: (text, document, op) =>
+    applyEdits(text, fieldEdits(text, document.contents as YAMLMap, op.field, op.value)),
 };
 
 /**
@@ -817,14 +587,7 @@ export function freshName(text: string, action: string): string {
   const taken = new Set(
     document === null ? [] : everyStep(document).map((step) => String(step.pair.key.value)),
   );
-  if (!taken.has(base)) {
-    return base;
-  }
-  let count = 2;
-  while (taken.has(`${base}-${String(count)}`)) {
-    count += 1;
-  }
-  return `${base}-${String(count)}`;
+  return freeName(base, taken);
 }
 
 /** Whether a text reads as YAML at all — what keeps the canvas on (S-63). */

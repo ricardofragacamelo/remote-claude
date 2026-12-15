@@ -1,8 +1,12 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath } from '@xyflow/react';
 import type { Edge, EdgeProps } from '@xyflow/react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowGraphEdge } from '@remote-claude/contracts';
 
+import { DropdownMenu, DropdownMenuTrigger } from '@/shared/components/ui/dropdown-menu';
 import { cn } from '@/shared/lib/utils';
 import { EDGE_KEYS } from '../lib/flow-words';
 
@@ -12,6 +16,8 @@ export interface FlowEdgeData extends Record<string, unknown> {
   /** How many times the run went through it — `0` when it did not, or outside a run. */
   readonly count: number;
   readonly highlighted: boolean;
+  /** What the "+" in the middle opens — absent where no step can go on it (plan 40, B-07). */
+  readonly insert?: (close: () => void) => ReactNode;
 }
 
 export type FlowEdgeType = Edge<FlowEdgeData, 'flow'>;
@@ -38,6 +44,65 @@ export function edgeText(edge: WorkflowGraphEdge, word: string): string | null {
     return edge.reason;
   }
   return word;
+}
+
+/** The words of an end of a link: the step's name, or the word of a reserved node. */
+function endName(id: string, words: { readonly trigger: string; readonly end: string }): string {
+  if (id === '$trigger') {
+    return words.trigger;
+  }
+  return id === '$end' ? words.end : id;
+}
+
+/**
+ * The "+" of a link (plan 40, B-07; D-07): faint until the pointer or the focus is on it, and what it
+ * opens is the editor's — the actions to put between the two steps.
+ */
+function InsertButton({
+  edge,
+  at,
+  render,
+}: {
+  readonly edge: WorkflowGraphEdge;
+  readonly at: { readonly x: number; readonly y: number };
+  render(close: () => void): ReactNode;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const words = { trigger: t('workflowFlow.kind.trigger'), end: t('workflowFlow.kind.end') };
+  return (
+    <div
+      className="nodrag nopan absolute"
+      style={{
+        transform: `translate(-50%, -50%) translate(${String(at.x)}px, ${String(at.y)}px)`,
+        pointerEvents: 'all',
+      }}
+    >
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            data-insert={edge.id}
+            aria-label={t('workflowFlow.edge.insert', {
+              from: endName(edge.from, words),
+              to: endName(edge.to, words),
+            })}
+            className={cn(
+              'flex size-5 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm',
+              'opacity-40 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring',
+              open && 'opacity-100',
+            )}
+          >
+            <Plus aria-hidden className="size-3" />
+          </button>
+        </DropdownMenuTrigger>
+        {open &&
+          render(() => {
+            setOpen(false);
+          })}
+      </DropdownMenu>
+    </div>
+  );
 }
 
 /**
@@ -82,6 +147,16 @@ export function FlowEdge(props: EdgeProps<FlowEdgeType>): React.JSX.Element {
             {text}
             {walked && ` · ${t('workflowFlow.edge.walked', { count: data.count })}`}
           </span>
+        </EdgeLabelRenderer>
+      )}
+      {data.insert !== undefined && (
+        <EdgeLabelRenderer>
+          <InsertButton
+            edge={data.edge}
+            // Under the words of the link, when it has some; else in its middle.
+            at={{ x: labelX, y: text === null ? labelY : labelY + 16 }}
+            render={data.insert}
+          />
         </EdgeLabelRenderer>
       )}
     </>

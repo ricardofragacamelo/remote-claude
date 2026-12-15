@@ -144,3 +144,34 @@ describe('the catalogue of actions — plan 36, B-07', () => {
     expect(actionKey('email.send')).toBe('emailSend');
   });
 });
+
+describe('the fields of the top of a text — plan 40, B-14, D-11', () => {
+  it('lists the top of the format with its controls, never the format, the steps nor the drawing — S-67', () => {
+    const top = new AjvWorkflowSchema().topFields();
+    const names = top.map((field) => field.name);
+
+    expect(names).toEqual(expect.arrayContaining(['name', 'description', 'trigger', 'inputs']));
+    expect(names).not.toContain('format');
+    expect(names).not.toContain('steps');
+    expect(names).not.toContain('layout');
+    expect(top.find((field) => field.name === 'name')).toMatchObject({
+      type: 'text',
+      required: true,
+    });
+  });
+
+  it('gives each the keys of its words, as a step field has', () => {
+    const catalogue = new WorkflowActionCatalogue(
+      new AjvWorkflowSchema(),
+      installation(['notify']),
+    );
+    const name = catalogue.top().find((field) => field.name === 'name');
+
+    expect(name).toMatchObject({
+      labelKey: 'workflowField.name.label',
+      helpKey: 'workflowField.name.help',
+      capability: null,
+    });
+    expect(catalogue.top()).toBe(catalogue.top());
+  });
+});

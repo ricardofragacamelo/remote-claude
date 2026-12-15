@@ -140,6 +140,8 @@ function aDocument(text = OLD) {
     saved: vi.fn(),
     reload: vi.fn(),
     replace: vi.fn<(next: string) => void>(),
+    history: { entries: [], current: 0 },
+    go: vi.fn(),
   } satisfies WorkflowDocument;
 }
 
