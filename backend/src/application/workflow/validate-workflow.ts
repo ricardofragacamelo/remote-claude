@@ -11,6 +11,9 @@ import type { WorkflowSourceReader } from './ports/workflow-source-reader.port';
 import type { WorkflowSchema } from './ports/workflow-schema.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 import type { WorkflowWorkspaces } from './ports/workflow-workspaces.port';
+import { starterOf } from './action-starters';
+import { fixOf, sketchOf } from './workflow-sketch';
+import type { IssueFix } from './workflow-sketch';
 
 /** A problem of a text, where it is: the path as text, and the line and the column when there are. */
 export interface LocatedIssue {
@@ -19,6 +22,14 @@ export interface LocatedIssue {
   readonly column: number | null;
   readonly messageKey: string;
   readonly params: Readonly<Record<string, unknown>>;
+  /** The certain correction, when there is one (plan 39, D-18). */
+  readonly fix?: IssueFix;
+}
+
+/** A text drawn though it does not pass the schema (plan 39, D-08): never saved, only drawn. */
+export interface WorkflowSketch {
+  readonly definition: WorkflowDefinition;
+  readonly raw: Readonly<Record<string, unknown>>;
 }
 
 /** What checking a text found (plan 32, B-06, B-09): saved or not is the caller's business (D-10). */
@@ -32,6 +43,8 @@ export interface WorkflowCheckResult {
   readonly raw: Readonly<Record<string, unknown>> | null;
   /** The definition, when the text passed the schema. */
   readonly definition: WorkflowDefinition | null;
+  /** The sketch of a text that reads as ours but not past the schema — what the editor draws. */
+  readonly sketch?: WorkflowSketch | null;
   /** The lines each part of the text takes — `null` when it did not read as YAML (plan 36, B-05). */
   readonly span: ((path: IssuePath) => LineSpan | null) | null;
 }
@@ -123,12 +136,15 @@ export class WorkflowValidator {
       .filter((issue) => !availability.unknown.some((path) => startsWith(issue.path, path)));
 
     if (schemaIssues.length > 0) {
-      return this.refused(
-        verdict,
-        raw,
-        this.locate(reading, [...availability.issues, ...schemaIssues]),
-        reading.span,
-      );
+      return {
+        ...this.refused(
+          verdict,
+          raw,
+          this.locate(reading, [...availability.issues, ...schemaIssues]),
+          reading.span,
+        ),
+        sketch: this.sketch(raw, schemaIssues),
+      };
     }
 
     const built = buildDefinition(raw, {
@@ -184,6 +200,31 @@ export class WorkflowValidator {
       ceilings: this.installation.ceilings,
     });
     return { definition: built.definition, raw, span: reading.span };
+  }
+
+  /**
+   * The sketch of [raw] (plan 39, B-05): each broken step born again from its action's starter, the
+   * top given its defaults — `null` when even that does not pass the schema (S-18).
+   */
+  private sketch(
+    raw: Readonly<Record<string, unknown>>,
+    issues: readonly WorkflowIssue[],
+  ): WorkflowSketch | null {
+    const drawn = sketchOf(raw, issues, (action) => {
+      const starter = starterOf(action);
+      const reading = starter === null ? null : this.reader.read(starter);
+      return reading?.kind === 'read' && typeof reading.value === 'object' && reading.value !== null
+        ? (reading.value as Record<string, unknown>)
+        : null;
+    });
+    if (drawn === null || this.schema.check(drawn).length > 0) {
+      return null;
+    }
+    const built = buildDefinition(drawn, {
+      home: this.installation.home,
+      ceilings: this.installation.ceilings,
+    });
+    return { definition: built.definition, raw: drawn };
   }
 
   /** A text that is not YAML at all (S-12). */
@@ -247,12 +288,18 @@ export class WorkflowValidator {
     issue: WorkflowIssue,
   ): LocatedIssue {
     const position: SourcePosition | null = reading.locate(issue.path);
+    const raw =
+      typeof reading.value === 'object' && reading.value !== null
+        ? (reading.value as Record<string, unknown>)
+        : null;
+    const fix = fixOf(issue, raw);
     return {
       path: pathText(issue.path),
       line: position?.line ?? null,
       column: position?.column ?? null,
       messageKey: issue.messageKey,
       params: issue.params,
+      ...(fix === null ? {} : { fix }),
     };
   }
 }

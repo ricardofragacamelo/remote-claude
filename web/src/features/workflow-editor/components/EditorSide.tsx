@@ -9,10 +9,6 @@ import type { EditorTools } from '../hooks/useEditorTools';
 import type { SaveControl } from '../hooks/useSaveWorkflow';
 import type { TextCheck } from '../hooks/useWorkflowValidation';
 import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
-import type { BuilderControl } from '../hooks/useBuilderConversation';
-import type { BuilderSetup } from '../hooks/useBuilderSetup';
-import { ActionPalette } from './ActionPalette';
-import { BuilderPanel } from './BuilderPanel';
 import { DryRunPanel } from './DryRunPanel';
 import { EditorTabs } from './EditorTabs';
 import type { EditorTab } from './EditorTabs';
@@ -34,16 +30,15 @@ export interface EditorSideProps {
   readonly check: TextCheck;
   readonly tools: EditorTools;
   readonly test: DryRunState;
-  /** The conversation with the assistant — kept by the editor, so a tab switch keeps it (plan 38). */
-  readonly builder: BuilderControl;
-  readonly setup: BuilderSetup;
   onActivate(version: number): void;
+  /** "Show in the text": the text mode, the step's lines selected (plan 39, S-70). */
+  onShowText(step: string): void;
   onRestored(version: number, text: string): void;
 }
 
 /**
- * The panel under the text (plan 36, B-15…B-21): the chosen step and its form, the palette, the test,
- * the history of versions and the assistant (plan 38) — one at a time.
+ * The inspector (plan 36, B-15…B-21; plan 39, B-15; D-14): the chosen step and its form, the test and
+ * the history of versions — one at a time.
  */
 export function EditorSide(props: EditorSideProps): React.JSX.Element {
   return (
@@ -61,8 +56,6 @@ function SideTab(props: EditorSideProps): React.JSX.Element {
   switch (props.tab) {
     case 'step':
       return <StepTab {...props} />;
-    case 'palette':
-      return <PaletteTab {...props} />;
     case 'test':
       return (
         <DryRunPanel
@@ -73,8 +66,6 @@ function SideTab(props: EditorSideProps): React.JSX.Element {
           }}
         />
       );
-    case 'builder':
-      return <BuilderPanel builder={props.builder} setup={props.setup} document={props.document} />;
     case 'history':
       return (
         <VersionHistory
@@ -105,25 +96,7 @@ function StepTab(props: EditorSideProps): React.JSX.Element {
       tools={props.tools}
       locked={props.check.stale === 'unreadable'}
       onRenamed={props.onSelect}
-    />
-  );
-}
-
-/** The palette: an action added after a step of the top, the new step chosen. */
-function PaletteTab(props: EditorSideProps): React.JSX.Element {
-  const steps = props.graph.nodes
-    .filter((node) => node.lines !== null && node.group === null)
-    .map((node) => node.id);
-  return (
-    <ActionPalette
-      actions={props.actions}
-      steps={steps}
-      onAdd={(name, after) => {
-        const added = props.tools.add(name, after);
-        if (added !== null) {
-          props.onSelect(added);
-        }
-      }}
+      onShowText={props.onShowText}
     />
   );
 }

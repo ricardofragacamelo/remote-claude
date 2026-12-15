@@ -3,7 +3,6 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { WorkflowBuilderConversation } from '@remote-claude/contracts';
 
 import {
-  BUILDER_POLL_MS,
   isAnswering,
   useBuilderConversation,
 } from '@/features/workflow-editor/hooks/useBuilderConversation';
@@ -16,9 +15,27 @@ import {
   sendBuilderTurn,
 } from '@/features/workflow-editor/services/workflow-builder.service';
 import { api } from '@/shared/api/api';
+import type { BuilderWatchListener } from '@/features/workflow-editor/services/workflow-builder.service';
 import { providers } from '../../../support/render';
 
+/** The watches the hook opened — the socket stands aside here; its own test is the service's. */
+const watched: { id: string; listener: BuilderWatchListener; stopped: boolean }[] = [];
+
+vi.mock('@/features/workflow-editor/services/workflow-builder.service', async (original) => ({
+  ...(await original<
+    typeof import('@/features/workflow-editor/services/workflow-builder.service')
+  >()),
+  watchBuilderConversation: (id: string, listener: BuilderWatchListener) => {
+    const watch = { id, listener, stopped: false };
+    watched.push(watch);
+    return () => {
+      watch.stopped = true;
+    };
+  },
+}));
+
 afterEach(() => {
+  watched.splice(0);
   localStorage.clear();
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -82,14 +99,8 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     expect(isAnswering(aConversation({ state: 'ready' }))).toBe(false);
   });
 
-  it('opens, sends with the text, reads each second while it thinks, and stops — S-62', async () => {
-    // Idle until the request goes; then thinking once, and ready from then on.
-    let reads: WorkflowBuilderConversation[] = [aConversation()];
-    const get = vi
-      .spyOn(api, 'get')
-      .mockImplementation(
-        () => Promise.resolve(reads.length > 1 ? reads.shift() : reads[0]) as never,
-      );
+  it('follows the conversation by its watch, never by polling — plan 39, S-83, S-85', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValue(aConversation() as never);
     const post = vi
       .spyOn(api, 'post')
       .mockImplementation(
@@ -113,7 +124,8 @@ describe('the conversation of one editor — plan 38, B-12', () => {
       model: 'big',
       locale: 'en',
     });
-    reads = [aConversation({ state: 'thinking' }), aConversation({ state: 'ready' })];
+    expect(watched.at(-1)?.id).toBe(aConversation().id);
+
     act(() => {
       result.current.send('a notice', 'format: x');
     });
@@ -121,15 +133,56 @@ describe('the conversation of one editor — plan 38, B-12', () => {
       expect(result.current.conversation?.state).toBe('thinking');
     });
     expect(post.mock.calls[1]?.[1]).toEqual({ prompt: 'a notice', yaml: 'format: x' });
-    await waitFor(
-      () => {
-        expect(result.current.conversation?.state).toBe('ready');
-      },
-      { timeout: BUILDER_POLL_MS * 4 },
-    );
-    const settled = get.mock.calls.length;
-    await new Promise((resolve) => setTimeout(resolve, BUILDER_POLL_MS * 1.5));
-    expect(get.mock.calls.length).toBe(settled);
+    act(() => {
+      watched.at(-1)?.listener.onConversation(aConversation({ state: 'fixing', round: 1 }));
+    });
+    await waitFor(() => {
+      expect(result.current.conversation).toMatchObject({ state: 'fixing', round: 1 });
+    });
+    act(() => {
+      watched.at(-1)?.listener.onConversation(aConversation({ state: 'ready' }));
+    });
+    await waitFor(() => {
+      expect(result.current.conversation?.state).toBe('ready');
+    });
+
+    // Nothing is read on a timer: the watch is the only way the state moves (S-85).
+    const reads = get.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(get.mock.calls.length).toBe(reads);
+  });
+
+  it('reads it again when the watch is stale, and says when it is gone — S-86, S-87', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValue(aConversation({ state: 'ready' }) as never);
+    vi.spyOn(api, 'post').mockResolvedValue(aConversation() as never);
+    vi.spyOn(api, 'delete').mockResolvedValue(undefined);
+    const { result } = renderHook(() => useBuilderConversation('wf-1'), { wrapper: providers() });
+    act(() => {
+      result.current.start('/srv/app', null);
+    });
+    await waitFor(() => {
+      expect(watched).toHaveLength(1);
+    });
+
+    const before = get.mock.calls.length;
+    act(() => {
+      watched[0]?.listener.onStale();
+    });
+    await waitFor(() => {
+      expect(get.mock.calls.length).toBeGreaterThan(before);
+    });
+    expect(result.current.conversation?.state).toBe('ready');
+
+    expect(result.current.gone).toBe(false);
+    act(() => {
+      watched[0]?.listener.onGone();
+    });
+    expect(result.current.gone).toBe(true);
+    act(() => {
+      result.current.end();
+    });
+    expect(result.current.gone).toBe(false);
+    expect(result.current.conversation).toBeNull();
   });
 
   it('ends the conversation when the editor goes away, once — S-63', async () => {
@@ -150,6 +203,8 @@ describe('the conversation of one editor — plan 38, B-12', () => {
       result.current.end();
     });
     expect(result.current.conversation).toBeNull();
+    // The watch goes with the editor too (plan 39, S-88).
+    expect(watched.every((watch) => watch.stopped)).toBe(true);
     unmount();
 
     expect(remove).toHaveBeenCalledTimes(1);

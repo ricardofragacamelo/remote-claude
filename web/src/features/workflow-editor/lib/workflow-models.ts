@@ -43,6 +43,16 @@ export function openedVersion(model: TextModel): number {
   return opened.get(model) ?? model.version();
 }
 
+/** The text of the model of [workflowId], whatever its engine — `null` before it opened. */
+export function textOfWorkflow(workflowId: string): string | null {
+  for (const [key, model] of models) {
+    if (key.endsWith(`:${workflowId}`)) {
+      return model.getValue();
+    }
+  }
+  return null;
+}
+
 /** Forgets every model — what a test does between two of its cases. */
 export function forgetWorkflowModels(): void {
   for (const model of models.values()) {

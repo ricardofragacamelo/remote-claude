@@ -13,7 +13,7 @@ Plano: [39 — Editor de workflow redesenhado e o assistente ao vivo](README.md)
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-05 — O esboço e as correções
+### B-05 — O esboço e as correções ✅
 
 No `WorkflowValidator` (`application/workflow/validate-workflow.ts`): quando o esquema reprova, o
 **esboço** (D-08) — cada passo com erro recebe um corpo neutro que passa, mantidos nome, ação, `next`
@@ -26,13 +26,13 @@ passo cuja ação o catálogo tem e cujo `starter` traz o campo → `addField` c
 `missingField` de topo (`name`, `trigger`, `steps`) → `addField` com o padrão; `unknownField` →
 `removeField`; `format` errado → `setFormat`. Nada mais.
 
-### B-06 — Os passos que nascem válidos
+### B-06 — Os passos que nascem válidos ✅
 
 O `starter` de cada ação do catálogo (`GET /workflow-actions`), num lugar só do domínio do
 workflow, ao lado do catálogo: o corpo YAML mínimo e válido (D-07). Um teste monta um workflow com
 cada `starter` e o passa pelo validador inteiro (esquema e semântica): nenhum erro.
 
-### B-07 — O *watch* do assistente
+### B-07 — O *watch* do assistente ✅
 
 `adapter/inbound/ws/workflow/`: o *hub* do assistente no molde do `WorkflowWatchHub` — `watch` só
 da conversa do próprio usuário (a de outro é `WORKFLOW_BUILDER_NOT_FOUND`, sem dizer que existe), a
@@ -40,7 +40,7 @@ resposta com a conversa inteira, o evento `changed` a cada mudança que o `Build
 `unwatch` e o fim do *watch* quando a conexão cai. Cada turno conta os prompts que mandou à sessão
 (`sent`, D-11). Log `debug` de cada entrada e saída, sem o texto do pedido nem do workflow.
 
-### B-08 — A resposta estruturada como `answer`
+### B-08 — A resposta estruturada como `answer` ✅
 
 Em `engines/claude/`: a ferramenta da resposta estruturada passa a `kind: 'answer'`, com o rótulo do
 núcleo; as gravações de sessão que a têm são regeneradas ou ajustadas; o teste do classificador

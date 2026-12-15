@@ -1,4 +1,5 @@
 import type { GraphNodeKind } from '@domain/workflow';
+import { starterOf } from './action-starters';
 import type { ActionShape, FieldShape, WorkflowSchema } from './ports/workflow-schema.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 
@@ -21,6 +22,8 @@ export interface CatalogAction {
   readonly labelKey: string;
   readonly helpKey: string;
   readonly fields: readonly CatalogField[];
+  /** The body a new step of it is born with — empty when the table does not have it (plan 39, D-07). */
+  readonly starter: string;
 }
 
 /**
@@ -110,6 +113,7 @@ export class WorkflowActionCatalogue {
       capability: ACTION_CAPABILITIES[shape.action] ?? null,
       labelKey: `workflowAction.${key}.label`,
       helpKey: `workflowAction.${key}.help`,
+      starter: starterOf(shape.action) ?? '',
       fields: shape.fields.map((field) => ({
         ...field,
         max: this.ceilingOf(field),

@@ -1,15 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
-import type { WorkflowBuilderConversation } from '@remote-claude/contracts';
+import type { Envelope, WorkflowBuilderConversation } from '@remote-claude/contracts';
 
 import { BuilderPanel } from '@/features/workflow-editor/components/BuilderPanel';
+import { BuilderComposer } from '@/features/workflow-editor/components/BuilderComposer';
 import type { BuilderControl } from '@/features/workflow-editor/hooks/useBuilderConversation';
 import type { BuilderSetup } from '@/features/workflow-editor/hooks/useBuilderSetup';
 import type { WorkflowDocument } from '@/features/workflow-editor/hooks/useWorkflowDocument';
+import { liveSessionStoreOf } from '@/features/session';
 import { api } from '@/shared/api/api';
+import { wsClient } from '@/shared/api/ws';
 import { AppError } from '@/shared/api/errors';
+import { aToolCall } from '../../../support/canonical-tool';
 import { anEngineList } from '../../../support/engines';
 import { render } from '../../../support/render';
 
@@ -61,6 +65,7 @@ function aTurn(more: Partial<Turn> = {}): Turn {
     reply: 'Here is **one**.',
     proposal: { yaml: NEW, valid: true, errors: [], rounds: 0, graph: null },
     failure: null,
+    sent: 1,
     ...more,
   };
 }
@@ -74,6 +79,7 @@ function aBuilder(more: Partial<BuilderControl> = {}): BuilderControl {
     start: vi.fn(),
     send: vi.fn(),
     end: vi.fn(),
+    gone: false,
     ...more,
   };
 }
@@ -89,6 +95,38 @@ function aSetup(more: Partial<BuilderSetup> = {}): BuilderSetup {
   };
 }
 
+/** A frame of the session `s1`, numbered. */
+function live(type: string, seq: number): Envelope {
+  return {
+    v: 1,
+    id: `f${String(seq)}`,
+    kind: 'event',
+    type,
+    ts: 'x',
+    sessionId: 's1',
+    seq,
+  } as Envelope;
+}
+
+let seqs = 0;
+function said(messageId: string, role: 'user' | 'assistant', text: string): Envelope {
+  seqs += 1;
+  return {
+    ...live('message.completed', seqs),
+    payload: { messageId, role, content: [{ type: 'text', text }] },
+  } as Envelope;
+}
+
+/** What the session `s1` said, put in its store — what its attach brings live. */
+function feed(...frames: readonly Envelope[]): void {
+  const store = liveSessionStoreOf('s1');
+  act(() => {
+    for (const frame of frames) {
+      store.getState().apply(frame);
+    }
+  });
+}
+
 function aDocument(text = OLD) {
   return {
     model: null,
@@ -97,6 +135,8 @@ function aDocument(text = OLD) {
     apply: vi.fn(),
     undo: vi.fn(),
     redo: vi.fn(),
+    canUndo: false,
+    canRedo: false,
     saved: vi.fn(),
     reload: vi.fn(),
     replace: vi.fn<(next: string) => void>(),
@@ -171,6 +211,9 @@ describe('a conversation under way — plan 38, B-13, B-14', () => {
     );
     expect(screen.getByRole('textbox', { name: 'Request' })).toBeDisabled();
     expect(screen.getByRole('status')).toHaveTextContent('thinking');
+    // While it answers, "Stop" takes the place of "Send" (plan 39, D-13).
+    expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible();
 
     rerender(
       <BuilderPanel
@@ -182,13 +225,20 @@ describe('a conversation under way — plan 38, B-13, B-14', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Fixing the proposal (2 of 3)');
   });
 
-  it('shows the reply in Markdown under the request, in order — S-69', () => {
+  it('shows the request of each turn where its prompt was, the reply before the next, and the last reply below — S-69, S-84', () => {
+    feed(
+      said('u1', 'user', 'the composed context of the first'),
+      said('a1', 'assistant', 'Looking.'),
+      said('u2', 'user', 'the composed errors'),
+      said('u3', 'user', 'the composed second request'),
+      said('u4', 'user', 'a prompt nobody counted'),
+    );
     render(
       <BuilderPanel
         builder={aBuilder({
           conversation: aConversation({
             turns: [
-              aTurn({ proposal: null }),
+              aTurn({ proposal: null, sent: 2 }),
               aTurn({ id: 't2', prompt: 'second', reply: 'Two.', proposal: null }),
             ],
           }),
@@ -198,10 +248,44 @@ describe('a conversation under way — plan 38, B-13, B-14', () => {
       />,
     );
 
-    const items = screen.getAllByRole('listitem');
-    expect(items[0]).toHaveTextContent('a notice');
-    expect(within(items[0] as HTMLElement).getByText('one').tagName).toBe('STRONG');
-    expect(items[1]).toHaveTextContent('second');
+    const column = screen.getByRole('region', { name: 'Workflow assistant' });
+    expect(column).not.toHaveTextContent('composed');
+    expect(column).toHaveTextContent('a notice');
+    expect(column).toHaveTextContent('Looking.');
+    expect(column).toHaveTextContent('Fixing the proposal (1 of 3)');
+    expect(within(column).getByText('one').tagName).toBe('STRONG');
+    expect(column).toHaveTextContent('second');
+    expect(column).toHaveTextContent('Two.');
+    expect(column).toHaveTextContent('A prompt of the editor');
+    const text = column.textContent ?? '';
+    expect(text.indexOf('a notice')).toBeLessThan(text.indexOf('Looking.'));
+    expect(text.indexOf('Here is')).toBeLessThan(text.indexOf('second'));
+  });
+
+  it('shows the work of the agent live, its tools too, before any proposal — S-89', () => {
+    feed(said('u1', 'user', 'composed'), said('a1', 'assistant', 'Reading the folder first.'), {
+      ...live('tool.started', (seqs += 1)),
+      payload: {
+        toolUseId: 't1',
+        ...aToolCall('Read', { file_path: '/srv/app/docs/plan.md' }, '/srv/app'),
+      },
+    } as Envelope);
+    render(
+      <BuilderPanel
+        builder={aBuilder({
+          conversation: aConversation({
+            state: 'thinking',
+            turns: [aTurn({ status: 'pending', reply: null, proposal: null })],
+          }),
+        })}
+        setup={aSetup()}
+        document={aDocument()}
+      />,
+    );
+    const column = screen.getByRole('region', { name: 'Workflow assistant' });
+    expect(column).toHaveTextContent('Reading the folder first.');
+    expect(column).toHaveTextContent('docs/plan.md');
+    expect(screen.queryByRole('button', { name: 'Apply in the editor' })).toBeNull();
   });
 
   it('says why a turn failed, in words', () => {
@@ -344,8 +428,35 @@ describe('the box, the ends and the refusals — plan 38, B-13', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Request' }), 'two notices');
     await userEvent.click(send);
     expect(builder.send).toHaveBeenCalledWith('two notices', OLD);
+    // "End" sits in the heading, and asks first (plan 39, D-13, S-91).
     await userEvent.click(screen.getByRole('button', { name: 'End' }));
-    expect(builder.end).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Keep talking' }));
+    expect(builder.end).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'End' }));
+    const asked = screen.getByRole('dialog', { name: 'End the conversation?' });
+    await userEvent.click(within(asked).getByRole('button', { name: 'End' }));
+    expect(builder.end).toHaveBeenCalledOnce();
+  });
+
+  it('stops the turn in course by its session — S-91', async () => {
+    const command = vi.spyOn(wsClient, 'command').mockReturnValue(true);
+    render(
+      <BuilderPanel
+        builder={aBuilder({ conversation: aConversation({ state: 'thinking' }) })}
+        setup={aSetup()}
+        document={aDocument()}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(command).toHaveBeenCalledWith('session.interrupt', { sessionId: 's1' });
+  });
+
+  it('says a conversation the server forgot, and starts another — S-87', async () => {
+    const builder = aBuilder({ gone: true });
+    render(<BuilderPanel builder={builder} setup={aSetup()} document={aDocument()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('the server restarted');
+    await userEvent.click(screen.getByRole('button', { name: 'Start another' }));
+    expect(builder.end).toHaveBeenCalledOnce();
   });
 
   it('says a conversation ended for no reason it knows as closed, and a refusal of a request in words', () => {
@@ -369,5 +480,35 @@ describe('the box, the ends and the refusals — plan 38, B-13', () => {
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('still answering');
+  });
+});
+
+describe('a request made ready elsewhere — plan 39, S-93', () => {
+  it('puts the problems in the box without sending them, and a new one again', async () => {
+    const onSend = vi.fn();
+    const { rerender } = render(
+      <BuilderComposer
+        disabled={false}
+        onSend={onSend}
+        draft={{ text: 'Fix these problems', nonce: 1 }}
+      />,
+    );
+    const box = screen.getByRole('textbox', { name: 'Request' });
+    expect(box).toHaveValue('Fix these problems');
+    expect(onSend).not.toHaveBeenCalled();
+
+    await userEvent.setup().type(box, ' now');
+    rerender(
+      <BuilderComposer
+        disabled={false}
+        onSend={onSend}
+        draft={{ text: 'Fix these problems', nonce: 1 }}
+      />,
+    );
+    expect(box).toHaveValue('Fix these problems now');
+    rerender(
+      <BuilderComposer disabled={false} onSend={onSend} draft={{ text: 'Others', nonce: 2 }} />,
+    );
+    expect(box).toHaveValue('Others');
   });
 });

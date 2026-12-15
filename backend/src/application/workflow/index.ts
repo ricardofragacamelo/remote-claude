@@ -23,6 +23,9 @@ export type {
 } from './ports/graph-layout.port';
 export { actionKey, WorkflowActionCatalogue } from './action-catalog';
 export type { CatalogAction, CatalogField } from './action-catalog';
+export { STARTER_SESSION, startedActions, starterOf } from './action-starters';
+export { CURRENT_FORMAT, fixOf, sketchOf, starterField, stepPathOf } from './workflow-sketch';
+export type { IssueFix } from './workflow-sketch';
 export { GraphPlacement, gridLevel, GROUP_HEADER, GROUP_PADDING } from './graph-placement';
 export type { Placement, PlacedBox } from './graph-placement';
 export { DEFAULT_GRAPH_SETTINGS, WorkflowGraphs } from './workflow-graphs';

@@ -28,7 +28,12 @@ export interface WorkflowGraphViewProps {
   onLinked?(from: string, to: string): void;
   /** An action of the palette dropped on the canvas (B-16) — the drag carries its name. */
   onDropAction?(action: string): void;
+  /** What a canvas with no step teaches — the editor's "drag an action here" (plan 39, S-62). */
+  readonly emptyHint?: string;
 }
+
+/** The minimap shows from this many steps up; a small flow fits the screen without it (plan 39, S-61). */
+export const MINIMAP_FROM = 13;
 
 /** What the palette's drag carries to the canvas (plan 36, B-16). */
 export const ACTION_DRAG = 'application/x-workflow-action';

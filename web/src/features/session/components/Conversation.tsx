@@ -41,6 +41,12 @@ export interface ConversationProps {
 
   /** The questions of the live session, in the place of their tools (plan 09, B-23). */
   readonly inline?: InlineContext;
+
+  /** A prompt drawn another way, by its place among the prompts (plan 39, D-11). */
+  readonly promptView?: TimelineContext['promptView'];
+
+  /** The kinds of tool not drawn here (plan 39, D-12). */
+  readonly hiddenKinds?: ReadonlySet<string>;
 }
 
 /**
@@ -66,6 +72,8 @@ export function Conversation({
   onSearchEverything,
   prompts,
   inline,
+  promptView,
+  hiddenKinds,
 }: ConversationProps): React.JSX.Element {
   const { t } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
@@ -78,6 +86,8 @@ export function Conversation({
     conversation,
     current: search.found[search.at] ?? null,
     prompts,
+    promptView,
+    hiddenKinds,
     inline,
   };
 

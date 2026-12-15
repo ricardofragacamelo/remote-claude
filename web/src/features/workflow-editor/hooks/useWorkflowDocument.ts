@@ -16,6 +16,9 @@ export interface WorkflowDocument {
   readonly dirty: boolean;
   /** One gesture of the canvas, as **one** edit of the text (S-43). */
   apply(operation: DocumentOperation): OperationResult;
+  /** Whether there is something to undo, and to redo — what the buttons of the bar follow (plan 39, S-45). */
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
   undo(): void;
   redo(): void;
   /** The text now is the one saved. */
@@ -34,6 +37,8 @@ interface Heard {
   readonly model: TextModel;
   readonly text: string;
   readonly version: number;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
 }
 
 /**
@@ -60,11 +65,18 @@ export function useWorkflowDocument(
       return undefined;
     }
     return model.onDidChange(() => {
-      setHeard({ model, text: model.getValue(), version: model.version() });
+      setHeard({
+        model,
+        text: model.getValue(),
+        version: model.version(),
+        canUndo: model.canUndo(),
+        canRedo: model.canRedo(),
+      });
     });
   }, [model]);
 
   const now = heard !== null && heard.model === model ? heard : null;
+  const history = now ?? { canUndo: false, canRedo: false };
   const savedVersion =
     baseline !== null && baseline.model === model
       ? baseline.version
@@ -95,6 +107,8 @@ export function useWorkflowDocument(
     text: now?.text ?? opened,
     dirty: now !== null && now.version !== savedVersion,
     apply,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
     undo: () => {
       model?.undo();
     },

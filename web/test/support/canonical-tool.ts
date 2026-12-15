@@ -177,6 +177,8 @@ const CLASSIFY: Readonly<Record<string, Classify>> = {
     canonical('tasks', 'sessions.tool.taskUpdate', { id: text(input, 'taskId') }),
   TaskGet: (input) => canonical('tasks', 'sessions.tool.taskGet', { id: text(input, 'taskId') }),
   TaskList: () => canonical('tasks', 'sessions.tool.taskList', {}),
+  // The structured answer of a session (plan 39, D-12).
+  StructuredOutput: () => canonical('answer', 'sessions.tool.answer', {}),
 };
 
 const MCP = /^mcp__(.+?)__(.+)$/;

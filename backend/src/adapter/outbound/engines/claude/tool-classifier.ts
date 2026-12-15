@@ -441,7 +441,8 @@ const CLASSIFY: Readonly<Record<ClaudeTool, Classify>> = {
   SendMessage: named('SendMessage'),
   ShareOnboardingGuide: named('ShareOnboardingGuide'),
   // The answer of a session asked for structured output (plan 34): the CLI lets it through itself.
-  StructuredOutput: named('StructuredOutput'),
+  // Its own canonical kind, so a client never shows the engine's name for it (plan 39, D-12).
+  StructuredOutput: () => tool('answer', 'sessions.tool.answer', {}),
   ToolSearch: named('ToolSearch'),
   Workflow: named('Workflow'),
 };

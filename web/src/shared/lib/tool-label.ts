@@ -38,6 +38,7 @@ const SHORT_NAMES: Readonly<Record<string, string>> = {
   question: 'sessions.kind.question',
   plan: 'sessions.kind.plan',
   tasks: 'sessions.kind.tasks',
+  answer: 'sessions.kind.answer',
   other: 'sessions.kind.other',
 };
 

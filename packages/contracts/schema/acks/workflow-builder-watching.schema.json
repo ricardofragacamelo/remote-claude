@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/acks/workflow-builder-watching.json",
+  "title": "WorkflowBuilderWatching",
+  "description": "The answer to `workflowBuilder.watch` (plan 39, B-02): the subscription and the conversation as it is now.",
+  "x-kind": "ack",
+  "x-type": "workflowBuilder.watching",
+  "type": "object",
+  "required": ["watchId", "conversation"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "What every frame of this watch carries, and what `workflowBuilder.unwatch` names."
+    },
+    "conversation": {
+      "$ref": "../definitions/workflow-builder-conversation.schema.json"
+    }
+  }
+}

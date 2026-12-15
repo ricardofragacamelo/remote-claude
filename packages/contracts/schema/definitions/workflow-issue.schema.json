@@ -30,6 +30,9 @@
     "params": {
       "type": "object",
       "description": "What the message names: the action, the step, the ceiling."
+    },
+    "fix": {
+      "$ref": "./workflow-issue-fix.schema.json"
     }
   }
 }

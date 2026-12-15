@@ -43,10 +43,52 @@ function historyKey(event: KeyboardEvent): 'undo' | 'redo' | null {
 /** What the left of the editor shows: the canvas, or the list of steps that is its equal (S-39). */
 type LeftView = 'canvas' | 'list';
 
+/** The bar over the drawing: the view, the note of a sketch, "Rearrange" and the legend (D-15). */
+interface FlowToolbarProps {
+  readonly view: LeftView;
+  onView(view: LeftView): void;
+  readonly sketch: boolean;
+  readonly dimmed: boolean;
+  onRearrange?(): void;
+}
+
+function FlowToolbar(props: FlowToolbarProps): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b bg-background px-2 py-1">
+      <PressedChoice<LeftView>
+        label={t('workflowEditor.flow.view')}
+        value={props.view}
+        options={[
+          ['canvas', t('workflowEditor.flow.canvas')],
+          ['list', t('workflowEditor.flow.list')],
+        ]}
+        onChange={props.onView}
+        size="sm"
+      />
+      {props.sketch && (
+        <p role="note" className="flex items-center gap-1 text-ui-sm text-warning">
+          {t('workflowEditor.flow.sketch')}
+        </p>
+      )}
+      <div className="ml-auto flex items-center gap-2">
+        {props.onRearrange !== undefined && (
+          <Button variant="outline" size="sm" disabled={props.dimmed} onClick={props.onRearrange}>
+            {t('workflowEditor.flow.rearrange')}
+          </Button>
+        )}
+        <FlowLegend floating />
+      </div>
+    </div>
+  );
+}
+
 /**
- * The left of the editor (plan 36, B-08, B-09): the canvas or the list of steps — the list first when
- * the graph passes the ceiling of what is drawn open (D-07) —, the notes of a closed or degraded
- * drawing, and the legend. Closing and opening a group is view state, kept with the layout (S-83).
+ * The drawing of the editor (plan 36, B-08, B-09; plan 39, B-13; D-15): the canvas or the list of
+ * steps — the list first when the graph passes the ceiling of what is drawn open —, a bar over it
+ * with the view, "Rearrange" and the legend, the note of a sketch (a text with problems, drawn all
+ * the same, D-08) and of a closed or degraded drawing. Closing and opening a group is view state,
+ * kept with the layout (S-83).
  */
 export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -83,36 +125,22 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
     <section
       ref={holder}
       aria-label={t('workflowEditor.flow.title')}
-      className="flex h-full min-h-0 flex-col gap-2 p-2"
+      className="relative flex h-full min-h-0 flex-col"
     >
-      <div className="flex gap-2">
-        <PressedChoice<LeftView>
-          label={t('workflowEditor.flow.view')}
-          value={view}
-          options={[
-            ['canvas', t('workflowEditor.flow.canvas')],
-            ['list', t('workflowEditor.flow.list')],
-          ]}
-          onChange={setChosen}
-        />
-        {props.onRearrange !== undefined && (
-          <Button
-            variant="outline"
-            className="ml-auto"
-            disabled={props.dimmed === true}
-            onClick={props.onRearrange}
-          >
-            {t('workflowEditor.flow.rearrange')}
-          </Button>
-        )}
-      </div>
+      <FlowToolbar
+        view={view}
+        onView={setChosen}
+        sketch={graph.sketch === true}
+        dimmed={props.dimmed === true}
+        {...(props.onRearrange === undefined ? {} : { onRearrange: props.onRearrange })}
+      />
       {graph.collapsed && (
-        <p role="note" className="text-ui-sm text-muted-foreground">
+        <p role="note" className="px-2 py-1 text-ui-sm text-muted-foreground">
           {t('workflowEditor.flow.collapsed')}
         </p>
       )}
       {graph.layoutDegraded && (
-        <p role="note" className="text-ui-sm text-warning">
+        <p role="note" className="px-2 py-1 text-ui-sm text-warning">
           {t('workflowEditor.flow.degraded')}
         </p>
       )}
@@ -128,6 +156,7 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
             onToggleGroup={(id) => {
               toggleGroup(id, closedGroups(graph, closedByPerson, openedByPerson).has(id));
             }}
+            emptyHint={t('workflowEditor.flow.emptyHint')}
             {...(props.dimmed === undefined ? {} : { dimmed: props.dimmed })}
             {...(props.dimmed === true ? {} : (props.gestures ?? {}))}
           />
@@ -140,7 +169,6 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
           />
         )}
       </div>
-      <FlowLegend />
     </section>
   );
 }

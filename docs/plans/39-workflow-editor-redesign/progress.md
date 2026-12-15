@@ -10,15 +10,15 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F0 — normas, contrato e desenho
+**Fase corrente:** F4 — e2e
 **Última atualização:** 2026-12-15
 **Bloqueios:** nenhum
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
+F1 ████████████████████ 100%   ✅ concluída
+F2 ████████████████████ 100%   ✅ concluída
+F3 ████████████████████ 100%   ✅ concluída
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -30,12 +30,12 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-norms.md) | B-01…B-04 | 0/4 | 🔲 |
-| [F1](F1-backend.md) | B-05…B-08 | 0/4 | 🔲 |
-| [F2](F2-editor-layout.md) | B-09…B-15 | 0/7 | 🔲 |
-| [F3](F3-live-assistant.md) | B-16…B-19 | 0/4 | 🔲 |
+| [F0](F0-norms.md) | B-01…B-04 | 4/4 | ✅ |
+| [F1](F1-backend.md) | B-05…B-08 | 4/4 | ✅ |
+| [F2](F2-editor-layout.md) | B-09…B-15 | 7/7 | ✅ |
+| [F3](F3-live-assistant.md) | B-16…B-19 | 4/4 | ✅ |
 | [F4](F4-e2e.md) | B-20, B-21 | 0/2 | 🔲 |
-| **Total** | **B-01…B-21** | **0/21** | 🔲 |
+| **Total** | **B-01…B-21** | **19/21** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 101 | 101 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 101 | 5 | 0 | 96 | 0 |
 
 ---
 
@@ -65,7 +65,10 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — |
+| 1 | 2026-12-15 | F0 | 7 — cobertura | `session-changes.spec.ts` · S-118 do plano 08 (o arquivo reescrito lido como uma versão inteira), o teste não determinístico que a memória registra — nenhuma linha do plano 39 no caminho; os 6 portões antes dele, verdes | nenhuma; o próximo `pnpm verify` roda com a F1 aplicada e fecha as duas fases | ❌ |
+| 2 | 2026-12-15 | F0, F1 | 7 — cobertura | `engines-api.spec.ts` não subiu o container (`containerd … DeadlineExceeded`): eu rodava, na cópia de rascunho, testes de integração com containers ao mesmo tempo que o verify — a regra da memória é não carregar a máquina durante ele; os outros 906 arquivos, verdes | nada a corrigir no código; nada roda ao lado do próximo verify, que já leva a F2 | ❌ |
+| 3 | 2026-12-15 | F0, F1, F2 | 7 — cobertura | ramos de `workflow-builder.payload.ts` em 83 %: com o esboço (D-08), uma proposta YAML do nosso formato sempre desenha, e nenhum teste chegava mais à proposta sem grafo (um texto que nem é YAML) | o teste de unidade do mapeador com essa proposta | ❌ |
+| 4 | 2026-12-15 | F0…F3 | — | — | — | ✅ `pnpm verify` exit 0 (o portão 7 em 1 710 s) |
 
 ---
 
@@ -75,7 +78,24 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-15 | o `starter` das ações (B-06) e a contagem `sent` dos turnos (parte da B-07) entram na F0 | o contrato da F0 os torna obrigatórios, e o backend não compila sem quem os produza; deixá-los opcionais enfraqueceria o contrato | F0, F1 |
+| 2026-12-15 | o guard gerado aceita um `kind` de `fix` desconhecido (o contrato é aberto para a frente, como o resto); o editor não oferece correção para ele | os guards gerados não conferem `enum` | S-08 |
+| 2026-12-15 | a garantia do D-11: prompt que a coluna não casa vira a linha "prompt do editor" | histórico parcial ou turnos além do teto desalinhariam a contagem | D-11, B-18 |
+| 2026-12-15 | F0, F1 e F2 fechadas pelo mesmo `pnpm verify` (o ciclo 2 caiu por carga que eu mesmo pus na máquina; a F2 estava pronta na cópia) | o verify da F0 caiu só no S-118 não determinístico (ciclo 1); a F1 já estava pronta na cópia, e um verify a mais custa ~45 min sem provar nada novo | F0, F1 |
+| 2026-12-15 | o `answer` **não** entra nos tipos "só leitura" do risco | a resposta estruturada nunca passa pela permissão (o CLI a deixa passar), e o teste de paridade do risco (28 · S-49) fixa que nenhuma ferramenta muda de risco sem decisão | B-08 |
+| 2026-12-15 | encerrar a conversa pela pessoa também a leva a `ended`, com o motivo `closed` | outra aba que olhava a conversa precisa saber que ela acabou (S-37) | B-07 |
+| 2026-12-15 | o esboço troca o corpo do passo quebrado pelo **`starter` da própria ação** | o tipo do nó sai certo sem caso especial, e o `starter` já é testado como válido (S-27); a leitura é a porta `WorkflowSourceReader` de sempre, sem dependência nova | B-05 |
+| 2026-12-15 | uma ação desconhecida não reprova no esquema (é "indisponível", plano 32 · S-14): o texto se desenha normalmente, e o S-18 passa a ser um passo que nem é um mapa | é o comportamento do validador desde o 32 | S-18 |
+| 2026-12-15 | pedido do usuário: **depois de rodar o plano 39, criar os planos 40 a 44** com a matriz de cada um | — | D-20, D-21 |
+| 2026-12-15 | o nó mostra, embaixo do nome, o **tipo** do passo (a palavra do `kind`), não o rótulo da ação | a feature `workflow-flow` não monta chave de i18n em tempo de execução (o `i18n:check` não as vê), e o rótulo da ação é do catálogo do editor; o tipo diz o mesmo a quem lê o desenho | B-14, S-65 |
+| 2026-12-15 | o modo do editor se chama **Visual** e **Texto** | "Desenho" já é o nome da vista do canvas (Desenho / Lista) — dois botões com o mesmo nome na mesma tela | B-10 |
+| 2026-12-15 | o `Button` do sistema visual ganha a variante `ghost` e o tamanho `sm` (32 px em `md+`, 44 px abaixo), e o `PressedChoice` o tamanho `sm` | as barras densas de uma tela de trabalho; os botões de 40 px eram parte do "pobre" das capturas | B-10, web/03 |
+| 2026-12-15 | o texto some do modo Visual (está a um clique, no modo Texto); os testes do 36 que liam a caixa de texto leem o modelo (`textOfWorkflow`) ou abrem no modo Texto | o molde do D-02: o canvas e o inspetor ganham a tela; o texto continua a fonte, no mesmo modelo, com o mesmo histórico | B-11, S-49, S-50 |
+| 2026-12-15 | sem plural com sufixo (`_one`/`_other`) nos textos novos: uma frase com o número | o `i18n:check` não entende os sufixos, e os textos do projeto já seguem esse padrão | B-19 |
+| 2026-12-15 | a resposta de cada pedido aparece antes do pedido seguinte (no lugar do prompt dele) e a do último, no cartão de baixo, com a proposta | a resposta estruturada não é uma mensagem da sessão: assim cada resposta fica no seu turno sem casar ferramentas com turnos | B-18 |
+| 2026-12-15 | "Encerrar" sai da caixa e vai para o cabeçalho da coluna, com confirmação; na caixa, "Parar" toma o lugar de "Enviar" enquanto o agente trabalha | D-13 | B-18 |
+| 2026-12-15 | o fluxo numerado do socket (`openNumberedStream`) ganha o corpo da abertura e a recusa (`onRefused`): a recusa não é pedida de novo até o socket voltar | o *watch* do assistente nomeia a conversa, e uma conversa que sumiu é recusada | B-17 |
+| 2026-12-15 | F0 a F3 fechadas pelo mesmo `pnpm verify` | o ciclo 3 caiu num ramo de cobertura de uma linha; a F3 estava pronta e testada | F0…F3 |
 
 ---
 

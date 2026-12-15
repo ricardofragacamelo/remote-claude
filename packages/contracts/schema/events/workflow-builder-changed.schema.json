@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/events/workflow-builder-changed.json",
+  "title": "WorkflowBuilderChanged",
+  "description": "A conversation with the workflow assistant moved (plan 39, B-07; D-10): a request taken, a round of correction, a proposal, a failure, the end. Carries the whole conversation — the client replaces what it had.",
+  "x-kind": "event",
+  "x-type": "workflowBuilder.changed",
+  "x-timeline": "silent",
+  "type": "object",
+  "required": ["watchId", "conversation"],
+  "properties": {
+    "watchId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "conversation": {
+      "$ref": "../definitions/workflow-builder-conversation.schema.json"
+    }
+  }
+}

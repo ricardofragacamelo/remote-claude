@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-issue-fix.json",
+  "title": "WorkflowIssueFix",
+  "description": "The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess.",
+  "type": "object",
+  "required": ["kind", "path", "field", "value"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["addField", "removeField", "setFormat"]
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "The map that holds the field, as a dotted path (`steps.review`); empty for the top of the text."
+    },
+    "field": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "value": {
+      "type": "string",
+      "maxLength": 4000,
+      "x-nullable": true,
+      "description": "The value to write, in YAML; `null` for `removeField`."
+    }
+  }
+}

@@ -221,6 +221,7 @@ export class WorkflowBuilder {
       reply: null,
       proposal: null,
       failure: null,
+      sent: 0,
     };
     this.conversations.push(conversation, turn);
     conversation.contextSent = true;
@@ -251,6 +252,9 @@ export class WorkflowBuilder {
       await this.quietly(conversation, 'close', () =>
         this.sessions.close(conversation.sessionId, userId),
       );
+      // Whoever still watches it — another tab — learns it ended (plan 39, S-37).
+      conversation.endedReason = 'closed';
+      this.move(conversation, 'ended');
     }
     await this.record(conversation, 'workflow.builderClosed', { reason: 'closedByPerson' });
   }
@@ -346,6 +350,9 @@ export class WorkflowBuilder {
   private async send(conversation: Conversation, turn: BuilderTurn, prompt: string): Promise<void> {
     try {
       await this.sessions.prompt(conversation.sessionId, conversation.userId, prompt);
+      turn.sent += 1;
+      // Whoever watches learns the prompt went, before the session shows it (plan 39, D-11).
+      this.observer.changed(conversation, conversation.state);
     } catch (error) {
       const coded = error as { code?: unknown; messageKey?: unknown; params?: unknown };
       this.fail(conversation, turn, {

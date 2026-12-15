@@ -40,7 +40,7 @@ function ToolEntry({
   const tool = context.conversation.tools.find((each) => each.toolUseId === toolUseId);
   const request = context.inline?.requests.byTool.get(toolUseId);
 
-  if (tool === undefined) {
+  if (tool === undefined || context.hiddenKinds?.has(tool.kind) === true) {
     return null;
   }
 
@@ -95,15 +95,44 @@ function MessageEntry({
   messageId,
   context,
   showsAuthor,
+  ordinal,
 }: {
   readonly messageId: string;
   readonly context: TimelineContext;
   readonly showsAuthor: boolean;
+  /** Its place among the prompts of the person — `undefined` for anything else. */
+  readonly ordinal: number | undefined;
 }): React.JSX.Element | null {
   const message = context.conversation.messages.find((each) => each.messageId === messageId);
-  return message === undefined || !isVisible(message) ? null : (
+  if (message === undefined || !isVisible(message)) {
+    return null;
+  }
+  const drawn =
+    ordinal === undefined || context.promptView === undefined
+      ? undefined
+      : context.promptView(message, ordinal);
+  return drawn === undefined ? (
     <MessageItem message={message} context={context} showsAuthor={showsAuthor} />
+  ) : (
+    <li>{drawn}</li>
   );
+}
+
+/** The place of each prompt of the person among the prompts of a level, from 0 (plan 39, D-11). */
+function promptOrdinals(
+  entries: readonly TimelineEntry[],
+  messages: readonly StreamMessage[],
+): ReadonlyMap<string, number> {
+  const users = new Set(
+    messages.filter((message) => message.role === 'user').map((message) => message.messageId),
+  );
+  const ordinals = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.kind === 'message' && users.has(entry.id)) {
+      ordinals.set(entry.id, ordinals.size);
+    }
+  }
+  return ordinals;
 }
 
 /** The end of a turn, when the conversation still has it. */
@@ -123,16 +152,25 @@ function Entry({
   entry,
   context,
   showsAuthor,
+  ordinal,
 }: {
   readonly entry: TimelineEntry;
   readonly context: TimelineContext;
 
   /** It is the message that says who speaks in its turn. */
   readonly showsAuthor: boolean;
+  readonly ordinal: number | undefined;
 }): React.JSX.Element | null {
   switch (entry.kind) {
     case 'message':
-      return <MessageEntry messageId={entry.id} context={context} showsAuthor={showsAuthor} />;
+      return (
+        <MessageEntry
+          messageId={entry.id}
+          context={context}
+          showsAuthor={showsAuthor}
+          ordinal={ordinal}
+        />
+      );
     case 'tool':
       return <ToolEntry toolUseId={entry.id} context={context} />;
     case 'turn':
@@ -167,6 +205,7 @@ export function TimelineEntries({
     (entry) => (parentOfEntry(entry, context) ?? null) === parent,
   );
   const authors = authorsOf(entries, context.conversation.messages);
+  const ordinals = promptOrdinals(entries, context.conversation.messages);
 
   return (
     <ul
@@ -179,6 +218,7 @@ export function TimelineEntries({
           entry={entry}
           context={context}
           showsAuthor={entry.kind === 'message' && authors.has(entry.id)}
+          ordinal={ordinals.get(entry.id)}
         />
       ))}
     </ul>

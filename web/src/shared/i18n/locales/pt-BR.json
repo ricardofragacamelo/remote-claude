@@ -3532,7 +3532,8 @@
       "taskList": "Leu a lista de tarefas",
       "mcp": "{{server}} · {{tool}}",
       "other": "{{name}}",
-      "titled": "{{name}} · {{title}}"
+      "titled": "{{name}} · {{title}}",
+      "answer": "Deu a resposta"
     },
     "kind": {
       "fileRead": "Ler",
@@ -3550,7 +3551,8 @@
       "question": "Pergunta",
       "plan": "Plano",
       "tasks": "Tarefas",
-      "other": "Ferramenta"
+      "other": "Ferramenta",
+      "answer": "Resposta"
     },
     "subagent": {
       "loading": "Carregando o que o subagent disse…",
@@ -6122,6 +6124,14 @@
       "retry": "Tentar de novo",
       "loading": "Carregando o desenho…",
       "loadFailed": "Não foi possível carregar o desenho. Confira a conexão e tente de novo."
+    },
+    "category": {
+      "agent": "Agente",
+      "human": "Pessoas",
+      "control": "Fluxo",
+      "notify": "Avisos",
+      "end": "Fim",
+      "fail": "Falha"
     }
   },
   "workflowEditor": {
@@ -6134,7 +6144,18 @@
       "test": "Testar",
       "save": "Salvar",
       "saveAndActivate": "Salvar e ativar",
-      "invalid": "O texto tem erros: corrija antes de ativar."
+      "invalid": "O texto tem erros: corrija antes de ativar.",
+      "saved": "Salvo",
+      "unsaved": "Não salvo",
+      "valid": "Válido",
+      "undo": "Desfazer (Ctrl+Z)",
+      "redo": "Refazer (Ctrl+Shift+Z)",
+      "more": "Mais ações",
+      "mode": "Editar pelo",
+      "modeDesign": "Visual",
+      "modeText": "Texto",
+      "assistant": "Assistente",
+      "problems": "Problemas: {{count}}"
     },
     "screen": {
       "title": "Editor de workflow",
@@ -6142,9 +6163,9 @@
       "loading": "Abrindo o workflow…"
     },
     "help": {
-      "what": "O desenho à esquerda e o texto à direita são o mesmo workflow: o que muda num aparece no outro. Escolher um passo mostra o que ele é embaixo do texto. A aba Assistente pede um workflow ao agente de código: ele recebe a linguagem, as ações e os modelos desta instalação, só lê a pasta que você escolher, e a proposta só entra no texto quando você aplica — e salvar continua sem ativar.",
-      "states": "Um passo com o ícone de alerta tem erros que a validação achou. Um passo tracejado não existe — algo aponta para ele. Um passo apagado nunca é alcançado.",
-      "notRecorded": "Abrir e olhar um workflow não executa nem muda nada. Só Salvar cria uma versão nova, e uma versão só executa depois de ativada."
+      "what": "Dois modos, escolhidos na barra. Visual: a paleta à esquerda — busque com N, clique numa ação ou arraste-a para o desenho —, o desenho no meio e o passo escolhido à direita. Texto: o YAML ao lado do desenho; os dois são o mesmo workflow, e desfazer e refazer na barra desfazem qualquer lado. A barra diz se o texto está salvo e válido; os problemas embaixo dizem onde está cada um e para que serve o campo, corrigem com um clique o que tem correção certa — ou todos de uma vez — e entregam o resto ao Assistente. O Assistente (o botão da barra) pede um workflow ao agente de código: você o vê trabalhar ao vivo, como nas pastas; ele só lê a pasta que você escolher, e a proposta só entra no texto quando você aplica — salvar continua não ativando.",
+      "states": "Um passo com borda vermelha e o ícone de alerta tem problemas — passe o mouse para lê-los. Um passo tracejado não existe — algo aponta para ele. Um passo apagado nunca é alcançado. “Desenho de um texto com problemas” quer dizer que o texto ainda não segue o formato: os passos quebrados aparecem no lugar para você corrigir; um texto que nem é YAML mantém o último desenho, acinzentado. A cor de um passo diz o tipo: agente, pessoas, fluxo, avisos.",
+      "notRecorded": "Abrir e olhar um workflow não executa nem muda nada. Corrigir, aplicar uma proposta ou adicionar um passo só edita o texto; só Salvar cria uma versão nova, e uma versão só roda depois de ativada. A conversa com o assistente não fica guardada depois que o servidor reinicia."
     },
     "flow": {
       "title": "Fluxo",
@@ -6156,7 +6177,9 @@
       "canvasLabel": "Fluxo de {{name}}",
       "listLabel": "Passos do workflow",
       "resize": "Redimensionar o desenho e o texto",
-      "rearrange": "Reorganizar"
+      "rearrange": "Reorganizar",
+      "sketch": "Desenho de um texto com problemas: os passos quebrados estão marcados.",
+      "emptyHint": "Nenhum passo ainda: arraste uma ação da paleta, ou clique numa."
     },
     "text": {
       "label": "Texto do workflow (YAML)",
@@ -6167,17 +6190,13 @@
       "actionHelp": "O que o passo faz."
     },
     "node": {
-      "none": "Escolha um passo no desenho ou na lista para vê-lo aqui.",
+      "none": "Escolha um passo no desenho, ou arraste um da paleta.",
       "title": "Passo escolhido",
       "heading": "{{name}} · {{kind}}",
       "lines": "Linhas {{start}} a {{end}} do texto",
       "errors": "Erros deste passo",
-      "action": "{{label}} — {{help}}"
-    },
-    "errors": {
-      "title": "Erros do texto",
-      "heading": "Erros: {{count}}",
-      "atLine": "Linha {{line}}: {{message}}"
+      "action": "{{label}} — {{help}}",
+      "showText": "Ver no texto"
     },
     "conflict": {
       "title": "Outra versão foi salva",
@@ -6223,11 +6242,20 @@
       "ended": "O fluxo chegaria ao fim."
     },
     "palette": {
-      "title": "Ações",
+      "title": "Adicionar passo",
       "unavailable": "Esta instalação ainda não executa — chega com o plano {{plan}}.",
-      "after": "Acrescentar depois de",
-      "first": "No começo",
-      "add": "Acrescentar o passo"
+      "groupAgent": "Agente",
+      "groupHuman": "Pessoas",
+      "groupControl": "Fluxo",
+      "groupNotify": "Avisos e chamadas",
+      "fold": "Recolher a paleta",
+      "unfold": "Abrir a paleta",
+      "search": "Buscar nas ações",
+      "searchHint": "Buscar (N)",
+      "atEnd": "Clique ou arraste: entra no fim.",
+      "afterStep": "Clique ou arraste: entra depois de “{{step}}”.",
+      "nothing": "Nenhuma ação tem essas palavras.",
+      "notHere": "Não rodam aqui ({{count}})"
     },
     "condition": {
       "title": "Condição para {{to}}",
@@ -6295,10 +6323,8 @@
     "tab": {
       "label": "Mostrar",
       "step": "Passo",
-      "palette": "Ações",
       "test": "Resultado do teste",
-      "history": "Versões",
-      "builder": "Assistente"
+      "history": "Versões"
     },
     "rearrange": {
       "title": "Reorganizar o desenho?",
@@ -6358,7 +6384,27 @@
       "endedClosed": "a sessão dela foi encerrada",
       "endedIdle": "ela ficou parada tempo demais",
       "endedFailed": "o {{agent}} parou de funcionar",
-      "again": "Começar outra"
+      "again": "Começar outra",
+      "resize": "Redimensionar o assistente",
+      "gone": "Esta conversa acabou — o servidor reiniciou. O texto do editor ficou como estava.",
+      "endTitle": "Encerrar a conversa?",
+      "endDescription": "A sessão dela fecha. O que está no editor fica, e uma proposta não aplicada se perde.",
+      "keep": "Continuar conversando",
+      "editorPrompt": "Um prompt do editor",
+      "stop": "Parar"
+    },
+    "problems": {
+      "title": "Problemas do texto",
+      "heading": "Problemas ({{count}})",
+      "line": "Linha {{line}}",
+      "step": "passo {{step}}",
+      "example": "Exemplo:",
+      "fix": "Corrigir",
+      "ask": "Pedir ao assistente",
+      "fold": "Recolher os problemas",
+      "unfold": "Abrir os problemas",
+      "request": "Corrija estes problemas do workflow:",
+      "fixAll": "Corrigir todos ({{count}})"
     }
   },
   "workflowAction": {

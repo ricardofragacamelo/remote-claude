@@ -290,7 +290,7 @@ Toda chamada de ferramenta chega ao cliente **já interpretada pelo adapter do m
 
 | Campo | O que é | O cliente |
 |---|---|---|
-| `kind` | o tipo canônico, **aberto**: `file.read` · `file.edit` · `file.write` · `file.delete` · `file.move` · `search` · `shell` · `shell.output` · `web.fetch` · `web.search` · `mcp` · `agent` · `question` · `plan` · `tasks` · `other` | desenha por ele; o que não conhece vira a linha genérica, nunca erro |
+| `kind` | o tipo canônico, **aberto**: `file.read` · `file.edit` · `file.write` · `file.delete` · `file.move` · `search` · `shell` · `shell.output` · `web.fetch` · `web.search` · `mcp` · `agent` · `question` · `plan` · `tasks` · `answer` (a resposta estruturada da sessão — [plano 39 · D-12](../../plans/39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho)) · `other` | desenha por ele; o que não conhece vira a linha genérica, nunca erro |
 | `label` (`tool-label`) | `{ messageKey, params }`: o rótulo da linha, montado pelo backend — `sessions.tool.fileEdit` com `{ path, added, removed }`, `sessions.tool.shell` com `{ command }` | só traduz ([28 · D-02](../../plans/28-agent-neutral-core/decisions.md#f2--ferramentas-canônicas)); chave desconhecida é a linha genérica |
 | `subject` (`tool-subject`) | o assunto normalizado, todos opcionais: `paths`, `command`, `pattern`, `url`, `query`, `server`, `tool`, `description`, `window` | o IN de um `shell` é o `subject.command` |
 | `changes` (`file-change`) | `{ path, op, to? }[]`: os arquivos que a chamada muda, com caminho absoluto; `op` `edit`·`write`·`delete`·`move` | liga o diff, que vem da rota `GET /sessions/:id/tools/:toolUseId/diff`, nunca de cálculo próprio ([28 · D-28](../../plans/28-agent-neutral-core/decisions.md#f2--ferramentas-canônicas)) |
@@ -1176,11 +1176,11 @@ GET  /workflow-runs/:id/graph[?item=n]    → 200 WorkflowRunGraph
   avisa na hora, antes de a pessoa tentar salvar.
 - O `graph` é **acréscimo** às respostas do plano 32: um cliente que não o lê continua válido.
 
-### O assistente de construção (REST, plano 38)
+### O assistente de construção (plano 38 e plano 39)
 
 O assistente do editor ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
-[ADR-032](00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica))
-**não tem evento novo**. A conversa vive em memória, e o web a lê pelo REST:
+[ADR-032](00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica)).
+A conversa vive em memória; o web a abre e manda os pedidos pelo REST:
 
 ```
 POST   /workflow-builder/conversations           → 201 WorkflowBuilderConversation  (abre a sessão)
@@ -1189,8 +1189,24 @@ GET    /workflow-builder/conversations/:id       → 200 WorkflowBuilderConversa
 DELETE /workflow-builder/conversations/:id       → 204                              (idempotente)
 ```
 
-- **O andamento é por polling**: enquanto a conversa está `thinking` ou `fixing`, o web relê o `GET`
-  a cada segundo; nos outros estados, para. Nenhum frame WebSocket muda.
+- **O andamento é pelo WebSocket** ([plano 39](../../plans/39-workflow-editor-redesign/README.md), que
+  trocou o polling do 38): o trabalho do agente pelo `session.attach` da sessão da conversa, como
+  qualquer sessão; o estado da conversa por um *watch* próprio, no molde do `workflow.watch`:
+
+  ```text
+  → command  workflowBuilder.watch     { conversationId: "c_01J…" }
+  ← ack      workflowBuilder.watching  { watchId: "wb_01J…", conversation: { state: "thinking", … } }
+  ← event    workflowBuilder.changed   { watchId, conversation: { state: "fixing", round: 1, … } }
+  ← event    workflowBuilder.changed   { watchId, conversation: { state: "ready", turns: [ …, { proposal, sent: 2 } ] } }
+  → command  workflowBuilder.unwatch   { watchId }
+  ```
+
+  O `watch` aceita só uma conversa de quem pede; a de outra pessoa, ou uma que acabou (o backend
+  reiniciou), é `WORKFLOW_BUILDER_NOT_FOUND`, sem dizer qual. Cada `changed` leva a conversa inteira, e
+  o cliente troca o que tinha. Não há *replay*: quem reconecta assiste de novo e lê o `GET`. O `unwatch`
+  é idempotente, e a conexão que cai leva os *watches* dela. `sent`, em cada turno, conta os prompts que
+  o turno mandou à sessão — o pedido e uma correção por rodada —, e é com ele que o web troca cada
+  prompt montado pelo backend pelo pedido da pessoa ou pela linha da correção.
 - A sessão do assistente sai em `session.started` com `origin: 'builder'` e o `workflowId`, e entra na
   lista de sessões ao vivo como qualquer outra — mas não dispara gatilho de workflow.
 

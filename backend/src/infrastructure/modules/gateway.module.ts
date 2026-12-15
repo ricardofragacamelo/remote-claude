@@ -55,13 +55,18 @@ import {
   auditUnfollowHandler,
 } from '@adapter/inbound/ws/audit/audit-follow.gateway-handler';
 import { FollowAuditUseCase } from '@application/audit';
-import { WORKFLOW_RUN_REPOSITORY } from '@application/workflow';
+import { WORKFLOW_RUN_REPOSITORY, WorkflowBuilder } from '@application/workflow';
 import type { WorkflowRunRepository } from '@application/workflow';
 import {
   WorkflowWatchHandler,
   WorkflowWatchHub,
   workflowUnwatchHandler,
 } from '@adapter/inbound/ws/workflow/workflow-watch.gateway-handler';
+import {
+  BuilderWatchHub,
+  WorkflowBuilderWatchHandler,
+  builderUnwatchHandler,
+} from '@adapter/inbound/ws/workflow/workflow-builder-watch.gateway-handler';
 import { FollowDecisionsUseCase } from '@application/decision';
 import {
   DecisionFollowHandler,
@@ -117,6 +122,12 @@ const WORKFLOW_UNWATCH_HANDLER = Symbol('workflow.unwatch handler');
 
 /** DI token of what lets go of the watches of runs of a socket that went. */
 const WORKFLOW_RELEASE = Symbol('workflow release');
+
+/** DI token of `workflowBuilder.unwatch`, a plain contract command (plan 39, B-07). */
+const BUILDER_UNWATCH_HANDLER = Symbol('workflowBuilder.unwatch handler');
+
+/** DI token of what lets go of the watches of the assistant of a socket that went. */
+const BUILDER_RELEASE = Symbol('workflowBuilder release');
 
 /** DI tokens of the four `terminal.*` commands plain enough for `ContractCommandHandler`. */
 const TERMINAL_INPUT_HANDLER = Symbol('terminal.input handler');
@@ -175,6 +186,8 @@ const HANDLERS = [
   DECISION_UNFOLLOW_HANDLER,
   WorkflowWatchHandler,
   WORKFLOW_UNWATCH_HANDLER,
+  WorkflowBuilderWatchHandler,
+  BUILDER_UNWATCH_HANDLER,
   TerminalOpenHandler,
   TerminalAttachHandler,
   TERMINAL_INPUT_HANDLER,
@@ -421,6 +434,35 @@ const HANDLERS = [
             logger.debug(
               { op: 'workflow.watch', layer: 'adapter', connectionId, released },
               'run watches of a closed connection released',
+            );
+          },
+        ),
+    },
+    // The live conversations of the workflow assistant (plan 39, B-07).
+    BuilderWatchHub,
+    {
+      provide: WorkflowBuilderWatchHandler,
+      inject: [BuilderWatchHub, WorkflowBuilder, LOGGER],
+      useFactory: (hub: BuilderWatchHub, builder: WorkflowBuilder, logger: Logger) =>
+        new WorkflowBuilderWatchHandler({ hub, builder, logger }),
+    },
+    {
+      provide: BUILDER_UNWATCH_HANDLER,
+      inject: [BuilderWatchHub, LOGGER],
+      useFactory: (hub: BuilderWatchHub, logger: Logger) => builderUnwatchHandler(hub, logger),
+    },
+    {
+      // A socket that goes takes its watches of the assistant with it (S-35).
+      provide: BUILDER_RELEASE,
+      inject: [ConnectionRegistry, BuilderWatchHub, LOGGER],
+      useFactory: (registry: ConnectionRegistry, hub: BuilderWatchHub, logger: Logger) =>
+        new SubscriptionRelease(
+          registry,
+          (connectionId) => hub.release(connectionId),
+          (connectionId, released) => {
+            logger.debug(
+              { op: 'workflowBuilder.watch', layer: 'adapter', connectionId, released },
+              'assistant watches of a closed connection released',
             );
           },
         ),

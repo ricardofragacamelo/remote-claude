@@ -10,16 +10,14 @@ import {
   fetchBuilderConversation,
   openBuilderConversation,
   sendBuilderTurn,
+  watchBuilderConversation,
 } from '../services/workflow-builder.service';
-
-/** How often the panel reads the conversation while the agent answers (plan 38, D-08). */
-export const BUILDER_POLL_MS = 1000;
 
 const builderKeys = {
   conversation: (id: string) => ['workflowBuilder', 'conversation', id] as const,
 };
 
-/** Whether the agent is still answering — the only states that are read again (S-62). */
+/** Whether the agent is still answering (S-62). */
 export function isAnswering(conversation: WorkflowBuilderConversation | null): boolean {
   return conversation?.state === 'thinking' || conversation?.state === 'fixing';
 }
@@ -35,12 +33,15 @@ export interface BuilderControl {
   send(prompt: string, yaml: string): void;
   /** Ends the conversation — the panel offers to start another (S-77). */
   end(): void;
+  /** The conversation was lost — the backend restarted (plan 39, S-87). */
+  readonly gone: boolean;
 }
 
 /**
- * One conversation with the workflow assistant per editor (plan 38, B-12; D-08, D-12): opens it,
- * sends the requests with the text of the editor, reads it again each second while it thinks, and
- * ends it when the editor goes away — once (S-63).
+ * One conversation with the workflow assistant per editor (plan 38, B-12; D-12; plan 39, B-17; D-10):
+ * opens it, sends the requests with the text of the editor, follows it by a watch on the socket — no
+ * polling —, reads it again when the watch says it is stale, and ends it when the editor goes away —
+ * once (S-63, S-88).
  */
 export function useBuilderConversation(workflowId: string): BuilderControl {
   const { i18n } = useTranslation();
@@ -48,12 +49,12 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
   const [id, setId] = useState<string | null>(null);
   const live = useRef<string | null>(null);
 
+  const [gone, setGone] = useState(false);
+
   const query = useQuery<WorkflowBuilderConversation, AppError>({
     queryKey: builderKeys.conversation(id ?? ''),
     queryFn: () => fetchBuilderConversation(String(id)),
     enabled: id !== null,
-    refetchInterval: (current) =>
-      isAnswering(current.state.data ?? null) ? BUILDER_POLL_MS : false,
     refetchOnWindowFocus: false,
   });
 
@@ -63,6 +64,23 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
     },
     [client],
   );
+
+  // The watch of the conversation: each move into the cache, stale read again, gone said (S-83…S-87).
+  useEffect(() => {
+    if (id === null) {
+      return undefined;
+    }
+    return watchBuilderConversation(id, {
+      onConversation: adopt,
+      onStale: () => {
+        void client.invalidateQueries({ queryKey: builderKeys.conversation(id) });
+      },
+      onGone: () => {
+        logger.info({ op: 'workflowBuilder.watch', conversation: id }, 'conversation gone');
+        setGone(true);
+      },
+    });
+  }, [id, adopt, client]);
 
   const opening = useMutation<
     WorkflowBuilderConversation,
@@ -83,6 +101,7 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
       );
       adopt(conversation);
       live.current = conversation.id;
+      setGone(false);
       setId(conversation.id);
     },
   });
@@ -133,7 +152,9 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
       close(id);
       opening.reset();
       sending.reset();
+      setGone(false);
       setId(null);
     },
+    gone,
   };
 }

@@ -56,7 +56,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 36-workflow-visual-editor         ████████████████████ 100%   ✅ concluído
 37-workflow-mail-webhook-schedule ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 38-workflow-builder-assistant     ████████████████████ 100%   ✅ concluído
-39-workflow-editor-redesign       ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+39-workflow-editor-redesign       ██████████████████░░  90%   🔄 em andamento
 ```
 
 ---
@@ -106,8 +106,8 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 7/7 | 33/33 | 161/161 | 50/50 | ✅ |
 | [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 0/6 | 0/20 | 0/114 | 6/19 | 🔲 |
 | [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 5/5 | 18/18 | 88/88 | 30/30 | ✅ |
-| [39 — Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | 0/5 | 0/21 | 0/101 | 21/21 | 🔲 |
-| **Total** | **228/246** | **1204/1268** | **5023/5437** | **1143/1164** | ⛔ |
+| [39 — Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | 4/5 | 19/21 | 96/101 | 21/21 | 🔄 |
+| **Total** | **232/246** | **1223/1268** | **5119/5437** | **1143/1164** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

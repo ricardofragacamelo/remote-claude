@@ -149,10 +149,10 @@ identidade do produto vale mais do que copiar o lado do Zapier.
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Normas](F0-norms.md) | normas, contrato, `answer`, tokens | B-01…B-04 | 🔲 |
-| F1 | [Backend](F1-backend.md) | esboço, passos válidos, watch, `answer` | B-05…B-08 | 🔲 |
-| F2 | [O editor](F2-editor-layout.md) | moldura, barra, modos, paleta, canvas, nós, inspetor, problemas | B-09…B-15 | 🔲 |
-| F3 | [O assistente ao vivo](F3-live-assistant.md) | a conversa da sessão, o watch, a coluna, a ajuda | B-16…B-19 | 🔲 |
+| F0 | [Normas](F0-norms.md) | normas, contrato, `answer`, tokens | B-01…B-04 | ✅ |
+| F1 | [Backend](F1-backend.md) | esboço, passos válidos, watch, `answer` | B-05…B-08 | ✅ |
+| F2 | [O editor](F2-editor-layout.md) | moldura, barra, modos, paleta, canvas, nós, inspetor, problemas | B-09…B-15 | ✅ |
+| F3 | [O assistente ao vivo](F3-live-assistant.md) | a conversa da sessão, o watch, a coluna, a ajuda | B-16…B-19 | ✅ |
 | F4 | [E2E](F4-e2e.md) | o editor e o assistente pela porta do usuário; os portões completos | B-20…B-21 | 🔲 |
 
 ## Mapa de normas

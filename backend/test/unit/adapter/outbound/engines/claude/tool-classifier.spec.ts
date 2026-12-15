@@ -274,6 +274,16 @@ describe('the classifier of the tools of Claude Code — plan 28, B-14', () => {
     expect(classify('Monitor').kind).toBe('other');
   });
 
+  it('reads the structured answer as its own kind, with the core’s label — plan 39, S-39', () => {
+    expect(classify('StructuredOutput', { reply: 'r', yaml: null })).toEqual({
+      kind: 'answer',
+      label: { messageKey: 'sessions.tool.answer', params: {} },
+      subject: {},
+      changes: [],
+      origin: { engine: 'claude', native: 'StructuredOutput' },
+    });
+  });
+
   it('reads an MCP tool by its server and tool, and a malformed one as other — S-43', () => {
     expect(classify('mcp__fixture__echo')).toMatchObject({
       kind: 'mcp',

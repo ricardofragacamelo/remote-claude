@@ -352,6 +352,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionToolTaskList => 'Read the task list';
 
   @override
+  String get sessionToolAnswer => 'Gave its answer';
+
+  @override
   String sessionToolMcp(String server, String tool) {
     return '$server · $tool';
   }
@@ -405,6 +408,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionKindTasks => 'Tasks';
+
+  @override
+  String get sessionKindAnswer => 'Answer';
 
   @override
   String get sessionKindOther => 'Tool';

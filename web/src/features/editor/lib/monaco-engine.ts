@@ -108,6 +108,51 @@ const EOL_SEQUENCE: Readonly<Record<port.LineEnding, monaco.editor.EndOfLineSequ
   crlf: monaco.editor.EndOfLineSequence.CRLF,
 };
 
+/** The corrections each model was given with its markers, by the model's URI (plan 39, D-18). */
+const FIXES = new Map<
+  string,
+  readonly (port.TextMarker & { readonly fix: NonNullable<port.TextMarker['fix']> })[]
+>();
+
+/**
+ * The quick fixes of the markers that carry a correction (plan 39, S-77): on the line of a marker,
+ * its correction, as one edit of the whole text — the same text the problems' "Fix" writes.
+ */
+const QUICK_FIXES: monaco.languages.CodeActionProvider = {
+  provideCodeActions(model, range) {
+    const fixes = (FIXES.get(model.uri.toString()) ?? []).filter(
+      (marker) => marker.line >= range.startLineNumber && marker.line <= range.endLineNumber,
+    );
+    return {
+      actions: fixes.map((marker) => ({
+        title: marker.fix.title,
+        kind: 'quickfix',
+        isPreferred: true,
+        edit: {
+          edits: [
+            {
+              resource: model.uri,
+              versionId: model.getVersionId(),
+              textEdit: { range: model.getFullModelRange(), text: marker.fix.text },
+            },
+          ],
+        },
+      })),
+      dispose: () => undefined,
+    };
+  },
+};
+
+let quickFixesRegistered = false;
+
+/** Registers the quick fixes once, for every language — only models given fixes have any. */
+function registerQuickFixes(): void {
+  if (!quickFixesRegistered) {
+    quickFixesRegistered = true;
+    monaco.languages.registerCodeActionProvider('*', QUICK_FIXES);
+  }
+}
+
 /** A Monaco text model behind the port. */
 class MonacoModel implements port.TextModel {
   constructor(readonly inner: monaco.editor.ITextModel) {}
@@ -131,6 +176,14 @@ class MonacoModel implements port.TextModel {
   }
 
   setMarkers(markers: readonly port.TextMarker[]): void {
+    const fixes = markers.filter(
+      (marker): marker is port.TextMarker & { readonly fix: NonNullable<port.TextMarker['fix']> } =>
+        marker.fix !== undefined,
+    );
+    if (fixes.length > 0) {
+      registerQuickFixes();
+    }
+    FIXES.set(this.inner.uri.toString(), fixes);
     monaco.editor.setModelMarkers(
       this.inner,
       'workflow',
@@ -200,6 +253,7 @@ class MonacoModel implements port.TextModel {
   }
 
   dispose(): void {
+    FIXES.delete(this.inner.uri.toString());
     this.inner.dispose();
   }
 }

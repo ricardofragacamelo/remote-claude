@@ -38,15 +38,22 @@ import {
   isPermissionRecommendation,
   isPermissionResolvedPayload,
   isWorkflowAnswerer,
+  isWorkflowAction,
   isWorkflowActionCatalog,
   isWorkflowCheck,
   isWorkflowDryRun,
   isWorkflowDryRunRequest,
+  isWorkflowBuilderChangedPayload,
   isWorkflowBuilderConversation,
   isWorkflowBuilderOpen,
+  isWorkflowBuilderTurn,
   isWorkflowBuilderTurnRequest,
+  isWorkflowBuilderWatchPayload,
+  isWorkflowBuilderWatchingPayload,
   isWorkflowGraph,
   isWorkflowGraphNode,
+  isWorkflowIssue,
+  isWorkflowIssueFix,
   isWorkflowRunGraph,
   isPermissionRequestedFrame,
   isPermissionResolvePayload,
@@ -235,6 +242,10 @@ describe('the generated protocol surface', () => {
       'workflow.unwatch',
       'workflow.watch',
       'workflow.watching',
+      'workflowBuilder.changed',
+      'workflowBuilder.unwatch',
+      'workflowBuilder.watch',
+      'workflowBuilder.watching',
       'workspace.filesChanged',
       'workspace.unwatch',
       'workspace.watch',
@@ -1732,6 +1743,7 @@ describe('the workflow assistant — plan 38, B-03', () => {
             graph: null,
           },
           failure: null,
+          sent: 4,
         },
         {
           id: 't2',
@@ -1745,11 +1757,123 @@ describe('the workflow assistant — plan 38, B-03', () => {
             messageKey: 'workflow.error.builderOutputInvalid',
             params: {},
           },
+          sent: 1,
         },
       ],
     };
     expect(isWorkflowBuilderConversation(conversation)).toBe(true);
     expect(isWorkflowBuilderConversation({ ...conversation, turns: undefined })).toBe(false);
     expect(isWorkflowBuilderConversation({ ...conversation, state: undefined })).toBe(false);
+  });
+});
+
+describe('the editor redesigned and the live assistant — plan 39, B-02', () => {
+  const conversation = {
+    id: 'c1',
+    workflowId: 'w1',
+    sessionId: 's1',
+    workspace: '/home/someone/app',
+    model: null,
+    state: 'thinking',
+    round: 0,
+    maxRounds: 3,
+    endedReason: null,
+    turns: [],
+  };
+  const turn = {
+    id: 't1',
+    prompt: 'make a review',
+    at: '2026-12-15T10:00:00.000Z',
+    status: 'pending',
+    reply: null,
+    proposal: null,
+    failure: null,
+    sent: 1,
+  };
+
+  it('watches a conversation by its id — S-03', () => {
+    expect(isWorkflowBuilderWatchPayload({ conversationId: 'c1' })).toBe(true);
+    expect(isWorkflowBuilderWatchPayload({})).toBe(false);
+    expect(isWorkflowBuilderWatchPayload({ conversationId: 'x'.repeat(129) })).toBe(false);
+  });
+
+  it('answers and moves with the whole conversation — S-04', () => {
+    expect(isWorkflowBuilderWatchingPayload({ watchId: 'w', conversation })).toBe(true);
+    expect(isWorkflowBuilderChangedPayload({ watchId: 'w', conversation })).toBe(true);
+    expect(isWorkflowBuilderChangedPayload({ conversation })).toBe(false);
+    expect(isWorkflowBuilderWatchingPayload({ watchId: 'w' })).toBe(false);
+    for (const type of [
+      'workflowBuilder.watch',
+      'workflowBuilder.unwatch',
+      'workflowBuilder.watching',
+      'workflowBuilder.changed',
+    ]) {
+      expect(FRAME_TYPES).toContain(type);
+    }
+  });
+
+  it('counts the prompts a turn sent — S-05', () => {
+    for (const sent of [0, 1, 4]) {
+      expect(isWorkflowBuilderTurn({ ...turn, sent })).toBe(true);
+    }
+    expect(isWorkflowBuilderTurn({ ...turn, sent: undefined })).toBe(false);
+    expect(isWorkflowBuilderTurn({ ...turn, sent: -1 })).toBe(false);
+  });
+
+  it('draws a sketch, and reads a graph without the field — S-06', () => {
+    const graph = {
+      nodes: [],
+      edges: [],
+      groups: [],
+      width: 0,
+      height: 0,
+      layoutDegraded: false,
+      collapsed: false,
+    };
+    expect(isWorkflowGraph(graph)).toBe(true);
+    expect(isWorkflowGraph({ ...graph, sketch: true })).toBe(true);
+  });
+
+  it('gives each action a starter within its ceiling — S-07', () => {
+    const action = {
+      action: 'notify',
+      node: 'notify',
+      container: false,
+      available: true,
+      plan: null,
+      capability: null,
+      labelKey: 'workflowAction.notify.label',
+      helpKey: 'workflowAction.notify.help',
+      fields: [],
+      starter: 's'.repeat(4000),
+    };
+    expect(isWorkflowAction(action)).toBe(true);
+    expect(isWorkflowAction({ ...action, starter: 's'.repeat(4001) })).toBe(false);
+    expect(isWorkflowAction({ ...action, starter: undefined })).toBe(false);
+  });
+
+  it('carries the certain correction of a problem — S-08', () => {
+    const issue = {
+      path: 'steps.ask',
+      line: 5,
+      column: 5,
+      messageKey: 'workflow.error.missingField',
+      params: { field: 'title' },
+    };
+    expect(isWorkflowIssue(issue)).toBe(true);
+    for (const fix of [
+      { kind: 'addField', path: 'steps.ask', field: 'title', value: '"Decide"' },
+      { kind: 'removeField', path: 'steps.ask', field: 'extra', value: null },
+      { kind: 'setFormat', path: '', field: 'format', value: 'remote-claude/workflow@1' },
+    ]) {
+      expect(isWorkflowIssueFix(fix)).toBe(true);
+      expect(isWorkflowIssue({ ...issue, fix })).toBe(true);
+    }
+    // The contract is open to what comes next: a kind this client does not know passes the guard,
+    // and the editor offers no correction for it (S-08).
+    expect(
+      isWorkflowIssueFix({ kind: 'guess', path: 'steps.ask', field: 'title', value: null }),
+    ).toBe(true);
+    expect(isWorkflowIssueFix({ kind: 'addField', path: 'steps.ask', value: null })).toBe(false);
   });
 });

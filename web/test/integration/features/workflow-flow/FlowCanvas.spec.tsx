@@ -52,6 +52,100 @@ function canvas(props: Partial<WorkflowGraphViewProps> = {}) {
 const nodeOf = (id: string) =>
   document.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`);
 
+describe('the nodes and the canvas redrawn — plan 39, B-13, B-14', () => {
+  it('draws a step with its name, its kind and the colour of its category — S-65', async () => {
+    canvas();
+    await waitFor(() => {
+      expect(nodeOf('review')).not.toBeNull();
+    });
+    const review = nodeOf('review') as HTMLElement;
+    expect(review).toHaveTextContent('review');
+    expect(review).toHaveTextContent(t('workflowFlow.kind.session'));
+    expect(review.className).toContain('border-l-flow-agent');
+    expect(nodeOf('send-back')?.className).toContain('border-l-flow-notify');
+  });
+
+  it('marks a step with errors and lists them in its tooltip, its whole name too — S-66, S-68', async () => {
+    const long = 'a-very-long-name-of-a-step-that-does-not-fit-in-the-box';
+    canvas({
+      graph: aGraph(
+        [
+          aNode(
+            long,
+            'notify',
+            { x: 0, y: 0 },
+            {
+              errors: [
+                {
+                  path: `steps.${long}`,
+                  line: 3,
+                  column: 1,
+                  messageKey: 'workflow.error.missingField',
+                  params: { field: 'message' },
+                },
+              ],
+            },
+          ),
+        ],
+        [],
+      ),
+    });
+    await waitFor(() => {
+      expect(nodeOf(long)).not.toBeNull();
+    });
+    const node = nodeOf(long) as HTMLElement;
+    expect(node.className).toContain('border-destructive');
+    expect(node.querySelector('[title]')).toHaveAttribute(
+      'title',
+      `${long}\n${t('workflow.error.missingField', { field: 'message' })}`,
+    );
+  });
+
+  it('shows the minimap from thirteen steps, never below — S-61', async () => {
+    const steps = (count: number) =>
+      aGraph(
+        Array.from({ length: count }, (_, index) =>
+          aNode(`s${String(index)}`, 'notify', { x: 0, y: index * 100 }),
+        ),
+        [],
+      );
+    canvas({ graph: steps(12) });
+    await waitFor(() => {
+      expect(nodeOf('s11')).not.toBeNull();
+    });
+    expect(document.querySelector('.react-flow__minimap')).toBeNull();
+  });
+
+  it('shows the minimap with thirteen steps — S-61', async () => {
+    canvas({
+      graph: aGraph(
+        Array.from({ length: 13 }, (_, index) =>
+          aNode(`s${String(index)}`, 'notify', { x: 0, y: index * 100 }),
+        ),
+        [],
+      ),
+    });
+    await waitFor(() => {
+      expect(document.querySelector('.react-flow__minimap')).not.toBeNull();
+    });
+  });
+
+  it('teaches what to do on a canvas with no step — S-62', async () => {
+    canvas({
+      graph: aGraph([aNode('$trigger', 'trigger'), aNode('$end', 'end', { x: 0, y: 100 })], []),
+      emptyHint: 'Drag an action here',
+    });
+    expect(await screen.findByText('Drag an action here')).toBeVisible();
+  });
+
+  it('opens the legend over the canvas from a button — D-15', async () => {
+    render(<FlowLegend floating />);
+    const user = userEvent.setup();
+    await user.click(screen.getByText(t('workflowFlow.legend.title')));
+    expect(screen.getByRole('list', { name: t('workflowFlow.legend.kinds') })).toBeVisible();
+  });
+});
+
 describe('the canvas of a flow — plan 36, B-09', () => {
   it('draws each kind of node with its shape, icon and word, and the errors of a step — S-35', async () => {
     canvas();

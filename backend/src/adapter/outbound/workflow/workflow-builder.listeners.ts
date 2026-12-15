@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { SESSION_CLOSED_FACT, SESSION_TURN_COMPLETED_FACT } from '@application/shared';
 import type { SessionFact } from '@application/shared';
@@ -60,9 +61,24 @@ export class WorkflowBuilderListeners {
   }
 }
 
-/** Each move of a conversation, as a log line — the state and the round, never a text (S-52). */
+/** A conversation with the assistant moved, on the bus — what its watches hear (plan 39, B-07). */
+export const WORKFLOW_BUILDER_CHANGED = 'workflow.builderChanged';
+
+/** What `workflow.builderChanged` carries: the conversation as it is now. */
+export interface WorkflowBuilderChangedEvent {
+  readonly conversation: Conversation;
+}
+
+/**
+ * Each move of a conversation, as a log line — the state and the round, never a text (S-52) — and,
+ * on the bus, for the watches of the editor (plan 39, B-07). A listener that throws is logged and
+ * never reaches the conversation.
+ */
 export class LoggingBuilderObserver implements BuilderObserver {
-  constructor(private readonly logger: Logger) {}
+  constructor(
+    private readonly logger: Logger,
+    private readonly emitter: Pick<EventEmitter2, 'emit'> | null = null,
+  ) {}
 
   changed(conversation: Conversation, from: ConversationState): void {
     this.logger.debug(
@@ -78,6 +94,14 @@ export class LoggingBuilderObserver implements BuilderObserver {
       },
       'a conversation with the workflow assistant moved',
     );
+    try {
+      this.emitter?.emit(WORKFLOW_BUILDER_CHANGED, { conversation });
+    } catch (error) {
+      this.logger.error(
+        { op: 'workflow.builder', layer: 'adapter', conversation: conversation.id, err: error },
+        'a watch of the workflow assistant could not take a move',
+      );
+    }
   }
 
   ignored(conversation: Conversation, gesture: 'interrupt' | 'close', error: unknown): void {

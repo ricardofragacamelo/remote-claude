@@ -28,6 +28,7 @@ const Set<String> knownToolKinds = <String>{
   'question',
   'plan',
   'tasks',
+  'answer',
   'other',
 };
 
@@ -82,6 +83,7 @@ final Map<String, _Words> _labels = <String, _Words>{
       l10n.sessionToolTaskUpdate(p['id']),
   'sessions.tool.taskGet': (AppLocalizations l10n, _Params p) => l10n.sessionToolTaskGet(p['id']),
   'sessions.tool.taskList': (AppLocalizations l10n, _Params p) => l10n.sessionToolTaskList,
+  'sessions.tool.answer': (AppLocalizations l10n, _Params p) => l10n.sessionToolAnswer,
   'sessions.tool.mcp': (AppLocalizations l10n, _Params p) =>
       l10n.sessionToolMcp(p['server'], p['tool']),
 };
@@ -117,6 +119,7 @@ final Map<String, String Function(AppLocalizations l10n)> _kindNames =
       'question': (AppLocalizations l10n) => l10n.sessionKindQuestion,
       'plan': (AppLocalizations l10n) => l10n.sessionKindPlan,
       'tasks': (AppLocalizations l10n) => l10n.sessionKindTasks,
+      'answer': (AppLocalizations l10n) => l10n.sessionKindAnswer,
       'other': (AppLocalizations l10n) => l10n.sessionKindOther,
     };
 

@@ -1399,6 +1399,15 @@ biblioteca, e como o app desenha.
 - Nenhum evento WebSocket novo: o desenho se atualiza pelos eventos `workflow.*` do plano 32 e relê
   pelo REST ([05](05-websocket-protocol.md)).
 
+**Emenda · 2026-12-15 · [plano 39](../../plans/39-workflow-editor-redesign/README.md)
+([D-08](../../plans/39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho)).** Um texto
+que é YAML do nosso formato e reprova no **esquema** deixa de congelar o desenho: o validador monta um
+**esboço** — cada passo com erro recebe um corpo neutro que passa, mantidos o nome, a ação, o `next` e
+os alvos que são nomes, e o topo que falta recebe o padrão — e projeta o grafo dele com `sketch: true`,
+os nós com o tipo da ação original e as marcas dos erros. O esboço só desenha: nunca é salvo, nunca
+muda `valid` nem os erros. Só um texto que nem é YAML, ou de outro `format`, mantém o último desenho
+acinzentado. O texto continua a fonte da verdade.
+
 ## ADR-030 — Um workflow ativado responde pergunta e plano; nunca ferramenta
 
 **Status:** aceita · 2026-12-12 · decidida no planejamento do
@@ -1506,8 +1515,8 @@ oferece.
   "Aplicar" troca o texto numa edição só, desfazível, e não salva. Salvar continua sendo da pessoa, e
   salvar não ativa.
 - **A conversa vive em memória**, junto da sessão — sem tabela. Reiniciar o backend a esquece; o
-  texto que importa está no editor ou numa versão. O web acompanha o andamento por polling do `GET`
-  da conversa enquanto ela pensa — nenhum frame WebSocket novo.
+  texto que importa está no editor ou numa versão. O web acompanhava o andamento por polling do
+  `GET` da conversa enquanto ela pensava — trocado pelo WebSocket na emenda abaixo.
 
 **Alternativas descartadas.**
 
@@ -1534,3 +1543,18 @@ oferece.
   ([04-errors-and-http](04-errors-and-http.md)).
 - O editor web ganha a aba "Assistente", atrás do mesmo `import()` do editor; o app só mostra a
   origem na lista de sessões.
+
+**Emenda · 2026-12-15 · [plano 39](../../plans/39-workflow-editor-redesign/README.md)
+([D-01, D-10…D-12](../../plans/39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho)).**
+O uso real mostrou o custo do polling: a sessão trabalhou minutos — leu a pasta, abriu subagentes — e o
+painel só dizia "pensando", até a pessoa desistir. O andamento passa ao **WebSocket**, em duas partes:
+o **trabalho do agente** chega pelo `session.attach` de sempre, e o web desenha a conversa da sessão do
+assistente com os componentes da conversa das pastas; o **estado da conversa** chega por um *watch*
+próprio — `workflowBuilder.watch` → `workflowBuilder.watching`, e `workflowBuilder.changed` a cada
+mudança, com a conversa inteira ([05](05-websocket-protocol.md#o-assistente-de-construção-plano-38-e-plano-39)).
+O polling sai; o `GET` fica para reabrir. Cada turno conta os prompts que mandou à sessão (`sent`), e
+o web troca cada prompt montado pelo pedido da pessoa ou pela linha da correção — o guia e o esquema
+nunca aparecem na conversa. A resposta estruturada ganha o `kind` canônico `answer`
+([12-engines](12-engines.md#o-kind-e-as-convenções-canônicas)). A alternativa descartada acima (um
+frame no WebSocket) foi revista: o painel que só o web tem pesou menos do que a pessoa ver o agente
+trabalhar.

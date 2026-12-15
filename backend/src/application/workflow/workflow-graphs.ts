@@ -60,6 +60,8 @@ export interface WorkflowGraphView {
   readonly height: number;
   readonly layoutDegraded: boolean;
   readonly collapsed: boolean;
+  /** Drawn from the sketch of a text that does not pass the schema (plan 39, D-08). */
+  readonly sketch?: boolean;
 }
 
 /** What a graph is drawn from: the definition, where each step is in the text, and its errors. */

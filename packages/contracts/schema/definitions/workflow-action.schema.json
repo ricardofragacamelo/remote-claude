@@ -13,7 +13,8 @@
     "capability",
     "labelKey",
     "helpKey",
-    "fields"
+    "fields",
+    "starter"
   ],
   "properties": {
     "action": {
@@ -58,6 +59,11 @@
       "items": {
         "$ref": "./workflow-action-field.schema.json"
       }
+    },
+    "starter": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "The body of a new step of this action, in YAML, without `action` — the smallest that passes the validation, its required fields filled with examples (plan 39, D-07)."
     }
   }
 }

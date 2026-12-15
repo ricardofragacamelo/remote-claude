@@ -15,6 +15,7 @@ export const FRAME_TYPES = [
   'terminal.attached',
   'terminal.opened',
   'transcript.following',
+  'workflowBuilder.watching',
   'workflow.watching',
   'workspace.watching',
   'audit.follow',
@@ -51,6 +52,8 @@ export const FRAME_TYPES = [
   'terminal.resize',
   'transcript.follow',
   'transcript.unfollow',
+  'workflowBuilder.unwatch',
+  'workflowBuilder.watch',
   'workflow.unwatch',
   'workflow.watch',
   'workspace.unwatch',
@@ -91,6 +94,7 @@ export const FRAME_TYPES = [
   'transcript.appended',
   'transcript.reset',
   'turn.completed',
+  'workflowBuilder.changed',
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.itemUpdated',
@@ -1123,6 +1127,8 @@ export interface WorkflowAction {
   readonly labelKey: string;
   readonly helpKey: string;
   readonly fields: readonly WorkflowActionField[];
+  /** The body of a new step of this action, in YAML, without `action` — the smallest that passes the validation, its required fields filled with examples (plan 39, D-07). */
+  readonly starter: string;
 }
 
 /** The actions of the `workflow@1` format (plan 36, B-07): what the palette, the form of a node and the help of each field are drawn from. */
@@ -1149,6 +1155,16 @@ export interface WorkflowAnswerer {
   readonly step?: string;
 }
 
+/** The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess. */
+export interface WorkflowIssueFix {
+  readonly kind: 'addField' | 'removeField' | 'setFormat';
+  /** The map that holds the field, as a dotted path (`steps.review`); empty for the top of the text. */
+  readonly path: string;
+  readonly field: string;
+  /** The value to write, in YAML; `null` for `removeField`. */
+  readonly value: string | null;
+}
+
 /** One problem the validation of a workflow found (plan 32, B-06, B-09): where it is — the path in the text and, when the text has it, the line and the column — and what it is, as a key and its parameters the client translates. An error keeps the workflow from being activated; a warning does not. */
 export interface WorkflowIssue {
   /** The field, as a dotted path from the top of the text (`steps.review.permissions`); empty for the whole text. */
@@ -1160,6 +1176,7 @@ export interface WorkflowIssue {
   readonly messageKey: string;
   /** What the message names: the action, the step, the ceiling. */
   readonly params: Readonly<Record<string, unknown>>;
+  readonly fix?: WorkflowIssueFix;
 }
 
 /** Where a node of a workflow's graph is drawn (plan 36, B-06): its box in pixels of the canvas, and whether the `layout` block of the text fixed it or the layout computed it. */
@@ -1250,6 +1267,8 @@ export interface WorkflowGraph {
   readonly layoutDegraded: boolean;
   /** The graph passes the ceiling of steps: its groups are drawn closed, and the list of steps is the main view (D-07). */
   readonly collapsed: boolean;
+  /** Drawn from a sketch of a text that does not pass the schema (plan 39, D-08): the broken steps are in their place with their errors; never a text to save. Absent from an older server: `false`. */
+  readonly sketch?: boolean;
 }
 
 /** The workflow the assistant proposes (plan 38, B-09; D-02, D-05): the whole text, whether the validation of the editor accepts it, its errors when it does not — after the last round of correction — and its graph when it reads as a workflow. Nothing is applied: the person applies or discards it. */
@@ -1280,6 +1299,8 @@ export interface WorkflowBuilderTurn {
   readonly reply: string | null;
   readonly proposal: WorkflowBuilderProposal | null;
   readonly failure: WorkflowBuilderFailure | null;
+  /** How many prompts this turn sent to the session: 1 for the request, plus one per round of correction (plan 39, D-11) — what lets a client tell the request of the person from the prompts the backend wrote. */
+  readonly sent: number;
 }
 
 /** A conversation with the workflow assistant (plan 38, B-08, B-10; D-07, D-08): its session, the folder it reads, where it is now — `thinking` while the agent answers, `fixing` while the backend sends it back the errors of its proposal, `ended` when its session ended — the round of correction, and the turns, oldest first. Lives in memory: a restart forgets it. */
@@ -2048,6 +2069,13 @@ export interface TranscriptFollowingPayload {
   readonly activity: 'liveHere' | 'activeElsewhere' | 'idle';
 }
 
+/** The answer to `workflowBuilder.watch` (plan 39, B-02): the subscription and the conversation as it is now. */
+export interface WorkflowBuilderWatchingPayload {
+  /** What every frame of this watch carries, and what `workflowBuilder.unwatch` names. */
+  readonly watchId: string;
+  readonly conversation: WorkflowBuilderConversation;
+}
+
 /** The answer to `workflow.watch`: the subscription. */
 export interface WorkflowWatchingPayload {
   /** What every frame of this watch carries, and what `workflow.unwatch` names. */
@@ -2361,6 +2389,17 @@ export interface TranscriptFollowPayload {
 export interface TranscriptUnfollowPayload {
   /** The subscription, as `transcript.following` named it. */
   readonly followId: string;
+}
+
+/** Lets a watch of the assistant go (plan 39, B-02). Idempotent: an unknown or already released watch is not an error. */
+export interface WorkflowBuilderUnwatchPayload {
+  readonly watchId: string;
+}
+
+/** Watches one conversation with the workflow assistant live (plan 39, B-02; D-10): its state from now on — thinking, fixing, the proposal. The answer carries the conversation as it is; there is no replay, and a client that reconnects watches again. The work of the agent itself comes from `session.attach` of the conversation's session. */
+export interface WorkflowBuilderWatchPayload {
+  /** A conversation of the caller; another's, or one that is gone, is `WORKFLOW_BUILDER_NOT_FOUND`. */
+  readonly conversationId: string;
 }
 
 /** Lets a watch go. Idempotent: an unknown or already released watch is not an error. */
@@ -3007,6 +3046,12 @@ export interface TurnCompletedPayload {
   /** Cost of the turn in US dollars, as a decimal string — absent when the engine reports no cost (`capabilities.cost: none`). Zero is `"0.000000"`, never absent. A string and not a number because money through a float is money that rounds where nobody looked. */
   readonly costUsd?: string;
   readonly durationMs: number;
+}
+
+/** A conversation with the workflow assistant moved (plan 39, B-07; D-10): a request taken, a round of correction, a proposal, a failure, the end. Carries the whole conversation — the client replaces what it had. */
+export interface WorkflowBuilderChangedPayload {
+  readonly watchId: string;
+  readonly conversation: WorkflowBuilderConversation;
 }
 
 /** A workflow of the caller changed — a version saved or imported, activated, deactivated, or the workflow deleted. Only for a watch of every run. */
@@ -5081,6 +5126,7 @@ export const WORKFLOW_ACTION_LIMITS = {
   labelKey: { maxLength: 120 },
   helpKey: { maxLength: 120 },
   fields: { maxItems: 60 },
+  starter: { maxLength: 4000 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowActionCatalog}. */
@@ -5099,6 +5145,13 @@ export const WORKFLOW_ACTIVATION_LIMITS = {
 export const WORKFLOW_ANSWERER_LIMITS = {
   workflowName: { maxLength: 200 },
   step: { maxLength: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowIssueFix}. */
+export const WORKFLOW_ISSUE_FIX_LIMITS = {
+  path: { maxLength: 1000 },
+  field: { maxLength: 200 },
+  value: { maxLength: 4000 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowIssue}. */
@@ -5176,6 +5229,7 @@ export const WORKFLOW_BUILDER_TURN_LIMITS = {
   id: { maxLength: 128 },
   prompt: { maxLength: 4000 },
   reply: { maxLength: 8100 },
+  sent: { minimum: 0 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowBuilderConversation}. */
@@ -5611,6 +5665,11 @@ export const WORKFLOW_RUN_LIMITS = {
   remediations: { maxItems: 1000 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowBuilderWatchingPayload}. */
+export const WORKFLOW_BUILDER_WATCHING_PAYLOAD_LIMITS = {
+  watchId: { maxLength: 64 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowWatchingPayload}. */
 export const WORKFLOW_WATCHING_PAYLOAD_LIMITS = {
   watchId: { maxLength: 64 },
@@ -5674,6 +5733,16 @@ export const TERMINAL_OPEN_PAYLOAD_LIMITS = {
 export const TERMINAL_RESIZE_PAYLOAD_LIMITS = {
   cols: { minimum: 2 },
   rows: { minimum: 1 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderUnwatchPayload}. */
+export const WORKFLOW_BUILDER_UNWATCH_PAYLOAD_LIMITS = {
+  watchId: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderWatchPayload}. */
+export const WORKFLOW_BUILDER_WATCH_PAYLOAD_LIMITS = {
+  conversationId: { maxLength: 128 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowUnwatchPayload}. */
@@ -5788,6 +5857,11 @@ export const TURN_COMPLETED_PAYLOAD_USAGE_LIMITS = {
   cacheWriteTokens: { minimum: 0 },
   reasoningTokens: { minimum: 0 },
   webSearches: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowBuilderChangedPayload}. */
+export const WORKFLOW_BUILDER_CHANGED_PAYLOAD_LIMITS = {
+  watchId: { maxLength: 64 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowDefinitionChangedPayload}. */
@@ -7914,12 +7988,14 @@ export function isWorkflowAction(value: unknown): value is WorkflowAction {
     typeof record['labelKey'] === 'string',
     typeof record['helpKey'] === 'string',
     Array.isArray(record['fields']),
+    typeof record['starter'] === 'string',
     withinMaxLength(record['action'], 64),
     withinMaxLength(record['node'], 32),
     withinMaxLength(record['capability'], 64),
     withinMaxLength(record['labelKey'], 120),
     withinMaxLength(record['helpKey'], 120),
     withinMaxItems(record['fields'], 60),
+    withinMaxLength(record['starter'], 4000),
   ].every(Boolean);
 }
 
@@ -7975,6 +8051,27 @@ export function isWorkflowAnswerer(value: unknown): value is WorkflowAnswerer {
     typeof record['workflowName'] === 'string',
     withinMaxLength(record['workflowName'], 200),
     withinMaxLength(record['step'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowIssueFix}. Unknown fields are accepted.
+ */
+export function isWorkflowIssueFix(value: unknown): value is WorkflowIssueFix {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['kind'] === 'string',
+    typeof record['path'] === 'string',
+    typeof record['field'] === 'string',
+    nullOr(record['value'], typeof record['value'] === 'string'),
+    withinMaxLength(record['path'], 1000),
+    withinMaxLength(record['field'], 200),
+    withinMaxLength(record['value'], 4000),
   ].every(Boolean);
 }
 
@@ -8222,9 +8319,11 @@ export function isWorkflowBuilderTurn(value: unknown): value is WorkflowBuilderT
     nullOr(record['reply'], typeof record['reply'] === 'string'),
     nullOr(record['proposal'], isWorkflowBuilderProposal(record['proposal'])),
     nullOr(record['failure'], isWorkflowBuilderFailure(record['failure'])),
+    typeof record['sent'] === 'number',
     withinMaxLength(record['id'], 128),
     withinMaxLength(record['prompt'], 4000),
     withinMaxLength(record['reply'], 8100),
+    atLeast(record['sent'], 0),
   ].every(Boolean);
 }
 
@@ -9715,6 +9814,23 @@ export function isTranscriptFollowingPayload(value: unknown): value is Transcrip
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowBuilderWatchingPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderWatchingPayload(value: unknown): value is WorkflowBuilderWatchingPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['watchId'] === 'string',
+    isWorkflowBuilderConversation(record['conversation']),
+    withinMaxLength(record['watchId'], 64),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowWatchingPayload}. Unknown fields are accepted.
  */
 export function isWorkflowWatchingPayload(value: unknown): value is WorkflowWatchingPayload {
@@ -10370,6 +10486,38 @@ export function isTranscriptUnfollowPayload(value: unknown): value is Transcript
 
   return [
     typeof record['followId'] === 'string',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderUnwatchPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderUnwatchPayload(value: unknown): value is WorkflowBuilderUnwatchPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['watchId'] === 'string',
+    withinMaxLength(record['watchId'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderWatchPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderWatchPayload(value: unknown): value is WorkflowBuilderWatchPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['conversationId'] === 'string',
+    withinMaxLength(record['conversationId'], 128),
   ].every(Boolean);
 }
 
@@ -11370,6 +11518,23 @@ export function isTurnCompletedPayload(value: unknown): value is TurnCompletedPa
     typeof record['outcome'] === 'string',
     isTurnCompletedPayloadUsage(record['usage']),
     typeof record['durationMs'] === 'number',
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowBuilderChangedPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderChangedPayload(value: unknown): value is WorkflowBuilderChangedPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['watchId'] === 'string',
+    isWorkflowBuilderConversation(record['conversation']),
+    withinMaxLength(record['watchId'], 64),
   ].every(Boolean);
 }
 
@@ -15431,6 +15596,26 @@ export function isTranscriptFollowingFrame(value: unknown): value is TranscriptF
   );
 }
 
+/** The answer to `workflowBuilder.watch` (plan 39, B-02): the subscription and the conversation as it is now. */
+export interface WorkflowBuilderWatchingFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'ack';
+  readonly type: 'workflowBuilder.watching';
+  readonly payload: WorkflowBuilderWatchingPayload;
+}
+
+/** Whether `value` is a {@link WorkflowBuilderWatchingFrame}. */
+export function isWorkflowBuilderWatchingFrame(value: unknown): value is WorkflowBuilderWatchingFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'ack' &&
+    value.type === 'workflowBuilder.watching' &&
+    isWorkflowBuilderWatchingPayload(value.payload)
+  );
+}
+
 /** The answer to `workflow.watch`: the subscription. */
 export interface WorkflowWatchingFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'ack';
@@ -16148,6 +16333,46 @@ export function isTranscriptUnfollowFrame(value: unknown): value is TranscriptUn
     value.kind === 'command' &&
     value.type === 'transcript.unfollow' &&
     isTranscriptUnfollowPayload(value.payload)
+  );
+}
+
+/** Lets a watch of the assistant go (plan 39, B-02). Idempotent: an unknown or already released watch is not an error. */
+export interface WorkflowBuilderUnwatchFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'workflowBuilder.unwatch';
+  readonly payload: WorkflowBuilderUnwatchPayload;
+}
+
+/** Whether `value` is a {@link WorkflowBuilderUnwatchFrame}. */
+export function isWorkflowBuilderUnwatchFrame(value: unknown): value is WorkflowBuilderUnwatchFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'workflowBuilder.unwatch' &&
+    isWorkflowBuilderUnwatchPayload(value.payload)
+  );
+}
+
+/** Watches one conversation with the workflow assistant live (plan 39, B-02; D-10): its state from now on — thinking, fixing, the proposal. The answer carries the conversation as it is; there is no replay, and a client that reconnects watches again. The work of the agent itself comes from `session.attach` of the conversation's session. */
+export interface WorkflowBuilderWatchFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'command';
+  readonly type: 'workflowBuilder.watch';
+  readonly payload: WorkflowBuilderWatchPayload;
+}
+
+/** Whether `value` is a {@link WorkflowBuilderWatchFrame}. */
+export function isWorkflowBuilderWatchFrame(value: unknown): value is WorkflowBuilderWatchFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'command' &&
+    value.type === 'workflowBuilder.watch' &&
+    isWorkflowBuilderWatchPayload(value.payload)
   );
 }
 
@@ -16951,6 +17176,26 @@ export function isTurnCompletedFrame(value: unknown): value is TurnCompletedFram
   );
 }
 
+/** A conversation with the workflow assistant moved (plan 39, B-07; D-10): a request taken, a round of correction, a proposal, a failure, the end. Carries the whole conversation — the client replaces what it had. */
+export interface WorkflowBuilderChangedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
+  readonly kind: 'event';
+  readonly type: 'workflowBuilder.changed';
+  readonly payload: WorkflowBuilderChangedPayload;
+}
+
+/** Whether `value` is a {@link WorkflowBuilderChangedFrame}. */
+export function isWorkflowBuilderChangedFrame(value: unknown): value is WorkflowBuilderChangedFrame {
+  if (!isEnvelope(value)) {
+    return false;
+  }
+
+  return (
+    value.kind === 'event' &&
+    value.type === 'workflowBuilder.changed' &&
+    isWorkflowBuilderChangedPayload(value.payload)
+  );
+}
+
 /** A workflow of the caller changed — a version saved or imported, activated, deactivated, or the workflow deleted. Only for a watch of every run. */
 export interface WorkflowDefinitionChangedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'event';
@@ -17187,6 +17432,7 @@ export interface EventPayloads {
   'transcript.appended': TranscriptAppendedPayload;
   'transcript.reset': TranscriptResetPayload;
   'turn.completed': TurnCompletedPayload;
+  'workflowBuilder.changed': WorkflowBuilderChangedPayload;
   'workflow.definitionChanged': WorkflowDefinitionChangedPayload;
   'workflow.errorRaised': WorkflowErrorRaisedPayload;
   'workflow.itemUpdated': WorkflowItemUpdatedPayload;
@@ -17225,6 +17471,7 @@ export const SILENT_EVENT_TYPES = [
   'terminal.titleChanged',
   'transcript.appended',
   'transcript.reset',
+  'workflowBuilder.changed',
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.itemUpdated',

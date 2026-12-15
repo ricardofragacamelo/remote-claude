@@ -50,5 +50,11 @@ export { createFile, readFile } from './services/files.service';
 export { useCodeEditorEngine } from './hooks/useCodeEditorEngine';
 export { useEditorPreferences } from './store/preferences.store';
 export { viewOptionsOf } from './lib/view-options';
-export type { CodeEditorEngine, CodeView, TextModel, ViewOptions } from './types/code-editor';
+export type {
+  CodeEditorEngine,
+  CodeView,
+  TextMarker,
+  TextModel,
+  ViewOptions,
+} from './types/code-editor';
 export type { ReadResult, TextWrite, WrittenFile } from './services/files.service';

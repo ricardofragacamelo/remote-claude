@@ -22,10 +22,16 @@ const monaco = vi.hoisted(() => {
     readonly content = new Set<Listener>();
     readonly languages = new Set<Listener>();
     stack = 0;
+    static count = 0;
+    readonly uri = { toString: () => `model-${String(this.id)}` };
+    private readonly id = (FakeModel.count += 1);
 
     constructor(value: string, language: string) {
       this.value = value;
       this.language = language;
+    }
+    getVersionId(): number {
+      return this.version;
     }
 
     private emit(): void {
@@ -222,7 +228,16 @@ const monaco = vi.hoisted(() => {
   return {
     made,
     theme: { current: '', defined: new Map<string, unknown>() },
-    languages: { registered: [] as unknown[], tokens: [] as unknown[] },
+    languages: {
+      registered: [] as unknown[],
+      tokens: [] as unknown[],
+      actions: [] as {
+        provideCodeActions(
+          model: unknown,
+          range: { startLineNumber: number; endLineNumber: number },
+        ): { actions: unknown[]; dispose(): void };
+      }[],
+    },
     api: {
       MarkerSeverity: { Error: 8, Warning: 4 },
       Uri: { from: (parts: unknown) => parts },
@@ -281,6 +296,8 @@ vi.mock('monaco-editor/editor/editor.api', () => ({
   languages: {
     register: (language: unknown) => monaco.languages.registered.push(language),
     setMonarchTokensProvider: (_: string, tokens: unknown) => monaco.languages.tokens.push(tokens),
+    registerCodeActionProvider: (_: string, provider: (typeof monaco.languages.actions)[number]) =>
+      monaco.languages.actions.push(provider),
   },
   editor: {
     ...monaco.api.editor,
@@ -761,3 +778,65 @@ function contrast(first: string, second: string): number {
 
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
+
+describe('the quick fixes of the workflow editor — plan 39, B-15', () => {
+  it('offers the correction of a marker on its line, as one edit of the whole text — S-77', () => {
+    const engine = createMonacoEngine();
+    const model = engine.createModel({
+      content: 'a: 1\nb: 2',
+      eol: 'lf',
+      language: 'yaml',
+      path: 'workflow-editor/q.workflow.yaml',
+    });
+    model.setMarkers([
+      {
+        line: 2,
+        column: 1,
+        message: 'bad',
+        severity: 'error',
+        fix: { title: 'Fix', text: 'a: 1\n' },
+      },
+      { line: 1, column: 1, message: 'no fix', severity: 'error' },
+    ]);
+    // Registered once, however many models get fixes.
+    model.setMarkers([
+      {
+        line: 2,
+        column: 1,
+        message: 'bad',
+        severity: 'error',
+        fix: { title: 'Fix', text: 'a: 1\n' },
+      },
+    ]);
+    expect(monaco.languages.actions).toHaveLength(1);
+
+    const inner = monaco.made.models.at(-1);
+    const provider = monaco.languages.actions[0];
+    const onLine = provider?.provideCodeActions(inner, { startLineNumber: 2, endLineNumber: 2 });
+    expect(onLine?.actions).toEqual([
+      {
+        title: 'Fix',
+        kind: 'quickfix',
+        isPreferred: true,
+        edit: {
+          edits: [
+            {
+              resource: inner?.uri,
+              versionId: inner?.version,
+              textEdit: { range: 'all', text: 'a: 1\n' },
+            },
+          ],
+        },
+      },
+    ]);
+    onLine?.dispose();
+    expect(
+      provider?.provideCodeActions(inner, { startLineNumber: 1, endLineNumber: 1 }).actions,
+    ).toEqual([]);
+
+    model.dispose();
+    expect(
+      provider?.provideCodeActions(inner, { startLineNumber: 2, endLineNumber: 2 }).actions,
+    ).toEqual([]);
+  });
+});

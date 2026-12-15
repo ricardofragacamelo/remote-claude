@@ -107,6 +107,37 @@ describe('the graph and the catalogue routes', () => {
     expect(unread.body.graph).toBeNull();
   });
 
+  it('draws a text with schema errors by its sketch, with the certain fixes — plan 39, S-26', async () => {
+    const checked = await http()
+      .post('/workflows/validate')
+      .set(as(token))
+      .send({ yaml: chain(1).replace('message: m }', 'colour: red }') })
+      .expect(200);
+
+    expect(checked.body.valid).toBe(false);
+    expect(checked.body.graph.sketch).toBe(true);
+    const node = (checked.body.graph.nodes as { id: string; errors: unknown[] }[]).find(
+      (entry) => entry.id === 'n0',
+    );
+    expect(node?.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          messageKey: 'workflow.error.missingField',
+          fix: {
+            kind: 'addField',
+            path: 'steps.n0',
+            field: 'message',
+            value: '"Something to tell."',
+          },
+        }),
+        expect.objectContaining({
+          messageKey: 'workflow.error.unknownField',
+          fix: { kind: 'removeField', path: 'steps.n0', field: 'colour', value: null },
+        }),
+      ]),
+    );
+  });
+
   it('answers ten validations at once without mixing their graphs — S-26', async () => {
     const answers = await Promise.all(
       Array.from({ length: 10 }, (_, index) =>
@@ -142,7 +173,12 @@ describe('the graph and the catalogue routes', () => {
       fields: expect.arrayContaining([
         expect.objectContaining({ name: 'prompt', type: 'template', required: true }),
       ]),
+      // The body a new step is born with, valid (plan 39, S-29).
+      starter: expect.stringContaining('permissions: ask-human'),
     });
+    for (const entry of response.body.actions as { action: string; starter: unknown }[]) {
+      expect(typeof entry.starter, entry.action).toBe('string');
+    }
   });
 
   it('refuses the catalogue without a session — S-30', async () => {

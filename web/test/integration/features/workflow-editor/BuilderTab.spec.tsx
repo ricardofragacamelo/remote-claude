@@ -6,6 +6,7 @@ import type { WorkflowBuilderConversation } from '@remote-claude/contracts';
 import { setCanvasLoader } from '@/features/workflow-flow';
 import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { WorkflowEditor } from '@/features/workflow-editor';
+import { writeVisitor } from '@/shared/lib/visitor-storage';
 import { forgetWorkflowModels } from '@/features/workflow-editor/lib/workflow-models';
 import { api } from '@/shared/api/api';
 import { anEngineList } from '../../../support/engines';
@@ -47,6 +48,7 @@ const conversation = (
       reply: 'Here.',
       proposal: { yaml: PROPOSED, valid: true, errors: [], rounds: 0, graph: null },
       failure: null,
+      sent: 1,
     },
   ],
   ...more,
@@ -79,11 +81,15 @@ function open() {
   return { ...view, removed, user: userEvent.setup() };
 }
 
-describe('the tab of the assistant in the editor — plan 38, B-13', () => {
-  it('sits beside the others, keeps its conversation across tabs, applies as one undoable edit, and ends with the editor — S-64, S-72, S-63', async () => {
+describe('the column of the assistant in the editor — plan 38, B-13; plan 39, B-11', () => {
+  it('opens from the bar, keeps its conversation closed and open, applies as one undoable edit, and ends with the editor — S-64, S-72, S-63, S-94', async () => {
+    writeVisitor('workflowEditor.mode', 'text');
     const { user, unmount, removed } = open();
+    const assistant = () => screen.getByRole('button', { name: t('workflowEditor.top.assistant') });
 
-    await user.click(await screen.findByRole('button', { name: t('workflowEditor.tab.builder') }));
+    await user.click(
+      await screen.findByRole('button', { name: t('workflowEditor.top.assistant') }),
+    );
     await user.selectOptions(
       await screen.findByRole('combobox', { name: t('workflowEditor.builder.folder') }),
       '/srv/app',
@@ -91,9 +97,12 @@ describe('the tab of the assistant in the editor — plan 38, B-13', () => {
     await user.click(screen.getByRole('button', { name: t('workflowEditor.builder.start') }));
     expect(await screen.findByText('Here.')).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: t('workflowEditor.tab.step') }));
-    await user.click(screen.getByRole('button', { name: t('workflowEditor.tab.builder') }));
-    expect(screen.getByText('Here.')).toBeVisible();
+    // Closing the column keeps the conversation: open again, the same one (S-94).
+    await user.click(assistant());
+    expect(screen.queryByText('Here.')).toBeNull();
+    await user.click(assistant());
+    expect(await screen.findByText('Here.')).toBeVisible();
+    expect(removed).not.toHaveBeenCalled();
 
     const text = screen.getByRole('textbox', { name: t('workflowEditor.text.label') });
     expect(text).toHaveValue(anEditedWorkflow().latest.source);

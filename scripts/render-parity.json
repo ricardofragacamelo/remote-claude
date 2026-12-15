@@ -554,6 +554,14 @@
       "state": "ok"
     },
     {
+      "element": "label.answer",
+      "web": "web/src/shared/lib/tool-label.ts#toolLabelText",
+      "label": "sessions.tool.answer",
+      "app": "mobile/lib/features/session/presentation/widgets/tool_label.dart#toolLabelText",
+      "appTest": "mobile/test/widget/features/session/tool_label_test.dart",
+      "state": "ok"
+    },
+    {
       "element": "label.mcp",
       "web": "web/src/shared/lib/tool-label.ts#toolLabelText",
       "label": "sessions.tool.mcp",

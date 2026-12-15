@@ -28,6 +28,8 @@ export const KNOWN_TOOL_KINDS = [
   'question',
   'plan',
   'tasks',
+  // The structured answer a session gives at the end of its turn (plan 39, D-12).
+  'answer',
   'other',
 ] as const;
 

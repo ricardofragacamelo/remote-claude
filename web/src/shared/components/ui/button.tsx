@@ -22,11 +22,15 @@ const button = cva(
         primary: 'bg-primary text-primary-foreground hover:opacity-90',
         outline: 'border border-border bg-transparent hover:bg-muted',
         destructive: 'bg-destructive text-destructive-foreground hover:opacity-90',
+        // A quiet control inside a dense bar — a state that is also a button (plan 39, D-04).
+        ghost: 'bg-transparent hover:bg-muted',
       },
       size: {
         default: 'h-10 px-4 py-2',
         // 44px, the minimum comfortable touch target — the web runs on phones too.
         touch: 'h-11 px-5',
+        // The bars of a working screen: dense from `md` up, the touch target below (plan 39, D-04).
+        sm: 'h-11 px-3 md:h-8 md:px-2.5',
       },
     },
     defaultVariants: { variant: 'primary', size: 'default' },

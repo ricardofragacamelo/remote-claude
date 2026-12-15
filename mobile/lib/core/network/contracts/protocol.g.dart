@@ -17,6 +17,7 @@ const List<String> frameTypes = <String>[
   'terminal.attached',
   'terminal.opened',
   'transcript.following',
+  'workflowBuilder.watching',
   'workflow.watching',
   'workspace.watching',
   'audit.follow',
@@ -53,6 +54,8 @@ const List<String> frameTypes = <String>[
   'terminal.resize',
   'transcript.follow',
   'transcript.unfollow',
+  'workflowBuilder.unwatch',
+  'workflowBuilder.watch',
   'workflow.unwatch',
   'workflow.watch',
   'workspace.unwatch',
@@ -93,6 +96,7 @@ const List<String> frameTypes = <String>[
   'transcript.appended',
   'transcript.reset',
   'turn.completed',
+  'workflowBuilder.changed',
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.itemUpdated',
@@ -132,6 +136,7 @@ const List<String> silentEventTypes = <String>[
   'terminal.titleChanged',
   'transcript.appended',
   'transcript.reset',
+  'workflowBuilder.changed',
   'workflow.definitionChanged',
   'workflow.errorRaised',
   'workflow.itemUpdated',
@@ -196,6 +201,12 @@ const String transcriptFollowingKind = 'ack';
 
 /// `type` of a transcript.following frame.
 const String transcriptFollowingType = 'transcript.following';
+
+/// `kind` of a workflowBuilder.watching frame.
+const String workflowBuilderWatchingKind = 'ack';
+
+/// `type` of a workflowBuilder.watching frame.
+const String workflowBuilderWatchingType = 'workflowBuilder.watching';
 
 /// `kind` of a workflow.watching frame.
 const String workflowWatchingKind = 'ack';
@@ -412,6 +423,18 @@ const String transcriptUnfollowKind = 'command';
 
 /// `type` of a transcript.unfollow frame.
 const String transcriptUnfollowType = 'transcript.unfollow';
+
+/// `kind` of a workflowBuilder.unwatch frame.
+const String workflowBuilderUnwatchKind = 'command';
+
+/// `type` of a workflowBuilder.unwatch frame.
+const String workflowBuilderUnwatchType = 'workflowBuilder.unwatch';
+
+/// `kind` of a workflowBuilder.watch frame.
+const String workflowBuilderWatchKind = 'command';
+
+/// `type` of a workflowBuilder.watch frame.
+const String workflowBuilderWatchType = 'workflowBuilder.watch';
 
 /// `kind` of a workflow.unwatch frame.
 const String workflowUnwatchKind = 'command';
@@ -652,6 +675,12 @@ const String turnCompletedKind = 'event';
 
 /// `type` of a turn.completed frame.
 const String turnCompletedType = 'turn.completed';
+
+/// `kind` of a workflowBuilder.changed frame.
+const String workflowBuilderChangedKind = 'event';
+
+/// `type` of a workflowBuilder.changed frame.
+const String workflowBuilderChangedType = 'workflowBuilder.changed';
 
 /// `kind` of a workflow.definitionChanged frame.
 const String workflowDefinitionChangedKind = 'event';
@@ -5507,6 +5536,7 @@ class WorkflowAction {
     required this.labelKey,
     required this.helpKey,
     required this.fields,
+    required this.starter,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -5520,6 +5550,7 @@ class WorkflowAction {
         labelKey: json['labelKey']! as String,
         helpKey: json['helpKey']! as String,
         fields: (json['fields']! as List<Object?>).map((item) => WorkflowActionField.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        starter: json['starter']! as String,
       );
 
   final String action;
@@ -5545,6 +5576,9 @@ class WorkflowAction {
 
   final List<WorkflowActionField> fields;
 
+  /// The body of a new step of this action, in YAML, without `action` — the smallest that passes the validation, its required fields filled with examples (plan 39, D-07).
+  final String starter;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -5557,6 +5591,7 @@ class WorkflowAction {
       'labelKey': labelKey,
       'helpKey': helpKey,
       'fields': fields.map((item) => item.toJson()).toList(growable: false),
+      'starter': starter,
     };
 
     return json;
@@ -5586,6 +5621,10 @@ bool workflowActionLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['fields'] is List<Object?> && (json['fields']! as List<Object?>).length > 60) {
+    return false;
+  }
+
+  if (json['starter'] is String && (json['starter']! as String).length > 4000) {
     return false;
   }
 
@@ -5739,6 +5778,63 @@ bool workflowAnswererLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess.
+class WorkflowIssueFix {
+  const WorkflowIssueFix({
+    required this.kind,
+    required this.path,
+    required this.field,
+    required this.value,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowIssueFix.fromJson(Map<String, Object?> json) => WorkflowIssueFix(
+        kind: json['kind']! as String,
+        path: json['path']! as String,
+        field: json['field']! as String,
+        value: json['value'] as String?,
+      );
+
+  final String kind;
+
+  /// The map that holds the field, as a dotted path (`steps.review`); empty for the top of the text.
+  final String path;
+
+  final String field;
+
+  /// The value to write, in YAML; `null` for `removeField`.
+  final String? value;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'kind': kind,
+      'path': path,
+      'field': field,
+      'value': value,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowIssueFix].
+bool workflowIssueFixLimitsHold(Map<String, Object?> json) {
+  if (json['path'] is String && (json['path']! as String).length > 1000) {
+    return false;
+  }
+
+  if (json['field'] is String && (json['field']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['value'] is String && (json['value']! as String).length > 4000) {
+    return false;
+  }
+
+  return true;
+}
+
 /// One problem the validation of a workflow found (plan 32, B-06, B-09): where it is — the path in the text and, when the text has it, the line and the column — and what it is, as a key and its parameters the client translates. An error keeps the workflow from being activated; a warning does not.
 class WorkflowIssue {
   const WorkflowIssue({
@@ -5747,6 +5843,7 @@ class WorkflowIssue {
     required this.column,
     required this.messageKey,
     required this.params,
+    this.fix,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -5756,6 +5853,7 @@ class WorkflowIssue {
         column: json['column'] as int?,
         messageKey: json['messageKey']! as String,
         params: json['params']! as Map<String, Object?>,
+        fix: json['fix'] == null ? null : WorkflowIssueFix.fromJson(json['fix']! as Map<String, Object?>),
       );
 
   /// The field, as a dotted path from the top of the text (`steps.review.permissions`); empty for the whole text.
@@ -5772,6 +5870,8 @@ class WorkflowIssue {
   /// What the message names: the action, the step, the ceiling.
   final Map<String, Object?> params;
 
+  final WorkflowIssueFix? fix;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -5781,6 +5881,10 @@ class WorkflowIssue {
       'messageKey': messageKey,
       'params': params,
     };
+
+    if (fix != null) {
+      json['fix'] = fix?.toJson();
+    }
 
     return json;
   }
@@ -6210,6 +6314,7 @@ class WorkflowGraph {
     required this.height,
     required this.layoutDegraded,
     required this.collapsed,
+    this.sketch,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6221,6 +6326,7 @@ class WorkflowGraph {
         height: json['height']! as int,
         layoutDegraded: json['layoutDegraded']! as bool,
         collapsed: json['collapsed']! as bool,
+        sketch: json['sketch'] as bool?,
       );
 
   final List<WorkflowGraphNode> nodes;
@@ -6240,6 +6346,9 @@ class WorkflowGraph {
   /// The graph passes the ceiling of steps: its groups are drawn closed, and the list of steps is the main view (D-07).
   final bool collapsed;
 
+  /// Drawn from a sketch of a text that does not pass the schema (plan 39, D-08): the broken steps are in their place with their errors; never a text to save. Absent from an older server: `false`.
+  final bool? sketch;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -6251,6 +6360,10 @@ class WorkflowGraph {
       'layoutDegraded': layoutDegraded,
       'collapsed': collapsed,
     };
+
+    if (sketch != null) {
+      json['sketch'] = sketch;
+    }
 
     return json;
   }
@@ -6399,6 +6512,7 @@ class WorkflowBuilderTurn {
     required this.reply,
     required this.proposal,
     required this.failure,
+    required this.sent,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6410,6 +6524,7 @@ class WorkflowBuilderTurn {
         reply: json['reply'] as String?,
         proposal: json['proposal'] == null ? null : WorkflowBuilderProposal.fromJson(json['proposal']! as Map<String, Object?>),
         failure: json['failure'] == null ? null : WorkflowBuilderFailure.fromJson(json['failure']! as Map<String, Object?>),
+        sent: json['sent']! as int,
       );
 
   final String id;
@@ -6427,6 +6542,9 @@ class WorkflowBuilderTurn {
 
   final WorkflowBuilderFailure? failure;
 
+  /// How many prompts this turn sent to the session: 1 for the request, plus one per round of correction (plan 39, D-11) — what lets a client tell the request of the person from the prompts the backend wrote.
+  final int sent;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -6437,6 +6555,7 @@ class WorkflowBuilderTurn {
       'reply': reply,
       'proposal': proposal?.toJson(),
       'failure': failure?.toJson(),
+      'sent': sent,
     };
 
     return json;
@@ -6454,6 +6573,10 @@ bool workflowBuilderTurnLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['reply'] is String && (json['reply']! as String).length > 8100) {
+    return false;
+  }
+
+  if (json['sent'] is int && (json['sent']! as int) < 0) {
     return false;
   }
 
@@ -10850,6 +10973,44 @@ class TranscriptFollowingPayload {
   }
 }
 
+/// The answer to `workflowBuilder.watch` (plan 39, B-02): the subscription and the conversation as it is now.
+class WorkflowBuilderWatchingPayload {
+  const WorkflowBuilderWatchingPayload({
+    required this.watchId,
+    required this.conversation,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderWatchingPayload.fromJson(Map<String, Object?> json) => WorkflowBuilderWatchingPayload(
+        watchId: json['watchId']! as String,
+        conversation: WorkflowBuilderConversation.fromJson(json['conversation']! as Map<String, Object?>),
+      );
+
+  /// What every frame of this watch carries, and what `workflowBuilder.unwatch` names.
+  final String watchId;
+
+  final WorkflowBuilderConversation conversation;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'watchId': watchId,
+      'conversation': conversation.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderWatchingPayload].
+bool workflowBuilderWatchingPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['watchId'] is String && (json['watchId']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
 /// The answer to `workflow.watch`: the subscription.
 class WorkflowWatchingPayload {
   const WorkflowWatchingPayload({
@@ -12357,6 +12518,71 @@ class TranscriptUnfollowPayload {
 
     return json;
   }
+}
+
+/// Lets a watch of the assistant go (plan 39, B-02). Idempotent: an unknown or already released watch is not an error.
+class WorkflowBuilderUnwatchPayload {
+  const WorkflowBuilderUnwatchPayload({
+    required this.watchId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderUnwatchPayload.fromJson(Map<String, Object?> json) => WorkflowBuilderUnwatchPayload(
+        watchId: json['watchId']! as String,
+      );
+
+  final String watchId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'watchId': watchId,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderUnwatchPayload].
+bool workflowBuilderUnwatchPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['watchId'] is String && (json['watchId']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Watches one conversation with the workflow assistant live (plan 39, B-02; D-10): its state from now on — thinking, fixing, the proposal. The answer carries the conversation as it is; there is no replay, and a client that reconnects watches again. The work of the agent itself comes from `session.attach` of the conversation's session.
+class WorkflowBuilderWatchPayload {
+  const WorkflowBuilderWatchPayload({
+    required this.conversationId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderWatchPayload.fromJson(Map<String, Object?> json) => WorkflowBuilderWatchPayload(
+        conversationId: json['conversationId']! as String,
+      );
+
+  /// A conversation of the caller; another's, or one that is gone, is `WORKFLOW_BUILDER_NOT_FOUND`.
+  final String conversationId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'conversationId': conversationId,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderWatchPayload].
+bool workflowBuilderWatchPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['conversationId'] is String && (json['conversationId']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
 }
 
 /// Lets a watch go. Idempotent: an unknown or already released watch is not an error.
@@ -15269,6 +15495,43 @@ class TurnCompletedPayload {
 
     return json;
   }
+}
+
+/// A conversation with the workflow assistant moved (plan 39, B-07; D-10): a request taken, a round of correction, a proposal, a failure, the end. Carries the whole conversation — the client replaces what it had.
+class WorkflowBuilderChangedPayload {
+  const WorkflowBuilderChangedPayload({
+    required this.watchId,
+    required this.conversation,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderChangedPayload.fromJson(Map<String, Object?> json) => WorkflowBuilderChangedPayload(
+        watchId: json['watchId']! as String,
+        conversation: WorkflowBuilderConversation.fromJson(json['conversation']! as Map<String, Object?>),
+      );
+
+  final String watchId;
+
+  final WorkflowBuilderConversation conversation;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'watchId': watchId,
+      'conversation': conversation.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderChangedPayload].
+bool workflowBuilderChangedPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['watchId'] is String && (json['watchId']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
 }
 
 /// A workflow of the caller changed — a version saved or imported, activated, deactivated, or the workflow deleted. Only for a watch of every run.

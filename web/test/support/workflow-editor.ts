@@ -38,6 +38,7 @@ export function anAction(action: string, overrides: Partial<WorkflowAction> = {}
     capability: null,
     labelKey: `workflowAction.${key}.label`,
     helpKey: `workflowAction.${key}.help`,
+    starter: '',
     fields: [
       {
         name: 'prompt',

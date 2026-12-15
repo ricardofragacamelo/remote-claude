@@ -8,6 +8,7 @@ import {
 } from '@/features/workflow-editor/hooks/useEditorLayout';
 import {
   forgetWorkflowModels,
+  textOfWorkflow,
   workflowModel,
 } from '@/features/workflow-editor/lib/workflow-models';
 import { VISITOR_PREFIX } from '@/shared/lib/visitor-storage';
@@ -60,13 +61,77 @@ describe('the layout the editor keeps — plan 36, S-32, S-83', () => {
     );
     expect(readEditorLayout('wf-1')).toEqual({
       columns: undefined,
+      arrangements: {},
       rows: undefined,
+      mode: 'design',
+      panels: { palette: true, problems: true, assistant: false },
       closed: ['a'],
       opened: [],
     });
     localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.columns`, JSON.stringify({}));
     localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.groups.wf-1`, JSON.stringify('x'));
     expect(readEditorLayout('wf-1')).toMatchObject({ columns: undefined, closed: [], opened: [] });
+  });
+});
+
+describe('the mode, the panels and the arrangements — plan 39, B-11', () => {
+  it('keeps the mode, what is open, and the columns of each arrangement — S-51', () => {
+    const { result } = renderHook(() => useEditorLayout('wf-1'));
+    act(() => {
+      result.current.setMode('text');
+      result.current.togglePanel('assistant');
+      result.current.togglePanel('palette', false);
+    });
+    act(() => {
+      result.current.columnsChanged(
+        { text: 40, flow: 30, assistant: 30 },
+        { isUserInteraction: true },
+      );
+    });
+    act(() => {
+      result.current.columnsChanged({ text: 10, flow: 90 }, { isUserInteraction: false });
+    });
+
+    const kept = readEditorLayout('wf-1');
+    expect(kept).toMatchObject({
+      mode: 'text',
+      panels: { palette: false, problems: true, assistant: true },
+      columns: { text: 40, flow: 30, assistant: 30 },
+    });
+    // Each arrangement keeps its own columns: the drawing alone has none kept yet.
+    act(() => {
+      result.current.setMode('design');
+      result.current.togglePanel('assistant');
+    });
+    expect(result.current.layout.columns).toBeUndefined();
+    act(() => {
+      result.current.setMode('text');
+      result.current.togglePanel('assistant', true);
+    });
+    expect(result.current.layout.columns).toEqual({ text: 40, flow: 30, assistant: 30 });
+  });
+
+  it('reads each flag on its own and drops an arrangement that is not sizes — S-52', () => {
+    localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.mode`, JSON.stringify('sideways'));
+    localStorage.setItem(
+      `${VISITOR_PREFIX}workflowEditor.panels`,
+      JSON.stringify({ palette: 'yes', problems: false }),
+    );
+    localStorage.setItem(
+      `${VISITOR_PREFIX}workflowEditor.arrangements`,
+      JSON.stringify({ design: 'wide', text: { text: 50, flow: 50 } }),
+    );
+    expect(readEditorLayout('wf-1')).toMatchObject({
+      mode: 'design',
+      panels: { palette: true, problems: false, assistant: false },
+      arrangements: { text: { text: 50, flow: 50 } },
+    });
+    localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.panels`, JSON.stringify(3));
+    localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.arrangements`, JSON.stringify([1]));
+    expect(readEditorLayout('wf-1')).toMatchObject({
+      panels: { palette: true, problems: true, assistant: false },
+      arrangements: {},
+    });
   });
 });
 
@@ -80,6 +145,8 @@ describe('the models of the editor — plan 36, B-10', () => {
     expect(workflowModel(engine, 'wf-1', 'a: 3').getValue()).toBe('a: 3');
     expect(workflowModel(engine, 'wf-2', 'b: 1')).not.toBe(first);
 
+    expect(textOfWorkflow('wf-1')).toBe('a: 3');
+    expect(textOfWorkflow('wf-9')).toBeNull();
     forgetWorkflowModels();
     expect(workflowModel(engine, 'wf-1', 'a: 1')).not.toBe(first);
   });

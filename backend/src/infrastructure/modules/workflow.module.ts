@@ -2,6 +2,7 @@ import { WORKFLOW_MAX_ITEMS } from '@domain/workflow';
 import { homedir } from 'node:os';
 
 import { Module } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import {
   AnswerClaims,
@@ -522,6 +523,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         ID_GENERATOR,
         CLOCK,
         LOGGER,
+        EventEmitter2,
       ],
       useFactory: (
         definitions: WorkflowDefinitions,
@@ -539,6 +541,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
         ids: IdGenerator,
         clock: Clock,
         logger: Logger,
+        emitter: EventEmitter2,
       ) => {
         const models = new AgentSettingsBuilderModels(readModels, engines, logger);
         return new WorkflowBuilder(
@@ -557,7 +560,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           drawings,
           conversations,
           trail,
-          new LoggingBuilderObserver(logger),
+          new LoggingBuilderObserver(logger, emitter),
           ids,
           clock,
         );
@@ -1182,6 +1185,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
     WorkflowTriggers,
     WorkflowExchange,
     RunImport,
+    WorkflowBuilder,
   ],
 })
 export class WorkflowModule {}

@@ -36,6 +36,65 @@ export interface KindLook {
   readonly key: string;
 }
 
+/**
+ * The category a step belongs to (plan 39, D-09): its colour — a token of the UI system — on the
+ * stripe and the icon of the node, and the group of the palette it is offered in.
+ */
+export type StepCategory = 'agent' | 'human' | 'control' | 'notify' | 'end' | 'fail';
+
+/** The classes of each category: the stripe, the tinted tile of the icon, and the icon. */
+export const CATEGORY_LOOKS: Readonly<
+  Record<StepCategory, { readonly stripe: string; readonly tile: string; readonly key: string }>
+> = {
+  agent: {
+    stripe: 'border-l-flow-agent',
+    tile: 'bg-flow-agent/15 text-flow-agent',
+    key: 'workflowFlow.category.agent',
+  },
+  human: {
+    stripe: 'border-l-flow-human',
+    tile: 'bg-flow-human/15 text-flow-human',
+    key: 'workflowFlow.category.human',
+  },
+  control: {
+    stripe: 'border-l-flow-control',
+    tile: 'bg-flow-control/15 text-flow-control',
+    key: 'workflowFlow.category.control',
+  },
+  notify: {
+    stripe: 'border-l-flow-notify',
+    tile: 'bg-flow-notify/15 text-flow-notify',
+    key: 'workflowFlow.category.notify',
+  },
+  end: {
+    stripe: 'border-l-flow-end',
+    tile: 'bg-flow-end/15 text-flow-end',
+    key: 'workflowFlow.category.end',
+  },
+  fail: {
+    stripe: 'border-l-flow-fail',
+    tile: 'bg-flow-fail/15 text-flow-fail',
+    key: 'workflowFlow.category.fail',
+  },
+};
+
+/** The category of each kind of node — what a kind this build does not know falls to: control. */
+const CATEGORIES: Readonly<Partial<Record<string, StepCategory>>> = {
+  trigger: 'agent',
+  session: 'agent',
+  answer: 'agent',
+  human: 'human',
+  notify: 'notify',
+  end: 'end',
+  fail: 'fail',
+  missing: 'fail',
+};
+
+/** The category of a node of [kind]. */
+export function categoryOf(kind: string): StepCategory {
+  return CATEGORIES[kind] ?? 'control';
+}
+
 export const KIND_LOOKS: Readonly<Record<NodeKind, KindLook>> = {
   trigger: { icon: Play, shape: 'pill', key: 'workflowFlow.kind.trigger' },
   session: { icon: Bot, shape: 'box', key: 'workflowFlow.kind.session' },

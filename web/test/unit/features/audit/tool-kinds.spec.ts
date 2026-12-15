@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CircleHelp, Plug, SquareTerminal } from 'lucide-react';
+import { CircleHelp, MessageSquareText, Plug, SquareTerminal } from 'lucide-react';
 
 import { kindIcon, subjectAtAGlance } from '@/features/audit/lib/tool-kinds';
 import { translator } from '../../../support/render';
@@ -24,6 +24,7 @@ describe('the tool of an invocation, by its kind', () => {
 
   it('an MCP tool reads "tool, from the server", never split from its name — S-73', () => {
     expect(kindIcon('mcp')).toBe(Plug);
+    expect(kindIcon('answer')).toBe(MessageSquareText);
     expect(subjectAtAGlance('mcp', { server: 'github', tool: 'create_issue' }, {}, t)).toBe(
       tr('audit.tool.mcp', { tool: 'create_issue', server: 'github' }),
     );

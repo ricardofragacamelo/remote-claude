@@ -8,6 +8,7 @@ import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { WorkflowEditor } from '@/features/workflow-editor';
 import { useWorkflowDocument } from '@/features/workflow-editor/hooks/useWorkflowDocument';
 import { forgetWorkflowModels } from '@/features/workflow-editor/lib/workflow-models';
+import { writeVisitor } from '@/shared/lib/visitor-storage';
 import { AppError } from '@/shared/api/errors';
 import { typeInto } from '../../../support/editor';
 import { aViewport } from '../../../support/viewport';
@@ -51,6 +52,8 @@ afterEach(() => {
 
 function open() {
   setCanvasLoader(() => Promise.resolve(FakeCanvas));
+  // The text beside the drawing: the mode these cases are about (plan 39, D-05).
+  writeVisitor('workflowEditor.mode', 'text');
   render(<WorkflowEditor workflowId="wf-1" onBack={vi.fn()} />);
   return userEvent.setup();
 }
@@ -237,12 +240,12 @@ describe('the choice and the errors on both sides — plan 36, B-12', () => {
     append(area, ' ');
 
     const list = await screen.findByRole('region', {
-      name: t('workflowEditor.errors.title'),
+      name: t('workflowEditor.problems.title'),
     });
-    expect(within(list).getAllByRole('button')).toHaveLength(3);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
     await user.click(
       within(list).getByRole('button', {
-        name: t('workflow.error.invalidType', { expected: 'text' }),
+        name: new RegExp(t('workflow.error.invalidType', { expected: 'text' })),
       }),
     );
     await user.click(within(list).getByRole('button', { name: /Line 9/ }));
@@ -255,7 +258,7 @@ describe('the choice and the errors on both sides — plan 36, B-12', () => {
     await waitFor(() => {
       expect(
         screen.queryByRole('region', {
-          name: t('workflowEditor.errors.title'),
+          name: t('workflowEditor.problems.title'),
         }),
       ).toBeNull();
     });

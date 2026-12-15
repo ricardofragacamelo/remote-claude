@@ -3,17 +3,71 @@ import type { Layout, LayoutChangedMeta } from 'react-resizable-panels';
 
 import { readVisitor, writeVisitor } from '@/shared/lib/visitor-storage';
 
-/** What the editor keeps of how the person laid it out (plan 36, S-32, S-83). */
+/** The two ways of the editor (plan 39, D-05): the drawing with the palette, or the text. */
+export type EditorMode = 'design' | 'text';
+
+/** The panels that open and close — the palette, the problems, the assistant (plan 39, D-05). */
+export interface EditorPanels {
+  readonly palette: boolean;
+  readonly problems: boolean;
+  readonly assistant: boolean;
+}
+
+const DEFAULT_PANELS: EditorPanels = { palette: true, problems: true, assistant: false };
+
+/** What the editor keeps of how the person laid it out (plan 36, S-32, S-83; plan 39, S-51). */
 export interface EditorLayout {
+  /** The sizes of the columns of the arrangement on screen — the mode, the assistant open or not. */
   readonly columns: Layout | undefined;
+  /** The sizes kept of each arrangement, by its name (`design`, `text+assistant`…). */
+  readonly arrangements: Readonly<Record<string, Layout>>;
   readonly rows: Layout | undefined;
+  readonly mode: EditorMode;
+  readonly panels: EditorPanels;
   /** The groups the person closed and opened in this workflow — view state, never the text's. */
   readonly closed: readonly string[];
   readonly opened: readonly string[];
 }
 
 const COLUMNS = 'workflowEditor.columns';
+const ARRANGEMENTS = 'workflowEditor.arrangements';
+
+/** The name of an arrangement of columns: the mode, and whether the assistant is open. */
+function arrangementOf(mode: EditorMode, panels: EditorPanels): string {
+  return panels.assistant ? `${mode}+assistant` : mode;
+}
+
+/** The arrangements kept, each one read on its own — one that is not sizes is dropped (S-52). */
+function arrangementsOf(value: unknown): Readonly<Record<string, Layout>> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([name, kept]) => {
+      const read = sizes(kept);
+      return read === undefined ? [] : [[name, read] as const];
+    }),
+  );
+}
 const ROWS = 'workflowEditor.rows';
+const MODE = 'workflowEditor.mode';
+const PANELS = 'workflowEditor.panels';
+
+/** A mode this build knows, or the default (S-52). */
+function modeOf(value: unknown): EditorMode | undefined {
+  return value === 'design' || value === 'text' ? value : undefined;
+}
+
+/** What is open, each flag read on its own — anything not a boolean falls to its default (S-52). */
+function panelsOf(value: unknown): EditorPanels {
+  const record =
+    typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+  const flag = (name: keyof EditorPanels): boolean => {
+    const kept = record[name];
+    return typeof kept === 'boolean' ? kept : DEFAULT_PANELS[name];
+  };
+  return { palette: flag('palette'), problems: flag('problems'), assistant: flag('assistant') };
+}
 const groupsKey = (workflowId: string) => `workflowEditor.groups.${workflowId}`;
 
 function sizes(value: unknown): Layout | undefined {
@@ -40,9 +94,16 @@ function groups(value: unknown): { closed: readonly string[]; opened: readonly s
 
 /** Reads what this browser kept — the default for anything it does not recognise. */
 export function readEditorLayout(workflowId: string): EditorLayout {
+  const mode = readVisitor(MODE, modeOf) ?? 'design';
+  const panels = readVisitor(PANELS, panelsOf) ?? DEFAULT_PANELS;
+  const arrangements = readVisitor(ARRANGEMENTS, arrangementsOf) ?? {};
   return {
-    columns: readVisitor(COLUMNS, sizes),
+    // The columns of plan 36 are the drawing's, until an arrangement of plan 39 was kept.
+    columns: arrangements[arrangementOf(mode, panels)] ?? readVisitor(COLUMNS, sizes),
+    arrangements,
     rows: readVisitor(ROWS, sizes),
+    mode,
+    panels,
     ...(readVisitor(groupsKey(workflowId), groups) ?? { closed: [], opened: [] }),
   };
 }
@@ -52,13 +113,41 @@ export function useEditorLayout(workflowId: string) {
   const [layout, setLayout] = useState(() => readEditorLayout(workflowId));
 
   const keepColumns = useCallback((columns: Layout) => {
-    writeVisitor(COLUMNS, columns);
-    setLayout((current) => ({ ...current, columns }));
+    setLayout((current) => {
+      const arrangements = {
+        ...current.arrangements,
+        [arrangementOf(current.mode, current.panels)]: columns,
+      };
+      writeVisitor(ARRANGEMENTS, arrangements);
+      return { ...current, columns, arrangements };
+    });
   }, []);
 
   const keepRows = useCallback((rows: Layout) => {
     writeVisitor(ROWS, rows);
     setLayout((current) => ({ ...current, rows }));
+  }, []);
+
+  const setMode = useCallback((mode: EditorMode) => {
+    writeVisitor(MODE, mode);
+    setLayout((current) => ({
+      ...current,
+      mode,
+      columns: current.arrangements[arrangementOf(mode, current.panels)],
+    }));
+  }, []);
+
+  /** Opens or closes [panel] — or sets it to [open] when given. */
+  const togglePanel = useCallback((panel: keyof EditorPanels, open?: boolean) => {
+    setLayout((current) => {
+      const panels = { ...current.panels, [panel]: open ?? !current.panels[panel] };
+      writeVisitor(PANELS, panels);
+      return {
+        ...current,
+        panels,
+        columns: current.arrangements[arrangementOf(current.mode, panels)],
+      };
+    });
   }, []);
 
   /** Closes a group drawn open, or opens one drawn closed — closed by default when [closedNow] says so. */
@@ -95,5 +184,5 @@ export function useEditorLayout(workflowId: string) {
     [keepRows],
   );
 
-  return { layout, columnsChanged, rowsChanged, toggleGroup };
+  return { layout, columnsChanged, rowsChanged, toggleGroup, setMode, togglePanel };
 }

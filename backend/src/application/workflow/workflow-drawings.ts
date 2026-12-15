@@ -15,15 +15,22 @@ export class WorkflowDrawings {
 
   /** The graph of a text just checked, with the errors the check found on its nodes. */
   ofCheck(check: WorkflowCheckResult): WorkflowGraphView | null {
-    if (check.definition === null || check.raw === null || check.span === null) {
+    if (check.span === null) {
       return null;
     }
-    return this.graphs.of({
-      definition: check.definition,
-      raw: check.raw,
-      span: check.span,
-      issues: check.errors,
-    });
+    if (check.definition !== null && check.raw !== null) {
+      return this.graphs.of({
+        definition: check.definition,
+        raw: check.raw,
+        span: check.span,
+        issues: check.errors,
+      });
+    }
+    // A text that does not pass the schema is drawn by its sketch, its errors on its nodes (plan 39, D-08).
+    const sketch = check.sketch ?? null;
+    return sketch === null
+      ? null
+      : { ...this.graphs.of({ ...sketch, span: check.span, issues: check.errors }), sketch: true };
   }
 
   /** The graph of a version kept, with the errors found when it was saved. */

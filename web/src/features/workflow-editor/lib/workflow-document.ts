@@ -1,4 +1,5 @@
-import { isMap, isScalar, isSeq, parseDocument, stringify, visit } from 'yaml';
+import { isMap, isScalar, isSeq, parse, parseDocument, stringify, visit } from 'yaml';
+import type { WorkflowIssueFix } from '@remote-claude/contracts';
 import type { Document, Node, Pair, Scalar, YAMLMap, YAMLSeq } from 'yaml';
 
 /**
@@ -56,6 +57,10 @@ export type DocumentOperation =
       readonly y: number;
     }
   | { readonly kind: 'clearLayout' }
+  /** The certain correction of a problem, as the backend sent it (plan 39, D-18). */
+  | { readonly kind: 'fix'; readonly fix: WorkflowIssueFix }
+  /** Every correction at once — one edit, one undo (plan 39, S-74). */
+  | { readonly kind: 'fixAll'; readonly fixes: readonly WorkflowIssueFix[] }
   | {
       readonly kind: 'moveInto';
       readonly name: string;
@@ -741,6 +746,41 @@ type Operation<K extends DocumentOperation['kind']> = (
 ) => OperationResult;
 
 /** Each operation, by its kind. */
+/** The map a fix names by its dotted path from the top — `steps.ask` —, or `null` when it is gone. */
+function mapAt(document: Document, path: string): YAMLMap | null {
+  let here: unknown = document.contents;
+  for (const key of path === '' ? [] : path.split('.')) {
+    here = isMap(here) ? here.get(key, true) : null;
+  }
+  return isMap(here) ? here : null;
+}
+
+/** The kinds of correction this build applies; another one is left alone (plan 39, S-08). */
+const FIX_KINDS: ReadonlySet<string> = new Set(['addField', 'removeField', 'setFormat']);
+
+/** [fix] applied to [text]: the field added with the value, taken out, or the format set. */
+function applyFix(text: string, document: Document, fix: WorkflowIssueFix): OperationResult {
+  const map = mapAt(document, fix.path);
+  if (map === null || !FIX_KINDS.has(fix.kind)) {
+    return refused('notFound');
+  }
+  const value = fix.kind === 'removeField' || fix.value === null ? undefined : parse(fix.value);
+  return applyEdits(text, fieldEdits(text, map, fix.field, value));
+}
+
+/** Every fix, one after the other on the text each leaves — one result, so one edit of the model. */
+function applyFixes(text: string, fixes: readonly WorkflowIssueFix[]): OperationResult {
+  let current = text;
+  for (const fix of fixes) {
+    const document = read(current);
+    const result = document === null ? refused('unreadable') : applyFix(current, document, fix);
+    if (result.kind === 'edited') {
+      current = result.text;
+    }
+  }
+  return current === text ? { kind: 'unchanged' } : { kind: 'edited', text: current };
+}
+
 const OPERATIONS: { readonly [K in DocumentOperation['kind']]: Operation<K> } = {
   addStep,
   removeStep: (text, document, op) => removeStep(text, document, op.name),
@@ -752,6 +792,8 @@ const OPERATIONS: { readonly [K in DocumentOperation['kind']]: Operation<K> } = 
   position,
   clearLayout: (text, document) => clearLayout(text, document),
   moveInto,
+  fix: (text, document, op) => applyFix(text, document, op.fix),
+  fixAll: (text, _document, op) => applyFixes(text, op.fixes),
 };
 
 /**

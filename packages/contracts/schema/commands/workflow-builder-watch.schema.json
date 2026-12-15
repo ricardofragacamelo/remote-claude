@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/commands/workflow-builder-watch.json",
+  "title": "WorkflowBuilderWatch",
+  "description": "Watches one conversation with the workflow assistant live (plan 39, B-02; D-10): its state from now on — thinking, fixing, the proposal. The answer carries the conversation as it is; there is no replay, and a client that reconnects watches again. The work of the agent itself comes from `session.attach` of the conversation's session.",
+  "x-kind": "command",
+  "x-type": "workflowBuilder.watch",
+  "type": "object",
+  "required": ["conversationId"],
+  "properties": {
+    "conversationId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "A conversation of the caller; another's, or one that is gone, is `WORKFLOW_BUILDER_NOT_FOUND`."
+    }
+  }
+}

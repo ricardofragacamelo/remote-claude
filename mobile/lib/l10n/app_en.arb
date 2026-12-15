@@ -276,6 +276,8 @@
   "@sessionToolTaskGet": {"description": "Row label of a call that reads a task", "placeholders": {"id": {"type": "String"}}},
   "sessionToolTaskList": "Read the task list",
   "@sessionToolTaskList": {"description": "Row label of a call that reads the task list"},
+  "sessionToolAnswer": "Gave its answer",
+  "@sessionToolAnswer": {"description": "Row label of the structured answer a session gives at the end of its turn"},
   "sessionToolMcp": "{server} · {tool}",
   "@sessionToolMcp": {"description": "Row label of a call of an MCP tool, by its server and its tool", "placeholders": {"server": {"type": "String"}, "tool": {"type": "String"}}},
   "sessionToolOther": "{name}",
@@ -310,6 +312,8 @@
   "@sessionKindPlan": {"description": "Short name of a kind of tool call, before the description the model gave it"},
   "sessionKindTasks": "Tasks",
   "@sessionKindTasks": {"description": "Short name of a kind of tool call, before the description the model gave it"},
+  "sessionKindAnswer": "Answer",
+  "@sessionKindAnswer": {"description": "Short name of a kind of tool call, before the description the model gave it"},
   "sessionKindOther": "Tool",
   "@sessionKindOther": {"description": "Short name of a kind of tool call, before the description the model gave it"},
 

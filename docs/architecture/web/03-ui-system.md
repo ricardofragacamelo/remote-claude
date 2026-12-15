@@ -129,6 +129,15 @@ verificada:
 - **escala por token** em `globals.css` — tamanhos de texto da UI e do código, pesos, espaçamentos,
   raios. Componente usa o token, nunca o valor: `text-ui`, `text-ui-sm`, `text-ui-xs` (a letra miúda do painel: chips, badges, faixas de uma linha), `font-code`, `h-row` (22 px),
   `h-header` (36 px), `w-rail` (48 px), `size-touch` (44 px), `font-ui-strong`;
+- **cor de categoria de passo** do workflow: seis tokens, `--flow-agent`, `--flow-human`,
+  `--flow-control`, `--flow-notify`, `--flow-end` e `--flow-fail`, nos dois temas, derivados do
+  primário e das cores de estado — a faixa e o ícone do nó e a paleta do editor os usam, nunca a cor
+  literal; cada um passa 3:1 sobre o cartão e o fundo, verificado por teste
+  ([plano 39 · D-09](../../plans/39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho));
+- **o botão** (`ui/button`): `primary`, `outline`, `destructive` e `ghost` (o estado que também é
+  botão, numa barra densa); os tamanhos `default`, `touch` e `sm` — 32 px de `md` para cima e o alvo
+  de toque abaixo, para as barras de uma tela de trabalho
+  ([plano 39](../../plans/39-workflow-editor-redesign/progress.md));
 - **ícones só do `lucide-react`**; ícone sem texto tem `aria-label` traduzido **e** tooltip — o
   `IconButton` de `shared/components/` exige os dois pelo tipo;
 - contraste AA nos dois temas, verificado pelo axe — também no editor de código: os temas do Monaco
@@ -830,6 +839,11 @@ Sobre, e as dos planos 13–18) usa o mesmo componente de `shared/components/`:
   repetidos à mão. Seções com âncora, para o "saiba mais" de um controle abrir a certa;
 - o corpo, com os [quatro estados](#estados-de-tela--os-quatro-sempre) por conta de quem o preenche.
 
+O modo **`fill`** ([plano 39 · D-03](../../plans/39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho))
+é para a tela que é uma ferramenta de trabalho, como o editor de workflow: sem largura máxima, o
+cabeçalho numa linha baixa — o título, o propósito ao lado em `text-ui-sm`, a ajuda — e o corpo com a
+altura que sobra (`flex-1 min-h-0`), sem altura calculada à mão.
+
 O **workbench** não tem moldura de tela — cada pixel é da aba —, e a ajuda dele é um `HelpSheet`
 (`shared/components/`): as mesmas quatro partes, num sheet sobre a aba, aberto pelo botão de ajuda da
 barra de abas, por `Shift+F1` ou por um "saiba mais". Abre por **pedido** feito com ele na tela, nunca
@@ -927,16 +941,45 @@ assinatura `decision.follow` enquanto o web está aberto e relê no foco e na re
 O editor visual de um workflow e a aba **Fluxo** do painel de uma execução
 ([plano 36](../../plans/36-workflow-visual-editor/README.md),
 [ADR-029](../shared/00-decisions.md#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona))
-usam **o mesmo desenho** — a feature `workflow-flow`, exportada pelo barril —, com e sem estado.
+usam **o mesmo desenho** — a feature `workflow-flow`, exportada pelo barril —, com e sem estado. A
+disposição é a do [plano 39](../../plans/39-workflow-editor-redesign/README.md), no molde dos editores
+de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho)).
 
-- **A disposição** (proposta §16.1), na rota `/workflows/:id/edit`: o canvas à esquerda; o texto em
-  cima e o formulário do nó embaixo, à direita; painéis redimensionáveis, com os tamanhos guardados
-  como as outras preferências de disposição. A barra do topo leva o nome, a versão, o estado de
-  ativação, **Testar**, **Salvar** e **Salvar e ativar**. Sair com mudança não salva pergunta
-  (salvar · descartar · ficar).
-- **O texto é a fonte**: cada gesto no canvas é uma edição do texto, e um Ctrl+Z desfaz o gesto de
-  qualquer lado. Texto que não se lê mantém o último desenho acinzentado, com o aviso, e desliga a
-  edição pelo canvas até voltar a se ler — o texto nunca é tocado por isso.
+```
+┌ ← │ nome  vN · estado │ ● salvamento │ ✓ validade │ [Desenho|Texto] │ ↶ ↷ │ Testar Salvar Salvar e ativar │ ✦ Assistente │ ? ┐
+├ paleta ┬ canvas (barra: Desenho/Lista, zoom, enquadrar, Reorganizar, legenda) ┬ inspetor ┬ assistente ┤
+├────────┴───────────────────────────────────────────────────────────────────────┴──────────┴────────────┤
+│ problemas (n) — linha · passo · campo · mensagem · ajuda · Corrigir · Corrigir tudo · Pedir ao assistente │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **A tela inteira**: a rota `/workflows/:id/edit` usa a [moldura](#moldura-de-tela) em modo `fill`.
+- **A barra do topo** diz o estado sem abrir nada: voltar, nome, versão, ativação, **salvamento**
+  ("Salvo" / "Não salvo"), **validade** ("Válido" / "n problemas", que abre e foca os problemas), o
+  **modo**, **desfazer** e **refazer** (`IconButton` com o atalho no tooltip, desligados sem
+  histórico), **Testar**, **Salvar**, **Salvar e ativar**, o botão do **Assistente** e a ajuda. Abaixo
+  de `md`, o que não cabe vai para o menu ⋯. Sair com mudança não salva pergunta (salvar · descartar ·
+  ficar).
+- **Dois modos**: **Desenho** — paleta · canvas · inspetor — e **Texto** — o texto · o desenho ao vivo.
+  O painel de **problemas** fica embaixo nos dois, recolhível, com a contagem. O **assistente** é uma
+  coluna à direita nos dois. Modo, tamanhos e o que está aberto são guardados por visitante; um valor
+  que não se reconhece cai no padrão (Desenho).
+- **O texto é a fonte**: cada gesto no canvas, na paleta, nos problemas e no assistente é uma edição
+  do texto, e um desfazer desfaz o gesto de qualquer lado.
+- **A paleta** ("Adicionar passo"), sempre à vista no modo Desenho: busca (`N` foca), grupos por
+  categoria, cada ação com ícone, nome e uma linha do que faz; arrastar para o canvas ou clicar — entra
+  depois do passo escolhido, ou no fim, e a paleta diz onde. O passo nasce do `starter` do catálogo,
+  **válido**. As ações que a instalação não roda ficam num grupo recolhido, com o plano que as traz.
+  Recolhida, a paleta vira uma faixa de ícones com tooltip.
+- **O canvas** tem uma barra própria: Desenho/Lista, zoom, enquadrar, **Reorganizar** e a **legenda**
+  num popover. O minimapa aparece só acima de 12 nós; o canvas vazio ensina a arrastar da paleta.
+- **O desenho segue o texto com erros**: um texto que reprova no esquema se desenha pelo **esboço**
+  (`sketch`), com os passos quebrados no lugar, marcados, e a nota "desenho do texto com problemas" — o
+  desenho não acinzenta e os gestos seguem ligados. Só um texto que nem se lê mantém o último desenho
+  acinzentado, com o aviso, e desliga a edição pelo canvas até voltar a se ler.
+- **O nó** é um cartão com a faixa e o quadro do ícone na **cor da categoria** (`--flow-*`), o nome do
+  passo em `font-ui-strong` e o rótulo da ação embaixo; com erro, borda de alerta, ícone e a contagem,
+  e o tooltip lista as mensagens. Nome longo corta com reticências e aparece inteiro no tooltip.
 - **Os tipos de nó**, cada um com forma, ícone e rótulo traduzido: gatilho (pílula, `play`), sessão
   (retângulo, `bot`), humano (losango, `user-round`), aviso (retângulo, `bell`), espera (retângulo,
   `hourglass`), verificação (retângulo, `list-checks`), execução filha (retângulo, `workflow`), grupo
@@ -952,8 +995,6 @@ usam **o mesmo desenho** — a feature `workflow-flow`, exportada pelo barril �
   **lista de passos** é a alternativa acessível do canvas — um item por nó, na ordem do texto, com o
   tipo e os erros, a seleção sincronizada com o desenho —, e tudo o que o canvas faz a lista e os
   menus também fazem (a paleta por teclado, ligar pelo formulário).
-- **Erros nos três lugares**: o sublinhado no texto, a marca no nó (ícone e texto) e a lista de
-  erros; clicar na lista leva ao texto e ao nó. Erro de campo de topo não marca nó.
 - **Testar** (dry-run) abre o painel com o formulário dos inputs (pré-preenchido pelos `example`), o
   caminho destacado no canvas e os passos na ordem com o prompt de cada um; numa condição que
   depende de uma saída que ninguém produziu, o painel pergunta o ramo, com "seguir sempre o
@@ -964,17 +1005,29 @@ usam **o mesmo desenho** — a feature `workflow-flow`, exportada pelo barril �
   tem o seletor de lote no grupo e, ao clicar num nó, as execuções dele e **só** as remediações que o
   servidor oferece, como botões. O endereço guarda `?tab=flow&node=…&item=…`. Uma execução importada
   se desenha sem nenhum controle.
+- **O inspetor**: abas **Passo · Teste · Versões** numa linha. Sem passo escolhido, Passo ensina
+  ("Escolha um passo no desenho, ou arraste um da paleta"); com passo, o formulário e **Ver no texto**,
+  que troca para o modo Texto com o trecho selecionado.
+- **Os problemas** ficam em três lugares — o sublinhado no texto, a marca no nó e o painel — e o
+  painel os **explica**: linha, passo, campo, a mensagem e, quando o campo é de uma ação do catálogo,
+  a ajuda do campo e o exemplo do `starter`. Clicar leva ao texto e ao nó. Erro de campo de topo não
+  marca nó. O problema que tem correção certa (`fix`) ganha **Corrigir**; o painel, **Corrigir tudo**
+  (uma edição só, um desfazer); o editor de texto, a mesma correção na ação rápida (`Ctrl+.`). O que
+  não tem correção certa vai ao assistente por **Pedir ao assistente**, com o pedido pronto na caixa.
 - **O assistente** ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
   [ADR-032](../shared/00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica))
-  é a aba **Assistente** do painel lateral, ao lado de Passo, Ações, Testes e Versões. Sem conversa,
-  ela pede a pasta (obrigatória, entre as permitidas, lembrada por workflow) e o modelo (opcional, do
-  catálogo do motor) e oferece **Começar**. Com a conversa aberta, a caixa de pedido manda o pedido e o
-  texto atual (Enter manda, Shift+Enter quebra a linha); enquanto o agente pensa, a caixa fica
-  desligada e o painel diz "pensando" ou "corrigindo (n de 3)". A resposta aparece em Markdown, e a
-  **proposta** como diff (`TextDiff`) contra o texto atual, com o estado — válida, ou com os erros — e
-  **Aplicar no editor** (uma edição só, desfazível, sem salvar) e **Descartar**. Se o texto mudou depois
-  da proposta, o painel avisa que aplicar substitui as mudanças. Sair do editor encerra a conversa. O
-  painel fica no mesmo chunk do editor.
+  é uma **coluna** em três faixas, como o [painel do agente](#o-painel-do-claude--três-faixas). Sem
+  conversa, ela pede a pasta (obrigatória, entre as permitidas, lembrada por workflow) e o modelo
+  (opcional) e oferece **Começar**. Com a conversa aberta: o cabeçalho com a pasta, o modelo, o estado
+  e **Encerrar** (com confirmação); no meio, a **conversa da sessão ao vivo**, com os componentes da
+  conversa das pastas — o texto chegando, os cartões das ferramentas, os subagentes, o pensamento
+  dobrado —, com o pedido da pessoa no lugar de cada prompt montado pelo backend, a rodada de correção
+  como uma linha própria ("corrigindo (n de 3)") e o `answer` escondido; acima da caixa, a **proposta**
+  como cartão, com o diff (`TextDiff`) contra o texto atual, o estado (válida, ou com os erros),
+  **Aplicar no editor** (uma edição só, desfazível, sem salvar) e **Descartar** — e o aviso, se o texto
+  mudou depois da proposta. A caixa manda com Enter (Shift+Enter quebra a linha) e mostra **Parar**
+  enquanto o agente trabalha. O andamento chega pelo WebSocket, nunca por polling. Fechar a coluna não
+  encerra; sair do editor encerra. Fica no mesmo chunk do editor.
 
 ### Os registros — onde os planos seguintes encaixam
 

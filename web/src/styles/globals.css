@@ -50,6 +50,13 @@
   --color-diff-added: var(--diff-added);
   --color-diff-removed: var(--diff-removed);
 
+  /* The category of a workflow step (plan 39, D-09): the stripe and the icon of a node, the palette. */
+  --color-flow-agent: var(--flow-agent);
+  --color-flow-human: var(--flow-human);
+  --color-flow-control: var(--flow-control);
+  --color-flow-notify: var(--flow-notify);
+  --color-flow-end: var(--flow-end);
+  --color-flow-fail: var(--flow-fail);
   /* The series of a chart (plan 16, B-16): the top models by their stable order, "others" last. */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -149,6 +156,13 @@
   --chart-4: oklch(50% 0.2 330);
   --chart-5: oklch(50% 0.12 125);
   --chart-6: oklch(52% 0.02 260);
+  /* Each at 3:1 or more against the card and the background; agent is the primary (plan 39, D-09). */
+  --flow-agent: oklch(50% 0.16 265);
+  --flow-human: oklch(50% 0.18 305);
+  --flow-control: oklch(52% 0.13 65);
+  --flow-notify: oklch(50% 0.1 195);
+  --flow-end: oklch(44% 0.14 150);
+  --flow-fail: oklch(52% 0.21 27);
 }
 
 .dark {
@@ -186,6 +200,12 @@
   --chart-4: oklch(72% 0.17 330);
   --chart-5: oklch(80% 0.13 125);
   --chart-6: oklch(70% 0.02 260);
+  --flow-agent: oklch(72% 0.14 265);
+  --flow-human: oklch(72% 0.15 305);
+  --flow-control: oklch(78% 0.13 75);
+  --flow-notify: oklch(75% 0.1 195);
+  --flow-end: oklch(74% 0.15 150);
+  --flow-fail: oklch(68% 0.19 27);
 }
 
 @layer base {

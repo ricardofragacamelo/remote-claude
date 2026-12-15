@@ -8,6 +8,8 @@ import type { EdgeKind, NodeKind } from '../lib/flow-words';
 export interface FlowLegendProps {
   /** Show the states of a run too. */
   readonly withStates?: boolean;
+  /** A button over the canvas that opens the legend over it, instead of a block under it (plan 39, D-15). */
+  readonly floating?: boolean;
 }
 
 const KINDS: readonly NodeKind[] = [
@@ -41,12 +43,28 @@ const EDGE_HELP: Readonly<Record<EdgeKind, string>> = {
  * The legend of the flow (plan 36, B-09; S-36): each kind of node with its icon, each kind of edge
  * with what it means, and — in a run — each state with its colour, icon and word.
  */
-export function FlowLegend({ withStates = false }: FlowLegendProps): React.JSX.Element {
+export function FlowLegend({
+  withStates = false,
+  floating = false,
+}: FlowLegendProps): React.JSX.Element {
   const { t } = useTranslation();
   return (
-    <details className="rounded border bg-card p-2 text-ui-sm">
-      <summary className="cursor-pointer font-ui-strong">{t('workflowFlow.legend.title')}</summary>
-      <div className="mt-2 grid gap-3 sm:grid-cols-3">
+    <details className={cn('text-ui-sm', floating ? 'relative' : 'rounded border bg-card p-2')}>
+      <summary
+        className={cn(
+          'cursor-pointer font-ui-strong',
+          floating && 'list-none rounded-md border bg-card px-2.5 py-1.5 hover:bg-muted',
+        )}
+      >
+        {t('workflowFlow.legend.title')}
+      </summary>
+      <div
+        className={cn(
+          'mt-2 grid gap-3 sm:grid-cols-3',
+          floating &&
+            'absolute right-0 z-10 w-[36rem] max-w-[80vw] rounded-md border bg-popover p-3 text-popover-foreground shadow-lg',
+        )}
+      >
         <ul aria-label={t('workflowFlow.legend.kinds')} className="flex flex-col gap-1">
           {KINDS.map((kind) => {
             const Icon = KIND_LOOKS[kind].icon;

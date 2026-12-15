@@ -156,6 +156,8 @@ describe('checking the text of a workflow — plan 32, B-05…B-10', () => {
       column: 37,
       messageKey: 'workflow.error.unknownField',
       params: { field: 'extra0' },
+      // The certain correction rides with it (plan 39, S-24).
+      fix: { kind: 'removeField', path: 'steps.s0', field: 'extra0', value: null },
     });
   });
 

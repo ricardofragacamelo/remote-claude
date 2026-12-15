@@ -13,7 +13,7 @@ contrato nas três pontas, o `kind` `answer` e os tokens de categoria.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — Normas emendadas
+### B-01 — Normas emendadas ✅
 
 - [web/03 · Editor de workflow e fluxo](../../architecture/web/03-ui-system.md#editor-de-workflow-e-fluxo):
   a disposição nova (D-02…D-06, D-14, D-15), o esboço (D-08), os problemas com ajuda e correção
@@ -23,7 +23,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   esquema se desenha pelo esboço) e a ADR-032 emendada (o andamento pelo WebSocket, que substitui o
   polling do 38 · D-08).
 
-### B-02 — Contrato
+### B-02 — Contrato ✅
 
 Esquemas em `packages/contracts`:
 
@@ -40,13 +40,13 @@ Tipos gerados no backend, no web e no app (`protocol.g.dart`);
 [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md) e o teste de contrato da
 raiz (a lista de frames) atualizados.
 
-### B-03 — O `kind` `answer`
+### B-03 — O `kind` `answer` ✅
 
 [12-engines](../../architecture/shared/12-engines.md) e [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md):
 o `kind` canônico `answer`, a resposta estruturada da sessão, com o rótulo traduzível do núcleo; o
 app e o web desenham a linha compacta (D-12).
 
-### B-04 — Os tokens de categoria
+### B-04 — Os tokens de categoria ✅
 
 Os seis tokens `--flow-*` em `globals.css`, nos dois temas, com o teste que já confere que toda
 variável existe nos dois e um teste novo de contraste AA de cada um sobre o cartão e sobre o fundo

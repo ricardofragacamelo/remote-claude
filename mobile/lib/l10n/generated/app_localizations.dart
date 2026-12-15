@@ -651,6 +651,12 @@ abstract class AppLocalizations {
   /// **'Read the task list'**
   String get sessionToolTaskList;
 
+  /// Row label of the structured answer a session gives at the end of its turn
+  ///
+  /// In en, this message translates to:
+  /// **'Gave its answer'**
+  String get sessionToolAnswer;
+
   /// Row label of a call of an MCP tool, by its server and its tool
   ///
   /// In en, this message translates to:
@@ -752,6 +758,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tasks'**
   String get sessionKindTasks;
+
+  /// Short name of a kind of tool call, before the description the model gave it
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get sessionKindAnswer;
 
   /// Short name of a kind of tool call, before the description the model gave it
   ///

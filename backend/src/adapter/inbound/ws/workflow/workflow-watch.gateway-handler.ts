@@ -28,7 +28,8 @@ import { toRunError, toRunItem, toRunRemediation, toRunStep } from '@application
 import { toRunSummary } from '@application/workflow';
 import { ContractCommandHandler } from '../contract-command.gateway-handler';
 import { payloadOf } from '../frame-payload';
-import { NumberedStream } from '../numbered-stream';
+import type { NumberedStream } from '../numbered-stream';
+import { WatchStreams, unwatchHandler, unwatchSchema } from '../watch-streams';
 import type { WsCommandContext, WsCommandHandler, WsCommandOutcome } from '../ws-command';
 
 /** How many watches of runs one connection holds at once. */
@@ -37,7 +38,7 @@ export const WORKFLOW_WATCHES_PER_CONNECTION = 8;
 /** The payloads of the `workflow.*` commands, as the contract declares them. */
 export const workflowWatchSchemas = {
   watch: z.object({ runId: z.string().min(1).max(128).optional() }),
-  unwatch: z.object({ watchId: z.string().min(1).max(128) }),
+  unwatch: unwatchSchema,
 };
 
 /**
@@ -48,44 +49,37 @@ export const workflowWatchSchemas = {
  */
 @Injectable()
 export class WorkflowWatchHub {
-  private readonly streams = new Map<string, NumberedStream>();
+  private readonly streams: WatchStreams;
 
   constructor(
     @Inject(WorkflowRunWatchers) private readonly watchers: WorkflowRunWatchers,
-    @Inject(ConnectionRegistry) private readonly registry: ConnectionRegistry,
-    @Inject(FrameBuilder) private readonly frames: FrameBuilder,
-    @Inject(SessionHub) private readonly hub: SessionHub,
+    @Inject(ConnectionRegistry) registry: ConnectionRegistry,
+    @Inject(FrameBuilder) frames: FrameBuilder,
+    @Inject(SessionHub) hub: SessionHub,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(LOGGER) private readonly logger: Logger,
-  ) {}
+  ) {
+    this.streams = new WatchStreams({ registry, frames, hub });
+  }
 
   watch(connectionId: string, userId: string, runId: string | null): string {
     const watchId = randomUUID();
     this.watchers.watch(connectionId, watchId, userId, runId);
-    if (!this.streams.has(connectionId)) {
-      this.streams.set(
-        connectionId,
-        new NumberedStream(connectionId, {
-          registry: this.registry,
-          frames: this.frames,
-          hub: this.hub,
-        }),
-      );
-    }
+    this.streams.open(connectionId);
     return watchId;
   }
 
   unwatch(connectionId: string, watchId: string): boolean {
     const known = this.watchers.unwatch(connectionId, watchId);
     if (this.watchers.countOf(connectionId) === 0) {
-      this.streams.delete(connectionId);
+      this.streams.close(connectionId);
     }
     return known;
   }
 
   /** The connection went: its watches go with it — how many there were. */
   release(connectionId: string): number {
-    this.streams.delete(connectionId);
+    this.streams.close(connectionId);
     return this.watchers.drop(connectionId);
   }
 
@@ -97,7 +91,7 @@ export class WorkflowWatchHub {
   changed(event: WorkflowRunChangedEvent): void {
     const { run } = event;
     for (const watch of this.watchers.watchesOf(run.userId, run.id)) {
-      const stream = this.streams.get(watch.connectionId);
+      const stream = this.streams.of(watch.connectionId);
       if (stream !== undefined) {
         const sent = this.deliver(stream, watch.watchId, event);
         this.logger.debug(
@@ -152,7 +146,7 @@ export class WorkflowWatchHub {
   ): void {
     for (const watch of this.watchers.everyRunOf(userId)) {
       const seq = this.streams
-        .get(watch.connectionId)
+        .of(watch.connectionId)
         ?.send(type, { watchId: watch.watchId, ...payload });
       this.logger.debug(
         {
@@ -274,21 +268,13 @@ export function workflowUnwatchHandler(
   hub: WorkflowWatchHub,
   logger: Logger,
 ): ContractCommandHandler<z.infer<typeof workflowWatchSchemas.unwatch>> {
-  return new ContractCommandHandler(
+  return unwatchHandler(
     'workflow.unwatch',
-    workflowWatchSchemas.unwatch,
-    (command, context) => {
-      const known = hub.unwatch(context.connectionId, command.watchId);
-      logger.debug(
-        {
-          op: 'workflow.watch',
-          layer: 'adapter',
-          connectionId: context.connectionId,
-          watchId: command.watchId,
-          known,
-        },
-        'runs unwatched',
-      );
+    (connectionId, watchId) => hub.unwatch(connectionId, watchId),
+    {
+      logger,
+      op: 'workflow.watch',
+      message: 'runs unwatched',
     },
   );
 }

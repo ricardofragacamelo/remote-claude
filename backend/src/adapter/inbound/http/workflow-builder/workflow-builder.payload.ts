@@ -22,6 +22,7 @@ function turnPayload(turn: BuilderTurn): WorkflowBuilderConversation['turns'][nu
             graph: proposal.graph === null ? null : toGraphPayload(proposal.graph),
           },
     failure: turn.failure === null ? null : { ...turn.failure, params: { ...turn.failure.params } },
+    sent: turn.sent,
   };
 }
 

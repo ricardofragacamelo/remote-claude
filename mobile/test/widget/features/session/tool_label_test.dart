@@ -136,6 +136,7 @@ final List<(String kind, ToolLabel label, String en, String pt)> every =
         'Leu a tarefa #7',
       ),
       ('tasks', label('sessions.tool.taskList'), 'Read the task list', 'Leu a lista de tarefas'),
+      ('answer', label('sessions.tool.answer'), 'Gave its answer', 'Deu a resposta'),
       (
         'mcp',
         label('sessions.tool.mcp', <String, Object>{'server': 'github', 'tool': 'create_issue'}),
@@ -273,8 +274,10 @@ void main() {
       );
     });
 
-    test('the known kinds are the sixteen of the contract', () {
-      expect(knownToolKinds, hasLength(16));
+    test('the known kinds are the seventeen of the contract', () {
+      // `answer`, the structured answer of a session, came with plan 39 (D-12).
+      expect(knownToolKinds, hasLength(17));
+      expect(knownToolKinds, contains('answer'));
     });
   });
 
@@ -294,6 +297,7 @@ void main() {
         'question': 'Question',
         'plan': 'Plan',
         'tasks': 'Tasks',
+        'answer': 'Answer',
       };
 
       for (final MapEntry<String, String> each in names.entries) {

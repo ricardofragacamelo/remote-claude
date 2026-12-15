@@ -81,6 +81,7 @@ export function toGraphPayload(graph: WorkflowGraphView): WorkflowGraph {
     height: graph.height,
     layoutDegraded: graph.layoutDegraded,
     collapsed: graph.collapsed,
+    sketch: graph.sketch === true,
   };
 }
 

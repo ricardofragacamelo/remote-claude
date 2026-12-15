@@ -23,6 +23,10 @@ export interface NumberedStream {
   onEvent(frame: Envelope): void;
   /** A frame was lost, or the stream was asked again: read again what is shown. */
   onStale(): void;
+  /** What the opening command carries — the conversation a watch is of (plan 39, B-17). */
+  readonly payload?: Readonly<Record<string, unknown>>;
+  /** The server refused to open it — what it watches is gone: nothing is asked again (S-87). */
+  onRefused?(frame: Envelope): void;
 }
 
 /**
@@ -38,13 +42,15 @@ export function openNumberedStream(
   let id: string | null = null;
   let lastSeq = 0;
   let openedBefore = false;
+  // Refused by the server: not asked again until the socket comes back (plan 39, S-87).
+  let refused = false;
   // Stopped while the server had not answered yet: its answer is awaited only to end the stream.
   let ending = false;
 
   const ask = (): void => {
     id = null;
     lastSeq = 0;
-    asked = transport.issue(stream.open, {});
+    asked = transport.issue(stream.open, stream.payload ?? {});
     logger.debug({ op: stream.open }, 'numbered stream requested');
   };
 
@@ -54,6 +60,14 @@ export function openNumberedStream(
   };
 
   const acknowledged = (frame: Envelope): boolean => {
+    if (frame.correlationId === asked && frame.kind === 'error' && stream.onRefused !== undefined) {
+      // Refused: the stream is not open, and is not asked again until the socket comes back.
+      asked = null;
+      refused = true;
+      logger.info({ op: stream.open, code: frame.payload?.['code'] }, 'numbered stream refused');
+      stream.onRefused(frame);
+      return true;
+    }
     const given = frame.correlationId === asked ? stream.acknowledgement(frame) : null;
     if (given === null) {
       return false;
@@ -92,6 +106,11 @@ export function openNumberedStream(
 
   // While ending, the only frame that matters is the answer — and it ends the stream at once.
   const ended = (frame: Envelope): void => {
+    if (frame.correlationId === asked && frame.kind === 'error') {
+      // Refused while ending: nothing was opened, nothing to close.
+      release();
+      return;
+    }
     const given = frame.correlationId === asked ? stream.acknowledgement(frame) : null;
     if (given !== null) {
       close(given);
@@ -115,10 +134,11 @@ export function openNumberedStream(
         // The server forgets the streams of a connection that ended: nothing is left to close.
         id = null;
         asked = null;
+        refused = false;
         if (ending) {
           release();
         }
-      } else if (!ending && asked === null && id === null) {
+      } else if (!ending && !refused && asked === null && id === null) {
         ask();
       }
     }),

@@ -8,6 +8,7 @@ import { setEngineLoader } from '@/features/editor/lib/engine-loader';
 import { createPlainEngine } from '@/features/editor/lib/plain-engine';
 import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { WorkflowEditor } from '@/features/workflow-editor';
+import { writeVisitor } from '@/shared/lib/visitor-storage';
 import { readEditorLayout } from '@/features/workflow-editor/hooks/useEditorLayout';
 import { forgetWorkflowModels } from '@/features/workflow-editor/lib/workflow-models';
 import { render, translator } from '../../../support/render';
@@ -79,11 +80,11 @@ describe('the editor of a workflow — plan 36, B-08', () => {
         name: t('workflowEditor.flow.canvasLabel', { name: 'review' }),
       }),
     ).toBeVisible();
+    // The drawing mode first: the palette beside the canvas, the text a mode away (plan 39, S-49).
     expect(
-      await screen.findByRole('textbox', {
-        name: t('workflowEditor.text.label'),
-      }),
-    ).toHaveValue(anEditedWorkflow().latest.source);
+      await screen.findByRole('region', { name: t('workflowEditor.palette.title') }),
+    ).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: t('workflowEditor.text.label') })).toBeNull();
     expect(screen.getByText(t('workflowEditor.node.none'))).toBeVisible();
     // A text that reads and is valid can be tested, saved and activated from the start (F3).
     for (const name of ['test', 'save', 'saveAndActivate'] as const) {
@@ -118,9 +119,7 @@ describe('the editor of a workflow — plan 36, B-08', () => {
     anEditorBackend();
     setCanvasLoader(() => Promise.resolve(FakeCanvas));
     const { container } = render(<WorkflowEditor workflowId="wf-1" onBack={vi.fn()} />);
-    await screen.findByRole('textbox', {
-      name: t('workflowEditor.text.label'),
-    });
+    await screen.findByRole('region', { name: t('workflowEditor.palette.title') });
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -199,6 +198,7 @@ describe('the editor of a workflow — plan 36, B-08', () => {
 
   it('says the text editor did not load, and trying again loads it', async () => {
     anEditorBackend();
+    writeVisitor('workflowEditor.mode', 'text');
     let calls = 0;
     setEngineLoader('monaco', () => {
       calls += 1;

@@ -3532,7 +3532,8 @@
       "taskList": "Read the task list",
       "mcp": "{{server}} · {{tool}}",
       "other": "{{name}}",
-      "titled": "{{name}} · {{title}}"
+      "titled": "{{name}} · {{title}}",
+      "answer": "Gave its answer"
     },
     "kind": {
       "fileRead": "Read file",
@@ -3550,7 +3551,8 @@
       "question": "Question",
       "plan": "Plan",
       "tasks": "Tasks",
-      "other": "Tool"
+      "other": "Tool",
+      "answer": "Answer"
     },
     "subagent": {
       "loading": "Loading what the subagent said…",
@@ -6122,6 +6124,14 @@
       "retry": "Try again",
       "loading": "Loading the drawing…",
       "loadFailed": "The drawing could not be loaded. Check the connection and try again."
+    },
+    "category": {
+      "agent": "Agent",
+      "human": "People",
+      "control": "Flow",
+      "notify": "Notices",
+      "end": "End",
+      "fail": "Failure"
     }
   },
   "workflowEditor": {
@@ -6134,7 +6144,18 @@
       "test": "Test",
       "save": "Save",
       "saveAndActivate": "Save and activate",
-      "invalid": "The text has errors: fix them before activating."
+      "invalid": "The text has errors: fix them before activating.",
+      "saved": "Saved",
+      "unsaved": "Not saved",
+      "valid": "Valid",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Shift+Z)",
+      "more": "More actions",
+      "mode": "Edit by",
+      "modeDesign": "Visual",
+      "modeText": "Text",
+      "assistant": "Assistant",
+      "problems": "Problems: {{count}}"
     },
     "screen": {
       "title": "Workflow editor",
@@ -6142,9 +6163,9 @@
       "loading": "Opening the workflow…"
     },
     "help": {
-      "what": "The drawing on the left and the text on the right are the same workflow: a change in one shows in the other. Choosing a step shows what it is below the text. The Assistant tab asks the coding agent for a workflow: it gets the language, the actions and the models of this installation, only reads the folder you choose, and its proposal goes into the text only when you apply it — saving still does not activate.",
-      "states": "A step with a warning icon has errors the validation found. A dashed step does not exist — something points at it. A faded step is never reached.",
-      "notRecorded": "Opening and looking at a workflow runs nothing and changes nothing. Only Save creates a new version, and a version only runs once activated."
+      "what": "Two modes, chosen on the bar. Visual: the palette on the left — search it with N, click an action or drag it onto the canvas —, the drawing in the middle and the chosen step on the right. Text: the YAML beside the drawing; both are the same workflow, and undo and redo on the bar undo either side. The bar says whether the text is saved and valid; the problems below say where each one is and what its field is for, correct with one click what has a certain correction — or all at once — and hand the rest to the Assistant. The Assistant (the button on the bar) asks the coding agent for a workflow: you see it work live, as in the folders; it only reads the folder you choose, and its proposal goes into the text only when you apply it — saving still does not activate.",
+      "states": "A step with a red border and a warning icon has problems — hover it to read them. A dashed step does not exist — something points at it. A faded step is never reached. “Drawing of a text with problems” means the text does not pass the format yet: the broken steps are drawn in their place so you can fix them; a text that is not YAML at all keeps the last drawing, greyed. The colour of a step says its kind: agent, people, flow, notices.",
+      "notRecorded": "Opening and looking at a workflow runs nothing and changes nothing. Correcting, applying a proposal or adding a step only edits the text; only Save creates a new version, and a version only runs once activated. The conversation with the assistant is not kept after the server restarts."
     },
     "flow": {
       "title": "Flow",
@@ -6156,7 +6177,9 @@
       "canvasLabel": "Flow of {{name}}",
       "listLabel": "Steps of the workflow",
       "resize": "Resize the drawing and the text",
-      "rearrange": "Rearrange"
+      "rearrange": "Rearrange",
+      "sketch": "Drawing of a text with problems: the broken steps are marked.",
+      "emptyHint": "No step yet: drag an action from the palette, or click one."
     },
     "text": {
       "label": "Text of the workflow (YAML)",
@@ -6167,17 +6190,13 @@
       "actionHelp": "What the step does."
     },
     "node": {
-      "none": "Choose a step in the drawing or in the list to see it here.",
+      "none": "Choose a step in the drawing, or drag one from the palette.",
       "title": "Chosen step",
       "heading": "{{name}} · {{kind}}",
       "lines": "Lines {{start}} to {{end}} of the text",
       "errors": "Errors of this step",
-      "action": "{{label}} — {{help}}"
-    },
-    "errors": {
-      "title": "Errors of the text",
-      "heading": "Errors: {{count}}",
-      "atLine": "Line {{line}}: {{message}}"
+      "action": "{{label}} — {{help}}",
+      "showText": "Show in the text"
     },
     "conflict": {
       "title": "Another version was saved",
@@ -6223,11 +6242,20 @@
       "ended": "The flow would reach its end."
     },
     "palette": {
-      "title": "Actions",
+      "title": "Add a step",
       "unavailable": "This installation does not run it yet — it comes with plan {{plan}}.",
-      "after": "Add after",
-      "first": "At the start",
-      "add": "Add the step"
+      "groupAgent": "Agent",
+      "groupHuman": "People",
+      "groupControl": "Flow",
+      "groupNotify": "Notices and calls",
+      "fold": "Fold the palette",
+      "unfold": "Unfold the palette",
+      "search": "Search the actions",
+      "searchHint": "Search (N)",
+      "atEnd": "Click or drag: it goes at the end.",
+      "afterStep": "Click or drag: it goes after “{{step}}”.",
+      "nothing": "No action has these words.",
+      "notHere": "Not run here ({{count}})"
     },
     "condition": {
       "title": "Condition to {{to}}",
@@ -6295,10 +6323,8 @@
     "tab": {
       "label": "Show",
       "step": "Step",
-      "palette": "Actions",
       "test": "Test results",
-      "history": "Versions",
-      "builder": "Assistant"
+      "history": "Versions"
     },
     "rearrange": {
       "title": "Rearrange the drawing?",
@@ -6358,7 +6384,27 @@
       "endedClosed": "its session was closed",
       "endedIdle": "it stayed idle too long",
       "endedFailed": "{{agent}} stopped working",
-      "again": "Start another"
+      "again": "Start another",
+      "resize": "Resize the assistant",
+      "gone": "This conversation is gone — the server restarted. The text in the editor is untouched.",
+      "endTitle": "End the conversation?",
+      "endDescription": "Its session closes. What is in the editor stays, and a proposal not applied is lost.",
+      "keep": "Keep talking",
+      "editorPrompt": "A prompt of the editor",
+      "stop": "Stop"
+    },
+    "problems": {
+      "title": "Problems of the text",
+      "heading": "Problems ({{count}})",
+      "line": "Line {{line}}",
+      "step": "step {{step}}",
+      "example": "Example:",
+      "fix": "Fix",
+      "ask": "Ask the assistant",
+      "fold": "Fold the problems",
+      "unfold": "Unfold the problems",
+      "request": "Fix these problems of the workflow:",
+      "fixAll": "Fix all ({{count}})"
     }
   },
   "workflowAction": {

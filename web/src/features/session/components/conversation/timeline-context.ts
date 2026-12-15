@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { PlanMode } from '@/features/permission';
 import type { InlineRequests } from '../../hooks/useInlineRequests';
 import type { Conversation, StreamMessage } from '../../types/live-session';
@@ -63,4 +65,13 @@ export interface TimelineContext {
 
   /** The questions of the session, in the place of their tools — absent reading the history. */
   readonly inline?: InlineContext | undefined;
+
+  /**
+   * Draws a prompt of the person in another way — by its place among the prompts of the conversation,
+   * from 0 — or `undefined` to draw it as usual (plan 39, D-11). Knows nothing of who uses it.
+   */
+  readonly promptView?: ((message: StreamMessage, ordinal: number) => ReactNode) | undefined;
+
+  /** The kinds of tool not drawn here — the answer a card shows in its own place (plan 39, D-12). */
+  readonly hiddenKinds?: ReadonlySet<string> | undefined;
 }

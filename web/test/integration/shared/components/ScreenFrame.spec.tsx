@@ -95,6 +95,25 @@ describe('the frame of a screen — plan 06, S-93', () => {
     expect(content).not.toHaveClass('max-w-4xl');
   });
 
+  it('fills the screen for a working one: no ceiling, the heading on one line — plan 39, S-41', () => {
+    render(
+      <ScreenFrame
+        title={t('audit.screen.title')}
+        purpose={t('audit.screen.purpose')}
+        help="audit.help"
+        fill
+      >
+        <p>{t('audit.list.emptyTitle')}</p>
+      </ScreenFrame>,
+    );
+    const content = screen.getByText(t('audit.list.emptyTitle')).parentElement;
+    expect(content).toHaveClass('flex-1');
+    expect(content).not.toHaveClass('max-w-4xl');
+    expect(content).not.toHaveClass('max-w-7xl');
+    expect(screen.getByRole('heading', { name: t('audit.screen.title') })).toHaveClass('text-ui');
+    expect(screen.getByText(t('audit.screen.purpose'))).toHaveClass('truncate');
+  });
+
   it('lists the shortcuts of the screen it is given', async () => {
     const user = userEvent.setup();
     render(aScreen([{ keys: 'Ctrl+O', description: t('workspace.welcome.openFolder') }]));

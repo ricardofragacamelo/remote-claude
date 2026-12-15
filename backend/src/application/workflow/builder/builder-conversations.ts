@@ -31,6 +31,8 @@ export interface BuilderTurn {
   reply: string | null;
   proposal: BuilderProposal | null;
   failure: TurnFailure | null;
+  /** The prompts this turn sent to the session: the request, then one per round (plan 39, D-11). */
+  sent: number;
 }
 
 /** A conversation, as the backend keeps it in memory (D-07). */

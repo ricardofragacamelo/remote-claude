@@ -40,7 +40,56 @@ export interface ScreenFrameProps {
    */
   readonly wide?: boolean;
 
+  /**
+   * A working screen — the editor of a workflow (plan 39, D-03): no width ceiling, the heading on one
+   * low line, and the body the height that is left, which the screen fills.
+   */
+  readonly fill?: boolean;
+
   readonly children: ReactNode;
+}
+
+/** The title and the purpose — in one low line for a working screen (plan 39, D-03). */
+function ScreenHeading({
+  id,
+  title,
+  purpose,
+  fill,
+}: {
+  readonly id: string;
+  readonly title: string;
+  readonly purpose: string;
+  readonly fill: boolean;
+}): React.JSX.Element {
+  return (
+    <div className={cn('flex min-w-0', fill ? 'items-baseline gap-3' : 'flex-col gap-0.5')}>
+      <h1 id={id} className={cn('font-ui-strong', fill ? 'text-ui' : 'text-lg')}>
+        {title}
+      </h1>
+      <p className={cn('text-muted-foreground', fill ? 'truncate text-ui-sm' : 'text-ui')}>
+        {purpose}
+      </p>
+    </div>
+  );
+}
+
+/** The body: the height that is left for a working screen, a readable width for the others. */
+function ScreenBody({
+  fill,
+  wide,
+  children,
+}: {
+  readonly fill: boolean;
+  readonly wide: boolean;
+  readonly children: ReactNode;
+}): React.JSX.Element {
+  return fill ? (
+    <div className="flex min-h-0 w-full flex-1 flex-col">{children}</div>
+  ) : (
+    <div className={cn('flex w-full flex-col gap-6 p-4 md:p-6', wide ? 'max-w-7xl' : 'max-w-4xl')}>
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -60,6 +109,7 @@ export function ScreenFrame({
   actions,
   extra,
   wide = false,
+  fill = false,
   children,
 }: ScreenFrameProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -82,14 +132,17 @@ export function ScreenFrame({
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto" data-screen-scroll>
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 md:px-6">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 id={headingId} className="text-lg font-ui-strong">
-              {title}
-            </h1>
-            <p className="text-ui text-muted-foreground">{purpose}</p>
-          </div>
+      <div
+        className={cn('flex min-w-0 flex-1 flex-col', fill ? 'overflow-hidden' : 'overflow-y-auto')}
+        data-screen-scroll
+      >
+        <header
+          className={cn(
+            'flex flex-wrap justify-between gap-3 border-b border-border px-4 md:px-6',
+            fill ? 'items-center py-1.5' : 'items-start py-3',
+          )}
+        >
+          <ScreenHeading id={headingId} title={title} purpose={purpose} fill={fill} />
           <div className="flex flex-wrap items-center gap-2">
             {actions}
             <IconButton
@@ -103,11 +156,9 @@ export function ScreenFrame({
             />
           </div>
         </header>
-        <div
-          className={cn('flex w-full flex-col gap-6 p-4 md:p-6', wide ? 'max-w-7xl' : 'max-w-4xl')}
-        >
+        <ScreenBody fill={fill} wide={wide}>
           {children}
-        </div>
+        </ScreenBody>
       </div>
 
       {desktop ? (

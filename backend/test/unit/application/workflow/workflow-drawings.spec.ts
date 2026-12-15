@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { WorkflowDrawings } from '@application/workflow';
 import type { WorkflowValidator } from '@application/workflow';
-import { graphTools } from '../../../support/workflow/graph-tools';
+import { graphInstallation, graphTools } from '../../../support/workflow/graph-tools';
 import { workflowText } from '../../../support/workflow/workflows';
 
-function drawings(): { drawings: WorkflowDrawings; validator: WorkflowValidator } {
-  const { validator, graphs } = graphTools();
+function drawings(actions: readonly string[] = ['session.start', 'notify', 'wait']): {
+  drawings: WorkflowDrawings;
+  validator: WorkflowValidator;
+} {
+  const { validator, graphs } = graphTools({ shapes: graphInstallation(actions) });
   return { drawings: new WorkflowDrawings(validator, graphs), validator };
 }
 
@@ -41,13 +44,11 @@ describe('the drawing of a text and of a version — plan 36, B-06', () => {
     expect(graph?.nodes.find((node) => node.id === '$trigger')?.lines).toBeNull();
   });
 
-  it('draws nothing for a text that does not parse, or does not pass the schema — D-20, S-17', async () => {
+  it('draws nothing for a text that does not parse, or is not ours — D-20, S-17', async () => {
     const { drawings: drawn, validator } = drawings();
 
     expect(drawn.ofCheck(await validator.check('format: [', 'u'))).toBeNull();
-    expect(
-      drawn.ofCheck(await validator.check(workflowText('steps:\n  a: { action: notify }'), 'u')),
-    ).toBeNull();
+    expect(drawn.ofCheck(await validator.check('format: other\nname: x', 'u'))).toBeNull();
     expect(drawn.ofVersion({ source: 'not: [a', errors: [] })).toBeNull();
     expect(drawn.ofVersion({ source: 'format: other\nname: x', errors: [] })).toBeNull();
     expect(
@@ -81,5 +82,45 @@ describe('the drawing of a text and of a version — plan 36, B-06', () => {
       expect(check.valid).toBe(false);
       expect(check.errors.map((error) => error.messageKey)).toContain('workflow.error.invalidName');
     }
+  });
+
+  it('draws a text that does not pass the schema by its sketch, the broken step marked — plan 39, S-13', async () => {
+    const { drawings: drawn, validator } = drawings(['notify', 'decision.request']);
+    const check = await validator.check(
+      workflowText(`steps:
+  first:
+    action: notify
+    message: m
+    next: ask
+  ask:
+    action: decision.request
+    next: last
+  last:
+    action: notify
+    message: done`),
+      'u',
+    );
+    const graph = drawn.ofCheck(check);
+
+    expect(check.valid).toBe(false);
+    expect(graph?.sketch).toBe(true);
+    const ask = graph?.nodes.find((node) => node.id === 'ask');
+    expect(ask).toMatchObject({ kind: 'human', action: 'decision.request' });
+    expect(ask?.errors.map((error) => error.params['field']).sort()).toEqual([
+      'questions',
+      'title',
+    ]);
+    // Its place in the flow is the text's: the links to its neighbours are there (S-14).
+    expect(graph?.edges.some((edge) => edge.from === 'first' && edge.to === 'ask')).toBe(true);
+    expect(graph?.edges.some((edge) => edge.from === 'ask' && edge.to === 'last')).toBe(true);
+    // Only the broken one is marked (S-15).
+    expect(graph?.nodes.find((node) => node.id === 'last')?.errors).toEqual([]);
+  });
+
+  it('draws a valid text as before, no sketch — plan 39, S-19', async () => {
+    const { drawings: drawn, validator } = drawings();
+    const graph = drawn.ofCheck(await validator.check(TEXT, 'u'));
+
+    expect(graph?.sketch).toBeUndefined();
   });
 });

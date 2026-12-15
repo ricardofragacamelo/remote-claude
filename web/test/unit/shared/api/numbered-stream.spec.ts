@@ -123,3 +123,65 @@ describe('a numbered stream of the socket — plan 31 D-03, plan 32 B-35', () =>
     expect(transport.watchers.size).toBe(0);
   });
 });
+
+describe('a numbered stream that names what it watches — plan 39, B-17', () => {
+  function named(transport = new FakeSubscriptionTransport()) {
+    const heard = { onEvent: vi.fn(), onStale: vi.fn(), onRefused: vi.fn() };
+    const stop = openNumberedStream(
+      {
+        open: 'tick.follow',
+        close: 'tick.unfollow',
+        idField: 'tickId',
+        payload: { of: 'c1' },
+        acknowledgement: (frame) =>
+          frame.type === 'ticked' ? ((frame.payload as { id: string }).id ?? null) : null,
+        eventOf: (frame) => (frame.type === 'tick' ? (frame.payload as { id: string }).id : null),
+        ...heard,
+      },
+      transport,
+    );
+    return { transport, heard, stop };
+  }
+
+  const refuse = (transport: FakeSubscriptionTransport) => {
+    const asked = transport.sentOf('tick.follow').at(-1);
+    transport.receive({
+      kind: 'error',
+      type: 'tick.follow',
+      correlationId: asked?.id,
+      payload: { code: 'GONE' },
+    });
+  };
+
+  it('opens with what it names', () => {
+    const { transport } = named();
+    transport.move('ready');
+    expect(transport.sentOf('tick.follow')[0]).toMatchObject({ payload: { of: 'c1' } });
+  });
+
+  it('says a refusal, asks nothing again until the socket comes back, and closes nothing — S-87', () => {
+    const { transport, heard, stop } = named();
+    transport.move('ready');
+    refuse(transport);
+    transport.move('ready');
+
+    expect(heard.onRefused).toHaveBeenCalledOnce();
+    expect(transport.sentOf('tick.follow')).toHaveLength(1);
+    transport.move('closed');
+    transport.move('ready');
+    expect(transport.sentOf('tick.follow')).toHaveLength(2);
+    stop();
+    expect(transport.sentOf('tick.unfollow')).toHaveLength(0);
+  });
+
+  it('stopped while asked, a refusal ends it without closing anything', () => {
+    const { transport, heard, stop } = named();
+    transport.move('ready');
+    stop();
+    refuse(transport);
+
+    expect(heard.onRefused).not.toHaveBeenCalled();
+    expect(transport.sentOf('tick.unfollow')).toHaveLength(0);
+    expect(transport.listeners.size).toBe(0);
+  });
+});

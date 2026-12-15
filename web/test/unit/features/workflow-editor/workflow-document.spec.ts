@@ -742,3 +742,89 @@ describe('texts written in flow style, and the edges of a file — plan 36, R-02
     ]);
   });
 });
+
+describe('the certain corrections — plan 39, B-15', () => {
+  const edited = (op: DocumentOperation): string => {
+    const result = applyOperation(TEXT, op);
+    expect(result.kind).toBe('edited');
+    return result.kind === 'edited' ? result.text : '';
+  };
+
+  it('adds a missing field with its value, keeping every comment — S-73', () => {
+    const text = edited({
+      kind: 'fix',
+      fix: { kind: 'addField', path: 'steps.check', field: 'title', value: '"Look"' },
+    });
+    expect(text).toContain('# said aloud');
+    expect(text).toContain('# the first look');
+    expect((parse(text) as { steps: { check: { title: string } } }).steps.check.title).toBe('Look');
+  });
+
+  it('adds a block value on one line, readable again — S-73', () => {
+    const text = edited({
+      kind: 'fix',
+      fix: {
+        kind: 'addField',
+        path: 'steps.done',
+        field: 'questions',
+        value: '- id: choice\n  kind: confirm',
+      },
+    });
+    expect(
+      (parse(text) as { steps: { done: { questions: unknown[] } } }).steps.done.questions,
+    ).toEqual([{ id: 'choice', kind: 'confirm' }]);
+  });
+
+  it('removes a field the format does not know, and sets the format at the top — S-73', () => {
+    const without = edited({
+      kind: 'fix',
+      fix: { kind: 'removeField', path: 'steps.check', field: 'maxVisits', value: null },
+    });
+    expect(without).not.toContain('maxVisits');
+    const format = applyOperation(TEXT.replace('workflow@1', 'workflow@0'), {
+      kind: 'fix',
+      fix: { kind: 'setFormat', path: '', field: 'format', value: 'remote-claude/workflow@1' },
+    });
+    expect(format.kind === 'edited' && format.text).toContain('format: remote-claude/workflow@1');
+  });
+
+  it('applies every correction as one result — S-74', () => {
+    const text = edited({
+      kind: 'fixAll',
+      fixes: [
+        { kind: 'addField', path: 'steps.check', field: 'title', value: 'Look' },
+        { kind: 'removeField', path: 'steps.fix', field: 'next', value: null },
+        { kind: 'addField', path: 'steps.nowhere', field: 'x', value: '1' },
+      ],
+    });
+    expect(text).toContain('    title: Look');
+    expect(text).not.toContain('    next: check');
+  });
+
+  it('refuses a correction whose map is gone, or of a kind it does not know — S-75, S-08', () => {
+    expect(
+      applyOperation(TEXT, {
+        kind: 'fix',
+        fix: { kind: 'addField', path: 'steps.nowhere', field: 'x', value: '1' },
+      }),
+    ).toEqual({ kind: 'refused', reason: 'notFound' });
+    expect(
+      applyOperation(TEXT, {
+        kind: 'fix',
+        fix: { kind: 'guess', path: 'steps.check', field: 'x', value: '1' } as never,
+      }),
+    ).toEqual({ kind: 'refused', reason: 'notFound' });
+    expect(
+      applyOperation(TEXT, {
+        kind: 'fixAll',
+        fixes: [{ kind: 'addField', path: 'steps.nowhere', field: 'x', value: '1' }],
+      }),
+    ).toEqual({ kind: 'unchanged' });
+    expect(
+      applyOperation('steps: [', {
+        kind: 'fixAll',
+        fixes: [{ kind: 'addField', path: '', field: 'x', value: '1' }],
+      }),
+    ).toEqual({ kind: 'refused', reason: 'unreadable' });
+  });
+});

@@ -8,6 +8,7 @@ import {
   FolderInput,
   Globe,
   ListTodo,
+  MessageSquareText,
   MessageCircleQuestion,
   Plug,
   ScrollText,
@@ -41,6 +42,7 @@ const ICONS: ReadonlyMap<string, LucideIcon> = new Map([
   ['question', MessageCircleQuestion],
   ['plan', ListTodo],
   ['tasks', ListTodo],
+  ['answer', MessageSquareText],
   ['other', Wrench],
 ]);
 

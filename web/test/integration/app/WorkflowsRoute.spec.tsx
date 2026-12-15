@@ -162,12 +162,24 @@ describe('the workflows and their runs, screens of their own â€” plan 32, B-36â€
     await waitFor(() => {
       expect(app.path()).toBe('/workflows/wf-review/edit');
     });
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: t('workflowEditor.screen.title'),
-      }),
-    ).toBeVisible();
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: t('workflowEditor.screen.title'),
+    });
+    expect(heading).toBeVisible();
+    // The editor fills the screen: a heading of one line, no ceiling of width (plan 39, S-42).
+    expect(heading).toHaveClass('text-ui');
+    expect(document.querySelector('.max-w-7xl, .max-w-4xl')).toBeNull();
+    // The help says the modes, the palette, the problems and the assistant (plan 39, S-95).
+    await user.click(screen.getByRole('button', { name: t('help.panel.open') }));
+    const help = await screen.findByRole('complementary');
+    for (const part of ['what', 'states', 'notRecorded'] as const) {
+      expect(help).toHaveTextContent(t(`workflowEditor.help.${part}`));
+    }
+    for (const word of ['Visual', 'Text', 'with N', 'problems', 'Assistant']) {
+      expect(t('workflowEditor.help.what')).toContain(word);
+    }
+    await user.click(screen.getByRole('button', { name: t('help.panel.open') }));
     await user.click(await screen.findByRole('button', { name: t('workflowEditor.top.back') }));
     await waitFor(() => {
       expect(app.path()).toBe('/workflows');

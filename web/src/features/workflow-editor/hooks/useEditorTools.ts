@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { WorkflowIssueFix } from '@remote-claude/contracts';
 
+import { starterFields } from '../lib/starter';
 import { freshName, referencesTo } from '../lib/workflow-document';
 import type { DocumentOperation, Refusal } from '../lib/workflow-document';
 import type { WorkflowDocument } from './useWorkflowDocument';
@@ -30,7 +32,12 @@ export interface EditorTools {
   /** A link to itself is waiting for the visits of the step (S-79). */
   readonly askVisits: string | null;
   readonly removal: PendingRemoval | null;
-  add(action: string, after: string | null): string | null;
+  /** Adds a step of [action] after [after], born from [starter] — the action's body (plan 39, D-07). */
+  add(action: string, after: string | null, starter?: string): string | null;
+  /** The certain correction of one problem, as one edit (plan 39, D-18). */
+  fix(fix: WorkflowIssueFix): void;
+  /** Every certain correction at once: one edit, one undo (S-74). */
+  fixAll(fixes: readonly WorkflowIssueFix[]): void;
   link(from: string, to: string): void;
   unlink(from: string, to: string): void;
   condition(step: string, branch: number, when: Readonly<Record<string, unknown>>): void;
@@ -75,9 +82,16 @@ export function useEditorTools(document: WorkflowDocument): EditorTools {
     refusal,
     askVisits,
     removal,
-    add: (action, after) => {
+    add: (action, after, starter = '') => {
       const name = freshName(document.text, action);
-      return run({ kind: 'addStep', name, action, after }) ? name : null;
+      const fields = starterFields(document.text, starter);
+      return run({ kind: 'addStep', name, action, after, fields }) ? name : null;
+    },
+    fix: (fix) => {
+      run({ kind: 'fix', fix });
+    },
+    fixAll: (fixes) => {
+      run({ kind: 'fixAll', fixes });
     },
     link: (from, to) => {
       run({ kind: 'link', from, to });

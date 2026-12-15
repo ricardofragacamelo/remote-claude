@@ -173,6 +173,8 @@ describe('the keys of a kind', () => {
   it('knows the kinds of the contract, and no other', () => {
     expect(isKnownKind('file.move')).toBe(true);
     expect(isKnownKind('tasks')).toBe(true);
+    // The structured answer of a session (plan 39, S-10).
+    expect(isKnownKind('answer')).toBe(true);
     expect(isKnownKind('fileMove')).toBe(false);
     expect(isKnownKind('')).toBe(false);
   });

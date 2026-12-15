@@ -19,7 +19,7 @@ import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { closedGroups, hiddenBy, nodeTowards } from '../lib/flow-graph';
 import type { DrawnState } from '../lib/flow-graph';
-import { ACTION_DRAG } from '../types/flow';
+import { ACTION_DRAG, MINIMAP_FROM } from '../types/flow';
 import type { WorkflowGraphViewProps } from '../types/flow';
 import { FlowEdge } from './FlowEdge';
 import type { FlowEdgeType } from './FlowEdge';
@@ -274,15 +274,27 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
       >
         <Background />
         <Controls showInteractive={false} aria-label={t('workflowFlow.canvas.controls')} />
-        <MiniMap pannable zoomable ariaLabel={t('workflowFlow.canvas.minimap')} />
+        {stepCount(graph) >= MINIMAP_FROM && (
+          <MiniMap pannable zoomable ariaLabel={t('workflowFlow.canvas.minimap')} />
+        )}
       </ReactFlow>
       {graph.nodes.length === 0 && (
         <p className="absolute inset-0 grid place-items-center text-muted-foreground">
           {t('workflowFlow.canvas.empty')}
         </p>
       )}
+      {graph.nodes.length > 0 && stepCount(graph) === 0 && props.emptyHint !== undefined && (
+        <p className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-muted-foreground">
+          {props.emptyHint}
+        </p>
+      )}
     </section>
   );
+}
+
+/** How many steps a graph draws — its nodes but the reserved ones, the trigger and the ends. */
+function stepCount(graph: WorkflowGraphViewProps['graph']): number {
+  return graph.nodes.filter((node) => !node.id.startsWith('$')).length;
 }
 
 /**

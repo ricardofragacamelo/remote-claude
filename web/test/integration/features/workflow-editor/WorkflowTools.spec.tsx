@@ -10,7 +10,11 @@ import type { WorkflowDryRun } from '@remote-claude/contracts';
 import { setCanvasLoader } from '@/features/workflow-flow';
 import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { WorkflowEditor } from '@/features/workflow-editor';
-import { forgetWorkflowModels } from '@/features/workflow-editor/lib/workflow-models';
+import {
+  forgetWorkflowModels,
+  textOfWorkflow,
+} from '@/features/workflow-editor/lib/workflow-models';
+import { writeVisitor } from '@/shared/lib/visitor-storage';
 import { AppError } from '@/shared/api/errors';
 import { typeInto } from '../../../support/editor';
 import { render, renderRouted, translator } from '../../../support/render';
@@ -164,6 +168,19 @@ const area = () =>
   }) as Promise<HTMLTextAreaElement>;
 const button = (name: string) => screen.getByRole('button', { name });
 
+/** The text as it is now — read from its model, whatever the mode on screen (plan 39). */
+async function textNow(): Promise<string> {
+  await waitFor(() => {
+    expect(textOfWorkflow('wf-1')).not.toBeNull();
+  });
+  return textOfWorkflow('wf-1') as string;
+}
+
+/** The editor opens on the text — what a case that types in it needs (plan 39, D-05). */
+function textMode(): void {
+  writeVisitor('workflowEditor.mode', 'text');
+}
+
 /**
  * Writes [text] in a field of a panel: focused by clearing it, typed without the click — in jsdom
  * every box is at 0,0, and the click would land on the handle that resizes the panels.
@@ -203,15 +220,15 @@ describe('the form of a step — plan 36, B-15', () => {
     );
     await write(user, prompt, 'Review again');
     await user.tab();
-    expect((await area()).value).toBe(TEXT.replace('prompt: Review it', 'prompt: Review again'));
+    expect(await textNow()).toBe(TEXT.replace('prompt: Review it', 'prompt: Review again'));
 
     await user.selectOptions(
       within(form).getByLabelText(t('workflowField.waitFor.label')),
       'close',
     );
-    expect((await area()).value).toContain('    waitFor: close');
+    expect(await textNow()).toContain('    waitFor: close');
     await user.click(within(form).getByLabelText(t('workflowField.closeAfter.label')));
-    expect((await area()).value).toContain('    closeAfter: true');
+    expect(await textNow()).toContain('    closeAfter: true');
   });
 
   it('completes a template with the steps before and the inputs — S-72', async () => {
@@ -262,7 +279,7 @@ describe('the form of a step — plan 36, B-15', () => {
     expect(alerts()).toContain(
       t('workflowEditor.form.required', { field: t('workflowField.prompt.label') }),
     );
-    expect((await area()).value).toBe(TEXT);
+    expect(await textNow()).toBe(TEXT);
 
     expect(within(form).getByRole('note')).toHaveTextContent(
       t('workflowEditor.form.capability', { engine: null }),
@@ -294,7 +311,7 @@ describe('the form of a step — plan 36, B-15', () => {
       await within(form).findByLabelText(t('workflowField.workspace.label')),
       '/srv/other',
     );
-    expect((await area()).value).toContain('    workspace: /srv/other');
+    expect(await textNow()).toContain('    workspace: /srv/other');
 
     const exits = screen.getByRole('region', {
       name: t('workflowEditor.exits.title', { step: 'review' }),
@@ -308,7 +325,7 @@ describe('the form of a step — plan 36, B-15', () => {
       target: { value: '4' },
     });
     await user.click(screen.getByRole('button', { name: t('workflowEditor.exits.loop') }));
-    expect((await area()).value).toContain('    maxVisits: 4');
+    expect(await textNow()).toContain('    maxVisits: 4');
 
     await user.click(
       screen.getByRole('button', { name: t('workflowEditor.remove.action', { step: 'review' }) }),
@@ -318,7 +335,7 @@ describe('the form of a step — plan 36, B-15', () => {
     });
     expect(ask).toHaveTextContent('tell');
     await user.click(within(ask).getByRole('button', { name: t('workflowEditor.remove.keep') }));
-    expect((await area()).value).toContain('  review:');
+    expect(await textNow()).toContain('  review:');
     await user.click(
       screen.getByRole('button', { name: t('workflowEditor.remove.action', { step: 'review' }) }),
     );
@@ -326,7 +343,7 @@ describe('the form of a step — plan 36, B-15', () => {
       await screen.findByRole('button', { name: t('workflowEditor.remove.confirm') }),
     );
     await waitFor(async () => {
-      expect((await area()).value).not.toContain('  review:');
+      expect(await textNow()).not.toContain('  review:');
     });
   });
 
@@ -346,21 +363,25 @@ describe('the form of a step — plan 36, B-15', () => {
 
     await write(user, screen.getByLabelText(t('workflowEditor.form.name')), 'look');
     await user.tab();
-    expect((await area()).value).toContain('  look:\n');
-    expect((await area()).value).toContain('    next: look');
+    expect(await textNow()).toContain('  look:\n');
+    expect(await textNow()).toContain('    next: look');
   });
 });
 
 describe('the palette and the links — plan 36, B-16', () => {
-  it('adds a step by keyboard after the one chosen, with a name of its own — S-76, S-77', async () => {
+  it('adds a step by keyboard after the one chosen, with a name of its own — S-76, S-77; plan 39, S-56', async () => {
     const { user } = open();
-    await user.click(await screen.findByRole('button', { name: t('workflowEditor.tab.palette') }));
-    expect(button(t('workflowAction.emailSend.label'))).toBeDisabled();
-    await user.click(button(t('workflowAction.notify.label')));
-    await user.selectOptions(screen.getByLabelText(t('workflowEditor.palette.after')), 'review');
-    await user.click(button(t('workflowEditor.palette.add')));
+    const palette = await screen.findByRole('region', { name: t('workflowEditor.palette.title') });
+    expect(within(palette).getByRole('button', { name: /^Send an email/ })).toBeDisabled();
+    await choose(user, 'review');
+    expect(palette).toHaveTextContent(t('workflowEditor.palette.afterStep', { step: 'review' }));
+    await user.click(
+      within(palette).getByRole('button', {
+        name: new RegExp(`^${t('workflowAction.notify.label')}`),
+      }),
+    );
 
-    const value = (await area()).value;
+    const value = await textNow();
     expect(value.indexOf('  notify:\n    action: notify\n')).toBeGreaterThan(
       value.indexOf('  review:'),
     );
@@ -388,11 +409,13 @@ describe('the palette and the links — plan 36, B-16', () => {
     });
     render(<WorkflowEditor workflowId="wf-1" onBack={vi.fn()} />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: t('workflowEditor.tab.palette') }));
+    const palette = await screen.findByRole('region', { name: t('workflowEditor.palette.title') });
     format = true;
-    await user.click(button(t('workflowAction.notify.label')));
-    await user.click(button(t('workflowEditor.palette.add')));
-    expect(await screen.findByText(t('workflowEditor.text.format'))).toBeVisible();
+    await user.click(
+      within(palette).getByRole('button', {
+        name: new RegExp(`^${t('workflowAction.notify.label')}`),
+      }),
+    );
 
     await user.click(button(t('workflowEditor.tab.step')));
     const form = await screen.findByRole('form', {
@@ -403,15 +426,15 @@ describe('the palette and the links — plan 36, B-16', () => {
     );
     await write(user, field, 'hello');
     await user.tab();
-    expect((await area()).value).toContain('    message: hello');
+    expect(await textNow()).toContain('    message: hello');
   });
 
   it('adds the step of an action dropped on the canvas, and links two nodes by the canvas', async () => {
     const { user } = open();
     await user.click(await screen.findByRole('button', { name: 'drop' }));
-    expect((await area()).value).toContain('  notify:\n    action: notify\n');
+    expect(await textNow()).toContain('  notify:\n    action: notify\n');
     await user.click(button('link'));
-    expect((await area()).value).toContain('    next: tell');
+    expect(await textNow()).toContain('    next: tell');
   });
 
   it('edits the condition of a branch, unlinks it, and asks the visits before a loop — S-78, S-79, S-80', async () => {
@@ -425,7 +448,7 @@ describe('the palette and the links — plan 36, B-16', () => {
       'tell',
     );
     await user.click(within(exits).getByRole('button', { name: t('workflowEditor.exits.link') }));
-    expect((await area()).value).toContain('    next: tell');
+    expect(await textNow()).toContain('    next: tell');
 
     await user.selectOptions(
       within(exits).getByLabelText(t('workflowEditor.exits.linkTo')),
@@ -434,8 +457,8 @@ describe('the palette and the links — plan 36, B-16', () => {
     await user.click(within(exits).getByRole('button', { name: t('workflowEditor.exits.link') }));
     expect(await screen.findByText(t('workflowEditor.refusal.needsMaxVisits'))).toBeVisible();
     await user.click(screen.getByRole('button', { name: t('workflowEditor.exits.loop') }));
-    expect((await area()).value).toContain('maxVisits: 3');
-    expect((await area()).value).toContain('goto: review');
+    expect(await textNow()).toContain('maxVisits: 3');
+    expect(await textNow()).toContain('goto: review');
 
     const condition = await screen.findByRole('group', {
       name: t('workflowEditor.condition.title', { to: 'review' }),
@@ -453,12 +476,12 @@ describe('the palette and the links — plan 36, B-16', () => {
     await user.click(
       within(condition).getByRole('button', { name: t('workflowEditor.condition.save') }),
     );
-    expect((await area()).value).toContain('when: { steps.review.output.ok: { equals: true } }');
+    expect(await textNow()).toContain('when: { steps.review.output.ok: { equals: true } }');
 
     await user.click(
       screen.getByRole('button', { name: t('workflowEditor.exits.unlink', { to: 'review' }) }),
     );
-    expect((await area()).value).toContain('    next: tell');
+    expect(await textNow()).toContain('    next: tell');
   });
 
   it('asks before removing a step others point at, and removes one nobody does — S-53', async () => {
@@ -469,7 +492,7 @@ describe('the palette and the links — plan 36, B-16', () => {
         name: t('workflowEditor.remove.action', { step: 'tell' }),
       }),
     );
-    expect((await area()).value).toBe(EDITED_TEXT);
+    expect(await textNow()).toBe(EDITED_TEXT);
   });
 });
 
@@ -477,17 +500,17 @@ describe('the positions — plan 36, B-17', () => {
   it('writes a position moved, and rearranges after asking, twice changing nothing the second time — S-81, S-82', async () => {
     const { user } = open();
     await user.click(await screen.findByRole('button', { name: 'move' }));
-    expect((await area()).value).toContain('layout:\n  review: { x: 40, y: 50 }');
+    expect(await textNow()).toContain('layout:\n  review: { x: 40, y: 50 }');
 
     await user.click(button(t('workflowEditor.flow.rearrange')));
     await user.click(screen.getByRole('button', { name: t('workflowEditor.rearrange.cancel') }));
-    expect((await area()).value).toContain('layout:');
+    expect(await textNow()).toContain('layout:');
     await user.click(button(t('workflowEditor.flow.rearrange')));
     await user.click(screen.getByRole('button', { name: t('workflowEditor.rearrange.confirm') }));
-    expect((await area()).value).toBe(TEXT);
+    expect(await textNow()).toBe(TEXT);
     await user.click(button(t('workflowEditor.flow.rearrange')));
     await user.click(screen.getByRole('button', { name: t('workflowEditor.rearrange.confirm') }));
-    expect((await area()).value).toBe(TEXT);
+    expect(await textNow()).toBe(TEXT);
   });
 });
 
@@ -496,6 +519,7 @@ describe('saving — plan 36, B-18', () => {
     aDetail('wf-1', { ...aVersion(version, text), graph: GRAPH }, { name: 'review' });
 
   it('saves with If-Match of the version read, and is clean with the number of the new one — S-84, S-85', async () => {
+    textMode();
     const { calls, user } = open((verb, _path, body) =>
       verb === 'put' ? Promise.resolve(saved(4, (body as { yaml: string }).yaml)) : undefined,
     );
@@ -513,6 +537,7 @@ describe('saving — plan 36, B-18', () => {
   });
 
   it('keeps "save and activate" off while the text has errors, and opens the review once saved — S-86, S-87', async () => {
+    textMode();
     const { user } = open((verb, path) => {
       if (verb === 'put') {
         return Promise.resolve(saved(4));
@@ -527,6 +552,7 @@ describe('saving — plan 36, B-18', () => {
   });
 
   it('shows the diff of a version saved after, and takes each way out — S-88', async () => {
+    textMode();
     let first = true;
     const { calls, user } = open((verb, path) => {
       if (verb === 'put' && first) {
@@ -557,6 +583,7 @@ describe('saving — plan 36, B-18', () => {
   });
 
   it('discards mine for the saved one, or copies mine to a new workflow — D-11, S-90', async () => {
+    textMode();
     const changed = () =>
       Promise.reject(
         new AppError('WORKFLOW_CHANGED', 'workflow.error.changed', 'trace-1', {
@@ -579,7 +606,7 @@ describe('saving — plan 36, B-18', () => {
     await user.click(
       await screen.findByRole('button', { name: t('workflowEditor.conflict.discard') }),
     );
-    expect((await area()).value).toBe(`${TEXT}# theirs\n`);
+    expect(await textNow()).toBe(`${TEXT}# theirs\n`);
 
     typeInto(await area(), `${TEXT}# mine again\n`);
     await user.click(button(t('workflowEditor.top.save')));
@@ -611,7 +638,7 @@ describe('saving — plan 36, B-18', () => {
       </>,
     );
     const user = userEvent.setup();
-    expect((await area()).value).toBe(TEXT);
+    expect(await textNow()).toBe(TEXT);
 
     // What the watch of the workflows does when a version is saved elsewhere (S-89).
     details['wf-1'] = saved(4, `${TEXT}# theirs\n`);
@@ -623,11 +650,12 @@ describe('saving — plan 36, B-18', () => {
     await user.click(
       await screen.findByRole('button', { name: t('workflowEditor.save.openNewer') }),
     );
-    expect((await area()).value).toBe(`${TEXT}# theirs\n`);
+    expect(await textNow()).toBe(`${TEXT}# theirs\n`);
     expect(screen.queryByText(t('workflowEditor.save.newer'))).toBeNull();
   });
 
   it('offers the copy of a workflow deleted elsewhere, and says another failure', async () => {
+    textMode();
     let calls = 0;
     const { onOpenWorkflow, user } = open((verb, path) => {
       if (verb === 'put') {
@@ -714,7 +742,7 @@ describe('the versions — plan 36, B-19', () => {
     await waitFor(() => {
       expect(calls.some((call) => call.path === '/workflows/wf-1/versions/1/restore')).toBe(true);
     });
-    expect((await area()).value).toBe(EDITED_TEXT);
+    expect(await textNow()).toBe(EDITED_TEXT);
 
     const [newest] = within(list).getAllByRole('listitem');
     await user.click(
@@ -793,6 +821,7 @@ describe('the test — plan 36, B-21', () => {
   };
 
   it('pre-fills the inputs with their example, shows the path and the prompts, and stops to ask — S-100, S-105', async () => {
+    textMode();
     const asks: unknown[] = [];
     const { user } = open((_verb, path, body) => {
       if (path === '/workflows/wf-1/dry-run') {
@@ -868,6 +897,7 @@ describe('leaving with changes — plan 36, S-33', () => {
   }
 
   it('asks before leaving with a change — stay, discard — and leaves at once with none', async () => {
+    textMode();
     setCanvasLoader(() => Promise.resolve(FakeCanvas));
     anEditorBackend({ details: { 'wf-1': anEditedWorkflow(GRAPH) }, actions: ACTIONS });
     const view = renderRouted(<Leaving />);
@@ -890,6 +920,7 @@ describe('leaving with changes — plan 36, S-33', () => {
   });
 
   it('opens the copy a conflict made without asking to leave: the text is in it — S-90', async () => {
+    textMode();
     setCanvasLoader(() => Promise.resolve(FakeCanvas));
     anEditorBackend({
       details: { 'wf-1': anEditedWorkflow(GRAPH) },
@@ -938,6 +969,7 @@ describe('leaving with changes — plan 36, S-33', () => {
   });
 
   it('saves and leaves; a save that fails stays, the text kept', async () => {
+    textMode();
     setCanvasLoader(() => Promise.resolve(FakeCanvas));
     let saves = 0;
     anEditorBackend({
@@ -965,7 +997,7 @@ describe('leaving with changes — plan 36, S-33', () => {
       expect(screen.queryByRole('dialog', { name: t('workflowEditor.leave.title') })).toBeNull();
     });
     expect(view.path()).toBe('/');
-    expect((await area()).value).toBe(`${EDITED_TEXT}# more\n`);
+    expect(await textNow()).toBe(`${EDITED_TEXT}# more\n`);
 
     await user.click(screen.getByRole('button', { name: t('workflowEditor.top.back') }));
     await user.click(await screen.findByRole('button', { name: t('workflowEditor.leave.save') }));

@@ -211,6 +211,7 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
         status: 'answered',
         reply: 'Here.',
         proposal: { yaml: VALID, valid: true, errors: [], rounds: 0 },
+        sent: 1,
       });
       expect(conversation.turns[0]?.proposal?.graph).not.toBeNull();
       expect(trail.map((entry) => entry.kind)).toEqual([
@@ -293,6 +294,8 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
         messageKey: 'session.error.rateLimited',
         params: { retryAfter: 3 },
       });
+      // A prompt the session refused was never sent (plan 39, S-36).
+      expect(conversation.turns[0]?.sent).toBe(0);
       sessions.refusePrompt = new Error('bare');
       await builder.turn(conversation.id, OWNER, { prompt: 'p', yaml: '' });
       expect(conversation.turns[1]?.failure).toEqual({
@@ -379,6 +382,8 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
         errors: [expect.objectContaining({ path: expect.stringContaining('steps.hello') })],
       });
       expect(sessions.prompts).toHaveLength(1 + BUILDER_MAX_ROUNDS);
+      // The request and one prompt per round — what the editor maps the session's prompts by (plan 39, S-36).
+      expect(conversation.turns[0]?.sent).toBe(1 + BUILDER_MAX_ROUNDS);
       expect(trail.at(-1)?.details).toMatchObject({ valid: false, rounds: BUILDER_MAX_ROUNDS });
     });
 
@@ -412,10 +417,13 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
       await answer(conversation, { reply: 'r', yaml: BROKEN });
       await answer(conversation, { reply: 'r', yaml: VALID });
 
+      // Each prompt sent is a move too, for the watches of the editor (plan 39, D-11).
       expect(moves).toEqual([
         'idle>idle:0',
         'idle>thinking:0',
+        'thinking>thinking:0',
         'thinking>fixing:1',
+        'fixing>fixing:1',
         'fixing>ready:0',
       ]);
     });
@@ -446,6 +454,9 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
 
       expect(sessions.gestures).toEqual(['close s1']);
       expect(() => builder.read(conversation.id, OWNER)).toThrow();
+      // Another tab watching it learns it ended (plan 39, S-37).
+      expect(conversation).toMatchObject({ state: 'ended', endedReason: 'closed' });
+      expect(moves.at(-1)).toBe('idle>ended:0');
       expect(trail.at(-1)).toMatchObject({
         kind: 'workflow.builderClosed',
         subjectId: 'W1',

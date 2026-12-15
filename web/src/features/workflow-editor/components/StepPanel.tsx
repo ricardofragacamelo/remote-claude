@@ -18,6 +18,8 @@ export interface StepPanelProps {
   /** The text does not read: nothing is edited from here (S-63). */
   readonly locked: boolean;
   onRenamed(name: string): void;
+  /** "Show in the text" (plan 39, S-70). */
+  onShowText?(step: string): void;
 }
 
 /** Asks before removing a step others point at, naming them (S-53). */
@@ -59,6 +61,18 @@ export function StepPanel(props: StepPanelProps): React.JSX.Element {
   return (
     <div className="flex flex-col gap-3 p-3">
       <NodePanel node={node} action={action} />
+      {node !== null && node.lines !== null && props.onShowText !== undefined && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onClick={() => {
+            props.onShowText?.(node.id);
+          }}
+        >
+          {t('workflowEditor.node.showText')}
+        </Button>
+      )}
       {editable && (
         <>
           <NodeForm

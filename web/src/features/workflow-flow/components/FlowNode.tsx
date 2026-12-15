@@ -1,11 +1,12 @@
 import { Handle, Position } from '@xyflow/react';
 import type { Node, NodeProps } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { WorkflowGraphNode } from '@remote-claude/contracts';
 
 import { cn } from '@/shared/lib/utils';
 import type { NodeState } from '../lib/flow-graph';
-import { KIND_LOOKS, STATE_LOOKS, nodeName } from '../lib/flow-words';
+import { CATEGORY_LOOKS, KIND_LOOKS, STATE_LOOKS, categoryOf, nodeName } from '../lib/flow-words';
 import { ErrorCount, StateBadge } from './StateBadge';
 
 /** What a node of the canvas carries: the node of the graph and how the screen sees it now. */
@@ -31,25 +32,34 @@ export interface FlowNodeData extends Record<string, unknown> {
 export type FlowNodeType = Node<FlowNodeData, 'flow'>;
 
 const SHAPES = {
-  pill: 'rounded-full',
-  box: 'rounded-md',
-  diamond: 'rounded-md border-dashed',
+  pill: 'rounded-full border-l-[3px]',
+  box: 'rounded-md border-l-4',
+  diamond: 'rounded-md border-l-4 border-dashed',
   round: 'rounded-full justify-center',
   frame: 'rounded-lg bg-muted/30 items-start',
   ghost: 'rounded-md border-dashed opacity-80',
 } as const;
 
-/** The classes of a node: its shape, its state, chosen, on the path, unreachable, running. */
+/** The border of a node: its state in a run, its errors in the editor, the plain one otherwise. */
+function borderOf(data: FlowNodeData): string {
+  if (data.state !== null) {
+    return STATE_LOOKS[data.state].tone;
+  }
+  return data.node.errors.length > 0 ? 'border-destructive' : 'border-border';
+}
+
+/** The classes of a node: its shape, its category, its state, chosen, on the path, unreachable, running. */
 function classesOf(data: FlowNodeData): string {
   const look = KIND_LOOKS[data.node.kind];
   const frame = data.node.kind === 'group' && !data.closed;
   return cn(
-    'nopan flex h-full w-full gap-2 border-2 bg-card px-3 py-2 text-ui-sm text-card-foreground',
-    'outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    'nopan flex h-full w-full gap-2 border bg-card px-2.5 py-1.5 text-ui-sm text-card-foreground',
+    'shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring',
     !data.draggable && 'nodrag',
     frame ? 'flex-col' : 'items-center',
     SHAPES[look.shape],
-    data.state === null ? 'border-border' : STATE_LOOKS[data.state].tone,
+    borderOf(data),
+    !frame && CATEGORY_LOOKS[categoryOf(data.node.kind)].stripe,
     data.chosen && 'ring-2 ring-ring ring-offset-2',
     data.highlighted && 'shadow-[0_0_0_3px] shadow-primary/40',
     data.node.unreachable && 'opacity-60',
@@ -67,6 +77,11 @@ function useLabel(data: FlowNodeData): { name: string; label: string; kind: stri
       ? t('workflowFlow.node.label', { name, kind })
       : t('workflowFlow.node.labelState', { name, kind, state: t(STATE_LOOKS[data.state].key) });
   return { name, label, kind };
+}
+
+/** The tooltip of a node: its whole name, and the messages of its errors (plan 39, S-66, S-68). */
+function tipOf(t: TFunction, name: string, node: WorkflowGraphNode): string {
+  return [name, ...node.errors.map((issue) => t(issue.messageKey, issue.params))].join('\n');
 }
 
 /** The handle of a link — drawn always, so the edges have their ends; seen only where linking is on. */
@@ -109,7 +124,7 @@ export function FlowNode({ data }: NodeProps<FlowNodeType>): React.JSX.Element {
   const { t } = useTranslation();
   const { node } = data;
   const KindIcon = KIND_LOOKS[node.kind].icon;
-  const { name, label } = useLabel(data);
+  const { name, label, kind } = useLabel(data);
 
   return (
     <div
@@ -134,10 +149,27 @@ export function FlowNode({ data }: NodeProps<FlowNodeType>): React.JSX.Element {
       className={classesOf(data)}
     >
       <Link type="target" on={data.connectable} />
-      <div className="flex min-w-0 items-center gap-2">
-        <KindIcon aria-hidden className="size-4 shrink-0" />
-        <span className="truncate font-ui-strong">{name}</span>
-        <ErrorCount count={node.errors.length} />
+      <div className="flex min-w-0 flex-1 items-center gap-2" title={tipOf(t, name, node)}>
+        <span
+          className={cn(
+            'flex size-7 shrink-0 items-center justify-center rounded',
+            CATEGORY_LOOKS[categoryOf(node.kind)].tile,
+          )}
+        >
+          <KindIcon aria-hidden className="size-4" />
+        </span>
+        {KIND_LOOKS[node.kind].shape === 'round' ? (
+          // A round node — the end, a failure — is its icon; its word still read and hovered.
+          <span className="sr-only">{name}</span>
+        ) : (
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-ui-strong">{name}</span>
+            {node.name !== '' && (
+              <span className="truncate text-ui-xs text-muted-foreground">{kind}</span>
+            )}
+          </span>
+        )}
+        <ErrorCount count={node.errors.length} className="ml-auto shrink-0" />
       </div>
       <NodeNotes data={data} />
       {data.state !== null && (

@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowDetailPayload, WorkflowGraph, WorkflowIssue } from '@remote-claude/contracts';
+import type { TFunction } from 'i18next';
+import type {
+  WorkflowAction,
+  WorkflowDetailPayload,
+  WorkflowGraph,
+  WorkflowGraphNode,
+  WorkflowIssue,
+} from '@remote-claude/contracts';
 
 import { useCodeEditorEngine } from '@/features/editor';
-import type { CodeEditorEngine, CodeView } from '@/features/editor';
+import type { CodeEditorEngine, CodeView, TextMarker } from '@/features/editor';
 import { useWorkflowFeed } from '@/features/workflow';
 import { wholeGraph } from '@/features/workflow-flow';
 import { Button } from '@/shared/components/ui/button';
@@ -15,6 +22,10 @@ import {
 } from '@/shared/components/ui/resizable';
 import { useActionCatalog, useEditedWorkflow } from '../hooks/useEditedWorkflow';
 import { useEditorLayout } from '../hooks/useEditorLayout';
+import type { EditorLayout } from '../hooks/useEditorLayout';
+import type { BuilderDraft } from '../lib/builder-draft';
+import { fixable, problemsRequest } from '../lib/problems';
+import { applyOperation } from '../lib/workflow-document';
 import { useWorkflowDocument } from '../hooks/useWorkflowDocument';
 import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
 import { useWorkflowText } from '../hooks/useWorkflowText';
@@ -33,8 +44,11 @@ import { ResumeBanner } from './ResumeBanner';
 import type { ResumeBannerProps, ResumeEditing } from './ResumeBanner';
 import { SaveNotice } from './SaveNotice';
 import { holds, linesOf, nodeAtLine, nodeOfIssue } from '../lib/selection';
+import { ActionPalette } from './ActionPalette';
+import { BuilderPanel } from './BuilderPanel';
 import { EditorTopBar } from './EditorTopBar';
-import { ErrorList } from './ErrorList';
+import type { EditorStatus } from './EditorTopBar';
+import { ProblemsPanel } from './ProblemsPanel';
 import { FlowPanel } from './FlowPanel';
 import { TextPane } from './TextPane';
 import { TextNotice } from './TextNotice';
@@ -73,6 +87,30 @@ interface Editing {
   setView(view: CodeView | null): void;
 }
 
+/** The markers of the problems, with the quick fix of each that has a certain correction (S-77). */
+function markersOf(errors: readonly WorkflowIssue[], text: string, t: TFunction): TextMarker[] {
+  return errors.flatMap((issue) => {
+    if (issue.line === null) {
+      return [];
+    }
+    const fixed =
+      issue.fix !== undefined && fixable(issue)
+        ? applyOperation(text, { kind: 'fix', fix: issue.fix })
+        : null;
+    return [
+      {
+        line: issue.line,
+        column: issue.column ?? 1,
+        message: t(issue.messageKey, issue.params),
+        severity: 'error' as const,
+        ...(fixed?.kind === 'edited'
+          ? { fix: { title: t('workflowEditor.problems.fix'), text: fixed.text } }
+          : {}),
+      },
+    ];
+  });
+}
+
 /**
  * The text and the drawing kept together (plan 36, B-10…B-13): the text is the source; the check of
  * the text redraws the canvas; choosing a node selects its lines, and moving the cursor into a step
@@ -95,21 +133,21 @@ function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPay
   const [view, setView] = useState<CodeView | null>(null);
 
   useEffect(() => {
-    document.model?.setMarkers(
-      check.errors.flatMap((issue) =>
-        issue.line === null
-          ? []
-          : [
-              {
-                line: issue.line,
-                column: issue.column ?? 1,
-                message: t(issue.messageKey, issue.params),
-                severity: 'error' as const,
-              },
-            ],
-      ),
-    );
+    document.model?.setMarkers(markersOf(check.errors, document.model.getValue(), t));
   }, [document.model, check.errors, t]);
+
+  // The text shown again — "Show in the text" — opens on the chosen step's lines (plan 39, S-70).
+  const chosenNow = useRef({ graph, selected });
+  useEffect(() => {
+    chosenNow.current = { graph, selected };
+  });
+  useEffect(() => {
+    const range =
+      view === null ? null : linesOf(chosenNow.current.graph, chosenNow.current.selected);
+    if (range !== null) {
+      view?.setSelection(range);
+    }
+  }, [view]);
 
   useEffect(() => {
     if (view === null) {
@@ -188,7 +226,6 @@ function TextSlot({
           onView={editing.setView}
         />
       </div>
-      <ErrorList errors={editing.check.errors} onGo={editing.go} />
     </div>
   );
 }
@@ -259,6 +296,111 @@ function walkedBy(graph: WorkflowGraph, test: DryRunState): ReadonlySet<string> 
   ]);
 }
 
+/** The last step of the top in the text — where a step added with none chosen goes (S-56). */
+function lastStep(graph: WorkflowGraph): string | null {
+  const top = graph.nodes.filter((node) => node.lines !== null && node.group === null);
+  return (
+    top.reduce<WorkflowGraphNode | null>(
+      (last, node) =>
+        last === null || (node.lines?.start ?? 0) > (last.lines?.start ?? 0) ? node : last,
+      null,
+    )?.id ?? null
+  );
+}
+
+/** Where a new step goes: after the chosen one when it is a step of the top, else after the last. */
+function afterOf(graph: WorkflowGraph, selected: string | null): string | null {
+  const chosen = graph.nodes.find((node) => node.id === selected);
+  return chosen !== undefined && chosen.lines !== null && chosen.group === null
+    ? chosen.id
+    : lastStep(graph);
+}
+
+/** The assistant's column: the conversation of plan 38, with a request ready when one was asked. */
+function AssistantColumn({
+  actions,
+  editing,
+  draft,
+}: {
+  readonly actions: ReturnType<typeof useEditorActions>;
+  readonly editing: Editing;
+  readonly draft: BuilderDraft | null;
+}): React.JSX.Element {
+  return (
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto border-l bg-sidebar">
+      <BuilderPanel
+        builder={actions.builder}
+        setup={actions.setup}
+        document={editing.document}
+        draft={draft}
+      />
+    </div>
+  );
+}
+
+/**
+ * The columns of each mode (plan 39, D-05): the drawing — the palette, the canvas, the inspector —
+ * or the text beside the drawing; the assistant to the right of either, when open. The columns of
+ * each arrangement are kept on their own.
+ */
+function EditorColumns(props: {
+  readonly layout: EditorLayout;
+  readonly editorLayout: Pick<ReturnType<typeof useEditorLayout>, 'columnsChanged'>;
+  readonly palette: React.ReactNode;
+  readonly drawing: React.ReactNode;
+  readonly inspector: React.ReactNode;
+  readonly text: React.ReactNode;
+  readonly assistant: React.ReactNode;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const { layout } = props;
+  const design = layout.mode === 'design';
+  // The two columns of the mode: what each holds, its size, and the words of the handle between.
+  const columns = design
+    ? {
+        first: { id: 'flow', min: '30', node: props.drawing },
+        second: { id: 'side', size: '30', node: props.inspector },
+        handle: 'workflowEditor.flow.resize',
+      }
+    : {
+        first: { id: 'text', min: '25', node: props.text },
+        second: { id: 'flow', size: '45', node: props.drawing },
+        handle: 'workflowEditor.text.resize',
+      };
+  return (
+    <div className="flex min-h-0 flex-1">
+      {design && (
+        <div className={layout.panels.palette ? 'w-64 shrink-0' : 'w-12 shrink-0'}>
+          {props.palette}
+        </div>
+      )}
+      <ResizablePanelGroup
+        key={`${layout.mode}:${String(layout.panels.assistant)}`}
+        orientation="horizontal"
+        className="min-h-0 min-w-0 flex-1"
+        defaultLayout={layout.columns}
+        onLayoutChanged={props.editorLayout.columnsChanged}
+      >
+        <ResizablePanel id={columns.first.id} minSize={columns.first.min}>
+          {columns.first.node}
+        </ResizablePanel>
+        <ResizableHandle aria-label={t(columns.handle)} />
+        <ResizablePanel id={columns.second.id} minSize="20" defaultSize={columns.second.size}>
+          {columns.second.node}
+        </ResizablePanel>
+        {layout.panels.assistant && (
+          <>
+            <ResizableHandle aria-label={t('workflowEditor.builder.resize')} />
+            <ResizablePanel id="assistant" minSize="18" defaultSize="28">
+              {props.assistant}
+            </ResizablePanel>
+          </>
+        )}
+      </ResizablePanelGroup>
+    </div>
+  );
+}
+
 /** The editor once the workflow is read. */
 function EditorBody({
   workflow,
@@ -281,17 +423,87 @@ function EditorBody({
   const tools = useEditorTools(editing.document);
   const actions = useEditorActions(workflow, editing);
   const openCopy = useOpenCopy(editing.document, onOpenWorkflow);
+  const catalogue = catalog.data?.actions ?? [];
   useWorkflowText(engine, catalog.data?.actions ?? null);
-  const { layout, columnsChanged, rowsChanged } = useEditorLayout(workflow.id);
+  const editorLayout = useEditorLayout(workflow.id);
+  const { layout } = editorLayout;
+  const problems = useRef<HTMLElement>(null);
+  const [draft, setDraft] = useState<BuilderDraft | null>(null);
   const newer = workflow.latest.head.number > actions.save.base;
+  const document = editing.document;
 
+  const add = (action: WorkflowAction): void => {
+    const added = tools.add(
+      action.action,
+      afterOf(editing.graph, editing.selected),
+      action.starter,
+    );
+    if (added !== null) {
+      editing.choose(added);
+    }
+  };
+  const status: EditorStatus = {
+    dirty: document.dirty,
+    problems: editing.check.errors.length,
+    canUndo: document.canUndo,
+    canRedo: document.canRedo,
+    onUndo: document.undo,
+    onRedo: document.redo,
+    onProblems: () => {
+      editorLayout.togglePanel('problems', true);
+      problems.current?.focus();
+    },
+  };
+  const askAssistant = (): void => {
+    const words = (issue: WorkflowIssue): string => t(issue.messageKey, issue.params);
+    setDraft({
+      text: problemsRequest(editing.check.errors, words, t('workflowEditor.problems.request')),
+      nonce: Date.now(),
+    });
+    editorLayout.togglePanel('assistant', true);
+  };
+  const drawing = (
+    <FlowPanel
+      workflowId={workflow.id}
+      name={workflow.name}
+      graph={editing.graph}
+      selected={editing.selected}
+      onSelect={editing.choose}
+      dimmed={editing.check.stale !== null}
+      onUndo={document.undo}
+      onRedo={document.redo}
+      onRearrange={() => {
+        actions.setRearranging(true);
+      }}
+      gestures={{
+        onMoved: tools.move,
+        onLinked: tools.link,
+        onDropAction: (name) => {
+          const action = catalogue.find((entry) => entry.action === name);
+          const added = tools.add(name, afterOf(editing.graph, editing.selected), action?.starter);
+          if (added !== null) {
+            editing.choose(added);
+          }
+        },
+        highlighted: walkedBy(editing.graph, actions.test),
+      }}
+    />
+  );
   return (
     <div className="flex h-full min-h-0 flex-col">
       <EditorTopBar
         workflow={workflow}
         onBack={onBack}
+        status={status}
+        mode={layout.mode}
+        onMode={editorLayout.setMode}
+        assistant={layout.panels.assistant}
+        onAssistant={() => {
+          editorLayout.togglePanel('assistant');
+        }}
         busy={actions.save.state.kind === 'saving'}
         onTest={() => {
+          editorLayout.setMode('design');
           actions.setTab('test');
         }}
         onSave={() => {
@@ -306,89 +518,81 @@ function EditorBody({
         }}
         activateBlocked={editing.check.valid ? null : t('workflowEditor.top.invalid')}
       />
-      {resume !== null && (
-        <ResumeBanner {...resume} workflow={workflow} dirty={editing.document.dirty} />
-      )}
+      {resume !== null && <ResumeBanner {...resume} workflow={workflow} dirty={document.dirty} />}
       <SaveNotice
         state={actions.save.state}
         newer={newer}
         onOpenNewer={() => {
-          editing.document.reload(workflow.latest.source);
+          document.reload(workflow.latest.source);
           actions.save.adopt(workflow.latest.head.number);
         }}
       />
-      <ResizablePanelGroup
-        orientation="horizontal"
-        className="min-h-0 flex-1"
-        defaultLayout={layout.columns}
-        onLayoutChanged={columnsChanged}
-      >
-        <ResizablePanel id="flow" minSize="25">
-          <FlowPanel
+      <EditorColumns
+        layout={layout}
+        editorLayout={editorLayout}
+        palette={
+          <ActionPalette
+            actions={catalogue}
+            after={afterOf(editing.graph, editing.selected)}
+            onAdd={add}
+            folded={!layout.panels.palette}
+            onFold={() => {
+              editorLayout.togglePanel('palette');
+            }}
+          />
+        }
+        drawing={drawing}
+        inspector={
+          <EditorSide
             workflowId={workflow.id}
-            name={workflow.name}
+            tab={actions.tab}
+            onTab={actions.setTab}
             graph={editing.graph}
             selected={editing.selected}
             onSelect={editing.choose}
-            dimmed={editing.check.stale !== null}
-            onUndo={editing.document.undo}
-            onRedo={editing.document.redo}
-            onRearrange={() => {
-              actions.setRearranging(true);
+            actions={catalogue}
+            document={document}
+            check={editing.check}
+            tools={tools}
+            test={actions.test}
+            onActivate={actions.setActivating}
+            onRestored={(version, text) => {
+              document.reload(text);
+              actions.save.adopt(version);
             }}
-            gestures={{
-              onMoved: tools.move,
-              onLinked: tools.link,
-              onDropAction: (name) => {
-                const added = tools.add(name, editing.selected);
-                if (added !== null) {
-                  editing.choose(added);
-                }
-              },
-              highlighted: walkedBy(editing.graph, actions.test),
+            onShowText={(step) => {
+              editing.choose(step);
+              editorLayout.setMode('text');
             }}
           />
-        </ResizablePanel>
-        <ResizableHandle aria-label={t('workflowEditor.flow.resize')} />
-        <ResizablePanel id="side" minSize="20">
-          <ResizablePanelGroup
-            orientation="vertical"
-            defaultLayout={layout.rows}
-            onLayoutChanged={rowsChanged}
-          >
-            <ResizablePanel id="text" minSize="15">
-              <TextSlot engine={engine} error={error} retry={retry} editing={editing} />
-            </ResizablePanel>
-            <ResizableHandle aria-label={t('workflowEditor.text.resize')} />
-            <ResizablePanel id="node" minSize="15">
-              <EditorSide
-                workflowId={workflow.id}
-                tab={actions.tab}
-                onTab={actions.setTab}
-                graph={editing.graph}
-                selected={editing.selected}
-                onSelect={editing.choose}
-                actions={catalog.data?.actions ?? []}
-                document={editing.document}
-                check={editing.check}
-                tools={tools}
-                test={actions.test}
-                builder={actions.builder}
-                setup={actions.setup}
-                onActivate={actions.setActivating}
-                onRestored={(version, text) => {
-                  editing.document.reload(text);
-                  actions.save.adopt(version);
-                }}
-              />
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+        }
+        text={<TextSlot engine={engine} error={error} retry={retry} editing={editing} />}
+        assistant={<AssistantColumn actions={actions} editing={editing} draft={draft} />}
+      />
+      <ProblemsPanel
+        ref={problems}
+        errors={editing.check.errors}
+        graph={editing.graph}
+        actions={catalogue}
+        open={layout.panels.problems}
+        onToggle={() => {
+          editorLayout.togglePanel('problems');
+        }}
+        onGo={editing.go}
+        onFix={(issue) => {
+          if (issue.fix !== undefined) {
+            tools.fix(issue.fix);
+          }
+        }}
+        onFixAll={() => {
+          tools.fixAll(editing.check.errors.filter(fixable).flatMap((issue) => issue.fix ?? []));
+        }}
+        onAsk={askAssistant}
+      />
       <EditorDialogs
         workflowId={workflow.id}
         save={actions.save}
-        document={editing.document}
+        document={document}
         activating={actions.activating}
         rearranging={actions.rearranging}
         onActivated={() => {
@@ -402,7 +606,7 @@ function EditorBody({
         }}
         onCopied={openCopy}
       />
-      {guard && <LeaveGuard dirty={editing.document.dirty} onSave={actions.saveText} />}
+      {guard && <LeaveGuard dirty={document.dirty} onSave={actions.saveText} />}
     </div>
   );
 }

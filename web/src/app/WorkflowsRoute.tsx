@@ -123,9 +123,9 @@ export function WorkflowEditorRoute(): React.JSX.Element {
       title={t('workflowEditor.screen.title')}
       purpose={t('workflowEditor.screen.purpose')}
       help="workflowEditor.help"
-      wide
+      fill
     >
-      <div className="h-[calc(100vh-12rem)] min-h-96 rounded border">
+      <div className="flex min-h-0 flex-1 flex-col">
         <Suspense
           fallback={
             <p role="status" className="p-6 text-muted-foreground">

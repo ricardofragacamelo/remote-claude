@@ -31,6 +31,11 @@ export interface TextMarker {
   /** Translated. */
   readonly message: string;
   readonly severity: 'error' | 'warning';
+  /**
+   * Its certain correction (plan 39, D-18): the words of the quick fix, translated, and the whole text
+   * once corrected — offered by the editor's own quick fix (`Ctrl+.`) where the engine has one.
+   */
+  readonly fix?: { readonly title: string; readonly text: string };
 }
 
 /**

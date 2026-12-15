@@ -4,7 +4,7 @@
   "title": "WorkflowBuilderTurn",
   "description": "One request of the person and what the assistant answered (plan 38, B-08): the request, the reply in Markdown, the proposal when there is one, or why it failed.",
   "type": "object",
-  "required": ["id", "prompt", "at", "status", "reply", "proposal", "failure"],
+  "required": ["id", "prompt", "at", "status", "reply", "proposal", "failure", "sent"],
   "properties": {
     "id": {
       "type": "string",
@@ -34,6 +34,11 @@
     "failure": {
       "$ref": "./workflow-builder-failure.schema.json",
       "x-nullable": true
+    },
+    "sent": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many prompts this turn sent to the session: 1 for the request, plus one per round of correction (plan 39, D-11) — what lets a client tell the request of the person from the prompts the backend wrote."
     }
   }
 }

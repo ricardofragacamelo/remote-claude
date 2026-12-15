@@ -183,36 +183,104 @@ describe('the condition of a branch — plan 36, B-16, S-78', () => {
   });
 });
 
-describe('the palette — plan 36, B-16, S-77', () => {
-  it('carries the action in a drag, adds one first by keyboard, and leaves an unavailable one off', async () => {
+describe('the palette — plan 36, B-16; plan 39, B-12', () => {
+  const ACTIONS = [
+    anAction('notify', { node: 'notify', helpKey: 'workflowAction.notify.help' }),
+    anAction('decision.request', { node: 'human', helpKey: 'workflowAction.decisionRequest.help' }),
+    anAction('session.start', { node: 'session', helpKey: 'workflowAction.sessionStart.help' }),
+    anAction('email.send', { node: 'notify', available: false, plan: 37 }),
+  ];
+  const item = (label: string) => screen.getByRole('button', { name: new RegExp(`^${t(label)}`) });
+
+  function palette(more: Partial<Parameters<typeof ActionPalette>[0]> = {}) {
     const onAdd = vi.fn();
-    render(
+    const onFold = vi.fn();
+    const view = render(
       <ActionPalette
-        actions={[
-          anAction('notify', { node: 'notify' }),
-          anAction('email.send', { node: 'nowhere', available: false, plan: null }),
-        ]}
-        steps={[]}
+        actions={ACTIONS}
+        after={null}
         onAdd={onAdd}
+        folded={false}
+        onFold={onFold}
+        {...more}
       />,
     );
-    const user = userEvent.setup();
+    return { onAdd, onFold, user: userEvent.setup(), ...view };
+  }
+
+  it('offers each action in its group, with what it does — S-53', () => {
+    palette();
+    const agent = screen.getByRole('group', { name: t('workflowEditor.palette.groupAgent') });
+    expect(within(agent).getByRole('button', { name: /^Open a session/ })).toBeVisible();
+    const people = screen.getByRole('group', { name: t('workflowEditor.palette.groupHuman') });
+    expect(people).toHaveTextContent(t('workflowAction.decisionRequest.help'));
+  });
+
+  it('carries the action in a drag, and adds it on a click, saying where it goes — S-56', async () => {
+    const { onAdd, user, rerender } = palette();
+    expect(screen.getByText(t('workflowEditor.palette.atEnd'))).toBeVisible();
+    const data = { setData: vi.fn() };
+    fireEvent.dragStart(item('workflowAction.notify.label'), { dataTransfer: data });
+    expect(data.setData).toHaveBeenCalledWith(ACTION_DRAG, 'notify');
+
+    await user.click(item('workflowAction.notify.label'));
+    expect(onAdd).toHaveBeenCalledWith(ACTIONS[0]);
+    rerender(
+      <ActionPalette
+        actions={ACTIONS}
+        after="review"
+        onAdd={onAdd}
+        folded={false}
+        onFold={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(t('workflowEditor.palette.afterStep', { step: 'review' })),
+    ).toBeVisible();
+  });
+
+  it('searches by name and by what it does, ignoring accents and case, and says when nothing — S-54', async () => {
+    const { user } = palette();
+    const search = screen.getByRole('searchbox', { name: t('workflowEditor.palette.search') });
+    // Accent and case aside, the name and what it does both count.
+    await user.type(search, 'DÉCISION');
+    expect(screen.getByRole('button', { name: /^Ask a decision/ })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Send a notice/ })).toBeNull();
+    await user.clear(search);
+    await user.type(search, 'phone');
+    expect(screen.getByRole('button', { name: /^Send a notice/ })).toBeVisible();
+    await user.clear(search);
+    await user.type(search, 'nothing at all here');
+    expect(screen.getByText(t('workflowEditor.palette.nothing'))).toBeVisible();
+  });
+
+  it('puts the focus in the search with N, but N in a field types — S-55', async () => {
+    const { user } = palette();
+    const search = screen.getByRole('searchbox', { name: t('workflowEditor.palette.search') });
+    await user.keyboard('n');
+    expect(search).toHaveFocus();
+    expect(search).toHaveValue('');
+    await user.keyboard('n');
+    expect(search).toHaveValue('n');
+  });
+
+  it('keeps what is not run here folded, off, with its plan — S-58', async () => {
+    const { user } = palette();
+    await user.click(screen.getByText(t('workflowEditor.palette.notHere', { count: 1 })));
+    const email = item('workflowAction.emailSend.label');
+    expect(email).toBeDisabled();
+    expect(email).toHaveAttribute('title', t('workflowEditor.palette.unavailable', { plan: 37 }));
+  });
+
+  it('folds to a strip of icons that still drag, and unfolds — S-59', async () => {
+    const { onFold, user } = palette({ folded: true });
+    expect(screen.queryByRole('searchbox')).toBeNull();
     const notify = screen.getByRole('button', { name: t('workflowAction.notify.label') });
     const data = { setData: vi.fn() };
     fireEvent.dragStart(notify, { dataTransfer: data });
     expect(data.setData).toHaveBeenCalledWith(ACTION_DRAG, 'notify');
-
-    const unavailable = screen.getByRole('button', { name: t('workflowAction.emailSend.label') });
-    expect(unavailable).toBeDisabled();
-    expect(unavailable).toHaveAttribute(
-      'title',
-      t('workflowEditor.palette.unavailable', { plan: 0 }),
-    );
-
-    await user.click(notify);
-    await user.click(screen.getByRole('button', { name: t('workflowEditor.palette.add') }));
-    expect(onAdd).toHaveBeenCalledWith('notify', null);
-    expect(screen.queryByRole('button', { name: t('workflowEditor.palette.add') })).toBeNull();
+    await user.click(screen.getByRole('button', { name: t('workflowEditor.palette.unfold') }));
+    expect(onFold).toHaveBeenCalledOnce();
   });
 });
 

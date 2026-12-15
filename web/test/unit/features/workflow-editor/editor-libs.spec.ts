@@ -233,6 +233,8 @@ describe('the gestures as edits — plan 36, B-11, B-16, S-53', () => {
       },
       undo: vi.fn(),
       redo: vi.fn(),
+      canUndo: false,
+      canRedo: false,
       saved: vi.fn(),
       reload: vi.fn(),
       replace: vi.fn(),

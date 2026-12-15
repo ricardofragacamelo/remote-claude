@@ -119,7 +119,9 @@ ao fim do turno, o agente devolve um objeto validado contra um schema dado **na 
 — por sessão, nunca por turno ([32 · D-25](../../plans/32-workflow-engine/decisions.md#f5--ações-e-controles)).
 É o que um passo de workflow lê. A porta recebe o schema em `AgentSessionStart.outputSchema` (só se
 a sessão tem a capacidade) e entrega o objeto no evento interno do turno concluído (`structured`),
-que **não** vai para o WebSocket; o motor de workflow valida o objeto de novo, do lado de cá. No
+que **não** vai para o WebSocket — na conversa, a ferramenta pela qual o motor entrega o objeto sai
+com o `kind` canônico **`answer`** e o rótulo do núcleo, nunca como `other` com o nome nativo
+([plano 39 · D-12](../../plans/39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho)); o motor de workflow valida o objeto de novo, do lado de cá. No
 Claude, é o `outputFormat` do `query()` ([04a-claude](../backend/04a-claude.md)).
 
 ### A lista `allow` do perfil `auto`
