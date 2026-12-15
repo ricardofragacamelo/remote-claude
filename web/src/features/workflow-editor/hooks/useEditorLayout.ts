@@ -6,6 +6,9 @@ import { readVisitor, writeVisitor } from '@/shared/lib/visitor-storage';
 /** The two ways of the editor (plan 39, D-05): the drawing with the palette, or the text. */
 export type EditorMode = 'design' | 'text';
 
+/** How the drawing is shown: the canvas, or the list of its steps. */
+export type FlowView = 'canvas' | 'list';
+
 /** The panels that open and close — the palette, the problems, the assistant (plan 39, D-05). */
 export interface EditorPanels {
   readonly palette: boolean;
@@ -24,6 +27,8 @@ export interface EditorLayout {
   readonly rows: Layout | undefined;
   readonly mode: EditorMode;
   readonly panels: EditorPanels;
+  /** The view of the drawing the person chose — kept across the modes and the columns (plan 39). */
+  readonly flowView: FlowView | null;
   /** The groups the person closed and opened in this workflow — view state, never the text's. */
   readonly closed: readonly string[];
   readonly opened: readonly string[];
@@ -51,6 +56,12 @@ function arrangementsOf(value: unknown): Readonly<Record<string, Layout>> {
 }
 const ROWS = 'workflowEditor.rows';
 const MODE = 'workflowEditor.mode';
+const FLOW_VIEW = 'workflowEditor.flowView';
+
+/** A view of the drawing this build knows, or none (S-52). */
+function flowViewOf(value: unknown): FlowView | undefined {
+  return value === 'canvas' || value === 'list' ? value : undefined;
+}
 const PANELS = 'workflowEditor.panels';
 
 /** A mode this build knows, or the default (S-52). */
@@ -104,6 +115,7 @@ export function readEditorLayout(workflowId: string): EditorLayout {
     rows: readVisitor(ROWS, sizes),
     mode,
     panels,
+    flowView: readVisitor(FLOW_VIEW, flowViewOf) ?? null,
     ...(readVisitor(groupsKey(workflowId), groups) ?? { closed: [], opened: [] }),
   };
 }
@@ -126,6 +138,11 @@ export function useEditorLayout(workflowId: string) {
   const keepRows = useCallback((rows: Layout) => {
     writeVisitor(ROWS, rows);
     setLayout((current) => ({ ...current, rows }));
+  }, []);
+
+  const setFlowView = useCallback((flowView: FlowView) => {
+    writeVisitor(FLOW_VIEW, flowView);
+    setLayout((current) => ({ ...current, flowView }));
   }, []);
 
   const setMode = useCallback((mode: EditorMode) => {
@@ -184,5 +201,5 @@ export function useEditorLayout(workflowId: string) {
     [keepRows],
   );
 
-  return { layout, columnsChanged, rowsChanged, toggleGroup, setMode, togglePanel };
+  return { layout, columnsChanged, rowsChanged, toggleGroup, setMode, togglePanel, setFlowView };
 }

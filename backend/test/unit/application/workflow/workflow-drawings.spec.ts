@@ -51,9 +51,12 @@ describe('the drawing of a text and of a version — plan 36, B-06', () => {
     expect(drawn.ofCheck(await validator.check('format: other\nname: x', 'u'))).toBeNull();
     expect(drawn.ofVersion({ source: 'not: [a', errors: [] })).toBeNull();
     expect(drawn.ofVersion({ source: 'format: other\nname: x', errors: [] })).toBeNull();
+    // A version kept with an error of the schema is drawn by its sketch (plan 39, D-08).
     expect(
-      drawn.ofVersion({ source: workflowText('steps:\n  a: { action: notify }'), errors: [] }),
-    ).toBeNull();
+      drawn.ofVersion({ source: workflowText('steps:\n  a: { action: notify }'), errors: [] })
+        ?.sketch,
+    ).toBe(true);
+    expect(drawn.ofVersion({ source: workflowText('steps:\n  a: 3'), errors: [] })).toBeNull();
   });
 
   it('draws a version kept with the errors found when it was saved', () => {

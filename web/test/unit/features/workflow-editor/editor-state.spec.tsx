@@ -65,6 +65,7 @@ describe('the layout the editor keeps — plan 36, S-32, S-83', () => {
       rows: undefined,
       mode: 'design',
       panels: { palette: true, problems: true, assistant: false },
+      flowView: null,
       closed: ['a'],
       opened: [],
     });
@@ -109,6 +110,16 @@ describe('the mode, the panels and the arrangements — plan 39, B-11', () => {
       result.current.togglePanel('assistant', true);
     });
     expect(result.current.layout.columns).toEqual({ text: 40, flow: 30, assistant: 30 });
+  });
+
+  it('keeps the view of the drawing across the modes, and reads an odd one as none', () => {
+    const { result } = renderHook(() => useEditorLayout('wf-1'));
+    act(() => {
+      result.current.setFlowView('list');
+    });
+    expect(readEditorLayout('wf-2').flowView).toBe('list');
+    localStorage.setItem(`${VISITOR_PREFIX}workflowEditor.flowView`, JSON.stringify('grid'));
+    expect(readEditorLayout('wf-1').flowView).toBeNull();
   });
 
   it('reads each flag on its own and drops an arrangement that is not sizes — S-52', () => {

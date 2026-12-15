@@ -660,6 +660,37 @@ describe('WsClient', () => {
       expect(seen).toMatchObject([{ type: 'workspace.watching', correlationId: 'cmd-1' }]);
     });
 
+    it('offers the answer to a watch of the assistant to the observers — plan 39, B-17', () => {
+      const seen: Envelope[] = [];
+      const socket = connectAndReady();
+      client.observe((frame) => seen.push(frame));
+
+      socket.receive(
+        serverFrame({
+          kind: 'ack',
+          type: 'workflowBuilder.watching',
+          correlationId: 'cmd-3',
+          payload: {
+            watchId: 'w1',
+            conversation: {
+              id: 'c1',
+              workflowId: 'wf-1',
+              sessionId: 's1',
+              workspace: '/r/app',
+              model: null,
+              state: 'idle',
+              round: 0,
+              maxRounds: 3,
+              endedReason: null,
+              turns: [],
+            },
+          },
+        }),
+      );
+
+      expect(seen).toMatchObject([{ type: 'workflowBuilder.watching', correlationId: 'cmd-3' }]);
+    });
+
     it('offers the answer to a conversation follow to the observers, and its stream — plan 22, B-20', () => {
       const seen: Envelope[] = [];
       const socket = connectAndReady();

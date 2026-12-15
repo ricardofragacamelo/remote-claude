@@ -54,6 +54,8 @@ export interface ReadWorkflow {
   readonly definition: WorkflowDefinition;
   readonly raw: Readonly<Record<string, unknown>>;
   readonly span: (path: IssuePath) => LineSpan | null;
+  /** Read by its sketch: the text does not pass the schema (plan 39, D-08). */
+  readonly sketch?: boolean;
 }
 
 /** What a text whose `format` is not ours is told (S-13). */
@@ -147,10 +149,7 @@ export class WorkflowValidator {
       };
     }
 
-    const built = buildDefinition(raw, {
-      home: this.installation.home,
-      ceilings: this.installation.ceilings,
-    });
+    const built = this.build(raw);
     const folders = literalFolders(built.definition);
     const allowed = await Promise.all(
       folders.map(
@@ -183,8 +182,9 @@ export class WorkflowValidator {
 
   /**
    * [text] read as far as drawing it needs (plan 36, B-05): YAML, our format, the schema, the
-   * definition — never the installation, which a stored version is checked against when saved.
-   * `null` when it does not read that far (D-20).
+   * definition — never the installation, which a stored version is checked against when saved. A
+   * text that does not pass the schema is read by its sketch (plan 39, D-08); `null` when it does
+   * not read that far (D-20).
    */
   read(text: string): ReadWorkflow | null {
     const reading = this.reader.read(text);
@@ -192,13 +192,13 @@ export class WorkflowValidator {
       return null;
     }
     const raw = reading.value as Readonly<Record<string, unknown>>;
-    if (this.schema.check(raw).length > 0) {
-      return null;
+    const issues = this.schema.check(raw);
+    if (issues.length > 0) {
+      // A version kept with errors is drawn by its sketch, as the text being edited is (plan 39, D-08).
+      const sketch = this.sketch(raw, issues);
+      return sketch === null ? null : { ...sketch, span: reading.span, sketch: true };
     }
-    const built = buildDefinition(raw, {
-      home: this.installation.home,
-      ceilings: this.installation.ceilings,
-    });
+    const built = this.build(raw);
     return { definition: built.definition, raw, span: reading.span };
   }
 
@@ -220,11 +220,16 @@ export class WorkflowValidator {
     if (drawn === null || this.schema.check(drawn).length > 0) {
       return null;
     }
-    const built = buildDefinition(drawn, {
+    const built = this.build(drawn);
+    return { definition: built.definition, raw: drawn };
+  }
+
+  /** [raw] read as a definition, with the home and the ceilings of this installation. */
+  private build(raw: Readonly<Record<string, unknown>>): ReturnType<typeof buildDefinition> {
+    return buildDefinition(raw, {
       home: this.installation.home,
       ceilings: this.installation.ceilings,
     });
-    return { definition: built.definition, raw: drawn };
   }
 
   /** A text that is not YAML at all (S-12). */

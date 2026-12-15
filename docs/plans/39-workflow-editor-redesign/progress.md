@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — e2e
+**Fase corrente:** — (plano concluído em 2026-12-15)
 **Última atualização:** 2026-12-15
 **Bloqueios:** nenhum
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -34,8 +34,8 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-backend.md) | B-05…B-08 | 4/4 | ✅ |
 | [F2](F2-editor-layout.md) | B-09…B-15 | 7/7 | ✅ |
 | [F3](F3-live-assistant.md) | B-16…B-19 | 4/4 | ✅ |
-| [F4](F4-e2e.md) | B-20, B-21 | 0/2 | 🔲 |
-| **Total** | **B-01…B-21** | **19/21** | 🔄 |
+| [F4](F4-e2e.md) | B-20, B-21 | 2/2 | ✅ |
+| **Total** | **B-01…B-21** | **21/21** | ✅ |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 101 | 5 | 0 | 96 | 0 |
+| [Matriz](scenarios.md) | 101 | 0 | 0 | 101 | 0 |
 
 ---
 
@@ -69,6 +69,10 @@ Um registro por **ciclo**, conforme o
 | 2 | 2026-12-15 | F0, F1 | 7 — cobertura | `engines-api.spec.ts` não subiu o container (`containerd … DeadlineExceeded`): eu rodava, na cópia de rascunho, testes de integração com containers ao mesmo tempo que o verify — a regra da memória é não carregar a máquina durante ele; os outros 906 arquivos, verdes | nada a corrigir no código; nada roda ao lado do próximo verify, que já leva a F2 | ❌ |
 | 3 | 2026-12-15 | F0, F1, F2 | 7 — cobertura | ramos de `workflow-builder.payload.ts` em 83 %: com o esboço (D-08), uma proposta YAML do nosso formato sempre desenha, e nenhum teste chegava mais à proposta sem grafo (um texto que nem é YAML) | o teste de unidade do mapeador com essa proposta | ❌ |
 | 4 | 2026-12-15 | F0…F3 | — | — | — | ✅ `pnpm verify` exit 0 (o portão 7 em 1 710 s) |
+| 5 | 2026-12-15 | F4 | — (os specs do editor e do assistente) | o e2e achou quatro defeitos que os testes de unidade não viam: (1) o cliente WebSocket só entrega aos observadores as respostas de assinatura de uma lista, e `workflowBuilder.watching` não estava nela — o *watch* nunca abria no navegador; (2) uma resposta HTTP de pedido, mais velha, sobrescrevia o estado que o *watch* já trouxera (turno rápido); (3) a versão salva com erro de esquema não se desenhava pelo esboço (`ofVersion` lia sem ele); (4) a vista Lista do desenho se perdia ao trocar de modo ou abrir o assistente; e a correção e a paleta agiam antes do texto estar pronto, sem dizer nada | (1) `workflowBuilder.watching` na lista; (2) a resposta do pedido só entra se nenhum aviso do *watch* chegou depois do envio; (3) o `read()` do validador lê pelo esboço; (4) a vista do desenho guardada com a disposição; Corrigir e a paleta desligados até o texto estar pronto | ✅ os três specs: 16/16 |
+| 6 | 2026-12-15 | F4 (`verify:full`) | 9 — e2e | 32·S-224 (fora do plano): a execução do `wait-twice` ficou em Running os 15 s da asserção, sem mostrar Waiting; 317/318 verdes. Sozinho, o spec passou 8/8 (S-224 em 31,6 s). O plano 33 já o viu cair sob a carga da suíte (ciclo 23 de lá); o *watch* das execuções, refatorado na F1 para o `WatchStreams`, guarda o comportamento | nenhuma no código: intermitência sob carga, fora do plano; reinício desde o portão 1 | ❌ |
+| 7 | 2026-12-15 | F4 (`verify:full`) | — | — | — | ✅ `pnpm verify:full` exit 0: os 11 portões verdes (cobertura em 1 704 s, e2e do web 322/322) |
+| 8 | 2026-12-15 | F4 (`test:e2e:mobile`) | — (e2e do app) | 65/66: 17·S-116 (fora do plano) leu a permissão de push como `denied` em vez de `notAsked`, a intermitência registrada desde o plano 31; os testes do app deste plano (os tipos gerados, o rótulo `answer`) passaram | nenhuma no código: `devices_test` sozinho passou 4/4 | ✅ fechado pelo critério dos planos 31, 32, 35 e 36 |
 
 ---
 
@@ -96,6 +100,8 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | 2026-12-15 | "Encerrar" sai da caixa e vai para o cabeçalho da coluna, com confirmação; na caixa, "Parar" toma o lugar de "Enviar" enquanto o agente trabalha | D-13 | B-18 |
 | 2026-12-15 | o fluxo numerado do socket (`openNumberedStream`) ganha o corpo da abertura e a recusa (`onRefused`): a recusa não é pedida de novo até o socket voltar | o *watch* do assistente nomeia a conversa, e uma conversa que sumiu é recusada | B-17 |
 | 2026-12-15 | F0 a F3 fechadas pelo mesmo `pnpm verify` | o ciclo 3 caiu num ramo de cobertura de uma linha; a F3 estava pronta e testada | F0…F3 |
+| 2026-12-15 | a gravação escrita à mão `builder-reading-turn` (o assistente lê um arquivo antes de propor), na lista `HAND_WRITTEN` | as gravações do 38 não tinham ferramenta: o e2e do S-100 precisa ver um cartão de ferramenta ao vivo | B-20, S-100 |
+| 2026-12-15 | a vista do desenho (Desenho/Lista) é guardada por visitante, como os tamanhos | trocar de modo ou abrir o assistente remonta o desenho, e a escolha da pessoa se perdia | B-13 |
 
 ---
 
@@ -115,11 +121,11 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 
 | # | Risco | Estado | Observação |
 |---|---|---|---|
-| R-01 | o esboço desenha algo que o texto não diz | 🔲 aberto | o esboço só troca o corpo do passo quebrado |
-| R-02 | o prompt montado pelo backend aparece na conversa | 🔲 aberto | troca por `sent` (D-11) |
-| R-03 | o watch perde um evento | 🔲 aberto | reabre e relê pelo `GET` |
-| R-04 | a tela nova quebra o e2e do 36 e do 38 | 🔲 aberto | specs atualizados na fase que muda a tela |
-| R-05 | a cor de categoria reprova o contraste | 🔲 aberto | teste de contraste e axe |
+| R-01 | o esboço desenha algo que o texto não diz | ✅ fechado: o esboço troca só o corpo do passo quebrado, e o nó leva a marca de erro (S-13…S-18) | o esboço só troca o corpo do passo quebrado |
+| R-02 | o prompt montado pelo backend aparece na conversa | ✅ fechado: a coluna troca cada prompt pelo pedido da pessoa, contado por `sent` (S-84), e o e2e confere (S-100) | troca por `sent` (D-11) |
+| R-03 | o watch perde um evento | ✅ fechado: o watch reabre e relê pelo `GET` (S-31, S-87); o e2e achou e corrigiu o watch descartado no cliente (ciclo 5) | reabre e relê pelo `GET` |
+| R-04 | a tela nova quebra o e2e do 36 e do 38 | ✅ fechado: os specs do 36 e do 38 atualizados na F4, e o e2e do web 322/322 (ciclo 7) | specs atualizados na fase que muda a tela |
+| R-05 | a cor de categoria reprova o contraste | ✅ fechado: o teste de contraste dos tokens (S-11) e o axe nos dois modos (S-99) | teste de contraste e axe |
 
 ---
 

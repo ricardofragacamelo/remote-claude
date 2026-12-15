@@ -24,7 +24,9 @@ const expected = builder.expect as {
   editorTitle: string;
   list: string;
   listLabel: string;
-  tabs: { show: string; builder: string };
+  assistant: string;
+  working: string;
+  reading: string;
   folder: string;
   start: string;
   prompt: string;
@@ -69,10 +71,8 @@ async function assistantOf(page: Page): Promise<{ workflow: SavedWorkflow; folde
   await openSignedIn(page, builder.user, `/workflows/${workflow.id}/edit`);
   await expect(page.getByRole('heading', { level: 1, name: expected.editorTitle })).toBeVisible();
   await page.getByRole('button', { name: expected.list, exact: true }).click();
-  await page
-    .getByRole('group', { name: expected.tabs.show })
-    .getByRole('button', { name: expected.tabs.builder })
-    .click();
+  // The assistant is a column, opened from the bar (plan 39, D-05).
+  await page.getByRole('button', { name: expected.assistant, exact: true }).click();
   const panel = page.getByRole('region', { name: expected.panel });
   await panel.getByRole('combobox', { name: expected.folder }).selectOption(folder);
   await panel.getByRole('button', { name: expected.start, exact: true }).click();
@@ -137,6 +137,23 @@ test(`${builder.id} — a proposal discarded keeps the text; leaving the editor 
 
   await page.getByRole('button', { name: expected.back }).click();
   await expect.poll(() => assistantSessions(folder), { timeout: 15_000 }).toBe(0);
+});
+
+test(`${builder.id} — the work of the agent shows live, a file read and what it said, before the proposal (39·S-100)`, async ({
+  page,
+}) => {
+  await assistantOf(page);
+  const request = '[fixture:builder-reading-turn] notify the team';
+  await ask(page, request);
+
+  const column = page.getByRole('region', { name: expected.panel });
+  await expect(column.getByText(expected.working)).toBeVisible({ timeout: 30_000 });
+  await expect(column.getByText(expected.reading)).toBeVisible();
+  // The request of the person in the place of the prompt the backend composed.
+  await expect(column.getByText(request)).toBeVisible();
+  await expect(column.getByText('workflow@1 language')).toHaveCount(0);
+  const proposal = page.getByRole('article', { name: expected.proposal });
+  await expect(proposal.getByText(expected.valid)).toBeVisible({ timeout: 30_000 });
 });
 
 test(`${builder.id} — the panel of the assistant passes the axe (S-87)`, async ({ page }) => {

@@ -11,13 +11,11 @@
     "text": "Text of the workflow (YAML)",
     "tabs": {
       "step": "Step",
-      "palette": "Actions",
       "test": "Test results",
       "history": "Versions"
     },
     "palette": {
-      "after": "Add after",
-      "add": "Add the step",
+      "title": "Add a step",
       "notify": "Send a notice"
     },
     "form": {
@@ -62,6 +60,7 @@
       "name": "Name",
       "confirm": "Create and open the editor",
       "emptyHelp": "Create one and build it in the editor, or import a .yaml or a .zip of them."
-    }
+    },
+    "modeText": "Text"
   }
 }

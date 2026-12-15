@@ -272,6 +272,12 @@ describe('the palette — plan 36, B-16; plan 39, B-12', () => {
     expect(email).toHaveAttribute('title', t('workflowEditor.palette.unavailable', { plan: 37 }));
   });
 
+  it('offers nothing to add while the text is not ready', () => {
+    palette({ ready: false });
+    expect(item('workflowAction.notify.label')).toBeDisabled();
+    expect(item('workflowAction.notify.label')).toHaveAttribute('draggable', 'false');
+  });
+
   it('folds to a strip of icons that still drag, and unfolds — S-59', async () => {
     const { onFold, user } = palette({ folded: true });
     expect(screen.queryByRole('searchbox')).toBeNull();

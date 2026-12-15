@@ -60,6 +60,7 @@ const SUBSCRIPTION_ANSWERS: ReadonlySet<string> = new Set([
   'audit.following',
   'decision.following',
   'workflow.watching',
+  'workflowBuilder.watching',
 ]);
 
 /**

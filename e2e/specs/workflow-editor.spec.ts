@@ -31,8 +31,9 @@ const editor = scenario('workflow-editor');
 const expected = editor.expect as {
   editorTitle: string;
   text: string;
-  tabs: { step: string; palette: string; test: string; history: string };
-  palette: { after: string; add: string; notify: string };
+  tabs: { step: string; test: string; history: string };
+  palette: { title: string; notify: string };
+  modeText: string;
   form: { title: string; name: string; message: string };
   exits: { title: string; linkTo: string; link: string };
   list: string;
@@ -128,6 +129,12 @@ async function appendText(page: Page, text: string): Promise<void> {
   await page.keyboard.insertText(text);
 }
 
+/** The text mode of the editor: the YAML beside the drawing (plan 39, D-05). */
+async function textMode(page: Page): Promise<void> {
+  await page.getByRole('button', { name: expected.modeText, exact: true }).click();
+  await expect(page.locator('.monaco-editor').first()).toBeVisible();
+}
+
 /** Saves, and waits for the version it made. */
 async function save(page: Page, version: number): Promise<void> {
   await page.getByRole('button', { name: expected.save, exact: true }).click();
@@ -139,15 +146,11 @@ test(`${editor.id} — steps added from the palette, linked and saved, the comme
 }) => {
   const workflow = await editorOf(page);
 
-  const palette = page.getByRole('region', { name: expected.tabs.palette });
+  // The palette is always there; a click adds after the step chosen (plan 39, D-06).
+  const palette = page.getByRole('region', { name: expected.palette.title });
+  await choose(page, 'start');
   for (const name of ['notify', 'notify-2']) {
-    await page
-      .getByRole('group', { name: 'Show' })
-      .getByRole('button', { name: expected.tabs.palette })
-      .click();
-    await palette.getByRole('button', { name: expected.palette.notify }).click();
-    await palette.getByLabel(expected.palette.after).selectOption('start');
-    await palette.getByRole('button', { name: expected.palette.add }).click();
+    await palette.getByRole('button', { name: new RegExp(`^${expected.palette.notify}`) }).click();
     const form = await formOf(page, name);
     await form.getByLabel(expected.form.message).fill(`from ${name}`);
     await form.getByLabel(expected.form.message).press('Tab');
@@ -175,6 +178,9 @@ test(`${editor.id} — a step written in the text is drawn; a broken text keeps 
   page,
 }) => {
   await editorOf(page);
+  await textMode(page);
+  // The drawing beside the text, as the list of its steps.
+  await page.getByRole('button', { name: expected.list, exact: true }).click();
 
   await appendText(page, '  later: { action: notify, message: drawn }');
   await expect(page.locator('[data-step="later"]')).toBeVisible();
@@ -225,6 +231,8 @@ test(`${editor.id} — two tabs save the same workflow: the conflict, its diff, 
   const { first, second, close } = await twoTabs(browser);
   await openEditor(first, workflow.id);
   await openEditor(second, workflow.id);
+  await textMode(first);
+  await textMode(second);
 
   await appendText(first, '  theirs: { action: notify, message: first }');
   await save(first, 2);
@@ -341,6 +349,7 @@ test(`${editor.id} — the text suggests the actions of the catalog and explains
   page,
 }) => {
   await editorOf(page);
+  await textMode(page);
   const text = page.locator('.monaco-editor').first();
   const token = (word: RegExp): Locator =>
     text.locator('.view-line span[class^="mtk"]', { hasText: word }).first();
@@ -360,7 +369,9 @@ test(`${editor.id} — the text suggests the actions of the catalog and explains
   await page.keyboard.press('Escape');
 });
 
-test(`${editor.id} — the editor passes the axe (S-151)`, async ({ page }) => {
+test(`${editor.id} — the editor passes the axe, in both its modes (S-151)`, async ({ page }) => {
   await editorOf(page);
+  expect(await violationsOn(page, ['wcag2a', 'wcag2aa'])).toEqual([]);
+  await textMode(page);
   expect(await violationsOn(page, ['wcag2a', 'wcag2aa'])).toEqual([]);
 });

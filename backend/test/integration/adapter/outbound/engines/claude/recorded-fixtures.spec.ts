@@ -113,6 +113,7 @@ describe('the recorded fixtures of the Agent SDK', () => {
       // Plan 38, B-17: the answers of the workflow assistant, the broken one and its correction.
       'builder-broken-turn.json',
       'builder-valid-turn.json',
+      'builder-reading-turn.json',
     ];
 
     it.each(files.filter((file) => !HAND_WRITTEN.includes(file)))(

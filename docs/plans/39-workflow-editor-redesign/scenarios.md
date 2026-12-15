@@ -136,8 +136,8 @@ corrigir o problema, sem perder a identidade.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-97 | web: arrastar uma ação da paleta para o canvas cria o passo válido; desfazer e refazer pela barra | eq | e2e | — | B-20 | ⬜ |
-| S-98 | web: um passo com erro de esquema aparece no desenho marcado; Corrigir tudo deixa o texto válido | est | e2e | — | B-20 | ⬜ |
-| S-99 | web: o axe passa no editor (Desenho e Texto) e na coluna do assistente, nos dois temas | eq | e2e | — | B-20 | ⬜ |
-| S-100 | web: o assistente mostra o trabalho do agente ao vivo (texto e cartão de ferramenta) e depois a proposta, aplicada e salva | est | e2e | — | B-20 | ⬜ |
-| S-101 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-21 | ⬜ |
+| S-97 | web: arrastar uma ação da paleta para o canvas cria o passo válido; desfazer e refazer pela barra | eq | e2e | — | B-20 | ✅ |
+| S-98 | web: um passo com erro de esquema aparece no desenho marcado; Corrigir tudo deixa o texto válido | est | e2e | — | B-20 | ✅ |
+| S-99 | web: o axe passa no editor (Desenho e Texto) e na coluna do assistente, nos dois temas | eq | e2e | — | B-20 | ✅ |
+| S-100 | web: o assistente mostra o trabalho do agente ao vivo (texto e cartão de ferramenta) e depois a proposta, aplicada e salva | est | e2e | — | B-20 | ✅ |
+| S-101 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-21 | ✅ |

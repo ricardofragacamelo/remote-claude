@@ -539,6 +539,7 @@ function EditorBody({
             onFold={() => {
               editorLayout.togglePanel('palette');
             }}
+            ready={document.model !== null}
           />
         }
         drawing={drawing}
@@ -588,6 +589,7 @@ function EditorBody({
           tools.fixAll(editing.check.errors.filter(fixable).flatMap((issue) => issue.fix ?? []));
         }}
         onAsk={askAssistant}
+        ready={document.model !== null}
       />
       <EditorDialogs
         workflowId={workflow.id}

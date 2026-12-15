@@ -19,6 +19,8 @@ export interface ActionPaletteProps {
   /** Folded to a strip of icons (S-59). */
   readonly folded: boolean;
   onFold(): void;
+  /** The text is ready to take a step — not while its editor still loads (plan 39). */
+  readonly ready?: boolean;
 }
 
 /** The order of the groups of the palette (plan 39, D-06). */
@@ -70,29 +72,37 @@ function useSearchKey(input: React.RefObject<HTMLInputElement | null>, on: boole
   }, [input, on]);
 }
 
+/** What an action says on hover: what it does, or the plan that brings it. */
+function tipOf(t: TFunction, action: WorkflowAction, help: string): string {
+  return action.available
+    ? help
+    : t('workflowEditor.palette.unavailable', { plan: action.plan ?? 0 });
+}
+
 /** One action: the tile of its category, its name and what it does — dragged or clicked. */
 function Item({
   action,
   folded,
   onAdd,
+  ready,
 }: {
   readonly action: WorkflowAction;
   readonly folded: boolean;
   onAdd(action: WorkflowAction): void;
+  readonly ready: boolean;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const Icon = KIND_LOOKS[action.node as keyof typeof KIND_LOOKS]?.icon ?? KIND_LOOKS.step.icon;
   const look = CATEGORY_LOOKS[categoryOf(action.node)];
   const { name, help } = wordsOf(t, action);
-  const tip = action.available
-    ? help
-    : t('workflowEditor.palette.unavailable', { plan: action.plan ?? 0 });
+  const tip = tipOf(t, action, help);
+  const usable = action.available && ready;
   return (
     <li>
       <button
         type="button"
-        draggable={action.available}
-        disabled={!action.available}
+        draggable={usable}
+        disabled={!usable}
         title={folded ? `${name} — ${tip}` : tip}
         aria-label={folded ? name : undefined}
         onDragStart={(event) => {
@@ -104,7 +114,7 @@ function Item({
         className={cn(
           'flex w-full items-center gap-2 rounded-md p-1.5 text-left',
           'hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
-          action.available && 'cursor-grab active:cursor-grabbing',
+          usable && 'cursor-grab active:cursor-grabbing',
         )}
       >
         <span className={cn('flex size-7 shrink-0 items-center justify-center rounded', look.tile)}>
@@ -210,6 +220,7 @@ export function ActionPalette(props: ActionPaletteProps): React.JSX.Element {
                     action={action}
                     folded={props.folded}
                     onAdd={props.onAdd}
+                    ready={props.ready !== false}
                   />
                 ))}
               </ul>
@@ -223,7 +234,13 @@ export function ActionPalette(props: ActionPaletteProps): React.JSX.Element {
             </summary>
             <ul className="flex flex-col">
               {unavailable.map((action) => (
-                <Item key={action.action} action={action} folded={false} onAdd={props.onAdd} />
+                <Item
+                  key={action.action}
+                  action={action}
+                  folded={false}
+                  onAdd={props.onAdd}
+                  ready={props.ready !== false}
+                />
               ))}
             </ul>
           </details>

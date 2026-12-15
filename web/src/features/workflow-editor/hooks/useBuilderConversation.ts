@@ -50,6 +50,8 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
   const live = useRef<string | null>(null);
 
   const [gone, setGone] = useState(false);
+  // How many moves the watch brought — a request's own answer is older than any that came after it.
+  const moves = useRef(0);
 
   const query = useQuery<WorkflowBuilderConversation, AppError>({
     queryKey: builderKeys.conversation(id ?? ''),
@@ -71,7 +73,10 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
       return undefined;
     }
     return watchBuilderConversation(id, {
-      onConversation: adopt,
+      onConversation: (conversation) => {
+        moves.current += 1;
+        adopt(conversation);
+      },
       onStale: () => {
         void client.invalidateQueries({ queryKey: builderKeys.conversation(id) });
       },
@@ -109,10 +114,15 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
   const sending = useMutation<
     WorkflowBuilderConversation,
     AppError,
-    { prompt: string; yaml: string }
+    { prompt: string; yaml: string; moves: number }
   >({
-    mutationFn: (body) => sendBuilderTurn(String(id), body),
-    onSuccess: adopt,
+    mutationFn: ({ prompt, yaml }) => sendBuilderTurn(String(id), { prompt, yaml }),
+    // A quick turn reaches the watch before its request is answered: the newer state stays (S-83).
+    onSuccess: (conversation, asked) => {
+      if (moves.current === asked.moves) {
+        adopt(conversation);
+      }
+    },
   });
 
   const close = useCallback((which: string | null) => {
@@ -145,7 +155,7 @@ export function useBuilderConversation(workflowId: string): BuilderControl {
     },
     send: (prompt, yaml) => {
       if (id !== null) {
-        sending.mutate({ prompt, yaml });
+        sending.mutate({ prompt, yaml, moves: moves.current });
       }
     },
     end: () => {

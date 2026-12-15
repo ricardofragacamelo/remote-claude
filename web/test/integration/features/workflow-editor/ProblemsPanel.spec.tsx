@@ -121,6 +121,14 @@ describe('the problems of the text — plan 39, B-15', () => {
     expect(onToggle).toHaveBeenCalledOnce();
   });
 
+  it('keeps the corrections off while the text is not ready', () => {
+    panel({ ready: false });
+    expect(screen.getByRole('button', { name: t('workflowEditor.problems.fix') })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: t('workflowEditor.problems.fixAll', { count: 1 }) }),
+    ).toBeDisabled();
+  });
+
   it('keeps only its heading folded, and shows nothing without problems', () => {
     panel({ open: false });
     expect(screen.queryByRole('listitem')).toBeNull();

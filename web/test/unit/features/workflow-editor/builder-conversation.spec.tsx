@@ -152,6 +152,41 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     expect(get.mock.calls.length).toBe(reads);
   });
 
+  it('keeps a state the watch brought over the late answer of the request — S-83', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue(aConversation() as never);
+    let answer: (value: WorkflowBuilderConversation) => void = () => undefined;
+    vi.spyOn(api, 'post').mockImplementation((path: string) =>
+      path.endsWith('/turns')
+        ? (new Promise((resolve) => {
+            answer = resolve;
+          }) as never)
+        : (Promise.resolve(aConversation()) as never),
+    );
+    vi.spyOn(api, 'delete').mockResolvedValue(undefined);
+    const { result } = renderHook(() => useBuilderConversation('wf-1'), { wrapper: providers() });
+    act(() => {
+      result.current.start('/srv/app', null);
+    });
+    await waitFor(() => {
+      expect(watched).toHaveLength(1);
+    });
+
+    act(() => {
+      result.current.send('quick', '');
+    });
+    act(() => {
+      watched[0]?.listener.onConversation(aConversation({ state: 'ready' }));
+    });
+    await act(async () => {
+      answer(aConversation({ state: 'thinking' }));
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(result.current.sending).toBe(false);
+    });
+    expect(result.current.conversation?.state).toBe('ready');
+  });
+
   it('reads it again when the watch is stale, and says when it is gone — S-86, S-87', async () => {
     const get = vi.spyOn(api, 'get').mockResolvedValue(aConversation({ state: 'ready' }) as never);
     vi.spyOn(api, 'post').mockResolvedValue(aConversation() as never);

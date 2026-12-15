@@ -1,0 +1,23 @@
+{
+  "id": "39·S-97…S-99",
+  "title": "the editor redesigned in the browser: an action dragged from the palette onto the canvas born valid, undone and redone by the bar; a step broken in the text drawn marked, and all its problems fixed at once; and the editor, in both its modes and with the assistant open, under the axe in both themes",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "editorTitle": "Workflow editor",
+    "palette": "Add a step",
+    "notify": "Send a notice",
+    "canvas": "Flow of {{name}}",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "sketch": "Drawing of a text with problems: the broken steps are marked.",
+    "fixAll": "Fix all ({{count}})",
+    "valid": "Valid",
+    "problems": "Problems: {{count}}",
+    "modeText": "Text",
+    "assistant": "Assistant",
+    "themes": ["light", "dark"]
+  }
+}

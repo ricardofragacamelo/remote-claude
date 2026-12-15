@@ -36,6 +36,10 @@ export class WorkflowDrawings {
   /** The graph of a version kept, with the errors found when it was saved. */
   ofVersion(version: Pick<StoredVersion, 'source' | 'errors'>): WorkflowGraphView | null {
     const read = this.validator.read(version.source);
-    return read === null ? null : this.graphs.of({ ...read, issues: version.errors });
+    if (read === null) {
+      return null;
+    }
+    const view = this.graphs.of({ ...read, issues: version.errors });
+    return read.sketch === true ? { ...view, sketch: true } : view;
   }
 }

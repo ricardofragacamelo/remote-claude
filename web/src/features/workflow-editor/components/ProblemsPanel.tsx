@@ -22,6 +22,8 @@ export interface ProblemsPanelProps {
   onFixAll(): void;
   /** The problems handed to the assistant, the request ready in its box (S-78). */
   onAsk(): void;
+  /** The text is ready to be corrected — not while its editor still loads (plan 39). */
+  readonly ready?: boolean;
 }
 
 /** One problem: where, what, the help of its field, and its correction when it has one (S-71). */
@@ -75,6 +77,7 @@ function Problem({
           variant="outline"
           size="sm"
           className="shrink-0 gap-1"
+          disabled={props.ready === false}
           onClick={() => {
             props.onFix(issue);
           }}
@@ -113,7 +116,13 @@ export const ProblemsPanel = forwardRef<HTMLElement, ProblemsPanelProps>(
           </h3>
           <div className="ml-auto flex items-center gap-1">
             {fixes > 0 && (
-              <Button variant="outline" size="sm" className="gap-1" onClick={props.onFixAll}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1"
+                disabled={props.ready === false}
+                onClick={props.onFixAll}
+              >
                 <Wand2 aria-hidden className="size-3.5" />
                 {t('workflowEditor.problems.fixAll', { count: fixes })}
               </Button>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowGraph } from '@remote-claude/contracts';
 
@@ -93,8 +93,9 @@ function FlowToolbar(props: FlowToolbarProps): React.JSX.Element {
 export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
   const { t } = useTranslation();
   const { graph } = props;
-  const { layout, toggleGroup } = useEditorLayout(props.workflowId);
-  const [chosen, setChosen] = useState<LeftView | null>(null);
+  // The view chosen is kept with the layout: a change of mode or of columns draws it anew (plan 39).
+  const { layout, toggleGroup, setFlowView } = useEditorLayout(props.workflowId);
+  const chosen = layout.flowView;
   const closedByPerson = useMemo(() => new Set(layout.closed), [layout.closed]);
   const openedByPerson = useMemo(() => new Set(layout.opened), [layout.opened]);
   const view: LeftView = chosen ?? (graph.collapsed ? 'list' : 'canvas');
@@ -129,7 +130,7 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
     >
       <FlowToolbar
         view={view}
-        onView={setChosen}
+        onView={setFlowView}
         sketch={graph.sketch === true}
         dimmed={props.dimmed === true}
         {...(props.onRearrange === undefined ? {} : { onRearrange: props.onRearrange })}

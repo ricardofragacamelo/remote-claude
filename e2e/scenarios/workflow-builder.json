@@ -1,6 +1,6 @@
 {
-  "id": "38·S-84…S-87",
-  "title": "the workflow assistant in the browser: a request answered with a broken text the loop fixes, the valid proposal shown as a diff, applied, drawn and saved; a proposal discarded with the text kept; leaving the editor ends the session; and the panel under the axe",
+  "id": "38·S-84…S-87, 39·S-100",
+  "title": "the workflow assistant in the browser: a request answered with a broken text the loop fixes, the valid proposal shown as a diff, applied, drawn and saved; a proposal discarded with the text kept; leaving the editor ends the session; and the panel under the axe; and the work of the agent shown live, a file read and what it said, before the proposal",
   "user": {
     "username": "dev",
     "password": "dev"
@@ -9,10 +9,6 @@
     "editorTitle": "Workflow editor",
     "list": "List",
     "listLabel": "Steps of the workflow",
-    "tabs": {
-      "show": "Show",
-      "builder": "Assistant"
-    },
     "folder": "Folder the assistant reads",
     "start": "Start",
     "prompt": "Request",
@@ -23,6 +19,9 @@
     "save": "Save",
     "saved": "Saved as version {{version}} — off until activated.",
     "back": "Back to the workflows",
-    "panel": "Workflow assistant"
+    "panel": "Workflow assistant",
+    "assistant": "Assistant",
+    "working": "I read the plan of the folder: two notices to the team.",
+    "reading": "plan.md"
   }
 }
