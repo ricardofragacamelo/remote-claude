@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-patterns.json",
+  "title": "WorkflowPatterns",
+  "description": "`GET /workflow-patterns`: the ready-made patterns the palette inserts (plan 40, B-05).",
+  "x-kind": "http",
+  "x-type": "workflows.patterns",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflow-patterns"
+    }
+  ],
+  "$ref": "../definitions/workflow-pattern-catalog.schema.json"
+}

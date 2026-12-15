@@ -185,4 +185,26 @@ describe('the graph and the catalogue routes', () => {
     const response = await http().get('/workflow-actions').expect(401);
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
   });
+
+  it('serves the ready-made patterns of the palette — plan 40, S-18', async () => {
+    const response = await http().get('/workflow-patterns').set(as(token)).expect(200);
+    const patterns = response.body.patterns as { id: string; titleKey: string; yaml: string }[];
+
+    expect(patterns.map((pattern) => pattern.id)).toEqual([
+      'verifyUntilGreen',
+      'decideEachBatch',
+      'decideAndTell',
+      'retryWithCeiling',
+    ]);
+    expect(patterns[0]).toMatchObject({
+      category: 'agent',
+      titleKey: 'workflowPattern.verifyUntilGreen.title',
+      yaml: expect.stringContaining('action: repeat'),
+    });
+  });
+
+  it('refuses the patterns without a session — plan 40, S-19', async () => {
+    const response = await http().get('/workflow-patterns').expect(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
 });

@@ -35,5 +35,12 @@ export interface LevelLayout {
  * @throws {Error} the library could not place the level — the caller falls back to a grid
  */
 export interface GraphLayout {
-  layout(boxes: readonly LayoutBox[], links: readonly LayoutLink[]): LevelLayout;
+  layout(
+    boxes: readonly LayoutBox[],
+    links: readonly LayoutLink[],
+    direction?: LayoutDirection,
+  ): LevelLayout;
 }
+
+/** Which way a drawing flows (plan 40, D-05): `down`, the default, or `right`. */
+export type LayoutDirection = 'down' | 'right';

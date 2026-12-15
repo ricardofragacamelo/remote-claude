@@ -3,12 +3,13 @@ import { Graph, layout } from '@dagrejs/dagre';
 import type {
   GraphLayout,
   LayoutBox,
+  LayoutDirection,
   LayoutLink,
   LayoutPoint,
   LevelLayout,
 } from '@application/workflow';
 
-/** The room between two boxes of a rank, and between two ranks — the drawing reads top to bottom. */
+/** The room between two boxes of a rank, and between two ranks, along the way the drawing reads. */
 const NODE_SEPARATION = 48;
 const RANK_SEPARATION = 72;
 
@@ -16,16 +17,27 @@ function rounded(point: { readonly x: number; readonly y: number }): LayoutPoint
   return { x: Math.round(point.x), y: Math.round(point.y) };
 }
 
+/** The rank direction of dagre for each of ours (plan 40, D-05). */
+const RANK_DIRECTIONS: Readonly<Record<LayoutDirection, string>> = { down: 'TB', right: 'LR' };
+
 /**
  * One level of a workflow's graph placed by `@dagrejs/dagre` (MIT — plan 36, D-02; ADR-029): top to
- * bottom, the boxes and the links added in the order they come, so the same level gives the same
+ * bottom, or left to right when the workflow says so (plan 40, D-05), the boxes and the links added in the order they come, so the same level gives the same
  * positions every time (S-23). Dagre places a box by its center; the answer is its top-left corner,
  * in whole pixels.
  */
 export class DagreGraphLayout implements GraphLayout {
-  layout(boxes: readonly LayoutBox[], links: readonly LayoutLink[]): LevelLayout {
+  layout(
+    boxes: readonly LayoutBox[],
+    links: readonly LayoutLink[],
+    direction: LayoutDirection = 'down',
+  ): LevelLayout {
     const graph = new Graph({ multigraph: true });
-    graph.setGraph({ rankdir: 'TB', nodesep: NODE_SEPARATION, ranksep: RANK_SEPARATION });
+    graph.setGraph({
+      rankdir: RANK_DIRECTIONS[direction],
+      nodesep: NODE_SEPARATION,
+      ranksep: RANK_SEPARATION,
+    });
     for (const box of boxes) {
       graph.setNode(box.id, { width: box.width, height: box.height });
     }

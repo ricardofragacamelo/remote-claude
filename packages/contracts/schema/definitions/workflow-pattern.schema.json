@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-pattern.json",
+  "title": "WorkflowPattern",
+  "description": "A ready-made pattern of the palette (plan 40, D-02): several steps that already work together, as the YAML of `steps`, whose names the editor renames when it inserts them.",
+  "type": "object",
+  "required": ["id", "category", "titleKey", "descriptionKey", "yaml"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "The category of step it is shown under — one of the palette's (plan 39, D-09)."
+    },
+    "titleKey": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "descriptionKey": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "yaml": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "The map of `steps` it inserts, its names linked among themselves."
+    }
+  }
+}

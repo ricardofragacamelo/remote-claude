@@ -1408,6 +1408,19 @@ os nós com o tipo da ação original e as marcas dos erros. O esboço só desen
 muda `valid` nem os erros. Só um texto que nem é YAML, ou de outro `format`, mantém o último desenho
 acinzentado. O texto continua a fonte da verdade.
 
+**Emenda · 2026-12-15 · [plano 40](../../plans/40-workflow-canvas-editing/README.md)
+([D-01](../../plans/40-workflow-canvas-editing/decisions.md#f0--normas-formato-e-contrato),
+[D-05](../../plans/40-workflow-canvas-editing/decisions.md#f1--backend)).** O `layout` ganha duas chaves
+que nenhum passo pode ter, porque nome de passo nunca começa com `$`: **`$direction`** (`down` ou
+`right`), que o layout do backend segue (`rankdir` `TB` ou `LR`), e **`$notes`**, as notas soltas no
+canvas (até 50, de até 2 000 caracteres, com `id` e posição). As duas ficam no texto, versionadas e
+exportadas com ele, e o motor as ignora como ignora as posições. O grafo leva `direction` e `notes`; a
+nota nunca é um nó, nunca entra no dry-run nem no estado de uma execução. A descrição de um passo é o
+`notes` que todo passo já tem
+([D-04](../../plans/40-workflow-canvas-editing/decisions.md#f0--normas-formato-e-contrato)), e o formato
+não muda por ela. Os **padrões prontos** da paleta vêm do backend (`GET /workflow-patterns`), como o
+catálogo de ações, e cada um passa no validador inteiro num teste.
+
 ## ADR-030 — Um workflow ativado responde pergunta e plano; nunca ferramenta
 
 **Status:** aceita · 2026-12-12 · decidida no planejamento do

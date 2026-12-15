@@ -12,6 +12,7 @@ import type { WorkflowSchema } from './ports/workflow-schema.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 import type { WorkflowWorkspaces } from './ports/workflow-workspaces.port';
 import { starterOf } from './action-starters';
+import { layoutWarnings } from './layout-block';
 import { fixOf, sketchOf } from './workflow-sketch';
 import type { IssueFix } from './workflow-sketch';
 
@@ -172,7 +173,7 @@ export class WorkflowValidator {
     return {
       valid: errors.length === 0,
       errors,
-      warnings: this.locate(reading, semantic.warnings),
+      warnings: this.locate(reading, [...semantic.warnings, ...layoutWarnings(raw)]),
       format: verdict,
       raw,
       definition: built.definition,

@@ -110,8 +110,8 @@ muda só as linhas que toca, desfaz em um passo e entra no histórico com um ró
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Normas, formato e contrato](F0-norms.md) | normas, `layout.$direction`/`$notes`, padrões, contexto de atalhos | B-01…B-03 | 🔲 |
-| F1 | [Backend](F1-backend.md) | direção no layout, notas no grafo, catálogo de padrões | B-04…B-06 | 🔲 |
+| F0 | [Normas, formato e contrato](F0-norms.md) | normas, `layout.$direction`/`$notes`, padrões, contexto de atalhos | B-01…B-03 | ✅ |
+| F1 | [Backend](F1-backend.md) | direção no layout, notas no grafo, catálogo de padrões | B-04…B-06 | ✅ |
 | F2 | [Gestos no desenho](F2-canvas-gestures.md) | "+", menu, seleção múltipla, copiar e colar, busca, notas, padrões | B-07…B-13 | 🔲 |
 | F3 | [Modos e vistas](F3-modes-and-views.md) | Configuração, descrição, direção, histórico, comandos, imagem, nomes, foco, zoom | B-14…B-21 | 🔲 |
 | F4 | [E2E](F4-e2e.md) | a edição pela porta do usuário; os portões completos | B-22, B-23 | 🔲 |

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-pattern-catalog.json",
+  "title": "WorkflowPatternCatalog",
+  "description": "The ready-made patterns of the palette (plan 40, D-02).",
+  "type": "object",
+  "required": ["patterns"],
+  "properties": {
+    "patterns": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "./workflow-pattern.schema.json"
+      }
+    }
+  }
+}

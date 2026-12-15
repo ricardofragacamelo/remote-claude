@@ -1255,6 +1255,14 @@ export interface WorkflowGraphGroup {
   readonly collapsed: boolean;
 }
 
+/** A note of a workflow's drawing (plan 40, D-06): free text on the canvas, from `layout.$notes`, its position rounded — never a step, never part of a run. */
+export interface WorkflowGraphNote {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly text: string;
+}
+
 /** A workflow as a graph to draw (plan 36, B-05, B-06; ADR-029): the nodes, the edges and the groups the backend projects from the text, placed by its layout. The editor, the panel of a run and the app draw the same one. */
 export interface WorkflowGraph {
   readonly nodes: readonly WorkflowGraphNode[];
@@ -1269,6 +1277,10 @@ export interface WorkflowGraph {
   readonly collapsed: boolean;
   /** Drawn from a sketch of a text that does not pass the schema (plan 39, D-08): the broken steps are in their place with their errors; never a text to save. Absent from an older server: `false`. */
   readonly sketch?: boolean;
+  /** Which way the drawing flows (plan 40, D-05): `down` or `right`. Absent from an older server: `down`. */
+  readonly direction?: string;
+  /** The notes on the canvas (plan 40, D-06). Absent from an older server: none. */
+  readonly notes?: readonly WorkflowGraphNote[];
 }
 
 /** The workflow the assistant proposes (plan 38, B-09; D-02, D-05): the whole text, whether the validation of the editor accepts it, its errors when it does not — after the last round of correction — and its graph when it reads as a workflow. Nothing is applied: the person applies or discards it. */
@@ -1488,6 +1500,22 @@ export interface WorkflowHandoff {
   readonly openIssues: readonly string[];
   /** One to four questions that need a person, each with two to four options. */
   readonly needsDecision: readonly WorkflowHandoffNeedsDecisionItem[];
+}
+
+/** A ready-made pattern of the palette (plan 40, D-02): several steps that already work together, as the YAML of `steps`, whose names the editor renames when it inserts them. */
+export interface WorkflowPattern {
+  readonly id: string;
+  /** The category of step it is shown under — one of the palette's (plan 39, D-09). */
+  readonly category: string;
+  readonly titleKey: string;
+  readonly descriptionKey: string;
+  /** The map of `steps` it inserts, its names linked among themselves. */
+  readonly yaml: string;
+}
+
+/** The ready-made patterns of the palette (plan 40, D-02). */
+export interface WorkflowPatternCatalog {
+  readonly patterns: readonly WorkflowPattern[];
 }
 
 /** What a run cost so far, in the unit of its engine (§10.13 of the multi-engine proposal), against its budget. */
@@ -5202,6 +5230,12 @@ export const WORKFLOW_GRAPH_GROUP_LIMITS = {
   children: { maxItems: 500 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowGraphNote}. */
+export const WORKFLOW_GRAPH_NOTE_LIMITS = {
+  id: { maxLength: 64 },
+  text: { maxLength: 2000 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowGraph}. */
 export const WORKFLOW_GRAPH_LIMITS = {
   nodes: { maxItems: 1200 },
@@ -5209,6 +5243,8 @@ export const WORKFLOW_GRAPH_LIMITS = {
   groups: { maxItems: 300 },
   width: { minimum: 0 },
   height: { minimum: 0 },
+  direction: { maxLength: 16 },
+  notes: { maxItems: 50 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowBuilderProposal}. */
@@ -5374,6 +5410,20 @@ export const WORKFLOW_HANDOFF_LIMITS = {
   remaining: { maxItems: 100 },
   openIssues: { maxItems: 50 },
   needsDecision: { maxItems: 4 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowPattern}. */
+export const WORKFLOW_PATTERN_LIMITS = {
+  id: { maxLength: 64 },
+  category: { maxLength: 32 },
+  titleKey: { maxLength: 128 },
+  descriptionKey: { maxLength: 128 },
+  yaml: { maxLength: 8000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowPatternCatalog}. */
+export const WORKFLOW_PATTERN_CATALOG_LIMITS = {
+  patterns: { maxItems: 50 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowRunCost}. */
@@ -8235,6 +8285,26 @@ export function isWorkflowGraphGroup(value: unknown): value is WorkflowGraphGrou
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowGraphNote}. Unknown fields are accepted.
+ */
+export function isWorkflowGraphNote(value: unknown): value is WorkflowGraphNote {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['x'] === 'number',
+    typeof record['y'] === 'number',
+    typeof record['text'] === 'string',
+    withinMaxLength(record['id'], 64),
+    withinMaxLength(record['text'], 2000),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowGraph}. Unknown fields are accepted.
  */
 export function isWorkflowGraph(value: unknown): value is WorkflowGraph {
@@ -8257,6 +8327,8 @@ export function isWorkflowGraph(value: unknown): value is WorkflowGraph {
     withinMaxItems(record['groups'], 300),
     atLeast(record['width'], 0),
     atLeast(record['height'], 0),
+    withinMaxLength(record['direction'], 16),
+    withinMaxItems(record['notes'], 50),
   ].every(Boolean);
 }
 
@@ -8735,6 +8807,46 @@ export function isWorkflowHandoff(value: unknown): value is WorkflowHandoff {
     withinMaxItems(record['remaining'], 100),
     withinMaxItems(record['openIssues'], 50),
     withinMaxItems(record['needsDecision'], 4),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowPattern}. Unknown fields are accepted.
+ */
+export function isWorkflowPattern(value: unknown): value is WorkflowPattern {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['category'] === 'string',
+    typeof record['titleKey'] === 'string',
+    typeof record['descriptionKey'] === 'string',
+    typeof record['yaml'] === 'string',
+    withinMaxLength(record['id'], 64),
+    withinMaxLength(record['category'], 32),
+    withinMaxLength(record['titleKey'], 128),
+    withinMaxLength(record['descriptionKey'], 128),
+    withinMaxLength(record['yaml'], 8000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowPatternCatalog}. Unknown fields are accepted.
+ */
+export function isWorkflowPatternCatalog(value: unknown): value is WorkflowPatternCatalog {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['patterns']),
+    withinMaxItems(record['patterns'], 50),
   ].every(Boolean);
 }
 
@@ -15391,6 +15503,12 @@ export type WorkflowDryRunResultPayload = WorkflowDryRun;
 
 /** Whether `value` is a {@link WorkflowDryRunResultPayload}. */
 export const isWorkflowDryRunResultPayload = isWorkflowDryRun;
+
+/** `GET /workflow-patterns`: the ready-made patterns the palette inserts (plan 40, B-05). */
+export type WorkflowPatternsPayload = WorkflowPatternCatalog;
+
+/** Whether `value` is a {@link WorkflowPatternsPayload}. */
+export const isWorkflowPatternsPayload = isWorkflowPatternCatalog;
 
 /** `GET /workflow-runs/:id/graph?item=`: a run drawn on the flow of the version it ran, with the state of each node for the batch asked or the current one (plan 36, B-22). `404` for a run of somebody else, as for one that does not exist. */
 export type WorkflowRunFlowPayload = WorkflowRunGraph;

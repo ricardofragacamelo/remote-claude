@@ -5408,7 +5408,8 @@
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
       "diagnoseUnavailable": "{{engine}} cannot give back a structured output: this diagnosis will find nothing.",
-      "responderNotPersistent": "{{engine}} cannot reopen a conversation: this responder starts a new one at each question."
+      "responderNotPersistent": "{{engine}} cannot reopen a conversation: this responder starts a new one at each question.",
+      "noteRepeated": "Another note already has the id {{id}}: only the first is drawn."
     },
     "runError": {
       "sessionFailed": "The session of this step ended with a failure or fell.",

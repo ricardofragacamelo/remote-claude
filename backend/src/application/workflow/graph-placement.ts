@@ -2,6 +2,7 @@ import type { GraphNode, GraphNodeKind, ProjectedGraph } from '@domain/workflow'
 import type {
   GraphLayout,
   LayoutBox,
+  LayoutDirection,
   LayoutLink,
   LayoutPoint,
   LevelLayout,
@@ -74,11 +75,29 @@ export function gridLevel(boxes: readonly LayoutBox[]): LevelLayout {
   };
 }
 
-function center(box: PlacedBox, side: 'top' | 'bottom'): LayoutPoint {
+/** The middle of a side of a box: where a link leaves it, or comes into it. */
+function center(box: PlacedBox, side: 'top' | 'bottom' | 'left' | 'right'): LayoutPoint {
+  if (side === 'left' || side === 'right') {
+    return {
+      x: Math.round(side === 'left' ? box.x : box.x + box.width),
+      y: Math.round(box.y + box.height / 2),
+    };
+  }
   return {
     x: Math.round(box.x + box.width / 2),
     y: Math.round(side === 'top' ? box.y : box.y + box.height),
   };
+}
+
+/** A straight link from [from] to [to], leaving and entering by the sides the direction reads. */
+function straightLink(
+  from: PlacedBox,
+  to: PlacedBox,
+  direction: LayoutDirection,
+): readonly LayoutPoint[] {
+  return direction === 'right'
+    ? [center(from, 'right'), center(to, 'left')]
+    : [center(from, 'bottom'), center(to, 'top')];
 }
 
 /**
@@ -95,6 +114,7 @@ export class GraphPlacement {
     private readonly layout: GraphLayout | null,
     private readonly fixed: ReadonlyMap<string, LayoutPoint>,
     private readonly collapsed: boolean,
+    private readonly direction: LayoutDirection = 'down',
   ) {
     for (const node of graph.nodes) {
       const list = this.byGroup.get(node.group) ?? [];
@@ -112,7 +132,7 @@ export class GraphPlacement {
       if (!points.has(edge.id)) {
         const from = boxes.get(edge.from);
         const to = boxes.get(edge.to);
-        points.set(edge.id, from && to ? [center(from, 'bottom'), center(to, 'top')] : []);
+        points.set(edge.id, from && to ? straightLink(from, to, this.direction) : []);
       }
     }
     return {
@@ -190,7 +210,7 @@ export class GraphPlacement {
       return gridLevel(boxes);
     }
     try {
-      return this.layout.layout(boxes, links);
+      return this.layout.layout(boxes, links, this.direction);
     } catch {
       this.degraded = true;
       return gridLevel(boxes);
@@ -228,7 +248,7 @@ export class GraphPlacement {
       bends.set(
         link.id,
         straight
-          ? [center(from, 'bottom'), center(to, 'top')]
+          ? straightLink(from, to, this.direction)
           : (laid.links.get(link.id) ?? []).map((point) => ({
               x: point.x - minX,
               y: point.y - minY,

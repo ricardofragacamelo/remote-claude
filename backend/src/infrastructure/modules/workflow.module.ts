@@ -29,6 +29,7 @@ import {
   WORKFLOW_RUN_REPOSITORY,
   WorkflowAdmission,
   WorkflowActionCatalogue,
+  WorkflowPatternCatalogue,
   DEFAULT_GRAPH_SETTINGS,
   WorkflowDefinitions,
   BuilderConversations,
@@ -126,6 +127,7 @@ import { ResolveWorkspaceUseCase } from '@application/workspace';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { WorkflowController } from '@adapter/inbound/http/workflow/workflow.controller';
 import { WorkflowActionController } from '@adapter/inbound/http/workflow/workflow-action.controller';
+import { WorkflowPatternController } from '@adapter/inbound/http/workflow/workflow-pattern.controller';
 import { DagreGraphLayout } from '@adapter/outbound/workflow/dagre-graph-layout';
 import { WorkflowTemplateController } from '@adapter/inbound/http/workflow/workflow-template.controller';
 import { WorkflowRunController } from '@adapter/inbound/http/workflow/workflow-run.controller';
@@ -228,6 +230,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
   controllers: [
     WorkflowController,
     WorkflowActionController,
+    WorkflowPatternController,
     WorkflowRunController,
     WorkflowExchangeController,
     WorkflowRunExchangeController,
@@ -266,6 +269,7 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
     },
     LoggingAdmissionObserver,
     LoggingGraphObserver,
+    { provide: WorkflowPatternCatalogue, useValue: new WorkflowPatternCatalogue() },
     {
       provide: WorkflowActionCatalogue,
       inject: [INSTALLATION],

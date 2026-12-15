@@ -29,6 +29,7 @@ execução autônoma). Todas foram tomadas no planejamento, em 2026-12-15, com o
 |---|---|---|---|---|---|
 | D-05 | Como a direção muda o layout | o `DagreGraphLayout` fixa `rankdir: 'TB'` | B-04 | 2026-12-15: `$direction: right` passa `rankdir: 'LR'`; a ausência ou `down` mantém `TB`. As posições fixas da pessoa valem nas duas direções, porque são dela. Trocar a direção num texto com posições fixas oferece "Reorganizar" (o `clearLayout` do plano 36) | ✅ |
 | D-06 | As notas no grafo | o grafo só tem passos e ligações | B-04 | 2026-12-15: o payload do grafo ganha **`notes`** (`{ id, x, y, text }`), fora de `nodes`. Nota não é passo: nunca entra em `dry-run`, na validação de ligações nem no estado de uma execução. Nota com `id` repetido ou posição não finita é aviso de validação, não erro, e é desenhada uma vez | ✅ |
+| D-18 | O que vira aviso no `layout`, descoberto na execução | o esquema já recusa uma posição que não é número (`.nan`, `.inf`): o ajv não a lê como `number` | B-06 | 2026-12-15, na B-06: só a **nota com `id` repetido** é aviso (`workflow.warning.noteRepeated`), sem correção automática — tirar um item de lista não é uma correção de campo, e apagar a nota é o gesto da B-12. A posição que não é número é **erro de esquema** no lugar dela (`layout.$notes[i].x`), e o esboço do plano 39 continua desenhando o texto; o desenho ainda põe a nota na origem se ela chegar sem posição. S-22 e S-23 seguem isso | ✅ |
 
 ## F2 — Gestos no desenho
 

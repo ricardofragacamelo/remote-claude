@@ -47,6 +47,19 @@
     "sketch": {
       "type": "boolean",
       "description": "Drawn from a sketch of a text that does not pass the schema (plan 39, D-08): the broken steps are in their place with their errors; never a text to save. Absent from an older server: `false`."
+    },
+    "direction": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "Which way the drawing flows (plan 40, D-05): `down` or `right`. Absent from an older server: `down`."
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "The notes on the canvas (plan 40, D-06). Absent from an older server: none.",
+      "items": {
+        "$ref": "./workflow-graph-note.schema.json"
+      }
     }
   }
 }

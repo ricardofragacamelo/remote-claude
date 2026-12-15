@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
+**Fase corrente:** F2 — gestos no desenho
 **Última atualização:** 2026-12-15
 **Bloqueios:** depende do plano 39 concluído (a ordem dos planos é dependência)
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -30,12 +30,12 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-norms.md) | B-01…B-03 | 0/3 | 🔲 |
-| [F1](F1-backend.md) | B-04…B-06 | 0/3 | 🔲 |
+| [F0](F0-norms.md) | B-01…B-03 | 3/3 | ✅ |
+| [F1](F1-backend.md) | B-04…B-06 | 3/3 | ✅ |
 | [F2](F2-canvas-gestures.md) | B-07…B-13 | 0/7 | 🔲 |
 | [F3](F3-modes-and-views.md) | B-14…B-21 | 0/8 | 🔲 |
 | [F4](F4-e2e.md) | B-22, B-23 | 0/2 | 🔲 |
-| **Total** | **B-01…B-23** | **0/23** | 🔲 |
+| **Total** | **B-01…B-23** | **6/23** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 112 | 112 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 112 | 88 | 0 | 24 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 17 | 0 | 0 | 17 | 0 |
+| [Decisões](decisions.md) | 18 | 0 | 0 | 18 | 0 |
 
 ---
 
@@ -65,7 +65,7 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-12-15 | F0, F1 | — | — | — | ✅ `pnpm verify` exit 0 (o portão 7 em 1 877 s) |
 
 ---
 
@@ -75,7 +75,10 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-15 | F0 e F1 fecham juntas, num `pnpm verify` só | o contrato da F0 declara `GET /workflow-patterns`, e a checagem de rotas reprova enquanto o controller da F1 não existe | F0, F1 |
+| 2026-12-15 | as posições das notas no **grafo** são inteiras; no texto continuam `number` | o gerador de contrato não aceita `number`, e as posições dos nós no grafo já são inteiras (arredondadas pelo backend) | B-02, S-06 |
+| 2026-12-15 | a nota repetida é aviso sem correção, e a posição que não é número é erro de esquema ([D-18](decisions.md#f1--backend)) | o ajv recusa `.nan` como `number`; tirar um item de lista não é correção de campo | B-06, S-22, S-23 |
+| 2026-12-15 | o contexto `workflowEditor` liga pelo foco (`useFocusKeyContext`), não pela montagem | os contextos de antes eram por montagem; o do editor vale só com o foco no canvas ou na paleta (D-03) | B-03, S-09 |
 
 ---
 

@@ -6304,6 +6304,57 @@ bool workflowGraphGroupLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// A note of a workflow's drawing (plan 40, D-06): free text on the canvas, from `layout.$notes`, its position rounded — never a step, never part of a run.
+class WorkflowGraphNote {
+  const WorkflowGraphNote({
+    required this.id,
+    required this.x,
+    required this.y,
+    required this.text,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowGraphNote.fromJson(Map<String, Object?> json) => WorkflowGraphNote(
+        id: json['id']! as String,
+        x: json['x']! as int,
+        y: json['y']! as int,
+        text: json['text']! as String,
+      );
+
+  final String id;
+
+  final int x;
+
+  final int y;
+
+  final String text;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'x': x,
+      'y': y,
+      'text': text,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowGraphNote].
+bool workflowGraphNoteLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['text'] is String && (json['text']! as String).length > 2000) {
+    return false;
+  }
+
+  return true;
+}
+
 /// A workflow as a graph to draw (plan 36, B-05, B-06; ADR-029): the nodes, the edges and the groups the backend projects from the text, placed by its layout. The editor, the panel of a run and the app draw the same one.
 class WorkflowGraph {
   const WorkflowGraph({
@@ -6315,6 +6366,8 @@ class WorkflowGraph {
     required this.layoutDegraded,
     required this.collapsed,
     this.sketch,
+    this.direction,
+    this.notes,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6327,6 +6380,8 @@ class WorkflowGraph {
         layoutDegraded: json['layoutDegraded']! as bool,
         collapsed: json['collapsed']! as bool,
         sketch: json['sketch'] as bool?,
+        direction: json['direction'] as String?,
+        notes: json['notes'] == null ? null : (json['notes']! as List<Object?>).map((item) => WorkflowGraphNote.fromJson(item! as Map<String, Object?>)).toList(growable: false),
       );
 
   final List<WorkflowGraphNode> nodes;
@@ -6349,6 +6404,12 @@ class WorkflowGraph {
   /// Drawn from a sketch of a text that does not pass the schema (plan 39, D-08): the broken steps are in their place with their errors; never a text to save. Absent from an older server: `false`.
   final bool? sketch;
 
+  /// Which way the drawing flows (plan 40, D-05): `down` or `right`. Absent from an older server: `down`.
+  final String? direction;
+
+  /// The notes on the canvas (plan 40, D-06). Absent from an older server: none.
+  final List<WorkflowGraphNote>? notes;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -6363,6 +6424,14 @@ class WorkflowGraph {
 
     if (sketch != null) {
       json['sketch'] = sketch;
+    }
+
+    if (direction != null) {
+      json['direction'] = direction;
+    }
+
+    if (notes != null) {
+      json['notes'] = notes?.map((item) => item.toJson()).toList(growable: false);
     }
 
     return json;
@@ -6388,6 +6457,14 @@ bool workflowGraphLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['height'] is int && (json['height']! as int) < 0) {
+    return false;
+  }
+
+  if (json['direction'] is String && (json['direction']! as String).length > 16) {
+    return false;
+  }
+
+  if (json['notes'] is List<Object?> && (json['notes']! as List<Object?>).length > 50) {
     return false;
   }
 
@@ -7768,6 +7845,108 @@ bool workflowHandoffLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['needsDecision'] is List<Object?> && (json['needsDecision']! as List<Object?>).length > 4) {
+    return false;
+  }
+
+  return true;
+}
+
+/// A ready-made pattern of the palette (plan 40, D-02): several steps that already work together, as the YAML of `steps`, whose names the editor renames when it inserts them.
+class WorkflowPattern {
+  const WorkflowPattern({
+    required this.id,
+    required this.category,
+    required this.titleKey,
+    required this.descriptionKey,
+    required this.yaml,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowPattern.fromJson(Map<String, Object?> json) => WorkflowPattern(
+        id: json['id']! as String,
+        category: json['category']! as String,
+        titleKey: json['titleKey']! as String,
+        descriptionKey: json['descriptionKey']! as String,
+        yaml: json['yaml']! as String,
+      );
+
+  final String id;
+
+  /// The category of step it is shown under — one of the palette's (plan 39, D-09).
+  final String category;
+
+  final String titleKey;
+
+  final String descriptionKey;
+
+  /// The map of `steps` it inserts, its names linked among themselves.
+  final String yaml;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'category': category,
+      'titleKey': titleKey,
+      'descriptionKey': descriptionKey,
+      'yaml': yaml,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowPattern].
+bool workflowPatternLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['category'] is String && (json['category']! as String).length > 32) {
+    return false;
+  }
+
+  if (json['titleKey'] is String && (json['titleKey']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['descriptionKey'] is String && (json['descriptionKey']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['yaml'] is String && (json['yaml']! as String).length > 8000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The ready-made patterns of the palette (plan 40, D-02).
+class WorkflowPatternCatalog {
+  const WorkflowPatternCatalog({
+    required this.patterns,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowPatternCatalog.fromJson(Map<String, Object?> json) => WorkflowPatternCatalog(
+        patterns: (json['patterns']! as List<Object?>).map((item) => WorkflowPattern.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<WorkflowPattern> patterns;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'patterns': patterns.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowPatternCatalog].
+bool workflowPatternCatalogLimitsHold(Map<String, Object?> json) {
+  if (json['patterns'] is List<Object?> && (json['patterns']! as List<Object?>).length > 50) {
     return false;
   }
 
@@ -24661,6 +24840,9 @@ typedef WorkflowBuilderConversationResponsePayload = WorkflowBuilderConversation
 
 /// `POST /workflows/:id/dry-run`: what a run of the flow would do, with no effect at all (plan 36, B-20).
 typedef WorkflowDryRunResultPayload = WorkflowDryRun;
+
+/// `GET /workflow-patterns`: the ready-made patterns the palette inserts (plan 40, B-05).
+typedef WorkflowPatternsPayload = WorkflowPatternCatalog;
 
 /// `GET /workflow-runs/:id/graph?item=`: a run drawn on the flow of the version it ran, with the state of each node for the batch asked or the current one (plan 36, B-22). `404` for a run of somebody else, as for one that does not exist.
 typedef WorkflowRunFlowPayload = WorkflowRunGraph;

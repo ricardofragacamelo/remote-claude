@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-graph-note.json",
+  "title": "WorkflowGraphNote",
+  "description": "A note of a workflow's drawing (plan 40, D-06): free text on the canvas, from `layout.$notes`, its position rounded — never a step, never part of a run.",
+  "type": "object",
+  "required": ["id", "x", "y", "text"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "x": {
+      "type": "integer"
+    },
+    "y": {
+      "type": "integer"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  }
+}

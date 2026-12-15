@@ -13,7 +13,7 @@ grafo com a direção e as notas; o catálogo de padrões no contrato; o context
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — As normas 🔲
+### B-01 — As normas ✅
 
 [web/03 · Editor de workflow e fluxo](../../architecture/web/03-ui-system.md#editor-de-workflow-e-fluxo)
 ganha:
@@ -28,7 +28,7 @@ ganha:
 A [ADR-029](../../architecture/shared/00-decisions.md) (o texto como fonte) é emendada com as chaves
 reservadas do `layout` (D-01), dizendo que o motor as ignora como ignora as posições.
 
-### B-02 — O formato e o contrato 🔲
+### B-02 — O formato e o contrato ✅
 
 - `formats/workflow.schema.json`: o `layout` passa a declarar `$direction` (`down` | `right`) e
   `$notes` (até 50 itens `{ id, x, y, text ≤ 2 000 }`), e mantém as posições livres para os nomes de
@@ -40,7 +40,7 @@ reservadas do `layout` (D-01), dizendo que o motor as ignora como ignora as posi
 - [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md) e o documento das
   rotas HTTP do workflow ganham `GET /workflow-patterns`.
 
-### B-03 — O contexto de atalhos do editor 🔲
+### B-03 — O contexto de atalhos do editor ✅
 
 `KEY_CONTEXTS` (`web/src/features/commands/`) ganha `workflowEditor` (D-03). O canvas e a paleta o
 ativam com `useKeyContext`. A tabela de atalhos do web ([web/03](../../architecture/web/03-ui-system.md))

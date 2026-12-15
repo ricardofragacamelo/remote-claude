@@ -82,6 +82,8 @@ export function toGraphPayload(graph: WorkflowGraphView): WorkflowGraph {
     layoutDegraded: graph.layoutDegraded,
     collapsed: graph.collapsed,
     sketch: graph.sketch === true,
+    direction: graph.direction,
+    notes: graph.notes.map((note) => ({ ...note })),
   };
 }
 

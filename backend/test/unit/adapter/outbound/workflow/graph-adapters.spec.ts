@@ -10,7 +10,7 @@ describe('the adapters of the drawing — plan 36, B-05, B-06', () => {
   it('logs a layout at debug, and a grid at warn — never the text (S-24)', () => {
     const log = new RecordingLogger();
     const observer = new LoggingGraphObserver(log.logger);
-    observer.laidOut(5, 4, 12, false);
+    observer.laidOut(5, 4, 12, false, { direction: 'right', notes: 2 });
     observer.degraded(5, 2_500, 'late');
 
     expect(
@@ -19,6 +19,16 @@ describe('the adapters of the drawing — plan 36, B-05, B-06', () => {
       ['debug', null],
       ['warn', 'late'],
     ]);
+  });
+
+  it('logs the direction and how many notes, never what a note says — plan 40, S-17', () => {
+    const log = new RecordingLogger();
+    new LoggingGraphObserver(log.logger).laidOut(5, 4, 12, false, { direction: 'right', notes: 2 });
+
+    const [line] = log.withOp('workflow.graph');
+    expect(line?.['direction']).toBe('right');
+    expect(line?.['notes']).toBe(2);
+    expect(JSON.stringify(line)).not.toContain('text');
   });
 
   it('logs a run drawn on its flow at debug, by its ids and sizes (B-22)', () => {

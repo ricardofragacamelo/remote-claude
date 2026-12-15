@@ -157,7 +157,22 @@
     },
     "layout": {
       "type": "object",
-      "description": "Positions on the canvas of plan 36. Always last, optional, and ignored by the engine."
+      "description": "Positions on the canvas of plan 36 — `{ <step>: { x, y } }` — and two keys no step can have (plan 40, D-01): `$direction` and `$notes`. Always last, optional, and ignored by the engine.",
+      "properties": {
+        "$direction": {
+          "type": "string",
+          "enum": ["down", "right"],
+          "description": "Which way the drawing flows: `down` (the default) or `right` (plan 40, D-05)."
+        },
+        "$notes": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "Free notes on the canvas (plan 40, D-01): part of the text, never a step.",
+          "items": {
+            "$ref": "#/$defs/layoutNote"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -1543,6 +1558,29 @@
         },
         "body": {
           "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "layoutNote": {
+      "type": "object",
+      "description": "A note on the canvas (plan 40, D-01): where it is and what it says.",
+      "required": ["id", "x", "y", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
         }
       }
     }

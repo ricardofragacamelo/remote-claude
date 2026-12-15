@@ -1,10 +1,11 @@
-import { isRecord } from '@domain/shared';
 import { projectWorkflowGraph } from '@domain/workflow';
 import type { GraphNode, IssuePath, ProjectedGraph, WorkflowDefinition } from '@domain/workflow';
 import type { WorkflowActionCatalogue } from './action-catalog';
 import { GraphPlacement } from './graph-placement';
+import { directionOf, fixedPositions, notesOf } from './layout-block';
+import type { GraphNote } from './layout-block';
 import type { Placement, PlacedBox } from './graph-placement';
-import type { GraphLayout, LayoutPoint } from './ports/graph-layout.port';
+import type { GraphLayout, LayoutDirection, LayoutPoint } from './ports/graph-layout.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 import type { LineSpan } from './ports/workflow-source-reader.port';
 import { pathText } from './validate-workflow';
@@ -29,7 +30,13 @@ export const DEFAULT_GRAPH_SETTINGS: GraphSettings = { maxOpenSteps: 200, deadli
 
 /** What the backend reads of a graph's layout, for the log — never its content. */
 export interface GraphObserver {
-  laidOut(nodes: number, edges: number, elapsedMs: number, degraded: boolean): void;
+  laidOut(
+    nodes: number,
+    edges: number,
+    elapsedMs: number,
+    degraded: boolean,
+    drawing: { readonly direction: LayoutDirection; readonly notes: number },
+  ): void;
   /** The layout passed its deadline, or failed: the grid was used (S-24). */
   degraded(nodes: number, elapsedMs: number, reason: 'late' | 'failed'): void;
 }
@@ -62,6 +69,10 @@ export interface WorkflowGraphView {
   readonly collapsed: boolean;
   /** Drawn from the sketch of a text that does not pass the schema (plan 39, D-08). */
   readonly sketch?: boolean;
+  /** Which way the drawing flows (plan 40, D-05). */
+  readonly direction: LayoutDirection;
+  /** The notes on the canvas (plan 40, D-06) — never nodes. */
+  readonly notes: readonly GraphNote[];
 }
 
 /** What a graph is drawn from: the definition, where each step is in the text, and its errors. */
@@ -75,18 +86,6 @@ export interface GraphSource {
 
 /** The capabilities a session node shows (12-engines): what the editor and the panel decide by. */
 const SHOWN_CAPABILITIES = ['questions', 'planApproval', 'structuredOutput'] as const;
-
-/** The positions the `layout` block fixes — a name of no node, or no numbers, is ignored (S-22). */
-function fixedPositions(raw: Readonly<Record<string, unknown>>): Map<string, LayoutPoint> {
-  const fixed = new Map<string, LayoutPoint>();
-  const layout = raw['layout'];
-  for (const [name, at] of Object.entries(isRecord(layout) ? layout : {})) {
-    if (isRecord(at) && Number.isFinite(at['x']) && Number.isFinite(at['y'])) {
-      fixed.set(name, { x: Math.round(at['x'] as number), y: Math.round(at['y'] as number) });
-    }
-  }
-  return fixed;
-}
 
 /** The step whose path is the longest prefix of an issue's path: the one it is about. */
 function ownerOf(
@@ -124,17 +123,26 @@ export class WorkflowGraphs {
     );
     const steps = projected.nodes.filter((node) => node.path !== null).length;
     const collapsed = steps > this.settings.maxOpenSteps;
-    const placement = this.placed(projected, fixedPositions(source.raw), collapsed);
-    return this.view(projected, placement, source, collapsed);
+    const drawing = { direction: directionOf(source.raw), notes: notesOf(source.raw) };
+    const placement = this.placed(projected, fixedPositions(source.raw), collapsed, drawing);
+    return { ...this.view(projected, placement, source, collapsed), ...drawing };
   }
 
   private placed(
     projected: ProjectedGraph,
     fixed: ReadonlyMap<string, LayoutPoint>,
     collapsed: boolean,
+    drawing: { readonly direction: LayoutDirection; readonly notes: readonly GraphNote[] },
   ): Placement {
+    const { direction } = drawing;
     const started = this.clock();
-    const placement = new GraphPlacement(projected, this.layout, fixed, collapsed).place();
+    const placement = new GraphPlacement(
+      projected,
+      this.layout,
+      fixed,
+      collapsed,
+      direction,
+    ).place();
     const elapsed = this.clock() - started;
     const size = projected.nodes.length;
     if (placement.degraded) {
@@ -143,11 +151,14 @@ export class WorkflowGraphs {
     if (elapsed > this.settings.deadlineMs) {
       this.observer.degraded(size, elapsed, 'late');
       return {
-        ...new GraphPlacement(projected, null, fixed, collapsed).place(),
+        ...new GraphPlacement(projected, null, fixed, collapsed, direction).place(),
         degraded: true,
       };
     }
-    this.observer.laidOut(size, projected.edges.length, elapsed, placement.degraded);
+    this.observer.laidOut(size, projected.edges.length, elapsed, placement.degraded, {
+      direction,
+      notes: drawing.notes.length,
+    });
     return placement;
   }
 
@@ -156,7 +167,7 @@ export class WorkflowGraphs {
     placement: Placement,
     source: GraphSource,
     collapsed: boolean,
-  ): WorkflowGraphView {
+  ): Omit<WorkflowGraphView, 'direction' | 'notes'> {
     const paths = projected.nodes
       .filter((node) => node.path !== null)
       .map((node) => [node.id, pathText(node.path as IssuePath)] as const)

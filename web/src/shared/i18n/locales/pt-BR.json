@@ -5408,7 +5408,8 @@
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
       "diagnoseUnavailable": "{{engine}} não devolve saída estruturada: este diagnóstico não vai achar nada.",
-      "responderNotPersistent": "{{engine}} não reabre uma conversa: este respondedor começa uma nova a cada pergunta."
+      "responderNotPersistent": "{{engine}} não reabre uma conversa: este respondedor começa uma nova a cada pergunta.",
+      "noteRepeated": "Outra nota já tem o id {{id}}: só a primeira é desenhada."
     },
     "runError": {
       "sessionFailed": "A sessão deste passo terminou com falha ou caiu.",

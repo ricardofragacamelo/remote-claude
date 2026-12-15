@@ -5,7 +5,12 @@ import {
   WorkflowValidator,
   gridLevel,
 } from '@application/workflow';
-import type { GraphLayout, GraphSettings, WorkflowInstallation } from '@application/workflow';
+import type {
+  GraphLayout,
+  GraphObserver,
+  GraphSettings,
+  WorkflowInstallation,
+} from '@application/workflow';
 import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
 import { YamlWorkflowSourceReader } from '@adapter/outbound/workflow/yaml-workflow-source.reader';
 import { snapshot, workflowText } from './workflows';
@@ -39,6 +44,7 @@ export interface GraphWiring {
   readonly layout?: GraphLayout;
   readonly settings?: GraphSettings;
   readonly clock?: () => number;
+  readonly observer?: GraphObserver;
 }
 
 /** The validator and the graphs of plan 36, wired as the module does — by default with the grid layout. */
@@ -56,7 +62,7 @@ export function graphTools(wiring: GraphWiring = {}): {
     shapes,
     wiring.layout ?? GRID_LAYOUT,
     wiring.settings ?? DEFAULT_GRAPH_SETTINGS,
-    { laidOut: () => undefined, degraded: () => undefined },
+    wiring.observer ?? { laidOut: () => undefined, degraded: () => undefined },
     wiring.clock ?? (() => 0),
   );
   return { validator, graphs };

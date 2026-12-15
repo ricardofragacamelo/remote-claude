@@ -20,35 +20,35 @@ num passo.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | as normas emendadas existem e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ⬜ |
-| S-02 | nenhum texto novo nomeia um motor ou uma ferramenta de motor (`pnpm neutral:check`) | eq | unit | — | B-01 | ⬜ |
-| S-03 | um texto com `layout.$direction: right` e com `down` passa no esquema; com `diagonal`, não | fron | unit | erro de esquema no caminho `layout.$direction` | B-02 | ⬜ |
-| S-04 | `layout.$notes` com 0, 1 e 50 notas passa; com 51, não; nota com texto de 2 000 caracteres passa e com 2 001 não | fron | unit | erro de esquema | B-02 | ⬜ |
-| S-05 | um texto antigo, sem `$direction` nem `$notes`, continua válido e igual | eq | unit | — | B-02 | ⬜ |
-| S-06 | o guard gerado do grafo aceita com e sem `direction` e `notes` nas três pontas (servidor antigo) | fron | unit | — | B-02 | ⬜ |
-| S-07 | o guard do padrão recusa sem `yaml` ou sem `titleKey` | err | unit | — | B-02 | ⬜ |
-| S-08 | o contexto `workflowEditor` existe, e um atalho repetido no mesmo contexto reprova o teste do registro | err | unit | — | B-03 | ⬜ |
-| S-09 | `Del` com o foco no explorer não chega ao canvas, e com o foco no canvas não chega ao explorer | eq | integração | — | B-03 | ⬜ |
-| S-10 | os testes da raiz listam os frames e as definições novas (`contracts-guards.spec.mjs`) | eq | unit | — | B-02 | ⬜ |
+| S-01 | as normas emendadas existem e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ✅ |
+| S-02 | nenhum texto novo nomeia um motor ou uma ferramenta de motor (`pnpm neutral:check`) | eq | unit | — | B-01 | ✅ |
+| S-03 | um texto com `layout.$direction: right` e com `down` passa no esquema; com `diagonal`, não | fron | unit | erro de esquema no caminho `layout.$direction` | B-02 | ✅ |
+| S-04 | `layout.$notes` com 0, 1 e 50 notas passa; com 51, não; nota com texto de 2 000 caracteres passa e com 2 001 não | fron | unit | erro de esquema | B-02 | ✅ |
+| S-05 | um texto antigo, sem `$direction` nem `$notes`, continua válido e igual | eq | unit | — | B-02 | ✅ |
+| S-06 | o guard gerado do grafo aceita com e sem `direction` e `notes` nas três pontas (servidor antigo) | fron | unit | — | B-02 | ✅ |
+| S-07 | o guard do padrão recusa sem `yaml` ou sem `titleKey` | err | unit | — | B-02 | ✅ |
+| S-08 | o contexto `workflowEditor` existe, e um atalho repetido no mesmo contexto reprova o teste do registro | err | unit | — | B-03 | ✅ |
+| S-09 | `Del` com o foco no explorer não chega ao canvas, e com o foco no canvas não chega ao explorer | eq | integração | — | B-03 | ✅ |
+| S-10 | os testes da raiz listam os frames e as definições novas (`contracts-guards.spec.mjs`) | eq | unit | — | B-02 | ✅ |
 
 ## Backend — B-04…B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-11 | `$direction: right` dá um layout em que cada passo seguinte está à direita do anterior | eq | unit | — | B-04 | ⬜ |
-| S-12 | `$direction` e `$notes` não são lidos como posição de um passo | err | unit | — | B-04 | ⬜ |
-| S-13 | as posições fixas da pessoa valem nas duas direções | eq | unit | — | B-04 | ⬜ |
-| S-14 | o grafo leva as notas com `id`, posição e texto, e elas não aparecem em `nodes` | eq | unit | — | B-04 | ⬜ |
-| S-15 | o esboço (texto com erro de esquema num passo) também leva a direção e as notas | eq | unit | — | B-04 | ⬜ |
-| S-16 | o `dry-run` e o estado de uma execução ignoram as notas | eq | integração | — | B-04 | ⬜ |
-| S-17 | o log `debug` do grafo traz a direção e a contagem de notas, nunca o texto | eq | unit | — | B-04 | ⬜ |
-| S-18 | `GET /workflow-patterns` devolve os quatro padrões, autenticado | eq | integração | — | B-05 | ⬜ |
-| S-19 | sem token, `GET /workflow-patterns` dá 401 | err | integração | `UNAUTHENTICATED` | B-05 | ⬜ |
-| S-20 | cada padrão, inserido num workflow mínimo e renomeado como o web faz, passa no validador inteiro | eq | unit | — | B-05 | ⬜ |
-| S-21 | cada fragmento só referencia nomes dele mesmo | err | unit | — | B-05 | ⬜ |
-| S-22 | duas notas com o mesmo `id` dão aviso com o caminho e a correção `removeField`, e o texto continua válido | err | unit | — | B-06 | ⬜ |
-| S-23 | uma nota com posição `.nan` ou infinita dá aviso, e o desenho põe a nota na origem | fron | unit | — | B-06 | ⬜ |
-| S-24 | pedir o grafo duas vezes do mesmo texto dá o mesmo layout e as mesmas notas | idem | unit | — | B-04 | ⬜ |
+| S-11 | `$direction: right` dá um layout em que cada passo seguinte está à direita do anterior | eq | unit | — | B-04 | ✅ |
+| S-12 | `$direction` e `$notes` não são lidos como posição de um passo | err | unit | — | B-04 | ✅ |
+| S-13 | as posições fixas da pessoa valem nas duas direções | eq | unit | — | B-04 | ✅ |
+| S-14 | o grafo leva as notas com `id`, posição e texto, e elas não aparecem em `nodes` | eq | unit | — | B-04 | ✅ |
+| S-15 | o esboço (texto com erro de esquema num passo) também leva a direção e as notas | eq | unit | — | B-04 | ✅ |
+| S-16 | o `dry-run` e o estado de uma execução ignoram as notas | eq | integração | — | B-04 | ✅ |
+| S-17 | o log `debug` do grafo traz a direção e a contagem de notas, nunca o texto | eq | unit | — | B-04 | ✅ |
+| S-18 | `GET /workflow-patterns` devolve os quatro padrões, autenticado | eq | integração | — | B-05 | ✅ |
+| S-19 | sem token, `GET /workflow-patterns` dá 401 | err | integração | `UNAUTHENTICATED` | B-05 | ✅ |
+| S-20 | cada padrão, inserido num workflow mínimo e renomeado como o web faz, passa no validador inteiro | eq | unit | — | B-05 | ✅ |
+| S-21 | cada fragmento só referencia nomes dele mesmo | err | unit | — | B-05 | ✅ |
+| S-22 | duas notas com o mesmo `id` dão aviso com o caminho, sem correção automática ([D-18](decisions.md#f1--backend)), e o texto continua válido | err | unit | — | B-06 | ✅ |
+| S-23 | uma nota com posição `.nan` é erro de esquema no lugar dela, o esboço ainda desenha o texto, e o desenho põe na origem uma nota sem posição ([D-18](decisions.md#f1--backend)) | fron | unit | `workflow.error.invalidType` | B-06 | ✅ |
+| S-24 | pedir o grafo duas vezes do mesmo texto dá o mesmo layout e as mesmas notas | idem | unit | — | B-04 | ✅ |
 
 ## Gestos no desenho — B-07…B-13
 

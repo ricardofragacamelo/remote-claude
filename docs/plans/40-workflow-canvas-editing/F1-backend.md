@@ -12,7 +12,7 @@ Plano: [40 — Edição no desenho do workflow](README.md) · Cenários: [scenar
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-04 — A direção e as notas no desenho 🔲
+### B-04 — A direção e as notas no desenho ✅
 
 - `adapter/outbound/workflow/dagre-graph-layout.ts`: o `rankdir` vem da direção (D-05), e os
   espaçamentos se ajustam ao eixo.
@@ -21,7 +21,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - `workflow.payload.ts` mapeia os dois campos.
 - Log `debug` da direção e da contagem de notas, sem o texto das notas.
 
-### B-05 — O catálogo de padrões 🔲
+### B-05 — O catálogo de padrões ✅
 
 - `application/workflow/workflow-patterns.ts`: os quatro padrões de D-02, cada um com o fragmento
   YAML e as chaves de i18n.
@@ -30,13 +30,14 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   validador inteiro (esquema e semântica): nenhum erro.
 - Um teste de unidade garante que cada fragmento só referencia nomes dele mesmo.
 
-### B-06 — A validação do `layout` 🔲
+### B-06 — A validação do `layout` ✅
 
 No `WorkflowValidator`:
 
-- nota com `id` repetido, posição não finita ou texto acima do teto é **aviso**, com o caminho
-  (`layout.$notes[3]`) e a correção `removeField` quando é a nota repetida;
-- `$direction` fora do enum é erro de esquema.
+- nota com `id` repetido é **aviso**, com o caminho (`layout.$notes[3]`) e sem correção automática
+  ([D-18](decisions.md#f1--backend));
+- `$direction` fora do enum, posição que não é número e texto acima do teto são erros de esquema, e o
+  esboço do plano 39 continua desenhando o texto.
 
 As mensagens novas têm chave de i18n nos dois idiomas.
 

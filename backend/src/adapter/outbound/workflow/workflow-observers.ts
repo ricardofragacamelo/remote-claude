@@ -22,9 +22,25 @@ import { LOGGER, type Logger } from '@shared/logging/logger';
 export class LoggingGraphObserver implements GraphObserver, RunGraphObserver {
   constructor(@Inject(LOGGER) private readonly logger: Logger) {}
 
-  laidOut(nodes: number, edges: number, elapsedMs: number, degraded: boolean): void {
+  laidOut(
+    nodes: number,
+    edges: number,
+    elapsedMs: number,
+    degraded: boolean,
+    drawing: Parameters<GraphObserver['laidOut']>[4],
+  ): void {
+    // The direction and how many notes — never what a note says (plan 40, S-17).
     this.logger.debug(
-      { op: 'workflow.graph', layer: 'adapter', nodes, edges, elapsedMs, degraded },
+      {
+        op: 'workflow.graph',
+        layer: 'adapter',
+        nodes,
+        edges,
+        elapsedMs,
+        degraded,
+        direction: drawing.direction,
+        notes: drawing.notes,
+      },
       'workflow graph laid out',
     );
   }

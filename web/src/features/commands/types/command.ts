@@ -74,7 +74,9 @@ export interface Command {
  * (plan 07, B-26) — `Delete`, `F2` and `Ctrl+C` there act on files, and nowhere else; `pdfPointer`
  * while the pointer is over a PDF reader, and `pdfReader` while the focus is in one (plan 21,
  * D-10) — its `Ctrl+F` finds in the PDF, over the editor's; `searchEditor` while a `.code-search`
- * tab is open (plan 11, B-17) — its `F12` opens a result, over the editor's "go to line".
+ * tab is open (plan 11, B-17) — its `F12` opens a result, over the editor's "go to line";
+ * `workflowEditor` while the focus is in the canvas or the palette of the workflow editor (plan 40,
+ * D-03) — its `Delete`, `Ctrl+D`, `F2` and `Ctrl+F` act on steps, and its text keeps its own.
  */
 export const KEY_CONTEXTS = [
   'global',
@@ -83,6 +85,7 @@ export const KEY_CONTEXTS = [
   'pdfPointer',
   'pdfReader',
   'searchEditor',
+  'workflowEditor',
 ] as const;
 
 export type KeyContext = (typeof KEY_CONTEXTS)[number];

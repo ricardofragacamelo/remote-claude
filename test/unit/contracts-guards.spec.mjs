@@ -52,6 +52,9 @@ import {
   isWorkflowBuilderWatchingPayload,
   isWorkflowGraph,
   isWorkflowGraphNode,
+  isWorkflowGraphNote,
+  isWorkflowPattern,
+  isWorkflowPatternCatalog,
   isWorkflowIssue,
   isWorkflowIssueFix,
   isWorkflowRunGraph,
@@ -1875,5 +1878,45 @@ describe('the editor redesigned and the live assistant — plan 39, B-02', () =>
       isWorkflowIssueFix({ kind: 'guess', path: 'steps.ask', field: 'title', value: null }),
     ).toBe(true);
     expect(isWorkflowIssueFix({ kind: 'addField', path: 'steps.ask', value: null })).toBe(false);
+  });
+});
+
+describe('editing on the canvas — plan 40, B-02', () => {
+  const graph = {
+    nodes: [],
+    edges: [],
+    groups: [],
+    width: 0,
+    height: 0,
+    layoutDegraded: false,
+    collapsed: false,
+  };
+  const note = { id: 'n1', x: 10, y: 20, text: 'check the ceiling' };
+
+  it('reads a graph with and without its direction and notes — S-06', () => {
+    expect(isWorkflowGraph(graph)).toBe(true);
+    expect(isWorkflowGraph({ ...graph, direction: 'right', notes: [note] })).toBe(true);
+    expect(isWorkflowGraphNote(note)).toBe(true);
+    expect(isWorkflowGraphNote({ ...note, text: 't'.repeat(2000) })).toBe(true);
+    expect(isWorkflowGraphNote({ ...note, text: 't'.repeat(2001) })).toBe(false);
+    expect(isWorkflowGraphNote({ ...note, text: undefined })).toBe(false);
+    expect(isWorkflowGraph({ ...graph, notes: Array.from({ length: 51 }, () => note) })).toBe(
+      false,
+    );
+  });
+
+  it('refuses a pattern without its text or its title — S-07', () => {
+    const pattern = {
+      id: 'verify-until-green',
+      category: 'agent',
+      titleKey: 'workflowPattern.verifyUntilGreen.title',
+      descriptionKey: 'workflowPattern.verifyUntilGreen.description',
+      yaml: 'work: { action: notify, message: m }',
+    };
+    expect(isWorkflowPattern(pattern)).toBe(true);
+    expect(isWorkflowPatternCatalog({ patterns: [pattern] })).toBe(true);
+    expect(isWorkflowPattern({ ...pattern, yaml: undefined })).toBe(false);
+    expect(isWorkflowPattern({ ...pattern, titleKey: undefined })).toBe(false);
+    expect(isWorkflowPatternCatalog({})).toBe(false);
   });
 });

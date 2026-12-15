@@ -1161,6 +1161,7 @@ GET  /workflows/:id                       → 200 WorkflowDetail        (+ graph
 GET  /workflows/:id/versions/:n           → 200 WorkflowVersionDetail (+ graph daquela versão)
 POST /workflows/validate                  → 200 WorkflowValidation    (+ graph do texto, quando se lê)
 GET  /workflow-actions                    → 200 WorkflowActionCatalog
+GET  /workflow-patterns                   → 200 WorkflowPatternCatalog
 POST /workflows/:id/dry-run               → 200 WorkflowDryRun
 GET  /workflow-runs/:id/graph[?item=n]    → 200 WorkflowRunGraph
 ```

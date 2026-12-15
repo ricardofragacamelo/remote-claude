@@ -20,8 +20,11 @@ export type {
   LayoutLink,
   LayoutPoint,
   LevelLayout,
+  LayoutDirection,
 } from './ports/graph-layout.port';
 export { actionKey, WorkflowActionCatalogue } from './action-catalog';
+export { WorkflowPatternCatalogue } from './workflow-patterns';
+export type { WorkflowPattern } from './workflow-patterns';
 export type { CatalogAction, CatalogField } from './action-catalog';
 export { STARTER_SESSION, startedActions, starterOf } from './action-starters';
 export { CURRENT_FORMAT, fixOf, sketchOf, starterField, stepPathOf } from './workflow-sketch';

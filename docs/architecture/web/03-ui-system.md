@@ -1028,6 +1028,50 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
   mudou depois da proposta. A caixa manda com Enter (Shift+Enter quebra a linha) e mostra **Parar**
   enquanto o agente trabalha. O andamento chega pelo WebSocket, nunca por polling. Fechar a coluna não
   encerra; sair do editor encerra. Fica no mesmo chunk do editor.
+- **Editar no próprio desenho** ([plano 40](../../plans/40-workflow-canvas-editing/README.md)) — cada
+  gesto é uma operação do documento, que só troca as linhas de que trata, desfaz em um passo e entra no
+  histórico com um rótulo:
+  - o **"+" na ligação** (⊕ no meio dela, ao passar o mouse ou com o foco, com rótulo acessível) abre a
+    busca da paleta e insere o passo entre os dois, no mesmo ramo; não aparece numa execução;
+  - o **menu do nó** (⋯, clique direito ou a tecla de menu): Duplicar, Renomear, Adicionar depois, Ver
+    no texto e Apagar, com um ponto de extensão para os itens de outros recursos;
+  - a **seleção múltipla** (Shift+clique, o laço com Shift+arrastar no vazio, Ctrl+A): mover junto,
+    apagar e envolver uma sequência contígua em "para cada" ou "repetir até";
+  - **copiar e colar** passos entre workflows, como um fragmento YAML de `steps`, com os nomes que
+    colidem renomeados e as ligações para fora cortadas;
+  - **buscar** (Ctrl+F) no nome, no rótulo e na descrição, com "2 de 5", enquadrando o nó;
+  - as **notas** soltas no canvas, guardadas no `layout.$notes` do texto — nunca um passo;
+  - os **padrões prontos**, uma aba da paleta ao lado dos passos.
+- **Os modos são três**: Desenho, Texto e **Configuração** — o formulário do topo do texto (geral,
+  gatilho, entradas, motor e autonomia, limites, git, verificação, avisos, quem responde), cada seção
+  com "Ver no texto". O **modo foco** (⛶ ou F11, Esc sai) esconde as colunas e deixa só o desenho, ou só
+  o texto; a contagem de problemas fica na barra.
+- **A direção do desenho** (↓ ou →) é do workflow (`layout.$direction`); com posições fixas, trocar
+  oferece Reorganizar. A **descrição** de um passo é o `notes` dele: duas linhas no nó, inteira no
+  tooltip.
+- **O zoom semântico**: abaixo de 0,6, o nó mostra só ícone e nome e o grupo a contagem; abaixo de 0,35,
+  a faixa da categoria com o nome. O nome acessível do nó é sempre o completo.
+- **O histórico de edições** (⏱ na barra): cada edição com o rótulo traduzido, a digitação no texto
+  agrupada por pausa; clicar numa linha desfaz ou refaz até ela, pela pilha do próprio texto. Some ao
+  recarregar, como o desfazer.
+- **Exportar imagem** (SVG ou PNG em escala 2) do grafo inteiro, sem os controles, nas cores do tema,
+  pela biblioteca carregada sob demanda.
+- **Os atalhos** do canvas e da paleta valem no contexto `workflowEditor` (o foco dentro deles), e o
+  editor de texto mantém os seus:
+
+  | Atalho | Faz |
+  |---|---|
+  | `Delete` | apaga os passos escolhidos |
+  | `Ctrl+D` | duplica o passo escolhido |
+  | `F2` | renomeia o passo escolhido |
+  | `Ctrl+F` | busca um passo |
+  | `Ctrl+C` · `Ctrl+X` · `Ctrl+V` | copia, recorta e cola passos |
+  | `Ctrl+A` | escolhe todos os passos |
+  | `F11` | modo foco |
+  | `N` | foca a busca da paleta |
+
+  Os comandos do editor (salvar, testar, trocar de modo, corrigir tudo, o assistente, buscar, foco,
+  direção, exportar e histórico) também ficam na paleta do app enquanto o editor está aberto.
 
 ### Os registros — onde os planos seguintes encaixam
 
