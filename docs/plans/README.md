@@ -55,6 +55,11 @@ Voltar para o [índice geral](../architecture/README.md).
 | 37 | [Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 38 | [Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 39 | [Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | 🔄 em andamento | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 40 | [Edição no desenho do workflow](40-workflow-canvas-editing/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 41 | [O assistente de workflow, além do ao vivo](41-workflow-assistant-modes/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 42 | [Dados, teste e execução no editor de workflow](42-workflow-data-test-run/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 43 | [O desenho do workflow no app, em paridade com o editor](43-mobile-workflow-flow-parity/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 44 | [Criar e organizar workflows](44-workflow-create-organize/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 
@@ -111,6 +116,7 @@ concluído). A ordem entre eles é dependência:
 | W2 | [32 — Workflow: motor e persistência](32-workflow-engine/README.md) | W1 |
 | W3 | [33 — Exportar e importar execuções](33-workflow-run-exchange/README.md), [34 — Trabalho encadeado](34-workflow-chained-work/README.md), [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | W2 — a F1…F3 do 36 só precisam do 32; a F4 dele (o fluxo com o estado da execução) espera o 34 e o 33 |
 | W4 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) (depois do 34) · [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) (depois do 33) | W3 |
+| W5 | [38 — Assistente de construção](38-workflow-builder-assistant/README.md) → [39 — Editor redesenhado](39-workflow-editor-redesign/README.md) → [40 — Edição no desenho](40-workflow-canvas-editing/README.md) → [41 — O assistente, além do ao vivo](41-workflow-assistant-modes/README.md) → [42 — Dados, teste e execução](42-workflow-data-test-run/README.md) → [43 — O desenho no app](43-mobile-workflow-flow-parity/README.md) → [44 — Criar e organizar](44-workflow-create-organize/README.md) | W3 (36) — em cadeia: cada um começa com o anterior concluído ([39 · D-20, D-21](39-workflow-editor-redesign/decisions.md#f0--normas-contrato-e-desenho)) |
 
 Eles não dependem dos planos ainda abertos (15, 19, 20, 30), com uma exceção declarada no 34: o
 pré-voo concede regras, e a tela de regras é do [15](15-rules-management/README.md). O

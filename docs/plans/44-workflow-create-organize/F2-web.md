@@ -1,0 +1,55 @@
+# F2 — Web
+
+Plano: [44 — Criar e organizar workflows](README.md) · Cenários: [scenarios.md](scenarios.md) · Progresso: [progress.md](progress.md)
+
+**Depende de:** F1.
+**Entrega:** a galeria no "Novo workflow" e a lista organizada: barra de filtros, favoritos,
+etiquetas e duplicar.
+
+---
+
+## Tarefas
+
+Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
+Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
+
+### B-07 — A galeria 🔲
+
+- O `NewWorkflowDialog` vira a galeria de D-01: Em branco, Descrever o que quero (plano 41) e os
+  modelos.
+- `TemplateCard` usa o desenho só de leitura do `workflow-flow`, sem controles, enquadrado.
+- Escolher um modelo pede o nome e chama o customize, e o editor abre.
+- A tela de modelos do plano 34 usa o mesmo cartão.
+- A galeria passa no axe e é navegável pelo teclado (as setas entre os cartões).
+
+### B-08 — A barra da lista 🔲
+
+- `WorkflowsToolbar` (D-06), com o filtro na URL.
+- `useWorkflows` passa a receber os filtros e monta a consulta pelo service.
+- A tabela ganha a estrela e os chips.
+- O estado vazio filtrado tem "Limpar filtros".
+
+### B-09 — Etiquetas e favoritos 🔲
+
+- A estrela favorita com um clique, com atualização otimista e volta atrás no erro, com o aviso.
+- **Etiquetas** no menu de ações da linha e no modo Configuração do editor (plano 40): o campo de
+  chips, com o completar pelas etiquetas existentes.
+- Os limites (10 por workflow, 32 caracteres) aparecem no campo.
+
+### B-10 — Duplicar 🔲
+
+- **Duplicar** no menu de ações da linha e no menu ⋯ do editor, com o nome sugerido editável.
+- O workflow novo abre no editor, e a lista se atualiza.
+- O comando "Duplicar workflow" entra na paleta do app (plano 40).
+
+---
+
+## Cenários cobertos
+
+S-41…S-66.
+
+## Critério de conclusão
+
+```bash
+pnpm verify
+```
