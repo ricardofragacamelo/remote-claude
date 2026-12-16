@@ -205,6 +205,7 @@ class _TemplateFormState extends ConsumerState<TemplateForm> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: l10n.workflowRunFormBudget,
+                hintText: l10n.workflowRunFormBudgetHint,
                 errorText: _ruleOf(l10n, problems['budgetUsd']),
                 border: const OutlineInputBorder(),
               ),
@@ -288,7 +289,10 @@ class _TemplateFormState extends ConsumerState<TemplateForm> {
       rule == null ? null : (rule == 'maxItems' ? l10n.workflowRuleMaxItems : ruleText(l10n, rule));
 
   void _start() {
-    final double? budget = double.tryParse(_budget.trim());
+    // Empty is no limit (plan 32, D-84). What is not an amount goes as zero, which the backend
+    // refuses: a mistyped budget never becomes a run without one. A comma is a decimal point.
+    final String written = _budget.trim().replaceAll(',', '.');
+    final double? budget = written.isEmpty ? null : double.tryParse(written) ?? 0;
     final TemplateRequest request = TemplateRequest(
       workspace: _folder ?? '',
       inputs: <String, Object>{
@@ -299,7 +303,7 @@ class _TemplateFormState extends ConsumerState<TemplateForm> {
       },
       autonomy: _autonomy,
       commit: _commit,
-      budgetUsd: widget.template.budgetRequired && budget != null && budget > 0 ? budget : null,
+      budgetUsd: widget.template.budgetRequired ? budget : null,
       timeout: _timeout.trim().isEmpty ? null : _timeout.trim(),
     );
     unawaited(_run.start(request));

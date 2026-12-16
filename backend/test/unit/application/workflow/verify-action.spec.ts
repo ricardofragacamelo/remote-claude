@@ -15,12 +15,18 @@ import type { ActionOutcome } from '@application/workflow';
 import { settle } from '../../../support/workflow/engine-harness';
 import { FakeCommands, FakeRules } from '../../../support/workflow/fake-verification';
 import { actionsHarness, steps } from '../../../support/workflow/actions-harness';
-import { definitionOf, keysOf, snapshot, workflowText } from '../../../support/workflow/workflows';
+import {
+  CEILINGS,
+  definitionOf,
+  keysOf,
+  snapshot,
+  workflowText,
+} from '../../../support/workflow/workflows';
 
 const LOG_MAX = 2_048;
 
-function harness() {
-  const h = actionsHarness();
+function harness(ceilings = CEILINGS) {
+  const h = actionsHarness({ ceilings });
   const fake = new FakeCommands();
   const commands = new RunCommands(fake);
   const rules = new FakeRules();
@@ -39,7 +45,7 @@ function harness() {
       h.desk,
       { record: (entry) => Promise.resolve(void trail.push(entry)) },
       h.clock,
-      { logMaxBytes: LOG_MAX, defaultTimeoutMs: 60_000 },
+      { logMaxBytes: LOG_MAX },
     ),
   );
   const release = new VerificationRelease(h.runs, rules, commands);
@@ -184,10 +190,14 @@ describe('the verification of a batch — plan 34, B-11, B-12', () => {
     });
   });
 
-  async function answered(choice: string, status = 'answered') {
-    const t = harness();
+  async function answered(
+    choice: string,
+    status = 'answered',
+    limits = 'limits: { timeout: 1h }\n',
+  ) {
+    const t = harness({ ...CEILINGS, timeoutMs: null });
     t.rules.verdicts.set('npm test', { outcome: 'ask', ruleId: null, uncovered: [] });
-    const { runId, run } = await ran(t, steps(CHECK()));
+    const { runId, run } = await ran(t, steps(CHECK(), limits));
     await t.h.executor.wake(runId, {
       kind: 'decision',
       reference: String(run.wait?.reference),
@@ -206,10 +216,18 @@ describe('the verification of a batch — plan 34, B-11, B-12', () => {
       {
         commands: ['npm test'],
         folder: '/w',
-        expiresAt: new Date(started + Number(run.limits['timeoutMs'])),
+        expiresAt: new Date(started + 3_600_000),
       },
     ]);
     expect(run.steps[0]?.output).toMatchObject({ rule: { ids: ['granted-0'], duringRun: true } });
+    expect(await t.release.ended(runId)).toBe(1);
+    expect(t.rules.revoked).toEqual(['granted-0']);
+  });
+
+  it('"during the run" of a run with no limit of time lives the default life, and is taken back at the end — S-263', async () => {
+    const { t, runId } = await answered('duringRun', 'answered', '');
+
+    expect(t.rules.granted[0]?.expiresAt).toBeNull();
     expect(await t.release.ended(runId)).toBe(1);
     expect(t.rules.revoked).toEqual(['granted-0']);
   });
@@ -430,10 +448,18 @@ describe('the verification of a batch — plan 34, B-11, B-12', () => {
     expect(t.fake.asked).toEqual([]);
   });
 
-  it('a command past the default deadline, and one that never ran, fail the step', async () => {
+  it('runs a command as long as it takes when its step says no timeout — S-263', async () => {
+    const t = harness();
+    t.fake.results.set('npm test', { exitCode: 0 });
+    await ran(t, steps(CHECK()));
+
+    expect(t.fake.asked[0]?.timeoutMs).toBeNull();
+  });
+
+  it('a command past the timeout of its step, and one that never ran, fail the step', async () => {
     const t = harness();
     t.fake.results.set('npm test', { exitCode: null, timedOut: true });
-    const { run } = await ran(t, steps(CHECK()));
+    const { run } = await ran(t, steps(CHECK('    timeout: 1m\n')));
     expect(runErrorOf(run.steps[0]?.error ?? null)).toMatchObject({
       kind: 'timeout',
       params: { timeout: 60_000 },

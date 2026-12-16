@@ -26,7 +26,7 @@ import io.flutter.plugin.common.MethodChannel
  * and the Dart side already has words for that (D-21).
  */
 class PushChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
-    private var pendingRequest: MethodChannel.Result? = null
+    private val prompt = PushPrompt()
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         Log.d(TAG, "push.channel.call method=${call.method}")
@@ -57,10 +57,8 @@ class PushChannel(private val activity: Activity) : MethodChannel.MethodCallHand
             return
         }
 
-        val status = status()
+        val status = prompt.close(::status)
         Log.d(TAG, "push.permission.answered status=${status.wire}")
-        pendingRequest?.success(status.wire)
-        pendingRequest = null
     }
 
     private fun request(result: MethodChannel.Result) {
@@ -72,8 +70,10 @@ class PushChannel(private val activity: Activity) : MethodChannel.MethodCallHand
             return
         }
 
-        pendingRequest?.success(status.wire)
-        pendingRequest = result
+        if (!prompt.join { result.success(it.wire) }) {
+            return
+        }
+
         preferences().edit().putBoolean(ASKED, true).apply()
         ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_CODE)
     }
@@ -119,6 +119,7 @@ class PushChannel(private val activity: Activity) : MethodChannel.MethodCallHand
             ) == PackageManager.PERMISSION_GRANTED,
             enabled = NotificationManagerCompat.from(activity).areNotificationsEnabled(),
             asked = preferences().getBoolean(ASKED, false),
+            prompting = prompt.open,
         )
     }
 

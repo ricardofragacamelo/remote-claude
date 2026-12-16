@@ -8,12 +8,12 @@ export type ConcurrencyMode = (typeof CONCURRENCY_MODES)[number];
 
 /**
  * The ceilings of the installation (proposal §6.9; plan 32, D-22): what no workflow may ask past,
- * an imported one included. `maxCostUsd` is `null` when the installation sets none.
+ * an imported one included. `timeoutMs` and `maxCostUsd` are `null` when the installation sets none.
  */
 export interface WorkflowCeilings {
   readonly maxDepth: number;
   readonly maxRunsPerHour: number;
-  readonly timeoutMs: number;
+  readonly timeoutMs: number | null;
   readonly maxCostUsd: number | null;
   readonly maxSessions: number;
   readonly maxVisits: number;
@@ -30,13 +30,17 @@ export interface WorkflowCeilings {
 /** How many times the installation's `holdFor` a step may ask for (D-27, S-142). */
 export const HOLD_FOR_FACTOR = 6;
 
-/** The limits a run of a workflow keeps to — its own, or the defaults (S-40). */
+/**
+ * The limits a run of a workflow keeps to — its own, or the defaults (S-40). Time and cost have no
+ * default: a text that says neither has neither (plan 32, D-84).
+ */
 export interface WorkflowLimits {
   readonly maxDepth: number;
   readonly maxRunsPerHour: number;
-  readonly timeoutMs: number;
-  /** US$; a template reads it from the inputs when the run starts (§9.8). */
-  readonly maxCostUsd: number | string;
+  /** `null` is no limit. */
+  readonly timeoutMs: number | null;
+  /** US$; a template reads it from the inputs when the run starts (§9.8). `null` is no limit. */
+  readonly maxCostUsd: number | string | null;
   readonly maxSessions: number;
   readonly concurrency: ConcurrencyMode;
   readonly maxParallel: number;
@@ -47,8 +51,8 @@ export interface WorkflowLimits {
 export const DEFAULT_LIMITS: WorkflowLimits = {
   maxDepth: 3,
   maxRunsPerHour: 10,
-  timeoutMs: 30 * 60_000,
-  maxCostUsd: 2,
+  timeoutMs: null,
+  maxCostUsd: null,
   maxSessions: 10,
   concurrency: 'skip',
   maxParallel: 3,
@@ -92,8 +96,12 @@ function bounded(given: Given, ceilings: WorkflowCeilings, issues: WorkflowIssue
   return numbers;
 }
 
-/** The timeout of the run: the one written, when it is a duration under the ceiling, or the default. */
-function timeoutOf(given: Given, ceilings: WorkflowCeilings, issues: WorkflowIssue[]): number {
+/** The timeout of the run: the one written, when it is a duration under the ceiling, or none. */
+function timeoutOf(
+  given: Given,
+  ceilings: WorkflowCeilings,
+  issues: WorkflowIssue[],
+): number | null {
   if (typeof given['timeout'] !== 'string') {
     return DEFAULT_LIMITS.timeoutMs;
   }
@@ -106,18 +114,18 @@ function timeoutOf(given: Given, ceilings: WorkflowCeilings, issues: WorkflowIss
     });
     return DEFAULT_LIMITS.timeoutMs;
   }
-  if (parsed > ceilings.timeoutMs) {
+  if (ceilings.timeoutMs !== null && parsed > ceilings.timeoutMs) {
     issues.push(aboveCeiling('timeout', ceilings.timeoutMs));
   }
   return parsed;
 }
 
-/** The cost ceiling: a number, a template that reads one, or the default — never above the installation's. */
+/** The cost ceiling: a number, a template that reads one, or none — never above the installation's. */
 function costOf(
   given: Given,
   ceilings: WorkflowCeilings,
   issues: WorkflowIssue[],
-): number | string {
+): number | string | null {
   const cost = given['maxCostUsd'];
   if (typeof cost === 'number' && ceilings.maxCostUsd !== null && cost > ceilings.maxCostUsd) {
     issues.push(aboveCeiling('maxCostUsd', ceilings.maxCostUsd));

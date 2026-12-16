@@ -10,7 +10,8 @@ class PushStatusTest {
         granted: Boolean = true,
         enabled: Boolean = true,
         asked: Boolean = true,
-    ) = PushStatus.resolve(transport, runtimePermission, granted, enabled, asked)
+        prompting: Boolean = false,
+    ) = PushStatus.resolve(transport, runtimePermission, granted, enabled, asked, prompting)
 
     @Test
     fun `without a transport everything is unavailable, never denied`() {
@@ -33,6 +34,15 @@ class PushStatusTest {
     @Test
     fun `refused after the prompt is denied`() {
         assertEquals(PushStatus.DENIED, resolve(granted = false, asked = true))
+    }
+
+    // Plan 17, S-142.
+    @Test
+    fun `a prompt still on screen is not a refusal`() {
+        assertEquals(PushStatus.NOT_ASKED, resolve(granted = false, asked = true, prompting = true))
+        assertEquals(PushStatus.UNAVAILABLE, resolve(transport = false, granted = false, prompting = true))
+        assertEquals(PushStatus.GRANTED, resolve(prompting = true))
+        assertEquals(PushStatus.DENIED, resolve(enabled = false, prompting = true))
     }
 
     @Test

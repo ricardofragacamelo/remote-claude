@@ -14,7 +14,7 @@ description: "A read-only session reviews the folder; a person decides when it f
 trigger: { on: manual }
 inputs:
   folder: { type: path, label: "Folder to review", example: "~/projects/app" }
-limits: { timeout: 1h, maxSessions: 3 }
+limits: { maxSessions: 3 }
 steps:
   review:
     action: session.start
@@ -62,7 +62,8 @@ text is the source of truth: the editor draws it, validates it and saves it as v
   lower case, digits and dashes (\`review-code\`), unique, never starting with \`$\`.
 - engine: the engine its sessions open on; absent, the installation's default.
 - limits: maxDepth, maxRunsPerHour, timeout (a duration), maxCostUsd, maxSessions, maxIterations,
-  concurrency (skip, queue or parallel), maxParallel, maxVisits.
+  concurrency (skip, queue or parallel), maxParallel, maxVisits. A run with no timeout has no limit of
+  time, and one with no maxCostUsd no limit of cost: write them only when the person asks for one.
 - autonomy: supervised, balanced (default) or autonomous — who decides what inside a long run.
 - responders, git ({ branch, commit: perItem|atEnd|never, worktree }), verify (the default command of
   verify steps), notifyOn (runStarted, runPaused, runStopped, runFinished, runFailed, budget80,
@@ -116,7 +117,7 @@ and example per field. A later step reads it as \`steps.<name>.output.<field>\`.
 - next: omitted is the step after it; \`end\`; a step's name; \`{ fail: "why" }\`; or a list of
   \`{ when: <condition>, goto: <step> }\` whose first true entry decides, the last one without when.
 - onError, onExhausted: fail, continue or \`{ goto: <step> }\`; maxVisits bounds a loop back; timeout
-  bounds a step. notes and remediations are optional.
+  bounds a step, which has no limit of time without one. notes and remediations are optional.
 
 ## Conditions
 A map of path to one operator, all true together, with all, any and not:

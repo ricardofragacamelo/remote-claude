@@ -73,6 +73,10 @@ void main() {
           builder: (BuildContext _, GoRouterState _) => const Text('workflows'),
         ),
         GoRoute(
+          path: '/workflows/models',
+          builder: (BuildContext _, GoRouterState _) => const Text('models'),
+        ),
+        GoRoute(
           path: '/workflows/runs',
           builder: (BuildContext _, GoRouterState _) => const Text('runs'),
         ),
@@ -799,6 +803,23 @@ void main() {
       await tester.tap(find.text(l10n.workflowsMenuEntry));
       await tester.pumpAndSettle();
       expect(find.text('workflows'), findsOneWidget);
+    });
+
+    testWidgets('the entry of the models opens the choice of one to run', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        Scaffold(
+          drawer: SideMenu(children: <Widget>[TemplatesMenuItem(key: UniqueKey())]),
+          body: const Text('home'),
+        ),
+      );
+      tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.workflowTemplatesMenuEntry));
+      await tester.pumpAndSettle();
+      expect(find.text('models'), findsOneWidget);
     });
 
     testWidgets('S-218 · a session a run opened names the workflow and links to the run', (

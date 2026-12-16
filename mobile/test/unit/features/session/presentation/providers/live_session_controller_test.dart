@@ -969,4 +969,21 @@ void main() {
       },
     );
   });
+
+  test('S-126 · a session a draft opened starts on the engine its session.started named', () {
+    final ProviderContainer container = build();
+    container
+        .read(firstPromptsProvider.notifier)
+        .send('session-1', 'go', opened: const SessionFacts(engine: 'engine-b'));
+    hold(container, 'session-1');
+
+    expect(read(container).conversation.facts.engine, 'engine-b');
+  });
+
+  test('S-126 · a session opened elsewhere starts with no engine, until it says', () {
+    final ProviderContainer container = build();
+    hold(container, 'session-1');
+
+    expect(read(container).conversation.facts.engine, isNull);
+  });
 }

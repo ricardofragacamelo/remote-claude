@@ -17,6 +17,9 @@ export interface SelectableTableRowProps {
    * it, rather than the browser's own tab order moving through every one (plan 15, S-168). */
   readonly id?: string;
 
+  /** The row the list was opened to show — marked for assistive technology too (plan 34, B-30). */
+  readonly current?: boolean;
+
   /** The row's own `<td>`s. */
   readonly children: ReactNode;
 }
@@ -35,12 +38,18 @@ export function SelectableTableRow({
   onDoubleClick,
   className,
   id,
+  current = false,
   children,
 }: SelectableTableRowProps): React.JSX.Element {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <tr id={id} className={className ?? DEFAULT_ROW_CLASS} onDoubleClick={onDoubleClick}>
+        <tr
+          id={id}
+          aria-current={current ? 'true' : undefined}
+          className={className ?? DEFAULT_ROW_CLASS}
+          onDoubleClick={onDoubleClick}
+        >
           {children}
         </tr>
       </ContextMenuTrigger>

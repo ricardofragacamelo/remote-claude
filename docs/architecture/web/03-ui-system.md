@@ -936,6 +936,25 @@ assinatura `decision.follow` enquanto o web está aberto e relê no foco e na re
   lista do que vai ser respondido e pede confirmação; o resultado volta para cada card (D-14). Os
   pedidos das sessões não entram.
 
+### Lista de workflows
+
+`/workflows` ([plano 32 · D-85](../../plans/32-workflow-engine/decisions.md),
+[34 · D-99](../../plans/34-workflow-chained-work/decisions.md)) segue a tabela densa de Dispositivos, e
+é o molde para uma lista cujas linhas têm muitas ações:
+
+- **um botão por linha**, o que o estado pede: Executar (ativo), Ativar (inativo ou com versão nova) ou
+  Ver os erros (inválido). Todas as ações ficam no `⋯` da linha e no menu de contexto, da mesma lista
+  (`workflowRowActions`); o nome abre o editor;
+- **o estado é um chip**, com cor e palavra;
+- **as colunas saem pela largura da lista** (container query), nunca com rolagem lateral: primeiro a
+  última execução, por fim o botão do estado — o `⋯` continua com a mesma ação;
+- **"Novo workflow"** é um menu com os três caminhos, cada um dizendo para que serve: em branco, a
+  partir de um modelo e importar. O que vale para todos (ver as execuções, pausar) fica no `⋯` da barra;
+- **pausado se diz na tela**, com o botão de retomar, nunca só dentro de um menu;
+- **a barra da seleção só existe com algo selecionado**, e conta só o que a lista ainda mostra;
+- **excluir pergunta antes**, com o foco em "Manter". Um lote é uma pergunta e um pedido por workflow;
+  o que for recusado aparece pelo nome, com o motivo.
+
 ### Editor de workflow e fluxo
 
 O editor visual de um workflow e a aba **Fluxo** do painel de uma execução

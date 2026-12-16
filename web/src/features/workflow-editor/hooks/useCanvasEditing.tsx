@@ -1,13 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowAction, WorkflowGraph, WorkflowGraphNode } from '@remote-claude/contracts';
+import type {
+  WorkflowAction,
+  WorkflowGraph,
+  WorkflowGraphEdge,
+  WorkflowGraphNode,
+} from '@remote-claude/contracts';
 
 import { useCommands } from '@/features/commands';
 import type { CommandDeclaration, Keybinding } from '@/features/commands';
 import { KIND_LOOKS } from '@/features/workflow-flow';
 import type { CanvasEditing, NodeMenuItem } from '@/features/workflow-flow';
 import { logger } from '@/shared/logging/logger';
-import { ActionPicker } from '../components/ActionPicker';
+import { InsertMenu } from '../components/ActionPicker';
 import { copySteps } from '../lib/document-gestures';
 import { catalogText } from '../lib/catalog-text';
 import type { EditorTools } from './useEditorTools';
@@ -37,6 +43,8 @@ export interface CanvasEditingResult {
   readonly selection: ReadonlySet<string>;
   /** One step chosen alone — from the list, the text, a problem: the many chosen are let go. */
   choose(id: string | null): void;
+  /** The list of actions of a "+" pressed — drawn by the editor over the drawing (B-07). */
+  readonly insertMenu: ReactNode;
 }
 
 /** The steps of a graph that a gesture can take — never the trigger, the ends or a ghost. */
@@ -62,6 +70,10 @@ export function useCanvasEditing(input: CanvasEditingInput): CanvasEditingResult
   const [many, setMany] = useState<ReadonlySet<string> | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+  const [inserting, setInserting] = useState<{
+    readonly edge: WorkflowGraphEdge;
+    readonly at: { readonly x: number; readonly y: number };
+  } | null>(null);
 
   const selection = useMemo<ReadonlySet<string>>(
     () => many ?? new Set(selected === null ? [] : [selected]),
@@ -216,18 +228,9 @@ export function useCanvasEditing(input: CanvasEditingInput): CanvasEditingResult
       }
     },
     onMovedMany: tools.moveMany,
-    renderInsert: (edge, close) => (
-      <ActionPicker
-        actions={input.actions}
-        onPick={(action) => {
-          close();
-          const added = said(tools.insertOn(edge, action.action, action.starter));
-          if (added !== null) {
-            choose(added);
-          }
-        }}
-      />
-    ),
+    onInsertAsk: (edge, at) => {
+      setInserting({ edge, at });
+    },
     menuOf,
     renaming,
     onRenamed: (id, name) => {
@@ -247,7 +250,25 @@ export function useCanvasEditing(input: CanvasEditingInput): CanvasEditingResult
     labelOf: (node: WorkflowGraphNode) => actionLabel(t, input.actions, node),
   };
 
-  return { editing, selection, choose };
+  const insertMenu =
+    inserting === null ? null : (
+      <InsertMenu
+        at={inserting.at}
+        actions={input.actions}
+        onClose={() => {
+          setInserting(null);
+        }}
+        onPick={(action) => {
+          setInserting(null);
+          const added = said(tools.insertOn(inserting.edge, action.action, action.starter));
+          if (added !== null) {
+            choose(added);
+          }
+        }}
+      />
+    );
+
+  return { editing, selection, choose, insertMenu };
 }
 
 /** The words of a node's action: the catalogue's label, or the word of its kind. */

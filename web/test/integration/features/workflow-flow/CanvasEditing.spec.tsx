@@ -6,7 +6,6 @@ import { axe } from 'jest-axe';
 import { FlowCanvas, FlowStepList, setCanvasLoader } from '@/features/workflow-flow';
 import type { CanvasEditing, WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { gestures } from '@/features/workflow-flow/components/WorkflowGraphView';
-import { DropdownMenuContent, DropdownMenuItem } from '@/shared/components/ui/dropdown-menu';
 import { reactFlowPage } from '../../../support/react-flow';
 import { render, translator } from '../../../support/render';
 import { aGraph, aNode, anEdge } from '../../../support/workflow-graph';
@@ -44,19 +43,12 @@ const GRAPH = aGraph(
   { notes: [{ id: 'n1', x: 300, y: 40, text: 'Check the ceiling' }] },
 );
 
-/** What the editor's list of actions says, in the fake the canvas is given. */
-const insertWords = (id: string): string => `insert on ${id}`;
-
 function anEditing(overrides: Partial<CanvasEditing> = {}): CanvasEditing {
   return {
     selection: new Set(),
     onSelectMany: vi.fn(),
     onMovedMany: vi.fn(),
-    renderInsert: (edge, close) => (
-      <DropdownMenuContent>
-        <DropdownMenuItem onSelect={close}>{insertWords(edge.id)}</DropdownMenuItem>
-      </DropdownMenuContent>
-    ),
+    onInsertAsk: vi.fn(),
     menuOf: (id) => [
       { key: 'duplicate', label: `Duplicate ${id}`, shortcut: 'Ctrl+D', onSelect: vi.fn() },
       { key: 'remove', label: 'Remove', destructive: true, onSelect: vi.fn() },
@@ -120,19 +112,26 @@ describe('the "+" of a link — plan 40, B-07', () => {
     expect(document.querySelectorAll('[data-insert]')).toHaveLength(3);
   });
 
-  it('opens what the editor gives it, and closes when one is chosen', async () => {
-    const { user } = canvas({ editing: anEditing() });
+  it('tells the editor which link and where, on the press of a pointer and on a key', async () => {
+    const editing = anEditing();
+    const { user } = canvas({ editing });
     await drawn();
-    await user.click(
-      screen.getByRole('button', {
-        name: t('workflowFlow.edge.insert', { from: 'first', to: 'second' }),
-      }),
-    );
-    await user.click(await screen.findByRole('menuitem', { name: 'insert on first>second:next' }));
-
-    await waitFor(() => {
-      expect(screen.queryByRole('menuitem')).toBeNull();
+    const plus = screen.getByRole('button', {
+      name: t('workflowFlow.edge.insert', { from: 'first', to: 'second' }),
     });
+    fireEvent.pointerDown(plus, { button: 2 });
+    expect(editing.onInsertAsk).not.toHaveBeenCalled();
+    fireEvent.pointerDown(plus, { button: 0 });
+    expect(editing.onInsertAsk).toHaveBeenCalledTimes(1);
+    // A click of a pointer after its press asks nothing more.
+    fireEvent.click(plus, { detail: 1 });
+    plus.focus();
+    await user.keyboard('{Enter}');
+    expect(editing.onInsertAsk).toHaveBeenCalledTimes(2);
+    expect(editing.onInsertAsk).toHaveBeenLastCalledWith(
+      expect.objectContaining({ from: 'first', to: 'second' }),
+      expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }),
+    );
   });
 
   it('is not there in a run, nor on a drawing that only reads — S-30', async () => {
@@ -370,20 +369,49 @@ describe('the gestures handed over — plan 40, B-09, B-12', () => {
     expect(onMoved).toHaveBeenCalledWith('first', 3, 4);
   });
 
-  it('hands the canvas selection over only when it differs, the notes left out — S-41', () => {
+  it('chooses several by a press with Shift, and leaves a plain press and a drag of the pane alone — S-42', async () => {
     const editing = anEditing({ selection: new Set(['first']) });
-    const { selectionChanged } = gestures({ editing });
+    const { user, onSelect } = canvas({ editing, selected: 'first' });
+    await drawn();
+    // A drag over the empty canvas moves it: the lasso needs Shift.
+    expect(document.querySelector('.react-flow__pane')).toHaveClass('draggable');
 
-    selectionChanged({ nodes: [node('first', 0, 0)], edges: [] });
-    expect(editing.onSelectMany).not.toHaveBeenCalled();
-
-    selectionChanged({
-      nodes: [node('first', 0, 0), node('second', 0, 0), node('note:n1', 0, 0)],
-      edges: [],
-    });
+    await user.keyboard('{Shift>}');
+    await user.click(nodeOf('second') as HTMLElement);
+    await user.keyboard('{/Shift}');
     expect(editing.onSelectMany).toHaveBeenCalledWith(['first', 'second']);
 
-    gestures({}).selectionChanged({ nodes: [node('first', 0, 0)], edges: [] });
+    vi.mocked(editing.onSelectMany).mockClear();
+    await user.click(nodeOf('second') as HTMLElement);
+    expect(editing.onSelectMany).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenCalledWith('second');
+  });
+
+  it('takes the choice of several from the canvas, leaves one or none to the editor, never a note — S-41', () => {
+    const editing = anEditing({ selection: new Set(['first']) });
+    const { selectionChanged } = gestures({ editing });
+    const select = (id: string, selected: boolean) => ({ type: 'select' as const, id, selected });
+
+    // One or none is the editor's own: the canvas proposes those when its nodes change, too.
+    selectionChanged([select('first', false)]);
+    selectionChanged([select('first', true)]);
+    selectionChanged([{ type: 'remove' as const, id: 'third' }]);
+    expect(editing.onSelectMany).not.toHaveBeenCalled();
+
+    selectionChanged([select('second', true), select('note:n1', true)]);
+    expect(editing.onSelectMany).toHaveBeenCalledWith(['first', 'second']);
+
+    // From several back to one, by Shift+click: that one alone.
+    const many = anEditing({ selection: new Set(['first', 'second']) });
+    gestures({ editing: many }).selectionChanged([select('second', false)]);
+    expect(many.onSelectMany).toHaveBeenCalledWith(['first']);
+
+    gestures({}).selectionChanged([select('first', true)]);
+
+    // A press without Shift chooses nothing on the canvas: the editor answers the click.
+    const plain = anEditing({ selection: new Set(['first']) });
+    gestures({ editing: plain }, () => false).selectionChanged([select('second', true)]);
+    expect(plain.onSelectMany).not.toHaveBeenCalled();
   });
 });
 

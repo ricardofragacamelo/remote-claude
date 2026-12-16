@@ -234,6 +234,30 @@ void main() {
       expect(repo.calls.last, startsWith('template untilDone $_folder autonomous atEnd'));
     });
 
+    for (final (String written, double? sent) in <(String, double?)>[
+      ('', null),
+      ('12,50', 12.5),
+      ('0', 0),
+      ('lots', 0),
+    ]) {
+      testWidgets('plan 32, S-262, S-264 · only an empty budget is no limit: "$written"', (
+        WidgetTester tester,
+      ) async {
+        repo.templateList = <WorkflowTemplate>[aTemplate(id: 'untilDone')];
+        await pump(tester, const TemplatesPage(folderChoices: _folders));
+        await tester.tap(find.text(l10n.workflowTemplateUntilDoneTitle));
+        await tester.pumpAndSettle();
+        await chooseFolder(tester);
+        await tester.enterText(find.byKey(const ValueKey<String>('template-budget')), written);
+        await tester.ensureVisible(find.text(l10n.workflowRunFormRun));
+        await tester.tap(find.text(l10n.workflowRunFormRun));
+        await tester.pumpAndSettle();
+
+        expect(repo.templateRequests.single.budgetUsd, sent);
+        expect(repo.templateRequests.single.timeout, isNull);
+      });
+    }
+
     testWidgets('a list of batches is added, renamed, moved and removed', (
       WidgetTester tester,
     ) async {

@@ -4,6 +4,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/features/session/domain/repositories/session_repository.dart';
 import 'package:remote_claude/features/session/presentation/providers/first_prompts.dart';
 import 'package:remote_claude/features/session/session_providers.dart';
@@ -54,5 +55,13 @@ void main() {
     prompts().send('s-2', 'go on', remembersEffort: false);
 
     expect(container.read(firstPromptsProvider), isEmpty);
+  });
+
+  test('S-126 · what the session opened with is handed to its screen, once', () {
+    prompts().send('s-3', 'hi', opened: const SessionFacts(engine: 'engine-b'));
+
+    expect(prompts().takeOpened('s-3'), const SessionFacts(engine: 'engine-b'));
+    expect(prompts().takeOpened('s-3'), isNull);
+    expect(prompts().takeOpened('s-1'), isNull);
   });
 }

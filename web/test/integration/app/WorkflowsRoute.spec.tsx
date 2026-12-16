@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 
@@ -157,7 +157,7 @@ describe('the workflows and their runs, screens of their own — plan 32, B-36�
     });
     const app = mountApp('/workflows');
 
-    await user.click(await screen.findByRole('button', { name: t('workflow.list.edit') }));
+    await user.click(await screen.findByRole('button', { name: 'Review' }));
 
     await waitFor(() => {
       expect(app.path()).toBe('/workflows/wf-review/edit');
@@ -296,7 +296,7 @@ describe('the workflows and their runs, screens of their own — plan 32, B-36�
         name: t('workflow.templates.title'),
       }),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: t('workflow.navigation.run') })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: t('workflow.navigation.entry') })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -328,6 +328,49 @@ describe('the workflows and their runs, screens of their own — plan 32, B-36�
     expect(app.search()).toMatchObject({ created: 'wf-review' });
     const created = await screen.findByRole('row', { name: /Review/ });
     expect(created).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('goes to the models from "New workflow" and back, and to every run from the list — plan 34, S-227', async () => {
+    const user = userEvent.setup();
+    aBackend();
+    const app = mountApp('/workflows');
+
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    await user.click(await screen.findByRole('menuitem', { name: t('workflow.newMenu.template') }));
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows/run');
+    });
+    await user.click(await screen.findByRole('button', { name: t('workflow.templates.back') }));
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows');
+    });
+
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.more') }));
+    await user.click(await screen.findByRole('menuitem', { name: t('workflow.list.allRuns') }));
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows/runs');
+    });
+  });
+
+  it('keeps the models a command of the palette, with no place of their own — plan 34, S-227', async () => {
+    const user = userEvent.setup();
+    aBackend();
+    const app = mountApp('/workflows');
+
+    expect(await screen.findByRole('link', { name: t('workflow.navigation.entry') })).toBeVisible();
+    expect(screen.queryByRole('link', { name: t('workflow.navigation.run') })).toBeNull();
+    await user.click(screen.getByRole('button', { name: t('navigation.manage.label') }));
+    await user.click(await screen.findByRole('menuitem', { name: t('command.palette.show') }));
+    const palette = await screen.findByRole('dialog', { name: t('palette.dialog.title') });
+    await user.type(within(palette).getByRole('combobox'), t('workflow.navigation.run'));
+    await user.click(
+      await within(palette).findByRole('option', {
+        name: new RegExp(t('workflow.navigation.run')),
+      }),
+    );
+    await waitFor(() => {
+      expect(app.path()).toBe('/workflows/run');
+    });
   });
 
   it('opens the help of the remediations from an error of the panel — S-196', async () => {

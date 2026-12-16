@@ -84,8 +84,14 @@ export class Counter {
 
 /** Every piece of the triggers, over memory — what a test of F3 drives. */
 export function triggerHarness(
-  options: { maxWatchers?: number; heldMax?: number; heldTtlMs?: number } = {},
+  options: {
+    maxWatchers?: number;
+    heldMax?: number;
+    heldTtlMs?: number;
+    ceilings?: typeof CEILINGS;
+  } = {},
 ) {
+  const ceilings = options.ceilings ?? CEILINGS;
   const clock = new FixedClock(WORKFLOW_NOW);
   const ids = new Counter();
   const workflows = new InMemoryWorkflowRepository();
@@ -94,7 +100,7 @@ export function triggerHarness(
   const installation: WorkflowInstallation = {
     engines: () => new Map([['claude', ALL_CAPABILITIES]]),
     defaultEngine: () => 'claude',
-    ceilings: CEILINGS,
+    ceilings,
     home: HOME,
     availability: () => WORKFLOW_AVAILABILITY,
     matcher,
@@ -108,7 +114,7 @@ export function triggerHarness(
     runs,
     ids,
     clock,
-    CEILINGS,
+    ceilings,
     { max: options.heldMax ?? 20, ttlMs: options.heldTtlMs ?? 86_400_000 },
     {
       discarded: (workflowId, eventId, reason) => discarded.push({ workflowId, eventId, reason }),

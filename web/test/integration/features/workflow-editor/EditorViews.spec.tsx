@@ -219,6 +219,33 @@ describe('the mode Configuration — plan 40, B-14', () => {
     );
   });
 
+  it('follows a change of the text and keeps the focus and the words of the field being written — S-71', async () => {
+    const user = open();
+    await ready();
+    await user.click(screen.getByRole('button', { name: t('workflowEditor.top.modeConfig') }));
+    const general = await screen.findByRole('region', { name: t('workflowEditor.config.general') });
+    const description = within(general).getByRole('textbox', { name: /Description/ });
+    await user.clear(description);
+    await user.type(description, 'Changed.');
+    description.blur();
+    await waitFor(() => {
+      expect(text()).toContain('description: Changed.\n');
+    });
+
+    // Someone writes the name; the text changes elsewhere before the field is left.
+    const name = within(general).getByRole('textbox', { name: /Name/ });
+    await user.type(name, ' now');
+    await runCommand('undo');
+
+    expect(text()).toContain('description: Reviews the work.\n');
+    expect(within(general).getByRole('textbox', { name: /Description/ })).toHaveValue(
+      'Reviews the work.',
+    );
+    const written = within(general).getByRole('textbox', { name: /Name/ });
+    expect(written).toHaveFocus();
+    expect(written).toHaveValue('review now');
+  });
+
   it('opens the text on the lines of a section — S-72', async () => {
     const user = open();
     await ready();

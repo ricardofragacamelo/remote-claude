@@ -5,6 +5,7 @@ import {
   createWorkflow,
   controlRun,
   deactivateWorkflow,
+  deleteWorkflow,
   exportWorkflow,
   exportWorkflows,
   exportWorkflowTo,
@@ -105,6 +106,8 @@ describe('the workflows over REST — B-35', () => {
       contentHash: 'sha256:x',
     });
     expect(remove).toHaveBeenCalledWith('/workflows/w1/activation');
+    await deleteWorkflow('w/1');
+    expect(remove).toHaveBeenLastCalledWith('/workflows/w%2F1');
     expect(put).toHaveBeenCalledWith('/workflows/pause', { paused: true });
   });
 

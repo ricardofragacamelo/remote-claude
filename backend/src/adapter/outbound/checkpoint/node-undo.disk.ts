@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { lstat, readFile, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
-import type { Stats } from 'node:fs';
+import { Stats } from 'node:fs';
 import path from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 
@@ -159,17 +159,25 @@ export class NodeUndoDisk implements UndoDisk {
     }
   }
 
-  /** What is at the path, as {@link read} reports it: the bytes, read once, when there are any. */
-  private async readWithin(filePath: string, maxBytes: number): Promise<FileContent> {
-    if (!path.isAbsolute(filePath) || !(await resolvesToItself(path.dirname(filePath)))) {
-      return { kind: 'unsafe' };
+  /**
+   * What is at the path, as {@link read} reports it: the bytes, read once, when there are any.
+   *
+   * @param looks how many times a file replaced while it was looked at is looked at again
+   */
+  private async readWithin(
+    filePath: string,
+    maxBytes: number,
+    looks = REPLACED_LOOKS,
+  ): Promise<FileContent> {
+    const stats = await lookAt(filePath);
+    if (!(stats instanceof Stats)) {
+      return stats;
     }
 
-    let stats: Stats;
-    try {
-      stats = await lstat(filePath);
-    } catch (error) {
-      return isAbsent(error) ? { kind: 'absent' } : { kind: 'unsafe' };
+    // No name at all: the file was renamed over while it was looked at — an editor's atomic save, a
+    // tool's rewrite. What has the name now is read, not refused (S-118).
+    if (stats.isFile() && stats.nlink === 0 && looks > 1) {
+      return this.readWithin(filePath, maxBytes, looks - 1);
     }
 
     if (!isPlainFile(stats)) {
@@ -228,6 +236,28 @@ export class NodeUndoDisk implements UndoDisk {
     return stats;
   }
 }
+
+/**
+ * The facts of what is at [filePath], before anything is read: `unsafe` for a relative path or one
+ * whose directory now resolves elsewhere, `absent` for nothing there.
+ */
+async function lookAt(filePath: string): Promise<Stats | FileContent> {
+  if (!path.isAbsolute(filePath) || !(await resolvesToItself(path.dirname(filePath)))) {
+    return { kind: 'unsafe' };
+  }
+
+  try {
+    return await lstat(filePath);
+  } catch (error) {
+    return isAbsent(error) ? { kind: 'absent' } : { kind: 'unsafe' };
+  }
+}
+
+/**
+ * How many times a file replaced while it was looked at is looked at, in all: a file rewritten without
+ * pause can be caught between its two names again, and a bounded answer beats a read that never ends.
+ */
+const REPLACED_LOOKS = 3;
 
 /** A regular file with one name: not a link of either kind, not a directory, not a device. */
 function isPlainFile(stats: Stats): boolean {

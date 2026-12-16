@@ -36,6 +36,7 @@ import type {
   WorkflowRunRepository,
 } from './ports/workflow-run.repository';
 import { handoffIn, itemAt, itemOnStart, itemText, movedItem } from './run-items';
+import { runLimit } from './run-limits';
 import { LoopFlow } from './run-loop-flow';
 import type { RunEscalations } from './run-escalations';
 import type { RunGit } from './run-git';
@@ -1139,8 +1140,8 @@ export class WorkflowRunExecutor {
       costAmount: total,
       steps: entry === undefined ? [] : [{ ...entry, cost: addCost(entry.cost, amount) }],
     });
-    const limit = Number(run.limits['maxCostUsd']);
-    if (after === null) {
+    const limit = runLimit(run, 'maxCostUsd');
+    if (after === null || limit === null) {
       return;
     }
     if (!reached(run.costAmount, limit, 0.8) && reached(total, limit, 0.8)) {
@@ -1300,8 +1301,8 @@ export class WorkflowRunExecutor {
 
   /** The deadline of the whole run (S-105), from its start — armed again after a restart (S-107). */
   armRunDeadline(run: StoredRun): void {
-    const timeoutMs = Number(run.limits['timeoutMs']);
-    if (run.startedAt === null || !Number.isFinite(timeoutMs)) {
+    const timeoutMs = runLimit(run, 'timeoutMs');
+    if (run.startedAt === null || timeoutMs === null) {
       return;
     }
     const remaining = run.startedAt.getTime() + timeoutMs - this.clock.now().getTime();
@@ -1322,7 +1323,11 @@ export class WorkflowRunExecutor {
       ) {
         return;
       }
-      const timeoutMs = Number(run.limits['timeoutMs']);
+      const timeoutMs = runLimit(run, 'timeoutMs');
+      // Raised or taken away since the timer was armed.
+      if (timeoutMs === null) {
+        return;
+      }
       if (this.clock.now().getTime() - run.startedAt.getTime() < timeoutMs) {
         this.armRunDeadline(run);
         return;

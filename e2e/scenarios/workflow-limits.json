@@ -1,0 +1,33 @@
+{
+  "id": "36·S-166 and 32·S-266, S-267",
+  "title": "the review of an activation sums up once what its sessions do without asking, opens a step on the lines of the text, says that nothing limits its time nor its cost, and keeps its buttons in reach on a short screen; a workflow with no limits runs with none; and a model runs with its budget left empty, while a budget of zero is refused",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "screen": "Workflows",
+    "activate": "Activate",
+    "activation": "Activate {{name}}",
+    "activateVersion": "Activate version 1",
+    "active": "Active",
+    "sensitive": "What it does without asking you",
+    "groups": {
+      "runs": "Runs by itself, outside a session",
+      "shell": "Runs in a session, without asking",
+      "edits": "Changes files in",
+      "reads": "Reads files in"
+    },
+    "noTimeLimit": "No limit of time: a run goes on until it ends or you stop it.",
+    "noCostLimit": "No limit of cost: a run spends what it needs to finish.",
+    "approvals": "Approvals: 3",
+    "reordered": "- { command: npm test, kind: shell }",
+    "templatesScreen": "Start from a model",
+    "model": "Implement until done",
+    "folder": "Folder",
+    "spec": "Spec or plan (required)",
+    "verify": "Verification command",
+    "budget": "Budget (US$)",
+    "run": "Run"
+  }
+}

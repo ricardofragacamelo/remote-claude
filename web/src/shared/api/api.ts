@@ -159,7 +159,7 @@ export class ApiClient {
     }
 
     if (!response.ok) {
-      throw toAppError(await readBody(response), traceId);
+      throw toAppError(await readBody(response), traceId, response.status);
     }
 
     return response.status === 204 ? (undefined as T) : ((await readBody(response)) as T);
@@ -180,7 +180,7 @@ export class ApiClient {
     const { response, traceId } = await this.exchange(path, { ...options, accept: '*/*', signal });
 
     if (!response.ok) {
-      throw toAppError(await readBody(response), traceId);
+      throw toAppError(await readBody(response), traceId, response.status);
     }
 
     try {
@@ -232,7 +232,7 @@ export class ApiClient {
 
     if (!response.ok) {
       logResponse(response.status);
-      throw toAppError(await readBody(response), traceId);
+      throw toAppError(await readBody(response), traceId, response.status);
     }
 
     try {
@@ -292,7 +292,7 @@ export class ApiClient {
     const body = parseBody(reply.text);
 
     if (reply.status < 200 || reply.status >= 300) {
-      throw toAppError(body, traceId);
+      throw toAppError(body, traceId, reply.status);
     }
 
     return { status: reply.status, body: body as T };

@@ -169,7 +169,8 @@
         },
         "timeoutMs": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "x-nullable": true
         },
         "maxCostUsd": {
           "type": "string",

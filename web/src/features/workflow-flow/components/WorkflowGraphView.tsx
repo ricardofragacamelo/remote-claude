@@ -1,6 +1,6 @@
 import '@xyflow/react/dist/style.css';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   Background,
   Controls,
@@ -12,7 +12,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
-import type { Connection, Node, OnNodeDrag, OnSelectionChangeFunc } from '@xyflow/react';
+import type { Connection, Node, NodeChange, OnNodeDrag } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowGraphNode } from '@remote-claude/contracts';
 
@@ -192,9 +192,31 @@ function flowEdges(props: WorkflowGraphViewProps, hidden: ReadonlySet<string>): 
       highlighted: highlighted.has(edge.id),
       ...(editing === undefined || !insertable(edge)
         ? {}
-        : { insert: (close: () => void) => editing.renderInsert(edge, close) }),
+        : {
+            insert: (at: { x: number; y: number }) => {
+              editing.onInsertAsk(edge, at);
+            },
+          }),
     },
   }));
+}
+
+/** The steps chosen once the canvas's changes of selection are applied — the notes never. */
+function chosenAfter(
+  selection: ReadonlySet<string>,
+  changes: Iterable<NodeChange<CanvasNode>>,
+): Set<string> {
+  const chosen = new Set(selection);
+  for (const change of changes) {
+    if (change.type === 'select' && !change.id.startsWith(NOTE_PREFIX)) {
+      if (change.selected) {
+        chosen.add(change.id);
+      } else {
+        chosen.delete(change.id);
+      }
+    }
+  }
+  return chosen;
 }
 
 /** Where a node was dropped, in whole pixels. */
@@ -206,7 +228,11 @@ function moveOf(node: Node): Move {
  * The gestures that edit, as React Flow hands them: a node dragged — or several, one edit (plan 40,
  * S-43) —, a note dragged, two nodes linked (B-16, B-17).
  */
-export function gestures(props: Pick<WorkflowGraphViewProps, 'onMoved' | 'onLinked' | 'editing'>) {
+export function gestures(
+  props: Pick<WorkflowGraphViewProps, 'onMoved' | 'onLinked' | 'editing'>,
+  /** Whether the last press of the pointer on the canvas held Shift — the lasso, Shift+click. */
+  withShift: () => boolean = () => true,
+) {
   const dragged: OnNodeDrag<CanvasNode> = (_, node, moved) => {
     const all = (moved.length === 0 ? [node] : moved).map(moveOf);
     const notes = all.filter((each) => each.id.startsWith(NOTE_PREFIX));
@@ -223,17 +249,21 @@ export function gestures(props: Pick<WorkflowGraphViewProps, 'onMoved' | 'onLink
   const linked = (connection: Connection): void => {
     props.onLinked?.(connection.source, connection.target);
   };
-  // The canvas's own selection — Shift+click, the lasso — handed to the editor once it differs.
-  const selectionChanged: OnSelectionChangeFunc<CanvasNode> = ({ nodes }) => {
+  // The canvas proposes its selection as changes of its nodes — the lasso, Shift+click. Several
+  // chosen are the editor's choice of many; one or none stay the editor's own (a click, the empty
+  // canvas), for the canvas also proposes one each time its nodes change.
+  const selectionChanged = (changes: Iterable<NodeChange<CanvasNode>>): void => {
     const { editing } = props;
-    if (editing === undefined) {
+    // Only a press with Shift chooses on the canvas: any other is a click the editor answers.
+    if (editing === undefined || !withShift()) {
       return;
     }
-    const ids = nodes.map((node) => node.id).filter((id) => !id.startsWith(NOTE_PREFIX));
+    const chosen = chosenAfter(editing.selection, changes);
     const same =
-      ids.length === editing.selection.size && ids.every((id) => editing.selection.has(id));
-    if (!same) {
-      editing.onSelectMany(ids);
+      chosen.size === editing.selection.size &&
+      [...chosen].every((id) => editing.selection.has(id));
+    if (!same && chosen.size > 0 && (chosen.size > 1 || editing.selection.size > 1)) {
+      editing.onSelectMany([...chosen]);
     }
   };
   return { dragged, linked, selectionChanged };
@@ -312,6 +342,7 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
   );
   const edges = useMemo(() => flowEdges(props, hiddenBy(graph, closed)), [props, graph, closed]);
   const chosen = graph.nodes.find((node) => node.id === selected);
+  const shiftPress = useRef(false);
   const { dragged, linked, selectionChanged } = gestures(props);
   const paneClicked = usePaneClick(props);
   const { editing } = props;
@@ -321,8 +352,9 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
   });
 
   // An action of the palette dropped here adds its step (B-16) — a listener of the element, the
-  // canvas being no control of its own.
-  useEffect(() => {
+  // canvas being no control of its own. Laid with the canvas, not after it is painted: one already on
+  // screen would let the drop fall through for a moment (plan 40, S-113).
+  useLayoutEffect(() => {
     const element = holder.current as HTMLElement;
     const over = (event: DragEvent): void => {
       if (event.dataTransfer?.types.includes(ACTION_DRAG) === true) {
@@ -354,6 +386,9 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
   return (
     <section
       ref={holder}
+      onPointerDownCapture={(event) => {
+        shiftPress.current = event.shiftKey;
+      }}
       aria-label={props.label}
       aria-describedby="workflow-flow-help"
       className={cn(
@@ -377,7 +412,12 @@ function Canvas(props: WorkflowGraphViewProps): React.JSX.Element {
         forceColorMode={theme}
         onNodeDragStop={dragged}
         onConnect={linked}
-        onSelectionChange={selectionChanged}
+        onNodesChange={(changes) => {
+          // Only a press with Shift chooses on the canvas: any other is a click the editor answers.
+          if (shiftPress.current) {
+            selectionChanged(changes);
+          }
+        }}
         onPaneClick={paneClicked}
         nodesConnectable={props.onLinked !== undefined && props.dimmed !== true}
         nodesFocusable={false}

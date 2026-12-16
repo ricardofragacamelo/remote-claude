@@ -15,7 +15,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-12 — Criar descrevendo 🔲
 
-- O `NewWorkflowDialog` ganha a opção **"Descrever o que quero"**, com o pedido, a pasta e o modelo.
+- O menu "Novo workflow" da lista ([32 · D-85](../32-workflow-engine/decisions.md)) ganha a opção **"Descrever o que quero"**, com o pedido, a pasta e o modelo.
 - A conversa `create` (D-06) mostra o trabalho ao vivo no próprio diálogo, que cresce para uma
   coluna, e mostra a proposta com o desenho dela.
 - **Criar workflow** cria e abre o editor com a conversa transferida. Fechar o diálogo encerra a

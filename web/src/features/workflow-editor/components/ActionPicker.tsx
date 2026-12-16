@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import type { WorkflowAction } from '@remote-claude/contracts';
 
 import { CATEGORY_LOOKS, KIND_LOOKS, categoryOf } from '@/features/workflow-flow';
-import { DropdownMenuContent, DropdownMenuItem } from '@/shared/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/components/ui/dropdown-menu';
 import { cn } from '@/shared/lib/utils';
 import { actionsFound, catalogText } from '../lib/catalog-text';
 
@@ -76,5 +81,41 @@ export function ActionPicker({
         );
       })}
     </DropdownMenuContent>
+  );
+}
+
+/**
+ * The list of actions of the "+" of a link, open at the point of the screen it was pressed at (plan 40,
+ * B-07): its own place outside the drawing, so a link drawn anew never closes it.
+ */
+export function InsertMenu({
+  at,
+  actions,
+  onPick,
+  onClose,
+}: {
+  readonly at: { readonly x: number; readonly y: number };
+  readonly actions: readonly WorkflowAction[];
+  onPick(action: WorkflowAction): void;
+  onClose(): void;
+}): React.JSX.Element {
+  return (
+    <DropdownMenu
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose();
+        }
+      }}
+    >
+      <DropdownMenuTrigger asChild>
+        <span
+          aria-hidden
+          className="pointer-events-none fixed size-px"
+          style={{ left: at.x, top: at.y }}
+        />
+      </DropdownMenuTrigger>
+      <ActionPicker actions={actions} onPick={onPick} />
+    </DropdownMenu>
   );
 }

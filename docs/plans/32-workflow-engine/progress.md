@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano concluído
-**Última atualização:** 2026-12-08
+**Última atualização:** 2026-12-16
 **Bloqueios:** nenhum — o [plano 31](../31-workflow-decisions/README.md), de que a F5 depende, está concluído.
 
 ```
@@ -53,7 +53,7 @@ F9 ████████████████████ 100%   ✅ concl
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 259 | 0 | 0 | 259 | 0 |
+| [Matriz](scenarios.md) | 277 | 0 | 0 | 277 | 0 |
 
 ---
 
@@ -64,7 +64,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 83 | 0 | 0 | 83 | 0 |
+| [Decisões](decisions.md) | 85 | 0 | 0 | 85 | 0 |
 
 ---
 
@@ -108,6 +108,8 @@ Um registro por **ciclo**, conforme o
 | 31 | 2026-12-07 | F8 | — | — | — | ✅ `pnpm verify` verde (portões 1–7; o 7 em 1 410 s), de primeira — antes do portão, o `lint:dup` local achou 16 clones em Dart e um no schema, desfeitos por extração (`SocketFeed`, `LiveRead`, `WorkflowScreen`, a definição `workflow-activation`) |
 | 32 | 2026-12-07 | F9 | 9 · e2e | 02·S-53 (plano 02) caiu sob carga: o telefone tinha 62 eventos, o navegador 61 — o backend enviou 62 aos dois (log `ws.outbound`); o `expect.poll(...).toBe(timelineOf(web).length)` lia o tamanho do navegador **uma vez**, antes do `session.statusChanged` que segue o fim do turno chegar a ele | a S-53 espera esse status nos **dois** sockets (seq maior que o do `turn.completed`) antes de comparar; 5/5 sozinha | portões 1–8 verdes (o 7 em 1 436 s); recomeça do portão 1 |
 | 33 | 2026-12-07 | F9 (`verify:full`) | — | — | — | ✅ `pnpm verify:full` verde, os onze portões (cobertura em 1 415 s; e2e do web 279/279 em 957 s). O e2e do app à parte: 53/55 na volta inteira — caíram o 17·S-116 (a permissão de push lida `notAsked` antes do login e registrada `denied`, a mesma corrida do emulador que o plano 31 já anotou) e o 28·S-125 (o nome padrão do agente antes do catálogo, conhecido); os dois verdes sozinhos (`devices_test` e `engine_neutral_test`, 5/5). Os testes do app deste plano (`workflow_test`, S-229…S-232) passaram na volta inteira |
+| 34 | 2026-12-16 | F1, F3 (mudança depois do fechamento) | — (pedido do usuário: sem custo ou tempo informado, sem limite) | os padrões de US$ 2, 30m, 12h e 48h e o orçamento obrigatório dos modelos | D-84: os dois limites sem padrão nas três pontas; S-260 a S-267 verdes | ✅ verde no `pnpm verify:full` do fechamento do [plano 40](../40-workflow-canvas-editing/progress.md) (ciclo 28) |
+| 35 | 2026-12-16 | F7 (mudança depois do fechamento) | — (achado pelo usuário: a lista de workflows com quatro ou cinco botões por linha e sem como excluir) | a B-36 desenhou cada ação como um botão, sem os componentes de tabela das outras telas | D-85: um botão por linha, o resto no `⋯`, chip de estado, barra da seleção e excluir; S-268 a S-277 verdes. O S-277 veio do `pnpm dev:public`: a lista pedida enquanto o backend subia recebia o 502 do servidor web e dizia "Algo deu errado do nosso lado", sem "tentar de novo" | ✅ verde no `pnpm verify:full` do fechamento do [plano 40](../40-workflow-canvas-editing/progress.md) (ciclo 28) |
 
 ---
 

@@ -190,17 +190,34 @@ const WORKFLOW_MAX_ITERATIONS = 50;
 
 /** A readable duration of a workflow ceiling (`48h`, `24h`, `90m`), as milliseconds. */
 function workflowDuration(fallback: string) {
-  return z
-    .string()
-    .default(fallback)
-    .transform((value, context) => {
-      const ms = parseDuration(value.trim());
-      if (ms === null) {
-        context.addIssue({ code: 'custom', message: 'must be a duration like 48h, 90m or 30s' });
-        return z.NEVER;
-      }
-      return ms;
-    });
+  return z.string().default(fallback).transform(durationIn);
+}
+
+/** The duration a variable says — an issue of [context] when it says none. */
+function durationIn(value: string, context: z.RefinementCtx): number {
+  const ms = parseDuration(value.trim());
+  if (ms === null) {
+    context.addIssue({ code: 'custom', message: 'must be a duration like 48h, 90m or 30s' });
+    return z.NEVER;
+  }
+  return ms;
+}
+
+/** The longest a run may take (plan 32, D-84): a duration, or empty — no ceiling. */
+const workflowTimeoutCeiling = z
+  .string()
+  .default('')
+  .transform((value, context) => (value.trim() === '' ? null : durationIn(value, context)));
+
+/**
+ * How long a question of a run waits when the installation sets no ceiling of time (plan 34, D-25):
+ * past the longest `holdFor` a step may ask for — six times a day —, so the run parks before it.
+ */
+const WORKFLOW_REQUEST_WAIT_MS = 7 * 86_400_000;
+
+/** How long a question of a run waits: the ceiling of a run, when there is one. */
+function workflowRequestWait(ceilingMs: number | null): number {
+  return ceilingMs ?? WORKFLOW_REQUEST_WAIT_MS;
 }
 
 /**
@@ -470,7 +487,7 @@ export const environmentSchema = z.object({
   RC_DECISION_TICK_MS: decisionTick,
   RC_WORKFLOW_MAX_DEPTH: z.coerce.number().int().min(1).max(50).default(5),
   RC_WORKFLOW_MAX_RUNS_PER_HOUR: z.coerce.number().int().min(1).max(10_000).default(60),
-  RC_WORKFLOW_MAX_TIMEOUT: workflowDuration('48h'),
+  RC_WORKFLOW_MAX_TIMEOUT: workflowTimeoutCeiling,
   RC_WORKFLOW_MAX_COST_USD: workflowCostCeiling,
   RC_WORKFLOW_MAX_SESSIONS: z.coerce.number().int().min(1).max(10_000).default(200),
   // How long a workflow is waited for to say whether it answers a question (plan 35, B-05).
@@ -1191,7 +1208,7 @@ export function loadConfig(
     permission: {
       timeoutMs: env.RC_PERMISSION_TIMEOUT_MS,
       questionTimeoutMs: env.RC_QUESTION_TIMEOUT_MS,
-      workflowTimeoutMs: env.RC_WORKFLOW_MAX_TIMEOUT,
+      workflowTimeoutMs: workflowRequestWait(env.RC_WORKFLOW_MAX_TIMEOUT),
       claimTimeoutMs: env.RC_WORKFLOW_CLAIM_TIMEOUT_MS,
       extensionMs: env.RC_PERMISSION_EXTENSION_MS,
       maxExtensions: env.RC_PERMISSION_MAX_EXTENSIONS,

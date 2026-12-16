@@ -420,23 +420,30 @@ describe('reading the audit trail', () => {
      * A trail that has stopped being small: two people, a hundred sessions, forty thousand rows —
      * enough that a sequential scan is what the planner would pick if the indexes did not serve.
      */
+    /** Forty thousand rows under the whole suite's load take longer than a test's usual 20 s. */
+    const BIG_TRAIL_TIMEOUT = 60_000;
+
     async function aBigTrail(): Promise<void> {
-      // In batches: one statement of forty thousand rows can pass the pool's 10 s
-      // `statement_timeout` while the whole suite shares the database under coverage.
-      for (let from = 1; from <= 40_000; from += 10_000) {
-        await connection.db.execute(sql`
-          INSERT INTO "audit_entries" ("id", "user_id", "session_id", "tool_name", "input", "decision", "at")
-          SELECT
-            'BIG' || lpad(n::text, 23, '0'),
-            CASE WHEN n % 2 = 0 THEN ${owner.value} ELSE ${stranger.value} END,
-            '01J0SESS' || lpad((n % 100)::text, 18, '0'),
-            CASE WHEN n % 3 = 0 THEN 'Read' ELSE 'Bash' END,
-            '{}'::jsonb,
-            CASE WHEN n % 5 = 0 THEN 'allowed' ELSE 'recorded' END,
-            ${T0.toISOString()}::timestamptz - (n || ' seconds')::interval
-          FROM generate_series(${from}::int, ${from + 9_999}::int) AS n
-        `);
-      }
+      // The rows are the test's ground, not what it measures: the pool's 10 s `statement_timeout`
+      // guards the product, and the whole suite shares the database under coverage — so it is
+      // lifted for the seeding alone, as `usage-integration-db` does (plan 40, cycle 14).
+      await connection.db.transaction(async (tx) => {
+        await tx.execute(sql`SET LOCAL statement_timeout = 0`);
+        for (let from = 1; from <= 40_000; from += 10_000) {
+          await tx.execute(sql`
+            INSERT INTO "audit_entries" ("id", "user_id", "session_id", "tool_name", "input", "decision", "at")
+            SELECT
+              'BIG' || lpad(n::text, 23, '0'),
+              CASE WHEN n % 2 = 0 THEN ${owner.value} ELSE ${stranger.value} END,
+              '01J0SESS' || lpad((n % 100)::text, 18, '0'),
+              CASE WHEN n % 3 = 0 THEN 'Read' ELSE 'Bash' END,
+              '{}'::jsonb,
+              CASE WHEN n % 5 = 0 THEN 'allowed' ELSE 'recorded' END,
+              ${T0.toISOString()}::timestamptz - (n || ' seconds')::interval
+            FROM generate_series(${from}::int, ${from + 9_999}::int) AS n
+          `);
+        }
+      });
       await connection.db.execute(sql`ANALYZE "audit_entries"`);
     }
 
@@ -469,63 +476,75 @@ describe('reading the audit trail', () => {
     const scans = (nodes: readonly Record<string, unknown>[]) =>
       nodes.filter((node) => node['Relation Name'] === 'audit_entries');
 
-    it('walks the owner`s index for a broad filter, and never scans the table', async () => {
-      await aBigTrail();
-      await reader().page(request({ from: minutes(-1_000), to: minutes(1) }));
+    it(
+      'walks the owner`s index for a broad filter, and never scans the table',
+      async () => {
+        await aBigTrail();
+        await reader().page(request({ from: minutes(-1_000), to: minutes(1) }));
 
-      // Parameters in the order the reader binds them: owner, the decisions the page shows (plan
-      // 14, S-70), from, to, limit.
-      const nodes = await planOf(lastPageSql(), [
-        owner.value,
-        ...DECISIONS_SHOWN,
-        minutes(-1_000).toISOString(),
-        minutes(1).toISOString(),
-        51,
-      ]);
+        // Parameters in the order the reader binds them: owner, the decisions the page shows (plan
+        // 14, S-70), from, to, limit.
+        const nodes = await planOf(lastPageSql(), [
+          owner.value,
+          ...DECISIONS_SHOWN,
+          minutes(-1_000).toISOString(),
+          minutes(1).toISOString(),
+          51,
+        ]);
 
-      expect(scans(nodes).map((node) => node['Node Type'])).not.toContain('Seq Scan');
-      expect(scans(nodes).map((node) => node['Index Name'])).toContain(
-        'audit_entries_user_id_seq_idx',
-      );
-      // Already in order: the index hands rows over by `seq`, so there is nothing to sort.
-      expect(nodes.map((node) => node['Node Type'])).not.toContain('Sort');
-    });
+        expect(scans(nodes).map((node) => node['Node Type'])).not.toContain('Seq Scan');
+        expect(scans(nodes).map((node) => node['Index Name'])).toContain(
+          'audit_entries_user_id_seq_idx',
+        );
+        // Already in order: the index hands rows over by `seq`, so there is nothing to sort.
+        expect(nodes.map((node) => node['Node Type'])).not.toContain('Sort');
+      },
+      BIG_TRAIL_TIMEOUT,
+    );
 
-    it('walks the owner`s index past a cursor, still without a sort', async () => {
-      await aBigTrail();
-      await reader().page(request({ toolName: 'Bash', before: 30_000 }));
+    it(
+      'walks the owner`s index past a cursor, still without a sort',
+      async () => {
+        await aBigTrail();
+        await reader().page(request({ toolName: 'Bash', before: 30_000 }));
 
-      const nodes = await planOf(lastPageSql(), [
-        owner.value,
-        ...DECISIONS_SHOWN,
-        'Bash',
-        30_000,
-        51,
-      ]);
+        const nodes = await planOf(lastPageSql(), [
+          owner.value,
+          ...DECISIONS_SHOWN,
+          'Bash',
+          30_000,
+          51,
+        ]);
 
-      expect(scans(nodes).map((node) => node['Index Name'])).toContain(
-        'audit_entries_user_id_seq_idx',
-      );
-      expect(scans(nodes).map((node) => node['Node Type'])).not.toContain('Seq Scan');
-      expect(nodes.map((node) => node['Node Type'])).not.toContain('Sort');
-    });
+        expect(scans(nodes).map((node) => node['Index Name'])).toContain(
+          'audit_entries_user_id_seq_idx',
+        );
+        expect(scans(nodes).map((node) => node['Node Type'])).not.toContain('Seq Scan');
+        expect(nodes.map((node) => node['Node Type'])).not.toContain('Sort');
+      },
+      BIG_TRAIL_TIMEOUT,
+    );
 
-    it('walks the session`s index when a session is asked for', async () => {
-      await aBigTrail();
-      const target = SessionId.create('01J0SESS000000000000000042');
-      await reader().page(request({ sessionId: target }));
+    it(
+      'walks the session`s index when a session is asked for',
+      async () => {
+        await aBigTrail();
+        const target = SessionId.create('01J0SESS000000000000000042');
+        await reader().page(request({ sessionId: target }));
 
-      const nodes = await planOf(lastPageSql(), [
-        owner.value,
-        ...DECISIONS_SHOWN,
-        target.value,
-        51,
-      ]);
+        const nodes = await planOf(lastPageSql(), [
+          owner.value,
+          ...DECISIONS_SHOWN,
+          target.value,
+          51,
+        ]);
 
-      expect(scans(nodes).map((node) => node['Node Type'])).not.toContain('Seq Scan');
-      expect(scans(nodes).map((node) => node['Index Name'])).toContain(
-        'audit_entries_session_id_seq_idx',
-      );
-    });
+        expect(scans(nodes).map((node) => node['Node Type'])).not.toContain('Seq Scan');
+        expect(scans(nodes).map((node) => node['Index Name'])).toContain(
+          'audit_entries_session_id_seq_idx',
+        );
+      },
+      BIG_TRAIL_TIMEOUT,
+    );
   });
 });

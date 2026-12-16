@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — **plano concluído em 2026-11-28.** `pnpm verify:full` com os onze portões verdes no ciclo 11 (224/224 no e2e web); `pnpm test:e2e:mobile` com as quatro suítes de `devices_test.dart` verdes e só as três falhas alheias já catalogadas (`live_history_test.dart`, 13 · R-12; `limits_test.dart` 05·S-79, a corrida de renovação). A F4 foi feita em 2026-11-28; F0, F1 e F2 em 2026-11-27; a F3 antes, em 2026-10-04, por pedido do usuário ([D-13](decisions.md#f3--o-celular-fica-sabendo-que-foi-aprovado))
-**Última atualização:** 2026-11-28
+**Última atualização:** 2026-12-16
 **Bloqueios:** nenhum — as decisões D-01…D-12 foram fechadas em 2026-11-27, e os planos 06 e 12, de que a F2 e a B-33 dependem, estão concluídos
 
 ```
@@ -43,7 +43,7 @@ F4 ████████████████████ 100%   ✅ concl
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 141 | 0 | 0 | 141 | 0 |
+| [Matriz](scenarios.md) | 143 | 0 | 0 | 143 | 0 |
 
 ---
 
@@ -76,6 +76,7 @@ Um registro por **ciclo**, conforme o
 | 9 | 2026-11-28 | F4 (`pnpm verify:full`) | 9 (e2e web — `rules-a11y.spec.ts` do plano 15, axe no painel de detalhe) | portões 1–8 verdes, 223/224 no e2e. `color-contrast` em `NotificationMessage` e no botão do toast: o lembrete de validade de regra (15 · B-25) pego pelo axe no meio da animação. O aviso de aparelho pendente da F2 não é toast — fica só no centro —, então não é ele. Causa: o lembrete sai depois de uma leitura própria a cada carga, e o `dismissNotifications` do spec olhava uma vez só, podendo olhar antes de ele chegar — a corrida que o próprio comentário do spec já registrava uma vez | o spec marca o lembrete como já mostrado hoje (`addInitScript` na chave de visitante que o hook lê) antes de qualquer carga, e o `dismissNotifications` sai; 12/12 com `--repeat-each=4` | reiniciado do portão 1 |
 | 10 | 2026-11-28 | F4 (`pnpm verify:full`) | 9 (e2e web — `live-history.spec.ts` do plano 22, axe no tema escuro) | portões 1–8 verdes, 223/224; o `rules-a11y` do ciclo 9 passou. Outro teste, a **mesma classe** de corrida: `color-contrast` 2.6:1 no "Continue this conversation" (`.bg-primary`), cores a meio caminho do tema claro para o escuro — o spec espera a classe `dark` e chama o axe enquanto a transição de cor do botão corre. Corrigir spec por spec deixaria a próxima corrida para o próximo ciclo | na raiz, `violationsOn` (`e2e/fixtures/page-checks.ts`) espera as animações e transições **com fim** (`document.getAnimations()`, sem as infinitas — spinner, skeleton) chegarem ao fim, com teto de 5 s, antes de chamar o axe — vale para os 43 usos; 15/15 nos dois specs com `--repeat-each=3` | reiniciado do portão 1 |
 | 11 | 2026-11-28 | F4 (`pnpm verify:full`) | — | — | — | **verde** — os onze portões do `pnpm verify:full`, código 0 (224/224 no e2e web); plano fechado |
+| 12 | 2026-12-16 | F1 (correção depois do fechamento) | o e2e do app, no fechamento do plano 40 (17·S-116, intermitente desde o plano 31) | o app dizia ao backend, e a si mesmo, que a notificação foi recusada enquanto a pergunta do Android ainda estava na tela: "já perguntei" era marcado ao mostrar a pergunta, e o token que chega nesse meio-tempo registra de novo | no Android, a pergunta aberta é `notAsked`, e um segundo pedido espera a mesma resposta (`PushPrompt`); S-142 e S-143 verdes; o S-116 ficou como era | ✅ verde no fechamento do [plano 40](../40-workflow-canvas-editing/progress.md) (ciclo 28) |
 
 ---
 

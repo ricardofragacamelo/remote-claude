@@ -13,6 +13,7 @@ import type {
 import type { WorkflowRunRepository } from '../ports/workflow-run.repository';
 import type { WorkflowSessions } from '../ports/workflow-sessions.port';
 import { branchNameOf } from '../run-git';
+import { runLimit } from '../run-limits';
 import { awaitingDecision, deciderOf, entrySession, runEndOf, textField } from './action-fields';
 import { listOf } from './loop-actions';
 import { labelledOptions } from './parking';
@@ -326,9 +327,9 @@ export class PreflightAction implements ActionHandler {
   /** `budget` (S-124): the batches × the cost of a batch in the last runs; no history, no estimate (D-23). */
   private async budgetFor(context: ActionContext, { questions, warnings }: Found): Promise<void> {
     const { run, definition } = context;
-    const budget = Number(run.limits['maxCostUsd']);
+    const budget = runLimit(run, 'maxCostUsd');
     const batches = batchesOf(definition, context.scope);
-    if (!Number.isFinite(budget) || batches === null || run.workflowId === null) {
+    if (budget === null || batches === null || run.workflowId === null) {
       return;
     }
     const history = (await this.runs.recentCosts(run.workflowId, HISTORY)).filter(

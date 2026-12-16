@@ -5427,20 +5427,20 @@
     },
     "navigation": {
       "entry": "Workflows",
-      "run": "Run a model"
+      "run": "Start from a model"
     },
     "screen": {
       "title": "Workflows",
-      "purpose": "The workflows of this installation — turn them on and off, run them, import and export them."
+      "purpose": "What your agent does on its own, in which order and when. Create one, activate it and run it."
     },
     "runsScreen": {
       "title": "Workflow runs",
       "purpose": "Every run of every workflow, newest first — open one to follow it step by step."
     },
     "help": {
-      "what": "A workflow is a text file (remote-claude/workflow@1) that says what {{agent}} does, in which order and when. Only the active version of a workflow runs: saving or importing a new version does nothing until you activate it, after reading what changed. Export downloads the text; import reads a .yaml or a .zip of them, shows what each file is before anything is saved, and lets you choose whether it becomes a new workflow or a new version of one you have. \"New workflow\" creates one with a name and opens it in the editor, where the drawing, the palette and the text stay in step; \"Open editor\" on a row does the same for one you already have.",
-      "states": "Active: its triggers start runs. Inactive: nothing starts it. Pending: there is a newer version than the active one, waiting to be reviewed. Invalid: the latest version has errors — \"Why?\" shows them. Pausing all workflows holds new runs in a queue and stops the ones running at their next step; resuming lets them go on.",
-      "notRecorded": "The text of a workflow is kept in this installation, never sent anywhere. Activating, importing, exporting and pausing are written to the audit trail, with who did it and from where."
+      "what": "A workflow is a text file (remote-claude/workflow@1) that says what {{agent}} does, in which order and when. Only the active version of a workflow runs: saving or importing a new version does nothing until you activate it, after reading what changed. Export downloads the text; import reads a .yaml or a .zip of them, shows what each file is before anything is saved, and lets you choose whether it becomes a new workflow or a new version of one you have. \"New workflow\" offers three ways: blank, which asks for a name and opens the editor, where the drawing, the palette and the text stay in step; from a model, a workflow of the product that is ready to run; and import. A row shows the one button its state asks for; everything else is in its \"⋯\" menu, and the name opens the editor.",
+      "states": "Active: its triggers start runs. Inactive: nothing starts it. Pending: there is a newer version than the active one, waiting to be reviewed. Invalid: the latest version has errors — \"See errors\" shows them. Pausing all workflows holds new runs in a queue and stops the ones running at their next step; resuming lets them go on.",
+      "notRecorded": "The text of a workflow is kept in this installation, never sent anywhere. Activating, importing, exporting and pausing are written to the audit trail, with who did it and from where. Deleting a workflow turns it off and removes it from this list for good; its runs stay in the history, and one in progress goes on."
     },
     "runsHelp": {
       "what": "A run is one time a workflow was carried out: what started it, each step with its prompt, output and cost, the decisions it asked for and the errors it met. A run follows the version of the workflow that was active when it started.",
@@ -5455,20 +5455,23 @@
       "empty": "No workflows yet",
       "emptyHelp": "Create one and build it in the editor, or import a .yaml or a .zip of them.",
       "export": "Export",
-      "exportSelected": "Export selected ({{count}})",
       "exportTo": "Save in a folder",
-      "import": "Import",
       "lastRun": "Last run",
       "loading": "Loading workflows…",
       "name": "Name",
       "neverRan": "Never ran",
       "new": "New workflow",
       "run": "Run",
-      "select": "Select",
+      "select": "Select all",
       "selectOne": "Select {{name}}",
       "state": "State",
-      "why": "Why?",
-      "edit": "Open editor"
+      "why": "See errors",
+      "edit": "Open editor",
+      "allRuns": "See every run",
+      "bar": "Create and manage workflows",
+      "delete": "Delete",
+      "more": "More actions",
+      "rowMenu": "Actions of {{name}}"
     },
     "state": {
       "active": "Active",
@@ -5482,22 +5485,35 @@
       "description": "Runs in progress ({{count}}) stop at their next step, and new runs wait in a queue until you resume.",
       "pause": "Pause all workflows",
       "resume": "Resume workflows ({{held}} waiting)",
-      "title": "Pause every workflow?"
+      "title": "Pause every workflow?",
+      "paused": "Every workflow is paused: nothing new starts."
     },
     "activation": {
       "activeSide": "Active version",
+      "bySteps": "Step by step",
       "cancel": "Cancel",
+      "changes": "What changes from the active version",
       "close": "Close",
       "confirm": "Activate version {{version}}",
       "description": "Read what this version does before it starts running.",
+      "edits": "Changes files in",
+      "fullText": "Full text of the version — lines: {{lines}}",
+      "grants": "Approvals: {{amount}}",
       "invalid": "This version has errors and cannot be activated:",
       "line": "Line {{line}}",
       "loading": "Reading the versions…",
       "newSide": "New version",
+      "noCostLimit": "No limit of cost: a run spends what it needs to finish.",
+      "noTimeLimit": "No limit of time: a run goes on until it ends or you stop it.",
       "nothingSensitive": "Nothing here hands out autonomy, sessions, notices, folders or agents.",
-      "sensitive": "What deserves a careful read",
+      "others": "Also approved",
+      "reads": "Reads files in",
+      "runs": "Runs by itself, outside a session",
+      "sensitive": "What it does without asking you",
+      "shell": "Runs in a session, without asking",
       "text": "Text of the version",
-      "title": "Activate {{name}}"
+      "title": "Activate {{name}}",
+      "wholeWorkflow": "The whole workflow"
     },
     "badge": {
       "opened": "Opened by the workflow {{name}}",
@@ -5667,6 +5683,7 @@
     "activationKind": {
       "allow": "Approves on its own",
       "autonomy": "Permissions",
+      "command": "Command",
       "engine": "Agent",
       "folder": "Folder",
       "notify": "Notice",
@@ -5788,12 +5805,16 @@
       "inputItem": "Work item"
     },
     "templates": {
-      "title": "Run a model",
-      "purpose": "Start a ready-made workflow on a folder of yours: batches of a spec, work until it is done, or one item at a time.",
+      "title": "Start from a model",
+      "purpose": "Workflows of the product, ready to run: choose one, say the folder and run it — or customize it to make it a workflow of yours.",
       "loading": "Loading the models…",
       "label": "Models",
       "unavailable": "The agent of this installation cannot run this model: it has no structured output.",
-      "choose": "Choose a model to see its form."
+      "choose": "Which of them fits what you have?",
+      "back": "Back to workflows",
+      "whenBatches": "Use it when you already know how to split the work.",
+      "whenUntilDone": "Use it when you have the spec and want it finished.",
+      "whenWorkItem": "Use it when you have one request and no plan yet."
     },
     "templatesHelp": {
       "what": "Each model is a workflow of the product: you fill in its form and it runs on the folder you chose, batch after batch, each one verified and committed on a branch of its own. \"Customize\" turns the model into a workflow of yours, inactive, to change before it runs.",
@@ -5805,12 +5826,13 @@
       "autonomy": "Autonomy",
       "budget": "Budget (US$)",
       "timeout": "Maximum time",
-      "timeoutExample": "For example 2h or 90m",
+      "timeoutExample": "For example 2h or 90m — empty, no limit",
       "commit": "Commits",
       "starting": "Starting…",
       "run": "Run",
       "customize": "Customize",
-      "chooseFolderFirst": "Choose the folder first: the spec is a file or a folder inside it."
+      "chooseFolderFirst": "Choose the folder first: the spec is a file or a folder inside it.",
+      "budgetEmpty": "Empty, no limit"
     },
     "autonomy": {
       "supervised": "Supervised",
@@ -6059,6 +6081,31 @@
       "limitReached": "{{agent}} reached a limit of its account. Try again later.",
       "budgetExceeded": "The budget for {{agent}} is spent. Raise it to go on.",
       "cancelled": "The answer was cancelled. Ask again."
+    },
+    "newMenu": {
+      "blank": "Blank",
+      "blankHint": "Build it in the editor, step by step.",
+      "template": "From a model",
+      "templateHint": "Ready to run: it takes a long piece of work to the end, part by part.",
+      "import": "Import",
+      "importHint": "From a .yaml or .zip file, a folder or a pasted text."
+    },
+    "selection": {
+      "label": "Actions on the {{count}} selected",
+      "count": "{{count}} selected",
+      "export": "Export selected",
+      "delete": "Delete selected",
+      "clear": "Clear selection"
+    },
+    "delete": {
+      "titleOne": "Delete “{{name}}”?",
+      "titleMany": "Delete {{count}} workflows?",
+      "description": "What you delete leaves the list with all its versions and starts nothing more. Its runs stay in the history, and one in progress goes on. This cannot be undone.",
+      "keep": "Keep",
+      "confirm": "Delete",
+      "pending": "Deleting…",
+      "list": "Workflows to delete",
+      "refused": "{{name}} was not deleted: {{reason}}"
     }
   },
   "workflowFlow": {

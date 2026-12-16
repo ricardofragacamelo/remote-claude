@@ -1,12 +1,9 @@
-import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath } from '@xyflow/react';
 import type { Edge, EdgeProps } from '@xyflow/react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowGraphEdge } from '@remote-claude/contracts';
 
-import { DropdownMenu, DropdownMenuTrigger } from '@/shared/components/ui/dropdown-menu';
 import { cn } from '@/shared/lib/utils';
 import { EDGE_KEYS } from '../lib/flow-words';
 
@@ -16,8 +13,8 @@ export interface FlowEdgeData extends Record<string, unknown> {
   /** How many times the run went through it — `0` when it did not, or outside a run. */
   readonly count: number;
   readonly highlighted: boolean;
-  /** What the "+" in the middle opens — absent where no step can go on it (plan 40, B-07). */
-  readonly insert?: (close: () => void) => ReactNode;
+  /** The "+" in the middle pressed, at its place on the screen — absent where no step can go (B-07). */
+  readonly insert?: (at: { x: number; y: number }) => void;
 }
 
 export type FlowEdgeType = Edge<FlowEdgeData, 'flow'>;
@@ -54,21 +51,26 @@ function endName(id: string, words: { readonly trigger: string; readonly end: st
   return id === '$end' ? words.end : id;
 }
 
+/** The point under the middle of [element], on the screen — where its list opens. */
+function belowOf(element: Element): { x: number; y: number } {
+  const box = element.getBoundingClientRect();
+  return { x: Math.round(box.left + box.width / 2), y: Math.round(box.bottom) };
+}
+
 /**
- * The "+" of a link (plan 40, B-07; D-07): faint until the pointer or the focus is on it, and what it
- * opens is the editor's — the actions to put between the two steps.
+ * The "+" of a link (plan 40, B-07; D-07): faint until the pointer or the focus is on it; pressed, it
+ * tells the editor where it is, and the editor opens its list of actions there.
  */
 function InsertButton({
   edge,
   at,
-  render,
+  onPress,
 }: {
   readonly edge: WorkflowGraphEdge;
   readonly at: { readonly x: number; readonly y: number };
-  render(close: () => void): ReactNode;
+  onPress(at: { x: number; y: number }): void;
 }): React.JSX.Element {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const words = { trigger: t('workflowFlow.kind.trigger'), end: t('workflowFlow.kind.end') };
   return (
     <div
@@ -78,29 +80,35 @@ function InsertButton({
         pointerEvents: 'all',
       }}
     >
-      <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            data-insert={edge.id}
-            aria-label={t('workflowFlow.edge.insert', {
-              from: endName(edge.from, words),
-              to: endName(edge.to, words),
-            })}
-            className={cn(
-              'flex size-5 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm',
-              'opacity-40 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring',
-              open && 'opacity-100',
-            )}
-          >
-            <Plus aria-hidden className="size-3" />
-          </button>
-        </DropdownMenuTrigger>
-        {open &&
-          render(() => {
-            setOpen(false);
-          })}
-      </DropdownMenu>
+      <button
+        type="button"
+        data-insert={edge.id}
+        aria-haspopup="menu"
+        aria-label={t('workflowFlow.edge.insert', {
+          from: endName(edge.from, words),
+          to: endName(edge.to, words),
+        })}
+        // The canvas draws its labels anew when the focus comes in, between the press and the
+        // release: a pointer acts on the press, so the button that gets released is never asked.
+        onPointerDown={(event) => {
+          if (event.button === 0) {
+            event.preventDefault();
+            onPress(belowOf(event.currentTarget));
+          }
+        }}
+        // Enter and Space: the keys' click, with no pointer under it.
+        onClick={(event) => {
+          if (event.detail === 0) {
+            onPress(belowOf(event.currentTarget));
+          }
+        }}
+        className={cn(
+          'flex size-5 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm',
+          'opacity-40 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring',
+        )}
+      >
+        <Plus aria-hidden className="size-3" />
+      </button>
     </div>
   );
 }
@@ -155,7 +163,7 @@ export function FlowEdge(props: EdgeProps<FlowEdgeType>): React.JSX.Element {
             edge={data.edge}
             // Under the words of the link, when it has some; else in its middle.
             at={{ x: labelX, y: text === null ? labelY : labelY + 16 }}
-            render={data.insert}
+            onPress={data.insert}
           />
         </EdgeLabelRenderer>
       )}

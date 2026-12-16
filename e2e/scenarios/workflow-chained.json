@@ -6,7 +6,7 @@
     "password": "dev"
   },
   "expect": {
-    "templatesScreen": "Run a model",
+    "templatesScreen": "Start from a model",
     "batchesModel": "Implement in batches",
     "untilDoneModel": "Implement until done",
     "workItemModel": "Run a work item",

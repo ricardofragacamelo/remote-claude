@@ -6,6 +6,7 @@ library;
 
 import 'package:remote_claude/core/conversation/conversation_key.dart';
 import 'package:remote_claude/core/error/failure.dart';
+import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/features/session/presentation/providers/first_prompts.dart';
 import 'package:remote_claude/features/session/presentation/providers/resume_controller.dart';
 import 'package:remote_claude/features/session/presentation/providers/session_updates.dart';
@@ -54,8 +55,10 @@ class ForkController extends _$ForkController with FollowsStart {
   void acknowledge() => state = const ResumeState();
 
   @override
-  void onStartOpened(String sessionId) {
-    ref.read(firstPromptsProvider.notifier).send(sessionId, _text, remembersEffort: false);
+  void onStartOpened(String sessionId, SessionFacts opened) {
+    ref
+        .read(firstPromptsProvider.notifier)
+        .send(sessionId, _text, remembersEffort: false, opened: opened);
     state = ResumeState(sessionId: sessionId);
   }
 

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphNode } from '@remote-claude/contracts';
 
 import type { DrawnState } from '../lib/flow-graph';
@@ -60,8 +59,11 @@ export interface CanvasEditing {
   onSelectMany(ids: readonly string[]): void;
   /** Several nodes dragged together — one edit, one undo (S-43). */
   onMovedMany(moves: readonly Move[]): void;
-  /** What the "+" of a link opens (B-07): the editor's list of actions, closed by [close]. */
-  renderInsert(edge: WorkflowGraphEdge, close: () => void): ReactNode;
+  /**
+   * The "+" of a link pressed (B-07): the editor opens its list of actions at [at], on the screen —
+   * outside the drawing, which may draw its links anew while the list is open.
+   */
+  onInsertAsk(edge: WorkflowGraphEdge, at: { readonly x: number; readonly y: number }): void;
   /** The items of the menu of a node (B-08). */
   menuOf(id: string): readonly NodeMenuItem[];
   /** The step being renamed in place, and its end — `null` when it was given up (B-08). */

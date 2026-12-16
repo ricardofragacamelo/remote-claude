@@ -2,8 +2,10 @@
  * Public surface of the `workflow` feature (plan 32, F7): the screen of the workflows, the runs and
  * the panel of one, what a session opened by a run shows, and the status bar's "a workflow runs".
  */
-export { WorkflowsScreen, stateOf } from './components/WorkflowsScreen';
-export type { WorkflowsScreenProps, WorkflowState } from './components/WorkflowsScreen';
+export { WorkflowsScreen } from './components/WorkflowsScreen';
+export type { WorkflowsScreenProps } from './components/WorkflowsScreen';
+export { stateOf } from './lib/workflow-state';
+export type { WorkflowState } from './lib/workflow-state';
 export { RunsScreen } from './components/RunsScreen';
 export type { RunsScreenProps } from './components/RunsScreen';
 export { RunPanel } from './components/RunPanel';

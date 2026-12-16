@@ -193,25 +193,32 @@ describe('the editing of the canvas, the hook alone — plan 40, B-08', () => {
     });
     expect(choose).toHaveBeenCalledWith(null);
 
-    const picker = hook.result.current.editing.renderInsert(
-      {
-        id: 'a>b',
-        from: 'a',
-        to: 'b',
-        kind: 'next',
-        branch: null,
-        condition: null,
-        maxVisits: null,
-        reason: null,
-        points: [],
-      },
-      vi.fn(),
-    ) as React.ReactElement<{ onPick(action: ReturnType<typeof anAction>): void }>;
+    act(() => {
+      hook.result.current.editing.onInsertAsk(
+        {
+          id: 'a>b',
+          from: 'a',
+          to: 'b',
+          kind: 'next',
+          branch: null,
+          condition: null,
+          maxVisits: null,
+          reason: null,
+          points: [],
+        },
+        { x: 1, y: 2 },
+      );
+    });
+    const picker = hook.result.current.insertMenu as React.ReactElement<{
+      onPick(action: ReturnType<typeof anAction>): void;
+      onClose(): void;
+    }>;
     act(() => {
       picker.props.onPick(anAction('notify'));
     });
     expect(onNotice).toHaveBeenCalledWith('refused');
     expect(choose).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.insertMenu).toBeNull();
   });
 
   it('words an action by the catalogue, and a node the catalogue lacks by its kind', () => {

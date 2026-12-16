@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** — (plano concluído em 2026-12-14)
-**Última atualização:** 2026-12-14
+**Última atualização:** 2026-12-16
 **Bloqueios:** nenhum — os planos [32](../32-workflow-engine/README.md), [33](../33-workflow-run-exchange/README.md) e [34](../34-workflow-chained-work/README.md) estão concluídos, e as quatro decisões abertas (D-02, D-04, D-07, D-12) foram decididas em 2026-12-13
 
 ```
@@ -47,7 +47,7 @@ F6 ████████████████████ 100%   ✅ concl
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 161 | 0 | 0 | 161 | 0 |
+| [Matriz](scenarios.md) | 166 | 0 | 0 | 166 | 0 |
 
 ---
 
@@ -58,7 +58,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 50 | 0 | 0 | 50 | 0 |
+| [Decisões](decisions.md) | 52 | 0 | 0 | 52 | 0 |
 
 ---
 
@@ -85,6 +85,8 @@ Um registro por **ciclo**, conforme o
 | 14 | 2026-12-14 | F6 | — | — | — | ✅ `pnpm verify:full` verde, os onze portões (7 em 1572 s, 8 em 968 s, 9 em 1122 s) |
 | 15 | 2026-12-14 | F6 | `pnpm test:e2e:mobile` (65/66) | um vermelho por rodada, ambos do `limits_test.dart` (plano 05), que o plano 36 não toca — no app ele só acrescentou rotas, telas do fluxo, operações de log, o protocolo gerado e as traduções, nada do caminho de autenticação nem de sessão. Na suíte completa, 05·S-41/S-78 não viu a recusa do teto a tempo; o arquivo sozinho, duas vezes, passou nele e falhou no 05·S-79 (o `HttpException` de `AuthController._renew`, a pendência aberta desde o plano 24, D-39) — que passou na suíte completa. Os dois do plano 36 (36·S-157, S-158) passaram | nenhuma: os dois são instabilidades conhecidas fora do escopo, registradas como no fechamento do plano 35 (ciclo 20); cada um passou pelo menos uma vez nesta rodada | ✅ fechado com a pendência S-79 registrada |
 | 16 | 2026-12-14 | F6 (correção depois do fechamento) | — (achado pelo usuário: não havia como chegar ao editor com a lista vazia) | o "Novo workflow" ainda abria a importação do plano 32 (D-33), e o S-147 criava o workflow pela API — o e2e nunca passou pela porta de entrada | D-50: "Novo workflow" cria com um nome e abre o editor; S-161 em unit, integração e e2e (o spec do editor, 9/9) | ✅ `pnpm verify:full` exit 0 (11 portões) |
+| 17 | 2026-12-16 | F3 (correção depois do fechamento) | — (achado pelo usuário: a tela de erro ao usar o assistente do editor no `pnpm dev:public`) | o Vite descobria o worker do editor com a página aberta e servia o `path-browserify` em CommonJS; o e2e roda sobre o build e não vê | D-51: as duas dependências em `optimizeDeps.include`; S-162 em integração, vermelho sem a correção e verde com ela | ✅ verde no `pnpm verify:full` do fechamento do [plano 40](../40-workflow-canvas-editing/progress.md) (ciclo 28) |
+| 18 | 2026-12-16 | F3, F4 (correção depois do fechamento) | — (achado pelo usuário: a ativação era uma lista de mais de 80 linhas cruas, com os botões por cima) | a S-189 listava cada linha sensível, sem agrupar; o corpo do `DialogFrame` não rolava | D-52: cada liberação uma vez e um passo por linha; S-163 a S-166 verdes | ✅ verde no `pnpm verify:full` do fechamento do [plano 40](../40-workflow-canvas-editing/progress.md) (ciclo 28) |
 
 ---
 

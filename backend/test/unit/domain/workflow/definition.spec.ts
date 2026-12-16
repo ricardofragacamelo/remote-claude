@@ -31,13 +31,13 @@ describe('the format of a text, read before anything — S-13', () => {
 });
 
 describe('the limits — plan 32, B-10', () => {
-  it('takes the defaults of §6.9 when the text says nothing — S-40', () => {
+  it('takes the defaults when the text says nothing, with no limit of time nor of cost — S-40, S-260', () => {
     expect(resolveLimits(undefined, CEILINGS)).toEqual({ limits: DEFAULT_LIMITS, issues: [] });
     expect(DEFAULT_LIMITS).toEqual({
       maxDepth: 3,
       maxRunsPerHour: 10,
-      timeoutMs: 1_800_000,
-      maxCostUsd: 2,
+      timeoutMs: null,
+      maxCostUsd: null,
       maxSessions: 10,
       concurrency: 'skip',
       maxParallel: 3,
@@ -64,6 +64,13 @@ describe('the limits — plan 32, B-10', () => {
       keysOf(resolveLimits({ maxCostUsd: 30 }, { ...CEILINGS, maxCostUsd: 20 }).issues),
     ).toEqual(['workflow.error.aboveCeiling']);
     expect(resolveLimits({ maxCostUsd: 30 }, CEILINGS).issues).toEqual([]);
+  });
+
+  it('takes any duration when the installation sets no ceiling of time — S-261', () => {
+    const { limits, issues } = resolveLimits({ timeout: '720h' }, { ...CEILINGS, timeoutMs: null });
+
+    expect(issues).toEqual([]);
+    expect(limits.timeoutMs).toBe(720 * 3_600_000);
   });
 
   it('reads the limits it was given, a cost from the inputs included', () => {

@@ -65,6 +65,24 @@ describe('toAppError', () => {
     },
   );
 
+  it.each([502, 503, 504])(
+    'says the backend was not reached when a gateway answers %i with no envelope',
+    (status) => {
+      const error = toAppError('', 'fallback', status);
+
+      expect(error.code).toBe('NETWORK_UNREACHABLE');
+      expect(error.messageKey).toBe('common.error.offline');
+      expect(error.traceId).toBe('fallback');
+    },
+  );
+
+  it('keeps what the backend itself said with a 503, and a 500 with no envelope unexpected', () => {
+    const said = { error: { code: 'SERVICE_UNAVAILABLE', messageKey: 'k', traceId: 't' } };
+
+    expect(toAppError(said, 'fallback', 503).code).toBe('SERVICE_UNAVAILABLE');
+    expect(toAppError('', 'fallback', 500).code).toBe('INTERNAL_ERROR');
+  });
+
   it('ignores params that are not an object', () => {
     const error = toAppError(
       { error: { code: 'X', messageKey: 'k', traceId: 't', params: ['nope'] } },

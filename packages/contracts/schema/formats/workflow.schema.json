@@ -1185,7 +1185,7 @@
           "required": ["for"]
         },
         {
-          "required": ["until", "timeout"]
+          "required": ["until"]
         }
       ]
     },

@@ -21,6 +21,9 @@ export interface DialogFrameProps {
   readonly footer: ReactNode;
   readonly children?: ReactNode;
 
+  /** Room for something to read, not only to answer: a review, a comparison. */
+  readonly wide?: boolean;
+
   /** Where the focus goes when it closes — the opener's, unless this prevents it. */
   onCloseAutoFocus?(event: Event): void;
 }
@@ -38,11 +41,13 @@ export function DialogFrame({
   description,
   footer,
   children,
+  wide = false,
   onCloseAutoFocus,
 }: DialogFrameProps): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent
+        className={wide ? 'max-w-4xl' : undefined}
         onCloseAutoFocus={onCloseAutoFocus}
         onInteractOutside={(event) => {
           event.preventDefault();
@@ -52,7 +57,11 @@ export function DialogFrame({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-0 flex-col gap-2">{children}</div>
+        {/* The body scrolls, never the answers: a long one would otherwise run under the buttons.
+            The margin gives the scrollbar the edge of the dialog, and a focus ring its room. */}
+        <div className="-mx-6 flex min-h-0 flex-col gap-2 overflow-y-auto px-6 py-1">
+          {children}
+        </div>
         <DialogFooter>{footer}</DialogFooter>
       </DialogContent>
     </Dialog>

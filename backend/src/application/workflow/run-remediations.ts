@@ -59,7 +59,7 @@ export interface RemediationOutcome {
 export function ceilingOf(limit: string, ceilings: WorkflowCeilings): number {
   const table: Record<string, number> = {
     maxCostUsd: ceilings.maxCostUsd ?? Number.POSITIVE_INFINITY,
-    timeout: ceilings.timeoutMs,
+    timeout: ceilings.timeoutMs ?? Number.POSITIVE_INFINITY,
     maxSessions: ceilings.maxSessions,
     maxVisits: ceilings.maxVisits,
     maxIterations: ceilings.maxIterations,

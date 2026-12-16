@@ -26,6 +26,8 @@ export interface WorkflowsState {
   readonly list: WorkflowListPayload | undefined;
   readonly isLoading: boolean;
   readonly error: AppError | null;
+  /** Reads the list again — "try again" (S-277). */
+  retry(): void;
   readonly activate: UseMutationResult<
     WorkflowDetailPayload,
     AppError,
@@ -56,6 +58,9 @@ export function useWorkflows(): WorkflowsState {
     list: list.data,
     isLoading: list.isLoading,
     error: list.error,
+    retry: () => {
+      void list.refetch();
+    },
     activate: useMutation({
       mutationFn: ({ id, version, contentHash }) => activateWorkflow(id, version, contentHash),
       onSuccess: changed('workflow.activate'),

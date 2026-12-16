@@ -122,8 +122,8 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 |---|---|---|
 | `RC_WORKFLOW_MAX_DEPTH` | `5` | The ceilings of the installation (plan 32, D-22): no workflow may ask past them, an imported one included — the ceiling wins whatever the text says. How deep a chain of runs may go — a run that starts another counts one more. |
 | `RC_WORKFLOW_MAX_RUNS_PER_HOUR` | `60` | How many runs one workflow may start in an hour. |
-| `RC_WORKFLOW_MAX_TIMEOUT` | `48h` | The longest a run may take, as a duration (48h, 90m). |
-| `RC_WORKFLOW_MAX_COST_USD` | *(empty)* | The most one run may cost, in US$. Empty is no ceiling: each workflow says its own. |
+| `RC_WORKFLOW_MAX_TIMEOUT` | *(empty)* | The longest a run may take, as a duration (48h, 90m). Empty is no ceiling: a run lasts what its workflow says, and one that says nothing has no limit of time. |
+| `RC_WORKFLOW_MAX_COST_USD` | *(empty)* | The most one run may cost, in US$. Empty is no ceiling: a run spends what its workflow says, and one that says nothing has no limit of cost. |
 | `RC_WORKFLOW_MAX_SESSIONS` | `200` | How many sessions one run may open. |
 | `RC_WORKFLOW_CLAIM_TIMEOUT_MS` | `2000` | How long, in ms, a workflow is waited for to say whether it answers a question or a plan of a session (plan 35). Past it, the question goes to the person as if no workflow existed — a workflow never leaves a question unasked. |
 | `RC_WORKFLOW_MAX_RESPONDERS` | `2` | How many responders of workflows may be alive at once (plan 35, D-17): the read-only sessions that answer a question or review a plan. Each one also takes a slot of the sessions of the machine (RC_SESSION_MAX_CONCURRENT); with no place, a question waits within its step's respondWithin, and then goes to the person. |

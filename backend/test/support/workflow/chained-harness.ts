@@ -62,7 +62,6 @@ export function chainedHarness() {
     new RepeatAction(),
     new VerifyAction(commands, rules, desk, record, base.clock, {
       logMaxBytes: 4_096,
-      defaultTimeoutMs: 60_000,
     }),
     new DiagnoseAction(sessions),
     new PreflightAction(rules, git, base.runs, sessions, desk),

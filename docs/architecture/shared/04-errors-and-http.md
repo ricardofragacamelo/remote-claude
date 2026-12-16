@@ -256,7 +256,8 @@ Fonte da verdade. Erro novo entra aqui **antes** de existir no código.
 | `INTERNAL_ERROR` | 500 | —, session | Não previsto. No desfazer, o caminho que não pôde ser restaurado (`session.error.rewindIncomplete`, depois do `session.rewound` que o lista) |
 
 **Códigos que só o cliente gera.** Não vêm do backend, e por isso não têm status: `NETWORK_UNREACHABLE`
-(`common.error.offline`) e `RESUME_TIMEOUT` (`session.error.resumeTimeout`) — a retomada que ninguém
+(`common.error.offline`; também um `502`, `503` ou `504` **sem o envelope**, que é o proxy falando com o
+backend fora do ar) e `RESUME_TIMEOUT` (`session.error.resumeTimeout`) — a retomada que ninguém
 respondeu no prazo do cliente ([plano 05 · B-26](../../plans/05-hardening-operations/F0-limits.md)).
 
 **`SESSION_ALREADY_RUNNING` não existe mais.** Um segundo prompt durante um turno é

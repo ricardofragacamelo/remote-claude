@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sql } from 'drizzle-orm';
 
 import { runErrorOf } from '@domain/workflow';
@@ -234,12 +234,19 @@ describe('the chained work of a run', () => {
     const runId = await w.start(foreach('["fase 1", "fase 2"]', 'notifyOn: [itemDone]'));
     await w.settled(runId, 'succeeded');
 
-    const rows = await w.query<{ message_key: string; params: Record<string, unknown> }>(
-      sql`SELECT message_key, params FROM notifications WHERE message_key LIKE 'notification.workflow.item%' ORDER BY created_at`,
+    // The notice is told after the batch ends, not before the run settles: the last one may still be
+    // on its way to the centre, so the test waits for it rather than reading once.
+    await vi.waitFor(
+      async () => {
+        const rows = await w.query<{ message_key: string; params: Record<string, unknown> }>(
+          sql`SELECT message_key, params FROM notifications WHERE message_key LIKE 'notification.workflow.item%' ORDER BY created_at`,
+        );
+        expect(rows.map((row) => [row.message_key, row.params['label']])).toEqual([
+          ['notification.workflow.itemDone', 'fase 1'],
+          ['notification.workflow.itemDone', 'fase 2'],
+        ]);
+      },
+      { timeout: 5000, interval: 50 },
     );
-    expect(rows.map((row) => [row.message_key, row.params['label']])).toEqual([
-      ['notification.workflow.itemDone', 'fase 1'],
-      ['notification.workflow.itemDone', 'fase 2'],
-    ]);
   });
 });

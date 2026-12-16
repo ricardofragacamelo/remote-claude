@@ -20,7 +20,7 @@
     "activation": "Activate {{name}}",
     "activateVersion": "Activate version 1",
     "versionText": "Text of the version",
-    "sensitive": "What deserves a careful read",
+    "sensitive": "What it does without asking you",
     "run": "Run",
     "runTitle": "Run {{name}}",
     "export": "Export",
@@ -52,6 +52,8 @@
     },
     "changed": { "code": "WORKFLOW_CHANGED", "messageKey": "workflow.error.changed" },
     "pause": {
+      "more": "More actions",
+      "paused": "Every workflow is paused: nothing new starts.",
       "switch": "Pause all workflows",
       "title": "Pause every workflow?",
       "confirm": "Pause all",

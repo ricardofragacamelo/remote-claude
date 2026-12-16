@@ -223,7 +223,11 @@ describe('the preflight, at its edges — plan 34, B-21', () => {
     h.git.changes = [];
     const loop = (items: string) =>
       `  each:\n    action: foreach\n    items: ${items}\n    steps:\n      do: { action: notify, message: m }\n`;
-    const plain = await h.run(flow(', checks: [budget]', TOP(WORKSPACE) + loop('[a]'), ''));
+    // No limit of cost, nothing to hold an estimate to (plan 32, S-260).
+    const open = await h.run(flow(', checks: [budget]', TOP(WORKSPACE) + loop('[a]'), ''));
+    const plain = await h.run(
+      flow(', checks: [budget]', TOP(WORKSPACE) + loop('[a]'), 'limits: { maxCostUsd: 2 }'),
+    );
     const counted = await h.run(
       flow(
         ', checks: [budget]',
@@ -234,6 +238,7 @@ describe('the preflight, at its edges — plan 34, B-21', () => {
 
     expect(h.desk.opened).toEqual([]);
     expect((await h.read(counted)).steps[0]?.output?.['warnings']).toEqual([]);
+    expect((await h.read(open)).steps[0]?.output?.['warnings']).toEqual([]);
     expect((await h.read(plain)).steps[0]?.output?.['warnings']).toEqual([
       { kind: 'budgetNoHistory', params: {} },
     ]);

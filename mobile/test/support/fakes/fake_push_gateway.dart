@@ -24,6 +24,9 @@ class FakePushGateway implements PushGateway {
   /// What [token] answers.
   String? currentToken = 'token-abcdef';
 
+  /// The prompt left on screen: [request] waits for it, and the permission is still not asked.
+  Completer<void>? prompt;
+
   /// How many times the operating system was actually asked.
   int requests = 0;
 
@@ -42,6 +45,7 @@ class FakePushGateway implements PushGateway {
   @override
   Future<PushPermission> request() async {
     requests += 1;
+    await prompt?.future;
     current = answersRequest;
     return current;
   }

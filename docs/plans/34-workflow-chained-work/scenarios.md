@@ -327,7 +327,7 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 | S-167 | `GET /workflow-templates` devolve os três, com o schema dos `inputs` e as chaves | eq | integration | — | B-28 | ✅ |
 | S-168 | `POST /workflow-templates/:id/runs` com inputs válidos responde `202` com o id da execução | eq | integration | — | B-28 | ✅ |
 | S-169 | modelo desconhecido responde `404` | err | integration | `WORKFLOW_TEMPLATE_UNKNOWN` | B-28 | ✅ |
-| S-170 | sem orçamento, com motor que informa custo, responde `400` com o campo | err | integration | `INVALID_INPUT` | B-28 | ✅ |
+| S-170 | sem orçamento, com motor que informa custo, roda sem limite de custo; um orçamento que não é um valor positivo responde `400` com o campo (32 · D-84) | err | integration | `INVALID_INPUT` | B-28 | ✅ |
 | S-171 | orçamento acima do teto da instalação é recusado; tempo máximo de 48 h aceito, 48 h + 1 min recusado | fron | integration | `INVALID_INPUT` | B-28 | ✅ |
 | S-172 | pasta fora da allowlist e spec fora da pasta são recusadas | err | integration | `WORKSPACE_NOT_ALLOWED` | B-28 | ✅ |
 | S-173 | o mesmo disparo repetido com a mesma chave de idempotência não cria segunda execução | idem | integration | — | B-28 | ✅ |
@@ -348,6 +348,9 @@ a coluna **Erro esperado** guarda o `code` HTTP/WS do
 | S-178 | o seletor de spec é o seletor de arquivo e pasta que já existe, preso à pasta escolhida | eq | integration | — | B-30 | ✅ |
 | S-179 | erro de validação marca o campo, foca o primeiro, e o botão Executar fica desligado no envio (clique duplo) | err | integration | `INVALID_INPUT` | B-30 | ✅ |
 | S-180 | a explicação dos perfis de autonomia abre no `(?)`, e o orçamento some com motor sem custo | eq | integration | — | B-30 | ✅ |
+| S-227 | os modelos se abrem por "Novo workflow" e pela paleta, têm volta para a lista, acendem Workflows e não têm item próprio na navegação (D-99) | eq | integration | — | B-30 | ✅ |
+| S-228 | cada modelo diz quando usar; um modelo que a tela não conhece é listado sem isso (D-99) | fron | integration | — | B-30 | ✅ |
+| S-229 | web: "Novo workflow" leva aos modelos; personalizar o mesmo duas vezes cria dois workflows, cada um marcado na lista (D-99) | idem | e2e | — | B-30 | ✅ |
 
 ## Web: o painel completo — B-31
 

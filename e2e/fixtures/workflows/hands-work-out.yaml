@@ -1,0 +1,29 @@
+# Two sessions that repeat what they may do without asking, and a command run by the workflow itself:
+# what the review of an activation sums up (plan 36, D-52). It says no limit of time nor of cost
+# (plan 32, D-84). Read, never run.
+format: remote-claude/workflow@1
+name: Hands work out
+trigger: { on: manual }
+steps:
+  plan:
+    action: session.start
+    workspace: '__FOLDER__'
+    permissions: auto
+    allow:
+      - { kind: file.read, under: '__FOLDER__' }
+      - { kind: shell, command: git status }
+      - { kind: shell, command: npm test }
+    prompt: Plan the work.
+  build:
+    action: session.start
+    workspace: '__FOLDER__'
+    permissions: auto
+    allow:
+      - { kind: file.read, under: '__FOLDER__' }
+      - { command: npm test, kind: shell }
+      - { kind: file.edit, under: '__FOLDER__/src' }
+    prompt: Do the work.
+  check:
+    action: verify
+    command: npm run build
+    workspace: '__FOLDER__'

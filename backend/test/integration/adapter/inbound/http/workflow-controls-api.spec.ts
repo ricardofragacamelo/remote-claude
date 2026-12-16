@@ -136,11 +136,23 @@ describe('controlling and watching a run', () => {
 
     it('ends coherent with pause and stop at once from two screens — S-150', async () => {
       const runId = await waitingDecision();
-      const replies = await Promise.all([control(runId, 'pause'), control(runId, 'stop')]);
-      expect(replies.map((reply) => reply.status)).toEqual([202, 202]);
+      const [paused, stopped] = await Promise.all([
+        control(runId, 'pause'),
+        control(runId, 'stop'),
+      ]);
+
+      // The two are taken in line, in whatever order they arrive: the stop always applies; the
+      // pause does too when it came first, and is refused as not applying to a run already
+      // stopping when it came second — each screen told its own result (plan 40, cycle 15).
+      expect(stopped.status).toBe(202);
+      const pauseApplied = paused.status === 202;
+      expect([
+        [202, 'applied'],
+        [409, 'WORKFLOW_RUN_STATE_CONFLICT'],
+      ]).toContainEqual([paused.status, pauseApplied ? 'applied' : paused.body.error.code]);
 
       await answer();
-      expect((await w.settled(runId, 'stopped')).remediations).toHaveLength(2);
+      expect((await w.settled(runId, 'stopped')).remediations).toHaveLength(pauseApplied ? 2 : 1);
     });
 
     it('answers 202 changing nothing to the same control, 409 to one that does not apply — S-151', async () => {

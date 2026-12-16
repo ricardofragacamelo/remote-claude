@@ -10052,7 +10052,7 @@ class WorkflowTemplate {
   /// `false` when the engine has no structured output.
   final bool available;
 
-  /// The engine reports cost: the form asks for a budget.
+  /// The engine reports cost: the form offers a budget. Left empty, the run has no limit of cost.
   final bool budgetRequired;
 
   /// A JSON map with the absent optional fields left out.
@@ -10424,7 +10424,7 @@ class WorkflowRunLimits {
   factory WorkflowRunLimits.fromJson(Map<String, Object?> json) => WorkflowRunLimits(
         maxDepth: json['maxDepth']! as int,
         maxRunsPerHour: json['maxRunsPerHour']! as int,
-        timeoutMs: json['timeoutMs']! as int,
+        timeoutMs: json['timeoutMs'] as int?,
         maxCostUsd: json['maxCostUsd'] as String?,
         maxSessions: json['maxSessions']! as int,
         concurrency: json['concurrency']! as String,
@@ -10438,7 +10438,7 @@ class WorkflowRunLimits {
 
   final int maxRunsPerHour;
 
-  final int timeoutMs;
+  final int? timeoutMs;
 
   final String? maxCostUsd;
 

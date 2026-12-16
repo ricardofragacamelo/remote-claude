@@ -234,7 +234,7 @@ describe('ApiClient', () => {
 
     await expect(
       new ApiClient(BASE, anonymous, http as unknown as typeof fetch).get('/health'),
-    ).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+    ).rejects.toMatchObject({ code: 'NETWORK_UNREACHABLE', messageKey: 'common.error.offline' });
   });
 
   it('can be handed a credential source after it was built', async () => {

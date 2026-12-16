@@ -11,6 +11,8 @@ import { sessionInTab } from '../fixtures/workbench';
 import {
   activeWorkflow,
   createWorkflow,
+  fromTheRowMenu,
+  newWorkflowBy,
   said,
   withNoWorkflows,
   onlyRunOnce,
@@ -20,6 +22,7 @@ import {
   startRun,
   versionsOf,
   workflowFile,
+  workflowRow,
   workflowText,
 } from '../fixtures/workflows';
 import { scenario } from '../scenarios';
@@ -71,6 +74,8 @@ const expected = engine.expect as {
   errors: { tab: string; invalidOutput: string; retry: string; applied: string; skipItem: string };
   changed: { code: string; messageKey: string };
   pause: {
+    more: string;
+    paused: string;
     switch: string;
     title: string;
     confirm: string;
@@ -90,11 +95,6 @@ withNoWorkflows(suite.user);
 async function theWorkflows(page: Page): Promise<void> {
   await openSignedIn(page, engine.user, '/workflows');
   await expect(page.getByRole('heading', { level: 1, name: expected.screen })).toBeVisible();
-}
-
-/** The row of the workflow named [name]. */
-function rowOf(page: Page, name: string): Locator {
-  return page.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
 }
 
 /** The state a row says its workflow is in. */
@@ -124,7 +124,7 @@ async function runFromTheForm(
   name: string,
   fill: (form: Locator) => Promise<void> = () => Promise.resolve(),
 ): Promise<Locator> {
-  await rowOf(page, name).getByRole('button', { name: expected.run, exact: true }).click();
+  await workflowRow(page, name).getByRole('button', { name: expected.run, exact: true }).click();
   const form = page.getByRole('dialog', { name: said(expected.runTitle, { name }) });
   await fill(form);
   await form.getByRole('button', { name: expected.run, exact: true }).click();
@@ -133,7 +133,7 @@ async function runFromTheForm(
 
 /** The import dialog, opened, [file] chosen and previewed. */
 async function importPreviewed(page: Page, file: string): Promise<Locator> {
-  await page.getByRole('button', { name: expected.import, exact: true }).click();
+  await newWorkflowBy(page, expected.import);
   const importing = page.getByRole('dialog', { name: expected.importTitle });
   await importing.getByLabel(expected.importFile).setInputFiles(file);
   await importing.getByRole('button', { name: expected.preview }).click();
@@ -162,7 +162,7 @@ test(`${engine.id} — a .yaml imported after its preview, activated reading its
   await imported(importing);
 
   // Nothing imported is ever on: it is turned on once its text was read.
-  const row = rowOf(page, name);
+  const row = workflowRow(page, name);
   await expect(stateOf(row, expected.states.inactive)).toBeVisible();
   await row.getByRole('button', { name: expected.activate, exact: true }).click();
   const review = page.getByRole('dialog', { name: said(expected.activation, { name }) });
@@ -316,9 +316,7 @@ test(`${engine.id} — a workflow exported and imported back creates no version 
   await theWorkflows(page);
 
   const downloading = page.waitForEvent('download');
-  await rowOf(page, workflow.name)
-    .getByRole('button', { name: expected.export, exact: true })
-    .click();
+  await fromTheRowMenu(page, workflow.name, expected.export);
   const download = await downloading;
   const file = testInfo.outputPath(download.suggestedFilename());
   await download.saveAs(file);
@@ -330,8 +328,8 @@ test(`${engine.id} — a workflow exported and imported back creates no version 
   await imported(importing);
 
   expect(await versionsOf(suite.user(), workflow.id)).toEqual([1]);
-  await expect(rowOf(page, workflow.name)).toHaveCount(1);
-  await expect(stateOf(rowOf(page, workflow.name), expected.states.active)).toBeVisible();
+  await expect(workflowRow(page, workflow.name)).toHaveCount(1);
+  await expect(stateOf(workflowRow(page, workflow.name), expected.states.active)).toBeVisible();
 });
 
 test(`${engine.id} — with every workflow paused, a run asked for waits in the queue, and resuming runs it (S-228)`, async ({
@@ -340,12 +338,15 @@ test(`${engine.id} — with every workflow paused, a run asked for waits in the 
   const workflow = await activeWorkflow(suite.user(), workflowText('say-hello'));
   await theWorkflows(page);
 
-  await page.getByRole('button', { name: expected.pause.switch }).click();
+  await page.getByRole('button', { name: expected.pause.more, exact: true }).click();
+  await page.getByRole('menuitem', { name: expected.pause.switch }).click();
   const asking = page.getByRole('dialog', { name: expected.pause.title });
   await asking.getByRole('button', { name: expected.pause.confirm }).click();
   await expect(
     page.getByRole('button', { name: said(expected.pause.resume, { held: 0 }) }),
   ).toBeVisible();
+
+  await expect(page.getByText(expected.pause.paused)).toBeVisible();
 
   const form = await runFromTheForm(page, workflow.name);
   await expect(form.getByRole('status')).toHaveText(expected.pause.held);
@@ -353,7 +354,7 @@ test(`${engine.id} — with every workflow paused, a run asked for waits in the 
   expect(await runsOf(suite.user(), workflow.id)).toEqual([]);
 
   await page.getByRole('button', { name: said(expected.pause.resume, { held: 1 }) }).click();
-  await expect(page.getByRole('button', { name: expected.pause.switch })).toBeVisible();
+  await expect(page.getByText(expected.pause.paused)).toHaveCount(0);
   await onlyRunOnce(suite.user(), workflow.id, 'succeeded');
 
   await page.goto('/workflows/runs');

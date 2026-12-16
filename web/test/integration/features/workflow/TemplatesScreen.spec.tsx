@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import type { WorkflowTemplate } from '@remote-claude/contracts';
@@ -47,6 +47,7 @@ const TEMPLATES = [
 function backend(
   options: {
     readonly budgetRequired?: boolean;
+    readonly extra?: readonly WorkflowTemplate[];
     readonly start?: () => Promise<unknown>;
   } = {},
 ) {
@@ -54,7 +55,7 @@ function backend(
   vi.spyOn(api, 'get').mockImplementation(((path: string) => {
     if (path === '/workflow-templates') {
       return Promise.resolve({
-        templates: TEMPLATES.map((template) => ({
+        templates: [...TEMPLATES, ...(options.extra ?? [])].map((template) => ({
           ...template,
           budgetRequired: options.budgetRequired ?? true,
         })),
@@ -152,6 +153,18 @@ describe('run a model — plan 34, B-30', () => {
 
     await choose(user, 'workItem');
     expect(screen.getByRole('button', { name: t('workflow.runForm.run') })).toBeDisabled();
+  });
+
+  it('says when to use each model, and lists one it does not know without that — S-228', async () => {
+    mount({ extra: [aTemplate('untilDone', { id: 'newer' })] });
+
+    const list = await screen.findByRole('list', { name: t('workflow.templates.label') });
+    const cards = within(list).getAllByRole('button');
+    expect(cards[0]).toHaveTextContent(t('workflow.templates.whenBatches'));
+    expect(cards[1]).toHaveTextContent(t('workflow.templates.whenUntilDone'));
+    expect(cards[2]).toHaveTextContent(t('workflow.templates.whenWorkItem'));
+    expect(cards[3]).toHaveTextContent(t('workflow.template.untilDoneTitle'));
+    expect(cards[3]).not.toHaveTextContent(t('workflow.templates.whenUntilDone'));
   });
 
   it('suggests the spec from the folder chosen, and only after one is — S-178', async () => {
@@ -293,6 +306,41 @@ describe('run a model — plan 34, B-30', () => {
       budgetUsd: 2.5,
       timeout: '2h',
     });
+  });
+
+  it.each([
+    ['', undefined],
+    ['0', 0],
+  ])(
+    'leaves an empty budget out, and sends a wrong one for the backend to refuse: "%s" — plan 32, S-262, S-264',
+    async (written, sent) => {
+      const { user, posts } = mount();
+      const form = await choose(user, 'untilDone');
+      await pickFolder(user);
+      const budget = within(form).getByLabelText(t('workflow.runForm.budget'));
+      expect(budget).toHaveAttribute('placeholder', t('workflow.runForm.budgetEmpty'));
+      fireEvent.change(budget, { target: { value: written } });
+      await user.click(screen.getByRole('button', { name: t('workflow.runForm.run') }));
+
+      await waitFor(() => {
+        expect(posts).toHaveLength(1);
+      });
+      const body = posts[0]?.body as Record<string, unknown>;
+      expect(body['budgetUsd']).toBe(sent);
+      expect(body).not.toHaveProperty('timeout');
+    },
+  );
+
+  it('never sends a negative budget: the field itself holds the form — plan 32, S-264', async () => {
+    const { user, posts } = mount();
+    const form = await choose(user, 'untilDone');
+    await pickFolder(user);
+    const budget = within(form).getByLabelText(t('workflow.runForm.budget'));
+    fireEvent.change(budget, { target: { value: '-5' } });
+    await user.click(screen.getByRole('button', { name: t('workflow.runForm.run') }));
+
+    expect(budget).toBeInvalid();
+    expect(posts).toEqual([]);
   });
 
   it('customizes the model into a workflow of the person’s, in their words — B-29', async () => {

@@ -4,6 +4,7 @@ import { RunLimitReachedError } from '@application/workflow';
 import type { ActionOutcome, StoredRun } from '@application/workflow';
 import { runErrorOf } from '@domain/workflow';
 import { engineHarness, settle } from '../../../support/workflow/engine-harness';
+import { CEILINGS } from '../../../support/workflow/workflows';
 
 /** A workflow of [steps], run by hand, with [head] after its name. */
 function flow(steps: string, head = ''): string {
@@ -381,6 +382,19 @@ describe('limits and cost — plan 32, B-21', () => {
 
     expect(engine.events.notices.map((notice) => notice.kind)).toEqual(['budget80']);
     expect(engine.events.notices[0]).toMatchObject({ runId, workflowName: 'Fluxo', steps: 1 });
+  });
+
+  it('never stops, warns nor times out a run with no limit of cost nor of time — S-260', async () => {
+    const engine = engineHarness({ ceilings: { ...CEILINGS, timeoutMs: null, maxCostUsd: null } });
+    engine.actions.notify.on('a', () => waitTurn());
+    const runId = await engine.run(costly('notifyOn: [budget80, runFailed]'));
+    await engine.executor.recordCost(runId, 's1', '950.00');
+    const run = await engine.read(runId);
+
+    expect(run.limits).toMatchObject({ timeoutMs: null, maxCostUsd: null });
+    expect(run.status).toBe('waiting');
+    expect(engine.events.notices).toEqual([]);
+    expect(engine.sessions.interrupted).toEqual([]);
   });
 
   it('stops the session at 100 % and fails the run with limitExceeded, keeping what was done — S-104', async () => {

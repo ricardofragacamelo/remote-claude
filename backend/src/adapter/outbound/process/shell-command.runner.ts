@@ -4,6 +4,7 @@ import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import type { CommandRequest, CommandResult, CommandRunner } from '@application/workflow';
 import { truncationMark } from '@domain/workflow';
 import type { Logger } from '@shared/logging/logger';
+import { MAX_TIMER_MS } from '@shared/time/system-scheduler';
 import { KILL_GRACE_MS } from './node-child-process.runner';
 
 /** The shell every command of a verification runs in (D-10). */
@@ -118,10 +119,16 @@ export class ShellCommandRunner implements CommandRunner {
         this.signal(child, 'SIGKILL');
       }, KILL_GRACE_MS);
     };
-    const deadline = setTimeout(() => {
-      timedOut = true;
-      terminate();
-    }, request.timeoutMs);
+    const deadline =
+      request.timeoutMs === null
+        ? null
+        : setTimeout(
+            () => {
+              timedOut = true;
+              terminate();
+            },
+            Math.min(request.timeoutMs, MAX_TIMER_MS),
+          );
     const onAbort = (): void => {
       aborted = true;
       terminate();
@@ -141,7 +148,9 @@ export class ShellCommandRunner implements CommandRunner {
           return;
         }
         settled = true;
-        clearTimeout(deadline);
+        if (deadline !== null) {
+          clearTimeout(deadline);
+        }
         if (grace !== null) {
           clearTimeout(grace);
         }

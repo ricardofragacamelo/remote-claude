@@ -2,6 +2,7 @@ import { interpolate } from '@domain/workflow';
 import type { WorkflowStep } from '@domain/workflow';
 import type { ActionContext, ActionOutcome, StepSession } from '../ports/workflow-action.port';
 import type { StoredRun } from '../ports/workflow-run.repository';
+import { runLimit } from '../run-limits';
 
 /** The field [name] of the step, as written — a string, or `null` when it is not one. */
 export function rawText(step: WorkflowStep, name: string): string | null {
@@ -156,11 +157,19 @@ export function workFolderIn(run: Pick<StoredRun, 'git'>, folder: string): strin
     : folder;
 }
 
-/** When a run that started ends at the latest — what a rule granted for the run lasts (S-51). */
-export function runEndOf(run: Pick<StoredRun, 'startedAt' | 'limits'>): Date {
+/**
+ * When a run that started ends at the latest — what a rule granted for the run lasts (S-51). `null`
+ * for a run with no limit of time: the rule then lives as long as the installation lets one, and the
+ * end of the run takes it back all the same (D-90, D-84).
+ */
+export function runEndOf(run: Pick<StoredRun, 'startedAt' | 'limits'>): Date | null {
+  const timeoutMs = runLimit(run, 'timeoutMs');
+  if (timeoutMs === null) {
+    return null;
+  }
   // A run whose step acts has started.
   const started = (run.startedAt as Date).getTime();
-  return new Date(started + Number(run.limits['timeoutMs']));
+  return new Date(started + timeoutMs);
 }
 
 /** A step that looks again by itself at [at] — the end of a `wait: { for }`, a place sought again. */

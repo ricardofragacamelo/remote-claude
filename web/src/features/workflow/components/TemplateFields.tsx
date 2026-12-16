@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useFileFinder } from '@/features/search';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/IconButton';
+import { cn } from '@/shared/lib/utils';
+import { FIELD } from '../lib/field-style';
 
 /** How many paths the spec field suggests at once. */
 const SUGGESTIONS = 20;
@@ -38,7 +40,7 @@ export function ListField({
       <div className="flex gap-1">
         <input
           id={id}
-          className="flex-1 rounded border border-border p-1"
+          className={cn(FIELD, 'min-w-0 flex-1')}
           aria-invalid={invalid}
           placeholder={t('workflow.listField.addPlaceholder')}
           value={draft}
@@ -50,7 +52,13 @@ export function ListField({
             }
           }}
         />
-        <Button type="button" variant="outline" onClick={add} disabled={draft.trim() === ''}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={add}
+          disabled={draft.trim() === ''}
+        >
           {t('workflow.listField.add')}
         </Button>
       </div>
@@ -85,7 +93,7 @@ export function EditableList({
           <span className="w-6 text-right text-muted-foreground">{index + 1}</span>
           <input
             aria-label={t('workflow.listField.item', { number: index + 1 })}
-            className="flex-1 rounded border border-border p-1"
+            className={cn(FIELD, 'min-w-0 flex-1')}
             value={item}
             disabled={disabled}
             onChange={(event) =>
@@ -143,7 +151,7 @@ export function SpecField({
     <>
       <input
         id={id}
-        className="rounded border border-border p-1 font-mono"
+        className={cn(FIELD, 'font-code')}
         list={list}
         disabled={folder === null}
         aria-invalid={invalid}

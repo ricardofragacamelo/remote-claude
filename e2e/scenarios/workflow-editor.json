@@ -55,7 +55,7 @@
       "notify": "notify"
     },
     "create": {
-      "new": "New workflow",
+      "blank": "Blank",
       "title": "New workflow",
       "name": "Name",
       "confirm": "Create and open the editor",

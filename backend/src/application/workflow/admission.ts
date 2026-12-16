@@ -1,5 +1,5 @@
 import type { Clock, IdGenerator } from '@domain/shared';
-import { DEFAULT_LIMITS, interpolate, workFolderOf } from '@domain/workflow';
+import { interpolate, workFolderOf, WorkflowInputsInvalidError } from '@domain/workflow';
 import type { WorkflowCeilings, WorkflowLimits } from '@domain/workflow';
 import type { AdmissionObserver } from './ports/workflow-activations.port';
 import type { WorkflowRepository } from './ports/workflow.repository';
@@ -43,7 +43,18 @@ export interface HeldQueueSettings {
   readonly ttlMs: number;
 }
 
-/** The limits of a run: the workflow's, never above the installation's ceiling (§6.9). */
+/** The lower of two limits, where `null` is none. */
+function lowerOf(limit: number | null, ceiling: number | null): number | null {
+  if (limit === null || ceiling === null) {
+    return limit ?? ceiling;
+  }
+  return Math.min(limit, ceiling);
+}
+
+/**
+ * The limits of a run: the workflow's, never above the installation's ceiling (§6.9). Time and cost
+ * are `null` when neither says one (D-84).
+ */
 export function effectiveLimits(
   limits: WorkflowLimits,
   ceilings: WorkflowCeilings,
@@ -53,12 +64,11 @@ export function effectiveLimits(
     typeof limits.maxCostUsd === 'string'
       ? costFromInputs(limits.maxCostUsd, inputs)
       : limits.maxCostUsd;
-  const capped = ceilings.maxCostUsd === null ? cost : Math.min(cost, ceilings.maxCostUsd);
   return {
     maxDepth: Math.min(limits.maxDepth, ceilings.maxDepth),
     maxRunsPerHour: Math.min(limits.maxRunsPerHour, ceilings.maxRunsPerHour),
-    timeoutMs: Math.min(limits.timeoutMs, ceilings.timeoutMs),
-    maxCostUsd: capped.toFixed(2),
+    timeoutMs: lowerOf(limits.timeoutMs, ceilings.timeoutMs),
+    maxCostUsd: lowerOf(cost, ceilings.maxCostUsd)?.toFixed(2) ?? null,
     maxSessions: Math.min(limits.maxSessions, ceilings.maxSessions),
     concurrency: limits.concurrency,
     maxParallel: Math.min(limits.maxParallel, ceilings.maxParallel),
@@ -67,13 +77,34 @@ export function effectiveLimits(
   };
 }
 
-/** A cost ceiling a template reads from the inputs (§9.8) — the default when it reads no number. */
-function costFromInputs(template: string, inputs: Readonly<Record<string, unknown>>): number {
+/**
+ * A cost ceiling a template reads from the inputs (§9.8) — none when the input was left empty.
+ *
+ * @throws {WorkflowInputsInvalidError} something was written and it is no amount: only an empty
+ * input means "no limit", never a mistyped one (D-84)
+ */
+function costFromInputs(
+  template: string,
+  inputs: Readonly<Record<string, unknown>>,
+): number | null {
+  const written = textIn(template, inputs);
+  if (written === '') {
+    return null;
+  }
+  const cost = Number(written);
+  if (!Number.isFinite(cost) || cost <= 0) {
+    const field = /\binputs\.([\w-]+)/.exec(template)?.[1] ?? 'maxCostUsd';
+    throw new WorkflowInputsInvalidError([{ field, rule: 'positive' }]);
+  }
+  return cost;
+}
+
+/** What a template says with these inputs — nothing when it names one nobody gave. */
+function textIn(template: string, inputs: Readonly<Record<string, unknown>>): string {
   try {
-    const value = Number(interpolate(template, { inputs }));
-    return Number.isFinite(value) && value > 0 ? value : (DEFAULT_LIMITS.maxCostUsd as number);
+    return interpolate(template, { inputs }).trim();
   } catch {
-    return DEFAULT_LIMITS.maxCostUsd as number;
+    return '';
   }
 }
 

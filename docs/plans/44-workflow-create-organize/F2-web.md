@@ -15,6 +15,9 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-07 — A galeria 🔲
 
+- O menu "Novo workflow" já existe desde 2026-12-16 ([32 · D-85](../32-workflow-engine/decisions.md),
+  [34 · D-99](../34-workflow-chained-work/decisions.md)): em branco, a partir de um modelo e importar. A
+  galeria toma o lugar dele e mantém o "quando usar" de cada modelo.
 - O `NewWorkflowDialog` vira a galeria de D-01: Em branco, Descrever o que quero (plano 41) e os
   modelos.
 - `TemplateCard` usa o desenho só de leitura do `workflow-flow`, sem controles, enquadrado.
@@ -26,7 +29,8 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 - `WorkflowsToolbar` (D-06), com o filtro na URL.
 - `useWorkflows` passa a receber os filtros e monta a consulta pelo service.
-- A tabela ganha a estrela e os chips.
+- A tabela (`WorkflowsTable`, refeita pela [32 · D-85](../32-workflow-engine/decisions.md)) ganha a
+  estrela e os chips, sem mudar o botão único da linha nem o `⋯`.
 - O estado vazio filtrado tem "Limpar filtros".
 
 ### B-09 — Etiquetas e favoritos 🔲
@@ -38,7 +42,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-10 — Duplicar 🔲
 
-- **Duplicar** no menu de ações da linha e no menu ⋯ do editor, com o nome sugerido editável.
+- **Duplicar** no menu de ações da linha (`workflowRowActions`) e no menu ⋯ do editor, com o nome sugerido editável.
 - O workflow novo abre no editor, e a lista se atualiza.
 - O comando "Duplicar workflow" entra na paleta do app (plano 40).
 

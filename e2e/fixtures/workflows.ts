@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type {
   WorkflowDetailPayload,
   WorkflowListPayload,
@@ -9,8 +10,10 @@ import type {
 } from '@remote-claude/contracts';
 
 import { callApi } from './api';
+import { openSignedIn } from './auth';
 import type { AuthenticatedUser } from './auth';
 import { environment } from './environment';
+import type { ScenarioUser } from '../scenarios';
 
 /**
  * The workflows of plan 32's suite (B-44): the examples in `workflows/`, and the doors of the API a
@@ -60,6 +63,30 @@ export async function createWorkflow(
 ): Promise<SavedWorkflow> {
   const response = await callApi(user, '/workflows', { method: 'POST', body: { yaml: text } });
   return saved(await bodyOf<WorkflowDetailPayload>(response, 201));
+}
+
+/** The text of the last version saved of the workflow [id]. */
+export async function latestSource(user: AuthenticatedUser, id: string): Promise<string> {
+  const response = await callApi(user, `/workflows/${id}`);
+  return (await bodyOf<WorkflowDetailPayload>(response, 200)).latest.source;
+}
+
+/**
+ * The editor of the workflow [id] on [page]: signed in as [user] the first time, opened by its
+ * address on a page [signedIn] already.
+ */
+export async function openWorkflowEditor(
+  page: Page,
+  user: ScenarioUser,
+  id: string,
+  signedIn = false,
+): Promise<void> {
+  const address = `/workflows/${id}/edit`;
+  if (signedIn) {
+    await page.goto(`${environment.webUrl}${address}`);
+  } else {
+    await openSignedIn(page, user, address);
+  }
 }
 
 /** Saves [text] as a new workflow and turns version 1 on, as reviewed. */
@@ -183,6 +210,25 @@ export function withNoWorkflows(user: () => AuthenticatedUser): void {
   test.afterEach(async () => {
     await forgetWorkflows(user());
   });
+}
+
+/** The row of the workflow named [name], in the list. */
+export function workflowRow(page: Page, name: string): Locator {
+  return page.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+}
+
+/** Runs [action] from the `⋯` of the row of the workflow named [name]. */
+export async function fromTheRowMenu(page: Page, name: string, action: string): Promise<void> {
+  await workflowRow(page, name)
+    .getByRole('button', { name: `Actions of ${name}`, exact: true })
+    .click();
+  await page.getByRole('menuitem', { name: action, exact: true }).click();
+}
+
+/** "New workflow", by one of its ways. */
+export async function newWorkflowBy(page: Page, way: string): Promise<void> {
+  await page.getByRole('button', { name: 'New workflow', exact: true }).click();
+  await page.getByRole('menuitem', { name: way, exact: true }).click();
 }
 
 /** A string of a scenario with its `{{…}}` filled. */

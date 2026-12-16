@@ -1,6 +1,8 @@
 /// Whether an approval can actually reach this phone — and the four ways it silently cannot.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,6 +120,35 @@ void main() {
 
       expect(devices.registrations, hasLength(1));
       expect(devices.registrations.single.pushToken, isNull);
+    });
+
+    // Plan 17, S-143: the token is minted while the person still reads the prompt.
+    test('S-143 · a token minted with the prompt open says no refusal before the answer', () async {
+      final ProviderContainer container = build();
+      final Completer<void> prompt = Completer<void>();
+      gateway
+        ..prompt = prompt
+        ..answersRequest = PushPermission.denied;
+      container.listen(pushControllerProvider, (_, _) {});
+      await settle();
+
+      gateway.rotate('minted-token-XXXXXX');
+      await settle();
+      await settle();
+
+      expect(devices.registrations.single.pushToken, 'minted-token-XXXXXX');
+      expect(
+        container.read(pushControllerProvider).value?.permission,
+        isNot(PushPermission.denied),
+      );
+
+      prompt.complete();
+      await settle();
+      await settle();
+
+      expect(container.read(pushControllerProvider).value?.permission, PushPermission.denied);
+      expect(devices.registrations.last.pushToken, isNull);
+      expect(devices.registrations.length, lessThanOrEqualTo(3));
     });
 
     test('granted with no token registers nothing rather than registering null', () async {

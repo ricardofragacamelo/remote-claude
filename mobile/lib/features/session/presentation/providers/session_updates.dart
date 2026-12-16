@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:remote_claude/core/error/failure.dart';
+import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/features/session/domain/entities/session_event.dart';
 import 'package:remote_claude/features/session/domain/entities/session_update.dart';
 import 'package:remote_claude/features/session/session_providers.dart';
@@ -32,8 +33,9 @@ mixin FollowsStart {
   /// nothing in flight.
   String? startId;
 
-  /// The start opened [sessionId].
-  void onStartOpened(String sessionId);
+  /// The start opened [sessionId], on the engine [opened] says — what its screen, built after this
+  /// event went by, needs to know from it (plan 28, S-126).
+  void onStartOpened(String sessionId, SessionFacts opened);
 
   /// The start was refused, for [failure].
   void onStartRefused(Failure failure);
@@ -43,10 +45,15 @@ mixin FollowsStart {
     final String? mine = startId;
 
     switch (update) {
-      case EventReceived(event: SessionOpened(:final String sessionId, :final String? commandId))
+      case EventReceived(
+            event: SessionOpened(:final String sessionId, :final String? commandId) && final opened,
+          )
           when mine != null && commandId == mine:
         startId = null;
-        onStartOpened(sessionId);
+        onStartOpened(
+          sessionId,
+          SessionFacts(engine: opened.engine, capabilities: opened.capabilities),
+        );
       case CommandRefused(:final String commandId, :final Failure failure)
           when mine != null && commandId == mine:
         startId = null;

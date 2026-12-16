@@ -66,6 +66,11 @@ export function deactivateWorkflow(id: string): Promise<void> {
   return api.delete(`/workflows/${enc(id)}/activation`);
 }
 
+/** Gone from the list for good; its runs stay readable (plan 32, S-52, D-85). */
+export function deleteWorkflow(id: string): Promise<void> {
+  return api.delete(`/workflows/${enc(id)}`);
+}
+
 export function setWorkflowsPaused(paused: boolean): Promise<WorkflowPausePayload> {
   return api.put('/workflows/pause', { paused });
 }

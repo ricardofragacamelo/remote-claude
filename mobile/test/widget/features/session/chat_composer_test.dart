@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remote_claude/core/widgets/agent_names.dart';
 import 'package:remote_claude/features/session/presentation/widgets/chat_composer.dart';
 import 'package:remote_claude/features/session/presentation/widgets/composer_bar.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
@@ -334,6 +335,54 @@ void main() {
         barFits(width: 155, fixed: 2, chips: chips, style: null, scaler: TextScaler.noScaling),
         isFalse,
       );
+    });
+  });
+
+  group('S-126 · the engine the box names', () {
+    const AgentNames names = AgentNames(
+      names: <String, String>{'engine-a': 'Engine A', 'engine-b': 'Engine B'},
+      defaultEngine: 'engine-a',
+    );
+
+    Future<void> named(WidgetTester tester, ComposerState state) => tester.pumpApp(
+      AgentNamesScope(
+        names: names,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ChatComposer(
+            controller: box,
+            state: state,
+            onSend: (String text) => SendOutcome.sent,
+            onStop: () {},
+          ),
+        ),
+      ),
+    );
+
+    String? hint(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField)).decoration?.hintText;
+
+    testWidgets('a draft with no engine chosen names the default one', (WidgetTester tester) async {
+      await named(tester, const ComposerState());
+
+      expect(hint(tester), l10n.composerPlaceholder('Engine A'));
+    });
+
+    testWidgets('a session that said its engine names that one', (WidgetTester tester) async {
+      await named(tester, const ComposerState(engine: 'engine-b'));
+
+      expect(hint(tester), l10n.composerPlaceholder('Engine B'));
+    });
+
+    testWidgets('a session that has not said its engine names none — not even the default', (
+      WidgetTester tester,
+    ) async {
+      box.text = 'next';
+      await named(tester, const ComposerState(engineUnsaid: true, isTurnRunning: true));
+
+      expect(hint(tester), l10n.composerPlaceholderUnnamed);
+      expect(find.textContaining('Engine A'), findsNothing);
+      expect(find.text(l10n.composerQueued(l10n.engineNameFallback)), findsOneWidget);
     });
   });
 }

@@ -4,7 +4,8 @@ export interface CommandRequest {
   readonly command: string;
   /** The folder, already through the allowlist (S-43). */
   readonly cwd: string;
-  readonly timeoutMs: number;
+  /** `null`, as long as it takes: an abort is what ends it (D-84). */
+  readonly timeoutMs: number | null;
   /** The most bytes of output kept: past it, the start and the end, with a mark between (D-11). */
   readonly maxBytes: number;
   readonly signal?: AbortSignal;

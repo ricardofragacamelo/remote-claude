@@ -704,6 +704,7 @@ function EditorBody({
         actions.setRearranging(true);
       }}
       direction={{ value: direction, onChange: turn }}
+      overlay={canvas.insertMenu}
       onExport={(format) => {
         void exportImage(format);
       }}

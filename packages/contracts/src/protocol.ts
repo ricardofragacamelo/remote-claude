@@ -1878,7 +1878,7 @@ export interface WorkflowTemplate {
   readonly inputs: readonly WorkflowTemplateInput[];
   /** `false` when the engine has no structured output. */
   readonly available: boolean;
-  /** The engine reports cost: the form asks for a budget. */
+  /** The engine reports cost: the form offers a budget. Left empty, the run has no limit of cost. */
   readonly budgetRequired: boolean;
 }
 
@@ -1940,7 +1940,7 @@ export interface WorkflowRunTrigger {
 export interface WorkflowRunLimits {
   readonly maxDepth: number;
   readonly maxRunsPerHour: number;
-  readonly timeoutMs: number;
+  readonly timeoutMs: number | null;
   readonly maxCostUsd: string | null;
   readonly maxSessions: number;
   readonly concurrency: 'skip' | 'queue' | 'parallel';
@@ -9663,7 +9663,7 @@ export function isWorkflowRunLimits(value: unknown): value is WorkflowRunLimits 
   return [
     typeof record['maxDepth'] === 'number',
     typeof record['maxRunsPerHour'] === 'number',
-    typeof record['timeoutMs'] === 'number',
+    nullOr(record['timeoutMs'], typeof record['timeoutMs'] === 'number'),
     nullOr(record['maxCostUsd'], typeof record['maxCostUsd'] === 'string'),
     typeof record['maxSessions'] === 'number',
     typeof record['concurrency'] === 'string',

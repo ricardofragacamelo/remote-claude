@@ -369,6 +369,41 @@ describe('the gestures that edit — plan 36, B-16, B-17', () => {
     }).not.toThrow();
   });
 
+  it('takes a drop from the moment it is on screen, never a moment later — plan 40, S-113', async () => {
+    let taken: boolean | null = null;
+    // What sees the canvas the instant it enters the page, before anything else has run.
+    const seen = new MutationObserver(() => {
+      const region = screen.queryByRole('region', { name: 'Flow of review' });
+      if (region !== null && taken === null) {
+        const over = new Event('dragover', { bubbles: true, cancelable: true });
+        Object.assign(over, { dataTransfer: { types: [ACTION_DRAG] } });
+        region.dispatchEvent(over);
+        taken = over.defaultPrevented;
+      }
+    });
+    // The chunk of the canvas comes after the page, outside of any act — as in a browser.
+    const { default: Canvas } =
+      await import('@/features/workflow-flow/components/WorkflowGraphView');
+    let arrive: () => void = () => undefined;
+    setCanvasLoader(
+      () =>
+        new Promise((resolve) => {
+          arrive = () => {
+            resolve(Canvas);
+          };
+        }),
+    );
+    canvas({ onDropAction: vi.fn() });
+    seen.observe(document.body, { childList: true, subtree: true });
+    arrive();
+
+    await waitFor(() => {
+      expect(taken).not.toBeNull();
+    });
+    seen.disconnect();
+    expect(taken).toBe(true);
+  });
+
   it('adds the action of the palette dropped on it, and lets any other drag pass', async () => {
     const onDropAction = vi.fn();
     canvas({ onDropAction, onMoved: vi.fn(), onLinked: vi.fn() });

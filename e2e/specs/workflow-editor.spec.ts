@@ -9,6 +9,7 @@ import { violationsOn } from '../fixtures/page-checks';
 import { twoTabs } from '../fixtures/tabs';
 import {
   createWorkflow,
+  newWorkflowBy,
   saveVersion,
   said,
   versionsOf,
@@ -44,7 +45,7 @@ const expected = editor.expect as {
   conflict: { title: string; copy: string };
   history: { compare: string; version: string; restore: string };
   assist: { actionHelp: string; notify: string };
-  create: { new: string; title: string; name: string; confirm: string; emptyHelp: string };
+  create: { blank: string; title: string; name: string; confirm: string; emptyHelp: string };
   test: {
     button: string;
     run: string;
@@ -327,7 +328,7 @@ test(`${editor.id} — "New workflow" on an empty list makes one by its name and
   await openSignedIn(page, editor.user, '/workflows');
   await expect(page.getByText(expected.create.emptyHelp, { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: expected.create.new, exact: true }).click();
+  await newWorkflowBy(page, expected.create.blank);
   const dialog = page.getByRole('dialog', { name: expected.create.title });
   await dialog.getByLabel(expected.create.name).fill('Made from the list');
   await dialog.getByRole('button', { name: expected.create.confirm }).click();

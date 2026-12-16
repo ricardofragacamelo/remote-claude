@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowIssue, WorkflowVersion } from '@remote-claude/contracts';
 
@@ -7,9 +8,8 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { LoadStatus } from '@/shared/components/LoadStatus';
 import { Button } from '@/shared/components/ui/button';
 import { useWorkflowDetail, useWorkflowVersion, useWorkflows } from '../hooks/useWorkflows';
-import { sensitiveLines } from '../lib/sensitive';
+import { ActivationSummary } from './ActivationSummary';
 import { ErrorLine } from './ErrorLine';
-import type { SensitiveKind } from '../lib/sensitive';
 
 export interface ActivationDialogProps {
   readonly workflowId: string;
@@ -18,21 +18,11 @@ export interface ActivationDialogProps {
   onClose(): void;
 }
 
-/** What each kind of highlighted line is called — named in full so the i18n check sees each key. */
-const KINDS: Readonly<Record<SensitiveKind, string>> = {
-  autonomy: 'workflow.activationKind.autonomy',
-  allow: 'workflow.activationKind.allow',
-  session: 'workflow.activationKind.session',
-  notify: 'workflow.activationKind.notify',
-  folder: 'workflow.activationKind.folder',
-  engine: 'workflow.activationKind.engine',
-};
-
 /**
  * Turning a version on, reviewed (plan 32, B-36, D-32): without an active version, the whole text;
- * with one, the diff against it in Monaco's read-only diff — and, beside it, the lines that hand out
- * autonomy (`permissions`, each item of `allow`), sessions, notices, folders and engines (S-189). An
- * invalid version is never offered: its errors are what the dialog shows (S-190).
+ * with one, the diff against it in Monaco's read-only diff — and, before it, what the version hands out:
+ * autonomy (`permissions`, each item of `allow`), sessions, commands, notices, folders and engines
+ * (S-189). An invalid version is never offered: its errors are what the dialog shows (S-190).
  */
 export function ActivationDialog({
   workflowId,
@@ -49,6 +39,7 @@ export function ActivationDialog({
   return (
     <DialogFrame
       open
+      wide
       onClose={onClose}
       title={t('workflow.activation.title', { name: detail.data?.name ?? '' })}
       description={t('workflow.activation.description')}
@@ -175,6 +166,7 @@ interface ReviewProps {
 
 function Review({ text, previous, errors }: ReviewProps): React.JSX.Element {
   const { t } = useTranslation();
+  const changes = useId();
 
   if (errors.length > 0) {
     return (
@@ -192,46 +184,36 @@ function Review({ text, previous, errors }: ReviewProps): React.JSX.Element {
     );
   }
 
-  const lines = sensitiveLines(text);
   return (
-    <div className="flex flex-col gap-3">
-      <section aria-label={t('workflow.activation.sensitive')}>
-        <h3 className="text-ui-sm font-medium">{t('workflow.activation.sensitive')}</h3>
-        {lines.length === 0 ? (
-          <p className="text-ui-sm text-muted-foreground">
-            {t('workflow.activation.nothingSensitive')}
-          </p>
-        ) : (
-          <ul className="text-ui-sm">
-            {lines.map((line) => (
-              <li key={line.line} data-kind={line.kind}>
-                <span className="font-medium">{t(KINDS[line.kind])}</span>{' '}
-                <span className="text-muted-foreground">
-                  {t('workflow.activation.line', { line: line.line })}
-                </span>{' '}
-                <code>{line.text}</code>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+    <div className="flex flex-col gap-4">
+      <ActivationSummary text={text} />
       {previous === null ? (
-        <pre
-          aria-label={t('workflow.activation.text')}
-          className="max-h-80 overflow-auto text-ui-sm"
-        >
-          {text}
-        </pre>
+        <details className="rounded-md border border-border">
+          <summary className="cursor-pointer px-3 py-2 text-ui-sm font-medium hover:bg-accent">
+            {t('workflow.activation.fullText', { lines: text.trimEnd().split('\n').length })}
+          </summary>
+          <pre
+            aria-label={t('workflow.activation.text')}
+            className="overflow-x-auto border-t border-border p-3 text-ui-sm"
+          >
+            {text}
+          </pre>
+        </details>
       ) : (
-        <div className="h-80">
-          <TextDiff
-            original={previous}
-            modified={text}
-            language="yaml"
-            originalLabel={t('workflow.activation.activeSide')}
-            modifiedLabel={t('workflow.activation.newSide')}
-          />
-        </div>
+        <section aria-labelledby={changes} className="flex flex-col gap-2">
+          <h3 id={changes} className="text-ui font-semibold">
+            {t('workflow.activation.changes')}
+          </h3>
+          <div className="h-80">
+            <TextDiff
+              original={previous}
+              modified={text}
+              language="yaml"
+              originalLabel={t('workflow.activation.activeSide')}
+              modifiedLabel={t('workflow.activation.newSide')}
+            />
+          </div>
+        </section>
       )}
     </div>
   );

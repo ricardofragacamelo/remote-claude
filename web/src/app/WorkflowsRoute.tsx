@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +17,7 @@ import {
   workflowHelpExtras,
 } from '@/features/workflow';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
+import { Button } from '@/shared/components/ui/button';
 
 /**
  * The editor of a workflow, a chunk of its own (plan 36, B-04, S-06): the YAML document and the
@@ -50,12 +52,19 @@ export function WorkflowsRoute(): React.JSX.Element {
       title={t('workflow.screen.title')}
       purpose={t('workflow.screen.purpose')}
       help="workflow.help"
+      wide
     >
       <WorkflowsScreen
         onSave={saveByLink}
         onOpenRun={onOpenRun}
         onEdit={(workflowId) => {
           void navigate({ to: '/workflows/$workflowId/edit', params: { workflowId } });
+        }}
+        onTemplates={() => {
+          void navigate({ to: '/workflows/run' });
+        }}
+        onOpenRuns={() => {
+          void navigate({ to: '/workflows/runs' });
         }}
         {...(created === undefined ? {} : { highlight: created })}
       />
@@ -64,8 +73,9 @@ export function WorkflowsRoute(): React.JSX.Element {
 }
 
 /**
- * `/workflows/run` — "Run a model" (plan 34, B-30): the models of the product and the form of each;
- * the run starts and its panel opens, or "Customize" makes it a workflow of the person's.
+ * `/workflows/run` — "Start from a model" (plan 34, B-30, D-99): the models of the product and the
+ * form of each, reached from "New workflow" and with the way back to the list; the run starts and its
+ * panel opens, or "Customize" makes it a workflow of the person's.
  */
 export function TemplatesRoute(): React.JSX.Element {
   const { t } = useTranslation();
@@ -76,6 +86,18 @@ export function TemplatesRoute(): React.JSX.Element {
       title={t('workflow.templates.title')}
       purpose={t('workflow.templates.purpose')}
       help="workflow.templatesHelp"
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void navigate({ to: '/workflows' });
+          }}
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          {t('workflow.templates.back')}
+        </Button>
+      }
       extra={workflowHelpExtras(t)}
     >
       <TemplatesScreen

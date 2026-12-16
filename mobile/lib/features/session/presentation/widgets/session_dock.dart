@@ -188,6 +188,7 @@ class SessionDock {
         isClosed: closed,
         isStopping: session.isInterrupting,
         engine: conversation.facts.engine,
+        engineUnsaid: conversation.facts.engine == null,
       ),
       onSend: (String text) => _send(live, text, closed: closed),
       onStop: live.interrupt,

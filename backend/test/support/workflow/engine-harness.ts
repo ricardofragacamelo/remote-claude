@@ -157,7 +157,7 @@ export class FakeRunSessions implements RunSessions {
 
 /** The engine over memory: the triggers of F3, an executor with scripted actions, and its clock. */
 export function engineHarness(options: { ceilings?: typeof CEILINGS } = {}) {
-  const base = triggerHarness();
+  const base = triggerHarness(options);
   const scheduler = new ClockScheduler(base.clock);
   const events = new RecordedRunEvents();
   const sessions = new FakeRunSessions();

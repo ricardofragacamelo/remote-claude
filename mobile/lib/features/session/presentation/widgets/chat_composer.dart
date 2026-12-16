@@ -65,6 +65,7 @@ class ComposerState {
     this.isClosed = false,
     this.isStopping = false,
     this.engine,
+    this.engineUnsaid = false,
   });
 
   /// Whether anything may be sent at all — false with the socket gone.
@@ -87,6 +88,10 @@ class ComposerState {
 
   /// The engine the box talks to, which its words name — the default engine's when `null`.
   final String? engine;
+
+  /// A session that has not said its engine yet — no `session.started` read: the box names no
+  /// engine, not even the default's, which may not be this session's (plan 28, S-126).
+  final bool engineUnsaid;
 }
 
 /// The box and its bar.
@@ -211,6 +216,7 @@ class _ChatComposerState extends State<ChatComposer> {
     final ComposerState state = widget.state;
     final bool hasText = widget.controller.text.trim().isNotEmpty;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? agent = state.engineUnsaid ? null : agentNameIn(context, state.engine);
     final ThemeData theme = Theme.of(context);
     final MediaQueryData media = MediaQuery.of(context);
     final double left = media.size.height - media.viewInsets.bottom - media.padding.vertical;
@@ -225,7 +231,7 @@ class _ChatComposerState extends State<ChatComposer> {
           children: <Widget>[
             if (_notSent) _Said(l10n.sessionPromptRefused, error: true),
             if (state.isTurnRunning && hasText && !state.isClosed)
-              _Said(l10n.composerQueued(agentNameIn(context, state.engine))),
+              _Said(l10n.composerQueued(agent ?? l10n.engineNameFallback)),
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: (left * boxShare).clamp(Tokens.touchTarget, double.infinity),
@@ -238,7 +244,9 @@ class _ChatComposerState extends State<ChatComposer> {
                 keyboardType: TextInputType.multiline,
                 decoration: InputDecoration(
                   labelText: l10n.composerBoxLabel,
-                  hintText: l10n.composerPlaceholder(agentNameIn(context, state.engine)),
+                  hintText: agent == null
+                      ? l10n.composerPlaceholderUnnamed
+                      : l10n.composerPlaceholder(agent),
                   border: const OutlineInputBorder(),
                 ),
               ),

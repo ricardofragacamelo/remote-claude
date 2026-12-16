@@ -1613,6 +1613,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get composerPlaceholderUnnamed => 'Ask the agent to do something in this folder…';
+
+  @override
   String get composerQueue => 'Add to queue';
 
   @override
@@ -5160,7 +5163,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workflowRunFormTimeout => 'Maximum time';
 
   @override
-  String get workflowRunFormTimeoutHint => 'For example 2h or 90m';
+  String get workflowRunFormBudgetHint => 'Empty, no limit';
+
+  @override
+  String get workflowRunFormTimeoutHint => 'For example 2h or 90m — empty, no limit';
 
   @override
   String get workflowTemplatesTitle => 'Run a model';

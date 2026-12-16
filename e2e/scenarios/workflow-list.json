@@ -1,0 +1,28 @@
+{
+  "id": "32·S-275, S-276 and 34·S-229",
+  "title": "the list of the workflows: a model of the product reached from \"New workflow\" and customized twice, each a workflow marked in the list; one deleted by its menu and the rest by a selection, gone after a reload; and the whole list usable with no sideways scroll on a phone, in both themes with no axe violation",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "screen": "Workflows",
+    "templatesScreen": "Start from a model",
+    "template": "From a model",
+    "back": "Back to workflows",
+    "model": "Run a work item",
+    "customize": "Customize",
+    "delete": "Delete",
+    "deleteOne": "Delete “{{name}}”?",
+    "deleteMany": "Delete {{count}} workflows?",
+    "keep": "Keep",
+    "selectAll": "Select all",
+    "deleteSelected": "Delete selected",
+    "empty": "No workflows yet",
+    "why": "See errors",
+    "openEditor": "Open editor",
+    "editorTitle": "Workflow editor",
+    "folder": "Folder",
+    "longName": "Review every pull request of the week, and write what is left to do in the notes of the release"
+  }
+}

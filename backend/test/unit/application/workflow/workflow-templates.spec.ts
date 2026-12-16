@@ -234,14 +234,11 @@ describe('running a model, and customising it — plan 34, B-28, B-29', () => {
     ).rejects.toThrow(WorkflowInputsInvalidError);
   });
 
-  it('asks for a budget when the engine says what it costs, within the ceilings — S-170, S-171', async () => {
+  it('offers a budget and a time, and holds what was written to the ceilings — S-170, S-171', async () => {
     const { templates: models } = templates();
     const refused = (change: Partial<TemplateRunRequest>) =>
       models.start(WORKFLOW_OWNER, 'batches', { ...request, ...change }, null, 'web');
 
-    await expect(refused({ budgetUsd: null })).rejects.toMatchObject({
-      details: [{ field: 'budgetUsd', rule: 'required' }],
-    });
     await expect(refused({ budgetUsd: -1 })).rejects.toMatchObject({
       details: [{ field: 'budgetUsd', rule: 'positive' }],
     });

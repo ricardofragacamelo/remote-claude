@@ -270,7 +270,7 @@ const workflowEditorRoute = createRoute({
   component: WorkflowEditorRoute,
 });
 
-/** "Run a model" (plan 34, B-30) — a static segment, never one run's id. */
+/** "Start from a model" (plan 34, B-30) — a static segment, never one run's id. */
 const templatesRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/workflows/run',

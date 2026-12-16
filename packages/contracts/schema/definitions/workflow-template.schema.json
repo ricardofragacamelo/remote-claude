@@ -31,7 +31,7 @@
     },
     "budgetRequired": {
       "type": "boolean",
-      "description": "The engine reports cost: the form asks for a budget."
+      "description": "The engine reports cost: the form offers a budget. Left empty, the run has no limit of cost."
     }
   }
 }

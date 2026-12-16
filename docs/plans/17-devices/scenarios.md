@@ -150,6 +150,8 @@ estão marcados *(regressão 02)* — são as garantias que a tela nova não pod
 | S-74 | o app recebe o kind `test`: notificação traduzida; o toque abre o app sem deep link de card | eq | integração | — | B-15 | ✅ |
 | S-75 | a permissão do SO muda de concedida para negada → a próxima abertura reporta `denied` | est | integração | — | B-15 | ✅ |
 | S-76 | teste para aparelho cujo `appVersion` é anterior à que reconhece o kind `test`: o backend não envia, e o app antigo nunca recebe payload que não entende | err | integração | `DEVICE_NOT_REACHABLE` (novo, `appTooOld`) | B-15 | ✅ |
+| S-142 | a pergunta de permissão na tela, sem resposta: a permissão continua `notAsked`, nunca `denied`; quem pede de novo espera a mesma resposta, sem abrir outra pergunta | est, conc | unit | — | B-15 | ✅ |
+| S-143 | o token chega com a pergunta aberta: o registro vai com o token e o app não se dá por recusado; respondida, a recusa é registrada | conc | unit | — | B-15 | ✅ |
 
 ## Rota — B-16
 

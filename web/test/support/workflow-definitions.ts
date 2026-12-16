@@ -29,14 +29,14 @@ export const SENSITIVE_TEXT = [
   'name: review',
   'on: manual',
   'steps:',
-  '  - name: review',
+  '  review:',
   '    action: session.start',
   '    workspace: /srv/app',
   '    engine: other',
   '    permissions: auto',
   '    allow:',
   '      - kind: read',
-  '  - name: tell',
+  '  tell:',
   '    action: notify',
 ].join('\n');
 

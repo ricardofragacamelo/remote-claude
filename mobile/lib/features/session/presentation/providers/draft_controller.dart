@@ -9,6 +9,7 @@ library;
 
 import 'package:equatable/equatable.dart';
 import 'package:remote_claude/core/error/failure.dart';
+import 'package:remote_claude/features/session/domain/entities/conversation.dart';
 import 'package:remote_claude/features/session/domain/usecases/drive_session.dart';
 import 'package:remote_claude/features/session/presentation/providers/first_prompts.dart';
 import 'package:remote_claude/features/session/presentation/providers/session_updates.dart';
@@ -135,8 +136,10 @@ class DraftController extends _$DraftController with FollowsStart {
   }
 
   @override
-  void onStartOpened(String sessionId) {
-    ref.read(firstPromptsProvider.notifier).send(sessionId, _text, effort: state.choices.effort);
+  void onStartOpened(String sessionId, SessionFacts opened) {
+    ref
+        .read(firstPromptsProvider.notifier)
+        .send(sessionId, _text, effort: state.choices.effort, opened: opened);
     state = Draft(choices: state.choices, sessionId: sessionId);
   }
 

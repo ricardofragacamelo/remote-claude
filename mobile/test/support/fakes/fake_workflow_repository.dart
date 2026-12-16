@@ -207,6 +207,9 @@ class FakeWorkflowRepository implements WorkflowRepository {
   /// Every key a run of a model was asked with, in order.
   final List<String> keys = <String>[];
 
+  /// What each run of a model was asked for.
+  final List<TemplateRequest> templateRequests = <TemplateRequest>[];
+
   /// What a log or a diff answers, by its name or `diff <item>`.
   final Map<String, RunEvidenceText> evidence = <String, RunEvidenceText>{};
 
@@ -219,6 +222,7 @@ class FakeWorkflowRepository implements WorkflowRepository {
   @override
   Future<RunStart> startTemplate(String id, TemplateRequest request, String key) async {
     keys.add(key);
+    templateRequests.add(request);
     await _change(
       'template $id ${request.workspace} ${request.autonomy.name} ${request.commit.name} ${request.inputs}',
     );

@@ -32,7 +32,6 @@ describe('the global navigation — plan 06, S-89', () => {
     expect(globalNavigation.entries().map((entry) => entry.id)).toEqual([
       'workbench',
       'decisions',
-      'templates',
       'workflows',
       'audit',
       'rules',
@@ -73,7 +72,6 @@ describe('the global navigation — plan 06, S-89', () => {
     expect(order).toEqual([
       'workbench',
       'decisions',
-      'templates',
       'workflows',
       'audit',
       'rules',
@@ -108,7 +106,6 @@ describe('the global navigation — plan 06, S-89', () => {
     expect(hrefs).toEqual([
       '/',
       '/decisions',
-      '/workflows/run',
       '/workflows',
       '/audit',
       '/rules',
@@ -151,8 +148,8 @@ describe('the place a path belongs to — plan 06, S-90', () => {
     ['/workbench', 'workbench'],
     ['/workflows', 'workflows'],
     ['/workflows/runs/run_1', 'workflows'],
-    // The most specific prefix wins: "Run a model" is its own place (plan 34, B-30).
-    ['/workflows/run', 'templates'],
+    // The models are a way a workflow starts, not a place of their own (plan 34, D-99, S-227).
+    ['/workflows/run', 'workflows'],
     ['/audit', 'audit'],
     ['/rules', 'rules'],
     ['/rules/rule_1', 'rules'],

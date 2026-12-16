@@ -57,6 +57,32 @@ describe('the lines a reviewer should see before turning a workflow on — S-189
     expect(sensitiveLines('')).toEqual([]);
   });
 
+  it('marks the command a step runs by itself — plan 36, S-164', () => {
+    expect(sensitiveLines('verify: npm test\nsteps:\n  a:\n    command: make')).toEqual([
+      { line: 1, kind: 'command', text: 'verify: npm test' },
+      { line: 4, kind: 'command', text: 'command: make' },
+    ]);
+  });
+
+  it('marks every line of an allow list, however its items are written — plan 36, S-164', () => {
+    const text = [
+      'allow:',
+      '- { under: /srv, kind: file.edit }',
+      '- command: make',
+      '  kind: shell',
+      '',
+      '# - { kind: shell, command: rm }',
+      'title: done',
+    ].join('\n');
+
+    expect(sensitiveLines(text).map(({ line, kind }) => [line, kind])).toEqual([
+      [1, 'allow'],
+      [2, 'allow'],
+      [3, 'allow'],
+      [4, 'allow'],
+    ]);
+  });
+
   it('gives a line one kind only — the first rule that matches', () => {
     expect(sensitiveLines('- { kind: x, workspace: /srv }')).toEqual([
       { line: 1, kind: 'allow', text: '- { kind: x, workspace: /srv }' },

@@ -108,7 +108,18 @@ function TextControl({
   completions,
   commit,
 }: ControlProps): React.JSX.Element {
-  const [draft, setDraft] = useState(asText(value));
+  const shown = asText(value);
+  const [draft, setDraft] = useState(shown);
+  const [seen, setSeen] = useState(shown);
+  const [writing, setWriting] = useState(false);
+  // The text changed elsewhere — undone, written in the text, proposed: the field follows it, unless
+  // someone is writing in it, whose words stay until they leave it (plan 40, S-71).
+  if (shown !== seen) {
+    setSeen(shown);
+    if (!writing) {
+      setDraft(shown);
+    }
+  }
   const list = field.type === 'template' ? `${id}-list` : undefined;
   return (
     <>
@@ -118,10 +129,14 @@ function TextControl({
         value={draft}
         list={list}
         aria-invalid={invalid}
+        onFocus={() => {
+          setWriting(true);
+        }}
         onChange={(event) => {
           setDraft(event.target.value);
         }}
         onBlur={() => {
+          setWriting(false);
           commit(field.type === 'number' && draft !== '' ? Number(draft) : draft);
         }}
         className="min-w-0 rounded border bg-background px-2 py-1"

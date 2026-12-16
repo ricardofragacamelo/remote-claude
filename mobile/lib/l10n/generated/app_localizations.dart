@@ -2745,6 +2745,12 @@ abstract class AppLocalizations {
   /// **'Ask {agent} to do something in this folder…'**
   String composerPlaceholder(String agent);
 
+  /// Placeholder of the prompt box while the session has not said its engine yet — names no engine
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the agent to do something in this folder…'**
+  String get composerPlaceholderUnnamed;
+
   /// Send button while a turn runs
   ///
   /// In en, this message translates to:
@@ -8678,10 +8684,16 @@ abstract class AppLocalizations {
   /// **'Maximum time'**
   String get workflowRunFormTimeout;
 
+  /// Plan 32, D-84 — the budget left empty
+  ///
+  /// In en, this message translates to:
+  /// **'Empty, no limit'**
+  String get workflowRunFormBudgetHint;
+
   /// Plan 34, F8 — workflowRunFormTimeoutHint
   ///
   /// In en, this message translates to:
-  /// **'For example 2h or 90m'**
+  /// **'For example 2h or 90m — empty, no limit'**
   String get workflowRunFormTimeoutHint;
 
   /// Plan 34, F8 — workflowTemplatesTitle

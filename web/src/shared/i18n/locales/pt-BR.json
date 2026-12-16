@@ -5427,20 +5427,20 @@
     },
     "navigation": {
       "entry": "Workflows",
-      "run": "Executar um modelo"
+      "run": "Começar de um modelo"
     },
     "screen": {
       "title": "Workflows",
-      "purpose": "Os workflows desta instalação — ligue e desligue, execute, importe e exporte."
+      "purpose": "O que o seu agente faz sozinho, em que ordem e quando. Crie um, ative e execute."
     },
     "runsScreen": {
       "title": "Execuções de workflows",
       "purpose": "Todas as execuções de todos os workflows, das mais novas para as mais antigas — abra uma para acompanhá-la passo a passo."
     },
     "help": {
-      "what": "Um workflow é um arquivo de texto (remote-claude/workflow@1) que diz o que {{agent}} faz, em que ordem e quando. Só a versão ativa de um workflow executa: salvar ou importar uma versão nova não muda nada até você ativá-la, depois de ler o que mudou. Exportar baixa o texto; importar lê um .yaml ou um .zip deles, mostra o que é cada arquivo antes de salvar qualquer coisa e deixa você escolher se vira um workflow novo ou uma versão nova de um que você já tem. \"Novo workflow\" cria um com um nome e o abre no editor, onde o desenho, a paleta e o texto andam juntos; \"Abrir no editor\", na linha, faz o mesmo com um que você já tem.",
-      "states": "Ativo: os gatilhos dele iniciam execuções. Inativo: nada o inicia. Pendente: há uma versão mais nova que a ativa, esperando revisão. Inválido: a última versão tem erros — \"Por quê?\" mostra quais. Pausar todos os workflows segura as execuções novas numa fila e para as que estão rodando no próximo passo; retomar deixa que sigam.",
-      "notRecorded": "O texto de um workflow fica nesta instalação, nunca é enviado a lugar algum. Ativar, importar, exportar e pausar entram na trilha de auditoria, com quem fez e de onde."
+      "what": "Um workflow é um arquivo de texto (remote-claude/workflow@1) que diz o que {{agent}} faz, em que ordem e quando. Só a versão ativa de um workflow executa: salvar ou importar uma versão nova não muda nada até você ativá-la, depois de ler o que mudou. Exportar baixa o texto; importar lê um .yaml ou um .zip deles, mostra o que é cada arquivo antes de salvar qualquer coisa e deixa você escolher se vira um workflow novo ou uma versão nova de um que você já tem. \"Novo workflow\" oferece três caminhos: em branco, que pede um nome e abre o editor, onde o desenho, a paleta e o texto andam juntos; a partir de um modelo, um workflow do produto pronto para executar; e importar. Cada linha mostra só o botão que o estado dela pede; o resto está no menu \"⋯\", e o nome abre o editor.",
+      "states": "Ativo: os gatilhos dele iniciam execuções. Inativo: nada o inicia. Pendente: há uma versão mais nova que a ativa, esperando revisão. Inválido: a última versão tem erros — \"Ver os erros\" mostra quais. Pausar todos os workflows segura as execuções novas numa fila e para as que estão rodando no próximo passo; retomar deixa que sigam.",
+      "notRecorded": "O texto de um workflow fica nesta instalação, nunca é enviado a lugar algum. Ativar, importar, exportar e pausar entram na trilha de auditoria, com quem fez e de onde. Excluir um workflow o desativa e o tira desta lista de vez; as execuções dele continuam no histórico, e uma em andamento segue até o fim."
     },
     "runsHelp": {
       "what": "Uma execução é uma vez em que um workflow foi realizado: o que a iniciou, cada passo com seu prompt, saída e custo, as decisões que pediu e os erros que encontrou. Uma execução segue a versão do workflow que estava ativa quando começou.",
@@ -5455,20 +5455,23 @@
       "empty": "Nenhum workflow ainda",
       "emptyHelp": "Crie um e monte no editor, ou importe um .yaml ou um .zip deles.",
       "export": "Exportar",
-      "exportSelected": "Exportar selecionados ({{count}})",
       "exportTo": "Salvar numa pasta",
-      "import": "Importar",
       "lastRun": "Última execução",
       "loading": "Carregando workflows…",
       "name": "Nome",
       "neverRan": "Nunca executou",
       "new": "Novo workflow",
       "run": "Executar",
-      "select": "Selecionar",
+      "select": "Selecionar todos",
       "selectOne": "Selecionar {{name}}",
       "state": "Estado",
-      "why": "Por quê?",
-      "edit": "Abrir no editor"
+      "why": "Ver os erros",
+      "edit": "Abrir no editor",
+      "allRuns": "Ver todas as execuções",
+      "bar": "Criar e gerenciar workflows",
+      "delete": "Excluir",
+      "more": "Mais ações",
+      "rowMenu": "Ações de {{name}}"
     },
     "state": {
       "active": "Ativo",
@@ -5482,22 +5485,35 @@
       "description": "As execuções em andamento ({{count}}) param no próximo passo, e as novas esperam numa fila até você retomar.",
       "pause": "Pausar todos os workflows",
       "resume": "Retomar workflows ({{held}} aguardando)",
-      "title": "Pausar todos os workflows?"
+      "title": "Pausar todos os workflows?",
+      "paused": "Todos os workflows estão pausados: nada novo começa."
     },
     "activation": {
       "activeSide": "Versão ativa",
+      "bySteps": "Passo a passo",
       "cancel": "Cancelar",
+      "changes": "O que muda em relação à versão ativa",
       "close": "Fechar",
       "confirm": "Ativar a versão {{version}}",
       "description": "Leia o que esta versão faz antes que ela comece a executar.",
+      "edits": "Altera arquivos em",
+      "fullText": "Texto completo da versão — linhas: {{lines}}",
+      "grants": "Liberações: {{amount}}",
       "invalid": "Esta versão tem erros e não pode ser ativada:",
       "line": "Linha {{line}}",
       "loading": "Lendo as versões…",
       "newSide": "Versão nova",
+      "noCostLimit": "Sem limite de custo: a execução gasta o que precisar para terminar.",
+      "noTimeLimit": "Sem limite de tempo: a execução segue até terminar ou você parar.",
       "nothingSensitive": "Nada aqui concede autonomia, sessões, avisos, pastas ou agentes.",
-      "sensitive": "O que merece leitura atenta",
+      "others": "Também liberado",
+      "reads": "Lê arquivos em",
+      "runs": "Executa por conta própria, fora de uma sessão",
+      "sensitive": "O que ela faz sem perguntar a você",
+      "shell": "Executa numa sessão, sem perguntar",
       "text": "Texto da versão",
-      "title": "Ativar {{name}}"
+      "title": "Ativar {{name}}",
+      "wholeWorkflow": "O workflow inteiro"
     },
     "badge": {
       "opened": "Aberta pelo workflow {{name}}",
@@ -5667,6 +5683,7 @@
     "activationKind": {
       "allow": "Aprova sozinho",
       "autonomy": "Permissões",
+      "command": "Comando",
       "engine": "Agente",
       "folder": "Pasta",
       "notify": "Aviso",
@@ -5788,12 +5805,16 @@
       "inputItem": "Work item"
     },
     "templates": {
-      "title": "Executar um modelo",
-      "purpose": "Comece um workflow pronto numa pasta sua: lotes de uma spec, trabalho até terminar, ou um item de cada vez.",
+      "title": "Começar de um modelo",
+      "purpose": "Workflows do produto, prontos para executar: escolha um, diga a pasta e execute — ou personalize para ele virar um workflow seu.",
       "loading": "Carregando os modelos…",
       "label": "Modelos",
       "unavailable": "O agente desta instalação não roda este modelo: ele não tem saída estruturada.",
-      "choose": "Escolha um modelo para ver o formulário."
+      "choose": "Qual deles combina com o que você tem?",
+      "back": "Voltar aos workflows",
+      "whenBatches": "Use quando você já sabe como dividir o trabalho.",
+      "whenUntilDone": "Use quando você tem a spec e quer vê-la pronta.",
+      "whenWorkItem": "Use quando você tem uma demanda e ainda não tem um plano."
     },
     "templatesHelp": {
       "what": "Cada modelo é um workflow do produto: você preenche o formulário e ele roda na pasta escolhida, lote a lote, cada um verificado e commitado num branch próprio. \"Personalizar\" transforma o modelo num workflow seu, inativo, para mudar antes de rodar.",
@@ -5805,12 +5826,13 @@
       "autonomy": "Autonomia",
       "budget": "Orçamento (US$)",
       "timeout": "Tempo máximo",
-      "timeoutExample": "Por exemplo 2h ou 90m",
+      "timeoutExample": "Por exemplo 2h ou 90m — vazio, sem limite",
       "commit": "Commits",
       "starting": "Começando…",
       "run": "Executar",
       "customize": "Personalizar",
-      "chooseFolderFirst": "Escolha a pasta primeiro: a spec é um arquivo ou uma pasta dentro dela."
+      "chooseFolderFirst": "Escolha a pasta primeiro: a spec é um arquivo ou uma pasta dentro dela.",
+      "budgetEmpty": "Vazio, sem limite"
     },
     "autonomy": {
       "supervised": "Supervisionado",
@@ -6059,6 +6081,31 @@
       "limitReached": "O {{agent}} chegou a um limite da conta. Tente mais tarde.",
       "budgetExceeded": "O orçamento do {{agent}} acabou. Aumente para continuar.",
       "cancelled": "A resposta foi cancelada. Peça de novo."
+    },
+    "newMenu": {
+      "blank": "Em branco",
+      "blankHint": "Monte no editor, passo a passo.",
+      "template": "A partir de um modelo",
+      "templateHint": "Pronto para executar: leva um trabalho longo até o fim, em partes.",
+      "import": "Importar",
+      "importHint": "De um arquivo .yaml ou .zip, de uma pasta ou de um texto colado."
+    },
+    "selection": {
+      "label": "Ações nos {{count}} selecionados",
+      "count": "{{count}} selecionado(s)",
+      "export": "Exportar selecionados",
+      "delete": "Excluir selecionados",
+      "clear": "Limpar seleção"
+    },
+    "delete": {
+      "titleOne": "Excluir “{{name}}”?",
+      "titleMany": "Excluir {{count}} workflows?",
+      "description": "O que você excluir sai da lista com todas as versões e não inicia mais nada. As execuções continuam no histórico, e uma em andamento segue até o fim. Isso não pode ser desfeito.",
+      "keep": "Manter",
+      "confirm": "Excluir",
+      "pending": "Excluindo…",
+      "list": "Workflows a excluir",
+      "refused": "{{name}} não foi excluído: {{reason}}"
     }
   },
   "workflowFlow": {

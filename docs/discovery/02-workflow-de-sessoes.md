@@ -401,12 +401,15 @@ nota de passagem (§9.3).
 |---|---|---|
 | `maxDepth` (cadeia de execuções) | 3 | 5 |
 | `maxRunsPerHour` | 10 | 60 |
-| `timeout` (da execução) | 30m; **12h** nos modelos de trabalho | 48h |
-| `maxCostUsd` (soma das sessões) | 2.00; **definido no disparo** nos modelos de trabalho | configurável |
+| `timeout` (da execução) | sem limite | configurável, sem teto por padrão |
+| `maxCostUsd` (soma das sessões) | sem limite | configurável, sem teto por padrão |
 | `maxSessions` (abertas pela execução) | 10 | 200 |
 | `maxIterations` (de um `repeat`) | 10 | 50 |
 | `concurrency` | `skip` | `skip`·`queue`·`parallel` |
 | `maxVisits` (por passo) | 1 | 10 |
+
+O que não é informado **não tem limite** de tempo nem de custo
+([32 · D-84](../plans/32-workflow-engine/decisions.md)); os outros campos seguram um laço, e têm padrão.
 
 Estourar um teto **não apaga trabalho**: a execução para no ponto seguro seguinte (§11.2), fica
 `failed` com o erro `limitExceeded`, e a remediação oferece continuar com um teto maior. **O teto

@@ -1,4 +1,4 @@
-import { CircleHelp, Info, Languages, Moon, Sun } from 'lucide-react';
+import { CircleHelp, Info, Languages, LayoutTemplate, Moon, Sun } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useCommands } from '@/features/commands';
@@ -19,8 +19,9 @@ const LANGUAGE_COMMANDS: Readonly<Record<Locale, string>> = {
 
 /**
  * The commands of the app itself, registered while somebody is signed in: go to each screen of the
- * navigation — the ones registered now, so a plan that adds a screen adds its command too — and to
- * About, which lives in the "manage" menu; switch the theme and the language, and open the help of
+ * navigation — the ones registered now, so a plan that adds a screen adds its command too —, to
+ * About, which lives in the "manage" menu, and to the models of the product, which live under
+ * Workflows (plan 34, D-99); switch the theme and the language, and open the help of
  * the screen (plan 06, B-23, B-32).
  *
  * The help has a shortcut, `Shift+F1`: `F1` is the palette's, as in the editor people know. It is
@@ -43,6 +44,15 @@ export function useAppCommands(): void {
       },
       ...(entry.keys === undefined ? {} : { keys: entry.keys }),
     })),
+    {
+      id: 'navigation.templates',
+      labelKey: 'workflow.navigation.run',
+      category: 'go',
+      icon: LayoutTemplate,
+      run: () => {
+        void navigate({ to: '/workflows/run' });
+      },
+    },
     {
       id: 'navigation.about',
       labelKey: 'navigation.entry.about',

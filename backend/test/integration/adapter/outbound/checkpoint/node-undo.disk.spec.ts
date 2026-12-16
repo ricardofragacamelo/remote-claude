@@ -6,6 +6,7 @@ import {
   mkdtemp,
   readdir,
   readFile,
+  rename,
   rm,
   stat,
   symlink,
@@ -254,6 +255,39 @@ describe('NodeUndoDisk', () => {
       expect(await disk.read(at('link.md'), 100)).toEqual({ kind: 'unsafe' });
       expect(await disk.read('relative.md', 100)).toEqual({ kind: 'unsafe' });
       expect(await disk.read(at('missing-dir/a.md'), 100)).toEqual({ kind: 'unsafe' });
+    });
+
+    it('reads a file renamed over and over as one of its versions, never as unsafe — S-118', async () => {
+      const versions = ['A\n'.repeat(200), 'B\n'.repeat(200)];
+      await writeFile(at('config.json'), versions[0] ?? '', 'utf8');
+      let writing = true;
+      const writes = (async () => {
+        for (let round = 0; round < 400; round += 1) {
+          await writeFile(at('config.json.tmp'), versions[round % 2] ?? '', 'utf8');
+          await rename(at('config.json.tmp'), at('config.json'));
+        }
+        writing = false;
+      })();
+      // Readers that keep reading while the file is rewritten — each read lands somewhere in it.
+      const reader = async (): Promise<Awaited<ReturnType<NodeUndoDisk['read']>>[]> => {
+        const seen = [];
+        while (writing) {
+          seen.push(await disk.read(at('config.json'), 10_000));
+        }
+        return seen;
+      };
+
+      const readers = Promise.all([reader(), reader(), reader(), reader()]);
+      await writes;
+      const reads = (await readers).flat();
+
+      expect(reads.length).toBeGreaterThan(0);
+      for (const read of reads) {
+        expect(read.kind).toBe('file');
+        expect(versions).toContain(
+          read.kind === 'file' ? Buffer.from(read.bytes).toString('utf8') : null,
+        );
+      }
     });
 
     it('logs the path and the size, never the contents — S-112', async () => {

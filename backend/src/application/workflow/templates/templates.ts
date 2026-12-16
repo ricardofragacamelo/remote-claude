@@ -18,10 +18,10 @@ export interface TemplateInput {
 export interface TemplateParams {
   readonly workspace: string;
   readonly autonomy: AutonomyProfileName;
-  /** US$; `null` on an engine that reports no cost (D-29). */
+  /** US$; `null` is no limit — and on an engine that reports no cost (D-29, D-84). */
   readonly budgetUsd: number | null;
-  /** A duration, `12h` by default. */
-  readonly timeout: string;
+  /** A duration; `null` is no limit. */
+  readonly timeout: string | null;
   /** The engine; `null`, the installation's. */
   readonly engine: string | null;
   readonly commit: 'perItem' | 'atEnd' | 'never';
@@ -68,7 +68,7 @@ const quoted = (value: string) => JSON.stringify(value);
 /** What every model says before its steps: who decides, the limits, git, the notices. */
 function head(id: TemplateId, params: TemplateParams, inputs: readonly TemplateInput[]): string {
   const limits = [
-    `timeout: ${params.timeout}`,
+    ...(params.timeout === null ? [] : [`timeout: ${params.timeout}`]),
     ...(params.budgetUsd === null ? [] : [`maxCostUsd: ${params.budgetUsd.toFixed(2)}`]),
     'maxSessions: 60',
     // One model runs in several projects at once; the lock of a folder keeps one run in each (D-19).

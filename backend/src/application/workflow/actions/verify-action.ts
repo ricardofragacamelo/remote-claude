@@ -27,8 +27,6 @@ import { awaitingDecision, deciderOf, runEndOf, textField, workFolderIn } from '
 export interface VerifySettings {
   /** The ceiling of a log of a run (`RC_WORKFLOW_RUN_LOG_MAX_BYTES`, D-11). */
   readonly logMaxBytes: number;
-  /** How long a command runs when its step says no `timeout`. */
-  readonly defaultTimeoutMs: number;
 }
 
 /** The three answers of the decision that authorises a command (B-11). */
@@ -195,7 +193,7 @@ export class VerifyAction implements ActionHandler {
       {
         command: planned.command,
         cwd: planned.workspace,
-        timeoutMs: step.timeoutMs ?? this.settings.defaultTimeoutMs,
+        timeoutMs: step.timeoutMs,
         maxBytes: this.settings.logMaxBytes,
       },
       { planned },
@@ -217,8 +215,8 @@ export class VerifyAction implements ActionHandler {
     const { output, logs } = this.recordOf(context, planned, result);
     await this.said(context, planned, result);
     if (result.timedOut) {
-      const timeout = context.step.timeoutMs ?? this.settings.defaultTimeoutMs;
-      return failed('timeout', { timeout }, { output, logs });
+      // Only a step that says a `timeout` runs past one.
+      return failed('timeout', { timeout: context.step.timeoutMs ?? 0 }, { output, logs });
     }
     if (output['passed'] !== true) {
       // The same failure as the verification before it, of the same batch: a third try learns

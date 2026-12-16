@@ -71,7 +71,7 @@ num passo.
 | S-39 | Del, Ctrl+D e F2 só agem com o foco no canvas | eq | integração | — | B-08 | ✅ |
 | S-40 | um item de outro recurso, registrado no ponto de extensão, aparece no menu | eq | unit | — | B-08 | ✅ |
 | S-41 | Shift+clique soma e tira da seleção; Ctrl+A seleciona todos; Esc limpa | est | integração | — | B-09 | ✅ |
-| S-42 | o laço com Shift seleciona os nós dentro dele, e arrastar sem Shift move o canvas | eq | integração | — | B-09 | ⬜ |
+| S-42 | o laço com Shift seleciona os nós dentro dele, e arrastar sem Shift move o canvas | eq | integração | — | B-09 | ✅ |
 | S-43 | mover três passos juntos é uma operação, e um desfazer volta os três | idem | unit | — | B-09 | ✅ |
 | S-44 | envolver três passos contíguos em "repetir até" cria o grupo com o corpo, e o que apontava para o primeiro aponta para o grupo | eq | unit | — | B-09 | ✅ |
 | S-45 | envolver uma seleção não contígua deixa o botão desligado, com o motivo no tooltip | err | integração | — | B-09 | ✅ |
@@ -105,7 +105,7 @@ num passo.
 | S-68 | mudar o nome no formulário muda só a linha do nome | eq | unit | — | B-14 | ✅ |
 | S-69 | um campo que é estrutura (as entradas, os limites) se edita pelo YAML dele, escreve no texto e desfaz em um passo; um YAML que não se lê é dito e não muda nada ([D-20](decisions.md#f3--modos-e-vistas)) | idem | integração | — | B-14 | ✅ |
 | S-70 | um campo com erro (limite negativo) mostra o problema ao lado, com o Corrigir quando há | err | integração | — | B-14 | ✅ |
-| S-71 | editar no texto atualiza o formulário sem perder o foco de quem está no formulário | conc | integração | — | B-14 | ⬜ |
+| S-71 | editar no texto atualiza o formulário sem perder o foco de quem está no formulário | conc | integração | — | B-14 | ✅ |
 | S-72 | "Ver no texto" abre o modo Texto com o cursor na seção | est | integração | — | B-14 | ✅ |
 | S-73 | a descrição do inspetor escreve `notes`, e o nó mostra as duas primeiras linhas | eq | integração | — | B-15 | ✅ |
 | S-74 | uma descrição de 2 000 caracteres aparece inteira no tooltip, e o nó corta com reticências | fron | integração | — | B-15 | ✅ |
@@ -146,12 +146,13 @@ num passo.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-107 | pela porta do usuário: inserir pelo "+", duplicar, renomear e apagar pelo menu, e salvar | eq | e2e | — | B-22 | ⬜ |
-| S-108 | laço, envolver em "repetir até", copiar para outro workflow e colar | eq | e2e | — | B-22 | ⬜ |
-| S-109 | buscar, criar uma nota, inserir um padrão, trocar a direção, e tudo continuar depois de salvar e recarregar | est | e2e | — | B-22 | ⬜ |
-| S-110 | o modo Configuração, o histórico, um comando da paleta, exportar PNG, o modo foco e o zoom resumido | eq | e2e | — | B-22 | ⬜ |
-| S-111 | o axe nos três modos, nos dois temas, sem violação | eq | e2e | — | B-22 | ⬜ |
-| S-112 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0 | eq | e2e | — | B-23 | ⬜ |
+| S-107 | pela porta do usuário: inserir pelo "+", duplicar, renomear e apagar pelo menu, e salvar | eq | e2e | — | B-22 | ✅ |
+| S-108 | laço, envolver em "repetir até", copiar para outro workflow e colar | eq | e2e | — | B-22 | ✅ |
+| S-109 | buscar, criar uma nota, inserir um padrão, trocar a direção, e tudo continuar depois de salvar e recarregar | est | e2e | — | B-22 | ✅ |
+| S-110 | o modo Configuração, o histórico, um comando da paleta, exportar PNG, o modo foco e o zoom resumido | eq | e2e | — | B-22 | ✅ |
+| S-111 | o axe nos três modos, nos dois temas, sem violação | eq | e2e | — | B-22 | ✅ |
+| S-112 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0 | eq | e2e | — | B-23 | ✅ |
+| S-113 | o desenho aceita o que se solta nele desde o instante em que aparece, e não depois de pintado (ciclo 21) | conc | integração | — | B-23 | ✅ |
 
 ### Dimensões sem cenário próprio numa seção
 

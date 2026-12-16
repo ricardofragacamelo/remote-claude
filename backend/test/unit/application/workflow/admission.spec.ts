@@ -347,16 +347,49 @@ describe('the limits a run keeps — §6.9', () => {
       maxDepth: 5,
       maxCostUsd: '100.00',
     });
-    expect(
-      effectiveLimits({ ...DEFAULT_LIMITS, maxCostUsd: '{{ inputs.budget }}' }, CEILINGS, {
-        budget: 'x',
-      }),
-    ).toMatchObject({ maxCostUsd: '2.00' });
-    expect(
-      effectiveLimits({ ...DEFAULT_LIMITS, maxCostUsd: '{{ inputs.none }}' }, CEILINGS, {}),
-    ).toMatchObject({ maxCostUsd: '2.00' });
     expect(checkedInputs([], {})).toEqual({});
   });
+
+  it('has no limit of time nor of cost when neither the text nor the installation says one — S-260', () => {
+    const open = { ...CEILINGS, timeoutMs: null, maxCostUsd: null };
+
+    expect(effectiveLimits(DEFAULT_LIMITS, open, {})).toMatchObject({
+      timeoutMs: null,
+      maxCostUsd: null,
+    });
+    expect(
+      effectiveLimits({ ...DEFAULT_LIMITS, timeoutMs: 60_000, maxCostUsd: 5 }, open, {}),
+    ).toMatchObject({ timeoutMs: 60_000, maxCostUsd: '5.00' });
+  });
+
+  it('takes the ceiling of the installation when the text says nothing — S-261', () => {
+    expect(
+      effectiveLimits(DEFAULT_LIMITS, { ...CEILINGS, timeoutMs: 3_600_000, maxCostUsd: 20 }, {}),
+    ).toMatchObject({ timeoutMs: 3_600_000, maxCostUsd: '20.00' });
+  });
+
+  it.each([[{}], [{ budget: '' }], [{ budget: '  ' }]])(
+    'reads an input left empty as no limit of cost: %j — S-262',
+    (inputs) => {
+      const limits = { ...DEFAULT_LIMITS, maxCostUsd: '{{ inputs.budget }}' };
+
+      expect(effectiveLimits(limits, CEILINGS, inputs)).toMatchObject({ maxCostUsd: null });
+      expect(effectiveLimits(limits, CEILINGS, { budget: 7 })).toMatchObject({
+        maxCostUsd: '7.00',
+      });
+    },
+  );
+
+  it.each(['x', '0', '-5', '12,50'])(
+    'refuses a cost that is no amount, never reading it as no limit: %s — S-262',
+    (budget) => {
+      const limits = { ...DEFAULT_LIMITS, maxCostUsd: '{{ inputs.budget }}' };
+
+      expect(() => effectiveLimits(limits, CEILINGS, { budget })).toThrow(
+        expect.objectContaining({ details: [{ field: 'budget', rule: 'positive' }] }) as Error,
+      );
+    },
+  );
 
   it('refuses a list of more batches than a loop runs — plan 34, S-23', () => {
     const list = {

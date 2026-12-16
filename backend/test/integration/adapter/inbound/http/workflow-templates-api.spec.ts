@@ -80,14 +80,17 @@ describe('the models of the product', () => {
     expect(outside.body.error.code).toBe('INVALID_INPUT');
   });
 
-  it('asks for a budget, and holds the time to 48 h — S-170, S-171', async () => {
+  it('runs without a budget nor a time, and refuses a budget that is no amount — S-170, S-171, S-264', async () => {
     const unbudgeted: Record<string, unknown> = { ...form() };
     delete unbudgeted['budgetUsd'];
-    const missing = await run(unbudgeted).expect(400);
-    expect(JSON.stringify(missing.body.error)).toContain('budgetUsd');
-    const long = await run(form({ timeout: '48h1m' })).expect(400);
-    expect(JSON.stringify(long.body.error)).toContain('timeout');
-    await run(form({ timeout: '48h', commit: 'never' })).expect(202);
+    delete unbudgeted['timeout'];
+    await run({ ...unbudgeted, commit: 'never' }).expect(202);
+    for (const budgetUsd of [0, -1]) {
+      const refused = await run(form({ budgetUsd })).expect(400);
+      expect(JSON.stringify(refused.body.error)).toContain('budgetUsd');
+    }
+    const unread = await run(form({ timeout: 'soon' })).expect(400);
+    expect(JSON.stringify(unread.body.error)).toContain('timeout');
     await run(form({ autonomy: 'reckless' })).expect(400);
   });
 

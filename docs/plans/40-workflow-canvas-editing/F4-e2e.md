@@ -12,7 +12,7 @@ Plano: [40 — Edição no desenho do workflow](README.md) · Cenários: [scenar
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-22 — Web: a edição no desenho 🔲
+### B-22 — Web: a edição no desenho ✅
 
 `e2e/specs/workflow-canvas-editing.spec.ts`, com os cenários em `e2e/scenarios/workflow-canvas-editing.json`:
 
@@ -33,7 +33,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 Os specs do 36 e do 39 continuam verdes.
 
-### B-23 — Os portões completos 🔲
+### B-23 — Os portões completos ✅
 
 `pnpm verify:full` e `pnpm test:e2e:mobile` saindo com 0. O app só recebe os tipos gerados do
 contrato neste plano, e a paridade do desenho é do plano 43.
@@ -42,7 +42,7 @@ contrato neste plano, e a paridade do desenho é do plano 43.
 
 ## Cenários cobertos
 
-S-107…S-112.
+S-107…S-113.
 
 ## Critério de conclusão
 

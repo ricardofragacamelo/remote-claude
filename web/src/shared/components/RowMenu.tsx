@@ -9,6 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/shared/components/ui/dropdown-menu';
+import { keepTakenFocus } from '@/shared/lib/menu-focus';
 
 /** The look of the icon control that opens the menu — the same as an `IconButton`'s. */
 const MENU_BUTTON =
@@ -34,16 +35,7 @@ export function RowMenu({ label, actions }: RowMenuProps): React.JSX.Element {
       <MenuTrigger label={label}>
         <MenuButton label={label} />
       </MenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        // An action that moved the focus — the rename field, a dialog — keeps it: the menu gives it
-        // back to its trigger only when nothing else took it.
-        onCloseAutoFocus={(event) => {
-          if (document.activeElement !== null && document.activeElement !== document.body) {
-            event.preventDefault();
-          }
-        }}
-      >
+      <DropdownMenuContent align="end" onCloseAutoFocus={keepTakenFocus}>
         {actions.map((action) => (
           <DropdownMenuItem
             key={action.id}

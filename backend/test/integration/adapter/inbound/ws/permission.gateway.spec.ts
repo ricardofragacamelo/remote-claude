@@ -12,7 +12,7 @@ import type { DisposablePostgres } from '../../../../support/containers/postgres
 import { startIdentityServer } from '../../../../support/identity/identity-server';
 import type { IdentityServer } from '../../../../support/identity/identity-server';
 import { startTestApp, SUBJECT, writeTestAllowlist } from '../../../../support/app/test-app';
-import type { TestApp } from '../../../../support/app/test-app';
+import type { TestAllowlist, TestApp } from '../../../../support/app/test-app';
 import { commandFrame, TestSocket } from '../../../../support/app/ws-client';
 import { waitFor } from '../../../../support/app/wait-for';
 
@@ -27,6 +27,9 @@ import { waitFor } from '../../../../support/app/wait-for';
 const TIMEOUT_MS = 1_500;
 const EXTENSION_MS = 3_000;
 
+/** A deadline no test reaches, for the case that proves something other than it settled a request. */
+const FAR_DEADLINE_MS = 300_000;
+
 /**
  * The round trip the whole protocol exists for: the **server** asks, and waits.
  *
@@ -39,6 +42,7 @@ describe('the permission round trip', () => {
   let database: DisposablePostgres;
   let identity: IdentityServer;
   let harness: TestApp;
+  let allowlist: TestAllowlist;
   let connection: DatabaseConnection;
   let root: string;
   const open: TestSocket[] = [];
@@ -49,22 +53,10 @@ describe('the permission round trip', () => {
     identity = await startIdentityServer();
     connection = openDatabase(database.url);
 
-    const allowlist = writeTestAllowlist([SUBJECT]);
+    allowlist = writeTestAllowlist([SUBJECT]);
     root = allowlist.root;
 
-    const scripted = scriptedSdk({ fixture: 'tool-turn' });
-
-    harness = await startTestApp(
-      database.url,
-      identity,
-      (builder) => builder.overrideProvider(QUERY_FACTORY).useValue(scripted.createQuery),
-      allowlist,
-      {
-        RC_PERMISSION_TIMEOUT_MS: String(TIMEOUT_MS),
-        RC_PERMISSION_EXTENSION_MS: String(EXTENSION_MS),
-        RC_PERMISSION_MAX_EXTENSIONS: '1',
-      },
-    );
+    harness = await appWithDeadline(TIMEOUT_MS);
   });
 
   afterEach(async () => {
@@ -91,8 +83,24 @@ describe('the permission round trip', () => {
     await database.stop();
   });
 
-  async function connect(): Promise<TestSocket> {
-    const socket = await TestSocket.open(harness.url);
+  function appWithDeadline(timeoutMs: number): Promise<TestApp> {
+    const scripted = scriptedSdk({ fixture: 'tool-turn' });
+
+    return startTestApp(
+      database.url,
+      identity,
+      (builder) => builder.overrideProvider(QUERY_FACTORY).useValue(scripted.createQuery),
+      allowlist,
+      {
+        RC_PERMISSION_TIMEOUT_MS: String(timeoutMs),
+        RC_PERMISSION_EXTENSION_MS: String(EXTENSION_MS),
+        RC_PERMISSION_MAX_EXTENSIONS: '1',
+      },
+    );
+  }
+
+  async function connect(url = harness.url): Promise<TestSocket> {
+    const socket = await TestSocket.open(url);
     open.push(socket);
 
     socket.send(
@@ -466,21 +474,33 @@ describe('the permission round trip', () => {
     });
   });
 
-  it('settles the question an interrupted turn let go of, well before its deadline', async () => {
-    const socket = await connect();
-    const { sessionId, request } = await askedAbout(socket);
-    const requestId = String(request.payload?.['requestId']);
-    const asked = Date.now();
+  describe('with a deadline too far away to settle anything', () => {
+    let patient: TestApp;
 
-    // The CLI aborts the `canUseTool` call it was waiting on. Left pending, the card would stay on
-    // every screen until the deadline, taking an answer that reaches no loop.
-    socket.send(commandFrame('session.interrupt', { sessionId }));
-    const resolved = await until(socket, 'permission.resolved');
+    beforeAll(async () => {
+      patient = await appWithDeadline(FAR_DEADLINE_MS);
+    });
 
-    expect(Date.now() - asked).toBeLessThan(TIMEOUT_MS);
-    expect(resolved.payload).toMatchObject({ requestId, decision: 'deny', auto: true });
-    expect(resolved.payload?.['resolvedBy']).toBeUndefined();
-    expect(await history(requestId)).toMatchObject({ status: 'expired', decision: 'deny' });
+    afterAll(async () => {
+      await patient.close();
+    });
+
+    it('settles the question an interrupted turn let go of, well before its deadline', async () => {
+      const socket = await connect(patient.url);
+      const { sessionId, request } = await askedAbout(socket);
+      const requestId = String(request.payload?.['requestId']);
+
+      // The CLI aborts the `canUseTool` call it was waiting on. Left pending, the card would stay
+      // on every screen until the deadline, taking an answer that reaches no loop. The deadline is
+      // minutes away, so an answer that arrives at all came from the interruption: a clock would
+      // measure the machine instead.
+      socket.send(commandFrame('session.interrupt', { sessionId }));
+      const resolved = await until(socket, 'permission.resolved');
+
+      expect(resolved.payload).toMatchObject({ requestId, decision: 'deny', auto: true });
+      expect(resolved.payload?.['resolvedBy']).toBeUndefined();
+      expect(await history(requestId)).toMatchObject({ status: 'expired', decision: 'deny' });
+    });
   });
 
   it('settles what is still open when the session is closed — S-58', async () => {

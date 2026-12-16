@@ -100,6 +100,24 @@ void main() {
     },
   );
 
+  test('plan 28 · S-126 · the engine the session opened on is handed to its screen', () async {
+    final ProviderContainer container = build();
+    hold(container);
+
+    expect(drafts(container).send('fix the build'), isTrue);
+    sessions.emit(
+      arrivalOf(
+        sessionStarted(sessionId: 'session-8', correlationId: 'command-1', engine: 'engine-b'),
+      ),
+    );
+    await settle();
+
+    expect(
+      container.read(firstPromptsProvider.notifier).takeOpened('session-8')?.engine,
+      'engine-b',
+    );
+  });
+
   test('plan 23 · S-87 · a draft in Permitir tudo opens the session in it', () {
     final ProviderContainer container = build();
     hold(container);

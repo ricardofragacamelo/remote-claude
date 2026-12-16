@@ -54,6 +54,17 @@ afterEach(() => {
 });
 
 describe('the command of a verification — plan 34, B-10', () => {
+  it('lets a command with no deadline run as long as it takes — plan 32, S-263', async () => {
+    vi.useFakeTimers();
+    const { child, runner, kills } = setup();
+    const pending = runner.run({ ...request, timeoutMs: null });
+
+    vi.advanceTimersByTime(7 * 86_400_000);
+    expect(kills).toEqual([]);
+    child.emit('close', 0);
+    await expect(pending).resolves.toMatchObject({ exitCode: 0, timedOut: false });
+  });
+
   it('runs the line as written in /bin/sh, in a group of its own, in the folder — S-42', async () => {
     const { child, runner, spawned } = setup();
     const pending = runner.run(request);

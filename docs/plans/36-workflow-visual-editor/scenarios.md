@@ -316,3 +316,8 @@ telas e pedir o mesmo grafo duas vezes são os casos que existem.
 | S-159 | web: uma execução importada (pacote do plano 33) desenha o fluxo sem controles | eq | e2e | — | B-32 | ✅ |
 | S-160 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-33 | ✅ |
 | S-161 | web: "Novo workflow" numa lista vazia pede um nome, cria o workflow com um passo e abre o editor nele; nome vazio é recusado, a recusa do backend mantém o nome digitado, "Colar um texto" leva à importação (D-50) | eq | e2e | — | B-31 | ✅ |
+| S-162 | web, servidor de desenvolvimento com cache frio: nada do que o worker do `monaco-yaml` importa é descoberto tarde (refaria os pacotes sob a página aberta, com dois Reacts) nem chega ao navegador em CommonJS (D-51) | err | integração | — | B-14 | ✅ |
+| S-163 | a ativação mostra cada liberação uma vez, agrupada pelo que faz, por mais passos que a repitam (D-52) | eq | integration | — | B-18 | ✅ |
+| S-164 | toda linha sensível aparece no seu passo, com o número; o comando que o workflow executa, o item de `allow` em qualquer forma e o que o resumo não sabe ler também (D-52) | err | unit | — | B-18 | ✅ |
+| S-165 | um passo da ativação começa fechado e abre com as linhas dele (D-52) | est | integration | — | B-18 | ✅ |
+| S-166 | web: a ativação resume as liberações, abre um passo nas linhas dele e mantém os botões visíveis numa tela de 600 px de altura (D-52) | fron | e2e | — | B-31 | ✅ |

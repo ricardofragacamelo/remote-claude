@@ -43,6 +43,8 @@ export interface FlowPanelProps {
   onExport?(format: 'svg' | 'png'): void;
   /** "Rearrange": the positions written by hand go, the layout places all (S-81). */
   onRearrange?(): void;
+  /** What floats over the drawing, outside it — the list of actions of a "+" (plan 40, B-07). */
+  readonly overlay?: React.ReactNode;
 }
 
 /** The keys of the history, whatever the system calls its modifier. */
@@ -245,6 +247,7 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
         {...toolbarExtras(props)}
       />
       <FlowNotes graph={graph} notice={props.notice ?? null} />
+      {props.overlay}
       <div {...props.focusKeys} className="min-h-0 flex-1 overflow-auto">
         {view === 'canvas' ? (
           <FlowCanvas

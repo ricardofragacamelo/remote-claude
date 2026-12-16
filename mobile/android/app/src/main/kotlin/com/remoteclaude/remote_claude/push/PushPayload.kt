@@ -149,6 +149,7 @@ enum class PushStatus(val wire: String) {
          * @param granted whether the runtime permission is held (always true where there is none)
          * @param enabled whether the system settings let this app post notifications
          * @param asked whether this app has ever shown the permission prompt
+         * @param prompting whether the prompt is on screen now: shown, and not answered yet
          */
         fun resolve(
             transport: Boolean,
@@ -156,10 +157,11 @@ enum class PushStatus(val wire: String) {
             granted: Boolean,
             enabled: Boolean,
             asked: Boolean,
+            prompting: Boolean,
         ): PushStatus = when {
             !transport -> UNAVAILABLE
             granted && enabled -> GRANTED
-            runtimePermission && !granted && !asked -> NOT_ASKED
+            runtimePermission && !granted && (!asked || prompting) -> NOT_ASKED
             else -> DENIED
         }
     }

@@ -6,6 +6,7 @@ import type { WorkflowTemplate, WorkflowTemplateInput } from '@remote-claude/con
 import { Button } from '@/shared/components/ui/button';
 import { LearnMore } from '@/shared/components/LearnMore';
 import { useCustomizeTemplate, useStartTemplate } from '../hooks/useWorkflowTemplates';
+import { FIELD } from '../lib/field-style';
 import { AUTONOMY_KEYS, COMMIT_KEYS, TEMPLATE_TEXT_KEYS } from '../lib/labels';
 import { AUTONOMY_PROFILES, COMMIT_POLICIES } from '../types/workflow';
 import type { AutonomyProfile, CommitPolicy, TemplateFields } from '../types/workflow';
@@ -65,13 +66,15 @@ function fieldsOf(template: WorkflowTemplate, state: FormState): TemplateFields 
       return given.length === 0 ? [] : [[entry.input.name, given]];
     }),
   );
-  const budget = Number(state.budget);
   return {
     inputs,
     workspace: state.workspace,
     autonomy: state.autonomy,
     commit: state.commit,
-    ...(template.budgetRequired && budget > 0 ? { budgetUsd: budget } : {}),
+    // Empty is no limit (plan 32, D-84); anything else goes as it is, for the backend to refuse.
+    ...(template.budgetRequired && state.budget.trim() !== ''
+      ? { budgetUsd: Number(state.budget) }
+      : {}),
     ...(state.timeout.trim() === '' ? {} : { timeout: state.timeout.trim() }),
   };
 }
@@ -125,7 +128,7 @@ export function TemplateForm({
   return (
     <form
       ref={form}
-      className="flex flex-col gap-3 text-ui-sm"
+      className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 text-ui-sm"
       aria-label={t(template.titleKey)}
       onSubmit={(event) => {
         event.preventDefault();
@@ -139,6 +142,7 @@ export function TemplateForm({
         });
       }}
     >
+      <h2 className="text-sm font-semibold">{t(template.titleKey)}</h2>
       <div className="flex flex-col gap-1">
         <WorkflowFolder
           label={t('workflow.runForm.folder')}
@@ -160,65 +164,71 @@ export function TemplateForm({
         />
       ))}
       {start.data?.held === true && <p role="status">{t('workflow.run.held')}</p>}
-      <Field
-        id={fieldId('autonomy')}
-        label={t('workflow.runForm.autonomy')}
-        problem={problemOf('autonomy')}
-      >
-        <div className="flex items-center gap-2">
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <Field
+          id={fieldId('autonomy')}
+          label={t('workflow.runForm.autonomy')}
+          problem={problemOf('autonomy')}
+        >
+          <div className="flex items-center gap-2">
+            <select
+              id={fieldId('autonomy')}
+              className={FIELD}
+              value={state.autonomy}
+              onChange={(event) => set({ autonomy: event.target.value as AutonomyProfile })}
+            >
+              {AUTONOMY_PROFILES.map((profile) => (
+                <option key={profile} value={profile}>
+                  {t(AUTONOMY_KEYS[profile].label)}
+                </option>
+              ))}
+            </select>
+            <span className="shrink-0">
+              <LearnMore section="autonomy" topic={t('workflow.topic.autonomyHeading')} />
+            </span>
+          </div>
+          <span className="text-muted-foreground">{t(AUTONOMY_KEYS[state.autonomy].meaning)}</span>
+        </Field>
+        {template.budgetRequired && (
+          <BudgetField
+            value={state.budget}
+            problem={problemOf('budgetUsd')}
+            onChange={(budget) => set({ budget })}
+          />
+        )}
+        <Field
+          id={fieldId('timeout')}
+          label={t('workflow.runForm.timeout')}
+          problem={problemOf('timeout')}
+        >
+          <input
+            id={fieldId('timeout')}
+            className={FIELD}
+            placeholder={t('workflow.runForm.timeoutExample')}
+            aria-invalid={problemOf('timeout') !== null}
+            value={state.timeout}
+            onChange={(event) => set({ timeout: event.target.value })}
+          />
+        </Field>
+        <Field
+          id={fieldId('commit')}
+          label={t('workflow.runForm.commit')}
+          problem={problemOf('commit')}
+        >
           <select
-            id={fieldId('autonomy')}
-            value={state.autonomy}
-            onChange={(event) => set({ autonomy: event.target.value as AutonomyProfile })}
+            id={fieldId('commit')}
+            className={FIELD}
+            value={state.commit}
+            onChange={(event) => set({ commit: event.target.value as CommitPolicy })}
           >
-            {AUTONOMY_PROFILES.map((profile) => (
-              <option key={profile} value={profile}>
-                {t(AUTONOMY_KEYS[profile].label)}
+            {COMMIT_POLICIES.map((policy) => (
+              <option key={policy} value={policy}>
+                {t(COMMIT_KEYS[policy])}
               </option>
             ))}
           </select>
-          <LearnMore section="autonomy" topic={t('workflow.topic.autonomyHeading')} />
-        </div>
-        <span className="text-muted-foreground">{t(AUTONOMY_KEYS[state.autonomy].meaning)}</span>
-      </Field>
-      {template.budgetRequired && (
-        <BudgetField
-          value={state.budget}
-          problem={problemOf('budgetUsd')}
-          onChange={(budget) => set({ budget })}
-        />
-      )}
-      <Field
-        id={fieldId('timeout')}
-        label={t('workflow.runForm.timeout')}
-        problem={problemOf('timeout')}
-      >
-        <input
-          id={fieldId('timeout')}
-          className="rounded border border-border p-1"
-          placeholder={t('workflow.runForm.timeoutExample')}
-          aria-invalid={problemOf('timeout') !== null}
-          value={state.timeout}
-          onChange={(event) => set({ timeout: event.target.value })}
-        />
-      </Field>
-      <Field
-        id={fieldId('commit')}
-        label={t('workflow.runForm.commit')}
-        problem={problemOf('commit')}
-      >
-        <select
-          id={fieldId('commit')}
-          value={state.commit}
-          onChange={(event) => set({ commit: event.target.value as CommitPolicy })}
-        >
-          {COMMIT_POLICIES.map((policy) => (
-            <option key={policy} value={policy}>
-              {t(COMMIT_KEYS[policy])}
-            </option>
-          ))}
-        </select>
-      </Field>
+        </Field>
+      </div>
       {problems.size === 0 && <ErrorLine error={refusal} />}
       <FormActions
         starting={start.isPending}
@@ -285,11 +295,12 @@ function BudgetField({
     <Field id={id} label={t('workflow.runForm.budget')} problem={problem}>
       <input
         id={id}
-        className="rounded border border-border p-1"
+        className={FIELD}
         type="number"
         inputMode="decimal"
         min={0}
         step="0.01"
+        placeholder={t('workflow.runForm.budgetEmpty')}
         value={value}
         aria-invalid={problem !== null}
         onChange={(event) => onChange(event.target.value)}
@@ -408,7 +419,7 @@ function TextInput({
   ) : (
     <input
       id={id}
-      className="rounded border border-border p-1"
+      className={FIELD}
       aria-invalid={invalid}
       value={entry.value}
       onChange={(event) => onChange({ ...entry, value: event.target.value })}

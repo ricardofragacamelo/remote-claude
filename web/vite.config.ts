@@ -41,6 +41,13 @@ export default defineConfig({
       },
     ],
   },
+  // What the worker of `monaco-yaml` imports, prepared before the first page opens (plan 36, D-51).
+  // The dev server never scans a worker inside `node_modules`: the editor's worker, found only when
+  // the editor opened, re-bundled everything under an open page — two copies of React in it — and
+  // `path-browserify` reached the browser as CommonJS, which killed the worker.
+  optimizeDeps: {
+    include: ['monaco-editor/esm/vs/editor/editor.worker.js', 'monaco-yaml > path-browserify'],
+  },
   define: browserDefine(browserEnvironment(process.env, manifest.version)),
   server,
   preview: { port: server.port, strictPort: true },

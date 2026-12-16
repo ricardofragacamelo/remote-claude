@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { parse } from 'yaml';
-import type { WorkflowGraphEdge } from '@remote-claude/contracts';
 
 import { commandRegistry } from '@/features/commands';
 import { setCanvasLoader } from '@/features/workflow-flow';
@@ -14,7 +12,6 @@ import {
   forgetWorkflowModels,
   textOfWorkflow,
 } from '@/features/workflow-editor/lib/workflow-models';
-import { DropdownMenu } from '@/shared/components/ui/dropdown-menu';
 import { render, translator } from '../../../support/render';
 import { aDetail, aVersion } from '../../../support/workflow-definitions';
 import { aValidation, anAction, anEditorBackend } from '../../../support/workflow-editor';
@@ -70,7 +67,6 @@ const menuWords = (label: string): string => `menu ${label}`;
 /** A canvas that hands each gesture of the editing to a button, as the real one hands it to a node. */
 function FakeCanvas(props: WorkflowGraphViewProps): React.JSX.Element {
   const editing = props.editing;
-  const [inserting, setInserting] = useState<WorkflowGraphEdge | null>(null);
   if (editing === undefined) {
     return <p>{props.label}</p>;
   }
@@ -159,18 +155,11 @@ function FakeCanvas(props: WorkflowGraphViewProps): React.JSX.Element {
       <button
         type="button"
         onClick={() => {
-          setInserting(LINK);
+          editing.onInsertAsk(LINK, { x: 10, y: 20 });
         }}
       >
         {FAKE.insert}
       </button>
-      {inserting !== null && (
-        <DropdownMenu open>
-          {editing.renderInsert(inserting, () => {
-            setInserting(null);
-          })}
-        </DropdownMenu>
-      )}
     </div>
   );
 }

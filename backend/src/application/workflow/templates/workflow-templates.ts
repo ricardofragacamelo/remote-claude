@@ -23,9 +23,6 @@ import type { ManualRunStarted } from '../workflow-runs.use-cases';
 import { WORKFLOW_TEMPLATES } from './templates';
 import type { TemplateInput, TemplateParams, WorkflowTemplate } from './templates';
 
-/** How long a run of a model may take when the form says nothing (B-27). */
-const DEFAULT_TIMEOUT = '12h';
-
 /** A model as the catalogue shows it (B-28): its keys, its form, and whether it runs here. */
 export interface TemplateView {
   readonly id: string;
@@ -34,7 +31,7 @@ export interface TemplateView {
   readonly inputs: readonly TemplateInput[];
   /** `false` on an engine without structured output — a note is one (S-166). */
   readonly available: boolean;
-  /** The engine reports cost: the form asks for a budget (D-29). */
+  /** The engine reports cost: the form offers a budget, never demands one (D-29, D-84). */
   readonly budgetRequired: boolean;
 }
 
@@ -190,20 +187,17 @@ export class WorkflowTemplates {
     return {
       workspace: request.workspace,
       autonomy: request.autonomy,
-      budgetUsd: this.budgetOf(request.budgetUsd ?? null, capabilities.cost === 'usd'),
-      timeout: this.timeoutOf(request.timeout ?? DEFAULT_TIMEOUT),
+      budgetUsd: this.budgetOf(request.budgetUsd ?? null),
+      timeout: this.timeoutOf(request.timeout ?? null),
       engine,
       commit: request.commit ?? 'perItem',
     };
   }
 
-  /** The budget: asked for when the engine reports cost, within the ceiling (D-29, S-170, S-171). */
-  private budgetOf(budget: number | null, required: boolean): number | null {
+  /** The budget, when the form says one: within the ceiling (S-170, S-171, D-84). */
+  private budgetOf(budget: number | null): number | null {
     const ceiling = this.installation.ceilings.maxCostUsd;
     if (budget === null) {
-      if (required) {
-        throw new WorkflowInputsInvalidError([{ field: 'budgetUsd', rule: 'required' }]);
-      }
       return null;
     }
     if (!(budget > 0) || (ceiling !== null && budget > ceiling)) {
@@ -214,10 +208,14 @@ export class WorkflowTemplates {
     return budget;
   }
 
-  /** The longest the run may take, within the installation's ceiling (S-171). */
-  private timeoutOf(timeout: string): string {
+  /** The longest the run may take, when the form says it: within the installation's ceiling (S-171). */
+  private timeoutOf(timeout: string | null): string | null {
+    if (timeout === null) {
+      return null;
+    }
     const ms = parseDuration(timeout);
-    if (ms === null || ms > this.installation.ceilings.timeoutMs) {
+    const ceiling = this.installation.ceilings.timeoutMs;
+    if (ms === null || (ceiling !== null && ms > ceiling)) {
       throw new WorkflowInputsInvalidError([
         { field: 'timeout', rule: ms === null ? 'duration' : 'aboveCeiling' },
       ]);

@@ -53,17 +53,19 @@ describe('the activation of a version — plan 32, F7', () => {
       'permissions: auto',
     );
     const sensitive = screen.getByRole('region', { name: t('workflow.activation.sensitive') });
-    const lines = within(sensitive)
-      .getAllByRole('listitem')
-      .map((item) => [item.getAttribute('data-kind'), item.textContent]);
+    const lines = [...sensitive.querySelectorAll('[data-kind]')].map((item) => [
+      item.getAttribute('data-kind'),
+      item.textContent,
+    ]);
+    const kind = (name: string) => t(`workflow.activationKind.${name}`);
     expect(lines).toEqual([
-      ['session', `${t('workflow.activationKind.session')} Line 5 action: session.start`],
-      ['folder', `${t('workflow.activationKind.folder')} Line 6 workspace: /srv/app`],
-      ['engine', `${t('workflow.activationKind.engine')} Line 7 engine: other`],
-      ['autonomy', `${t('workflow.activationKind.autonomy')} Line 8 permissions: auto`],
-      ['allow', `${t('workflow.activationKind.allow')} Line 9 allow:`],
-      ['allow', `${t('workflow.activationKind.allow')} Line 10 - kind: read`],
-      ['notify', `${t('workflow.activationKind.notify')} Line 12 action: notify`],
+      ['session', `Line 5 ${kind('session')} action: session.start`],
+      ['folder', `Line 6 ${kind('folder')} workspace: /srv/app`],
+      ['engine', `Line 7 ${kind('engine')} engine: other`],
+      ['autonomy', `Line 8 ${kind('autonomy')} permissions: auto`],
+      ['allow', `Line 9 ${kind('allow')} allow:`],
+      ['allow', `Line 10 ${kind('allow')} - kind: read`],
+      ['notify', `Line 12 ${kind('notify')} action: notify`],
     ]);
 
     await user.click(confirmOf(1));
@@ -91,6 +93,71 @@ describe('the activation of a version — plan 32, F7', () => {
     );
     expect(screen.queryByLabelText(t('workflow.activation.text'))).toBeNull();
     expect(confirmOf(2)).toBeEnabled();
+  });
+
+  it('says each grant once, a step closed until it is opened, and what has no limit — plan 36, S-163, S-165', async () => {
+    const session = (name: string, grants: readonly string[]) => [
+      `  ${name}:`,
+      '    action: session.start',
+      '    permissions: auto',
+      '    allow:',
+      ...grants.map((grant) => `      - ${grant}`),
+    ];
+    const { user } = review(
+      firstVersion(
+        [
+          'name: review',
+          'limits: { timeout: 1h }',
+          'steps:',
+          ...session('plan', [
+            '{ kind: file.read, under: /srv/app }',
+            '{ kind: shell, command: "npm test" }',
+          ]),
+          ...session('fix', [
+            '{ kind: shell, command: "npm test" }',
+            '{ kind: file.edit, under: /srv/app/src }',
+            '{ kind: web.fetch, under: docs }',
+            '{ kind: mystery }',
+          ]),
+          '  check:',
+          '    action: verify',
+          '    command: npm run build',
+        ].join('\n'),
+      ),
+    );
+
+    const sensitive = await screen.findByRole('region', {
+      name: t('workflow.activation.sensitive'),
+    });
+    const groups = [...sensitive.querySelectorAll('dl > div')].map((group) => [
+      group.querySelector('dt')?.textContent,
+      [...group.querySelectorAll('code')].map((scope) => scope.textContent),
+    ]);
+    expect(groups).toEqual([
+      [t('workflow.activation.runs'), ['npm run build']],
+      [t('workflow.activation.shell'), ['npm test']],
+      [t('workflow.activation.edits'), ['/srv/app/src']],
+      [t('workflow.activation.reads'), ['/srv/app']],
+      [
+        t('workflow.activation.others'),
+        [`${t('sessions.kind.webFetch')}: docs`, '- { kind: mystery }'],
+      ],
+    ]);
+
+    const step = within(sensitive).getByText('fix').closest('details');
+    expect(step).not.toHaveAttribute('open');
+    expect(step).toHaveTextContent(t('workflow.activation.grants', { amount: 4 }));
+    await user.click(within(sensitive).getByText('fix'));
+    expect(step).toHaveAttribute('open');
+
+    expect(within(sensitive).getByText(t('workflow.activation.noCostLimit'))).toBeVisible();
+    expect(within(sensitive).queryByText(t('workflow.activation.noTimeLimit'))).toBeNull();
+  });
+
+  it('names the lines written outside any step — plan 36, S-164', async () => {
+    review(firstVersion('name: review\nengine: other\nsteps:\n  wait:\n    action: wait'));
+
+    expect(await screen.findByText(t('workflow.activation.wholeWorkflow'))).toBeVisible();
   });
 
   it('says when nothing in the text hands anything out — S-189', async () => {

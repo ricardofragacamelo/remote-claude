@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Download, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowSummary } from '@remote-claude/contracts';
 
@@ -7,16 +8,25 @@ import { DialogFrame } from '@/shared/components/DialogFrame';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { LoadStatus } from '@/shared/components/LoadStatus';
+import { RemoveConfirmDialog } from '@/shared/components/RemoveConfirmDialog';
+import type { RemoveConfirmKeys } from '@/shared/components/RemoveConfirmDialog';
+import { SelectionActionBar } from '@/shared/components/SelectionActionBar';
+import type { SelectionBarKeys } from '@/shared/components/SelectionActionBar';
+import { useSelection } from '@/shared/hooks/useSelection';
+import type { BatchItemResult } from '@/shared/lib/settled-batch';
+import { useWorkflowRemoval } from '../hooks/useWorkflowRemoval';
 import { useActiveRuns } from '../hooks/useWorkflowRuns';
 import { useWorkflowDetail, useWorkflows, useWorkflowVersion } from '../hooks/useWorkflows';
 import { useWorkflowExport } from '../hooks/useWorkflowImport';
-import { keyOf, RUN_STATUS_KEYS } from '../lib/labels';
+import type { WorkflowRowHandlers } from '../lib/workflow-actions';
 import { ActivationDialog } from './ActivationDialog';
 import { ErrorLine } from './ErrorLine';
 import { ExportToDialog } from './ExportToDialog';
 import { ImportDialog } from './ImportDialog';
 import { ManualRunDialog } from './ManualRunDialog';
 import { NewWorkflowDialog } from './NewWorkflowDialog';
+import { WorkflowsTable } from './WorkflowsTable';
+import { WorkflowsToolbar } from './WorkflowsToolbar';
 
 export interface WorkflowsScreenProps {
   /** Saves a download — where the app asks where, or by a link to its blob. */
@@ -24,29 +34,27 @@ export interface WorkflowsScreenProps {
   onOpenRun(runId: string): void;
   /** Opens the editor of a workflow (plan 36, B-08) — absent where there is none to open. */
   onEdit?(workflowId: string): void;
+  /** Opens the models of the product (plan 34, D-99) — absent where there is no screen of them. */
+  onTemplates?(): void;
+  /** Opens every run of every workflow — absent where there is no screen of them. */
+  onOpenRuns?(): void;
   /** A workflow just created from a model, marked in the list (plan 34, B-30). */
   readonly highlight?: string;
 }
 
-/** What a workflow is now — the badge of its row (S-188). */
-export type WorkflowState = 'active' | 'pending' | 'inactive' | 'invalid';
+const SELECTION_KEYS: SelectionBarKeys = {
+  ariaLabel: 'workflow.selection.label',
+  count: 'workflow.selection.count',
+};
 
-export function stateOf(workflow: WorkflowSummary): WorkflowState {
-  if (!workflow.valid && workflow.activeVersion === null) {
-    return 'invalid';
-  }
-  if (workflow.activeVersion === null) {
-    return 'inactive';
-  }
-  return workflow.latestVersion > workflow.activeVersion && workflow.valid ? 'pending' : 'active';
-}
-
-/** The words of each state — named in full so the i18n check sees each key. */
-const STATES: Readonly<Record<WorkflowState, string>> = {
-  active: 'workflow.state.active',
-  pending: 'workflow.state.pending',
-  inactive: 'workflow.state.inactive',
-  invalid: 'workflow.state.invalid',
+const DELETE_KEYS: RemoveConfirmKeys = {
+  titleOne: 'workflow.delete.titleOne',
+  titleMany: 'workflow.delete.titleMany',
+  description: 'workflow.delete.description',
+  keep: 'workflow.delete.keep',
+  confirm: 'workflow.delete.confirm',
+  pending: 'workflow.delete.pending',
+  list: 'workflow.delete.list',
 };
 
 type Dialog =
@@ -58,107 +66,98 @@ type Dialog =
   | { readonly kind: 'new' };
 
 /**
- * The workflows of the user (plan 32, B-36): each with its state — active, inactive, invalid, or a
- * new version waiting for review — and its last run; turning on (reviewed), off, running by hand,
- * importing ("New" too, by pasting — D-33), exporting one, a selection or into a folder; and the
- * global switch, which asks first and says how many runs it pauses (S-188, S-193).
+ * The workflows of the user (plan 32, B-36, D-85): each with its state — active, inactive, invalid, or
+ * a new version waiting for review — and its last run. A row shows the one button its state asks for
+ * and keeps the rest in its menu; "New workflow" offers the three ways one starts to exist; a
+ * selection brings the bar of what is done to many; and the global switch asks first and says how many
+ * runs it pauses (S-188, S-193).
  */
 export function WorkflowsScreen({
   onSave,
   onOpenRun,
   onEdit,
+  onTemplates,
+  onOpenRuns,
   highlight,
 }: WorkflowsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
   const workflows = useWorkflows();
   const exports = useWorkflowExport();
+  const removal = useWorkflowRemoval();
+  const selection = useSelection();
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const close = (): void => setDialog(null);
 
-  if (workflows.error !== null) {
-    return <ErrorState error={workflows.error} />;
-  }
+  // Without a list there is nothing to keep: what failed, and "try again". With one, a later read that
+  // fails — the backend restarting — is said above it, and the list stays (S-277).
   if (workflows.list === undefined) {
     return (
       <LoadStatus
-        isLoading
-        error={null}
+        isLoading={workflows.isLoading}
+        error={workflows.error}
         loadingLabel={t('workflow.list.loading')}
-        onRetry={() => undefined}
+        onRetry={workflows.retry}
         rows={3}
       />
     );
   }
-  const items = workflows.list.items;
+  const { items, paused, held } = workflows.list;
+  // Only what the list shows: one deleted elsewhere meanwhile is in no count and in no export.
+  const selected = items.filter((item) => selection.ids.has(item.id));
+
+  const handlers: WorkflowRowHandlers = {
+    ...(onEdit === undefined ? {} : { onEdit: ({ id }: WorkflowSummary) => onEdit(id) }),
+    onReview: ({ id }) => setDialog({ kind: 'activate', id }),
+    onRun: (workflow) => setDialog({ kind: 'run', workflow }),
+    onDeactivate: ({ id }) => workflows.deactivate.mutate(id),
+    onExport: ({ id }) => {
+      exports.one.mutate(id, { onSuccess: (file) => onSave(file.blob, file.fileName) });
+    },
+    onExportTo: (workflow) => setDialog({ kind: 'exportTo', workflow }),
+    onDelete: (workflow) => removal.ask([workflow]),
+  };
 
   return (
     <div className="flex flex-col gap-4">
-      <Toolbar
-        paused={workflows.list.paused}
-        held={workflows.list.held}
-        selected={selected.size}
-        onImport={(initial) => setDialog({ kind: 'import', initial })}
-        // With an editor to open, "New" makes the workflow and opens it there (D-50); without one,
-        // it is still the import on its paste tab (plan 32, D-33).
-        onNew={() =>
+      <WorkflowsToolbar
+        paused={paused}
+        held={held}
+        // With an editor to open, "Blank" makes the workflow and opens it there (plan 36, D-50);
+        // without one, it is still the import on its paste tab (D-33).
+        onBlank={() =>
           setDialog(onEdit === undefined ? { kind: 'import', initial: 'paste' } : { kind: 'new' })
         }
-        onExportSelected={() => {
-          exports.many.mutate([...selected], {
-            onSuccess: (blob) => onSave(blob, 'workflows.zip'),
-          });
-        }}
-        onSwitch={() =>
-          workflows.list?.paused === true
-            ? workflows.pause.mutate(false)
-            : setDialog({ kind: 'pause' })
-        }
+        onImport={() => setDialog({ kind: 'import', initial: 'upload' })}
+        onPause={() => setDialog({ kind: 'pause' })}
+        onResume={() => workflows.pause.mutate(false)}
+        onTemplate={onTemplates}
+        onOpenRuns={onOpenRuns}
       />
+      <SelectedWorkflows
+        count={selected.length}
+        exporting={exports.many.isPending}
+        onExport={() => {
+          exports.many.mutate(
+            selected.map((each) => each.id),
+            { onSuccess: (blob) => onSave(blob, 'workflows.zip') },
+          );
+        }}
+        onDelete={() => removal.ask(selected)}
+        onClear={selection.clear}
+      />
+      {workflows.error !== null && <ErrorState error={workflows.error} onRetry={workflows.retry} />}
       <ErrorLine error={workflows.deactivate.error ?? exports.one.error ?? exports.many.error} />
+      <RefusedDeletions refused={removal.refused} />
       {items.length === 0 ? (
         <EmptyState title={t('workflow.list.empty')} description={t('workflow.list.emptyHelp')} />
       ) : (
-        <table className="w-full text-ui-sm">
-          <caption className="sr-only">{t('workflow.list.caption')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('workflow.list.select')}</th>
-              <th scope="col">{t('workflow.list.name')}</th>
-              <th scope="col">{t('workflow.list.state')}</th>
-              <th scope="col">{t('workflow.list.lastRun')}</th>
-              <th scope="col">{t('workflow.list.actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((workflow) => (
-              <WorkflowRow
-                key={workflow.id}
-                workflow={workflow}
-                highlighted={workflow.id === highlight}
-                checked={selected.has(workflow.id)}
-                onToggle={() => {
-                  const next = new Set(selected);
-                  if (!next.delete(workflow.id)) {
-                    next.add(workflow.id);
-                  }
-                  setSelected(next);
-                }}
-                onActivate={() => setDialog({ kind: 'activate', id: workflow.id })}
-                onDeactivate={() => workflows.deactivate.mutate(workflow.id)}
-                onRun={() => setDialog({ kind: 'run', workflow })}
-                onExport={() => {
-                  exports.one.mutate(workflow.id, {
-                    onSuccess: (file) => onSave(file.blob, file.fileName),
-                  });
-                }}
-                onExportTo={() => setDialog({ kind: 'exportTo', workflow })}
-                onOpenRun={onOpenRun}
-                {...(onEdit === undefined ? {} : { onEdit: () => onEdit(workflow.id) })}
-              />
-            ))}
-          </tbody>
-        </table>
+        <WorkflowsTable
+          workflows={items}
+          selection={selection}
+          handlers={handlers}
+          highlight={highlight}
+          onOpenRun={onOpenRun}
+        />
       )}
       {dialog?.kind === 'new' && onEdit !== undefined ? (
         <NewWorkflowDialog
@@ -169,161 +168,83 @@ export function WorkflowsScreen({
       ) : (
         <Dialogs dialog={dialog} workflows={items} onClose={close} onOpenRun={onOpenRun} />
       )}
+      <RemoveConfirmDialog
+        targets={removal.targets}
+        pending={removal.pending}
+        keys={DELETE_KEYS}
+        onCancel={removal.cancel}
+        onConfirm={removal.confirm}
+      />
     </div>
   );
 }
 
-interface ToolbarProps {
-  readonly paused: boolean;
-  readonly held: number;
-  readonly selected: number;
-  onImport(initial: 'paste' | 'upload'): void;
-  onNew(): void;
-  onExportSelected(): void;
-  onSwitch(): void;
-}
-
-function Toolbar({
-  paused,
-  held,
-  selected,
-  onImport,
-  onNew,
-  onExportSelected,
-  onSwitch,
-}: ToolbarProps): React.JSX.Element {
-  const { t } = useTranslation();
-  return (
-    <div role="group" aria-label={t('workflow.list.actions')} className="flex flex-wrap gap-2">
-      <Button onClick={onNew}>{t('workflow.list.new')}</Button>
-      <Button variant="outline" onClick={() => onImport('upload')}>
-        {t('workflow.list.import')}
-      </Button>
-      <Button variant="outline" disabled={selected === 0} onClick={onExportSelected}>
-        {t('workflow.list.exportSelected', { count: selected })}
-      </Button>
-      <Button variant={paused ? 'primary' : 'outline'} aria-pressed={paused} onClick={onSwitch}>
-        {paused ? t('workflow.switch.resume', { held }) : t('workflow.switch.pause')}
-      </Button>
-    </div>
-  );
-}
-
-interface WorkflowRowProps {
-  readonly workflow: WorkflowSummary;
-  readonly highlighted: boolean;
-  readonly checked: boolean;
-  onToggle(): void;
-  onActivate(): void;
-  onDeactivate(): void;
-  onRun(): void;
-  onExport(): void;
-  onExportTo(): void;
-  onOpenRun(runId: string): void;
-  onEdit?(): void;
-}
-
-function WorkflowRow(props: WorkflowRowProps): React.JSX.Element {
-  const { workflow } = props;
-  const { t } = useTranslation();
-  const state = stateOf(workflow);
-  return (
-    <tr
-      aria-current={props.highlighted ? 'true' : undefined}
-      className={props.highlighted ? 'bg-accent' : undefined}
-    >
-      <td>
-        <input
-          type="checkbox"
-          aria-label={t('workflow.list.selectOne', { name: workflow.name })}
-          checked={props.checked}
-          onChange={props.onToggle}
-        />
-      </td>
-      <th scope="row" className="text-left font-medium">
-        {workflow.name}
-        <ConflictBadge workflow={workflow} />
-      </th>
-      <td data-state={state}>{t(STATES[state], { version: workflow.latestVersion })}</td>
-      <td>
-        {workflow.lastRun === null ? (
-          t('workflow.list.neverRan')
-        ) : (
-          <Button variant="outline" onClick={() => props.onOpenRun(workflow.lastRun?.id ?? '')}>
-            {t(keyOf(RUN_STATUS_KEYS, workflow.lastRun.status, 'workflow.runStatus.unknown'))}
-          </Button>
-        )}
-      </td>
-      <td className="flex flex-wrap gap-1">
-        <RowActions {...props} state={state} />
-      </td>
-    </tr>
-  );
-}
-
-/**
- * The workflows this one wanted the same request with (plan 35, B-22, D-11, S-109): none of them
- * answered it — the person did. Said beside its name, with what to do about it.
- */
-function ConflictBadge({
-  workflow,
+/** What is done to the workflows selected — nothing on screen while none is (D-85, S-274). */
+function SelectedWorkflows({
+  count,
+  exporting,
+  onExport,
+  onDelete,
+  onClear,
 }: {
-  readonly workflow: WorkflowSummary;
+  readonly count: number;
+  readonly exporting: boolean;
+  onExport(): void;
+  onDelete(): void;
+  onClear(): void;
+}): React.JSX.Element {
+  return (
+    <SelectionActionBar
+      count={count}
+      keys={SELECTION_KEYS}
+      actions={[
+        {
+          id: 'workflow.exportSelected',
+          labelKey: 'workflow.selection.export',
+          icon: Download,
+          available: () => !exporting,
+          run: onExport,
+        },
+        {
+          id: 'workflow.deleteSelected',
+          labelKey: 'workflow.selection.delete',
+          icon: Trash2,
+          available: () => true,
+          run: onDelete,
+        },
+        {
+          id: 'workflow.clearSelection',
+          labelKey: 'workflow.selection.clear',
+          icon: X,
+          available: () => true,
+          run: onClear,
+        },
+      ]}
+    />
+  );
+}
+
+/** The workflows the last confirm could not delete, each with why (S-272). */
+function RefusedDeletions({
+  refused,
+}: {
+  readonly refused: readonly BatchItemResult[];
 }): React.JSX.Element | null {
   const { t } = useTranslation();
-  const others = workflow.conflictsWith ?? [];
-  if (others.length === 0) {
+  if (refused.length === 0) {
     return null;
   }
-  const names = others.map((other) => other.workflowName).join(', ');
   return (
-    <span
-      role="note"
-      title={t('workflow.conflict.why')}
-      className="ml-2 rounded border border-border px-1 text-ui-xs font-normal"
-    >
-      {t('workflow.conflict.badge', { workflows: names })}
-    </span>
-  );
-}
-
-function RowActions(
-  props: WorkflowRowProps & { readonly state: WorkflowState },
-): React.JSX.Element {
-  const { t } = useTranslation();
-  const { workflow, state } = props;
-  return (
-    <>
-      {props.onEdit !== undefined && (
-        <Button variant="outline" onClick={props.onEdit}>
-          {t('workflow.list.edit')}
-        </Button>
-      )}
-      {(state === 'inactive' || state === 'pending') && (
-        <Button onClick={props.onActivate}>{t('workflow.list.activate')}</Button>
-      )}
-      {state === 'invalid' && (
-        <Button variant="outline" onClick={props.onActivate}>
-          {t('workflow.list.why')}
-        </Button>
-      )}
-      {workflow.activeVersion !== null && (
-        <>
-          <Button variant="outline" onClick={props.onRun}>
-            {t('workflow.list.run')}
-          </Button>
-          <Button variant="outline" onClick={props.onDeactivate}>
-            {t('workflow.list.deactivate')}
-          </Button>
-        </>
-      )}
-      <Button variant="outline" onClick={props.onExport}>
-        {t('workflow.list.export')}
-      </Button>
-      <Button variant="outline" onClick={props.onExportTo}>
-        {t('workflow.list.exportTo')}
-      </Button>
-    </>
+    <ul role="alert" className="text-ui-sm text-destructive">
+      {refused.map(({ id, name, error }) => (
+        <li key={id}>
+          {t('workflow.delete.refused', {
+            name,
+            reason: error === undefined ? '' : t(error.messageKey, error.params),
+          })}
+        </li>
+      ))}
+    </ul>
   );
 }
 

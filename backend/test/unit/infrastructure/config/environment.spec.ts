@@ -1590,7 +1590,7 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
       ceilings: {
         maxDepth: 5,
         maxRunsPerHour: 60,
-        timeoutMs: 48 * 3_600_000,
+        timeoutMs: null,
         maxCostUsd: null,
         maxSessions: 200,
         maxVisits: 10,
@@ -1671,6 +1671,13 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
     expect(config.workflow.ceilings.maxCostUsd).toBe(12.5);
     expect(config.workflow.ceilings.timeoutMs).toBe(90 * 60_000);
     expect(config.workflow.held.ttlMs).toBe(90 * 60_000);
+  });
+
+  it('sets no ceiling of time when empty, and still lets a question of a run outwait its holdFor — S-261', () => {
+    const open = loadConfig(withChange({ RC_WORKFLOW_MAX_TIMEOUT: ' ' }));
+
+    expect(open.workflow.ceilings.timeoutMs).toBeNull();
+    expect(open.permission.workflowTimeoutMs).toBeGreaterThan(6 * 86_400_000);
   });
 
   it('refuses a depth of zero, a negative one and one that is not a number, naming the variable', () => {

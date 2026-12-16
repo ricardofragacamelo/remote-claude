@@ -53,6 +53,40 @@ const row = (name: string): HTMLElement => {
 };
 const button = (name: string) => screen.getByRole('button', { name });
 
+type User = ReturnType<typeof userEvent.setup>;
+
+/** Opens the `⋯` of a row, and reads what it offers. */
+async function openMenuOf(user: User, name: string): Promise<(string | null)[]> {
+  await user.click(
+    within(row(name)).getByRole('button', { name: t('workflow.list.rowMenu', { name }) }),
+  );
+  return (await screen.findAllByRole('menuitem')).map((item) => item.textContent);
+}
+
+/** Runs one action of the `⋯` of a row. */
+async function choose(user: User, name: string, action: string): Promise<void> {
+  await openMenuOf(user, name);
+  await user.click(screen.getByRole('menuitem', { name: action }));
+}
+
+/** One of the ways of "New workflow". */
+async function startBy(user: User, way: string, speak = t): Promise<void> {
+  await user.click(await screen.findByRole('button', { name: speak('workflow.list.new') }));
+  await user.click(await screen.findByRole('menuitem', { name: speak(way) }));
+}
+
+/** One action of the `⋯` of the bar. */
+async function fromTheBar(user: User, action: string): Promise<void> {
+  await user.click(await screen.findByRole('button', { name: t('workflow.list.more') }));
+  await user.click(await screen.findByRole('menuitem', { name: t(action) }));
+}
+
+/** Selects one row. */
+const select = (user: User, name: string) =>
+  user.click(
+    within(row(name)).getByRole('checkbox', { name: t('workflow.list.selectOne', { name }) }),
+  );
+
 afterEach(() => {
   vi.restoreAllMocks();
   onSave.mockClear();
@@ -99,18 +133,18 @@ describe('the workflows screen — plan 32, F7', () => {
     const user = userEvent.setup();
 
     const pending = await screen.findByRole('rowheader', { name: 'pending-one' });
-    await user.click(
-      within(pending.closest('tr') as HTMLElement).getByRole('button', {
-        name: t('workflow.list.edit'),
-      }),
-    );
+    await user.click(within(pending).getByRole('button', { name: 'pending-one' }));
     expect(onEdit).toHaveBeenCalledWith('pending-one');
+
+    await choose(user, 'active-one', t('workflow.list.edit'));
+    expect(onEdit).toHaveBeenLastCalledWith('active-one');
   });
 
   it('offers no editor where the screen has none to open', async () => {
-    show();
-    await screen.findByRole('rowheader', { name: 'pending-one' });
-    expect(screen.queryByRole('button', { name: t('workflow.list.edit') })).toBeNull();
+    const { user } = show();
+    const pending = await screen.findByRole('rowheader', { name: 'pending-one' });
+    expect(within(pending).queryByRole('button')).toBeNull();
+    expect(await openMenuOf(user, 'pending-one')).not.toContain(t('workflow.list.edit'));
   });
 
   it('marks the workflows that wanted the same request, with what to do about it — plan 35, S-109', async () => {
@@ -164,6 +198,28 @@ describe('the workflows screen — plan 32, F7', () => {
     expect(screen.getByText(t('workflow.list.emptyHelp'))).toBeVisible();
   });
 
+  it('reads the list again by "try again", once the backend is back — S-277', async () => {
+    const backend = aWorkflowsBackend({ items: FOUR });
+    const down = () => Promise.reject(aRefusal('NETWORK_UNREACHABLE', 'common.error.offline'));
+    backend.answer('get', '/workflows', down);
+    render(<WorkflowsScreen onSave={onSave} onOpenRun={onOpenRun} />);
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('common.error.offline'));
+    backend.answer('get', '/workflows', () =>
+      Promise.resolve({ items: FOUR, paused: false, held: 0 }),
+    );
+    await user.click(button(t('common.action.retry')));
+    expect(await screen.findByRole('table')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    // A later read that fails never takes the list away: it is said above it.
+    backend.answer('get', '/workflows', down);
+    await choose(user, 'active-one', t('workflow.list.deactivate'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('common.error.offline'));
+    expect(row('active-one')).toBeVisible();
+  });
+
   it('asks before pausing everything, says how many runs it pauses, and resumes at once — S-193', async () => {
     const { backend, user } = show({
       items: FOUR,
@@ -171,7 +227,7 @@ describe('the workflows screen — plan 32, F7', () => {
       runs: [aRunWith('r1', 'running'), aRunWith('r2', 'waiting'), aRunWith('r3', 'succeeded')],
     });
 
-    await user.click(await screen.findByRole('button', { name: t('workflow.switch.pause') }));
+    await fromTheBar(user, 'workflow.switch.pause');
     const dialog = await screen.findByRole('dialog', { name: t('workflow.switch.title') });
     expect(
       await within(dialog).findByText(t('workflow.switch.description', { count: 2 })),
@@ -180,7 +236,7 @@ describe('the workflows screen — plan 32, F7', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(backend.bodies('put', '/workflows/pause')).toEqual([]);
 
-    await user.click(button(t('workflow.switch.pause')));
+    await fromTheBar(user, 'workflow.switch.pause');
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', {
         name: t('workflow.switch.confirm'),
@@ -189,11 +245,14 @@ describe('the workflows screen — plan 32, F7', () => {
     const resume = await screen.findByRole('button', {
       name: t('workflow.switch.resume', { held: 4 }),
     });
-    expect(resume).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('dialog')).toBeNull();
+    // Said on the screen with the way back, never left inside a menu (S-270).
+    expect(screen.getByRole('status')).toHaveTextContent(t('workflow.switch.paused'));
 
     await user.click(resume);
-    expect(await screen.findByRole('button', { name: t('workflow.switch.pause') })).toBeVisible();
+    await waitFor(() => {
+      expect(screen.queryByText(t('workflow.switch.paused'))).toBeNull();
+    });
     expect(backend.bodies('put', '/workflows/pause')).toEqual([
       { paused: true },
       { paused: false },
@@ -204,7 +263,7 @@ describe('the workflows screen — plan 32, F7', () => {
     const { backend, user } = show();
     backend.answer('put', '/workflows/pause', inFlight());
 
-    await user.click(await screen.findByRole('button', { name: t('workflow.switch.pause') }));
+    await fromTheBar(user, 'workflow.switch.pause');
     const confirm = within(await screen.findByRole('dialog')).getByRole('button', {
       name: t('workflow.switch.confirm'),
     });
@@ -218,12 +277,10 @@ describe('the workflows screen — plan 32, F7', () => {
     const { backend, user } = show();
     await screen.findByRole('table');
 
-    expect(button(t('workflow.list.exportSelected', { count: 0 }))).toBeDisabled();
-    await user.click(within(row('active-one')).getByRole('checkbox'));
-    await user.click(within(row('pending-one')).getByRole('checkbox'));
-    await user.click(within(row('invalid-one')).getByRole('checkbox'));
-    await user.click(within(row('invalid-one')).getByRole('checkbox'));
-    await user.click(button(t('workflow.list.exportSelected', { count: 2 })));
+    for (const name of ['active-one', 'pending-one', 'invalid-one', 'invalid-one']) {
+      await select(user, name);
+    }
+    await user.click(button(t('workflow.selection.export')));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith(expect.any(Blob), 'workflows.zip');
     });
@@ -231,16 +288,12 @@ describe('the workflows screen — plan 32, F7', () => {
       { ids: ['active-one', 'pending-one'] },
     ]);
 
-    await user.click(
-      within(row('inactive-one')).getByRole('button', { name: t('workflow.list.export') }),
-    );
+    await choose(user, 'inactive-one', t('workflow.list.export'));
     await waitFor(() => {
       expect(onSave).toHaveBeenLastCalledWith(expect.any(Blob), 'review.yaml');
     });
 
-    await user.click(
-      within(row('active-one')).getByRole('button', { name: t('workflow.list.deactivate') }),
-    );
+    await choose(user, 'active-one', t('workflow.list.deactivate'));
     await waitFor(() => {
       expect(backend.bodies('delete', '/workflows/active-one/activation')).toHaveLength(1);
     });
@@ -264,7 +317,7 @@ describe('the workflows screen — plan 32, F7', () => {
       );
       await screen.findByRole('table');
 
-      await user.click(within(row(name)).getByRole('button', { name: t(action) }));
+      await choose(user, name, t(action));
       expect(await screen.findByRole('alert')).toHaveTextContent(t('workflow.error.notFound'));
       expect(onSave).not.toHaveBeenCalled();
     },
@@ -277,8 +330,8 @@ describe('the workflows screen — plan 32, F7', () => {
     );
     await screen.findByRole('table');
 
-    await user.click(within(row('active-one')).getByRole('checkbox'));
-    await user.click(button(t('workflow.list.exportSelected', { count: 1 })));
+    await select(user, 'active-one');
+    await user.click(button(t('workflow.selection.export')));
     expect(await screen.findByRole('alert')).toHaveTextContent(t('common.error.offline'));
   });
 
@@ -317,11 +370,11 @@ describe('the workflows screen — plan 32, F7', () => {
     ).toBeVisible();
   });
 
-  it('opens the import on the paste tab for "New", on upload for "Import" — S-191', async () => {
+  it('opens the import on the paste tab for "Blank" where there is no editor, on upload for "Import" — S-191', async () => {
     const { user } = show();
     await screen.findByRole('table');
 
-    await user.click(button(t('workflow.list.new')));
+    await startBy(user, 'workflow.newMenu.blank');
     const pasted = await screen.findByRole('dialog', { name: t('workflow.import.title') });
     expect(within(pasted).getByRole('tab', { name: t('workflow.import.paste') })).toHaveAttribute(
       'aria-selected',
@@ -329,7 +382,7 @@ describe('the workflows screen — plan 32, F7', () => {
     );
     await user.click(within(pasted).getByRole('button', { name: t('workflow.import.cancel') }));
 
-    await user.click(button(t('workflow.list.import')));
+    await startBy(user, 'workflow.newMenu.import');
     expect(
       within(await screen.findByRole('dialog')).getByRole('tab', {
         name: t('workflow.import.upload'),
@@ -341,9 +394,7 @@ describe('the workflows screen — plan 32, F7', () => {
     const { user } = show();
     await screen.findByRole('table');
 
-    await user.click(
-      within(row('pending-one')).getByRole('button', { name: t('workflow.list.exportTo') }),
-    );
+    await choose(user, 'pending-one', t('workflow.list.exportTo'));
     const dialog = await screen.findByRole('dialog', {
       name: t('workflow.exportTo.title', { name: 'pending-one' }),
     });
@@ -391,9 +442,7 @@ describe('the workflows screen — plan 32, F7', () => {
     backend.answer('post', '/workflows/pending-one/runs', () =>
       Promise.resolve({ runId: null, held: true }),
     );
-    await user.click(
-      within(row('pending-one')).getByRole('button', { name: t('workflow.list.run') }),
-    );
+    await choose(user, 'pending-one', t('workflow.list.run'));
     const held = await screen.findByRole('dialog');
     expect(within(held).getByText(t('workflow.run.noInputs'))).toBeVisible();
     await user.click(within(held).getByRole('button', { name: t('workflow.run.confirm') }));
@@ -412,7 +461,7 @@ describe('the workflows screen — plan 32, F7', () => {
 
     expect(await screen.findByRole('table', { name: pt('workflow.list.caption') })).toBeVisible();
     expect(screen.getByRole('button', { name: pt('workflow.list.new') })).toBeVisible();
-    expect(screen.getByRole('button', { name: pt('workflow.switch.pause') })).toBeVisible();
+    expect(screen.getByRole('button', { name: pt('workflow.list.more') })).toBeVisible();
     expect(within(row('pending-one')).getByText(pt('workflow.state.pending'))).toBeVisible();
     expect(await axe(view.container)).toHaveNoViolations();
   });
@@ -436,7 +485,7 @@ describe('"New workflow" opens the editor — plan 36, D-50', () => {
     backend.answer('post', '/workflows', () => Promise.resolve(CREATED));
     expect(await screen.findByText(t('workflow.list.emptyHelp'))).toBeVisible();
 
-    await user.click(button(t('workflow.list.new')));
+    await startBy(user, 'workflow.newMenu.blank');
     const dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
     const name = within(dialog).getByLabelText(t('workflow.create.name'));
     expect(name).toHaveValue(t('workflow.create.defaultName'));
@@ -455,7 +504,7 @@ describe('"New workflow" opens the editor — plan 36, D-50', () => {
   it('refuses an empty name, and Enter makes it once there is one', async () => {
     const { backend, user } = showWithEditor();
     backend.answer('post', '/workflows', () => Promise.resolve(CREATED));
-    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    await startBy(user, 'workflow.newMenu.blank');
     const dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
     const name = within(dialog).getByLabelText(t('workflow.create.name'));
     const confirm = within(dialog).getByRole('button', { name: t('workflow.create.confirm') });
@@ -479,7 +528,7 @@ describe('"New workflow" opens the editor — plan 36, D-50', () => {
     backend.answer('post', '/workflows', () =>
       Promise.reject(aRefusal('WORKFLOW_NOT_FOUND', 'workflow.error.notFound')),
     );
-    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    await startBy(user, 'workflow.newMenu.blank');
     const dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
     await user.click(within(dialog).getByRole('button', { name: t('workflow.create.confirm') }));
 
@@ -494,14 +543,14 @@ describe('"New workflow" opens the editor — plan 36, D-50', () => {
 
   it('goes to the import on its paste tab by "Paste a text", and closes by "Cancel"', async () => {
     const { user } = showWithEditor();
-    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    await startBy(user, 'workflow.newMenu.blank');
     let dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
     await user.click(within(dialog).getByRole('button', { name: t('workflow.create.cancel') }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    await user.click(button(t('workflow.list.new')));
+    await startBy(user, 'workflow.newMenu.blank');
     dialog = await screen.findByRole('dialog', { name: t('workflow.create.title') });
     await user.click(within(dialog).getByRole('button', { name: t('workflow.create.paste') }));
     const pasted = await screen.findByRole('dialog', { name: t('workflow.import.title') });
@@ -514,9 +563,245 @@ describe('"New workflow" opens the editor — plan 36, D-50', () => {
   it('speaks Portuguese, and passes axe', async () => {
     const pt = translator('pt-BR');
     const { view, user } = showWithEditor({ items: [] }, 'pt-BR');
-    await user.click(await screen.findByRole('button', { name: pt('workflow.list.new') }));
+    await startBy(user, 'workflow.newMenu.blank', pt);
     const dialog = await screen.findByRole('dialog', { name: pt('workflow.create.title') });
     expect(within(dialog).getByLabelText(pt('workflow.create.name'))).toHaveValue('Novo workflow');
     expect(await axe(view.baseElement)).toHaveNoViolations();
+  });
+});
+
+describe('the list, one button per row — plan 32, D-85', () => {
+  it.each([
+    ['active-one', 'run', ['run', 'deactivate', 'export', 'exportTo', 'delete']],
+    ['pending-one', 'activate', ['run', 'activate', 'deactivate', 'export', 'exportTo', 'delete']],
+    ['inactive-one', 'activate', ['activate', 'export', 'exportTo', 'delete']],
+    ['invalid-one', 'why', ['why', 'export', 'exportTo', 'delete']],
+  ])(
+    '%s shows the button of its state, and the rest in its ⋯ and by a right click — S-268',
+    async (name, primary, rest) => {
+      const { user } = show();
+      await screen.findByRole('table');
+      const words = rest.map((key) => t(`workflow.list.${key}`));
+      const menu = t('workflow.list.rowMenu', { name });
+
+      expect(
+        within(row(name))
+          .getAllByRole('button')
+          .map((each) => each.getAttribute('aria-label') ?? each.textContent)
+          .slice(-2),
+      ).toEqual([t(`workflow.list.${primary}`), menu]);
+      expect(await openMenuOf(user, name)).toEqual(words);
+      await user.keyboard('{Escape}');
+
+      await user.pointer({ keys: '[MouseRight]', target: row(name) });
+      const context = await screen.findByRole('menu', { name: menu });
+      expect(
+        within(context)
+          .getAllByRole('menuitem')
+          .map((item) => item.textContent),
+      ).toEqual(words);
+    },
+  );
+
+  it('says how long ago the last run started, and nothing of one that did not start', async () => {
+    const startedAt = new Date(Date.now() - 2 * 3_600_000 - 1_000).toISOString();
+    show({
+      items: [
+        aSummary('ran', { lastRun: { id: 'r1', status: 'failed', startedAt } }),
+        aSummary('queued', { lastRun: { id: 'r2', status: 'queued', startedAt: null } }),
+      ],
+    });
+    await screen.findByRole('table');
+
+    expect(within(row('ran')).getByText('2 hr. ago')).toHaveAttribute('dateTime', startedAt);
+    expect(row('queued').querySelector('time')).toBeNull();
+  });
+
+  it('offers the models and the runs where there is a screen of them to open — S-269', async () => {
+    aWorkflowsBackend({ items: FOUR });
+    const onTemplates = vi.fn();
+    const onOpenRuns = vi.fn();
+    const props = { onSave, onOpenRun, onEdit };
+    const view = render(<WorkflowsScreen {...props} />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    const way = (key: string) =>
+      screen.queryByRole('menuitem', { name: t(`workflow.newMenu.${key}`) });
+    expect(way('blank')).toHaveAccessibleDescription(t('workflow.newMenu.blankHint'));
+    expect(way('import')).toHaveAccessibleDescription(t('workflow.newMenu.importHint'));
+    expect(way('template')).toBeNull();
+    view.unmount();
+
+    render(<WorkflowsScreen {...props} onTemplates={onTemplates} onOpenRuns={onOpenRuns} />);
+    await startBy(user, 'workflow.newMenu.template');
+    expect(onTemplates).toHaveBeenCalledTimes(1);
+    await fromTheBar(user, 'workflow.list.allRuns');
+    expect(onOpenRuns).toHaveBeenCalledTimes(1);
+  });
+
+  it('while paused, says so with the way back, and its menu offers no second pause — S-270', async () => {
+    aWorkflowsBackend({ items: FOUR, paused: true, held: 2 });
+    const view = render(<WorkflowsScreen onSave={onSave} onOpenRun={onOpenRun} />);
+
+    expect(
+      await screen.findByRole('button', { name: t('workflow.switch.resume', { held: 2 }) }),
+    ).toBeVisible();
+    // Nothing is left to offer: no menu at all.
+    expect(screen.queryByRole('button', { name: t('workflow.list.more') })).toBeNull();
+    expect(await axe(view.container)).toHaveNoViolations();
+  });
+});
+
+describe('a selection of workflows — plan 32, S-274', () => {
+  const bar = (count: number) =>
+    screen.queryByRole('toolbar', { name: t('workflow.selection.label', { count }) });
+  const everyone = () => screen.getByRole('checkbox', { name: t('workflow.list.select') });
+
+  it('brings its bar only while something is selected, and "select all" goes both ways', async () => {
+    const { user } = show();
+    await screen.findByRole('table');
+    expect(screen.queryByRole('toolbar')).toBeNull();
+
+    await select(user, 'pending-one');
+    expect(bar(1)).toBeVisible();
+    expect(everyone()).toBePartiallyChecked();
+    await user.click(everyone());
+    expect(bar(4)).toBeVisible();
+    expect(everyone()).toBeChecked();
+    await user.click(everyone());
+    expect(screen.queryByRole('toolbar')).toBeNull();
+
+    await select(user, 'active-one');
+    await user.keyboard('{Shift>}');
+    await select(user, 'inactive-one');
+    await user.keyboard('{/Shift}');
+    expect(bar(3)).toBeVisible();
+    await user.click(button(t('workflow.selection.clear')));
+    expect(screen.queryByRole('toolbar')).toBeNull();
+  });
+
+  it('counts and exports only what the list still shows, when one is deleted elsewhere', async () => {
+    const { backend, user } = show();
+    await screen.findByRole('table');
+    await select(user, 'active-one');
+    await select(user, 'pending-one');
+
+    // Another device deleted `pending-one`: the next read of the list comes without it.
+    backend.answer('get', '/workflows', () =>
+      Promise.resolve({
+        items: FOUR.filter((each) => each.id !== 'pending-one'),
+        paused: false,
+        held: 0,
+      }),
+    );
+    await choose(user, 'active-one', t('workflow.list.deactivate'));
+    await waitFor(() => {
+      expect(bar(1)).toBeVisible();
+    });
+    await user.click(button(t('workflow.selection.export')));
+    await waitFor(() => {
+      expect(backend.bodies('bytes', '/workflows/export')).toEqual([{ ids: ['active-one'] }]);
+    });
+  });
+});
+
+describe('deleting from the list — plan 32, D-85', () => {
+  const remove = t('workflow.list.delete');
+  const confirm = (dialog: HTMLElement) =>
+    within(dialog).getByRole('button', { name: t('workflow.delete.confirm') });
+
+  it('asks first, with the focus on the way out, and deletes nothing when kept — S-271', async () => {
+    const { backend, user } = show();
+    await screen.findByRole('table');
+
+    await choose(user, 'active-one', remove);
+    const dialog = await screen.findByRole('dialog', {
+      name: t('workflow.delete.titleOne', { name: 'active-one' }),
+    });
+    expect(within(dialog).getByText(t('workflow.delete.description'))).toBeVisible();
+    const keep = within(dialog).getByRole('button', { name: t('workflow.delete.keep') });
+    await waitFor(() => {
+      expect(keep).toHaveFocus();
+    });
+    await user.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(backend.bodies('delete', '/workflows/active-one')).toEqual([]);
+  });
+
+  it('deletes one, once however many clicks, and reads the list again — S-271, S-273', async () => {
+    const { backend, user } = show();
+    await screen.findByRole('table');
+    let done: () => void = () => undefined;
+    backend.answer(
+      'delete',
+      '/workflows/active-one',
+      () =>
+        new Promise((resolve) => {
+          done = () => {
+            resolve(undefined);
+          };
+        }),
+    );
+
+    await choose(user, 'active-one', remove);
+    const dialog = await screen.findByRole('dialog');
+    await user.click(confirm(dialog));
+    const pending = await within(dialog).findByRole('button', {
+      name: t('workflow.delete.pending'),
+    });
+    expect(pending).toBeDisabled();
+    // Neither a second click nor `Esc` does anything to a request on its way.
+    await user.click(pending);
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    backend.answer('get', '/workflows', () =>
+      Promise.resolve({ items: FOUR.slice(1), paused: false, held: 0 }),
+    );
+    done();
+    await waitFor(() => {
+      expect(screen.queryByRole('rowheader', { name: 'active-one' })).toBeNull();
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(backend.bodies('delete', '/workflows/active-one')).toHaveLength(1);
+  });
+
+  it('deletes a selection, names the one refused and why, and forgets it at the next one — S-272', async () => {
+    const { backend, user } = show();
+    backend.answer('delete', '/workflows/pending-one', () =>
+      Promise.reject(aRefusal('WORKFLOW_NOT_FOUND', 'workflow.error.notFound')),
+    );
+    await screen.findByRole('table');
+    await select(user, 'active-one');
+    await select(user, 'pending-one');
+    await user.click(button(t('workflow.selection.delete')));
+
+    const dialog = await screen.findByRole('dialog', {
+      name: t('workflow.delete.titleMany', { count: 2 }),
+    });
+    expect(
+      within(within(dialog).getByRole('list', { name: t('workflow.delete.list') }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['active-one', 'pending-one']);
+    await user.click(confirm(dialog));
+
+    const refused = t('workflow.delete.refused', {
+      name: 'pending-one',
+      reason: t('workflow.error.notFound'),
+    });
+    const alert = await screen.findByRole('alert');
+    expect(
+      within(alert)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([refused]);
+    expect(backend.bodies('delete', '/workflows/active-one')).toHaveLength(1);
+
+    await choose(user, 'inactive-one', remove);
+    expect(screen.queryByText(refused)).toBeNull();
   });
 });

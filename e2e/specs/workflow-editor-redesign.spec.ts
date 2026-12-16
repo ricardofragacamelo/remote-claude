@@ -65,7 +65,10 @@ test(`${redesign.id} — an action dragged onto the canvas is born valid; the ba
   await expect(node(page, 'start')).toBeVisible();
 
   const palette = page.getByRole('region', { name: expected.palette });
-  await palette.getByRole('button', { name: new RegExp(`^${expected.notify}`) }).dragTo(canvas);
+  // Moved in steps, so the drag has begun before the drop even when the page is slow (plan 40, cycle 9).
+  await palette
+    .getByRole('button', { name: new RegExp(`^${expected.notify}`) })
+    .dragTo(canvas, { steps: 10 });
   await expect(node(page, 'notify')).toBeVisible();
   // Born from its starter, the text stays valid.
   await expect(page.getByRole('button', { name: expected.valid, exact: true })).toBeVisible();

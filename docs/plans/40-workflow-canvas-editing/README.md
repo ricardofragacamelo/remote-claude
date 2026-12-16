@@ -114,7 +114,7 @@ muda só as linhas que toca, desfaz em um passo e entra no histórico com um ró
 | F1 | [Backend](F1-backend.md) | direção no layout, notas no grafo, catálogo de padrões | B-04…B-06 | ✅ |
 | F2 | [Gestos no desenho](F2-canvas-gestures.md) | "+", menu, seleção múltipla, copiar e colar, busca, notas, padrões | B-07…B-13 | ✅ |
 | F3 | [Modos e vistas](F3-modes-and-views.md) | Configuração, descrição, direção, histórico, comandos, imagem, nomes, foco, zoom | B-14…B-21 | ✅ |
-| F4 | [E2E](F4-e2e.md) | a edição pela porta do usuário; os portões completos | B-22, B-23 | 🔲 |
+| F4 | [E2E](F4-e2e.md) | a edição pela porta do usuário; os portões completos | B-22, B-23 | ✅ |
 
 ## Mapa de normas
 
@@ -124,7 +124,7 @@ muda só as linhas que toca, desfaz em um passo e entra no histórico com um ró
 | Backend | B-04…B-06 | [backend/03](../../architecture/backend/03-modules.md) | S-11…S-24 |
 | Gestos no desenho | B-07…B-13 | [web/01](../../architecture/web/01-architecture.md), [web/03](../../architecture/web/03-ui-system.md) | S-25…S-66 |
 | Modos e vistas | B-14…B-21 | [web/03](../../architecture/web/03-ui-system.md), [shared/02-i18n](../../architecture/shared/02-i18n.md) | S-67…S-106 |
-| E2E e portões | B-22, B-23 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-107…S-112 |
+| E2E e portões | B-22, B-23 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-107…S-113 |
 
 ---
 

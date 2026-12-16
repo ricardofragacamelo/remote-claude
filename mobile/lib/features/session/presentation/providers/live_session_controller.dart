@@ -170,6 +170,15 @@ class LiveSessionController extends _$LiveSessionController {
       _promptIds.add(first);
     }
 
+    // And what its `session.started` said, heard by that screen before this one was built — the
+    // event is not always replayed here, and without it the screen would name the default engine
+    // for this session's (plan 28, S-126).
+    final SessionFacts? opened = ref.read(firstPromptsProvider.notifier).takeOpened(sessionId);
+
+    if (opened != null) {
+      _live = Conversation(facts: opened);
+    }
+
     // The resume point is read at attach time, and again after every reconnection, so the replay
     // starts where this screen actually got to.
     final void Function() stop = watch.follow(sessionId, () => _resumeFrom);
@@ -190,7 +199,7 @@ class LiveSessionController extends _$LiveSessionController {
       stop();
     });
 
-    return const LiveSession();
+    return opened == null ? const LiveSession() : LiveSession(conversation: _live);
   }
 
   /// What keeps this controller alive while the session is open in the app.

@@ -1,0 +1,43 @@
+{
+  "id": "40·S-107…S-112",
+  "title": "editing on the drawing in the browser: a step put on a link, duplicated, renamed and removed from its menu and its keys; steps chosen by the lasso and wrapped in a group, copied to another workflow and pasted; a step found, a note written, a pattern inserted and the drawing turned, all kept after saving; the mode Configuration, the history of the edits, a command of the palette, the image, the focus and the zoom from afar; and the three modes under the axe in both themes",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "editorTitle": "Workflow editor",
+    "canvas": "Flow of {{name}}",
+    "insert": "Insert a step between {{from}} and {{to}}",
+    "pickerSearch": "Find an action",
+    "notify": "Send a notice",
+    "menu": "Actions of {{name}}",
+    "duplicate": "Duplicate",
+    "rename": "New name of {{name}}",
+    "chosen": "{{count}} steps chosen",
+    "wrapRepeat": "Wrap in \"repeat until\"",
+    "find": "Find a step",
+    "found": "{{at}} of {{of}}",
+    "noteField": "Text of the note",
+    "patterns": "Patterns",
+    "pattern": "Decide and tell",
+    "toRight": "Draw from left to right",
+    "save": "Save",
+    "saved": "Saved",
+    "modeConfig": "Configuration",
+    "modeText": "Text",
+    "modeDesign": "Visual",
+    "general": "General",
+    "name": "Name",
+    "history": "History of the edits",
+    "opened": "Opened",
+    "turn": "Workflow: turn the drawing",
+    "export": "Export the drawing as an image",
+    "exportPng": "As PNG",
+    "focus": "Focus on the drawing",
+    "unfocus": "Leave the focus",
+    "palette": "Add a step",
+    "zoomOut": "Zoom Out",
+    "themes": ["light", "dark"]
+  }
+}

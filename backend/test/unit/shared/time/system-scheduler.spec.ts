@@ -1,8 +1,26 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SystemScheduler } from '@shared/time/system-scheduler';
+import { MAX_TIMER_MS, SystemScheduler } from '@shared/time/system-scheduler';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('SystemScheduler', () => {
+  it('waits past the longest timer of Node, and cancels in the middle of it — plan 32, S-261', () => {
+    vi.useFakeTimers();
+    const ran: string[] = [];
+    const scheduler = new SystemScheduler();
+    scheduler.after(MAX_TIMER_MS + 1_000, () => ran.push('long'));
+    const cancel = scheduler.after(MAX_TIMER_MS + 1_000, () => ran.push('cancelled'));
+
+    vi.advanceTimersByTime(MAX_TIMER_MS + 999);
+    expect(ran).toEqual([]);
+    cancel();
+    vi.advanceTimersByTime(1);
+    expect(ran).toEqual(['long']);
+  });
+
   it('runs the task after the delay', async () => {
     const ran: string[] = [];
     new SystemScheduler().after(1, () => ran.push('fired'));

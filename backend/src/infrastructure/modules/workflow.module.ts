@@ -206,9 +206,6 @@ import { WorkspaceModule } from './workspace.module';
 /** The installation a workflow is checked and indexed against. */
 const INSTALLATION = Symbol('WorkflowInstallation');
 
-/** How long a command of a verification runs when its step says no `timeout` (plan 34, D-43). */
-const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
-
 /**
  * The `workflow` module (plan 32, ADR-027): the definitions, their versions and activations, the
  * triggers and the runs. It reaches the others only through its own ports — the engines of the
@@ -679,7 +676,6 @@ const VERIFY_TIMEOUT_MS = 30 * 60 * 1000;
           new PreflightAction(rules, git, runs, sessions, desk),
           new VerifyAction(commands, rules, desk, trail, clock, {
             logMaxBytes: config.workflow.runImports.logBytes,
-            defaultTimeoutMs: VERIFY_TIMEOUT_MS,
           }),
           // Plan 35 — a workflow answers a question or a plan of a session.
           new QuestionAnswerAction(

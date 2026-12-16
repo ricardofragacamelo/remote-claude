@@ -35,18 +35,25 @@ interface WireError {
   };
 }
 
+/** Bad gateway, unavailable, gateway timeout — what a proxy answers with nobody behind it. */
+const GATEWAY_STATUSES: ReadonlySet<number> = new Set([502, 503, 504]);
+
 /**
  * The backend's error envelope as an `AppError`.
  *
  * Anything that does not look like the envelope — a proxy's HTML error page, a truncated body —
  * still has to become something the UI can show, so it becomes the unexpected error with whatever
  * trace we do have.
+ *
+ * [status] is what the HTTP answer came with, when there was one: a gateway status with no envelope
+ * was said by what stands in front of the backend — it never got there, and that is what the person
+ * reads, not that something broke.
  */
-export function toAppError(body: unknown, fallbackTraceId: string): AppError {
+export function toAppError(body: unknown, fallbackTraceId: string, status?: number): AppError {
   const wire = (body as WireError | null)?.error;
 
   if (wire === undefined || typeof wire.code !== 'string' || typeof wire.messageKey !== 'string') {
-    return new AppError('INTERNAL_ERROR', 'common.error.unexpected', fallbackTraceId);
+    return withoutEnvelope(fallbackTraceId, status);
   }
 
   return new AppError(
@@ -56,6 +63,13 @@ export function toAppError(body: unknown, fallbackTraceId: string): AppError {
     isRecord(wire.params) ? wire.params : {},
     Array.isArray(wire.details) ? (wire.details as AppErrorDetail[]) : [],
   );
+}
+
+/** What an answer that is not the envelope means: nobody behind the gateway, or the unexpected. */
+function withoutEnvelope(traceId: string, status: number | undefined): AppError {
+  return status !== undefined && GATEWAY_STATUSES.has(status)
+    ? toTransportError(traceId)
+    : new AppError('INTERNAL_ERROR', 'common.error.unexpected', traceId);
 }
 
 /** A failure with no response at all: the network, or a timeout. */

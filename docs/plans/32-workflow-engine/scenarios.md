@@ -97,7 +97,7 @@ de erro decididos em [decisions.md](decisions.md).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-40 | sem `limits`, valem os padrões do §6.9 (`maxDepth` 3, `maxRunsPerHour` 10, `timeout` 30m, `maxCostUsd` 2.00, `maxSessions` 10, `concurrency` skip, `maxParallel` 3, `maxVisits` 1) | eq | unit | — | B-10 | ✅ |
+| S-40 | sem `limits`, valem os padrões do §6.9 (`maxDepth` 3, `maxRunsPerHour` 10, `timeout` e `maxCostUsd` sem limite — D-84, `maxSessions` 10, `concurrency` skip, `maxParallel` 3, `maxVisits` 1) | eq | unit | — | B-10 | ✅ |
 | S-41 | `maxSessions: 200` com o teto em 200 é aceito; `201` é erro "acima do teto da instalação" com `params.ceiling` | fron | unit | — | B-10 | ✅ |
 | S-42 | `RC_WORKFLOW_MAX_DEPTH=0`, negativo ou não numérico derruba o boot com a variável no erro; ausente usa o padrão | err | unit | — | B-10 | ✅ |
 | S-43 | as variáveis `RC_WORKFLOW_*` têm comentário no `.env.example` e entrada no catálogo gerado (`pnpm env:docs` sem diff) | eq | unit | — | B-10 | ✅ |
@@ -194,6 +194,14 @@ de erro decididos em [decisions.md](decisions.md).
 | S-257 | o mesmo `eventId` guardado duas vezes vira um disparo só; despausar duas vezes (duas telas) esvazia uma vez | idem | integration | — | B-18 | ✅ |
 | S-258 | um evento que chega enquanto a fila esvazia entra depois dos guardados | conc | integration | — | B-18 | ✅ |
 | S-259 | desativar ou apagar um workflow durante a pausa descarta os disparos guardados dele; ativar outra versão faz os guardados rodarem com a versão ativa no esvaziamento | est | integration | — | B-18 | ✅ |
+| S-260 | sem `timeout` nem `maxCostUsd`, no texto e na instalação, a execução não tem limite de um nem de outro: não para, não avisa dos 80 % e o preflight não estima (D-84) | fron | unit | — | B-10 | ✅ |
+| S-261 | com `RC_WORKFLOW_MAX_TIMEOUT` vazio qualquer duração é aceita, mesmo além do maior timer do Node (24,8 dias); com teto da instalação, ele vale para quem não informou (D-84) | fron | unit | — | B-10 | ✅ |
+| S-262 | um `maxCostUsd` lido de uma entrada vazia é sem limite; escrito e sem ser um número positivo (`x`, `0`, `-5`, `12,50`) é recusado com o campo (D-84) | err | unit | `INVALID_INPUT` | B-21 | ✅ |
+| S-263 | um `verify` sem `timeout` roda até terminar, e a regra "durante a execução" de uma execução sem prazo é retirada no fim dela (D-84) | est | unit | — | B-21 | ✅ |
+| S-264 | um modelo roda sem orçamento nem tempo; um orçamento zero ou negativo é recusado, nunca descartado (D-84) | err | integration | `INVALID_INPUT` | B-21 | ✅ |
+| S-265 | a ativação diz que a versão não tem limite de tempo, de custo, ou de nenhum dos dois (D-84) | eq | unit | — | B-36 | ✅ |
+| S-266 | um workflow sem `limits` roda até o fim sem limite de tempo nem de custo (D-84) | eq | e2e | — | B-45 | ✅ |
+| S-267 | web: um modelo roda com o orçamento vazio, sem limites; um orçamento zero é recusado no campo (D-84) | err | e2e | `INVALID_INPUT` | B-45 | ✅ |
 
 ## O gatilho `files.changed` — B-48
 
@@ -315,7 +323,7 @@ de erro decididos em [decisions.md](decisions.md).
 | S-140 | `notify` com `severity` e `channels: [center, push]` entrega na central e no push, e devolve `delivered` | eq | integration | — | B-28 | ✅ |
 | S-141 | `decision.request` abre uma decisão pelo 31, deixa a execução `waiting` e a acorda com a resposta, `by` e `from` | est | integration | — | B-28 | ✅ |
 | S-142 | a decisão respondida duas vezes (web e app) acorda a execução uma vez só | conc | integration | — | B-28 | ✅ |
-| S-143 | `wait: { for: 5m }` espera cinco minutos; `wait: { until, timeout }` acorda com a condição ou falha no prazo | eq | unit | — | B-28 | ✅ |
+| S-143 | `wait: { for: 5m }` espera cinco minutos; `wait: { until, timeout }` acorda com a condição ou falha no prazo, quando há um (D-84) | eq | unit | — | B-28 | ✅ |
 | S-144 | `workflow.run` roda o filho com os `inputs`, a profundidade + 1, e devolve as saídas dele | eq | integration | — | B-28 | ✅ |
 | S-145 | `workflow.run` de um workflow inativo, ou acima do `maxDepth`, falha o passo | err | integration | — | B-28 | ✅ |
 
@@ -407,6 +415,16 @@ de erro decididos em [decisions.md](decisions.md).
 | S-192 | a importação recusada mostra a mensagem do `messageKey` (`422`, `413`, `415`) sem perder o que foi escolhido | err | integration | — | B-36 | ✅ |
 | S-193 | o interruptor global pede confirmação ao ligar e diz quantas execuções vai pausar | eq | integration | — | B-36 | ✅ |
 | S-194 | toda string vem do catálogo, nos dois idiomas, e a tela passa no axe | eq | integration | — | B-36 | ✅ |
+| S-268 | cada linha mostra o botão do seu estado, e o `⋯` e o menu de contexto oferecem só o que o estado permite (D-85) | eq | integration | — | B-36 | ✅ |
+| S-269 | "Novo workflow" oferece em branco, a partir de um modelo e importar, e cada um abre o seu (D-85) | eq | integration | — | B-36 | ✅ |
+| S-270 | com tudo pausado, a tela diz isso com o botão de retomar, e o menu não oferece pausar de novo (D-85) | est | integration | — | B-36 | ✅ |
+| S-271 | excluir pergunta antes, com o foco em "Manter"; manter não envia nada, e confirmar tira da lista (D-85) | est | integration | — | B-36 | ✅ |
+| S-272 | numa exclusão em lote, um recusado não para os outros e é dito pelo nome com o motivo (D-85) | err | integration | `WORKFLOW_NOT_FOUND` | B-36 | ✅ |
+| S-273 | confirmar a exclusão duas vezes, ou apertar `Esc` com o pedido a caminho, envia um pedido só (D-85) | idem | integration | — | B-36 | ✅ |
+| S-274 | a barra da seleção só existe com algo selecionado; "selecionar todos" vai e volta, Shift seleciona o trecho, e um workflow excluído em outro lugar sai da contagem e da exportação (D-85) | conc | integration | — | B-36 | ✅ |
+| S-275 | web: a lista num telefone de 390 px e num desktop, nos dois temas, não rola de lado nem viola o axe, e o `⋯` mantém toda ação ao alcance (D-85) | fron | e2e | — | B-36 | ✅ |
+| S-276 | web: um workflow excluído pelo `⋯` e os outros pela seleção continuam fora da lista depois de recarregar (D-85) | est | e2e | — | B-36 | ✅ |
+| S-277 | com o backend fora, a lista diz que não falou com ele e oferece "tentar de novo"; uma releitura que falha não tira da tela a lista já lida (D-85) | err | integration | `NETWORK_UNREACHABLE` | B-36 | ✅ |
 
 ## Web — disparo e lista — B-37
 

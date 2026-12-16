@@ -222,8 +222,10 @@ describe('the conversations with the workflow assistant', () => {
       (count) => count === 0,
       5_000,
     );
+    // Only this conversation's facts: the session of the test before is closed by `beforeEach`, and
+    // its close may reach the trail after the reset.
     const facts = await w.query<{ kind: string; details: Record<string, unknown> }>(
-      sql`SELECT kind, details FROM audit_events WHERE kind LIKE 'workflow.builder%' ORDER BY id`,
+      sql`SELECT kind, details FROM audit_events WHERE kind LIKE 'workflow.builder%' AND details->>'conversation' = ${id} ORDER BY id`,
     );
     expect(facts.map((fact) => fact.kind)).toEqual([
       'workflow.builderOpened',

@@ -229,7 +229,8 @@ const templateFields = {
   workspace: z.string().min(1).max(4_096),
   autonomy: z.enum(['supervised', 'balanced', 'autonomous']).default('balanced'),
   engine: z.string().min(1).max(64).optional(),
-  budgetUsd: z.number().positive().optional(),
+  // Refused by the use case when it is no amount, naming the field as every other rule of the form.
+  budgetUsd: z.number().optional(),
   timeout: z.string().min(1).max(16).optional(),
   commit: z.enum(['perItem', 'atEnd', 'never']).optional(),
 };

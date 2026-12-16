@@ -213,7 +213,7 @@ describe('budgets refusing new turns — plan 16, B-26', () => {
           )
         ).rows[0]?.count ?? 0,
       (count) => count > 0,
-      5_000,
+      15_000,
     );
   }
 
@@ -374,7 +374,9 @@ describe('budgets refusing new turns — plan 16, B-26', () => {
       'the alerts pushed',
       () => Promise.resolve(provider.sent.filter((message) => message.kind === 'budgetAlert')),
       (sent) => sent.length >= 4,
-      5_000,
+      // Four pushes leave one by one through the provider: under the whole suite's load, 5 s saw
+      // three of them (plan 40, cycle 16) — the wait is for delivery, not what is measured.
+      15_000,
     );
 
     expect(pushes.map((message) => message.target.deviceId).sort()).toEqual(
