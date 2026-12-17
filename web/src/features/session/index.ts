@@ -6,6 +6,8 @@ export { requestToolReveal } from './store/tool-reveal.store';
 export { registerSessionsView, SESSIONS_VIEW } from './components/sessions/registration';
 export { registerAgentChanges } from './register-changes';
 export { addTextToAgentContext, registerAgentContext } from './register-context';
+export { MentionList } from './components/composer/CompletionList';
+export { useFileMention } from './hooks/useFileMention';
 export { mentionProviders } from './lib/mention-providers';
 export type { MentionProvider } from './lib/mention-providers';
 export type { ContextItem } from './types/context';

@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowAction, WorkflowGraph, WorkflowGraphNode } from '@remote-claude/contracts';
 
@@ -20,6 +21,8 @@ export interface StepPanelProps {
   onRenamed(name: string): void;
   /** "Show in the text" (plan 39, S-70). */
   onShowText?(step: string): void;
+  /** "Ask the assistant" about the step (plan 41, B-10). */
+  onAsk?(step: string): void;
 }
 
 /** Asks before removing a step others point at, naming them (S-53). */
@@ -49,6 +52,43 @@ function RemovalDialog({ tools }: { readonly tools: EditorTools }): React.JSX.El
   );
 }
 
+/** What is done from a step besides its form: its lines in the text, and asking about it. */
+function StepActions({
+  step,
+  onShowText,
+  onAsk,
+}: Pick<StepPanelProps, 'onShowText' | 'onAsk'> & { readonly step: string }): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap gap-2">
+      {onShowText !== undefined && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            onShowText(step);
+          }}
+        >
+          {t('workflowEditor.node.showText')}
+        </Button>
+      )}
+      {onAsk !== undefined && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5"
+          onClick={() => {
+            onAsk(step);
+          }}
+        >
+          <Sparkles aria-hidden className="size-3.5" />
+          {t('workflowEditor.ask.about')}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /**
  * The chosen step (plan 36, B-15, B-16): what it is, the form of its action, where it goes, and
  * "remove". A reserved node — the trigger, the end — is described, never edited.
@@ -61,18 +101,7 @@ export function StepPanel(props: StepPanelProps): React.JSX.Element {
   return (
     <div className="flex flex-col gap-3 p-3">
       <NodePanel node={node} action={action} />
-      {node !== null && node.lines !== null && props.onShowText !== undefined && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="self-start"
-          onClick={() => {
-            props.onShowText?.(node.id);
-          }}
-        >
-          {t('workflowEditor.node.showText')}
-        </Button>
-      )}
+      {node !== null && node.lines !== null && <StepActions {...props} step={node.id} />}
       {editable && (
         <>
           <NodeForm

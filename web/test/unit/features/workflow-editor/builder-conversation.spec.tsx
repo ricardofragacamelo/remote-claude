@@ -127,7 +127,7 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     expect(watched.at(-1)?.id).toBe(aConversation().id);
 
     act(() => {
-      result.current.send('a notice', 'format: x');
+      result.current.send({ prompt: 'a notice' }, 'format: x');
     });
     await waitFor(() => {
       expect(result.current.conversation?.state).toBe('thinking');
@@ -172,7 +172,10 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     });
 
     act(() => {
-      result.current.send('quick', '');
+      result.current.send({ prompt: 'quick' }, '');
+    });
+    await waitFor(() => {
+      expect(vi.mocked(api.post).mock.calls.at(-1)?.[0]).toMatch(/turns$/);
     });
     act(() => {
       watched[0]?.listener.onConversation(aConversation({ state: 'ready' }));
@@ -205,8 +208,8 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     });
     await waitFor(() => {
       expect(get.mock.calls.length).toBeGreaterThan(before);
+      expect(result.current.conversation?.state).toBe('ready');
     });
-    expect(result.current.conversation?.state).toBe('ready');
 
     expect(result.current.gone).toBe(false);
     act(() => {
@@ -325,7 +328,7 @@ describe('the edges of the conversation — plan 38, B-12', () => {
     });
 
     act(() => {
-      result.current.send('p', '');
+      result.current.send({ prompt: 'p' }, '');
       result.current.end();
     });
     expect(post).not.toHaveBeenCalled();

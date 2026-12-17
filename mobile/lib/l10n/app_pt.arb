@@ -1829,5 +1829,8 @@
   "workflowFlowStaleFromProfile": "pelo perfil da execução",
   "workflowFlowStaleFromElsewhere": "em outra tela",
 
-  "folderSessionAssistant": "Assistente de workflow"
+  "folderSessionAssistant": "Assistente de workflow",
+
+  "workflowRunOpenOnWeb": "Abrir no web",
+  "openOnWebFailed": "Nenhum app deste telefone abre este endereço."
 }

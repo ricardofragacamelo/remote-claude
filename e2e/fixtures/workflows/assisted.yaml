@@ -1,0 +1,14 @@
+# __TAG__ — what the assistant answers to a request with no recording of its own.
+format: remote-claude/workflow@1
+name: Assisted
+trigger: { on: manual }
+steps:
+  start:
+    action: notify
+    message: begin
+  middle:
+    action: notify
+    message: go on
+  old:
+    action: notify
+    message: leave

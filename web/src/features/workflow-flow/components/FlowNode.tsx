@@ -7,9 +7,16 @@ import type { WorkflowGraphNode } from '@remote-claude/contracts';
 
 import { cn } from '@/shared/lib/utils';
 import type { NodeState } from '../lib/flow-graph';
-import { CATEGORY_LOOKS, KIND_LOOKS, STATE_LOOKS, categoryOf, nodeName } from '../lib/flow-words';
+import {
+  CATEGORY_LOOKS,
+  KIND_LOOKS,
+  MARK_LOOKS,
+  STATE_LOOKS,
+  categoryOf,
+  nodeName,
+} from '../lib/flow-words';
 import { nodeFormAt } from '../types/flow';
-import type { NodeForm, NodeMenuItem } from '../types/flow';
+import type { ChangeMark, NodeForm, NodeMenuItem } from '../types/flow';
 import { NodeMenu, RenameField } from './NodeMenu';
 import { ErrorCount, StateBadge } from './StateBadge';
 
@@ -38,6 +45,8 @@ export interface FlowNodeData extends Record<string, unknown> {
   onRenamed?(id: string, name: string | null): void;
   /** Which way the drawing flows: where a link leaves the node and comes into it (plan 40, D-05). */
   readonly direction?: 'down' | 'right';
+  /** What the step is to the text before, in a comparison (plan 41, D-07). */
+  readonly mark?: ChangeMark;
 }
 
 /**
@@ -114,6 +123,9 @@ const SHAPES = {
 
 /** The border of a node: its state in a run, its errors in the editor, the plain one otherwise. */
 function borderOf(data: FlowNodeData): string {
+  if (data.mark !== undefined) {
+    return MARK_LOOKS[data.mark].tone;
+  }
   if (data.state !== null) {
     return STATE_LOOKS[data.state].tone;
   }
@@ -139,15 +151,39 @@ function classesOf(data: FlowNodeData): string {
   );
 }
 
+/** The word a node adds to its name: its state in a run, its mark in a comparison — or none. */
+function wordOf(data: FlowNodeData): string | null {
+  if (data.state !== null) {
+    return STATE_LOOKS[data.state].key;
+  }
+  return data.mark === undefined ? null : MARK_LOOKS[data.mark].key;
+}
+
+/** The mark of a step in a comparison: its icon and its word, in its colour (plan 41, S-43). */
+function MarkBadge({ mark }: { readonly mark: ChangeMark }): React.JSX.Element {
+  const { t } = useTranslation();
+  const { icon: Icon, key, tone } = MARK_LOOKS[mark];
+  return (
+    <span
+      className={cn('ml-auto flex shrink-0 items-center gap-1 text-ui-xs', tone)}
+      data-mark={mark}
+    >
+      <Icon aria-hidden className="size-3.5" />
+      {t(key)}
+    </span>
+  );
+}
+
 /** The name a screen reader hears: the step, its kind and — in a run — its state. */
 function useLabel(data: FlowNodeData): { name: string; label: string; kind: string } {
   const { t } = useTranslation();
   const kind = t(KIND_LOOKS[data.node.kind].key);
   const name = nodeName(data.node, kind);
+  const word = wordOf(data);
   const label =
-    data.state === null
+    word === null
       ? t('workflowFlow.node.label', { name, kind })
-      : t('workflowFlow.node.labelState', { name, kind, state: t(STATE_LOOKS[data.state].key) });
+      : t('workflowFlow.node.labelState', { name, kind, state: t(word) });
   return { name, label, kind };
 }
 
@@ -270,7 +306,11 @@ function NodeBody({
                 }}
               />
             ) : (
-              <span className="truncate font-ui-strong">{name}</span>
+              <span
+                className={cn('truncate font-ui-strong', data.mark === 'removed' && 'line-through')}
+              >
+                {name}
+              </span>
             )}
             {form === 'full' && <Subtitle node={node} kind={kind} />}
           </span>
@@ -314,6 +354,7 @@ export function FlowNode({ data }: NodeProps<FlowNodeType>): React.JSX.Element {
         {data.state !== null && (
           <StateBadge state={data.state} visits={data.visits} className="ml-auto" />
         )}
+        {data.mark !== undefined && <MarkBadge mark={data.mark} />}
         {data.current && (
           <span className="rounded bg-primary px-1 text-primary-foreground">
             {t('workflowFlow.node.here')}

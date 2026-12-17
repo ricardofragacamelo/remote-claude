@@ -9565,6 +9565,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Workflow assistant'**
   String get folderSessionAssistant;
+
+  /// Plan 41, B-14 — Opens the panel of a failed run in the browser, where it is fixed
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the web'**
+  String get workflowRunOpenOnWeb;
+
+  /// Plan 41, B-14 — Nothing on the phone opens a page of the web
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone opens this address.'**
+  String get openOnWebFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

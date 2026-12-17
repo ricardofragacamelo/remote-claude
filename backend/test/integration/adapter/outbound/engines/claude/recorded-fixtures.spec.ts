@@ -114,6 +114,12 @@ describe('the recorded fixtures of the Agent SDK', () => {
       'builder-broken-turn.json',
       'builder-valid-turn.json',
       'builder-reading-turn.json',
+      // Plan 41, B-16: one answer of the assistant in each situation.
+      'builder-explain-turn.json',
+      'builder-describe-turn.json',
+      'builder-review-turn.json',
+      'builder-changes-turn.json',
+      'builder-diagnose-turn.json',
     ];
 
     it.each(files.filter((file) => !HAND_WRITTEN.includes(file)))(

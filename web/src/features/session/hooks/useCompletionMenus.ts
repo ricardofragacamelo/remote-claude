@@ -108,6 +108,29 @@ export function useMentionMenu(folder: string, query: string | null): MentionMen
   );
 }
 
+/** No provider offers anything where only files are mentioned. */
+const NO_PROVIDERS: readonly MentionProvider[] = [];
+
+/**
+ * The `@` menu of a box that only mentions files (plan 41, B-11): the same search, over the files of
+ * [folder] alone — no folder, no provider.
+ *
+ * @param query what follows the `@`, or `null` when no `@` is being completed
+ */
+export function useFileMentionMenu(folder: string, query: string | null): MentionMenu {
+  const { outside } = mentionTarget(query ?? '');
+  const prefer = useMemo(() => openAndRecentFiles(folder), [folder]);
+  const asked = query !== null && !outside;
+  const finder = useFileFinder(
+    asked ? folder : null,
+    asked ? { query, kinds: ['file'], prefer, limit: MAX_MENTIONS } : null,
+  );
+  return useMemo(
+    () => mentionMenuOf({ query, outside, folder, providers: NO_PROVIDERS, finder, prefer }),
+    [finder, folder, outside, prefer, query],
+  );
+}
+
 /** What the `@` menu is made of. */
 interface MentionInputs {
   readonly query: string | null;

@@ -58,6 +58,8 @@ export interface EditorTopBarProps {
   /** Why "Save and activate" is off — translated; `null` when it is on. */
   readonly activateBlocked: string | null;
   readonly busy: boolean;
+  /** "Explain this workflow", in the menu of the bar (plan 41, B-15; D-12). */
+  onExplain?(): void;
   /** The history of the edits, and going to one of them (plan 40, B-17). */
   readonly edits?: { readonly state: HistoryState; onGo(entry: number): void };
   /** The focus mode: on or off, and the way to change it (plan 40, B-21). */
@@ -179,33 +181,56 @@ function EditsMenu({
   );
 }
 
-/** Below `md`, what does not fit: the modes and the history, in a menu (S-48). */
-function MoreMenu(props: EditorTopBarProps): React.JSX.Element {
+/**
+ * The menu of the bar: "Explain this workflow" (plan 41, B-15) and, below `md`, what does not fit — the
+ * modes and the history (S-48).
+ */
+function MoreMenu(
+  props: EditorTopBarProps & { readonly desktop: boolean },
+): React.JSX.Element | null {
   const { t } = useTranslation();
+  if (props.desktop && props.onExplain === undefined) {
+    return null;
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <IconButton icon={Ellipsis} label={t('workflowEditor.top.more')} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {MODES.filter((mode) => mode !== props.mode).map((mode) => (
-          <DropdownMenuItem
-            key={mode}
-            onSelect={() => {
-              props.onMode(mode);
-            }}
-          >
-            {t(MODE_KEYS[mode])}
+        {props.onExplain !== undefined && (
+          <DropdownMenuItem onSelect={props.onExplain}>
+            {t('workflowEditor.ask.explain')}
           </DropdownMenuItem>
-        ))}
-        <DropdownMenuItem disabled={!props.status.canUndo} onSelect={props.status.onUndo}>
-          {t('workflowEditor.top.undo')}
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled={!props.status.canRedo} onSelect={props.status.onRedo}>
-          {t('workflowEditor.top.redo')}
-        </DropdownMenuItem>
+        )}
+        {!props.desktop && <NarrowItems {...props} />}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** What the bar leaves to its menu below `md`: the other modes, undo and redo. */
+function NarrowItems(props: EditorTopBarProps): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <>
+      {MODES.filter((mode) => mode !== props.mode).map((mode) => (
+        <DropdownMenuItem
+          key={mode}
+          onSelect={() => {
+            props.onMode(mode);
+          }}
+        >
+          {t(MODE_KEYS[mode])}
+        </DropdownMenuItem>
+      ))}
+      <DropdownMenuItem disabled={!props.status.canUndo} onSelect={props.status.onUndo}>
+        {t('workflowEditor.top.undo')}
+      </DropdownMenuItem>
+      <DropdownMenuItem disabled={!props.status.canRedo} onSelect={props.status.onRedo}>
+        {t('workflowEditor.top.redo')}
+      </DropdownMenuItem>
+    </>
   );
 }
 
@@ -277,7 +302,7 @@ export function EditorTopBar(props: EditorTopBarProps): React.JSX.Element {
           <Sparkles aria-hidden className="size-4" />
           {t('workflowEditor.top.assistant')}
         </Button>
-        {!desktop && <MoreMenu {...props} />}
+        <MoreMenu {...props} desktop={desktop} />
       </div>
     </header>
   );

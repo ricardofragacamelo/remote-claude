@@ -2,13 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
+import type { WorkflowBuilderConversation } from '@remote-claude/contracts';
 
 import { useAuthStore } from '@/features/auth';
+import { api } from '@/shared/api/api';
 import { setCanvasLoader } from '@/features/workflow-flow';
 import * as authService from '@/features/auth/services/auth.service';
 import { listedEngines } from '../../support/engines';
 import { mountApp } from '../../support/app';
 import { translator } from '../../support/render';
+import { aBuilderTurn, aConversation } from '../../support/workflow-builder';
 import { anEditedWorkflow } from '../../support/workflow-editor';
 import {
   aRun,
@@ -220,6 +223,162 @@ describe('the workflows and their runs, screens of their own — plan 32, B-36�
     });
     expect(ask).not.toBeInTheDocument();
     setCanvasLoader();
+  });
+
+  describe('the assistant outside the editor — plan 41, F3', () => {
+    const CONVERSATIONS = '/workflow-builder/conversations';
+
+    /** The backend of the list and of the editor, with an assistant that answers [conversation]. */
+    function withAssistant(conversation: WorkflowBuilderConversation) {
+      const sent: [string, unknown][] = [];
+      setCanvasLoader(() => Promise.resolve(() => <div />));
+      const reads = (path: string): unknown => {
+        if (path === '/workflows/wf-review') {
+          return anEditedWorkflow(null, { id: 'wf-review', name: 'Review' });
+        }
+        if (path === '/workflow-actions') {
+          return { actions: [] };
+        }
+        return path === `${CONVERSATIONS}/c1` ? conversation : undefined;
+      };
+      const backend = aBackend(reads);
+      const get = vi.mocked(api.get).getMockImplementation();
+      vi.mocked(api.get).mockImplementation(((path: string) => {
+        if (path === '/workflows') {
+          // Waiting to be turned on: what the list offers to review.
+          const list = aWorkflowList(['wf-review', 'Review']);
+          return Promise.resolve({
+            ...list,
+            items: list.items.map((item) => ({ ...item, activeVersion: null })),
+          });
+        }
+        return get?.(path);
+      }) as never);
+      const post = vi.mocked(api.post).getMockImplementation();
+      vi.mocked(api.post).mockImplementation(((path: string, body: unknown) => {
+        if (path.startsWith(CONVERSATIONS)) {
+          sent.push([path, body]);
+          return Promise.resolve(conversation);
+        }
+        return path === '/workflows'
+          ? Promise.resolve(anEditedWorkflow(null, { id: 'wf-review', name: 'Review' }))
+          : post?.(path, body);
+      }) as never);
+      vi.spyOn(api, 'patch').mockResolvedValue(conversation as never);
+      vi.spyOn(api, 'delete').mockResolvedValue(undefined);
+      return { backend, sent };
+    }
+
+    afterEach(() => {
+      setCanvasLoader();
+    });
+
+    it('goes from a run that failed to the editor, the assistant explaining it — S-78, S-97', async () => {
+      const user = userEvent.setup();
+      const { sent } = withAssistant(aConversation({ purpose: 'diagnose', runId: 'run-4' }));
+      const app = mountApp('/workflows/runs/run-4');
+      await user.click(
+        await screen.findByRole('button', { name: t('workflow.panel.askAssistant') }),
+      );
+      await waitFor(() => {
+        expect(app.path()).toBe('/workflows/wf-review/edit');
+      });
+      expect(app.search()).toEqual({
+        run: 'run-4',
+        error: 1,
+        step: 'check',
+        version: 1,
+        diagnose: 'run-4',
+      });
+      await waitFor(() => {
+        expect(sent[0]?.[1]).toMatchObject({
+          purpose: 'diagnose',
+          runId: 'run-4',
+          workspace: null,
+        });
+      });
+      // The same way back as "edit and resume", once a newer version is saved.
+      expect(
+        await screen.findByRole('button', { name: t('workflowEditor.resume.back') }),
+      ).toBeVisible();
+    });
+
+    it('reviews a version from the list, and leads a risk to its step in the editor — S-96', async () => {
+      const user = userEvent.setup();
+      withAssistant(
+        aConversation({
+          turns: [
+            aBuilderTurn({
+              intent: 'review',
+              findings: [{ severity: 'high', step: 'review', text: 'no ceiling' }],
+            }),
+          ],
+        }),
+      );
+      const app = mountApp('/workflows');
+      await user.click(await screen.findByRole('button', { name: t('workflow.list.activate') }));
+      const review = await screen.findByRole('region', { name: t('workflowEditor.review.title') });
+      const folder = within(review).getByRole('combobox', {
+        name: t('workflowEditor.builder.folder'),
+      });
+      const [, first] = within(folder).getAllByRole('option');
+      await user.selectOptions(folder, first as HTMLElement);
+      await user.click(
+        within(review).getByRole('button', { name: t('workflowEditor.review.ask') }),
+      );
+      await user.click(
+        await within(review).findByRole('button', {
+          name: t('workflowEditor.findings.seeStep', { step: 'review' }),
+        }),
+      );
+      await waitFor(() => {
+        expect(app.path()).toBe('/workflows/wf-review/edit');
+      });
+      expect(app.search()).toEqual({ step: 'review' });
+    });
+
+    it('describes a new workflow from the list, and opens its editor with the conversation — S-67, S-68', async () => {
+      const user = userEvent.setup();
+      withAssistant(
+        aConversation({
+          turns: [
+            aBuilderTurn({
+              proposal: { yaml: 'name: x\n', valid: true, errors: [], rounds: 0, graph: null },
+            }),
+          ],
+        }),
+      );
+      const app = mountApp('/workflows');
+      await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+      await user.click(
+        await screen.findByRole('menuitem', { name: t('workflow.newMenu.describe') }),
+      );
+      const dialog = await screen.findByRole('dialog', { name: t('workflowEditor.create.title') });
+      await user.type(
+        within(dialog).getByRole('textbox', { name: t('workflowEditor.create.wish') }),
+        'tell me',
+      );
+      const folder = within(dialog).getByRole('combobox', {
+        name: t('workflowEditor.builder.folder'),
+      });
+      const [, first] = within(folder).getAllByRole('option');
+      await user.selectOptions(folder, first as HTMLElement);
+      await user.click(
+        within(dialog).getByRole('button', { name: t('workflowEditor.create.ask') }),
+      );
+      const make = await screen.findByRole('button', { name: t('workflowEditor.create.make') });
+      await waitFor(() => {
+        expect(make).toBeEnabled();
+      });
+      await user.click(make);
+      await waitFor(() => {
+        expect(app.path()).toBe('/workflows/wf-review/edit');
+      });
+      expect(app.search()).toEqual({ assistant: 'c1' });
+      expect(
+        await screen.findByRole('region', { name: t('workflowEditor.builder.title') }),
+      ).toBeVisible();
+    });
   });
 
   it('lists the runs at /workflows/runs, and opens one — S-197', async () => {

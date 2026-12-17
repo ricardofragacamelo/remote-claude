@@ -26,6 +26,7 @@ import 'package:remote_claude/features/workflow/presentation/widgets/ask_first.d
 import 'package:remote_claude/features/workflow/presentation/widgets/remedy_sheet.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/run_batches.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/run_evidence.dart';
+import 'package:remote_claude/features/workflow/presentation/widgets/run_on_web.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/run_sections.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/workflow_screen.dart';
 import 'package:remote_claude/features/workflow/presentation/workflow_words.dart';
@@ -113,6 +114,7 @@ class _WorkflowRunPageState extends ConsumerState<WorkflowRunPage> {
           ),
           RunHead(run: run),
           _Controls(run: run.summary, busy: _busy, onControl: _control),
+          RunOnWeb(run: run),
           RefusalLine(failure: _failure),
           if (run.items.isNotEmpty) ...<Widget>[
             BatchesSection(

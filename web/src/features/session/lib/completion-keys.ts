@@ -31,6 +31,36 @@ export function menuKey(key: string, shift: boolean, index: number, count: numbe
   }
 }
 
+/** What an open menu does with each thing a key asks of it. */
+export interface MenuMoves {
+  move(to: number): void;
+  pick(): void;
+  close(): void;
+}
+
+/**
+ * A key of the box while its menu is open: what it asks is done, and the box never sees it.
+ *
+ * @returns `false` when the key is the box's
+ */
+export function driveMenu(
+  event: React.KeyboardEvent,
+  at: { readonly index: number; readonly count: number },
+  moves: MenuMoves,
+): boolean {
+  const handled = menuKey(event.key, event.shiftKey, at.index, at.count);
+  if (handled === null) {
+    return false;
+  }
+  event.preventDefault();
+  if (handled.kind === 'move') {
+    moves.move(handled.to);
+  } else {
+    moves[handled.kind]();
+  }
+  return true;
+}
+
 export function countOf(open: Completion | null, mention: MentionMenu, slash: SlashMenu): number {
   if (open === null) {
     return 0;

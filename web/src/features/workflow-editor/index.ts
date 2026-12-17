@@ -5,3 +5,8 @@
 export { WorkflowEditor } from './components/WorkflowEditor';
 export type { WorkflowEditorProps } from './components/WorkflowEditor';
 export type { ResumeEditing } from './components/ResumeBanner';
+export type { AssistantEntry } from './hooks/useEditorAssistant';
+// The assistant outside the editor (plan 41, F3): the list of workflows draws them through the app.
+export { ListActivationReview } from './components/ActivationReview';
+export { DescribeWorkflow } from './components/DescribeWorkflow';
+export type { DescribeWorkflowProps } from './components/DescribeWorkflow';

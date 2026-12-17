@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowRun, WorkflowRunStep } from '@remote-claude/contracts';
 
@@ -8,7 +9,7 @@ import { LoadStatus } from '@/shared/components/LoadStatus';
 import { useClock } from '@/shared/hooks/useClock';
 import { useRunControls, useRunText, useWorkflowRun } from '../hooks/useWorkflowRuns';
 import type { RunControls } from '../hooks/useWorkflowRuns';
-import { batchesOf, hasEnded } from '../lib/batches';
+import { batchesOf, errorsOf, hasEnded } from '../lib/batches';
 import { decisionTitle } from '../lib/run-text';
 import { inCourse } from '../lib/run-state';
 import type { RunExportFormat } from '../types/workflow';
@@ -45,6 +46,18 @@ export interface RunPanelProps {
    * to the run with a newer one. Without it, the dialog of plan 34 guides by export and import.
    */
   onEditAndResume?(request: EditAndResume): void;
+  /** "Fix with the assistant" of a run that failed (plan 41, B-14) — absent where there is none. */
+  onAskAssistant?(request: AskAssistant): void;
+}
+
+/** What "fix with the assistant" carries to the editor (plan 41, D-11, D-17). */
+export interface AskAssistant {
+  readonly runId: string;
+  readonly workflowId: string;
+  /** The version that ran. */
+  readonly version: number;
+  /** The way back to resume it, when its error takes a newer version — `null` when it only fixes. */
+  readonly resume: EditAndResume | null;
 }
 
 /** Where a run's panel stands, as its address says it. */
@@ -131,14 +144,45 @@ function editAndResumeOf(
     return undefined;
   }
   return (step) => {
-    onEditAndResume({
-      runId: run.id,
-      workflowId,
-      version: run.workflow.version,
-      error: step.seq,
-      step: step.step,
-      item: step.item?.index ?? null,
-    });
+    onEditAndResume(resumeOf(run, workflowId, step));
+  };
+}
+
+/** The states a run with an error may be asked about: it failed, or it stopped with one (D-05). */
+const STOPPED: readonly string[] = ['failed', 'stopped', 'interrupted'];
+
+/**
+ * What the assistant is asked of [run] — `null` when it did not fail, ran elsewhere or has no workflow
+ * here (plan 41, S-80, S-102). The error it may resume from is the last one open that takes it (D-17).
+ */
+export function askAssistantOf(run: WorkflowRun): AskAssistant | null {
+  const errors = errorsOf(run.steps);
+  const workflowId = run.workflow.id;
+  const failed = run.status === 'failed' || (STOPPED.includes(run.status) && errors.length > 0);
+  if (!failed || workflowId === null || run.origin !== 'native') {
+    return null;
+  }
+  const { version } = run.workflow;
+  const resumable = errors.findLast(
+    ({ error }) => error.open && error.remediations.includes('editAndResume'),
+  );
+  return {
+    runId: run.id,
+    workflowId,
+    version,
+    resume: resumable === undefined ? null : resumeOf(run, workflowId, resumable.step),
+  };
+}
+
+/** "Edit and resume" of [step] — the version that ran, and the way back to it. */
+function resumeOf(run: WorkflowRun, workflowId: string, step: WorkflowRunStep): EditAndResume {
+  return {
+    runId: run.id,
+    workflowId,
+    version: run.workflow.version,
+    error: step.seq,
+    step: step.step,
+    item: step.item?.index ?? null,
   };
 }
 
@@ -211,6 +255,7 @@ function LoadedRun({
   place,
   onPlace,
   onEditAndResume,
+  onAskAssistant,
 }: Omit<RunPanelProps, 'runId'> & { readonly run: WorkflowRun }): React.JSX.Element {
   const { t } = useTranslation();
   const controls = useRunControls(run.id);
@@ -233,6 +278,7 @@ function LoadedRun({
           onWatchSession={onWatchSession}
         />
       )}
+      {onAskAssistant !== undefined && <AskAssistantButton run={run} onAsk={onAskAssistant} />}
       <RunRefusal error={refusalOf(controls)} now={now} />
       {chained && hasEnded(run.status) && <RunReport run={run} batches={batches} />}
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
@@ -292,6 +338,33 @@ function LoadedRun({
         }}
       />
     </div>
+  );
+}
+
+/** "Fix with the assistant" (plan 41, B-14; D-11): only on a run of here that failed. */
+function AskAssistantButton({
+  run,
+  onAsk,
+}: {
+  readonly run: WorkflowRun;
+  onAsk(request: AskAssistant): void;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const request = askAssistantOf(run);
+  if (request === null) {
+    return null;
+  }
+  return (
+    <Button
+      variant="outline"
+      className="gap-1.5 self-start"
+      onClick={() => {
+        onAsk(request);
+      }}
+    >
+      <Sparkles aria-hidden className="size-4" />
+      {t('workflow.panel.askAssistant')}
+    </Button>
   );
 }
 

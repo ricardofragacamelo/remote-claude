@@ -5706,4 +5706,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get folderSessionAssistant => 'Assistente de workflow';
+
+  @override
+  String get workflowRunOpenOnWeb => 'Abrir no web';
+
+  @override
+  String get openOnWebFailed => 'Nenhum app deste telefone abre este endereço.';
 }

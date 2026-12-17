@@ -2,6 +2,9 @@ import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphNode } from '@remot
 
 import type { DrawnState } from '../lib/flow-graph';
 
+/** What a step of a comparison is to the text before: new, taken out, or saying something else (plan 41). */
+export type ChangeMark = 'added' | 'removed' | 'changed';
+
 /** What the canvas draws over the graph, and what it tells. */
 export interface WorkflowGraphViewProps {
   readonly graph: WorkflowGraph;
@@ -32,6 +35,9 @@ export interface WorkflowGraphViewProps {
   readonly emptyHint?: string;
   /** The editing of plan 40 on the canvas — absent in a run, and while the text does not read. */
   readonly editing?: CanvasEditing;
+  /** In a comparison (plan 41, B-08): the mark of each step, and the links that are new. */
+  readonly marks?: ReadonlyMap<string, ChangeMark>;
+  readonly newLinks?: ReadonlySet<string>;
 }
 
 /** One item of the menu of a node (plan 40, B-08): its words, its shortcut, and what it does. */

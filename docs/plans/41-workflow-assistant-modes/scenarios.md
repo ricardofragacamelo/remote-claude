@@ -72,73 +72,73 @@ no texto sem o clique da pessoa e sem que um anexo saia da pasta.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-43 | a comparação marca um passo adicionado, um removido e um mudado | eq | unit | — | B-08 | ⬜ |
-| S-44 | só a ordem das chaves e as aspas diferentes não contam como mudado | fron | unit | — | B-08 | ⬜ |
-| S-45 | um passo renomeado aparece como removido e adicionado, e a legenda explica | eq | unit | — | B-08 | ⬜ |
-| S-46 | uma ligação nova é tracejada, e uma removida some na prévia | eq | integração | — | B-08 | ⬜ |
-| S-47 | a proposta igual ao texto diz "nenhuma mudança" e não abre a prévia | fron | integração | — | B-08 | ⬜ |
-| S-48 | a proposta inválida (depois das 3 rodadas) abre a prévia com o esboço e os erros | err | integração | — | B-08 | ⬜ |
-| S-49 | na prévia, os gestos de edição ficam desligados e voltam ao sair | est | integração | — | B-08 | ⬜ |
-| S-50 | aplicar pela prévia é igual a aplicar pelo cartão, e entra no histórico com o rótulo | eq | integração | — | B-08 | ⬜ |
-| S-51 | o texto mudado depois que a proposta chegou fecha a prévia com o aviso | conc | integração | — | B-08 | ⬜ |
-| S-52 | as marcas da prévia passam no contraste nos dois temas | eq | unit | — | B-08 | ⬜ |
-| S-53 | os quatro pedidos prontos aparecem com a conversa parada e somem enquanto trabalha | est | integração | — | B-09 | ⬜ |
-| S-54 | cada pedido pronto manda a intenção certa e o texto traduzido aparece como o pedido da pessoa | eq | integração | — | B-09 | ⬜ |
-| S-55 | sem conversa aberta, o pedido pronto abre a conversa e envia depois | est | integração | — | B-09 | ⬜ |
-| S-56 | dois cliques rápidos no mesmo pedido mandam um turno só | idem | integração | — | B-09 | ⬜ |
-| S-57 | "Perguntar ao assistente" pelo menu do nó abre a coluna com o chip do passo | eq | integração | — | B-10 | ⬜ |
-| S-58 | o turno enviado com o chip leva `focus`, e sem chip não leva | eq | unit | — | B-10 | ⬜ |
-| S-59 | renomear o passo com o chip no composer atualiza o chip | est | integração | — | B-10 | ⬜ |
-| S-60 | apagar o passo tira o chip, com o aviso | est | integração | — | B-10 | ⬜ |
-| S-61 | o `@` lista os arquivos da pasta da conversa e não os de outra pasta | eq | integração | — | B-11 | ⬜ |
-| S-62 | o quinto anexo desliga o menu, com a explicação | fron | integração | — | B-11 | ⬜ |
-| S-63 | a recusa do backend aparece acima da caixa com o nome do arquivo e a mensagem traduzida, e o pedido fica na caixa | err | integração | — | B-11 | ⬜ |
-| S-64 | mencionar o mesmo arquivo duas vezes dá um chip só | idem | unit | — | B-11 | ⬜ |
-| S-65 | o composer com chips de passo e de arquivo passa no axe e é navegável pelo teclado | eq | integração | — | B-10, B-11 | ⬜ |
-| S-66 | as chaves novas existem nos dois idiomas, com até 3 segmentos | eq | unit | — | B-08…B-11 | ⬜ |
+| S-43 | a comparação marca um passo adicionado, um removido e um mudado | eq | unit | — | B-08 | ✅ |
+| S-44 | só a ordem das chaves e as aspas diferentes não contam como mudado | fron | unit | — | B-08 | ✅ |
+| S-45 | um passo renomeado aparece como removido e adicionado, e a legenda explica | eq | unit | — | B-08 | ✅ |
+| S-46 | uma ligação nova é tracejada, e uma removida some na prévia | eq | integração | — | B-08 | ✅ |
+| S-47 | a proposta igual ao texto diz "nenhuma mudança" e não abre a prévia | fron | integração | — | B-08 | ✅ |
+| S-48 | a proposta inválida (depois das 3 rodadas) abre a prévia com o esboço e os erros | err | integração | — | B-08 | ✅ |
+| S-49 | na prévia, os gestos de edição ficam desligados e voltam ao sair | est | integração | — | B-08 | ✅ |
+| S-50 | aplicar pela prévia é igual a aplicar pelo cartão, e entra no histórico com o rótulo | eq | integração | — | B-08 | ✅ |
+| S-51 | o texto mudado depois que a proposta chegou fecha a prévia com o aviso | conc | integração | — | B-08 | ✅ |
+| S-52 | as marcas da prévia passam no contraste nos dois temas | eq | unit | — | B-08 | ✅ |
+| S-53 | os quatro pedidos prontos aparecem com a conversa parada e somem enquanto trabalha | est | integração | — | B-09 | ✅ |
+| S-54 | cada pedido pronto manda a intenção certa e o texto traduzido aparece como o pedido da pessoa | eq | integração | — | B-09 | ✅ |
+| S-55 | sem conversa aberta, o pedido pronto abre a conversa e envia depois | est | integração | — | B-09 | ✅ |
+| S-56 | dois cliques rápidos no mesmo pedido mandam um turno só | idem | integração | — | B-09 | ✅ |
+| S-57 | "Perguntar ao assistente" pelo menu do nó abre a coluna com o chip do passo | eq | integração | — | B-10 | ✅ |
+| S-58 | o turno enviado com o chip leva `focus`, e sem chip não leva | eq | unit | — | B-10 | ✅ |
+| S-59 | renomear o passo com o chip no composer atualiza o chip | est | integração | — | B-10 | ✅ |
+| S-60 | apagar o passo tira o chip, com o aviso | est | integração | — | B-10 | ✅ |
+| S-61 | o `@` lista os arquivos da pasta da conversa e não os de outra pasta | eq | integração | — | B-11 | ✅ |
+| S-62 | o quinto anexo desliga o menu, com a explicação | fron | integração | — | B-11 | ✅ |
+| S-63 | a recusa do backend aparece acima da caixa com o nome do arquivo e a mensagem traduzida, e o pedido fica na caixa | err | integração | — | B-11 | ✅ |
+| S-64 | mencionar o mesmo arquivo duas vezes dá um chip só | idem | unit | — | B-11 | ✅ |
+| S-65 | o composer com chips de passo e de arquivo passa no axe e é navegável pelo teclado | eq | integração | — | B-10, B-11 | ✅ |
+| S-66 | as chaves novas existem nos dois idiomas, com até 3 segmentos | eq | unit | — | B-08…B-11 | ✅ |
 
 ## Fora do editor — B-12…B-15
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-67 | "Descrever o que quero" abre a conversa `create` e mostra o trabalho ao vivo no diálogo | eq | integração | — | B-12 | ⬜ |
-| S-68 | "Criar workflow" cria pelo `POST /workflows`, abre o editor e a conversa continua na coluna | est | integração | — | B-12 | ⬜ |
-| S-69 | fechar o diálogo com a conversa trabalhando pede confirmação; confirmar encerra a sessão | est | integração | — | B-12 | ⬜ |
-| S-70 | um nome de workflow que já existe na criação dá o erro de sempre, e a proposta fica no diálogo | err | integração | — | B-12 | ⬜ |
-| S-71 | "Criar workflow" clicado duas vezes cria um só | idem | integração | — | B-12 | ⬜ |
-| S-72 | o pedido vazio, ou acima de 4 000 caracteres, desliga o envio | fron | unit | — | B-12 | ⬜ |
-| S-73 | "Pedir revisão" na ativação mostra os achados ao vivo, agrupados por gravidade | eq | integração | — | B-13 | ⬜ |
-| S-74 | "Ver no editor" de um achado fecha a revisão e escolhe o passo | est | integração | — | B-13 | ⬜ |
-| S-75 | ativar com achados continua possível, e a ativação acontece | eq | integração | — | B-13 | ⬜ |
-| S-76 | reabrir a revisão da mesma versão mostra os achados sem pedir de novo; "Revisar de novo" pede | idem | integração | — | B-13 | ⬜ |
-| S-77 | a revisão que falha (sessão encerrada, limite) diz o motivo e não impede ativar | err | integração | — | B-13 | ⬜ |
-| S-78 | "Corrigir com o assistente" numa execução falha abre o editor com a conversa `diagnose` | eq | integração | — | B-14 | ⬜ |
-| S-79 | a execução de uma versão anterior avisa que a proposta é sobre a versão em edição | est | integração | — | B-14 | ⬜ |
-| S-80 | o botão não aparece em execução bem-sucedida, em curso, nem para quem não é dono | eq | integração | — | B-14 | ⬜ |
-| S-81 | no app, "Abrir no web" aparece só na execução falha e abre o painel dela no web | eq | unit | — | B-14 | ⬜ |
-| S-82 | no app, o botão tem a chave ARB nos dois idiomas e passa no teste de acessibilidade do widget | eq | unit | — | B-14 | ⬜ |
-| S-83 | "Explicar este workflow" só responde na conversa, e "Usar como descrição" propõe só a troca da `description` | eq | integração | — | B-15 | ⬜ |
-| S-84 | a descrição proposta com 600 caracteres chega cortada em 500 | fron | unit | — | B-15 | ⬜ |
-| S-85 | aplicar a descrição muda só a linha dela, e o modo Configuração mostra o texto novo | eq | integração | — | B-15 | ⬜ |
-| S-86 | pedir "Usar como descrição" duas vezes sem mudar o texto dá duas propostas que trocam a mesma linha | idem | integração | — | B-15 | ⬜ |
-| S-87 | um texto sem `description` ganha a linha logo depois de `name` | fron | unit | — | B-15 | ⬜ |
-| S-88 | as chaves novas (web e app) existem nos dois idiomas | eq | unit | — | B-12…B-15 | ⬜ |
-| S-95 | pela lista, "Pedir revisão" pede a pasta já preenchida, mostra os achados e encerra a conversa ao fechar | est | integração | — | B-13 | ⬜ |
-| S-96 | pela lista, "Ver no editor" navega ao editor com o passo escolhido | est | integração | — | B-13 | ⬜ |
-| S-97 | corrigida e salva, a execução cujo erro oferece `editAndResume` pode ser retomada na versão nova | est | integração | — | B-14 | ⬜ |
-| S-98 | um erro que não oferece `editAndResume` só corrige, sem oferecer retomar | err | integração | — | B-14 | ⬜ |
-| S-99 | o `diagnose` começa na pasta do passo que falhou, e na última da execução quando o passo não tem pasta | eq | integração | — | B-14 | ⬜ |
-| S-100 | sem pasta, ou com uma que não é mais permitida, aparece a escolha de pasta e modelo | err | integração | — | B-14 | ⬜ |
-| S-101 | "Explicar" não manda o `describe`; "Usar como descrição" manda um só, mesmo com dois cliques | idem | integração | — | B-15 | ⬜ |
-| S-102 | "Corrigir com o assistente" não aparece em execução importada | eq | integração | — | B-14 | ⬜ |
+| S-67 | "Descrever o que quero" abre a conversa `create` e mostra o trabalho ao vivo no diálogo | eq | integração | — | B-12 | ✅ |
+| S-68 | "Criar workflow" cria pelo `POST /workflows`, abre o editor e a conversa continua na coluna | est | integração | — | B-12 | ✅ |
+| S-69 | fechar o diálogo com a conversa trabalhando pede confirmação; confirmar encerra a sessão | est | integração | — | B-12 | ✅ |
+| S-70 | um nome de workflow que já existe na criação dá o erro de sempre, e a proposta fica no diálogo | err | integração | — | B-12 | ✅ |
+| S-71 | "Criar workflow" clicado duas vezes cria um só | idem | integração | — | B-12 | ✅ |
+| S-72 | o pedido vazio, ou acima de 4 000 caracteres, desliga o envio | fron | unit | — | B-12 | ✅ |
+| S-73 | "Pedir revisão" na ativação mostra os achados ao vivo, agrupados por gravidade | eq | integração | — | B-13 | ✅ |
+| S-74 | "Ver no editor" de um achado fecha a revisão e escolhe o passo | est | integração | — | B-13 | ✅ |
+| S-75 | ativar com achados continua possível, e a ativação acontece | eq | integração | — | B-13 | ✅ |
+| S-76 | reabrir a revisão da mesma versão mostra os achados sem pedir de novo; "Revisar de novo" pede | idem | integração | — | B-13 | ✅ |
+| S-77 | a revisão que falha (sessão encerrada, limite) diz o motivo e não impede ativar | err | integração | — | B-13 | ✅ |
+| S-78 | "Corrigir com o assistente" numa execução falha abre o editor com a conversa `diagnose` | eq | integração | — | B-14 | ✅ |
+| S-79 | a execução de uma versão anterior avisa que a proposta é sobre a versão em edição | est | integração | — | B-14 | ✅ |
+| S-80 | o botão não aparece em execução bem-sucedida, em curso, nem para quem não é dono | eq | integração | — | B-14 | ✅ |
+| S-81 | no app, "Abrir no web" aparece só na execução falha e abre o painel dela no web | eq | unit | — | B-14 | ✅ |
+| S-82 | no app, o botão tem a chave ARB nos dois idiomas e passa no teste de acessibilidade do widget | eq | unit | — | B-14 | ✅ |
+| S-83 | "Explicar este workflow" só responde na conversa, e "Usar como descrição" propõe só a troca da `description` | eq | integração | — | B-15 | ✅ |
+| S-84 | a descrição proposta com 600 caracteres chega cortada em 500 | fron | unit | — | B-15 | ✅ |
+| S-85 | aplicar a descrição muda só a linha dela, e o modo Configuração mostra o texto novo | eq | integração | — | B-15 | ✅ |
+| S-86 | pedir "Usar como descrição" duas vezes sem mudar o texto dá duas propostas que trocam a mesma linha | idem | integração | — | B-15 | ✅ |
+| S-87 | um texto sem `description` ganha a linha logo depois de `name` | fron | unit | — | B-15 | ✅ |
+| S-88 | as chaves novas (web e app) existem nos dois idiomas | eq | unit | — | B-12…B-15 | ✅ |
+| S-95 | pela lista, "Pedir revisão" pede a pasta já preenchida, mostra os achados e encerra a conversa ao fechar | est | integração | — | B-13 | ✅ |
+| S-96 | pela lista, "Ver no editor" navega ao editor com o passo escolhido | est | integração | — | B-13 | ✅ |
+| S-97 | corrigida e salva, a execução cujo erro oferece `editAndResume` pode ser retomada na versão nova | est | integração | — | B-14 | ✅ |
+| S-98 | um erro que não oferece `editAndResume` só corrige, sem oferecer retomar | err | integração | — | B-14 | ✅ |
+| S-99 | o `diagnose` começa na pasta do passo que falhou, e na última da execução quando o passo não tem pasta | eq | integração | — | B-14 | ✅ |
+| S-100 | sem pasta, ou com uma que não é mais permitida, aparece a escolha de pasta e modelo | err | integração | — | B-14 | ✅ |
+| S-101 | "Explicar" não manda o `describe`; "Usar como descrição" manda um só, mesmo com dois cliques | idem | integração | — | B-15 | ✅ |
+| S-102 | "Corrigir com o assistente" não aparece em execução importada | eq | integração | — | B-14 | ✅ |
 
 ## E2E e portões — B-16, B-17
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-89 | pela porta do usuário: a proposta vista no desenho com as três marcas, e aplicada | eq | e2e | — | B-16 | ⬜ |
-| S-90 | um pedido pronto, perguntar sobre um passo, um `@` aceito e um recusado | eq | e2e | — | B-16 | ⬜ |
-| S-91 | criar descrevendo até o editor do workflow novo | est | e2e | — | B-16 | ⬜ |
-| S-92 | a revisão na ativação e a falha corrigida com o assistente | est | e2e | — | B-16 | ⬜ |
-| S-93 | o axe na prévia e na revisão, nos dois temas | eq | e2e | — | B-16 | ⬜ |
-| S-94 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0, com o "Abrir no web" no e2e do app | eq | e2e | — | B-17 | ⬜ |
+| S-89 | pela porta do usuário: a proposta vista no desenho com as três marcas, e aplicada | eq | e2e | — | B-16 | ✅ |
+| S-90 | um pedido pronto, perguntar sobre um passo, um `@` aceito e um recusado | eq | e2e | — | B-16 | ✅ |
+| S-91 | criar descrevendo até o editor do workflow novo | est | e2e | — | B-16 | ✅ |
+| S-92 | a revisão na ativação e a falha corrigida com o assistente | est | e2e | — | B-16 | ✅ |
+| S-93 | o axe na prévia e na revisão, nos dois temas | eq | e2e | — | B-16 | ✅ |
+| S-94 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0, com o "Abrir no web" no e2e do app | eq | e2e | — | B-17 | ✅ |

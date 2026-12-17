@@ -1,0 +1,16 @@
+# [fixture:builder-diagnose-turn] — what the assistant answers when it is asked about this text.
+# A review whose answer never carries what its schema asks: the run fails with `invalidOutput`.
+format: remote-claude/workflow@1
+name: Assisted run
+trigger: { on: manual }
+inputs:
+  folder: { type: path, label: Folder, required: true }
+steps:
+  review:
+    action: session.start
+    workspace: '{{ inputs.folder }}'
+    permissions: rules-only
+    prompt: Review the change.
+    output:
+      schema:
+        verdict: { type: text }

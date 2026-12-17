@@ -3,7 +3,13 @@ import type { WorkflowRun } from '@remote-claude/contracts';
 
 import { placeOfSearch, readRunSearch, searchOfPlace } from '@/features/workflow';
 import { runRevision } from '@/features/workflow/lib/run-revision';
-import { editorSearchOf, readEditorSearch, resumingOf } from '@/app/editor-search';
+import {
+  assistantEntryOf,
+  diagnoseSearchOf,
+  editorSearchOf,
+  readEditorSearch,
+  resumingOf,
+} from '@/app/editor-search';
 import { aBatch, aRemediation, aRun, aRunStep } from '../../../../support/workflow-runs';
 
 describe('the address of a run panel — plan 36, S-126, S-127', () => {
@@ -93,6 +99,44 @@ describe('the address of the editor opened to resume — plan 36, B-25', () => {
   it('reads nothing of a part of it', () => {
     expect(readEditorSearch({ run: 'run-1', error: 2, step: 'check' })).toEqual({});
     expect(readEditorSearch({})).toEqual({});
+  });
+});
+
+describe('the address of the editor opened for the assistant — plan 41, F3', () => {
+  const resume = { runId: 'run-1', error: 2, step: 'check', version: 3, item: null };
+
+  it('reads a step, a conversation and a run to explain', () => {
+    expect(readEditorSearch({ step: 'check' })).toEqual({ step: 'check' });
+    expect(readEditorSearch({ assistant: 'c1' })).toEqual({ assistant: 'c1' });
+    expect(readEditorSearch({ diagnose: 'run-1', version: 3 })).toEqual({
+      diagnose: 'run-1',
+      version: 3,
+    });
+    // Without the version that ran there is nothing to compare with.
+    expect(readEditorSearch({ diagnose: 'run-1' })).toEqual({});
+  });
+
+  it('writes the run to explain, with the way back when its error takes a newer version — D-17', () => {
+    expect(diagnoseSearchOf({ runId: 'run-1', version: 3, resume: null })).toEqual({
+      diagnose: 'run-1',
+      version: 3,
+    });
+    const search = diagnoseSearchOf({ runId: 'run-1', version: 3, resume });
+    expect(readEditorSearch({ ...search })).toEqual({
+      run: 'run-1',
+      error: 2,
+      step: 'check',
+      version: 3,
+      diagnose: 'run-1',
+    });
+  });
+
+  it('says what the assistant opens with', () => {
+    expect(assistantEntryOf({})).toBeNull();
+    expect(assistantEntryOf({ assistant: 'c1' })).toEqual({ conversation: 'c1' });
+    expect(assistantEntryOf({ diagnose: 'run-1', version: 3 })).toEqual({
+      diagnose: { runId: 'run-1', version: 3 },
+    });
   });
 });
 

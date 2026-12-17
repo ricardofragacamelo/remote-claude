@@ -5446,7 +5446,7 @@
       "purpose": "Every run of every workflow, newest first — open one to follow it step by step."
     },
     "help": {
-      "what": "A workflow is a text file (remote-claude/workflow@1) that says what {{agent}} does, in which order and when. Only the active version of a workflow runs: saving or importing a new version does nothing until you activate it, after reading what changed. Export downloads the text; import reads a .yaml or a .zip of them, shows what each file is before anything is saved, and lets you choose whether it becomes a new workflow or a new version of one you have. \"New workflow\" offers three ways: blank, which asks for a name and opens the editor, where the drawing, the palette and the text stay in step; from a model, a workflow of the product that is ready to run; and import. A row shows the one button its state asks for; everything else is in its \"⋯\" menu, and the name opens the editor.",
+      "what": "A workflow is a text file (remote-claude/workflow@1) that says what {{agent}} does, in which order and when. Only the active version of a workflow runs: saving or importing a new version does nothing until you activate it, after reading what changed. Export downloads the text; import reads a .yaml or a .zip of them, shows what each file is before anything is saved, and lets you choose whether it becomes a new workflow or a new version of one you have. \"New workflow\" offers four ways: blank, which asks for a name and opens the editor, where the drawing, the palette and the text stay in step; describing what you want, and the assistant writes it with you; from a model, a workflow of the product that is ready to run; and import. A row shows the one button its state asks for; everything else is in its \"⋯\" menu, and the name opens the editor.",
       "states": "Active: its triggers start runs. Inactive: nothing starts it. Pending: there is a newer version than the active one, waiting to be reviewed. Invalid: the latest version has errors — \"See errors\" shows them. Pausing all workflows holds new runs in a queue and stops the ones running at their next step; resuming lets them go on.",
       "notRecorded": "The text of a workflow is kept in this installation, never sent anywhere. Activating, importing, exporting and pausing are written to the audit trail, with who did it and from where. Deleting a workflow turns it off and removes it from this list for good; its runs stay in the history, and one in progress goes on."
     },
@@ -5681,7 +5681,8 @@
       "errorAt": "{{step}}: {{message}}",
       "errorResolved": "Resolved.",
       "diagnosis": "Probable cause: {{cause}}",
-      "flow": "Flow"
+      "flow": "Flow",
+      "askAssistant": "Fix with the assistant"
     },
     "status": {
       "label": "Workflow runs in progress: {{count}}, the newest of {{name}}",
@@ -6097,7 +6098,9 @@
       "template": "From a model",
       "templateHint": "Ready to run: it takes a long piece of work to the end, part by part.",
       "import": "Import",
-      "importHint": "From a .yaml or .zip file, a folder or a pasted text."
+      "importHint": "From a .yaml or .zip file, a folder or a pasted text.",
+      "describe": "Describe what I want",
+      "describeHint": "The assistant writes the workflow with you"
     },
     "selection": {
       "label": "Actions on the {{count}} selected",
@@ -6206,6 +6209,11 @@
       "count": "{{at}} of {{of}}",
       "label": "Find a step",
       "hint": "Name, action or description"
+    },
+    "mark": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
     }
   },
   "workflowEditor": {
@@ -6241,7 +6249,7 @@
       "loading": "Opening the workflow…"
     },
     "help": {
-      "what": "Two modes, chosen on the bar. Visual: the palette on the left — search it with N, click an action or drag it onto the canvas —, the drawing in the middle and the chosen step on the right. Text: the YAML beside the drawing; both are the same workflow, and undo and redo on the bar undo either side. The bar says whether the text is saved and valid; the problems below say where each one is and what its field is for, correct with one click what has a certain correction — or all at once — and hand the rest to the Assistant. The Assistant (the button on the bar) asks the coding agent for a workflow: you see it work live, as in the folders; it only reads the folder you choose, and its proposal goes into the text only when you apply it — saving still does not activate.",
+      "what": "Two modes, chosen on the bar. Visual: the palette on the left — search it with N, click an action or drag it onto the canvas —, the drawing in the middle and the chosen step on the right. Text: the YAML beside the drawing; both are the same workflow, and undo and redo on the bar undo either side. The bar says whether the text is saved and valid; the problems below say where each one is and what its field is for, correct with one click what has a certain correction — or all at once — and hand the rest to the Assistant. The Assistant (the button on the bar) asks the coding agent for a workflow: you see it work live, as in the folders; it only reads the folder you choose, and its proposal goes into the text only when you apply it — saving still does not activate. Ready-made requests explain the workflow, add a check of the tests, handle the failures or review the risks; \"Ask the assistant\" on a step makes the request about it; an @ in the box mentions up to five files of the folder, which go whole to the agent; and \"See on the drawing\" shows a proposal over the drawing before you apply it.",
       "states": "A step with a red border and a warning icon has problems — hover it to read them. A dashed step does not exist — something points at it. A faded step is never reached. “Drawing of a text with problems” means the text does not pass the format yet: the broken steps are drawn in their place so you can fix them; a text that is not YAML at all keeps the last drawing, greyed. The colour of a step says its kind: agent, people, flow, notices.",
       "notRecorded": "Opening and looking at a workflow runs nothing and changes nothing. Correcting, applying a proposal or adding a step only edits the text; only Save creates a new version, and a version only runs once activated. The conversation with the assistant is not kept after the server restarts."
     },
@@ -6514,7 +6522,8 @@
       "endDescription": "Its session closes. What is in the editor stays, and a proposal not applied is lost.",
       "keep": "Keep talking",
       "editorPrompt": "A prompt of the editor",
-      "stop": "Stop"
+      "stop": "Stop",
+      "loading": "Opening the conversation…"
     },
     "problems": {
       "title": "Problems of the text",
@@ -6597,6 +6606,78 @@
       "planDecide": "Decide plan",
       "emailSend": "Send email",
       "webhookCall": "Call webhook"
+    },
+    "ask": {
+      "title": "Ready-made requests",
+      "explain": "Explain this workflow",
+      "explainPrompt": "Explain this workflow: what starts it, what each part does and how it ends.",
+      "tests": "Add a check of the tests",
+      "testsPrompt": "Add a step that runs the tests of the project after the work, and what to do when they fail.",
+      "failures": "Handle the failures",
+      "failuresPrompt": "Find the steps whose failure nothing handles, and handle each one.",
+      "review": "Review what can go wrong",
+      "reviewPrompt": "Review this workflow: what can go wrong, and what to do about it.",
+      "diagnosePrompt": "Explain why this run failed and propose the fix.",
+      "about": "Ask the assistant",
+      "chips": "What goes with the request",
+      "stepChip": "Step",
+      "stepOff": "Take the step {{step}} off the request",
+      "stepGone": "The step {{step}} was removed: the request is about the whole workflow.",
+      "fileChip": "File",
+      "fileOff": "Take {{file}} off the request",
+      "filesFull": "A request takes up to {{max}} files. Take one off to mention another."
+    },
+    "preview": {
+      "title": "Preview of the proposal",
+      "canvasLabel": "Drawing of {{name}} with the proposal",
+      "legend": "What the proposal changes",
+      "added": "Steps added: {{count}}",
+      "removed": "Steps removed: {{count}}",
+      "changed": "Steps changed: {{count}}",
+      "top": "It also changes: {{fields}}.",
+      "renamed": "New links are dashed. A step renamed shows as one removed and one added.",
+      "apply": "Apply the proposal",
+      "discard": "Discard the proposal",
+      "close": "Back to the drawing",
+      "see": "See on the drawing",
+      "none": "No change on the drawing.",
+      "lost": "The preview of the proposal closed: the text changed after it came."
+    },
+    "describe": {
+      "use": "Use as the description",
+      "prompt": "Write the description of this workflow from your explanation.",
+      "title": "Changes the description of the workflow",
+      "before": "Now",
+      "after": "Proposed",
+      "empty": "No description"
+    },
+    "diagnose": {
+      "otherVersion": "The run used version {{ran}}, and you are editing version {{version}}: the fix is for the text here."
+    },
+    "findings": {
+      "none": "The assistant found no risk.",
+      "high": "High risk: {{count}}",
+      "medium": "Medium risk: {{count}}",
+      "low": "Low risk: {{count}}",
+      "see": "See in the editor",
+      "seeStep": "See the step {{step}} in the editor"
+    },
+    "review": {
+      "title": "Review of the assistant",
+      "hint": "It looks for what can go wrong: loops with no limit, cost, wide permissions and failures nothing handles. Optional: you can activate without it.",
+      "working": "{{agent}} is reviewing this version…",
+      "ask": "Ask the assistant for a review",
+      "again": "Review again"
+    },
+    "create": {
+      "title": "Describe what you want",
+      "description": "{{agent}} reads the folder and writes the whole workflow. Nothing is created until you say so.",
+      "wish": "What should the workflow do?",
+      "ask": "Write the workflow",
+      "make": "Create workflow",
+      "waiting": "The workflow shows here once it is written.",
+      "canvasLabel": "Drawing of the proposed workflow",
+      "closeDescription": "The assistant is still working. Its session closes, and what it wrote is lost."
     }
   },
   "workflowAction": {

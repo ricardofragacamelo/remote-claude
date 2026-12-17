@@ -1,5 +1,6 @@
 import type {
   EngineModelsPayload,
+  WorkflowBuilderBind,
   WorkflowBuilderChangedPayload,
   WorkflowBuilderConversation,
   WorkflowBuilderOpen,
@@ -36,6 +37,14 @@ export function sendBuilderTurn(
 /** Where the conversation is — read once, and again when its watch says so (plan 39, D-10). */
 export function fetchBuilderConversation(id: string): Promise<WorkflowBuilderConversation> {
   return api.get(`${BASE}/${enc(id)}`);
+}
+
+/** Hands a conversation that wrote a workflow to the workflow made of it (plan 41, D-06). */
+export function bindBuilderConversation(
+  id: string,
+  workflowId: string,
+): Promise<WorkflowBuilderConversation> {
+  return api.patch(`${BASE}/${enc(id)}`, { workflowId } satisfies WorkflowBuilderBind);
 }
 
 /** Ends the conversation and its session; twice is done. */

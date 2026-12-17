@@ -30,9 +30,9 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 });
 
 /**
- * A file renamed over while the undo disk looks at it (plan 40, S-118): seen for an instant with no
- * name at all, it is looked at again — never refused as a link would be —, and a file that keeps
- * escaping is, at last, refused. The race itself, real, is in the integration spec of the adapter.
+ * A file renamed over while the undo disk looks at it (plan 08, S-118): seen with no name at all, it is
+ * read — never refused as a link would be —, however long the rename holds it there. Writing over it
+ * still asks for a plain file. The race itself, real, is in the integration spec of the adapter.
  */
 describe('NodeUndoDisk — a file replaced while it is read', () => {
   let root: string;
@@ -49,19 +49,24 @@ describe('NodeUndoDisk — a file replaced while it is read', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it('looks again and reads what has the name now', async () => {
-    looked.unnamed = 2;
+  it('reads it at the first look, even when it never has a name', async () => {
+    looked.unnamed = Number.MAX_SAFE_INTEGER;
 
     const read = await disk.read(path.join(root, 'config.json'), 100);
 
-    expect(read.kind).toBe('file');
-    expect(looked.calls).toBe(3);
+    expect(read.kind === 'file' ? Buffer.from(read.bytes).toString('utf8') : read.kind).toBe(
+      'whole\n',
+    );
+    expect(looked.calls).toBe(1);
+    expect((await disk.observe(path.join(root, 'config.json'))).kind).toBe('file');
   });
 
-  it('refuses, after three looks, a file that never has a name', async () => {
-    looked.unnamed = 10;
+  it('still refuses to write over it or to remove it', async () => {
+    looked.unnamed = Number.MAX_SAFE_INTEGER;
+    const target = path.join(root, 'config.json');
 
-    expect(await disk.read(path.join(root, 'config.json'), 100)).toEqual({ kind: 'unsafe' });
-    expect(looked.calls).toBe(3);
+    await expect(disk.write(target, Buffer.from('new\n'))).rejects.toThrow('plain file');
+    await expect(disk.remove(target)).rejects.toThrow('plain file');
+    expect((await disk.read(target, 100)).kind).toBe('file');
   });
 });

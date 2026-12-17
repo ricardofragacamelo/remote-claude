@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { WorkflowAction, WorkflowGraph } from '@remote-claude/contracts';
 
 import { ActivationDialog } from '@/features/workflow';
+import type { ActivationDialogProps } from '@/features/workflow';
 import { Button } from '@/shared/components/ui/button';
 import { DialogFrame } from '@/shared/components/DialogFrame';
 import type { DryRunState } from '../hooks/useDryRun';
@@ -35,6 +36,8 @@ export interface EditorSideProps {
   onActivate(version: number): void;
   /** "Show in the text": the text mode, the step's lines selected (plan 39, S-70). */
   onShowText(step: string): void;
+  /** "Ask the assistant" about a step (plan 41, B-10). */
+  onAsk(step: string): void;
   onRestored(version: number, text: string): void;
   /** The steps chosen together on the canvas, in the order of the text (plan 40, B-09). */
   readonly selection?: readonly string[];
@@ -119,6 +122,7 @@ function StepTab(props: EditorSideProps): React.JSX.Element {
       locked={props.check.stale === 'unreadable'}
       onRenamed={props.onSelect}
       onShowText={props.onShowText}
+      onAsk={props.onAsk}
     />
   );
 }
@@ -133,6 +137,7 @@ export function EditorDialogs({
   onActivated,
   onRearranged,
   onCopied,
+  review,
 }: {
   readonly workflowId: string;
   readonly save: SaveControl;
@@ -143,6 +148,8 @@ export function EditorDialogs({
   onActivated(): void;
   onRearranged(confirmed: boolean): void;
   onCopied(id: string): void;
+  /** The review of the assistant inside the review of an activation (plan 41, B-13). */
+  readonly review: NonNullable<ActivationDialogProps['review']>;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const copy = (): void => {
@@ -181,6 +188,7 @@ export function EditorDialogs({
         <ActivationDialog
           workflowId={workflowId}
           {...(activating === 'latest' ? {} : { version: activating })}
+          review={review}
           onClose={onActivated}
         />
       )}

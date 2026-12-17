@@ -159,28 +159,14 @@ export class NodeUndoDisk implements UndoDisk {
     }
   }
 
-  /**
-   * What is at the path, as {@link read} reports it: the bytes, read once, when there are any.
-   *
-   * @param looks how many times a file replaced while it was looked at is looked at again
-   */
-  private async readWithin(
-    filePath: string,
-    maxBytes: number,
-    looks = REPLACED_LOOKS,
-  ): Promise<FileContent> {
+  /** What is at the path, as {@link read} reports it: the bytes, read once, when there are any. */
+  private async readWithin(filePath: string, maxBytes: number): Promise<FileContent> {
     const stats = await lookAt(filePath);
     if (!(stats instanceof Stats)) {
       return stats;
     }
 
-    // No name at all: the file was renamed over while it was looked at — an editor's atomic save, a
-    // tool's rewrite. What has the name now is read, not refused (S-118).
-    if (stats.isFile() && stats.nlink === 0 && looks > 1) {
-      return this.readWithin(filePath, maxBytes, looks - 1);
-    }
-
-    if (!isPlainFile(stats)) {
+    if (!isPlainFile(stats) && !isBeingReplaced(stats)) {
       return { kind: 'unsafe' };
     }
 
@@ -253,15 +239,19 @@ async function lookAt(filePath: string): Promise<Stats | FileContent> {
   }
 }
 
-/**
- * How many times a file replaced while it was looked at is looked at, in all: a file rewritten without
- * pause can be caught between its two names again, and a bounded answer beats a read that never ends.
- */
-const REPLACED_LOOKS = 3;
-
 /** A regular file with one name: not a link of either kind, not a directory, not a device. */
 function isPlainFile(stats: Stats): boolean {
   return stats.isFile() && !stats.isSymbolicLink() && stats.nlink === 1;
+}
+
+/**
+ * A regular file renamed over at this very moment — an editor's atomic save, a tool's rewrite (S-118):
+ * the path still leads to it, and it has already lost its name. It is whole, and with no name it is a
+ * link of nothing, so it is safe to **read**; what has the name next is as good an answer. How long that
+ * moment lasts is the filesystem's, so it is never waited out. Writing still asks for a plain file.
+ */
+function isBeingReplaced(stats: Stats): boolean {
+  return stats.isFile() && stats.nlink === 0;
 }
 
 /**

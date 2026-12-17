@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { saveByLink } from '@/features/explorer';
 import { workbenchLocation } from './workbench-location';
-import { editorSearchOf, resumingOf } from './editor-search';
+import { assistantEntryOf, diagnoseSearchOf, editorSearchOf, resumingOf } from './editor-search';
 import type { RunTarget } from './editor-search';
 import {
   RunPanel,
@@ -16,6 +16,7 @@ import {
   WorkflowsScreen,
   workflowHelpExtras,
 } from '@/features/workflow';
+import type { WorkflowAssistant } from '@/features/workflow';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 import { Button } from '@/shared/components/ui/button';
 
@@ -26,6 +27,55 @@ import { Button } from '@/shared/components/ui/button';
 const WorkflowEditor = lazy(() =>
   import('@/features/workflow-editor').then((module) => ({ default: module.WorkflowEditor })),
 );
+
+/** The assistant where there is no editor (plan 41, F3) — in the editor's chunk, asked for when used. */
+const DescribeWorkflow = lazy(() =>
+  import('@/features/workflow-editor').then((module) => ({ default: module.DescribeWorkflow })),
+);
+const ListActivationReview = lazy(() =>
+  import('@/features/workflow-editor').then((module) => ({
+    default: module.ListActivationReview,
+  })),
+);
+
+/**
+ * What the assistant does from the list of workflows (plan 41, B-12, B-13): writing a new workflow,
+ * which opens in its editor with the conversation, and reviewing a version before it is turned on,
+ * whose findings lead to their step in the editor.
+ */
+function useListAssistant(): WorkflowAssistant {
+  const navigate = useNavigate();
+  return {
+    describe: ({ onClose }) => (
+      <Suspense fallback={null}>
+        <DescribeWorkflow
+          onClose={onClose}
+          onCreated={(workflowId, conversation) => {
+            void navigate({
+              to: '/workflows/$workflowId/edit',
+              params: { workflowId },
+              search: conversation === null ? {} : { assistant: conversation },
+            });
+          }}
+        />
+      </Suspense>
+    ),
+    review: (about) => (
+      <Suspense fallback={null}>
+        <ListActivationReview
+          about={about}
+          onSee={(step) => {
+            void navigate({
+              to: '/workflows/$workflowId/edit',
+              params: { workflowId: about.workflowId },
+              search: { step },
+            });
+          }}
+        />
+      </Suspense>
+    ),
+  };
+}
 
 /** Opens one run's panel. */
 function useRunOpener(): (runId: string) => void {
@@ -47,6 +97,7 @@ export function WorkflowsRoute(): React.JSX.Element {
   const onOpenRun = useRunOpener();
   const { created } = useSearch({ from: '/_frame/workflows' });
   const navigate = useNavigate();
+  const assistant = useListAssistant();
   return (
     <ScreenFrame
       title={t('workflow.screen.title')}
@@ -57,6 +108,7 @@ export function WorkflowsRoute(): React.JSX.Element {
       <WorkflowsScreen
         onSave={saveByLink}
         onOpenRun={onOpenRun}
+        assistant={assistant}
         onEdit={(workflowId) => {
           void navigate({ to: '/workflows/$workflowId/edit', params: { workflowId } });
         }}
@@ -165,6 +217,8 @@ export function WorkflowEditorRoute(): React.JSX.Element {
             onOpenWorkflow={(id) => {
               void navigate({ to: '/workflows/$workflowId/edit', params: { workflowId: id } });
             }}
+            assistant={assistantEntryOf(search)}
+            step={search.run === undefined ? (search.step ?? null) : null}
             {...resume}
           />
         </Suspense>
@@ -219,6 +273,13 @@ export function RunRoute(): React.JSX.Element {
             to: '/workflows/$workflowId/edit',
             params: { workflowId: request.workflowId },
             search: editorSearchOf(request),
+          });
+        }}
+        onAskAssistant={(request) => {
+          void navigate({
+            to: '/workflows/$workflowId/edit',
+            params: { workflowId: request.workflowId },
+            search: diagnoseSearchOf(request),
           });
         }}
         onWatchSession={(session) => {

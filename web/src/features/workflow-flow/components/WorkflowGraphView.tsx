@@ -79,9 +79,16 @@ function dataOf(
     connectable: props.onLinked !== undefined && props.dimmed !== true,
     draggable: movable(props, node.id),
     direction: props.graph.direction === 'right' ? 'right' : 'down',
+    ...markOf(props.marks, node.id),
     ...handlers,
     ...editingOf(props.editing, node.id),
   };
+}
+
+/** The mark of a step in a comparison — nothing outside one (plan 41, B-08). */
+function markOf(marks: WorkflowGraphViewProps['marks'], id: string): Pick<FlowNodeData, 'mark'> {
+  const mark = marks?.get(id);
+  return mark === undefined ? {} : { mark };
 }
 
 /** What the editing of plan 40 adds to a step's node: its menu and its name edited in place. */
@@ -190,6 +197,7 @@ function flowEdges(props: WorkflowGraphViewProps, hidden: ReadonlySet<string>): 
       edge,
       count: walked.get(edge.id) ?? 0,
       highlighted: highlighted.has(edge.id),
+      fresh: props.newLinks?.has(edge.id) ?? false,
       ...(editing === undefined || !insertable(edge)
         ? {}
         : {

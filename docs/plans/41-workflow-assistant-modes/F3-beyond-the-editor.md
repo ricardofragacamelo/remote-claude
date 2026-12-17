@@ -13,7 +13,7 @@ execução e explicar o workflow como a descrição dele.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-12 — Criar descrevendo 🔲
+### B-12 — Criar descrevendo ✅
 
 - O menu "Novo workflow" da lista ([32 · D-85](../32-workflow-engine/decisions.md)) ganha a opção **"Descrever o que quero"**, com o pedido, a pasta e o modelo.
 - A conversa `create` (D-06) mostra o trabalho ao vivo no próprio diálogo, que cresce para uma
@@ -22,7 +22,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   conversa, com confirmação se ela estiver trabalhando.
 - O plano 44 põe a galeria de modelos ao lado desta opção.
 
-### B-13 — A revisão na ativação 🔲
+### B-13 — A revisão na ativação ✅
 
 - O `ActivationDialog` ganha **"Pedir revisão ao assistente"** (D-10), com os achados ao vivo,
   agrupados por gravidade.
@@ -34,7 +34,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   os guarda por versão, porque a conversa da lista já terminou. A
   pessoa pede de novo por "Revisar de novo".
 
-### B-14 — Explicar uma falha 🔲
+### B-14 — Explicar uma falha ✅
 
 - O `RunPanel` de uma execução falha ganha **"Corrigir com o assistente"** (D-11).
 - O botão navega ao editor com a coluna do assistente aberta e a conversa `diagnose` criada com o
@@ -48,7 +48,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   mesma execução no web pelo navegador do sistema (D-20). É o único toque do plano no app, com a chave ARB nos dois idiomas e o
   teste de widget.
 
-### B-15 — Explicar o workflow 🔲
+### B-15 — Explicar o workflow ✅
 
 - O pedido pronto "Explicar este workflow" e o item no menu ⋯ da barra mandam só `explain`
   (D-12). Abaixo da resposta, **"Usar como descrição"** manda o `describe` (D-15).

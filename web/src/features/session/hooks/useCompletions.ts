@@ -5,7 +5,7 @@ import type { MentionMenu, SlashMenu } from './useCompletionMenus';
 import type { ContextSet } from './useContextSet';
 import { completionAt, replaceCompletion } from '../lib/composer-tokens';
 import type { Completion } from '../lib/composer-tokens';
-import { countOf, hintOf, itemsOf, menuKey } from '../lib/completion-keys';
+import { countOf, driveMenu, hintOf, itemsOf } from '../lib/completion-keys';
 import type { SlashCommand } from '../types/command';
 
 /** Replaces what is written in the box, and puts its cursor at `at`. */
@@ -81,23 +81,26 @@ export function useCompletions(
       }
     },
     keyDown: (event, current, caret, write) => {
-      const handled = open === null ? null : menuKey(event.key, event.shiftKey, index, count);
-
-      if (handled === null) {
+      const handled =
+        open !== null &&
+        driveMenu(
+          event,
+          { index, count },
+          {
+            move: setActive,
+            pick: () => {
+              pick(index, current, caret, write);
+            },
+            close: () => {
+              // Closed, the text left as it was — and the `Esc` of the box does not fire (S-183).
+              setDismissed(signature);
+            },
+          },
+        );
+      if (!handled) {
         setActive(0);
-        return false;
       }
-
-      event.preventDefault();
-      if (handled.kind === 'move') {
-        setActive(handled.to);
-      } else if (handled.kind === 'pick') {
-        pick(index, current, caret, write);
-      } else {
-        // Closed, the text left as it was — and the `Esc` of the box does not fire (S-183).
-        setDismissed(signature);
-      }
-      return true;
+      return handled;
     },
   };
 }

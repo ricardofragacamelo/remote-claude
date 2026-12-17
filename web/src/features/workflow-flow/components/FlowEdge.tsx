@@ -13,21 +13,34 @@ export interface FlowEdgeData extends Record<string, unknown> {
   /** How many times the run went through it — `0` when it did not, or outside a run. */
   readonly count: number;
   readonly highlighted: boolean;
+  /** A link the text before did not have, in a comparison (plan 41, S-46). */
+  readonly fresh?: boolean;
   /** The "+" in the middle pressed, at its place on the screen — absent where no step can go (B-07). */
   readonly insert?: (at: { x: number; y: number }) => void;
 }
 
 export type FlowEdgeType = Edge<FlowEdgeData, 'flow'>;
 
-/** The stroke of each kind of edge — the legend explains each (S-36). */
+/**
+ * The stroke of each kind of edge — the legend explains each (S-36). Important, as the canvas's own
+ * style sheet, outside every layer, would paint them all the same.
+ */
 const STROKES: Readonly<Record<WorkflowGraphEdge['kind'], string>> = {
-  next: 'stroke-muted-foreground',
-  branch: 'stroke-muted-foreground',
-  else: 'stroke-muted-foreground [stroke-dasharray:6_4]',
-  loopBack: 'stroke-primary [stroke-dasharray:2_4]',
-  error: 'stroke-destructive',
-  exhausted: 'stroke-warning [stroke-dasharray:6_4]',
+  next: 'stroke-muted-foreground!',
+  branch: 'stroke-muted-foreground!',
+  else: 'stroke-muted-foreground! [stroke-dasharray:6_4]',
+  loopBack: 'stroke-primary! [stroke-dasharray:2_4]',
+  error: 'stroke-destructive!',
+  exhausted: 'stroke-warning! [stroke-dasharray:6_4]',
 };
+
+/** The stroke of a new link in a comparison, whatever its kind: dashed, in the colour of what is added. */
+const FRESH = 'stroke-success! [stroke-dasharray:6_4]';
+
+/** The stroke of [edge] — the one of a new link when it is [fresh]. */
+export function strokeOf(edge: WorkflowGraphEdge, fresh: boolean): string {
+  return fresh ? FRESH : STROKES[edge.kind];
+}
 
 /** The text an edge shows: the condition of a branch, "otherwise", ×n of a loop, the reason of a fail. */
 export function edgeText(edge: WorkflowGraphEdge, word: string): string | null {
@@ -139,7 +152,7 @@ export function FlowEdge(props: EdgeProps<FlowEdgeType>): React.JSX.Element {
         path={path}
         {...(props.markerEnd === undefined ? {} : { markerEnd: props.markerEnd })}
         className={cn(
-          STROKES[data.edge.kind],
+          strokeOf(data.edge, data.fresh === true),
           walked || data.highlighted ? '[stroke-width:3]' : '[stroke-width:1.5]',
         )}
       />

@@ -13,7 +13,7 @@ arquivos com `@`.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-08 — A proposta no desenho 🔲
+### B-08 — A proposta no desenho ✅
 
 - `lib/proposal-diff.ts` compara o texto atual com a proposta por nome de passo, pelo corpo
   normalizado e pelas ligações (D-07). É puro e testável.
@@ -25,14 +25,14 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - A prévia fecha sozinha quando a proposta fica velha (o texto mudou depois que ela chegou), com o
   aviso.
 
-### B-09 — Os pedidos prontos 🔲
+### B-09 — Os pedidos prontos ✅
 
 - `BuilderQuickAsks` mostra os quatro botões de D-08 com a conversa parada. Cada um envia o turno
   com a intenção e o pedido traduzido.
 - Os botões somem enquanto a conversa trabalha e voltam ao fim.
 - Sem conversa aberta, o clique abre a conversa (pasta e modelo) e envia o pedido logo depois.
 
-### B-10 — Perguntar sobre um passo 🔲
+### B-10 — Perguntar sobre um passo ✅
 
 - O inspetor de passo e o menu do nó (pelo ponto de extensão do plano 40) ganham **"Perguntar ao
   assistente"**.
@@ -40,7 +40,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - O chip se tira com um clique.
 - Um passo renomeado antes do envio atualiza o chip, e um passo apagado tira o chip, com o aviso.
 
-### B-11 — O `@` de arquivos 🔲
+### B-11 — O `@` de arquivos ✅
 
 - O `BuilderComposer` ganha o menu de `@` das pastas só com o provedor de arquivos da pasta da
   conversa (D-09).

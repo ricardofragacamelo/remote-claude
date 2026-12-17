@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowIssue, WorkflowVersion } from '@remote-claude/contracts';
 
@@ -11,10 +12,22 @@ import { useWorkflowDetail, useWorkflowVersion, useWorkflows } from '../hooks/us
 import { ActivationSummary } from './ActivationSummary';
 import { ErrorLine } from './ErrorLine';
 
+/** A version under review: what the review of the assistant is about (plan 41, B-13). */
+export interface ReviewedVersion {
+  readonly workflowId: string;
+  readonly version: number;
+  readonly text: string;
+}
+
 export interface ActivationDialogProps {
   readonly workflowId: string;
   /** A version other than the latest — turning an earlier one on again (plan 36, S-94). */
   readonly version?: number;
+  /**
+   * The review the assistant makes of a valid version, drawn by who has one to offer (plan 41, D-10,
+   * D-16): never in the way of turning it on.
+   */
+  readonly review?: (about: ReviewedVersion) => ReactNode;
   onClose(): void;
 }
 
@@ -27,6 +40,7 @@ export interface ActivationDialogProps {
 export function ActivationDialog({
   workflowId,
   version: chosen,
+  review,
   onClose,
 }: ActivationDialogProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -53,7 +67,11 @@ export function ActivationDialog({
       }
     >
       {detail.error === null ? (
-        <ActivationBody workflowId={workflowId} activeVersion={activeVersion} reviewed={latest} />
+        <>
+          <ActivationBody workflowId={workflowId} activeVersion={activeVersion} reviewed={latest} />
+          {latest?.check.valid === true &&
+            review?.({ workflowId, version: latest.head.number, text: latest.source })}
+        </>
       ) : (
         <ErrorState error={detail.error} />
       )}

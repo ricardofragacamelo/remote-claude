@@ -164,3 +164,17 @@ describe('the colours of the steps of a workflow — plan 39, B-04', () => {
     expect(contrast(lab([0.97, 0.02, 265]), card)).toBeLessThan(3);
   });
 });
+
+describe('the marks of a comparison on the drawing — plan 41, B-08', () => {
+  for (const theme of [':root', '.dark'] as const) {
+    it(`keep their word readable on a node in ${theme} — S-52`, () => {
+      for (const name of ['success', 'destructive', 'warning']) {
+        const mark = lab(oklchOf(CSS, theme, `--${name}`));
+        for (const ground of ['--card', '--background']) {
+          const against = lab(oklchOf(CSS, theme, ground));
+          expect(contrast(mark, against), `${name} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+});

@@ -35,7 +35,8 @@ import type { FocusKeyContextProps } from '@/features/commands';
 import { STEPS_FRAGMENT } from '../lib/document-gestures';
 import { useEditorLayout } from '../hooks/useEditorLayout';
 import type { EditorLayout } from '../hooks/useEditorLayout';
-import type { BuilderDraft } from '../lib/builder-draft';
+import { QUICK_ASKS } from '../lib/quick-asks';
+import type { QuickAsk } from '../lib/quick-asks';
 import { fixable, problemsRequest } from '../lib/problems';
 import { applyOperation } from '../lib/workflow-document';
 import { useWorkflowDocument } from '../hooks/useWorkflowDocument';
@@ -43,8 +44,8 @@ import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
 import { useWorkflowText } from '../hooks/useWorkflowText';
 import type { TextCheck } from '../hooks/useWorkflowValidation';
 import { useWorkflowValidation } from '../hooks/useWorkflowValidation';
-import { useBuilderConversation } from '../hooks/useBuilderConversation';
-import { useBuilderSetup } from '../hooks/useBuilderSetup';
+import { useEditorAssistant } from '../hooks/useEditorAssistant';
+import type { AssistantEntry, EditorAssistant } from '../hooks/useEditorAssistant';
 import { useDryRun } from '../hooks/useDryRun';
 import type { DryRunState } from '../hooks/useDryRun';
 import { useEditorTools } from '../hooks/useEditorTools';
@@ -57,7 +58,9 @@ import type { ResumeBannerProps, ResumeEditing } from './ResumeBanner';
 import { SaveNotice } from './SaveNotice';
 import { holds, linesOf, nodeAtLine, nodeOfIssue } from '../lib/selection';
 import { ActionPalette } from './ActionPalette';
+import { ActivationReview } from './ActivationReview';
 import { BuilderPanel } from './BuilderPanel';
+import { ProposalPreview } from './ProposalPreview';
 import { EditorTopBar } from './EditorTopBar';
 import type { EditorStatus } from './EditorTopBar';
 import type { EditorTools } from '../hooks/useEditorTools';
@@ -77,6 +80,10 @@ export interface WorkflowEditorProps {
   readonly resuming?: ResumeEditing;
   onResume?(version: number): void;
   onGiveUp?(): void;
+  /** What the assistant opens with, when another screen says (plan 41, F3). */
+  readonly assistant?: AssistantEntry | null;
+  /** The step chosen when the editor opens — the one a finding is in (plan 41, S-96). */
+  readonly step?: string | null;
 }
 
 const EMPTY_GRAPH: WorkflowGraph = {
@@ -261,8 +268,6 @@ function TextSlot({
 function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
   const save = useSaveWorkflow(workflow.id, workflow.latest.head.number);
   const test = useDryRun(workflow.id);
-  const builder = useBuilderConversation(workflow.id);
-  const setup = useBuilderSetup(workflow.id);
   const [tab, setTab] = useState<EditorTab>('step');
   const [activating, setActivating] = useState<number | 'latest' | null>(null);
   const [rearranging, setRearranging] = useState(false);
@@ -276,8 +281,6 @@ function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
   return {
     save,
     test,
-    builder,
-    setup,
     tab,
     setTab,
     activating,
@@ -343,26 +346,76 @@ function afterOf(graph: WorkflowGraph, selected: string | null): string | null {
     : lastStep(graph);
 }
 
-/** The assistant's column: the conversation of plan 38, with a request ready when one was asked. */
+/** The assistant's column: the conversation of plan 38, with what its next request is about. */
 function AssistantColumn({
-  actions,
+  assistant,
   editing,
-  draft,
+  onSeeStep,
 }: {
-  readonly actions: ReturnType<typeof useEditorActions>;
+  readonly assistant: EditorAssistant;
   readonly editing: Editing;
-  readonly draft: BuilderDraft | null;
+  onSeeStep(step: string): void;
 }): React.JSX.Element {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto border-l bg-sidebar">
       <BuilderPanel
-        builder={actions.builder}
-        setup={actions.setup}
+        builder={assistant.builder}
+        setup={assistant.setup}
         document={editing.document}
-        draft={draft}
+        proposal={assistant.proposal}
+        draft={assistant.draft}
+        focus={assistant.focus}
+        note={assistant.note}
+        about={assistant.about}
+        onSeeStep={onSeeStep}
       />
     </div>
   );
+}
+
+/** The drawing: the proposal over it while its preview is open (plan 41, D-07), the text's own else. */
+function Drawing({
+  assistant,
+  name,
+  children,
+}: {
+  readonly assistant: EditorAssistant;
+  readonly name: string;
+  readonly children: React.ReactElement;
+}): React.JSX.Element {
+  const { proposal } = assistant;
+  if (!proposal.previewing || proposal.diff === null || proposal.proposal === null) {
+    return children;
+  }
+  return (
+    <ProposalPreview
+      name={name}
+      diff={proposal.diff}
+      valid={proposal.proposal.valid}
+      errors={proposal.proposal.errors.length}
+      onApply={proposal.apply}
+      onDiscard={proposal.discard}
+      onClose={() => {
+        proposal.preview(false);
+      }}
+    />
+  );
+}
+
+/** The preview closed by itself, the text having changed under it — said over the drawing (S-51). */
+function lostPreview(assistant: EditorAssistant, t: TFunction): string | null {
+  return assistant.proposal.previewLost ? t('workflowEditor.preview.lost') : null;
+}
+
+/** The step the editor opens on (plan 41, S-96): chosen once the drawing has it, and only once. */
+function useOpeningStep(step: string | null, graph: WorkflowGraph, choose: (id: string) => void) {
+  const opened = useRef(step === null);
+  useEffect(() => {
+    if (!opened.current && step !== null && graph.nodes.some((node) => node.id === step)) {
+      opened.current = true;
+      choose(step);
+    }
+  }, [step, graph, choose]);
 }
 
 /**
@@ -592,6 +645,14 @@ function PaletteColumn(props: {
   );
 }
 
+/** The actions and the fields of the top, once read — the completion of the text has them too. */
+function useCatalogue(engine: CodeEditorEngine | null) {
+  const catalog = useActionCatalog();
+  const catalogue = catalog.data?.actions ?? NO_ACTIONS;
+  useWorkflowText(engine, catalog.data === undefined ? null : catalogue);
+  return { catalogue, topFields: catalog.data?.top ?? NO_FIELDS };
+}
+
 /** The editor once the workflow is read. */
 function EditorBody({
   workflow,
@@ -599,31 +660,42 @@ function EditorBody({
   onOpenWorkflow,
   guard,
   resume,
+  entry,
+  step,
 }: {
   readonly workflow: WorkflowDetailPayload;
   onBack(): void;
   onOpenWorkflow?(id: string): void;
   readonly guard: boolean;
   readonly resume: Omit<ResumeBannerProps, 'workflow' | 'dirty'> | null;
+  readonly entry: AssistantEntry | null;
+  readonly step: string | null;
 }): React.JSX.Element {
   const { t } = useTranslation();
   useWorkflowFeed();
-  const catalog = useActionCatalog();
   const { engine, error, retry } = useCodeEditorEngine();
+  const { catalogue, topFields } = useCatalogue(engine);
   const editing = useEditing(engine, workflow);
   const tools = useEditorTools(editing.document);
   const actions = useEditorActions(workflow, editing);
   const openCopy = useOpenCopy(editing.document, onOpenWorkflow);
-  const catalogue = catalog.data?.actions ?? NO_ACTIONS;
-  const topFields = catalog.data?.top ?? NO_FIELDS;
-  useWorkflowText(engine, catalog.data === undefined ? null : catalogue);
   const editorLayout = useEditorLayout(workflow.id);
   const { layout } = editorLayout;
   const problems = useRef<HTMLElement>(null);
-  const [draft, setDraft] = useState<BuilderDraft | null>(null);
   const [canvasNotice, setCanvasNotice] = useState<string | null>(null);
   const newer = workflow.latest.head.number > actions.save.base;
   const document = editing.document;
+  const assistant = useEditorAssistant({
+    workflowId: workflow.id,
+    version: workflow.latest.head.number,
+    document,
+    graph: editing.graph,
+    entry,
+    onOpen: () => {
+      editorLayout.togglePanel('assistant', true);
+    },
+  });
+  useOpeningStep(step, editing.graph, editing.choose);
   // The shortcuts of the canvas live while the focus is in it or in the palette (plan 40, D-03).
   const focusKeys = useFocusKeyContext('workflowEditor');
   const canvas = useCanvasEditing({
@@ -640,6 +712,15 @@ function EditorBody({
     focusPalette: () => {
       globalThis.document.querySelector<HTMLInputElement>('[data-palette-search]')?.focus();
     },
+    extraItems: (id) => [
+      {
+        key: 'ask',
+        label: t('workflowEditor.ask.about'),
+        onSelect: () => {
+          assistant.pointAt(id);
+        },
+      },
+    ],
     onNotice: setCanvasNotice,
   });
   const { direction, turn, exportImage, fixAll, saveAndActivate } = useDrawingControls({
@@ -680,48 +761,63 @@ function EditorBody({
       tools.fix(issue.fix);
     }
   };
+  const explain = (): void => {
+    const ask = QUICK_ASKS.find((each) => each.id === 'explain') as QuickAsk;
+    assistant.askNow({ prompt: t(ask.promptKey), intent: ask.intent });
+  };
   const askAssistant = (): void => {
     const words = (issue: WorkflowIssue): string => t(issue.messageKey, issue.params);
-    setDraft({
-      text: problemsRequest(editing.check.errors, words, t('workflowEditor.problems.request')),
-      nonce: Date.now(),
-    });
+    assistant.write(
+      problemsRequest(editing.check.errors, words, t('workflowEditor.problems.request')),
+    );
     editorLayout.togglePanel('assistant', true);
   };
+  /** A step shown in the drawing, whatever the mode: where a finding leads. */
+  const seeStep = (id: string): void => {
+    editorLayout.setMode('design');
+    actions.setTab('step');
+    canvas.choose(id);
+  };
   const drawing = (
-    <FlowPanel
-      workflowId={workflow.id}
-      name={workflow.name}
-      graph={editing.graph}
-      selected={editing.selected}
-      onSelect={canvas.choose}
-      dimmed={editing.check.stale !== null}
-      focusKeys={focusKeys}
-      notice={canvasNotice}
-      onUndo={document.undo}
-      onRedo={document.redo}
-      onRearrange={() => {
-        actions.setRearranging(true);
-      }}
-      direction={{ value: direction, onChange: turn }}
-      overlay={canvas.insertMenu}
-      onExport={(format) => {
-        void exportImage(format);
-      }}
-      gestures={{
-        onMoved: tools.move,
-        onLinked: tools.link,
-        onDropAction: (name) => {
-          const action = catalogue.find((entry) => entry.action === name);
-          const added = tools.add(name, afterOf(editing.graph, editing.selected), action?.starter);
-          if (added !== null) {
-            editing.choose(added);
-          }
-        },
-        highlighted: walkedBy(editing.graph, actions.test),
-        editing: canvas.editing,
-      }}
-    />
+    <Drawing assistant={assistant} name={workflow.name}>
+      <FlowPanel
+        workflowId={workflow.id}
+        name={workflow.name}
+        graph={editing.graph}
+        selected={editing.selected}
+        onSelect={canvas.choose}
+        dimmed={editing.check.stale !== null}
+        focusKeys={focusKeys}
+        notice={canvasNotice ?? lostPreview(assistant, t)}
+        onUndo={document.undo}
+        onRedo={document.redo}
+        onRearrange={() => {
+          actions.setRearranging(true);
+        }}
+        direction={{ value: direction, onChange: turn }}
+        overlay={canvas.insertMenu}
+        onExport={(format) => {
+          void exportImage(format);
+        }}
+        gestures={{
+          onMoved: tools.move,
+          onLinked: tools.link,
+          onDropAction: (name) => {
+            const action = catalogue.find((entry) => entry.action === name);
+            const added = tools.add(
+              name,
+              afterOf(editing.graph, editing.selected),
+              action?.starter,
+            );
+            if (added !== null) {
+              editing.choose(added);
+            }
+          },
+          highlighted: walkedBy(editing.graph, actions.test),
+          editing: canvas.editing,
+        }}
+      />
+    </Drawing>
   );
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -745,6 +841,7 @@ function EditorBody({
         }}
         onSaveAndActivate={saveAndActivate}
         activateBlocked={editing.check.valid ? null : t('workflowEditor.top.invalid')}
+        onExplain={explain}
         edits={{ state: document.history, onGo: document.go }}
         focus={{
           on: layout.focus,
@@ -802,6 +899,7 @@ function EditorBody({
               editing.choose(step);
               editorLayout.setMode('text');
             }}
+            onAsk={assistant.pointAt}
             selection={editing.graph.nodes
               .filter((node) => canvas.selection.has(node.id))
               .map((node) => node.id)}
@@ -814,7 +912,7 @@ function EditorBody({
           />
         }
         text={<TextSlot engine={engine} error={error} retry={retry} editing={editing} />}
-        assistant={<AssistantColumn actions={actions} editing={editing} draft={draft} />}
+        assistant={<AssistantColumn assistant={assistant} editing={editing} onSeeStep={seeStep} />}
         config={
           <ConfigurationPanel
             fields={topFields}
@@ -862,6 +960,17 @@ function EditorBody({
           }
         }}
         onCopied={openCopy}
+        review={(about) => (
+          <ActivationReview
+            about={about}
+            builder={assistant.builder}
+            setup={assistant.setup}
+            onSee={(id) => {
+              actions.setActivating(null);
+              seeStep(id);
+            }}
+          />
+        )}
       />
       {guard && <LeaveGuard dirty={document.dirty} onSave={actions.saveText} />}
     </div>
@@ -882,6 +991,8 @@ export function WorkflowEditor({
   resuming,
   onResume,
   onGiveUp,
+  assistant = null,
+  step = null,
 }: WorkflowEditorProps): React.JSX.Element {
   const { t } = useTranslation();
   const detail = useEditedWorkflow(workflowId);
@@ -908,6 +1019,8 @@ export function WorkflowEditor({
       workflow={detail.data}
       onBack={onBack}
       guard={guard}
+      entry={assistant}
+      step={step}
       resume={
         resuming === undefined
           ? null

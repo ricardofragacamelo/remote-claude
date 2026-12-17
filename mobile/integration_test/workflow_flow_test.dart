@@ -2,16 +2,18 @@
 ///
 /// The run the web draws, drawn on the phone with the same nodes and the same states (S-157); its
 /// failed node tapped and its remediation applied from the phone, the run going on — what the web
-/// then says of it (S-158). The run waits for a condition that never holds and fails at its timeout:
+/// then says of it (S-158); and the way to the same run on the web (plan 41). The run waits for a condition that never holds and fails at its timeout:
 /// no session, so the scripted agent is not in the way.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:remote_claude/core/config/app_config.dart';
 import 'package:remote_claude/features/workflow_flow/workflow_flow.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'support/e2e_environment.dart';
 import 'support/side_menu_robot.dart';
@@ -28,13 +30,24 @@ Finder node(String id) => find.descendant(
   matching: find.byKey(ValueKey<String>('flow-node-$id')),
 );
 
+/// The way out of the app, kept in the test: the browser of the phone never opens over the suite.
+class _Launcher extends Fake with MockPlatformInterfaceMixin implements UrlLauncherPlatform {
+  final List<String> opened = <String>[];
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    opened.add(url);
+    return true;
+  }
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final BuildConfig config = e2eConfig();
 
-  /// Signed in and approved, a failed run of the example on its flow, with no workflow before or
+  /// Signed in and approved, a failed run of the example on its panel, with no workflow before or
   /// after: the run, the door and the app.
-  Future<(SignedInApp, WorkflowsDoor, String)> aFailedRunOnItsFlow(WidgetTester tester) async {
+  Future<(SignedInApp, WorkflowsDoor, String)> aFailedRun(WidgetTester tester) async {
     final SignedInApp app = await anApprovedApp(tester, config, flow);
     final AppLocalizations l10n = app.l10n;
     final WorkflowsDoor door = WorkflowsDoor(config, accessToken: app.accessToken);
@@ -50,7 +63,13 @@ void main() {
     await pumpUntil(tester, () => row.evaluate().isNotEmpty, what: () => 'the run in the list');
     await tapOnScreen(tester, row.first);
     await runUntil(tester, l10n, l10n.workflowRunStatusFailed);
-    await tapOnScreen(tester, find.byTooltip(l10n.workflowFlowOpen));
+    return (app, door, runId);
+  }
+
+  /// The same, on the flow of the run.
+  Future<(SignedInApp, WorkflowsDoor, String)> aFailedRunOnItsFlow(WidgetTester tester) async {
+    final (SignedInApp app, WorkflowsDoor door, String runId) = await aFailedRun(tester);
+    await tapOnScreen(tester, find.byTooltip(app.l10n.workflowFlowOpen));
     await pumpUntil(
       tester,
       () => node(flow.text('failing')).evaluate().isNotEmpty,
@@ -103,6 +122,24 @@ void main() {
       expect((remediations.single! as Map<String, Object?>)['from'], 'mobile');
       final List<Object?> steps = run['steps']! as List<Object?>;
       expect(steps.length, greaterThan(1), reason: 'the step ran again');
+    },
+  );
+
+  testWidgets(
+    '${flow.id} — the failed run opened on the web, at the address the app talks to (plan 41, S-94)',
+    (WidgetTester tester) async {
+      final UrlLauncherPlatform system = UrlLauncherPlatform.instance;
+      final _Launcher launcher = _Launcher();
+      UrlLauncherPlatform.instance = launcher;
+      addTearDown(() => UrlLauncherPlatform.instance = system);
+      final (SignedInApp app, _, String runId) = await aFailedRun(tester);
+
+      await tapOnScreen(tester, find.text(app.l10n.workflowRunOpenOnWeb));
+      await pumpUntil(tester, () => launcher.opened.isNotEmpty, what: () => 'the web opened');
+
+      final Uri opened = Uri.parse(launcher.opened.single);
+      expect(opened.path, '/workflows/runs/$runId');
+      expect(opened.origin, config.origins.internal);
     },
   );
 }

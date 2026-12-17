@@ -78,6 +78,13 @@ export function inputNames(text: string): readonly string[] {
     : [];
 }
 
+/** The `description` at the top of a text — `null` when it has none, or does not read (plan 41, B-15). */
+export function descriptionOf(text: string): string | null {
+  const document = parseDocument(text);
+  const description = isMap(document.contents) ? document.contents.get('description') : null;
+  return typeof description === 'string' ? description : null;
+}
+
 /**
  * The steps that run before [id] in some run — every node an edge leads from, however far, loops
  * left out: what a template of the step may read (S-72).

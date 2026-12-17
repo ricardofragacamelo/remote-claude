@@ -13,7 +13,10 @@ import {
   ListChecks,
   MessageSquareReply,
   OctagonX,
+  Minus,
+  Pencil,
   Play,
+  Plus,
   Square,
   UserRound,
   Workflow,
@@ -21,6 +24,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { WorkflowGraphEdge, WorkflowGraphNode } from '@remote-claude/contracts';
 
+import type { ChangeMark } from '../types/flow';
 import type { NodeState } from './flow-graph';
 
 /** A kind of node the contract knows — what a node is drawn as (plan 36, B-09). */
@@ -142,6 +146,17 @@ export const STATE_LOOKS: Readonly<Record<NodeState, StateLook>> = {
     tone: 'border-border text-muted-foreground',
     key: 'workflowFlow.state.notRun',
   },
+};
+
+/** How a step of a comparison is drawn (plan 41, D-07): colour, icon and word, always the three. */
+export const MARK_LOOKS: Readonly<Record<ChangeMark, StateLook>> = {
+  added: { icon: Plus, tone: 'border-success text-success', key: 'workflowFlow.mark.added' },
+  removed: {
+    icon: Minus,
+    tone: 'border-destructive border-dashed text-destructive',
+    key: 'workflowFlow.mark.removed',
+  },
+  changed: { icon: Pencil, tone: 'border-warning text-warning', key: 'workflowFlow.mark.changed' },
 };
 
 /** The words of each kind of edge, for its label and the legend. */

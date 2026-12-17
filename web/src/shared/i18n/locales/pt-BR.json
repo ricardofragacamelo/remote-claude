@@ -5446,7 +5446,7 @@
       "purpose": "Todas as execuções de todos os workflows, das mais novas para as mais antigas — abra uma para acompanhá-la passo a passo."
     },
     "help": {
-      "what": "Um workflow é um arquivo de texto (remote-claude/workflow@1) que diz o que {{agent}} faz, em que ordem e quando. Só a versão ativa de um workflow executa: salvar ou importar uma versão nova não muda nada até você ativá-la, depois de ler o que mudou. Exportar baixa o texto; importar lê um .yaml ou um .zip deles, mostra o que é cada arquivo antes de salvar qualquer coisa e deixa você escolher se vira um workflow novo ou uma versão nova de um que você já tem. \"Novo workflow\" oferece três caminhos: em branco, que pede um nome e abre o editor, onde o desenho, a paleta e o texto andam juntos; a partir de um modelo, um workflow do produto pronto para executar; e importar. Cada linha mostra só o botão que o estado dela pede; o resto está no menu \"⋯\", e o nome abre o editor.",
+      "what": "Um workflow é um arquivo de texto (remote-claude/workflow@1) que diz o que {{agent}} faz, em que ordem e quando. Só a versão ativa de um workflow executa: salvar ou importar uma versão nova não muda nada até você ativá-la, depois de ler o que mudou. Exportar baixa o texto; importar lê um .yaml ou um .zip deles, mostra o que é cada arquivo antes de salvar qualquer coisa e deixa você escolher se vira um workflow novo ou uma versão nova de um que você já tem. \"Novo workflow\" oferece quatro caminhos: em branco, que pede um nome e abre o editor, onde o desenho, a paleta e o texto andam juntos; descrever o que você quer, e o assistente escreve com você; a partir de um modelo, um workflow do produto pronto para executar; e importar. Cada linha mostra só o botão que o estado dela pede; o resto está no menu \"⋯\", e o nome abre o editor.",
       "states": "Ativo: os gatilhos dele iniciam execuções. Inativo: nada o inicia. Pendente: há uma versão mais nova que a ativa, esperando revisão. Inválido: a última versão tem erros — \"Ver os erros\" mostra quais. Pausar todos os workflows segura as execuções novas numa fila e para as que estão rodando no próximo passo; retomar deixa que sigam.",
       "notRecorded": "O texto de um workflow fica nesta instalação, nunca é enviado a lugar algum. Ativar, importar, exportar e pausar entram na trilha de auditoria, com quem fez e de onde. Excluir um workflow o desativa e o tira desta lista de vez; as execuções dele continuam no histórico, e uma em andamento segue até o fim."
     },
@@ -5681,7 +5681,8 @@
       "errorAt": "{{step}}: {{message}}",
       "errorResolved": "Resolvido.",
       "diagnosis": "Causa provável: {{cause}}",
-      "flow": "Fluxo"
+      "flow": "Fluxo",
+      "askAssistant": "Corrigir com o assistente"
     },
     "status": {
       "label": "Execuções de workflow em andamento: {{count}}, a mais nova de {{name}}",
@@ -6097,7 +6098,9 @@
       "template": "A partir de um modelo",
       "templateHint": "Pronto para executar: leva um trabalho longo até o fim, em partes.",
       "import": "Importar",
-      "importHint": "De um arquivo .yaml ou .zip, de uma pasta ou de um texto colado."
+      "importHint": "De um arquivo .yaml ou .zip, de uma pasta ou de um texto colado.",
+      "describe": "Descrever o que quero",
+      "describeHint": "O assistente escreve o workflow com você"
     },
     "selection": {
       "label": "Ações nos {{count}} selecionados",
@@ -6206,6 +6209,11 @@
       "count": "{{at}} de {{of}}",
       "label": "Buscar um passo",
       "hint": "Nome, ação ou descrição"
+    },
+    "mark": {
+      "added": "Adicionado",
+      "removed": "Removido",
+      "changed": "Mudado"
     }
   },
   "workflowEditor": {
@@ -6241,7 +6249,7 @@
       "loading": "Abrindo o workflow…"
     },
     "help": {
-      "what": "Dois modos, escolhidos na barra. Visual: a paleta à esquerda — busque com N, clique numa ação ou arraste-a para o desenho —, o desenho no meio e o passo escolhido à direita. Texto: o YAML ao lado do desenho; os dois são o mesmo workflow, e desfazer e refazer na barra desfazem qualquer lado. A barra diz se o texto está salvo e válido; os problemas embaixo dizem onde está cada um e para que serve o campo, corrigem com um clique o que tem correção certa — ou todos de uma vez — e entregam o resto ao Assistente. O Assistente (o botão da barra) pede um workflow ao agente de código: você o vê trabalhar ao vivo, como nas pastas; ele só lê a pasta que você escolher, e a proposta só entra no texto quando você aplica — salvar continua não ativando.",
+      "what": "Dois modos, escolhidos na barra. Visual: a paleta à esquerda — busque com N, clique numa ação ou arraste-a para o desenho —, o desenho no meio e o passo escolhido à direita. Texto: o YAML ao lado do desenho; os dois são o mesmo workflow, e desfazer e refazer na barra desfazem qualquer lado. A barra diz se o texto está salvo e válido; os problemas embaixo dizem onde está cada um e para que serve o campo, corrigem com um clique o que tem correção certa — ou todos de uma vez — e entregam o resto ao Assistente. O Assistente (o botão da barra) pede um workflow ao agente de código: você o vê trabalhar ao vivo, como nas pastas; ele só lê a pasta que você escolher, e a proposta só entra no texto quando você aplica — salvar continua não ativando. Os pedidos prontos explicam o workflow, adicionam uma verificação de testes, tratam as falhas ou revisam os riscos; \"Perguntar ao assistente\" num passo faz o pedido sobre ele; um @ na caixa menciona até cinco arquivos da pasta, que vão inteiros para o agente; e \"Ver no desenho\" mostra a proposta sobre o desenho antes de você aplicar.",
       "states": "Um passo com borda vermelha e o ícone de alerta tem problemas — passe o mouse para lê-los. Um passo tracejado não existe — algo aponta para ele. Um passo apagado nunca é alcançado. “Desenho de um texto com problemas” quer dizer que o texto ainda não segue o formato: os passos quebrados aparecem no lugar para você corrigir; um texto que nem é YAML mantém o último desenho, acinzentado. A cor de um passo diz o tipo: agente, pessoas, fluxo, avisos.",
       "notRecorded": "Abrir e olhar um workflow não executa nem muda nada. Corrigir, aplicar uma proposta ou adicionar um passo só edita o texto; só Salvar cria uma versão nova, e uma versão só roda depois de ativada. A conversa com o assistente não fica guardada depois que o servidor reinicia."
     },
@@ -6514,7 +6522,8 @@
       "endDescription": "A sessão dela fecha. O que está no editor fica, e uma proposta não aplicada se perde.",
       "keep": "Continuar conversando",
       "editorPrompt": "Um prompt do editor",
-      "stop": "Parar"
+      "stop": "Parar",
+      "loading": "Abrindo a conversa…"
     },
     "problems": {
       "title": "Problemas do texto",
@@ -6597,6 +6606,78 @@
       "planDecide": "Decidir plano",
       "emailSend": "Enviar email",
       "webhookCall": "Chamar webhook"
+    },
+    "ask": {
+      "title": "Pedidos prontos",
+      "explain": "Explicar este workflow",
+      "explainPrompt": "Explique este workflow: o que o inicia, o que cada parte faz e como ele termina.",
+      "tests": "Adicionar verificação de testes",
+      "testsPrompt": "Adicione um passo que rode os testes do projeto depois do trabalho, e o que fazer quando eles falharem.",
+      "failures": "Tratar as falhas",
+      "failuresPrompt": "Encontre os passos cuja falha ninguém trata, e trate cada um.",
+      "review": "Revisar o que pode dar errado",
+      "reviewPrompt": "Revise este workflow: o que pode dar errado, e o que fazer a respeito.",
+      "diagnosePrompt": "Explique por que esta execução falhou e proponha a correção.",
+      "about": "Perguntar ao assistente",
+      "chips": "O que vai com o pedido",
+      "stepChip": "Passo",
+      "stepOff": "Tirar o passo {{step}} do pedido",
+      "stepGone": "O passo {{step}} foi apagado: o pedido é sobre o workflow inteiro.",
+      "fileChip": "Arquivo",
+      "fileOff": "Tirar {{file}} do pedido",
+      "filesFull": "Um pedido leva até {{max}} arquivos. Tire um para mencionar outro."
+    },
+    "preview": {
+      "title": "Prévia da proposta",
+      "canvasLabel": "Desenho de {{name}} com a proposta",
+      "legend": "O que a proposta muda",
+      "added": "Passos adicionados: {{count}}",
+      "removed": "Passos removidos: {{count}}",
+      "changed": "Passos mudados: {{count}}",
+      "top": "Também muda: {{fields}}.",
+      "renamed": "As ligações novas são tracejadas. Um passo renomeado aparece como um removido e um adicionado.",
+      "apply": "Aplicar a proposta",
+      "discard": "Descartar a proposta",
+      "close": "Voltar ao desenho",
+      "see": "Ver no desenho",
+      "none": "Nenhuma mudança no desenho.",
+      "lost": "A prévia da proposta fechou: o texto mudou depois que ela chegou."
+    },
+    "describe": {
+      "use": "Usar como descrição",
+      "prompt": "Escreva a descrição deste workflow a partir da sua explicação.",
+      "title": "Troca a descrição do workflow",
+      "before": "Agora",
+      "after": "Proposta",
+      "empty": "Sem descrição"
+    },
+    "diagnose": {
+      "otherVersion": "A execução usou a versão {{ran}}, e você está editando a versão {{version}}: a correção é para o texto daqui."
+    },
+    "findings": {
+      "none": "O assistente não encontrou riscos.",
+      "high": "Risco alto: {{count}}",
+      "medium": "Risco médio: {{count}}",
+      "low": "Risco baixo: {{count}}",
+      "see": "Ver no editor",
+      "seeStep": "Ver o passo {{step}} no editor"
+    },
+    "review": {
+      "title": "Revisão do assistente",
+      "hint": "Ele procura o que pode dar errado: laços sem limite, custo, permissões largas e falhas que ninguém trata. É opcional: você pode ativar sem ela.",
+      "working": "O {{agent}} está revisando esta versão…",
+      "ask": "Pedir revisão ao assistente",
+      "again": "Revisar de novo"
+    },
+    "create": {
+      "title": "Descreva o que você quer",
+      "description": "O {{agent}} lê a pasta e escreve o workflow inteiro. Nada é criado até você confirmar.",
+      "wish": "O que o workflow deve fazer?",
+      "ask": "Escrever o workflow",
+      "make": "Criar workflow",
+      "waiting": "O workflow aparece aqui quando estiver escrito.",
+      "canvasLabel": "Desenho do workflow proposto",
+      "closeDescription": "O assistente ainda está trabalhando. A sessão dele fecha, e o que ele escreveu se perde."
     }
   },
   "workflowAction": {

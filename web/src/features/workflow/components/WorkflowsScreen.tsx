@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Download, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowSummary } from '@remote-claude/contracts';
@@ -20,6 +21,7 @@ import { useWorkflowDetail, useWorkflows, useWorkflowVersion } from '../hooks/us
 import { useWorkflowExport } from '../hooks/useWorkflowImport';
 import type { WorkflowRowHandlers } from '../lib/workflow-actions';
 import { ActivationDialog } from './ActivationDialog';
+import type { ActivationDialogProps } from './ActivationDialog';
 import { ErrorLine } from './ErrorLine';
 import { ExportToDialog } from './ExportToDialog';
 import { ImportDialog } from './ImportDialog';
@@ -27,6 +29,14 @@ import { ManualRunDialog } from './ManualRunDialog';
 import { NewWorkflowDialog } from './NewWorkflowDialog';
 import { WorkflowsTable } from './WorkflowsTable';
 import { WorkflowsToolbar } from './WorkflowsToolbar';
+
+/** What the assistant does from the list (plan 41, F3) — drawn by the app, which knows the editor. */
+export interface WorkflowAssistant {
+  /** "Describe what I want": the dialog that writes a new workflow (D-06). */
+  describe(props: { onClose(): void }): ReactNode;
+  /** The review inside the review of an activation (D-16). */
+  readonly review: NonNullable<ActivationDialogProps['review']>;
+}
 
 export interface WorkflowsScreenProps {
   /** Saves a download — where the app asks where, or by a link to its blob. */
@@ -40,6 +50,8 @@ export interface WorkflowsScreenProps {
   onOpenRuns?(): void;
   /** A workflow just created from a model, marked in the list (plan 34, B-30). */
   readonly highlight?: string;
+  /** The workflow assistant — absent where there is none to call. */
+  readonly assistant?: WorkflowAssistant;
 }
 
 const SELECTION_KEYS: SelectionBarKeys = {
@@ -63,12 +75,13 @@ type Dialog =
   | { readonly kind: 'exportTo'; readonly workflow: WorkflowSummary }
   | { readonly kind: 'import'; readonly initial: 'paste' | 'upload' | 'folder' }
   | { readonly kind: 'pause' }
-  | { readonly kind: 'new' };
+  | { readonly kind: 'new' }
+  | { readonly kind: 'describe' };
 
 /**
  * The workflows of the user (plan 32, B-36, D-85): each with its state — active, inactive, invalid, or
  * a new version waiting for review — and its last run. A row shows the one button its state asks for
- * and keeps the rest in its menu; "New workflow" offers the three ways one starts to exist; a
+ * and keeps the rest in its menu; "New workflow" offers the ways one starts to exist; a
  * selection brings the bar of what is done to many; and the global switch asks first and says how many
  * runs it pauses (S-188, S-193).
  */
@@ -79,6 +92,7 @@ export function WorkflowsScreen({
   onTemplates,
   onOpenRuns,
   highlight,
+  assistant,
 }: WorkflowsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
   const workflows = useWorkflows();
@@ -127,6 +141,7 @@ export function WorkflowsScreen({
         onBlank={() =>
           setDialog(onEdit === undefined ? { kind: 'import', initial: 'paste' } : { kind: 'new' })
         }
+        onDescribe={describing(assistant, setDialog)}
         onImport={() => setDialog({ kind: 'import', initial: 'upload' })}
         onPause={() => setDialog({ kind: 'pause' })}
         onResume={() => workflows.pause.mutate(false)}
@@ -166,7 +181,13 @@ export function WorkflowsScreen({
           onClose={close}
         />
       ) : (
-        <Dialogs dialog={dialog} workflows={items} onClose={close} onOpenRun={onOpenRun} />
+        <Dialogs
+          dialog={dialog}
+          workflows={items}
+          assistant={assistant}
+          onClose={close}
+          onOpenRun={onOpenRun}
+        />
       )}
       <RemoveConfirmDialog
         targets={removal.targets}
@@ -177,6 +198,14 @@ export function WorkflowsScreen({
       />
     </div>
   );
+}
+
+/** "Describe what I want", where there is an assistant to hear it (plan 41, B-12). */
+function describing(
+  assistant: WorkflowAssistant | undefined,
+  open: (dialog: Dialog) => void,
+): (() => void) | undefined {
+  return assistant === undefined ? undefined : () => open({ kind: 'describe' });
 }
 
 /** What is done to the workflows selected — nothing on screen while none is (D-85, S-274). */
@@ -251,6 +280,7 @@ function RefusedDeletions({
 interface DialogsProps {
   readonly dialog: Dialog | null;
   readonly workflows: readonly WorkflowSummary[];
+  readonly assistant: WorkflowAssistant | undefined;
   onClose(): void;
   onOpenRun(runId: string): void;
 }
@@ -258,12 +288,21 @@ interface DialogsProps {
 function Dialogs({
   dialog,
   workflows,
+  assistant,
   onClose,
   onOpenRun,
 }: DialogsProps): React.JSX.Element | null {
   switch (dialog?.kind) {
     case 'activate':
-      return <ActivationDialog workflowId={dialog.id} onClose={onClose} />;
+      return (
+        <ActivationDialog
+          workflowId={dialog.id}
+          onClose={onClose}
+          {...(assistant === undefined ? {} : { review: assistant.review })}
+        />
+      );
+    case 'describe':
+      return <>{assistant?.describe({ onClose })}</>;
     case 'import':
       return <ImportDialog workflows={workflows} initial={dialog.initial} onClose={onClose} />;
     case 'exportTo':

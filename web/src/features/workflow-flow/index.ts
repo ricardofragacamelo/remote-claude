@@ -12,9 +12,22 @@ export { setCanvasLoader } from './lib/canvas-loader';
 export type { CanvasComponent, CanvasLoader } from './lib/canvas-loader';
 export { closedGroups, wholeGraph } from './lib/flow-graph';
 export type { DrawnState, NodeState } from './lib/flow-graph';
-export { CATEGORY_LOOKS, KIND_LOOKS, STATE_LOOKS, categoryOf, nodeName } from './lib/flow-words';
+export {
+  CATEGORY_LOOKS,
+  KIND_LOOKS,
+  MARK_LOOKS,
+  STATE_LOOKS,
+  categoryOf,
+  nodeName,
+} from './lib/flow-words';
 export type { StepCategory } from './lib/flow-words';
 export { plainText, searchSteps } from './lib/flow-search';
 export { ACTION_DRAG } from './types/flow';
-export type { CanvasEditing, Move, NodeMenuItem, WorkflowGraphViewProps } from './types/flow';
+export type {
+  CanvasEditing,
+  ChangeMark,
+  Move,
+  NodeMenuItem,
+  WorkflowGraphViewProps,
+} from './types/flow';
 export { RUN_GRAPH_SETTLE_MS, runGraphKeys, useRunGraph } from './hooks/useRunGraph';

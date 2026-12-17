@@ -3620,5 +3620,10 @@
   "@workflowFlowStaleFromElsewhere": {"description": "Plan 36, F5 — Where a remediation was applied from"},
 
   "folderSessionAssistant": "Workflow assistant",
-  "@folderSessionAssistant": { "description": "A live session the workflow assistant of the web editor opened (plan 38)" }
+  "@folderSessionAssistant": { "description": "A live session the workflow assistant of the web editor opened (plan 38)" },
+
+  "workflowRunOpenOnWeb": "Open on the web",
+  "@workflowRunOpenOnWeb": { "description": "Plan 41, B-14 — Opens the panel of a failed run in the browser, where it is fixed" },
+  "openOnWebFailed": "No app on this phone opens this address.",
+  "@openOnWebFailed": { "description": "Plan 41, B-14 — Nothing on the phone opens a page of the web" }
 }

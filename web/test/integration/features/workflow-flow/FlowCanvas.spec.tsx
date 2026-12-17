@@ -8,7 +8,7 @@ import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { reactFlowPage } from '../../../support/react-flow';
 import { render, translator } from '../../../support/render';
 import { aGraph, aNode, anEdge, reviewGraph } from '../../../support/workflow-graph';
-import { edgeText } from '@/features/workflow-flow/components/FlowEdge';
+import { edgeText, strokeOf } from '@/features/workflow-flow/components/FlowEdge';
 import { gestures } from '@/features/workflow-flow/components/WorkflowGraphView';
 import { ACTION_DRAG } from '@/features/workflow-flow';
 
@@ -51,6 +51,52 @@ function canvas(props: Partial<WorkflowGraphViewProps> = {}) {
 
 const nodeOf = (id: string) =>
   document.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`);
+
+describe('a comparison on the canvas — plan 41, B-08', () => {
+  it('says each mark by its word, its icon and its colour, and strikes what goes away — S-43', async () => {
+    canvas({
+      graph: aGraph(
+        [
+          aNode('new', 'notify', { x: 0, y: 0 }),
+          aNode('old', 'notify', { x: 0, y: 120 }),
+          aNode('other', 'notify', { x: 0, y: 240 }),
+          aNode('same', 'notify', { x: 0, y: 360 }),
+        ],
+        [anEdge('new', 'other'), anEdge('other', 'same')],
+      ),
+      marks: new Map([
+        ['new', 'added'],
+        ['old', 'removed'],
+        ['other', 'changed'],
+      ]),
+      newLinks: new Set(['new>other:next']),
+    });
+    await waitFor(() => {
+      expect(nodeOf('new')).not.toBeNull();
+    });
+    for (const [id, mark, tone] of [
+      ['new', 'added', 'border-success'],
+      ['old', 'removed', 'border-destructive'],
+      ['other', 'changed', 'border-warning'],
+    ] as const) {
+      const node = nodeOf(id) as HTMLElement;
+      expect(node.className).toContain(tone);
+      expect(node.getAttribute('aria-label')).toContain(t(`workflowFlow.mark.${mark}`));
+      expect(node.querySelector(`[data-mark="${mark}"] svg`)).not.toBeNull();
+      expect(node).toHaveTextContent(t(`workflowFlow.mark.${mark}`));
+    }
+    expect(nodeOf('old')?.querySelector('.line-through')).toHaveTextContent('old');
+    expect(nodeOf('same')?.querySelector('[data-mark]')).toBeNull();
+  });
+
+  it('dashes a new link in the colour of what is added, and no other — S-46', () => {
+    const edge = (id: string, newLinks: ReadonlySet<string>) =>
+      strokeOf(anEdge('a', 'b'), newLinks.has(id));
+    expect(edge('a>b:next', new Set(['a>b:next']))).toContain('stroke-success');
+    expect(edge('a>b:next', new Set(['a>b:next']))).toContain('stroke-dasharray');
+    expect(edge('a>b:next', new Set())).not.toContain('stroke-success');
+  });
+});
 
 describe('the nodes and the canvas redrawn — plan 39, B-13, B-14', () => {
   it('draws a step with its name, its kind and the colour of its category — S-65', async () => {

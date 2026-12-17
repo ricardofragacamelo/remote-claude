@@ -87,9 +87,9 @@ continua com ela.
 |---|---|---|---|---|
 | F0 | [Normas e contrato](F0-norms.md) | intenção, foco, anexos, achados, conversa sem workflow e de execução | B-01, B-02 | ✅ |
 | F1 | [Backend](F1-backend.md) | as intenções, os anexos, os achados, a conversa de uma execução | B-03…B-07 | ✅ |
-| F2 | [No editor](F2-in-the-editor.md) | proposta no desenho, pedidos prontos, perguntar sobre um passo, `@` | B-08…B-11 | 🔲 |
-| F3 | [Fora do editor](F3-beyond-the-editor.md) | criar descrevendo, revisão na ativação, explicar falha, explicar workflow | B-12…B-15 | 🔲 |
-| F4 | [E2E](F4-e2e.md) | o assistente pela porta do usuário; os portões completos | B-16, B-17 | 🔲 |
+| F2 | [No editor](F2-in-the-editor.md) | proposta no desenho, pedidos prontos, perguntar sobre um passo, `@` | B-08…B-11 | ✅ |
+| F3 | [Fora do editor](F3-beyond-the-editor.md) | criar descrevendo, revisão na ativação, explicar falha, explicar workflow | B-12…B-15 | ✅ |
+| F4 | [E2E](F4-e2e.md) | o assistente pela porta do usuário; os portões completos | B-16, B-17 | ✅ |
 
 ## Mapa de normas
 

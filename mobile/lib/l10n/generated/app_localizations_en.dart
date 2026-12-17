@@ -5696,4 +5696,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get folderSessionAssistant => 'Workflow assistant';
+
+  @override
+  String get workflowRunOpenOnWeb => 'Open on the web';
+
+  @override
+  String get openOnWebFailed => 'No app on this phone opens this address.';
 }

@@ -805,3 +805,41 @@ describe('deleting from the list — plan 32, D-85', () => {
     expect(screen.queryByText(refused)).toBeNull();
   });
 });
+
+describe('the assistant from the list — plan 41, F3', () => {
+  const REVIEW = 'the review';
+  const DESCRIPTION = 'the description';
+
+  it('offers describing only where there is an assistant, and reviews an activation with it — S-67, S-95', async () => {
+    aWorkflowsBackend({
+      items: [aSummary('wf-1', { name: 'one', activeVersion: null })],
+      details: { 'wf-1': aDetail('wf-1', aVersion(1, PLAIN_TEXT)) },
+    });
+    const review = vi.fn(() => <p>{REVIEW}</p>);
+    const user = userEvent.setup();
+    render(
+      <WorkflowsScreen
+        onSave={onSave}
+        onOpenRun={onOpenRun}
+        onEdit={onEdit}
+        assistant={{
+          describe: ({ onClose }) => <button onClick={onClose}>{DESCRIPTION}</button>,
+          review,
+        }}
+      />,
+    );
+    await startBy(user, 'workflow.newMenu.describe');
+    await user.click(screen.getByRole('button', { name: DESCRIPTION }));
+    expect(screen.queryByRole('button', { name: DESCRIPTION })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: t('workflow.list.activate') }));
+    expect(await screen.findByText(REVIEW)).toBeVisible();
+    expect(review).toHaveBeenCalledWith({ workflowId: 'wf-1', version: 1, text: PLAIN_TEXT });
+  });
+
+  it('has no way to describe without one', async () => {
+    const { user } = show();
+    await user.click(await screen.findByRole('button', { name: t('workflow.list.new') }));
+    expect(screen.queryByRole('menuitem', { name: t('workflow.newMenu.describe') })).toBeNull();
+  });
+});

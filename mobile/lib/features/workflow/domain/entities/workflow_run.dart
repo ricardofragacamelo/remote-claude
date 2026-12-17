@@ -384,6 +384,16 @@ class WorkflowRun extends Equatable {
       if (step.error != null) step,
   ];
 
+  /// Whether it failed here — or stopped with an error —, so there is something to fix on the web
+  /// (plan 41, B-14): never one that came from another installation, nor one still going.
+  bool get hasFailureToFix =>
+      !summary.imported &&
+      switch (summary.status) {
+        RunStatus.failed => true,
+        RunStatus.stopped || RunStatus.interrupted => failed.isNotEmpty,
+        _ => false,
+      };
+
   /// The last thing applied to the error of [seq], or `null`.
   RunRemediation? appliedTo(int seq) =>
       remediations.lastWhereOrNull((RunRemediation entry) => entry.errorSeq == seq);

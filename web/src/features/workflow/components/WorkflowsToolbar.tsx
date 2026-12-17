@@ -1,5 +1,14 @@
 import { useId } from 'react';
-import { ChevronDown, FilePlus2, History, LayoutTemplate, Pause, Plus, Upload } from 'lucide-react';
+import {
+  ChevronDown,
+  FilePlus2,
+  History,
+  LayoutTemplate,
+  Pause,
+  Plus,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +26,8 @@ import { keepTakenFocus } from '@/shared/lib/menu-focus';
 /** The ways a workflow starts to exist here (plan 32, D-85). */
 export interface NewWorkflowActions {
   onBlank(): void;
+  /** Describing it to the assistant (plan 41, D-06) — absent where there is no assistant. */
+  readonly onDescribe: (() => void) | undefined;
   /** The models of the product — absent where there is no screen of them to open. */
   readonly onTemplate: (() => void) | undefined;
   onImport(): void;
@@ -32,8 +43,8 @@ export interface WorkflowsToolbarProps extends NewWorkflowActions {
 }
 
 /**
- * The bar over the list (plan 32, D-85, S-269, S-270): "New workflow" with its three ways — blank,
- * from a model of the product, from a file or a text — and, in the `⋯`, what is about every workflow.
+ * The bar over the list (plan 32, D-85, S-269, S-270): "New workflow" with its ways — blank,
+ * described to the assistant, from a model of the product, from a file or a text — and, in the `⋯`, what is about every workflow.
  * While they are paused, that is said here with the way back, never left inside a menu.
  */
 export function WorkflowsToolbar({
@@ -83,7 +94,12 @@ function always(
 }
 
 /** "New workflow", each way with what it is for. */
-function NewWorkflowMenu({ onBlank, onTemplate, onImport }: NewWorkflowActions): React.JSX.Element {
+function NewWorkflowMenu({
+  onBlank,
+  onDescribe,
+  onTemplate,
+  onImport,
+}: NewWorkflowActions): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <DropdownMenu>
@@ -101,6 +117,14 @@ function NewWorkflowMenu({ onBlank, onTemplate, onImport }: NewWorkflowActions):
           hint={t('workflow.newMenu.blankHint')}
           onSelect={onBlank}
         />
+        {onDescribe !== undefined && (
+          <Way
+            icon={Sparkles}
+            title={t('workflow.newMenu.describe')}
+            hint={t('workflow.newMenu.describeHint')}
+            onSelect={onDescribe}
+          />
+        )}
         {onTemplate !== undefined && (
           <Way
             icon={LayoutTemplate}

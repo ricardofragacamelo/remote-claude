@@ -818,3 +818,64 @@ describe('the panel of one run — plan 32, B-38', () => {
     expect(await axe(await screen.findByRole('dialog'))).toHaveNoViolations();
   });
 });
+
+describe('"Fix with the assistant" of a run that failed — plan 41, B-14', () => {
+  const ask = () => screen.queryByRole('button', { name: t('workflow.panel.askAssistant') });
+  const failed = (more: Partial<WorkflowRun> = {}, error = aStepError()) =>
+    aRun(RUN, {
+      status: 'failed',
+      steps: [aRunStep(1, { step: 'check', status: 'failed', error })],
+      ...more,
+    });
+
+  /** The panel of [run], with an assistant to ask. */
+  async function panel(run: WorkflowRun) {
+    aRunsBackend({ open: { [RUN]: run } });
+    const onAskAssistant = vi.fn();
+    render(
+      <RunPanel runId={RUN} onWatchSession={onWatchSession} onAskAssistant={onAskAssistant} />,
+    );
+    await shown();
+    return onAskAssistant;
+  }
+
+  it('carries the run, its workflow and version, and no way back when the error takes none — S-78, S-98', async () => {
+    const run = failed({}, aStepError({ remediations: ['retry', 'stop'] }));
+    const onAskAssistant = await panel(run);
+    await userEvent.click(ask() as HTMLElement);
+    expect(onAskAssistant).toHaveBeenCalledWith({
+      runId: RUN,
+      workflowId: run.workflow.id,
+      version: run.workflow.version,
+      resume: null,
+    });
+  });
+
+  it('carries the way back to resume when the error takes a newer version — S-97', async () => {
+    const run = failed({}, aStepError({ remediations: ['editAndResume', 'stop'] }));
+    const onAskAssistant = await panel(run);
+    await userEvent.click(ask() as HTMLElement);
+    expect(onAskAssistant.mock.calls[0]?.[0]).toMatchObject({
+      resume: { runId: RUN, error: 1, step: 'check', version: run.workflow.version, item: null },
+    });
+  });
+
+  it('is offered for a run that stopped with an error', async () => {
+    await panel(failed({ status: 'stopped' }));
+    expect(ask()).toBeVisible();
+  });
+
+  it.each([
+    ['that went well', { status: 'succeeded', steps: [aRunStep(1)] }],
+    ['still going', { status: 'running' }],
+    ['stopped with no error', { status: 'stopped', steps: [aRunStep(1)] }],
+    ['imported', { origin: 'imported' }],
+    ['of no workflow here', { workflow: { id: null, name: 'x', version: 1, hash: '' } }],
+  ] as [string, Partial<WorkflowRun>][])(
+    'is not offered for a run %s — S-80, S-102',
+    async (_, more) => {
+      await panel(failed(more));
+      expect(ask()).toBeNull();
+    },
+  );
+});

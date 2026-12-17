@@ -12,7 +12,7 @@ Plano: [41 — O assistente de workflow, além do ao vivo](README.md) · Cenári
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-16 — Web: o assistente em cada situação 🔲
+### B-16 — Web: o assistente em cada situação ✅
 
 `e2e/specs/workflow-assistant-modes.spec.ts`, com as gravações de D-13:
 
@@ -26,7 +26,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - explicar o workflow até a descrição aplicada;
 - o axe na prévia e na revisão.
 
-### B-17 — Os portões completos 🔲
+### B-17 — Os portões completos ✅
 
 `pnpm verify:full` e `pnpm test:e2e:mobile` saindo com 0. O e2e do app ganha o "Abrir no web" da
 execução falha, conferindo que o link sai com a URL certa.
