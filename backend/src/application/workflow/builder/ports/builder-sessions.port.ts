@@ -1,8 +1,8 @@
 /** What the session of an assistant conversation opens with (plan 38, B-06; D-13). */
 export interface BuilderSessionOpening {
   readonly userId: string;
-  /** The workflow it helps with — its origin, what the list of live sessions says (B-05). */
-  readonly workflowId: string;
+  /** The workflow it helps with — its origin, what the list of live sessions says (B-05); `null` for a new one. */
+  readonly workflowId: string | null;
   /** The folder it reads — resolved like every session's, refused when not allowed (S-18). */
   readonly workspace: string;
   /** A model of the engine's catalogue, or `null` for the defaults (S-20). */

@@ -5,7 +5,12 @@ import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { SESSION_CLOSED_FACT, SESSION_TURN_COMPLETED_FACT } from '@application/shared';
 import type { SessionFact } from '@application/shared';
 import { WorkflowBuilder } from '@application/workflow';
-import type { BuilderObserver, Conversation, ConversationState } from '@application/workflow';
+import type {
+  BuilderNote,
+  BuilderObserver,
+  Conversation,
+  ConversationState,
+} from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 
 /**
@@ -69,6 +74,15 @@ export interface WorkflowBuilderChangedEvent {
   readonly conversation: Conversation;
 }
 
+/** What each note says in the log (plan 41). */
+const NOTES: Readonly<Record<BuilderNote['what'], string>> = {
+  proposalDropped: 'the assistant proposed a text nobody asked for, and it was left out',
+  focusMissing: 'the text does not have the step the request is about',
+  findingsCut: 'a review found more than a turn keeps',
+  attachmentRead: 'a file of the folder goes with a request to the assistant',
+  descriptionUnreadable: 'the text does not read, and its description was not proposed',
+};
+
 /**
  * Each move of a conversation, as a log line — the state and the round, never a text (S-52) — and,
  * on the bus, for the watches of the editor (plan 39, B-07). A listener that throws is logged and
@@ -87,6 +101,9 @@ export class LoggingBuilderObserver implements BuilderObserver {
         layer: 'application',
         conversation: conversation.id,
         sessionId: conversation.sessionId,
+        purpose: conversation.purpose,
+        // Of a diagnosis, the run — never what its error says (plan 41, S-34).
+        ...(conversation.failure === null ? {} : { runId: conversation.failure.runId }),
         from,
         state: conversation.state,
         round: conversation.round,
@@ -114,6 +131,19 @@ export class LoggingBuilderObserver implements BuilderObserver {
         err: error,
       },
       'the session of a conversation was gone already',
+    );
+  }
+
+  noted(conversation: Conversation, note: BuilderNote): void {
+    this.logger.debug(
+      {
+        op: 'workflow.builder',
+        layer: 'application',
+        conversation: conversation.id,
+        note: note.what,
+        ...note.fields,
+      },
+      NOTES[note.what],
     );
   }
 }

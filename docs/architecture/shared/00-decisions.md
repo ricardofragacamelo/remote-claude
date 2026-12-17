@@ -1571,3 +1571,24 @@ nunca aparecem na conversa. A resposta estruturada ganha o `kind` canônico `ans
 ([12-engines](12-engines.md#o-kind-e-as-convenções-canônicas)). A alternativa descartada acima (um
 frame no WebSocket) foi revista: o painel que só o web tem pesou menos do que a pessoa ver o agente
 trabalhar.
+
+**Emenda · 2026-12-16 · [plano 41](../../plans/41-workflow-assistant-modes/README.md)
+([D-01…D-06](../../plans/41-workflow-assistant-modes/decisions.md#f0--normas-e-contrato), D-14…D-20).**
+O assistente passa a ajudar em todo o ciclo do workflow, com a mesma sessão, a mesma pasta só de leitura
+e a mesma validação:
+
+- **A conversa tem um propósito** (`purpose`): `build` (ajudar com o workflow do editor), `create`
+  (escrever um do zero, sem workflow até a pessoa criá-lo — a conversa então **passa** para ele),
+  `review` (os riscos de uma versão) e `diagnose` (por que uma execução falhou, com `runId`).
+- **O pedido tem uma intenção** (`intent`): `build`, `explain` (responde e não propõe), `review`
+  (responde **achados** estruturados: gravidade, passo, texto) e `describe` (propõe só a `description`:
+  o backend escreve a linha no texto da pessoa e recusa a proposta que mudou outra coisa). Uma proposta
+  que ninguém pediu é descartada pelo backend, com uma linha no log.
+- **O pedido pode apontar** um passo (`focus`) e **mencionar arquivos** da pasta (`attachments`): até 5,
+  64 KiB cada e 192 KiB no total, lidos pelo módulo `files` — a allowlist, a cerca no caminho real e a
+  regra do que é texto são as dele. Vão cercados, como dado. **Um arquivo com segredo não é recusado
+  pelo nome** (decisão do usuário, 41 · D-14): um `.env` mencionado vai no prompt por escolha de quem o
+  mencionou, e a sessão, que lê a pasta, já poderia abri-lo. O log leva o caminho e o tamanho.
+- **O diagnóstico** só abre para o dono da execução, e só se ela falhou ou parou com erro; a importada
+  fica de fora. Leva o caminho dos passos, o erro, o diagnóstico e o texto da versão que rodou —
+  **nunca o log**. A pasta é a do passo que falhou.

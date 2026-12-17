@@ -19,8 +19,8 @@ export type SessionStarter =
        * without the person's MCP servers. Its owner is the session's.
        */
       readonly kind: 'builder';
-      /** The workflow it helps with. */
-      readonly workflowId: string;
+      /** The workflow it helps with — `null` while it writes a new one (plan 41, D-06). */
+      readonly workflowId: string | null;
     };
 
 /** A session a person opened — every session but a workflow's or the assistant's. */

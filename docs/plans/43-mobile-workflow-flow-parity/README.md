@@ -67,7 +67,7 @@ calcula layout, escopo nem estatística.
 |---|---|
 | Editar no app (gestos, paleta, modo Configuração) | o app é só de leitura (36 · D-01) |
 | Exportar imagem no app | pedido no editor web (plano 40); o app pode compartilhar a tela pelo sistema |
-| O assistente no app | o assistente é do web (plano 41), e o app só tem o "Abrir no editor" do 41 |
+| O assistente no app | o assistente é do web (plano 41), e o app só tem o "Abrir no web" do 41 |
 | A estimativa de custo e o teste no app | são ferramentas de quem escreve, no editor (plano 42) |
 
 ---

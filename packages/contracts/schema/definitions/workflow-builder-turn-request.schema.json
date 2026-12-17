@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/definitions/workflow-builder-turn-request.json",
   "title": "WorkflowBuilderTurnRequest",
-  "description": "One request of the person to the workflow assistant (plan 38, B-03; D-10): what they ask, and the text in the editor now — saved or not.",
+  "description": "One request of the person to the workflow assistant (plan 38, B-03; D-10; plan 41, D-01, D-03): what they ask, the text in the editor now — saved or not —, what they want of it, the step it is about and the files of the folder it mentions.",
   "type": "object",
   "required": ["prompt", "yaml"],
   "properties": {
@@ -14,6 +14,25 @@
       "type": "string",
       "maxLength": 262144,
       "description": "The text in the editor when the request was sent — empty for a workflow with nothing written."
+    },
+    "intent": {
+      "type": "string",
+      "enum": ["build", "explain", "review", "describe"],
+      "description": "Absent, `build`. `explain` answers without a proposal, `review` answers findings, `describe` proposes only another `description`."
+    },
+    "focus": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The name of the step the request is about.",
+      "x-nullable": true
+    },
+    "attachments": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      },
+      "description": "Paths of text files, relative to the folder of the conversation."
     }
   }
 }

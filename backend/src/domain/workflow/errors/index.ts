@@ -36,3 +36,8 @@ export { WorkflowBuilderBusyError } from './workflow-builder-busy.error';
 export { WorkflowBuilderEndedError } from './workflow-builder-ended.error';
 export type { WorkflowBuilderEndedReason } from './workflow-builder-ended.error';
 export { WorkflowBuilderOutputInvalidError } from './workflow-builder-output-invalid.error';
+export { WorkflowBuilderAttachmentError } from './workflow-builder-attachment.error';
+export type { BuilderAttachmentRefusal } from './workflow-builder-attachment.error';
+export { WorkflowBuilderAlreadyBoundError } from './workflow-builder-already-bound.error';
+export { WorkflowBuilderRunNotFailedError } from './workflow-builder-run-not-failed.error';
+export { WorkflowBuilderFolderNeededError } from './workflow-builder-folder-needed.error';

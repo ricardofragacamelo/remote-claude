@@ -2,9 +2,19 @@ import { WorkflowBuilderNotFoundError } from '@domain/workflow';
 import type { WorkflowBuilderEndedReason } from '@domain/workflow';
 import type { LocatedIssue } from '../validate-workflow';
 import type { WorkflowGraphView } from '../workflow-graphs';
+import type { BuilderIntent } from './builder-context';
+import type { BuilderFailure } from './builder-failures';
+import type { BuilderFinding } from './builder-findings';
 
 /** Where a conversation is (plan 38, B-10). */
 export type ConversationState = 'idle' | 'thinking' | 'fixing' | 'ready' | 'ended';
+
+/**
+ * What a conversation is for (plan 41, D-01): to help with a workflow in the editor, to write one from
+ * nothing, to review a version, or to explain a run that failed.
+ */
+export const BUILDER_PURPOSES = ['build', 'create', 'review', 'diagnose'] as const;
+export type BuilderPurpose = (typeof BUILDER_PURPOSES)[number];
 
 /** Why a turn failed, as a key the client translates (S-40, S-60). */
 export interface TurnFailure {
@@ -26,11 +36,17 @@ export interface BuilderProposal {
 export interface BuilderTurn {
   readonly id: string;
   readonly prompt: string;
+  /** What was asked, about which step, with which files — their paths only (plan 41, D-01, D-03). */
+  readonly intent: BuilderIntent;
+  readonly focus: string | null;
+  readonly attachments: readonly string[];
   readonly at: Date;
   status: 'pending' | 'answered' | 'failed';
   reply: string | null;
   proposal: BuilderProposal | null;
   failure: TurnFailure | null;
+  /** What a review found (plan 41, D-02); empty in every other turn. */
+  findings: readonly BuilderFinding[];
   /** The prompts this turn sent to the session: the request, then one per round (plan 39, D-11). */
   sent: number;
 }
@@ -39,9 +55,13 @@ export interface BuilderTurn {
 export interface Conversation {
   readonly id: string;
   readonly userId: string;
-  readonly workflowId: string;
+  readonly purpose: BuilderPurpose;
+  /** `null` while a `create` conversation has no workflow yet (plan 41, D-06). */
+  workflowId: string | null;
   /** The name of the workflow — what the trail labels its facts with. */
-  readonly workflowName: string;
+  workflowName: string | null;
+  /** The run a `diagnose` explains, as it was when it opened (plan 41, D-05). */
+  readonly failure: BuilderFailure | null;
   readonly sessionId: string;
   readonly workspace: string;
   readonly model: string | null;
@@ -54,6 +74,8 @@ export interface Conversation {
   contextSent: boolean;
   /** The text the last request carried — a later one carries it again only when it changed (S-26). */
   lastText: string | null;
+  /** What that text says, read — what a description is compared with, and a finding's step is of. */
+  lastRaw: Readonly<Record<string, unknown>> | null;
 }
 
 /** The most turns a conversation keeps; the oldest goes first (plan 38, D-20). */

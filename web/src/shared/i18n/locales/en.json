@@ -5403,7 +5403,15 @@
       "builderNotFound": "This conversation with the assistant no longer exists. Start another one.",
       "builderBusy": "The assistant is still answering the request before.",
       "builderEnded": "This conversation ended because its session closed. Start another one.",
-      "builderOutputInvalid": "The answer did not come in the form the assistant reads. Ask again."
+      "builderOutputInvalid": "The answer did not come in the form the assistant reads. Ask again.",
+      "attachmentMissing": "{{file}} is no longer in the folder.",
+      "attachmentOutside": "{{file}} is outside the folder the assistant reads.",
+      "attachmentRefused": "{{file}} is not a text file the assistant can read.",
+      "attachmentTooLarge": "{{file}} is larger than {{limit}} KiB, the most one file can have.",
+      "attachmentsTooLarge": "The files together are larger than {{limit}} KiB: take {{file}} out, or another one.",
+      "builderAlreadyBound": "This conversation already has a workflow.",
+      "builderFolderNeeded": "This run used no folder. Choose one for the assistant to read.",
+      "builderRunNotFailed": "This run did not fail, so there is nothing to explain."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
@@ -6080,7 +6088,8 @@
       "failed": "{{agent}} could not answer. Ask again.",
       "limitReached": "{{agent}} reached a limit of its account. Try again later.",
       "budgetExceeded": "The budget for {{agent}} is spent. Raise it to go on.",
-      "cancelled": "The answer was cancelled. Ask again."
+      "cancelled": "The answer was cancelled. Ask again.",
+      "describeChanged": "The assistant changed more than the description: {{changed}}."
     },
     "newMenu": {
       "blank": "Blank",

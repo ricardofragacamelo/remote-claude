@@ -46,7 +46,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   conversa (D-09).
 - Cada menção vira um chip e vai para `attachments`.
 - O teto de 5 desliga o menu, com a explicação.
-- A recusa do backend (arquivo grande, binário, sensível ou fora da pasta) aparece no turno com a
+- A recusa do backend (arquivo grande, binário, ausente ou fora da pasta) aparece acima da caixa, com a
   mensagem traduzida e o nome do arquivo.
 
 ---

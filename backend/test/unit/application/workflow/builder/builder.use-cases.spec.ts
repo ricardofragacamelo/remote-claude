@@ -2,29 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   BUILDER_MAX_ROUNDS,
-  BuilderConversations,
-  BuilderFactsReader,
   endedReasonOf,
   MAX_TURNS,
   REPLY_CUT,
   REPLY_MAX,
-  WorkflowActionCatalogue,
-  WorkflowBuilder,
-  WorkflowDrawings,
 } from '@application/workflow';
-import type {
-  BuilderModel,
-  BuilderObserver,
-  BuilderSessionOpening,
-  BuilderSessions,
-  Conversation,
-  WorkflowTrailEntry,
-} from '@application/workflow';
-import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
 import { WorkflowNotFoundError } from '@domain/workflow';
-import { FixedClock } from '../../../../support/fakes/fixed-clock';
-import { SequentialIds } from '../../../../support/fakes/sequential-ids';
-import { graphInstallation, graphTools } from '../../../../support/workflow/graph-tools';
+import { builderHarness, OWNER } from '../../../../support/workflow/builder-harness';
+import type { BuilderHarness } from '../../../../support/workflow/builder-harness';
 
 const VALID = `format: remote-claude/workflow@1
 name: "Notify"
@@ -42,111 +27,21 @@ steps:
     action: notify
 `;
 
-/** A session that records what it was sent, and refuses when told to. */
-class FakeSessions implements BuilderSessions {
-  readonly opened: BuilderSessionOpening[] = [];
-  readonly prompts: string[] = [];
-  readonly gestures: string[] = [];
-  refuseOpen: Error | null = null;
-  refusePrompt: Error | null = null;
-  refuseClose: Error | null = null;
-
-  open(opening: BuilderSessionOpening) {
-    if (this.refuseOpen !== null) {
-      return Promise.reject(this.refuseOpen);
-    }
-    this.opened.push(opening);
-    return Promise.resolve({ sessionId: `s${String(this.opened.length)}` });
-  }
-
-  prompt(_sessionId: string, _userId: string, text: string) {
-    if (this.refusePrompt !== null) {
-      return Promise.reject(this.refusePrompt);
-    }
-    this.prompts.push(text);
-    return Promise.resolve();
-  }
-
-  interrupt(sessionId: string) {
-    this.gestures.push(`interrupt ${sessionId}`);
-    return Promise.resolve();
-  }
-
-  close(sessionId: string) {
-    this.gestures.push(`close ${sessionId}`);
-    return this.refuseClose === null ? Promise.resolve() : Promise.reject(this.refuseClose);
-  }
-}
-
-const OWNER = 'auth|owner';
-
 describe('the conversations with the workflow assistant — plan 38, F2', () => {
-  let sessions: FakeSessions;
-  let models: readonly BuilderModel[] | null;
-  let trail: WorkflowTrailEntry[];
-  let moves: string[];
-  let ignored: string[];
-  let builder: WorkflowBuilder;
-  let conversations: BuilderConversations;
+  let h: BuilderHarness;
+  let sessions: BuilderHarness['sessions'];
+  let trail: BuilderHarness['trail'];
+  let moves: BuilderHarness['moves'];
+  let ignored: BuilderHarness['ignored'];
+  let builder: BuilderHarness['builder'];
+  let conversations: BuilderHarness['conversations'];
+  let open: BuilderHarness['open'];
+  let answer: BuilderHarness['answer'];
 
   beforeEach(() => {
-    sessions = new FakeSessions();
-    models = [{ value: 'big', displayName: 'Big' }];
-    trail = [];
-    moves = [];
-    ignored = [];
-    conversations = new BuilderConversations();
-    const shapes = graphInstallation(['session.start', 'notify']);
-    const { validator, graphs } = graphTools({ shapes });
-    const modelSource = { list: () => Promise.resolve(models) };
-    const observer: BuilderObserver = {
-      changed: (conversation, from) =>
-        moves.push(`${from}>${conversation.state}:${String(conversation.round)}`),
-      ignored: (_, gesture) => ignored.push(gesture),
-    };
-    const schema = new AjvWorkflowSchema();
-    builder = new WorkflowBuilder(
-      {
-        read: (workflowId, userId) =>
-          workflowId === 'W1' && userId === OWNER
-            ? Promise.resolve({ name: 'Review' })
-            : Promise.reject(new WorkflowNotFoundError(workflowId)),
-      },
-      sessions,
-      modelSource,
-      new BuilderFactsReader(schema, new WorkflowActionCatalogue(schema, shapes), modelSource),
-      validator,
-      new WorkflowDrawings(validator, graphs),
-      conversations,
-      { record: (entry) => Promise.resolve(void trail.push(entry)) },
-      observer,
-      new SequentialIds('C'),
-      new FixedClock(new Date('2026-12-14T10:00:00Z')),
-    );
+    h = builderHarness();
+    ({ sessions, trail, moves, ignored, builder, conversations, open, answer } = h);
   });
-
-  const open = (overrides: Partial<Parameters<WorkflowBuilder['open']>[0]> = {}) =>
-    builder.open({
-      userId: OWNER,
-      workflowId: 'W1',
-      workspace: '/home/someone/app',
-      model: null,
-      locale: 'pt-BR',
-      ...overrides,
-    });
-
-  const answer = (
-    conversation: Conversation,
-    structured: Record<string, unknown> | null,
-    extra = {},
-  ) =>
-    builder.turnEnded({
-      sessionId: conversation.sessionId,
-      outcome: 'completed',
-      structured,
-      outputInvalid: false,
-      ...extra,
-    });
 
   describe('opening — B-08', () => {
     it('opens the session of the assistant and an idle, empty conversation — S-32', async () => {
@@ -166,7 +61,7 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
     });
 
     it('refuses a workflow that is not the person’s, opening nothing — S-33', async () => {
-      await expect(open({ workflowId: 'W2' })).rejects.toThrow(WorkflowNotFoundError);
+      await expect(open({ workflowId: 'W9' })).rejects.toThrow(WorkflowNotFoundError);
       await expect(open({ userId: 'auth|other' })).rejects.toThrow(WorkflowNotFoundError);
       expect(sessions.opened).toEqual([]);
     });
@@ -175,7 +70,7 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
       await expect(open({ model: 'unknown' })).rejects.toMatchObject({
         code: 'MODEL_NOT_AVAILABLE',
       });
-      models = null;
+      h.state.models = null;
       await expect(open({ model: 'unknown' })).resolves.toBeDefined();
     });
 

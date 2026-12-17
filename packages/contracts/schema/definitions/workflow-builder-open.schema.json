@@ -2,18 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/definitions/workflow-builder-open.json",
   "title": "WorkflowBuilderOpen",
-  "description": "What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13): the workflow it helps with, the folder its session reads — required, one of the allowed —, the model — `null` for the defaults — and the language it answers in.",
+  "description": "What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the model — `null` for the defaults —, the language it answers in, and what it is for.",
   "type": "object",
   "required": ["workflowId", "workspace", "locale"],
   "properties": {
     "workflowId": {
       "type": "string",
-      "maxLength": 128
+      "maxLength": 128,
+      "x-nullable": true,
+      "description": "`null` for `create`, and for a `diagnose`, whose run names it."
     },
     "workspace": {
       "type": "string",
       "maxLength": 4096,
-      "description": "The folder the session reads, as the workspace resolution of every session takes it."
+      "description": "The folder the session reads, as the workspace resolution of every session takes it.",
+      "x-nullable": true
     },
     "model": {
       "type": "string",
@@ -25,6 +28,17 @@
       "type": "string",
       "enum": ["en", "pt-BR"],
       "description": "The language of the replies."
+    },
+    "purpose": {
+      "type": "string",
+      "enum": ["build", "create", "review", "diagnose"],
+      "description": "Absent, `build` — help with a workflow in the editor. `create` writes one from nothing, `review` looks for the risks of a version, `diagnose` explains the failure of `runId`."
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The run that failed — of a `diagnose`, and only of it.",
+      "x-nullable": true
     }
   }
 }

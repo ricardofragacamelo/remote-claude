@@ -5791,6 +5791,38 @@ bool workflowAnswererLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// Hands a conversation that wrote a workflow from nothing to the workflow made of it (plan 41, D-06): the conversation goes on in its editor.
+class WorkflowBuilderBind {
+  const WorkflowBuilderBind({
+    required this.workflowId,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderBind.fromJson(Map<String, Object?> json) => WorkflowBuilderBind(
+        workflowId: json['workflowId']! as String,
+      );
+
+  final String workflowId;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'workflowId': workflowId,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderBind].
+bool workflowBuilderBindLimitsHold(Map<String, Object?> json) {
+  if (json['workflowId'] is String && (json['workflowId']! as String).length > 128) {
+    return false;
+  }
+
+  return true;
+}
+
 /// The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess.
 class WorkflowIssueFix {
   const WorkflowIssueFix({
@@ -6605,6 +6637,52 @@ bool workflowBuilderFailureLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// One risk a review of the workflow found (plan 41, D-02): how serious, the step it is in — `null` for the whole workflow — and what it is, in the language of the conversation. A client that does not know the severity draws it as `low`.
+class WorkflowBuilderFinding {
+  const WorkflowBuilderFinding({
+    required this.severity,
+    required this.step,
+    required this.text,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowBuilderFinding.fromJson(Map<String, Object?> json) => WorkflowBuilderFinding(
+        severity: json['severity']! as String,
+        step: json['step'] as String?,
+        text: json['text']! as String,
+      );
+
+  final String severity;
+
+  final String? step;
+
+  final String text;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'severity': severity,
+      'step': step,
+      'text': text,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderFinding].
+bool workflowBuilderFindingLimitsHold(Map<String, Object?> json) {
+  if (json['step'] is String && (json['step']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['text'] is String && (json['text']! as String).length > 700) {
+    return false;
+  }
+
+  return true;
+}
+
 /// One request of the person and what the assistant answered (plan 38, B-08): the request, the reply in Markdown, the proposal when there is one, or why it failed.
 class WorkflowBuilderTurn {
   const WorkflowBuilderTurn({
@@ -6616,6 +6694,10 @@ class WorkflowBuilderTurn {
     required this.proposal,
     required this.failure,
     required this.sent,
+    this.intent,
+    this.focus,
+    this.attachments,
+    this.findings,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -6628,6 +6710,10 @@ class WorkflowBuilderTurn {
         proposal: json['proposal'] == null ? null : WorkflowBuilderProposal.fromJson(json['proposal']! as Map<String, Object?>),
         failure: json['failure'] == null ? null : WorkflowBuilderFailure.fromJson(json['failure']! as Map<String, Object?>),
         sent: json['sent']! as int,
+        intent: json['intent'] as String?,
+        focus: json['focus'] as String?,
+        attachments: json['attachments'] == null ? null : (json['attachments']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        findings: json['findings'] == null ? null : (json['findings']! as List<Object?>).map((item) => WorkflowBuilderFinding.fromJson(item! as Map<String, Object?>)).toList(growable: false),
       );
 
   final String id;
@@ -6648,6 +6734,18 @@ class WorkflowBuilderTurn {
   /// How many prompts this turn sent to the session: 1 for the request, plus one per round of correction (plan 39, D-11) — what lets a client tell the request of the person from the prompts the backend wrote.
   final int sent;
 
+  /// What was asked (plan 41, D-01); absent from an older server, `build`.
+  final String? intent;
+
+  /// The step the request was about.
+  final String? focus;
+
+  /// The files the request carried, relative to the folder — never their text.
+  final List<String>? attachments;
+
+  /// What a `review` found (plan 41, D-02); empty when nothing, and in every other turn.
+  final List<WorkflowBuilderFinding>? findings;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -6660,6 +6758,22 @@ class WorkflowBuilderTurn {
       'failure': failure?.toJson(),
       'sent': sent,
     };
+
+    if (intent != null) {
+      json['intent'] = intent;
+    }
+
+    if (focus != null) {
+      json['focus'] = focus;
+    }
+
+    if (attachments != null) {
+      json['attachments'] = attachments;
+    }
+
+    if (findings != null) {
+      json['findings'] = findings?.map((item) => item.toJson()).toList(growable: false);
+    }
 
     return json;
   }
@@ -6683,6 +6797,18 @@ bool workflowBuilderTurnLimitsHold(Map<String, Object?> json) {
     return false;
   }
 
+  if (json['focus'] is String && (json['focus']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['attachments'] is List<Object?> && (json['attachments']! as List<Object?>).length > 5) {
+    return false;
+  }
+
+  if (json['findings'] is List<Object?> && (json['findings']! as List<Object?>).length > 20) {
+    return false;
+  }
+
   return true;
 }
 
@@ -6690,7 +6816,6 @@ bool workflowBuilderTurnLimitsHold(Map<String, Object?> json) {
 class WorkflowBuilderConversation {
   const WorkflowBuilderConversation({
     required this.id,
-    required this.workflowId,
     required this.sessionId,
     required this.workspace,
     required this.model,
@@ -6699,12 +6824,14 @@ class WorkflowBuilderConversation {
     required this.maxRounds,
     required this.endedReason,
     required this.turns,
+    required this.workflowId,
+    this.purpose,
+    this.runId,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory WorkflowBuilderConversation.fromJson(Map<String, Object?> json) => WorkflowBuilderConversation(
         id: json['id']! as String,
-        workflowId: json['workflowId']! as String,
         sessionId: json['sessionId']! as String,
         workspace: json['workspace']! as String,
         model: json['model'] as String?,
@@ -6713,11 +6840,12 @@ class WorkflowBuilderConversation {
         maxRounds: json['maxRounds']! as int,
         endedReason: json['endedReason'] as String?,
         turns: (json['turns']! as List<Object?>).map((item) => WorkflowBuilderTurn.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        workflowId: json['workflowId'] as String?,
+        purpose: json['purpose'] as String?,
+        runId: json['runId'] as String?,
       );
 
   final String id;
-
-  final String workflowId;
 
   final String sessionId;
 
@@ -6737,11 +6865,19 @@ class WorkflowBuilderConversation {
 
   final List<WorkflowBuilderTurn> turns;
 
+  /// `null` in a `create` conversation until the workflow it wrote is made and the conversation goes to it (plan 41, D-06).
+  final String? workflowId;
+
+  /// What it is for (plan 41, D-01); absent from an older server, `build`.
+  final String? purpose;
+
+  /// The run a `diagnose` explains.
+  final String? runId;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'id': id,
-      'workflowId': workflowId,
       'sessionId': sessionId,
       'workspace': workspace,
       'model': model,
@@ -6750,7 +6886,16 @@ class WorkflowBuilderConversation {
       'maxRounds': maxRounds,
       'endedReason': endedReason,
       'turns': turns.map((item) => item.toJson()).toList(growable: false),
+      'workflowId': workflowId,
     };
+
+    if (purpose != null) {
+      json['purpose'] = purpose;
+    }
+
+    if (runId != null) {
+      json['runId'] = runId;
+    }
 
     return json;
   }
@@ -6759,10 +6904,6 @@ class WorkflowBuilderConversation {
 /// Whether [json] keeps within the bounds the schema gives [WorkflowBuilderConversation].
 bool workflowBuilderConversationLimitsHold(Map<String, Object?> json) {
   if (json['id'] is String && (json['id']! as String).length > 128) {
-    return false;
-  }
-
-  if (json['workflowId'] is String && (json['workflowId']! as String).length > 128) {
     return false;
   }
 
@@ -6790,36 +6931,55 @@ bool workflowBuilderConversationLimitsHold(Map<String, Object?> json) {
     return false;
   }
 
+  if (json['workflowId'] is String && (json['workflowId']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['runId'] is String && (json['runId']! as String).length > 128) {
+    return false;
+  }
+
   return true;
 }
 
-/// What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13): the workflow it helps with, the folder its session reads — required, one of the allowed —, the model — `null` for the defaults — and the language it answers in.
+/// What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the model — `null` for the defaults —, the language it answers in, and what it is for.
 class WorkflowBuilderOpen {
   const WorkflowBuilderOpen({
     required this.workflowId,
     required this.workspace,
     this.model,
     required this.locale,
+    this.purpose,
+    this.runId,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory WorkflowBuilderOpen.fromJson(Map<String, Object?> json) => WorkflowBuilderOpen(
-        workflowId: json['workflowId']! as String,
-        workspace: json['workspace']! as String,
+        workflowId: json['workflowId'] as String?,
+        workspace: json['workspace'] as String?,
         model: json['model'] as String?,
         locale: json['locale']! as String,
+        purpose: json['purpose'] as String?,
+        runId: json['runId'] as String?,
       );
 
-  final String workflowId;
+  /// `null` for `create`, and for a `diagnose`, whose run names it.
+  final String? workflowId;
 
   /// The folder the session reads, as the workspace resolution of every session takes it.
-  final String workspace;
+  final String? workspace;
 
   /// A model of the engine's catalogue; absent or `null`, the defaults (folder, user, installation).
   final String? model;
 
   /// The language of the replies.
   final String locale;
+
+  /// Absent, `build` — help with a workflow in the editor. `create` writes one from nothing, `review` looks for the risks of a version, `diagnose` explains the failure of `runId`.
+  final String? purpose;
+
+  /// The run that failed — of a `diagnose`, and only of it.
+  final String? runId;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
@@ -6831,6 +6991,14 @@ class WorkflowBuilderOpen {
 
     if (model != null) {
       json['model'] = model;
+    }
+
+    if (purpose != null) {
+      json['purpose'] = purpose;
+    }
+
+    if (runId != null) {
+      json['runId'] = runId;
     }
 
     return json;
@@ -6851,20 +7019,30 @@ bool workflowBuilderOpenLimitsHold(Map<String, Object?> json) {
     return false;
   }
 
+  if (json['runId'] is String && (json['runId']! as String).length > 128) {
+    return false;
+  }
+
   return true;
 }
 
-/// One request of the person to the workflow assistant (plan 38, B-03; D-10): what they ask, and the text in the editor now — saved or not.
+/// One request of the person to the workflow assistant (plan 38, B-03; D-10; plan 41, D-01, D-03): what they ask, the text in the editor now — saved or not —, what they want of it, the step it is about and the files of the folder it mentions.
 class WorkflowBuilderTurnRequest {
   const WorkflowBuilderTurnRequest({
     required this.prompt,
     required this.yaml,
+    this.intent,
+    this.focus,
+    this.attachments,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory WorkflowBuilderTurnRequest.fromJson(Map<String, Object?> json) => WorkflowBuilderTurnRequest(
         prompt: json['prompt']! as String,
         yaml: json['yaml']! as String,
+        intent: json['intent'] as String?,
+        focus: json['focus'] as String?,
+        attachments: json['attachments'] == null ? null : (json['attachments']! as List<Object?>).map((item) => item! as String).toList(growable: false),
       );
 
   final String prompt;
@@ -6872,12 +7050,33 @@ class WorkflowBuilderTurnRequest {
   /// The text in the editor when the request was sent — empty for a workflow with nothing written.
   final String yaml;
 
+  /// Absent, `build`. `explain` answers without a proposal, `review` answers findings, `describe` proposes only another `description`.
+  final String? intent;
+
+  /// The name of the step the request is about.
+  final String? focus;
+
+  /// Paths of text files, relative to the folder of the conversation.
+  final List<String>? attachments;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'prompt': prompt,
       'yaml': yaml,
     };
+
+    if (intent != null) {
+      json['intent'] = intent;
+    }
+
+    if (focus != null) {
+      json['focus'] = focus;
+    }
+
+    if (attachments != null) {
+      json['attachments'] = attachments;
+    }
 
     return json;
   }
@@ -6890,6 +7089,14 @@ bool workflowBuilderTurnRequestLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['yaml'] is String && (json['yaml']! as String).length > 262144) {
+    return false;
+  }
+
+  if (json['focus'] is String && (json['focus']! as String).length > 128) {
+    return false;
+  }
+
+  if (json['attachments'] is List<Object?> && (json['attachments']! as List<Object?>).length > 5) {
     return false;
   }
 
@@ -24861,7 +25068,7 @@ typedef UsageBudgetViewPayload = UsageBudget;
 /// `GET /workflow-actions`: the catalogue of actions of `workflow@1` the editor's palette, form and help are drawn from (plan 36, B-07).
 typedef WorkflowActionsPayload = WorkflowActionCatalog;
 
-/// The conversations with the workflow assistant of the editor (plan 38, B-08; ADR-032): opened (`201`), a request sent (`202`), read while it thinks — the web polls (D-08). Ending it (`DELETE`, `204`) has no body.
+/// The conversations with the workflow assistant (plan 38, B-08; ADR-032): opened (`201`), a request sent (`202`), read to open it again, and handed to the workflow it wrote (`PATCH`, plan 41, D-06). Its moves come by the socket. Ending it (`DELETE`, `204`) has no body.
 typedef WorkflowBuilderConversationResponsePayload = WorkflowBuilderConversation;
 
 /// `POST /workflows/:id/dry-run`: what a run of the flow would do, with no effect at all (plan 36, B-20).

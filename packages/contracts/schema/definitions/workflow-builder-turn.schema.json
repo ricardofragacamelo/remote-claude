@@ -39,6 +39,33 @@
       "type": "integer",
       "minimum": 0,
       "description": "How many prompts this turn sent to the session: 1 for the request, plus one per round of correction (plan 39, D-11) — what lets a client tell the request of the person from the prompts the backend wrote."
+    },
+    "intent": {
+      "type": "string",
+      "enum": ["build", "explain", "review", "describe"],
+      "description": "What was asked (plan 41, D-01); absent from an older server, `build`."
+    },
+    "focus": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The step the request was about.",
+      "x-nullable": true
+    },
+    "attachments": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      },
+      "description": "The files the request carried, relative to the folder — never their text."
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "./workflow-builder-finding.schema.json"
+      },
+      "description": "What a `review` found (plan 41, D-02); empty when nothing, and in every other turn."
     }
   }
 }

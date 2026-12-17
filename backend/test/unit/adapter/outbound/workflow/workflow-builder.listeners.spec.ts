@@ -6,7 +6,11 @@ import {
   WorkflowBuilderListeners,
 } from '@adapter/outbound/workflow/workflow-builder.listeners';
 import type { SessionFact, SessionFactSubject } from '@application/shared';
-import type { Conversation, WorkflowBuilder } from '@application/workflow';
+import type { BuilderFailure, WorkflowBuilder } from '@application/workflow';
+import {
+  aBuilderConversation,
+  aBuilderTurn,
+} from '../../../../support/builders/builder-conversation.builder';
 import { RecordingLogger } from '../../../../support/fakes/recording-logger';
 
 const subject = (origin: SessionFactSubject['origin']): SessionFactSubject => ({
@@ -106,13 +110,11 @@ describe('the moves of a conversation, in the log — plan 38, S-52', () => {
   it('says the state, the round and a gesture that found the session gone, never a text', () => {
     const log = new RecordingLogger();
     const observer = new LoggingBuilderObserver(log.logger);
-    const conversation = {
-      id: 'c1',
-      sessionId: 's1',
+    const conversation = aBuilderConversation({
       state: 'fixing',
       round: 2,
-      turns: [{ prompt: 'secret request' }],
-    } as unknown as Conversation;
+      turns: [aBuilderTurn({ prompt: 'secret request' })],
+    });
 
     observer.changed(conversation, 'thinking');
     observer.ignored(conversation, 'close', new Error('gone'));
@@ -126,13 +128,7 @@ describe('the moves of a conversation, in the log — plan 38, S-52', () => {
 });
 
 describe('the moves of a conversation, on the bus — plan 39, B-07', () => {
-  const conversation = {
-    id: 'c1',
-    sessionId: 's1',
-    state: 'ready',
-    round: 0,
-    turns: [],
-  } as unknown as Conversation;
+  const conversation = aBuilderConversation();
 
   it('puts each move on the bus, for the watches of the editor', () => {
     const emitted: [string, unknown][] = [];
@@ -162,5 +158,38 @@ describe('the moves of a conversation, on the bus — plan 39, B-07', () => {
     expect(log.withOp('workflow.builder').at(-1)?.msg).toBe(
       'a watch of the workflow assistant could not take a move',
     );
+  });
+});
+
+describe('what is decided of a conversation without saying it, in the log — plan 41, F1', () => {
+  it('says the path and the size of a file, never what is in it — 41 · S-20', () => {
+    const log = new RecordingLogger();
+    new LoggingBuilderObserver(log.logger).noted(aBuilderConversation(), {
+      what: 'attachmentRead',
+      fields: { path: 'docs/plan.md', bytes: 12 },
+    });
+
+    expect(log.withOp('workflow.builder')).toEqual([
+      expect.objectContaining({
+        note: 'attachmentRead',
+        path: 'docs/plan.md',
+        bytes: 12,
+        msg: 'a file of the folder goes with a request to the assistant',
+      }),
+    ]);
+  });
+
+  it('names the run a diagnosis opens on, never its error — 41 · S-34', () => {
+    const log = new RecordingLogger();
+    const failure = { runId: 'r1', error: { details: 'a secret error' } } as BuilderFailure;
+    new LoggingBuilderObserver(log.logger).changed(
+      aBuilderConversation({ purpose: 'diagnose', failure }),
+      'idle',
+    );
+
+    expect(log.withOp('workflow.builder')).toEqual([
+      expect.objectContaining({ purpose: 'diagnose', runId: 'r1' }),
+    ]);
+    expect(JSON.stringify(log.lines)).not.toContain('a secret error');
   });
 });

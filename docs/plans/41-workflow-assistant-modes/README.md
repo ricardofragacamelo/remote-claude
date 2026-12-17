@@ -74,7 +74,7 @@ continua com ela.
 
 | Não entra | Por quê |
 |---|---|
-| O assistente no app | o editor e o assistente são do web (36 · D-01, 38); no app, a execução que falhou ganha só o link "Abrir no editor", que abre o web |
+| O assistente no app | o editor e o assistente são do web (36 · D-01, 38); no app, a execução que falhou ganha só o link "Abrir no web", que abre a mesma execução no web (D-20) |
 | Persistir a conversa | segue em memória (38 · D-07) |
 | Uma ferramenta do produto dentro da sessão | a ADR-018 continua valendo (38 · D-04). A validação continua pelo backend entre as rodadas |
 | Aplicar sem a pessoa | toda proposta, de qualquer intenção, passa pelo clique de aplicar |
@@ -85,8 +85,8 @@ continua com ela.
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Normas e contrato](F0-norms.md) | intenção, foco, anexos, achados, conversa sem workflow e de execução | B-01, B-02 | 🔲 |
-| F1 | [Backend](F1-backend.md) | as intenções, os anexos, os achados, a conversa de uma execução | B-03…B-07 | 🔲 |
+| F0 | [Normas e contrato](F0-norms.md) | intenção, foco, anexos, achados, conversa sem workflow e de execução | B-01, B-02 | ✅ |
+| F1 | [Backend](F1-backend.md) | as intenções, os anexos, os achados, a conversa de uma execução | B-03…B-07 | ✅ |
 | F2 | [No editor](F2-in-the-editor.md) | proposta no desenho, pedidos prontos, perguntar sobre um passo, `@` | B-08…B-11 | 🔲 |
 | F3 | [Fora do editor](F3-beyond-the-editor.md) | criar descrevendo, revisão na ativação, explicar falha, explicar workflow | B-12…B-15 | 🔲 |
 | F4 | [E2E](F4-e2e.md) | o assistente pela porta do usuário; os portões completos | B-16, B-17 | 🔲 |
@@ -98,7 +98,7 @@ continua com ela.
 | Normas e contrato | B-01, B-02 | [ADR-032](../../architecture/shared/00-decisions.md), [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md) | S-01…S-09 |
 | Backend | B-03…B-07 | [backend/04](../../architecture/backend/04-engine-integration.md), [08-authentication](../../architecture/shared/08-authentication.md) | S-10…S-42 |
 | No editor | B-08…B-11 | [web/03](../../architecture/web/03-ui-system.md#editor-de-workflow-e-fluxo) | S-43…S-66 |
-| Fora do editor | B-12…B-15 | [web/03](../../architecture/web/03-ui-system.md) | S-67…S-88 |
+| Fora do editor | B-12…B-15 | [web/03](../../architecture/web/03-ui-system.md) | S-67…S-88, S-95…S-102 |
 | E2E e portões | B-16, B-17 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-89…S-94 |
 
 ---
@@ -107,10 +107,10 @@ continua com ela.
 
 | # | Risco | Mitigação |
 |---|---|---|
-| R-01 | um anexo com `@` lê um arquivo fora da pasta da conversa, ou um segredo | o anexo passa pela mesma política de pastas das sessões (allowlist e caminho resolvido dentro da pasta) e pela lista de arquivos sensíveis do explorer; o teto de tamanho vale por anexo e no total (S-14…S-20) |
+| R-01 | um anexo com `@` lê um arquivo fora da pasta da conversa | o anexo passa pela mesma política de pastas das sessões (allowlist e caminho resolvido dentro da pasta); o teto de tamanho vale por anexo e no total (S-14…S-20). Um arquivo com segredo não é recusado pelo nome: risco aceito pelo usuário (D-14) |
 | R-02 | a explicação de uma falha leva dados de outra pessoa | a conversa de uma execução só abre para o dono da execução, e o contexto leva o erro e o diagnóstico daquela execução, nunca o log inteiro (S-31…S-34) |
 | R-03 | a revisão vira um texto solto que ninguém lê | os achados são estruturados (gravidade, passo, texto), aparecem na revisão da ativação e levam ao passo no editor (S-24…S-27, S-74) |
 | R-04 | a proposta no desenho engana sobre o que muda | a comparação é por nome de passo e pelo corpo de cada um. Um passo renomeado aparece como removido e adicionado, e a legenda diz isso (S-43…S-48) |
 | R-05 | o custo de abrir uma sessão por clique (pedidos prontos, revisão) | a conversa do editor é reaproveitada: um pedido pronto é um turno da conversa aberta, não uma sessão nova. A revisão e a falha abrem uma conversa só quando a pessoa pede |
 
-Decisões: todas tomadas no planejamento, com o motivo, em [decisions.md](decisions.md).
+Decisões: todas tomadas, com o motivo, em [decisions.md](decisions.md).

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-builder-bind.json",
+  "title": "WorkflowBuilderBind",
+  "description": "Hands a conversation that wrote a workflow from nothing to the workflow made of it (plan 41, D-06): the conversation goes on in its editor.",
+  "type": "object",
+  "required": ["workflowId"],
+  "properties": {
+    "workflowId": {
+      "type": "string",
+      "maxLength": 128
+    }
+  }
+}

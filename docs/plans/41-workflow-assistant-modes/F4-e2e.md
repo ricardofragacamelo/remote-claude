@@ -28,7 +28,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ### B-17 — Os portões completos 🔲
 
-`pnpm verify:full` e `pnpm test:e2e:mobile` saindo com 0. O e2e do app ganha o "Abrir no editor" da
+`pnpm verify:full` e `pnpm test:e2e:mobile` saindo com 0. O e2e do app ganha o "Abrir no web" da
 execução falha, conferindo que o link sai com a URL certa.
 
 ---

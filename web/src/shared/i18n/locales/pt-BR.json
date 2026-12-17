@@ -5403,7 +5403,15 @@
       "builderNotFound": "Esta conversa com o assistente não existe mais. Comece outra.",
       "builderBusy": "O assistente ainda está respondendo o pedido anterior.",
       "builderEnded": "Esta conversa terminou porque a sessão dela foi encerrada. Comece outra.",
-      "builderOutputInvalid": "A resposta não veio na forma que o assistente lê. Peça de novo."
+      "builderOutputInvalid": "A resposta não veio na forma que o assistente lê. Peça de novo.",
+      "attachmentMissing": "{{file}} não está mais na pasta.",
+      "attachmentOutside": "{{file}} está fora da pasta que o assistente lê.",
+      "attachmentRefused": "{{file}} não é um arquivo de texto que o assistente consiga ler.",
+      "attachmentTooLarge": "{{file}} passa de {{limit}} KiB, o máximo de um arquivo.",
+      "attachmentsTooLarge": "Os arquivos juntos passam de {{limit}} KiB: tire {{file}} ou outro.",
+      "builderAlreadyBound": "Esta conversa já tem um workflow.",
+      "builderFolderNeeded": "Esta execução não usou nenhuma pasta. Escolha uma para o assistente ler.",
+      "builderRunNotFailed": "Esta execução não falhou, então não há o que explicar."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
@@ -6080,7 +6088,8 @@
       "failed": "O {{agent}} não conseguiu responder. Peça de novo.",
       "limitReached": "O {{agent}} chegou a um limite da conta. Tente mais tarde.",
       "budgetExceeded": "O orçamento do {{agent}} acabou. Aumente para continuar.",
-      "cancelled": "A resposta foi cancelada. Peça de novo."
+      "cancelled": "A resposta foi cancelada. Peça de novo.",
+      "describeChanged": "O assistente mudou mais que a descrição: {{changed}}."
     },
     "newMenu": {
       "blank": "Em branco",

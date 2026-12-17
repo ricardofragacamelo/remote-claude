@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-15
-**Bloqueios:** depende do plano 40 concluído (a ordem dos planos é dependência)
+**Fase corrente:** F2 — no editor
+**Última atualização:** 2026-12-17
+**Bloqueios:** nenhum — o plano 40 está concluído
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
+F1 ████████████████████ 100%   ✅ concluída
 F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -30,12 +30,12 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-norms.md) | B-01, B-02 | 0/2 | 🔲 |
-| [F1](F1-backend.md) | B-03…B-07 | 0/5 | 🔲 |
+| [F0](F0-norms.md) | B-01, B-02 | 2/2 | ✅ |
+| [F1](F1-backend.md) | B-03…B-07 | 5/5 | ✅ |
 | [F2](F2-in-the-editor.md) | B-08…B-11 | 0/4 | 🔲 |
 | [F3](F3-beyond-the-editor.md) | B-12…B-15 | 0/4 | 🔲 |
 | [F4](F4-e2e.md) | B-16, B-17 | 0/2 | 🔲 |
-| **Total** | **B-01…B-17** | **0/17** | 🔲 |
+| **Total** | **B-01…B-17** | **7/17** | 🔄 |
 
 ---
 
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 94 | 94 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 102 | 60 | 0 | 42 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 13 | 0 | 0 | 13 | 0 |
+| [Decisões](decisions.md) | 20 | 0 | 0 | 20 | 0 |
 
 ---
 
@@ -65,7 +65,7 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-12-16 | F0 e F1 | — | — | — | ✅ portões 1–7 verdes (o 7 em 2 105 s) |
 
 ---
 
@@ -75,7 +75,12 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-16 | F0 e F1 fecham juntas, num `pnpm verify` só | o contrato da F0 declara o `PATCH` da conversa, e a checagem de rotas reprova enquanto o controller da F1 não existe (como no plano 40) | F0, F1 |
+| 2026-12-16 | `workspace` e `workflowId` seguem obrigatórios ao abrir, agora anuláveis | um cliente antigo continua mandando os dois, e o guard segue recusando a falta deles; quem confere o que cada propósito exige é o zod do backend | B-02, S-06 |
+| 2026-12-16 | a descrição proposta entra no **texto da pessoa**, escrita pelo backend, e não no texto que o modelo devolveu | é o que garante "nada mais muda" byte a byte: comentário, aspas e ordem ficam como estavam | B-03, B-15, S-12, S-85, S-87 |
+| 2026-12-16 | dois pedidos simultâneos na mesma conversa: o segundo é recusado também depois de ler os anexos | a checagem de ocupado só vinha antes das leituras, e dois pedidos juntos passavam | B-04, S-54 do 38 |
+| 2026-12-16 | um pedido recusado por um anexo não vira turno: a recusa é a resposta do `POST`, e a caixa guarda o pedido | nada foi enviado ao agente; criar um turno falho apagaria o que a pessoa escreveu | B-04, B-11, S-63 |
+| 2026-12-16 | o S-16 usa quatro anexos | três de 64 KiB somam exatamente o teto de 192 KiB | B-04, S-16 |
 
 ---
 
@@ -95,7 +100,7 @@ Riscos do [plano](README.md#riscos-e-decisões-em-aberto).
 
 | # | Risco | Estado | Observação |
 |---|---|---|---|
-| R-01 | um anexo com `@` lê um arquivo fora da pasta da conversa, ou um segredo | 🔲 aberto | o anexo passa pela mesma política de pastas das sessões (allowlist e caminho resolvido dentro da pasta) e pela lista de arquivos sensíveis d |
+| R-01 | um anexo com `@` lê um arquivo fora da pasta da conversa | 🔲 aberto | o anexo passa pela mesma política de pastas das sessões, com teto de tamanho; segredo não é recusado pelo nome, risco aceito pelo usuário (D-14) |
 | R-02 | a explicação de uma falha leva dados de outra pessoa | 🔲 aberto | a conversa de uma execução só abre para o dono da execução, e o contexto leva o erro e o diagnóstico daquela execução, nunca o log inteiro |
 | R-03 | a revisão vira um texto solto que ninguém lê | 🔲 aberto | os achados são estruturados (gravidade, passo, texto), aparecem na revisão da ativação e levam ao passo no editor |
 | R-04 | a proposta no desenho engana sobre o que muda | 🔲 aberto | a comparação é por nome de passo e pelo corpo de cada um. Um passo renomeado aparece como removido e adicionado, e a legenda diz isso |

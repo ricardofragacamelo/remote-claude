@@ -23,6 +23,10 @@ function turnPayload(turn: BuilderTurn): WorkflowBuilderConversation['turns'][nu
           },
     failure: turn.failure === null ? null : { ...turn.failure, params: { ...turn.failure.params } },
     sent: turn.sent,
+    intent: turn.intent,
+    focus: turn.focus,
+    attachments: [...turn.attachments],
+    findings: turn.findings.map((finding) => ({ ...finding })),
   };
 }
 
@@ -39,5 +43,7 @@ export function toConversationPayload(conversation: Conversation): WorkflowBuild
     maxRounds: 3,
     endedReason: conversation.endedReason,
     turns: conversation.turns.map(turnPayload),
+    purpose: conversation.purpose,
+    runId: conversation.failure?.runId ?? null,
   };
 }

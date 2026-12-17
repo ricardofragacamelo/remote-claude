@@ -14,7 +14,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 
 ## Panorama
 
-**Última atualização:** 2026-12-16
+**Última atualização:** 2026-12-17
 
 ```
 00-bootstrap                      ████████████████████ 100%   ✅ concluído
@@ -58,7 +58,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 38-workflow-builder-assistant     ████████████████████ 100%   ✅ concluído
 39-workflow-editor-redesign       ████████████████████ 100%   ✅ concluído
 40-workflow-canvas-editing        ████████████████████ 100%   ✅ concluído
-41-workflow-assistant-modes       ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
+41-workflow-assistant-modes       ████████░░░░░░░░░░░░  41%   🔄 em andamento
 42-workflow-data-test-run         ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 43-mobile-workflow-flow-parity    ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 44-workflow-create-organize       ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
@@ -113,11 +113,11 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 5/5 | 18/18 | 88/88 | 30/30 | ✅ |
 | [39 — Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | 5/5 | 21/21 | 101/101 | 21/21 | ✅ |
 | [40 — Edição no desenho do workflow](40-workflow-canvas-editing/README.md) | 5/5 | 23/23 | 113/113 | 22/22 | ✅ |
-| [41 — O assistente de workflow, além do ao vivo](41-workflow-assistant-modes/README.md) | 0/5 | 0/17 | 0/94 | 13/13 | 🔲 |
+| [41 — O assistente de workflow, além do ao vivo](41-workflow-assistant-modes/README.md) | 2/5 | 7/17 | 42/102 | 20/20 | 🔄 |
 | [42 — Dados, teste e execução no editor de workflow](42-workflow-data-test-run/README.md) | 0/6 | 0/24 | 0/134 | 15/15 | 🔲 |
 | [43 — O desenho do workflow no app, em paridade com o editor](43-mobile-workflow-flow-parity/README.md) | 0/4 | 0/13 | 0/71 | 10/10 | 🔲 |
 | [44 — Criar e organizar workflows](44-workflow-create-organize/README.md) | 0/5 | 0/14 | 0/87 | 8/8 | 🔲 |
-| **Total** | **238/271** | **1248/1359** | **5265/5964** | **1216/1237** | ⛔ |
+| **Total** | **240/271** | **1255/1359** | **5307/5972** | **1223/1244** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

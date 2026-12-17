@@ -34,6 +34,7 @@ import {
   WorkflowDefinitions,
   BuilderConversations,
   BuilderFactsReader,
+  BuilderFailures,
   WorkflowBuilder,
   WorkflowDrawings,
   WorkflowDryRuns,
@@ -155,6 +156,7 @@ import { DrizzleRunSnapshots } from '@adapter/outbound/persistence/workflow/driz
 import { WorkflowRunExchangeController } from '@adapter/inbound/http/workflow/workflow-run-exchange.controller';
 import { DocumentTranslator } from '@shared/i18n/document-translator';
 import { WorkflowRunRetentionJob } from '../jobs/workflow-run-retention.job';
+import { FilesModuleBuilderFiles } from '@adapter/outbound/workflow/files-module.builder-files';
 import { FilesModuleWorkflowFiles } from '@adapter/outbound/workflow/files-module.workflow-files';
 import { ZipWorkflowArchives } from '@adapter/outbound/workflow/zip.workflow-archives';
 import {
@@ -525,6 +527,9 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         CLOCK,
         LOGGER,
         EventEmitter2,
+        WORKFLOW_RUN_REPOSITORY,
+        WORKFLOW_REPOSITORY,
+        ReadFileUseCase,
       ],
       useFactory: (
         definitions: WorkflowDefinitions,
@@ -543,6 +548,9 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         clock: Clock,
         logger: Logger,
         emitter: EventEmitter2,
+        runs: WorkflowRunRepository,
+        workflows: WorkflowRepository,
+        reading: ReadFileUseCase,
       ) => {
         const models = new AgentSettingsBuilderModels(readModels, engines, logger);
         return new WorkflowBuilder(
@@ -564,6 +572,8 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           new LoggingBuilderObserver(logger, emitter),
           ids,
           clock,
+          new BuilderFailures(runs, workflows),
+          new FilesModuleBuilderFiles(reading, logger),
         );
       },
     },

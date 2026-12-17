@@ -21,4 +21,12 @@ describe('who opened a session, on the wire — plan 32, B-16; plan 38, B-05', (
       workflowId: 'W1',
     });
   });
+
+  it('names no workflow of an assistant that writes a new one — plan 41, S-35', () => {
+    expect(starterFields({ kind: 'builder', workflowId: null })).toEqual({
+      origin: 'builder',
+      workflowRunId: null,
+      item: null,
+    });
+  });
 });

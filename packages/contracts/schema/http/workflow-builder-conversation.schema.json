@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/http/workflow-builder-conversation.json",
   "title": "WorkflowBuilderConversationResponse",
-  "description": "The conversations with the workflow assistant of the editor (plan 38, B-08; ADR-032): opened (`201`), a request sent (`202`), read while it thinks — the web polls (D-08). Ending it (`DELETE`, `204`) has no body.",
+  "description": "The conversations with the workflow assistant (plan 38, B-08; ADR-032): opened (`201`), a request sent (`202`), read to open it again, and handed to the workflow it wrote (`PATCH`, plan 41, D-06). Its moves come by the socket. Ending it (`DELETE`, `204`) has no body.",
   "x-kind": "http",
   "x-type": "workflowBuilder.conversation",
   "x-route": [
@@ -16,6 +16,10 @@
     },
     {
       "method": "GET",
+      "path": "/workflow-builder/conversations/:id"
+    },
+    {
+      "method": "PATCH",
       "path": "/workflow-builder/conversations/:id"
     }
   ],

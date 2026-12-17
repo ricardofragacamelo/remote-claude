@@ -20,6 +20,10 @@ import { RateLimitedError } from '@shared/errors/rate-limited.error';
 import { FixedClock } from '../../../../../support/fakes/fixed-clock';
 import { RecordingLogger } from '../../../../../support/fakes/recording-logger';
 import { SequentialIds } from '../../../../../support/fakes/sequential-ids';
+import {
+  aBuilderConversation,
+  aBuilderTurn,
+} from '../../../../../support/builders/builder-conversation.builder';
 
 const OWNER = 'auth|owner';
 
@@ -33,34 +37,14 @@ function socket(): Sendable & { sent: Envelope[] } {
 }
 
 function conversation(overrides: Partial<Conversation> = {}): Conversation {
-  return {
+  return aBuilderConversation({
     id: 'c-1',
     userId: OWNER,
-    workflowId: 'w-1',
-    workflowName: 'Review',
-    sessionId: 's-1',
-    workspace: '/srv/app',
-    model: null,
-    locale: 'en',
     state: 'thinking',
-    round: 0,
-    endedReason: null,
-    turns: [
-      {
-        id: 't-1',
-        prompt: 'a secret request',
-        at: new Date(0),
-        status: 'pending',
-        reply: null,
-        proposal: null,
-        failure: null,
-        sent: 1,
-      },
-    ],
-    contextSent: true,
+    turns: [aBuilderTurn({ prompt: 'a secret request' })],
     lastText: 'format: remote-claude/workflow@1',
     ...overrides,
-  };
+  });
 }
 
 function hub() {

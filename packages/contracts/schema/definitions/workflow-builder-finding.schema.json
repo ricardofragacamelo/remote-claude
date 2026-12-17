@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-builder-finding.json",
+  "title": "WorkflowBuilderFinding",
+  "description": "One risk a review of the workflow found (plan 41, D-02): how serious, the step it is in — `null` for the whole workflow — and what it is, in the language of the conversation. A client that does not know the severity draws it as `low`.",
+  "type": "object",
+  "required": ["severity", "step", "text"],
+  "properties": {
+    "severity": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "step": {
+      "type": "string",
+      "maxLength": 128,
+      "x-nullable": true
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 700
+    }
+  }
+}

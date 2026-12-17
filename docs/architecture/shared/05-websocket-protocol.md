@@ -1187,8 +1187,19 @@ A conversa vive em memória; o web a abre e manda os pedidos pelo REST:
 POST   /workflow-builder/conversations           → 201 WorkflowBuilderConversation  (abre a sessão)
 POST   /workflow-builder/conversations/:id/turns → 202 WorkflowBuilderConversation  (o pedido, com o texto atual)
 GET    /workflow-builder/conversations/:id       → 200 WorkflowBuilderConversation
+PATCH  /workflow-builder/conversations/:id       → 200 WorkflowBuilderConversation  (passa a um workflow)
 DELETE /workflow-builder/conversations/:id       → 204                              (idempotente)
 ```
+
+- **Abrir** leva `{ purpose?, workflowId, workspace, model?, locale, runId? }` ([plano 41](../../plans/41-workflow-assistant-modes/README.md)).
+  `purpose` ausente é `build`. `create` vai com `workflowId: null`; `diagnose`, com `runId` e, se a
+  pessoa não escolheu uma, `workspace: null` — a pasta do passo que falhou.
+- **O pedido** leva `{ prompt, yaml, intent?, focus?, attachments? }`. `intent`: `build`·`explain`·
+  `review`·`describe`; `focus`, o nome de um passo; `attachments`, até 5 caminhos relativos à pasta.
+  Cada turno devolve os três e `findings[{ severity, step, text }]` — os achados de um `review`, vazio
+  nos outros; `severity`: `high`·`medium`·`low`, e uma desconhecida se desenha como `low`.
+- **`PATCH { workflowId }`** entrega a conversa `create` ao workflow criado do que ela propôs: a mesma
+  sessão, o mesmo *watch*, e um `changed` com o `workflowId` novo. A segunda vez é `409`.
 
 - **O andamento é pelo WebSocket** ([plano 39](../../plans/39-workflow-editor-redesign/README.md), que
   trocou o polling do 38): o trabalho do agente pelo `session.attach` da sessão da conversa, como

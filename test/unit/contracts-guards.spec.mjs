@@ -43,8 +43,10 @@ import {
   isWorkflowCheck,
   isWorkflowDryRun,
   isWorkflowDryRunRequest,
+  isWorkflowBuilderBind,
   isWorkflowBuilderChangedPayload,
   isWorkflowBuilderConversation,
+  isWorkflowBuilderFinding,
   isWorkflowBuilderOpen,
   isWorkflowBuilderTurn,
   isWorkflowBuilderTurnRequest,
@@ -1933,5 +1935,74 @@ describe('editing on the canvas — plan 40, B-02', () => {
     expect(isWorkflowPattern({ ...pattern, yaml: undefined })).toBe(false);
     expect(isWorkflowPattern({ ...pattern, titleKey: undefined })).toBe(false);
     expect(isWorkflowPatternCatalog({})).toBe(false);
+  });
+});
+
+describe('the assistant in each situation — plan 41, B-02', () => {
+  const conversation = {
+    id: 'c1',
+    workflowId: 'w1',
+    sessionId: 's1',
+    workspace: '/home/someone/app',
+    model: null,
+    state: 'ready',
+    round: 0,
+    maxRounds: 3,
+    endedReason: null,
+    turns: [],
+  };
+  const turn = {
+    id: 't1',
+    prompt: 'review it',
+    at: '2026-12-16T10:00:00.000Z',
+    status: 'answered',
+    reply: 'One risk.',
+    proposal: null,
+    failure: null,
+    sent: 1,
+  };
+  const finding = { severity: 'high', step: 'each', text: 'no ceiling' };
+
+  it('reads a conversation with and without what it is for — an older server — S-03', () => {
+    expect(isWorkflowBuilderConversation(conversation)).toBe(true);
+    for (const purpose of ['build', 'create', 'review', 'diagnose']) {
+      expect(isWorkflowBuilderConversation({ ...conversation, purpose, runId: null })).toBe(true);
+    }
+    expect(isWorkflowBuilderConversation({ ...conversation, workflowId: null })).toBe(true);
+    expect(isWorkflowBuilderConversation({ ...conversation, workflowId: undefined })).toBe(false);
+  });
+
+  it('reads a turn of each intent, with no finding and with twenty — S-04', () => {
+    expect(isWorkflowBuilderTurn(turn)).toBe(true);
+    for (const intent of ['build', 'explain', 'review', 'describe']) {
+      expect(isWorkflowBuilderTurn({ ...turn, intent, focus: null, findings: [] })).toBe(true);
+    }
+    const many = (/** @type {number} */ count) => Array.from({ length: count }, () => finding);
+    expect(isWorkflowBuilderTurn({ ...turn, findings: many(20) })).toBe(true);
+    expect(isWorkflowBuilderTurn({ ...turn, findings: many(21) })).toBe(false);
+    expect(isWorkflowBuilderTurn({ ...turn, attachments: ['a', 'b', 'c', 'd', 'e'] })).toBe(true);
+    expect(isWorkflowBuilderTurn({ ...turn, attachments: ['a', 'b', 'c', 'd', 'e', 'f'] })).toBe(
+      false,
+    );
+  });
+
+  it('lets a severity it does not know through, for the client to draw as low — S-07', () => {
+    expect(isWorkflowBuilderFinding(finding)).toBe(true);
+    expect(isWorkflowBuilderFinding({ ...finding, step: null, severity: 'awful' })).toBe(true);
+    expect(isWorkflowBuilderFinding({ ...finding, text: undefined })).toBe(false);
+  });
+
+  it('opens on a run with no folder, and is handed to a workflow — S-08', () => {
+    expect(
+      isWorkflowBuilderOpen({
+        workflowId: null,
+        workspace: null,
+        locale: 'en',
+        purpose: 'diagnose',
+        runId: 'r1',
+      }),
+    ).toBe(true);
+    expect(isWorkflowBuilderBind({ workflowId: 'w1' })).toBe(true);
+    expect(isWorkflowBuilderBind({})).toBe(false);
   });
 });

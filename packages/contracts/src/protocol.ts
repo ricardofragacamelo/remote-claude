@@ -1157,6 +1157,11 @@ export interface WorkflowAnswerer {
   readonly step?: string;
 }
 
+/** Hands a conversation that wrote a workflow from nothing to the workflow made of it (plan 41, D-06): the conversation goes on in its editor. */
+export interface WorkflowBuilderBind {
+  readonly workflowId: string;
+}
+
 /** The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess. */
 export interface WorkflowIssueFix {
   readonly kind: 'addField' | 'removeField' | 'setFormat';
@@ -1305,6 +1310,13 @@ export interface WorkflowBuilderFailure {
   readonly params: Readonly<Record<string, unknown>>;
 }
 
+/** One risk a review of the workflow found (plan 41, D-02): how serious, the step it is in — `null` for the whole workflow — and what it is, in the language of the conversation. A client that does not know the severity draws it as `low`. */
+export interface WorkflowBuilderFinding {
+  readonly severity: 'high' | 'medium' | 'low';
+  readonly step: string | null;
+  readonly text: string;
+}
+
 /** One request of the person and what the assistant answered (plan 38, B-08): the request, the reply in Markdown, the proposal when there is one, or why it failed. */
 export interface WorkflowBuilderTurn {
   readonly id: string;
@@ -1317,12 +1329,19 @@ export interface WorkflowBuilderTurn {
   readonly failure: WorkflowBuilderFailure | null;
   /** How many prompts this turn sent to the session: 1 for the request, plus one per round of correction (plan 39, D-11) — what lets a client tell the request of the person from the prompts the backend wrote. */
   readonly sent: number;
+  /** What was asked (plan 41, D-01); absent from an older server, `build`. */
+  readonly intent?: 'build' | 'explain' | 'review' | 'describe';
+  /** The step the request was about. */
+  readonly focus?: string | null;
+  /** The files the request carried, relative to the folder — never their text. */
+  readonly attachments?: readonly string[];
+  /** What a `review` found (plan 41, D-02); empty when nothing, and in every other turn. */
+  readonly findings?: readonly WorkflowBuilderFinding[];
 }
 
 /** A conversation with the workflow assistant (plan 38, B-08, B-10; D-07, D-08): its session, the folder it reads, where it is now — `thinking` while the agent answers, `fixing` while the backend sends it back the errors of its proposal, `ended` when its session ended — the round of correction, and the turns, oldest first. Lives in memory: a restart forgets it. */
 export interface WorkflowBuilderConversation {
   readonly id: string;
-  readonly workflowId: string;
   readonly sessionId: string;
   readonly workspace: string;
   readonly model: string | null;
@@ -1333,24 +1352,41 @@ export interface WorkflowBuilderConversation {
   /** Why its session ended, while `ended`: closed elsewhere, idle too long, the engine failed. */
   readonly endedReason: 'closed' | 'idle' | 'failed' | null;
   readonly turns: readonly WorkflowBuilderTurn[];
+  /** `null` in a `create` conversation until the workflow it wrote is made and the conversation goes to it (plan 41, D-06). */
+  readonly workflowId: string | null;
+  /** What it is for (plan 41, D-01); absent from an older server, `build`. */
+  readonly purpose?: 'build' | 'create' | 'review' | 'diagnose';
+  /** The run a `diagnose` explains. */
+  readonly runId?: string | null;
 }
 
-/** What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13): the workflow it helps with, the folder its session reads — required, one of the allowed —, the model — `null` for the defaults — and the language it answers in. */
+/** What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the model — `null` for the defaults —, the language it answers in, and what it is for. */
 export interface WorkflowBuilderOpen {
-  readonly workflowId: string;
+  /** `null` for `create`, and for a `diagnose`, whose run names it. */
+  readonly workflowId: string | null;
   /** The folder the session reads, as the workspace resolution of every session takes it. */
-  readonly workspace: string;
+  readonly workspace: string | null;
   /** A model of the engine's catalogue; absent or `null`, the defaults (folder, user, installation). */
   readonly model?: string | null;
   /** The language of the replies. */
   readonly locale: 'en' | 'pt-BR';
+  /** Absent, `build` — help with a workflow in the editor. `create` writes one from nothing, `review` looks for the risks of a version, `diagnose` explains the failure of `runId`. */
+  readonly purpose?: 'build' | 'create' | 'review' | 'diagnose';
+  /** The run that failed — of a `diagnose`, and only of it. */
+  readonly runId?: string | null;
 }
 
-/** One request of the person to the workflow assistant (plan 38, B-03; D-10): what they ask, and the text in the editor now — saved or not. */
+/** One request of the person to the workflow assistant (plan 38, B-03; D-10; plan 41, D-01, D-03): what they ask, the text in the editor now — saved or not —, what they want of it, the step it is about and the files of the folder it mentions. */
 export interface WorkflowBuilderTurnRequest {
   readonly prompt: string;
   /** The text in the editor when the request was sent — empty for a workflow with nothing written. */
   readonly yaml: string;
+  /** Absent, `build`. `explain` answers without a proposal, `review` answers findings, `describe` proposes only another `description`. */
+  readonly intent?: 'build' | 'explain' | 'review' | 'describe';
+  /** The name of the step the request is about. */
+  readonly focus?: string | null;
+  /** Paths of text files, relative to the folder of the conversation. */
+  readonly attachments?: readonly string[];
 }
 
 export interface WorkflowOutlineInputsItem {
@@ -5180,6 +5216,11 @@ export const WORKFLOW_ANSWERER_LIMITS = {
   step: { maxLength: 200 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowBuilderBind}. */
+export const WORKFLOW_BUILDER_BIND_LIMITS = {
+  workflowId: { maxLength: 128 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowIssueFix}. */
 export const WORKFLOW_ISSUE_FIX_LIMITS = {
   path: { maxLength: 1000 },
@@ -5266,24 +5307,34 @@ export const WORKFLOW_BUILDER_FAILURE_LIMITS = {
   messageKey: { maxLength: 200 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowBuilderFinding}. */
+export const WORKFLOW_BUILDER_FINDING_LIMITS = {
+  step: { maxLength: 128 },
+  text: { maxLength: 700 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowBuilderTurn}. */
 export const WORKFLOW_BUILDER_TURN_LIMITS = {
   id: { maxLength: 128 },
   prompt: { maxLength: 4000 },
   reply: { maxLength: 8100 },
   sent: { minimum: 0 },
+  focus: { maxLength: 128 },
+  attachments: { maxItems: 5 },
+  findings: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowBuilderConversation}. */
 export const WORKFLOW_BUILDER_CONVERSATION_LIMITS = {
   id: { maxLength: 128 },
-  workflowId: { maxLength: 128 },
   sessionId: { maxLength: 128 },
   workspace: { maxLength: 4096 },
   model: { maxLength: 200 },
   round: { minimum: 0 },
   maxRounds: { minimum: 1 },
   turns: { maxItems: 100 },
+  workflowId: { maxLength: 128 },
+  runId: { maxLength: 128 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowBuilderOpen}. */
@@ -5291,12 +5342,15 @@ export const WORKFLOW_BUILDER_OPEN_LIMITS = {
   workflowId: { maxLength: 128 },
   workspace: { maxLength: 4096 },
   model: { maxLength: 200 },
+  runId: { maxLength: 128 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowBuilderTurnRequest}. */
 export const WORKFLOW_BUILDER_TURN_REQUEST_LIMITS = {
   prompt: { maxLength: 4000 },
   yaml: { maxLength: 262144 },
+  focus: { maxLength: 128 },
+  attachments: { maxItems: 5 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowOutlineInputsItem}. */
@@ -8112,6 +8166,22 @@ export function isWorkflowAnswerer(value: unknown): value is WorkflowAnswerer {
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowBuilderBind}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderBind(value: unknown): value is WorkflowBuilderBind {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['workflowId'] === 'string',
+    withinMaxLength(record['workflowId'], 128),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowIssueFix}. Unknown fields are accepted.
  */
 export function isWorkflowIssueFix(value: unknown): value is WorkflowIssueFix {
@@ -8382,6 +8452,25 @@ export function isWorkflowBuilderFailure(value: unknown): value is WorkflowBuild
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowBuilderFinding}. Unknown fields are accepted.
+ */
+export function isWorkflowBuilderFinding(value: unknown): value is WorkflowBuilderFinding {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['severity'] === 'string',
+    nullOr(record['step'], typeof record['step'] === 'string'),
+    typeof record['text'] === 'string',
+    withinMaxLength(record['step'], 128),
+    withinMaxLength(record['text'], 700),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowBuilderTurn}. Unknown fields are accepted.
  */
 export function isWorkflowBuilderTurn(value: unknown): value is WorkflowBuilderTurn {
@@ -8404,6 +8493,9 @@ export function isWorkflowBuilderTurn(value: unknown): value is WorkflowBuilderT
     withinMaxLength(record['prompt'], 4000),
     withinMaxLength(record['reply'], 8100),
     atLeast(record['sent'], 0),
+    withinMaxLength(record['focus'], 128),
+    withinMaxItems(record['attachments'], 5),
+    withinMaxItems(record['findings'], 20),
   ].every(Boolean);
 }
 
@@ -8419,7 +8511,6 @@ export function isWorkflowBuilderConversation(value: unknown): value is Workflow
 
   return [
     typeof record['id'] === 'string',
-    typeof record['workflowId'] === 'string',
     typeof record['sessionId'] === 'string',
     typeof record['workspace'] === 'string',
     nullOr(record['model'], typeof record['model'] === 'string'),
@@ -8428,14 +8519,16 @@ export function isWorkflowBuilderConversation(value: unknown): value is Workflow
     typeof record['maxRounds'] === 'number',
     nullOr(record['endedReason'], typeof record['endedReason'] === 'string'),
     Array.isArray(record['turns']),
+    nullOr(record['workflowId'], typeof record['workflowId'] === 'string'),
     withinMaxLength(record['id'], 128),
-    withinMaxLength(record['workflowId'], 128),
     withinMaxLength(record['sessionId'], 128),
     withinMaxLength(record['workspace'], 4096),
     withinMaxLength(record['model'], 200),
     atLeast(record['round'], 0),
     atLeast(record['maxRounds'], 1),
     withinMaxItems(record['turns'], 100),
+    withinMaxLength(record['workflowId'], 128),
+    withinMaxLength(record['runId'], 128),
   ].every(Boolean);
 }
 
@@ -8450,12 +8543,13 @@ export function isWorkflowBuilderOpen(value: unknown): value is WorkflowBuilderO
   const record = value as Readonly<Record<string, unknown>>;
 
   return [
-    typeof record['workflowId'] === 'string',
-    typeof record['workspace'] === 'string',
+    nullOr(record['workflowId'], typeof record['workflowId'] === 'string'),
+    nullOr(record['workspace'], typeof record['workspace'] === 'string'),
     typeof record['locale'] === 'string',
     withinMaxLength(record['workflowId'], 128),
     withinMaxLength(record['workspace'], 4096),
     withinMaxLength(record['model'], 200),
+    withinMaxLength(record['runId'], 128),
   ].every(Boolean);
 }
 
@@ -8474,6 +8568,8 @@ export function isWorkflowBuilderTurnRequest(value: unknown): value is WorkflowB
     typeof record['yaml'] === 'string',
     withinMaxLength(record['prompt'], 4000),
     withinMaxLength(record['yaml'], 262144),
+    withinMaxLength(record['focus'], 128),
+    withinMaxItems(record['attachments'], 5),
   ].every(Boolean);
 }
 
@@ -15500,7 +15596,7 @@ export type WorkflowActionsPayload = WorkflowActionCatalog;
 /** Whether `value` is a {@link WorkflowActionsPayload}. */
 export const isWorkflowActionsPayload = isWorkflowActionCatalog;
 
-/** The conversations with the workflow assistant of the editor (plan 38, B-08; ADR-032): opened (`201`), a request sent (`202`), read while it thinks — the web polls (D-08). Ending it (`DELETE`, `204`) has no body. */
+/** The conversations with the workflow assistant (plan 38, B-08; ADR-032): opened (`201`), a request sent (`202`), read to open it again, and handed to the workflow it wrote (`PATCH`, plan 41, D-06). Its moves come by the socket. Ending it (`DELETE`, `204`) has no body. */
 export type WorkflowBuilderConversationResponsePayload = WorkflowBuilderConversation;
 
 /** Whether `value` is a {@link WorkflowBuilderConversationResponsePayload}. */

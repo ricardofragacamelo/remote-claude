@@ -1047,6 +1047,24 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
   mudou depois da proposta. A caixa manda com Enter (Shift+Enter quebra a linha) e mostra **Parar**
   enquanto o agente trabalha. O andamento chega pelo WebSocket, nunca por polling. Fechar a coluna não
   encerra; sair do editor encerra. Fica no mesmo chunk do editor.
+- **O assistente em cada situação** ([plano 41](../../plans/41-workflow-assistant-modes/README.md)) —
+  a conversa do editor é reaproveitada, e nada entra no texto sem o clique:
+  - **Ver no desenho**: o cartão da proposta põe o canvas no modo **Prévia da proposta** — passo
+    adicionado (verde), removido (riscado, onde estava) e mudado (âmbar), ligação nova tracejada, com a
+    legenda que conta cada um, **Aplicar** e **Descartar**. Sempre cor, ícone e texto. Na prévia os gestos
+    de edição ficam desligados; mudar o texto a fecha, com o aviso;
+  - **os pedidos prontos**: quatro botões acima da caixa, com a conversa parada — Explicar este workflow,
+    Adicionar verificação de testes, Tratar as falhas, Revisar o que pode dar errado. Sem conversa, o
+    clique abre uma e manda o pedido depois. Abaixo de uma explicação, **Usar como descrição**;
+  - **perguntar sobre um passo**: no inspetor e no menu do nó; o passo vira um chip na caixa;
+  - **`@`** lista os arquivos da pasta da conversa; cada um vira um chip, até 5;
+  - **os achados** de uma revisão são uma lista por gravidade — ícone, texto e **Ver no editor** nos que
+    têm passo.
+- **O assistente fora do editor**: **Descrever o que quero**, no "Novo workflow", trabalha no próprio
+  diálogo e o editor abre com a conversa; **Pedir revisão ao assistente**, na revisão da ativação — no
+  editor e na lista —, opcional, nunca impede ativar; **Corrigir com o assistente**, na execução que
+  falhou, abre o editor com o diagnóstico e, quando o erro permite, oferece voltar e retomar. No app, a
+  mesma execução tem **Abrir no web**.
 - **Editar no próprio desenho** ([plano 40](../../plans/40-workflow-canvas-editing/README.md)) — cada
   gesto é uma operação do documento, que só troca as linhas de que trata, desfaz em um passo e entra no
   histórico com um rótulo:

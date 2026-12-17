@@ -21,10 +21,6 @@
       "type": "string",
       "maxLength": 128
     },
-    "workflowId": {
-      "type": "string",
-      "maxLength": 128
-    },
     "sessionId": {
       "type": "string",
       "maxLength": 128
@@ -63,6 +59,23 @@
       "items": {
         "$ref": "./workflow-builder-turn.schema.json"
       }
+    },
+    "workflowId": {
+      "type": "string",
+      "maxLength": 128,
+      "x-nullable": true,
+      "description": "`null` in a `create` conversation until the workflow it wrote is made and the conversation goes to it (plan 41, D-06)."
+    },
+    "purpose": {
+      "type": "string",
+      "enum": ["build", "create", "review", "diagnose"],
+      "description": "What it is for (plan 41, D-01); absent from an older server, `build`."
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "The run a `diagnose` explains.",
+      "x-nullable": true
     }
   }
 }
