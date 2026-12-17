@@ -72,6 +72,7 @@ function setUp(limits = { maxPerUser: 5, maxConcurrent: 20 }) {
   const scheduler = new ManualScheduler();
   const profiles = aResolver();
   const { trail, writer, reporter } = aRecordingTrail(clock);
+  const window = { stepUpWindowMs: WINDOW_MS };
 
   const useCase = new OpenTerminalUseCase(
     allowlist,
@@ -84,7 +85,7 @@ function setUp(limits = { maxPerUser: 5, maxConcurrent: 20 }) {
     ids,
     clock,
     WEB_CLIENT_ID,
-    WINDOW_MS,
+    window,
     scheduler,
     FLOW,
     { profiles, trail },
@@ -105,6 +106,7 @@ function setUp(limits = { maxPerUser: 5, maxConcurrent: 20 }) {
     trail,
     writer,
     reporter,
+    window,
   };
 }
 
@@ -164,6 +166,25 @@ describe('OpenTerminalUseCase — plan 12, F1 · B-09', () => {
         rows: 24,
       }),
     ).rejects.toThrow(StepUpRequiredError);
+  });
+
+  it('reads the step-up window in force on every opening — ADR-033', async () => {
+    const { useCase, window } = setUp();
+    const command = {
+      principal: principal({ authTime: new Date(NOW.getTime() - 2 * 60_000) }),
+      folder: '/srv/projects/app',
+      connection: A_CONNECTION,
+      cols: 80,
+      rows: 24,
+    };
+
+    window.stepUpWindowMs = 60_000;
+
+    await expect(useCase.execute(command)).rejects.toThrow(StepUpRequiredError);
+
+    window.stepUpWindowMs = WINDOW_MS;
+
+    await expect(useCase.execute(command)).resolves.toMatchObject({ terminal: expect.anything() });
   });
 
   it('refuses dimensions past the ceiling before reserving a slot — S-26', async () => {
@@ -345,7 +366,7 @@ describe('OpenTerminalUseCase — plan 12, F1 · B-09', () => {
       ids,
       clock,
       WEB_CLIENT_ID,
-      WINDOW_MS,
+      { stepUpWindowMs: WINDOW_MS },
       scheduler,
       FLOW,
       { profiles, trail },

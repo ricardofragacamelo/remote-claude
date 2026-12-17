@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** F0 — B-01…B-05 concluídas; B-06 aguarda a verificação à mão (S-34…S-36)
-**Última atualização:** 2026-10-02
+**Última atualização:** 2026-12-17
 **Bloqueios:** nenhum por decisão. `pnpm verify:full` **não foi rodado**, por instrução do usuário
 (2026-10-02) — a fase não fecha sem ele
 
@@ -47,7 +47,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 8 | 0 | 0 | 8 | 0 |
+| [Decisões](decisions.md) | 9 | 0 | 0 | 9 | 0 |
 
 ---
 
@@ -81,6 +81,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | 2026-10-02 | timeout do túnel é `TunnelError`, não `WaitError` | a falha do túnel vem antes do compose, e a dica certa é a do túnel, não a do compose | B-02, S-15 |
 | 2026-10-02 | falha antes do compose não faz `compose stop` | pararia uma stack que outra execução tem de pé no mesmo projeto | B-06 |
 | 2026-10-02 | o authtoken passa a morar em `.secrets/ngrok-authtoken`, entregue só ao túnel (D-05 revista) | pedido do usuário: guardar o token fora do git e o script usá-lo. Medido com uma config vazia do ngrok: com o arquivo o túnel abre; sem ele, `ERR_NGROK_4018` | B-07, S-37…S-41 |
+| 2026-12-17 | [D-09](decisions.md#f0--stack-pública): o ambiente público chega ao backend por `--set` (o `OIDC_ISSUER` público, o `RC_PUBLIC_URL`, as portas trocadas), pelo `computedSettings` de `scripts/lib/backend-settings.mjs`; o web, pelo ambiente. Já no código; a verificação à mão da B-06 confere também a origem na tela (S-36) | ajuste ao trabalho feito sem plano em 2026-12-17 ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)), pedido do usuário: conferir os planos não executados para a próxima execução não contradizer | D-04, B-06; S-36 |
 
 ---
 

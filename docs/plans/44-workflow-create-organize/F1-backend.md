@@ -13,13 +13,17 @@ e o filtro na lista.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-03 — O desenho dos modelos 🔲
+### B-03 — O desenho e o agente dos modelos 🔲
 
 - `application/workflow/templates/` calcula o grafo de cada modelo pelo mesmo `WorkflowGraphs`, uma
   vez por processo, e guarda em memória (R-04).
 - `GET /workflow-templates` leva o grafo.
 - Um modelo cujo desenho falha vai sem `graph`, com log de aviso. A galeria mostra o cartão sem
   miniatura.
+- Executar e personalizar um modelo aceitam `model` e `effort` ao lado do `engine` ([D-09](decisions.md#f0--normas-e-contrato)),
+  conferidos como na abertura de sessão (`MODEL_NOT_AVAILABLE`; o esforço que o modelo não aceita é
+  recusado). Personalizar escreve no topo do texto só o que foi escolhido; vazio fica vazio, e a
+  sessão cai no padrão configurado do agente ([ADR-034](../../architecture/shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente)).
 
 ### B-04 — Etiquetas e favoritos 🔲
 
@@ -54,7 +58,7 @@ caracteres) e a contagem.
 
 ## Cenários cobertos
 
-S-09…S-40.
+S-09…S-40, S-88.
 
 ## Critério de conclusão
 

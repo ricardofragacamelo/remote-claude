@@ -765,6 +765,19 @@ function EditorBody({
     const ask = QUICK_ASKS.find((each) => each.id === 'explain') as QuickAsk;
     assistant.askNow({ prompt: t(ask.promptKey), intent: ask.intent });
   };
+  /** Ask the assistant about one field — of a step, or of the top for `step` null. */
+  const askAboutField = (step: string | null, path: string, label: string): void => {
+    if (step === null) {
+      editorLayout.togglePanel('assistant', true);
+    } else {
+      assistant.pointAt(step);
+    }
+    assistant.write(
+      step === null
+        ? t('workflowEditor.ask.topField', { field: label, path })
+        : t('workflowEditor.ask.stepField', { field: label, path, step }),
+    );
+  };
   const askAssistant = (): void => {
     const words = (issue: WorkflowIssue): string => t(issue.messageKey, issue.params);
     assistant.write(
@@ -900,6 +913,7 @@ function EditorBody({
               editorLayout.setMode('text');
             }}
             onAsk={assistant.pointAt}
+            onAskField={askAboutField}
             selection={editing.graph.nodes
               .filter((node) => canvas.selection.has(node.id))
               .map((node) => node.id)}
@@ -924,6 +938,9 @@ function EditorBody({
               editorLayout.setMode('text');
             }}
             onFix={fixIssue}
+            onAskField={(path, label) => {
+              askAboutField(null, path, label);
+            }}
           />
         }
       />

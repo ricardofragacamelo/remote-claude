@@ -1473,9 +1473,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String sessionNoticeUsageLimited(String status) {
-    return 'Limite de uso: $status';
-  }
+  String get sessionNoticeUsageLimited =>
+      'Perto do limite de uso desta conta. As sessões continuam; a tela de Uso mostra cada janela e quando ela renova.';
+
+  @override
+  String get sessionNoticeUsageNear =>
+      'Perto do limite de uso desta conta. As sessões continuam; a tela de Uso mostra cada janela e quando ela renova.';
+
+  @override
+  String get sessionNoticeUsageReached =>
+      'O limite de uso desta conta foi atingido. Novos turnos esperam até ele renovar; a tela de Uso diz quando.';
 
   @override
   String sessionNoticeAgentStopping(String reason) {

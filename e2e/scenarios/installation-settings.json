@@ -1,0 +1,47 @@
+{
+  "id": "ADR-033·S-102…S-107, S-124, S-132",
+  "title": "the environment variables of the installation in the browser: a runtime value stored and in force, a restart value waiting and restored, a value out of bounds refused, the section read-only for a non-operator, two tabs changing the same variable, the .env file saved, and the axe in both themes",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "nonOperator": { "username": "approver", "password": "approver" },
+    "path": "/settings/environment",
+    "search": "Name, variable or what it does",
+    "runtime": {
+      "key": "RC_WORKFLOW_MAX_COST_USD",
+      "name": "Cost ceiling per workflow run",
+      "value": "7.5"
+    },
+    "restart": {
+      "key": "RC_WORKFLOW_MAX_WATCHERS",
+      "name": "Folders watched by workflows",
+      "value": "21"
+    },
+    "commandLine": {
+      "key": "RC_FILES_TREE_MAX_ENTRIES",
+      "name": "Items shown per folder in the explorer",
+      "value": "4321"
+    },
+    "overridden": "Overridden by the command line",
+    "fromCommandLine": "Command line",
+    "bounded": {
+      "key": "RC_TERMINAL_MAX_PER_USER",
+      "name": "Terminals open per user",
+      "value": "999",
+      "refused": "The highest value accepted is 20."
+    },
+    "save": "Save",
+    "savedRuntime": "Saved — in force now.",
+    "savedRestart": "Saved — takes effect at the next start.",
+    "restore": "Restore default",
+    "restoreLabel": "Restore the default of",
+    "restored": "Default restored.",
+    "database": "Database",
+    "waits": "Waits for restart",
+    "pendingTitle": "Changes waiting for a restart: 1",
+    "readOnlyTitle": "You are seeing the values in force",
+    "changedElsewhere": "Someone else changed this variable in the meantime.",
+    "generate": "Generate .env file",
+    "saveFile": "Save to file",
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+  }
+}

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/definitions/workflow-builder-open.json",
   "title": "WorkflowBuilderOpen",
-  "description": "What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the model — `null` for the defaults —, the language it answers in, and what it is for.",
+  "description": "What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the agent, its model and its effort — each `null` for the defaults of that agent —, the language it answers in, and what it is for.",
   "type": "object",
   "required": ["workflowId", "workspace", "locale"],
   "properties": {
@@ -18,11 +18,23 @@
       "description": "The folder the session reads, as the workspace resolution of every session takes it.",
       "x-nullable": true
     },
+    "engine": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "The agent the session runs as — absent or `null`, the installation's default."
+    },
     "model": {
       "type": "string",
       "maxLength": 200,
-      "description": "A model of the engine's catalogue; absent or `null`, the defaults (folder, user, installation).",
+      "description": "A model of the chosen agent's catalogue; absent or `null`, that agent's defaults (folder, user, installation).",
       "x-nullable": true
+    },
+    "effort": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "A level of effort the model takes; absent or `null`, the agent's defaults."
     },
     "locale": {
       "type": "string",

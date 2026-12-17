@@ -90,8 +90,13 @@ Quatro escolhas dão forma ao plano:
 - **O corpo da resposta do webhook como saída do passo** ([D-12](decisions.md#f2--webhook)).
 - **Catch-up de horários perdidos** (proposta D-11) e agendamento com segundos ([D-13](decisions.md#f3--agendamento)).
 - **Editar a allowlist de webhooks pela UI** — a tela só lista; mudar é no arquivo ([D-09](decisions.md#f2--webhook)).
-- O **formulário visual** de `email.send`, `webhook.call` e `schedule` no canvas — é do
-  [plano 36](../36-workflow-visual-editor/README.md), que lê o schema das ações daqui.
+- O **formulário visual** de `email.send`, `webhook.call` e `schedule` no canvas — nasce sozinho do
+  catálogo que o backend deriva do schema das ações daqui
+  ([ADR-035](../../architecture/shared/00-decisions.md#adr-035--o-formulário-do-editor-de-workflow-é-desenhado-pelo-tipo-de-cada-campo-até-o-fim)),
+  e o gatilho `schedule` já tem, desde 2026-12-17, o construtor de agenda e o fuso no editor. Este
+  plano só acrescenta os valores por campo e o próximo horário calculado (B-16, [D-22](decisions.md#f0--normas-e-contrato)).
+- Um **formulário de SMTP** nas Configurações — as variáveis dele se editam na seção "Variáveis de
+  ambiente" ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)).
 
 ---
 
@@ -124,7 +129,7 @@ Requisito → tarefa → documento normativo → cenários. **Nenhuma linha sem 
 | Requisito | Tarefas | Documento normativo | Cenários |
 |---|---|---|---|
 | As normas dizem o que é o canal de email, o webhook e o agendamento, e o contrato os carrega igual nas três pontas | B-01, B-02 | [03-modules](../../architecture/backend/03-modules.md) · [04-errors-and-http](../../architecture/shared/04-errors-and-http.md) · [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md) · [00-decisions](../../architecture/shared/00-decisions.md) | S-01…S-03 |
-| Toda variável nova é documentada nos dois lugares | B-03 | [13-environment-variables](../../architecture/shared/13-environment-variables.md) | S-04 |
+| Toda variável nova é documentada nos dois lugares e aparece na tela de configuração (regras 13 e 14) | B-03 | [13-environment-variables](../../architecture/shared/13-environment-variables.md) · [14-installation-settings](../../architecture/shared/14-installation-settings.md) | S-04 |
 | O endereço verificado pelo provedor é guardado e é o único destinatário | B-04 | [08-authentication](../../architecture/shared/08-authentication.md) · [backend/05-persistence](../../architecture/backend/05-persistence.md) | S-05…S-10 |
 | O SMTP genérico manda, sem derrubar o boot quando falta | B-05 | [03-modules](../../architecture/backend/03-modules.md) · [shared/03-logging](../../architecture/shared/03-logging.md) | S-11…S-18 |
 | `email.send` valida, renderiza, entrega uma vez e falha com remediação | B-06 | [proposta §14](../../discovery/02-workflow-de-sessoes.md) · [04-errors-and-http](../../architecture/shared/04-errors-and-http.md) | S-19…S-35 |
@@ -132,13 +137,13 @@ Requisito → tarefa → documento normativo → cenários. **Nenhuma linha sem 
 | A allowlist de webhooks com segredos que nunca saem | B-08 | [08-authentication](../../architecture/shared/08-authentication.md) | S-41…S-47 |
 | O chamador HTTP não vira SSRF | B-09 | [04-errors-and-http](../../architecture/shared/04-errors-and-http.md) | S-48…S-58 |
 | `webhook.call` valida, chama uma vez e falha com remediação | B-10 | [proposta §6.5](../../discovery/02-workflow-de-sessoes.md) | S-59…S-67 |
-| O cron e o fuso viram horários certos, inclusive na troca de horário de verão | B-11 | [proposta §6.4](../../discovery/02-workflow-de-sessoes.md) | S-68…S-75 |
+| O cron e o fuso viram horários certos, inclusive na troca de horário de verão | B-11 | [proposta §6.4](../../discovery/02-workflow-de-sessoes.md) | S-68…S-75, S-115 |
 | Ativar grava o próximo horário; desativar e versão nova o refazem | B-12 | [backend/05-persistence](../../architecture/backend/05-persistence.md) | S-76…S-80 |
 | O job dispara uma vez por horário, e o horário perdido é registrado e avisado | B-13 | [proposta §8.4, §8.5](../../discovery/02-workflow-de-sessoes.md) | S-81…S-90 |
 | O horário e os perdidos chegam aos clientes | B-14 | [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md) | S-91, S-92 |
-| O web mostra email, webhooks, horário e remediações | B-15, B-16 | [web/03-ui-system](../../architecture/web/03-ui-system.md) · [shared/02-i18n](../../architecture/shared/02-i18n.md) | S-93…S-99 |
+| O web mostra email, webhooks, horário e remediações | B-15, B-16 | [web/03-ui-system](../../architecture/web/03-ui-system.md) · [shared/02-i18n](../../architecture/shared/02-i18n.md) | S-93…S-99, S-116 |
 | O app mostra horário, perdidos, email e remediações | B-17 | [mobile/04-ui](../../architecture/mobile/04-ui.md) | S-100…S-103 |
-| Tudo pela porta do usuário, nas duas pontas | B-18…B-20 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-104…S-114 |
+| Tudo pela porta do usuário, nas duas pontas | B-18…B-20 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-104…S-114, S-117 |
 
 Detalhe de cada `S-nn` em [scenarios.md](scenarios.md).
 

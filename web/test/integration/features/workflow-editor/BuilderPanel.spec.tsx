@@ -10,6 +10,7 @@ import { api } from '@/shared/api/api';
 import { wsClient } from '@/shared/api/ws';
 import { AppError } from '@/shared/api/errors';
 import { aToolCall } from '../../../support/canonical-tool';
+import { DEFAULTS, MODELS } from '../../../support/claude-settings';
 import { anEngineList } from '../../../support/engines';
 import { render } from '../../../support/render';
 import {
@@ -32,6 +33,12 @@ beforeEach(() => {
     }
     if (path === '/workspaces/open-folders') {
       return Promise.resolve({ folders: [{ path: '/srv/app' }] }) as never;
+    }
+    if (path.includes('/models')) {
+      return Promise.resolve({ models: MODELS }) as never;
+    }
+    if (path.includes('/defaults')) {
+      return Promise.resolve(DEFAULTS) as never;
     }
     return Promise.resolve({ folders: [] }) as never;
   });
@@ -85,7 +92,7 @@ function feed(...frames: readonly Envelope[]): void {
 const aDocument = (text = OLD) => aText(text);
 
 describe('the assistant before a conversation — plan 38, B-13', () => {
-  it('asks the folder and the model, and keeps "Start" off with the reason until a folder — S-65, S-66', async () => {
+  it('asks the folder and the agent, and keeps "Start" off with the reason until a folder — S-65, S-66', async () => {
     const builder = aBuilder();
     const { rerender } = render(
       <Panel builder={builder} setup={aSetup()} document={aDocument()} />,
@@ -94,14 +101,20 @@ describe('the assistant before a conversation — plan 38, B-13', () => {
     const start = screen.getByRole('button', { name: 'Start' });
     expect(start).toBeDisabled();
     expect(screen.getByText('Choose the folder before starting.')).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Model' })).toBeDisabled();
+    expect(screen.getByRole('group', { name: 'The agent of the session' })).toBeInTheDocument();
 
-    const setup = aSetup({ folder: '/srv/app' });
+    const agent = { engine: 'claude', model: null, effort: 'high' };
+    const setup = aSetup({ folder: '/srv/app', agent });
     rerender(<Panel builder={builder} setup={setup} document={aDocument()} />);
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Model' }), 'big');
-    expect(setup.setModel).toHaveBeenCalledWith('big');
+    await screen.findByRole('option', { name: 'Sonnet' });
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Model' }), 'sonnet');
+    expect(setup.setAgent).toHaveBeenCalledWith({
+      engine: 'claude',
+      model: 'sonnet',
+      effort: 'high',
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Start' }));
-    expect(builder.start).toHaveBeenCalledWith('/srv/app', null);
+    expect(builder.start).toHaveBeenCalledWith('/srv/app', agent);
   });
 
   it('says a refusal in words with the agent, keeping what was chosen — S-70', () => {
@@ -142,7 +155,7 @@ describe('a conversation under way — plan 38, B-13, B-14', () => {
     expect(box).toHaveValue('');
   });
 
-  it('turns the box off and says it is thinking, or fixing with the round — S-68', () => {
+  it('keeps the box open and says it is thinking, or fixing with the round — S-68', () => {
     const { rerender } = render(
       <Panel
         builder={aBuilder({ conversation: aConversation({ state: 'thinking' }) })}
@@ -150,11 +163,12 @@ describe('a conversation under way — plan 38, B-13, B-14', () => {
         document={aDocument()}
       />,
     );
-    expect(screen.getByRole('textbox', { name: 'Request' })).toBeDisabled();
+    // The person may write while it answers: what they send waits for the answer to end.
+    expect(screen.getByRole('textbox', { name: 'Request' })).toBeEnabled();
     expect(screen.getByRole('status')).toHaveTextContent('thinking');
-    // While it answers, "Stop" takes the place of "Send" (plan 39, D-13).
-    expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Send next' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible();
+    expect(screen.getByText(/goes when this answer ends/)).toBeVisible();
 
     rerender(
       <Panel
@@ -164,6 +178,116 @@ describe('a conversation under way — plan 38, B-13, B-14', () => {
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Fixing the proposal (2 of 3)');
+  });
+
+  it('names the agent of the conversation in its heading, "The default" where none was chosen', async () => {
+    const { rerender } = render(
+      <Panel
+        builder={aBuilder({ conversation: aConversation() })}
+        setup={aSetup()}
+        document={aDocument()}
+      />,
+    );
+    const column = screen.getByRole('region', { name: 'Workflow assistant' });
+    expect(await within(column).findByText('Claude')).toBeVisible();
+    expect(within(column).getAllByText('The default')).toHaveLength(2);
+
+    rerender(
+      <Panel
+        builder={aBuilder({
+          conversation: aConversation({ engine: 'other', model: 'tiny', effort: 'xhigh' }),
+        })}
+        setup={aSetup()}
+        document={aDocument()}
+      />,
+    );
+    expect(within(column).getByText('Other Agent')).toBeVisible();
+    expect(within(column).getByText('tiny')).toBeVisible();
+    expect(within(column).getByText('Extra high')).toBeVisible();
+    expect(within(column).queryByText('The default')).toBeNull();
+
+    rerender(
+      <Panel
+        builder={aBuilder({ conversation: aConversation({ effort: 'turbo' }) })}
+        setup={aSetup()}
+        document={aDocument()}
+      />,
+    );
+    expect(within(column).getByText('turbo')).toBeVisible();
+  });
+
+  it('queues what is sent while it answers, removes one on request, and sends the rest one by one once it ends', async () => {
+    const user = userEvent.setup();
+    const builder = aBuilder({ conversation: aConversation({ state: 'thinking' }) });
+    const { rerender } = render(
+      <Panel builder={builder} setup={aSetup()} document={aDocument('the text')} />,
+    );
+    const box = screen.getByRole('textbox', { name: 'Request' });
+    for (const words of ['first refinement', 'second refinement', 'third refinement']) {
+      await user.type(box, words);
+      await user.click(screen.getByRole('button', { name: 'Send next' }));
+    }
+    const queue = screen.getByRole('region', { name: 'Waiting to send' });
+    expect(within(queue).getAllByRole('listitem')).toHaveLength(3);
+    expect(builder.send).not.toHaveBeenCalled();
+    await user.click(within(queue).getAllByRole('button', { name: 'Remove from the queue' })[1]!);
+    expect(
+      within(queue)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['first refinement', 'third refinement']);
+
+    // The answer ends: the first goes, with the text of the editor; the next waits for its answer.
+    rerender(<Panel builder={builder} setup={aSetup()} document={aDocument('the text')} />);
+    const idle = { ...builder, conversation: aConversation() };
+    rerender(<Panel builder={idle} setup={aSetup()} document={aDocument('the text')} />);
+    expect(builder.send).toHaveBeenCalledTimes(1);
+    expect(builder.send).toHaveBeenLastCalledWith({ prompt: 'first refinement' }, 'the text');
+    rerender(<Panel builder={idle} setup={aSetup()} document={aDocument('the text')} />);
+    expect(builder.send).toHaveBeenCalledTimes(1);
+
+    const answering = { ...builder, conversation: aConversation({ state: 'thinking' }) };
+    rerender(<Panel builder={answering} setup={aSetup()} document={aDocument('the text')} />);
+    rerender(<Panel builder={idle} setup={aSetup()} document={aDocument('the text')} />);
+    expect(builder.send).toHaveBeenCalledTimes(2);
+    expect(builder.send).toHaveBeenLastCalledWith({ prompt: 'third refinement' }, 'the text');
+    expect(screen.queryByRole('region', { name: 'Waiting to send' })).toBeNull();
+  });
+
+  it('stops the queue when a request fails to go, and sends the next one written by hand at once', async () => {
+    const user = userEvent.setup();
+    const builder = aBuilder({ conversation: aConversation({ state: 'thinking' }) });
+    const { rerender } = render(
+      <Panel builder={builder} setup={aSetup()} document={aDocument()} />,
+    );
+    await user.type(screen.getByRole('textbox', { name: 'Request' }), 'waits');
+    await user.click(screen.getByRole('button', { name: 'Send next' }));
+
+    const failed = {
+      ...builder,
+      conversation: aConversation(),
+      error: new AppError('WORKFLOW_BUILDER_BUSY', 'workflow.error.builderBusy', 't'),
+    };
+    rerender(<Panel builder={failed} setup={aSetup()} document={aDocument()} />);
+    expect(builder.send).not.toHaveBeenCalled();
+    expect(screen.getByRole('region', { name: 'Waiting to send' })).toBeVisible();
+
+    await user.type(screen.getByRole('textbox', { name: 'Request' }), 'now');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(builder.send).toHaveBeenCalledWith({ prompt: 'now' }, expect.any(String));
+
+    // Ended: nothing waits any longer.
+    rerender(
+      <Panel
+        builder={{
+          ...failed,
+          conversation: aConversation({ state: 'ended', endedReason: 'idle' }),
+        }}
+        setup={aSetup()}
+        document={aDocument()}
+      />,
+    );
+    expect(screen.queryByRole('region', { name: 'Waiting to send' })).toBeNull();
   });
 
   it('shows the request of each turn where its prompt was, the reply before the next, and the last reply below — S-69, S-84', () => {
@@ -227,6 +351,39 @@ describe('a conversation under way — plan 38, B-13, B-14', () => {
     expect(column).toHaveTextContent('Reading the folder first.');
     expect(column).toHaveTextContent('docs/plan.md');
     expect(screen.queryByRole('button', { name: 'Apply in the editor' })).toBeNull();
+  });
+
+  it('says what the agent does now and for how long, under "thinking", while its turn runs', () => {
+    feed(
+      {
+        ...live('session.statusChanged', (seqs += 1)),
+        ts: new Date().toISOString(),
+        payload: { status: 'running' },
+      } as Envelope,
+      {
+        ...live('tool.started', (seqs += 1)),
+        payload: {
+          toolUseId: 't9',
+          ...aToolCall('Read', { file_path: '/srv/app/docs/plan.md' }, '/srv/app'),
+        },
+      } as Envelope,
+    );
+    render(
+      <Panel
+        builder={aBuilder({
+          conversation: aConversation({
+            state: 'thinking',
+            turns: [aTurn({ status: 'pending', reply: null, proposal: null })],
+          }),
+        })}
+        setup={aSetup()}
+        document={aDocument()}
+      />,
+    );
+    const working = document.querySelector('[data-working-indicator]');
+    expect(working).not.toBeNull();
+    expect(working).toHaveTextContent(/plan\.md|Read/);
+    expect(screen.getByText(/is thinking/)).toBeVisible();
   });
 
   it('says why a turn failed, in words', () => {

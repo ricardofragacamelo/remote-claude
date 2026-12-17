@@ -31,7 +31,10 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - ativar vendo o diff;
 - voltar à anterior;
 - a linha do tempo de uma execução com lote;
-- o axe nas vistas novas.
+- o axe nas vistas novas;
+- o editor com o modo Execução, a comparação de versões e a linha do tempo no
+  `e2e/scenarios/page-never-scrolls.json`, sem a página rolar (regra 15 do AGENTS, [D-16](decisions.md#f0--normas-e-contrato)). Se o spec
+  só abre caminhos fixos, ele ganha um workflow semeado para o caminho do editor.
 
 ### B-24 — Os portões completos 🔲
 
@@ -42,7 +45,7 @@ paridade (linha do tempo e onde mais falha) é do plano 43.
 
 ## Cenários cobertos
 
-S-129…S-134.
+S-129…S-134, S-139.
 
 ## Critério de conclusão
 

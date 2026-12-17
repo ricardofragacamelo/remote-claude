@@ -3,6 +3,8 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowTemplate, WorkflowTemplateInput } from '@remote-claude/contracts';
 
+import { AgentPicker } from '@/features/agent-settings';
+import type { SessionAgentChoice } from '@/features/agent-settings';
 import { Button } from '@/shared/components/ui/button';
 import { LearnMore } from '@/shared/components/LearnMore';
 import { useCustomizeTemplate, useStartTemplate } from '../hooks/useWorkflowTemplates';
@@ -35,6 +37,7 @@ interface FormState {
   readonly workspace: string;
   readonly inputs: readonly InputValue[];
   readonly autonomy: AutonomyProfile;
+  readonly agent: SessionAgentChoice;
   readonly budget: string;
   readonly timeout: string;
   readonly commit: CommitPolicy;
@@ -49,10 +52,18 @@ function initialState(template: WorkflowTemplate): FormState {
         : { input, kind: 'text', value: input.defaultValue ?? '' },
     ),
     autonomy: 'balanced',
+    agent: { engine: null, model: null, effort: null },
     budget: '',
     timeout: '',
     commit: 'perItem',
   };
+}
+
+/** The agent as the route takes it: what was left on the default is left out. */
+function agentFieldsOf(
+  agent: SessionAgentChoice,
+): Pick<TemplateFields, 'engine' | 'model' | 'effort'> {
+  return Object.fromEntries(Object.entries(agent).filter(([, value]) => value !== null));
 }
 
 /** The fields of the form as the route takes them: what was left empty is left out. */
@@ -71,6 +82,7 @@ function fieldsOf(template: WorkflowTemplate, state: FormState): TemplateFields 
     workspace: state.workspace,
     autonomy: state.autonomy,
     commit: state.commit,
+    ...agentFieldsOf(state.agent),
     // Empty is no limit (plan 32, D-84); anything else goes as it is, for the backend to refuse.
     ...(template.budgetRequired && state.budget.trim() !== ''
       ? { budgetUsd: Number(state.budget) }
@@ -143,15 +155,7 @@ export function TemplateForm({
       }}
     >
       <h2 className="text-sm font-semibold">{t(template.titleKey)}</h2>
-      <div className="flex flex-col gap-1">
-        <WorkflowFolder
-          label={t('workflow.runForm.folder')}
-          noneLabel={t('workflow.run.noFolder')}
-          value={state.workspace === '' ? undefined : state.workspace}
-          onChange={(folder) => set({ workspace: folder ?? '' })}
-        />
-        <Problem id={fieldId('workspace')} problem={problemOf('workspace')} />
-      </div>
+      <WhereAndAgent state={state} set={set} problemOf={problemOf} />
       {state.inputs.map((entry, at) => (
         <InputField
           key={entry.input.name}
@@ -246,6 +250,46 @@ export function TemplateForm({
 }
 
 /** "Run", held while the request is on its way (S-179), and "Customize". */
+/**
+ * The folder the run works in, and the agent it runs as — the engine, its model and its effort, each
+ * with its configured default for that folder in view (ADR-034).
+ */
+function WhereAndAgent({
+  state,
+  set,
+  problemOf,
+}: {
+  readonly state: FormState;
+  set(change: Partial<FormState>): void;
+  problemOf(field: string): string | null;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const folder = state.workspace === '' ? undefined : state.workspace;
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <WorkflowFolder
+          label={t('workflow.runForm.folder')}
+          noneLabel={t('workflow.run.noFolder')}
+          value={folder}
+          onChange={(chosen) => {
+            set({ workspace: chosen ?? '' });
+          }}
+        />
+        <Problem id={fieldId('workspace')} problem={problemOf('workspace')} />
+      </div>
+      <AgentPicker
+        agent={state.agent}
+        {...(folder === undefined ? {} : { folder })}
+        onChange={(agent) => {
+          set({ agent });
+        }}
+      />
+      <Problem id={fieldId('model')} problem={problemOf('model') ?? problemOf('effort')} />
+    </>
+  );
+}
+
 function FormActions({
   starting,
   available,

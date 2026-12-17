@@ -30,6 +30,7 @@ Voltar para o [índice do backend](README.md).
 | `usage` | Uso e custo por turno — tokens nas categorias canônicas, custo quando o motor o informa —, os agregados por dia, pasta, sessão, conversa e modelo no fuso do usuário, o export CSV, os orçamentos e seus alertas ([plano 16](../../plans/16-usage-and-cost/README.md)) | Decidir se uma tool roda (é `permission`) · o custo de sessão externa (VS Code, terminal — nunca passa por aqui, [16 · D-08](../../plans/16-usage-and-cost/decisions.md#d-08--o-que-se-mostra-das-sessões-externas)) · a semântica do acumulado de cada motor (é o adapter do motor, que entrega o delta canônico) · os limites da conta do Claude (é a extensão `engines/claude/`) |
 | `audit` | Trilha imutável de **toda** invocação de tool, via hook `PreToolUse`, e dos fatos de conta do mesmo peso (registro, aprovação e revogação de device) | Autorizar |
 | `terminal` | O shell de verdade na pasta aberta — PTY, ambiente sem segredo do backend, perfis, reconexão com scrollback, nenhum shell sem dono. Fora do `canUseTool`, da allowlist e da trilha por comando, por decisão ([ADR-017](../shared/00-decisions.md#adr-017--existe-um-terminal-fora-do-modelo-de-permissão-com-travas), [plano 12](../../plans/12-integrated-terminal/README.md)) | Decidir **onde** um shell nasce (pergunta ao `workspace`) · tool do Claude (é `session`, sob `canUseTool`) · registrar o que foi digitado (a trilha deste módulo é só abrir/reanexar/fechar) |
+| `installation-settings` | A configuração da instalação na tela ([ADR-033](../shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)): o catálogo de todas as variáveis de ambiente, a tabela do que a tela trocou, gravar e restaurar com `If-Match`, aplicar na hora as `runtime` e ler a tabela na subida, sob a linha de comando (`--set`, `--env-only`) | Validar cada variável (é o `loadConfig` de sempre, reusado) · decidir quem é operador (é `auth`) · os textos de cada variável (são do cliente, por id) |
 
 ### Por que `permission` é módulo separado de `session`
 
@@ -1571,6 +1572,12 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   `(workflowId, eventId)` na mesma transação que cria a execução.
 - **Permissões das sessões** (D-08, D-23): `ask-human`, `rules-then-human`, `rules-only`,
   `read-only` e `auto`. Só o `auto` aprova sozinho, e só o que casa a lista `allow`.
+- **O agente de cada sessão** ([ADR-034](../shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente)):
+  motor, modelo e esforço do que o passo ou o responder escreve; onde não escreve, os do topo do
+  workflow (`engine`, `model`, `effort`) — o modelo e o esforço só para uma sessão do mesmo motor —;
+  o que sobra `null` é o padrão configurado do agente, aplicado na abertura (`sessionAgent`, no
+  domínio). Vale para o `session.start`, os responders, os do perfil e as sessões só de leitura
+  (diagnóstico, revisão do preflight, notas do arquiteto).
 - **A troca** (B-31…B-34): o registro de uma execução é montado na aplicação (`toRunRecord`) e
   escrito pelo codec (`YamlRunCodec`, o `run@1` sem cabeçalho, com os horários de cada passo em
   comentário); a leitura de uma execução é uma transação só (`repeatable read`). Exportar e importar
@@ -1615,16 +1622,16 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
 | `DELETE /workflows/:id` | `204`; desativa antes; lógico enquanto uma execução usa uma versão dele | `401`, `404` |
 | `GET /workflows/:id/versions` · `GET /workflows/:id/versions/:n` · `POST …/versions/:n/restore` | as versões, uma com o texto, restaurar (versão nova) | `401`, `404` |
 | `POST /workflows/validate` `{ yaml }` | `200` `WorkflowValidation`, sem gravar | `400`, `401`, `413` |
-| `GET /workflow-actions` (plano 36) | `200` `WorkflowActionCatalog` — cada ação do `workflow@1`, com os campos, os tipos, os obrigatórios, os enums, se é contêiner, a capacidade de motor que exige, se esta instalação a executa (`available`) e as chaves de rótulo e ajuda | `401` |
+| `GET /workflow-actions` (plano 36) | `200` `WorkflowActionCatalog` — cada ação do `workflow@1`, com os campos, os tipos, os obrigatórios, os enums, se é contêiner, a capacidade de motor que exige, se esta instalação a executa (`available`) e as chaves de rótulo e ajuda. Os campos são recursivos (`children` de um objeto, `item` de uma lista, `entry` de um mapa, as variantes de uma `union` pelo `discriminator`, até 3 níveis), e o `type` diz o controle — inclusive pelo que o campo significa (`model`, `effort`, `cron`, `timezone`, `longText`, `longTemplate`); os valores que o schema não lista vêm do catálogo (os tipos de ferramenta de `allow`/`where`, as remediações) — ver [web/03 · Formulários do editor de workflow](../web/03-ui-system.md#formulários-do-editor-de-workflow) | `401` |
 | `GET /workflow-patterns` (plano 40) | `200` `WorkflowPatternCatalog` — os padrões prontos da paleta: cada um com a categoria, as chaves de título e descrição e o fragmento YAML de `steps`, com os nomes ligados entre si ([40 · D-02](../../plans/40-workflow-canvas-editing/decisions.md#f0--normas-formato-e-contrato)) | `401` |
 | `POST /workflows/:id/dry-run` `{ yaml? \| version?, inputs, choices[], firstBranch? }` (plano 36) | `200` `WorkflowDryRun` — o caminho por lote, os prompts interpolados, a condição pendente quando para; **sem efeito nenhum** | `400 INVALID_INPUT` (os inputs que não batem, em `details[]`), `401`, `404 WORKFLOW_NOT_FOUND`, `409 WORKFLOW_INVALID` (o texto não se lê como workflow), `413`, `422 WORKFLOW_DRY_RUN_STEP_LIMIT` (`params.limit`) |
 | `GET /workflow-runs/:id/graph[?item=]` (plano 36) | `200` `WorkflowRunGraph` — o grafo da versão desenhada, o estado por nó do lote escolhido (ou do corrente), as arestas percorridas, o nó corrente, os lotes e as remediações oferecidas por erro | `400 INVALID_INPUT`, `401`, `404 WORKFLOW_RUN_NOT_FOUND` (também a de outra pessoa) |
-| `POST /workflow-builder/conversations` `{ purpose?, workflowId, workspace, model?, locale, runId? }` (plano 38, plano 41) | `201` `WorkflowBuilderConversation` — a sessão `builder` aberta, a conversa `idle` | `400 INVALID_INPUT`, `401`, `403 WORKSPACE_NOT_ALLOWED`, `404 WORKFLOW_NOT_FOUND` · `WORKFLOW_RUN_NOT_FOUND`, `409 ENGINE_CAPABILITY_UNAVAILABLE` · `WORKFLOW_BUILDER_RUN_NOT_FAILED` · `WORKFLOW_RUN_IMPORTED`, `422 MODEL_NOT_AVAILABLE` · `WORKFLOW_BUILDER_FOLDER_NEEDED`, `429 SESSION_LIMIT_REACHED` |
+| `POST /workflow-builder/conversations` `{ purpose?, workflowId, workspace, engine?, model?, effort?, locale, runId? }` (plano 38, plano 41; ADR-034 — o agente da sessão, cada campo `null` para o padrão configurado dele) | `201` `WorkflowBuilderConversation` — a sessão `builder` aberta, a conversa `idle` | `400 INVALID_INPUT`, `401`, `403 WORKSPACE_NOT_ALLOWED`, `404 WORKFLOW_NOT_FOUND` · `WORKFLOW_RUN_NOT_FOUND`, `409 ENGINE_CAPABILITY_UNAVAILABLE` · `WORKFLOW_BUILDER_RUN_NOT_FAILED` · `WORKFLOW_RUN_IMPORTED`, `422 MODEL_NOT_AVAILABLE` · `WORKFLOW_BUILDER_FOLDER_NEEDED`, `429 SESSION_LIMIT_REACHED` |
 | `POST /workflow-builder/conversations/:id/turns` `{ prompt, yaml, intent?, focus?, attachments? }` · `GET …/:id` · `PATCH …/:id` `{ workflowId }` · `DELETE …/:id` (plano 38, plano 41) | `202` · `200` · `200` `WorkflowBuilderConversation`; `204`, e de novo `204` | `400`, `401`, `404 WORKFLOW_BUILDER_NOT_FOUND` · `WORKFLOW_NOT_FOUND`, `409 WORKFLOW_BUILDER_BUSY` · `WORKFLOW_BUILDER_ENDED` · `WORKFLOW_BUILDER_ALREADY_BOUND`, `422 WORKFLOW_BUILDER_ATTACHMENT_*` |
 | `POST /workflows/:id/activation` `{ version, contentHash }` · `DELETE …/activation` | `200` `WorkflowDetail`; desativar é `204`, e a segunda vez não grava nada (S-64) | `401`, `404`, `409 WORKFLOW_ACTIVATION_STALE` · `WORKFLOW_INVALID` · `WORKFLOW_WATCH_LIMIT` |
 | `PUT /workflows/pause` `{ paused }` | `200` `WorkflowPause` | `400`, `401` |
 | `POST /workflows/:id/runs` `{ inputs }` | `202` `WorkflowRunStarted` — a execução, ou o disparo guardado na pausa | `400 INVALID_INPUT` (cada campo em `details[]`), `401`, `404`, `409 WORKFLOW_NOT_ACTIVE` · `WORKFLOW_ALREADY_RUNNING` · `WORKFLOW_HELD_QUEUE_FULL` · `WORKFLOW_WORKSPACE_BUSY` (`params.runId`, `params.folder` — plano 34), `429 RATE_LIMITED` (`scope: workflowRuns`) |
-| `GET /workflow-templates` · `POST /workflow-templates/:id/runs` `{ inputs, workspace, autonomy, engine?, budgetUsd?, timeout?, commit? }` (`Idempotency-Key`) · `POST /workflow-templates/:id/customize` `{ …, texts }` (plano 34, F6) | `200` `WorkflowTemplateList` · `202` `WorkflowRunStarted` · `201` `WorkflowDetail` | `400 INVALID_INPUT`, `401`, `403 WORKSPACE_NOT_ALLOWED`, `404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE` · `WORKFLOW_WORKSPACE_BUSY` |
+| `GET /workflow-templates` · `POST /workflow-templates/:id/runs` `{ inputs, workspace, autonomy, engine?, model?, effort?, budgetUsd?, timeout?, commit? }` — o agente escrito no topo do texto, cada um ausente para o padrão configurado dele (ADR-034) (`Idempotency-Key`) · `POST /workflow-templates/:id/customize` `{ …, texts }` (plano 34, F6) | `200` `WorkflowTemplateList` · `202` `WorkflowRunStarted` · `201` `WorkflowDetail` | `400 INVALID_INPUT`, `401`, `403 WORKSPACE_NOT_ALLOWED`, `404 WORKFLOW_TEMPLATE_UNKNOWN`, `409 ENGINE_CAPABILITY_UNAVAILABLE` · `WORKFLOW_WORKSPACE_BUSY` |
 | `GET /workflow-runs/:id/logs/:name` · `GET /workflow-runs/:id/diff[?item=]` (plano 34, F7) | `200` `WorkflowRunLog` · `200` `WorkflowRunDiff` | `400 INVALID_INPUT`, `401`, `404 WORKFLOW_RUN_NOT_FOUND`, `404 WORKFLOW_EVIDENCE_NOT_FOUND` (`noLog`·`noGit`·`noCommit`) |
 | `GET /workflow-runs?workflowId=&status=&origin=&cursor=&limit=` | `200` `WorkflowRunPage`, as do usuário, mais nova primeiro; `origin=native\|imported` filtra a origem | `400`, `401` |
 | `GET /workflow-runs/:id` | `200` o registro na forma do `run@1`, com `imported` (a origem de uma importada), `retention` (quando sai pela retenção) e, por sessão, `available` (a conversa existe aqui — plano 33 · B-17) | `401`, `404 WORKFLOW_RUN_NOT_FOUND` |
@@ -2176,6 +2183,30 @@ Fora do `canUseTool`, da allowlist (além do `cwd`) e da trilha por comando — 
   (`createAuditPurge`).
 
 ---
+
+### `installation-settings`
+
+A seção "Variáveis de ambiente" da configuração ([ADR-033](../shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou),
+[14-installation-settings](../shared/14-installation-settings.md)).
+
+- **A subida:** `bootInstallation` (em `infrastructure/config/installation-settings/`) lê o
+  `--set`/`--env-only` do `process.argv`, o ambiente de todas as variáveis do catálogo e as linhas da
+  tabela por um cliente `pg` próprio, e resolve a precedência — linha de comando > banco > ambiente >
+  padrão do código —, descartando as linhas que o validador recusa. O `APP_CONFIG` nasce dessa
+  resolução, e a extensão do motor lê as suas variáveis dela (nunca do `process.env` direto).
+- **O catálogo:** `catalog-lines.ts` (núcleo) e a declaração `settings` de cada `EngineEnvironment`
+  dizem a classe, o motivo de `file` e o segredo; o tipo, os limites e o padrão vêm do próprio esquema
+  zod, por introspecção.
+- **Valer na hora:** `LiveSettings.applyRuntime` refaz a configuração com os valores de subida das
+  `restart` e os atuais das `runtime`, e reescreve no **mesmo** objeto só as folhas que mudaram. Todo
+  consumidor de uma `runtime` lê a folha quando começa algo — um objeto da configuração, um getter ou
+  uma função —, nunca um número copiado no construtor.
+
+| Rota | Resposta | Erros |
+|---|---|---|
+| `GET /installation-settings` | `200` `InstallationSettings` — todos leem, `canEdit` para o operador | `401` |
+| `PUT /installation-settings/:key` `{ value }` + `If-Match` | `200` `InstallationSetting` | `400`, `401`, `403`, `404`, `412`, `422`, `428`, `503` |
+| `DELETE /installation-settings/:key` + `If-Match` | `200` `InstallationSetting`, já no ambiente; sem linha, `200` sem gravar | `401`, `403`, `404`, `412`, `422`, `428`, `503` |
 
 ## Criando um módulo novo
 

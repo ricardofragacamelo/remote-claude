@@ -72,6 +72,10 @@ const TOP = [
     capability: null,
     labelKey: 'workflowField.name.label',
     helpKey: 'workflowField.name.help',
+    children: [],
+    item: null,
+    entry: null,
+    discriminator: null,
   },
   {
     name: 'description',
@@ -82,6 +86,10 @@ const TOP = [
     capability: null,
     labelKey: 'workflowField.description.label',
     helpKey: 'workflowField.description.help',
+    children: [],
+    item: null,
+    entry: null,
+    discriminator: null,
   },
   {
     name: 'limits',
@@ -92,6 +100,10 @@ const TOP = [
     capability: null,
     labelKey: 'workflowField.limits.label',
     helpKey: 'workflowField.limits.help',
+    children: [],
+    item: null,
+    entry: null,
+    discriminator: null,
   },
 ];
 
@@ -192,16 +204,23 @@ describe('the mode Configuration — plan 40, B-14', () => {
     await ready();
     await user.click(screen.getByRole('button', { name: t('workflowEditor.top.modeConfig') }));
     const limits = await screen.findByRole('region', { name: t('workflowEditor.config.limits') });
-    const field = within(limits).getByRole('textbox', { name: t('workflowField.limits.label') });
+    const field = within(limits).getByRole('textbox', {
+      name: t('workflowEditor.field.textOf', { field: t('workflowField.limits.label') }),
+    });
+    const apply = within(limits).getByRole('button', { name: t('workflowEditor.field.applyText') });
 
     await user.type(field, 'maxDepth: [[');
+    expect(
+      await within(limits).findByText(t('workflowEditor.field.yamlInvalidAt', { line: 1 })),
+    ).toBeInTheDocument();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(apply).toBeDisabled();
     field.blur();
-    expect(await within(limits).findByText(t('workflowEditor.config.notYaml'))).toBeInTheDocument();
     expect(text()).toBe(TEXT);
 
     await user.clear(field);
     await user.type(field, 'maxDepth: 3');
-    field.blur();
+    await user.click(apply);
     await waitFor(() => {
       expect((parse(text()) as { limits: unknown }).limits).toEqual({ maxDepth: 3 });
     });
@@ -251,8 +270,13 @@ describe('the mode Configuration — plan 40, B-14', () => {
     await ready();
     await user.click(screen.getByRole('button', { name: t('workflowEditor.top.modeConfig') }));
     const general = await screen.findByRole('region', { name: t('workflowEditor.config.general') });
+    expect(general).toBeInTheDocument();
     await user.click(
-      within(general).getByRole('button', { name: t('workflowEditor.node.showText') }),
+      screen.getByRole('button', {
+        name: t('workflowEditor.config.showSection', {
+          section: t('workflowEditor.config.general'),
+        }),
+      }),
     );
     expect(screen.getByRole('button', { name: t('workflowEditor.top.modeText') })).toHaveAttribute(
       'aria-pressed',

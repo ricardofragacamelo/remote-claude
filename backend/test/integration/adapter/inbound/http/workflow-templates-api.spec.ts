@@ -69,6 +69,12 @@ describe('the models of the product', () => {
     expect(record.body.inputs).toMatchObject({ spec: `${w.root}/specs/a.md` });
   });
 
+  it('takes the agent of the run — model and effort beside the engine — and refuses one malformed (ADR-034)', async () => {
+    await run(form({ engine: 'claude', model: 'opus', effort: 'high' }), 'batches').expect(202);
+    expect((await run(form({ effort: 3 }), 'batches')).status).toBe(400);
+    expect((await run(form({ model: '' }), 'batches')).status).toBe(400);
+  });
+
   it('refuses a model it does not have, an engine without what it needs, a folder not allowed — S-169, S-166, S-172', async () => {
     const unknown = await run(form(), 'nope').expect(404);
     expect(unknown.body.error.code).toBe('WORKFLOW_TEMPLATE_UNKNOWN');

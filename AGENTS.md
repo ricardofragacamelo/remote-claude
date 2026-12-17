@@ -106,6 +106,22 @@ Leia os dois no **início** da tarefa, não no fim.
     acima dela em `.env.example` **e** entrada no catálogo gerado
     [13-environment-variables.md](docs/architecture/shared/13-environment-variables.md),
     regenerado com `pnpm env:docs` e commitado junto. Verificado por `pnpm test:unit` (raiz).
+14. **Variável de ambiente nova aparece na tela de configuração.** Toda variável entra na seção
+    "Variáveis de ambiente", no grupo do `.env.example` em que foi declarada, com a entrada no
+    catálogo do backend (classe `runtime`, `restart` ou `file`, o motivo quando é `file`, `secret`
+    quando é segredo) e o nome legível, o "para que serve" e o "o que muda no sistema" em `en` e
+    `pt-BR`. Uma `runtime` só é `runtime` se cada consumidor lê o valor vivo. Checklist em
+    [14-installation-settings](docs/architecture/shared/14-installation-settings.md#criar-uma-variável-nova).
+    Verificado pelos testes do catálogo (backend unit) e pelo i18n do web.
+    Toda variável também pode vir da linha de comando do backend (`--set CHAVE=VALOR`), que tem
+    **prioridade sobre tudo**: linha de comando > banco de dados (a tela) > ambiente > padrão do
+    código. A tela mostra em cada variável, sempre visível, de qual dessas origens vem o valor.
+15. **Interface é desenhada, nunca "simples".** Toda tela segue boas práticas de design e
+    usabilidade: componentes do design system, hierarquia visual, estado visível, ajuda e dica onde
+    a dúvida nasce, os quatro estados, acessibilidade nos dois temas, e uma rolagem só — a página
+    nunca rola, quem rola é a caixa da tela (verificado por `e2e/specs/page-never-scrolls.spec.ts`;
+    tela nova entra no cenário dele). O caminho mais curto para montar uma tela não é aceito. Checklist em
+    [web/03 · Qualidade de interface](docs/architecture/web/03-ui-system.md#qualidade-de-interface--nunca-a-tela-simples).
 
 ---
 
@@ -152,6 +168,8 @@ abaixo tem o seu próprio roteador interno.
 ## Anti-padrões que serão rejeitados em review
 
 - String em português (ou inglês) hardcoded na UI.
+- Interface "pobre": HTML cru no lugar de componente, sem hierarquia visual, sem dica nem ajuda,
+  sem os quatro estados, estado escondido em tooltip — montada pelo caminho mais curto.
 - `console.log` / `print()` em qualquer lugar.
 - Import de framework (`@nestjs/*`, `react`, `flutter`) dentro de `domain/`.
 - Componente React chamando `api.ts` ou um service direto, sem passar por hook.
@@ -177,3 +195,5 @@ abaixo tem o seu próprio roteador interno.
 - Novo endpoint ou evento WS sem atualizar o documento de contrato.
 - Variável de ambiente nova sem comentário em `.env.example`, ou commitada sem rodar
   `pnpm env:docs` antes.
+- Variável de ambiente nova fora da tela de configuração: sem entrada no catálogo, no grupo errado,
+  sem classe, ou sem nome, explicação e impacto nos dois idiomas.

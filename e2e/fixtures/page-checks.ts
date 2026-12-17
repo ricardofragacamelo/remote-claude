@@ -72,6 +72,58 @@ export async function violationsOn(page: Page, tags: readonly string[]): Promise
   );
 }
 
+/**
+ * Whether the whole page scrolls up and down — what no screen may make it do (web/03 · A página nunca
+ * rola): a screen scrolls in a box of its own, never the page, or a second scrollbar shows up.
+ */
+export function scrollsTheWholePage(page: Page): Promise<boolean> {
+  return page.locator('html').evaluate((html) => html.scrollHeight > html.clientHeight);
+}
+
+/**
+ * What reaches past the bottom of the page, the first few — tag, class and how far —, so a page that
+ * scrolls says why, not only that it does.
+ */
+export function tallerThanThePage(page: Page): Promise<string[]> {
+  return page.locator('body').evaluate((body) => {
+    const view = body.ownerDocument.defaultView;
+    const bottom = body.ownerDocument.documentElement.clientHeight;
+    return [...body.querySelectorAll('*')]
+      .filter((element) => element.getBoundingClientRect().bottom > bottom + 1)
+      .filter((element) => {
+        const parent = (element as unknown as { offsetParent: unknown }).offsetParent;
+        return parent === null || parent === body;
+      })
+      .slice(0, 8)
+      .map((element) => {
+        const position = view?.getComputedStyle(element).position ?? '';
+        const reach = Math.round(element.getBoundingClientRect().bottom - bottom);
+        return `${element.tagName.toLowerCase()}.${String(element.getAttribute('class'))} (${position}) +${String(reach)}px`;
+      });
+  });
+}
+
+/**
+ * Opens every accordion of the screen — a button that controls a region and pops nothing up —, the
+ * state where a screen is tallest and a second scrollbar shows up.
+ */
+export async function openEveryAccordion(page: Page): Promise<void> {
+  const closed = page.locator(
+    'main button[aria-expanded="false"][aria-controls]:not([aria-haspopup]):not([role="dialog"] *)',
+  );
+  const count = Math.min(await closed.count(), 60);
+  // From the last to the first: one opened above never moves the ones still to open.
+  for (let index = count - 1; index >= 0; index -= 1) {
+    const button = closed.nth(index);
+    if (!(await button.isVisible())) continue;
+    await button.click();
+    // A button that controls a sheet rather than a region opened one: close it and go on.
+    if (await page.getByRole('dialog').first().isVisible()) {
+      await page.keyboard.press('Escape');
+    }
+  }
+}
+
 /** Whether the page scrolls sideways — what a phone must never do. */
 export function scrollsSideways(page: Page): Promise<boolean> {
   return page.locator('html').evaluate((html) => html.scrollWidth > html.clientWidth);

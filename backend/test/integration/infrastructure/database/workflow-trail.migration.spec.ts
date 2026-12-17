@@ -57,6 +57,8 @@ describe('migration 0042 — the trail of the workflows', () => {
         'workflow.builderOpened',
         'workflow.builderProposed',
         'workflow.builderClosed',
+        'installationSetting.changed',
+        'installationSetting.reset',
       ].includes(kind),
   );
 

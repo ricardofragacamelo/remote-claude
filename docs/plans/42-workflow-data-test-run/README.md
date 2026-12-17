@@ -117,10 +117,10 @@ O que falta é ligar essas peças no editor, com quatro capacidades novas no bac
 |---|---|---|---|
 | Normas e contrato | B-01, B-02 | [ADR-029](../../architecture/shared/00-decisions.md), [04-errors-and-http](../../architecture/shared/04-errors-and-http.md) | S-01…S-08 |
 | Backend — teste | B-03…B-06 | [backend/03](../../architecture/backend/03-modules.md), [backend/05](../../architecture/backend/05-persistence.md) | S-09…S-44 |
-| Backend — execução e versões | B-07, B-08 | [backend/05](../../architecture/backend/05-persistence.md) | S-45…S-60 |
-| Web — dados e teste | B-09…B-14 | [web/01](../../architecture/web/01-architecture.md), [web/03](../../architecture/web/03-ui-system.md) | S-61…S-92 |
-| Web — execução e versões | B-15…B-22 | [web/03](../../architecture/web/03-ui-system.md) | S-93…S-128 |
-| E2E e portões | B-23, B-24 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-129…S-134 |
+| Backend — execução e versões | B-07, B-08 | [backend/05](../../architecture/backend/05-persistence.md), [ADR-034](../../architecture/shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente) | S-45…S-60, S-135 |
+| Web — dados e teste | B-09…B-14 | [web/01](../../architecture/web/01-architecture.md), [web/03](../../architecture/web/03-ui-system.md) | S-61…S-92, S-138 |
+| Web — execução e versões | B-15…B-22 | [web/03](../../architecture/web/03-ui-system.md) | S-93…S-128, S-136, S-137 |
+| E2E e portões | B-23, B-24 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-129…S-134, S-139 |
 
 ---
 
@@ -132,6 +132,6 @@ O que falta é ligar essas peças no editor, com quatro capacidades novas no bac
 | R-02 | as estatísticas por passo pesam no banco | uma consulta agregada sobre as últimas N execuções terminadas (N ≤ 50), com índice por workflow e nome de passo, medida no teste de integração (S-45…S-50) |
 | R-03 | voltar à versão anterior ativa uma versão que ninguém revisou | o clique abre a revisão da ativação dessa versão (diff e permissões), e só a confirmação ativa (S-56, S-117) |
 | R-04 | simular falha no dry-run se confunde com uma falha de verdade | o resultado do dry-run marca o passo como "falha simulada", com a marca própria no desenho (S-18, S-72) |
-| R-05 | a estimativa de custo parece uma promessa | ela vem como faixa ("entre X e Y, pelas últimas N execuções"), diz quantos passos ficaram sem histórico e nunca aparece sem execuções anteriores (S-103…S-106) |
+| R-05 | a estimativa de custo parece uma promessa | ela vem como faixa ("entre X e Y, pelas últimas N execuções"), diz quantos passos ficaram sem histórico e nunca aparece sem execuções anteriores (S-103…S-106); e cada passo conta só o histórico do agente que usaria hoje, porque outro modelo é outro custo (D-16, S-136) |
 
 Decisões: todas tomadas no planejamento, com o motivo, em [decisions.md](decisions.md).

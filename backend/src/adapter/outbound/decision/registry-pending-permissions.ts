@@ -17,8 +17,14 @@ export class RegistryPendingPermissions implements PendingPermissions {
    */
   constructor(
     private readonly registry: PermissionRegistry,
-    private readonly ruleLifetimeMs: number,
+    /** A number, or the permissions' configuration in force — it changes on the settings screen. */
+    private readonly lifetime: number | { readonly ruleLifetimeMs: number },
   ) {}
+
+  /** How long a rule granted now would live. */
+  private get ruleLifetimeMs(): number {
+    return typeof this.lifetime === 'number' ? this.lifetime : this.lifetime.ruleLifetimeMs;
+  }
 
   pendingOf(userId: string): readonly PendingPermission[] {
     return this.registry.pendingOfUser(UserId.create(userId)).map((request) => this.of(request));

@@ -29,12 +29,14 @@ chamada. O filtro fica enquanto o app está aberto, e o estado vazio filtrado of
 - `templates_page` ganha a miniatura do desenho de cada modelo, pelo canvas do plano 43 sem
   interação.
 - Um modelo sem `graph` mostra o cartão sem miniatura.
+- O formulário do modelo (que também executa no app) ganha o seletor de agente — motor, modelo e
+  esforço, com o padrão configurado à vista —, como o web ([D-09](decisions.md#f0--normas-e-contrato), [ADR-034](../../architecture/shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente)).
 
 ---
 
 ## Cenários cobertos
 
-S-67…S-82.
+S-67…S-82, S-91.
 
 ## Critério de conclusão
 

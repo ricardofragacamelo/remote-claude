@@ -151,6 +151,14 @@ describe('the responder of a question — plan 35, B-13…B-15', () => {
     expect(responders.sessionOf('req-1')).toBe('S1');
   });
 
+  it('opens as the agent its step names — the engine, the model and the effort —, the workflow`s and the engine`s defaults else', async () => {
+    await action.start(asked({ engine: 'other', model: 'm1', effort: 'high' }));
+    await action.start(asked({ model: '  ' }));
+
+    expect(sessions.opened[0]).toMatchObject({ engine: 'other', model: 'm1', effort: 'high' });
+    expect(sessions.opened[1]).toMatchObject({ engine: null, model: null, effort: null });
+  });
+
   it('answers with a valid choice it is sure of, and records why — S-78', async () => {
     const at = asked({});
     await action.start(at);

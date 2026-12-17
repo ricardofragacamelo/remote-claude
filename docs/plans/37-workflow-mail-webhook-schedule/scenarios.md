@@ -26,7 +26,7 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 | S-01 | as normas emendadas (03-modules, 04-errors-and-http, 05-websocket-protocol, 08-authentication) e a ADR nova existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ⬜ |
 | S-02 | o bloco `schedule`, o `deliveryFailed`, a remediação `ignoreAndContinue`, `mail-status` e `webhook-allowlist` saem iguais em TypeScript e Dart (`pnpm contracts:check`) | eq | unit | — | B-02 | ⬜ |
 | S-03 | o guard gerado recusa `webhook-allowlist` com um campo de valor de cabeçalho, `missed[]` acima do teto de 20 e `cron` acima do `maxLength` | fron | unit | `INVALID_INPUT` | B-02 | ⬜ |
-| S-04 | cada variável nova (`RC_MAIL_*`, `RC_WEBHOOK_*`, `RC_WORKFLOW_SCHEDULE_TICK_MS`) tem comentário no `.env.example` e entrada no catálogo gerado (o teste de unidade da raiz) | eq | unit | — | B-03 | ⬜ |
+| S-04 | cada variável nova (`RC_MAIL_*`, `RC_WEBHOOK_*`, `RC_WORKFLOW_SCHEDULE_TICK_MS`) tem comentário no `.env.example` e entrada no catálogo gerado (o teste de unidade da raiz), e aparece na seção "Variáveis de ambiente" no grupo "Email e webhooks", com a classe e os três textos em `en` e `pt-BR` (os testes do catálogo do backend e o i18n do web — regra 14, [D-22](decisions.md#f0--normas-e-contrato)) | eq | unit | — | B-03 | ⬜ |
 
 ## O endereço verificado — B-04
 
@@ -131,13 +131,14 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-68 | `0 9 * * 1-5` em `America/Sao_Paulo`, numa sexta às 10h, dá segunda às 9h locais em UTC | eq | unit | — | B-11 | ⬜ |
-| S-69 | cron de 6 campos, campo fora de faixa, `timezone` ausente ou que não é IANA → `scheduleInvalid` com o campo | err | unit | `INVALID_INPUT` | B-11 | ⬜ |
+| S-69 | cron de 6 campos, campo fora de faixa, `timezone` escrito que não é IANA → `scheduleInvalid` com o campo | err | unit | `INVALID_INPUT` | B-11 | ⬜ |
 | S-70 | `nextFireAfter` exatamente no instante de um horário devolve o seguinte, não o mesmo | fron | unit | — | B-11 | ⬜ |
 | S-71 | horário de verão que adianta: `30 2 * * *` num fuso em que 2h30 não existe naquele dia dispara no primeiro instante válido depois, uma vez | fron | unit | — | B-11 | ⬜ |
 | S-72 | horário que se repete: `30 1 * * *` no dia em que 1h30 acontece duas vezes dispara uma vez, na primeira | fron | unit | — | B-11 | ⬜ |
 | S-73 | `*/6 * * * *` (10 por hora) com `maxRunsPerHour: 10` é válido; `*/5` (12) é `scheduleTooFrequent` | fron | unit | `INVALID_INPUT` | B-11 | ⬜ |
 | S-74 | `maxRunsPerHour` pedido acima do teto da instalação vale pelo teto no cálculo da frequência | fron | unit | — | B-11 | ⬜ |
 | S-75 | `where` sobre `firedAt` é aceito; `where` sobre `session.*` num gatilho `schedule` é inválido | err | unit | `INVALID_INPUT` | B-11 | ⬜ |
+| S-115 | `timezone` ausente: o horário é calculado no fuso do servidor, e a ativação grava esse fuso na linha de `workflow_schedules` — trocar o fuso do servidor depois não muda o horário até a próxima ativação ([D-13](decisions.md#f3--agendamento), revista pela [D-22](decisions.md#f0--normas-e-contrato)) | fron | unit | — | B-11, B-12 | ⬜ |
 
 ## Horários gravados e a ativação — B-12
 
@@ -182,6 +183,7 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 | S-97 | os perdidos aparecem com o motivo traduzido e a contagem ("e mais 2") | eq | integration | — | B-16 | ⬜ |
 | S-98 | `deliveryFailed` no painel mostra o canal, o resultado e os botões `retry` e `ignoreAndContinue`; o clique chama a remediação | est | integration | — | B-16 | ⬜ |
 | S-99 | cada `details[]` novo da validação aparece no campo certo, traduzido | err | integration | — | B-16 | ⬜ |
+| S-116 | o formulário do passo `webhook.call` sugere na `url` as entradas que o usuário pode usar e mostra `webhookNotAllowed` no campo; o de `email.send` desenha `subject` e `body` como texto longo com "Inserir um valor" e `to` com o padrão visível; nenhum controle de agenda novo — o gatilho `schedule` usa o construtor e o fuso do editor, com o próximo horário do backend ao lado ([D-22](decisions.md#f0--normas-e-contrato)) | eq | integration | — | B-16 | ⬜ |
 
 ## App — B-17
 
@@ -207,3 +209,4 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 | S-112 | app: o próximo horário e o perdido aparecem na lista de workflows | eq | e2e | — | B-20 | ⬜ |
 | S-113 | app: execução com `deliveryFailed` mostra as remediações, e `retry` com o dublê de volta conclui | est | e2e | — | B-20 | ⬜ |
 | S-114 | app: Configurações mostra o endereço em uso e manda o email de teste, que chega ao dublê | eq | e2e | — | B-20 | ⬜ |
+| S-117 | web: Configurações → Email e Webhooks entram em `e2e/scenarios/page-never-scrolls.json`, e a página não rola com elas abertas, no desktop e no celular (regra 15 do AGENTS) | eq | e2e | — | B-19 | ⬜ |

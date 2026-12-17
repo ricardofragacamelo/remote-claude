@@ -21,7 +21,7 @@
     "form": {
       "title": "Fields of {{step}}",
       "name": "Name of the step",
-      "message": "Message (required)"
+      "message": "Message"
     },
     "exits": {
       "title": "Where {{step}} goes",

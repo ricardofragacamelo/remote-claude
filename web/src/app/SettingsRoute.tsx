@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { useEngines } from '@/features/session';
-import { SettingsScreen } from '@/features/settings';
+import { SettingsScreen, sectionFor, useSettingsSections } from '@/features/settings';
 import { ScreenFrame } from '@/shared/components/ScreenFrame';
 import { useShellShortcuts } from './screen-shortcuts';
 
@@ -21,6 +21,7 @@ export function SettingsRoute(): React.JSX.Element {
   const { section } = useParams({ from: '/_frame/settings/$section' });
   const navigate = useNavigate();
   const { directory } = useEngines();
+  const wide = sectionFor(useSettingsSections(), section)?.wide === true;
 
   const goTo = useCallback(
     (id: string) => {
@@ -35,6 +36,7 @@ export function SettingsRoute(): React.JSX.Element {
       purpose={t('settings.screen.purpose')}
       help="settings.help"
       shortcuts={shortcuts}
+      wide={wide}
     >
       <SettingsScreen section={section} onSection={goTo} />
       {/* The agent's own settings are not a section here: they have a screen (13 · D-27). */}

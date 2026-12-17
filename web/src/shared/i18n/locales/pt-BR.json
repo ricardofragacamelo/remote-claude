@@ -1256,7 +1256,9 @@
       "permissionHandedOver": "Uma pergunta do {{agent}} voltou para você de um workflow.",
       "workflowBuilderOpened": "O assistente de workflow abriu uma sessão para um workflow: {{subject}}.",
       "workflowBuilderProposed": "O assistente de workflow propôs um texto para um workflow: {{subject}}.",
-      "workflowBuilderClosed": "Uma conversa com o assistente de workflow terminou: {{subject}}."
+      "workflowBuilderClosed": "Uma conversa com o assistente de workflow terminou: {{subject}}.",
+      "installationSettingChanged": "A variável {{subject}} da instalação foi alterada na tela de configuração.",
+      "installationSettingReset": "A variável {{subject}} da instalação voltou ao padrão."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -2660,7 +2662,7 @@
   "settings": {
     "screen": {
       "title": "Configurações",
-      "purpose": "Como este app aparece neste dispositivo, e as pastas que ele pode abrir."
+      "purpose": "Como este app aparece neste dispositivo, as pastas que ele pode abrir e as variáveis de ambiente da instalação."
     },
     "help": {
       "what": "As configurações do próprio app: a aparência — tema, idioma, densidade — e as pastas em que ele trabalha. As configurações do {{agent}} — o modelo, o permission mode, os servidores MCP — não ficam aqui: elas têm uma tela própria.",
@@ -2672,7 +2674,8 @@
       "workspaces": "Workspaces",
       "editor": "Editor",
       "search": "Busca",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "environment": "Variáveis de ambiente"
     },
     "sections": {
       "label": "Seções"
@@ -3586,7 +3589,6 @@
     "notice": {
       "modelSwitched": "Respondido por {{to}} em vez de {{from}}",
       "requestRetrying": "Tentando de novo — tentativa {{attempt}} de {{maxAttempts}}",
-      "usageLimited": "Limite de uso: {{status}}",
       "agentStopping": "O agente está parando ({{reason}})",
       "memoryRecalled": "O agente leu memórias salvas",
       "conversationReset": "O agente começou uma conversa nova",
@@ -3606,7 +3608,10 @@
       "kindUnknown": "O agente enviou algo que esta versão não mostra ({{detail}})",
       "reasonUnknownEvent": "Esta versão não mostra um tipo de conteúdo da sessão ({{detail}}). Atualize o app.",
       "reasonUnknownValue": "Chegou um valor que esta versão não reconhece ({{detail}})",
-      "reasonMalformed": "A sessão enviou algo que esta versão não conseguiu ler ({{detail}})"
+      "reasonMalformed": "A sessão enviou algo que esta versão não conseguiu ler ({{detail}})",
+      "usageNear": "Perto do limite de uso desta conta. As sessões continuam; a tela de Uso mostra cada janela e quando ela renova.",
+      "usageReached": "O limite de uso desta conta foi atingido. Novos turnos esperam até ele renovar; a tela de Uso diz quando.",
+      "usageLimited": "Perto do limite de uso desta conta. As sessões continuam; a tela de Uso mostra cada janela e quando ela renova."
     },
     "message": {
       "copy": "Copiar a mensagem",
@@ -4693,6 +4698,39 @@
         "fixInstall": "Instale o Claude Code nesta máquina, para o usuário com que o backend roda, e verifique de novo.",
         "fixLogin": "Rode claude num terminal desta máquina, com o usuário com que o backend roda, e faça login. Depois verifique de novo.",
         "installation": "Claude Code: SDK {{sdk}}, CLI {{cli}}."
+      },
+      "envName": {
+        "modelCheckMaxBudgetUsd": "Teto de custo do teste de conexão com o modelo",
+        "sessionDefaultModel": "Modelo padrão do Claude",
+        "pluginDownloadDir": "Pasta de download de plugins",
+        "skillsPluginDir": "Pasta do plugin de skills dos usuários",
+        "pluginSourceSchemes": "Protocolos aceitos nas origens de plugins",
+        "claudeConfigDir": "Pasta de configuração da CLI do Claude",
+        "claudeCodeEnableTasks": "Formato da lista de tarefas do Claude"
+      },
+      "envHelp": {
+        "modelCheckMaxBudgetUsd": "Gasto máximo, em US$, do teste de conexão com o modelo do Claude: um turno, uma frase fixa, sem ferramentas. É a única configuração do Claude que consome cota, e só quando o teste é acionado.",
+        "sessionDefaultModel": "Modelo do Claude usado por uma nova sessão quando quem a abre não escolhe nenhum.",
+        "pluginDownloadDir": "Pasta onde ficam os plugins instalados a partir de um marketplace do Claude, com uma área por usuário. Não pode ser a pasta pessoal do Claude nem uma pasta declarada na allowlist; o backend a cria se não existir.",
+        "skillsPluginDir": "Pasta onde o backend monta, para cada usuário, um plugin local que reúne as skills próprias dele para o Claude carregar. Não pode ser a pasta pessoal do Claude; o backend a cria se não existir.",
+        "pluginSourceSchemes": "Lista, separada por vírgulas, dos protocolos que uma entrada de marketplace pode usar ao apontar para outro repositório git: https, http, ssh, git ou file. Vazio significa só https. O endereço do próprio marketplace não passa por essa lista.",
+        "claudeConfigDir": "Pasta onde a CLI do Claude guarda seu arquivo de configuração. Esta variável é da própria CLI do Claude; o backend a lê apenas para achar o arquivo onde fica a marca de confiança de uma pasta. Vazio significa o arquivo padrão na pasta pessoal, que é o que uma instalação normal precisa.",
+        "claudeCodeEnableTasks": "Define como o Claude Code mantém a lista de tarefas durante uma sessão. Sem valor, usa o formato atual, uma tarefa por vez, que é o esperado pelo produto. O valor 0 serve apenas para forçar o formato antigo, que reescreve a lista inteira a cada chamada."
+      },
+      "envImpact": {
+        "modelCheckMaxBudgetUsd": "Um teto maior permite concluir o teste em modelos mais caros; um teto baixo demais pode fazer o teste falhar antes de obter resposta.",
+        "sessionDefaultModel": "Muda o modelo, e com ele a velocidade, a qualidade e o custo, de toda sessão aberta sem escolha explícita. Sessões que indicam um modelo não são afetadas.",
+        "pluginDownloadDir": "Apontar para outro lugar faz o backend baixar os plugins de novo na pasta nova; os que estavam na antiga deixam de ser usados. A pasta cresce a cada plugin instalado pelos usuários.",
+        "skillsPluginDir": "O backend remonta esse plugin sempre que as skills de origem mudam. Trocar a pasta faz tudo ser montado de novo no novo local.",
+        "pluginSourceSchemes": "Incluir protocolos permite baixar plugins de mais tipos de endereço, inclusive sem criptografia ou locais, o que amplia o que um catálogo de terceiros pode fazer o servidor buscar. Remover um faz falhar a instalação das entradas que o usam.",
+        "claudeConfigDir": "O backend limpa essa marca de confiança antes de cada sessão, porque uma pasta confiável faria o Claude pular os pedidos de permissão sem aviso. Se este valor for diferente do que a CLI do Claude realmente usa, a marca não é limpa e ações podem rodar sem que ninguém seja consultado.",
+        "claudeCodeEnableTasks": "Muda as ferramentas de tarefa que o Claude Code recebe em cada sessão iniciada. O painel de tarefas desenha os dois formatos, então a escolha altera só a forma de atualizar a lista, não se ela aparece."
+      },
+      "envGroup": {
+        "claudeCli": "Configuração da CLI do Claude"
+      },
+      "envGroupHelp": {
+        "claudeCli": "A pasta de configuração e as chaves que a CLI do Claude lê por conta própria, definidas só no ambiente."
       }
     }
   },
@@ -6404,7 +6442,8 @@
       "lessThan": "é menor que",
       "greaterThan": "é maior que",
       "exists": "existe",
-      "isEmpty": "está vazio"
+      "isEmpty": "está vazio",
+      "help": "Cada linha compara um valor de um passo ou de uma entrada — como steps.review.output.verdict — com o que você escreve. 'Todas' exige todas as linhas verdadeiras; 'Qualquer' basta uma."
     },
     "exits": {
       "title": "Para onde {{step}} vai",
@@ -6415,21 +6454,20 @@
       "linkTo": "Ligar a",
       "link": "Ligar",
       "visits": "Visitas do laço",
-      "loop": "Voltar"
+      "loop": "Voltar",
+      "help": "Os passos que vêm depois deste e a condição de cada ramo."
     },
     "form": {
       "title": "Campos de {{step}}",
       "name": "Nome do passo",
-      "none": "(nenhum)",
       "noFolder": "Escolha uma pasta",
-      "inText": "Edite no texto.",
-      "help": "Ajuda sobre {{field}}",
-      "requiredLabel": "{{label}} (obrigatório)",
       "required": "{{field}} é obrigatório.",
       "duration": "{{field}} é uma duração como 30s, 5m, 2h ou 1h30m.",
       "number": "{{field}} é um número inteiro.",
       "ceiling": "{{field}} é no máximo {{max}} nesta instalação.",
-      "capability": "{{agent}} não dá saída estruturada: este passo não receberia uma."
+      "capability": "{{agent}} não dá saída estruturada: este passo não receberia uma.",
+      "nameHelp": "Como os outros passos e as condições se referem a este passo. Letras minúsculas, números e hífen, começando por letra. Renomear atualiza todas as ligações para ele.",
+      "nameInvalid": "Use letras minúsculas, números e hífen, começando por letra (até 64)."
     },
     "refusal": {
       "unreadable": "O texto não se lê — corrija antes.",
@@ -6490,7 +6528,6 @@
       "intro": "Descreva o workflow que você quer, e o {{agent}} escreve ou corrige o texto. Ele só lê a pasta que você escolher, e nada entra no editor até você aplicar.",
       "folder": "Pasta que o assistente lê",
       "noFolder": "Escolha uma pasta",
-      "model": "Modelo",
       "defaultModel": "O padrão",
       "needsFolder": "Escolha a pasta antes de começar.",
       "start": "Começar",
@@ -6523,7 +6560,18 @@
       "keep": "Continuar conversando",
       "editorPrompt": "Um prompt do editor",
       "stop": "Parar",
-      "loading": "Abrindo a conversa…"
+      "loading": "Abrindo a conversa…",
+      "howTitle": "Como funciona",
+      "how1": "Peça com suas palavras, ou escolha um pedido pronto abaixo.",
+      "how2": "O assistente responde com uma proposta que aparece no desenho, com o que entra, sai e muda.",
+      "how3": "Nada muda até você aplicar — e Desfazer volta atrás.",
+      "whereTitle": "Onde e como ele trabalha",
+      "toLatest": "Ir para o mais recente",
+      "queuedTitle": "Aguardando envio",
+      "queuedHelp": "Cada um vai, nesta ordem, quando a resposta em curso terminar. Remova um para ele não ir.",
+      "queuedRemove": "Remover da fila",
+      "sendNext": "Enviar em seguida",
+      "sendNextHelp": "O que você mandar agora vai quando esta resposta terminar; Parar a interrompe."
     },
     "problems": {
       "title": "Problemas do texto",
@@ -6586,7 +6634,15 @@
       "checks": "Git e verificação",
       "notices": "Avisos",
       "other": "Outros",
-      "notYaml": "Isto não é um YAML que se leia — nada mudou. Corrija, ou escreva no modo Texto."
+      "generalHelp": "O nome e a descrição que a lista e as execuções mostram.",
+      "triggerHelp": "O que começa uma execução: à mão, num horário, num evento ou numa mudança de arquivos.",
+      "inputsHelp": "Os valores que a pessoa preenche ao começar uma execução à mão, cada um com tipo e padrão.",
+      "engineHelp": "Em qual agente as sessões rodam — com o modelo e o esforço —, quanto decidem sozinhas e quem responde às perguntas pela pessoa.",
+      "limitsHelp": "Tetos de tempo, custo, sessões e execuções, e por quanto tempo as execuções ficam guardadas.",
+      "checksHelp": "A branch e os commits de uma execução, e o comando que confere o trabalho.",
+      "noticesHelp": "Quais momentos de uma execução viram aviso para você.",
+      "otherHelp": "Outros ajustes do workflow.",
+      "showSection": "Mostrar {{section}} no texto"
     },
     "stepName": {
       "sessionStart": "Iniciar sessão",
@@ -6625,7 +6681,13 @@
       "stepGone": "O passo {{step}} foi apagado: o pedido é sobre o workflow inteiro.",
       "fileChip": "Arquivo",
       "fileOff": "Tirar {{file}} do pedido",
-      "filesFull": "Um pedido leva até {{max}} arquivos. Tire um para mencionar outro."
+      "filesFull": "Um pedido leva até {{max}} arquivos. Tire um para mencionar outro.",
+      "topField": "Me ajude a preencher “{{field}}” ({{path}}) deste workflow: para que serve, o valor que você sugere e por quê.",
+      "stepField": "Me ajude a preencher “{{field}}” ({{path}}) do passo {{step}}: para que serve, o valor que você sugere e por quê.",
+      "explainHelp": "O que o inicia, o que cada parte faz e como termina — em palavras simples.",
+      "testsHelp": "Acrescenta um passo que roda os testes do projeto depois do trabalho, e o que fazer quando falham.",
+      "failuresHelp": "Encontra os passos cuja falha nada trata, e trata cada um.",
+      "reviewHelp": "O que pode dar errado neste workflow, e o que fazer a respeito."
     },
     "preview": {
       "title": "Prévia da proposta",
@@ -6678,6 +6740,120 @@
       "waiting": "O workflow aparece aqui quando estiver escrito.",
       "canvasLabel": "Desenho do workflow proposto",
       "closeDescription": "O assistente ainda está trabalhando. A sessão dele fecha, e o que ele escreveu se perde."
+    },
+    "field": {
+      "about": "Sobre {{field}}",
+      "what": "Para que serve",
+      "required": "Obrigatório",
+      "ask": "Perguntar ao assistente sobre {{field}}",
+      "durationExample": "ex.: 30m, 2h, 1d",
+      "templateExample": "Texto, ou um valor como {{example}}",
+      "yes": "Sim",
+      "no": "Não",
+      "notChosen": "Não escolhido — o padrão",
+      "defaultEngine": "O agente padrão da instalação",
+      "goto": "Ir para outro passo",
+      "gotoStep": "Passo para onde ir",
+      "emptyList": "Nada na lista ainda.",
+      "moveUp": "Subir",
+      "moveDown": "Descer",
+      "removeItem": "Remover este item",
+      "addItem": "Adicionar item",
+      "removeEntry": "Remover {{name}}",
+      "entryName": "Nome da nova entrada",
+      "addEntry": "Adicionar",
+      "entryTaken": "Já existe uma entrada com esse nome.",
+      "editVisual": "Editar com os controles",
+      "editText": "Editar como texto",
+      "textOnly": "Este campo tem vários formatos possíveis, então é editado como texto. A dica diz quais.",
+      "textOf": "Texto de {{field}}",
+      "yamlInvalid": "Este texto não é um YAML válido, então não foi aplicado.",
+      "yamlInvalidAt": "Este texto não é um YAML válido (linha {{line}}), então não foi aplicado.",
+      "applyText": "Aplicar",
+      "kind": "Tipo",
+      "gotoHelp": "A execução segue no passo que você escolher."
+    },
+    "section": {
+      "essential": "Essencial",
+      "essentialHelp": "O nome do passo e o que ele precisa ter para rodar.",
+      "agent": "Agente",
+      "agentHelp": "Qual agente roda, com qual modelo, permissões e formato de resposta.",
+      "timing": "Tempo e erros",
+      "timingHelp": "Quanto tempo pode levar, quantas vezes pode rodar e o que acontece quando falha.",
+      "description": "Descrição",
+      "descriptionHelp": "Uma nota para quem lê o workflow; não muda o que o passo faz.",
+      "more": "Mais opções",
+      "moreHelp": "Tudo o mais que este tipo de passo aceita.",
+      "filled": "{{done}} de {{total}} preenchidos"
+    },
+    "duration": {
+      "days": "dias",
+      "hours": "horas",
+      "minutes": "minutos",
+      "seconds": "segundos",
+      "quick": "Escolhas rápidas",
+      "typed": "Digitar a duração",
+      "controls": "Usar os controles",
+      "reads": "Fica: {{text}}",
+      "empty": "Nada definido — vale o padrão.",
+      "typedHelp": "Escreva como 30s, 5m, 2h ou 1h30m: dias (d), horas (h), minutos (m), segundos (s), nessa ordem."
+    },
+    "cron": {
+      "repeats": "Repete",
+      "everyMinutes": "A cada alguns minutos",
+      "hourly": "Toda hora",
+      "daily": "Todo dia",
+      "weekdays": "De segunda a sexta",
+      "weekly": "Em dias da semana escolhidos",
+      "monthly": "Uma vez por mês",
+      "custom": "Escrito à mão (cron)",
+      "interval": "A cada quantos minutos",
+      "minute": "No minuto",
+      "time": "Às",
+      "days": "Em",
+      "dayOfMonth": "No dia",
+      "readsEveryMinutes": "Roda a cada {{count}} minutos.",
+      "readsHourly": "Roda toda hora, no minuto {{minute}}.",
+      "readsDaily": "Roda todo dia às {{time}}.",
+      "readsWeekdays": "Roda de segunda a sexta às {{time}}.",
+      "readsWeekly": "Roda em {{days}} às {{time}}.",
+      "readsMonthly": "Roda no dia {{day}} de todo mês às {{time}}.",
+      "readsCustom": "Uma agenda escrita à mão.",
+      "expression": "Expressão cron",
+      "customHelp": "Cinco partes separadas por espaço: minuto, hora, dia do mês, mês e dia da semana — 0 9 * * 1-5 é 9h nos dias úteis; * é qualquer.",
+      "parts": "minuto · hora · dia · mês · dia da semana"
+    },
+    "zone": {
+      "placeholder": "Vazio — o fuso do servidor",
+      "useMine": "Usar o meu ({{zone}})",
+      "now": "Agora lá: {{time}}",
+      "invalid": "Este não é um fuso conhecido. Escolha um da lista, como America/Sao_Paulo.",
+      "server": "Vazio: a agenda é lida no fuso do servidor."
+    },
+    "agent": {
+      "defaultModel": "O padrão do agente — {{model}} ({{from}})",
+      "defaultModelUnknown": "O padrão do agente",
+      "defaultEffort": "O padrão do agente — {{effort}} ({{from}})",
+      "fromFolder": "o padrão desta pasta",
+      "fromUser": "o seu padrão",
+      "fromInstallation": "o padrão da instalação",
+      "loading": "Lendo o que o agente aceita…",
+      "notOffered": "{{model}} — não oferecido por este agente",
+      "modelsFailed": "Não foi possível ler os modelos do agente. Escreva o nome como o agente o conhece.",
+      "noEffort": "O modelo escolhido não aceita nível de esforço, então este campo é ignorado.",
+      "accepted": "Os valores que o {{agent}} aceita. Sem escolha, vale o padrão.",
+      "legend": "O agente da sessão",
+      "engine": "Agente",
+      "model": "Modelo",
+      "effort": "Esforço",
+      "defaultEngine": "O padrão da instalação — {{agent}}",
+      "workflowModel": "O modelo do workflow — {{model}}",
+      "workflowEffort": "O esforço do workflow — {{effort}}"
+    },
+    "longText": {
+      "insert": "Inserir um valor",
+      "insertHelp": "Põe um valor de um passo anterior ou de uma entrada onde está o cursor — preenchido quando a execução chega aqui.",
+      "lines": "{{count}} linhas"
     }
   },
   "workflowAction": {
@@ -6769,11 +6945,11 @@
     },
     "model": {
       "label": "Modelo",
-      "help": "O modelo do agente, quando ele oferece mais de um."
+      "help": "O modelo do agente, entre os que ele oferece. Vazio: o modelo do workflow, quando é o mesmo agente; senão, o padrão configurado do agente."
     },
     "effort": {
       "label": "Esforço",
-      "help": "Quanto o agente pensa, quando ele oferece níveis."
+      "help": "Quanto o agente pensa, entre os níveis que o modelo aceita. Vazio: o esforço do workflow, quando é o mesmo agente; senão, o padrão configurado do agente."
     },
     "permissions": {
       "label": "Permissões",
@@ -6977,7 +7153,7 @@
     },
     "remediations": {
       "label": "Remediações",
-      "help": "Restringe as remediações que uma falha deste passo oferece."
+      "help": "Restringe as remediações que uma falha deste passo oferece. Nada marcado: todas as que o tipo de erro oferece; \"Parar a execução\" está sempre entre elas."
     },
     "name": {
       "label": "Nome",
@@ -7018,6 +7194,210 @@
     "runs": {
       "label": "Execuções",
       "help": "Quantas execuções deste workflow rodam ao mesmo tempo, e o que espera."
+    },
+    "allowOther": {
+      "label": "Permitir outra resposta",
+      "help": "Ligado, a pessoa pode escrever uma resposta própria além das opções oferecidas."
+    },
+    "allowUnsure": {
+      "label": "Pode dizer que não sabe",
+      "help": "Ligado (o padrão), o respondedor que não sabe manda a pergunta para a pessoa. Desligado, o passo falha."
+    },
+    "architect": {
+      "label": "Arquiteto",
+      "help": "A sessão que responde às perguntas das sessões de lote: o papel, quão segura precisa estar e o modelo. Vazio usa o do produto."
+    },
+    "branch": {
+      "label": "Branch",
+      "help": "O nome do branch em que a execução trabalha, como workflow/fix-login. Vazio usa workflow, o nome do workflow e um id curto."
+    },
+    "commit": {
+      "label": "Commits",
+      "help": "Quando a execução faz commit do trabalho: a cada lote, uma vez no fim, ou nunca. Nada é enviado com push."
+    },
+    "concurrency": {
+      "label": "Com uma execução em andamento",
+      "help": "O que uma nova execução deste workflow faz enquanto outra ainda roda: é descartada, espera na fila, ou roda junto."
+    },
+    "confidence": {
+      "label": "Confiança",
+      "help": "Quão segura é a recomendação: baixa, média ou alta."
+    },
+    "default": {
+      "label": "Valor padrão",
+      "help": "O valor com que o campo começa no formulário de execução. Vazio deixa em branco."
+    },
+    "enum": {
+      "label": "Valores permitidos",
+      "help": "Os únicos valores que este campo pode ter, um por item."
+    },
+    "example": {
+      "label": "Exemplo",
+      "help": "Um valor de amostra: uma dica no formulário de execução, ou o que o teste do editor usa para conferir as condições. Nunca vai para o agente."
+    },
+    "fields": {
+      "label": "Campos internos",
+      "help": "Os campos que este objeto contém, cada um com nome e tipo próprios."
+    },
+    "goto": {
+      "label": "Ir para",
+      "help": "O passo para onde a execução vai neste caminho, pelo nome, ou end para terminar a execução."
+    },
+    "id": {
+      "label": "Identificador",
+      "help": "Um nome curto pelo qual a resposta é lida nos passos seguintes. Letras minúsculas, dígitos e hífens, como next-step."
+    },
+    "keep": {
+      "label": "Guardar execuções",
+      "help": "Quantas execuções deste workflow são guardadas, como 50, ou por quantos dias, como 30d. As mais antigas são apagadas."
+    },
+    "kind": {
+      "label": "Tipo",
+      "help": "A categoria a que se refere: numa ferramenta, o tipo dela, como shell ou file.edit; numa evidência, o que ela é, como um diff ou uma sessão."
+    },
+    "label": {
+      "label": "Rótulo",
+      "help": "O nome mostrado para este campo no formulário de execução."
+    },
+    "lifetime": {
+      "label": "Conversa",
+      "help": "Se o respondedor mantém uma conversa por workflow e pasta, retomada a cada pergunta (o padrão), ou começa uma nova a cada vez."
+    },
+    "maxCostUsd": {
+      "label": "Teto de custo (US$)",
+      "help": "O máximo que uma execução pode gastar, em dólares, somando as sessões, como 5; também pode ler o valor de uma entrada. Vazio é sem limite."
+    },
+    "maxDepth": {
+      "label": "Profundidade da cadeia",
+      "help": "Até que profundidade uma cadeia de execuções pode ir quando uma execução dispara outra. Padrão 3; o teto da instalação prevalece."
+    },
+    "maxParallel": {
+      "label": "Execuções simultâneas",
+      "help": "No máximo quantas execuções deste workflow rodam ao mesmo tempo quando rodam juntas. Padrão 3."
+    },
+    "maxRunsPerHour": {
+      "label": "Execuções por hora",
+      "help": "No máximo quantas execuções este workflow inicia em uma hora; as demais são descartadas. Padrão 10."
+    },
+    "maxSessions": {
+      "label": "Sessões por execução",
+      "help": "No máximo quantas sessões uma execução pode abrir. Padrão 10."
+    },
+    "minConfidence": {
+      "label": "Confiança mínima",
+      "help": "Quão seguro o respondedor precisa estar para responder sozinho; abaixo disso, a resposta vai à pessoa como recomendação. Padrão média."
+    },
+    "needsDecision": {
+      "label": "Decisões das notas de passagem",
+      "help": "Quem responde às decisões que uma sessão de lote deixa na nota de passagem, e se a execução espera por elas."
+    },
+    "of": {
+      "label": "Tipo de cada item",
+      "help": "O tipo de cada item da lista."
+    },
+    "option": {
+      "label": "Opção recomendada",
+      "help": "A opção que a recomendação escolhe, escrita como está entre as opções."
+    },
+    "optional": {
+      "label": "Opcional",
+      "help": "Ligado, a sessão pode deixar este campo de fora da saída."
+    },
+    "options": {
+      "label": "Opções",
+      "help": "As escolhas oferecidas, uma por item."
+    },
+    "plans": {
+      "label": "Planos das sessões",
+      "help": "Quem aprova os planos que as sessões propõem antes de executá-los."
+    },
+    "profile": {
+      "label": "Perfil",
+      "help": "O nível base de autonomia; as linhas definidas abaixo o sobrescrevem. Equilibrado quando vazio."
+    },
+    "recommendation": {
+      "label": "Recomendação",
+      "help": "A resposta sugerida à pessoa, com o porquê e quão segura ela é."
+    },
+    "ref": {
+      "label": "Referência",
+      "help": "Para o que a evidência aponta: uma sessão, o caminho de um arquivo, uma conferência da execução."
+    },
+    "required": {
+      "label": "Obrigatório",
+      "help": "Ligado, uma execução não começa sem um valor neste campo."
+    },
+    "restart": {
+      "label": "Depois de reiniciar o servidor",
+      "help": "Se uma execução interrompida por um reinício do servidor espera a pessoa ou retoma sozinha, uma vez."
+    },
+    "reviewer": {
+      "label": "Revisor",
+      "help": "A sessão que revisa os planos das sessões de lote: o papel, quão segura precisa estar e o modelo. Vazio usa o do produto."
+    },
+    "schema": {
+      "label": "Campos da saída",
+      "help": "Os campos que a sessão precisa devolver, cada um com nome e tipo. Uma saída que não confere falha o passo."
+    },
+    "text": {
+      "label": "Texto sugerido",
+      "help": "A resposta em texto que a recomendação sugere, para uma pergunta respondida em texto livre."
+    },
+    "type": {
+      "label": "Tipo",
+      "help": "Que tipo de valor este campo guarda: texto, número, sim ou não, um conjunto fixo, uma lista, um caminho ou um grupo de campos."
+    },
+    "under": {
+      "label": "Dentro da pasta",
+      "help": "A pasta à qual a permissão de arquivo se limita, com as subpastas, como src/."
+    },
+    "verification": {
+      "label": "Quando a verificação falha",
+      "help": "O que acontece quando um lote falha no comando de verificação: perguntar à pessoa na hora, tentar correções antes, ou correções e mais uma tentativa."
+    },
+    "why": {
+      "label": "Por quê",
+      "help": "O motivo da recomendação, mostrado à pessoa ao lado dela."
+    },
+    "worktree": {
+      "label": "Worktree separada",
+      "help": "Ligado, a execução trabalha numa worktree própria e a sua pasta fica intocada. Desligado por padrão."
+    },
+    "where": {
+      "label": "Só quando",
+      "help": "Restringe o gatilho: a execução só começa quando estas condições sobre o evento valem — uma pasta, um tipo de ferramenta, quem abriu a sessão."
+    },
+    "sessionOrigin": {
+      "label": "Quem abriu a sessão",
+      "help": "Se a sessão foi aberta por uma pessoa, por um workflow, ou por qualquer um."
+    },
+    "all": {
+      "label": "Todas estas",
+      "help": "A condição vale só quando todas as linhas dentro dela valem."
+    },
+    "any": {
+      "label": "Qualquer uma destas",
+      "help": "A condição vale quando pelo menos uma linha dentro dela vale."
+    },
+    "not": {
+      "label": "Não isto",
+      "help": "A condição vale quando a que está dentro dela não vale."
+    },
+    "paths": {
+      "label": "Caminhos observados",
+      "help": "Padrões dos arquivos que começam uma execução quando mudam, como src/** ou *.md. Vazio observa a pasta inteira."
+    },
+    "debounce": {
+      "label": "Espera antes de começar",
+      "help": "Quanto esperar depois da última mudança antes de começar, para que vários salvamentos seguidos gerem uma execução só — como 5s ou 1m."
+    },
+    "cron": {
+      "label": "Agenda (cron)",
+      "help": "Quando a execução começa, no formato cron: minuto, hora, dia, mês e dia da semana — 0 9 * * 1-5 é 9h nos dias úteis."
+    },
+    "timezone": {
+      "label": "Fuso horário",
+      "help": "O fuso horário em que a agenda é lida, como America/Sao_Paulo. Vazio usa o do servidor."
     }
   },
   "workflowPattern": {
@@ -7036,6 +7416,1267 @@
     "retryWithCeiling": {
       "title": "Tentar de novo, com teto",
       "description": "Roda uma verificação até passar, esperando um minuto entre as tentativas, no máximo três vezes."
+    }
+  },
+  "installationSettings": {
+    "section": {
+      "title": "Variáveis de ambiente",
+      "purpose": "Todas as configurações desta instalação, por grupo: para que serve cada uma, o que ela muda no sistema, de onde vem o valor e quando uma troca passa a valer. Operadores alteram aqui; os demais veem os valores em uso.",
+      "help": "Ajuda",
+      "loading": "Carregando as variáveis da instalação…"
+    },
+    "toolbar": {
+      "search": "Buscar",
+      "searchPlaceholder": "Nome, variável ou o que ela faz",
+      "filter": "Mostrar",
+      "openAll": "Abrir todas",
+      "closeAll": "Fechar todas",
+      "shown": "Mostrando {{shown}} de {{total}} variáveis",
+      "total": "{{total}} variáveis no total"
+    },
+    "filter": {
+      "all": "Todas as variáveis",
+      "changed": "Alteradas nesta tela",
+      "runtime": "Valem na hora",
+      "restart": "Valem na próxima subida",
+      "file": "Só no ambiente",
+      "rejected": "Recusadas na subida",
+      "commandLine": "Da linha de comando",
+      "database": "Do banco de dados",
+      "environment": "Do ambiente",
+      "default": "Do padrão do código"
+    },
+    "empty": {
+      "title": "Nenhuma variável encontrada",
+      "description": "Nada corresponde a esta busca e a este filtro. Tente outras palavras ou mostre todas as variáveis.",
+      "clear": "Limpar busca e filtro"
+    },
+    "source": {
+      "commandLine": "Linha de comando",
+      "database": "Banco de dados",
+      "environment": "Ambiente",
+      "default": "Padrão do código"
+    },
+    "apply": {
+      "runtime": "Vale na hora",
+      "restart": "Na próxima subida",
+      "file": "Só no ambiente"
+    },
+    "applyHelp": {
+      "runtime": "Uma troca vale na hora, para tudo o que começar depois dela. O que já está em andamento segue com o valor com que começou.",
+      "restart": "Uma troca fica guardada agora e passa a valer na próxima subida do backend.",
+      "file": "Só o ambiente ou a linha de comando do backend a definem; esta tela mostra, mas não altera."
+    },
+    "badge": {
+      "secret": "Segredo",
+      "pending": "Aguarda reinício",
+      "rejected": "Recusada na subida"
+    },
+    "shadow": {
+      "commandLine": "Encoberta pela linha de comando",
+      "envOnly": "Ignorada: subiu com --env-only"
+    },
+    "fileReason": {
+      "database": "É o caminho até o banco onde esta tela guarda as trocas, então precisa existir antes de o banco ser lido.",
+      "stack": "O Docker Compose, os scripts da stack local ou o build do web também a leem; definida aqui, os dois lados divergiriam.",
+      "authority": "Ela decide quem pode alterar esta própria tela, então a tela não pode alterá-la.",
+      "unread": "Está declarada, mas nenhuma parte do sistema a lê hoje: trocá-la não mudaria nada."
+    },
+    "fileReasonShort": {
+      "database": "Definida no ambiente: é o caminho até o banco.",
+      "stack": "Definida no ambiente: a stack local também a lê.",
+      "authority": "Definida no ambiente: decide quem altera esta tela.",
+      "unread": "Definida no ambiente: nada a lê hoje."
+    },
+    "tip": {
+      "label": "Sobre {{name}}",
+      "what": "Para que serve",
+      "impact": "O que muda no sistema",
+      "when": "Quando uma troca vale",
+      "why": "Por que esta tela não altera"
+    },
+    "group": {
+      "about": "Sobre {{group}}",
+      "what": "Para que serve este grupo",
+      "changed": "{{count}} alteradas",
+      "count": "Variáveis: {{count}}"
+    },
+    "row": {
+      "copyKey": "Copiar o nome da variável {{key}}",
+      "keyCopied": "Nome da variável copiado",
+      "valueOf": "Valor de {{name}}",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "restore": "Restaurar padrão",
+      "restoreLabel": "Restaurar o padrão de {{name}}",
+      "operatorOnly": "Só um operador desta instalação altera."
+    },
+    "value": {
+      "empty": "(vazio)",
+      "unset": "(não definida)",
+      "codeDefault": "padrão do código: {{value}}",
+      "secretSet": "•••• definida",
+      "secretEmpty": "(vazia)"
+    },
+    "detail": {
+      "inEffect": "Em uso agora: {{value}}",
+      "commandLine": "Linha de comando: {{value}}",
+      "environment": "Ambiente: {{value}}",
+      "range": "Aceita de {{min}} a {{max}}",
+      "codeDefault": "Padrão do código: {{value}}",
+      "stored": "Guardado nesta tela: {{value}}"
+    },
+    "rule": {
+      "format": "Este valor não está no formato que esta variável aceita.",
+      "min": "O menor valor aceito é {{min}}.",
+      "max": "O maior valor aceito é {{max}}.",
+      "option": "Escolha um dos valores da lista.",
+      "relation": "Com este valor, {{related}} deixaria de ser válida."
+    },
+    "saved": {
+      "runtime": "Salvo — já está valendo.",
+      "restart": "Salvo — vale na próxima subida.",
+      "file": "Salvo.",
+      "restored": "Padrão restaurado."
+    },
+    "restore": {
+      "title": "Restaurar o padrão de {{name}}?",
+      "description": "O valor guardado nesta tela é apagado, e volta a valer: {{value}}.",
+      "cancel": "Cancelar",
+      "confirm": "Restaurar padrão",
+      "busy": "Restaurando…"
+    },
+    "restoreWhen": {
+      "runtime": "Passa a valer na hora.",
+      "restart": "Passa a valer na próxima subida do backend.",
+      "file": "Passa a valer na próxima subida do backend."
+    },
+    "callout": {
+      "readOnlyTitle": "Você está vendo os valores em uso",
+      "readOnly": "Só um operador desta instalação os altera. Cada variável continua explicando o que faz e de onde vem o valor.",
+      "envOnlyTitle": "O backend subiu com --env-only",
+      "envOnly": "O que esta tela guardou está sendo ignorado: valem a linha de comando e o ambiente. As trocas feitas agora ficam guardadas e passam a valer na próxima subida sem --env-only.",
+      "pendingTitle": "Trocas aguardando reinício: {{count}}",
+      "pending": "Elas estão guardadas e passam a valer na próxima subida do backend. Filtre por 'Valem na próxima subida' para vê-las.",
+      "rejectedTitle": "Valores recusados na subida: {{count}}",
+      "rejected": "O backend deixou esses valores guardados de lado porque não são mais válidos, e usou os do ambiente. Restaure o padrão ou salve um valor válido."
+    },
+    "envFile": {
+      "open": "Gerar arquivo .env",
+      "title": "Arquivo de ambiente",
+      "description": "O .env que esta configuração gera: todas as variáveis com o valor que a próxima subida usaria, nos grupos da tela.",
+      "secretsTitle": "Segredos saem vazios",
+      "secrets": "O valor deles nunca sai do backend. Preencha-os antes de usar o arquivo.",
+      "lines": "Linhas: {{count}}",
+      "previewLabel": "Prévia do arquivo de ambiente",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "O navegador recusou a área de transferência: selecione o texto e copie à mão.",
+      "save": "Salvar em arquivo",
+      "close": "Fechar",
+      "headerTitle": "Ambiente desta instalação, gerado pela tela de configuração.",
+      "headerPrecedence": "Precedência: linha de comando, depois banco de dados, depois este arquivo, depois o padrão do código.",
+      "headerSecrets": "Segredos saem vazios: preencha-os.",
+      "secretFill": "Segredo: preencha o valor.",
+      "fromCommandLine": "Este valor veio da linha de comando do backend.",
+      "codeDefault": "Não definida: vale o padrão do código.",
+      "fileName": "salvo como {{name}}: renomeie para .env na raiz do repositório para usá-lo"
+    },
+    "help": {
+      "what": "Todas as variáveis de ambiente da instalação estão aqui, nos grupos do .env.example. Cada linha mostra um nome legível, a própria variável, para que serve, o que muda no sistema, o valor em uso e, sempre visível, de onde esse valor vem.",
+      "states": "Selos em cada linha: a origem (linha de comando, banco de dados, ambiente ou padrão do código), quando uma troca vale, um segredo, uma troca aguardando reinício, um valor guardado encoberto ou recusado na subida.",
+      "notRecorded": "Toda troca e toda restauração vão para a trilha de auditoria, com quem fez e o valor de antes e de depois; um segredo nunca vai, e nunca sai do backend.",
+      "classesHeading": "Quando uma troca vale",
+      "classes": "'Vale na hora' se aplica a tudo o que começar depois da troca. 'Na próxima subida' fica guardada e é usada quando o backend subir de novo. As 'Só no ambiente' são necessárias antes do banco, lidas também pela stack local ou decidem quem altera esta tela.",
+      "precedenceHeading": "De onde vem um valor",
+      "precedence": "A linha de comando do backend vence tudo (--set CHAVE=VALOR), depois o que esta tela guardou no banco, depois o ambiente (.env), depois o padrão do código. Restaurar o padrão apaga o que a tela guardou.",
+      "fileHeading": "O arquivo .env",
+      "file": "'Gerar arquivo .env' monta um arquivo a partir da configuração da tela, com o valor que a próxima subida usaria. Segredos saem vazios.",
+      "recoveryHeading": "Se um valor trancar todo mundo para fora",
+      "recovery": "Suba o backend com --env-only (pnpm dev -- --env-only): ele ignora o que esta tela guardou. Entre, restaure a variável aqui e suba de novo sem a opção."
+    },
+    "error": {
+      "notFound": "Esta variável não existe nesta instalação.",
+      "fileOnly": "Esta variável é definida só pelo ambiente ou pela linha de comando.",
+      "invalid": "A configuração não seria válida com este valor.",
+      "changed": "Outra pessoa alterou esta variável neste meio-tempo. A lista mostra o valor atual; o que você digitou continua no campo.",
+      "ifMatchRequired": "Recarregue a lista e tente de novo.",
+      "operatorRequired": "Só um operador desta instalação altera a configuração.",
+      "trailUnavailable": "A trilha de auditoria não registrou a troca, então nada mudou. Tente de novo em alguns segundos."
+    },
+    "rejectedWhy": {
+      "invalid": "Recusado na subida: o valor guardado não é mais válido, então vale o do ambiente.",
+      "fileOnly": "Recusado na subida: esta variável agora é definida só no ambiente."
+    }
+  },
+  "envVars": {
+    "name": {
+      "postgresPort": "Porta do banco de dados nesta máquina",
+      "keycloakPort": "Porta do provedor de identidade",
+      "keycloakAdmin": "Usuário administrador do provedor de identidade",
+      "keycloakAdminPassword": "Senha do administrador do provedor de identidade",
+      "backendPort": "Porta do backend",
+      "webPort": "Porta do app web",
+      "postgresUser": "Usuário dono do banco de dados",
+      "postgresPassword": "Senha do dono do banco de dados",
+      "postgresDb": "Nome do banco de dados",
+      "databaseUrl": "String de conexão do banco de dados",
+      "oidcIssuer": "Emissor dos tokens de login",
+      "oidcAdditionalIssuers": "Emissores de token adicionais aceitos",
+      "oidcAudience": "Audiência exigida nos tokens",
+      "oidcClientIdWeb": "Cliente de login do app web",
+      "oidcClientIdMobile": "Cliente de login do app móvel",
+      "internalUrl": "Endereço interno oferecido ao app",
+      "externalUrl": "Endereço externo oferecido ao app",
+      "lanAddress": "Endereço na rede local",
+      "oidcScopes": "Escopos pedidos no login",
+      "publicUrl": "Endereço público do túnel",
+      "nodeEnv": "Ambiente de execução",
+      "logLevel": "Nível de log",
+      "workspaceAllowlistFile": "Arquivo de pastas de trabalho permitidas",
+      "pidFile": "Arquivo com o id do processo do backend",
+      "terminalStepUpWindowMs": "Login recente exigido para o terminal",
+      "terminalMaxPerUser": "Terminais abertos por usuário",
+      "terminalMaxConcurrent": "Terminais abertos no total",
+      "terminalScrollbackLines": "Linhas de histórico do terminal",
+      "terminalIdleTtlMs": "Tempo de inatividade do terminal",
+      "terminalDetachGraceMs": "Tolerância para terminal sem ninguém vendo",
+      "sessionMaxConcurrent": "Máximo de sessões simultâneas",
+      "sessionMinConcurrent": "Mínimo de sessões simultâneas",
+      "sessionMemoryFraction": "Fatia da memória para sessões",
+      "sessionMemoryMb": "Memória estimada por sessão",
+      "sessionIdleTtlMs": "Tempo de inatividade da sessão",
+      "sessionMaxTurns": "Limite de turnos por sessão",
+      "sessionMaxBudgetUsd": "Teto de custo por sessão",
+      "sessionAutoCompactEnabled": "Compactação automática da conversa",
+      "sessionAutoCompactWindow": "Janela de contexto para compactação",
+      "enginesEnabled": "Agentes de código habilitados",
+      "engineDefault": "Agente de código padrão",
+      "sessionDefaultPermissionMode": "Modo de permissão padrão das sessões",
+      "wsMaxFramesPerSecond": "Mensagens por segundo por conexão",
+      "wsMaxFrameBytes": "Maior mensagem na conexão em tempo real",
+      "wsMaxAttachedSessions": "Sessões acompanhadas por conexão",
+      "trustedProxies": "Proxies reversos confiáveis",
+      "decisionReminders": "Lembretes de decisões pendentes",
+      "decisionTickMs": "Intervalo de checagem dos prazos de decisão",
+      "workflowMaxDepth": "Profundidade máxima de execuções encadeadas",
+      "workflowMaxRunsPerHour": "Execuções por workflow por hora",
+      "workflowMaxTimeout": "Teto de tempo por execução de workflow",
+      "workflowMaxCostUsd": "Teto de custo por execução de workflow",
+      "workflowMaxSessions": "Sessões por execução de workflow",
+      "workflowClaimTimeoutMs": "Espera para um workflow assumir uma pergunta",
+      "workflowMaxResponders": "Respondedores de workflow simultâneos",
+      "workflowMaxVisits": "Repetições de um passo por execução",
+      "workflowMaxParallel": "Execuções paralelas por workflow",
+      "workflowHoldForMs": "Espera antes de estacionar uma sessão",
+      "workflowMaxWatchers": "Pastas observadas por workflows",
+      "workflowHeldMax": "Gatilhos retidos com workflows pausados",
+      "workflowHeldTtl": "Tempo de espera de um gatilho retido",
+      "workflowImportMaxFileBytes": "Maior arquivo de workflow na importação",
+      "workflowImportMaxEntries": "Arquivos em um zip de workflows",
+      "workflowImportMaxZipBytes": "Maior zip de workflows",
+      "workflowImportMaxUnzippedBytes": "Maior pacote de workflows descompactado",
+      "workflowImportMaxAliases": "Aliases YAML por workflow",
+      "workflowRunExportMaxRuns": "Execuções por exportação em lote",
+      "workflowRunExportMaxBytes": "Limite de tamanho da exportação em lote",
+      "workflowRunImportMaxUploadBytes": "Maior upload na importação de execuções",
+      "workflowRunImportMaxEntryBytes": "Maior entrada na importação de execuções",
+      "workflowRunImportMaxUnzippedBytes": "Tamanho total descompactado na importação",
+      "workflowRunImportMaxEntries": "Entradas na importação de execuções",
+      "workflowRunImportMaxRatio": "Taxa máxima de compressão na importação",
+      "workflowRunLogMaxBytes": "Maior log de execução armazenado",
+      "permissionTimeoutMs": "Prazo para responder a uma permissão",
+      "questionTimeoutMs": "Prazo para responder a uma pergunta do agente",
+      "permissionExtensionMs": "Tempo extra por prorrogação",
+      "permissionMaxExtensions": "Máximo de prorrogações por pedido",
+      "permissionRuleLifetimeMs": "Validade máxima de uma regra de sessão",
+      "permissionRuleDefaultLifetimeMs": "Validade padrão de uma regra de permissão",
+      "permissionRuleMaxLifetimeMs": "Validade máxima de uma regra de permissão",
+      "permissionRuleDenyDefaultLifetimeMs": "Validade padrão de uma regra de bloqueio",
+      "permissionRuleDenyMaxLifetimeMs": "Validade máxima de uma regra de bloqueio",
+      "permissionRuleRestoreWindowMs": "Janela para desfazer a revogação de uma regra",
+      "permissionRuleReminderIntervalMs": "Intervalo do lembrete de regras a vencer",
+      "auditRetentionDays": "Retenção da trilha de auditoria",
+      "auditPurgeIntervalMs": "Intervalo de limpeza da trilha de auditoria",
+      "usageRetentionDays": "Retenção do histórico de uso e custo",
+      "pushEndpoint": "Endereço do serviço de notificações push",
+      "pushCredentialsFile": "Arquivo de credenciais do serviço de push",
+      "pushScope": "Escopo de acesso do serviço de push",
+      "mcpSecretKeyFile": "Arquivo da chave dos segredos MCP",
+      "deviceApprovalStepUpWindowMs": "Login recente para aprovar dispositivo",
+      "deviceInactiveAfterDays": "Dias até marcar um dispositivo como inativo",
+      "deviceInactiveRevokeDays": "Dias até revogar um dispositivo inativo",
+      "operatorSubs": "Operadores da instalação",
+      "logBufferBytes": "Memória reservada para a tela de logs",
+      "logFollowMaxPerConnection": "Acompanhamentos de log por conexão",
+      "logFollowMax": "Acompanhamentos de log no servidor",
+      "logLevelElevatedWarnMinutes": "Alerta de nível de log elevado",
+      "checkpointDir": "Pasta dos snapshots para desfazer",
+      "checkpointMaxFileBytes": "Maior arquivo guardado em snapshot",
+      "checkpointMaxStoreBytes": "Espaço total dos snapshots para desfazer",
+      "filesTreeMaxEntries": "Itens exibidos por pasta no explorador",
+      "filesLargeFileBytes": "Tamanho para o modo leve do editor",
+      "filesMaxEditBytes": "Maior arquivo que pode ser editado",
+      "filesCopyMaxEntries": "Máximo de itens em uma cópia",
+      "filesCopyMaxBytes": "Tamanho máximo de uma cópia",
+      "filesDeleteCountCap": "Limite de contagem ao excluir pasta",
+      "filesWatchWindowMs": "Tempo de agrupamento das mudanças em pastas",
+      "filesWatchMaxChanges": "Máximo de mudanças por atualização de pasta",
+      "filesWatchMaxPerConnection": "Pastas observadas por conexão",
+      "filesWatchMaxBufferedBytes": "Limite de dados pendentes nas atualizações",
+      "filesDownloadMaxBytes": "Tamanho máximo de download",
+      "filesArchiveMaxEntries": "Máximo de itens em um download zip",
+      "filesUploadMaxBytes": "Tamanho máximo de um arquivo enviado",
+      "filesUploadMaxEntries": "Máximo de arquivos por upload",
+      "filesUploadMaxTotalBytes": "Tamanho total máximo por upload",
+      "filesHistoryDir": "Pasta do histórico local",
+      "filesHistoryMaxFileBytes": "Maior arquivo guardado no histórico",
+      "filesHistoryMaxPerFile": "Versões guardadas por arquivo",
+      "filesHistoryMaxStoreBytes": "Tamanho total do histórico local",
+      "filesHistoryRetentionDays": "Retenção do histórico local",
+      "filesHistoryMaxBatchEntries": "Máximo de itens guardados por exclusão",
+      "ripgrepPath": "Binário personalizado do mecanismo de busca",
+      "searchMaxMatches": "Máximo de ocorrências por busca",
+      "searchLocateMaxFiles": "Máximo de arquivos listados na abertura rápida",
+      "searchLocateDefaultResults": "Resultados padrão da abertura rápida",
+      "searchLocateMaxResults": "Máximo de resultados da abertura rápida",
+      "searchLocateCacheTtlMs": "Cache da lista de arquivos da abertura rápida",
+      "searchPreviewContextChars": "Contexto em torno de uma ocorrência",
+      "searchMaxFileBytes": "Maior arquivo pesquisado",
+      "searchMultilineMaxFileBytes": "Maior arquivo na busca multilinha",
+      "searchMaxConcurrentPerUser": "Buscas simultâneas por usuário",
+      "searchTimeoutMs": "Tempo limite da busca",
+      "searchReplaceMaxFiles": "Máximo de arquivos por substituição",
+      "searchProcessMaxBytes": "Saída máxima de um processo de busca",
+      "transcriptActiveWindowSeconds": "Janela para considerar uma conversa ativa",
+      "transcriptToolResultMaxBytes": "Saída máxima de ferramenta exibida no histórico",
+      "transcriptImageMaxBytes": "Maior imagem servida pelo histórico",
+      "transcriptFollowActiveMs": "Intervalo de verificação de conversas ativas",
+      "transcriptFollowIdleMs": "Intervalo de verificação de conversas paradas",
+      "transcriptFollowMaxPerConnection": "Conversas acompanhadas por conexão",
+      "transcriptFollowMax": "Conversas acompanhadas pelo servidor",
+      "attachmentMaxBytes": "Tamanho máximo de um anexo",
+      "attachmentTtlSeconds": "Tempo de retenção de um anexo",
+      "attachmentMemoryBytes": "Memória total para anexos",
+      "contextWarnPercent": "Limite de aviso do tamanho do contexto",
+      "contextDraftWindowTokens": "Janela de contexto presumida para rascunhos",
+      "contextMaxBytes": "Tamanho máximo do contexto anexado"
+    },
+    "help": {
+      "postgresPort": "Porta desta máquina em que o contêiner local do PostgreSQL fica acessível.",
+      "keycloakPort": "Porta desta máquina em que o contêiner local do Keycloak fica acessível. Também compõe o endereço do emissor dos tokens.",
+      "keycloakAdmin": "Administrador inicial do Keycloak local, criado na primeira subida do contêiner. Dá acesso apenas ao console de administração do Keycloak, não ao produto.",
+      "keycloakAdminPassword": "Senha do administrador inicial do Keycloak local. Uso exclusivamente local; esse contêiner nunca fica exposto publicamente.",
+      "backendPort": "Porta em que o servidor backend fica escutando.",
+      "webPort": "Porta em que o servidor web de desenvolvimento fica escutando.",
+      "postgresUser": "Papel dono do banco local, criado na primeira subida do contêiner do PostgreSQL.",
+      "postgresPassword": "Senha do dono do banco local. Uso apenas local; em produção as credenciais vêm do ambiente do servidor.",
+      "postgresDb": "Nome do banco criado na primeira subida do contêiner do PostgreSQL.",
+      "databaseUrl": "Endereço, usuário, senha e nome do banco que o backend e as migrações usam para chegar ao PostgreSQL. Precisa estar coerente com porta, usuário, senha e nome do banco.",
+      "oidcIssuer": "Endereço do realm do provedor de identidade que emite os tokens de login. O backend descobre chaves e endpoints a partir dele, e o app web faz login por ele.",
+      "oidcAdditionalIssuers": "Outros endereços de emissor cujos tokens também são aceitos, separados por vírgula, em geral o mesmo realm acessado por outro endereço. Vazio significa apenas o emissor principal.",
+      "oidcAudience": "Valor de audiência que todo token de acesso precisa trazer para ser aceito pelo backend.",
+      "oidcClientIdWeb": "Identificador do cliente público com que o app web faz login, usando PKCE e sem segredo.",
+      "oidcClientIdMobile": "Identificador do cliente público com que o app móvel faz login, usando PKCE e sem segredo.",
+      "internalUrl": "Origem que o build do app móvel oferece como endereço interno; a API, o canal em tempo real e o login derivam dela. Vazio significa o servidor web local acessado via USB.",
+      "externalUrl": "Origem na internet que o app móvel oferece como endereço externo. Vazio desliga essa opção. Só aceita endereços https, exceto localhost.",
+      "lanAddress": "IP desta máquina na rede local, usado para aceitar login pela LAN e para montar o endereço interno do app. Vazio escolhe o IPv4 privado da primeira interface física. Só faixas privadas 10/8, 172.16/12 ou 192.168/16.",
+      "oidcScopes": "Permissões, separadas por espaço, pedidas ao provedor de identidade no login. offline_access é o que permite renovar a sessão com refresh token.",
+      "publicUrl": "Origem HTTPS, ou apenas o host, em que o túnel publica a stack. Lido só pela subida em modo público; a subida local comum ignora. Vazio significa o domínio atribuído à conta do túnel.",
+      "nodeEnv": "Tipo de ambiente em que o backend roda: development, test ou production. Define o formato dos logs e quanto detalhe de erro é devolvido.",
+      "logLevel": "Nível mínimo do log estruturado: trace, debug, info, warn, error ou fatal. Toda entrada e saída nas bordas do sistema é registrada em debug.",
+      "workspaceAllowlistFile": "Caminho do arquivo com as pastas que o sistema pode abrir como área de trabalho, absoluto ou relativo ao local em que o backend sobe. No valor padrão, usa uma cópia local ignorada pelo git quando ela existe.",
+      "pidFile": "Onde o backend grava o id do seu processo, ou off para não gravar. O comando de pastas permitidas usa esse arquivo para avisar o backend em execução que recarregue a lista sem reiniciar.",
+      "terminalStepUpWindowMs": "Há quanto tempo, em milissegundos, a pessoa precisa ter digitado a credencial para abrir ou reconectar um terminal; renovação silenciosa de token nunca conta. Mínimo 60000 (1 minuto), máximo 900000 (15 minutos).",
+      "terminalMaxPerUser": "Quantidade máxima de terminais que um usuário pode manter abertos ao mesmo tempo. Mínimo 1, máximo 20.",
+      "terminalMaxConcurrent": "Quantidade máxima de terminais rodando ao mesmo tempo, somando todos os usuários da instalação. Mínimo 1, máximo 200.",
+      "terminalScrollbackLines": "Quantidade de linhas anteriores que cada terminal guarda para redesenhar a tela ao reconectar. Mínimo 100, máximo 10000.",
+      "terminalIdleTtlMs": "Quanto tempo, em milissegundos, um terminal pode ficar sem ninguém digitar antes de ser encerrado; só saída na tela não conta como atividade e não há opção de desligar. Mínimo 60000 (1 minuto), máximo 28800000 (8 horas).",
+      "terminalDetachGraceMs": "Quanto tempo, em milissegundos, um terminal sobrevive sem ninguém olhando antes de ser encerrado. Recarregar a página cabe nesse intervalo; fechar a aba da pasta não. Mínimo 10000, máximo 600000 (10 minutos).",
+      "sessionMaxConcurrent": "Limite superior de sessões do agente de código rodando ao mesmo tempo, independentemente da memória disponível. Dez sessões ocupam cerca de 2,2 GB.",
+      "sessionMinConcurrent": "Quantidade de sessões sempre permitida ao mesmo tempo, por menor que seja a memória da máquina. Não pode passar do máximo.",
+      "sessionMemoryFraction": "Fração da RAM da máquina, entre 0 e 1, que todas as sessões juntas podem usar. Junto com o custo por sessão, define quantas sessões cabem ao mesmo tempo.",
+      "sessionMemoryMb": "Memória, em MB, que se considera que cada sessão usa ao calcular quantas cabem. Foram medidos cerca de 222 MB; 256 deixa margem.",
+      "sessionIdleTtlMs": "Quanto tempo, em milissegundos, uma sessão pode ficar sem nada acontecendo antes de ser encerrada e ter o processo liberado; turno em andamento ou permissão pendente nunca contam como ociosidade. off desliga o limite; 0 ou vazio não são aceitos.",
+      "sessionMaxTurns": "Quantidade máxima de turnos que uma sessão pode executar antes de ser interrompida. 0 significa sem limite.",
+      "sessionMaxBudgetUsd": "Gasto máximo de uma sessão, em US$. 0 significa sem teto.",
+      "sessionAutoCompactEnabled": "Quando ligada, a conversa é resumida automaticamente à medida que a janela de contexto enche, o mesmo padrão das ferramentas interativas do próprio agente.",
+      "sessionAutoCompactWindow": "Tamanho da janela de contexto, em tokens, usado como referência pela compactação automática. 0 usa o valor do próprio motor.",
+      "enginesEnabled": "Nomes, separados por vírgulas, dos agentes de código que esta instalação pode executar. Vazio habilita todos os agentes suportados pelo backend.",
+      "engineDefault": "Agente de código usado por uma sessão quando quem a abre não escolhe nenhum. Vazio significa o primeiro agente habilitado.",
+      "sessionDefaultPermissionMode": "Quanto uma nova sessão pode fazer sem perguntar: 'ask' pergunta a uma pessoa tudo o que vale perguntar, 'acceptEdits' aceita sozinho edições de arquivo, 'readOnly' só lê, 'allowAll' libera tudo. Os nomes antigos 'default' e 'plan' ainda valem como 'ask' e 'readOnly'.",
+      "wsMaxFramesPerSecond": "Quantas mensagens um cliente pode enviar por segundo pela conexão em tempo real.",
+      "wsMaxFrameBytes": "Maior mensagem individual que um cliente pode enviar pela conexão em tempo real, em bytes. Mensagens maiores são recusadas por excesso de tamanho.",
+      "wsMaxAttachedSessions": "Quantas sessões uma mesma conexão pode acompanhar ao mesmo tempo.",
+      "trustedProxies": "Endereços IP dos seus proxies reversos, separados por vírgulas e comparados de forma exata. O endereço de cliente que eles repassam só é aceito quando a requisição vem de um deles. Vazio significa nunca confiar no endereço repassado.",
+      "decisionReminders": "Quando uma decisão bloqueante que ninguém abriu ainda volta a ser enviada aos celulares, como atrasos separados por vírgulas a partir do momento em que surgiu, cada um com número e unidade s, m, h ou d, em ordem estritamente crescente e nenhum acima de 7d. Vazio desliga os lembretes.",
+      "decisionTickMs": "De quanto em quanto tempo o backend confere prazos e lembretes das decisões pendentes, em milissegundos, no mínimo 1000. Vazio equivale a um minuto; 'off' desliga as duas verificações.",
+      "workflowMaxDepth": "Até que profundidade uma cadeia de execuções de workflow pode ir: uma execução que inicia outra soma um nível. É um teto da instalação inteira que nenhum workflow ultrapassa, nem os importados.",
+      "workflowMaxRunsPerHour": "Quantas execuções um mesmo workflow pode iniciar em uma hora. Teto da instalação inteira.",
+      "workflowMaxTimeout": "Tempo máximo que uma execução de workflow pode durar, como duração, por exemplo 48h ou 90m. Vazio significa sem teto: a execução dura o que o workflow define, e uma que não define nada não tem limite de tempo.",
+      "workflowMaxCostUsd": "Valor máximo que uma execução de workflow pode gastar, em US$. Vazio significa sem teto: a execução gasta o que o workflow define, e uma que não define nada não tem limite de custo.",
+      "workflowMaxSessions": "Quantas sessões do agente de código uma única execução de workflow pode abrir. Teto da instalação inteira.",
+      "workflowClaimTimeoutMs": "Quanto tempo, em milissegundos, o sistema espera um workflow dizer se vai responder a pergunta ou o plano de uma sessão. Passado esse tempo, a pergunta vai para a pessoa como se não houvesse workflow.",
+      "workflowMaxResponders": "Quantos respondedores de workflow podem estar ativos ao mesmo tempo: sessões somente leitura que respondem uma pergunta ou revisam um plano. Cada um também ocupa uma das vagas de sessões simultâneas da máquina.",
+      "workflowMaxVisits": "Quantas vezes um mesmo passo pode rodar dentro de uma execução. É o teto de um loop de correção.",
+      "workflowMaxParallel": "Quantas execuções do mesmo workflow podem acontecer ao mesmo tempo quando o workflow permite execução paralela.",
+      "workflowHoldForMs": "Quanto tempo, em milissegundos, uma sessão de execução fica aberta aguardando resposta a uma pergunta, plano ou permissão antes de ser estacionada: fechada com a conversa preservada e reaberta quando a resposta chega. O padrão é 10 minutos; um passo pode pedir até seis vezes esse valor.",
+      "workflowMaxWatchers": "Quantas pastas os workflows da instalação podem observar ao mesmo tempo para detectar mudanças de arquivo. Cada uma é uma observação do sistema operacional que fica ativa mesmo sem nenhuma tela aberta; 0 desliga o gatilho de mudança de arquivo.",
+      "workflowHeldMax": "Enquanto a chave geral mantém os workflows pausados, os gatilhos deles esperam numa fila: no máximo esta quantidade por workflow.",
+      "workflowHeldTtl": "Quanto tempo um gatilho retido durante a pausa dos workflows espera a chave ser religada, como duração, por exemplo 24h. Depois disso, é descartado.",
+      "workflowImportMaxFileBytes": "Maior arquivo YAML aceito na importação de um workflow, em bytes. Um byte a mais e a importação é recusada por excesso de tamanho.",
+      "workflowImportMaxEntries": "Número máximo de entradas que um zip de workflows pode ter. Acima disso, o arquivo inteiro é recusado.",
+      "workflowImportMaxZipBytes": "Maior zip de workflows aceito na importação, pelo tamanho compactado, em bytes.",
+      "workflowImportMaxUnzippedBytes": "Tamanho máximo que um zip de workflows pode atingir ao ser descompactado, em bytes. É medido durante a leitura, nunca tirado dos cabeçalhos do próprio zip.",
+      "workflowImportMaxAliases": "Número máximo de aliases YAML que um único workflow pode expandir. Acima disso, o texto é tratado como ataque de recursos, não como workflow.",
+      "workflowRunExportMaxRuns": "Quantas execuções de workflow podem ser exportadas em uma única requisição. Acima disso, a requisição é recusada, informando a quantidade, antes de qualquer envio.",
+      "workflowRunExportMaxBytes": "Tamanho total dos registros e logs das execuções em uma exportação, em bytes. É verificado antes de a exportação começar.",
+      "workflowRunImportMaxUploadBytes": "Maior arquivo aceito na importação de execuções de workflow, em bytes, medido conforme chega. Acima disso, o upload é interrompido e recusado por excesso de tamanho.",
+      "workflowRunImportMaxEntryBytes": "Tamanho máximo de uma entrada de um pacote de execuções importado, já descompactada, em bytes, medido durante a expansão.",
+      "workflowRunImportMaxUnzippedBytes": "Todas as entradas de um arquivo importado somadas, já descompactadas, em bytes, incluindo pacotes dentro de um zip.",
+      "workflowRunImportMaxEntries": "Quantas entradas o arquivo importado pode conter no total.",
+      "workflowRunImportMaxRatio": "Quantas vezes uma entrada pode crescer em relação ao tamanho compactado ao ser expandida. Acima disso, o arquivo é tratado como bomba de zip e recusado.",
+      "workflowRunLogMaxBytes": "Tamanho máximo do log de uma execução de workflow que a instalação guarda, em bytes, inclusive de execuções importadas. Acima disso, ficam o começo e o fim, com uma marca onde o meio foi removido.",
+      "permissionTimeoutMs": "Tempo, em milissegundos, que um pedido de permissão do agente de código aguarda a resposta de uma pessoa. Esgotado o prazo, o pedido é negado: silêncio nunca vale como autorização.",
+      "questionTimeoutMs": "Tempo, em milissegundos, que uma pergunta feita pelo agente de código aguarda a resposta de uma pessoa. É maior que o prazo de permissão porque ler e escolher leva mais tempo, e a resposta pode vir do celular. Pode ser prorrogado com o mesmo passo e até o mesmo limite das permissões.",
+      "permissionExtensionMs": "Quantos milissegundos cada prorrogação acrescenta ao prazo de um pedido de permissão ou de uma pergunta pendente.",
+      "permissionMaxExtensions": "Quantas vezes o prazo de um mesmo pedido de permissão ou pergunta pode ser prorrogado. O limite é rígido.",
+      "permissionRuleLifetimeMs": "Tempo máximo, em milissegundos, que uma regra de permissão concedida para uma única sessão pode durar. Nenhuma regra é permanente, e a regra de sessão também termina junto com a sessão, o que vier primeiro.",
+      "permissionRuleDefaultLifetimeMs": "Tempo, em milissegundos, que uma regra de permissão por projeto ou permanente dura quando ninguém escolheu a validade. O padrão é 90 dias, o mesmo da retenção da trilha de auditoria. Não pode passar da validade máxima de uma regra de permissão.",
+      "permissionRuleMaxLifetimeMs": "Tempo máximo, em milissegundos, que uma regra de permissão por projeto ou permanente pode durar. O código limita esse valor a 365 dias.",
+      "permissionRuleDenyDefaultLifetimeMs": "Tempo, em milissegundos, que uma regra de bloqueio dura quando ninguém escolheu a validade. É maior que o padrão das regras de permissão porque um bloqueio esquecido só continua barrando algo, enquanto uma permissão esquecida continua liberando. Não pode passar da validade máxima de uma regra de bloqueio.",
+      "permissionRuleDenyMaxLifetimeMs": "Tempo máximo, em milissegundos, que uma regra de bloqueio pode durar. O código limita esse valor a cinco anos.",
+      "permissionRuleRestoreWindowMs": "Por quantos milissegundos, depois de revogar uma regra, a opção de desfazer continua disponível. O código impõe um teto para esse valor.",
+      "permissionRuleReminderIntervalMs": "Com que frequência, em milissegundos, o backend lembra as pessoas das regras de permissão prestes a vencer. O mínimo é 60000 (um minuto). A palavra off desliga os lembretes; 0 ou vazio não são aceitos.",
+      "auditRetentionDays": "Quantos dias os registros da trilha de auditoria são mantidos. O mínimo é 90 dias.",
+      "auditPurgeIntervalMs": "Com que frequência, em milissegundos, o backend apaga os registros de auditoria mais antigos que a retenção. O mínimo é 60000 (um minuto), e a primeira execução acontece um minuto depois da inicialização. A palavra off desliga a limpeza; 0 ou vazio não são aceitos.",
+      "usageRetentionDays": "Quantos dias o uso de cada turno, tokens e custo mas nunca o conteúdo da conversa, é mantido antes de uma limpeza de hora em hora removê-lo. Sem valor, são 90 dias.",
+      "pushEndpoint": "O endereço do serviço de push para onde cada mensagem de notificação é enviada.",
+      "pushCredentialsFile": "Caminho do arquivo com a conta de serviço que autentica o backend no serviço de push. Fica em arquivo, nunca em variável, para que a chave privada não apareça em listagens de processos nem em dumps de falha. O arquivo nunca deve ser versionado.",
+      "pushScope": "O escopo de acesso que o backend solicita ao trocar suas credenciais por um token para enviar notificações push.",
+      "mcpSecretKeyFile": "Caminho do arquivo com a chave usada para criptografar os valores secretos de ambiente e de cabeçalho dos servidores MCP. O arquivo contém exatamente 32 bytes codificados em Base64 e nunca deve ser versionado.",
+      "deviceApprovalStepUpWindowMs": "Há quanto tempo, no máximo, em milissegundos, a pessoa precisa ter digitado suas credenciais para aprovar um novo dispositivo. Revogar, recusar, renomear e enviar notificação de teste nunca exigem isso. A faixa vai de 60000 (um minuto) a 900000 (15 minutos); vazio equivale a 300000.",
+      "deviceInactiveAfterDays": "Depois de quantos dias sem acesso um dispositivo aprovado aparece como inativo na tela de dispositivos. É apenas uma marcação; nada é revogado. Aceita de 1 a 365; vazio equivale a 30.",
+      "deviceInactiveRevokeDays": "Depois de quantos dias sem acesso um dispositivo aprovado é revogado automaticamente pela limpeza de hora em hora, exatamente como se alguém tivesse clicado em revogar. Vazio significa nunca, o padrão. O mínimo é 7 dias.",
+      "operatorSubs": "Lista, separada por vírgulas, dos identificadores de usuário (sub) do provedor de identidade que operam esta instalação. Operadores leem o log do backend, mudam o nível de log em execução, veem detalhes da máquina na tela de saúde, disparam a verificação ativa de um motor de agente e editam esta tela de configurações. Vazio significa ninguém, o padrão.",
+      "logBufferBytes": "Quanto do log do backend, em bytes, fica em memória para a tela de logs. Começa vazio a cada reinício; a saída padrão continua sendo o registro durável. 0 desliga; vazio equivale a 32 MB (33554432); o máximo é 1 GB.",
+      "logFollowMaxPerConnection": "Quantos acompanhamentos ao vivo do log do backend uma mesma conexão pode manter abertos ao mesmo tempo. Aceita de 1 a 16, nunca acima do limite do servidor; vazio equivale a 2.",
+      "logFollowMax": "Quantos acompanhamentos ao vivo do log do backend o servidor inteiro mantém abertos ao mesmo tempo, somando todas as conexões. Aceita de 1 a 64; vazio equivale a 8.",
+      "logLevelElevatedWarnMinutes": "Por quantos minutos o backend pode ficar com um nível de log mais detalhado que o configurado, depois que um operador o elevou na tela de logs, antes de a tela de saúde mostrar um alerta. Aceita de 1 a 10080 (uma semana); vazio equivale a 60.",
+      "checkpointDir": "A pasta onde ficam os snapshots dos arquivos alterados pelo agente de código, usados para desfazer mudanças. Por padrão, .checkpoints na pasta do backend.",
+      "checkpointMaxFileBytes": "Tamanho máximo, em bytes, de um arquivo copiado para um snapshot de desfazer. Arquivos maiores ficam registrados como não guardados.",
+      "checkpointMaxStoreBytes": "Quantos bytes todos os snapshots de desfazer juntos podem ocupar antes de os snapshots das sessões mais antigas serem removidos. Os snapshots de uma sessão ainda em execução nunca são removidos.",
+      "filesTreeMaxEntries": "Número máximo de itens que um nível de pasta do explorador de arquivos devolve. Acima disso, a pasta aparece como truncada.",
+      "filesLargeFileBytes": "Tamanho, em bytes, acima do qual um arquivo abre no modo leve do editor, sem minimapa e sem recolhimento de código.",
+      "filesMaxEditBytes": "Tamanho, em bytes, acima do qual um arquivo não é aberto para edição e salvá-lo é recusado.",
+      "filesCopyMaxEntries": "Quantos arquivos e pastas uma única cópia pode incluir. A contagem é feita antes de copiar qualquer coisa.",
+      "filesCopyMaxBytes": "Quantos bytes, no total, uma única cópia pode carregar. O tamanho é medido antes de copiar qualquer coisa.",
+      "filesDeleteCountCap": "Quando uma pasta está prestes a ser excluída, seus itens são contados até este número para aparecer na confirmação. Acima dele, a confirmação diz pelo menos essa quantidade.",
+      "filesWatchWindowMs": "Por quantos milissegundos as mudanças de uma pasta observada são reunidas antes de seguir para a tela como uma única atualização.",
+      "filesWatchMaxChanges": "Número máximo de mudanças de arquivo que uma única atualização de pasta carrega. Acima disso, a atualização só informa que houve mudanças demais.",
+      "filesWatchMaxPerConnection": "Quantas pastas uma mesma conexão pode observar ao mesmo tempo para receber mudanças.",
+      "filesWatchMaxBufferedBytes": "Quantos bytes podem estar aguardando envio em uma conexão antes de as atualizações de mudanças de pasta serem retidas e trocadas por um único aviso de que houve mudanças demais.",
+      "filesDownloadMaxBytes": "Quantidade máxima de bytes que um único download pode levar. No caso de um zip, o tamanho estimado é conferido antes do envio do primeiro byte. O download passa pela memória do navegador, por isso o padrão considera o que um celular aguenta.",
+      "filesArchiveMaxEntries": "Quantidade máxima de arquivos e pastas que um único download em zip pode conter. Os itens são contados antes do envio do primeiro byte.",
+      "filesUploadMaxBytes": "Maior arquivo individual que um upload pode gravar, em bytes.",
+      "filesUploadMaxEntries": "Quantidade máxima de arquivos que um único upload pode gravar. Quando uma pasta é enviada com sua estrutura, cada arquivo dentro dela conta.",
+      "filesUploadMaxTotalBytes": "Quantidade máxima de bytes que um único upload pode gravar, somando todos os arquivos. Não pode ficar abaixo do tamanho máximo de um arquivo enviado.",
+      "filesHistoryDir": "Pasta onde ficam as versões anteriores dos arquivos, guardadas antes que um salvamento, exclusão, restauração ou upload substituto as sobrescreva. O banco guarda os metadados; o conteúdo vai para esta pasta. O padrão é .file-history no diretório de trabalho do backend.",
+      "filesHistoryMaxFileBytes": "Maior arquivo, em bytes, cuja versão anterior é guardada. Para arquivos maiores, o histórico registra que a versão não foi guardada e o motivo.",
+      "filesHistoryMaxPerFile": "Quantidade máxima de versões anteriores guardadas de um mesmo arquivo. Ao atingir o limite, a versão mais antiga é removida primeiro.",
+      "filesHistoryMaxStoreBytes": "Quanto o armazenamento do histórico pode ocupar ao todo, em bytes de conteúdos distintos. Acima disso, as versões mais antigas são removidas.",
+      "filesHistoryRetentionDays": "Por quanto tempo uma versão anterior de arquivo é mantida, em dias.",
+      "filesHistoryMaxBatchEntries": "Quantidade máxima de arquivos que uma única exclusão guarda no histórico. Uma pasta com mais arquivos que isso só pode ser excluída pela etapa definitiva, sem recuperação.",
+      "ripgrepPath": "Caminho de um binário do ripgrep já instalado nesta máquina, usado no lugar do que acompanha o produto. Vazio usa o binário embutido. O programa do PATH do shell nunca é usado automaticamente.",
+      "searchMaxMatches": "Quantidade máxima de ocorrências que uma busca de texto retorna. Acima disso, a busca para e o resultado é marcado como truncado.",
+      "searchLocateMaxFiles": "Quantidade máxima de arquivos que o localizador lista em uma pasta, usado pela abertura rápida e pelas menções a arquivos no painel do agente. Acima disso, a listagem para e é marcada como truncada.",
+      "searchLocateDefaultResults": "Quantos resultados o localizador de arquivos devolve quando a requisição não define um limite.",
+      "searchLocateMaxResults": "Quantidade máxima de resultados que o localizador de arquivos devolve, seja qual for o limite pedido.",
+      "searchLocateCacheTtlMs": "Por quanto tempo a lista de arquivos de uma pasta fica em cache para o localizador, em milissegundos.",
+      "searchPreviewContextChars": "Quantos caracteres do texto ao redor aparecem junto de cada ocorrência na prévia da busca.",
+      "searchMaxFileBytes": "Arquivos maiores que este tamanho, em bytes, são ignorados pela busca e contados como ignorados.",
+      "searchMultilineMaxFileBytes": "Limite de tamanho menor, em bytes, aplicado no modo multilinha, que lê o arquivo inteiro para encontrar ocorrências entre linhas.",
+      "searchMaxConcurrentPerUser": "Quantidade máxima de buscas que um usuário pode ter em execução ao mesmo tempo. Uma busca a mais é recusada por limite de uso.",
+      "searchTimeoutMs": "Por quanto tempo uma busca ou listagem da abertura rápida pode rodar, em milissegundos, antes de parar e responder com o que encontrou até ali.",
+      "searchReplaceMaxFiles": "Quantidade máxima de arquivos que uma única operação de substituir em arquivos pode alterar.",
+      "searchProcessMaxBytes": "Quantidade máxima de bytes de saída que um único processo de busca pode produzir. Acima disso, o processo é encerrado e o resultado é marcado como truncado.",
+      "transcriptActiveWindowSeconds": "Quão recentemente uma conversa iniciada fora do produto, como no editor ou em um terminal, precisa ter sido gravada para aparecer como ativa em outro lugar, em segundos. É uma estimativa: uma ferramenta demorada deixa a conversa sem escrita enquanto roda.",
+      "transcriptToolResultMaxBytes": "Quantidade máxima de bytes da saída de uma ferramenta servida ao abri-la pelo card no histórico da conversa. Acima disso, apenas a primeira e a última metade são exibidas, com aviso de corte.",
+      "transcriptImageMaxBytes": "Maior imagem de prompt, em bytes, que o histórico da conversa entrega quando alguém a abre. Imagens maiores são recusadas por excesso de tamanho.",
+      "transcriptFollowActiveMs": "Com que frequência uma conversa acompanhada que está ativa em outro lugar é verificada em busca de novidades, em milissegundos. Uma verificação atende todos que a acompanham, e o conteúdo só é lido quando mudou.",
+      "transcriptFollowIdleMs": "Com que frequência uma conversa acompanhada que está parada é verificada em busca de novidades, em milissegundos, já que alguém pode retomá-la no editor a qualquer momento.",
+      "transcriptFollowMaxPerConnection": "Quantas conversas uma única conexão pode acompanhar ao vivo ao mesmo tempo. Acima disso, novos pedidos de acompanhamento são recusados com erro de limite.",
+      "transcriptFollowMax": "Quantas conversas o servidor inteiro pode acompanhar ao vivo ao mesmo tempo, somando todos os usuários. Acima disso, novos pedidos de acompanhamento são recusados com erro de limite.",
+      "attachmentMaxBytes": "Maior imagem ou arquivo de texto, em bytes, que pode ser solto na caixa de mensagem como anexo. Os anexos ficam só na memória durante a sessão, nunca gravados em disco, na trilha de auditoria ou no log. No máximo 5 MiB, o máximo que o modelo aceita para uma imagem.",
+      "attachmentTtlSeconds": "Por quanto tempo um anexo fica na memória, em segundos, caso a sessão não termine antes.",
+      "attachmentMemoryBytes": "Quanta memória, em bytes, todos os anexos juntos podem ocupar. Acima disso, os anexos mais antigos são descartados primeiro.",
+      "contextWarnPercent": "Fração da janela de contexto livre, em porcentagem, acima da qual os arquivos adicionados como contexto geram um aviso. É uma estimativa de cerca de 4 bytes por token.",
+      "contextDraftWindowTokens": "Tamanho da janela de contexto, em tokens, usado para estimar um rascunho antes de a sessão existir e a janela real ser conhecida.",
+      "contextMaxBytes": "Quantidade máxima de bytes que os arquivos adicionados como contexto de uma mensagem podem somar. Acima disso, a caixa de mensagem se recusa a enviar."
+    },
+    "impact": {
+      "postgresPort": "Trocar move o banco para outra porta; a string de conexão do banco precisa apontar para a mesma porta, senão o backend perde acesso aos dados.",
+      "keycloakPort": "Trocar muda onde fica o servidor de login; o endereço do emissor dos tokens precisa acompanhar, senão ninguém consegue entrar.",
+      "keycloakAdmin": "Só vale para um contêiner novo; alterar depois não renomeia o administrador já criado. Os usuários do produto não são afetados.",
+      "keycloakAdminPassword": "Só vale na criação do contêiner. Uma senha fraca pouco importa localmente, mas nunca deve ser reaproveitada em ambiente exposto.",
+      "backendPort": "Trocar muda onde ficam a API e o canal em tempo real; o servidor web e o app precisam alcançar o backend na nova porta, senão perdem a conexão.",
+      "webPort": "Trocar muda o endereço do app web; os redirecionamentos de login e o endereço usado pelo celular são montados com essa porta e precisam acompanhar.",
+      "postgresUser": "Só vale para um banco novo; precisa coincidir com o usuário da string de conexão, senão o backend não conecta.",
+      "postgresPassword": "Só vale para um banco novo; precisa coincidir com a senha da string de conexão, senão o backend não conecta.",
+      "postgresDb": "Só vale para um contêiner novo; apontar para outro nome significa começar com um banco vazio, a menos que a string de conexão continue no antigo.",
+      "databaseUrl": "Um valor errado impede o backend de subir ou de acessar qualquer dado; apontar para outro banco faz sessões, workflows e auditoria passarem a usar esse outro banco.",
+      "oidcIssuer": "Um valor errado faz todos os tokens serem recusados e ninguém consegue entrar; trocar leva todos os logins para outro provedor ou realm.",
+      "oidcAdditionalIssuers": "Cada item é mais uma origem de tokens aceitos; incluir um permite login de dispositivos que chegam ao provedor por outro endereço, incluir um errado amplia em quem se confia.",
+      "oidcAudience": "Se deixar de bater com o que o provedor de identidade coloca nos tokens, todas as requisições são recusadas e ninguém consegue usar o sistema.",
+      "oidcClientIdWeb": "Precisa existir no provedor de identidade; um valor errado quebra o login no app web.",
+      "oidcClientIdMobile": "Precisa existir no provedor de identidade e corresponder ao app; um valor errado quebra o login no celular.",
+      "internalUrl": "Trocar muda para onde os apps gerados a partir daí se conectam na opção interna; apps já instalados mantêm o endereço com que foram gerados.",
+      "externalUrl": "Preencher permite que o app alcance a instalação de fora da rede local; deixar vazio esconde a opção externa por completo.",
+      "lanAddress": "Vale definir quando a máquina está em duas redes; um endereço errado deixa os dispositivos da LAN sem conseguir entrar ou conectar.",
+      "oidcScopes": "Remover offline_access obriga a entrar de novo a cada expiração do token de acesso; incluir escopos que o provedor não permite pode fazer o login falhar.",
+      "publicUrl": "Só afeta execuções em modo público, expondo a instalação nesse endereço; um valor deixado aqui nunca torna pública a stack local comum.",
+      "nodeEnv": "Em production os detalhes internos de erro ficam ocultos e os logs são compactos; development mostra mais detalhe, o que é arriscado numa instalação exposta.",
+      "logLevel": "Níveis mais baixos, como debug ou trace, geram muito mais registros e ocupam mais disco; níveis mais altos, como warn, escondem o rastro necessário para investigar problemas.",
+      "workspaceAllowlistFile": "Apontar para outro arquivo muda quais pastas sessões, terminal e explorador de arquivos podem acessar; uma lista ausente ou vazia deixa nenhuma área de trabalho disponível.",
+      "pidFile": "Com off, incluir ou remover pastas permitidas só vale depois de reiniciar o backend.",
+      "terminalStepUpWindowMs": "Uma janela menor pede login novo com mais frequência antes de usar o terminal; uma maior é mais cômoda, mas dá mais tempo para uma sessão roubada abrir um shell.",
+      "terminalMaxPerUser": "Reduzir faz novos terminais serem recusados mais cedo para quem usa muito; aumentar deixa terminais esquecidos se acumularem e consumirem recursos da máquina.",
+      "terminalMaxConcurrent": "Reduzir faz novos terminais serem recusados para todos ao atingir o limite; aumentar permite mais shells e mais uso de memória e CPU.",
+      "terminalScrollbackLines": "Mais linhas mostram mais histórico ao reconectar, mas usam mais memória por terminal; menos linhas economizam memória e mostram menos ao voltar.",
+      "terminalIdleTtlMs": "Um tempo menor libera recursos antes, mas encerra terminais com comandos longos em que ninguém digita; um maior mantém vivos shells esquecidos.",
+      "terminalDetachGraceMs": "Uma tolerância maior permite reconectar após queda de conexão sem perder o shell; uma menor libera terminais abandonados mais cedo.",
+      "sessionMaxConcurrent": "Reduzir faz novas sessões esperarem ou serem recusadas mais cedo; aumentar permite mais trabalho em paralelo ao custo de mais memória.",
+      "sessionMinConcurrent": "Aumentar garante mais sessões em paralelo em máquinas pequenas, mas pode levar o uso de memória além do que a máquina tem.",
+      "sessionMemoryFraction": "Uma fatia maior permite mais sessões, mas sobra menos memória para o resto da máquina; uma menor deixa a máquina mais leve e roda menos sessões em paralelo.",
+      "sessionMemoryMb": "Uma estimativa maior permite menos sessões ao mesmo tempo; uma menor permite mais, com risco de esgotar a memória da máquina.",
+      "sessionIdleTtlMs": "Um tempo menor libera memória antes, mas também interrompe comandos em segundo plano que seguem rodando após o fim do turno; com off, a sessão só termina quando alguém fecha ou o backend para. Sessões encerradas podem ser retomadas pelo histórico.",
+      "sessionMaxTurns": "Um limite baixo interrompe sessões longas no meio do trabalho; 0 deixa a sessão seguir enquanto estiver aberta.",
+      "sessionMaxBudgetUsd": "Um teto interrompe a sessão ao atingir esse custo, protegendo contra gasto descontrolado; 0 deixa o gasto crescer sem limite.",
+      "sessionAutoCompactEnabled": "Desligar preserva a conversa inteira, mas sessões longas acabam atingindo o limite de contexto e não conseguem seguir sem compactação manual.",
+      "sessionAutoCompactWindow": "Um número menor compacta antes e com mais frequência, perdendo detalhes mais cedo; um número acima da janela real pode deixar o contexto estourar antes da compactação.",
+      "enginesEnabled": "Agentes fora da lista não podem ser usados para abrir sessões. Um nome que o backend não reconhece impede a inicialização.",
+      "engineDefault": "Muda qual agente executa toda sessão aberta sem escolha explícita. Precisa ser um dos agentes habilitados, senão o backend não inicia.",
+      "sessionDefaultPermissionMode": "Um padrão mais permissivo deixa o agente de código alterar arquivos ou executar comandos sem aprovação humana em toda nova sessão; 'ask' é o único modo que mantém uma pessoa no controle de tudo.",
+      "wsMaxFramesPerSecond": "Baixar protege o servidor contra excesso de mensagens, mas pode recusar picos de telas muito ativas; subir deixa um único cliente gerar mais carga no backend.",
+      "wsMaxFrameBytes": "Baixar pode recusar prompts longos ou colagens grandes; subir deixa cada mensagem ocupar mais memória do servidor.",
+      "wsMaxAttachedSessions": "Baixar impede que uma tela ou dispositivo acompanhe muitas sessões de uma vez; subir aumenta o volume de eventos que o servidor envia a cada conexão.",
+      "trustedProxies": "Define qual IP a trilha de auditoria registra para quem respondeu uma permissão. Vazio atrás de um proxy registra o endereço do proxy; listar um endereço que não é seu permite falsificar o IP registrado.",
+      "decisionReminders": "Mais passos, ou passos mais cedo, geram mais notificações push e destravam o trabalho bloqueado mais rápido; vazio faz uma decisão esquecida ser avisada uma única vez.",
+      "decisionTickMs": "Um intervalo menor faz prazos e lembretes dispararem mais perto da hora certa, com mais trabalho no banco. 'off' serve para um segundo backend no mesmo banco, para que só um deles encerre decisões e envie lembretes.",
+      "workflowMaxDepth": "Baixar interrompe mais cedo execuções que disparam outras; subir permite cadeias mais longas e, com elas, mais sessões e custo a partir de um único gatilho.",
+      "workflowMaxRunsPerHour": "Baixar evita que um gatilho barulhento dispare execuções sem parar; inícios acima do limite são recusados. Subir permite mais execuções, e mais custo, por workflow.",
+      "workflowMaxTimeout": "Definir encerra qualquer execução que passe desse tempo, seja o que for que o workflow peça. Vazio deixa uma execução sem limite próprio ocupar sessões e recursos indefinidamente.",
+      "workflowMaxCostUsd": "Definir interrompe qualquer execução que atinja esse valor, seja o que for que o workflow peça. Vazio deixa uma execução sem limite próprio gastar sem restrição.",
+      "workflowMaxSessions": "Baixar interrompe mais cedo execuções grandes ou em loop; subir deixa uma execução consumir mais sessões, tempo e custo.",
+      "workflowClaimTimeoutMs": "Uma espera maior dá chance a workflows lentos, mas atrasa a pergunta para a pessoa; uma menor manda mais perguntas direto para as pessoas. Nenhuma pergunta fica sem ser feita.",
+      "workflowMaxResponders": "Subir permite responder mais perguntas automaticamente ao mesmo tempo, mas tira vagas das sessões comuns. Sem vaga, a pergunta espera até o prazo de resposta do passo e depois vai para a pessoa.",
+      "workflowMaxVisits": "Baixar encerra loops de nova tentativa mais cedo, talvez antes de o trabalho ser corrigido; subir permite mais tentativas, com mais tempo e custo por execução.",
+      "workflowMaxParallel": "Subir permite tratar rajadas de gatilhos juntas, usando mais sessões e recursos da máquina ao mesmo tempo; baixar faz as execuções excedentes esperarem ou serem recusadas.",
+      "workflowHoldForMs": "Uma espera maior mantém sessões paradas ocupando vagas e memória; uma menor libera vagas antes, mas faz as sessões fecharem e reabrirem com mais frequência.",
+      "workflowMaxWatchers": "Subir consome mais recursos de observação do sistema operacional; baixar faz os gatilhos de arquivo excedentes pararem de funcionar, e 0 desativa todos.",
+      "workflowHeldMax": "Uma fila maior preserva mais do que aconteceu durante a pausa; uma menor descarta os gatilhos excedentes. De qualquer forma, religar a chave nunca dispara uma rajada acima desse número.",
+      "workflowHeldTtl": "Um valor maior guarda gatilhos antigos, que podem disparar bem depois do fato quando os workflows voltam; um menor os descarta mais cedo.",
+      "workflowImportMaxFileBytes": "Baixar recusa definições de workflow grandes; subir deixa cada importação consumir mais memória e processamento do servidor.",
+      "workflowImportMaxEntries": "Baixar recusa pacotes grandes de workflows; subir permite pacotes maiores, com mais trabalho por importação.",
+      "workflowImportMaxZipBytes": "Baixar recusa pacotes maiores; subir deixa os uploads consumirem mais banda e memória do servidor.",
+      "workflowImportMaxUnzippedBytes": "Protege contra arquivos pequenos que se expandem sem fim, recusados antes de serem gravados. Subir deixa as importações consumirem mais memória e disco.",
+      "workflowImportMaxAliases": "Baixar pode recusar workflows legítimos que reaproveitam muitos blocos; subir enfraquece a proteção contra arquivos feitos para esgotar a memória.",
+      "workflowRunExportMaxRuns": "Baixar obriga a dividir exportações grandes em várias requisições; subir permite que uma exportação demore mais e consuma mais recursos do servidor.",
+      "workflowRunExportMaxBytes": "Baixar recusa exportações de execuções com logs pesados; subir permite downloads maiores, que consomem mais tempo, banda e disco.",
+      "workflowRunImportMaxUploadBytes": "Baixar recusa pacotes grandes de execuções; subir deixa os uploads consumirem mais banda, memória e disco.",
+      "workflowRunImportMaxEntryBytes": "Baixar recusa execuções com logs ou registros muito grandes; subir deixa uma única entrada consumir mais memória e disco.",
+      "workflowRunImportMaxUnzippedBytes": "Baixar recusa importações grandes; subir deixa uma importação ocupar mais disco e memória e enfraquece a proteção contra arquivos que se expandem demais.",
+      "workflowRunImportMaxEntries": "Baixar recusa importações com muitas execuções ou arquivos; subir permite importações maiores, que levam mais tempo para processar.",
+      "workflowRunImportMaxRatio": "Baixar pode recusar conteúdo muito compressível, como logs de texto longos; subir enfraquece a proteção contra arquivos feitos para lotar memória ou disco.",
+      "workflowRunLogMaxBytes": "Subir preserva mais dos logs longos, ocupando mais espaço no banco e em disco; baixar economiza espaço, mas perde mais do meio das execuções longas.",
+      "permissionTimeoutMs": "Valores menores negam os pedidos mais cedo, e o agente para com mais frequência quando ninguém está acompanhando. Valores maiores deixam o agente parado por mais tempo à espera de uma resposta pela web ou pelo celular.",
+      "questionTimeoutMs": "Quando o prazo acaba, o agente é avisado de que a pergunta ficou sem resposta e de que não deve presumir uma. Valores menores fazem o agente seguir sem resposta mais cedo; valores maiores o mantêm parado por mais tempo.",
+      "permissionExtensionMs": "Valores maiores dão mais tempo a cada clique em prorrogar; valores menores fazem cada prorrogação render menos, e o pedido pode ser negado mais cedo.",
+      "permissionMaxExtensions": "Atingido o limite, uma nova prorrogação é recusada com um erro exibido na tela. Aumentar permite que o pedido fique aberto por mais tempo; diminuir força uma decisão mais cedo.",
+      "permissionRuleLifetimeMs": "Valores maiores deixam a sessão manter as permissões concedidas por mais tempo sem perguntar de novo; valores menores fazem o agente pedir a mesma permissão de novo mais cedo em sessões longas.",
+      "permissionRuleDefaultLifetimeMs": "Valores maiores mantêm as permissões concedidas válidas por mais tempo antes de precisarem ser concedidas de novo; valores menores fazem elas vencerem mais cedo. Um valor acima da validade máxima impede o backend de iniciar.",
+      "permissionRuleMaxLifetimeMs": "Pedir uma validade maior é recusado com erro, nunca encurtado em silêncio. Um valor acima de 365 dias impede o backend de iniciar.",
+      "permissionRuleDenyDefaultLifetimeMs": "Valores maiores mantêm as ações bloqueadas por mais tempo; valores menores fazem elas voltarem a ser pedidas mais cedo. Um valor acima da validade máxima impede o backend de iniciar.",
+      "permissionRuleDenyMaxLifetimeMs": "Pedir uma validade maior é recusado com erro, como nas regras de permissão. Um valor acima de cinco anos impede o backend de iniciar.",
+      "permissionRuleRestoreWindowMs": "Fechada a janela, o único caminho de volta é criar a regra de novo pelo assistente. Valores maiores dão mais tempo para corrigir uma revogação por engano; valores menores retiram a opção de desfazer mais cedo.",
+      "permissionRuleReminderIntervalMs": "Intervalos menores lembram com mais frequência; maiores, com menos. Com off, ninguém é avisado e as regras vencem sem aviso, e o backend alerta sobre isso na inicialização; 0 ou vazio impedem o backend de iniciar.",
+      "auditRetentionDays": "A limpeza apaga o que for mais antigo que isso. Aumentar guarda um histórico maior ao custo de mais espaço no banco; um valor abaixo de 90 impede o backend de iniciar em vez de ser elevado em silêncio.",
+      "auditPurgeIntervalMs": "Com off, os registros antigos deixam de ser apagados automaticamente e a trilha cresce até alguém rodar a limpeza manualmente; o backend alerta sobre isso na inicialização. 0 ou vazio impedem o backend de iniciar.",
+      "usageRetentionDays": "Aumentar permite comparações mais longas, como um mês contra o mesmo mês do ano anterior, ao custo de mais espaço no banco. Diminuir tira dos relatórios os dados de uso mais antigos mais cedo.",
+      "pushEndpoint": "Um endereço errado faz as notificações para os celulares deixarem de ser entregues. Trocar o valor direciona todas as notificações para outro serviço de push.",
+      "pushCredentialsFile": "Um arquivo ausente ou errado impede o backend de se autenticar no serviço de push, e os celulares deixam de receber notificações.",
+      "pushScope": "Um escopo errado faz o serviço de push recusar o token, e as notificações deixam de ser entregues.",
+      "mcpSecretKeyFile": "Um arquivo ausente ou inválido não impede o backend de iniciar, mas servidores MCP com segredo não podem ser salvos até existir uma chave válida. Trocar a chave torna ilegíveis os segredos criptografados com a anterior.",
+      "deviceApprovalStepUpWindowMs": "Valores menores obrigam a entrar de novo com mais frequência antes de aprovar um dispositivo, o que é mais seguro e menos prático. Valores maiores aceitam logins mais antigos. Um valor fora da faixa impede o backend de iniciar; a janela própria do terminal não é afetada.",
+      "deviceInactiveAfterDays": "Valores menores marcam dispositivos como inativos mais cedo; valores maiores só marcam os que estão sem uso há muito tempo. O acesso e as notificações do dispositivo não mudam.",
+      "deviceInactiveRevokeDays": "Com valor definido, dispositivos sem uso perdem o acesso: suas conexões são fechadas e a revogação fica registrada na trilha de auditoria. Isso pode desligar um celular reserva justamente quando ele for necessário. Um valor abaixo de 7 impede o backend de iniciar.",
+      "operatorSubs": "Só as pessoas listadas recebem esses poderes, e o log do backend contém o que todos os usuários enviaram. Deixar vazio significa que ninguém lê o log nem altera as configurações aqui; uma lista malformada, como uma entrada vazia ou um espaço dentro de um identificador, impede o backend de iniciar.",
+      "logBufferBytes": "Valores maiores deixam a tela de logs mostrar um histórico mais longo ao custo de mais memória no backend. Valores menores mostram menos histórico; com 0 a tela de logs fica sem conteúdo e explica como ativar.",
+      "logFollowMaxPerConnection": "Passado o limite, um novo acompanhamento é recusado e a página de logs continua legível sem acompanhar ao vivo. Valores maiores permitem acompanhar o log em mais abas ao mesmo tempo, com mais carga no servidor.",
+      "logFollowMax": "Cada acompanhamento consulta o log várias vezes por segundo no mesmo processo que executa as sessões, então valores maiores podem deixar as sessões mais lentas. Passado o limite, novos acompanhamentos são recusados.",
+      "logLevelElevatedWarnMinutes": "Valores menores avisam mais cedo que alguém esqueceu de voltar o nível; valores maiores toleram o log detalhado por mais tempo, o que expõe mais detalhes e enche mais rápido o disco de quem coleta a saída.",
+      "checkpointDir": "Apontar para outra pasta faz os snapshots existentes deixarem de ser encontrados, e as mudanças anteriores não podem mais ser desfeitas. A pasta precisa de espaço livre suficiente para o armazenamento dos snapshots.",
+      "checkpointMaxFileBytes": "Mudanças em arquivos acima desse tamanho não podem ser desfeitas, e o desfazer avisa isso de antemão. Aumentar cobre arquivos maiores ao custo de mais espaço em disco.",
+      "checkpointMaxStoreBytes": "Valores menores economizam disco, mas perdem mais cedo a possibilidade de desfazer mudanças de sessões antigas. Valores maiores mantêm o desfazer disponível para mais sessões e usam mais disco.",
+      "filesTreeMaxEntries": "Valores maiores mostram mais itens em pastas muito grandes, ao custo de respostas mais lentas e mais dados enviados ao navegador. Valores menores truncam pastas grandes mais cedo.",
+      "filesLargeFileBytes": "Valores menores fazem mais arquivos abrirem no modo leve, mantendo o editor rápido; valores maiores mantêm o editor completo para arquivos maiores, o que pode deixar o navegador mais lento.",
+      "filesMaxEditBytes": "Valores maiores permitem editar arquivos maiores ao custo de mais memória no backend e no navegador. Valores menores bloqueiam a edição de mais arquivos.",
+      "filesCopyMaxEntries": "Uma cópia acima do limite é recusada antes de começar, sem deixar nada copiado pela metade. Valores maiores permitem cópias maiores, que demoram mais e usam mais disco.",
+      "filesCopyMaxBytes": "Uma cópia acima do limite é recusada antes de começar. Valores maiores permitem copiar pastas maiores, usando mais disco e ocupando o backend por mais tempo.",
+      "filesDeleteCountCap": "Valores maiores dão a contagem exata para pastas maiores, mas a confirmação demora mais para aparecer. Valores menores mostram a contagem aproximada mais cedo.",
+      "filesWatchWindowMs": "Valores maiores enviam menos atualizações, e maiores, e o explorador reage um pouco depois. Valores menores atualizam a tela mais rápido, mas enviam mais mensagens quando muitos arquivos mudam de uma vez.",
+      "filesWatchMaxChanges": "Nesse caso a tela recarrega a pasta em vez de aplicar cada mudança. Valores maiores enviam mensagens maiores; valores menores recorrem à recarga com mais frequência.",
+      "filesWatchMaxPerConnection": "Passado o limite, observar outra pasta é recusado com erro. Valores maiores permitem mais pastas abertas atualizando ao vivo, usando mais recursos do servidor.",
+      "filesWatchMaxBufferedBytes": "Protege conexões lentas do acúmulo de atualizações. Valores maiores usam mais memória do servidor por conexão lenta; valores menores fazem a tela recarregar pastas com mais frequência em vez de receber cada mudança.",
+      "filesDownloadMaxBytes": "Aumentar permite downloads maiores, mas pode esgotar a memória do navegador, principalmente no celular. Reduzir faz com que downloads de arquivos e pastas maiores sejam recusados.",
+      "filesArchiveMaxEntries": "Aumentar permite baixar pastas maiores em zip, com mais trabalho e memória por download. Reduzir faz com que zips de pastas com muitos itens sejam recusados.",
+      "filesUploadMaxBytes": "Aumentar aceita arquivos maiores, consumindo mais disco e banda por upload. Reduzir faz com que arquivos maiores sejam recusados. O limite total do upload precisa continuar igual ou acima deste valor.",
+      "filesUploadMaxEntries": "Aumentar permite enviar pastas maiores de uma só vez. Reduzir faz com que uploads de pastas com mais arquivos que o limite sejam recusados.",
+      "filesUploadMaxTotalBytes": "Aumentar permite lotes maiores em um único upload, ocupando mais disco de uma vez. Reduzir faz com que uploads cuja soma ultrapasse o limite sejam recusados.",
+      "filesHistoryDir": "Apontar para outra pasta começa um armazenamento vazio nela; as versões guardadas na pasta antiga deixam de ser encontradas. A pasta precisa de espaço livre suficiente para o limite do histórico.",
+      "filesHistoryMaxFileBytes": "Aumentar protege arquivos maiores, com mais disco gasto por versão. Reduzir economiza disco, mas alterações em arquivos maiores deixam de poder ser comparadas ou restauradas.",
+      "filesHistoryMaxPerFile": "Aumentar permite voltar mais no histórico de um arquivo, ocupando mais disco. Reduzir descarta versões antigas mais cedo.",
+      "filesHistoryMaxStoreBytes": "Aumentar mantém mais histórico, ocupando mais disco na pasta do histórico. Reduzir libera disco, mas remove versões antigas mais cedo.",
+      "filesHistoryRetentionDays": "Aumentar mantém as versões disponíveis por mais tempo, ocupando mais disco. Reduzir remove versões antigas mais cedo, e elas deixam de poder ser restauradas.",
+      "filesHistoryMaxBatchEntries": "Aumentar permite excluir pastas maiores com possibilidade de recuperação, gastando mais disco e tempo por exclusão. Reduzir obriga mais exclusões de pastas a serem definitivas.",
+      "ripgrepPath": "Um caminho errado, um binário que não executa ou que esteja abaixo da versão mínima impede o backend de iniciar. Um caminho válido muda o programa que executa toda busca, localização de arquivo e substituição.",
+      "searchMaxMatches": "Aumentar mostra mais ocorrências em projetos grandes, com mais memória e tempo por busca. Reduzir faz buscas amplas pararem antes, com resultados parciais.",
+      "searchLocateMaxFiles": "Aumentar permite encontrar arquivos em pastas muito grandes, com mais memória e tempo. Reduzir pode deixar arquivos de projetos grandes fora da abertura rápida.",
+      "searchLocateDefaultResults": "Aumentar exibe listas de resultados mais longas por padrão, com respostas um pouco maiores. Reduzir exibe menos sugestões.",
+      "searchLocateMaxResults": "Aumentar permite listas de resultados mais longas, com respostas maiores. Reduzir limita todas as listas, mesmo quando se pede mais.",
+      "searchLocateCacheTtlMs": "Aumentar deixa consultas repetidas mais rápidas, mas arquivos novos ou renomeados demoram mais a aparecer. Reduzir mostra mudanças antes, listando a pasta com mais frequência.",
+      "searchPreviewContextChars": "Aumentar dá mais contexto por resultado, deixando as respostas maiores. Reduzir deixa a prévia mais compacta.",
+      "searchMaxFileBytes": "Aumentar inclui arquivos maiores nas buscas, deixando-as mais lentas. Reduzir acelera as buscas, mas deixa mais arquivos fora dos resultados.",
+      "searchMultilineMaxFileBytes": "Aumentar inclui arquivos maiores nas buscas multilinha, com mais memória por arquivo. Reduzir ignora mais arquivos nesse modo.",
+      "searchMaxConcurrentPerUser": "Aumentar permite mais buscas em paralelo por usuário, elevando o uso de CPU e disco. Reduzir protege a máquina, mas recusa buscas paralelas mais cedo.",
+      "searchTimeoutMs": "Aumentar faz buscas em projetos grandes terminarem com mais frequência, ocupando recursos por mais tempo. Reduzir devolve resultados parciais mais cedo.",
+      "searchReplaceMaxFiles": "Aumentar permite substituições mais amplas de uma vez, alterando mais arquivos ao mesmo tempo. Reduzir recusa substituições que atinjam mais arquivos que o limite.",
+      "searchProcessMaxBytes": "Aumentar permite conjuntos de resultados maiores, usando mais memória do backend. Reduzir protege a memória, mas trunca buscas amplas mais cedo.",
+      "transcriptActiveWindowSeconds": "Aumentar mantém conversas marcadas como ativas por mais tempo, mesmo depois de pararem. Reduzir pode marcar uma conversa como parada enquanto uma ferramenta demorada ainda está rodando.",
+      "transcriptToolResultMaxBytes": "Aumentar exibe saídas longas por inteiro, com respostas mais pesadas. Reduzir corta saídas longas com mais frequência.",
+      "transcriptImageMaxBytes": "Aumentar permite abrir imagens maiores, com transferências mais pesadas. Reduzir recusa mais imagens ao abri-las pelo histórico.",
+      "transcriptFollowActiveMs": "Aumentar reduz a atividade de disco, mas novas mensagens demoram mais a aparecer. Reduzir mostra atualizações antes, com verificações mais frequentes.",
+      "transcriptFollowIdleMs": "Aumentar reduz as verificações, mas uma conversa retomada demora mais a exibir as novas mensagens. Reduzir percebe conversas retomadas mais cedo, com verificações mais frequentes.",
+      "transcriptFollowMaxPerConnection": "Aumentar permite que uma tela acompanhe mais conversas, com mais carga por conexão. Reduzir recusa o acompanhamento de conversas extras mais cedo.",
+      "transcriptFollowMax": "Aumentar suporta mais acompanhamentos simultâneos, elevando a atividade de disco e CPU. Reduzir protege a máquina, mas recusa acompanhamentos mais cedo para todos.",
+      "attachmentMaxBytes": "Aumentar aceita anexos maiores, consumindo mais memória do backend por sessão. Reduzir recusa imagens e arquivos maiores na caixa de mensagem.",
+      "attachmentTtlSeconds": "Aumentar mantém os anexos disponíveis por mais tempo, ocupando mais memória. Reduzir libera memória mais cedo, mas um anexo pode expirar antes de a mensagem ser enviada.",
+      "attachmentMemoryBytes": "Aumentar permite que mais anexos convivam, elevando o uso de memória do backend. Reduzir economiza memória, mas anexos antigos são descartados mais cedo.",
+      "contextWarnPercent": "Aumentar avisa com menos frequência, deixando contextos grandes passarem sem alerta. Reduzir avisa mais cedo. O aviso nunca impede o envio.",
+      "contextDraftWindowTokens": "Aumentar faz o aviso dos rascunhos aparecer mais tarde; reduzir faz aparecer mais cedo. Afeta apenas a estimativa exibida antes de a sessão começar.",
+      "contextMaxBytes": "Aumentar permite contextos maiores, que consomem mais da janela de contexto do agente e da memória. Reduzir bloqueia o envio de mensagens com conjuntos grandes de arquivos."
+    },
+    "group": {
+      "portsOfTheLocalStack": "Portas e acesso da stack local",
+      "postgresql": "Banco de dados (PostgreSQL)",
+      "openidConnect": "Login e endereços (OpenID Connect)",
+      "publicOrigin": "Endereço público",
+      "runtime": "Execução e logs",
+      "workspaces": "Áreas de trabalho",
+      "terminal": "Terminal",
+      "sessions": "Sessões",
+      "websocketLimits": "Conexão em tempo real, proxies e lembretes de decisão",
+      "workflows": "Workflows",
+      "permission": "Permissões",
+      "auditTrailRetention": "Retenção da trilha de auditoria",
+      "usageAndCost": "Uso e custo",
+      "pushNotifications": "Notificações push e segredos",
+      "devices": "Dispositivos",
+      "logsAndDiagnostics": "Logs e diagnóstico",
+      "undoSnapshots": "Snapshots para desfazer",
+      "explorerAndEditor": "Explorador e editor de arquivos",
+      "previewsAndTransfer": "Downloads e uploads",
+      "localHistory": "Histórico local de arquivos",
+      "search": "Busca, histórico de conversas e anexos"
+    },
+    "groupHelp": {
+      "portsOfTheLocalStack": "As portas que a stack local publica e o administrador do provedor de identidade: onde cada serviço da stack responde nesta máquina.",
+      "postgresql": "O banco onde o backend guarda tudo: usuário, senha, nome e a string de conexão que o backend usa.",
+      "openidConnect": "Como as pessoas entram: o provedor de identidade que emite os tokens, os clientes do web e do app e os endereços que o app oferece.",
+      "publicOrigin": "O endereço HTTPS público usado quando a stack é publicada na internet por um túnel.",
+      "runtime": "Como o backend roda: o modo e quanto detalhe o log guarda.",
+      "workspaces": "Em quais pastas o agente de código pode trabalhar e onde o backend avisa os scripts de que está rodando.",
+      "terminal": "O terminal integrado: quem pode abrir, quantos podem rodar, quanto ele lembra e quando um ocioso fecha.",
+      "sessions": "As sessões do agente de código: quantas rodam ao mesmo tempo, quanto cada uma pode gastar e trabalhar, quando uma ociosa fecha e como cada uma abre.",
+      "websocketLimits": "A conexão em tempo real com as telas: quanto um cliente pode enviar, quais proxies são confiáveis e quando decisões pendentes são lembradas.",
+      "workflows": "Os tetos dos workflows de sessões: tempo, custo, profundidade, sessões, execuções por hora e os limites de importá-los e exportá-los.",
+      "permission": "Quanto tempo uma pergunta ou permissão espera por resposta, como é estendida e quanto tempo vivem as regras concedidas.",
+      "auditTrailRetention": "Por quanto tempo a trilha de auditoria guarda os fatos e com que frequência os antigos são removidos.",
+      "usageAndCost": "Por quanto tempo os registros de uso e custo são guardados.",
+      "pushNotifications": "Para onde vão as notificações push aos celulares e com qual credencial, e a chave que protege os segredos guardados pelo backend.",
+      "devices": "Os celulares pareados às contas: quando uma aprovação exige login recente e quando um dispositivo sem uso é marcado inativo ou revogado.",
+      "logsAndDiagnostics": "Quem opera a instalação, quanto log o backend guarda em memória, quantos podem acompanhá-lo ao vivo e quando um nível elevado avisa.",
+      "undoSnapshots": "As cópias guardadas para que uma mudança do agente de código possa ser desfeita: onde ficam e até que tamanho podem chegar.",
+      "explorerAndEditor": "O explorador e o editor de arquivos: quantos arquivos uma árvore mostra, quais arquivos abrem em modo leve e os limites de copiar, apagar e observar pastas.",
+      "previewsAndTransfer": "Baixar e enviar arquivos: o maior arquivo, pacote e envio aceitos.",
+      "localHistory": "O histórico local dos arquivos: onde as versões ficam, quantas por arquivo, de que tamanho e por quanto tempo.",
+      "search": "A busca nos arquivos, o histórico das conversas, os anexos e o contexto enviado com uma mensagem: limites e tempos."
+    }
+  },
+  "workflowOption": {
+    "autonomyAutonomous": {
+      "label": "Autônomo",
+      "help": "A execução decide como o perfil diz e só para no que não pode decidir."
+    },
+    "autonomyBalanced": {
+      "label": "Equilibrado",
+      "help": "A execução corrige o que consegue e pergunta o resto a você."
+    },
+    "autonomySupervised": {
+      "label": "Supervisionado",
+      "help": "Toda decisão e todo erro esperam por você."
+    },
+    "blocksItem": {
+      "label": "Só este lote",
+      "help": "Só este lote espera; os lotes que não dependem dele seguem."
+    },
+    "blocksRun": {
+      "label": "A execução inteira",
+      "help": "A execução inteira espera até a resposta chegar."
+    },
+    "channelsCenter": {
+      "label": "Central de avisos",
+      "help": "O aviso aparece na central de avisos do app."
+    },
+    "channelsPush": {
+      "label": "Notificação push",
+      "help": "O aviso é enviado como notificação push aos seus dispositivos."
+    },
+    "checksBranch": {
+      "label": "Branch já existe",
+      "help": "Confere se o branch da execução já existe e pergunta se reusa, cria com sufixo ou cancela."
+    },
+    "checksBudget": {
+      "label": "Custo estimado",
+      "help": "Estima o custo pelas execuções anteriores e pergunta o que fazer quando passa do orçamento."
+    },
+    "checksReview": {
+      "label": "Revisar o material",
+      "help": "Uma sessão curta, somente leitura, lê o material e transforma cada ambiguidade numa decisão antes de começar."
+    },
+    "checksRulesForCommands": {
+      "label": "Regras para os comandos",
+      "help": "Encontra os comandos de que a execução precisa sem regra que os autorize e pede a sua autorização antes."
+    },
+    "checksSessionsAvailable": {
+      "label": "Vagas de sessão",
+      "help": "Avisa quando a instalação não tem vagas livres para novas sessões."
+    },
+    "checksWorkspaceClean": {
+      "label": "Pasta sem mudanças pendentes",
+      "help": "Confere se há mudanças sem commit na pasta e pergunta se segue, usa uma worktree ou cancela."
+    },
+    "commitAtEnd": {
+      "label": "Um commit no fim",
+      "help": "Todo o trabalho entra num único commit quando a execução termina."
+    },
+    "commitNever": {
+      "label": "Sem commits",
+      "help": "A execução deixa as mudanças na pasta sem fazer commit."
+    },
+    "commitPerItem": {
+      "label": "Um commit por lote",
+      "help": "Cada lote ganha um commit próprio, e cada um pode ser desfeito sozinho."
+    },
+    "concurrencyParallel": {
+      "label": "Rodar junto",
+      "help": "A nova execução começa na hora, até o limite de execuções simultâneas."
+    },
+    "concurrencyQueue": {
+      "label": "Esperar na fila",
+      "help": "A nova execução espera e começa quando a atual termina."
+    },
+    "concurrencySkip": {
+      "label": "Descartar",
+      "help": "A nova execução é descartada enquanto outra deste workflow está rodando."
+    },
+    "confidenceHigh": {
+      "label": "Alta",
+      "help": "A recomendação é bem fundamentada."
+    },
+    "confidenceLow": {
+      "label": "Baixa",
+      "help": "A recomendação é pouco mais que um palpite."
+    },
+    "confidenceMedium": {
+      "label": "Média",
+      "help": "A recomendação provavelmente está certa, mas não é garantida."
+    },
+    "decisionApprove": {
+      "label": "Aprovar",
+      "help": "O plano é aprovado e a sessão segue para executá-lo."
+    },
+    "decisionReject": {
+      "label": "Rejeitar",
+      "help": "O plano é rejeitado e a sessão lê o motivo para repensá-lo."
+    },
+    "kindConfirm": {
+      "label": "Sim ou não",
+      "help": "A pessoa confirma ou recusa."
+    },
+    "kindList": {
+      "label": "Revisar uma lista",
+      "help": "A pessoa aprova, edita ou rejeita uma lista de itens proposta."
+    },
+    "kindMulti": {
+      "label": "Várias escolhas",
+      "help": "A pessoa pode escolher mais de uma opção."
+    },
+    "kindSingle": {
+      "label": "Uma escolha",
+      "help": "A pessoa escolhe exatamente uma opção."
+    },
+    "kindText": {
+      "label": "Texto livre",
+      "help": "A pessoa escreve a resposta."
+    },
+    "lifetimePerRequest": {
+      "label": "Uma nova a cada vez",
+      "help": "Cada pergunta abre uma conversa nova, sem memória das outras."
+    },
+    "lifetimePersistent": {
+      "label": "Uma conversa mantida",
+      "help": "Uma conversa por workflow e pasta, retomada a cada pergunta."
+    },
+    "methodDELETE": {
+      "label": "DELETE",
+      "help": "Pede ao endereço que apague algo."
+    },
+    "methodGET": {
+      "label": "GET",
+      "help": "Lê do endereço sem alterar nada."
+    },
+    "methodPATCH": {
+      "label": "PATCH",
+      "help": "Altera parte de algo no endereço com o corpo."
+    },
+    "methodPOST": {
+      "label": "POST",
+      "help": "Envia o corpo ao endereço, em geral para criar algo."
+    },
+    "methodPUT": {
+      "label": "PUT",
+      "help": "Substitui algo no endereço pelo corpo."
+    },
+    "minConfidenceHigh": {
+      "label": "Alta",
+      "help": "O respondedor só responde sozinho quando está muito seguro."
+    },
+    "minConfidenceLow": {
+      "label": "Baixa",
+      "help": "O respondedor responde sozinho mesmo sem estar muito seguro."
+    },
+    "minConfidenceMedium": {
+      "label": "Média",
+      "help": "O respondedor responde sozinho quando está razoavelmente seguro; senão, você recebe uma recomendação."
+    },
+    "needsDecisionHuman": {
+      "label": "A pessoa, e a execução espera",
+      "help": "Você responde, e a execução espera a sua resposta."
+    },
+    "needsDecisionHumanNonBlocking": {
+      "label": "A pessoa, sem parar",
+      "help": "Você responde, e os lotes que não dependem disso seguem enquanto isso."
+    },
+    "needsDecisionResponder": {
+      "label": "O respondedor",
+      "help": "Um respondedor decide pela recomendação da nota; você decide se ele discordar."
+    },
+    "notifyOnBudget80": {
+      "label": "80% do orçamento gasto",
+      "help": "Um aviso quando uma execução gastou 80% do teto de custo."
+    },
+    "notifyOnDecision": {
+      "label": "Uma decisão aguarda",
+      "help": "Um aviso quando uma execução precisa que você decida algo."
+    },
+    "notifyOnItemDone": {
+      "label": "Um lote concluído",
+      "help": "Um aviso a cada lote que termina."
+    },
+    "notifyOnItemFailed": {
+      "label": "Um lote falhou",
+      "help": "Um aviso a cada lote que falha."
+    },
+    "notifyOnRunFailed": {
+      "label": "A execução falhou",
+      "help": "Um aviso quando uma execução termina em falha."
+    },
+    "notifyOnRunFinished": {
+      "label": "A execução terminou",
+      "help": "Um aviso quando uma execução termina com sucesso."
+    },
+    "notifyOnRunPaused": {
+      "label": "A execução pausou",
+      "help": "Um aviso quando uma execução é pausada."
+    },
+    "notifyOnRunStarted": {
+      "label": "A execução começou",
+      "help": "Um aviso quando uma execução começa."
+    },
+    "notifyOnRunStopped": {
+      "label": "A execução foi parada",
+      "help": "Um aviso quando uma execução é parada antes do fim."
+    },
+    "ofBoolean": {
+      "label": "Sim ou não",
+      "help": "Cada item da lista é verdadeiro ou falso."
+    },
+    "ofNumber": {
+      "label": "Número",
+      "help": "Cada item da lista é um número."
+    },
+    "ofText": {
+      "label": "Texto",
+      "help": "Cada item da lista é um texto."
+    },
+    "onDeadlineRecommended": {
+      "label": "Seguir a recomendação",
+      "help": "A resposta recomendada é adotada e a execução segue."
+    },
+    "onDeadlineStop": {
+      "label": "Parar a execução",
+      "help": "A execução para quando ninguém respondeu a tempo."
+    },
+    "onErrorContinue": {
+      "label": "Seguir",
+      "help": "A falha é registrada e a execução segue para o próximo passo."
+    },
+    "onErrorFail": {
+      "label": "Falhar a execução",
+      "help": "Uma falha deste passo faz a execução inteira falhar."
+    },
+    "onExhaustedContinue": {
+      "label": "Seguir",
+      "help": "Quando as visitas acabam, a execução segue para o próximo passo."
+    },
+    "onExhaustedFail": {
+      "label": "Falhar a execução",
+      "help": "Quando as visitas acabam, a execução falha."
+    },
+    "onItemFailureEscalate": {
+      "label": "Perguntar à pessoa",
+      "help": "Um lote que falhou vira uma decisão para você."
+    },
+    "onItemFailureSkip": {
+      "label": "Pular o lote",
+      "help": "O lote que falhou é pulado e os seguintes continuam."
+    },
+    "onItemFailureStop": {
+      "label": "Parar a execução",
+      "help": "Um lote que falhou para a execução inteira."
+    },
+    "outputHandoff": {
+      "label": "Nota de passagem",
+      "help": "A sessão devolve a nota fixa: estado, resumo, arquivos alterados, o que falta e decisões em aberto."
+    },
+    "permissionsAskHuman": {
+      "label": "Perguntar a uma pessoa",
+      "help": "Todo pedido vai para você nas telas e por push, como numa sessão normal."
+    },
+    "permissionsAuto": {
+      "label": "Automático, pela lista do passo",
+      "help": "Só o que a lista de permitidos deste passo cobre é aprovado sem perguntar."
+    },
+    "permissionsReadOnly": {
+      "label": "Somente leitura",
+      "help": "A sessão só lê e nunca altera nada."
+    },
+    "permissionsRulesOnly": {
+      "label": "Só as regras",
+      "help": "O que as suas regras não autorizam é negado na hora, com um motivo que o agente lê."
+    },
+    "permissionsRulesThenHuman": {
+      "label": "Regras, depois uma pessoa",
+      "help": "O que as suas regras autorizam roda; o resto vira uma decisão para você."
+    },
+    "plansHuman": {
+      "label": "A pessoa",
+      "help": "Você aprova ou rejeita cada plano."
+    },
+    "plansReviewer": {
+      "label": "O revisor",
+      "help": "Uma sessão revisora aprova ou rejeita os planos sozinha."
+    },
+    "plansReviewerThenHuman": {
+      "label": "O revisor, depois a pessoa",
+      "help": "O revisor decide, e você entra se ele rejeitar um plano duas vezes."
+    },
+    "profileAutonomous": {
+      "label": "Autônomo",
+      "help": "A execução decide como o perfil diz e só para no que não pode decidir."
+    },
+    "profileBalanced": {
+      "label": "Equilibrado",
+      "help": "A execução corrige o que consegue e pergunta o resto a você."
+    },
+    "profileSupervised": {
+      "label": "Supervisionado",
+      "help": "Toda decisão e todo erro esperam por você."
+    },
+    "questionsHuman": {
+      "label": "A pessoa",
+      "help": "Você responde às perguntas que as sessões fazem."
+    },
+    "questionsResponder": {
+      "label": "O arquiteto",
+      "help": "Uma sessão arquiteta responde, e pergunta a você quando não sabe."
+    },
+    "restartHuman": {
+      "label": "Esperar a pessoa",
+      "help": "A execução interrompida espera você retomá-la."
+    },
+    "restartOnce": {
+      "label": "Retomar sozinha, uma vez",
+      "help": "A execução retoma sozinha uma vez; uma segunda interrupção espera você."
+    },
+    "severityError": {
+      "label": "Erro",
+      "help": "Marca o aviso como algo que deu errado."
+    },
+    "severityInfo": {
+      "label": "Informação",
+      "help": "Marca o aviso como informação simples."
+    },
+    "severitySuccess": {
+      "label": "Sucesso",
+      "help": "Marca o aviso como algo que deu certo."
+    },
+    "severityWarning": {
+      "label": "Alerta",
+      "help": "Marca o aviso como algo que pede atenção."
+    },
+    "thenModeAcceptEdits": {
+      "label": "Aceitar edições",
+      "help": "A sessão edita arquivos sem perguntar e ainda pergunta antes do resto."
+    },
+    "thenModeAllowAll": {
+      "label": "Liberar tudo (recusado)",
+      "help": "Não aceito: um workflow nunca aprova ferramentas sozinho."
+    },
+    "thenModeAsk": {
+      "label": "Perguntar",
+      "help": "A sessão pergunta antes de cada ferramenta, como de costume."
+    },
+    "typeBoolean": {
+      "label": "Sim ou não",
+      "help": "O valor é verdadeiro ou falso."
+    },
+    "typeEnum": {
+      "label": "Escolha fixa",
+      "help": "O valor é um de um conjunto fixo que você lista."
+    },
+    "typeList": {
+      "label": "Lista",
+      "help": "O valor é uma lista de itens."
+    },
+    "typeNumber": {
+      "label": "Número",
+      "help": "O valor é um número."
+    },
+    "typeObject": {
+      "label": "Grupo de campos",
+      "help": "O valor contém campos próprios, cada um com nome."
+    },
+    "typePath": {
+      "label": "Caminho",
+      "help": "O valor é o caminho de uma pasta ou arquivo."
+    },
+    "typeText": {
+      "label": "Texto",
+      "help": "O valor é um texto livre."
+    },
+    "verificationFix": {
+      "label": "Corrigir, depois perguntar",
+      "help": "Até três sessões de correção e um diagnóstico rodam antes de perguntar a você."
+    },
+    "verificationFixAndRetry": {
+      "label": "Corrigir, tentar de novo, perguntar",
+      "help": "Depois das correções e do diagnóstico, mais uma tentativa segue a orientação dele antes de perguntar a você."
+    },
+    "verificationHuman": {
+      "label": "Perguntar à pessoa na hora",
+      "help": "Uma verificação que falhou vai direto para você."
+    },
+    "waitForClose": {
+      "label": "A sessão fechar",
+      "help": "O passo espera até a sessão ser fechada."
+    },
+    "waitForNone": {
+      "label": "Nada",
+      "help": "O passo segue na hora, deixando a sessão trabalhando."
+    },
+    "waitForTurn": {
+      "label": "O fim do turno",
+      "help": "O passo espera até o agente terminar de responder ao prompt."
+    },
+    "triggerManual": {
+      "label": "À mão",
+      "help": "A execução só começa quando alguém a inicia, preenchendo as entradas."
+    },
+    "triggerSessionStarted": {
+      "label": "Quando uma sessão começa",
+      "help": "Começa quando uma sessão do agente é aberta."
+    },
+    "triggerSessionTurnCompleted": {
+      "label": "Quando uma sessão termina um turno",
+      "help": "Começa sempre que uma sessão termina de responder um prompt."
+    },
+    "triggerSessionClosed": {
+      "label": "Quando uma sessão fecha",
+      "help": "Começa quando uma sessão é fechada."
+    },
+    "triggerSessionQuestionAsked": {
+      "label": "Quando uma sessão faz uma pergunta",
+      "help": "Começa quando o agente faz uma pergunta à pessoa — o workflow pode respondê-la."
+    },
+    "triggerSessionPlanProposed": {
+      "label": "Quando uma sessão propõe um plano",
+      "help": "Começa quando o agente propõe um plano — o workflow pode revisá-lo."
+    },
+    "triggerPermissionRequested": {
+      "label": "Quando uma permissão é pedida",
+      "help": "Começa quando o agente pede permissão para usar uma ferramenta."
+    },
+    "triggerToolCompleted": {
+      "label": "Quando uma ferramenta termina",
+      "help": "Começa depois que o agente usa uma ferramenta, como editar um arquivo ou rodar um comando."
+    },
+    "triggerFilesChanged": {
+      "label": "Quando arquivos mudam",
+      "help": "Começa quando arquivos de uma pasta mudam, depois da espera definida."
+    },
+    "triggerWorkflowRunFinished": {
+      "label": "Quando outro workflow termina",
+      "help": "Começa quando uma execução de um workflow termina."
+    },
+    "triggerSchedule": {
+      "label": "Numa agenda",
+      "help": "Começa nos horários que a agenda cron diz."
+    },
+    "sessionOriginAny": {
+      "label": "Qualquer um",
+      "help": "Sessões abertas por uma pessoa ou por um workflow."
+    },
+    "sessionOriginHuman": {
+      "label": "Uma pessoa",
+      "help": "Só sessões que uma pessoa abriu."
+    },
+    "sessionOriginWorkflow": {
+      "label": "Um workflow",
+      "help": "Só sessões que um workflow abriu."
+    },
+    "kindFileRead": {
+      "label": "Ler",
+      "help": "Ler um arquivo."
+    },
+    "kindFileEdit": {
+      "label": "Editar",
+      "help": "Editar um arquivo."
+    },
+    "kindFileWrite": {
+      "label": "Gravar",
+      "help": "Escrever um arquivo."
+    },
+    "kindFileDelete": {
+      "label": "Apagar",
+      "help": "Apagar um arquivo."
+    },
+    "kindFileMove": {
+      "label": "Mover",
+      "help": "Mover um arquivo."
+    },
+    "kindSearch": {
+      "label": "Busca",
+      "help": "Buscar nos arquivos."
+    },
+    "kindShell": {
+      "label": "Shell",
+      "help": "Executar um comando de shell."
+    },
+    "kindShellOutput": {
+      "label": "Saída",
+      "help": "Ler a saída de um comando."
+    },
+    "kindWebFetch": {
+      "label": "Página",
+      "help": "Buscar uma página."
+    },
+    "kindWebSearch": {
+      "label": "Pesquisa na web",
+      "help": "Pesquisar na web."
+    },
+    "kindMcp": {
+      "label": "MCP",
+      "help": "Usar uma ferramenta MCP."
+    },
+    "kindAgent": {
+      "label": "Subagente",
+      "help": "Iniciar um subagente."
+    },
+    "kindQuestion": {
+      "label": "Pergunta",
+      "help": "Fazer uma pergunta à pessoa."
+    },
+    "kindPlan": {
+      "label": "Plano",
+      "help": "Propor um plano para aprovação."
+    },
+    "kindTasks": {
+      "label": "Tarefas",
+      "help": "Mudar a lista de tarefas."
+    },
+    "kindAnswer": {
+      "label": "Resposta",
+      "help": "Responder a uma pergunta."
+    },
+    "kindOther": {
+      "label": "Ferramenta",
+      "help": "Usar uma ferramenta."
+    },
+    "remediationsRetry": {
+      "label": "Tentar de novo",
+      "help": "Mais uma sessão para o passo que falhou."
+    },
+    "remediationsResumeConversation": {
+      "label": "Retomar a conversa",
+      "help": "A mesma conversa segue, com o que já sabia."
+    },
+    "remediationsTakeOver": {
+      "label": "Assumir",
+      "help": "A execução espera, pausada, enquanto você trabalha no lote."
+    },
+    "remediationsStop": {
+      "label": "Parar a execução",
+      "help": "A execução para aqui; o que foi feito fica. Sempre oferecida, mesmo sem marcar."
+    },
+    "remediationsRetryWithGuidance": {
+      "label": "Tentar de novo com orientação",
+      "help": "Mais uma sessão, com a sua orientação no prompt."
+    },
+    "remediationsSkipItem": {
+      "label": "Pular o lote",
+      "help": "O lote é pulado, e os que esperam por ele; o próximo começa."
+    },
+    "remediationsGrantRuleAndRetry": {
+      "label": "Permitir e tentar de novo",
+      "help": "Uma regra é concedida, e o passo roda de novo."
+    },
+    "remediationsRaiseLimitAndContinue": {
+      "label": "Aumentar o limite e continuar",
+      "help": "O limite sobe e a execução segue."
+    },
+    "remediationsResumeWithOldVersion": {
+      "label": "Seguir com a versão antiga",
+      "help": "A execução segue na versão em que começou."
+    },
+    "remediationsEditAndResume": {
+      "label": "Editar o workflow e retomar",
+      "help": "A execução segue numa versão mais nova do workflow."
+    },
+    "remediationsResumeFrom": {
+      "label": "Retomar de um passo",
+      "help": "A execução volta ao passo e ao lote que você escolher."
     }
   }
 }

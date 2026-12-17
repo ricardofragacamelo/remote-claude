@@ -551,6 +551,22 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 - Nunca o texto do workflow, prompt, saída nem conteúdo de arquivo no log: o I/O diz ids, estados,
   tamanhos e contagens.
 
+### A configuração da instalação
+
+`installation_settings` (migration `0056`, [ADR-033](../shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)):
+uma linha por variável de ambiente que a tela de configuração trocou — `key` (o nome da variável,
+`CHECK` de forma), `value` (texto, até 4096; `""` é um valor), `revision` (um ULID novo a cada
+escrita: o que o `If-Match` nomeia), `updated_by` e as colunas de auditoria. Restaurar o padrão
+apaga a linha. Nunca guarda uma variável da classe `file` — segredo incluído.
+
+É lida **antes** do container do Nest existir, por um cliente `pg` próprio
+(`infrastructure/config/installation-settings/boot.ts`): a configuração depende dela, e o pool do
+Drizzle depende da configuração. Sem a tabela (a primeira subida, antes da migration), não há
+linhas. Uma linha que o validador recusa é descartada com `warn`, nunca derruba a subida. Escrita e
+remoção são condicionais à revisão lida (`UPDATE … WHERE revision = $1`, `INSERT … ON CONFLICT DO
+NOTHING`), e cada uma vai à trilha (`installationSetting.changed`, `installationSetting.reset`)
+antes de acontecer.
+
 ### A trilha de auditoria
 
 A tabela de auditoria foge de duas convenções acima, e foge de propósito.

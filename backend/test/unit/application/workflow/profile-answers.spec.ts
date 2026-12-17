@@ -237,10 +237,10 @@ describe('the responders of the profiles — plan 35, B-17, B-18', () => {
     expect((await profiles.claim(request('plan'))).kind).toBe('none');
   });
 
-  it('answers with the role, the confidence and the model the workflow wrote — S-99, B-20', async () => {
+  it('answers with the role, the confidence, the model and the effort the workflow wrote — S-99, B-20', async () => {
     const { stored, definition } = aRun(
       'autonomous',
-      'responders:\n  architect: { prompt: "You are the CLI expert.", minConfidence: high, model: m }\n',
+      'responders:\n  architect: { prompt: "You are the CLI expert.", minConfidence: high, model: m, effort: max }\n',
     );
     const profiles = profilesOf(stored, definition);
 
@@ -249,6 +249,7 @@ describe('the responders of the profiles — plan 35, B-17, B-18', () => {
     await new Promise<void>((resolve) => setImmediate(resolve));
 
     expect(sessions.prompts[0]?.text.startsWith('You are the CLI expert.')).toBe(true);
+    expect(sessions.opened[0]).toMatchObject({ model: 'm', effort: 'max' });
   });
 
   it('takes nothing of a run that is gone', async () => {

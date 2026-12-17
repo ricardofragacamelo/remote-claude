@@ -26,6 +26,10 @@ Em `scripts/lib/stack.mjs`, ao lado do `pushProviderDouble`:
   loopback) com um cabeçalho secreto lido de arquivo;
 - o helper da [D-18](decisions.md#f5--e2e), que grava `next_fire_at` (e, para o perdido,
   `last_evaluated_at`) no passado, e o `RC_WORKFLOW_SCHEDULE_TICK_MS` curto do stack;
+- o que o runner calcula para o stack (o host e a porta do dublê de SMTP, o intervalo curto) chega ao
+  backend por `--set`, pelo `computedSettings` de `scripts/lib/backend-settings.mjs`, para um valor
+  guardado na tela nunca vencer o que o teste precisa (ADR-033, [D-22](decisions.md#f0--normas-e-contrato));
+  a senha do dublê vai em arquivo, nunca na linha de comando;
 - senha do SMTP e segredo do webhook do dublê na allowlist do gitleaks, no mesmo commit (R-09).
 
 ### B-19 — E2E do web 🔲
@@ -45,7 +49,9 @@ Em `scripts/lib/stack.mjs`, ao lado do `pushProviderDouble`:
 - agendamento: horário semeado no passado → a execução aparece, uma só, com `trigger: schedule`;
   semeado com o backend "desligado" (`last_evaluated_at` antigo) → um perdido, com o motivo, na tela
   e na central;
-- Configurações → Webhooks lista a entrada sem valor de cabeçalho.
+- Configurações → Webhooks lista a entrada sem valor de cabeçalho;
+- as seções Email e Webhooks entram no cenário `e2e/scenarios/page-never-scrolls.json` e a página não
+  rola com elas abertas (regra 15 do AGENTS).
 
 ### B-20 — E2E do app 🔲
 
@@ -60,7 +66,7 @@ No e2e do app (`pnpm test:e2e:mobile`):
 
 ## Cenários cobertos
 
-S-104…S-114.
+S-104…S-114, S-117.
 
 ---
 

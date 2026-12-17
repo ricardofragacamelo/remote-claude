@@ -6,7 +6,9 @@ import { axe } from 'jest-axe';
 import { BuilderComposer } from '@/features/workflow-editor/components/BuilderComposer';
 import { api } from '@/shared/api/api';
 import { AppError } from '@/shared/api/errors';
+import { DEFAULTS, MODELS } from '../../../support/claude-settings';
 import { anEngineList } from '../../../support/engines';
+import { NO_AGENT } from '@/features/workflow-editor/lib/workflow-agent';
 import { render, translator } from '../../../support/render';
 import {
   aBuilder,
@@ -46,6 +48,12 @@ beforeEach(() => {
     if (path === '/workspaces/open-folders') {
       return Promise.resolve({ folders: [{ path: '/srv/app' }] }) as never;
     }
+    if (path.includes('/models')) {
+      return Promise.resolve({ models: MODELS }) as never;
+    }
+    if (path.includes('/defaults')) {
+      return Promise.resolve(DEFAULTS) as never;
+    }
     return Promise.resolve({ folders: [] }) as never;
   });
 });
@@ -54,7 +62,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const asks = () => screen.queryByRole('group', { name: t('workflowEditor.ask.title') });
+const asks = () => screen.queryByRole('region', { name: t('workflowEditor.ask.title') });
 const box = () => screen.getByRole('textbox', { name: t('workflowEditor.builder.prompt') });
 const chips = () => screen.getByRole('list', { name: t('workflowEditor.ask.chips') });
 
@@ -106,7 +114,7 @@ describe('the requests made ready — plan 41, B-09', () => {
       <Panel builder={builder} setup={aSetup({ folder: '/srv/app' })} document={aDocument(TEXT)} />,
     );
     await userEvent.click(review());
-    expect(builder.start).toHaveBeenCalledWith('/srv/app', null, {
+    expect(builder.start).toHaveBeenCalledWith('/srv/app', NO_AGENT, {
       first: {
         ask: { prompt: t('workflowEditor.ask.reviewPrompt'), intent: 'review' },
         yaml: TEXT,
@@ -133,7 +141,7 @@ describe('the requests made ready — plan 41, B-09', () => {
     );
     expect(screen.getByRole('alert')).toHaveTextContent(t('workflow.error.builderFolderNeeded'));
     await userEvent.click(screen.getByRole('button', { name: t('workflowEditor.builder.start') }));
-    expect(builder.start).toHaveBeenCalledWith('/srv/app', null, {
+    expect(builder.start).toHaveBeenCalledWith('/srv/app', NO_AGENT, {
       purpose: 'diagnose',
       runId: 'r1',
       first: { ask: first, yaml: TEXT },
@@ -199,9 +207,11 @@ describe('what came of a request — plan 41, B-13, B-15', () => {
     const groups = screen
       .getAllByRole('heading', { level: 4 })
       .map((heading) => heading.textContent);
+    // The worst first; the ready-made requests stay offered under what the review found.
     expect(groups).toEqual([
       t('workflowEditor.findings.high', { count: 1 }),
       t('workflowEditor.findings.low', { count: 1 }),
+      t('workflowEditor.ask.title'),
     ]);
     await userEvent.click(
       screen.getByRole('button', { name: t('workflowEditor.findings.seeStep', { step: 'a' }) }),

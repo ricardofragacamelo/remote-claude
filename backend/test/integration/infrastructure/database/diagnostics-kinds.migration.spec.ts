@@ -42,6 +42,8 @@ const LATER_KINDS = new Set<string>([
   'workflow.builderOpened',
   'workflow.builderProposed',
   'workflow.builderClosed',
+  'installationSetting.changed',
+  'installationSetting.reset',
 ]);
 
 /** A fact of the trail, as `audit_events` takes one. */

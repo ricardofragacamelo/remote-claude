@@ -81,6 +81,7 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-49 | as estatísticas de outro usuário dão 404 | err | integração | `WORKFLOW_NOT_FOUND` 404 | B-07 | ⬜ |
 | S-50 | 50 execuções de 30 passos respondem dentro do teto medido, com o índice usado | fron | integração | — | B-07 | ⬜ |
 | S-51 | um passo renomeado entre versões aparece com o nome de cada versão, sem somar | eq | integração | — | B-07 | ⬜ |
+| S-135 | o mesmo passo rodado com dois modelos dá os números de todas e duas linhas na divisão por agente; uma execução anterior à coluna entra como agente desconhecido; o agente gravado é o efetivo (escrito, herdado do topo no mesmo motor, ou o padrão configurado) ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-07 | ⬜ |
 | S-52 | ativar a v3 escreve a linha; desativar fecha a linha | est | integração | — | B-08 | ⬜ |
 | S-53 | ativar a v4 com a v3 ativa fecha a da v3 e abre a da v4, na mesma transação | est | integração | — | B-08 | ⬜ |
 | S-54 | o histórico diz que a anterior da v4 é a v3 | eq | integração | — | B-08 | ⬜ |
@@ -104,6 +105,7 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-67 | fora de `{{`, o completar de sempre não muda | eq | integração | — | B-10 | ⬜ |
 | S-68 | fora de um passo, dentro de `{{`, só as entradas | fron | unit | — | B-10 | ⬜ |
 | S-69 | o completar nos campos do inspetor insere a expressão inteira, com as chaves | eq | integração | — | B-10 | ⬜ |
+| S-138 | o "Inserir um valor" do texto longo e as sugestões do `template` listam o escopo do backend (com tipo, descrição e o grupo "Talvez"), no lugar da lista montada no cliente, e não há um segundo inseridor no campo ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-09, B-10 | ⬜ |
 | S-70 | "Testar a partir daqui" pelo menu do nó roda com `from` | eq | integração | — | B-11 | ⬜ |
 | S-71 | "Simular falha aqui" põe o passo na lista e o resultado segue o caminho de erro | eq | integração | — | B-11 | ⬜ |
 | S-72 | a falha simulada tem a marca própria, diferente de uma falha real | eq | integração | — | B-11 | ⬜ |
@@ -146,10 +148,12 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-104 | a estimativa conta os passos sem dados e diz quantos | fron | unit | — | B-17 | ⬜ |
 | S-105 | sem nenhuma execução terminada, a estimativa não aparece e o formulário diz por quê | fron | integração | — | B-17 | ⬜ |
 | S-106 | um caminho que repete um passo três vezes soma o custo três vezes | eq | unit | — | B-17 | ⬜ |
+| S-136 | trocar o modelo de um passo (ou o do topo, no mesmo motor) faz a estimativa usar só o histórico do agente novo; sem ele, o passo conta como "sem dados para este agente" ([D-16](decisions.md#f0--normas-e-contrato)) | est | unit | — | B-17 | ⬜ |
 | S-107 | o painel Permissões mostra a autonomia, as sessões, as pastas e os avisos do texto | eq | integração | — | B-18 | ⬜ |
 | S-108 | mudar a autonomia no texto atualiza o painel | est | integração | — | B-18 | ⬜ |
 | S-109 | uma linha do painel leva ao trecho do texto | eq | integração | — | B-18 | ⬜ |
 | S-110 | sem nada sensível, o painel diz isso | fron | integração | — | B-18 | ⬜ |
+| S-137 | o painel Permissões diz, por sessão e por responder, o agente, o modelo e o esforço efetivos; vazio mostra o padrão do agente, e uma sessão de outro motor não mostra o modelo do topo ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-18 | ⬜ |
 | S-111 | comparar a v2 e a v5 mostra o diff do texto e o desenho com as marcas | eq | integração | — | B-19 | ⬜ |
 | S-112 | comparar uma versão com ela mesma diz "iguais" | fron | integração | — | B-19 | ⬜ |
 | S-113 | a versão que falha ao carregar mostra o erro na comparação | err | integração | — | B-19 | ⬜ |
@@ -178,4 +182,5 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-131 | fechar a aba com texto não salvo e recuperar o rascunho | est | e2e | — | B-23 | ⬜ |
 | S-132 | executar do editor, onde mais falha, estimativa e permissões | eq | e2e | — | B-23 | ⬜ |
 | S-133 | comparar versões, ativar com diff, voltar à anterior e a linha do tempo, com o axe | est | e2e | — | B-23 | ⬜ |
+| S-139 | o editor com o modo Execução, a comparação de versões e a linha do tempo abertos não faz a página rolar, no desktop e no celular (`page-never-scrolls`, regra 15) | eq | e2e | — | B-23 | ⬜ |
 | S-134 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0 | eq | e2e | — | B-24 | ⬜ |

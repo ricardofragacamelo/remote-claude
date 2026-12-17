@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ReapIdleSessionsUseCase, SessionEnder } from '@application/session';
 import type { AppConfig } from '@infra/config/environment';
+import { JOB_RECHECK_MS } from '@infra/jobs/periodic-job';
 import {
   REAPER_MAX_INTERVAL_MS,
   reaperIntervalFor,
@@ -44,7 +45,7 @@ describe('SessionReaperJob — B-02', () => {
     const ender = new SessionEnder(registry, new RecordingBroadcaster());
 
     return new SessionReaperJob(
-      reap ?? new ReapIdleSessionsUseCase(registry, ender, clock, TTL_MS),
+      reap ?? new ReapIdleSessionsUseCase(registry, ender, clock, { idleTtlMs: TTL_MS }),
       config,
       scheduler,
       logger.logger,
@@ -92,7 +93,11 @@ describe('SessionReaperJob — B-02', () => {
   });
 
   describe('switched off — D-02', () => {
-    const off = { session: { idleTtlMs: null } } as unknown as AppConfig;
+    let off: { session: { idleTtlMs: number | null } };
+
+    beforeEach(() => {
+      off = { session: { idleTtlMs: null } };
+    });
 
     function anOffJob(): SessionReaperJob {
       const session = aSession();
@@ -101,17 +106,32 @@ describe('SessionReaperJob — B-02', () => {
       const ender = new SessionEnder(registry, new RecordingBroadcaster());
 
       return new SessionReaperJob(
-        new ReapIdleSessionsUseCase(registry, ender, clock, null),
-        off,
+        new ReapIdleSessionsUseCase(registry, ender, clock, off.session),
+        off as unknown as AppConfig,
         scheduler,
         logger.logger,
       );
     }
 
-    it('arms nothing', () => {
+    it('sweeps nothing, and looks again at the ceiling of the cadence — ADR-033, S-69', () => {
       anOffJob().onApplicationBootstrap();
+      expect(scheduler.delays).toEqual([JOB_RECHECK_MS]);
 
-      expect(scheduler.delays).toEqual([]);
+      scheduler.fire();
+
+      expect(scheduler.delays).toEqual([JOB_RECHECK_MS, JOB_RECHECK_MS]);
+      expect(logger.withOp('session.reap').filter((line) => line.level !== 'warn')).toEqual([]);
+    });
+
+    it('starts sweeping at the TTL once the settings screen switches it on — ADR-033, S-69', async () => {
+      const job = anOffJob();
+      job.onApplicationBootstrap();
+
+      off.session.idleTtlMs = TTL_MS;
+      scheduler.fire();
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(scheduler.delays.at(-1)).toBe(reaperIntervalFor(TTL_MS));
     });
 
     it('says at boot, in warn, that a session only closes by hand or at shutdown', () => {

@@ -27,6 +27,12 @@ Em `web/src/features/settings/`, pelo caminho Component → Hook → Service →
   prefixo, privado), com a ajuda "a lista vem do arquivo de allowlist da instalação"
   ([D-09](decisions.md#f2--webhook)); nenhum valor de cabeçalho, porque o backend não os manda.
 - Ajuda na tela (o `(?)` das outras seções), i18n `en` e `pt-BR`, sem string fixa.
+- O SMTP **não** ganha formulário aqui: as variáveis dele se editam na seção "Variáveis de ambiente"
+  (ADR-033), e a seção Email diz o que falta e leva até o grupo "Email e webhooks" dela
+  ([D-22](decisions.md#f0--normas-e-contrato)).
+- As duas seções seguem a [qualidade de interface](../../architecture/web/03-ui-system.md#qualidade-de-interface--nunca-a-tela-simples)
+  (regra 15 do AGENTS: componentes do design system, estado visível na linha, dica em cada item, os
+  quatro estados) e os caminhos delas entram em `e2e/scenarios/page-never-scrolls.json`.
 
 Testes de componente e de hook; axe na seção.
 
@@ -41,7 +47,15 @@ Em `web/src/features/workflow/` (a estrutura do [plano 32](../32-workflow-engine
   `timeout`, `status 500`…) e as remediações `retry` e `ignoreAndContinue` como botões, no
   componente de erro que o 32 já desenha — só o texto e os ícones são novos;
 - a validação do workflow mostra os `details[]` novos (destinatário, email desligado, webhook fora da
-  lista, conteúdo sem opção, cron inválido ou frequente demais) no mesmo lugar dos outros.
+  lista, conteúdo sem opção, cron inválido ou frequente demais) no mesmo lugar dos outros, e no campo
+  do formulário do passo quando o erro é de um campo (regra 4 de web/03);
+- no editor, **nada de interface nova de agenda**: o gatilho `schedule` já tem o construtor de agenda
+  e o fuso (ADR-035, [D-22](decisions.md#f0--normas-e-contrato)). O que entra é o que só o backend
+  sabe — o próximo horário calculado, ao lado da leitura por extenso, quando o workflow está ativo;
+- os formulários de `email.send` e `webhook.call` aparecem sozinhos pelo catálogo; esta task só
+  acrescenta o que o catálogo dá por campo: as entradas permitidas como sugestões da `url` (pelo
+  `GET` da allowlist) e o padrão visível de `to` ("eu — {address}"). Um tipo de campo novo segue a
+  regra 7 de [web/03](../../architecture/web/03-ui-system.md#formulários-do-editor-de-workflow).
 
 Testes de componente; e2e na F5.
 
@@ -60,7 +74,7 @@ Testes de widget; e2e na F5.
 
 ## Cenários cobertos
 
-S-93…S-103.
+S-93…S-103, S-116.
 
 ---
 

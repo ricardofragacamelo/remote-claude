@@ -89,7 +89,7 @@ de saída 1, sem `code` do catálogo — que é o contrato do backend com os cli
 |---|---|---|---|---|---|---|
 | S-34 | Ctrl+C derruba web → backend → túnel → `compose stop` | est | e2e | — | B-06 | ⬜ |
 | S-35 | segundo `dev:public` com o mesmo domínio: o túnel recusa e o script sai antes do compose | conc | e2e | `ERR_NGROK_334` | B-06 | ⬜ |
-| S-36 | login, API e WebSocket de um navegador de fora, pela URL pública | eq | e2e | — | B-06 | ⬜ |
+| S-36 | login, API e WebSocket de um navegador de fora, pela URL pública; na seção "Variáveis de ambiente", `OIDC_ISSUER` e `RC_PUBLIC_URL` aparecem com a origem "Linha de comando" ([D-09](decisions.md#f0--stack-pública)) | eq | e2e | — | B-06 | ⬜ |
 
 ---
 

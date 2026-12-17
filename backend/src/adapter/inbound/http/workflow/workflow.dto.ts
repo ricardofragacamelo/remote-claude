@@ -228,7 +228,10 @@ export const templateIdSchema = z.string().min(1).max(64);
 const templateFields = {
   workspace: z.string().min(1).max(4_096),
   autonomy: z.enum(['supervised', 'balanced', 'autonomous']).default('balanced'),
+  // The agent of the run — each absent for its configured default (ADR-034).
   engine: z.string().min(1).max(64).optional(),
+  model: z.string().min(1).max(200).optional(),
+  effort: z.string().min(1).max(64).optional(),
   // Refused by the use case when it is no amount, naming the field as every other rule of the form.
   budgetUsd: z.number().optional(),
   timeout: z.string().min(1).max(16).optional(),

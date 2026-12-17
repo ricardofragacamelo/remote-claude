@@ -58,8 +58,8 @@ real do `run-e2e-local`).
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-19 | no app real, as sessões da pasta e a nova sessão pelo menu da sessão, e o ☰ aceso pela pergunta da outra | eq | e2e | — | B-06 | ⬜ |
-| S-20 | das Pastas, o menu leva à saúde e ao servidor | eq | e2e | — | B-06 | ⬜ |
+| S-19 | no app real, as sessões da pasta e a nova sessão pelo menu da sessão, e o ☰ aceso pela pergunta da outra (`folders_test.dart`) | eq | e2e | — | B-06 | ✅ |
+| S-20 | das Pastas, o menu leva à saúde e ao servidor (`diagnostics_test.dart`, `connection_test.dart`) | eq | e2e | — | B-06 | ✅ |
 | S-21 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com código 0 | eq | e2e | — | B-07 | ⬜ |
 
 ---

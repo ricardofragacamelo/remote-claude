@@ -35,6 +35,10 @@ describe('where a problem is — plan 39, B-15', () => {
       ...anAction('x').fields[0]!,
       name: 'title',
       helpKey: 'workflowField.title.help',
+      children: [],
+      item: null,
+      entry: null,
+      discriminator: null,
     };
     const actions = [
       anAction('decision.request', {

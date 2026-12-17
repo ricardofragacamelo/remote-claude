@@ -329,7 +329,7 @@ const CHANGE_WRITING = Symbol('ChangeWriting');
         ender: SessionEnder,
         clock: Clock,
         config: AppConfig,
-      ) => new ReapIdleSessionsUseCase(registry, ender, clock, config.session.idleTtlMs),
+      ) => new ReapIdleSessionsUseCase(registry, ender, clock, config.session),
     },
     SessionReaperJob,
     {

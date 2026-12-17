@@ -73,7 +73,13 @@ import { AUDIT_PURGE_INTERVAL, AuditPurgeJob } from '../jobs/audit-purge.job';
         ids: IdGenerator,
         config: AppConfig,
       ) =>
-        createAuditPurge({ pool, logger, clock, ids, retentionDays: config.audit.retentionDays }),
+        createAuditPurge({
+          pool,
+          logger,
+          clock,
+          ids,
+          retentionDays: () => config.audit.retentionDays,
+        }),
     },
     {
       provide: AUDIT_PURGE_INTERVAL,

@@ -89,14 +89,15 @@ Requisito → tarefa → documento normativo → cenários. **Nenhuma linha sem 
 |---|---|---|---|
 | Instalar numa máquina limpa é um comando, não um roteiro | B-01, B-02, B-05 | [11-validation-protocol](../../architecture/shared/11-validation-protocol.md#automação-script-não-orquestração-pelo-agente) | S-01…S-03 |
 | Configuração inválida impede a subida, dizendo o que falta | B-04 | [07-repository-layout](../../architecture/shared/07-repository-layout.md#configuração-e-segredo) | S-04…S-06 |
+| A instalação se configura sem `.env`: o ambiente do serviço, a tela e o `--set`, nunca segredo na linha de comando ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)) | B-04, B-05 | [14-installation-settings](../../architecture/shared/14-installation-settings.md) | S-39…S-41 |
 | Migration aplicada na subida, uma vez só | B-03 | [backend/05-persistence](../../architecture/backend/05-persistence.md) | S-07, S-08 |
 | Desinstalar não leva os dados junto, e diz onde eles ficaram | B-06 | este plano | S-09, S-10 |
 | Pré-requisito ausente (inclusive o CLI e a credencial de cada motor habilitado) reprova antes de instalar | B-05 | [catálogo de scripts](../00-bootstrap/README.md#catálogo-de-scripts) | S-11, S-12 |
-| Loopback por default; expor exige TLS e decisão explícita | B-07, B-08, B-11 | [08-authentication](../../architecture/shared/08-authentication.md) | S-13…S-16, S-21 |
+| Loopback por default; expor exige TLS e decisão explícita | B-07, B-08, B-11 | [08-authentication](../../architecture/shared/08-authentication.md) · [14-installation-settings](../../architecture/shared/14-installation-settings.md) | S-13…S-16, S-21, S-42 |
 | Só origem conhecida fala com a API e com o socket | B-09 | [05-websocket-protocol](../../architecture/shared/05-websocket-protocol.md#handshake) | S-17…S-20, S-22 |
 | Atualizar o SDK de um motor tem portão, e o portão é o `smoke-live` daquele motor (no Claude, o Claude real) | B-12 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-23, S-24, S-27 |
 | Atualização preserva dados; migration aplicada nunca é alterada | B-13 | [backend/05-persistence](../../architecture/backend/05-persistence.md) | S-25, S-26 |
-| Backup restaurável, e restauração coerente | B-14 | este plano | S-28…S-31 |
+| Backup restaurável, e restauração coerente | B-14 | este plano | S-28…S-31, S-43 |
 | Versão de tudo é visível na UI e no log | B-15 | [03-logging](../../architecture/shared/03-logging.md) | S-32 |
 | O ciclo de instalação provado numa máquina limpa | B-16…B-19 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-33…S-38 |
 

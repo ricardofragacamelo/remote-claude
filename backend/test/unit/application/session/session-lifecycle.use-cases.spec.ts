@@ -90,7 +90,7 @@ describe('the ends of a live session — plan 05, F0', () => {
 
   describe('ReapIdleSessionsUseCase — B-02', () => {
     const reaper = (): ReapIdleSessionsUseCase =>
-      new ReapIdleSessionsUseCase(registry, ender, clock, TTL_MS);
+      new ReapIdleSessionsUseCase(registry, ender, clock, { idleTtlMs: TTL_MS });
 
     beforeEach(() => {
       first.moveTo('idle');
@@ -141,6 +141,22 @@ describe('the ends of a live session — plan 05, F0', () => {
 
       expect(await reaper().execute()).toBe(2);
       expect(registry.size).toBe(0);
+    });
+
+    it('reads the TTL in force on every pass, off included — ADR-033, S-69', async () => {
+      const session: { idleTtlMs: number | null } = { idleTtlMs: null };
+      const live = new ReapIdleSessionsUseCase(registry, ender, clock, session);
+      clock.advance(TTL_MS);
+
+      expect(await live.execute()).toBe(0);
+
+      session.idleTtlMs = TTL_MS * 2;
+
+      expect(await live.execute()).toBe(0);
+
+      session.idleTtlMs = TTL_MS;
+
+      expect(await live.execute()).toBe(2);
     });
   });
 

@@ -243,7 +243,12 @@ String _bodyOfMessageKey(AppLocalizations l10n, String key, Map<String, Object?>
         '${params['attempt']}',
         '${params['maxAttempts']}',
       ),
-      'sessions.notice.usageLimited' => l10n.sessionNoticeUsageLimited('${params['status']}'),
+      // An older backend's usage notice, kept in a history: said in today's words.
+      'sessions.notice.usageLimited' when params['status'] == 'rejected' =>
+        l10n.sessionNoticeUsageReached,
+      'sessions.notice.usageLimited' => l10n.sessionNoticeUsageLimited,
+      'sessions.notice.usageNear' => l10n.sessionNoticeUsageNear,
+      'sessions.notice.usageReached' => l10n.sessionNoticeUsageReached,
       'sessions.notice.agentStopping' => l10n.sessionNoticeAgentStopping('${params['reason']}'),
       'sessions.notice.memoryRecalled' => l10n.sessionNoticeMemoryRecalled,
       'sessions.notice.conversationReset' => l10n.sessionNoticeConversationReset,

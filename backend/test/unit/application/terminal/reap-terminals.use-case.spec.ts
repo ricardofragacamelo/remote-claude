@@ -17,8 +17,9 @@ function setUp(now: Date) {
   const broadcaster = new FakeTerminalBroadcaster();
   const ender = new TerminalEnder(broadcaster);
   const clock = new FixedClock(now);
-  const useCase = new ReapTerminalsUseCase(registry, ender, clock, GRACE_MS, IDLE_MS);
-  return { registry, broadcaster, clock, useCase };
+  const deadlines = { detachGraceMs: GRACE_MS, idleTtlMs: IDLE_MS };
+  const useCase = new ReapTerminalsUseCase(registry, ender, clock, deadlines);
+  return { registry, broadcaster, clock, useCase, deadlines };
 }
 
 function add(registry: TerminalRegistry) {
@@ -137,5 +138,30 @@ describe('ReapTerminalsUseCase — plan 12, B-11', () => {
 
     expect(result).toEqual({ viewerGone: [], idleTimeout: [], removed: [] });
     expect(terminal.isExited).toBe(false);
+  });
+
+  it('reads the grace and the idle TTL in force on every pass — ADR-033, S-72', () => {
+    const now = new Date(STARTED_AT.getTime() + GRACE_MS - 1);
+    const { registry, useCase, deadlines } = setUp(now);
+    const detached = add(registry);
+    detached.detach(STARTED_AT);
+
+    expect(useCase.execute().viewerGone).toEqual([]);
+
+    deadlines.detachGraceMs = GRACE_MS / 2;
+
+    expect(useCase.execute().viewerGone).toEqual([detached.id]);
+  });
+
+  it('reads the idle TTL in force on every pass — ADR-033', () => {
+    const now = new Date(STARTED_AT.getTime() + IDLE_MS / 2);
+    const { registry, useCase, deadlines } = setUp(now);
+    const idle = add(registry);
+
+    expect(useCase.execute().idleTimeout).toEqual([]);
+
+    deadlines.idleTtlMs = IDLE_MS / 2;
+
+    expect(useCase.execute().idleTimeout).toEqual([idle.id]);
   });
 });

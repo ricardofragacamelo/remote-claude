@@ -11,6 +11,7 @@ import type { WorkflowGraphViewProps } from '@/features/workflow-flow';
 import { ActivationDialog } from '@/features/workflow/components/ActivationDialog';
 import { api } from '@/shared/api/api';
 import { AppError } from '@/shared/api/errors';
+import { DEFAULTS, MODELS } from '../../../support/claude-settings';
 import { anEngineList } from '../../../support/engines';
 import { render, translator } from '../../../support/render';
 import { aBuilderTurn, aConversation } from '../../../support/workflow-builder';
@@ -49,7 +50,9 @@ function backend(script: Script = {}) {
       '/workspaces/recent': { folders: [] },
       '/workflows/wf-1': aDetail('wf-1', aVersion(1, PLAIN_TEXT)),
     };
-    return answer(fixed[path] ?? { folders: [], models: [] });
+    if (path.includes('/models')) return answer({ models: MODELS });
+    if (path.includes('/defaults')) return answer(DEFAULTS);
+    return answer(fixed[path] ?? { folders: [] });
   });
   vi.spyOn(api, 'post').mockImplementation((path: string, body: unknown) => {
     calls.push(['post', path, body]);
@@ -131,7 +134,9 @@ describe('the review of an activation from the list — plan 41, B-13, D-16', ()
         {
           workflowId: 'wf-1',
           workspace: '/srv/app',
+          engine: null,
           model: null,
+          effort: null,
           locale: 'en',
           purpose: 'review',
         },
@@ -260,12 +265,34 @@ describe('describing a new workflow — plan 41, B-12', () => {
       opens: [creating()],
       turns: [written()],
     });
-    await asked(user);
+    await user.type(wish(), ' tell me when the tests fail ');
+    await chooseFolder();
+    // The agent, its model and its effort — chosen after the folder, whose defaults they read.
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: t('workflowEditor.agent.engine') }),
+      'claude',
+    );
+    const model = screen.getByRole('combobox', { name: t('workflowEditor.agent.model') });
+    await within(model).findByRole('option', { name: 'Sonnet' });
+    await user.selectOptions(model, 'sonnet');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: t('workflowEditor.agent.effort') }),
+      'low',
+    );
+    await user.click(button('workflowEditor.create.ask'));
     expect(
       await screen.findByRole('group', { name: t('workflowEditor.create.canvasLabel') }),
     ).toBeVisible();
     expect(calls.slice(0, 2).map(([, , body]) => body)).toEqual([
-      { workflowId: null, workspace: '/srv/app', model: null, locale: 'en', purpose: 'create' },
+      {
+        workflowId: null,
+        workspace: '/srv/app',
+        engine: 'claude',
+        model: 'sonnet',
+        effort: 'low',
+        locale: 'en',
+        purpose: 'create',
+      },
       { prompt: 'tell me when the tests fail', yaml: '' },
     ]);
     await user.dblClick(button('workflowEditor.create.make'));

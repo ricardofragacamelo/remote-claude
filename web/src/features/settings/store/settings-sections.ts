@@ -1,5 +1,6 @@
-import { FolderTree, Palette } from 'lucide-react';
+import { FolderTree, Palette, Variable } from 'lucide-react';
 
+import { InstallationSettingsSection } from '@/features/installation-settings';
 import { WorkspaceSettings } from '@/features/workspace';
 import { createRegistry } from '@/shared/lib/registry';
 import type { Registry } from '@/shared/lib/registry';
@@ -58,6 +59,19 @@ const DECLARED: readonly SettingsSectionEntry[] = [
       { id: 'roots', labelKey: 'workspace.roots.title' },
       { id: 'allowlist', labelKey: 'workspace.allowlist.title' },
       { id: 'recent', labelKey: 'workspace.recent.title' },
+    ],
+  },
+  {
+    // The variables of the installation (ADR-033): read by everybody, changed by an operator.
+    id: 'environment',
+    position: 900,
+    labelKey: 'settings.section.environment',
+    icon: Variable,
+    component: InstallationSettingsSection,
+    wide: true,
+    options: [
+      { id: 'variables', labelKey: 'installationSettings.section.title' },
+      { id: 'envFile', labelKey: 'installationSettings.envFile.title' },
     ],
   },
 ];

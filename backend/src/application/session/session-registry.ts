@@ -63,14 +63,22 @@ export class SessionRegistry implements SessionConversations {
 
   private readonly removals: ((id: SessionId) => void)[] = [];
 
-  constructor(
-    private readonly limit: number,
-    private readonly clock: Clock,
-  ) {}
+  private readonly limitOf: () => number;
 
-  /** How many sessions this installation holds at most. */
+  constructor(
+    /** The capacity in force — a function when it follows the settings screen (ADR-033). */
+    limit: number | (() => number),
+    private readonly clock: Clock,
+  ) {
+    this.limitOf = typeof limit === 'number' ? () => limit : limit;
+  }
+
+  /**
+   * How many sessions this installation holds at most — now: lowered below the sessions open, none
+   * is closed, and the next one waits for room.
+   */
   get capacity(): number {
-    return this.limit;
+    return this.limitOf();
   }
 
   /** How many sessions count against the limit right now, including the ones still starting. */
@@ -88,8 +96,9 @@ export class SessionRegistry implements SessionConversations {
    * @throws {SessionLimitReachedError} when the installation is already at its limit
    */
   reserve(): void {
-    if (this.size >= this.limit) {
-      throw new SessionLimitReachedError(this.limit);
+    const limit = this.capacity;
+    if (this.size >= limit) {
+      throw new SessionLimitReachedError(limit);
     }
 
     this.reserved += 1;

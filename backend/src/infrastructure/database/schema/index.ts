@@ -40,5 +40,6 @@ export {
   workflowWaits,
   workflows,
 } from './workflows.schema';
+export { installationSettings } from './installation-settings.schema';
 export { workspaces } from './workspace.schema';
 export { workspaceFolders } from './workspace-folders.schema';

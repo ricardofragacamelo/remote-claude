@@ -7,6 +7,7 @@ import type { AppError } from '@/shared/api/errors';
 import { logger } from '@/shared/logging/logger';
 import { turnOf } from '../lib/quick-asks';
 import type { Ask } from '../lib/quick-asks';
+import type { WorkflowAgent } from '../lib/workflow-agent';
 import {
   endBuilderConversation,
   fetchBuilderConversation,
@@ -50,7 +51,8 @@ export interface BuilderControl {
   /** A conversation another screen opened is being read. */
   readonly loading?: boolean;
   /** [workspace] is `null` only for a `diagnose`, which reads the folder of the failure (D-18). */
-  start(workspace: string | null, model: string | null, options?: StartOptions): void;
+  /** [agent] — its engine, model and effort, each `null` for that agent's configured default. */
+  start(workspace: string | null, agent: WorkflowAgent, options?: StartOptions): void;
   send(ask: Ask, yaml: string): void;
   /** The text the last request carried — what "the text changed since" is measured against; `null` unknown. */
   readonly sentText: string | null;
@@ -157,13 +159,15 @@ export function useBuilderConversation(
   const opening = useMutation<
     WorkflowBuilderConversation,
     AppError,
-    { workspace: string | null; model: string | null; options: StartOptions }
+    { workspace: string | null; agent: WorkflowAgent; options: StartOptions }
   >({
-    mutationFn: ({ workspace, model, options }) =>
+    mutationFn: ({ workspace, agent, options }) =>
       openBuilderConversation({
         workflowId,
         workspace,
-        model,
+        engine: agent.engine,
+        model: agent.model,
+        effort: agent.effort,
         locale: i18n.language === 'pt-BR' ? 'pt-BR' : 'en',
         ...(options.purpose === undefined ? {} : { purpose: options.purpose }),
         ...(options.runId === undefined ? {} : { runId: options.runId }),
@@ -220,10 +224,10 @@ export function useBuilderConversation(
     loading: id !== null && query.isLoading,
     sentText,
     refused,
-    start: (workspace, model, options = {}) => {
+    start: (workspace, agent, options = {}) => {
       if (!busy.current) {
         busy.current = true;
-        opening.mutate({ workspace, model, options });
+        opening.mutate({ workspace, agent, options });
       }
     },
     send: (ask, yaml) => {

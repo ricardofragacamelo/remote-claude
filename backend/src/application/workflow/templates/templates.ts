@@ -24,6 +24,9 @@ export interface TemplateParams {
   readonly timeout: string | null;
   /** The engine; `null`, the installation's. */
   readonly engine: string | null;
+  /** Its model and its effort, for every session of the run — `null`, its configured defaults. */
+  readonly model: string | null;
+  readonly effort: string | null;
   readonly commit: 'perItem' | 'atEnd' | 'never';
 }
 
@@ -65,6 +68,14 @@ const VERIFY: TemplateInput = {
 /** A YAML string, quoted — a folder, an engine. */
 const quoted = (value: string) => JSON.stringify(value);
 
+/** The agent of the run — the engine, its model and its effort — each line only when chosen. */
+function agentLines(params: TemplateParams): string[] {
+  const agent = { engine: params.engine, model: params.model, effort: params.effort };
+  return Object.entries(agent).flatMap(([key, value]) =>
+    value === null ? [] : [`${key}: ${quoted(value)}`],
+  );
+}
+
 /** What every model says before its steps: who decides, the limits, git, the notices. */
 function head(id: TemplateId, params: TemplateParams, inputs: readonly TemplateInput[]): string {
   const limits = [
@@ -80,7 +91,7 @@ function head(id: TemplateId, params: TemplateParams, inputs: readonly TemplateI
     `name: workflow.template.${id}Title`,
     `description: workflow.template.${id}Description`,
     'trigger: { on: manual }',
-    ...(params.engine === null ? [] : [`engine: ${quoted(params.engine)}`]),
+    ...agentLines(params),
     'inputs:',
     ...inputs.map((input) => {
       const fallback =

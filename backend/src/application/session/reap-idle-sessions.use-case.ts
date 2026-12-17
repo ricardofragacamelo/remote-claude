@@ -23,16 +23,17 @@ export class ReapIdleSessionsUseCase {
     private readonly registry: SessionRegistry,
     private readonly ender: SessionEnder,
     private readonly clock: Clock,
-    private readonly ttlMs: number | null,
+    /** The sessions' configuration in force — the idle TTL changes on the settings screen. */
+    private readonly session: { readonly idleTtlMs: number | null },
   ) {}
 
   /** @returns how many sessions were put away */
   async execute(): Promise<number> {
-    if (this.ttlMs === null) {
+    const ttlMs = this.session.idleTtlMs;
+    if (ttlMs === null) {
       return 0;
     }
 
-    const ttlMs = this.ttlMs;
     const now = this.clock.now();
     const idle = this.registry.all().filter((live) => live.session.isIdleFor(ttlMs, now));
 

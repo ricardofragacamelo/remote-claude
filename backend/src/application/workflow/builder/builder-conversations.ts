@@ -64,7 +64,10 @@ export interface Conversation {
   readonly failure: BuilderFailure | null;
   readonly sessionId: string;
   readonly workspace: string;
+  /** The agent of its session — `null`, the installation's default — and its model and effort. */
+  readonly engine: string | null;
   readonly model: string | null;
+  readonly effort: string | null;
   readonly locale: 'en' | 'pt-BR';
   state: ConversationState;
   round: number;

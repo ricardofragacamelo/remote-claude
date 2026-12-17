@@ -14,11 +14,8 @@ export interface EndConversationProps {
  * Asked before a conversation with the assistant ends (plan 39, D-13; plan 41, S-69): what is lost with
  * it, and the way back to it.
  */
-export function EndConversation({
-  description,
-  onKeep,
-  onEnd,
-}: EndConversationProps): React.JSX.Element {
+export function EndConversation(props: EndConversationProps): React.JSX.Element {
+  const { description, onKeep, onEnd } = props;
   const { t } = useTranslation();
   const answers = (
     <>

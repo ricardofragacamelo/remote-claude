@@ -25,6 +25,7 @@ Voltar para o [índice geral](../README.md).
 | 11 | [Protocolo de validação](11-validation-protocol.md) | **Ao planejar uma fase/task** (a matriz de cenários é parte do plano) e **ao executar a validação**. O `10` diz o que; o `11` diz como. |
 | 12 | [Motores de agente](12-engines.md) | Vai mexer em algo que só um agente de código tem (tela, ferramenta, modo, configuração), ou em como o núcleo fica neutro: os três anéis, o `kind`, as capacidades, o portão de neutralidade. |
 | 13 | [Variáveis de ambiente](13-environment-variables.md) | Vai adicionar ou mudar uma variável de ambiente, ou só precisa saber o que uma faz. Gerado de `.env.example` — não edite à mão. |
+| 14 | [Configuração da instalação](14-installation-settings.md) | Vai mexer na seção "Variáveis de ambiente" da configuração, na tabela que guarda o que a tela trocou ou em qual variável vale na hora, na próxima subida ou só no arquivo. Tem a matriz de cenários da entrega. |
 
 ---
 

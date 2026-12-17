@@ -156,3 +156,25 @@ export function processEnvironment(): RawEnvironment {
     RC_USAGE_RETENTION_DAYS: process.env['RC_USAGE_RETENTION_DAYS'],
   };
 }
+
+/**
+ * The variables of `.env.example` the backend does not read for itself — Compose, the scripts of the
+ * local stack and the address screen of the app do —, read only so the settings screen can show what
+ * this process was started with (ADR-033). By name, for the same reason as above.
+ */
+export function displayOnlyEnvironment(): Readonly<Record<string, string | undefined>> {
+  return {
+    RC_POSTGRES_PORT: process.env['RC_POSTGRES_PORT'],
+    RC_KEYCLOAK_PORT: process.env['RC_KEYCLOAK_PORT'],
+    RC_KEYCLOAK_ADMIN: process.env['RC_KEYCLOAK_ADMIN'],
+    RC_KEYCLOAK_ADMIN_PASSWORD: process.env['RC_KEYCLOAK_ADMIN_PASSWORD'],
+    RC_POSTGRES_USER: process.env['RC_POSTGRES_USER'],
+    RC_POSTGRES_PASSWORD: process.env['RC_POSTGRES_PASSWORD'],
+    RC_POSTGRES_DB: process.env['RC_POSTGRES_DB'],
+    RC_INTERNAL_URL: process.env['RC_INTERNAL_URL'],
+    RC_EXTERNAL_URL: process.env['RC_EXTERNAL_URL'],
+    RC_LAN_ADDRESS: process.env['RC_LAN_ADDRESS'],
+    RC_PUBLIC_URL: process.env['RC_PUBLIC_URL'],
+    RC_PERMISSION_RULE_REMINDER_INTERVAL_MS: process.env['RC_PERMISSION_RULE_REMINDER_INTERVAL_MS'],
+  };
+}

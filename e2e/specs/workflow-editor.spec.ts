@@ -153,8 +153,8 @@ test(`${editor.id} — steps added from the palette, linked and saved, the comme
   for (const name of ['notify', 'notify-2']) {
     await palette.getByRole('button', { name: new RegExp(`^${expected.palette.notify}`) }).click();
     const form = await formOf(page, name);
-    await form.getByLabel(expected.form.message).fill(`from ${name}`);
-    await form.getByLabel(expected.form.message).press('Tab');
+    await form.getByLabel(expected.form.message, { exact: true }).fill(`from ${name}`);
+    await form.getByLabel(expected.form.message, { exact: true }).press('Tab');
   }
   await choose(page, 'start');
   const exits = page.getByRole('region', { name: said(expected.exits.title, { step: 'start' }) });
@@ -213,8 +213,8 @@ test(`${editor.id} — a step renamed in its form, its references with it (S-149
   await openEditor(page, workflow.id);
 
   const form = await choose(page, 'start');
-  await form.getByLabel(expected.form.name).fill('begin');
-  await form.getByLabel(expected.form.name).press('Tab');
+  await form.getByLabel(expected.form.name, { exact: true }).fill('begin');
+  await form.getByLabel(expected.form.name, { exact: true }).press('Tab');
   await expect(page.locator('[data-step="begin"]')).toBeVisible();
   await save(page, 2);
 

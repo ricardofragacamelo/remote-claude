@@ -46,6 +46,9 @@ serve como trilha.
 
 Backup de versão mais nova em binário mais velho é **recusado**, não tentado.
 
+O dump leva `installation_settings` como as outras tabelas; uma linha que a versão restaurada ou
+atualizada recusa é descartada na subida, com aviso, sem travar ([D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)).
+
 ### B-15 — Versões visíveis 🔲
 
 Backend, web, app e, **por motor habilitado**, a versão do SDK e do CLI que a descrição dele
@@ -56,7 +59,7 @@ pergunta é "qual versão" — e a resposta precisa estar à mão, não num arqu
 
 ## Cenários cobertos
 
-S-23…S-32.
+S-23…S-32, S-43.
 
 ---
 

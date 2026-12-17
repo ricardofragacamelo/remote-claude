@@ -85,6 +85,10 @@ const ACTIONS = [
         capability: null,
         labelKey: 'workflowField.workspace.label',
         helpKey: 'workflowField.workspace.help',
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
       },
       {
         name: 'timeout',
@@ -95,6 +99,10 @@ const ACTIONS = [
         capability: null,
         labelKey: 'workflowField.timeout.label',
         helpKey: 'workflowField.timeout.help',
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
       },
       {
         name: 'maxVisits',
@@ -105,6 +113,10 @@ const ACTIONS = [
         capability: null,
         labelKey: 'workflowField.maxVisits.label',
         helpKey: 'workflowField.maxVisits.help',
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
       },
       {
         name: 'waitFor',
@@ -115,6 +127,10 @@ const ACTIONS = [
         capability: null,
         labelKey: 'workflowField.waitFor.label',
         helpKey: 'workflowField.waitFor.help',
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
       },
       {
         name: 'closeAfter',
@@ -125,6 +141,10 @@ const ACTIONS = [
         capability: null,
         labelKey: 'workflowField.closeAfter.label',
         helpKey: 'workflowField.closeAfter.help',
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
       },
       {
         name: 'output',
@@ -135,6 +155,10 @@ const ACTIONS = [
         capability: 'structuredOutput',
         labelKey: 'workflowField.output.label',
         helpKey: 'workflowField.output.help',
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
       },
     ],
   }),
@@ -206,18 +230,20 @@ describe('the form of a step — plan 36, B-15', () => {
       name: t('workflowEditor.form.title', { step: 'review' }),
     });
 
+    // The agent's fields wait in their own section, closed until opened.
+    expect(within(form).queryByLabelText(t('workflowField.waitFor.label'))).toBeNull();
+    await user.click(within(form).getByRole('button', { name: t('workflowEditor.section.agent') }));
     expect(within(form).getByLabelText(t('workflowField.waitFor.label'))).toHaveRole('combobox');
     expect(within(form).getByLabelText(t('workflowField.closeAfter.label'))).toHaveRole('checkbox');
-    await user.click(
-      within(form).getByRole('button', {
-        name: t('workflowEditor.form.help', { field: t('workflowField.prompt.label') }),
-      }),
-    );
-    expect(within(form).getByText(t('workflowField.prompt.help'))).toBeVisible();
+    const about = within(form).getByRole('button', {
+      name: t('workflowEditor.field.about', { field: t('workflowField.prompt.label') }),
+    });
+    act(() => {
+      about.focus();
+    });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(t('workflowField.prompt.help'));
 
-    const prompt = within(form).getByLabelText(
-      t('workflowEditor.form.requiredLabel', { label: t('workflowField.prompt.label') }),
-    );
+    const prompt = within(form).getByLabelText(t('workflowField.prompt.label'));
     await write(user, prompt, 'Review again');
     await user.tab();
     expect(await textNow()).toBe(TEXT.replace('prompt: Review it', 'prompt: Review again'));
@@ -253,7 +279,15 @@ describe('the form of a step — plan 36, B-15', () => {
     await choose(user, 'review');
     const form = await screen.findByRole('form');
 
+    await user.click(
+      within(form).getByRole('button', { name: t('workflowEditor.section.timing') }),
+    );
+    // A duration the boxes cannot hold is typed.
+    await user.click(
+      within(form).getByRole('button', { name: t('workflowEditor.duration.typed') }),
+    );
     const timeout = within(form).getByLabelText(t('workflowField.timeout.label'));
+    expect(timeout).toHaveRole('textbox');
     await write(user, timeout, '10x');
     await user.tab();
     expect(within(form).getByRole('alert')).toHaveTextContent(
@@ -271,9 +305,7 @@ describe('the form of a step — plan 36, B-15', () => {
       t('workflowEditor.form.ceiling', { field: t('workflowField.maxVisits.label'), max: 10 }),
     );
 
-    const prompt = within(form).getByLabelText(
-      t('workflowEditor.form.requiredLabel', { label: t('workflowField.prompt.label') }),
-    );
+    const prompt = within(form).getByLabelText(t('workflowField.prompt.label'));
     await user.clear(prompt);
     await user.tab();
     expect(alerts()).toContain(
@@ -281,6 +313,7 @@ describe('the form of a step — plan 36, B-15', () => {
     );
     expect(await textNow()).toBe(TEXT);
 
+    await user.click(within(form).getByRole('button', { name: t('workflowEditor.section.agent') }));
     expect(within(form).getByRole('note')).toHaveTextContent(
       t('workflowEditor.form.capability', { engine: null }),
     );
@@ -396,6 +429,10 @@ describe('the palette and the links — plan 36, B-16', () => {
       name: 'message',
       labelKey: 'workflowField.message.label',
       helpKey: 'workflowField.message.help',
+      children: [],
+      item: null,
+      entry: null,
+      discriminator: null,
     };
     anEditorBackend({
       details: {
@@ -421,12 +458,21 @@ describe('the palette and the links — plan 36, B-16', () => {
     const form = await screen.findByRole('form', {
       name: t('workflowEditor.form.title', { step: 'notify' }),
     });
-    const field = within(form).getByLabelText(
-      t('workflowEditor.form.requiredLabel', { label: t('workflowField.message.label') }),
-    );
+    const field = within(form).getByLabelText(t('workflowField.message.label'));
     await write(user, field, 'hello');
     await user.tab();
     expect(await textNow()).toContain('    message: hello');
+  });
+
+  it('closes "Where it goes" and opens it again', async () => {
+    const { user } = open();
+    await choose(user, 'review');
+    const title = t('workflowEditor.exits.title', { step: 'review' });
+    expect(await screen.findByRole('region', { name: title })).toBeInTheDocument();
+    await user.click(button(title));
+    expect(screen.queryByRole('region', { name: title })).toBeNull();
+    await user.click(button(title));
+    expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
   });
 
   it('adds the step of an action dropped on the canvas, and links two nodes by the canvas', async () => {
@@ -504,6 +550,11 @@ describe('the positions — plan 36, B-17', () => {
 
     await user.click(button(t('workflowEditor.flow.rearrange')));
     await user.click(screen.getByRole('button', { name: t('workflowEditor.rearrange.cancel') }));
+    expect(await textNow()).toContain('layout:');
+    // Closing it by Escape keeps the positions too.
+    await user.click(button(t('workflowEditor.flow.rearrange')));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText(t('workflowEditor.rearrange.title'))).toBeNull();
     expect(await textNow()).toContain('layout:');
     await user.click(button(t('workflowEditor.flow.rearrange')));
     await user.click(screen.getByRole('button', { name: t('workflowEditor.rearrange.confirm') }));

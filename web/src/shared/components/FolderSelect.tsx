@@ -9,6 +9,9 @@ export interface FolderSelectProps {
 
   /** `undefined` for the empty option; the chosen path otherwise. */
   onChange(folder: string | undefined): void;
+
+  /** The label is for a screen reader only — the form around it draws its own (a field's frame). */
+  readonly labelHidden?: boolean;
 }
 
 /**
@@ -23,10 +26,11 @@ export function FolderSelect({
   value,
   choices,
   onChange,
+  labelHidden = false,
 }: FolderSelectProps): React.JSX.Element {
   return (
-    <label className="flex flex-col gap-1 text-ui-sm md:max-w-md">
-      {label}
+    <label className={labelHidden ? 'flex flex-col' : 'flex flex-col gap-1 text-ui-sm md:max-w-md'}>
+      <span className={labelHidden ? 'sr-only' : undefined}>{label}</span>
       <select
         className="h-10 rounded-lg border border-border bg-transparent px-3 text-ui md:h-8"
         value={value ?? ''}

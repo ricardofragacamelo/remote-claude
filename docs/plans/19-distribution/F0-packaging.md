@@ -56,6 +56,12 @@ não aplicam a mesma migration duas vezes.
 Allowlist de workspace, issuer OIDC, porta e locale. Valor ausente ou inválido **impede o
 processo de subir**, dizendo qual variável e o que se esperava — nunca default silencioso.
 
+A instalação **não tem `.env`** ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou), [D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)): o assistente escreve no ambiente da unidade do
+serviço (arquivo do usuário, legível só por ele) as variáveis da classe `file` e os segredos, e o resto
+se ajusta depois na seção "Variáveis de ambiente", que mostra de onde vem cada valor. A exceção ao
+"impede a subida" é a do ADR-033: uma linha guardada na tela que deixou de valer é descartada com
+aviso. Subir uma vez com `--env-only` é o caminho de recuperação, e a instalação diz como.
+
 Aqui isso é mais forte do que em desenvolvimento: allowlist mal configurada numa instalação
 real é acesso ao disco inteiro.
 
@@ -69,6 +75,10 @@ dele e o local da credencial, como a descrição do motor os declara (`describe(
 versão mínima, autenticado), e não uma lista com o Claude escrita no script. A verificação
 pós-instalação pergunta o mesmo ao backend instalado, pelo `GET /engines`.
 
+O comando do serviço leva por `--set` o que a instalação calcula (porta, issuer, caminho da
+allowlist), pelas funções de `scripts/lib/backend-settings.mjs`, e **nunca** um segredo
+(`NEVER_ON_COMMAND_LINE`) — o `ps` mostra a linha de comando a qualquer usuário ([D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)).
+
 Entra na seção **Comandos** do [README.md](../../../README.md#comandos) e no
 [catálogo de scripts](../00-bootstrap/README.md#catálogo-de-scripts) na mesma entrega.
 
@@ -81,7 +91,7 @@ sem avisar é o tipo de surpresa que ninguém perdoa; e rodar duas vezes é inof
 
 ## Cenários cobertos
 
-S-01…S-12.
+S-01…S-12, S-39…S-41.
 
 ---
 

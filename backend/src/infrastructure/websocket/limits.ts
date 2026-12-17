@@ -60,8 +60,22 @@ export interface WsSettings {
 
 /** The settings of this installation: its configured limits, and the protocol's timings. */
 export function wsSettingsFrom(config: Pick<AppConfig, 'websocket'>): WsSettings {
+  const { websocket } = config;
+  // Getters, not a copy: the limits change on the settings screen (ADR-033). A connection already
+  // open keeps the rate its limiter was born with and the limits its `connection.ready` announced.
   return {
-    ...config.websocket,
+    get maxFramesPerSecond() {
+      return websocket.maxFramesPerSecond;
+    },
+    get maxFrameBytes() {
+      return websocket.maxFrameBytes;
+    },
+    get maxAttachedSessions() {
+      return websocket.maxAttachedSessions;
+    },
+    get trustedProxies() {
+      return websocket.trustedProxies;
+    },
     replayBufferSize: REPLAY_BUFFER_SIZE,
     handshakeTimeoutMs: HANDSHAKE_TIMEOUT_MS,
     reauthGraceMs: REAUTH_GRACE_MS,

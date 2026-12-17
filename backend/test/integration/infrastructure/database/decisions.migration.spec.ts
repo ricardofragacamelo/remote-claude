@@ -89,6 +89,8 @@ describe('migration 0040 — the decision box', () => {
       'workflow.builderOpened',
       'workflow.builderProposed',
       'workflow.builderClosed',
+      'installationSetting.changed',
+      'installationSetting.reset',
     ];
     const known = AUDIT_EVENT_KINDS.filter(
       (kind) => !kind.startsWith('workflow.') && !later.includes(kind),

@@ -147,6 +147,11 @@ export const AUDIT_EVENT_KINDS = [
   'workflow.builderOpened',
   'workflow.builderProposed',
   'workflow.builderClosed',
+  // The configuration of the installation on the screen (ADR-033): an operator storing a value of
+  // a variable, or restoring the one of the environment; the variable, its class, before and after.
+  // A secret is set by the environment alone, so it never reaches the trail.
+  'installationSetting.changed',
+  'installationSetting.reset',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

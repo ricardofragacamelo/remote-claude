@@ -62,18 +62,25 @@ export class SessionReaperJob extends PeriodicJob {
     }
   }
 
-  protected cadence(): JobCadence | null {
-    const idleTtlMs = this.config.session.idleTtlMs;
+  /** The TTL changes on the settings screen, `off` included (ADR-033). */
+  protected override readonly followsConfiguration = true;
 
-    if (idleTtlMs === null) {
+  override onApplicationBootstrap(): void {
+    if (this.config.session.idleTtlMs === null) {
       this.logger.warn(
         { op: 'session.reap', layer: 'infrastructure', module: 'session' },
         'the idle-session reaper is off: a session only closes when somebody closes it or the ' +
           'backend shuts down',
       );
+    }
+    super.onApplicationBootstrap();
+  }
+
+  protected cadence(): JobCadence | null {
+    const idleTtlMs = this.config.session.idleTtlMs;
+    if (idleTtlMs === null) {
       return null;
     }
-
     const intervalMs = reaperIntervalFor(idleTtlMs);
     return { firstDelayMs: intervalMs, intervalMs };
   }

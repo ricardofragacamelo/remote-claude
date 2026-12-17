@@ -54,13 +54,14 @@ import { PermissionModule } from './permission.module';
     {
       provide: DECISION_RULE_LIFETIME_MS,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) => config.permission.ruleLifetimeMs,
+      // The permissions' configuration itself: the lifetime changes on the settings screen.
+      useFactory: (config: AppConfig) => config.permission,
     },
     {
       provide: PENDING_PERMISSIONS,
       inject: [PermissionRegistry, DECISION_RULE_LIFETIME_MS],
-      useFactory: (registry: PermissionRegistry, ruleLifetimeMs: number) =>
-        new RegistryPendingPermissions(registry, ruleLifetimeMs),
+      useFactory: (registry: PermissionRegistry, lifetime: { readonly ruleLifetimeMs: number }) =>
+        new RegistryPendingPermissions(registry, lifetime),
     },
     {
       provide: OpenDecisionUseCase,

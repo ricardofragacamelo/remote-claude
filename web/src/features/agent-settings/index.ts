@@ -37,9 +37,15 @@ export type {
   ThinkingSetting,
 } from './types/defaults';
 export { useDefaults } from './hooks/useDefaults';
+export { useAgentChoices } from './hooks/useAgentChoices';
+export type { AgentChoices } from './hooks/useAgentChoices';
 export type { Defaults, DefaultsScope } from './hooks/useDefaults';
 export { useFolderChoices } from './hooks/useFolderChoices';
 export { readStateOf } from './hooks/read-state';
 export type { ReadState } from './hooks/read-state';
 export { agentSettingsKeys } from './hooks/agent-settings-keys';
 export { sectionHelpExtras } from './lib/section-help-extras';
+export { AgentPicker } from './components/AgentPicker';
+export type { SessionAgentChoice } from './components/AgentPicker';
+export { EffortSelect, ModelSelect, effortLabel, levelsOf } from './components/AgentSelects';
+export type { AgentSelectProps } from './components/AgentSelects';

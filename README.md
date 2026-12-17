@@ -124,7 +124,7 @@ silencioso. Catálogo legível de cada uma, com explicação, em
 
 | Comando | Faz |
 |---|---|
-| `pnpm dev` | sobe a stack de desenvolvimento em **portas fixas** |
+| `pnpm dev` | sobe a stack de desenvolvimento em **portas fixas**. `pnpm dev -- --set CHAVE=VALOR` passa uma variável ao backend pela linha de comando, acima de tudo; `-- --env-only` ignora o que a tela "Variáveis de ambiente" guardou ([14-installation-settings](docs/architecture/shared/14-installation-settings.md)). O que a stack calcula a cada subida (portas, emissor, allowlist) já vai por `--set` |
 | `pnpm dev:public` | a mesma stack atrás de um **túnel HTTPS**, num domínio só: login, API e WebSocket funcionam de um navegador fora desta máquina. Ver [abaixo](#a-stack-num-endereço-público--pnpm-devpublic) |
 | `pnpm dev:mobile` | roda o **app Flutter** num Android apontando para a stack do `pnpm dev` (que precisa estar de pé em outro terminal): usa o aparelho conectado ou sobe a AVD `remote_claude_api35` **com janela**, e fica de pé com o `flutter run` (hot reload). Ao sair — `q`, Ctrl+C ou queda — desliga o emulador que ligou e limpa o resto. Argumentos depois de `--` vão para o `flutter run` |
 | `pnpm mobile:install` | instala o **app Flutter** (APK de debug) no celular ligado por **USB**, para usar **sem o cabo**: o endereço interno é o IP desta máquina na rede local (`http://<IP>:<RC_WEB_PORT>`), o externo é a origem do `pnpm dev:public`, e o console diz os dois e de onde veio cada um. `-- --dry-run` só mostra os endereços; `-- --device <serial>` escolhe o aparelho |

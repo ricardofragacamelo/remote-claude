@@ -7,6 +7,8 @@ import type { WorkflowTemplate } from '@remote-claude/contracts';
 import { TemplatesScreen } from '@/features/workflow';
 import { api } from '@/shared/api/api';
 import { AppError } from '@/shared/api/errors';
+import { DEFAULTS, MODELS } from '../../../support/claude-settings';
+import { anEngineList } from '../../../support/engines';
 import { render, translator } from '../../../support/render';
 
 const t = translator('en');
@@ -68,6 +70,15 @@ function backend(
     }
     if (path === '/workspaces/recent') {
       return Promise.resolve({ folders: [] });
+    }
+    if (path === '/engines') {
+      return Promise.resolve(anEngineList());
+    }
+    if (path.startsWith('/engines/claude/models')) {
+      return Promise.resolve({ version: null, models: MODELS, permissionModes: [] });
+    }
+    if (path.startsWith('/engines/claude/defaults')) {
+      return Promise.resolve(DEFAULTS);
     }
     if (path.startsWith('/search/files?')) {
       const folder = new URLSearchParams(path.split('?')[1]).get('folder');
@@ -306,6 +317,28 @@ describe('run a model — plan 34, B-30', () => {
       budgetUsd: 2.5,
       timeout: '2h',
     });
+  });
+
+  it('runs as the agent chosen — engine, model and effort —, and leaves the defaults out (ADR-034)', async () => {
+    const { user, posts, onStarted } = mount();
+    const form = await choose(user, 'untilDone');
+    await pickFolder(user);
+    const engine = within(form).getByRole('combobox', { name: t('workflowEditor.agent.engine') });
+    await within(engine).findByRole('option', { name: 'Claude' });
+    await user.selectOptions(engine, 'claude');
+    const model = within(form).getByRole('combobox', { name: t('workflowEditor.agent.model') });
+    await within(model).findByRole('option', { name: 'Sonnet' });
+    await user.selectOptions(model, 'sonnet');
+    await user.selectOptions(
+      within(form).getByRole('combobox', { name: t('workflowEditor.agent.effort') }),
+      'low',
+    );
+    await user.click(screen.getByRole('button', { name: t('workflow.runForm.run') }));
+
+    await waitFor(() => {
+      expect(onStarted).toHaveBeenCalledWith('run-7');
+    });
+    expect(posts[0]?.body).toMatchObject({ engine: 'claude', model: 'sonnet', effort: 'low' });
   });
 
   it.each([

@@ -17,6 +17,10 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 - `useDataScope` (hook → service → api) pede o escopo do passo escolhido, com espera curta depois da
   edição.
+- Os campos do inspetor **já** completam e inserem valores desde 2026-12-17 (ADR-035): as sugestões do
+  `template` e o **Inserir um valor** do `longTemplate`, alimentados no cliente pelos passos anteriores e
+  pelas entradas (`useFieldContext`). Esta task troca essa fonte pelo escopo do backend, nos mesmos
+  controles, sem um segundo inseridor ([D-16](decisions.md#f0--normas-e-contrato)).
 - O painel **Dados disponíveis** no inspetor tem os grupos Entradas, Passos anteriores, Talvez,
   Lote e Execução, cada item com tipo, descrição e exemplo.
 - Clicar insere ou copia (D-10).
@@ -24,7 +28,9 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 ### B-10 — O completar de templates 🔲
 
 - O provedor de completar do editor de texto (`monaco-engine`) e os campos de texto do inspetor
-  oferecem o escopo dentro de `{{ … }}` (D-10).
+  oferecem o escopo dentro de `{{ … }}` (D-10). Nos campos, é o completar que já existe (a lista do
+  `template` e o "Inserir um valor" do `longTemplate`), agora com o tipo, a descrição e o grupo de cada
+  item ([D-16](decisions.md#f0--normas-e-contrato)).
 - No texto, o passo é o que contém o cursor.
 - Fora de um passo, só as entradas.
 
@@ -63,7 +69,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ## Cenários cobertos
 
-S-61…S-92.
+S-61…S-92, S-138.
 
 ## Critério de conclusão
 

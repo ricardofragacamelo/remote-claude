@@ -42,7 +42,8 @@ export class AttachTerminalUseCase {
     private readonly broadcaster: TerminalBroadcaster,
     private readonly clock: Clock,
     private readonly webClientId: string,
-    private readonly stepUpWindowMs: number,
+    /** The terminal's configuration in force — the step-up window changes on the settings screen. */
+    private readonly terminal: { readonly stepUpWindowMs: number },
     private readonly trail: TerminalTrail,
   ) {}
 
@@ -62,7 +63,7 @@ export class AttachTerminalUseCase {
       command.principal,
       this.webClientId,
       this.clock.now(),
-      this.stepUpWindowMs,
+      this.terminal.stepUpWindowMs,
     );
 
     const entry = this.registry.requireLive(TerminalId.create(command.terminalId), userId);

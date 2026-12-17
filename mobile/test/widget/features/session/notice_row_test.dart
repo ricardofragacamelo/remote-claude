@@ -180,7 +180,7 @@ void main() {
     expect(find.text(l10n.sessionNoticeRequestRetrying('2', '5')), findsOneWidget);
   });
 
-  testWidgets('a usageLimited messageKey is translated, with its status', (
+  testWidgets('an older usageLimited messageKey reads in words, never with the CLI status', (
     WidgetTester tester,
   ) async {
     await tester.pumpApp(
@@ -198,8 +198,39 @@ void main() {
     await tester.tap(find.text(l10n.sessionNoticeKindUsageLimited));
     await tester.pump();
 
-    expect(find.text(l10n.sessionNoticeUsageLimited('allowed_warning')), findsOneWidget);
+    expect(find.text(l10n.sessionNoticeUsageLimited), findsOneWidget);
+    expect(find.textContaining('allowed_warning'), findsNothing);
   });
+
+  for (final (String key, Map<String, Object?> params, String Function() expected)
+      in <(String, Map<String, Object?>, String Function())>[
+        ('sessions.notice.usageNear', <String, Object?>{}, () => l10n.sessionNoticeUsageNear),
+        ('sessions.notice.usageReached', <String, Object?>{}, () => l10n.sessionNoticeUsageReached),
+        (
+          'sessions.notice.usageLimited',
+          <String, Object?>{'status': 'rejected'},
+          () => l10n.sessionNoticeUsageReached,
+        ),
+      ]) {
+    testWidgets('a usage notice $key $params is said in words', (WidgetTester tester) async {
+      await tester.pumpApp(
+        NoticeRow(
+          line: NoticeLine(
+            noticeId: 'n1',
+            kind: 'usage.limited',
+            level: NoticeLevel.warning,
+            messageKey: key,
+            params: params,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text(l10n.sessionNoticeKindUsageLimited));
+      await tester.pump();
+
+      expect(find.text(expected()), findsOneWidget);
+    });
+  }
 
   testWidgets('an agentStopping messageKey is translated, with its reason', (
     WidgetTester tester,

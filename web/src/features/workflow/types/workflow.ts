@@ -55,6 +55,10 @@ export interface TemplateFields {
   readonly inputs: Readonly<Record<string, unknown>>;
   readonly workspace: string;
   readonly autonomy: AutonomyProfile;
+  /** The agent of the run — each absent for its configured default (ADR-034). */
+  readonly engine?: string;
+  readonly model?: string;
+  readonly effort?: string;
   readonly budgetUsd?: number;
   readonly timeout?: string;
   readonly commit?: CommitPolicy;

@@ -71,18 +71,19 @@ export interface ProfileDefinitions {
 /** What a profile says it did — the log's, never the person's. */
 export type ProfileObserver = (runId: string, requestId: string, said: string) => void;
 
+/** What a workflow may write over the product's architect or reviewer, beside the role. */
+const OVERRIDDEN = ['minConfidence', 'engine', 'model', 'effort'] as const;
+
 /** The settings of the architect or the reviewer, the workflow's over the product's. */
 function responderOf(
   definition: WorkflowDefinition,
   who: 'architect' | 'reviewer',
 ): Readonly<Record<string, unknown>> {
-  const written = definition.responders[who];
-  return {
-    prompt: written?.prompt ?? PROFILE_ROLES[who],
-    lifetime: 'persistent',
-    ...(written?.minConfidence === undefined ? {} : { minConfidence: written.minConfidence }),
-    ...(written?.model === undefined ? {} : { model: written.model }),
-  };
+  const written = definition.responders[who] ?? {};
+  const kept = Object.fromEntries(
+    OVERRIDDEN.flatMap((name) => (written[name] === undefined ? [] : [[name, written[name]]])),
+  );
+  return { prompt: written.prompt ?? PROFILE_ROLES[who], lifetime: 'persistent', ...kept };
 }
 
 /**

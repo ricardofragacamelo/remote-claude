@@ -1,0 +1,24 @@
+{
+  "id": "ADR-035·fields",
+  "title": "the form of a step drawn by the type of each field in the browser: a duration chosen from its quick choices and read back in words, \"when exhausted\" sent to another step chosen from a list, a remediation checked, all kept after saving; the agent, the model and the effort together, with the defaults in view; the form under the axe in both themes",
+  "user": {
+    "username": "dev",
+    "password": "dev"
+  },
+  "expect": {
+    "editorTitle": "Workflow editor",
+    "formTitle": "Fields of {{step}}",
+    "duration": "Duration",
+    "readsHour": "Reads as: 1 hour",
+    "timing": "Time and errors",
+    "whenExhausted": "When exhausted",
+    "gotoOption": "Go to another step",
+    "gotoStep": "Step to go to",
+    "retry": "Retry",
+    "save": "Save",
+    "saved": "Saved",
+    "themes": ["light", "dark"],
+    "stepTab": "Step",
+    "more": "More options"
+  }
+}

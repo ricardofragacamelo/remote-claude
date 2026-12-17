@@ -292,13 +292,12 @@ function fromRateLimitEvent(
           kind: 'usage.limited',
           level: info.status === 'rejected' ? 'warning' : 'notice',
           native: 'rate_limit_event',
-          messageKey: 'sessions.notice.usageLimited',
-          params: {
-            status: info.status,
-            ...(typeof info.rateLimitType === 'string'
-              ? { rateLimitType: info.rateLimitType }
-              : {}),
-          },
+          // Said in words, never the CLI's status: near the limit, or at it.
+          messageKey:
+            info.status === 'rejected'
+              ? 'sessions.notice.usageReached'
+              : 'sessions.notice.usageNear',
+          params: {},
         }),
       );
 }

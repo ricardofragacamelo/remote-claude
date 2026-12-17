@@ -27,6 +27,9 @@ export interface SettingsSectionEntry extends RegistryEntry {
   readonly icon: LucideIcon;
   readonly component: ComponentType;
   readonly options: readonly SettingOption[];
+
+  /** A section of many rows takes the wide frame — the variables of the installation (ADR-033). */
+  readonly wide?: boolean;
 }
 
 /** One option the search found, with the section it lives in. */

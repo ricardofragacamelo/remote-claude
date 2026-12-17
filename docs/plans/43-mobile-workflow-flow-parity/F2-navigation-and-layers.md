@@ -33,7 +33,8 @@ Pela ordem de camadas do app (repositório → provider → widget):
 - o datasource e o repositório das estatísticas (`GET /workflows/:id/step-stats`), com o log
   `debug` de entrada e saída;
 - o provider;
-- a camada no canvas e a folha do nó com os números (D-08).
+- a camada no canvas e a folha do nó com os números (D-08) e, quando o passo rodou com mais de um
+  agente, a divisão por agente que o plano 42 manda ([D-11](decisions.md#f2--navegação-e-camadas)).
 
 O erro ao buscar mostra a mensagem traduzida e desliga a camada, sem quebrar o desenho.
 
@@ -47,7 +48,7 @@ O erro ao buscar mostra a mensagem traduzida e desliga a camada, sem quebrar o d
 
 ## Cenários cobertos
 
-S-39…S-66.
+S-39…S-66, S-72.
 
 ## Critério de conclusão
 

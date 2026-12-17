@@ -33,7 +33,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - O dry-run aceita `from` e `failures`, e o passo do resultado traz `simulated` (D-01).
 - `workflow-scope`: a resposta do escopo (D-03).
 - `workflow-test-case` e `workflow-test-case-result` (D-04).
-- `workflow-step-stats` (D-06).
+- `workflow-step-stats` (D-06), com a divisão por agente efetivo (motor, modelo, esforço) de cada passo ([D-16](decisions.md#f0--normas-e-contrato)).
 - `workflow-activation` (D-08).
 - As chaves dos quatro avisos novos (D-05), no catálogo de mensagens dos dois idiomas.
 - `pnpm contracts:generate`, com os testes da raiz atualizados.

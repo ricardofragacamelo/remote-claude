@@ -29,10 +29,22 @@
       "type": "string",
       "maxLength": 4096
     },
+    "engine": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "The agent of its session — `null`, the installation's default."
+    },
     "model": {
       "type": "string",
       "maxLength": 200,
       "x-nullable": true
+    },
+    "effort": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "The effort of its session — `null`, the agent's configured default."
     },
     "state": {
       "type": "string",

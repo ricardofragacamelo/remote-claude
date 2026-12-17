@@ -12,12 +12,13 @@ import type {
 } from '@application/workflow';
 import { UserId } from '@domain/auth';
 import { EngineCapabilityUnavailableError, requireCapability } from '@domain/engine';
+import type { EffortLevel } from '@domain/session';
 import type { Logger } from '@shared/logging/logger';
 import { SessionDriver } from './session-driver';
 
 /**
  * The sessions of the workflow assistant, through the `session` module's own use cases (plan 38,
- * B-06): the default engine, read-only with the policy that asks nobody, the origin `builder`, the
+ * B-06): the engine chosen — the default one, else —, read-only with the policy that asks nobody, the origin `builder`, the
  * folder as its working directory and the schema of the answer. An engine without `structuredOutput`
  * or `readOnly` is refused before anything is spawned (D-14).
  */
@@ -43,18 +44,20 @@ export class SessionModuleBuilderSessions extends SessionDriver implements Build
       op: 'workflow.builder.session',
       layer: 'adapter',
       workflowId: opening.workflowId,
+      engine: opening.engine,
       model: opening.model,
+      effort: opening.effort,
     };
     this.logger.debug(fields, 'opening a session for the workflow assistant');
-    this.refuseWhatTheEngineLacks();
+    this.refuseWhatTheEngineLacks(opening.engine);
     try {
       const started = await this.starting.execute({
         workspacePath: opening.workspace,
         model: opening.model,
         permissionMode: 'readOnly',
-        engine: null,
+        engine: opening.engine,
         resumeFrom: null,
-        effort: null,
+        effort: opening.effort as EffortLevel | null,
         userId: UserId.create(opening.userId),
         openedFrom: 'web',
         startedBy: { kind: 'builder', workflowId: opening.workflowId },
@@ -73,9 +76,9 @@ export class SessionModuleBuilderSessions extends SessionDriver implements Build
     }
   }
 
-  /** The default engine must answer in a schema and run read-only (D-14, S-19). */
-  private refuseWhatTheEngineLacks(): void {
-    const engine = this.engines.default;
+  /** The engine chosen — the default one, else — must answer in a schema and run read-only (D-14, S-19). */
+  private refuseWhatTheEngineLacks(named: string | null): void {
+    const engine = named === null ? this.engines.default : this.engines.require(named);
     const name = engine.engine.value;
     requireCapability(name, engine.capabilities, 'structuredOutput');
     if (!engine.capabilities.permissionModes.includes('readOnly')) {

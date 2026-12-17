@@ -39,7 +39,8 @@ import type { PersistenceContext } from '@infra/database/persistence-context';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../../config/environment';
 import type { AppConfig } from '../../config/environment';
-import { processEnvironment } from '../../config/process-environment';
+import { INSTALLATION_BOOT } from '../../config/installation-settings/boot';
+import type { InstallationBoot } from '../../config/installation-settings/boot';
 import { loadClaudeSettings } from './claude.environment';
 
 /**
@@ -146,8 +147,12 @@ export const CLAUDE_SESSION_EXTENSION_PATHS = Symbol('ClaudeSessionExtensionPath
 export const claudeSessionExtensionPathsProviders: readonly Provider[] = [
   {
     provide: CLAUDE_SESSION_EXTENSION_PATHS,
-    inject: [PERSISTENCE_CONTEXT, MARKETPLACE_ALLOWLIST_SOURCE],
-    useFactory: (context: PersistenceContext, marketplaces: MarketplaceAllowlistSource) =>
+    inject: [PERSISTENCE_CONTEXT, MARKETPLACE_ALLOWLIST_SOURCE, INSTALLATION_BOOT],
+    useFactory: (
+      context: PersistenceContext,
+      marketplaces: MarketplaceAllowlistSource,
+      boot: InstallationBoot,
+    ) =>
       new ClaudePluginSessionExtensionPaths(
         new DrizzlePluginRepository(context),
         marketplaces,
@@ -157,7 +162,7 @@ export const claudeSessionExtensionPathsProviders: readonly Provider[] = [
         // factory calls, read a second time rather than threaded across the module boundary.
         new SyntheticSkillsPluginBuilder(
           new ClaudeSkillSourcesReader(),
-          loadClaudeSettings(processEnvironment()).skillsPluginDir,
+          loadClaudeSettings(boot.raw).skillsPluginDir,
         ),
       ),
   },

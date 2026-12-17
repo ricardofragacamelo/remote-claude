@@ -15,6 +15,7 @@ import { RecordingLogger } from '../../../support/fakes/recording-logger';
 const OWNER = UserId.create('auth|owner');
 const GRACE_MS = 60_000;
 const IDLE_MS = 1_800_000;
+const TERMINAL = { detachGraceMs: GRACE_MS, idleTtlMs: IDLE_MS };
 
 /** A `TerminalHub` stand-in exposing only what the job calls on it. */
 function aHub(): TerminalHub & { forgotten: string[] } {
@@ -42,9 +43,9 @@ describe('TerminalReaperJob — plan 12, B-11', () => {
     hub: TerminalHub & { forgotten: string[] };
   } {
     const ender = new TerminalEnder(new FakeTerminalBroadcaster());
-    const reap = new ReapTerminalsUseCase(registry, ender, clock, GRACE_MS, IDLE_MS);
+    const reap = new ReapTerminalsUseCase(registry, ender, clock, TERMINAL);
     return {
-      job: new TerminalReaperJob(reap, hub, logger.logger, scheduler, GRACE_MS, IDLE_MS),
+      job: new TerminalReaperJob(reap, hub, logger.logger, scheduler, TERMINAL),
       hub,
     };
   }
@@ -98,7 +99,7 @@ describe('TerminalReaperJob — plan 12, B-11', () => {
         throw new Error('boom');
       },
     } as unknown as ReapTerminalsUseCase;
-    const job = new TerminalReaperJob(broken, aHub(), logger.logger, scheduler, GRACE_MS, IDLE_MS);
+    const job = new TerminalReaperJob(broken, aHub(), logger.logger, scheduler, TERMINAL);
 
     expect(job.sweep()).toEqual({ viewerGone: 0, idleTimeout: 0, removed: 0 });
     expect(logger.withOp('terminal.reap')).toEqual([expect.objectContaining({ level: 'error' })]);
@@ -112,5 +113,19 @@ describe('TerminalReaperJob — plan 12, B-11', () => {
     await new Promise((resolve) => setImmediate(resolve));
 
     expect(scheduler.armed).toBe(1);
+  });
+
+  it('arms the next pass at the cadence of the deadlines in force — ADR-033, S-72', async () => {
+    const terminal = { detachGraceMs: GRACE_MS, idleTtlMs: IDLE_MS };
+    const ender = new TerminalEnder(new FakeTerminalBroadcaster());
+    const reap = new ReapTerminalsUseCase(registry, ender, clock, terminal);
+    const job = new TerminalReaperJob(reap, aHub(), logger.logger, scheduler, terminal);
+    job.onApplicationBootstrap();
+
+    terminal.detachGraceMs = 20_000;
+    scheduler.fire();
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(scheduler.delays).toEqual([GRACE_MS / 4, 5_000]);
   });
 });

@@ -5,8 +5,12 @@ export interface BuilderSessionOpening {
   readonly workflowId: string | null;
   /** The folder it reads — resolved like every session's, refused when not allowed (S-18). */
   readonly workspace: string;
-  /** A model of the engine's catalogue, or `null` for the defaults (S-20). */
+  /** The agent it runs as — `null` for the installation's default. */
+  readonly engine: string | null;
+  /** A model of that agent's catalogue, or `null` for its defaults (S-20). */
   readonly model: string | null;
+  /** A level of effort of the model, or `null` for the agent's defaults. */
+  readonly effort: string | null;
   /** The JSON Schema of its answer — `{ reply, yaml }` (D-09). */
   readonly outputSchema: Readonly<Record<string, unknown>>;
 }
@@ -49,6 +53,13 @@ export interface BuilderModel {
 
 /** The models of the engine, for the context and for the choice of the panel (plan 38, B-07). */
 export interface BuilderModels {
-  /** The models of the engine for [workspace], or `null` when the engine did not answer (S-29). */
-  list(userId: string, workspace: string): Promise<readonly BuilderModel[] | null>;
+  /**
+   * The models of [engine] — the default one when `null` or absent — for [workspace], or `null` when
+   * the engine did not answer (S-29).
+   */
+  list(
+    userId: string,
+    workspace: string,
+    engine?: string | null,
+  ): Promise<readonly BuilderModel[] | null>;
 }

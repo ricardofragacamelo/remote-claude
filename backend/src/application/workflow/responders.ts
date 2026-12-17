@@ -15,8 +15,20 @@ export class Responders {
   private reserved = 0;
   private readonly conversations = new Map<string, ResponderConversation>();
 
-  /** @param max how many may be alive at once — `RC_WORKFLOW_MAX_RESPONDERS` */
-  constructor(readonly max: number) {}
+  private readonly maxOf: () => number;
+
+  /**
+   * @param max how many may be alive at once — `RC_WORKFLOW_MAX_RESPONDERS`, or the function that
+   *   reads it in force (ADR-033)
+   */
+  constructor(max: number | (() => number)) {
+    this.maxOf = typeof max === 'number' ? () => max : max;
+  }
+
+  /** How many may be alive at once, now. */
+  get max(): number {
+    return this.maxOf();
+  }
 
   /** A place for one more, held until it opens or gives up — `false` at the ceiling (S-77). */
   reserve(): boolean {

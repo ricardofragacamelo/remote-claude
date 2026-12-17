@@ -22,7 +22,7 @@ export type {
   LevelLayout,
   LayoutDirection,
 } from './ports/graph-layout.port';
-export { actionKey, WorkflowActionCatalogue } from './action-catalog';
+export { actionKey, textKeyOf, WorkflowActionCatalogue } from './action-catalog';
 export { WorkflowPatternCatalogue } from './workflow-patterns';
 export type { WorkflowPattern } from './workflow-patterns';
 export type { CatalogAction, CatalogField } from './action-catalog';

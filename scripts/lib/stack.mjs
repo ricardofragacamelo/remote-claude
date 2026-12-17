@@ -768,6 +768,52 @@ export function withWebIssuer(env, webPort, lan = null) {
   return { ...env, OIDC_ADDITIONAL_ISSUERS: [...listed, ...missing].join(',') };
 }
 
+/** The hosts of this machine an address of the local stack may name. */
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * An address of the stack on this machine, moved from one port to another — or `null` when it names
+ * another host or another port, which is somebody's own choice and stays as written.
+ *
+ * @param {string | undefined} address
+ * @param {number} from the fixed port the address was written with
+ * @param {number} to the port this run had to take instead
+ * @param {number} schemeDefault the port of the scheme, for an address that names none
+ * @returns {string | null}
+ */
+function movedAddress(address, from, to, schemeDefault) {
+  if (address === undefined || !URL.canParse(address) || from === to) {
+    return null;
+  }
+  const url = new URL(address);
+  const port = url.port === '' ? schemeDefault : Number(url.port);
+  if (!LOCAL_HOSTS.has(url.hostname) || port !== from) {
+    return null;
+  }
+  url.port = String(to);
+  return url.toString().replace(/\/$/, address.endsWith('/') ? '/' : '');
+}
+
+/**
+ * The addresses of `.env` that name a port this run had to swap, moved with it: the database the
+ * backend connects to (`DATABASE_URL`) and the issuer of the tokens (`OIDC_ISSUER`). Without this, a
+ * busy 5432 or 8180 gives a stack whose backend dials the old port and refuses to start.
+ *
+ * @param {NodeJS.ProcessEnv} env
+ * @param {StackPorts} before the ports `.env` asked for
+ * @param {StackPorts} after the ports this run took
+ * @returns {NodeJS.ProcessEnv}
+ */
+export function withMovedPorts(env, before, after) {
+  const database = movedAddress(env['DATABASE_URL'], before.postgres, after.postgres, 5432);
+  const issuer = movedAddress(env['OIDC_ISSUER'], before.keycloak, after.keycloak, 80);
+  return {
+    ...env,
+    ...(database === null ? {} : { DATABASE_URL: database }),
+    ...(issuer === null ? {} : { OIDC_ISSUER: issuer }),
+  };
+}
+
 /** The fixed ports, and the variable that moves each one. Mirrors .env.example. */
 export const PORT_VARIABLES = [
   { key: 'postgres', variable: 'RC_POSTGRES_PORT', fallback: 5432 },

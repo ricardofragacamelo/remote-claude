@@ -25,6 +25,16 @@
     "engine": {
       "$ref": "#/$defs/engine"
     },
+    "model": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The model the workflow's agent runs on, wherever a session of that agent names none — a step, a responder, a diagnosis. Absent, the agent's configured default."
+    },
+    "effort": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "How much the workflow's agent thinks, wherever a session of that agent names none. Absent, the agent's configured default."
+    },
     "trigger": {
       "$ref": "#/$defs/trigger"
     },
@@ -1370,6 +1380,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "engine": {
+          "$ref": "#/$defs/engine"
+        },
         "prompt": {
           "type": "string",
           "minLength": 1,
@@ -1382,6 +1395,11 @@
         "model": {
           "type": "string",
           "maxLength": 200
+        },
+        "effort": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "How much the agent thinks, among the levels its model takes — the engine's default when absent."
         }
       }
     },
@@ -1396,6 +1414,11 @@
         "model": {
           "type": "string",
           "maxLength": 200
+        },
+        "effort": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "How much the agent thinks, among the levels its model takes — the engine's default when absent."
         },
         "prompt": {
           "$ref": "#/$defs/template",

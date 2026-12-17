@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createPkcePair, randomToken } from '@/features/auth/services/pkce';
 
@@ -47,5 +47,22 @@ describe('createPkcePair', () => {
     const { challenge } = await createPkcePair();
 
     expect(challenge).toMatch(/^[A-Za-z0-9\-_]+$/);
+  });
+});
+
+describe('createPkcePair on a page with no secure context', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('still signs in: our own SHA-256 gives the challenge RFC 7636 expects', async () => {
+    // The web reached by this machine's address over plain HTTP: the browser hides `crypto.subtle`.
+    const { getRandomValues } = globalThis.crypto;
+    vi.stubGlobal('crypto', { getRandomValues: getRandomValues.bind(globalThis.crypto) });
+
+    const { verifier, challenge } = await createPkcePair();
+
+    expect(challenge).toHaveLength(43);
+    expect(challenge).not.toBe(verifier);
   });
 });

@@ -36,6 +36,7 @@ filtro no web e no app.
 | S-09 | `GET /workflow-templates` traz o grafo de cada um dos modelos | eq | integração | — | B-03 | ⬜ |
 | S-10 | o grafo do modelo é calculado uma vez por processo | idem | unit | — | B-03 | ⬜ |
 | S-11 | um modelo cujo desenho falha vai sem `graph`, com log de aviso | err | unit | — | B-03 | ⬜ |
+| S-88 | executar e personalizar um modelo com `engine`, `model` e `effort` escrevem os três no topo do texto; sem eles, nada é escrito e a sessão usa o padrão do agente; um modelo que o motor não lista dá `MODEL_NOT_AVAILABLE`, e um esforço que o modelo não aceita é recusado ([D-09](decisions.md#f0--normas-e-contrato)) | err | integração | `MODEL_NOT_AVAILABLE` 422 | B-03 | ⬜ |
 | S-12 | trocar as etiquetas por `["release", "revisão"]` guarda as duas normalizadas | eq | integração | — | B-04 | ⬜ |
 | S-13 | `PUT` com a mesma lista duas vezes dá o mesmo resultado | idem | integração | — | B-04 | ⬜ |
 | S-14 | `PUT` com lista vazia tira todas | fron | integração | — | B-04 | ⬜ |
@@ -70,13 +71,14 @@ filtro no web e no app.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-41 | a galeria mostra Em branco, Descrever o que quero e um cartão por modelo, com a miniatura | eq | integração | — | B-07 | ⬜ |
+| S-41 | a galeria mostra Em branco, Descrever o que quero, Importar e um cartão por modelo, com a miniatura ([D-09](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-07 | ⬜ |
 | S-42 | escolher um modelo pede o nome, cria e abre o editor | est | integração | — | B-07 | ⬜ |
 | S-43 | a miniatura não tem controles nem responde a gestos | eq | integração | — | B-07 | ⬜ |
 | S-44 | um modelo sem `graph` mostra o cartão sem miniatura | fron | integração | — | B-07 | ⬜ |
 | S-45 | o nome que já existe mostra o erro no campo, e a galeria continua aberta | err | integração | — | B-07 | ⬜ |
 | S-46 | as setas andam entre os cartões e o Enter escolhe | eq | integração | — | B-07 | ⬜ |
 | S-47 | "Criar" clicado duas vezes cria um só | idem | integração | — | B-07 | ⬜ |
+| S-89 | o formulário do modelo mostra o agente, o modelo e o esforço com o padrão configurado à vista; trocar o motor limpa o modelo e o esforço; "Descrever o que quero" abre o diálogo que já existe ([D-09](decisions.md#f0--normas-e-contrato)) | est | integração | — | B-07 | ⬜ |
 | S-48 | digitar na busca pede a lista uma vez depois da pausa, com `q` | conc | unit | — | B-08 | ⬜ |
 | S-49 | o filtro vai para a URL, e abrir a URL aplica o filtro | est | integração | — | B-08 | ⬜ |
 | S-50 | voltar no navegador volta ao filtro anterior | est | integração | — | B-08 | ⬜ |
@@ -90,6 +92,7 @@ filtro no web e no app.
 | S-58 | uma etiqueta de 33 caracteres não entra, com o motivo | fron | integração | — | B-09 | ⬜ |
 | S-59 | as etiquetas no modo Configuração do editor são as mesmas da lista | eq | integração | — | B-09 | ⬜ |
 | S-60 | duas abas mudando as etiquetas: a última vence, e a outra relê ao focar | conc | integração | — | B-09 | ⬜ |
+| S-90 | no modo Configuração, as etiquetas ficam no bloco "Organização", fora do formulário do texto; mudá-las não muda o texto nem marca o workflow como alterado ([D-09](decisions.md#f0--normas-e-contrato)) | est | integração | — | B-09 | ⬜ |
 | S-61 | Duplicar sugere "Cópia de X", aceita outro nome, e o novo abre no editor | eq | integração | — | B-10 | ⬜ |
 | S-62 | o nome duplicado que colide mostra o erro no campo | err | integração | — | B-10 | ⬜ |
 | S-63 | "Duplicar workflow" aparece na paleta do app com o editor aberto | eq | integração | — | B-10 | ⬜ |
@@ -117,6 +120,7 @@ filtro no web e no app.
 | S-80 | a miniatura não responde a gestos e a rolagem da tela segue | eq | widget | — | B-12 | ⬜ |
 | S-81 | favoritar duas vezes o mesmo workflow manda o mesmo estado (idempotente) | idem | unit | — | B-11 | ⬜ |
 | S-82 | as chaves ARB novas existem nos dois idiomas | eq | unit | — | B-11, B-12 | ⬜ |
+| S-91 | no app, o formulário do modelo mostra o agente, o modelo e o esforço com o padrão à vista, e executar manda o escolhido ([D-09](decisions.md#f0--normas-e-contrato)) | eq | widget | — | B-12 | ⬜ |
 
 ## E2E e portões — B-13, B-14
 
@@ -126,4 +130,5 @@ filtro no web e no app.
 | S-84 | no web: buscar, filtrar por estado e por duas etiquetas, favoritar, e o filtro sobreviver ao recarregar | est | e2e | — | B-13 | ⬜ |
 | S-85 | no web: etiquetar com o completar e duplicar, com o axe na galeria e na lista | eq | e2e | — | B-13 | ⬜ |
 | S-86 | no app: buscar, filtrar, favoritar e a miniatura na tela de modelos | eq | e2e | — | B-13 | ⬜ |
+| S-92 | no web: a tela de modelos (`/workflows/run`) entra no `page-never-scrolls`, e a página não rola no desktop nem no celular (regra 15) | eq | e2e | — | B-13 | ⬜ |
 | S-87 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0 | eq | e2e | — | B-14 | ⬜ |

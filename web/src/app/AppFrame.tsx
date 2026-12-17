@@ -68,8 +68,11 @@ export function AppFrame({ children }: AppFrameProps): React.JSX.Element {
   const { isAuthenticated } = useAuth();
   useVisualViewport(!desktop);
 
+  // `relative overflow-hidden`: the frame is the containing block of everything inside it, and clips
+  // it — the page itself never scrolls; a screen scrolls in a box of its own (web/03 · A página
+  // nunca rola).
   return desktop ? (
-    <div className="flex h-dvh min-h-0 bg-background text-foreground">
+    <div className="relative flex h-dvh min-h-0 overflow-hidden bg-background text-foreground">
       <Rail />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {isAuthenticated && (
@@ -81,7 +84,7 @@ export function AppFrame({ children }: AppFrameProps): React.JSX.Element {
       </div>
     </div>
   ) : (
-    <div className="flex h-[var(--app-height,100dvh)] min-h-0 flex-col bg-background text-foreground">
+    <div className="relative flex h-[var(--app-height,100dvh)] min-h-0 flex-col overflow-hidden bg-background text-foreground">
       <TopBar />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
     </div>

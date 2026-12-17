@@ -32,6 +32,7 @@ import {
 } from './responder-prompt';
 import type { ResponderContext, ResponderQuestion } from './responder-prompt';
 import { promptedTurn, readOnlyOpening } from './session-actions';
+import type { ReadOnlyAgent } from './session-actions';
 
 /** How sure a responder said it was, weakest first (D-18). */
 type Confidence = RunRecommendation['confidence'];
@@ -61,6 +62,8 @@ interface ResponderSettings {
   readonly allowUnsure: boolean;
   readonly minConfidence: Confidence;
   readonly workspace: string;
+  /** The agent it answers as, as written — the workflow's where not, then the agent's defaults. */
+  readonly agent: ReadOnlyAgent;
 }
 
 /** A field of the responder with its templates filled from the run — `null` when not written. */
@@ -92,7 +95,18 @@ function settingsOf(context: ActionContext): ResponderSettings {
     allowUnsure: fields['allowUnsure'] !== false,
     minConfidence: minimum === 'low' || minimum === 'high' ? minimum : 'medium',
     workspace: filled(context, fields, 'workspace') ?? askedIn(context),
+    agent: {
+      engine: written(fields, 'engine'),
+      model: written(fields, 'model'),
+      effort: written(fields, 'effort'),
+    },
   };
+}
+
+/** A setting of the responder as written — `null` when absent or empty. */
+function written(fields: Readonly<Record<string, unknown>>, name: string): string | null {
+  const raw = fields[name];
+  return typeof raw === 'string' && raw.trim() !== '' ? raw : null;
 }
 
 /** What the responder read, for the record: the batch in course, when there is one. */
@@ -229,7 +243,7 @@ export class ResponderAction implements ActionHandler {
     }
     const settings = settingsOf(context);
     const key = `${context.run.workflowId}:${settings.workspace}`;
-    const engine = context.definition.engine;
+    const engine = settings.agent.engine ?? context.definition.engine;
     const resume =
       settings.persistent && this.sessions.canResume(engine)
         ? this.responders.conversationOf(key)
@@ -261,7 +275,12 @@ export class ResponderAction implements ActionHandler {
     settings: ResponderSettings,
     resume: { readonly engine: string; readonly id: string } | null,
   ) {
-    const opening = readOnlyOpening(context, settings.workspace, this.dialectOf(context, settings));
+    const opening = readOnlyOpening(
+      context,
+      settings.workspace,
+      this.dialectOf(context, settings),
+      settings.agent,
+    );
     try {
       return await this.sessions.open({ ...opening, resume });
     } catch (error) {

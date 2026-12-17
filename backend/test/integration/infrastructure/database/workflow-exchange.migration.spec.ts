@@ -53,6 +53,8 @@ describe('migration 0044 — the exchange of workflows in the trail', () => {
         'workflow.builderOpened',
         'workflow.builderProposed',
         'workflow.builderClosed',
+        'installationSetting.changed',
+        'installationSetting.reset',
       ].includes(kind),
   );
 

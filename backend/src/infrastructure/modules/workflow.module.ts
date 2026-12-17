@@ -260,7 +260,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         config: AppConfig,
       ) =>
         new WorkflowValidator(
-          new YamlWorkflowSourceReader(config.workflow.imports.aliases),
+          new YamlWorkflowSourceReader(() => config.workflow.imports.aliases),
           new AjvWorkflowSchema(),
           installation,
           new WorkspaceModuleWorkflowWorkspaces(workspaces),
@@ -685,7 +685,10 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           // Plan 34, F4 — the decisions of a run asked before its work starts.
           new PreflightAction(rules, git, runs, sessions, desk),
           new VerifyAction(commands, rules, desk, trail, clock, {
-            logMaxBytes: config.workflow.runImports.logBytes,
+            // A getter: the ceiling changes on the settings screen (ADR-033).
+            get logMaxBytes() {
+              return config.workflow.runImports.logBytes;
+            },
           }),
           // Plan 35 — a workflow answers a question or a plan of a session.
           new QuestionAnswerAction(
@@ -703,7 +706,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     {
       provide: Responders,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) => new Responders(config.workflow.maxResponders),
+      useFactory: (config: AppConfig) => new Responders(() => config.workflow.maxResponders),
     },
     InterruptResponderOnHandOver,
     {

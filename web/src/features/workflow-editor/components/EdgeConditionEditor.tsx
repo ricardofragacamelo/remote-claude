@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/components/ui/button';
 import { OPERATORS, draftOf, whenOf } from '../lib/condition-rows';
+import { CONTROL, controlBorder } from './fields/controls';
 import type { ConditionDraft, ConditionRow, Operator } from '../lib/condition-rows';
 
 export interface EdgeConditionEditorProps {
@@ -38,7 +40,7 @@ function Row({
   const { t } = useTranslation();
   const id = useId();
   return (
-    <div className="flex flex-wrap gap-1" data-row={index}>
+    <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)]" data-row={index}>
       <label htmlFor={`${id}-path`} className="sr-only">
         {t('workflowEditor.condition.path')}
       </label>
@@ -49,7 +51,7 @@ function Row({
         onChange={(event) => {
           onChange({ ...row, path: event.target.value });
         }}
-        className="min-w-0 flex-1 rounded border bg-background px-2 py-1 font-code"
+        className={cn(CONTROL, controlBorder(false), 'font-mono')}
       />
       <label htmlFor={`${id}-operator`} className="sr-only">
         {t('workflowEditor.condition.operator')}
@@ -60,7 +62,7 @@ function Row({
         onChange={(event) => {
           onChange({ ...row, operator: event.target.value as Operator });
         }}
-        className="rounded border bg-background px-2 py-1"
+        className={cn(CONTROL, controlBorder(false))}
       >
         {OPERATORS.map((operator) => (
           <option key={operator} value={operator}>
@@ -78,7 +80,7 @@ function Row({
         onChange={(event) => {
           onChange({ ...row, value: event.target.value });
         }}
-        className="min-w-0 flex-1 rounded border bg-background px-2 py-1 font-code"
+        className={cn(CONTROL, controlBorder(false), 'font-mono')}
       />
     </div>
   );
@@ -100,8 +102,11 @@ export function EdgeConditionEditor({
     setDraft((current) => ({ ...current, ...change }));
   };
   return (
-    <fieldset className="flex flex-col gap-1 rounded border p-2">
-      <legend>{t('workflowEditor.condition.title', { to })}</legend>
+    <fieldset className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3">
+      <legend className="px-1 text-ui-sm font-ui-strong">
+        {t('workflowEditor.condition.title', { to })}
+      </legend>
+      <p className="text-ui-xs text-muted-foreground">{t('workflowEditor.condition.help')}</p>
       {draft.rows.map((row, index) => (
         <Row
           key={index}
@@ -112,9 +117,10 @@ export function EdgeConditionEditor({
           }}
         />
       ))}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-ui-sm">
         <Button
           variant="outline"
+          size="sm"
           onClick={() => {
             set({ rows: [...draft.rows, { path: '', operator: 'equals', value: '' }] });
           }}
@@ -152,6 +158,8 @@ export function EdgeConditionEditor({
           {t('workflowEditor.condition.not')}
         </label>
         <Button
+          size="sm"
+          className="ml-auto"
           onClick={() => {
             onSave(whenOf(draft));
           }}

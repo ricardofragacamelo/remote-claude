@@ -117,6 +117,10 @@ describe('the form of the top of the text — plan 40, B-14', () => {
     capability: null,
     labelKey: `workflowField.${name}.label`,
     helpKey: `workflowField.${name}.help`,
+    children: [],
+    item: null,
+    entry: null,
+    discriminator: null,
   });
 
   it('puts a field no section names under "Other", and corrects a problem of its own', async () => {
@@ -203,13 +207,18 @@ describe('the form of the top of the text — plan 40, B-14', () => {
         onFix={vi.fn()}
       />,
     );
-    const box = screen.getByRole('textbox', { name: t('workflowField.limits.label') });
+    const box = screen.getByRole('textbox', {
+      name: t('workflowEditor.field.textOf', { field: t('workflowField.limits.label') }),
+    });
+    const apply = screen.getByRole('button', { name: t('workflowEditor.field.applyText') });
     expect(box).toHaveValue('maxDepth: 2');
+    // Left as it was, there is nothing to apply — and leaving the box writes nothing.
     fireEvent.blur(box);
+    expect(apply).toBeDisabled();
     expect(onChange).not.toHaveBeenCalled();
 
     fireEvent.change(box, { target: { value: '   ' } });
-    fireEvent.blur(box);
+    fireEvent.click(apply);
     expect(onChange).toHaveBeenCalledWith('limits', undefined);
   });
 });

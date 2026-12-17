@@ -48,7 +48,7 @@ não ajuda:
 | Entra | Fase |
 |---|---|
 | Normas e contrato: o modelo com desenho, as etiquetas, o favorito, duplicar, a lista com busca e filtro | F0 |
-| Backend: o desenho de cada modelo, as etiquetas e os favoritos guardados, duplicar, a busca e o filtro na lista | F1 |
+| Backend: o desenho de cada modelo, o agente ao começar de um modelo (D-09), as etiquetas e os favoritos guardados, duplicar, a busca e o filtro na lista | F1 |
 | Web: a galeria no "Novo workflow", a barra da lista (busca, estado, etiquetas, favoritos), editar etiquetas, duplicar | F2 |
 | App: a busca, o filtro, os favoritos e as etiquetas na lista; a galeria de modelos com o desenho | F3 |
 | E2E e os portões completos | F4 |
@@ -77,10 +77,10 @@ não ajuda:
 | Área | Tarefas | Norma | Cenários |
 |---|---|---|---|
 | Normas e contrato | B-01, B-02 | [web/03](../../architecture/web/03-ui-system.md), [mobile/04](../../architecture/mobile/04-ui.md), [04-errors-and-http](../../architecture/shared/04-errors-and-http.md) | S-01…S-08 |
-| Backend | B-03…B-06 | [backend/03](../../architecture/backend/03-modules.md), [backend/05](../../architecture/backend/05-persistence.md) | S-09…S-40 |
-| Web | B-07…B-10 | [web/01](../../architecture/web/01-architecture.md), [web/03](../../architecture/web/03-ui-system.md) | S-41…S-66 |
-| App | B-11, B-12 | [mobile/01](../../architecture/mobile/01-architecture.md), [mobile/04](../../architecture/mobile/04-ui.md) | S-67…S-82 |
-| E2E e portões | B-13, B-14 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-83…S-87 |
+| Backend | B-03…B-06 | [backend/03](../../architecture/backend/03-modules.md), [backend/05](../../architecture/backend/05-persistence.md), [ADR-034](../../architecture/shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente) | S-09…S-40, S-88 |
+| Web | B-07…B-10 | [web/01](../../architecture/web/01-architecture.md), [web/03](../../architecture/web/03-ui-system.md) | S-41…S-66, S-89, S-90 |
+| App | B-11, B-12 | [mobile/01](../../architecture/mobile/01-architecture.md), [mobile/04](../../architecture/mobile/04-ui.md) | S-67…S-82, S-91 |
+| E2E e portões | B-13, B-14 | [06-testing-strategy](../../architecture/shared/06-testing-strategy.md) | S-83…S-87, S-92 |
 
 ---
 

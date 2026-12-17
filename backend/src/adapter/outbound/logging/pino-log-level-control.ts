@@ -15,8 +15,14 @@ import type { Logger } from '@shared/logging/logger';
 export class PinoLogLevelControl implements LogLevelControl {
   constructor(
     private readonly logger: Logger,
-    readonly configured: LogLevel,
+    /** The configuration in force — `LOG_LEVEL` may change on the settings screen (ADR-033). */
+    private readonly source: { readonly logLevel: string },
   ) {}
+
+  /** `LOG_LEVEL` as it is now: what the process was born with, or what the screen put since. */
+  get configured(): LogLevel {
+    return isLogLevel(this.source.logLevel) ? this.source.logLevel : 'info';
+  }
 
   current(): LogLevel {
     const level = this.logger.level;

@@ -1,12 +1,23 @@
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowAction, WorkflowGraph, WorkflowGraphNode } from '@remote-claude/contracts';
+import type {
+  WorkflowAction,
+  WorkflowGraph,
+  WorkflowGraphNode,
+  WorkflowIssue,
+} from '@remote-claude/contracts';
 
+import { AccordionSection } from '@/shared/components/AccordionSection';
 import { Button } from '@/shared/components/ui/button';
 import { DialogFrame } from '@/shared/components/DialogFrame';
 import type { EditorTools } from '../hooks/useEditorTools';
+import { agentOf, topValues } from '../lib/workflow-agent';
+import { useFieldContext } from '../hooks/useFieldContext';
+import type { FieldContextSource } from '../hooks/useFieldContext';
 import { inputNames, readStep, stepsBefore } from '../lib/step-reading';
 import { NodeForm } from './NodeForm';
+import type { NodeFormProps } from './NodeForm';
 import { NodePanel } from './NodePanel';
 import { StepExits } from './StepExits';
 
@@ -23,6 +34,10 @@ export interface StepPanelProps {
   onShowText?(step: string): void;
   /** "Ask the assistant" about the step (plan 41, B-10). */
   onAsk?(step: string): void;
+  /** Ask the assistant about one field of the step, by its path and its label. */
+  readonly onAskField?: ((step: string, path: string, label: string) => void) | undefined;
+  /** What the validator says of the workflow — each problem of this step shown at its field. */
+  readonly errors?: readonly WorkflowIssue[];
 }
 
 /** Asks before removing a step others point at, naming them (S-53). */
@@ -93,8 +108,126 @@ function StepActions({
  * The chosen step (plan 36, B-15, B-16): what it is, the form of its action, where it goes, and
  * "remove". A reserved node — the trigger, the end — is described, never edited.
  */
-export function StepPanel(props: StepPanelProps): React.JSX.Element {
+/** "Where it goes": the links of the step and their conditions, in an accordion of its own. */
+function ExitsSection({
+  step,
+  children,
+}: {
+  readonly step: string;
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(true);
+  return (
+    <AccordionSection
+      open={open}
+      onToggle={() => {
+        setOpen(!open);
+      }}
+      title={t('workflowEditor.exits.title', { step })}
+      summary={t('workflowEditor.exits.help')}
+    >
+      <div className="p-3">{children}</div>
+    </AccordionSection>
+  );
+}
+
+/** The form of a step with the context its fields need. */
+function StepForm({
+  source,
+  ...props
+}: Omit<NodeFormProps, 'context'> & { readonly source: FieldContextSource }): React.JSX.Element {
+  const context = useFieldContext(source);
+  return <NodeForm {...props} context={context} />;
+}
+
+/** The editing of a step that reads: its form, where it goes, and removing it. */
+function StepEditing({
+  panel,
+  node,
+  action,
+  reading,
+}: {
+  readonly panel: StepPanelProps;
+  readonly node: WorkflowGraphNode;
+  readonly action: WorkflowAction;
+  readonly reading: NonNullable<ReturnType<typeof readStep>>;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const { tools } = panel;
+  return (
+    <>
+      <StepForm
+        step={node.id}
+        action={action}
+        values={reading.fields}
+        source={{
+          step: node.id,
+          before: stepsBefore(panel.graph, node.id),
+          inputs: inputNames(panel.text),
+          steps: panel.graph.nodes
+            .filter((each) => !each.id.startsWith('$'))
+            .map((each) => each.id),
+          capabilities: node.capabilities,
+          engine: typeof reading.fields['engine'] === 'string' ? reading.fields['engine'] : null,
+          workflow: agentOf(topValues(panel.text)),
+          inherits: 'all',
+          errors: panel.errors ?? [],
+          ...(panel.onAskField === undefined
+            ? {}
+            : {
+                onAsk: (path: string, label: string) => {
+                  panel.onAskField?.(node.id, path, label);
+                },
+              }),
+        }}
+        onChange={(field, value) => {
+          tools.field(node.id, field, value);
+        }}
+        onRename={(name) => {
+          if (tools.rename(node.id, name)) {
+            panel.onRenamed(name);
+          }
+        }}
+      />
+      <ExitsSection step={node.id}>
+        <StepExits
+          step={node.id}
+          exits={reading.exits}
+          targets={panel.graph.nodes
+            .filter((each) => !each.id.startsWith('$'))
+            .map((each) => each.id)}
+          refusal={tools.refusal}
+          askVisits={tools.askVisits === node.id}
+          onLink={(to) => {
+            tools.link(node.id, to);
+          }}
+          onUnlink={(to) => {
+            tools.unlink(node.id, to);
+          }}
+          onCondition={(branch, when) => {
+            tools.condition(node.id, branch, when);
+          }}
+          onVisits={(visits) => {
+            tools.loopWith(node.id, visits);
+          }}
+        />
+      </ExitsSection>
+      <Button
+        variant="outline"
+        className="self-start border-destructive/40 text-destructive hover:bg-destructive/10"
+        onClick={() => {
+          tools.remove(node.id);
+        }}
+      >
+        <Trash2 className="size-4" aria-hidden />
+        {t('workflowEditor.remove.action', { step: node.id })}
+      </Button>
+    </>
+  );
+}
+
+export function StepPanel(props: StepPanelProps): React.JSX.Element {
   const { node, action, tools } = props;
   const reading = node === null ? null : readStep(props.text, node.id);
   const editable = !props.locked && node !== null && action !== null && reading !== null;
@@ -102,56 +235,7 @@ export function StepPanel(props: StepPanelProps): React.JSX.Element {
     <div className="flex flex-col gap-3 p-3">
       <NodePanel node={node} action={action} />
       {node !== null && node.lines !== null && <StepActions {...props} step={node.id} />}
-      {editable && (
-        <>
-          <NodeForm
-            step={node.id}
-            action={action}
-            values={reading.fields}
-            before={stepsBefore(props.graph, node.id)}
-            inputs={inputNames(props.text)}
-            capabilities={node.capabilities}
-            engine={typeof reading.fields['engine'] === 'string' ? reading.fields['engine'] : null}
-            onChange={(field, value) => {
-              tools.field(node.id, field, value);
-            }}
-            onRename={(name) => {
-              if (tools.rename(node.id, name)) {
-                props.onRenamed(name);
-              }
-            }}
-          />
-          <StepExits
-            step={node.id}
-            exits={reading.exits}
-            targets={props.graph.nodes
-              .filter((each) => !each.id.startsWith('$'))
-              .map((each) => each.id)}
-            refusal={tools.refusal}
-            askVisits={tools.askVisits === node.id}
-            onLink={(to) => {
-              tools.link(node.id, to);
-            }}
-            onUnlink={(to) => {
-              tools.unlink(node.id, to);
-            }}
-            onCondition={(branch, when) => {
-              tools.condition(node.id, branch, when);
-            }}
-            onVisits={(visits) => {
-              tools.loopWith(node.id, visits);
-            }}
-          />
-          <Button
-            variant="destructive"
-            onClick={() => {
-              tools.remove(node.id);
-            }}
-          >
-            {t('workflowEditor.remove.action', { step: node.id })}
-          </Button>
-        </>
-      )}
+      {editable && <StepEditing panel={props} node={node} action={action} reading={reading} />}
       <RemovalDialog tools={tools} />
     </div>
   );

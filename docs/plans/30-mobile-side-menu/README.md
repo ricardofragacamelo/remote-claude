@@ -62,7 +62,7 @@ Deliberadamente fora:
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
 | F0 | [Menu](F0-menu.md) | o menu lateral nas quatro telas, com os testes de widget | B-01…B-05 | ✅ |
-| F1 | [E2e](F1-e2e.md) | os e2e do app pelo menu; `pnpm verify:full` e `pnpm test:e2e:mobile` | B-06…B-07 | 🔲 |
+| F1 | [E2e](F1-e2e.md) | os e2e do app pelo menu; `pnpm verify:full` e `pnpm test:e2e:mobile` | B-06…B-07 | 🔄 |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada
 

@@ -9,6 +9,7 @@ import { WorkflowEditor } from '@/features/workflow-editor';
 import { writeVisitor } from '@/shared/lib/visitor-storage';
 import { forgetWorkflowModels } from '@/features/workflow-editor/lib/workflow-models';
 import { api } from '@/shared/api/api';
+import { DEFAULTS } from '../../../support/claude-settings';
 import { anEngineList } from '../../../support/engines';
 import { render, translator } from '../../../support/render';
 import { anEditedWorkflow, anEditorBackend } from '../../../support/workflow-editor';
@@ -54,6 +55,11 @@ const conversation = (
   ...more,
 });
 
+/** What an engine answers the agent picker: its defaults, and no model. */
+function engineRead(path: string): unknown {
+  return path.includes('/defaults') ? DEFAULTS : { models: [] };
+}
+
 function open() {
   anEditorBackend({
     answer: (verb, path) => {
@@ -67,7 +73,7 @@ function open() {
         return Promise.resolve({ folders: [] });
       }
       if (verb === 'get' && path.startsWith('/engines/')) {
-        return Promise.resolve({ models: [] });
+        return Promise.resolve(engineRead(path));
       }
       if (path.startsWith('/workflow-builder/conversations')) {
         return Promise.resolve(conversation());

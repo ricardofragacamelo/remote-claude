@@ -1,73 +1,16 @@
-import { useId, useMemo, useState } from 'react';
+import { FileCode2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { parse, stringify } from 'yaml';
 import type { WorkflowActionField, WorkflowIssue } from '@remote-claude/contracts';
 
+import { AccordionSection } from '@/shared/components/AccordionSection';
+import { IconButton } from '@/shared/components/IconButton';
 import { Button } from '@/shared/components/ui/button';
-import { catalogText } from '../lib/catalog-text';
-import { FieldRow } from './NodeForm';
+import { agentOf, topValues } from '../lib/workflow-agent';
+import { useFieldContext } from '../hooks/useFieldContext';
+import { FieldEditor } from './fields/FieldEditor';
 
 /** The kinds of field written as their YAML in the form: a structure, never one value (plan 40, D-20). */
-const STRUCTURED: ReadonlySet<string> = new Set(['object', 'list', 'condition', 'output', 'items']);
-
-/**
- * A field that holds a structure — the inputs, the limits, the trigger… —, written as its YAML: read
- * when the field is left, and a text that does not read is said and changes nothing (plan 40, D-20).
- */
-function StructuredField({
-  field,
-  value,
-  onChange,
-}: {
-  readonly field: WorkflowActionField;
-  readonly value: unknown;
-  onChange(field: string, value: unknown): void;
-}): React.JSX.Element {
-  const { t } = useTranslation();
-  const id = useId();
-  const written = value === undefined ? '' : stringify(value).trimEnd();
-  const [draft, setDraft] = useState(written);
-  const [broken, setBroken] = useState(false);
-  const leave = (): void => {
-    if (draft === written) {
-      return;
-    }
-    try {
-      const read: unknown = draft.trim() === '' ? undefined : parse(draft);
-      setBroken(false);
-      onChange(field.name, read);
-    } catch {
-      setBroken(true);
-    }
-  };
-  return (
-    <div className="flex flex-col gap-1" data-field={field.name}>
-      <label htmlFor={id} className="font-ui-strong">
-        {catalogText(t, field.labelKey)}
-      </label>
-      <p className="text-muted-foreground">{catalogText(t, field.helpKey)}</p>
-      <textarea
-        id={id}
-        value={draft}
-        rows={Math.min(12, Math.max(3, draft.split('\n').length + 1))}
-        spellCheck={false}
-        aria-invalid={broken}
-        onChange={(event) => {
-          setDraft(event.target.value);
-        }}
-        onBlur={leave}
-        className="rounded border bg-background px-2 py-1 font-code text-ui-xs"
-      />
-      {broken && (
-        <p role="alert" className="text-destructive">
-          {t('workflowEditor.config.notYaml')}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** A section of the mode Configuration. */
 type Section =
   'general' | 'trigger' | 'inputs' | 'engine' | 'limits' | 'checks' | 'notices' | 'other';
 
@@ -76,13 +19,25 @@ const SECTIONS: readonly (readonly [Section, readonly string[]])[] = [
   ['general', ['name', 'description']],
   ['trigger', ['trigger']],
   ['inputs', ['inputs']],
-  ['engine', ['engine', 'autonomy', 'responders']],
+  ['engine', ['engine', 'model', 'effort', 'autonomy', 'responders']],
   ['limits', ['limits', 'runs']],
   ['checks', ['git', 'verify']],
   ['notices', ['notifyOn']],
 ];
 
 /** The words of each section — named in full for the check of the catalogues. */
+/** What each section is for — the line under its title and its tip. */
+const SECTION_HELP: Readonly<Record<Section, string>> = {
+  general: 'workflowEditor.config.generalHelp',
+  trigger: 'workflowEditor.config.triggerHelp',
+  inputs: 'workflowEditor.config.inputsHelp',
+  engine: 'workflowEditor.config.engineHelp',
+  limits: 'workflowEditor.config.limitsHelp',
+  checks: 'workflowEditor.config.checksHelp',
+  notices: 'workflowEditor.config.noticesHelp',
+  other: 'workflowEditor.config.otherHelp',
+};
+
 const SECTION_KEYS: Readonly<Record<Section, string>> = {
   general: 'workflowEditor.config.general',
   trigger: 'workflowEditor.config.trigger',
@@ -105,18 +60,8 @@ export interface ConfigurationPanelProps {
   /** "Show in the text" — the text mode, on the line of [field]. */
   onShowText(field: string): void;
   onFix(issue: WorkflowIssue): void;
-}
-
-/** The top of [text] as values, by field — none when it does not read as a map. */
-function topValues(text: string): Readonly<Record<string, unknown>> {
-  try {
-    const value: unknown = parse(text);
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
-  }
+  /** Ask the assistant about one field of the top, by its path and its label. */
+  onAskField?(path: string, label: string): void;
 }
 
 /** The fields of the catalogue grouped by section, the ones no section names in "other". */
@@ -150,86 +95,118 @@ function problemsOf(errors: readonly WorkflowIssue[], field: string): WorkflowIs
   );
 }
 
+/** The problems of a section that have a certain correction, each with its button. */
+function Fixes({
+  issues,
+  onFix,
+}: {
+  readonly issues: readonly WorkflowIssue[];
+  onFix(issue: WorkflowIssue): void;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const fixable = issues.filter((issue) => issue.fix !== undefined);
+  if (fixable.length === 0) return null;
+  return (
+    <ul className="flex flex-col gap-1">
+      {fixable.map((issue) => (
+        <li
+          key={`${issue.path}:${issue.messageKey}`}
+          className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-1 text-ui-xs"
+        >
+          <span className="min-w-0 flex-1">{t(issue.messageKey, issue.params)}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              onFix(issue);
+            }}
+          >
+            {t('workflowEditor.problems.fix')}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * The mode Configuration (plan 40, B-14; D-11): the top of the text — name, description, trigger,
- * inputs, limits… — as a form, by section, with the controls a step's fields have; each change is
- * one edit of its line; the problems of a field beside it, with the certain correction; and each
- * section shows its lines in the text.
+ * The mode Configuration (web/03 · Formulários do editor de workflow): the top of the text — name,
+ * description, trigger, inputs, the agent and its autonomy, limits, git, notices — by section, each an
+ * accordion with what it is for; every field, an object included, drawn with its controls, its
+ * explanation and its check, and "edit as text" a click away; the problems of a field beside it.
  */
 export function ConfigurationPanel(props: ConfigurationPanelProps): React.JSX.Element {
   const { t } = useTranslation();
   const values = useMemo(() => topValues(props.text), [props.text]);
-  const context = {
-    values,
+  const context = useFieldContext({
+    step: null,
     before: [],
     inputs: inputsOf(values),
+    steps: [],
     capabilities: [],
     engine: null,
-    onChange: props.onChange,
-  };
+    workflow: agentOf(values),
+    inherits: 'nested',
+    errors: props.errors,
+    ...(props.onAskField === undefined ? {} : { onAsk: props.onAskField }),
+  });
+  const sections = sectionsOf(props.fields);
+  const [closed, setClosed] = useState<ReadonlySet<Section>>(new Set());
   return (
     <div className="h-full overflow-y-auto">
       <form
         aria-label={t('workflowEditor.config.title')}
-        className="mx-auto flex max-w-3xl flex-col gap-6 p-4 text-ui-sm"
+        className="mx-auto flex max-w-3xl flex-col gap-3 p-4"
         onSubmit={(event) => {
           event.preventDefault();
         }}
       >
-        {sectionsOf(props.fields).map(({ section, fields }) => (
-          <section
+        {sections.map(({ section, fields }) => (
+          <AccordionSection
             key={section}
-            aria-label={t(SECTION_KEYS[section])}
-            className="flex flex-col gap-3 rounded-md border p-3"
-          >
-            <div className="flex items-center gap-2">
-              <h3 className="flex-1 text-ui font-ui-strong">{t(SECTION_KEYS[section])}</h3>
-              <Button
-                variant="ghost"
-                size="sm"
+            open={!closed.has(section)}
+            onToggle={() => {
+              const next = new Set(closed);
+              if (next.has(section)) next.delete(section);
+              else next.add(section);
+              setClosed(next);
+            }}
+            title={t(SECTION_KEYS[section])}
+            summary={t(SECTION_HELP[section])}
+            aside={
+              <IconButton
+                label={t('workflowEditor.config.showSection', {
+                  section: t(SECTION_KEYS[section]),
+                })}
+                icon={FileCode2}
+                className="size-touch md:size-7"
                 onClick={() => {
                   props.onShowText((fields[0] as WorkflowActionField).name);
                 }}
-              >
-                {t('workflowEditor.node.showText')}
-              </Button>
-            </div>
-            {fields.map((field) => (
-              <div key={field.name} className="flex flex-col gap-1">
-                {STRUCTURED.has(field.type) ? (
-                  <StructuredField
-                    // A new text of the field — an undo, an edit in the text — draws it anew.
-                    key={JSON.stringify(values[field.name] ?? null)}
+              />
+            }
+          >
+            <section aria-label={t(SECTION_KEYS[section])} className="flex flex-col gap-3 p-3">
+              {fields.map((field) => (
+                <div key={field.name} data-field={field.name}>
+                  <FieldEditor
                     field={field}
                     value={values[field.name]}
-                    onChange={props.onChange}
+                    path={field.name}
+                    context={context}
+                    siblings={values}
+                    onChange={(value) => {
+                      props.onChange(field.name, value);
+                    }}
                   />
-                ) : (
-                  <FieldRow field={field} props={context} />
-                )}
-                {problemsOf(props.errors, field.name).map((issue) => (
-                  <p
-                    key={`${issue.path}:${issue.messageKey}`}
-                    role="alert"
-                    className="flex items-center gap-2 text-destructive"
-                  >
-                    {t(issue.messageKey, issue.params)}
-                    {issue.fix !== undefined && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          props.onFix(issue);
-                        }}
-                      >
-                        {t('workflowEditor.problems.fix')}
-                      </Button>
-                    )}
-                  </p>
-                ))}
-              </div>
-            ))}
-          </section>
+                </div>
+              ))}
+              <Fixes
+                issues={fields.flatMap((field) => problemsOf(props.errors, field.name))}
+                onFix={props.onFix}
+              />
+            </section>
+          </AccordionSection>
         ))}
       </form>
     </div>

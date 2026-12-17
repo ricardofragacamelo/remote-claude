@@ -7,10 +7,10 @@ import {
   useBuilderConversation,
 } from '@/features/workflow-editor/hooks/useBuilderConversation';
 import { useBuilderSetup } from '@/features/workflow-editor/hooks/useBuilderSetup';
+import { NO_AGENT } from '@/features/workflow-editor/lib/workflow-agent';
 import {
   endBuilderConversation,
   fetchBuilderConversation,
-  fetchBuilderModels,
   openBuilderConversation,
   sendBuilderTurn,
 } from '@/features/workflow-editor/services/workflow-builder.service';
@@ -82,13 +82,6 @@ describe('the routes of the assistant — plan 38, S-61', () => {
     expect(get).toHaveBeenCalledWith('/workflow-builder/conversations/c%201');
     expect(remove).toHaveBeenCalledWith('/workflow-builder/conversations/c%201');
   });
-
-  it('reads the models of the engine for the folder', async () => {
-    const get = vi.spyOn(api, 'get').mockResolvedValue({ models: [{ value: 'big' }] });
-
-    await expect(fetchBuilderModels('stub', '/srv/app')).resolves.toEqual([{ value: 'big' }]);
-    expect(get.mock.calls[0]?.[0]).toMatch(/^\/engines\/stub\/models\?folder=/);
-  });
 });
 
 describe('the conversation of one editor — plan 38, B-12', () => {
@@ -113,7 +106,7 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     const { result } = renderHook(() => useBuilderConversation('wf-1'), { wrapper: providers() });
 
     act(() => {
-      result.current.start('/srv/app', 'big');
+      result.current.start('/srv/app', { engine: 'claude', model: 'big', effort: 'high' });
     });
     await waitFor(() => {
       expect(result.current.conversation?.state).toBe('idle');
@@ -121,7 +114,9 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     expect(post.mock.calls[0]?.[1]).toEqual({
       workflowId: 'wf-1',
       workspace: '/srv/app',
+      engine: 'claude',
       model: 'big',
+      effort: 'high',
       locale: 'en',
     });
     expect(watched.at(-1)?.id).toBe(aConversation().id);
@@ -165,7 +160,7 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     vi.spyOn(api, 'delete').mockResolvedValue(undefined);
     const { result } = renderHook(() => useBuilderConversation('wf-1'), { wrapper: providers() });
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(watched).toHaveLength(1);
@@ -196,7 +191,7 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     vi.spyOn(api, 'delete').mockResolvedValue(undefined);
     const { result } = renderHook(() => useBuilderConversation('wf-1'), { wrapper: providers() });
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(watched).toHaveLength(1);
@@ -232,7 +227,7 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     });
 
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(result.current.conversation).not.toBeNull();
@@ -256,7 +251,7 @@ describe('the conversation of one editor — plan 38, B-12', () => {
       wrapper: providers(),
     });
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(result.current.conversation).not.toBeNull();
@@ -276,7 +271,7 @@ describe('the conversation of one editor — plan 38, B-12', () => {
     const { result } = renderHook(() => useBuilderConversation('wf-1'), { wrapper: providers() });
 
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(result.current.error).toBe(refusal);
@@ -286,29 +281,23 @@ describe('the conversation of one editor — plan 38, B-12', () => {
 });
 
 describe('what the panel asks before a conversation — plan 38, S-65', () => {
-  it('remembers the folder per workflow, forgets the model on a new folder, and lists the models', async () => {
-    vi.spyOn(api, 'get').mockImplementation(
-      (path: string) =>
-        Promise.resolve(
-          path === '/engines'
-            ? { defaultEngine: 'stub', engines: [] }
-            : { models: [{ value: 'big', displayName: 'Big' }] },
-        ) as never,
-    );
+  it('remembers the folder per workflow, and keeps the agent but forgets its model and effort on a new folder', () => {
     const first = renderHook(() => useBuilderSetup('wf-1'), { wrapper: providers() });
     expect(first.result.current.folder).toBeUndefined();
+    expect(first.result.current.agent).toEqual(NO_AGENT);
 
     act(() => {
-      first.result.current.setModel('big');
+      first.result.current.setAgent({ engine: 'other', model: 'big', effort: 'high' });
+    });
+    expect(first.result.current.agent).toEqual({ engine: 'other', model: 'big', effort: 'high' });
+    act(() => {
       first.result.current.setFolder('/srv/app');
     });
-    expect(first.result.current.model).toBeNull();
-    await waitFor(() => {
-      expect(first.result.current.models).toEqual([{ value: 'big', displayName: 'Big' }]);
-    });
+    expect(first.result.current.agent).toEqual({ engine: 'other', model: null, effort: null });
     act(() => {
       first.result.current.setFolder(undefined);
     });
+    expect(first.result.current.folder).toBeUndefined();
     first.unmount();
 
     const again = renderHook(() => useBuilderSetup('wf-1'), { wrapper: providers() });
@@ -334,7 +323,7 @@ describe('the edges of the conversation — plan 38, B-12', () => {
     expect(post).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(post).toHaveBeenCalled();
@@ -347,6 +336,6 @@ describe('the edges of the conversation — plan 38, B-12', () => {
     const { result } = renderHook(() => useBuilderSetup('wf-9'), { wrapper: providers() });
 
     expect(result.current.folder).toBeUndefined();
-    expect(result.current.models).toEqual([]);
+    expect(result.current.agent).toEqual(NO_AGENT);
   });
 });

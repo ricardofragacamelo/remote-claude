@@ -9,6 +9,7 @@ import {
   defaultsExtraFields,
 } from '@/features/agent-settings';
 import { engineHealthExtensions } from '@/features/diagnostics';
+import { engineSettingTexts } from '@/features/installation-settings';
 import { rulesHelpExtras } from '@/features/permission';
 import { usagePanels } from '@/features/usage';
 import { sensitiveFiles } from '@/shared/lib/sensitive-files';
@@ -18,6 +19,7 @@ import { InstallationSection } from './components/InstallationSection';
 import { UsageSection } from './components/UsageSection';
 import { ProbeAction, probeHelp } from './diagnostics';
 import { useOutputStyle } from './hooks/useOutputStyle';
+import { claudeEnvText } from './lib/env-setting-texts';
 import {
   accountSectionHelp,
   installationSectionHelp,
@@ -53,6 +55,8 @@ const ENGINE = 'claude';
  */
 export function registerClaudeEngine(): () => void {
   const undo = [
+    // The texts of its variables on the "Environment variables" section (ADR-033).
+    engineSettingTexts.register({ id: ENGINE, position: 100, textOf: claudeEnvText }),
     agentSettingsSections.register({
       id: 'account',
       engine: ENGINE,

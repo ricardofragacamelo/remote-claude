@@ -22,14 +22,26 @@ const OPENING: BuilderSessionOpening = {
   userId: 'auth|owner',
   workflowId: 'W1',
   workspace: '/srv/projects/app',
+  engine: null,
   model: null,
+  effort: null,
   outputSchema: BUILDER_OUTPUT_SCHEMA,
 };
 
 const STARTED = { session: { id: { value: '01JDS0000000000000000000S1' } } };
 
-function engines(capabilities: EngineCapabilities = ALL_CAPABILITIES): EngineRegistry {
-  return { default: { engine: { value: 'stub' }, capabilities } } as unknown as EngineRegistry;
+function engines(
+  capabilities: EngineCapabilities = ALL_CAPABILITIES,
+  others: Readonly<Record<string, EngineCapabilities>> = {},
+): EngineRegistry {
+  return {
+    default: { engine: { value: 'stub' }, capabilities },
+    require: (name: string) => {
+      const own = others[name];
+      if (own === undefined) throw new Error(`no engine ${name}`);
+      return { engine: { value: name }, capabilities: own };
+    },
+  } as unknown as EngineRegistry;
 }
 
 function adapter(
@@ -82,6 +94,20 @@ describe('the session of the workflow assistant — plan 38, B-06', () => {
         approval: { policy: 'rulesOnly', allow: [] },
       }),
     ]);
+  });
+
+  it('opens as the agent chosen, with its effort, checking that agent — not the default', async () => {
+    const lacking = { ...ALL_CAPABILITIES, structuredOutput: false };
+    const { sessions, calls } = adapter(undefined, engines(lacking, { other: ALL_CAPABILITIES }));
+
+    await sessions.open({ ...OPENING, engine: 'other', model: 'big', effort: 'high' });
+    expect(calls[0]).toEqual([
+      'start',
+      expect.objectContaining({ engine: 'other', model: 'big', effort: 'high' }),
+    ]);
+    await expect(sessions.open(OPENING)).rejects.toMatchObject({
+      code: 'ENGINE_CAPABILITY_UNAVAILABLE',
+    });
   });
 
   it.each([
@@ -166,6 +192,8 @@ describe('the models of the engine, for the assistant — plan 38, B-07', () => 
       'stub',
       '/srv/projects/app',
     ]);
+    await models.list('auth|owner', '/srv/projects/app', 'other');
+    expect(asked[1]).toEqual([expect.anything(), 'other', '/srv/projects/app']);
   });
 
   it('goes without them when the engine does not answer — S-29', async () => {

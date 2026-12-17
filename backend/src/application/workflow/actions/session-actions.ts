@@ -7,7 +7,8 @@ import {
   outputMismatch,
   stepOf,
 } from '@domain/workflow';
-import type { WorkflowDefinition } from '@domain/workflow';
+import { sessionAgent } from '@domain/workflow';
+import type { WorkflowDefinition, WrittenAgent } from '@domain/workflow';
 import type {
   ActionContext,
   ActionHandler,
@@ -427,16 +428,19 @@ function stepOpening(
   again: Reopening | null,
 ): WorkflowSessionOpening {
   const { step, definition } = context;
-  const engine = rawText(step, 'engine') ?? definition.engine;
+  const agent = sessionAgent(definition, {
+    engine: rawText(step, 'engine'),
+    model: rawText(step, 'model'),
+    effort: rawText(step, 'effort'),
+  });
+  const engine = agent.engine;
   const resumeId = textField(context, 'resume');
   const dialect = dialectOf(step.fields);
   const named = resumeId === null ? null : { engine, id: resumeId };
   return {
     ...openerOf(context),
     workspace,
-    engine,
-    model: rawText(step, 'model'),
-    effort: rawText(step, 'effort'),
+    ...agent,
     permissions: step.fields['permissions'] as PermissionProfile,
     allow: allowOf(step.fields),
     outputSchema: dialect === null ? null : jsonSchemaOf(dialect),
@@ -451,18 +455,20 @@ interface Reopening {
   readonly allow?: { readonly pattern: string; readonly by: string; readonly requestId: string };
 }
 
+/** The agent a read-only session runs as, when its step names one — the workflow's, else. */
+export type ReadOnlyAgent = WrittenAgent;
+
 /** A short session that only reads and answers in [dialect] — a diagnosis, a review (plan 34). */
 export function readOnlyOpening(
   context: ActionContext,
   workspace: string,
   dialect: Readonly<Record<string, unknown>>,
+  agent: ReadOnlyAgent = {},
 ): WorkflowSessionOpening {
   return {
     ...openerOf(context),
     workspace,
-    engine: context.definition.engine,
-    model: null,
-    effort: null,
+    ...sessionAgent(context.definition, agent),
     permissions: 'read-only',
     allow: [],
     outputSchema: jsonSchemaOf(dialect),

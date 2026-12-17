@@ -7,6 +7,7 @@ import { reviewKey, useReviewsStore } from '../store/reviews.store';
 import type { KeptReview } from '../store/reviews.store';
 import { isAnswering } from './useBuilderConversation';
 import type { BuilderControl } from './useBuilderConversation';
+import type { WorkflowAgent } from '../lib/workflow-agent';
 
 /** The failure of a review, as a key and its params. */
 interface ReviewFailure {
@@ -22,7 +23,7 @@ export interface VersionReview {
   /** The conversation is answering something else: nothing is asked now. */
   readonly busy: boolean;
   /** Asks — in the conversation there is, or in one opened on [folder]. */
-  ask(folder: string | undefined, model: string | null): void;
+  ask(folder: string | undefined, agent: WorkflowAgent): void;
 }
 
 type Conversation = WorkflowBuilderConversation | null;
@@ -93,14 +94,14 @@ export function useVersionReview(about: ReviewedVersion, builder: BuilderControl
 
   return {
     ...shownOf(kept, going, failure),
-    ask: (folder, model) => {
+    ask: (folder, agent) => {
       const ask = { prompt: t('workflowEditor.ask.reviewPrompt'), intent: 'review' as const };
       const { conversation } = builder;
       if (conversation !== null && conversation.state !== 'ended') {
         builder.send(ask, about.text);
       } else if (folder !== undefined) {
         builder.end();
-        builder.start(folder, model, { purpose: 'review', first: { ask, yaml: about.text } });
+        builder.start(folder, agent, { purpose: 'review', first: { ask, yaml: about.text } });
       } else {
         return;
       }

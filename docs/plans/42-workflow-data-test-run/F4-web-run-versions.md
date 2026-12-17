@@ -34,19 +34,25 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - `useStepStats` busca as estatísticas.
 - Uma camada opcional do desenho (botão na barra do canvas) pinta cada nó pela taxa de falha, numa
   escala de três faixas com legenda, e mostra no nó a taxa, a duração média e o custo médio.
-- O tooltip mostra a última falha.
+- O tooltip mostra a última falha e, quando o passo rodou com mais de um agente, a divisão por agente
+  ([D-16](decisions.md#f0--normas-e-contrato)).
 - A camada desliga sozinha no modo Execução.
 
 ### B-17 — A estimativa de custo 🔲
 
 - `lib/cost-estimate.ts` calcula a faixa pelo caminho do dry-run e pelas estatísticas (D-07). É
   puro e testável.
+- Cada passo usa só o histórico do agente que ele usaria hoje — o espelho do `sessionAgent` que o web
+  já tem, sobre o texto em edição e os padrões configurados —; sem esse histórico, o passo conta como
+  "sem dados para este agente", e a estimativa diz quantos ([D-16](decisions.md#f0--normas-e-contrato)).
 - A estimativa aparece no formulário de executar e no painel de teste, com "pelas últimas N
   execuções" e a contagem de passos sem dados.
 
 ### B-18 — O painel Permissões 🔲
 
 - A aba **Permissões** no inspetor (D-12), sobre o `sensitiveLines`, ao vivo.
+- Cada sessão e cada responder dizem o agente, o modelo e o esforço efetivos, com o padrão à vista
+  quando vazio e a herança do topo só no mesmo motor ([ADR-034](../../architecture/shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente), [D-16](decisions.md#f0--normas-e-contrato)).
 - Cada linha leva ao trecho do texto.
 - Sem nada sensível, o painel diz isso.
 
@@ -82,7 +88,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ## Cenários cobertos
 
-S-93…S-128.
+S-93…S-128, S-136, S-137.
 
 ## Critério de conclusão
 

@@ -30,6 +30,11 @@ Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅
 Sem configuração, o backend escuta apenas em `127.0.0.1`. Quem quer mais precisa dizer que
 quer, e onde.
 
+As variáveis de exposição desta fase (escuta, certificado, origens) seguem as regras 13 e 14 do
+AGENTS e nascem na classe `file`, com o motivo `exposure` acrescentado a
+[14-installation-settings](../../architecture/shared/14-installation-settings.md): expor o backend
+nunca é um clique na tela ([D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)).
+
 ### B-08 — TLS fora do loopback 🔲
 
 Exposto em qualquer interface que não seja loopback, exige TLS — certificado local confiável ou
@@ -64,14 +69,16 @@ hostname fixo, atrás dos `X-Forwarded-*` que essa infraestrutura manda, e a ori
 ### B-11 — Configuração insegura impede a subida 🔲
 
 Escutar em `0.0.0.0` sem TLS, origem curinga, ou TLS com certificado ilegível: o processo
-**não sobe**. É a mesma regra que já vale para toda configuração inválida neste projeto, e aqui
+**não sobe**. Vindo do ambiente ou da linha de comando, a recusa para a subida; uma linha guardada na
+tabela que tornasse a configuração insegura é descartada com aviso (14 · regra 7), e o backend sobe em
+loopback ([D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)). É a mesma regra que já vale para toda configuração inválida neste projeto, e aqui
 ela é a que evita o pior caso.
 
 ---
 
 ## Cenários cobertos
 
-S-13…S-22.
+S-13…S-22, S-42.
 
 ---
 

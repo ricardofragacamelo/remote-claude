@@ -630,6 +630,52 @@ export interface HistoryOutcome {
   readonly reason?: 'tooLarge' | 'unavailable';
 }
 
+/** One variable of the environment on the settings screen (ADR-033): how it is asked for, when a change takes effect, and where the value in force comes from — the command line (`--set`), the database (what the screen stored), the environment or the code's default. A secret never carries its value: `secretSet` says whether it is set, and every value field is `null`. The texts are the client's: `envVars.name.<id>`, `envVars.help.<id>`, `envVars.impact.<id>`, or the engine's own namespace when `engine` is set. */
+export interface InstallationSetting {
+  /** The variable, as the environment names it. */
+  readonly key: string;
+  /** The same name in the vocabulary of the catalogues of text. */
+  readonly id: string;
+  /** The group of `.env.example` — one accordion of the screen. */
+  readonly group: string;
+  /** The engine whose extension owns it, opaque; `null` for the core. */
+  readonly engine: string | null;
+  /** `runtime`: a change takes effect at once, for what starts after it. `restart`: at the next boot. `file`: only the environment or the command line set it. */
+  readonly apply: 'runtime' | 'restart' | 'file';
+  /** Why the screen does not change it; set only for `file`. */
+  readonly fileReason: 'database' | 'stack' | 'authority' | 'unread' | null;
+  readonly secret: boolean;
+  readonly kind: 'number' | 'option' | 'text';
+  /** The least a `number` takes, as text. */
+  readonly min: string | null;
+  /** The most a `number` takes, as text. */
+  readonly max: string | null;
+  /** The values of an `option`; the words a `number` also takes (`off`). */
+  readonly options: readonly string[];
+  /** What the code uses when nothing else says, as text. */
+  readonly codeDefault: string | null;
+  readonly commandLineValue: string | null;
+  readonly environmentValue: string | null;
+  readonly storedValue: string | null;
+  /** The value the backend works with now; `null` when the code default applies, or for a secret. */
+  readonly effectiveValue: string | null;
+  /** For a secret: whether the value in force is not empty. `null` for any other variable. */
+  readonly secretSet: boolean | null;
+  /** Where the value the precedence picks comes from — shown on every row. */
+  readonly source: 'commandLine' | 'database' | 'environment' | 'default';
+  /** A stored value the command line or `--env-only` keeps out of force. */
+  readonly shadowedBy: 'commandLine' | 'envOnly' | null;
+  /** A `restart` whose stored value waits for the next boot. */
+  readonly pending: boolean;
+  /** Why this boot set the stored value aside. */
+  readonly rejectedAtBoot: 'invalid' | 'fileOnly' | null;
+  /** What an `If-Match` names: `0` with nothing stored. */
+  readonly revision: string;
+  /** ISO-8601 — when the screen stored it. */
+  readonly updatedAt: string | null;
+  readonly updatedBy: string | null;
+}
+
 export interface InteractionQuestionsItemOptionsItem {
   /** Shown and answered exactly as it is — a label ending in "(Recommended)" keeps it, and a screen may highlight it but never pre-select it. */
   readonly label: string;
@@ -1099,7 +1145,7 @@ export interface UsageTurn {
 export interface WorkflowActionField {
   readonly name: string;
   /** The control the form draws. */
-  readonly type: 'text' | 'template' | 'number' | 'boolean' | 'duration' | 'enum' | 'list' | 'path' | 'permissions' | 'output' | 'object' | 'steps' | 'condition' | 'next' | 'fallback' | 'engine' | 'items';
+  readonly type: 'text' | 'template' | 'number' | 'boolean' | 'duration' | 'enum' | 'list' | 'path' | 'permissions' | 'output' | 'object' | 'steps' | 'condition' | 'next' | 'fallback' | 'engine' | 'items' | 'map' | 'union' | 'longText' | 'longTemplate' | 'model' | 'effort' | 'cron' | 'timezone';
   readonly required: boolean;
   /** The values of an `enum` field. */
   readonly options: readonly string[];
@@ -1109,6 +1155,14 @@ export interface WorkflowActionField {
   readonly capability: string | null;
   readonly labelKey: string;
   readonly helpKey: string;
+  /** The fields of an `object`, from the same schema — a group of controls in the form; empty for any other type. */
+  readonly children: readonly WorkflowActionField[];
+  /** What each element of a `list` is: one of a fixed set (an `enum`, drawn as checkboxes), an object, a line of text; `null` for any other type. */
+  readonly item: WorkflowActionField | null;
+  /** What each value of a `map` is, keyed by a name; `null` for any other type. */
+  readonly entry: WorkflowActionField | null;
+  /** For a `union` (one of several objects, told apart by one field — `on`, for a trigger): that field; each child is then one variant, its `options` the values that choose it. `null` for any other type. */
+  readonly discriminator: string | null;
 }
 
 /** One action of the `workflow@1` format, as the editor offers it (plan 36, B-07; D-06): derived from the JSON Schema of the format, with its fields, what node it draws, whether it holds steps, and whether this installation runs it. */
@@ -1344,7 +1398,11 @@ export interface WorkflowBuilderConversation {
   readonly id: string;
   readonly sessionId: string;
   readonly workspace: string;
+  /** The agent of its session — `null`, the installation's default. */
+  readonly engine?: string | null;
   readonly model: string | null;
+  /** The effort of its session — `null`, the agent's configured default. */
+  readonly effort?: string | null;
   readonly state: 'idle' | 'thinking' | 'fixing' | 'ready' | 'ended';
   /** The round of correction in course, 0 outside one. */
   readonly round: number;
@@ -1360,14 +1418,18 @@ export interface WorkflowBuilderConversation {
   readonly runId?: string | null;
 }
 
-/** What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the model — `null` for the defaults —, the language it answers in, and what it is for. */
+/** What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the agent, its model and its effort — each `null` for the defaults of that agent —, the language it answers in, and what it is for. */
 export interface WorkflowBuilderOpen {
   /** `null` for `create`, and for a `diagnose`, whose run names it. */
   readonly workflowId: string | null;
   /** The folder the session reads, as the workspace resolution of every session takes it. */
   readonly workspace: string | null;
-  /** A model of the engine's catalogue; absent or `null`, the defaults (folder, user, installation). */
+  /** The agent the session runs as — absent or `null`, the installation's default. */
+  readonly engine?: string | null;
+  /** A model of the chosen agent's catalogue; absent or `null`, that agent's defaults (folder, user, installation). */
   readonly model?: string | null;
+  /** A level of effort the model takes; absent or `null`, the agent's defaults. */
+  readonly effort?: string | null;
   /** The language of the replies. */
   readonly locale: 'en' | 'pt-BR';
   /** Absent, `build` — help with a workflow in the editor. `create` writes one from nothing, `review` looks for the risks of a version, `diagnose` explains the failure of `runId`. */
@@ -3984,6 +4046,29 @@ export interface HistoryPagePayload {
   readonly nextCursor: string | null;
 }
 
+/** The body of `PUT /installation-settings/:key` (ADR-033): the value to store, as the environment would write it — trimmed, at most 4096 characters. `""` is a value ("none", for a ceiling), not a reset: restoring is the `DELETE`. */
+export interface InstallationSettingChangePayload {
+  readonly value: string;
+}
+
+export interface InstallationSettingsPayloadGroupsItem {
+  readonly id: string;
+  readonly engine: string | null;
+}
+
+/** `GET /installation-settings` (ADR-033): every variable of the environment, in the order and the groups of `.env.example`, for anybody signed in; `canEdit` for an operator. `PUT /installation-settings/:key` `{ value }` and `DELETE /installation-settings/:key`, both with the `If-Match` of the `revision` read, answer one `InstallationSetting`. */
+export interface InstallationSettingsPayload {
+  /** The caller is an operator of this installation. */
+  readonly canEdit: boolean;
+  /** The backend was started with `--env-only`: what the screen stores waits for a boot without it. */
+  readonly tableIgnored: boolean;
+  /** How many stored values wait for the next boot. */
+  readonly pendingRestart: number;
+  /** The accordions, in order — `engine` set when an engine's extension owns the group and its texts. */
+  readonly groups: readonly InstallationSettingsPayloadGroupsItem[];
+  readonly settings: readonly InstallationSetting[];
+}
+
 export interface KeptDeletePayloadKeptEntriesItem {
   readonly id: string;
   readonly path: string;
@@ -5063,6 +5148,11 @@ export const ENGINE_SKILL_PREFERENCES_LIMITS = {
   disabledSkills: { maxItems: 2000 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link InstallationSetting}. */
+export const INSTALLATION_SETTING_LIMITS = {
+  options: { maxItems: 64 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link InteractionQuestionsItemOptionsItem}. */
 export const INTERACTION_QUESTIONS_ITEM_OPTIONS_ITEM_LIMITS = {
   label: { maxLength: 200 },
@@ -5184,6 +5274,7 @@ export const WORKFLOW_ACTION_FIELD_LIMITS = {
   capability: { maxLength: 64 },
   labelKey: { maxLength: 120 },
   helpKey: { maxLength: 120 },
+  children: { maxItems: 64 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowAction}. */
@@ -5329,7 +5420,9 @@ export const WORKFLOW_BUILDER_CONVERSATION_LIMITS = {
   id: { maxLength: 128 },
   sessionId: { maxLength: 128 },
   workspace: { maxLength: 4096 },
+  engine: { maxLength: 64 },
   model: { maxLength: 200 },
+  effort: { maxLength: 64 },
   round: { minimum: 0 },
   maxRounds: { minimum: 1 },
   turns: { maxItems: 100 },
@@ -5341,7 +5434,9 @@ export const WORKFLOW_BUILDER_CONVERSATION_LIMITS = {
 export const WORKFLOW_BUILDER_OPEN_LIMITS = {
   workflowId: { maxLength: 128 },
   workspace: { maxLength: 4096 },
+  engine: { maxLength: 64 },
   model: { maxLength: 200 },
+  effort: { maxLength: 64 },
   runId: { maxLength: 128 },
 } as const;
 
@@ -6201,6 +6296,18 @@ export const FILE_TREE_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link HistoryPagePayload}. */
 export const HISTORY_PAGE_PAYLOAD_LIMITS = {
   entries: { maxItems: 1000 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link InstallationSettingChangePayload}. */
+export const INSTALLATION_SETTING_CHANGE_PAYLOAD_LIMITS = {
+  value: { maxLength: 4096 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link InstallationSettingsPayload}. */
+export const INSTALLATION_SETTINGS_PAYLOAD_LIMITS = {
+  pendingRestart: { minimum: 0 },
+  groups: { maxItems: 64 },
+  settings: { maxItems: 512 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link KeptDeletePayloadKept}. */
@@ -7351,6 +7458,45 @@ export function isHistoryOutcome(value: unknown): value is HistoryOutcome {
 }
 
 /**
+ * Whether `value` carries every required field of {@link InstallationSetting}. Unknown fields are accepted.
+ */
+export function isInstallationSetting(value: unknown): value is InstallationSetting {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['key'] === 'string',
+    typeof record['id'] === 'string',
+    typeof record['group'] === 'string',
+    nullOr(record['engine'], typeof record['engine'] === 'string'),
+    typeof record['apply'] === 'string',
+    nullOr(record['fileReason'], typeof record['fileReason'] === 'string'),
+    typeof record['secret'] === 'boolean',
+    typeof record['kind'] === 'string',
+    nullOr(record['min'], typeof record['min'] === 'string'),
+    nullOr(record['max'], typeof record['max'] === 'string'),
+    Array.isArray(record['options']),
+    nullOr(record['codeDefault'], typeof record['codeDefault'] === 'string'),
+    nullOr(record['commandLineValue'], typeof record['commandLineValue'] === 'string'),
+    nullOr(record['environmentValue'], typeof record['environmentValue'] === 'string'),
+    nullOr(record['storedValue'], typeof record['storedValue'] === 'string'),
+    nullOr(record['effectiveValue'], typeof record['effectiveValue'] === 'string'),
+    nullOr(record['secretSet'], typeof record['secretSet'] === 'boolean'),
+    typeof record['source'] === 'string',
+    nullOr(record['shadowedBy'], typeof record['shadowedBy'] === 'string'),
+    typeof record['pending'] === 'boolean',
+    nullOr(record['rejectedAtBoot'], typeof record['rejectedAtBoot'] === 'string'),
+    typeof record['revision'] === 'string',
+    nullOr(record['updatedAt'], typeof record['updatedAt'] === 'string'),
+    nullOr(record['updatedBy'], typeof record['updatedBy'] === 'string'),
+    withinMaxItems(record['options'], 64),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link InteractionQuestionsItemOptionsItem}. Unknown fields are accepted.
  */
 export function isInteractionQuestionsItemOptionsItem(value: unknown): value is InteractionQuestionsItemOptionsItem {
@@ -8070,11 +8216,16 @@ export function isWorkflowActionField(value: unknown): value is WorkflowActionFi
     nullOr(record['capability'], typeof record['capability'] === 'string'),
     typeof record['labelKey'] === 'string',
     typeof record['helpKey'] === 'string',
+    Array.isArray(record['children']),
+    nullOr(record['item'], isWorkflowActionField(record['item'])),
+    nullOr(record['entry'], isWorkflowActionField(record['entry'])),
+    nullOr(record['discriminator'], typeof record['discriminator'] === 'string'),
     withinMaxLength(record['name'], 64),
     withinMaxItems(record['options'], 50),
     withinMaxLength(record['capability'], 64),
     withinMaxLength(record['labelKey'], 120),
     withinMaxLength(record['helpKey'], 120),
+    withinMaxItems(record['children'], 64),
   ].every(Boolean);
 }
 
@@ -8523,7 +8674,9 @@ export function isWorkflowBuilderConversation(value: unknown): value is Workflow
     withinMaxLength(record['id'], 128),
     withinMaxLength(record['sessionId'], 128),
     withinMaxLength(record['workspace'], 4096),
+    withinMaxLength(record['engine'], 64),
     withinMaxLength(record['model'], 200),
+    withinMaxLength(record['effort'], 64),
     atLeast(record['round'], 0),
     atLeast(record['maxRounds'], 1),
     withinMaxItems(record['turns'], 100),
@@ -8548,7 +8701,9 @@ export function isWorkflowBuilderOpen(value: unknown): value is WorkflowBuilderO
     typeof record['locale'] === 'string',
     withinMaxLength(record['workflowId'], 128),
     withinMaxLength(record['workspace'], 4096),
+    withinMaxLength(record['engine'], 64),
     withinMaxLength(record['model'], 200),
+    withinMaxLength(record['effort'], 64),
     withinMaxLength(record['runId'], 128),
   ].every(Boolean);
 }
@@ -13507,6 +13662,60 @@ export function isHistoryPagePayload(value: unknown): value is HistoryPagePayloa
     Array.isArray(record['entries']),
     nullOr(record['nextCursor'], typeof record['nextCursor'] === 'string'),
     withinMaxItems(record['entries'], 1000),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link InstallationSettingChangePayload}. Unknown fields are accepted.
+ */
+export function isInstallationSettingChangePayload(value: unknown): value is InstallationSettingChangePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['value'] === 'string',
+    withinMaxLength(record['value'], 4096),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link InstallationSettingsPayloadGroupsItem}. Unknown fields are accepted.
+ */
+export function isInstallationSettingsPayloadGroupsItem(value: unknown): value is InstallationSettingsPayloadGroupsItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    nullOr(record['engine'], typeof record['engine'] === 'string'),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link InstallationSettingsPayload}. Unknown fields are accepted.
+ */
+export function isInstallationSettingsPayload(value: unknown): value is InstallationSettingsPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['canEdit'] === 'boolean',
+    typeof record['tableIgnored'] === 'boolean',
+    typeof record['pendingRestart'] === 'number',
+    Array.isArray(record['groups']),
+    Array.isArray(record['settings']),
+    atLeast(record['pendingRestart'], 0),
+    withinMaxItems(record['groups'], 64),
+    withinMaxItems(record['settings'], 512),
   ].every(Boolean);
 }
 

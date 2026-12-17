@@ -22,6 +22,8 @@ export interface QuickAsk {
   readonly intent: AskIntent;
   readonly icon: LucideIcon;
   readonly labelKey: string;
+  /** What the request does, in a line under its name. */
+  readonly helpKey: string;
   /** What the request says in the conversation, and to the agent. */
   readonly promptKey: string;
 }
@@ -33,6 +35,7 @@ export const QUICK_ASKS: readonly QuickAsk[] = [
     intent: 'explain',
     icon: CircleHelp,
     labelKey: 'workflowEditor.ask.explain',
+    helpKey: 'workflowEditor.ask.explainHelp',
     promptKey: 'workflowEditor.ask.explainPrompt',
   },
   {
@@ -40,6 +43,7 @@ export const QUICK_ASKS: readonly QuickAsk[] = [
     intent: 'build',
     icon: ListChecks,
     labelKey: 'workflowEditor.ask.tests',
+    helpKey: 'workflowEditor.ask.testsHelp',
     promptKey: 'workflowEditor.ask.testsPrompt',
   },
   {
@@ -47,6 +51,7 @@ export const QUICK_ASKS: readonly QuickAsk[] = [
     intent: 'build',
     icon: Wrench,
     labelKey: 'workflowEditor.ask.failures',
+    helpKey: 'workflowEditor.ask.failuresHelp',
     promptKey: 'workflowEditor.ask.failuresPrompt',
   },
   {
@@ -54,6 +59,7 @@ export const QUICK_ASKS: readonly QuickAsk[] = [
     intent: 'review',
     icon: ShieldAlert,
     labelKey: 'workflowEditor.ask.review',
+    helpKey: 'workflowEditor.ask.reviewHelp',
     promptKey: 'workflowEditor.ask.reviewPrompt',
   },
 ];

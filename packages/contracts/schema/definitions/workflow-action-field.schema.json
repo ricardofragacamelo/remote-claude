@@ -4,7 +4,20 @@
   "title": "WorkflowActionField",
   "description": "One field of an action of the catalogue (plan 36, B-07): what the form of a node draws for it.",
   "type": "object",
-  "required": ["name", "type", "required", "options", "max", "capability", "labelKey", "helpKey"],
+  "required": [
+    "name",
+    "type",
+    "required",
+    "options",
+    "max",
+    "capability",
+    "labelKey",
+    "helpKey",
+    "children",
+    "item",
+    "entry",
+    "discriminator"
+  ],
   "properties": {
     "name": {
       "type": "string",
@@ -29,7 +42,15 @@
         "next",
         "fallback",
         "engine",
-        "items"
+        "items",
+        "map",
+        "union",
+        "longText",
+        "longTemplate",
+        "model",
+        "effort",
+        "cron",
+        "timezone"
       ],
       "description": "The control the form draws."
     },
@@ -62,6 +83,29 @@
     "helpKey": {
       "type": "string",
       "maxLength": 120
+    },
+    "children": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "./workflow-action-field.schema.json"
+      },
+      "description": "The fields of an `object`, from the same schema — a group of controls in the form; empty for any other type."
+    },
+    "item": {
+      "$ref": "./workflow-action-field.schema.json",
+      "x-nullable": true,
+      "description": "What each element of a `list` is: one of a fixed set (an `enum`, drawn as checkboxes), an object, a line of text; `null` for any other type."
+    },
+    "entry": {
+      "$ref": "./workflow-action-field.schema.json",
+      "x-nullable": true,
+      "description": "What each value of a `map` is, keyed by a name; `null` for any other type."
+    },
+    "discriminator": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "For a `union` (one of several objects, told apart by one field — `on`, for a trigger): that field; each child is then one variant, its `options` the values that choose it. `null` for any other type."
     }
   }
 }

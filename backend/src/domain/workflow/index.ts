@@ -71,6 +71,8 @@ export type {
   PatternMatcher,
 } from './services/condition';
 export { buildDefinition, inputsOf, retentionOf } from './services/build-definition';
+export { sessionAgent } from './services/session-agent';
+export type { SessionAgent, WrittenAgent } from './services/session-agent';
 export { isRunLogName, truncateLog, truncationMark } from './services/run-log';
 export { assertControllable } from './services/run-control';
 export type { KeptLog } from './services/run-log';

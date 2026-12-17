@@ -41,6 +41,16 @@ describe('session.start — plan 32, B-26', () => {
     expect(run.steps[0]?.session?.id).toBe('S1');
   });
 
+  it('opens as the agent of the workflow where the step names none, the step`s own over it', async () => {
+    const h = actionsHarness();
+    const head = 'model: opus\neffort: high';
+    await h.run(steps(sessionStart('inherits'), head));
+    await h.run(steps(sessionStart('own', '    model: sonnet\n    effort: low\n'), head));
+
+    expect(h.sessions.opened[0]).toMatchObject({ engine: null, model: 'opus', effort: 'high' });
+    expect(h.sessions.opened[1]).toMatchObject({ model: 'sonnet', effort: 'low' });
+  });
+
   it('closes the session once the output is in, unless closeAfter is false — S-129', async () => {
     const h = actionsHarness();
     const closing = await h.run(steps(sessionStart('work')));

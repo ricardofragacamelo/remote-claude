@@ -30,9 +30,10 @@ function setUp() {
     new FixedClock(NOW),
   );
   const registry = new TerminalRegistry(LIMITS);
-  const useCase = new ListTerminalsUseCase(allowlist, workspaces, registry, LIMITS, WINDOW_MS);
+  const terminal = { stepUpWindowMs: WINDOW_MS };
+  const useCase = new ListTerminalsUseCase(allowlist, workspaces, registry, LIMITS, terminal);
 
-  return { allowlist, registry, useCase };
+  return { allowlist, registry, useCase, terminal };
 }
 
 describe('ListTerminalsUseCase — plan 12, S-79, F1 · B-10', () => {
@@ -154,5 +155,17 @@ describe('ListTerminalsUseCase — plan 12, S-79, F1 · B-10', () => {
     await expect(useCase.execute({ userId: OWNER, folder: '/etc', authTime: NOW })).rejects.toThrow(
       WorkspaceNotAllowedError,
     );
+  });
+
+  it('reads the step-up window in force on every listing — ADR-033', async () => {
+    const { useCase, terminal } = setUp();
+    const query = { userId: OWNER, folder: '/srv/projects/app', authTime: NOW };
+    const before = await useCase.execute(query);
+
+    terminal.stepUpWindowMs = 2 * WINDOW_MS;
+    const after = await useCase.execute(query);
+
+    expect(before.stepUp.satisfiedUntil).toEqual(new Date(NOW.getTime() + WINDOW_MS));
+    expect(after.stepUp.satisfiedUntil).toEqual(new Date(NOW.getTime() + 2 * WINDOW_MS));
   });
 });

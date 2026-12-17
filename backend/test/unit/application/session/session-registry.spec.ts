@@ -223,3 +223,37 @@ describe('SessionRegistry — what leaves it, plan 08, S-212', () => {
     expect(removed).toEqual([session.id.value]);
   });
 });
+
+describe('a capacity that follows the settings screen — ADR-033', () => {
+  it('reads the limit in force every time it is asked, closing nothing already open — S-67', () => {
+    let limit = 3;
+    const registry = new SessionRegistry(() => limit, aClock());
+    registry.add({
+      session: aSession(),
+      handle: new RecordingHandle(),
+      conversation: aConversation(),
+    });
+    registry.reserve();
+
+    limit = 1;
+
+    expect(registry.capacity).toBe(1);
+    expect(registry.size).toBe(2);
+    expect(() => registry.reserve()).toThrow(SessionLimitReachedError);
+
+    limit = 5;
+
+    expect(() => registry.reserve()).not.toThrow();
+  });
+
+  it('names the limit in force in the refusal — S-67', () => {
+    let limit = 2;
+    const registry = new SessionRegistry(() => limit, aClock());
+    registry.reserve();
+    limit = 1;
+
+    expect(() => registry.reserve()).toThrow(
+      expect.objectContaining({ params: expect.objectContaining({ limit: 1 }) }),
+    );
+  });
+});

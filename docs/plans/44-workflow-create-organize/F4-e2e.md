@@ -21,7 +21,9 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   ver a ordem com os favoritos primeiro e o filtro sobreviver ao recarregar;
 - etiquetar com o completar;
 - duplicar e o novo abrir inativo;
-- o axe na galeria e na lista.
+- o axe na galeria e na lista;
+- a tela de modelos (`/workflows/run`) no `e2e/scenarios/page-never-scrolls.json`, sem a página rolar
+  (regra 15 do AGENTS, [D-09](decisions.md#f0--normas-e-contrato)).
 
 **App** (`workflow_test.dart`): buscar, filtrar, favoritar com um toque e a miniatura na tela de
 modelos.
@@ -34,7 +36,7 @@ modelos.
 
 ## Cenários cobertos
 
-S-83…S-87.
+S-83…S-87, S-92.
 
 ## Critério de conclusão
 

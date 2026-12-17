@@ -203,3 +203,91 @@ describe('what the screen may do for a caller — S-06, S-07', () => {
     ).toBeNull();
   });
 });
+
+/** A control whose `LOG_LEVEL` the settings screen changes (ADR-033). */
+class ConfigurableControl implements LogLevelControl {
+  private level: LogLevel = 'info';
+  private configuredLevel: LogLevel = 'info';
+
+  get configured(): LogLevel {
+    return this.configuredLevel;
+  }
+
+  current(): LogLevel {
+    return this.level;
+  }
+
+  set(level: LogLevel): void {
+    this.level = level;
+  }
+
+  /** Puts `LOG_LEVEL` at `level`, and says what it was. */
+  configure(level: LogLevel): LogLevel {
+    const previous = this.configuredLevel;
+    this.configuredLevel = level;
+    return previous;
+  }
+}
+
+describe('LOG_LEVEL changed on the settings screen — ADR-033', () => {
+  function configurable() {
+    const buffer = new LogBuffer();
+    const control = new ConfigurableControl();
+    const levels = new ChangeLogLevelUseCase(buffer.reading, control, buffer.trail, buffer.clock);
+    return { buffer, control, levels };
+  }
+
+  it('moves a backend at the old configured level to the new one — S-75', () => {
+    const { control, levels } = configurable();
+
+    levels.configuredChanged(control.configure('warn'));
+
+    expect(levels.state()).toEqual({
+      current: 'warn',
+      configured: 'warn',
+      elevatedSince: null,
+      changedBy: null,
+    });
+  });
+
+  it('keeps a raise where the operator put it, and "back to configured" goes to the new value — S-76', async () => {
+    const { control, levels } = configurable();
+    await levels.change(OPERATOR, 'trace');
+
+    levels.configuredChanged(control.configure('warn'));
+
+    expect(levels.state()).toMatchObject({
+      current: 'trace',
+      configured: 'warn',
+      changedBy: OPERATOR.value,
+    });
+
+    await levels.revert(OPERATOR);
+
+    expect(control.current()).toBe('warn');
+    expect(levels.state().elevatedSince).toBeNull();
+  });
+
+  it('ends a raise the new configured level equals — S-77', async () => {
+    const { control, levels } = configurable();
+    await levels.change(OPERATOR, 'debug');
+
+    levels.configuredChanged(control.configure('debug'));
+
+    expect(levels.state()).toEqual({
+      current: 'debug',
+      configured: 'debug',
+      elevatedSince: null,
+      changedBy: null,
+    });
+  });
+
+  it('leaves a backend that is at neither the old nor the new level where it is', () => {
+    const { control, levels } = configurable();
+    control.set('error');
+
+    levels.configuredChanged(control.configure('warn'));
+
+    expect(control.current()).toBe('error');
+  });
+});

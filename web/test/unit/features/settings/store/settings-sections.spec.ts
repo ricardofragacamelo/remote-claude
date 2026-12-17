@@ -9,6 +9,7 @@ import {
   settingsSections,
 } from '@/features/settings';
 import type { SettingsSectionEntry } from '@/features/settings';
+import { InstallationSettingsSection } from '@/features/installation-settings';
 
 /** A section a later plan registers. */
 function aSection(overrides: Partial<SettingsSectionEntry> = {}): SettingsSectionEntry {
@@ -24,11 +25,30 @@ function aSection(overrides: Partial<SettingsSectionEntry> = {}): SettingsSectio
 }
 
 describe('the sections of the app’s Settings — plan 06, B-31', () => {
-  it('holds Appearance and Workspaces, in that order — D-13', () => {
+  it('holds Appearance and Workspaces, in that order, and the environment variables last — D-13, S-82', () => {
     expect(settingsSections.entries().map((section) => section.id)).toEqual([
       'appearance',
       'workspaces',
+      'environment',
     ]);
+  });
+
+  it('gives the environment variables the wide frame and two options the search finds — S-82', () => {
+    const environment = sectionFor(settingsSections.entries(), 'environment');
+
+    expect(environment).toMatchObject({
+      id: 'environment',
+      labelKey: 'settings.section.environment',
+      component: InstallationSettingsSection,
+      wide: true,
+    });
+    expect(environment?.options.map((option) => option.id)).toEqual(['variables', 'envFile']);
+    expect(
+      settingsSections
+        .entries()
+        .filter((section) => section.wide === true)
+        .map((section) => section.id),
+    ).toEqual(['environment']);
   });
 
   it('lists a section another plan registers, in its place, and not before — S-146', () => {
@@ -50,11 +70,16 @@ describe('the sections of the app’s Settings — plan 06, B-31', () => {
       'workspaces',
       'editor',
       'terminal',
+      'environment',
     ]);
 
     removeEditor();
     removeTerminal();
-    expect(sections.entries().map((section) => section.id)).toEqual(['appearance', 'workspaces']);
+    expect(sections.entries().map((section) => section.id)).toEqual([
+      'appearance',
+      'workspaces',
+      'environment',
+    ]);
   });
 
   it.each([

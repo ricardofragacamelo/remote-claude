@@ -32,14 +32,16 @@ function missingOf(body: {
 
 /**
  * What a conversation opens with (plan 38, S-03; plan 41, S-06): what it is for, the workflow, the
- * folder, the model, the language, the run that failed.
+ * folder, the agent with its model and effort, the language, the run that failed.
  */
 export const openConversationSchema = z
   .object({
     purpose: z.enum(BUILDER_PURPOSES).default('build'),
     workflowId: workflowIdSchema.nullable().default(null),
     workspace: z.string().trim().min(1).max(4096).nullable().default(null),
+    engine: z.string().trim().min(1).max(64).nullable().default(null),
     model: z.string().trim().min(1).max(200).nullable().default(null),
+    effort: z.string().trim().min(1).max(64).nullable().default(null),
     locale: z.enum(['en', 'pt-BR']),
     runId: z.string().trim().min(1).max(128).nullable().default(null),
   })

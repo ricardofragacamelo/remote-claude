@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 
 import { describe, expect, it } from 'vitest';
 
-import { WorkflowActionCatalogue, actionKey } from '@application/workflow';
+import { WorkflowActionCatalogue, actionKey, textKeyOf } from '@application/workflow';
 import type { WorkflowInstallation } from '@application/workflow';
 import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
 import { actionShapesOf } from '@adapter/outbound/workflow/workflow-action-shapes';
@@ -29,6 +29,24 @@ function installation(actions: readonly string[]): WorkflowInstallation {
   };
 }
 
+/** The type of each of [names] among [fields]. */
+function typesOf(
+  fields: readonly { name: string; type: string }[] | undefined,
+  names: readonly string[],
+): Record<string, string | undefined> {
+  return Object.fromEntries(
+    names.map((name) => [name, fields?.find((field) => field.name === name)?.type]),
+  );
+}
+
+/** The field [name] among the children of [field]. */
+function childOf<T extends { name: string; children: readonly T[] }>(
+  field: T | undefined,
+  name: string,
+): T | undefined {
+  return field?.children.find((child) => child.name === name);
+}
+
 describe('the catalogue of actions — plan 36, B-07', () => {
   const catalogue = new WorkflowActionCatalogue(
     new AjvWorkflowSchema(),
@@ -51,14 +69,20 @@ describe('the catalogue of actions — plan 36, B-07', () => {
     });
     const fields = new Map(start?.fields.map((field) => [field.name, field]));
     expect(fields.get('workspace')).toMatchObject({ type: 'path', required: true });
-    expect(fields.get('prompt')).toMatchObject({ type: 'template', required: true });
+    expect(fields.get('prompt')).toMatchObject({ type: 'longTemplate', required: true });
+    expect(typesOf(start?.fields, ['title', 'model', 'effort', 'notes', 'onExhausted'])).toEqual({
+      title: 'template',
+      model: 'model',
+      effort: 'effort',
+      notes: 'longText',
+      onExhausted: 'fallback',
+    });
     expect(fields.get('permissions')).toMatchObject({ type: 'permissions', required: true });
     expect(fields.get('waitFor')).toMatchObject({
       type: 'enum',
       options: ['turn', 'close', 'none'],
       required: false,
     });
-    expect(fields.get('holdFor')?.type).toBe('duration');
     expect(fields.get('allow')).toMatchObject({ type: 'list', max: 50 });
     expect(fields.get('output')).toMatchObject({
       type: 'output',
@@ -66,11 +90,16 @@ describe('the catalogue of actions — plan 36, B-07', () => {
       labelKey: 'workflowField.output.label',
       helpKey: 'workflowField.output.help',
     });
-    expect(fields.get('closeAfter')?.type).toBe('boolean');
-    expect(fields.get('engine')?.type).toBe('engine');
-    expect(fields.get('next')?.type).toBe('next');
-    expect(fields.get('onError')?.type).toBe('fallback');
-    expect(fields.get('maxVisits')?.type).toBe('number');
+    expect(
+      typesOf(start?.fields, ['holdFor', 'closeAfter', 'engine', 'next', 'onError', 'maxVisits']),
+    ).toEqual({
+      holdFor: 'duration',
+      closeAfter: 'boolean',
+      engine: 'engine',
+      next: 'next',
+      onError: 'fallback',
+      maxVisits: 'number',
+    });
     expect(fields.has('action')).toBe(false);
   });
 
@@ -122,9 +151,39 @@ describe('the catalogue of actions — plan 36, B-07', () => {
 
     expect(probe).toMatchObject({ plan: 99, container: false });
     expect(probe?.fields.slice(0, 3)).toEqual([
-      { name: 'target', type: 'text', required: true, options: [], max: null },
-      { name: 'tries', type: 'number', required: false, options: [], max: 7 },
-      { name: 'mode', type: 'text', required: false, options: [], max: null },
+      {
+        name: 'target',
+        type: 'text',
+        required: true,
+        options: [],
+        max: null,
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
+      },
+      {
+        name: 'tries',
+        type: 'number',
+        required: false,
+        options: [],
+        max: 7,
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
+      },
+      {
+        name: 'mode',
+        type: 'text',
+        required: false,
+        options: [],
+        max: null,
+        children: [],
+        item: null,
+        entry: null,
+        discriminator: null,
+      },
     ]);
     expect(probe?.fields.map((field) => field.name)).toContain('next');
     const bare = actionShapesOf(schema).find((shape) => shape.action === 'probe.bare');
@@ -135,6 +194,10 @@ describe('the catalogue of actions — plan 36, B-07', () => {
       required: false,
       options: [],
       max: null,
+      children: [],
+      item: null,
+      entry: null,
+      discriminator: null,
     });
   });
 
@@ -173,5 +236,94 @@ describe('the fields of the top of a text — plan 40, B-14, D-11', () => {
       capability: null,
     });
     expect(catalogue.top()).toBe(catalogue.top());
+  });
+});
+
+describe('the fields inside a field — what the editor draws a control of (B-07, D-11)', () => {
+  const catalogue = new WorkflowActionCatalogue(new AjvWorkflowSchema(), installation(['notify']));
+  const top = new Map(catalogue.top().map((field) => [field.name, field]));
+  const start = catalogue.list().find((entry) => entry.action === 'session.start');
+  const startField = (name: string) => start?.fields.find((field) => field.name === name);
+
+  it('draws the trigger as a union told apart by `on`, each kind with its own fields', () => {
+    const trigger = top.get('trigger');
+    const schedule = trigger?.children.find((variant) => variant.options.includes('schedule'));
+
+    expect(trigger).toMatchObject({ type: 'union', discriminator: 'on' });
+    expect(schedule?.children.map((field) => [field.name, field.type])).toEqual(
+      expect.arrayContaining([
+        ['cron', 'cron'],
+        ['timezone', 'timezone'],
+      ]),
+    );
+  });
+
+  it('draws the inputs as a map of objects, and the responders as objects with an agent of their own', () => {
+    const inputs = top.get('inputs');
+    const architect = top.get('responders')?.children.find((field) => field.name === 'architect');
+
+    expect(inputs).toMatchObject({ type: 'map', entry: { type: 'object' } });
+    expect(inputs?.entry?.children.length).toBeGreaterThan(0);
+    expect(architect?.children.map((field) => [field.name, field.type])).toEqual(
+      expect.arrayContaining([
+        ['prompt', 'longText'],
+        ['model', 'model'],
+        ['effort', 'effort'],
+      ]),
+    );
+  });
+
+  it('offers the kinds a step may allow, and the remediations a step may narrow to — never a text typed by hand', () => {
+    const kind = childOf(startField('allow')?.item ?? undefined, 'kind');
+    const offered = startField('remediations')?.item ?? null;
+
+    expect(kind).toMatchObject({
+      type: 'enum',
+      options: expect.arrayContaining(['file.read', 'shell']),
+    });
+    expect(offered).toMatchObject({
+      type: 'enum',
+      options: expect.arrayContaining(['retry', 'stop', 'skipItem', 'resumeFrom']),
+    });
+    const options = offered === null ? [] : offered.options;
+    expect(new Set(options).size).toBe(options.length);
+  });
+
+  it('keys the words of a dotted field name as one segment', () => {
+    expect(textKeyOf('session.origin')).toBe('sessionOrigin');
+    expect(textKeyOf('timeout')).toBe('timeout');
+  });
+
+  it('keeps the steps of a container as steps, never a map, and a fallback with its fixed ways', () => {
+    const each = catalogue.list().find((entry) => entry.action === 'foreach');
+
+    expect(each?.fields.find((field) => field.name === 'steps')).toMatchObject({
+      type: 'steps',
+      entry: null,
+    });
+    expect(startField('onExhausted')).toMatchObject({
+      type: 'fallback',
+      options: ['fail', 'continue'],
+    });
+  });
+
+  it('stops following an object past its depth — the field is then edited as text', () => {
+    const schema = formatSchema();
+    const defs = schema['$defs'] as Record<string, Node>;
+    const deep = (level: number): Node =>
+      level === 0 ? { type: 'string' } : { type: 'object', properties: { inner: deep(level - 1) } };
+    defs['deep'] = {
+      type: 'object',
+      properties: { action: { const: 'probe.deep' }, outer: deep(5) },
+    };
+    (defs['step'] as { oneOf: Node[] }).oneOf.push({ $ref: '#/$defs/deep' });
+
+    const outer = actionShapesOf(schema)
+      .find((shape) => shape.action === 'probe.deep')
+      ?.fields.find((field) => field.name === 'outer');
+    const fourth = outer?.children[0]?.children[0]?.children[0];
+
+    expect(outer?.type).toBe('object');
+    expect(fourth).toMatchObject({ type: 'object', children: [] });
   });
 });

@@ -6,7 +6,7 @@ import type { LogLevel } from '@domain/diagnostics';
  * Reaches every line the backend writes — the root logger and whatever was derived from it at boot.
  */
 export interface LogLevelControl {
-  /** `LOG_LEVEL` — what the process was born with. */
+  /** `LOG_LEVEL` in force — what the process was born with, or what the settings screen put since. */
   readonly configured: LogLevel;
   current(): LogLevel;
   set(level: LogLevel): void;

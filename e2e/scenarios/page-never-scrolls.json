@@ -1,0 +1,27 @@
+{
+  "id": "web/03·page-never-scrolls",
+  "title": "no screen makes the whole page scroll — with every accordion open, on a desktop and on a phone: a screen scrolls in a box of its own, never the page, so there is never a second scrollbar",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "phoneViewport": { "width": 390, "height": 844 },
+    "paths": [
+      "/",
+      "/decisions",
+      "/workflows",
+      "/audit",
+      "/rules",
+      "/devices",
+      "/usage",
+      "/diagnostics/health",
+      "/diagnostics/logs",
+      "/settings/agents/claude",
+      "/settings/appearance",
+      "/settings/workspaces",
+      "/settings/editor",
+      "/settings/search",
+      "/settings/terminal",
+      "/settings/environment",
+      "/about"
+    ]
+  }
+}

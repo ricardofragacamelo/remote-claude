@@ -2517,11 +2517,23 @@ abstract class AppLocalizations {
   /// **'Trying again — attempt {attempt} of {maxAttempts}'**
   String sessionNoticeRequestRetrying(String attempt, String maxAttempts);
 
-  /// A session.notice of kind usage.limited
+  /// A usage.limited notice an older backend sent with the CLI status, kept in a history: read as near the limit
   ///
   /// In en, this message translates to:
-  /// **'Usage limit: {status}'**
-  String sessionNoticeUsageLimited(String status);
+  /// **'Close to the usage limit of this account. Sessions go on; the Usage screen shows each window and when it resets.'**
+  String get sessionNoticeUsageLimited;
+
+  /// A session.notice of kind usage.limited, near the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Close to the usage limit of this account. Sessions go on; the Usage screen shows each window and when it resets.'**
+  String get sessionNoticeUsageNear;
+
+  /// A session.notice of kind usage.limited, at the limit
+  ///
+  /// In en, this message translates to:
+  /// **'The usage limit of this account was reached. New turns wait until it resets; the Usage screen says when.'**
+  String get sessionNoticeUsageReached;
 
   /// A session.notice of kind agent.stopping
   ///

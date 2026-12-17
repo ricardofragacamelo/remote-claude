@@ -10,16 +10,24 @@ import {
 const OPEN = { workflowId: 'W1', workspace: '/home/someone/app', locale: 'en' };
 
 describe('what the assistant routes take — plan 38, B-03', () => {
-  it('opens with a folder, a language and, optionally, a model — S-03', () => {
+  it('opens with a folder, a language and, optionally, the agent — engine, model, effort — S-03, ADR-034', () => {
     expect(openConversationSchema.parse(OPEN)).toEqual({
       ...OPEN,
+      engine: null,
       model: null,
+      effort: null,
       purpose: 'build',
       runId: null,
     });
-    expect(openConversationSchema.parse({ ...OPEN, model: 'big', locale: 'pt-BR' }).model).toBe(
-      'big',
-    );
+    expect(
+      openConversationSchema.parse({
+        ...OPEN,
+        engine: 'claude',
+        model: 'big',
+        effort: 'high',
+        locale: 'pt-BR',
+      }),
+    ).toMatchObject({ engine: 'claude', model: 'big', effort: 'high' });
   });
 
   it.each([
@@ -28,6 +36,8 @@ describe('what the assistant routes take — plan 38, B-03', () => {
     ['a field too many', { ...OPEN, extra: true }],
     ['no workflow', { workspace: '/w', locale: 'en' }],
     ['an empty model', { ...OPEN, model: '' }],
+    ['an empty engine', { ...OPEN, engine: '' }],
+    ['an effort that is no text', { ...OPEN, effort: 3 }],
   ])('refuses %s — S-03', (_, body) => {
     expect(openConversationSchema.safeParse(body).success).toBe(false);
   });

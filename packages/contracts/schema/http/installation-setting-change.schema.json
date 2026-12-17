@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/installation-setting-change.json",
+  "title": "InstallationSettingChange",
+  "description": "The body of `PUT /installation-settings/:key` (ADR-033): the value to store, as the environment would write it — trimmed, at most 4096 characters. `\"\"` is a value (\"none\", for a ceiling), not a reset: restoring is the `DELETE`.",
+  "x-kind": "http",
+  "x-type": "installationSettings.change",
+  "x-route": [{ "method": "PUT", "path": "/installation-settings/:key" }],
+  "type": "object",
+  "required": ["value"],
+  "additionalProperties": false,
+  "properties": {
+    "value": { "type": "string", "maxLength": 4096 }
+  }
+}

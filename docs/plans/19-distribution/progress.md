@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-10-10
+**Última atualização:** 2026-12-17
 **Bloqueios:** o plano é o último, e espera os anteriores — entre eles o [28 — Núcleo neutro de agente](../28-agent-neutral-core/README.md) concluído ([D-09](decisions.md#d-09--ajuste-às-diretivas-do-plano-28)). Nenhum por decisão — D-01, D-04 e D-05 decididas em 2026-09-26 pelo usuário: Linux,
 macOS e Windows suportados com teste só em Linux; a exposição e o certificado são da infraestrutura
 ([arquitetura](../../architecture/README.md#onde-o-produto-roda-e-como-é-alcançado)). A F1 precisa
@@ -44,7 +44,7 @@ F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 38 | 38 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 43 | 43 | 0 | 0 | 0 |
 
 ---
 
@@ -55,7 +55,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 9 | 5 | 0 | 4 | 0 |
+| [Decisões](decisions.md) | 10 | 5 | 0 | 5 | 0 |
 
 ---
 
@@ -78,6 +78,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
 | 2026-10-10 | [D-09](decisions.md#d-09--ajuste-às-diretivas-do-plano-28): pré-requisitos, credencial, portão de atualização do SDK e versões são por motor habilitado, lidos da descrição de cada motor; a credencial `~/.claude/.credentials.json` é o caso do Claude | pedido do usuário: ajustar os planos não executados às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico) | [README](README.md), B-02, B-05, B-12, B-15; S-02, S-12, S-23, S-32, S-38 |
+| 2026-12-17 | [D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033): a instalação se configura sem `.env` — o ambiente da unidade com as `file` e os segredos, a seção "Variáveis de ambiente" para o resto, o `--set` para o que o instalador calcula e nunca para segredo, `--env-only` como recuperação; as variáveis de exposição nascem `file`; o backup leva `installation_settings` | ajuste ao trabalho feito sem plano em 2026-12-17 ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)), pedido do usuário: conferir os planos não executados para a próxima execução não contradizer | [README](README.md), B-04, B-05, B-07, B-11, B-14; S-39…S-43 novos |
 
 ---
 

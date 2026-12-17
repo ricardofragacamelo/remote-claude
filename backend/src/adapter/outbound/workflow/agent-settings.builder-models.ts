@@ -5,7 +5,7 @@ import { UserId } from '@domain/auth';
 import type { Logger } from '@shared/logging/logger';
 
 /**
- * The models of the default engine for a folder, from its catalogue (plan 38, B-07) — what the
+ * The models of an engine — the default one, unless named — for a folder, from its catalogue (plan 38, B-07) — what the
  * first turn of the assistant lists. An engine that does not answer leaves the list out: the
  * defaults apply, and the conversation still opens (S-29).
  */
@@ -16,8 +16,12 @@ export class AgentSettingsBuilderModels implements BuilderModels {
     private readonly logger: Logger,
   ) {}
 
-  async list(userId: string, workspace: string): Promise<readonly BuilderModel[] | null> {
-    const engine = this.engines.default.engine.value;
+  async list(
+    userId: string,
+    workspace: string,
+    named: string | null = null,
+  ): Promise<readonly BuilderModel[] | null> {
+    const engine = named ?? this.engines.default.engine.value;
     try {
       const view = await this.models.execute(UserId.create(userId), engine, workspace);
       this.logger.debug(

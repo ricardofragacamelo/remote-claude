@@ -76,7 +76,13 @@ export function builderHarness() {
   const conversations = new BuilderConversations();
   const shapes = graphInstallation(['session.start', 'notify']);
   const { validator, graphs } = graphTools({ shapes });
-  const models = { list: () => Promise.resolve(state.models) };
+  const models = {
+    listed: [] as (string | null)[],
+    list: (_user: string, _workspace: string, engine: string | null = null) => {
+      models.listed.push(engine);
+      return Promise.resolve(state.models);
+    },
+  };
   const schema = new AjvWorkflowSchema();
   const names: Readonly<Record<string, string>> = { W1: 'Review', W2: 'Other' };
   const builder = new WorkflowBuilder(

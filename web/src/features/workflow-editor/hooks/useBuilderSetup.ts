@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 
-import { useEngines } from '@/features/session';
 import { readVisitor, writeVisitor } from '@/shared/lib/visitor-storage';
-import { fetchBuilderModels } from '../services/workflow-builder.service';
+import { NO_AGENT } from '../lib/workflow-agent';
+import type { WorkflowAgent } from '../lib/workflow-agent';
 
 /** Where the folder of each workflow's assistant is remembered (D-13). */
 const folderKey = (workflowId: string) => `workflowBuilder.folder.${workflowId}`;
@@ -11,14 +10,15 @@ const folderKey = (workflowId: string) => `workflowBuilder.folder.${workflowId}`
 const asText = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' ? value : undefined;
 
-/** What the panel asks before a conversation: the folder, remembered per workflow, and the model. */
+/**
+ * What the panel asks before a conversation: the folder, remembered per workflow, and the agent —
+ * its engine, its model and its effort, each `null` for that agent's configured default.
+ */
 export interface BuilderSetup {
   readonly folder: string | undefined;
   setFolder(folder: string | undefined): void;
-  readonly model: string | null;
-  setModel(model: string | null): void;
-  /** The models of the default engine for the folder; empty until known, or when it lists none. */
-  readonly models: readonly { readonly value: string; readonly displayName: string }[];
+  readonly agent: WorkflowAgent;
+  setAgent(agent: WorkflowAgent): void;
 }
 
 /** The choices of the panel before a conversation (plan 38, B-13; D-13, S-65). */
@@ -26,25 +26,18 @@ export function useBuilderSetup(workflowId: string): BuilderSetup {
   const [folder, setFolderState] = useState<string | undefined>(() =>
     readVisitor(folderKey(workflowId), asText),
   );
-  const [model, setModel] = useState<string | null>(null);
-  const engine = useEngines().directory?.defaultEngine ?? null;
-  const models = useQuery({
-    queryKey: ['workflowBuilder', 'models', engine, folder],
-    queryFn: () => fetchBuilderModels(String(engine), String(folder)),
-    enabled: engine !== null && folder !== undefined,
-    staleTime: 60_000,
-  });
+  const [agent, setAgent] = useState<WorkflowAgent>(NO_AGENT);
   return {
     folder,
     setFolder: (next) => {
       setFolderState(next);
-      setModel(null);
+      // The models and their defaults are the folder's: the agent stays, its model and effort go.
+      setAgent((before) => ({ ...NO_AGENT, engine: before.engine }));
       if (next !== undefined) {
         writeVisitor(folderKey(workflowId), next);
       }
     },
-    model,
-    setModel,
-    models: models.data ?? [],
+    agent,
+    setAgent,
   };
 }

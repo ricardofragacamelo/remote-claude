@@ -38,6 +38,8 @@ export interface EditorSideProps {
   onShowText(step: string): void;
   /** "Ask the assistant" about a step (plan 41, B-10). */
   onAsk(step: string): void;
+  /** Ask the assistant about one field of a step. */
+  onAskField?(step: string, path: string, label: string): void;
   onRestored(version: number, text: string): void;
   /** The steps chosen together on the canvas, in the order of the text (plan 40, B-09). */
   readonly selection?: readonly string[];
@@ -123,6 +125,8 @@ function StepTab(props: EditorSideProps): React.JSX.Element {
       onRenamed={props.onSelect}
       onShowText={props.onShowText}
       onAsk={props.onAsk}
+      errors={props.check.errors}
+      onAskField={props.onAskField}
     />
   );
 }

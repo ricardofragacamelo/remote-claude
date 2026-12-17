@@ -3184,6 +3184,171 @@ class HistoryOutcome {
   }
 }
 
+/// One variable of the environment on the settings screen (ADR-033): how it is asked for, when a change takes effect, and where the value in force comes from — the command line (`--set`), the database (what the screen stored), the environment or the code's default. A secret never carries its value: `secretSet` says whether it is set, and every value field is `null`. The texts are the client's: `envVars.name.<id>`, `envVars.help.<id>`, `envVars.impact.<id>`, or the engine's own namespace when `engine` is set.
+class InstallationSetting {
+  const InstallationSetting({
+    required this.key,
+    required this.id,
+    required this.group,
+    required this.engine,
+    required this.apply,
+    required this.fileReason,
+    required this.secret,
+    required this.kind,
+    required this.min,
+    required this.max,
+    required this.options,
+    required this.codeDefault,
+    required this.commandLineValue,
+    required this.environmentValue,
+    required this.storedValue,
+    required this.effectiveValue,
+    required this.secretSet,
+    required this.source,
+    required this.shadowedBy,
+    required this.pending,
+    required this.rejectedAtBoot,
+    required this.revision,
+    required this.updatedAt,
+    required this.updatedBy,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory InstallationSetting.fromJson(Map<String, Object?> json) => InstallationSetting(
+        key: json['key']! as String,
+        id: json['id']! as String,
+        group: json['group']! as String,
+        engine: json['engine'] as String?,
+        apply: json['apply']! as String,
+        fileReason: json['fileReason'] as String?,
+        secret: json['secret']! as bool,
+        kind: json['kind']! as String,
+        min: json['min'] as String?,
+        max: json['max'] as String?,
+        options: (json['options']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        codeDefault: json['codeDefault'] as String?,
+        commandLineValue: json['commandLineValue'] as String?,
+        environmentValue: json['environmentValue'] as String?,
+        storedValue: json['storedValue'] as String?,
+        effectiveValue: json['effectiveValue'] as String?,
+        secretSet: json['secretSet'] as bool?,
+        source: json['source']! as String,
+        shadowedBy: json['shadowedBy'] as String?,
+        pending: json['pending']! as bool,
+        rejectedAtBoot: json['rejectedAtBoot'] as String?,
+        revision: json['revision']! as String,
+        updatedAt: json['updatedAt'] as String?,
+        updatedBy: json['updatedBy'] as String?,
+      );
+
+  /// The variable, as the environment names it.
+  final String key;
+
+  /// The same name in the vocabulary of the catalogues of text.
+  final String id;
+
+  /// The group of `.env.example` — one accordion of the screen.
+  final String group;
+
+  /// The engine whose extension owns it, opaque; `null` for the core.
+  final String? engine;
+
+  /// `runtime`: a change takes effect at once, for what starts after it. `restart`: at the next boot. `file`: only the environment or the command line set it.
+  final String apply;
+
+  /// Why the screen does not change it; set only for `file`.
+  final String? fileReason;
+
+  final bool secret;
+
+  final String kind;
+
+  /// The least a `number` takes, as text.
+  final String? min;
+
+  /// The most a `number` takes, as text.
+  final String? max;
+
+  /// The values of an `option`; the words a `number` also takes (`off`).
+  final List<String> options;
+
+  /// What the code uses when nothing else says, as text.
+  final String? codeDefault;
+
+  final String? commandLineValue;
+
+  final String? environmentValue;
+
+  final String? storedValue;
+
+  /// The value the backend works with now; `null` when the code default applies, or for a secret.
+  final String? effectiveValue;
+
+  /// For a secret: whether the value in force is not empty. `null` for any other variable.
+  final bool? secretSet;
+
+  /// Where the value the precedence picks comes from — shown on every row.
+  final String source;
+
+  /// A stored value the command line or `--env-only` keeps out of force.
+  final String? shadowedBy;
+
+  /// A `restart` whose stored value waits for the next boot.
+  final bool pending;
+
+  /// Why this boot set the stored value aside.
+  final String? rejectedAtBoot;
+
+  /// What an `If-Match` names: `0` with nothing stored.
+  final String revision;
+
+  /// ISO-8601 — when the screen stored it.
+  final String? updatedAt;
+
+  final String? updatedBy;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'key': key,
+      'id': id,
+      'group': group,
+      'engine': engine,
+      'apply': apply,
+      'fileReason': fileReason,
+      'secret': secret,
+      'kind': kind,
+      'min': min,
+      'max': max,
+      'options': options,
+      'codeDefault': codeDefault,
+      'commandLineValue': commandLineValue,
+      'environmentValue': environmentValue,
+      'storedValue': storedValue,
+      'effectiveValue': effectiveValue,
+      'secretSet': secretSet,
+      'source': source,
+      'shadowedBy': shadowedBy,
+      'pending': pending,
+      'rejectedAtBoot': rejectedAtBoot,
+      'revision': revision,
+      'updatedAt': updatedAt,
+      'updatedBy': updatedBy,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [InstallationSetting].
+bool installationSettingLimitsHold(Map<String, Object?> json) {
+  if (json['options'] is List<Object?> && (json['options']! as List<Object?>).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
 class InteractionQuestionsItemOptionsItem {
   const InteractionQuestionsItemOptionsItem({
     required this.label,
@@ -5448,6 +5613,10 @@ class WorkflowActionField {
     required this.capability,
     required this.labelKey,
     required this.helpKey,
+    required this.children,
+    required this.item,
+    required this.entry,
+    required this.discriminator,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -5460,6 +5629,10 @@ class WorkflowActionField {
         capability: json['capability'] as String?,
         labelKey: json['labelKey']! as String,
         helpKey: json['helpKey']! as String,
+        children: (json['children']! as List<Object?>).map((item) => WorkflowActionField.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        item: json['item'] == null ? null : WorkflowActionField.fromJson(json['item']! as Map<String, Object?>),
+        entry: json['entry'] == null ? null : WorkflowActionField.fromJson(json['entry']! as Map<String, Object?>),
+        discriminator: json['discriminator'] as String?,
       );
 
   final String name;
@@ -5482,6 +5655,18 @@ class WorkflowActionField {
 
   final String helpKey;
 
+  /// The fields of an `object`, from the same schema — a group of controls in the form; empty for any other type.
+  final List<WorkflowActionField> children;
+
+  /// What each element of a `list` is: one of a fixed set (an `enum`, drawn as checkboxes), an object, a line of text; `null` for any other type.
+  final WorkflowActionField? item;
+
+  /// What each value of a `map` is, keyed by a name; `null` for any other type.
+  final WorkflowActionField? entry;
+
+  /// For a `union` (one of several objects, told apart by one field — `on`, for a trigger): that field; each child is then one variant, its `options` the values that choose it. `null` for any other type.
+  final String? discriminator;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -5493,6 +5678,10 @@ class WorkflowActionField {
       'capability': capability,
       'labelKey': labelKey,
       'helpKey': helpKey,
+      'children': children.map((item) => item.toJson()).toList(growable: false),
+      'item': item?.toJson(),
+      'entry': entry?.toJson(),
+      'discriminator': discriminator,
     };
 
     return json;
@@ -5518,6 +5707,10 @@ bool workflowActionFieldLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['helpKey'] is String && (json['helpKey']! as String).length > 120) {
+    return false;
+  }
+
+  if (json['children'] is List<Object?> && (json['children']! as List<Object?>).length > 64) {
     return false;
   }
 
@@ -6818,7 +7011,9 @@ class WorkflowBuilderConversation {
     required this.id,
     required this.sessionId,
     required this.workspace,
+    this.engine,
     required this.model,
+    this.effort,
     required this.state,
     required this.round,
     required this.maxRounds,
@@ -6834,7 +7029,9 @@ class WorkflowBuilderConversation {
         id: json['id']! as String,
         sessionId: json['sessionId']! as String,
         workspace: json['workspace']! as String,
+        engine: json['engine'] as String?,
         model: json['model'] as String?,
+        effort: json['effort'] as String?,
         state: json['state']! as String,
         round: json['round']! as int,
         maxRounds: json['maxRounds']! as int,
@@ -6851,7 +7048,13 @@ class WorkflowBuilderConversation {
 
   final String workspace;
 
+  /// The agent of its session — `null`, the installation's default.
+  final String? engine;
+
   final String? model;
+
+  /// The effort of its session — `null`, the agent's configured default.
+  final String? effort;
 
   final String state;
 
@@ -6889,6 +7092,14 @@ class WorkflowBuilderConversation {
       'workflowId': workflowId,
     };
 
+    if (engine != null) {
+      json['engine'] = engine;
+    }
+
+    if (effort != null) {
+      json['effort'] = effort;
+    }
+
     if (purpose != null) {
       json['purpose'] = purpose;
     }
@@ -6915,7 +7126,15 @@ bool workflowBuilderConversationLimitsHold(Map<String, Object?> json) {
     return false;
   }
 
+  if (json['engine'] is String && (json['engine']! as String).length > 64) {
+    return false;
+  }
+
   if (json['model'] is String && (json['model']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['effort'] is String && (json['effort']! as String).length > 64) {
     return false;
   }
 
@@ -6942,12 +7161,14 @@ bool workflowBuilderConversationLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the model — `null` for the defaults —, the language it answers in, and what it is for.
+/// What a conversation with the workflow assistant opens with (plan 38, B-03; D-11, D-13; plan 41, D-01): the workflow it helps with — `null` to write a new one —, the folder its session reads, one of the allowed — `null` only for a `diagnose`, which then reads the folder of the step that failed (D-18) —, the agent, its model and its effort — each `null` for the defaults of that agent —, the language it answers in, and what it is for.
 class WorkflowBuilderOpen {
   const WorkflowBuilderOpen({
     required this.workflowId,
     required this.workspace,
+    this.engine,
     this.model,
+    this.effort,
     required this.locale,
     this.purpose,
     this.runId,
@@ -6957,7 +7178,9 @@ class WorkflowBuilderOpen {
   factory WorkflowBuilderOpen.fromJson(Map<String, Object?> json) => WorkflowBuilderOpen(
         workflowId: json['workflowId'] as String?,
         workspace: json['workspace'] as String?,
+        engine: json['engine'] as String?,
         model: json['model'] as String?,
+        effort: json['effort'] as String?,
         locale: json['locale']! as String,
         purpose: json['purpose'] as String?,
         runId: json['runId'] as String?,
@@ -6969,8 +7192,14 @@ class WorkflowBuilderOpen {
   /// The folder the session reads, as the workspace resolution of every session takes it.
   final String? workspace;
 
-  /// A model of the engine's catalogue; absent or `null`, the defaults (folder, user, installation).
+  /// The agent the session runs as — absent or `null`, the installation's default.
+  final String? engine;
+
+  /// A model of the chosen agent's catalogue; absent or `null`, that agent's defaults (folder, user, installation).
   final String? model;
+
+  /// A level of effort the model takes; absent or `null`, the agent's defaults.
+  final String? effort;
 
   /// The language of the replies.
   final String locale;
@@ -6989,8 +7218,16 @@ class WorkflowBuilderOpen {
       'locale': locale,
     };
 
+    if (engine != null) {
+      json['engine'] = engine;
+    }
+
     if (model != null) {
       json['model'] = model;
+    }
+
+    if (effort != null) {
+      json['effort'] = effort;
     }
 
     if (purpose != null) {
@@ -7015,7 +7252,15 @@ bool workflowBuilderOpenLimitsHold(Map<String, Object?> json) {
     return false;
   }
 
+  if (json['engine'] is String && (json['engine']! as String).length > 64) {
+    return false;
+  }
+
   if (json['model'] is String && (json['model']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['effort'] is String && (json['effort']! as String).length > 64) {
     return false;
   }
 
@@ -20160,6 +20405,129 @@ class HistoryPagePayload {
 /// Whether [json] keeps within the bounds the schema gives [HistoryPagePayload].
 bool historyPagePayloadLimitsHold(Map<String, Object?> json) {
   if (json['entries'] is List<Object?> && (json['entries']! as List<Object?>).length > 1000) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The body of `PUT /installation-settings/:key` (ADR-033): the value to store, as the environment would write it — trimmed, at most 4096 characters. `""` is a value ("none", for a ceiling), not a reset: restoring is the `DELETE`.
+class InstallationSettingChangePayload {
+  const InstallationSettingChangePayload({
+    required this.value,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory InstallationSettingChangePayload.fromJson(Map<String, Object?> json) => InstallationSettingChangePayload(
+        value: json['value']! as String,
+      );
+
+  final String value;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'value': value,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [InstallationSettingChangePayload].
+bool installationSettingChangePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['value'] is String && (json['value']! as String).length > 4096) {
+    return false;
+  }
+
+  return true;
+}
+
+class InstallationSettingsPayloadGroupsItem {
+  const InstallationSettingsPayloadGroupsItem({
+    required this.id,
+    required this.engine,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory InstallationSettingsPayloadGroupsItem.fromJson(Map<String, Object?> json) => InstallationSettingsPayloadGroupsItem(
+        id: json['id']! as String,
+        engine: json['engine'] as String?,
+      );
+
+  final String id;
+
+  final String? engine;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'engine': engine,
+    };
+
+    return json;
+  }
+}
+
+/// `GET /installation-settings` (ADR-033): every variable of the environment, in the order and the groups of `.env.example`, for anybody signed in; `canEdit` for an operator. `PUT /installation-settings/:key` `{ value }` and `DELETE /installation-settings/:key`, both with the `If-Match` of the `revision` read, answer one `InstallationSetting`.
+class InstallationSettingsPayload {
+  const InstallationSettingsPayload({
+    required this.canEdit,
+    required this.tableIgnored,
+    required this.pendingRestart,
+    required this.groups,
+    required this.settings,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory InstallationSettingsPayload.fromJson(Map<String, Object?> json) => InstallationSettingsPayload(
+        canEdit: json['canEdit']! as bool,
+        tableIgnored: json['tableIgnored']! as bool,
+        pendingRestart: json['pendingRestart']! as int,
+        groups: (json['groups']! as List<Object?>).map((item) => InstallationSettingsPayloadGroupsItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        settings: (json['settings']! as List<Object?>).map((item) => InstallationSetting.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// The caller is an operator of this installation.
+  final bool canEdit;
+
+  /// The backend was started with `--env-only`: what the screen stores waits for a boot without it.
+  final bool tableIgnored;
+
+  /// How many stored values wait for the next boot.
+  final int pendingRestart;
+
+  /// The accordions, in order — `engine` set when an engine's extension owns the group and its texts.
+  final List<InstallationSettingsPayloadGroupsItem> groups;
+
+  final List<InstallationSetting> settings;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'canEdit': canEdit,
+      'tableIgnored': tableIgnored,
+      'pendingRestart': pendingRestart,
+      'groups': groups.map((item) => item.toJson()).toList(growable: false),
+      'settings': settings.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [InstallationSettingsPayload].
+bool installationSettingsPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['pendingRestart'] is int && (json['pendingRestart']! as int) < 0) {
+    return false;
+  }
+
+  if (json['groups'] is List<Object?> && (json['groups']! as List<Object?>).length > 64) {
+    return false;
+  }
+
+  if (json['settings'] is List<Object?> && (json['settings']! as List<Object?>).length > 512) {
     return false;
   }
 

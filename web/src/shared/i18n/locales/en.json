@@ -1256,7 +1256,9 @@
       "permissionHandedOver": "A question of {{agent}} came back to you from a workflow.",
       "workflowBuilderOpened": "The workflow assistant opened a session for a workflow: {{subject}}.",
       "workflowBuilderProposed": "The workflow assistant proposed a text for a workflow: {{subject}}.",
-      "workflowBuilderClosed": "A conversation with the workflow assistant ended: {{subject}}."
+      "workflowBuilderClosed": "A conversation with the workflow assistant ended: {{subject}}.",
+      "installationSettingChanged": "The variable {{subject}} of the installation was changed on the settings screen.",
+      "installationSettingReset": "The variable {{subject}} of the installation was restored to its default."
     },
     "eventFile": {
       "restore": "put back",
@@ -2660,7 +2662,7 @@
   "settings": {
     "screen": {
       "title": "Settings",
-      "purpose": "How this app looks on this device, and the folders it may open."
+      "purpose": "How this app looks on this device, the folders it may open, and the environment variables of the installation."
     },
     "help": {
       "what": "The settings of the app itself: its look — theme, language, density — and the folders it works in. {{agent}}'s own settings — the model, the permission mode, MCP servers — are not here: they have a screen of their own.",
@@ -2672,7 +2674,8 @@
       "workspaces": "Workspaces",
       "editor": "Editor",
       "search": "Search",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "environment": "Environment variables"
     },
     "sections": {
       "label": "Sections"
@@ -3586,7 +3589,6 @@
     "notice": {
       "modelSwitched": "Answered by {{to}} instead of {{from}}",
       "requestRetrying": "Trying again — attempt {{attempt}} of {{maxAttempts}}",
-      "usageLimited": "Usage limit: {{status}}",
       "agentStopping": "The agent is stopping ({{reason}})",
       "memoryRecalled": "The agent read saved memories",
       "conversationReset": "The agent started a new conversation",
@@ -3606,7 +3608,10 @@
       "kindUnknown": "The agent sent something this build does not show ({{detail}})",
       "reasonUnknownEvent": "This build does not show a kind of content from the session ({{detail}}). Update the app.",
       "reasonUnknownValue": "A value this build does not recognise arrived ({{detail}})",
-      "reasonMalformed": "The session sent something this build could not read ({{detail}})"
+      "reasonMalformed": "The session sent something this build could not read ({{detail}})",
+      "usageNear": "Close to the usage limit of this account. Sessions go on; the Usage screen shows each window and when it resets.",
+      "usageReached": "The usage limit of this account was reached. New turns wait until it resets; the Usage screen says when.",
+      "usageLimited": "Close to the usage limit of this account. Sessions go on; the Usage screen shows each window and when it resets."
     },
     "message": {
       "copy": "Copy the message",
@@ -4693,6 +4698,39 @@
         "fixInstall": "Install Claude Code on this machine, for the user the backend runs as, then check again.",
         "fixLogin": "Run claude in a terminal of this machine, as the user the backend runs as, and sign in. Then check again.",
         "installation": "Claude Code: SDK {{sdk}}, CLI {{cli}}."
+      },
+      "envName": {
+        "modelCheckMaxBudgetUsd": "Cost ceiling for the model connection test",
+        "sessionDefaultModel": "Default Claude model",
+        "pluginDownloadDir": "Plugin download folder",
+        "skillsPluginDir": "Folder for users' skills plugin",
+        "pluginSourceSchemes": "Allowed protocols for plugin sources",
+        "claudeConfigDir": "Claude CLI configuration folder",
+        "claudeCodeEnableTasks": "Claude task list format"
+      },
+      "envHelp": {
+        "modelCheckMaxBudgetUsd": "Maximum spend, in US$, of the Claude model connection test: one turn, one fixed sentence, no tools. It is the only Claude setting that uses quota, and only when the test is clicked.",
+        "sessionDefaultModel": "The Claude model a new session uses when whoever opens it does not pick one.",
+        "pluginDownloadDir": "Folder where plugins installed from a Claude marketplace are downloaded, one area per user. It must not be the Claude home folder nor a folder declared in the allowlist; the backend creates it if missing.",
+        "skillsPluginDir": "Folder where the backend builds, for each user, a local plugin bundling that user's own skills so Claude can load them. It must not be the Claude home folder; the backend creates it if missing.",
+        "pluginSourceSchemes": "Comma-separated list of protocols a marketplace entry may use when it points to another git repository: https, http, ssh, git or file. Empty means https only. The marketplace's own address is not checked against this list.",
+        "claudeConfigDir": "Folder where the Claude CLI keeps its configuration file. This setting belongs to the Claude CLI; the backend reads it only to find the file where a folder's trust mark is stored. Empty means the default file in the home directory, which is what a normal installation wants.",
+        "claudeCodeEnableTasks": "Chooses how Claude Code keeps its task list during a session. Left unset, it uses the current form, one task at a time, which this product expects. Set to 0 only to force the older form that rewrites the whole list on every call."
+      },
+      "envImpact": {
+        "modelCheckMaxBudgetUsd": "A higher ceiling lets the test finish on pricier models; one set too low can make the test fail before getting an answer.",
+        "sessionDefaultModel": "Changes the model, and with it the speed, quality and cost, of every session opened without an explicit choice. Sessions that name a model are not affected.",
+        "pluginDownloadDir": "Pointing it elsewhere makes the backend download plugins again into the new folder; plugins already in the old one are no longer used. The folder grows with every plugin users install.",
+        "skillsPluginDir": "The backend rebuilds this plugin whenever the skills it points to change. Moving the folder makes it build everything again in the new place.",
+        "pluginSourceSchemes": "Adding protocols lets plugins come from more kinds of addresses, including unencrypted or local ones, which widens what an untrusted catalogue can make the server fetch. Removing one makes entries using it fail to install.",
+        "claudeConfigDir": "The backend clears that trust mark before each session, because a trusted folder would let Claude skip permission requests silently. If this value differs from what the Claude CLI actually uses, the mark is not cleared and actions may run without anyone being asked.",
+        "claudeCodeEnableTasks": "Changes which task tools Claude Code receives in every session it starts. The task panel draws either form, so the choice only changes how the list is updated, not whether it appears."
+      },
+      "envGroup": {
+        "claudeCli": "Claude CLI configuration"
+      },
+      "envGroupHelp": {
+        "claudeCli": "The configuration folder and switches the Claude CLI reads by itself, set only in the environment."
       }
     }
   },
@@ -6404,7 +6442,8 @@
       "lessThan": "is less than",
       "greaterThan": "is greater than",
       "exists": "exists",
-      "isEmpty": "is empty"
+      "isEmpty": "is empty",
+      "help": "Each line compares a value of a step or an input — like steps.review.output.verdict — with what you write. 'All' needs every line true; 'Any' needs one."
     },
     "exits": {
       "title": "Where {{step}} goes",
@@ -6415,21 +6454,20 @@
       "linkTo": "Link to",
       "link": "Link",
       "visits": "Visits of the loop",
-      "loop": "Loop back"
+      "loop": "Loop back",
+      "help": "The steps that come after this one, and the condition of each branch."
     },
     "form": {
       "title": "Fields of {{step}}",
       "name": "Name of the step",
-      "none": "(none)",
       "noFolder": "Choose a folder",
-      "inText": "Edit it in the text.",
-      "help": "Help on {{field}}",
-      "requiredLabel": "{{label}} (required)",
       "required": "{{field}} is required.",
       "duration": "{{field}} is a duration like 30s, 5m, 2h or 1h30m.",
       "number": "{{field}} is a whole number.",
       "ceiling": "{{field}} is at most {{max}} in this installation.",
-      "capability": "{{agent}} does not give a structured output: this step would not get one."
+      "capability": "{{agent}} does not give a structured output: this step would not get one.",
+      "nameHelp": "How the other steps and the conditions refer to this step. Lowercase letters, numbers and hyphens, starting with a letter. Renaming updates every link to it.",
+      "nameInvalid": "Use lowercase letters, numbers and hyphens, starting with a letter (up to 64)."
     },
     "refusal": {
       "unreadable": "The text does not read — fix it first.",
@@ -6490,7 +6528,6 @@
       "intro": "Describe the workflow you want, and {{agent}} writes or fixes its text. It only reads the folder you choose, and nothing goes into the editor until you apply it.",
       "folder": "Folder the assistant reads",
       "noFolder": "Choose a folder",
-      "model": "Model",
       "defaultModel": "The default",
       "needsFolder": "Choose the folder before starting.",
       "start": "Start",
@@ -6523,7 +6560,18 @@
       "keep": "Keep talking",
       "editorPrompt": "A prompt of the editor",
       "stop": "Stop",
-      "loading": "Opening the conversation…"
+      "loading": "Opening the conversation…",
+      "howTitle": "How it works",
+      "how1": "Ask in your own words, or pick a ready-made request below.",
+      "how2": "The assistant answers with a proposal you see on the drawing, with what is added, removed and changed.",
+      "how3": "Nothing changes until you apply it — and Undo takes it back.",
+      "whereTitle": "Where and how it works",
+      "toLatest": "Go to the latest",
+      "queuedTitle": "Waiting to send",
+      "queuedHelp": "Each one goes, in this order, when the answer in course ends. Remove one to keep it from going.",
+      "queuedRemove": "Remove from the queue",
+      "sendNext": "Send next",
+      "sendNextHelp": "What you send now goes when this answer ends; Stop interrupts it."
     },
     "problems": {
       "title": "Problems of the text",
@@ -6586,7 +6634,15 @@
       "checks": "Git and checks",
       "notices": "Notices",
       "other": "Other",
-      "notYaml": "This is not YAML that reads — nothing was changed. Fix it, or write it in the Text mode."
+      "generalHelp": "The name and the description the list and the runs show.",
+      "triggerHelp": "What starts a run: by hand, on a schedule, on an event or on a change of files.",
+      "inputsHelp": "The values a person fills in when starting a run by hand, each with its type and default.",
+      "engineHelp": "Which agent the sessions run on — with its model and effort —, how much they decide alone, and who answers questions for the person.",
+      "limitsHelp": "Ceilings of time, cost, sessions and runs, and how long runs are kept.",
+      "checksHelp": "The branch and the commits of a run, and the command that checks its work.",
+      "noticesHelp": "Which moments of a run become a notice to you.",
+      "otherHelp": "Other settings of the workflow.",
+      "showSection": "Show {{section}} in the text"
     },
     "stepName": {
       "sessionStart": "Start session",
@@ -6625,7 +6681,13 @@
       "stepGone": "The step {{step}} was removed: the request is about the whole workflow.",
       "fileChip": "File",
       "fileOff": "Take {{file}} off the request",
-      "filesFull": "A request takes up to {{max}} files. Take one off to mention another."
+      "filesFull": "A request takes up to {{max}} files. Take one off to mention another.",
+      "topField": "Help me fill in “{{field}}” ({{path}}) of this workflow: what it is for, the value you suggest and why.",
+      "stepField": "Help me fill in “{{field}}” ({{path}}) of the step {{step}}: what it is for, the value you suggest and why.",
+      "explainHelp": "What starts it, what each part does and how it ends — in plain words.",
+      "testsHelp": "Adds a step that runs the project's tests after the work, and what to do when they fail.",
+      "failuresHelp": "Finds the steps whose failure nothing handles, and handles each one.",
+      "reviewHelp": "What can go wrong in this workflow, and what to do about it."
     },
     "preview": {
       "title": "Preview of the proposal",
@@ -6678,6 +6740,120 @@
       "waiting": "The workflow shows here once it is written.",
       "canvasLabel": "Drawing of the proposed workflow",
       "closeDescription": "The assistant is still working. Its session closes, and what it wrote is lost."
+    },
+    "field": {
+      "about": "About {{field}}",
+      "what": "What it is for",
+      "required": "Required",
+      "ask": "Ask the assistant about {{field}}",
+      "durationExample": "e.g. 30m, 2h, 1d",
+      "templateExample": "Text, or a value like {{example}}",
+      "yes": "Yes",
+      "no": "No",
+      "notChosen": "Not chosen — the default",
+      "defaultEngine": "The installation's default agent",
+      "goto": "Go to another step",
+      "gotoStep": "Step to go to",
+      "emptyList": "Nothing in the list yet.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeItem": "Remove this item",
+      "addItem": "Add an item",
+      "removeEntry": "Remove {{name}}",
+      "entryName": "Name of the new entry",
+      "addEntry": "Add",
+      "entryTaken": "There is already an entry with this name.",
+      "editVisual": "Edit with the controls",
+      "editText": "Edit as text",
+      "textOnly": "This field has several possible shapes, so it is edited as text. The help says which ones.",
+      "textOf": "Text of {{field}}",
+      "yamlInvalid": "This text does not read as YAML, so it was not applied.",
+      "yamlInvalidAt": "This text does not read as YAML (line {{line}}), so it was not applied.",
+      "applyText": "Apply",
+      "kind": "Kind",
+      "gotoHelp": "The run goes on at the step you pick."
+    },
+    "section": {
+      "essential": "Essential",
+      "essentialHelp": "The name of the step and what it must have to run.",
+      "agent": "Agent",
+      "agentHelp": "Which agent runs it, with which model, permissions and answer format.",
+      "timing": "Time and errors",
+      "timingHelp": "How long it may take, how many times it may run, and what happens when it fails.",
+      "description": "Description",
+      "descriptionHelp": "A note for whoever reads the workflow; it does not change what the step does.",
+      "more": "More options",
+      "moreHelp": "Everything else this kind of step accepts.",
+      "filled": "{{done}} of {{total}} filled"
+    },
+    "duration": {
+      "days": "days",
+      "hours": "hours",
+      "minutes": "minutes",
+      "seconds": "seconds",
+      "quick": "Quick choices",
+      "typed": "Type the duration",
+      "controls": "Use the controls",
+      "reads": "Reads as: {{text}}",
+      "empty": "Nothing set — the default applies.",
+      "typedHelp": "Write it like 30s, 5m, 2h or 1h30m: days (d), hours (h), minutes (m), seconds (s), in this order."
+    },
+    "cron": {
+      "repeats": "Repeats",
+      "everyMinutes": "Every few minutes",
+      "hourly": "Every hour",
+      "daily": "Every day",
+      "weekdays": "Monday to Friday",
+      "weekly": "On chosen weekdays",
+      "monthly": "Once a month",
+      "custom": "Written by hand (cron)",
+      "interval": "Every how many minutes",
+      "minute": "At minute",
+      "time": "At",
+      "days": "On",
+      "dayOfMonth": "On day",
+      "readsEveryMinutes": "Runs every {{count}} minutes.",
+      "readsHourly": "Runs every hour, at minute {{minute}}.",
+      "readsDaily": "Runs every day at {{time}}.",
+      "readsWeekdays": "Runs Monday to Friday at {{time}}.",
+      "readsWeekly": "Runs on {{days}} at {{time}}.",
+      "readsMonthly": "Runs on day {{day}} of every month at {{time}}.",
+      "readsCustom": "A schedule written by hand.",
+      "expression": "Cron expression",
+      "customHelp": "Five parts, separated by spaces: minute, hour, day of the month, month and weekday — 0 9 * * 1-5 is 9:00 on weekdays; * is any.",
+      "parts": "minute · hour · day · month · weekday"
+    },
+    "zone": {
+      "placeholder": "Empty — the server's time zone",
+      "useMine": "Use mine ({{zone}})",
+      "now": "Now there: {{time}}",
+      "invalid": "This is not a known time zone. Pick one of the list, like America/Sao_Paulo.",
+      "server": "Empty: the schedule is read in the server's time zone."
+    },
+    "agent": {
+      "defaultModel": "The agent's default — {{model}} ({{from}})",
+      "defaultModelUnknown": "The agent's default",
+      "defaultEffort": "The agent's default — {{effort}} ({{from}})",
+      "fromFolder": "this folder's default",
+      "fromUser": "your default",
+      "fromInstallation": "the installation's default",
+      "loading": "Reading what the agent accepts…",
+      "notOffered": "{{model}} — not offered by this agent",
+      "modelsFailed": "The models of the agent could not be read. Write the name as the agent knows it.",
+      "noEffort": "The chosen model takes no level of effort, so this field is ignored.",
+      "accepted": "The values {{agent}} accepts. Not chosen, the default applies.",
+      "legend": "The agent of the session",
+      "engine": "Agent",
+      "model": "Model",
+      "effort": "Effort",
+      "defaultEngine": "The installation's default — {{agent}}",
+      "workflowModel": "The workflow's model — {{model}}",
+      "workflowEffort": "The workflow's effort — {{effort}}"
+    },
+    "longText": {
+      "insert": "Insert a value",
+      "insertHelp": "Puts a value of an earlier step or of an input where the cursor is — filled in when the run gets here.",
+      "lines": "{{count}} lines"
     }
   },
   "workflowAction": {
@@ -6769,11 +6945,11 @@
     },
     "model": {
       "label": "Model",
-      "help": "The model of the agent, when it offers more than one."
+      "help": "The model of the agent, among the ones it offers. Empty: the workflow's model when it is the same agent, else the agent's configured default."
     },
     "effort": {
       "label": "Effort",
-      "help": "How much the agent thinks, when it offers levels."
+      "help": "How much the agent thinks, among the levels its model takes. Empty: the workflow's effort when it is the same agent, else the agent's configured default."
     },
     "permissions": {
       "label": "Permissions",
@@ -6977,7 +7153,7 @@
     },
     "remediations": {
       "label": "Remediations",
-      "help": "Narrows the remediations a failure of this step offers."
+      "help": "Narrows the remediations a failure of this step offers. Nothing checked: every one the kind of error offers; \"Stop the run\" is always among them."
     },
     "name": {
       "label": "Name",
@@ -7018,6 +7194,210 @@
     "runs": {
       "label": "Runs",
       "help": "How many runs of this workflow go at once, and what waits."
+    },
+    "allowOther": {
+      "label": "Allow another answer",
+      "help": "When on, the person may write an answer of their own besides the options offered."
+    },
+    "allowUnsure": {
+      "label": "May say it is unsure",
+      "help": "When on (the default), a responder that does not know sends the question to the person. Off, the step fails instead."
+    },
+    "architect": {
+      "label": "Architect",
+      "help": "The session that answers the questions of the batch sessions: its role, how sure it must be and its model. Empty uses the product's."
+    },
+    "branch": {
+      "label": "Branch",
+      "help": "The name of the branch the run works on, like workflow/fix-login. Empty uses workflow, the workflow name and a short id."
+    },
+    "commit": {
+      "label": "Commits",
+      "help": "When the run commits its work: after each batch, once at the end, or never. Nothing is ever pushed."
+    },
+    "concurrency": {
+      "label": "When a run is already going",
+      "help": "What a new run of this workflow does while another is still going: it is skipped, waits in line, or runs alongside."
+    },
+    "confidence": {
+      "label": "Confidence",
+      "help": "How sure the recommendation is: low, medium or high."
+    },
+    "default": {
+      "label": "Default value",
+      "help": "The value the field starts with in the run form. Empty leaves it blank."
+    },
+    "enum": {
+      "label": "Allowed values",
+      "help": "The only values this field may take, one per item."
+    },
+    "example": {
+      "label": "Example",
+      "help": "A sample value: a hint in the run form, or what the editor's test run uses to check conditions. Never sent to the agent."
+    },
+    "fields": {
+      "label": "Fields inside",
+      "help": "The fields this object holds, each with a name and a type of its own."
+    },
+    "goto": {
+      "label": "Go to",
+      "help": "The step the run goes to on this branch, by its name, or end to finish the run."
+    },
+    "id": {
+      "label": "Identifier",
+      "help": "A short name the answer is read by in later steps. Lowercase letters, digits and hyphens, like next-step."
+    },
+    "keep": {
+      "label": "Keep runs",
+      "help": "How many runs of this workflow are kept, like 50, or for how many days, like 30d. Older ones are deleted."
+    },
+    "kind": {
+      "label": "Kind",
+      "help": "The category it refers to: for a tool, its kind, like shell or file.edit; for evidence, what it is, like a diff or a session."
+    },
+    "label": {
+      "label": "Label",
+      "help": "The name shown for this field in the run form."
+    },
+    "lifetime": {
+      "label": "Conversation",
+      "help": "Whether the responder keeps one conversation per workflow and folder, resumed at each question (the default), or starts a new one each time."
+    },
+    "maxCostUsd": {
+      "label": "Cost ceiling (US$)",
+      "help": "The most a run may spend, in US dollars, summed over its sessions, like 5; it may also read the value from an input. Empty means no limit."
+    },
+    "maxDepth": {
+      "label": "Chain depth",
+      "help": "How deep a chain of runs may go when one run starts another. Default 3; the installation's ceiling wins."
+    },
+    "maxParallel": {
+      "label": "Runs at once",
+      "help": "At most how many runs of this workflow go at the same time when they run alongside. Default 3."
+    },
+    "maxRunsPerHour": {
+      "label": "Runs per hour",
+      "help": "At most how many runs this workflow starts in an hour; the rest are dropped. Default 10."
+    },
+    "maxSessions": {
+      "label": "Sessions per run",
+      "help": "At most how many sessions one run may open. Default 10."
+    },
+    "minConfidence": {
+      "label": "Minimum confidence",
+      "help": "How sure the responder must be to answer alone; below it, its answer goes to the person as a recommendation. Default medium."
+    },
+    "needsDecision": {
+      "label": "Decisions in handoff notes",
+      "help": "Who answers the decisions a batch session leaves in its handoff note, and whether the run waits for them."
+    },
+    "of": {
+      "label": "Type of each item",
+      "help": "The type of each item of the list."
+    },
+    "option": {
+      "label": "Recommended option",
+      "help": "The option the recommendation picks, written as it is among the options."
+    },
+    "optional": {
+      "label": "Optional",
+      "help": "When on, the session may leave this field out of its output."
+    },
+    "options": {
+      "label": "Options",
+      "help": "The choices offered to pick from, one per item."
+    },
+    "plans": {
+      "label": "Plans of the sessions",
+      "help": "Who approves the plans the sessions propose before they carry them out."
+    },
+    "profile": {
+      "label": "Profile",
+      "help": "The base level of autonomy; the lines set below write over it. Balanced when empty."
+    },
+    "recommendation": {
+      "label": "Recommendation",
+      "help": "The answer suggested to the person, with why and how sure it is."
+    },
+    "ref": {
+      "label": "Reference",
+      "help": "What the evidence points to: a session, a file path, a check of the run."
+    },
+    "required": {
+      "label": "Required",
+      "help": "When on, a run cannot start without a value for this field."
+    },
+    "restart": {
+      "label": "After a server restart",
+      "help": "Whether a run interrupted by a restart of the server waits for the person or resumes on its own, once."
+    },
+    "reviewer": {
+      "label": "Reviewer",
+      "help": "The session that reviews the plans of the batch sessions: its role, how sure it must be and its model. Empty uses the product's."
+    },
+    "schema": {
+      "label": "Output fields",
+      "help": "The fields the session must give back, each with a name and a type. An output that does not match fails the step."
+    },
+    "text": {
+      "label": "Suggested text",
+      "help": "The text answer the recommendation suggests, for a question answered in free text."
+    },
+    "type": {
+      "label": "Type",
+      "help": "What kind of value this field holds: text, a number, yes or no, a fixed set, a list, a path or a group of fields."
+    },
+    "under": {
+      "label": "Under the folder",
+      "help": "The folder the file permission is limited to, with its subfolders, like src/."
+    },
+    "verification": {
+      "label": "When verification fails",
+      "help": "What happens when a batch fails its verification command: ask the person at once, try fixes first, or try fixes and one more attempt."
+    },
+    "why": {
+      "label": "Why",
+      "help": "The reason for the recommendation, shown to the person next to it."
+    },
+    "worktree": {
+      "label": "Separate worktree",
+      "help": "When on, the run works in a worktree of its own and your folder stays untouched. Off by default."
+    },
+    "where": {
+      "label": "Only when",
+      "help": "Narrows the trigger: the run starts only when these conditions about the event hold — a folder, a kind of tool, who opened the session."
+    },
+    "sessionOrigin": {
+      "label": "Who opened the session",
+      "help": "Whether the session was opened by a person, by a workflow, or either."
+    },
+    "all": {
+      "label": "All of these",
+      "help": "The condition holds only when every line inside it holds."
+    },
+    "any": {
+      "label": "Any of these",
+      "help": "The condition holds when at least one line inside it holds."
+    },
+    "not": {
+      "label": "Not this",
+      "help": "The condition holds when the one inside it does not."
+    },
+    "paths": {
+      "label": "Paths watched",
+      "help": "Patterns of the files that start a run when they change, like src/** or *.md. Empty watches the whole folder."
+    },
+    "debounce": {
+      "label": "Wait before starting",
+      "help": "How long to wait after the last change before starting, so a burst of saves starts one run — like 5s or 1m."
+    },
+    "cron": {
+      "label": "Schedule (cron)",
+      "help": "When the run starts, in cron format: minute, hour, day, month and weekday — 0 9 * * 1-5 is 9:00 on weekdays."
+    },
+    "timezone": {
+      "label": "Time zone",
+      "help": "The time zone the schedule is read in, like America/Sao_Paulo. Empty is the server's."
     }
   },
   "workflowPattern": {
@@ -7036,6 +7416,1267 @@
     "retryWithCeiling": {
       "title": "Try again, with a ceiling",
       "description": "Runs a check until it passes, waiting a minute between tries, at most three times."
+    }
+  },
+  "installationSettings": {
+    "section": {
+      "title": "Environment variables",
+      "purpose": "Every setting of this installation, by group: what each one is for, what it changes in the system, where its value comes from and when a change takes effect. Operators change them here; everybody else sees the values in force.",
+      "help": "Help",
+      "loading": "Loading the variables of the installation…"
+    },
+    "toolbar": {
+      "search": "Search",
+      "searchPlaceholder": "Name, variable or what it does",
+      "filter": "Show",
+      "openAll": "Open all",
+      "closeAll": "Close all",
+      "shown": "Showing {{shown}} of {{total}} variables",
+      "total": "{{total}} variables in total"
+    },
+    "filter": {
+      "all": "All variables",
+      "changed": "Changed on this screen",
+      "runtime": "Take effect at once",
+      "restart": "Take effect at the next start",
+      "file": "Set only in the environment",
+      "rejected": "Refused at start",
+      "commandLine": "From the command line",
+      "database": "From the database",
+      "environment": "From the environment",
+      "default": "From the code's default"
+    },
+    "empty": {
+      "title": "No variable matches",
+      "description": "Nothing matches this search and filter. Try other words, or show every variable.",
+      "clear": "Clear search and filter"
+    },
+    "source": {
+      "commandLine": "Command line",
+      "database": "Database",
+      "environment": "Environment",
+      "default": "Code default"
+    },
+    "apply": {
+      "runtime": "Takes effect at once",
+      "restart": "At the next start",
+      "file": "Environment only"
+    },
+    "applyHelp": {
+      "runtime": "A change takes effect at once, for everything that starts after it. What is already running keeps the value it started with.",
+      "restart": "A change is stored now and takes effect the next time the backend starts.",
+      "file": "Only the environment or the backend's command line set it; this screen shows it and does not change it."
+    },
+    "badge": {
+      "secret": "Secret",
+      "pending": "Waits for restart",
+      "rejected": "Refused at start"
+    },
+    "shadow": {
+      "commandLine": "Overridden by the command line",
+      "envOnly": "Ignored: started with --env-only"
+    },
+    "fileReason": {
+      "database": "It is the way to the database where this screen keeps its changes, so it has to exist before the database is read.",
+      "stack": "Docker Compose, the scripts of the local stack or the web build read it too; set here, the two sides would disagree.",
+      "authority": "It decides who may change this very screen, so the screen cannot change it.",
+      "unread": "It is declared, but nothing in the system reads it today: changing it would change nothing."
+    },
+    "fileReasonShort": {
+      "database": "Set in the environment: it is the way to the database.",
+      "stack": "Set in the environment: the local stack reads it too.",
+      "authority": "Set in the environment: it decides who edits this screen.",
+      "unread": "Set in the environment: nothing reads it today."
+    },
+    "tip": {
+      "label": "About {{name}}",
+      "what": "What it is for",
+      "impact": "What it does to the system",
+      "when": "When a change takes effect",
+      "why": "Why this screen does not change it"
+    },
+    "group": {
+      "about": "About {{group}}",
+      "what": "What this group is for",
+      "changed": "{{count}} changed",
+      "count": "Variables: {{count}}"
+    },
+    "row": {
+      "copyKey": "Copy the variable name {{key}}",
+      "keyCopied": "Variable name copied",
+      "valueOf": "Value of {{name}}",
+      "save": "Save",
+      "saving": "Saving…",
+      "restore": "Restore default",
+      "restoreLabel": "Restore the default of {{name}}",
+      "operatorOnly": "Only an operator of this installation changes it."
+    },
+    "value": {
+      "empty": "(empty)",
+      "unset": "(not set)",
+      "codeDefault": "code default: {{value}}",
+      "secretSet": "•••• set",
+      "secretEmpty": "(empty)"
+    },
+    "detail": {
+      "inEffect": "In force now: {{value}}",
+      "commandLine": "Command line: {{value}}",
+      "environment": "Environment: {{value}}",
+      "range": "Accepts {{min}} to {{max}}",
+      "codeDefault": "Code default: {{value}}",
+      "stored": "Stored on this screen: {{value}}"
+    },
+    "rule": {
+      "format": "This value is not in the format this variable takes.",
+      "min": "The lowest value accepted is {{min}}.",
+      "max": "The highest value accepted is {{max}}.",
+      "option": "Choose one of the values on the list.",
+      "relation": "With this value, {{related}} would no longer be valid."
+    },
+    "saved": {
+      "runtime": "Saved — in force now.",
+      "restart": "Saved — takes effect at the next start.",
+      "file": "Saved.",
+      "restored": "Default restored."
+    },
+    "restore": {
+      "title": "Restore the default of {{name}}?",
+      "description": "The value stored on this screen is removed, and this comes back: {{value}}.",
+      "cancel": "Cancel",
+      "confirm": "Restore default",
+      "busy": "Restoring…"
+    },
+    "restoreWhen": {
+      "runtime": "It takes effect at once.",
+      "restart": "It takes effect at the next start of the backend.",
+      "file": "It takes effect at the next start of the backend."
+    },
+    "callout": {
+      "readOnlyTitle": "You are seeing the values in force",
+      "readOnly": "Only an operator of this installation changes them. Each variable still explains what it does and where its value comes from.",
+      "envOnlyTitle": "The backend started with --env-only",
+      "envOnly": "What this screen stored is being ignored: the command line and the environment are in force. Changes made now are kept, and take effect at the next start without --env-only.",
+      "pendingTitle": "Changes waiting for a restart: {{count}}",
+      "pending": "They are stored, and take effect the next time the backend starts. Filter by 'Take effect at the next start' to see them.",
+      "rejectedTitle": "Values refused at start: {{count}}",
+      "rejected": "The backend set these stored values aside because they are no longer valid, and used the environment's. Restore the default or save a valid value."
+    },
+    "envFile": {
+      "open": "Generate .env file",
+      "title": "Environment file",
+      "description": "The .env this configuration makes: every variable with the value the next start would take, in the groups of the screen.",
+      "secretsTitle": "Secrets come out empty",
+      "secrets": "Their values never leave the backend. Fill them in before using the file.",
+      "lines": "Lines: {{count}}",
+      "previewLabel": "Preview of the environment file",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "The browser refused the clipboard: select the text and copy it by hand.",
+      "save": "Save to file",
+      "close": "Close",
+      "headerTitle": "Environment of this installation, generated by the settings screen.",
+      "headerPrecedence": "Precedence: command line, then database, then this file, then the code's default.",
+      "headerSecrets": "Secrets come out empty: fill them in.",
+      "secretFill": "Secret: fill in the value.",
+      "fromCommandLine": "This value came from the backend's command line.",
+      "codeDefault": "Not set: the code's default applies.",
+      "fileName": "saved as {{name}}: rename it to .env at the root of the repository to use it"
+    },
+    "help": {
+      "what": "Every environment variable of the installation lives here, in the groups of .env.example. Each row shows a friendly name, the variable itself, what it is for, what it changes in the system, the value in force and, always visible, where that value comes from.",
+      "states": "Badges on each row: the origin (command line, database, environment or code default), when a change takes effect, a secret, a change waiting for a restart, a stored value overridden or refused at start.",
+      "notRecorded": "Every change and every restore is written to the audit trail, with who made it and the value before and after; a secret never is, and never leaves the backend.",
+      "classesHeading": "When a change takes effect",
+      "classes": "'Takes effect at once' applies to everything that starts after the change. 'At the next start' is stored and used when the backend starts again. 'Environment only' variables are needed before the database, read by the local stack too, or decide who edits this screen.",
+      "precedenceHeading": "Where a value comes from",
+      "precedence": "The backend's command line wins over everything (--set KEY=VALUE), then what this screen stored in the database, then the environment (.env), then the code's default. Restoring the default removes what the screen stored.",
+      "fileHeading": "The .env file",
+      "file": "'Generate .env file' builds a file from the configuration on screen, with the value the next start would take. Secrets come out empty.",
+      "recoveryHeading": "If a value locks everybody out",
+      "recovery": "Start the backend with --env-only (pnpm dev -- --env-only): it ignores what this screen stored. Sign in, restore the variable here, and start it again without the option."
+    },
+    "error": {
+      "notFound": "This variable does not exist in this installation.",
+      "fileOnly": "This variable is set only by the environment or the command line.",
+      "invalid": "The configuration would not be valid with this value.",
+      "changed": "Someone else changed this variable in the meantime. The list now shows the current value; what you typed is still in the field.",
+      "ifMatchRequired": "Reload the list and try again.",
+      "operatorRequired": "Only an operator of this installation changes its configuration.",
+      "trailUnavailable": "The audit trail did not record the change, so nothing changed. Try again in a few seconds."
+    },
+    "rejectedWhy": {
+      "invalid": "Refused at start: the stored value is no longer valid, so the environment value is in force.",
+      "fileOnly": "Refused at start: this variable is now set only in the environment."
+    }
+  },
+  "envVars": {
+    "name": {
+      "postgresPort": "Database port on this machine",
+      "keycloakPort": "Identity provider port",
+      "keycloakAdmin": "Identity provider admin user",
+      "keycloakAdminPassword": "Identity provider admin password",
+      "backendPort": "Backend port",
+      "webPort": "Web app port",
+      "postgresUser": "Database owner user",
+      "postgresPassword": "Database owner password",
+      "postgresDb": "Database name",
+      "databaseUrl": "Database connection string",
+      "oidcIssuer": "Login token issuer",
+      "oidcAdditionalIssuers": "Additional accepted token issuers",
+      "oidcAudience": "Required token audience",
+      "oidcClientIdWeb": "Web app login client",
+      "oidcClientIdMobile": "Mobile app login client",
+      "internalUrl": "Internal address offered to the app",
+      "externalUrl": "External address offered to the app",
+      "lanAddress": "Address on the local network",
+      "oidcScopes": "Scopes requested at login",
+      "publicUrl": "Public tunnel address",
+      "nodeEnv": "Runtime environment",
+      "logLevel": "Log level",
+      "workspaceAllowlistFile": "Allowed workspace folders file",
+      "pidFile": "Backend process id file",
+      "terminalStepUpWindowMs": "Recent login required for the terminal",
+      "terminalMaxPerUser": "Terminals open per user",
+      "terminalMaxConcurrent": "Terminals open in total",
+      "terminalScrollbackLines": "Terminal history lines kept",
+      "terminalIdleTtlMs": "Terminal inactivity timeout",
+      "terminalDetachGraceMs": "Grace period for an unwatched terminal",
+      "sessionMaxConcurrent": "Maximum sessions at once",
+      "sessionMinConcurrent": "Minimum sessions at once",
+      "sessionMemoryFraction": "Share of memory for sessions",
+      "sessionMemoryMb": "Memory assumed per session",
+      "sessionIdleTtlMs": "Session inactivity timeout",
+      "sessionMaxTurns": "Turn limit per session",
+      "sessionMaxBudgetUsd": "Cost ceiling per session",
+      "sessionAutoCompactEnabled": "Automatic conversation compaction",
+      "sessionAutoCompactWindow": "Context window for compaction",
+      "enginesEnabled": "Enabled coding agents",
+      "engineDefault": "Default coding agent",
+      "sessionDefaultPermissionMode": "Default permission mode for sessions",
+      "wsMaxFramesPerSecond": "Messages per second per connection",
+      "wsMaxFrameBytes": "Largest message on a live connection",
+      "wsMaxAttachedSessions": "Sessions followed per connection",
+      "trustedProxies": "Trusted reverse proxies",
+      "decisionReminders": "Reminders for pending decisions",
+      "decisionTickMs": "Decision deadline check interval",
+      "workflowMaxDepth": "Maximum depth of chained runs",
+      "workflowMaxRunsPerHour": "Runs per workflow per hour",
+      "workflowMaxTimeout": "Time ceiling per workflow run",
+      "workflowMaxCostUsd": "Cost ceiling per workflow run",
+      "workflowMaxSessions": "Sessions per workflow run",
+      "workflowClaimTimeoutMs": "Wait for a workflow to take a question",
+      "workflowMaxResponders": "Simultaneous workflow responders",
+      "workflowMaxVisits": "Repeats of a step per run",
+      "workflowMaxParallel": "Parallel runs per workflow",
+      "workflowHoldForMs": "Wait before parking a waiting session",
+      "workflowMaxWatchers": "Folders watched by workflows",
+      "workflowHeldMax": "Triggers queued while workflows are paused",
+      "workflowHeldTtl": "How long a queued trigger waits",
+      "workflowImportMaxFileBytes": "Largest workflow file on import",
+      "workflowImportMaxEntries": "Files in a workflow zip",
+      "workflowImportMaxZipBytes": "Largest workflow zip",
+      "workflowImportMaxUnzippedBytes": "Largest unzipped workflow bundle",
+      "workflowImportMaxAliases": "YAML aliases per workflow",
+      "workflowRunExportMaxRuns": "Runs per bulk export",
+      "workflowRunExportMaxBytes": "Size limit of a bulk export",
+      "workflowRunImportMaxUploadBytes": "Largest run import upload",
+      "workflowRunImportMaxEntryBytes": "Largest entry in a run import",
+      "workflowRunImportMaxUnzippedBytes": "Total unzipped size of a run import",
+      "workflowRunImportMaxEntries": "Entries in a run import",
+      "workflowRunImportMaxRatio": "Maximum compression ratio on import",
+      "workflowRunLogMaxBytes": "Largest stored run log",
+      "permissionTimeoutMs": "Wait time for a permission answer",
+      "questionTimeoutMs": "Wait time for an agent question",
+      "permissionExtensionMs": "Extra time per extension",
+      "permissionMaxExtensions": "Maximum extensions per request",
+      "permissionRuleLifetimeMs": "Maximum lifetime of a session rule",
+      "permissionRuleDefaultLifetimeMs": "Default lifetime of an allow rule",
+      "permissionRuleMaxLifetimeMs": "Maximum lifetime of an allow rule",
+      "permissionRuleDenyDefaultLifetimeMs": "Default lifetime of a deny rule",
+      "permissionRuleDenyMaxLifetimeMs": "Maximum lifetime of a deny rule",
+      "permissionRuleRestoreWindowMs": "Undo window after revoking a rule",
+      "permissionRuleReminderIntervalMs": "Reminder interval for expiring rules",
+      "auditRetentionDays": "Audit trail retention",
+      "auditPurgeIntervalMs": "Audit trail cleanup interval",
+      "usageRetentionDays": "Usage and cost history retention",
+      "pushEndpoint": "Push notification service address",
+      "pushCredentialsFile": "Push service credentials file",
+      "pushScope": "Push service access scope",
+      "mcpSecretKeyFile": "Encryption key file for MCP secrets",
+      "deviceApprovalStepUpWindowMs": "Recent login required to approve a device",
+      "deviceInactiveAfterDays": "Days until a device is marked inactive",
+      "deviceInactiveRevokeDays": "Days until an inactive device is revoked",
+      "operatorSubs": "Installation operators",
+      "logBufferBytes": "Memory reserved for the log screen",
+      "logFollowMaxPerConnection": "Live log views per connection",
+      "logFollowMax": "Live log views on the whole server",
+      "logLevelElevatedWarnMinutes": "Alert for a raised log level",
+      "checkpointDir": "Folder for undo snapshots",
+      "checkpointMaxFileBytes": "Largest file kept in a snapshot",
+      "checkpointMaxStoreBytes": "Total space for undo snapshots",
+      "filesTreeMaxEntries": "Items shown per folder in the explorer",
+      "filesLargeFileBytes": "Size for the editor's light mode",
+      "filesMaxEditBytes": "Largest file that can be edited",
+      "filesCopyMaxEntries": "Maximum items in one copy",
+      "filesCopyMaxBytes": "Maximum size of one copy",
+      "filesDeleteCountCap": "Count limit before deleting a folder",
+      "filesWatchWindowMs": "Grouping time for folder changes",
+      "filesWatchMaxChanges": "Maximum changes per folder update",
+      "filesWatchMaxPerConnection": "Folders watched per connection",
+      "filesWatchMaxBufferedBytes": "Pending data limit for folder updates",
+      "filesDownloadMaxBytes": "Maximum download size",
+      "filesArchiveMaxEntries": "Maximum entries in a zip download",
+      "filesUploadMaxBytes": "Maximum size of an uploaded file",
+      "filesUploadMaxEntries": "Maximum files per upload",
+      "filesUploadMaxTotalBytes": "Maximum total size per upload",
+      "filesHistoryDir": "Local history folder",
+      "filesHistoryMaxFileBytes": "Largest file kept in history",
+      "filesHistoryMaxPerFile": "Versions kept per file",
+      "filesHistoryMaxStoreBytes": "Total size of the local history",
+      "filesHistoryRetentionDays": "Local history retention",
+      "filesHistoryMaxBatchEntries": "Maximum items kept by one delete",
+      "ripgrepPath": "Custom search engine binary",
+      "searchMaxMatches": "Maximum matches per search",
+      "searchLocateMaxFiles": "Maximum files listed by quick open",
+      "searchLocateDefaultResults": "Default quick open results",
+      "searchLocateMaxResults": "Maximum quick open results",
+      "searchLocateCacheTtlMs": "Quick open file list cache",
+      "searchPreviewContextChars": "Context around a match",
+      "searchMaxFileBytes": "Largest file searched",
+      "searchMultilineMaxFileBytes": "Largest file in multiline search",
+      "searchMaxConcurrentPerUser": "Simultaneous searches per user",
+      "searchTimeoutMs": "Search time limit",
+      "searchReplaceMaxFiles": "Maximum files per replace",
+      "searchProcessMaxBytes": "Maximum output of a search process",
+      "transcriptActiveWindowSeconds": "Window to show a conversation as active",
+      "transcriptToolResultMaxBytes": "Maximum tool output shown from history",
+      "transcriptImageMaxBytes": "Largest image served from history",
+      "transcriptFollowActiveMs": "Check interval for active conversations",
+      "transcriptFollowIdleMs": "Check interval for idle conversations",
+      "transcriptFollowMaxPerConnection": "Conversations followed per connection",
+      "transcriptFollowMax": "Conversations followed by the server",
+      "attachmentMaxBytes": "Maximum size of an attachment",
+      "attachmentTtlSeconds": "How long an attachment is held",
+      "attachmentMemoryBytes": "Total memory for attachments",
+      "contextWarnPercent": "Context size warning threshold",
+      "contextDraftWindowTokens": "Assumed context window for drafts",
+      "contextMaxBytes": "Maximum size of attached context"
+    },
+    "help": {
+      "postgresPort": "Port on this machine where the local PostgreSQL container is reachable.",
+      "keycloakPort": "Port on this machine where the local Keycloak container is reachable. It is also the host part of the token issuer address.",
+      "keycloakAdmin": "Bootstrap administrator of the local Keycloak, created the first time the container starts. It only opens the Keycloak admin console, not the product.",
+      "keycloakAdminPassword": "Password of the local Keycloak bootstrap administrator. Meant for local use only; that container is never exposed publicly.",
+      "backendPort": "Port the backend server listens on.",
+      "webPort": "Port the web development server listens on.",
+      "postgresUser": "Owner role of the local database, created the first time the PostgreSQL container starts.",
+      "postgresPassword": "Password of the local database owner. For local use only; production credentials come from the host environment.",
+      "postgresDb": "Name of the database created the first time the PostgreSQL container starts.",
+      "databaseUrl": "Address, user, password and database name the backend and the migrations use to reach PostgreSQL. It must agree with the database port, user, password and name.",
+      "oidcIssuer": "Address of the identity provider realm that issues the login tokens. The backend discovers keys and endpoints from it, and the web app signs in through it.",
+      "oidcAdditionalIssuers": "Other issuer addresses whose tokens are also accepted, comma-separated, usually the same realm reached through another address. Empty means only the main issuer.",
+      "oidcAudience": "Audience value every access token must carry to be accepted by the backend.",
+      "oidcClientIdWeb": "Identifier of the public client the web app signs in with, using PKCE and no secret.",
+      "oidcClientIdMobile": "Identifier of the public client the mobile app signs in with, using PKCE and no secret.",
+      "internalUrl": "Origin the mobile app build offers as its internal address; the API, the real-time channel and the login are all derived from it. Empty means the local web server reached over USB.",
+      "externalUrl": "Internet origin the mobile app offers as its external address. Empty turns that option off. Only https addresses are accepted, except for localhost.",
+      "lanAddress": "This machine IP on the local network, used to accept logins over the LAN and to build the app internal address. Empty picks the private IPv4 of the first physical interface. Only private ranges 10/8, 172.16/12 or 192.168/16.",
+      "oidcScopes": "Space-separated permissions requested from the identity provider at login. offline_access is what allows the session to be renewed with a refresh token.",
+      "publicUrl": "HTTPS origin, or just the host, where the tunnel publishes the stack. Used only when starting in public mode; the regular local start ignores it. Empty means the domain assigned to the tunnel account.",
+      "nodeEnv": "Kind of environment the backend runs in: development, test or production. It decides the log format and how much error detail is returned.",
+      "logLevel": "Minimum level of the structured log: trace, debug, info, warn, error or fatal. Every input and output at a system boundary is logged at debug.",
+      "workspaceAllowlistFile": "Path of the file listing the folders the system may open as workspaces, absolute or relative to where the backend starts. At its default, a local copy ignored by git is used when it exists.",
+      "pidFile": "Where the backend writes its process id, or off to write none. The allowlist command uses it to tell the running backend to reload the allowed folders without a restart.",
+      "terminalStepUpWindowMs": "How recently, in milliseconds, a person must have typed their credentials to open or reattach a terminal; a silent token renewal never counts. Floor 60000 (1 minute), ceiling 900000 (15 minutes).",
+      "terminalMaxPerUser": "Maximum number of terminals one user may have open at the same time. Floor 1, ceiling 20.",
+      "terminalMaxConcurrent": "Maximum number of terminals running at the same time across all users of this installation. Floor 1, ceiling 200.",
+      "terminalScrollbackLines": "Number of past lines each terminal keeps so that reconnecting can redraw the screen. Floor 100, ceiling 10000.",
+      "terminalIdleTtlMs": "How long, in milliseconds, a terminal may go without anyone typing before it is closed; output alone does not count as activity and there is no off. Floor 60000 (1 minute), ceiling 28800000 (8 hours).",
+      "terminalDetachGraceMs": "How long, in milliseconds, a terminal survives with nobody viewing it before it is closed. A page reload fits in this window; closing the folder tab does not. Floor 10000, ceiling 600000 (10 minutes).",
+      "sessionMaxConcurrent": "Upper limit of coding agent sessions running at the same time, whatever the available memory. Ten sessions take about 2.2 GB.",
+      "sessionMinConcurrent": "Number of sessions always allowed at the same time, however little memory the machine has. Must not exceed the maximum.",
+      "sessionMemoryFraction": "Fraction of the machine RAM, between 0 and 1, that all sessions together may use. Combined with the cost per session, it sets how many sessions fit at once.",
+      "sessionMemoryMb": "Memory, in MB, each session is assumed to use when computing how many fit. About 222 MB was measured; 256 leaves a margin.",
+      "sessionIdleTtlMs": "How long, in milliseconds, a session may go with nothing happening before it is closed and its process freed; a running turn or a pending permission is never idle. off disables the timeout; 0 or empty are not accepted.",
+      "sessionMaxTurns": "Maximum number of turns one session may run before being stopped. 0 means no limit.",
+      "sessionMaxBudgetUsd": "Maximum spend of one session, in US$. 0 means no ceiling.",
+      "sessionAutoCompactEnabled": "When on, the conversation is summarized automatically as the context window fills, the same default the agent own interactive tools use.",
+      "sessionAutoCompactWindow": "Size of the context window, in tokens, that automatic compaction measures against. 0 uses the engine own value.",
+      "enginesEnabled": "Comma-separated names of the coding agents this installation can run. Empty enables every agent the backend supports.",
+      "engineDefault": "The coding agent a session uses when whoever opens it does not choose one. Empty means the first enabled agent.",
+      "sessionDefaultPermissionMode": "How much a new session may do without asking: 'ask' asks a person about everything worth asking, 'acceptEdits' accepts file edits on its own, 'readOnly' only reads, 'allowAll' allows everything. The old names 'default' and 'plan' still work as 'ask' and 'readOnly'.",
+      "wsMaxFramesPerSecond": "How many messages a client may send per second over its live connection.",
+      "wsMaxFrameBytes": "Largest single message a client may send over its live connection, in bytes. Bigger messages are refused as too large.",
+      "wsMaxAttachedSessions": "How many sessions one connection may follow at the same time.",
+      "trustedProxies": "Comma-separated IP addresses of your reverse proxies, matched exactly. The client address they forward is believed only when the request comes from one of them. Empty means the forwarded address is never trusted.",
+      "decisionReminders": "When a blocking decision that nobody has opened yet is pushed to phones again, as comma-separated delays after it appeared, each a number with s, m, h or d, strictly increasing and none beyond 7d. Empty turns reminders off.",
+      "decisionTickMs": "How often the backend checks deadlines and reminders of pending decisions, in milliseconds, at least 1000. Empty means one minute; 'off' disables both checks.",
+      "workflowMaxDepth": "How deep a chain of workflow runs may go: a run that starts another adds one level. It is a ceiling for the whole installation that no workflow can exceed, imported ones included.",
+      "workflowMaxRunsPerHour": "How many runs a single workflow may start in one hour. Ceiling for the whole installation.",
+      "workflowMaxTimeout": "The longest a workflow run may last, as a duration such as 48h or 90m. Empty means no ceiling: a run lasts what its workflow says, and one that says nothing has no time limit.",
+      "workflowMaxCostUsd": "The most a single workflow run may spend, in US$. Empty means no ceiling: a run spends what its workflow says, and one that says nothing has no cost limit.",
+      "workflowMaxSessions": "How many coding agent sessions a single workflow run may open. Ceiling for the whole installation.",
+      "workflowClaimTimeoutMs": "How long, in milliseconds, the system waits for a workflow to say whether it will answer a session's question or plan. After that, the question goes to the person as if no workflow existed.",
+      "workflowMaxResponders": "How many workflow responders may be active at once: read-only sessions that answer a question or review a plan. Each one also takes one of the machine's concurrent session slots.",
+      "workflowMaxVisits": "How many times one step may run within a single execution. It is the ceiling of a correction loop.",
+      "workflowMaxParallel": "How many runs of the same workflow may happen at once when the workflow allows parallel runs.",
+      "workflowHoldForMs": "How long, in milliseconds, a session of a run stays open waiting for an answer to a question, plan or permission before it is parked: closed with its conversation kept, and reopened when the answer arrives. Default is 10 minutes; a step may ask for up to six times this.",
+      "workflowMaxWatchers": "How many folders the installation's workflows may watch at once for file changes. Each one is an operating system watch that stays active even with no screen open; 0 turns the file change trigger off.",
+      "workflowHeldMax": "While the global switch has workflows paused, their triggers wait in a queue: at most this many per workflow.",
+      "workflowHeldTtl": "How long a trigger held during a workflow pause waits for the switch to be lifted, as a duration such as 24h. After that it is dropped.",
+      "workflowImportMaxFileBytes": "Largest YAML file a workflow import accepts, in bytes. One byte more and the import is refused as too large.",
+      "workflowImportMaxEntries": "The most entries a zip of workflows may contain. Past it the whole file is refused.",
+      "workflowImportMaxZipBytes": "Largest zip of workflows accepted for import, compressed size, in bytes.",
+      "workflowImportMaxUnzippedBytes": "The most a zip of workflows may expand to, in bytes. It is counted while the file is read, never taken from the zip's own headers.",
+      "workflowImportMaxAliases": "The most YAML aliases a single workflow may expand. Past it the text is treated as a resource attack, not a workflow.",
+      "workflowRunExportMaxRuns": "How many workflow runs may be exported in one request. Past it the request is refused, reporting the count, before anything is sent.",
+      "workflowRunExportMaxBytes": "Total size of the records and logs of the runs in one export, in bytes. It is checked before the export starts.",
+      "workflowRunImportMaxUploadBytes": "Largest file accepted when importing workflow runs, in bytes, measured as it arrives. Past it the upload stops and is refused as too large.",
+      "workflowRunImportMaxEntryBytes": "Largest single entry of an imported run package once uncompressed, in bytes, measured while it expands.",
+      "workflowRunImportMaxUnzippedBytes": "All entries of an imported file together once uncompressed, in bytes, including packages nested inside a zip.",
+      "workflowRunImportMaxEntries": "How many entries the whole imported file may contain.",
+      "workflowRunImportMaxRatio": "How many times larger than its compressed size an entry may become when expanded. Past it the file is treated as a zip bomb and refused.",
+      "workflowRunLogMaxBytes": "Largest log of a workflow run the installation keeps, in bytes, imported runs included. Past it, the beginning and the end are kept with a mark where the middle was removed.",
+      "permissionTimeoutMs": "How long, in milliseconds, a permission request from the coding agent waits for a person to answer. When the time runs out the request is denied: silence never counts as approval.",
+      "questionTimeoutMs": "How long, in milliseconds, a question asked by the coding agent waits for a person to answer. It is longer than the permission wait because reading and choosing take more time, and the answer may come from a phone. It can be extended with the same step and up to the same limit as permissions.",
+      "permissionExtensionMs": "How many milliseconds each extension adds to the deadline of a pending permission request or question.",
+      "permissionMaxExtensions": "How many times the deadline of a single permission request or question may be extended. The limit is strict.",
+      "permissionRuleLifetimeMs": "The longest, in milliseconds, a permission rule granted for a single session may last. No rule is permanent, and a session rule also ends with its session, whichever comes first.",
+      "permissionRuleDefaultLifetimeMs": "How long, in milliseconds, a project-wide or permanent allow rule lasts when nobody chose a duration. The default is 90 days, the same as the audit trail retention. It must not exceed the maximum lifetime of an allow rule.",
+      "permissionRuleMaxLifetimeMs": "The longest, in milliseconds, a project-wide or permanent allow rule may last. The code caps it at 365 days.",
+      "permissionRuleDenyDefaultLifetimeMs": "How long, in milliseconds, a deny rule lasts when nobody chose a duration. It is longer than the allow default because a forgotten deny only keeps blocking something, while a forgotten allow keeps permitting it. It must not exceed the maximum lifetime of a deny rule.",
+      "permissionRuleDenyMaxLifetimeMs": "The longest, in milliseconds, a deny rule may last. The code caps it at five years.",
+      "permissionRuleRestoreWindowMs": "For how many milliseconds after a rule is revoked the option to undo stays available. The code sets a ceiling for it.",
+      "permissionRuleReminderIntervalMs": "How often, in milliseconds, the backend reminds people about permission rules that are about to expire. The minimum is 60000 (one minute). The word off turns reminders off; 0 or an empty value is not accepted.",
+      "auditRetentionDays": "How many days entries in the audit trail are kept. The minimum is 90 days.",
+      "auditPurgeIntervalMs": "How often, in milliseconds, the backend deletes audit entries older than the retention period. The minimum is 60000 (one minute), and the first run happens a minute after startup. The word off turns the cleanup off; 0 or an empty value is not accepted.",
+      "usageRetentionDays": "How many days the usage of each turn, tokens and cost but never the conversation content, is kept before an hourly cleanup removes it. Left empty, it is 90 days.",
+      "pushEndpoint": "The address of the push service where each notification message is posted.",
+      "pushCredentialsFile": "Path to the file with the service account that authenticates the backend to the push service. It is kept as a file, never as a variable, so the private key does not show up in process listings or crash dumps. The file must never be committed.",
+      "pushScope": "The access scope the backend requests when it exchanges its credentials for a token to send push notifications.",
+      "mcpSecretKeyFile": "Path to the file with the key used to encrypt the secret environment and header values of MCP servers. The file holds exactly 32 bytes encoded in Base64 and must never be committed.",
+      "deviceApprovalStepUpWindowMs": "How recently, in milliseconds, a person must have typed their credentials to approve a new device. Revoking, refusing, renaming and sending a test notification never ask for it. The range is 60000 (one minute) to 900000 (15 minutes); empty means 300000.",
+      "deviceInactiveAfterDays": "After how many days without access an approved device is marked as inactive on the devices screen. It is only a label; nothing is revoked. Accepts 1 to 365; empty means 30.",
+      "deviceInactiveRevokeDays": "After how many days without access an approved device is revoked automatically by the hourly cleanup, exactly as if someone had clicked revoke. Empty means never, the default. The minimum is 7 days.",
+      "operatorSubs": "Comma-separated list of the user identifiers (sub) from the identity provider that operate this installation. Operators read the backend log, change the log level while it runs, see machine details on the health screen, start the active check of an agent engine and edit this settings screen. Empty means nobody, the default.",
+      "logBufferBytes": "How much of the backend log, in bytes, is kept in memory for the logs screen. It starts empty at every restart; standard output remains the durable record. 0 turns it off; empty means 32 MB (33554432); the maximum is 1 GB.",
+      "logFollowMaxPerConnection": "How many live views of the backend log a single connection may keep open at once. Accepts 1 to 16 and never more than the server-wide limit; empty means 2.",
+      "logFollowMax": "How many live views of the backend log the whole server keeps open at once, across all connections. Accepts 1 to 64; empty means 8.",
+      "logLevelElevatedWarnMinutes": "How many minutes the backend may run with a more detailed log level than the configured one, after an operator raised it on the logs screen, before the health screen shows a warning. Accepts 1 to 10080 (one week); empty means 60.",
+      "checkpointDir": "The folder where snapshots of files changed by the coding agent are stored so changes can be undone. By default, .checkpoints in the backend folder.",
+      "checkpointMaxFileBytes": "The largest file size, in bytes, that is copied into an undo snapshot. Larger files are recorded as not kept.",
+      "checkpointMaxStoreBytes": "How many bytes all undo snapshots together may take before the oldest sessions' snapshots are removed. Snapshots of a session still running are never removed.",
+      "filesTreeMaxEntries": "The most entries one folder level of the file explorer returns. Past it, the folder is shown as truncated.",
+      "filesLargeFileBytes": "File size, in bytes, above which a file opens in the editor's light mode, without minimap or code folding.",
+      "filesMaxEditBytes": "File size, in bytes, above which a file is not opened for editing and saving it is refused.",
+      "filesCopyMaxEntries": "How many files and folders a single copy may include. They are counted before anything is copied.",
+      "filesCopyMaxBytes": "How many bytes a single copy may carry in total. The size is measured before anything is copied.",
+      "filesDeleteCountCap": "When a folder is about to be deleted, its items are counted up to this number to show in the confirmation. Past it, the confirmation says at least this many.",
+      "filesWatchWindowMs": "How long, in milliseconds, changes in a watched folder are gathered before being sent to the screen as a single update.",
+      "filesWatchMaxChanges": "The most file changes a single folder update carries. Past it, the update only says that too many changes happened.",
+      "filesWatchMaxPerConnection": "How many folders a single connection may watch for changes at once.",
+      "filesWatchMaxBufferedBytes": "How many bytes may be waiting to be sent on a connection before its folder change updates are held back and replaced by a single notice that too many changes happened.",
+      "filesDownloadMaxBytes": "The most bytes a single download may take out, in bytes. For a zip, the estimated size is checked before the first byte is sent. The download passes through the browser memory, so the default is sized for what a phone can hold.",
+      "filesArchiveMaxEntries": "The most files and folders a single zip download may contain. The entries are counted before the first byte is sent.",
+      "filesUploadMaxBytes": "The largest single file an upload may write, in bytes.",
+      "filesUploadMaxEntries": "The most files a single upload may write. When a folder is sent with its structure, each file inside it counts.",
+      "filesUploadMaxTotalBytes": "The most bytes a single upload may write, adding up all its files. It cannot be lower than the maximum size of an uploaded file.",
+      "filesHistoryDir": "The folder where previous versions of files are stored before a save, delete, restore or replacing upload overwrites them. The database keeps the metadata; the contents go to this folder. Default is .file-history in the backend working directory.",
+      "filesHistoryMaxFileBytes": "The largest file, in bytes, whose previous version is kept. For bigger files the history records that the version was not kept and why.",
+      "filesHistoryMaxPerFile": "The most previous versions kept for a single file. When the limit is reached, the oldest version is removed first.",
+      "filesHistoryMaxStoreBytes": "How much the whole history store may hold, in bytes of distinct contents. Past it, the oldest versions are removed.",
+      "filesHistoryRetentionDays": "How long a previous version of a file is kept, in days.",
+      "filesHistoryMaxBatchEntries": "The most files a single delete keeps in history. A folder with more files than this can only be deleted with the definitive, unrecoverable step.",
+      "ripgrepPath": "Path to a ripgrep binary already installed on this machine, used instead of the one bundled with the product. Empty uses the bundled binary. The program in the shell PATH is never picked up automatically.",
+      "searchMaxMatches": "The most matches a single text search returns. Past it, the search stops and the result is marked as truncated.",
+      "searchLocateMaxFiles": "The most files the file locator lists in a folder, used by quick open and by file mentions in the agent panel. Past it, the listing stops and is marked as truncated.",
+      "searchLocateDefaultResults": "How many results the file locator returns when the request does not set a limit.",
+      "searchLocateMaxResults": "The most results the file locator returns, whatever limit the request asks for.",
+      "searchLocateCacheTtlMs": "How long the list of files of a folder is kept in cache for the file locator, in milliseconds.",
+      "searchPreviewContextChars": "How many characters of surrounding text are shown with each match in the search preview.",
+      "searchMaxFileBytes": "Files larger than this size, in bytes, are skipped by a search and counted as skipped.",
+      "searchMultilineMaxFileBytes": "A smaller size limit, in bytes, applied in multiline mode, which reads the whole file to match across lines.",
+      "searchMaxConcurrentPerUser": "The most searches one user may have running at the same time. An extra one is refused as rate-limited.",
+      "searchTimeoutMs": "How long a search or a quick open listing may run, in milliseconds, before it stops and answers with what it found so far.",
+      "searchReplaceMaxFiles": "The most files a single replace-in-files operation may change.",
+      "searchProcessMaxBytes": "The most bytes of output a single search process may produce. Past it, the process is stopped and the result is marked as truncated.",
+      "transcriptActiveWindowSeconds": "How recently a conversation started outside the product, such as in the editor or a terminal, must have been written to be listed as active elsewhere, in seconds. It is an estimate: a long-running tool leaves the conversation silent while it runs.",
+      "transcriptToolResultMaxBytes": "The most bytes of a tool output served when it is opened from its card in the conversation history. Above it, only the first and the last half are shown, with a note that the output was cut.",
+      "transcriptImageMaxBytes": "The largest prompt image, in bytes, the conversation history serves when someone opens it. Bigger images are refused as too large.",
+      "transcriptFollowActiveMs": "How often a followed conversation that is active elsewhere is checked for new content, in milliseconds. One check serves everyone following it, and the content is read only when it changed.",
+      "transcriptFollowIdleMs": "How often a followed conversation at rest is checked for new content, in milliseconds, since someone may resume it in the editor at any moment.",
+      "transcriptFollowMaxPerConnection": "How many conversations a single connection may follow live at the same time. Past it, new follow requests are refused with a limit error.",
+      "transcriptFollowMax": "How many conversations the whole server may follow live at the same time, across all users. Past it, new follow requests are refused with a limit error.",
+      "attachmentMaxBytes": "The largest image or text file, in bytes, that can be dropped into the message composer as an attachment. Attachments are held only in memory for their session, never written to disk, the audit trail or the log. At most 5 MiB, the most the model accepts for one image.",
+      "attachmentTtlSeconds": "How long an attachment stays in memory, in seconds, if its session does not end first.",
+      "attachmentMemoryBytes": "How much memory, in bytes, all attachments together may hold. Past it, the oldest attachments are dropped first.",
+      "contextWarnPercent": "The share of the free context window, in percent, above which the files added as context trigger a warning. It is an estimate of about 4 bytes per token.",
+      "contextDraftWindowTokens": "The context window size, in tokens, used to estimate a draft before its session exists and the real window is known.",
+      "contextMaxBytes": "The most bytes the files added as context to a message may add up to. Above it, the composer refuses to send."
+    },
+    "impact": {
+      "postgresPort": "Changing it moves the database to another port; the database connection string must point to the same port, or the backend cannot reach its data.",
+      "keycloakPort": "Changing it moves the login server; the token issuer address must change with it, otherwise nobody can sign in.",
+      "keycloakAdmin": "Only takes effect on a fresh container; changing it later does not rename an administrator that already exists. Product users are unaffected.",
+      "keycloakAdminPassword": "Only takes effect when the container is created for the first time. A weak value matters little locally but must never be reused anywhere exposed.",
+      "backendPort": "Changing it moves the API and the real-time channel; the web server and the mobile app must reach the backend on the new port or they lose the connection.",
+      "webPort": "Changing it moves the address of the web app; the login redirects and the address the phone uses are built from this port, so they must follow.",
+      "postgresUser": "Only takes effect on a fresh database; it must match the user in the database connection string, or the backend cannot connect.",
+      "postgresPassword": "Only takes effect on a fresh database; it must match the password in the connection string, or the backend cannot connect.",
+      "postgresDb": "Only takes effect on a fresh container; pointing to another name means starting from an empty database unless the connection string still targets the old one.",
+      "databaseUrl": "A wrong value keeps the backend from starting or from reaching any data; pointing it to another database switches every session, workflow and audit record to that database.",
+      "oidcIssuer": "A wrong value rejects every token and nobody can sign in; changing it moves all logins to another provider or realm.",
+      "oidcAdditionalIssuers": "Each entry is one more source of accepted tokens; adding one lets devices that reach the provider through another address sign in, adding a wrong one widens who is trusted.",
+      "oidcAudience": "If it stops matching what the identity provider puts in the tokens, every request is refused and everyone is locked out.",
+      "oidcClientIdWeb": "It must exist in the identity provider; a wrong value breaks login on the web app.",
+      "oidcClientIdMobile": "It must exist in the identity provider and match the app; a wrong value breaks login on the mobile app.",
+      "internalUrl": "Changing it changes where newly built apps connect on the internal option; apps already installed keep the address they were built with.",
+      "externalUrl": "Setting it lets the app reach the installation from outside the local network; leaving it empty hides the external option entirely.",
+      "lanAddress": "Set it when the machine is on two networks; a wrong address leaves devices on the LAN unable to sign in or connect.",
+      "oidcScopes": "Removing offline_access forces people to sign in again whenever their access token expires; adding scopes the provider does not allow can make login fail.",
+      "publicUrl": "Only affects runs in public mode, exposing the installation on that address; a value left here never makes the regular local stack public.",
+      "nodeEnv": "Production hides internal error details and uses compact logs; development shows more detail, which is unsafe on an exposed installation.",
+      "logLevel": "Lower levels such as debug or trace write much more and use more disk; higher levels such as warn hide the request trail needed to investigate problems.",
+      "workspaceAllowlistFile": "Pointing to another file changes which folders sessions, terminal and file explorer may reach; a missing or empty list leaves no workspace available.",
+      "pidFile": "Set to off, adding or removing allowed folders only takes effect after restarting the backend.",
+      "terminalStepUpWindowMs": "A shorter window asks for a fresh login more often before using the terminal; a longer one is more convenient but gives a stolen session more time to open a shell.",
+      "terminalMaxPerUser": "Lowering it refuses new terminals sooner for heavy users; raising it lets forgotten terminals pile up and use machine resources.",
+      "terminalMaxConcurrent": "Lowering it refuses new terminals for everyone once the limit is reached; raising it allows more shells and more memory and CPU in use.",
+      "terminalScrollbackLines": "More lines let a reconnect show more history but use more memory per terminal; fewer lines save memory and show less after reconnecting.",
+      "terminalIdleTtlMs": "A shorter timeout frees resources sooner but closes terminals running long commands nobody is typing into; a longer one keeps forgotten shells alive.",
+      "terminalDetachGraceMs": "A longer grace lets people reconnect after a dropped connection without losing the shell; a shorter one frees abandoned terminals sooner.",
+      "sessionMaxConcurrent": "Lowering it makes new sessions wait or be refused sooner; raising it allows more parallel work at the cost of more memory.",
+      "sessionMinConcurrent": "Raising it guarantees more parallel sessions on small machines but can push memory use beyond what the machine has.",
+      "sessionMemoryFraction": "A higher share allows more sessions but leaves less memory for the rest of the machine; a lower share keeps the machine lighter and runs fewer sessions in parallel.",
+      "sessionMemoryMb": "A higher estimate lets fewer sessions run at once; a lower one allows more but risks running the machine out of memory.",
+      "sessionIdleTtlMs": "A shorter timeout frees memory sooner but also cuts off background commands still running after the turn ended; with off, sessions only end when closed by someone or when the backend stops. Closed sessions can be resumed from history.",
+      "sessionMaxTurns": "A low limit stops long sessions mid-work; 0 lets a session keep going as long as it stays open.",
+      "sessionMaxBudgetUsd": "A ceiling stops a session once it reaches that cost, protecting against runaway spending; 0 lets spend grow without a cap.",
+      "sessionAutoCompactEnabled": "Turning it off keeps the full conversation, but long sessions eventually hit the context limit and cannot continue without a manual compaction.",
+      "sessionAutoCompactWindow": "A smaller number compacts earlier and more often, losing detail sooner; a number above the real window can let the context overflow before compaction kicks in.",
+      "enginesEnabled": "Agents left out cannot be used to open sessions. A name the backend does not recognise stops it from starting.",
+      "engineDefault": "Changes which agent runs every session opened without an explicit choice. It must be one of the enabled agents, otherwise the backend does not start.",
+      "sessionDefaultPermissionMode": "A more permissive default lets the coding agent change files or run commands with no human approval in every new session; 'ask' is the only mode that keeps a person in the loop for everything.",
+      "wsMaxFramesPerSecond": "Lowering it protects the server from flooding but can refuse bursts from busy screens; raising it lets a single client put more load on the backend.",
+      "wsMaxFrameBytes": "Lowering it can refuse long prompts or large pastes; raising it lets each message use more server memory.",
+      "wsMaxAttachedSessions": "Lowering it stops a screen or device from following many sessions at once; raising it increases the events the server sends to each connection.",
+      "trustedProxies": "Decides which IP the audit trail records for whoever answered a permission. Empty behind a proxy records the proxy's address; listing an address you do not control lets anyone fake the recorded IP.",
+      "decisionReminders": "More or earlier steps send more push notifications and get blocked work answered sooner; empty means a forgotten decision is notified only once.",
+      "decisionTickMs": "A shorter interval makes deadlines and reminders fire closer to their time at the cost of more database work. 'off' is meant for a second backend sharing the same database, so that only one of them closes decisions and sends reminders.",
+      "workflowMaxDepth": "Lowering it stops runs that start other runs sooner; raising it allows longer chains, and with them more sessions and cost from a single trigger.",
+      "workflowMaxRunsPerHour": "Lowering it keeps a noisy trigger from starting runs over and over; starts beyond the limit are refused. Raising it allows more runs, and more cost, per workflow.",
+      "workflowMaxTimeout": "Setting it stops any run that goes past it, whatever the workflow asks. Empty lets a run with no limit of its own keep sessions and resources busy indefinitely.",
+      "workflowMaxCostUsd": "Setting it stops any run that reaches that amount, whatever the workflow asks. Empty lets a run with no limit of its own spend without bound.",
+      "workflowMaxSessions": "Lowering it stops large or looping runs earlier; raising it lets one run use more sessions, time and cost.",
+      "workflowClaimTimeoutMs": "A longer wait gives slow workflows a chance to answer but delays the question for the person; a shorter one sends more questions straight to people. No question is ever left unasked.",
+      "workflowMaxResponders": "Raising it lets more questions be answered automatically at the same time but takes slots away from regular sessions. When there is no room, a question waits up to its step's response time and then goes to the person.",
+      "workflowMaxVisits": "Lowering it ends retry loops sooner, possibly before the work is fixed; raising it allows more attempts, and more time and cost, per run.",
+      "workflowMaxParallel": "Raising it lets bursts of triggers be handled together, using more sessions and machine resources at once; lowering it makes extra runs wait or be refused.",
+      "workflowHoldForMs": "A longer hold keeps waiting sessions occupying slots and memory; a shorter one frees slots sooner but makes sessions close and reopen more often.",
+      "workflowMaxWatchers": "Raising it uses more operating system watch resources; lowering it makes extra file change triggers stop working, and 0 disables all of them.",
+      "workflowHeldMax": "A bigger queue keeps more of what happened during a pause; a smaller one drops extra triggers. Either way, lifting the switch never sets off a burst beyond this number.",
+      "workflowHeldTtl": "Longer keeps old triggers that may fire well after the fact when workflows resume; shorter drops them sooner.",
+      "workflowImportMaxFileBytes": "Lowering it refuses big workflow definitions; raising it lets each import use more server memory and processing.",
+      "workflowImportMaxEntries": "Lowering it refuses large bundles of workflows; raising it allows bigger bundles at the cost of more work per import.",
+      "workflowImportMaxZipBytes": "Lowering it refuses bigger bundles; raising it lets uploads use more bandwidth and server memory.",
+      "workflowImportMaxUnzippedBytes": "Protects against small files that expand without end, which are refused before being stored. Raising it lets imports use more memory and disk.",
+      "workflowImportMaxAliases": "Lowering it may refuse legitimate workflows that reuse many blocks; raising it weakens the protection against files built to exhaust memory.",
+      "workflowRunExportMaxRuns": "Lowering it forces large exports to be split into several requests; raising it lets one export take longer and use more server resources.",
+      "workflowRunExportMaxBytes": "Lowering it refuses exports of runs with heavy logs; raising it allows larger downloads that take more time, bandwidth and disk.",
+      "workflowRunImportMaxUploadBytes": "Lowering it refuses big run packages; raising it lets uploads use more bandwidth, memory and disk.",
+      "workflowRunImportMaxEntryBytes": "Lowering it refuses runs with very large logs or records; raising it lets a single entry use more memory and disk.",
+      "workflowRunImportMaxUnzippedBytes": "Lowering it refuses large imports; raising it lets one import take more disk and memory, and weakens the protection against expanding archives.",
+      "workflowRunImportMaxEntries": "Lowering it refuses imports with many runs or files; raising it allows bigger imports that take more time to process.",
+      "workflowRunImportMaxRatio": "Lowering it may refuse highly compressible content such as long text logs; raising it weakens the protection against archives built to fill memory or disk.",
+      "workflowRunLogMaxBytes": "Raising it keeps more of long logs at the cost of database and disk space; lowering it saves space but loses more of the middle of long runs.",
+      "permissionTimeoutMs": "Lower values deny requests sooner, so the agent stops more often when nobody is watching. Higher values keep the agent paused longer waiting for an answer from the web or the phone.",
+      "questionTimeoutMs": "When it runs out, the agent is told the question went unanswered and that it must not assume an answer. Lower values make the agent move on sooner without input; higher values keep it paused longer.",
+      "permissionExtensionMs": "Higher values give a person more time with each click on extend; lower values make each extension buy less time, so the request may be denied sooner.",
+      "permissionMaxExtensions": "Once the limit is reached, another extension is refused with an error shown on screen. Raising it lets a request stay open longer; lowering it forces a decision sooner.",
+      "permissionRuleLifetimeMs": "Higher values let a session keep its granted permissions longer without asking again; lower values make the agent ask for the same permission again sooner in long sessions.",
+      "permissionRuleDefaultLifetimeMs": "Higher values keep granted permissions valid longer before they must be granted again; lower values make permissions expire sooner. A value above the maximum lifetime stops the backend from starting.",
+      "permissionRuleMaxLifetimeMs": "Asking for a longer duration is refused with an error, never silently shortened. A value above 365 days stops the backend from starting.",
+      "permissionRuleDenyDefaultLifetimeMs": "Higher values keep blocked actions blocked longer; lower values let them become possible to request again sooner. A value above the maximum stops the backend from starting.",
+      "permissionRuleDenyMaxLifetimeMs": "Asking for a longer duration is refused with an error, as with allow rules. A value above five years stops the backend from starting.",
+      "permissionRuleRestoreWindowMs": "After the window closes, the only way back is to create the rule again through the assistant. Higher values give more time to fix a mistaken revocation; lower values remove the undo option sooner.",
+      "permissionRuleReminderIntervalMs": "Shorter intervals remind more often; longer ones less often. With off, nobody is reminded and rules expire unnoticed, and the backend warns about it at startup; 0 or empty stops the backend from starting.",
+      "auditRetentionDays": "The purge deletes entries older than this. Raising it keeps a longer history at the cost of more database space; a value below 90 stops the backend from starting instead of being silently raised.",
+      "auditPurgeIntervalMs": "With off, old entries are no longer deleted automatically and the trail keeps growing until someone runs the cleanup by hand; the backend warns about it at startup. 0 or empty stops the backend from starting.",
+      "usageRetentionDays": "Raising it allows longer comparisons, such as a month against the same month a year before, at the cost of more database space. Lowering it removes older usage data from the reports sooner.",
+      "pushEndpoint": "A wrong address makes notifications to phones fail to be delivered. Changing it points every notification to a different push service.",
+      "pushCredentialsFile": "A missing or wrong file prevents the backend from authenticating to the push service, so phones stop receiving notifications.",
+      "pushScope": "A wrong scope makes the push service refuse the token, so notifications stop being delivered.",
+      "mcpSecretKeyFile": "A missing or unusable file does not stop the backend, but MCP servers that carry a secret cannot be saved until a valid key exists. Replacing the key makes secrets encrypted with the old one unreadable.",
+      "deviceApprovalStepUpWindowMs": "Lower values force people to sign in again more often before approving a device, which is safer but less convenient. Higher values accept older logins. A value outside the range stops the backend from starting; the terminal's own window is not affected.",
+      "deviceInactiveAfterDays": "Lower values flag devices as inactive sooner; higher values only flag devices unused for a long time. Access and notifications for the device are not affected.",
+      "deviceInactiveRevokeDays": "When set, unused devices lose access: their connections are closed and the revocation is recorded in the audit trail. This can cut off a spare phone right when it is needed. A value below 7 stops the backend from starting.",
+      "operatorSubs": "Only the people listed get these powers, and the backend log includes what every user sent. Leaving it empty means nobody can read the log or change settings here; a malformed list, such as an empty entry or a space inside an identifier, stops the backend from starting.",
+      "logBufferBytes": "Higher values let the logs screen show a longer history at the cost of more backend memory. Lower values show less history; with 0 the logs screen has nothing to show and explains how to turn it on.",
+      "logFollowMaxPerConnection": "Past the limit, a new live view is refused and the logs page can still be read without following. Higher values let one person follow the log in more tabs at once, adding load to the server.",
+      "logFollowMax": "Each live view checks the log several times a second on the same process that runs the sessions, so higher values can slow sessions down. Past the limit, new live views are refused.",
+      "logLevelElevatedWarnMinutes": "Lower values warn sooner that someone forgot to put the level back; higher values tolerate detailed logging longer, which exposes more detail and fills the disk of whoever collects the output faster.",
+      "checkpointDir": "Pointing it to another folder means existing snapshots are no longer found, so earlier changes can no longer be undone. The folder needs enough free disk space for the snapshot store.",
+      "checkpointMaxFileBytes": "Changes to files above this size cannot be undone, and the undo says so up front. Raising it covers bigger files at the cost of more disk space.",
+      "checkpointMaxStoreBytes": "Lower values save disk space but lose the ability to undo changes from older sessions sooner. Higher values keep undo available for more sessions and use more disk.",
+      "filesTreeMaxEntries": "Higher values show more items in very large folders, at the cost of slower answers and more data sent to the browser. Lower values truncate large folders sooner.",
+      "filesLargeFileBytes": "Lower values make more files open in light mode, keeping the editor fast; higher values keep the full editor for bigger files, which can make the browser slower.",
+      "filesMaxEditBytes": "Higher values allow editing bigger files at the cost of more memory in the backend and the browser. Lower values block editing of more files.",
+      "filesCopyMaxEntries": "A copy above the limit is refused before it starts, so nothing is left half copied. Higher values allow larger copies that take longer and use more disk.",
+      "filesCopyMaxBytes": "A copy above the limit is refused before it starts. Higher values allow copying larger folders, using more disk and keeping the backend busy longer.",
+      "filesDeleteCountCap": "Higher values give an exact count for bigger folders but make the confirmation slower to appear. Lower values show the approximate count sooner.",
+      "filesWatchWindowMs": "Higher values send fewer, bigger updates, so the explorer reacts a bit later. Lower values update the screen faster but send more messages when many files change at once.",
+      "filesWatchMaxChanges": "When that happens the screen reloads the folder instead of applying each change. Higher values send bigger messages; lower values fall back to reloading more often.",
+      "filesWatchMaxPerConnection": "Past the limit, watching another folder is refused with an error. Higher values allow more open folders to update live, using more server resources.",
+      "filesWatchMaxBufferedBytes": "Protects slow connections from piling up updates. Higher values use more server memory per slow connection; lower values make the screen reload folders more often instead of receiving each change.",
+      "filesDownloadMaxBytes": "Raising it allows bigger downloads but can exhaust browser memory, especially on phones. Lowering it refuses downloads of larger files and folders.",
+      "filesArchiveMaxEntries": "Raising it lets larger folders be downloaded as a zip, at the cost of more work and memory per download. Lowering it refuses zips of folders with many entries.",
+      "filesUploadMaxBytes": "Raising it accepts bigger files, using more disk and bandwidth per upload. Lowering it refuses larger files. The total upload limit must stay at or above this value.",
+      "filesUploadMaxEntries": "Raising it allows uploading larger folders at once. Lowering it refuses uploads of folders with more files than the limit.",
+      "filesUploadMaxTotalBytes": "Raising it allows larger batches in one upload, using more disk at once. Lowering it refuses uploads whose combined size exceeds the limit.",
+      "filesHistoryDir": "Pointing it to a new folder starts an empty store there; versions kept in the old folder are no longer found. The folder needs enough free disk for the history store limit.",
+      "filesHistoryMaxFileBytes": "Raising it protects larger files, at the cost of more disk per version. Lowering it saves disk, but changes to bigger files can no longer be compared or restored.",
+      "filesHistoryMaxPerFile": "Raising it lets you go further back in a file history, using more disk. Lowering it discards older versions sooner.",
+      "filesHistoryMaxStoreBytes": "Raising it keeps more history, using more disk in the history folder. Lowering it frees disk but removes old versions earlier.",
+      "filesHistoryRetentionDays": "Raising it keeps versions available for longer, using more disk. Lowering it removes old versions sooner, so they can no longer be restored.",
+      "filesHistoryMaxBatchEntries": "Raising it lets bigger folders be deleted with recovery, using more disk and time per delete. Lowering it forces more folder deletions to be definitive.",
+      "ripgrepPath": "A wrong path, a binary that does not run, or one below the minimum version stops the backend from starting. A valid one changes which program runs every search, file lookup and replace.",
+      "searchMaxMatches": "Raising it shows more matches in big projects, using more memory and time per search. Lowering it makes broad searches stop sooner with partial results.",
+      "searchLocateMaxFiles": "Raising it lets files deep in very large folders be found, using more memory and time. Lowering it may leave files of large projects out of quick open.",
+      "searchLocateDefaultResults": "Raising it shows longer result lists by default, with slightly larger responses. Lowering it shows fewer suggestions.",
+      "searchLocateMaxResults": "Raising it allows longer result lists, with larger responses. Lowering it caps every list, even when a larger one is requested.",
+      "searchLocateCacheTtlMs": "Raising it makes repeated lookups faster but new or renamed files take longer to appear. Lowering it shows changes sooner, listing the folder more often.",
+      "searchPreviewContextChars": "Raising it gives more context per result, making responses larger. Lowering it makes the preview more compact.",
+      "searchMaxFileBytes": "Raising it includes bigger files in searches, making them slower. Lowering it speeds up searches but leaves more files out of the results.",
+      "searchMultilineMaxFileBytes": "Raising it includes bigger files in multiline searches, using more memory per file. Lowering it skips more files in that mode.",
+      "searchMaxConcurrentPerUser": "Raising it lets a user run more searches in parallel, increasing CPU and disk load. Lowering it protects the machine but refuses parallel searches sooner.",
+      "searchTimeoutMs": "Raising it lets searches in large projects finish more often, holding resources for longer. Lowering it returns partial results sooner.",
+      "searchReplaceMaxFiles": "Raising it allows wider replacements in one go, with more files changed at once. Lowering it refuses replacements that reach more files than the limit.",
+      "searchProcessMaxBytes": "Raising it allows larger result sets, using more backend memory. Lowering it protects memory but truncates broad searches sooner.",
+      "transcriptActiveWindowSeconds": "Raising it keeps conversations marked as active for longer, even after they stopped. Lowering it may mark a conversation as idle while a long tool is still running.",
+      "transcriptToolResultMaxBytes": "Raising it shows longer outputs in full, with heavier responses. Lowering it cuts long outputs more often.",
+      "transcriptImageMaxBytes": "Raising it lets bigger images be opened, with heavier transfers. Lowering it refuses more images when opened from the history.",
+      "transcriptFollowActiveMs": "Raising it reduces disk activity but new messages take longer to appear. Lowering it shows updates sooner, with more frequent checks.",
+      "transcriptFollowIdleMs": "Raising it reduces checks but a resumed conversation takes longer to show its new messages. Lowering it notices resumed conversations sooner, with more frequent checks.",
+      "transcriptFollowMaxPerConnection": "Raising it lets one screen follow more conversations, adding load per connection. Lowering it refuses following extra conversations sooner.",
+      "transcriptFollowMax": "Raising it supports more simultaneous followers, increasing disk and CPU activity. Lowering it protects the machine but refuses following sooner for everyone.",
+      "attachmentMaxBytes": "Raising it accepts bigger attachments, using more backend memory per session. Lowering it refuses larger images and files in the composer.",
+      "attachmentTtlSeconds": "Raising it keeps attachments available for longer, holding more memory. Lowering it frees memory sooner, but an attachment may expire before the message is sent.",
+      "attachmentMemoryBytes": "Raising it lets more attachments coexist, increasing backend memory use. Lowering it saves memory but older attachments are discarded sooner.",
+      "contextWarnPercent": "Raising it warns less often, so large contexts pass without notice. Lowering it warns earlier. It never blocks sending.",
+      "contextDraftWindowTokens": "Raising it makes the warning for drafts appear later; lowering it makes it appear earlier. It only affects the estimate shown before the session starts.",
+      "contextMaxBytes": "Raising it allows larger contexts, which consume more of the agent context window and memory. Lowering it blocks sending messages with large sets of files."
+    },
+    "group": {
+      "portsOfTheLocalStack": "Local stack ports and access",
+      "postgresql": "Database (PostgreSQL)",
+      "openidConnect": "Login and addresses (OpenID Connect)",
+      "publicOrigin": "Public address",
+      "runtime": "Runtime and logs",
+      "workspaces": "Workspaces",
+      "terminal": "Terminal",
+      "sessions": "Sessions",
+      "websocketLimits": "Live connection, proxies and decision reminders",
+      "workflows": "Workflows",
+      "permission": "Permissions",
+      "auditTrailRetention": "Audit trail retention",
+      "usageAndCost": "Usage and cost",
+      "pushNotifications": "Push notifications and secrets",
+      "devices": "Devices",
+      "logsAndDiagnostics": "Logs and diagnostics",
+      "undoSnapshots": "Undo snapshots",
+      "explorerAndEditor": "File explorer and editor",
+      "previewsAndTransfer": "Downloads and uploads",
+      "localHistory": "Local file history",
+      "search": "Search, conversation history and attachments"
+    },
+    "groupHelp": {
+      "portsOfTheLocalStack": "The ports the local stack publishes and the administrator of its identity provider: where each service of the stack answers on this machine.",
+      "postgresql": "The database the backend keeps everything in: its user, password, name and the connection string the backend uses.",
+      "openidConnect": "How people sign in: the identity provider that issues the tokens, the clients of the web and the app, and the addresses the app offers.",
+      "publicOrigin": "The public HTTPS address used when the stack is published to the internet through a tunnel.",
+      "runtime": "How the backend runs: its mode and how much detail its log keeps.",
+      "workspaces": "Which folders the coding agent may work in, and where the backend tells its scripts it is running.",
+      "terminal": "The integrated terminal: who may open it, how many may run, how much it remembers and when an idle one closes.",
+      "sessions": "The sessions of the coding agent: how many run at once, how much each may spend and work, when an idle one closes, and how each opens.",
+      "websocketLimits": "The live connection with the screens: how much a client may send, which proxies are trusted, and when pending decisions are reminded.",
+      "workflows": "The ceilings of workflows of sessions: time, cost, depth, sessions, runs per hour, and the limits of importing and exporting them.",
+      "permission": "How long a question or a permission waits for an answer, how it is extended, and how long the rules people grant live.",
+      "auditTrailRetention": "How long the audit trail keeps its facts, and how often the old ones are removed.",
+      "usageAndCost": "How long the usage and cost records are kept.",
+      "pushNotifications": "Where push notifications to phones are sent and with which credential, and the key that protects secrets kept by the backend.",
+      "devices": "The phones paired with accounts: when an approval needs a recent sign-in, and when an unused device is marked inactive or revoked.",
+      "logsAndDiagnostics": "Who operates the installation, how much log the backend keeps in memory, how many may follow it live, and when a raised level warns.",
+      "undoSnapshots": "The copies kept so a change of the coding agent can be undone: where they live and how big they may get.",
+      "explorerAndEditor": "The file explorer and the editor: how many files a tree shows, which files open lightly, and the limits of copying, deleting and watching folders.",
+      "previewsAndTransfer": "Downloading and uploading files: the largest file, archive and upload accepted.",
+      "localHistory": "The local history of files: where versions are kept, how many per file, how big, and for how long.",
+      "search": "Search in files, the history of conversations, attachments and the context sent with a message: their limits and timings."
+    }
+  },
+  "workflowOption": {
+    "autonomyAutonomous": {
+      "label": "Autonomous",
+      "help": "The run decides as the profile says and only stops for what it cannot decide."
+    },
+    "autonomyBalanced": {
+      "label": "Balanced",
+      "help": "The run fixes what it can and asks you about the rest."
+    },
+    "autonomySupervised": {
+      "label": "Supervised",
+      "help": "Every decision and every error waits for you."
+    },
+    "blocksItem": {
+      "label": "Only this batch",
+      "help": "Only this batch waits; the batches that do not depend on it go on."
+    },
+    "blocksRun": {
+      "label": "The whole run",
+      "help": "The whole run waits until the answer comes."
+    },
+    "channelsCenter": {
+      "label": "Notification center",
+      "help": "The notice appears in the notification center of the app."
+    },
+    "channelsPush": {
+      "label": "Push notification",
+      "help": "The notice is sent as a push notification to your devices."
+    },
+    "checksBranch": {
+      "label": "Branch already exists",
+      "help": "Checks whether the run's branch already exists and asks to reuse it, add a suffix or cancel."
+    },
+    "checksBudget": {
+      "label": "Estimated cost",
+      "help": "Estimates the cost from past runs and asks what to do when it is above the budget."
+    },
+    "checksReview": {
+      "label": "Review the material",
+      "help": "A short read-only session reads the material and turns each ambiguity into a decision before starting."
+    },
+    "checksRulesForCommands": {
+      "label": "Rules for the commands",
+      "help": "Finds the commands the run needs that no rule allows and asks you to allow them up front."
+    },
+    "checksSessionsAvailable": {
+      "label": "Free session slots",
+      "help": "Warns when the installation has no free slots for new sessions."
+    },
+    "checksWorkspaceClean": {
+      "label": "Folder without pending changes",
+      "help": "Checks for uncommitted changes in the folder and asks to go on, use a worktree or cancel."
+    },
+    "commitAtEnd": {
+      "label": "One commit at the end",
+      "help": "All the work goes into a single commit when the run ends."
+    },
+    "commitNever": {
+      "label": "No commits",
+      "help": "The run leaves its changes in the folder without committing them."
+    },
+    "commitPerItem": {
+      "label": "One commit per batch",
+      "help": "Each batch gets its own commit, so each one can be undone alone."
+    },
+    "concurrencyParallel": {
+      "label": "Run alongside",
+      "help": "The new run starts at once, up to the limit of runs at the same time."
+    },
+    "concurrencyQueue": {
+      "label": "Wait in line",
+      "help": "The new run waits and starts when the current one ends."
+    },
+    "concurrencySkip": {
+      "label": "Skip it",
+      "help": "The new run is dropped while another one of this workflow is going."
+    },
+    "confidenceHigh": {
+      "label": "High",
+      "help": "The recommendation is well founded."
+    },
+    "confidenceLow": {
+      "label": "Low",
+      "help": "The recommendation is little more than a guess."
+    },
+    "confidenceMedium": {
+      "label": "Medium",
+      "help": "The recommendation is likely right but not certain."
+    },
+    "decisionApprove": {
+      "label": "Approve",
+      "help": "The plan is approved and the session goes on to carry it out."
+    },
+    "decisionReject": {
+      "label": "Reject",
+      "help": "The plan is rejected and the session reads the reason to rethink it."
+    },
+    "kindConfirm": {
+      "label": "Yes or no",
+      "help": "The person confirms or declines."
+    },
+    "kindList": {
+      "label": "Review a list",
+      "help": "The person approves, edits or rejects a proposed list of items."
+    },
+    "kindMulti": {
+      "label": "Several choices",
+      "help": "The person may pick more than one option."
+    },
+    "kindSingle": {
+      "label": "One choice",
+      "help": "The person picks exactly one option."
+    },
+    "kindText": {
+      "label": "Free text",
+      "help": "The person writes the answer."
+    },
+    "lifetimePerRequest": {
+      "label": "A new one each time",
+      "help": "Each question opens a fresh conversation with no memory of the others."
+    },
+    "lifetimePersistent": {
+      "label": "One kept conversation",
+      "help": "One conversation per workflow and folder, resumed at each question."
+    },
+    "methodDELETE": {
+      "label": "DELETE",
+      "help": "Asks the address to delete something."
+    },
+    "methodGET": {
+      "label": "GET",
+      "help": "Reads from the address without changing anything."
+    },
+    "methodPATCH": {
+      "label": "PATCH",
+      "help": "Changes part of something at the address with the body."
+    },
+    "methodPOST": {
+      "label": "POST",
+      "help": "Sends the body to the address, usually to create something."
+    },
+    "methodPUT": {
+      "label": "PUT",
+      "help": "Replaces something at the address with the body."
+    },
+    "minConfidenceHigh": {
+      "label": "High",
+      "help": "The responder answers alone only when it is very sure."
+    },
+    "minConfidenceLow": {
+      "label": "Low",
+      "help": "The responder answers alone even when it is not very sure."
+    },
+    "minConfidenceMedium": {
+      "label": "Medium",
+      "help": "The responder answers alone when fairly sure; otherwise you get a recommendation."
+    },
+    "needsDecisionHuman": {
+      "label": "The person, and the run waits",
+      "help": "You answer, and the run waits for your answer."
+    },
+    "needsDecisionHumanNonBlocking": {
+      "label": "The person, without stopping",
+      "help": "You answer, and the batches that do not depend on it go on meanwhile."
+    },
+    "needsDecisionResponder": {
+      "label": "The responder",
+      "help": "A responder decides from the note's recommendation; you decide if it disagrees."
+    },
+    "notifyOnBudget80": {
+      "label": "80% of the budget spent",
+      "help": "A notice when a run has spent 80% of its cost ceiling."
+    },
+    "notifyOnDecision": {
+      "label": "A decision is waiting",
+      "help": "A notice when a run needs you to decide something."
+    },
+    "notifyOnItemDone": {
+      "label": "A batch is done",
+      "help": "A notice each time a batch finishes."
+    },
+    "notifyOnItemFailed": {
+      "label": "A batch failed",
+      "help": "A notice each time a batch fails."
+    },
+    "notifyOnRunFailed": {
+      "label": "The run failed",
+      "help": "A notice when a run ends in failure."
+    },
+    "notifyOnRunFinished": {
+      "label": "The run finished",
+      "help": "A notice when a run ends successfully."
+    },
+    "notifyOnRunPaused": {
+      "label": "The run paused",
+      "help": "A notice when a run is paused."
+    },
+    "notifyOnRunStarted": {
+      "label": "The run started",
+      "help": "A notice when a run begins."
+    },
+    "notifyOnRunStopped": {
+      "label": "The run was stopped",
+      "help": "A notice when a run is stopped before its end."
+    },
+    "ofBoolean": {
+      "label": "Yes or no",
+      "help": "Each item of the list is true or false."
+    },
+    "ofNumber": {
+      "label": "Number",
+      "help": "Each item of the list is a number."
+    },
+    "ofText": {
+      "label": "Text",
+      "help": "Each item of the list is a piece of text."
+    },
+    "onDeadlineRecommended": {
+      "label": "Follow the recommendation",
+      "help": "The recommended answer is taken and the run goes on."
+    },
+    "onDeadlineStop": {
+      "label": "Stop the run",
+      "help": "The run stops when nobody answered in time."
+    },
+    "onErrorContinue": {
+      "label": "Go on",
+      "help": "The failure is recorded and the run goes on to the next step."
+    },
+    "onErrorFail": {
+      "label": "Fail the run",
+      "help": "A failure of this step fails the whole run."
+    },
+    "onExhaustedContinue": {
+      "label": "Go on",
+      "help": "When the visits run out, the run goes on to the next step."
+    },
+    "onExhaustedFail": {
+      "label": "Fail the run",
+      "help": "When the visits run out, the run fails."
+    },
+    "onItemFailureEscalate": {
+      "label": "Ask the person",
+      "help": "A failed batch becomes a decision for you."
+    },
+    "onItemFailureSkip": {
+      "label": "Skip the batch",
+      "help": "The failed batch is skipped and the next ones go on."
+    },
+    "onItemFailureStop": {
+      "label": "Stop the run",
+      "help": "A failed batch stops the whole run."
+    },
+    "outputHandoff": {
+      "label": "Handoff note",
+      "help": "The session gives back the fixed note: status, summary, files changed, what remains and open decisions."
+    },
+    "permissionsAskHuman": {
+      "label": "Ask a person",
+      "help": "Every request goes to you on the screens and by push, like a normal session."
+    },
+    "permissionsAuto": {
+      "label": "Automatic, by this step's list",
+      "help": "Only what the allowed list of this step matches is approved without asking."
+    },
+    "permissionsReadOnly": {
+      "label": "Read only",
+      "help": "The session only reads and never changes anything."
+    },
+    "permissionsRulesOnly": {
+      "label": "Rules only",
+      "help": "What your rules do not allow is refused at once, with a reason the agent reads."
+    },
+    "permissionsRulesThenHuman": {
+      "label": "Rules, then a person",
+      "help": "What your rules allow runs; the rest becomes a decision for you."
+    },
+    "plansHuman": {
+      "label": "The person",
+      "help": "You approve or reject each plan."
+    },
+    "plansReviewer": {
+      "label": "The reviewer",
+      "help": "A reviewer session approves or rejects the plans alone."
+    },
+    "plansReviewerThenHuman": {
+      "label": "The reviewer, then the person",
+      "help": "The reviewer decides, and you step in if it rejects a plan twice."
+    },
+    "profileAutonomous": {
+      "label": "Autonomous",
+      "help": "The run decides as the profile says and only stops for what it cannot decide."
+    },
+    "profileBalanced": {
+      "label": "Balanced",
+      "help": "The run fixes what it can and asks you about the rest."
+    },
+    "profileSupervised": {
+      "label": "Supervised",
+      "help": "Every decision and every error waits for you."
+    },
+    "questionsHuman": {
+      "label": "The person",
+      "help": "You answer the questions the sessions ask."
+    },
+    "questionsResponder": {
+      "label": "The architect",
+      "help": "An architect session answers, and asks you when it does not know."
+    },
+    "restartHuman": {
+      "label": "Wait for the person",
+      "help": "The interrupted run waits for you to resume it."
+    },
+    "restartOnce": {
+      "label": "Resume alone, once",
+      "help": "The run resumes on its own once; a second interruption waits for you."
+    },
+    "severityError": {
+      "label": "Error",
+      "help": "Marks the notice as something that went wrong."
+    },
+    "severityInfo": {
+      "label": "Information",
+      "help": "Marks the notice as plain information."
+    },
+    "severitySuccess": {
+      "label": "Success",
+      "help": "Marks the notice as something that went well."
+    },
+    "severityWarning": {
+      "label": "Warning",
+      "help": "Marks the notice as something that needs attention."
+    },
+    "thenModeAcceptEdits": {
+      "label": "Accept edits",
+      "help": "The session edits files without asking and still asks before the rest."
+    },
+    "thenModeAllowAll": {
+      "label": "Allow everything (refused)",
+      "help": "Not accepted: a workflow never approves tools on its own."
+    },
+    "thenModeAsk": {
+      "label": "Ask",
+      "help": "The session asks before each tool, as usual."
+    },
+    "typeBoolean": {
+      "label": "Yes or no",
+      "help": "The value is true or false."
+    },
+    "typeEnum": {
+      "label": "Fixed choice",
+      "help": "The value is one of a fixed set you list."
+    },
+    "typeList": {
+      "label": "List",
+      "help": "The value is a list of items."
+    },
+    "typeNumber": {
+      "label": "Number",
+      "help": "The value is a number."
+    },
+    "typeObject": {
+      "label": "Group of fields",
+      "help": "The value holds named fields of its own."
+    },
+    "typePath": {
+      "label": "Path",
+      "help": "The value is a folder or file path."
+    },
+    "typeText": {
+      "label": "Text",
+      "help": "The value is free text."
+    },
+    "verificationFix": {
+      "label": "Fix, then ask",
+      "help": "Up to three fix sessions and a diagnosis run before you are asked."
+    },
+    "verificationFixAndRetry": {
+      "label": "Fix, retry once, then ask",
+      "help": "After the fixes and the diagnosis, one more attempt follows its guidance before you are asked."
+    },
+    "verificationHuman": {
+      "label": "Ask the person at once",
+      "help": "A failed verification goes straight to you."
+    },
+    "waitForClose": {
+      "label": "The session to close",
+      "help": "The step waits until the session is closed."
+    },
+    "waitForNone": {
+      "label": "Nothing",
+      "help": "The step goes on at once, leaving the session working."
+    },
+    "waitForTurn": {
+      "label": "The end of the turn",
+      "help": "The step waits until the agent finishes answering the prompt."
+    },
+    "triggerManual": {
+      "label": "By hand",
+      "help": "The run starts only when someone starts it, filling in the inputs."
+    },
+    "triggerSessionStarted": {
+      "label": "When a session starts",
+      "help": "Starts when a session of the agent is opened."
+    },
+    "triggerSessionTurnCompleted": {
+      "label": "When a session finishes a turn",
+      "help": "Starts each time a session finishes answering a prompt."
+    },
+    "triggerSessionClosed": {
+      "label": "When a session closes",
+      "help": "Starts when a session is closed."
+    },
+    "triggerSessionQuestionAsked": {
+      "label": "When a session asks a question",
+      "help": "Starts when the agent asks the person a question — the workflow may answer it."
+    },
+    "triggerSessionPlanProposed": {
+      "label": "When a session proposes a plan",
+      "help": "Starts when the agent proposes a plan — the workflow may review it."
+    },
+    "triggerPermissionRequested": {
+      "label": "When a permission is requested",
+      "help": "Starts when the agent asks permission to use a tool."
+    },
+    "triggerToolCompleted": {
+      "label": "When a tool finishes",
+      "help": "Starts after the agent uses a tool, like editing a file or running a command."
+    },
+    "triggerFilesChanged": {
+      "label": "When files change",
+      "help": "Starts when files of a folder change, after the wait you set."
+    },
+    "triggerWorkflowRunFinished": {
+      "label": "When another workflow finishes",
+      "help": "Starts when a run of a workflow ends."
+    },
+    "triggerSchedule": {
+      "label": "On a schedule",
+      "help": "Starts at the times the cron schedule says."
+    },
+    "sessionOriginAny": {
+      "label": "Anyone",
+      "help": "Sessions opened by a person or by a workflow."
+    },
+    "sessionOriginHuman": {
+      "label": "A person",
+      "help": "Only sessions a person opened."
+    },
+    "sessionOriginWorkflow": {
+      "label": "A workflow",
+      "help": "Only sessions a workflow opened."
+    },
+    "kindFileRead": {
+      "label": "Read file",
+      "help": "Read a file."
+    },
+    "kindFileEdit": {
+      "label": "Edit file",
+      "help": "Edit a file."
+    },
+    "kindFileWrite": {
+      "label": "Write file",
+      "help": "Write a file."
+    },
+    "kindFileDelete": {
+      "label": "Delete",
+      "help": "Delete a file."
+    },
+    "kindFileMove": {
+      "label": "Move",
+      "help": "Move a file."
+    },
+    "kindSearch": {
+      "label": "Search",
+      "help": "Search the files."
+    },
+    "kindShell": {
+      "label": "Shell",
+      "help": "Run a shell command."
+    },
+    "kindShellOutput": {
+      "label": "Output",
+      "help": "Read a command's output."
+    },
+    "kindWebFetch": {
+      "label": "Fetch",
+      "help": "Fetch a page."
+    },
+    "kindWebSearch": {
+      "label": "Web search",
+      "help": "Search the web."
+    },
+    "kindMcp": {
+      "label": "MCP",
+      "help": "Use an MCP tool."
+    },
+    "kindAgent": {
+      "label": "Subagent",
+      "help": "Start a subagent."
+    },
+    "kindQuestion": {
+      "label": "Question",
+      "help": "Ask the person a question."
+    },
+    "kindPlan": {
+      "label": "Plan",
+      "help": "Propose a plan for approval."
+    },
+    "kindTasks": {
+      "label": "Tasks",
+      "help": "Change the task list."
+    },
+    "kindAnswer": {
+      "label": "Answer",
+      "help": "Answer a question."
+    },
+    "kindOther": {
+      "label": "Tool",
+      "help": "Use a tool."
+    },
+    "remediationsRetry": {
+      "label": "Retry",
+      "help": "One more session for the step that failed."
+    },
+    "remediationsResumeConversation": {
+      "label": "Resume the conversation",
+      "help": "The same conversation goes on, with what it knew."
+    },
+    "remediationsTakeOver": {
+      "label": "Take it over",
+      "help": "The run waits, paused, while you work on the batch."
+    },
+    "remediationsStop": {
+      "label": "Stop the run",
+      "help": "The run stops here; what is done stays. Always offered, even when not checked."
+    },
+    "remediationsRetryWithGuidance": {
+      "label": "Retry with guidance",
+      "help": "One more session, with your guidance in its prompt."
+    },
+    "remediationsSkipItem": {
+      "label": "Skip the batch",
+      "help": "The batch is skipped, and the ones that wait for it; the next one starts."
+    },
+    "remediationsGrantRuleAndRetry": {
+      "label": "Allow and retry",
+      "help": "A rule is granted, and the step runs again."
+    },
+    "remediationsRaiseLimitAndContinue": {
+      "label": "Raise the limit and continue",
+      "help": "The limit goes up and the run goes on."
+    },
+    "remediationsResumeWithOldVersion": {
+      "label": "Go on with the old version",
+      "help": "The run goes on in the version it started with."
+    },
+    "remediationsEditAndResume": {
+      "label": "Edit the workflow and resume",
+      "help": "The run goes on in a newer version of its workflow."
+    },
+    "remediationsResumeFrom": {
+      "label": "Resume from a step",
+      "help": "The run goes back to the step and batch you choose."
     }
   }
 }

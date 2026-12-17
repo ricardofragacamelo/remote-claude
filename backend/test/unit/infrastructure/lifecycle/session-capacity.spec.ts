@@ -55,4 +55,18 @@ describe('sessionRegistryFor — D-01', () => {
       }),
     ]);
   });
+
+  it('derives the capacity again from the configuration in force, the memory of the boot kept — ADR-033, S-67', () => {
+    const live = { session: { ...config.session, capacity: { ...config.session.capacity } } };
+    const registry = sessionRegistryFor(live, 2 * GB, aClock(), new RecordingLogger().logger);
+
+    live.session.capacity.ceiling = 2;
+
+    expect(registry.capacity).toBe(2);
+
+    live.session.capacity.ceiling = 10;
+    live.session.capacity.perSessionBytes = 128 * 1024 ** 2;
+
+    expect(registry.capacity).toBe(8);
+  });
 });

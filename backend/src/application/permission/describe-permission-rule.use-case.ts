@@ -15,6 +15,7 @@ import {
   type PermissionRuleRepository,
 } from './ports/permission-rule.repository';
 import type { RuleFolderResolver } from './ports/rule-folder-resolver.port';
+import { retentionDaysOf } from './retention';
 
 /** One rule, described in full — everything a listed rule already has (B-10, B-15): its usage, its
  * folder's reach and its findings, never only the bare rule and its status (plan 15, B-22). */
@@ -35,7 +36,7 @@ export class DescribePermissionRuleUseCase {
     private readonly clock: Clock,
     private readonly folders: RuleFolderResolver,
     private readonly trail: AuditTrailReader,
-    private readonly retentionDays: number,
+    private readonly retention: number | (() => number),
     private readonly settings: PermissionSettings,
   ) {}
 
@@ -61,7 +62,7 @@ export class DescribePermissionRuleUseCase {
     const usage = await this.trail.usageOf(
       userId,
       [rule.id],
-      retentionCutoff(now, this.retentionDays),
+      retentionCutoff(now, retentionDaysOf(this.retention)),
     );
 
     return usage.get(rule.id) ?? { count: 0, lastUsedAt: null };

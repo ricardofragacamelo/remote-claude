@@ -69,6 +69,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 
+import { backendCommand, catalogueVariables, computedSettings } from './lib/backend-settings.mjs';
 import { purgeStaleProjects, resolveComposeCli } from './lib/compose.mjs';
 import {
   claimReported,
@@ -497,7 +498,10 @@ async function startBackend(urls, env) {
 
   await startAndWait(
     'backend',
-    ['--filter', './backend', live ? 'start' : 'start:scripted'],
+    backendCommand(
+      ['--filter', './backend', live ? 'start' : 'start:scripted'],
+      computedSettings(process.env, env, catalogueVariables()),
+    ),
     urls.backend,
     env,
     // Written as well as shown, and removed in the teardown: it never outlives the run.
@@ -564,7 +568,10 @@ async function startLimitsStack(ports, limits, env) {
 
   await startAndWait(
     'limits backend',
-    ['--filter', './backend', 'start:scripted'],
+    backendCommand(
+      ['--filter', './backend', 'start:scripted'],
+      computedSettings(process.env, limitsEnv, catalogueVariables()),
+    ),
     urls.backend,
     limitsEnv,
   );

@@ -1,6 +1,9 @@
+import pg from 'pg';
 import { describe, expect, it } from 'vitest';
 
-import { failureMessage, summarisePurge } from '@infra/database/audit-purge';
+import { createAuditPurge, failureMessage, summarisePurge } from '@infra/database/audit-purge';
+import { FixedClock } from '../../../support/fakes/fixed-clock';
+import { RecordingLogger } from '../../../support/fakes/recording-logger';
 
 const cutoff = new Date('2026-06-26T12:00:00.000Z');
 
@@ -85,5 +88,30 @@ describe('failureMessage', () => {
   it('says something even about a value that is not an error', () => {
     expect(failureMessage('gone')).toBe('gone');
     expect(failureMessage(null)).toBe('null');
+  });
+});
+
+describe('createAuditPurge — the window of the trail, read in force (ADR-033)', () => {
+  const dependencies = {
+    // Never connected: the window is read without touching the database.
+    pool: new pg.Pool({ connectionString: 'postgresql://nobody@127.0.0.1:1/none' }),
+    logger: new RecordingLogger().logger,
+    clock: new FixedClock(cutoff),
+    ids: { next: () => 'purge-1' },
+  };
+
+  it('keeps a fixed window', () => {
+    expect(createAuditPurge({ ...dependencies, retentionDays: 90 }).retentionDays).toBe(90);
+  });
+
+  it('reads the window in force on every purge — S-74', () => {
+    let days = 90;
+    const purge = createAuditPurge({ ...dependencies, retentionDays: () => days });
+
+    expect(purge.retentionDays).toBe(90);
+
+    days = 30;
+
+    expect(purge.retentionDays).toBe(30);
   });
 });

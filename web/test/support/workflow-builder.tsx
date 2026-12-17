@@ -76,9 +76,8 @@ export function aSetup(more: Partial<BuilderSetup> = {}) {
   return {
     folder: undefined,
     setFolder: vi.fn<BuilderSetup['setFolder']>(),
-    model: null,
-    setModel: vi.fn<BuilderSetup['setModel']>(),
-    models: [{ value: 'big', displayName: 'Big model' }],
+    agent: { engine: null, model: null, effort: null },
+    setAgent: vi.fn<BuilderSetup['setAgent']>(),
     ...more,
   } satisfies BuilderSetup;
 }

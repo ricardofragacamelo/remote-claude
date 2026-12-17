@@ -1191,7 +1191,7 @@ PATCH  /workflow-builder/conversations/:id       → 200 WorkflowBuilderConversa
 DELETE /workflow-builder/conversations/:id       → 204                              (idempotente)
 ```
 
-- **Abrir** leva `{ purpose?, workflowId, workspace, model?, locale, runId? }` ([plano 41](../../plans/41-workflow-assistant-modes/README.md)).
+- **Abrir** leva `{ purpose?, workflowId, workspace, engine?, model?, effort?, locale, runId? }` ([plano 41](../../plans/41-workflow-assistant-modes/README.md); o agente — `engine`, `model`, `effort`, cada um `null` para o padrão configurado daquele agente — pela [ADR-034](00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente)); a conversa devolve `engine` e `effort` ao lado do `model`.
   `purpose` ausente é `build`. `create` vai com `workflowId: null`; `diagnose`, com `runId` e, se a
   pessoa não escolheu uma, `workspace: null` — a pasta do passo que falhou.
 - **O pedido** leva `{ prompt, yaml, intent?, focus?, attachments? }`. `intent`: `build`·`explain`·

@@ -78,9 +78,11 @@ export type RunRetention =
  */
 /** The architect or the reviewer of a profile, as a workflow writes it over (plan 35, B-20). */
 export interface ProfileResponderSettings {
+  readonly engine?: string;
   readonly prompt?: string;
   readonly minConfidence?: 'low' | 'medium' | 'high';
   readonly model?: string;
+  readonly effort?: string;
 }
 
 /** The two responders of a profile — `null` where the workflow keeps the product's. */
@@ -93,6 +95,9 @@ export interface WorkflowDefinition {
   readonly name: string;
   readonly description: string | null;
   readonly engine: string | null;
+  /** The model and the effort of the workflow's agent, where a session of it names none. */
+  readonly model: string | null;
+  readonly effort: string | null;
   readonly trigger: WorkflowTrigger;
   readonly inputs: readonly WorkflowInput[];
   readonly limits: WorkflowLimits;

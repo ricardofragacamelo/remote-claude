@@ -5,6 +5,7 @@ import type { WorkflowGraph } from '@remote-claude/contracts';
 import type { StepFocus } from '../components/BuilderComposer';
 import type { BuilderDraft } from '../lib/builder-draft';
 import type { Ask } from '../lib/quick-asks';
+import { NO_AGENT } from '../lib/workflow-agent';
 import { isAnswering, useBuilderConversation } from './useBuilderConversation';
 import type { BuilderControl } from './useBuilderConversation';
 import { useBuilderSetup } from './useBuilderSetup';
@@ -60,7 +61,7 @@ function useDiagnosis(entry: AssistantEntry | null, builder: BuilderControl) {
     about: pending === null ? undefined : { runId: pending, first },
     start: (yaml: string): void => {
       if (pending !== null) {
-        builder.start(null, null, {
+        builder.start(null, NO_AGENT, {
           purpose: 'diagnose',
           runId: pending,
           first: { ask: first, yaml },
@@ -103,7 +104,7 @@ function sendNow(builder: BuilderControl, setup: BuilderSetup, ask: Ask, yaml: s
   const { conversation } = builder;
   if (conversation === null) {
     if (setup.folder !== undefined) {
-      builder.start(setup.folder, setup.model, { first: { ask, yaml } });
+      builder.start(setup.folder, setup.agent, { first: { ask, yaml } });
     }
     return;
   }

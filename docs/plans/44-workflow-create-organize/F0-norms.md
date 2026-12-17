@@ -29,6 +29,8 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - `workflow-tag-count`: a etiqueta com a contagem.
 - Os corpos de `PUT …/tags`, `PUT …/favorite` e `POST …/duplicate`.
 - A origem de versão `duplicate`.
+- Os pedidos de executar e de personalizar um modelo aceitam `model` e `effort` ao lado do `engine`
+  ([D-09](decisions.md#f0--normas-e-contrato), [ADR-034](../../architecture/shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente)).
 - `pnpm contracts:generate`, com os testes da raiz atualizados, e o código do app compilando.
 
 ---

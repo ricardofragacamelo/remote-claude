@@ -48,7 +48,6 @@ import { PUSH_READINESS } from '@application/auth';
 import type { PushReadiness } from '@application/auth';
 import { CLOCK, ID_GENERATOR, SCHEDULER } from '@application/shared';
 import type { Scheduler } from '@application/shared';
-import { isLogLevel } from '@domain/diagnostics';
 import type { Clock, IdGenerator } from '@domain/shared';
 import { DiagnosticsController } from '@adapter/inbound/http/diagnostics/diagnostics.controller';
 import { HealthReportController } from '@adapter/inbound/http/diagnostics/health-report.controller';
@@ -149,9 +148,14 @@ async function parkedConversations(runs: WorkflowRunRepository) {
     {
       provide: SESSION_CENSUS,
       inject: [SessionRegistry, APP_CONFIG],
+      // Getters: both follow the settings screen (ADR-033).
       useFactory: (sessions: SessionRegistry, config: AppConfig): SessionCensus => ({
-        capacity: sessions.capacity,
-        perSessionBytes: config.session.capacity.perSessionBytes,
+        get capacity() {
+          return sessions.capacity;
+        },
+        get perSessionBytes() {
+          return config.session.capacity.perSessionBytes;
+        },
         size: () => sessions.size,
         owners: () => sessions.listed().map((entry) => entry.session.ownerId.value),
       }),
@@ -285,7 +289,7 @@ async function parkedConversations(runs: WorkflowRunRepository) {
       provide: LOG_LEVEL_CONTROL,
       inject: [LOGGER, APP_CONFIG],
       useFactory: (logger: Logger, config: AppConfig): LogLevelControl =>
-        new PinoLogLevelControl(logger, isLogLevel(config.logLevel) ? config.logLevel : 'info'),
+        new PinoLogLevelControl(logger, config),
     },
     {
       provide: LogReading,

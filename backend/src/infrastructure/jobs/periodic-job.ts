@@ -20,13 +20,25 @@ export interface JobCadence {
  * expected to log its own failure and resolve, because a job that stopped for good after one bad
  * pass would be a job nobody notices has stopped.
  */
+/**
+ * How often a job switched off by its configuration looks again, when that configuration may change
+ * in execution (ADR-033): the same ceiling the reapers' own cadence has.
+ */
+export const JOB_RECHECK_MS = 60_000;
+
 export abstract class PeriodicJob implements OnApplicationBootstrap, OnModuleDestroy {
   private cancel: CancelScheduled | null = null;
   private stopped = false;
 
+  /**
+   * Whether the cadence follows a setting the screen changes in execution (ADR-033): then a job
+   * switched off keeps looking, every {@link JOB_RECHECK_MS}, and starts when it is switched on.
+   */
+  protected readonly followsConfiguration: boolean = false;
+
   protected constructor(private readonly scheduler: Scheduler) {}
 
-  /** The cadence, or `null` when this job is switched off. Read once, at boot. */
+  /** The cadence, or `null` when this job is switched off. Read again every time the job is armed. */
   protected abstract cadence(): JobCadence | null;
 
   /** One pass. Logs its own failure; never rejects. */
@@ -36,7 +48,9 @@ export abstract class PeriodicJob implements OnApplicationBootstrap, OnModuleDes
     const cadence = this.cadence();
 
     if (cadence !== null) {
-      this.arm(cadence.firstDelayMs, cadence.intervalMs);
+      this.arm(cadence.firstDelayMs);
+    } else if (this.followsConfiguration) {
+      this.arm(JOB_RECHECK_MS);
     }
   }
 
@@ -46,15 +60,29 @@ export abstract class PeriodicJob implements OnApplicationBootstrap, OnModuleDes
     this.cancel = null;
   }
 
-  private arm(delayMs: number, intervalMs: number): void {
+  private arm(delayMs: number): void {
     if (this.stopped) {
       return;
     }
 
     this.cancel = this.scheduler.after(delayMs, () => {
+      if (this.cadence() === null) {
+        this.rearm();
+        return;
+      }
       void this.run().then(() => {
-        this.arm(intervalMs, intervalMs);
+        this.rearm();
       });
     });
+  }
+
+  /** The next pass at the cadence of now — or, switched off, a look again or nothing. */
+  private rearm(): void {
+    const cadence = this.cadence();
+    if (cadence !== null) {
+      this.arm(cadence.intervalMs);
+    } else if (this.followsConfiguration) {
+      this.arm(JOB_RECHECK_MS);
+    }
   }
 }

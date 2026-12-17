@@ -18,7 +18,12 @@ export const WORKFLOW_MAX_ALIASES = 1_000;
  * the text as it came (S-08).
  */
 export class YamlWorkflowSourceReader implements WorkflowSourceReader {
-  constructor(private readonly maxAliases: number = WORKFLOW_MAX_ALIASES) {}
+  private readonly maxAliasesOf: () => number;
+
+  /** @param maxAliases the ceiling, or the function that reads it in force (ADR-033) */
+  constructor(maxAliases: number | (() => number) = WORKFLOW_MAX_ALIASES) {
+    this.maxAliasesOf = typeof maxAliases === 'number' ? () => maxAliases : maxAliases;
+  }
 
   read(text: string): SourceReading {
     const lines = new LineCounter();
@@ -35,7 +40,7 @@ export class YamlWorkflowSourceReader implements WorkflowSourceReader {
 
     let value: unknown;
     try {
-      value = document.toJS({ maxAliasCount: this.maxAliases });
+      value = document.toJS({ maxAliasCount: this.maxAliasesOf() });
     } catch {
       return { kind: 'unreadable', reason: 'aliases', position: null };
     }

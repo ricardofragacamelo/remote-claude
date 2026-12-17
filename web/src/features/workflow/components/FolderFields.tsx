@@ -7,6 +7,8 @@ export interface WorkflowFolderProps {
   readonly noneLabel: string;
   readonly value: string | undefined;
   onChange(folder: string | undefined): void;
+  /** The label for a screen reader only — the form around it draws its own. */
+  readonly labelHidden?: boolean;
 }
 
 /** One of the folders this user may open — the choices the workbench offers (plan 32, B-36). */
@@ -15,11 +17,13 @@ export function WorkflowFolder({
   noneLabel,
   value,
   onChange,
+  labelHidden = false,
 }: WorkflowFolderProps): React.JSX.Element {
   const choices = useFolderChoices(value);
   return (
     <FolderSelect
       label={label}
+      labelHidden={labelHidden}
       noneLabel={noneLabel}
       value={value}
       choices={choices}

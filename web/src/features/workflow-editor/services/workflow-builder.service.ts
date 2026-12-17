@@ -1,5 +1,4 @@
 import type {
-  EngineModelsPayload,
   WorkflowBuilderBind,
   WorkflowBuilderChangedPayload,
   WorkflowBuilderConversation,
@@ -11,7 +10,7 @@ import {
   isWorkflowBuilderWatchingPayload,
 } from '@remote-claude/contracts';
 
-import { api, withFolder } from '@/shared/api';
+import { api } from '@/shared/api';
 import { openNumberedStream } from '@/shared/api/numbered-stream';
 import type { SubscriptionTransport } from '@/shared/api/socket-subscriptions';
 import { wsClient } from '@/shared/api/ws';
@@ -50,18 +49,6 @@ export function bindBuilderConversation(
 /** Ends the conversation and its session; twice is done. */
 export function endBuilderConversation(id: string): Promise<void> {
   return api.delete(`${BASE}/${enc(id)}`);
-}
-
-/** The models of [engine] for [folder] — what the panel offers to choose from (D-13). */
-export async function fetchBuilderModels(
-  engine: string,
-  folder: string,
-): Promise<EngineModelsPayload['models']> {
-  return (
-    await api.get<Pick<EngineModelsPayload, 'models'>>(
-      withFolder(`/engines/${enc(engine)}/models`, folder),
-    )
-  ).models;
 }
 
 /** What a watch of a conversation hears (plan 39, B-17; D-10). */

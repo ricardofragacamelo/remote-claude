@@ -116,6 +116,8 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     'workflow.builderOpened': kind(Workflow, 'audit.eventKind.workflowBuilderOpened'),
     'workflow.builderProposed': kind(Workflow, 'audit.eventKind.workflowBuilderProposed'),
     'workflow.builderClosed': kind(Workflow, 'audit.eventKind.workflowBuilderClosed'),
+    'installationSetting.changed': kind(Settings2, 'audit.eventKind.installationSettingChanged'),
+    'installationSetting.reset': kind(Settings2, 'audit.eventKind.installationSettingReset'),
   }),
 );
 

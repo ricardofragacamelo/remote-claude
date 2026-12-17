@@ -22,6 +22,8 @@ const PARAMS: TemplateParams = {
   budgetUsd: 30,
   timeout: '12h',
   engine: null,
+  model: null,
+  effort: null,
   commit: 'perItem',
 };
 
@@ -61,6 +63,19 @@ describe('the models of the product — plan 34, B-27', () => {
           });
         }
       }
+    }
+  });
+
+  it('write the agent chosen — engine, model, effort — at the top, for every session of the run, and nothing when none is (ADR-034)', async () => {
+    const h = chainedHarness();
+    for (const template of WORKFLOW_TEMPLATES.values()) {
+      const chosen = template.text({ ...PARAMS, engine: 'claude', model: 'opus', effort: 'high' });
+      const check = await h.validator.check(chosen, WORKFLOW_OWNER);
+
+      expect(check.errors).toEqual([]);
+      expect(rawOf(chosen)).toMatchObject({ engine: 'claude', model: 'opus', effort: 'high' });
+      expect(rawOf(template.text(PARAMS))).not.toHaveProperty('model');
+      expect(rawOf(template.text(PARAMS))).not.toHaveProperty('effort');
     }
   });
 

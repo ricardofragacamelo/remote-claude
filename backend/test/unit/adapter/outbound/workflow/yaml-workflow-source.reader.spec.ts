@@ -54,6 +54,18 @@ describe('reading the YAML of a workflow — plan 32, B-05', () => {
     expect(reader.read('a: &a 1\nb: *a\n').kind).toBe('read');
   });
 
+  it('reads the alias ceiling in force on every reading — ADR-033, S-66', () => {
+    let ceiling = 1_000;
+    const live = new YamlWorkflowSourceReader(() => ceiling);
+    const text = 'a: &a [1, 2]\nb: [*a, *a, *a]\n';
+
+    expect(live.read(text).kind).toBe('read');
+
+    ceiling = 1;
+
+    expect(live.read(text)).toMatchObject({ kind: 'unreadable', reason: 'aliases' });
+  });
+
   it('locates nothing in an empty text', () => {
     const reading = reader.read('');
 

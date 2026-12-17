@@ -25,9 +25,15 @@ export const DECISION_RULE_LIFETIME_MS = Symbol('decision rule lifetime');
 export class ProjectPermissionRequests {
   constructor(
     @Inject(ProjectPermissionsUseCase) private readonly project: ProjectPermissionsUseCase,
-    @Inject(DECISION_RULE_LIFETIME_MS) private readonly ruleLifetimeMs: number,
+    @Inject(DECISION_RULE_LIFETIME_MS)
+    private readonly lifetime: number | { readonly ruleLifetimeMs: number },
     @Inject(LOGGER) private readonly logger: Logger,
   ) {}
+
+  /** How long a rule granted now would live — read when a request is projected (ADR-033). */
+  private get ruleLifetimeMs(): number {
+    return typeof this.lifetime === 'number' ? this.lifetime : this.lifetime.ruleLifetimeMs;
+  }
 
   @OnEvent(PERMISSION_REQUESTED)
   requested(event: PermissionRequestedEvent): void {

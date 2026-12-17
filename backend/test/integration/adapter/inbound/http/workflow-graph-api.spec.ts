@@ -171,7 +171,9 @@ describe('the graph and the catalogue routes', () => {
       available: true,
       labelKey: 'workflowAction.sessionStart.label',
       fields: expect.arrayContaining([
-        expect.objectContaining({ name: 'prompt', type: 'template', required: true }),
+        expect.objectContaining({ name: 'prompt', type: 'longTemplate', required: true }),
+        expect.objectContaining({ name: 'model', type: 'model' }),
+        expect.objectContaining({ name: 'effort', type: 'effort' }),
       ]),
       // The body a new step is born with, valid (plan 39, S-29).
       starter: expect.stringContaining('permissions: ask-human'),

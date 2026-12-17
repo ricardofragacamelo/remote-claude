@@ -50,7 +50,10 @@ export interface OpenConversation {
   readonly workflowId: string | null;
   /** `null` only for a `diagnose`: the folder of the step that failed (D-18). */
   readonly workspace: string | null;
+  /** The agent, its model and its effort — each `null` for that agent's defaults. */
+  readonly engine?: string | null;
   readonly model: string | null;
+  readonly effort?: string | null;
   readonly locale: 'en' | 'pt-BR';
   /** The run a `diagnose` explains. */
   readonly runId?: string | null;
@@ -166,12 +169,15 @@ export class WorkflowBuilder {
   async open(request: OpenConversation): Promise<Conversation> {
     const purpose = request.purpose ?? 'build';
     const subject = await this.subjectOf(request);
-    await this.refuseUnknownModel(request.userId, request.model, subject.workspace);
+    const engine = request.engine ?? null;
+    await this.refuseUnknownModel(request.userId, request.model, subject.workspace, engine);
     const opened = await this.sessions.open({
       userId: request.userId,
       workflowId: subject.workflowId,
       workspace: subject.workspace,
+      engine,
       model: request.model,
+      effort: request.effort ?? null,
       outputSchema: BUILDER_OUTPUT_SCHEMA,
     });
     const conversation: Conversation = {
@@ -180,7 +186,9 @@ export class WorkflowBuilder {
       purpose,
       ...subject,
       sessionId: opened.sessionId,
+      engine,
       model: request.model,
+      effort: request.effort ?? null,
       locale: request.locale,
       state: 'idle',
       round: 0,
@@ -193,7 +201,9 @@ export class WorkflowBuilder {
     this.conversations.add(conversation);
     this.observer.changed(conversation, 'idle');
     await this.record(conversation, 'workflow.builderOpened', {
+      engine,
       model: request.model,
+      effort: request.effort ?? null,
       purpose,
       ...(subject.failure === null ? {} : { run: subject.failure.runId }),
     });
@@ -569,6 +579,7 @@ export class WorkflowBuilder {
       const facts = await this.facts.read({
         userId: conversation.userId,
         workspace: conversation.workspace,
+        engine: conversation.engine,
         locale: conversation.locale,
       });
       return firstTurn(facts, text, request.prompt, extras, {
@@ -592,11 +603,12 @@ export class WorkflowBuilder {
     userId: string,
     model: string | null,
     workspace: string,
+    engine: string | null,
   ): Promise<void> {
     if (model === null) {
       return;
     }
-    const models = await this.models.list(userId, workspace);
+    const models = await this.models.list(userId, workspace, engine);
     if (models !== null && !models.some((listed) => listed.value === model)) {
       throw new ModelNotAvailableError(model);
     }

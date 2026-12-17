@@ -65,7 +65,11 @@ Em `packages/contracts/schema/`:
 `pnpm contracts:generate`, `pnpm contracts:check` limpo; se algum frame type mudar, o
 `test/unit/contracts-guards.spec.mjs` da raiz acompanha. O schema das ações é o que o
 [plano 36](../36-workflow-visual-editor/README.md) usa para gerar o formulário do nó — por isso
-cada campo leva `description`.
+cada campo leva `description`. Desde 2026-12-17 o formulário é desenhado pelo `type` de cada campo,
+que o backend deriva do schema ([ADR-035](../../architecture/shared/00-decisions.md#adr-035--o-formulário-do-editor-de-workflow-é-desenhado-pelo-tipo-de-cada-campo-até-o-fim),
+[D-22](decisions.md#f0--normas-e-contrato)): `subject` e `body` levam o `x-control` de texto longo
+com template, e a `url` do webhook recebe do catálogo, por campo, as entradas que o usuário pode usar.
+Um tipo de campo novo segue a regra 7 de [web/03](../../architecture/web/03-ui-system.md#formulários-do-editor-de-workflow).
 
 ### B-03 — Variáveis de ambiente e textos 🔲
 
@@ -77,6 +81,18 @@ do AGENTS.md):
   `RC_MAIL_FROM`. Sem `RC_MAIL_SMTP_HOST`, o email está desligado e o boot segue.
 - `RC_WEBHOOK_TIMEOUT_MS` e `RC_WEBHOOK_MAX_RESPONSE_BYTES`, com padrão.
 - `RC_WORKFLOW_SCHEDULE_TICK_MS`, o intervalo do job (padrão 30 s; o stack de e2e usa um curto).
+
+Cada uma também aparece na tela de configuração (regra 14 do AGENTS,
+[ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou),
+[D-22](decisions.md#f0--normas-e-contrato)), pelo
+[checklist da variável nova](../../architecture/shared/14-installation-settings.md#criar-uma-variável-nova):
+o grupo próprio "Email e webhooks" no `.env.example` (título e explicação do grupo nos dois idiomas),
+a entrada no catálogo do backend na mesma posição, a classe (`restart` para o SMTP; `runtime` para
+`RC_WEBHOOK_*` e o intervalo só se cada consumidor ler o valor vivo, com o teste da troca valendo sem
+reiniciar), a validação no esquema do `loadConfig` com mínimo, máximo e padrão, e o nome legível, o
+"para que serve" e o "o que muda no sistema" em `en` e `pt-BR`. Nenhuma é `secret`: a senha e os
+cabeçalhos secretos ficam em arquivo, e o caminho não é segredo — se algum dia uma variável carregar
+o segredo em si, ela é `secret` e entra no `NEVER_ON_COMMAND_LINE` de `scripts/lib/backend-settings.mjs`.
 
 As chaves de i18n e ARB são desenhadas aqui e **entram com o código que as usa** (lição do
 [plano 24 · D-33](../24-structured-questions/decisions.md#f0--normas-e-contrato)): as do push e da

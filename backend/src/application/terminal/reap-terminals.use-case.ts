@@ -35,8 +35,8 @@ export class ReapTerminalsUseCase {
     private readonly registry: TerminalRegistry,
     private readonly ender: TerminalEnder,
     private readonly clock: Clock,
-    private readonly graceMs: number,
-    private readonly idleTtlMs: number,
+    /** The terminal's configuration in force — read on every pass (ADR-033). */
+    private readonly terminal: { readonly detachGraceMs: number; readonly idleTtlMs: number },
   ) {}
 
   execute(): ReapedTerminals {
@@ -52,10 +52,10 @@ export class ReapTerminalsUseCase {
         continue;
       }
 
-      if (live.terminal.isDetachedFor(this.graceMs, now)) {
+      if (live.terminal.isDetachedFor(this.terminal.detachGraceMs, now)) {
         this.ender.end(live, 'viewerGone', END_TERMINAL_KILL_AFTER_MS);
         viewerGone.push(live.terminal.id);
-      } else if (live.terminal.isIdleFor(this.idleTtlMs, now)) {
+      } else if (live.terminal.isIdleFor(this.terminal.idleTtlMs, now)) {
         this.ender.end(live, 'idleTimeout', END_TERMINAL_KILL_AFTER_MS);
         idleTimeout.push(live.terminal.id);
       }

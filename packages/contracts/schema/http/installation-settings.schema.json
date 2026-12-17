@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/installation-settings.json",
+  "title": "InstallationSettings",
+  "description": "`GET /installation-settings` (ADR-033): every variable of the environment, in the order and the groups of `.env.example`, for anybody signed in; `canEdit` for an operator. `PUT /installation-settings/:key` `{ value }` and `DELETE /installation-settings/:key`, both with the `If-Match` of the `revision` read, answer one `InstallationSetting`.",
+  "x-kind": "http",
+  "x-type": "installationSettings.list",
+  "x-route": [
+    { "method": "GET", "path": "/installation-settings" },
+    { "method": "PUT", "path": "/installation-settings/:key" },
+    { "method": "DELETE", "path": "/installation-settings/:key" }
+  ],
+  "type": "object",
+  "required": ["canEdit", "tableIgnored", "pendingRestart", "groups", "settings"],
+  "properties": {
+    "canEdit": {
+      "type": "boolean",
+      "description": "The caller is an operator of this installation."
+    },
+    "tableIgnored": {
+      "type": "boolean",
+      "description": "The backend was started with `--env-only`: what the screen stores waits for a boot without it."
+    },
+    "pendingRestart": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many stored values wait for the next boot."
+    },
+    "groups": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "The accordions, in order — `engine` set when an engine's extension owns the group and its texts.",
+      "items": {
+        "type": "object",
+        "required": ["id", "engine"],
+        "properties": {
+          "id": { "type": "string" },
+          "engine": { "type": "string", "x-nullable": true }
+        }
+      }
+    },
+    "settings": {
+      "type": "array",
+      "maxItems": 512,
+      "items": { "$ref": "../definitions/installation-setting.schema.json" }
+    }
+  }
+}

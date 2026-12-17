@@ -91,7 +91,7 @@ function ReviewAsk({
         disabled={!ready || review.busy}
         title={review.busy ? t('workflow.error.builderBusy') : undefined}
         onClick={() => {
-          review.ask(setup.folder, setup.model);
+          review.ask(setup.folder, setup.agent);
         }}
       >
         {t(review.done === null ? 'workflowEditor.review.ask' : 'workflowEditor.review.again')}

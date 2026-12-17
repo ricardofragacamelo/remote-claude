@@ -154,6 +154,54 @@ describe('the pending requests, read from the registry — RegistryPendingPermis
   });
 });
 
+describe('the lifetime of a rule, read in force — ADR-033, S-71', () => {
+  it('projects a pending request with the lifetime of now', async () => {
+    const { request, module } = await asked();
+    const permission = { ruleLifetimeMs: 60_000 };
+    const pending = new RegistryPendingPermissions(module.registry, permission);
+    const atOneMinute = new RegistryPendingPermissions(module.registry, 60_000).find(request.id);
+    const atOneDay = new RegistryPendingPermissions(module.registry, 86_400_000).find(request.id);
+
+    expect(atOneMinute).not.toEqual(atOneDay);
+    expect(pending.find(request.id)).toEqual(atOneMinute);
+
+    permission.ruleLifetimeMs = 86_400_000;
+
+    expect(pending.find(request.id)).toEqual(atOneDay);
+  });
+
+  it('projects a request as it is asked with the lifetime of now', async () => {
+    const { request } = await asked();
+    const permission = { ruleLifetimeMs: 60_000 };
+    const live = new RecordingDecisionEvents();
+    const fixed = new RecordingDecisionEvents();
+    const listener = new ProjectPermissionRequests(
+      new ProjectPermissionsUseCase(live),
+      permission,
+      new RecordingLogger().logger,
+    );
+
+    permission.ruleLifetimeMs = 86_400_000;
+    listener.requested({ request });
+    new ProjectPermissionRequests(
+      new ProjectPermissionsUseCase(fixed),
+      86_400_000,
+      new RecordingLogger().logger,
+    ).requested({ request });
+
+    const stale = new RecordingDecisionEvents();
+    new ProjectPermissionRequests(
+      new ProjectPermissionsUseCase(stale),
+      60_000,
+      new RecordingLogger().logger,
+    ).requested({ request });
+
+    expect(live.published).toHaveLength(1);
+    expect(live.published[0]?.decision.request).toEqual(fixed.published[0]?.decision.request);
+    expect(live.published[0]?.decision.request).not.toEqual(stale.published[0]?.decision.request);
+  });
+});
+
 describe('telling the follows — AnnounceDecisions', () => {
   it('announces each change, and logs how many it told', () => {
     const follows = new FollowDecisionsUseCase(new SequentialIds());

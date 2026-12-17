@@ -3,6 +3,7 @@ export { CLOCK, ID_GENERATOR } from './tokens';
 export { SCHEDULER } from './scheduler.port';
 export { FollowBook } from './follow-book';
 export type { Follow } from './follow-book';
+export { SerialQueue } from './serial-queue';
 export { SingleFlight } from './single-flight';
 export { SlidingWindowPace } from './sliding-window-pace';
 export type { CancelScheduled, Scheduler } from './scheduler.port';

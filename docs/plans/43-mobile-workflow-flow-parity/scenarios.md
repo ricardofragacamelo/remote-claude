@@ -86,6 +86,7 @@ leitura, sem cálculo próprio.
 | S-54 | ligar a camada duas vezes busca uma vez (cache do provider) | idem | unit | — | B-10 | ⬜ |
 | S-55 | o log `debug` do datasource leva o workflow e a contagem | eq | unit | — | B-10 | ⬜ |
 | S-56 | sair da página no meio da busca não atualiza um widget desmontado | conc | widget | — | B-10 | ⬜ |
+| S-72 | a folha do nó de um passo que rodou com dois agentes mostra a divisão por agente (nome, modelo e esforço), como o tooltip do web; com um agente só, nenhuma divisão ([D-11](decisions.md#f2--navegação-e-camadas)) | eq | widget | — | B-10 | ⬜ |
 | S-57 | a linha do tempo mostra uma barra por passo, na cor do estado, com a espera em hachura | eq | widget | — | B-11 | ⬜ |
 | S-58 | 200 linhas mostram tudo; 201 agrupam por passo | fron | unit | — | B-11 | ⬜ |
 | S-59 | "expandir" um grupo mostra os itens, e a rolagem segue fluida (lista preguiçosa) | est | widget | — | B-11 | ⬜ |

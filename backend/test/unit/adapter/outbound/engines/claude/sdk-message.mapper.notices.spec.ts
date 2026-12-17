@@ -235,7 +235,8 @@ describe('B-09 — the warnings', () => {
       payload: {
         kind: 'usage.limited',
         level: 'notice',
-        params: { status: 'allowed_warning', rateLimitType: 'five_hour' },
+        messageKey: 'sessions.notice.usageNear',
+        params: {},
       },
     });
 
@@ -245,7 +246,11 @@ describe('B-09 — the warnings', () => {
       rate_limit_info: { status: 'rejected' },
     });
     expect(rejected.events[0]).toMatchObject({
-      payload: { kind: 'usage.limited', level: 'warning' },
+      payload: {
+        kind: 'usage.limited',
+        level: 'warning',
+        messageKey: 'sessions.notice.usageReached',
+      },
     });
   });
 

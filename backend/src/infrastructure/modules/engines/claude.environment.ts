@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { CLAUDE_ENGINE } from '@adapter/outbound/engines/claude/claude-engine';
 import { parseEnvironment } from '@remote-claude/config';
 import type { EngineEnvironment, RawEnvironment } from '../../config/environment';
+import type { EngineSettingsDeclaration } from '../../config/installation-settings/catalog';
 
 /** The transports `git` itself knows — a scheme outside these is a typo, refused at boot (S-32). */
 const GIT_TRANSPORTS = ['https', 'http', 'ssh', 'git', 'file'] as const;
@@ -69,9 +70,88 @@ export function loadClaudeSettings(source: RawEnvironment): ClaudeSettings {
   };
 }
 
+/** The CLI's own variables: it reads them itself, so they are set by the environment alone. */
+const CLI_GROUP = 'claudeCli';
+const CLI_CONFIG_DIR = 'CLAUDE_CONFIG_DIR';
+const CLI_ENABLE_TASKS = 'CLAUDE_CODE_ENABLE_TASKS';
+
+/**
+ * The variables of `claude` on the settings screen (ADR-033), each after the one it follows in
+ * `.env.example`. A new variable of the engine enters here — see
+ * docs/architecture/shared/14-installation-settings.md#criar-uma-variável-nova.
+ */
+const claudeSettings: EngineSettingsDeclaration = {
+  lines: [
+    {
+      key: 'RC_MODEL_CHECK_MAX_BUDGET_USD',
+      after: 'RC_SESSION_AUTO_COMPACT_WINDOW',
+      group: 'sessions',
+      apply: 'restart',
+      fileReason: null,
+      secret: false,
+    },
+    {
+      key: 'RC_SESSION_DEFAULT_MODEL',
+      after: 'RC_MODEL_CHECK_MAX_BUDGET_USD',
+      group: 'sessions',
+      apply: 'restart',
+      fileReason: null,
+      secret: false,
+    },
+    {
+      key: 'RC_PLUGIN_DOWNLOAD_DIR',
+      after: 'RC_SESSION_DEFAULT_MODEL',
+      group: 'sessions',
+      apply: 'restart',
+      fileReason: null,
+      secret: false,
+    },
+    {
+      key: 'RC_SKILLS_PLUGIN_DIR',
+      after: 'RC_PLUGIN_DOWNLOAD_DIR',
+      group: 'sessions',
+      apply: 'restart',
+      fileReason: null,
+      secret: false,
+    },
+    {
+      key: 'RC_PLUGIN_SOURCE_SCHEMES',
+      after: 'RC_SKILLS_PLUGIN_DIR',
+      group: 'sessions',
+      apply: 'restart',
+      fileReason: null,
+      secret: false,
+    },
+    {
+      key: CLI_CONFIG_DIR,
+      after: 'RC_WORKFLOW_RUN_LOG_MAX_BYTES',
+      group: CLI_GROUP,
+      apply: 'file',
+      fileReason: 'stack',
+      secret: false,
+    },
+    {
+      key: CLI_ENABLE_TASKS,
+      after: CLI_CONFIG_DIR,
+      group: CLI_GROUP,
+      apply: 'file',
+      fileReason: 'stack',
+      secret: false,
+    },
+  ],
+  shape: claudeEnvironmentSchema.shape,
+  // By the names of the lines above: `CLAUDE_CODE_ENABLE_TASKS` is declared commented out in
+  // `.env.example` on purpose (left unset), and the catalogue test holds both lists equal.
+  read: () =>
+    Object.fromEntries(
+      [CLI_CONFIG_DIR, CLI_ENABLE_TASKS].map((key) => [key, process.env[key]] as const),
+    ),
+};
+
 /** The variables of `claude`, as the core validates them at boot. */
 export const claudeEnvironment: EngineEnvironment = {
   engine: CLAUDE_ENGINE,
+  settings: claudeSettings,
   load: (source) => ({ defaultModel: loadClaudeSettings(source).defaultModel }),
 };
 

@@ -41,9 +41,23 @@ export interface TemplateRunRequest {
   readonly workspace: string;
   readonly autonomy: AutonomyProfileName;
   readonly engine?: string | null;
+  /** The model and the effort of that engine — `null` for its configured defaults (ADR-034). */
+  readonly model?: string | null;
+  readonly effort?: string | null;
   readonly budgetUsd?: number | null;
   readonly timeout?: string | null;
   readonly commit?: TemplateParams['commit'];
+}
+
+/** The agent of a run of a model, as asked — each `null` for its configured default (ADR-034). */
+function agentOf(
+  request: Omit<TemplateRunRequest, 'inputs'>,
+): Pick<TemplateParams, 'engine' | 'model' | 'effort'> {
+  return {
+    engine: request.engine ?? null,
+    model: request.model ?? null,
+    effort: request.effort ?? null,
+  };
 }
 
 /**
@@ -175,8 +189,7 @@ export class WorkflowTemplates {
     userId: string,
     request: Omit<TemplateRunRequest, 'inputs'>,
   ): Promise<TemplateParams> {
-    const engine = request.engine ?? null;
-    const named = engine ?? this.installation.defaultEngine();
+    const named = request.engine ?? this.installation.defaultEngine();
     const capabilities = this.installation.engines().get(named);
     if (capabilities?.structuredOutput !== true) {
       throw new EngineCapabilityUnavailableError(named, 'structuredOutput');
@@ -189,7 +202,7 @@ export class WorkflowTemplates {
       autonomy: request.autonomy,
       budgetUsd: this.budgetOf(request.budgetUsd ?? null),
       timeout: this.timeoutOf(request.timeout ?? null),
-      engine,
+      ...agentOf(request),
       commit: request.commit ?? 'perItem',
     };
   }

@@ -140,8 +140,7 @@ export async function ptyPortFactory(
     {
       provide: TERMINAL_MIRROR_PORT,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) =>
-        new XtermHeadlessMirrorPort(config.terminal.scrollbackLines),
+      useFactory: (config: AppConfig) => new XtermHeadlessMirrorPort(config.terminal),
     },
     { provide: TERMINAL_BROADCASTER, useClass: HubTerminalBroadcaster },
     {
@@ -230,7 +229,7 @@ export async function ptyPortFactory(
           ids,
           clock,
           config.oidc.webClientId,
-          config.terminal.stepUpWindowMs,
+          config.terminal,
           scheduler,
           BACKPRESSURE,
           { profiles, trail },
@@ -260,7 +259,7 @@ export async function ptyPortFactory(
           broadcaster,
           clock,
           config.oidc.webClientId,
-          config.terminal.stepUpWindowMs,
+          config.terminal,
           trail,
         ),
     },
@@ -301,7 +300,7 @@ export async function ptyPortFactory(
           workspaces,
           registry,
           config.terminal.limits,
-          config.terminal.stepUpWindowMs,
+          config.terminal,
         ),
     },
     {
@@ -324,14 +323,7 @@ export async function ptyPortFactory(
         ender: TerminalEnder,
         clock: Clock,
         config: AppConfig,
-      ) =>
-        new ReapTerminalsUseCase(
-          registry,
-          ender,
-          clock,
-          config.terminal.detachGraceMs,
-          config.terminal.idleTtlMs,
-        ),
+      ) => new ReapTerminalsUseCase(registry, ender, clock, config.terminal),
     },
     {
       provide: TerminalReaperJob,
@@ -342,15 +334,7 @@ export async function ptyPortFactory(
         logger: Logger,
         scheduler: Scheduler,
         config: AppConfig,
-      ) =>
-        new TerminalReaperJob(
-          reap,
-          hub,
-          logger,
-          scheduler,
-          config.terminal.detachGraceMs,
-          config.terminal.idleTtlMs,
-        ),
+      ) => new TerminalReaperJob(reap, hub, logger, scheduler, config.terminal),
     },
     TerminalWatcherTracker,
     TerminalAllowlistReloadListener,

@@ -38,17 +38,18 @@ function setUp() {
   const broadcaster = new FakeTerminalBroadcaster();
   const clock = new FixedClock(NOW);
   const { trail, writer } = aRecordingTrail(clock);
+  const window = { stepUpWindowMs: WINDOW_MS };
   const useCase = new AttachTerminalUseCase(
     allowlist,
     registry,
     broadcaster,
     clock,
     WEB_CLIENT_ID,
-    WINDOW_MS,
+    window,
     trail,
   );
 
-  return { allowlist, registry, broadcaster, useCase, writer };
+  return { allowlist, registry, broadcaster, useCase, writer, window };
 }
 
 describe('AttachTerminalUseCase — plan 12, F1 · B-10', () => {
@@ -254,5 +255,30 @@ describe('AttachTerminalUseCase — plan 12, F1 · B-10', () => {
         connection: A_CONNECTION,
       }),
     ).rejects.toThrow('database down');
+  });
+
+  it('reads the step-up window in force on every attach — ADR-033', async () => {
+    const { registry, useCase, window } = setUp();
+    registry.add(
+      {
+        terminal: aTerminal({ ownerId: OWNER.value }),
+        handle: new FakePtyHandle(),
+        mirror: new FakeTerminalMirror(),
+      },
+      OWNER,
+    );
+    const command = {
+      principal: principal({ authTime: new Date(NOW.getTime() - 2 * 60_000) }),
+      terminalId: TERMINAL_ID,
+      connection: A_CONNECTION,
+    };
+
+    window.stepUpWindowMs = 60_000;
+
+    await expect(useCase.execute(command)).rejects.toThrow(StepUpRequiredError);
+
+    window.stepUpWindowMs = WINDOW_MS;
+
+    await expect(useCase.execute(command)).resolves.toMatchObject({ seq: 0 });
   });
 });

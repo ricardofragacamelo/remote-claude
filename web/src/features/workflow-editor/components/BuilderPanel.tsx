@@ -3,7 +3,8 @@ import { Folder, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowBuilderConversation } from '@remote-claude/contracts';
 
-import { useLiveSession } from '@/features/session';
+import { effortLabel } from '@/features/agent-settings';
+import { useEngines, useLiveSession } from '@/features/session';
 import { Button } from '@/shared/components/ui/button';
 import { isAnswering } from '../hooks/useBuilderConversation';
 import type { BuilderControl, StartOptions } from '../hooks/useBuilderConversation';
@@ -12,7 +13,9 @@ import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
 import type { BuilderDraft } from '../lib/builder-draft';
 import type { ProposalControl } from '../hooks/useProposal';
 import type { Ask } from '../lib/quick-asks';
+import { useQueuedAsks } from '../hooks/useQueuedAsks';
 import { BuilderComposer } from './BuilderComposer';
+import { BuilderTranscript, QueuedAsks } from './BuilderTranscript';
 import type { StepFocus } from './BuilderComposer';
 import { EndedNotice, LiveWork, Reply, Status } from './BuilderLive';
 import { BuilderProposal } from './BuilderProposal';
@@ -109,15 +112,41 @@ export function BuilderPanel(props: BuilderPanelProps): React.JSX.Element {
         onStart={(folder, first) => {
           const options = startOptions(props.about, first, document.text);
           if (options === undefined) {
-            builder.start(folder, setup.model);
+            builder.start(folder, setup.agent);
           } else {
-            builder.start(folder, setup.model, options);
+            builder.start(folder, setup.agent, options);
           }
         }}
       />
     );
   }
   return <ConversationColumn {...props} conversation={conversation} />;
+}
+
+/** The agent of the conversation: its engine, model and effort — "default" where none was chosen. */
+function AgentLine({
+  conversation,
+}: {
+  readonly conversation: WorkflowBuilderConversation;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const engines = useEngines();
+  const fallback = t('workflowEditor.builder.defaultModel');
+  const parts = [
+    engines.nameOf(conversation.engine ?? null),
+    conversation.model ?? fallback,
+    conversation.effort == null ? fallback : effortLabel(t, conversation.effort),
+  ];
+  return (
+    <span className="flex items-center gap-1 text-ui-xs text-muted-foreground">
+      {parts.map((part, index) => (
+        <span key={index} className="flex items-center gap-1">
+          {index > 0 && <span aria-hidden className="size-1 rounded-full bg-muted-foreground" />}
+          {part}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** The heading of a conversation: the folder, the model, where it is, and "End" asked first (D-13). */
@@ -140,9 +169,7 @@ function Heading({ conversation, onEnd }: HeadingProps): React.JSX.Element {
         <Folder aria-hidden className="size-3.5 shrink-0" />
         <span className="truncate">{conversation.workspace.split('/').at(-1)}</span>
       </span>
-      <span className="text-ui-xs text-muted-foreground">
-        {conversation.model ?? t('workflowEditor.builder.defaultModel')}
-      </span>
+      <AgentLine conversation={conversation} />
       {conversation.state !== 'ended' && (
         <Button
           variant="outline"
@@ -241,6 +268,7 @@ function ConversationColumn({
   const send = (ask: Ask): void => {
     builder.send(ask, document.text);
   };
+  const queue = useQueuedAsks(conversation, builder.sending, builder.error !== null, send);
   useStepGivenBack(builder, focus);
   return (
     <section
@@ -253,7 +281,7 @@ function ConversationColumn({
           {note}
         </p>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+      <BuilderTranscript conversationId={conversation.id} className="p-3">
         <LiveWork conversation={conversation} live={live} />
         {last !== undefined && !answering && (
           <LastAnswer
@@ -268,16 +296,22 @@ function ConversationColumn({
             }}
           />
         )}
-      </div>
+      </BuilderTranscript>
       <div className="flex flex-col gap-2 border-t p-2">
-        <Status conversation={conversation} error={builder.error} onAgain={builder.end} />
+        <Status
+          conversation={conversation}
+          error={builder.error}
+          onAgain={builder.end}
+          live={live}
+        />
         {conversation.state !== 'ended' && (
           <>
             {!waiting && <BuilderQuickAsks disabled={false} onAsk={send} />}
+            <QueuedAsks queued={queue.queued} onRemove={queue.remove} />
             <BuilderComposer
-              disabled={waiting}
+              disabled={false}
               answering={answering}
-              onSend={send}
+              onSend={queue.submit}
               onStop={live.interrupt}
               draft={draftOf(builder, draft)}
               folder={conversation.workspace}

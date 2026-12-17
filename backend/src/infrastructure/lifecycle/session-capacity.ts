@@ -25,7 +25,8 @@ export function machineMemoryBytes(
 /**
  * The registry of live sessions, with the capacity this machine was found to have.
  *
- * Read once, at boot, and said out loud: an operator wondering why the eleventh session was
+ * Derived at boot and said out loud — and derived again from the configuration in force whenever it
+ * is asked, since the settings screen changes it in execution (ADR-033): an operator wondering why the eleventh session was
  * refused on one machine and the fourth on another finds the answer on the first line that
  * mentions sessions ([D-01](../../../../docs/plans/05-hardening-operations/decisions.md)).
  */
@@ -53,7 +54,12 @@ export function sessionRegistryFor(
     'session capacity derived from the machine memory',
   );
 
-  return new SessionRegistry(limit, clock);
+  // The capacity follows the settings screen (ADR-033): the same formula, over the configuration in
+  // force; the machine's memory stays what it was at boot.
+  return new SessionRegistry(
+    () => sessionCapacity({ memoryBytes, ...config.session.capacity }),
+    clock,
+  );
 }
 
 /** DI token of the RAM the capacity is derived from — replaced by a suite that needs a small box. */

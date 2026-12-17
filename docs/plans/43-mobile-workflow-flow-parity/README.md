@@ -87,7 +87,7 @@ calcula layout, escopo nem estatística.
 |---|---|---|---|
 | Normas e tema | B-01, B-02 | [mobile/04](../../architecture/mobile/04-ui.md), [shared/02-i18n](../../architecture/shared/02-i18n.md) | S-01…S-08 |
 | O desenho | B-03…B-07 | [mobile/01](../../architecture/mobile/01-architecture.md), [mobile/04](../../architecture/mobile/04-ui.md) | S-09…S-38 |
-| Navegação e camadas | B-08…B-11 | [mobile/03](../../architecture/mobile/03-state-and-data.md), [mobile/04](../../architecture/mobile/04-ui.md) | S-39…S-66 |
+| Navegação e camadas | B-08…B-11 | [mobile/03](../../architecture/mobile/03-state-and-data.md), [mobile/04](../../architecture/mobile/04-ui.md) | S-39…S-66, S-72 |
 | E2E e portões | B-12, B-13 | [mobile/06](../../architecture/mobile/06-testing.md) | S-67…S-71 |
 
 ---

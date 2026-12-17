@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BadgeCheck, CircleHelp } from 'lucide-react';
+import { BadgeCheck, CircleHelp, Settings2 } from 'lucide-react';
 
 import { engineOf, eventKindOf, filesOf, FILES_SHOWN } from '@/features/audit/lib/event-kinds';
 
@@ -58,5 +58,16 @@ describe('the kinds of fact', () => {
     expect(engineOf(fact({ engine: 'claude' }))).toBe('claude');
     expect(engineOf(fact({ engine: 7 }))).toBeUndefined();
     expect(engineOf(fact(null))).toBeUndefined();
+  });
+
+  it('explains a change and a restore of an environment variable on the settings screen — ADR-033', () => {
+    expect(eventKindOf('installationSetting.changed')).toMatchObject({
+      icon: Settings2,
+      sentence: 'audit.eventKind.installationSettingChanged',
+    });
+    expect(eventKindOf('installationSetting.reset')).toMatchObject({
+      icon: Settings2,
+      sentence: 'audit.eventKind.installationSettingReset',
+    });
   });
 });

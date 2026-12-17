@@ -60,6 +60,16 @@ describe('the conversations with the workflow assistant — plan 38, F2', () => 
       expect(builder.read(conversation.id, OWNER)).toBe(conversation);
     });
 
+    it('opens as the agent chosen, with its model and effort — each the agent`s default when not chosen', async () => {
+      const chosen = await open({ engine: 'claude', model: 'big', effort: 'high' });
+      await open();
+
+      expect(sessions.opened[0]).toMatchObject({ engine: 'claude', model: 'big', effort: 'high' });
+      expect(sessions.opened[1]).toMatchObject({ engine: null, model: null, effort: null });
+      expect(chosen).toMatchObject({ engine: 'claude', model: 'big', effort: 'high' });
+      expect(trail.at(-1)?.details).toMatchObject({ engine: null, model: null, effort: null });
+    });
+
     it('refuses a workflow that is not the person’s, opening nothing — S-33', async () => {
       await expect(open({ workflowId: 'W9' })).rejects.toThrow(WorkflowNotFoundError);
       await expect(open({ userId: 'auth|other' })).rejects.toThrow(WorkflowNotFoundError);

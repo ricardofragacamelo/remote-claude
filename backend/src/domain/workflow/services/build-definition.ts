@@ -239,6 +239,8 @@ export function buildDefinition(
       name: String(raw['name']),
       description: textOrNull(raw['description']),
       engine: textOrNull(raw['engine']),
+      model: textOrNull(raw['model']),
+      effort: textOrNull(raw['effort']),
       trigger,
       inputs: inputsOf(raw['inputs']),
       limits: limits.limits,
@@ -284,11 +286,13 @@ function profileResponderOf(record: unknown): ProfileResponderSettings | null {
   }
   const minimum = record['minConfidence'];
   return {
+    ...(typeof record['engine'] === 'string' ? { engine: record['engine'] } : {}),
     ...(typeof record['prompt'] === 'string' ? { prompt: record['prompt'] } : {}),
     ...(minimum === 'low' || minimum === 'medium' || minimum === 'high'
       ? { minConfidence: minimum }
       : {}),
     ...(typeof record['model'] === 'string' ? { model: record['model'] } : {}),
+    ...(typeof record['effort'] === 'string' ? { effort: record['effort'] } : {}),
   };
 }
 

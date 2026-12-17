@@ -18,7 +18,14 @@ import type { AppConfig } from '../config/environment';
 import { APP_CONFIG, loadConfig } from '../config/environment';
 import { SystemClock } from '@shared/time/system-clock';
 import { SystemScheduler } from '@shared/time/system-scheduler';
-import { processEnvironment } from '../config/process-environment';
+import {
+  bootInstallation,
+  INSTALLATION_BOOT,
+  loaderOf,
+  validatorOf,
+} from '../config/installation-settings/boot';
+import type { InstallationBoot } from '../config/installation-settings/boot';
+import { LiveSettings } from '../config/installation-settings/live-settings';
 import { ENGINE_ENVIRONMENTS } from './engines';
 
 /**
@@ -33,10 +40,32 @@ import { ENGINE_ENVIRONMENTS } from './engines';
 @Global()
 @Module({
   providers: [
+    // What this boot is configured with (ADR-033): the command line over what the settings screen
+    // stored over the environment — read before anything else, the stored values a validator refuses
+    // set aside.
+    {
+      provide: INSTALLATION_BOOT,
+      useFactory: (): Promise<InstallationBoot> =>
+        bootInstallation(process.argv, ENGINE_ENVIRONMENTS),
+    },
     // The core's variables and every engine's, validated together: one list of every problem.
     {
       provide: APP_CONFIG,
-      useFactory: () => loadConfig(processEnvironment(), ENGINE_ENVIRONMENTS),
+      inject: [INSTALLATION_BOOT],
+      useFactory: (boot: InstallationBoot) => loadConfig(boot.raw, ENGINE_ENVIRONMENTS),
+    },
+    // The same object, changed in place when a `runtime` value changes on the screen.
+    {
+      provide: LiveSettings,
+      inject: [INSTALLATION_BOOT, APP_CONFIG],
+      useFactory: (boot: InstallationBoot, config: AppConfig) =>
+        new LiveSettings(
+          boot.settings,
+          boot.catalog,
+          config,
+          validatorOf(ENGINE_ENVIRONMENTS),
+          loaderOf(ENGINE_ENVIRONMENTS),
+        ),
     },
     { provide: CLOCK, useClass: SystemClock },
     { provide: SCHEDULER, useClass: SystemScheduler },
@@ -71,6 +100,17 @@ import { ENGINE_ENVIRONMENTS } from './engines';
         createRootLogger({ level: config.logLevel, service: 'backend' }, tee),
     },
   ],
-  exports: [APP_CONFIG, CLOCK, ID_GENERATOR, LOGGER, LOG_STORE, LogTee, PATH_LOCK, SCHEDULER],
+  exports: [
+    APP_CONFIG,
+    CLOCK,
+    ID_GENERATOR,
+    INSTALLATION_BOOT,
+    LiveSettings,
+    LOGGER,
+    LOG_STORE,
+    LogTee,
+    PATH_LOCK,
+    SCHEDULER,
+  ],
 })
 export class PlatformModule {}

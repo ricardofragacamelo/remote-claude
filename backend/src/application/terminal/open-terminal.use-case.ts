@@ -82,7 +82,8 @@ export class OpenTerminalUseCase {
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly webClientId: string,
-    private readonly stepUpWindowMs: number,
+    /** The terminal's configuration in force — the step-up window changes on the settings screen. */
+    private readonly terminal: { readonly stepUpWindowMs: number },
     private readonly scheduler: Scheduler,
     private readonly flow: TerminalFlowSettings,
     private readonly collaborators: OpenTerminalCollaborators,
@@ -110,7 +111,7 @@ export class OpenTerminalUseCase {
       command.principal,
       this.webClientId,
       now,
-      this.stepUpWindowMs,
+      this.terminal.stepUpWindowMs,
     );
     assertValidTerminalDimensions(command.cols, command.rows);
 

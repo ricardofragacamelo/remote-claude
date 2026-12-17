@@ -39,6 +39,12 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { LOCAL_ALLOWLIST_FILE, activeAllowlist, withActiveAllowlist } from './lib/allowlist.mjs';
+import {
+  backendCommand,
+  catalogueVariables,
+  computedSettings,
+  splitBackendOptions,
+} from './lib/backend-settings.mjs';
 import { repoRoot } from './lib/paths.mjs';
 import { resolveComposeCli } from './lib/compose.mjs';
 import { run } from './lib/exec.mjs';
@@ -66,6 +72,8 @@ import {
   projectName,
   recordLocalPorts,
   resolveAvailablePorts,
+  resolvePorts,
+  withMovedPorts,
   serviceUrls,
   watchEnvironment,
   withWebIssuer,
@@ -115,11 +123,43 @@ let composeStarted = false;
 // the ports printed in the URL board have to be the ones compose actually published.
 loadDotEnv(repoRoot);
 
-const startArgs = parseStartArgs(process.argv.slice(2));
+// What `.env` said, before this run computes anything: what differs from it at the end is computed
+// here, and goes to the backend with `--set`, above what the settings screen stored (ADR-033).
+const startedEnvironment = { ...process.env };
+
+// `pnpm dev -- --set KEY=VALUE --env-only`: the backend's own options, handed on as they came.
+const backendOptions = splitBackendOptions(process.argv.slice(2));
+if (backendOptions.problem !== null) {
+  fail(backendOptions.problem);
+  hint('usage: `pnpm dev -- --set KEY=VALUE --env-only`');
+  process.exit(1);
+}
+const startArgs = parseStartArgs(backendOptions.rest);
 if (!startArgs.ok) {
   fail(startArgs.message);
-  hint('usage: `pnpm dev`, or `pnpm dev:public [--url <origin>]`');
+  hint(
+    'usage: `pnpm dev`, or `pnpm dev:public [--url <origin>]`, each with `-- --set KEY=VALUE --env-only`',
+  );
   process.exit(1);
+}
+
+/**
+ * The `pnpm` arguments of one workspace's dev server — the backend's with what this run computed and
+ * what the person typed after `--`, on its command line (ADR-033).
+ *
+ * @param {string} workspace
+ * @param {NodeJS.ProcessEnv} environment the environment the dev servers start with
+ * @returns {string[]}
+ */
+function devCommand(workspace, environment) {
+  const head = ['--silent', '--filter', `./${workspace}`, 'dev'];
+  if (workspace !== 'backend') {
+    return head;
+  }
+  return backendCommand(head, [
+    ...computedSettings(startedEnvironment, environment, catalogueVariables()),
+    ...backendOptions.settings,
+  ]);
 }
 
 /** Whether this run goes behind the tunnel. */
@@ -376,8 +416,12 @@ const shutdown = cleanupOnce(async () => {
 async function main() {
   title(publicMode ? 'dev — public stack' : 'dev — local stack');
 
+  const asked = resolvePorts(process.env);
   const { ports, reassigned } = await resolveAvailablePorts(process.env);
   reportReassignedPorts(reassigned);
+  // A port swapped away from its default moves the addresses `.env` wrote with it — the database the
+  // backend dials and the issuer of the tokens — or the backend starts against the old one.
+  Object.assign(process.env, withMovedPorts(process.env, asked, ports));
   // So `pnpm mobile:install`/`pnpm mobile:local`, run later in another process, learn of a `web`
   // swapped away from its default instead of building the app against a port nothing answers on.
   recordLocalPorts(path.join(repoRoot, LOCAL_PORTS_FILE), ports);
@@ -434,7 +478,7 @@ async function main() {
 
     // `--silent` mutes pnpm's own reporter, not the dev server: without it every Ctrl+C ends in a
     // `Command failed with signal "SIGTERM"` per workspace, for a stop this script asked for.
-    const proc = startProc('pnpm', ['--silent', '--filter', `./${workspace}`, 'dev'], {
+    const proc = startProc('pnpm', devCommand(workspace, environment), {
       cwd: repoRoot,
       env: environment,
     });

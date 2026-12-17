@@ -83,6 +83,30 @@ describe('NoticeRow — plan 27, F6 · B-19, B-20', () => {
     expect(screen.getByText('Answered by claude-haiku instead of claude-opus')).toBeInTheDocument();
   });
 
+  it.each([
+    ['sessions.notice.usageNear', {}, /Close to the usage limit/],
+    ['sessions.notice.usageReached', {}, /usage limit of this account was reached/],
+    ['sessions.notice.usageLimited', { status: 'allowed_warning' }, /Close to the usage limit/],
+    [
+      'sessions.notice.usageLimited',
+      { status: 'rejected' },
+      /usage limit of this account was reached/,
+    ],
+  ])(
+    'a usage notice %s %o is said in words, never with the CLI status',
+    (messageKey, params, said) => {
+      render(
+        <NoticeRow
+          entry={notice({ noticeKind: 'usage.limited', text: null, messageKey, params })}
+        />,
+      );
+
+      fireEvent.click(screen.getByText('Usage limit'));
+      expect(screen.getByText(said)).toBeInTheDocument();
+      expect(screen.queryByText(/allowed_warning|rejected/)).toBeNull();
+    },
+  );
+
   it('U-11 · a kind this build has no line for reads as unknown, named by the detail', () => {
     render(
       <NoticeRow

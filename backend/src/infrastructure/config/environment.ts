@@ -12,6 +12,7 @@ import type { WorkflowCeilings, WorkflowImportLimits } from '@domain/workflow';
 import type { FileLimits, HistoryLimits, TransferLimits, WatchSettings } from '@application/files';
 import type { AttachmentLimits, ComposerLimits } from '@application/session';
 import type { FollowSettings } from '@application/transcript';
+import type { EngineSettingsDeclaration } from './installation-settings/catalog';
 
 /**
  * Every variable the backend reads, with what it is for.
@@ -763,6 +764,9 @@ export interface EngineSettings {
 export interface EngineEnvironment {
   /** The engine, by the name its port registers. */
   readonly engine: string;
+
+  /** Its variables on the settings screen (ADR-033): where they go, their schema, their values. */
+  readonly settings?: EngineSettingsDeclaration;
 
   /** @throws {ConfigurationError} listing every problem of the engine's variables */
   load(source: RawEnvironment): EngineSettings;

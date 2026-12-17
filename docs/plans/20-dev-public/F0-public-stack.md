@@ -53,7 +53,11 @@ proxy — `/api` sem o prefixo e com o `Path=/auth` do cookie reescrito, `/ws` c
 `start-local.mjs --public [--url <origem>]`: valida a origem, confere o túnel, **abre o túnel
 antes do compose** (falha barata primeiro), sobe o compose com o override, registra o redirect,
 sobe backend e web com o ambiente público e mostra a URL pública no quadro, com o aviso do
-R-01. Ctrl+C derruba na ordem inversa, o túnel por último antes do `compose stop`.
+R-01. Desde 2026-12-17 ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou), [D-09](decisions.md#f0--stack-pública)), o backend recebe o que o
+script calcula — o `OIDC_ISSUER` público, o `RC_PUBLIC_URL`, as portas trocadas — por `--set`
+(`scripts/lib/backend-settings.mjs`), para um valor guardado na tela nunca vencer o modo público; o
+web, pelo ambiente. Isso já está em `start-local.mjs`; o que falta à task é a verificação à mão
+(S-34…S-36). Ctrl+C derruba na ordem inversa, o túnel por último antes do `compose stop`.
 `.env.example` e o catálogo do README entram na mesma entrega.
 
 ### B-07 — O authtoken guardado no repositório, fora do git ✅

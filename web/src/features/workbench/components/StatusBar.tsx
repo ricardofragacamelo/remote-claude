@@ -57,8 +57,18 @@ export function StatusBar({ tab }: StatusItemProps): React.JSX.Element {
       aria-label={t('status.bar.label')}
       className="flex h-touch shrink-0 items-center justify-between gap-2 bg-statusbar px-2 text-ui-sm text-statusbar-foreground md:h-statusbar"
     >
-      <Side items={sideOf(items, 'left')} tab={tab} className="min-w-0 flex-1 overflow-x-auto" />
-      <Side items={sideOf(items, 'right')} tab={tab} className="min-w-0 overflow-x-auto" />
+      {/*
+       * `static`: the sides scroll sideways but stay out of the base rule that positions every box
+       * that scrolls (web/03 · A página nunca rola) — nothing in a status item is placed against its
+       * side, the frame of the app already holds what is, and a positioned side makes the contrast
+       * check read the editor's background under the bar.
+       */}
+      <Side
+        items={sideOf(items, 'left')}
+        tab={tab}
+        className="static min-w-0 flex-1 overflow-x-auto"
+      />
+      <Side items={sideOf(items, 'right')} tab={tab} className="static min-w-0 overflow-x-auto" />
     </footer>
   );
 }

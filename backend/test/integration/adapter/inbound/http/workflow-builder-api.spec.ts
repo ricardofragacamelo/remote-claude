@@ -97,6 +97,16 @@ describe('the conversations with the workflow assistant', () => {
     expect(origins).toEqual([{ origin_kind: 'builder' }]);
   });
 
+  it('opens as the agent chosen — engine, effort — and says it back; a malformed one is refused (ADR-034)', async () => {
+    const opened = await open({ engine: 'claude', effort: 'high' });
+
+    expect(opened.status).toBe(201);
+    expect(opened.body).toMatchObject({ engine: 'claude', model: null, effort: 'high' });
+    expect(w.harness.app.get(SessionRegistry).all()).toHaveLength(1);
+    expect((await open({ effort: 7 })).status).toBe(400);
+    expect((await open({ engine: '' })).status).toBe(400);
+  });
+
   it('refuses a workflow that is not there, a folder out of the allowed ones and a bad body — S-33, S-18, S-03', async () => {
     expect((await open({ workflowId: 'NOPE' })).status).toBe(404);
     expect((await open({ workflowId: 'NOPE' })).body.error.code).toBe('WORKFLOW_NOT_FOUND');

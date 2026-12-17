@@ -17,6 +17,7 @@ import { AppError } from '@/shared/api/errors';
 import { writeVisitor } from '@/shared/lib/visitor-storage';
 import { anEngineList } from '../../../support/engines';
 import { render, translator } from '../../../support/render';
+import { DEFAULTS } from '../../../support/claude-settings';
 import { aBuilderTurn, aConversation } from '../../../support/workflow-builder';
 import { aDetail, aVersion } from '../../../support/workflow-definitions';
 import { aValidation, anAction, anEditorBackend } from '../../../support/workflow-editor';
@@ -93,6 +94,9 @@ function readOf(path: string): unknown {
   }
   if (path === '/workspaces/open-folders') {
     return { folders: [{ path: '/srv/app' }] };
+  }
+  if (/^\/engines\/.*\/defaults/.test(path)) {
+    return DEFAULTS;
   }
   return /^\/(workspaces\/recent|engines\/)/.test(path) ? { folders: [], models: [] } : undefined;
 }
@@ -306,7 +310,9 @@ describe('a run that failed, in the editor — plan 41, B-14', () => {
       {
         workflowId: 'wf-1',
         workspace: null,
+        engine: null,
         model: null,
+        effort: null,
         locale: 'en',
         purpose: 'diagnose',
         runId: 'r1',

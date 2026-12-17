@@ -10,13 +10,13 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F0 — Menu
-**Última atualização:** 2026-11-30
-**Bloqueios:** o portão 7 cai nos testes do terminal real do backend quando a máquina está carregada (ciclos 2 e 3); escalado ao usuário em 2026-11-30
+**Fase corrente:** F1 — E2e: B-06 entregue (conferida em 2026-12-17, [D-06](decisions.md#f1--e2e)); falta a B-07, o portão completo
+**Última atualização:** 2026-12-17
+**Bloqueios:** nenhum. O portão 7 caía nos testes do terminal real do backend com a máquina carregada (ciclos 2 e 3, escalado em 2026-11-30); os `pnpm verify:full` dos planos fechados depois disso passaram verdes
 
 ```
 F0 ████████████████████ 100%   ✅ concluída
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F1 ██████████░░░░░░░░░░  50%   🔄 em andamento
 ```
 
 ---
@@ -28,8 +28,8 @@ F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
 | [F0](F0-menu.md) | B-01…B-05 | 5/5 | ✅ |
-| [F1](F1-e2e.md) | B-06, B-07 | 0/2 | 🔲 |
-| **Total** | **B-01…B-07** | **5/7** | 🔄 |
+| [F1](F1-e2e.md) | B-06, B-07 | 1/2 | 🔄 |
+| **Total** | **B-01…B-07** | **6/7** | 🔄 |
 
 ---
 
@@ -37,7 +37,7 @@ F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 21 | 3 | 0 | 18 | 0 |
+| [Matriz](scenarios.md) | 21 | 1 | 0 | 20 | 0 |
 
 ---
 
@@ -48,7 +48,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 5 | 0 | 0 | 5 | 0 |
+| [Decisões](decisions.md) | 6 | 0 | 0 | 6 | 0 |
 
 ---
 
@@ -72,6 +72,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
 | 2026-11-30 | D-05 mudou: o `SideMenu` guarda que já fechou | o `isDrawerOpen` continua verdadeiro durante a animação de saída — o S-07 falhou com a ação feita duas vezes | `core/widgets/side_menu.dart` |
+| 2026-12-17 | [D-06](decisions.md#f1--e2e): a B-06 já estava entregue desde o commit da F0 (o robô do menu em oito e2e do app, verdes no fechamento do plano 41); falta só a B-07. O trabalho feito sem plano no dia não muda este plano | conferência dos planos não executados depois do trabalho sem plano de 2026-12-17, pedida pelo usuário | B-06; S-19, S-20 |
 
 ---
 

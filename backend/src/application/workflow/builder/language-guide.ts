@@ -61,11 +61,15 @@ text is the source of truth: the editor draws it, validates it and saves it as v
 - steps (required, at least one): an ordered map \`name: step\`. The first step is the entry. Names are
   lower case, digits and dashes (\`review-code\`), unique, never starting with \`$\`.
 - engine: the engine its sessions open on; absent, the installation's default.
+- model, effort: the model and the effort of that engine, for every session of it that names none —
+  a step, a responder, a diagnosis. A session of another engine never takes them. Absent, each engine
+  runs on its configured defaults: write them only when the person asks for one.
 - limits: maxDepth, maxRunsPerHour, timeout (a duration), maxCostUsd, maxSessions, maxIterations,
   concurrency (skip, queue or parallel), maxParallel, maxVisits. A run with no timeout has no limit of
   time, and one with no maxCostUsd no limit of cost: write them only when the person asks for one.
 - autonomy: supervised, balanced (default) or autonomous — who decides what inside a long run.
-- responders, git ({ branch, commit: perItem|atEnd|never, worktree }), verify (the default command of
+- responders: architect and reviewer, each with engine, model, effort, prompt and minConfidence.
+- git ({ branch, commit: perItem|atEnd|never, worktree }), verify (the default command of
   verify steps), notifyOn (runStarted, runPaused, runStopped, runFinished, runFailed, budget80,
   itemDone, itemFailed, decision), runs ({ keep }), layout (canvas positions — leave it out).
 

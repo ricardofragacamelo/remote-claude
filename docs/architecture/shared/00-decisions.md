@@ -1592,3 +1592,171 @@ e a mesma validação:
 - **O diagnóstico** só abre para o dono da execução, e só se ela falhou ou parou com erro; a importada
   fica de fora. Leva o caminho dos passos, o erro, o diagnóstico e o texto da versão que rodou —
   **nunca o log**. A pasta é a do passo que falhou.
+
+**Emenda · 2026-12-17 · pedida pelo usuário, sem plano.** O uso do diálogo "Descrever o que quero"
+mostrou três faltas, corrigidas no diálogo e no painel do editor, que dividem as mesmas peças:
+
+- **A caixa do pedido nunca fecha.** Enquanto o assistente responde, o que a pessoa manda espera numa
+  **fila visível no cliente** ("Aguardando envio", cada item removível) e vai, um por vez, quando a
+  resposta termina; **Parar** continua ao lado. O backend segue recusando um segundo pedido durante a
+  resposta (`WORKFLOW_BUILDER_BUSY`, S-54) — a fila respeita isso, não o contorna. Um envio que falha
+  para a fila, e o próximo enviado à mão vai na hora. Isso substitui a caixa desligada durante a
+  resposta do [plano 39, D-13](../../plans/39-workflow-editor-redesign/decisions.md).
+- **A conversa acompanha o fim** enquanto a pessoa está nele, pelo mesmo `useFollowTail` das sessões;
+  rolar para cima para de puxar e mostra **Ir para o mais recente**.
+- **A conversa abre com o agente escolhido** — motor, modelo e esforço, cada um com o padrão
+  configurado daquele agente à vista ([ADR-034](#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente)).
+  `WorkflowBuilderOpen` e `WorkflowBuilderConversation` ganham `engine` e `effort`; o modelo listado no
+  contexto do primeiro turno é o do motor escolhido.
+
+---
+
+## ADR-033 — Configuração da instalação: o ambiente é o padrão, a tabela guarda o que a tela trocou
+
+**Status:** aceita · 2026-12-17 · pedida pelo usuário **sem plano**, com as respostas a quatro
+perguntas no mesmo dia. As regras, a API e a matriz de cenários estão em
+[14-installation-settings](14-installation-settings.md).
+
+**Contexto.** Até aqui, a configuração do backend nascia só do ambiente: `loadConfig` lia e
+validava as variáveis uma vez, na subida, e cada módulo copiava o que precisava. Mudar um limite
+(um teto de custo de workflow, o nível de log) exigia editar o `.env` e reiniciar, e o que cada
+variável faz só se lia no `.env.example` ou no
+[catálogo gerado](13-environment-variables.md). O usuário pediu uma seção da configuração com todas
+as variáveis, com nomes legíveis, explicação e impacto, em que as que fazem sentido possam ser
+trocadas em execução, mantendo o arquivo de ambiente como padrão.
+
+**Decisão.**
+
+- **O ambiente continua valendo para todas as variáveis, e é o padrão.** A tabela
+  `installation_settings` guarda só o que a tela trocou, uma linha por variável. A linha vence o
+  ambiente enquanto existe, e restaurar apaga a linha.
+- **A linha de comando vence tudo** (pedido do usuário): `--set CHAVE=VALOR` no comando do
+  backend. A precedência é linha de comando > banco de dados > ambiente > padrão do código, e a
+  tela mostra de onde vem cada valor. **`--env-only`** ignora a tabela inteira: é o caminho de
+  recuperação de um valor guardado que tranca todo mundo para fora, no lugar de um script que
+  apagasse linhas direto no banco.
+- **Três classes por variável, fixadas num catálogo do backend:** `runtime` (vale na hora, para o
+  que começa depois), `restart` (vale na próxima subida, que lê a tabela antes de `loadConfig`) e
+  `file` (só pelo ambiente). São `runtime`, por escolha do usuário, os limites de workflow, os de
+  sessão e de permissão, os de terminal e de WebSocket, as retenções e `LOG_LEVEL`. São `file` as
+  que existem antes do banco, as que o Compose, os scripts ou o build também leem e
+  `RC_OPERATOR_SUBS`, que decide quem altera esta própria tela.
+- **Todos veem, só o operador altera** (escolha do usuário). Segredo nunca sai do backend (escolha
+  do usuário): aparece como "definida" ou "vazia".
+- **Um valor só é gravado se a configuração inteira continuar válida**, pelo mesmo `loadConfig` da
+  subida. Na subida, uma linha que deixou de valer é descartada com aviso, em vez de travar o
+  backend; um valor válido mas errado no sentido se desfaz subindo com `--env-only`.
+- **O valor em execução é trocado no lugar.** Os módulos já recebem pedaços do mesmo objeto de
+  configuração; trocar uma `runtime` reescreve, nesse objeto, as folhas que ela alimenta. Um
+  consumidor de `runtime` lê a folha no momento em que começa algo, nunca uma cópia guardada no
+  construtor. Toda troca passa pela trilha antes de valer.
+
+**Alternativas descartadas.**
+
+- **Tudo editável em execução.** Cada consumidor precisaria ser refeito, inclusive os que abrem
+  porta, pool de banco ou cliente de OIDC na subida, para um ganho que só os limites têm.
+- **A tabela como fonte e o `.env` só como semente.** Quebra o pedido do usuário (o arquivo é o
+  padrão) e deixaria uma instalação sem banco legível sem configuração.
+- **Editar o próprio `.env` pela tela.** O backend escreveria num arquivo que o Compose e os scripts
+  também leem, e uma instalação de produção nem tem `.env`.
+- **Um serviço de configuração com assinatura por módulo.** Mais genérico, e com 140 pontos de
+  injeção a migrar; reescrever as folhas do objeto que eles já recebem cobre o mesmo com menos
+  superfície.
+
+---
+
+## ADR-034 — Agente, modelo e esforço andam juntos, e o padrão é o configurado do agente
+
+**Status:** aceita · 2026-12-17 · pedida pelo usuário, sem plano: "sempre tem que ter agente, modelo e
+effort, em qualquer lugar que se possa usar um agente; o modelo e o effort dependem do agente, e para
+cada agente vale o padrão da configuração quando não especificado".
+
+**Contexto.** O formato `workflow@1` tinha `engine` no topo e `engine`/`model`/`effort` só no
+`session.start`. O responder de uma pergunta e os do perfil aceitavam `model`, mas a sessão deles abria
+**sem** ele (defeito corrigido aqui), e as sessões só de leitura (diagnóstico, revisão do preflight,
+notas do arquiteto) abriam sempre com o motor do workflow e nada mais. O assistente escolhia só o
+modelo, sempre do motor padrão.
+
+**Decisão.**
+
+- **Onde uma sessão de agente é escrita, os três aparecem juntos**: o motor, o modelo entre os que
+  aquele motor oferece, e o esforço entre os níveis que aquele modelo aceita. Vale para o topo do
+  workflow (`engine`, `model`, `effort`), o `session.start`, o responder de `question.answer` e
+  `plan.decide`, os responders do perfil (`responders.architect`/`reviewer`, que ganham `engine` e
+  `effort`) e o assistente de workflow.
+- **Vazio é o padrão configurado do agente** — pasta, usuário, instalação, na ordem que a abertura de
+  sessão já aplica ([plano 28](../../plans/28-agent-neutral-core/README.md)). O produto nunca grava um
+  padrão no texto: a tela mostra qual é ("O padrão do agente — Opus (o seu padrão)").
+- **O modelo e o esforço do topo valem para as sessões do mesmo agente** que não escolhem os seus. Uma
+  sessão de outro motor nunca os herda — o modelo de um motor não existe no outro —, e cai nos padrões
+  configurados do seu agente. A regra é uma função pura do domínio (`sessionAgent`) e o web a espelha
+  para mostrar a herança ("O modelo do workflow — X").
+- **Trocar o motor limpa o modelo e o esforço** no seletor; trocar o modelo limpa o esforço que ele não
+  aceita. A abertura de sessão continua recusando o que o motor não anuncia.
+
+**Alternativas descartadas.**
+
+- **Gravar no texto o padrão em uso.** Congelaria um padrão que a pessoa muda na configuração, e o
+  mesmo workflow rodaria diferente em outra instalação.
+- **Herdar o modelo do topo também entre motores diferentes.** Mandaria a um motor um modelo que ele
+  não tem; a sessão seria recusada na abertura.
+- **Mostrar modelo e esforço só quando há motor escolhido.** Esconde o que vai rodar de fato; o pedido
+  foi o contrário.
+
+**Consequências.**
+
+- O formato ganha `model` e `effort` no topo e `engine`/`effort` nos responders do perfil; o
+  `WorkflowDefinition` ganha `model` e `effort`.
+- `readOnlyOpening` e a abertura do `session.start` passam por `sessionAgent`; o responder abre com o
+  `engine`, o `model` e o `effort` que escreve.
+- Executar e personalizar um modelo do produto (`/workflow-templates/:id/runs` e `/customize`) aceitam
+  `model` e `effort` ao lado do `engine` e os escrevem no topo do texto; o formulário do web tem o
+  `AgentPicker`, que vive em `features/agent-settings` (com os selects de modelo e esforço) para o
+  `workflow` e o `workflow-editor` o usarem. O app ainda não escolhe agente nesses formulários
+  ([plano 44, D-09](../../plans/44-workflow-create-organize/decisions.md)).
+- O catálogo do editor desenha `model` e `effort` com controles próprios (tipos `model` e `effort`), e
+  o assistente ganha o seletor de agente ([web/03](../web/03-ui-system.md#formulários-do-editor-de-workflow)).
+
+**Cenários** (cobertos por teste nas três camadas):
+
+| Dimensão | Cenários |
+|---|---|
+| Equivalência | sessão sem nada escrito (tudo padrão); passo com os três; responder com os três; só o topo escrito |
+| Fronteira | `model` vazio ou só espaços conta como ausente; motor do passo igual ao do topo herda; motor `null` no passo e no topo (o padrão) herda |
+| Erro | modelo que o motor não lista (`MODEL_NOT_AVAILABLE`); esforço que o modelo não aceita (recusado na abertura); motor sem `structuredOutput`/`readOnly` para o assistente |
+| Transição de estado | trocar o motor limpa modelo e esforço; trocar o modelo limpa o esforço que ele não aceita; trocar a pasta mantém o motor e limpa o resto |
+| Concorrência | pedido enviado durante a resposta vai para a fila e sai quando ela termina, um por vez; outro pedido que chegou antes vence (`WORKFLOW_BUILDER_BUSY`) e a fila para |
+| Idempotência | a fila nunca manda o mesmo pedido duas vezes; repintar sem mudança de estado não envia nada |
+
+---
+
+## ADR-035 — O formulário do editor de workflow é desenhado pelo tipo de cada campo, até o fim
+
+**Status:** aceita · 2026-12-17 · pedida pelo usuário, sem plano: controles claros para qualquer
+propriedade de qualquer passo, com explicação, verificação de erro e o texto como alternativa.
+
+**Decisão.**
+
+- **O backend deriva o catálogo de campos do JSON Schema, recursivo** (`children`, `item`, `entry`,
+  `discriminator`, até 3 níveis), e o `type` diz o controle — pelo schema, pelo `x-control` ou pelo
+  que o campo significa (`model`, `effort`, `cron`, `timezone`, os textos longos `longText` e
+  `longTemplate`). Os valores que o schema não lista vêm do catálogo, por campo: os tipos de
+  ferramenta de `allow`/`where` e as remediações.
+- **O web tem um controle por tipo** e nenhum campo desenhado pelo nome. Todo campo estruturado tem
+  "Editar como texto", e os controles com forma textual natural (duração, cron) oferecem digitar.
+- **Nunca texto puro onde há um conjunto conhecido; o padrão sempre visível; o erro no campo.** As
+  regras e a tabela de controles ficam em [web/03 · Formulários do editor de workflow](../web/03-ui-system.md#formulários-do-editor-de-workflow).
+
+**Alternativas descartadas.**
+
+- **Editar objetos só pelo YAML do campo** (o que havia): pedia conhecer a linguagem, que é o que o
+  formulário existe para poupar.
+- **Formulários escritos à mão por ação:** um campo novo no formato exigiria mudar a tela; derivado
+  do schema, ele aparece sozinho.
+
+**Consequências.**
+
+- O contrato `workflow-action-field` ganha os campos recursivos e os tipos novos — mudança nas três
+  pontas (o Dart é gerado).
+- Campo novo no formato com tipo novo entra no contrato, no catálogo, num controle e nos textos dos dois
+  idiomas (regra 7 em web/03).

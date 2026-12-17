@@ -33,4 +33,22 @@ describe('the settings of the gateway — B-06', () => {
       replayBufferSize: REPLAY_BUFFER_SIZE,
     });
   });
+
+  it('reads the limits in force, not a copy made at boot — ADR-033, S-73', () => {
+    const live = { ...websocket, trustedProxies: ['10.0.0.1'] };
+    const settings = wsSettingsFrom({ websocket: live });
+
+    live.maxFramesPerSecond = 5;
+    live.maxFrameBytes = 1024;
+    live.maxAttachedSessions = 2;
+    live.trustedProxies = ['10.0.0.2'];
+
+    expect(settings).toMatchObject({
+      maxFramesPerSecond: 5,
+      maxFrameBytes: 1024,
+      maxAttachedSessions: 2,
+      trustedProxies: ['10.0.0.2'],
+    });
+    expect(announcedLimits(settings)).toMatchObject({ maxFramesPerSecond: 5, maxFrameBytes: 1024 });
+  });
 });

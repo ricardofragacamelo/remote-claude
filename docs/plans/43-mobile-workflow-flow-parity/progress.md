@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-15
+**Última atualização:** 2026-12-17
 **Bloqueios:** depende do plano 42 concluído (a ordem dos planos é dependência)
 
 ```
@@ -41,7 +41,7 @@ F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 71 | 71 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 72 | 72 | 0 | 0 | 0 |
 
 ---
 
@@ -52,7 +52,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 10 | 0 | 0 | 10 | 0 |
+| [Decisões](decisions.md) | 11 | 0 | 0 | 11 | 0 |
 
 ---
 
@@ -73,7 +73,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-17 | [D-11](decisions.md#f2--navegação-e-camadas): ajuste ao trabalho feito sem plano no mesmo dia — a folha do nó mostra também a divisão por agente das estatísticas, que o plano 42 passou a mandar (ADR-034, 42 · D-16); nada mais muda, porque o app não escolhe agente num workflow | pedido do usuário: conferir os planos não executados depois do trabalho sem plano de 2026-12-17 | D-08, B-10; S-72 novo |
 
 ---
 

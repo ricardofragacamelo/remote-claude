@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-15
+**Última atualização:** 2026-12-17
 **Bloqueios:** depende do plano 43 concluído (a ordem dos planos é dependência)
 
 ```
@@ -43,7 +43,7 @@ F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 87 | 87 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 92 | 92 | 0 | 0 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 8 | 0 | 0 | 8 | 0 |
+| [Decisões](decisions.md) | 9 | 0 | 0 | 9 | 0 |
 
 ---
 
@@ -75,7 +75,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-17 | [D-09](decisions.md#f0--normas-e-contrato): ajuste ao trabalho feito sem plano no mesmo dia — começar de um modelo pede agente, modelo e esforço, no web e no app, e os pedidos aceitam `model` e `effort` (ADR-034); a galeria abre o "Descrever o que quero" que já existe (ADR-032 e a emenda) e mantém Importar; a barra entra no `WorkflowsToolbar` existente; as etiquetas do editor ficam fora do formulário do texto (ADR-035); `/workflows/run` no `page-never-scrolls` (regra 15) | pedido do usuário: conferir os planos não executados depois do trabalho sem plano de 2026-12-17, para a próxima execução não refazer nem contradizer | [README](README.md), D-01, D-07; B-02, B-03, B-07, B-08, B-09, B-12, B-13; S-41; S-88…S-92 novos |
 
 ---
 

@@ -44,6 +44,10 @@ const TITLE = {
   name: 'title',
   labelKey: 'workflowField.title.label',
   helpKey: 'workflowField.title.help',
+  children: [],
+  item: null,
+  entry: null,
+  discriminator: null,
 };
 const ACTIONS = [
   anAction('decision.request', {

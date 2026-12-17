@@ -185,8 +185,8 @@ export function aPermissionModule(
     registry,
     requests,
     deadlines,
-    broadcaster,
     events,
+    broadcaster,
     clock,
     settings,
     (requestId: string) => {

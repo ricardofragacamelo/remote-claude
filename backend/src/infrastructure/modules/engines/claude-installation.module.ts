@@ -37,7 +37,8 @@ import type {
 import { CLOCK } from '@application/shared';
 import type { Clock } from '@domain/shared';
 import { LOGGER, type Logger } from '@shared/logging/logger';
-import { processEnvironment } from '../../config/process-environment';
+import { INSTALLATION_BOOT } from '../../config/installation-settings/boot';
+import type { InstallationBoot } from '../../config/installation-settings/boot';
 import { ClaudeEngineModule } from './claude.module';
 import { CLAUDE_SETTINGS, loadClaudeSettings } from './claude.environment';
 import { SessionRegistryModule } from '../session-registry.module';
@@ -53,7 +54,11 @@ import { SessionRegistryModule } from '../session-registry.module';
 @Module({
   imports: [ClaudeEngineModule, SessionRegistryModule],
   providers: [
-    { provide: CLAUDE_SETTINGS, useFactory: () => loadClaudeSettings(processEnvironment()) },
+    {
+      provide: CLAUDE_SETTINGS,
+      inject: [INSTALLATION_BOOT],
+      useFactory: (boot: InstallationBoot) => loadClaudeSettings(boot.raw),
+    },
     { provide: LIVE_INSTALLATION, useClass: RegistryLiveInstallation },
     EphemeralClaude,
     { provide: INSTALLATION_PROBE, useClass: AgentSdkInstallationProbe },
@@ -98,12 +103,12 @@ import { SessionRegistryModule } from '../session-registry.module';
       // `ClaudeSettingsModule` is never imported here either, and `loadClaudeSettings` is the same
       // validated loader read a second time rather than threaded across the module boundary.
       provide: SKILL_PLUGIN_CANDIDATES,
-      inject: [INSTALLATION_FACTS],
-      useFactory: (facts: InstallationFacts) =>
+      inject: [INSTALLATION_FACTS, INSTALLATION_BOOT],
+      useFactory: (facts: InstallationFacts, boot: InstallationBoot) =>
         new ClaudeSkillPluginCandidates(
           new SyntheticSkillsPluginBuilder(
             new ClaudeSkillSourcesReader(),
-            loadClaudeSettings(processEnvironment()).skillsPluginDir,
+            loadClaudeSettings(boot.raw).skillsPluginDir,
           ),
           facts.configDir.path,
         ),

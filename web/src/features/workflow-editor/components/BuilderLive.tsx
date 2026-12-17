@@ -3,6 +3,7 @@ import type { WorkflowBuilderConversation } from '@remote-claude/contracts';
 
 import {
   Conversation as SessionConversation,
+  LiveWorking,
   useEngines,
   useLiveSession,
 } from '@/features/session';
@@ -124,10 +125,13 @@ export function Status({
   conversation,
   error,
   onAgain,
+  live,
 }: {
   readonly conversation: WorkflowBuilderConversation;
   readonly error: BuilderControl['error'];
   onAgain(): void;
+  /** The session at work: what it does now and for how long, under the state of the conversation. */
+  readonly live?: ReturnType<typeof useLiveSession>;
 }): React.JSX.Element | null {
   const { t } = useTranslation();
   const agent = useEngines().nameOf(null);
@@ -142,10 +146,17 @@ export function Status({
     );
   }
   if (conversation.state === 'thinking') {
-    return (
+    return live === undefined ? (
       <p role="status" className="text-ui-sm text-muted-foreground motion-safe:animate-pulse">
         {t('workflowEditor.builder.thinking', { agent })}
       </p>
+    ) : (
+      <div className="flex flex-col gap-0.5">
+        <LiveWorking session={live} />
+        <p role="status" className="text-ui-xs text-muted-foreground">
+          {t('workflowEditor.builder.thinking', { agent })}
+        </p>
+      </div>
     );
   }
   if (conversation.state === 'fixing') {

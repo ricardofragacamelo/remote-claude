@@ -26,7 +26,7 @@ Decisão em aberto **não** impede planejar; impede **começar a fase** que depe
 
 | ID | Decisão | Gap — o que falta saber | Bloqueia | Resultado | Estado |
 |---|---|---|---|---|---|
-| — | *(nenhuma decisão em aberto — confirme ao planejar a fase)* | — | — | — | — |
+| D-06 | O que falta da F1 depois de 2026-11-30, e se o trabalho feito **sem plano** em 2026-12-17 muda o plano | a F1 ficou 🔲 desde o fechamento da F0, mas os e2e do app rodaram verdes muitas vezes depois | B-06, B-07 | 2026-12-17, na conferência dos planos não executados depois do trabalho sem plano do dia: **a B-06 já está entregue** — o robô `mobile/integration_test/support/side_menu_robot.dart` (`fromTheSideMenu`) nasceu no commit da F0 (671e9efc, 2026-11-30) e é usado por oito e2e do app (pastas, diagnóstico, servidor, fatia vertical, caixa de decisões e os de workflow); o `folders_test.dart` cobre o S-19 (as sessões da pasta, a nova sessão e o ☰ aceso pela pergunta da outra) e o `diagnostics_test.dart` e o `connection_test.dart` o S-20; o e2e do app passou inteiro com eles (67/67 no fechamento do plano 41, 2026-12-17). O trabalho sem plano do dia (ADR-033, ADR-034, ADR-035, a regra 15 e a página que não rola, os avisos de limite de uso) é do backend e do web, e não toca o menu lateral do app. **Falta só a B-07**: um `pnpm verify:full` e um `pnpm test:e2e:mobile` verdes, com o marco "Plano 30 … concluído" no progresso geral | ✅ |
 
 ---
 

@@ -7,7 +7,6 @@ import type { PermissionRequest, PlanMode } from '@/features/permission';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import type { ConversationRef } from '@/shared/lib/conversation';
-import { toolLabelText } from '@/shared/lib/tool-label';
 
 import { useComposerSend } from '../hooks/useComposerSend';
 import { useSessionSettings } from '../hooks/useSessionSettings';
@@ -39,7 +38,7 @@ import { sessionBarOf } from './composer/SessionBar';
 import { TaskStrip } from './composer/TaskStrip';
 import { TailRequests } from './conversation/InlinePermission';
 import type { InlineContext, PromptActions } from './conversation/timeline-context';
-import { WorkingIndicator } from './conversation/WorkingIndicator';
+import { LiveWorking } from './LiveWorking';
 import { Conversation } from './Conversation';
 import { ChatFrame } from './frame/ChatFrame';
 import { StateStrip } from './frame/StateStrip';
@@ -242,19 +241,10 @@ function Working({
   readonly session: LiveSession;
   readonly requests: InlineRequests;
   readonly finder: RequestsInView;
-}): React.JSX.Element {
-  const { t } = useTranslation();
-  const running = session.tools.findLast(
-    (tool) => tool.status === 'running' && tool.parentToolUseId === null,
-  );
-
+}): React.JSX.Element | null {
   return (
-    <WorkingIndicator
-      status={session.status}
-      turnSince={session.turnSince}
-      turn={`${session.sessionId ?? ''}:${String(session.turns.length)}`}
-      // What the tool does, by its label — never the engine's name of it (plan 28, S-60).
-      tool={running === undefined ? null : toolLabelText(running, t)}
+    <LiveWorking
+      session={session}
       waiting={requests.pending.length}
       questionsOnly={onlyQuestions(requests.pending)}
       onGoToRequest={finder.goToOldest}

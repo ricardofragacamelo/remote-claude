@@ -8,6 +8,7 @@ import {
   defaultsExtraFields,
 } from '@/features/agent-settings';
 import { engineHealthExtensions } from '@/features/diagnostics';
+import { engineSettingTexts } from '@/features/installation-settings';
 import { usagePanels } from '@/features/usage';
 import { sensitiveFiles } from '@/shared/lib/sensitive-files';
 import '@/engines/claude/register';
@@ -80,6 +81,12 @@ describe('the Claude engine in the places of the core — plan 28, B-36, B-38', 
     expect(usagePanels.entries()[0]?.help).toBeDefined();
   });
 
+  it('brings the texts of its own variables to the "Environment variables" section — ADR-033', () => {
+    const entry = engineSettingTexts.entries().find((each) => each.id === 'claude');
+
+    expect(entry?.textOf).toBeDefined();
+  });
+
   it('refuses a second registration, and is taken back out whole', () => {
     expect(() => registerClaudeEngine()).toThrow(/already registered/);
 
@@ -95,6 +102,7 @@ describe('the Claude engine in the places of the core — plan 28, B-36, B-38', 
     expect(sensitiveFiles.entries()).toEqual([]);
     expect(engineHealthExtensions.entries()).toEqual([]);
     expect(usagePanels.entries()).toEqual([]);
+    expect(engineSettingTexts.entries()).toEqual([]);
 
     registerClaudeEngine();
     expect(commandHosts.entries().map((entry) => entry.id)).toContain('claude');

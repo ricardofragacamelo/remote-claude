@@ -303,6 +303,19 @@ function noticeTitle(entry: Extract<TimelineEntry, { kind: 'notice' }>, t: TFunc
   });
 }
 
+/** The usage notice an older backend sent with the CLI's own status — kept in a history. */
+const LEGACY_USAGE_KEY = 'sessions.notice.usageLimited';
+
+/**
+ * The key a notice is read by today: an older usage notice — its own key now worded as "near the
+ * limit", never with the CLI's status — reads as "reached" when its status said so.
+ */
+function currentKeyOf(key: string, params: Readonly<Record<string, unknown>> | undefined): string {
+  return key === LEGACY_USAGE_KEY && params?.['status'] === 'rejected'
+    ? 'sessions.notice.usageReached'
+    : key;
+}
+
 /** The body of a notice: what the backend meant to say, translated through its `messageKey`, or its
  * own untrusted prose — never both (the contract keeps the two mutually exclusive). `null` for a line
  * with neither, which opens to nothing. */
@@ -311,7 +324,7 @@ function noticeBody(
   t: TFunction,
 ): string | null {
   if (entry.messageKey !== undefined) {
-    return t(entry.messageKey, entry.params ?? {});
+    return t(currentKeyOf(entry.messageKey, entry.params), entry.params ?? {});
   }
 
   return entry.text === null || entry.text === '' ? null : entry.text;

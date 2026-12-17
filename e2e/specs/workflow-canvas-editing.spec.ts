@@ -194,7 +194,9 @@ test(`${editing.id} — a step found, a note, a pattern and the direction, kept 
   await page.keyboard.press('ControlOrMeta+F');
   await page.getByRole('searchbox', { name: expected.find }).fill('third');
   await page.keyboard.press('Enter');
-  await expect(page.getByText(said(expected.found, { at: 1, of: 1 }))).toBeVisible();
+  await expect(
+    page.getByText(said(expected.found, { at: 1, of: 1 }), { exact: true }),
+  ).toBeVisible();
   await expect(node(page, 'third')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
 

@@ -4,6 +4,7 @@ import type { UserId } from '@domain/auth';
 import { LogTrailUnavailableError } from '@domain/diagnostics';
 import type { LogLevel } from '@domain/diagnostics';
 import type { Clock } from '@domain/shared';
+import { SerialQueue } from '@application/shared';
 import type { LogReading } from './log-reading';
 import type { LogLevelControl } from './ports/log-level-control.port';
 import type { LogTrail } from './ports/log-trail.port';
@@ -29,7 +30,7 @@ const SUBJECT = 'backend';
  */
 export class ChangeLogLevelUseCase {
   private elevation: Elevation | null = null;
-  private work: Promise<unknown> = Promise.resolve();
+  private readonly queue = new SerialQueue();
 
   constructor(
     private readonly reading: LogReading,
@@ -62,7 +63,7 @@ export class ChangeLogLevelUseCase {
    */
   change(caller: UserId, level: LogLevel): Promise<LogLevelState> {
     this.reading.requireOperator(caller);
-    return this.serially(() => this.apply(caller, level));
+    return this.queue.run(() => this.apply(caller, level));
   }
 
   /**
@@ -75,10 +76,18 @@ export class ChangeLogLevelUseCase {
     return this.change(caller, this.control.configured);
   }
 
-  private serially(step: () => Promise<LogLevelState>): Promise<LogLevelState> {
-    const next = this.work.then(step);
-    this.work = next.catch(() => undefined);
-    return next;
+  /**
+   * `LOG_LEVEL` changed on the settings screen (ADR-033): a backend at the old configured level
+   * follows it; one an operator raised stays where they put it — "back to configured" now goes to
+   * the new value —, and a raise that the new value equals is no raise anymore (S-75…S-77).
+   */
+  configuredChanged(previous: LogLevel): void {
+    const current = this.control.current();
+    if (this.elevation === null && current === previous) {
+      this.control.set(this.control.configured);
+    } else if (current === this.control.configured) {
+      this.elevation = null;
+    }
   }
 
   private async apply(caller: UserId, level: LogLevel): Promise<LogLevelState> {

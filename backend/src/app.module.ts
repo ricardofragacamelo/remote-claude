@@ -22,6 +22,7 @@ import { NotificationModule } from '@infra/modules/notification.module';
 import { PlatformModule } from '@infra/modules/platform.module';
 import { DiagModule } from '@infra/modules/diag.module';
 import { DiagnosticsModule } from '@infra/modules/diagnostics.module';
+import { InstallationSettingsModule } from '@infra/modules/installation-settings.module';
 import { FilesModule } from '@infra/modules/files.module';
 import { SearchModule } from '@infra/modules/search.module';
 import { PermissionModule } from '@infra/modules/permission.module';
@@ -52,6 +53,7 @@ import { WorkspaceModule } from '@infra/modules/workspace.module';
     AuditQueryModule,
     DiagModule,
     DiagnosticsModule,
+    InstallationSettingsModule,
     PermissionModule,
     DecisionModule,
     NotificationModule,

@@ -11,9 +11,9 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-06
-**Bloqueios:** depende do [plano 32](../32-workflow-engine/README.md) e do
-[plano 33](../33-workflow-run-exchange/README.md), nenhum dos dois iniciado. Decisões abertas que
+**Última atualização:** 2026-12-17
+**Bloqueios:** dependia do [plano 32](../32-workflow-engine/README.md) e do
+[plano 33](../33-workflow-run-exchange/README.md), os dois concluídos. Decisões abertas que
 bloqueiam fase: D-06, D-07, D-08, D-16 e D-21 (F1), D-09…D-12 (F2), D-13…D-15 (F3) e D-18 (F5) —
 ver [decisions.md](decisions.md).
 
@@ -48,7 +48,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 114 | 114 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 117 | 117 | 0 | 0 | 0 |
 
 ---
 
@@ -59,7 +59,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 19 | 13 | 0 | 6 | 0 |
+| [Decisões](decisions.md) | 20 | 13 | 0 | 7 | 0 |
 
 ---
 
@@ -80,7 +80,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-17 | [D-22](decisions.md#f0--normas-e-contrato): ajuste ao trabalho feito sem plano no mesmo dia — variáveis novas também na tela de configuração (ADR-033, regras 13 e 14), o SMTP editado em "Variáveis de ambiente", nenhuma interface nova de agenda (o editor já tem o construtor de cron e o fuso, ADR-035), os formulários das ações pelo catálogo, as seções novas no `page-never-scrolls` (regra 15); a [D-13](decisions.md#f3--agendamento) passa a recomendar o fuso opcional | pedido do usuário: conferir os planos não executados depois do trabalho sem plano de 2026-12-17, para a próxima execução não refazer nem contradizer | [README](README.md), B-02, B-03, B-11, B-12, B-15, B-16, B-18, B-19; S-04, S-69; S-115…S-117 novos |
 
 ---
 

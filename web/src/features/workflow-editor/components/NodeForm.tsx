@@ -1,249 +1,133 @@
 import { useId, useState } from 'react';
-import { CircleHelp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowAction, WorkflowActionField } from '@remote-claude/contracts';
 
-import { WorkflowFolder } from '@/features/workflow';
-import { Button } from '@/shared/components/ui/button';
-import { catalogText } from '../lib/catalog-text';
-import { fieldProblem } from '../lib/field-values';
-import type { FieldProblem } from '../lib/field-values';
+import { AccordionSection } from '@/shared/components/AccordionSection';
+import { Badge } from '@/shared/components/Badge';
+import { InfoTip } from '@/shared/components/InfoTip';
+import { cn } from '@/shared/lib/utils';
+import { CONTROL, controlBorder } from './fields/controls';
+import { FieldEditor } from './fields/FieldEditor';
+import type { FieldContext } from './fields/FieldEditor';
 
 export interface NodeFormProps {
   readonly step: string;
   readonly action: WorkflowAction;
   /** The values the step writes now, by field — read from the text. */
   readonly values: Readonly<Record<string, unknown>>;
-  /** What a template completes with: the steps that run before this one, the inputs declared (S-72). */
-  readonly before: readonly string[];
-  readonly inputs: readonly string[];
-  /** The capabilities of the engine of this step — a field that needs one it lacks says so (S-75). */
-  readonly capabilities: readonly string[];
-  /** The engine the step names, if any — the sentence names it by `{agent}`, from the directory (S-75). */
-  readonly engine: string | null;
+  /** What the fields need of the screen: completions, steps, engines, the validator, the assistant. */
+  readonly context: FieldContext;
   /** A field changed: the value, already checked — `undefined` takes it out (S-71). */
   onChange(field: string, value: unknown): void;
   onRename(name: string): void;
 }
 
-/** The words of a problem of a field — named in full for the check of the catalogues. */
-const PROBLEMS: Readonly<Record<FieldProblem, string>> = {
-  required: 'workflowEditor.form.required',
-  duration: 'workflowEditor.form.duration',
-  number: 'workflowEditor.form.number',
-  ceiling: 'workflowEditor.form.ceiling',
-};
+/** The sections of a step's form, in order — a field goes to the first that takes it. */
+export const STEP_SECTIONS = ['essential', 'agent', 'timing', 'description', 'more'] as const;
+export type StepSection = (typeof STEP_SECTIONS)[number];
 
-function asText(value: unknown): string {
-  if (value === undefined || value === null) {
-    return '';
-  }
-  return typeof value === 'string' ? value : JSON.stringify(value);
-}
-
-/** What a control is given: the field, its value as text, and how it commits one. */
-interface ControlProps {
-  readonly id: string;
-  readonly field: WorkflowActionField;
-  readonly value: unknown;
-  readonly invalid: boolean;
-  readonly completions: readonly string[];
-  commit(value: unknown): void;
-}
-
-function EnumControl({ id, field, value, commit }: ControlProps): React.JSX.Element {
-  const { t } = useTranslation();
-  return (
-    <select
-      id={id}
-      value={asText(value)}
-      onChange={(event) => {
-        commit(event.target.value);
-      }}
-      className="rounded border bg-background px-2 py-1"
-    >
-      <option value="">{t('workflowEditor.form.none')}</option>
-      {field.options.map((option) => (
-        <option key={option} value={option}>
-          {option}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-function BooleanControl({ id, value, commit }: ControlProps): React.JSX.Element {
-  return (
-    <input
-      id={id}
-      type="checkbox"
-      checked={value === true}
-      onChange={(event) => {
-        commit(event.target.checked);
-      }}
-    />
-  );
-}
-
-function PathControl({ field, value, commit }: ControlProps): React.JSX.Element {
-  const { t } = useTranslation();
-  return (
-    <WorkflowFolder
-      label={catalogText(t, field.labelKey)}
-      noneLabel={t('workflowEditor.form.noFolder')}
-      value={typeof value === 'string' && value !== '' ? value : undefined}
-      onChange={(folder) => {
-        commit(folder ?? '');
-      }}
-    />
-  );
-}
-
-/** A line of text — a number read as one; a template completed with the paths it may read. */
-function TextControl({
-  id,
-  field,
-  value,
-  invalid,
-  completions,
-  commit,
-}: ControlProps): React.JSX.Element {
-  const shown = asText(value);
-  const [draft, setDraft] = useState(shown);
-  const [seen, setSeen] = useState(shown);
-  const [writing, setWriting] = useState(false);
-  // The text changed elsewhere — undone, written in the text, proposed: the field follows it, unless
-  // someone is writing in it, whose words stay until they leave it (plan 40, S-71).
-  if (shown !== seen) {
-    setSeen(shown);
-    if (!writing) {
-      setDraft(shown);
-    }
-  }
-  const list = field.type === 'template' ? `${id}-list` : undefined;
-  return (
-    <>
-      <input
-        id={id}
-        type={field.type === 'number' ? 'number' : 'text'}
-        value={draft}
-        list={list}
-        aria-invalid={invalid}
-        onFocus={() => {
-          setWriting(true);
-        }}
-        onChange={(event) => {
-          setDraft(event.target.value);
-        }}
-        onBlur={() => {
-          setWriting(false);
-          commit(field.type === 'number' && draft !== '' ? Number(draft) : draft);
-        }}
-        className="min-w-0 rounded border bg-background px-2 py-1"
-      />
-      {list !== undefined && (
-        <datalist id={list}>
-          {completions.map((option) => (
-            <option key={option} value={option} />
-          ))}
-        </datalist>
-      )}
-    </>
-  );
-}
-
-/** A value the form does not draw — a list, a map, the `next` —, shown as the text writes it. */
-function WrittenControl({ id, value }: ControlProps): React.JSX.Element {
-  const { t } = useTranslation();
-  return (
-    <p id={id} className="rounded bg-muted px-2 py-1 font-code text-ui-xs">
-      {asText(value) || t('workflowEditor.form.inText')}
-    </p>
-  );
-}
-
-/** The control each type of field is drawn with (S-70). */
-const CONTROLS: Readonly<
-  Partial<Record<WorkflowActionField['type'], (props: ControlProps) => React.JSX.Element>>
+/** The words of each section — named in full for the check of the catalogues. */
+const SECTION_TEXT: Readonly<
+  Record<StepSection, { readonly title: string; readonly help: string }>
 > = {
-  enum: EnumControl,
-  boolean: BooleanControl,
-  path: PathControl,
-  text: TextControl,
-  template: TextControl,
-  number: TextControl,
-  duration: TextControl,
-  engine: TextControl,
-  items: TextControl,
+  essential: {
+    title: 'workflowEditor.section.essential',
+    help: 'workflowEditor.section.essentialHelp',
+  },
+  agent: { title: 'workflowEditor.section.agent', help: 'workflowEditor.section.agentHelp' },
+  timing: { title: 'workflowEditor.section.timing', help: 'workflowEditor.section.timingHelp' },
+  description: {
+    title: 'workflowEditor.section.description',
+    help: 'workflowEditor.section.descriptionHelp',
+  },
+  more: { title: 'workflowEditor.section.more', help: 'workflowEditor.section.moreHelp' },
 };
 
-/** What a row of a field needs of its form — the step's, or the top of the text's (plan 40, B-14). */
-export type FieldRowContext = Pick<
-  NodeFormProps,
-  'values' | 'before' | 'inputs' | 'capabilities' | 'engine' | 'onChange'
->;
+/** The fields each section takes by name, beside the required ones, which are always essential. */
+const BY_NAME: Readonly<Partial<Record<StepSection, ReadonlySet<string>>>> = {
+  agent: new Set([
+    'engine',
+    'model',
+    'effort',
+    'permissions',
+    'allow',
+    'output',
+    'resume',
+    'waitFor',
+    'closeAfter',
+  ]),
+  timing: new Set([
+    'timeout',
+    'holdFor',
+    'maxVisits',
+    'maxIterations',
+    'onError',
+    'onExhausted',
+    'remediations',
+    'retries',
+    'respondWithin',
+  ]),
+  description: new Set(['notes', 'description']),
+};
 
-/** One field of a form: its label, its help, its control, and what is wrong with its value. */
-export function FieldRow({
-  field,
-  props,
-}: {
-  readonly field: WorkflowActionField;
-  readonly props: FieldRowContext;
-}): React.JSX.Element {
+/** The fields the form never draws: the flow of the step, which "Where it goes" edits. */
+const FLOW_FIELDS: ReadonlySet<string> = new Set(['next', 'steps']);
+
+/** The section of one field. */
+export function sectionOf(field: WorkflowActionField): StepSection {
+  if (field.required) return 'essential';
+  const found = (['agent', 'timing', 'description'] as const).find((section) =>
+    BY_NAME[section]?.has(field.name),
+  );
+  return found ?? 'more';
+}
+
+/** Whether a value counts as filled — what "3 of 5 filled" counts. */
+const filled = (value: unknown): boolean =>
+  value !== undefined &&
+  value !== null &&
+  value !== '' &&
+  !(Array.isArray(value) && value.length === 0);
+
+/** The name of the step, renamed when the person leaves the field (every link follows it). */
+function NameField({
+  step,
+  onRename,
+}: Pick<NodeFormProps, 'step' | 'onRename'>): React.JSX.Element {
   const { t } = useTranslation();
   const id = useId();
-  const [problem, setProblem] = useState<FieldProblem | null>(null);
-  const [helping, setHelping] = useState(false);
-  const label = catalogText(t, field.labelKey);
-  const Control = CONTROLS[field.type] ?? WrittenControl;
-  const lacking = field.capability !== null && !props.capabilities.includes(field.capability);
-  const commit = (next: unknown): void => {
-    const found = fieldProblem(field, next);
-    setProblem(found);
-    if (found === null) {
-      props.onChange(field.name, next === '' ? undefined : next);
-    }
-  };
+  const [name, setName] = useState(step);
+  const invalid = !/^[a-z][a-z0-9-]{0,63}$/.test(name);
   return (
-    <div className="flex flex-col gap-1" data-field={field.name}>
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-1">
-        {field.type !== 'path' && (
-          <label htmlFor={id} className="font-ui-strong">
-            {field.required ? t('workflowEditor.form.requiredLabel', { label }) : label}
-          </label>
-        )}
-        <Button
-          variant="outline"
-          aria-label={t('workflowEditor.form.help', { field: label })}
-          aria-expanded={helping}
-          onClick={() => {
-            setHelping(!helping);
-          }}
-        >
-          <CircleHelp aria-hidden className="size-3.5" />
-        </Button>
+        <label htmlFor={id} className="text-ui-sm font-ui-strong">
+          {t('workflowEditor.form.name')}
+        </label>
+        <InfoTip
+          label={t('workflowEditor.field.about', { field: t('workflowEditor.form.name') })}
+          sections={[
+            { heading: t('workflowEditor.field.what'), body: t('workflowEditor.form.nameHelp') },
+          ]}
+        />
+        <Badge tone="primary" label={t('workflowEditor.field.required')} />
       </div>
-      {helping && <p className="text-muted-foreground">{catalogText(t, field.helpKey)}</p>}
-      <Control
+      <input
         id={id}
-        field={field}
-        value={props.values[field.name]}
-        invalid={problem !== null}
-        completions={[
-          ...props.before.map((step) => `{{ steps.${step}.output }}`),
-          ...props.inputs.map((input) => `{{ inputs.${input} }}`),
-        ]}
-        commit={commit}
+        value={name}
+        aria-invalid={invalid}
+        spellCheck={false}
+        className={cn(CONTROL, controlBorder(invalid), 'font-mono')}
+        onChange={(event) => {
+          setName(event.target.value);
+        }}
+        onBlur={() => {
+          if (name !== step && !invalid) onRename(name);
+        }}
       />
-      {problem !== null && (
-        <p role="alert" className="text-destructive">
-          {t(PROBLEMS[problem], { field: label, max: field.max ?? 0 })}
-        </p>
-      )}
-      {lacking && (
-        <p role="note" className="text-warning">
-          {t('workflowEditor.form.capability', { engine: props.engine })}
+      {invalid && (
+        <p role="alert" className="text-ui-xs text-destructive">
+          {t('workflowEditor.form.nameInvalid')}
         </p>
       )}
     </div>
@@ -251,45 +135,67 @@ export function FieldRow({
 }
 
 /**
- * The form of the chosen step (plan 36, B-15): its name, then one control per field of its action,
- * from the catalogue, each with the (?) of its help; a value is checked before it reaches the text
- * (S-74), and a change rewrites only that value (S-71).
+ * The form of the chosen step (web/03 · Formulários do editor de workflow): its fields by section —
+ * what it must have first, the agent, time and errors, its description, the rest —, each section an
+ * accordion that says how many of its fields are filled; every field drawn from the catalogue with its
+ * explanation and its check, and a change rewrites only that value (S-71).
  */
 export function NodeForm(props: NodeFormProps): React.JSX.Element {
   const { t } = useTranslation();
-  const [name, setName] = useState(props.step);
-  const nameId = useId();
+  const fields = props.action.fields.filter((field) => !FLOW_FIELDS.has(field.name));
+  const [open, setOpen] = useState<ReadonlySet<StepSection>>(new Set(['essential']));
   return (
     <form
       aria-label={t('workflowEditor.form.title', { step: props.step })}
-      className="flex flex-col gap-3 text-ui-sm"
+      className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
       }}
     >
-      <div className="flex flex-col gap-1">
-        <label htmlFor={nameId} className="font-ui-strong">
-          {t('workflowEditor.form.name')}
-        </label>
-        <input
-          id={nameId}
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-          onBlur={() => {
-            if (name !== props.step) {
-              props.onRename(name);
+      {STEP_SECTIONS.map((section) => {
+        const own = fields.filter((field) => sectionOf(field) === section);
+        if (own.length === 0 && section !== 'essential') return null;
+        const done = own.filter((field) => filled(props.values[field.name])).length;
+        const text = SECTION_TEXT[section];
+        return (
+          <AccordionSection
+            key={section}
+            open={open.has(section)}
+            onToggle={() => {
+              const next = new Set(open);
+              if (next.has(section)) next.delete(section);
+              else next.add(section);
+              setOpen(next);
+            }}
+            title={t(text.title)}
+            summary={t(text.help)}
+            aside={
+              <span className="shrink-0 text-ui-xs text-muted-foreground">
+                {t('workflowEditor.section.filled', { done, total: own.length })}
+              </span>
             }
-          }}
-          className="rounded border bg-background px-2 py-1"
-        />
-      </div>
-      {props.action.fields
-        .filter((field) => !['next', 'steps'].includes(field.name))
-        .map((field) => (
-          <FieldRow key={`${props.step}:${field.name}`} field={field} props={props} />
-        ))}
+          >
+            <div className="flex flex-col gap-3 p-3">
+              {section === 'essential' && (
+                <NameField key={props.step} step={props.step} onRename={props.onRename} />
+              )}
+              {own.map((field) => (
+                <FieldEditor
+                  key={`${props.step}:${field.name}`}
+                  field={field}
+                  value={props.values[field.name]}
+                  path={field.name}
+                  context={props.context}
+                  siblings={props.values}
+                  onChange={(value) => {
+                    props.onChange(field.name, value);
+                  }}
+                />
+              ))}
+            </div>
+          </AccordionSection>
+        );
+      })}
     </form>
   );
 }

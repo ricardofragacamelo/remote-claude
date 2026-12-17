@@ -17,6 +17,10 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - `GET /workflows/:id/step-stats` (D-06), só do dono, com `runs` de 1 a 50 (fora disso, 400).
 - A agregação é uma consulta só, sobre as últimas N execuções terminadas e não importadas.
 - O índice em `workflow_run_steps (workflow_id, step_name)` vai pela migration versionada.
+- A mesma migration dá à linha do passo o **agente efetivo** com que a sessão abriu — motor, modelo e
+  esforço resolvidos (o escrito, o herdado do topo pelo `sessionAgent`, ou o padrão configurado),
+  gravado na abertura —, e a resposta traz, por passo, os números de todas e a divisão por agente;
+  as execuções anteriores à coluna entram como agente desconhecido ([ADR-034](../../architecture/shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente), [D-16](decisions.md#f0--normas-e-contrato)).
 - Um workflow sem execução devolve a lista vazia, com 200.
 - O teste de integração mede a consulta com 50 execuções de 30 passos.
 
@@ -33,7 +37,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 
 ## Cenários cobertos
 
-S-45…S-60.
+S-45…S-60, S-135.
 
 ## Critério de conclusão
 

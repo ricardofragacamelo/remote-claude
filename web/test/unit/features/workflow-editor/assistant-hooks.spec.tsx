@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { useBuilderConversation } from '@/features/workflow-editor/hooks/useBuilderConversation';
+import { NO_AGENT } from '@/features/workflow-editor/lib/workflow-agent';
 import { useProposal } from '@/features/workflow-editor/hooks/useProposal';
 import { useStepFocus } from '@/features/workflow-editor/hooks/useStepFocus';
 import type { BuilderWatchListener } from '@/features/workflow-editor/services/workflow-builder.service';
@@ -57,7 +58,7 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
   it('opens and sends the request pressed right after — S-55', async () => {
     const { result } = mount();
     act(() => {
-      result.current.start('/srv/app', null, {
+      result.current.start('/srv/app', NO_AGENT, {
         first: { ask: { prompt: 'explain', intent: 'explain' }, yaml: 'now' },
       });
     });
@@ -65,7 +66,14 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
       expect(result.current.conversation?.state).toBe('thinking');
     });
     expect(bodies()).toEqual([
-      { workflowId: 'wf-1', workspace: '/srv/app', model: null, locale: 'en' },
+      {
+        workflowId: 'wf-1',
+        workspace: '/srv/app',
+        engine: null,
+        model: null,
+        effort: null,
+        locale: 'en',
+      },
       { prompt: 'explain', yaml: 'now', intent: 'explain' },
     ]);
     expect(result.current.sentText).toBe('now');
@@ -74,7 +82,7 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
   it('opens on a run with no folder, and for a new workflow — D-05, D-06', async () => {
     const { result } = mount(null);
     act(() => {
-      result.current.start(null, null, { purpose: 'diagnose', runId: 'r1' });
+      result.current.start(null, NO_AGENT, { purpose: 'diagnose', runId: 'r1' });
     });
     await waitFor(() => {
       expect(result.current.opening).toBe(false);
@@ -82,7 +90,9 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
     expect(bodies()[0]).toEqual({
       workflowId: null,
       workspace: null,
+      engine: null,
       model: null,
+      effort: null,
       locale: 'en',
       purpose: 'diagnose',
       runId: 'r1',
@@ -92,8 +102,8 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
   it('sends one of two presses in the same instant — S-56', async () => {
     const { result } = mount();
     act(() => {
-      result.current.start('/srv/app', null);
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(result.current.conversation).not.toBeNull();
@@ -114,7 +124,7 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
     post.mockRejectedValueOnce(refusal);
     const { result } = mount();
     act(() => {
-      result.current.start('/srv/app', null, { first: { ask, yaml: '' } });
+      result.current.start('/srv/app', NO_AGENT, { first: { ask, yaml: '' } });
     });
     await waitFor(() => {
       expect(result.current.refused?.ask).toEqual(ask);
@@ -123,7 +133,7 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
 
     // A refusal leaves the way free: the next press goes.
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(result.current.conversation).not.toBeNull();
@@ -158,7 +168,7 @@ describe('a conversation of each purpose — plan 41, B-09, B-12, B-14', () => {
   it('lets a conversation go without ending it — S-68', async () => {
     const { result, unmount } = mount();
     act(() => {
-      result.current.start('/srv/app', null);
+      result.current.start('/srv/app', NO_AGENT);
     });
     await waitFor(() => {
       expect(result.current.conversation).not.toBeNull();

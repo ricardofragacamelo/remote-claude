@@ -7,6 +7,7 @@ export type { Choice, SettingChoiceProps } from './components/SettingChoice';
 export { SettingRestoreFooter } from './components/SettingRestoreFooter';
 export type { SettingRestoreFooterProps } from './components/SettingRestoreFooter';
 export { onOffChoices } from './lib/on-off-choices';
+export { useSettingsSections } from './hooks/useSettingsSections';
 export { SettingsScreen } from './components/SettingsScreen';
 export type { SettingsScreenProps } from './components/SettingsScreen';
 export {

@@ -11,7 +11,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-15
+**Última atualização:** 2026-12-17
 **Bloqueios:** depende do plano 41 concluído (a ordem dos planos é dependência)
 
 ```
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 134 | 134 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 139 | 139 | 0 | 0 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 15 | 0 | 0 | 15 | 0 |
+| [Decisões](decisions.md) | 16 | 0 | 0 | 16 | 0 |
 
 ---
 
@@ -77,7 +77,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-17 | [D-16](decisions.md#f0--normas-e-contrato): ajuste ao trabalho feito sem plano no mesmo dia — o completar e o "Inserir um valor" que já existem nos campos (ADR-035) passam a ler o escopo do backend, sem um segundo inseridor; o passo da execução grava o agente efetivo, as estatísticas se dividem por agente e a estimativa usa só o histórico do agente de hoje (ADR-034); o painel Permissões mostra agente, modelo e esforço; as vistas novas no `page-never-scrolls` (regra 15) | pedido do usuário: conferir os planos não executados depois do trabalho sem plano de 2026-12-17, para a próxima execução não refazer nem contradizer | [README](README.md), D-06, D-07, D-10, D-12; B-02, B-07, B-09, B-10, B-16, B-17, B-18, B-23; S-135…S-139 novos |
 
 ---
 

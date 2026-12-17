@@ -20,8 +20,12 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 Em `domain/workflow/services/schedule.ts`, sem framework, com a biblioteca da
 [D-14](decisions.md#f3--agendamento) atrás de uma função injetada:
 
-- `parseSchedule(cron, timezone)`: cron de 5 campos e fuso IANA obrigatório
-  ([D-13](decisions.md#f3--agendamento)); recusa com `scheduleInvalid` e o campo.
+- `parseSchedule(cron, timezone)`: cron de 5 campos e fuso IANA, **opcional** — vazio é o fuso do
+  servidor, como o editor já diz ([D-13](decisions.md#f3--agendamento), revista pela
+  [D-22](decisions.md#f0--normas-e-contrato)); recusa com `scheduleInvalid` e o campo. O construtor
+  de agenda e o controle de fuso do editor já existem (ADR-035): esta task é o cálculo do backend, e
+  a leitura por extenso do editor (`web/src/features/workflow-editor/lib/cron.ts`) e o
+  `nextFireAfter` têm de concordar nos modos que o construtor grava.
 - `nextFireAfter(schedule, instant)`: o próximo instante, em UTC.
 - **Horário de verão**: a hora que não existe (adianta) dispara no primeiro instante válido depois;
   a hora que se repete (atrasa) dispara **uma** vez, na primeira.
@@ -37,7 +41,8 @@ Unit de cada caso, com instantes fixos — nenhum teste depende do relógio da m
   `last_fired_at`, `last_evaluated_at`.
 - No gancho de ativação do [plano 32](../32-workflow-engine/README.md): ativar uma versão com
   `schedule` grava a linha com o próximo horário a partir de **agora** (ativar às 9h05 não dispara a
-  das 9h); desativar ou apagar o workflow remove a linha; ativar outra versão a refaz.
+  das 9h), e com o fuso efetivo — o escrito, ou o do servidor naquele momento quando vazio (D-13);
+  desativar ou apagar o workflow remove a linha; ativar outra versão a refaz.
 - Uma versão sem `schedule` ativada por cima de uma com remove a linha.
 - O interruptor global (pausar tudo, do 32) **não** apaga as linhas: o job consulta o interruptor e
   pula, registrando como perdido por pausa.
@@ -80,7 +85,7 @@ Integração da rota e do evento.
 
 ## Cenários cobertos
 
-S-68…S-92.
+S-68…S-92, S-115.
 
 ---
 

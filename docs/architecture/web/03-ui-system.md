@@ -167,6 +167,40 @@ construído aqui é risco real.
 
 ---
 
+## Qualidade de interface — nunca a tela "simples"
+
+Pedido do usuário (2026-12-17), e vale para toda tela, seção, diálogo e componente: **a interface é
+desenhada, não montada pelo caminho mais curto.** Uma tela que só "funciona" — uma lista crua, um
+formulário sem hierarquia, um texto sem explicação — é uma tela pobre, e é rejeitada em review como
+qualquer outro defeito.
+
+O checklist antes de dar uma tela por pronta:
+
+1. **Componentes do design system**, nunca HTML cru estilizado à mão quando existe um componente
+   (`Button`, `Tooltip`, `Dialog`, `SearchField`, `FilterSelect`, `CountBadge`, `EmptyState`,
+   `ErrorState`, `ScreenFrame`, `HelpDrawer`…). Faltou um, ele é criado em `shared/components` com a
+   mesma linguagem visual, e não improvisado dentro da feature.
+2. **Hierarquia visual clara:** título, subtítulo, rótulo, valor e texto de apoio com tamanhos,
+   pesos e cores distintos (`text-ui`, `text-ui-sm`, `font-ui-strong`, `text-muted-foreground`);
+   agrupamento por cartões, sanfonas ou seções, com espaçamento consistente.
+3. **Estado sempre visível:** de onde vem um valor, se ele está alterado, pendente, com erro ou
+   bloqueado aparece na própria linha, com selo e ícone — nunca só num tooltip ou só depois de um
+   clique.
+4. **Ajuda onde a dúvida nasce:** dica (tooltip) em cada item e em cada grupo dizendo para que serve
+   e o que muda; ajuda da tela (`HelpDrawer`) explicando os conceitos.
+5. **Os quatro estados** (carregando, vazio, erro, conteúdo) desenhados, com o estado vazio ensinando
+   o que fazer.
+6. **Ação com retorno:** salvar, copiar e restaurar mostram que aconteceram; uma ação destrutiva ou
+   difícil de desfazer pede confirmação e diz o que vai acontecer.
+7. **Busca, filtro e atalhos** quando a lista passa de uma tela; abrir e fechar todos quando há
+   grupos.
+8. **Acessibilidade e os dois temas:** teclado em tudo, `aria-*` corretos, foco visível, contraste
+   dos tokens semânticos, axe limpo no claro e no escuro.
+9. **Responsivo e com uma rolagem só:** a tela funciona abaixo de `md` sem rolagem horizontal, e a
+   página nunca rola — quem rola é a caixa da tela ([a página nunca rola](#a-página-nunca-rola)); a
+   tela nova entra em `e2e/scenarios/page-never-scrolls.json`.
+10. **Conferida na tela de verdade**, por captura, nos dois temas, antes de entregar.
+
 ## Padrões de UI deste produto
 
 ### Estados de tela — os quatro, sempre
@@ -779,6 +813,36 @@ Toda rota vive dentro dela.
 - O item ativo segue a rota, inclusive por deep link. O portão de login (`returnTo`) é da moldura, e
   o deep link aberto deslogado volta **com** a search.
 
+### A página nunca rola
+
+A moldura do app ocupa exatamente a janela (`h-dvh`, ou a altura visível no celular) e **a página
+nunca rola**: quem rola é sempre uma caixa da própria tela (`overflow-y-auto`). Quando a página
+também rola, aparecem **duas barras de rolagem** — e a causa, quase sempre, é um elemento
+posicionado (`absolute`: um `sr-only`, um selo num canto) cujo bloco de contenção fica **fora** da
+caixa que rola: ele se posiciona pela página e a estica (achado em 2026-12-17, na seção "Variáveis de
+ambiente", e presente em outras telas).
+
+Como isso é garantido, sem depender de cuidado em cada tela:
+
+1. **A moldura contém e corta:** a raiz do `AppFrame` é `relative overflow-hidden` — nada dentro
+   dela alcança a página.
+2. **Toda caixa que rola posiciona o que tem dentro:** uma regra de base em `styles/globals.css`
+   dá `position: relative` a todo elemento com `overflow-*-auto` ou `overflow-*-scroll` (variantes
+   responsivas incluídas), com especificidade zero (`:where`) — um `absolute`, `fixed` ou `sticky`
+   declarado na própria caixa continua valendo. Uma caixa que rola mas **não deve** ser posicionada declara `static`
+   e diz por quê: as duas metades da barra de status (`StatusBar.tsx`), cujo `relative` fazia o axe
+   ler o fundo branco do editor por baixo dos itens (contraste 1,02 no tema claro, 07·S-289 — achado
+   em 2026-12-17); nada nelas se posiciona, e a moldura já segura o que se posiciona.
+3. **Verificado por máquina:** `e2e/specs/page-never-scrolls.spec.ts` abre toda tela da navegação e
+   toda seção da configuração, com todas as sanfonas abertas, no desktop e no celular, e falha se a
+   página rolar (`scrollsTheWholePage`), dizendo o que passou do fim da página
+   (`tallerThanThePage`). **Tela nova entra na lista** do cenário
+   `e2e/scenarios/page-never-scrolls.json`.
+
+O que não fazer: rolagem no `body` ou no `html`; altura fixa maior que a janela numa caixa sem
+`overflow`; um painel com `overflow: visible` que cresce além da moldura. Popover, menu, tooltip e
+diálogo vão para um portal (`position: fixed`), nunca `absolute` dentro de uma lista que rola.
+
 ### Anatomia do workbench
 
 Dentro de cada aba de pasta, em `md+`, tudo ao mesmo tempo:
@@ -1036,16 +1100,22 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
 - **O assistente** ([plano 38](../../plans/38-workflow-builder-assistant/README.md),
   [ADR-032](../shared/00-decisions.md#adr-032--assistente-de-construção-de-workflow-o-agente-local-propõe-o-backend-valida-a-pessoa-aplica))
   é uma **coluna** em três faixas, como o [painel do agente](#o-painel-do-claude--três-faixas). Sem
-  conversa, ela pede a pasta (obrigatória, entre as permitidas, lembrada por workflow) e o modelo
-  (opcional) e oferece **Começar**. Com a conversa aberta: o cabeçalho com a pasta, o modelo, o estado
-  e **Encerrar** (com confirmação); no meio, a **conversa da sessão ao vivo**, com os componentes da
+  conversa, ela pede a pasta (obrigatória, entre as permitidas, lembrada por workflow) e o **agente** —
+  motor, modelo e esforço, cada um com o padrão configurado daquele agente à vista
+  ([ADR-034](../shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente))
+  — e oferece **Começar**. Com a conversa aberta: o cabeçalho com a pasta, o agente · modelo · esforço,
+  o estado e **Encerrar** (com confirmação); no meio, a **conversa da sessão ao vivo**, com os componentes da
   conversa das pastas — o texto chegando, os cartões das ferramentas, os subagentes, o pensamento
   dobrado —, com o pedido da pessoa no lugar de cada prompt montado pelo backend, a rodada de correção
   como uma linha própria ("corrigindo (n de 3)") e o `answer` escondido; acima da caixa, a **proposta**
   como cartão, com o diff (`TextDiff`) contra o texto atual, o estado (válida, ou com os erros),
   **Aplicar no editor** (uma edição só, desfazível, sem salvar) e **Descartar** — e o aviso, se o texto
-  mudou depois da proposta. A caixa manda com Enter (Shift+Enter quebra a linha) e mostra **Parar**
-  enquanto o agente trabalha. O andamento chega pelo WebSocket, nunca por polling. Fechar a coluna não
+  mudou depois da proposta. A caixa manda com Enter (Shift+Enter quebra a linha) e **nunca fecha**:
+  enquanto o agente trabalha, ela manda **Enviar em seguida** — o pedido espera numa fila visível
+  ("Aguardando envio", cada um removível) e vai quando a resposta termina, um por vez — e mostra
+  **Parar** ao lado. A conversa **acompanha o fim** enquanto a pessoa está nele; rolar para cima para de
+  puxar e mostra **Ir para o mais recente** (emenda de 2026-12-17 à ADR-032). O andamento chega pelo
+  WebSocket, nunca por polling. Fechar a coluna não
   encerra; sair do editor encerra. Fica no mesmo chunk do editor.
 - **O assistente em cada situação** ([plano 41](../../plans/41-workflow-assistant-modes/README.md)) —
   a conversa do editor é reaproveitada, e nada entra no texto sem o clique:
@@ -1060,8 +1130,10 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
   - **`@`** lista os arquivos da pasta da conversa; cada um vira um chip, até 5;
   - **os achados** de uma revisão são uma lista por gravidade — ícone, texto e **Ver no editor** nos que
     têm passo.
-- **O assistente fora do editor**: **Descrever o que quero**, no "Novo workflow", trabalha no próprio
-  diálogo e o editor abre com a conversa; **Pedir revisão ao assistente**, na revisão da ativação — no
+- **O assistente fora do editor**: **Descrever o que quero**, no "Novo workflow", pede o que fazer, a
+  pasta e o agente (motor, modelo, esforço), trabalha no próprio diálogo — a conversa, que acompanha o
+  fim, ao lado da proposta desenhada, e a mesma caixa com fila para refinar — e o editor abre com a
+  conversa; **Pedir revisão ao assistente**, na revisão da ativação — no
   editor e na lista —, opcional, nunca impede ativar; **Corrigir com o assistente**, na execução que
   falhou, abre o editor com o diagnóstico e, quando o erro permite, oferece voltar e retomar. No app, a
   mesma execução tem **Abrir no web**.
@@ -1094,8 +1166,9 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
 - **Exportar imagem** (SVG ou PNG em escala 2) do grafo inteiro, sem os controles, nas cores do tema: o
   SVG é desenhado a partir do grafo que o backend posiciona, e o PNG é esse SVG num canvas do navegador
   — nenhuma biblioteca ([40 · D-21](../../plans/40-workflow-canvas-editing/decisions.md#f3--modos-e-vistas)).
-- **Os campos estruturados do topo** (entradas, limites, gatilho…) se editam, no modo Configuração, pelo
-  YAML do campo, lido ao sair dele; os outros, pelos controles do formulário do passo.
+- **Os campos estruturados** (entradas, limites, gatilho, permissões…) se editam pelos controles, no
+  passo e no modo Configuração; o YAML do campo é a alternativa a um clique, nunca o único caminho — ver
+  [Formulários do editor de workflow](#formulários-do-editor-de-workflow).
 - **Os atalhos** do canvas e da paleta valem no contexto `workflowEditor` (o foco dentro deles), e o
   editor de texto mantém os seus:
 
@@ -1112,6 +1185,56 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
 
   Os comandos do editor (salvar, testar, trocar de modo, corrigir tudo, o assistente, buscar, foco,
   direção, exportar e histórico) também ficam na paleta do app enquanto o editor está aberto.
+
+#### Formulários do editor de workflow
+
+O formulário do passo e o do modo Configuração são **o mesmo componente** (`FieldEditor`), desenhado a
+partir do catálogo que o backend deriva do JSON Schema do formato (`GET /workflow-actions`, campos
+recursivos: `children`, `item`, `entry`, `discriminator`). Nenhum campo é desenhado pelo nome no
+cliente: o **`type`** do campo decide o controle, e o backend decide o `type` (pelo schema, pelo
+`x-control`, ou pelo que o campo significa — `model`, `effort`, `cron`, `timezone`, os textos longos).
+
+| `type` | Controle | O que ele mostra além do valor |
+|---|---|---|
+| `text`, `number`, `template` | linha de texto, confirmada ao sair | sugestões `{{ steps.x.output }}` e `{{ inputs.x }}` no template |
+| `longText`, `longTemplate` | área que cresce com o texto (as linhas quebradas contam), até rolar | contador de linhas; no template, **Inserir um valor** no cursor |
+| `enum`, `permissions` | select com o nome traduzido de cada valor (`workflowOption.<campo><Valor>`) | o que o valor escolhido faz, embaixo |
+| `boolean` | caixa com "Sim"/"Não" ao lado | — |
+| `engine` | os motores da instalação; vazio é o padrão | — |
+| `model`, `effort` | os modelos que o motor aceita; os níveis de esforço **do modelo em uso** (o escolhido ao lado, ou o padrão) | a primeira opção é o **padrão do agente**, com o valor e a origem (pasta, usuário, instalação); um valor que o motor não oferece fica, marcado como tal |
+| `duration` | uma caixa por parte (dias, horas, minutos, segundos) e escolhas rápidas | a duração lida por extenso; **Digitar a duração** troca para o texto (`1h30m`) |
+| `cron` | como repete (minutos, hora, dia, dias úteis, dias escolhidos, mês, à mão) e o que cada modo pede | a agenda por extenso e a expressão cron que ela grava |
+| `timezone` | o fuso, com os do navegador como sugestão | **Usar o meu**, a hora de agora lá, fuso desconhecido como erro |
+| `path` | as pastas que o usuário pode abrir | — |
+| `fallback` | os modos fixos (`fail`, `continue`) ou **ir para outro passo**, escolhido da lista | o que acontece, embaixo |
+| `object` | um grupo com os campos dele, cada um com rótulo, dica e checagem | — |
+| `union` | **Tipo** (o campo do `discriminator`) e os campos daquele tipo; trocar mantém os comuns | o que o tipo faz |
+| `list` de `enum` | uma caixa de marcar por valor, com o que ele faz; um valor desconhecido é mantido | — |
+| `list`, `map` | itens (subir, descer, remover, adicionar) ou entradas nomeadas (nome repetido é recusado) | — |
+
+Regras que valem para **qualquer** campo, e para os que vierem:
+
+1. **Nunca texto puro onde há um conjunto conhecido.** Se o valor sai de uma lista (do schema, do
+   motor, das pastas, dos passos), o campo é um select ou caixas; os valores que o schema não lista
+   (os tipos de ferramenta, as remediações) o catálogo do backend acrescenta, por campo.
+2. **O texto é alternativa, não substituto.** Todo campo estruturado tem **Editar como texto** (o YAML
+   do campo, lido ao aplicar, com a linha do erro); um controle que tem uma forma textual natural (a
+   duração, o cron) oferece também digitar. Um campo que só o texto descreve (vários formatos sem
+   `discriminator`) diz por que está em texto.
+3. **Cada campo explica a si mesmo**: rótulo, ícone de ajuda com para que serve, selo Obrigatório, a
+   explicação do valor escolhido embaixo e, onde há assistente, **Perguntar ao assistente** (✦) — que
+   abre o assistente já sobre aquele campo.
+4. **O erro aparece no campo**: a checagem local (obrigatório, duração, número, teto) e a do validador
+   do backend, traduzidas, embaixo do controle; o que não cabe no campo vai ao painel de problemas.
+5. **O padrão é visível**: um campo opcional vazio diz o que vale no lugar ("Não escolhido — o padrão";
+   "O padrão do agente — Opus (o seu padrão)"; "Vazio: o fuso do servidor").
+6. **Textos longos não moram numa linha**: prompt, notas, corpo, mensagem e afins são áreas que crescem.
+7. **Campo novo no formato** aparece sozinho, pelo `type` que o backend deriva; se o tipo for novo, ele
+   entra no contrato (`workflow-action-field`), no catálogo do backend, num controle do `FieldEditor`,
+   nos textos `workflowField.*`/`workflowOption.*` dos dois idiomas e nesta tabela.
+
+Os passos ficam em seções sanfonadas (Essencial, Agente, Tempo e erros, Descrição, Mais opções), cada uma
+com "x de y preenchidos"; a Configuração, por seção do topo, cada uma com a explicação e **Ver no texto**.
 
 ### Os registros — onde os planos seguintes encaixam
 
@@ -1130,7 +1253,7 @@ e como aparece. Entrada não registrada **não aparece** — nem link, nem item,
 | abas da tela de uso | `usageTabs`: id, rótulo, ícone, posição, e a dimensão da quebra ou um `Body` próprio — a search aceita toda aba registrada | 16 (visão geral, pastas, sessões, conversas, modelos; os orçamentos da F3, registrados em `features/usage/register.ts` com um `Body` próprio) |
 | painéis de motor da tela de uso | `usagePanels`: id, motor, lugar (`notice` sob os cartões, `panel` na visão geral), componente — que recebe o fuso do usuário — e as partes da ajuda | a extensão do Claude (16: o aviso de conta de assinatura e os limites da conta) |
 | modos da paleta | prefixo, fonte | 06 (`>`), 09 |
-| seções de Configurações | id, rótulo, ícone, posição, componente e as **opções** que a busca acha — **nunca** do Claude: o registro recusa seção cujo id, rótulo ou opção fale de Claude, modelo, permission mode ou MCP | 06 (Aparência, Workspaces), 07 (Editor), 10 (Terminal) |
+| seções de Configurações | id, rótulo, ícone, posição, componente e as **opções** que a busca acha — **nunca** do Claude: o registro recusa seção cujo id, rótulo ou opção fale de Claude, modelo, permission mode ou MCP | 06 (Aparência, Workspaces), 07 (Editor), 10 (Terminal), ADR-033 (Variáveis de ambiente, `wide`: a seção pede a moldura larga) |
 | restauração da aba | chave, versão, ler e gravar o estado | 06 (layout), 07 (editores), 08 (conversa, marcas de revisão das alterações) |
 | abas de editor por tipo | o que abre (arquivo, diff, prévia), como restaura | 07 (arquivo, diff); 08 e 09 abrem a aba de diff |
 | fontes de lado de diff | `diffSources`: o id da fonte e `read(folder, key)` — um lado `provided` da aba de diff que o editor lê sem saber de quem é; não sobrevive à recarga | 08 (`session`: o antes e o depois de uma tool, o antes da sessão) |
@@ -1138,6 +1261,7 @@ e como aparece. Entrada não registrada **não aparece** — nem link, nem item,
 | o que fechar a aba perderia | os arquivos com alteração não salva de uma pasta (`folderTabKeepers`), listados na confirmação de fechar a aba de pasta — e, opcional, um `notice` (chave + params) que a confirmação diz | 07 (editor); 12 (os terminais encerram na carência) |
 | ações do menu do editor | `editorContextActions`: id, rótulo por chave e `run(folder)` — entra no menu de contexto do editor, com seleção | 12 ("Executar seleção no terminal") |
 | alvos de arraste para o Claude | `claudeContextTargets`: aceita `application/x-remote-claude-files+json` e o "Adicionar ao contexto do Claude" — o `add(payload)` põe na conversa na tela do painel da mesma aba de pasta (rascunho ou sessão; um rascunho novo quando a tela é uma conversa só de leitura) | 08 (`session.panel`) — a fonte é o 07 (árvore, abas e seleção do editor) |
+| textos das variáveis de um motor | `engineSettingTexts`: o motor e `textOf(campo, id, t)` — nome, explicação e impacto de cada variável que só ele lê, e o título e a explicação de um grupo dele, do namespace `engines.<motor>.env*` | a extensão do Claude (ADR-033) |
 | provedores do `@` | `mentionProviders`: a palavra depois do `@`, rótulo e descrição traduzidos, e `items(folder)` — o que acrescentaria agora ao contexto, ou `null` sem nada a dar (aí não aparece) | 08 (`@selection`, a seleção do editor ativo); 10 (`@terminal`) |
 
 ### Explorer e editor

@@ -81,25 +81,29 @@ function askOf(prompt: string, step: string | null, files: readonly string[]): A
   };
 }
 
-/** "Send", or "Stop" while the agent answers. */
-function SendOrStop({
-  stop,
-  disabled,
-}: {
+/** "Send" — "Send next" while the agent answers, beside "Stop", which interrupts its turn. */
+function SendOrStop(props: {
   readonly stop: (() => void) | undefined;
   readonly disabled: boolean;
 }): React.JSX.Element {
+  const { stop, disabled } = props;
   const { t } = useTranslation();
   return (
-    <div className="flex gap-2">
-      {stop === undefined ? (
-        <Button type="submit" size="sm" disabled={disabled}>
-          {t('workflowEditor.builder.send')}
-        </Button>
-      ) : (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button type="submit" size="sm" disabled={disabled}>
+        {stop === undefined
+          ? t('workflowEditor.builder.send')
+          : t('workflowEditor.builder.sendNext')}
+      </Button>
+      {stop !== undefined && (
         <Button type="button" size="sm" variant="outline" onClick={stop}>
           {t('workflowEditor.builder.stop')}
         </Button>
+      )}
+      {stop !== undefined && (
+        <span className="text-ui-xs text-muted-foreground">
+          {t('workflowEditor.builder.sendNextHelp')}
+        </span>
       )}
     </div>
   );
@@ -107,7 +111,8 @@ function SendOrStop({
 
 /**
  * The box of the next request (plan 38, B-13; S-67, S-68; plan 39, D-13): Enter sends, Shift+Enter
- * breaks the line; off while the agent answers, when "Stop" takes the place of "Send". An `@` lists
+ * breaks the line; always open — while the agent answers, what is sent waits for its answer to end
+ * ("Send next"), and "Stop" interrupts it. An `@` lists
  * the files of the folder, and each one chosen is a chip (plan 41, B-11); so is the step the request
  * is about (B-10).
  */

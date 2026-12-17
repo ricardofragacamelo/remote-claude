@@ -65,9 +65,10 @@ class XtermHeadlessMirror implements TerminalMirror {
 
 /** Makes a headless mirror, capped at `scrollback` lines (`RC_TERMINAL_SCROLLBACK_LINES`, D-07). */
 export class XtermHeadlessMirrorPort implements TerminalMirrorPort {
-  constructor(private readonly scrollback: number) {}
+  /** The terminal's configuration in force: a new mirror takes the scrollback of now (ADR-033). */
+  constructor(private readonly terminal: { readonly scrollbackLines: number }) {}
 
   create(cols: number, rows: number): TerminalMirror {
-    return new XtermHeadlessMirror(cols, rows, this.scrollback);
+    return new XtermHeadlessMirror(cols, rows, this.terminal.scrollbackLines);
   }
 }

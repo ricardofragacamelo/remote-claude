@@ -13,6 +13,7 @@ import { VISITOR_PREFIX } from '@/shared/lib/visitor-storage';
 import { mountApp } from '../../support/app';
 import { ENGINES, backendAnswers } from '../../support/claude-settings';
 import { translator } from '../../support/render';
+import { fakeInstallationSettingsApi, theView } from '../../support/installation-settings';
 import { fakeWorkspaceApi, projects, refusal, scratch } from '../../support/workspace-api';
 import type { RecentDto } from '../../support/workspace-api';
 
@@ -315,6 +316,60 @@ describe('the app’s Settings — plan 06, B-31', () => {
         expect(document.activeElement).toBe(document.getElementById('help-states'));
       });
       expect(screen.getByText(t('settings.help.states'))).toBeVisible();
+    });
+  });
+
+  describe('Environment variables — ADR-033', () => {
+    it('has a section of its own at its own address, in the wide frame — S-82', async () => {
+      fakeInstallationSettingsApi(theView());
+      const user = userEvent.setup();
+      const mounted = mountApp('/settings/appearance');
+      const appearance = await heading('settings.section.appearance');
+      expect(appearance.closest('.max-w-4xl')).not.toBeNull();
+
+      await user.click(screen.getByRole('button', { name: t('settings.section.environment') }));
+
+      await waitFor(() => {
+        expect(mounted.path()).toBe('/settings/environment');
+      });
+      const environment = await heading('settings.section.environment');
+      expect(environment.closest('.max-w-7xl')).not.toBeNull();
+      expect(environment.closest('.max-w-4xl')).toBeNull();
+      expect(
+        await screen.findByRole('button', { name: t('installationSettings.envFile.open') }),
+      ).toBeEnabled();
+    });
+
+    it('opens straight from its link — S-82', async () => {
+      fakeInstallationSettingsApi(theView({ canEdit: false }));
+      mountApp('/settings/environment');
+
+      expect(await heading('settings.section.environment')).toBeVisible();
+      expect(
+        await screen.findByText(t('installationSettings.callout.readOnlyTitle')),
+      ).toBeVisible();
+    });
+
+    it('is found by the search of Settings — S-82', async () => {
+      fakeInstallationSettingsApi(theView());
+      const user = userEvent.setup();
+      const mounted = mountApp('/settings/appearance');
+      await heading('settings.section.appearance');
+
+      await user.type(
+        screen.getByRole('searchbox', { name: t('settings.search.label') }),
+        'environment file',
+      );
+      const results = screen.getByRole('list', { name: t('settings.search.results') });
+      await user.click(
+        within(results).getByRole('button', {
+          name: new RegExp(`^${t('installationSettings.envFile.title')}`),
+        }),
+      );
+
+      await waitFor(() => {
+        expect(mounted.path()).toBe('/settings/environment');
+      });
     });
   });
 

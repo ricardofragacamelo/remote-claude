@@ -13,7 +13,8 @@ export interface AuditPurgeDependencies {
   readonly logger: Logger;
   readonly clock: Clock;
   readonly ids: IdGenerator;
-  readonly retentionDays: number;
+  /** The window, or the function that reads it in force — it changes on the settings screen. */
+  readonly retentionDays: number | (() => number);
 }
 
 /**
@@ -29,7 +30,12 @@ export function createAuditPurge(dependencies: AuditPurgeDependencies): PurgeAud
     new DrizzleAuditRetentionStore(dependencies.pool, dependencies.logger),
     dependencies.clock,
     dependencies.ids,
-    { retentionDays: dependencies.retentionDays },
+    {
+      get retentionDays() {
+        const { retentionDays } = dependencies;
+        return typeof retentionDays === 'number' ? retentionDays : retentionDays();
+      },
+    },
   );
 }
 

@@ -28,6 +28,9 @@ Plano: [README.md](README.md) · Progresso: [progress.md](progress.md)
 | S-10 | desinstalar duas vezes é inofensivo | idem | e2e | — | B-06 | ⬜ |
 | S-11 | espaço em disco insuficiente falha **antes** de começar a instalar | fron | e2e | — | B-05 | ⬜ |
 | S-12 | pré-requisito ausente (Node, Docker, o CLI de um motor habilitado — hoje o Claude) reprova antes de instalar | fron | e2e | — | B-05 | ⬜ |
+| S-39 | o serviço instalado sobe sem `.env`, pelo ambiente da unidade (só as `file` e os segredos, arquivo legível só pelo usuário), e a seção "Variáveis de ambiente" mostra a origem de cada valor ([D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)) | eq | e2e | — | B-04 | ⬜ |
+| S-40 | o comando do serviço leva por `--set` o que a instalação calculou e nenhum segredo: a linha de comando no `ps` não tem senha nem token | err | unit | — | B-05 | ⬜ |
+| S-41 | um valor guardado que tranca o login: subir com `--env-only` ignora a tabela, e restaurar a variável na tela volta ao normal | est | integração | — | B-04 | ⬜ |
 
 ## Exposição — B-07…B-11
 
@@ -42,6 +45,7 @@ Plano: [README.md](README.md) · Progresso: [progress.md](progress.md)
 | S-19 | cabeçalhos de segurança presentes em toda resposta | eq | integração | — | B-09 | ⬜ |
 | S-20 | handshake do WebSocket com origem desconhecida é recusado | err | integração | `FORBIDDEN` | B-09 | ⬜ |
 | S-21 | mudar a exposição exige reinício, sem estado meio-aplicado | est | e2e | — | B-11 | ⬜ |
+| S-42 | as variáveis de exposição são `file` e a tela não as altera; uma linha guardada antes que deixaria o backend sem TLS fora do loopback é descartada na subida com aviso, e ele sobe em loopback ([D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)) | err | integração | `INSTALLATION_SETTING_FILE_ONLY` | B-11 | ⬜ |
 | S-22 | dois processos na mesma porta: um sobe, o outro falha com clareza | conc | e2e | — | B-07 | ⬜ |
 
 ## Atualização — B-12…B-15
@@ -57,6 +61,7 @@ Plano: [README.md](README.md) · Progresso: [progress.md](progress.md)
 | S-29 | restaurar devolve o sistema coerente, com a trilha intacta | est | e2e | — | B-14 | ⬜ |
 | S-30 | backup com o sistema no ar não corrompe nem bloqueia escrita | conc | e2e | — | B-14 | ⬜ |
 | S-31 | backup de versão mais nova em binário mais velho é recusado | fron | e2e | — | B-14 | ⬜ |
+| S-43 | restaurar um backup com uma linha de `installation_settings` que a versão instalada recusa: a subida descarta a linha com aviso e a tela a mostra "recusada na subida" ([D-10](decisions.md#d-10--ajuste-à-configuração-da-instalação-adr-033)) | fron | integração | — | B-14 | ⬜ |
 | S-32 | versões de backend, web, app e, por motor habilitado, do SDK e do CLI visíveis na UI e no log | eq | integração | — | B-15 | ⬜ |
 
 ## E2E de instalação — B-16…B-19

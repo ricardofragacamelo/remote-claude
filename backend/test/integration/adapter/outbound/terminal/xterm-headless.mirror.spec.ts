@@ -9,7 +9,7 @@ function alternateScreenDump(text: string): string {
 
 describe('XtermHeadlessMirrorPort — plan 12, D-07, F1 · B-10', () => {
   it('serializes what was written, as plain text on the main screen', async () => {
-    const mirror = new XtermHeadlessMirrorPort(1000).create(80, 24);
+    const mirror = new XtermHeadlessMirrorPort({ scrollbackLines: 1000 }).create(80, 24);
 
     mirror.write('$ echo hi\r\nhi\r\n$ ');
 
@@ -19,7 +19,7 @@ describe('XtermHeadlessMirrorPort — plan 12, D-07, F1 · B-10', () => {
   });
 
   it("reconstructs the alternate screen a full-screen program (vim) left behind — D-07's own reason for b over a ring", async () => {
-    const mirror = new XtermHeadlessMirrorPort(1000).create(80, 24);
+    const mirror = new XtermHeadlessMirrorPort({ scrollbackLines: 1000 }).create(80, 24);
 
     mirror.write('$ some prompt before vim\r\n');
     mirror.write(alternateScreenDump('-- INSERT --'));
@@ -32,7 +32,7 @@ describe('XtermHeadlessMirrorPort — plan 12, D-07, F1 · B-10', () => {
   });
 
   it('resizes the mirror to follow the viewer, same as the PTY', async () => {
-    const mirror = new XtermHeadlessMirrorPort(1000).create(80, 24);
+    const mirror = new XtermHeadlessMirrorPort({ scrollbackLines: 1000 }).create(80, 24);
 
     expect(() => mirror.resize(120, 40)).not.toThrow();
 
@@ -41,7 +41,7 @@ describe('XtermHeadlessMirrorPort — plan 12, D-07, F1 · B-10', () => {
   });
 
   it('caps the scrollback at the configured number of lines — S-83', async () => {
-    const mirror = new XtermHeadlessMirrorPort(50).create(80, 24);
+    const mirror = new XtermHeadlessMirrorPort({ scrollbackLines: 50 }).create(80, 24);
 
     for (let line = 0; line < 500; line += 1) {
       mirror.write(`line ${String(line)}\r\n`);
@@ -54,7 +54,7 @@ describe('XtermHeadlessMirrorPort — plan 12, D-07, F1 · B-10', () => {
   });
 
   it('dispose does not throw', async () => {
-    const mirror = new XtermHeadlessMirrorPort(1000).create(80, 24);
+    const mirror = new XtermHeadlessMirrorPort({ scrollbackLines: 1000 }).create(80, 24);
     mirror.write('anything');
     await mirror.snapshot();
 
@@ -62,7 +62,7 @@ describe('XtermHeadlessMirrorPort — plan 12, D-07, F1 · B-10', () => {
   });
 
   it('two mirrors of the same port are independent', async () => {
-    const port = new XtermHeadlessMirrorPort(1000);
+    const port = new XtermHeadlessMirrorPort({ scrollbackLines: 1000 });
     const first = port.create(80, 24);
     const second = port.create(80, 24);
 
@@ -70,5 +70,21 @@ describe('XtermHeadlessMirrorPort — plan 12, D-07, F1 · B-10', () => {
     await first.snapshot();
 
     expect(await second.snapshot()).not.toContain('only on the first');
+  });
+
+  it('gives a new mirror the scrollback in force, and an open one the scrollback it was born with — ADR-033', async () => {
+    const terminal = { scrollbackLines: 1000 };
+    const port = new XtermHeadlessMirrorPort(terminal);
+    const before = port.create(80, 24);
+
+    terminal.scrollbackLines = 50;
+    const after = port.create(80, 24);
+    for (let line = 0; line < 500; line += 1) {
+      before.write(`line ${String(line)}\r\n`);
+      after.write(`line ${String(line)}\r\n`);
+    }
+
+    expect(await before.snapshot()).toContain('line 100\r\n');
+    expect(await after.snapshot()).not.toContain('line 100\r\n');
   });
 });

@@ -1,14 +1,19 @@
+import { KNOWN_TOOL_KINDS } from '@domain/engine';
+import { DEFAULT_REMEDIATIONS } from '@domain/workflow';
 import type { GraphNodeKind } from '@domain/workflow';
 import { starterOf } from './action-starters';
 import type { ActionShape, FieldShape, WorkflowSchema } from './ports/workflow-schema.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 
 /** One field of an action, as the editor's form draws it (plan 36, B-07). */
-export interface CatalogField extends FieldShape {
+export interface CatalogField extends Omit<FieldShape, 'children' | 'item' | 'entry'> {
   /** The capability of an engine the field needs (`structuredOutput`), never an engine's name. */
   readonly capability: string | null;
   readonly labelKey: string;
   readonly helpKey: string;
+  readonly children: readonly CatalogField[];
+  readonly item: CatalogField | null;
+  readonly entry: CatalogField | null;
 }
 
 /** One action of the format, as the palette and the form offer it (plan 36, B-07; D-06). */
@@ -63,6 +68,25 @@ const FIELD_CAPABILITIES: Readonly<Record<string, string>> = {
 /** The name of an action as one segment of a key: `session.start` → `sessionStart`. */
 export function actionKey(action: string): string {
   return action.replace(/\.([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
+
+/**
+ * The values a text of the format takes from a fixed set the schema does not list, by the field that
+ * holds it: the kinds a step's allowed list may name — those with a target to scope, files and
+ * commands (D-23) —, the kinds a trigger may filter on — every canonical one —, and the remediations
+ * a step may narrow its failures to — every one an error offers (§11.3).
+ */
+const KIND_OPTIONS: Readonly<Record<string, readonly string[]>> = {
+  'allow.kind': ['file.read', 'file.edit', 'file.write', 'file.delete', 'file.move', 'shell'],
+  'where.kind': KNOWN_TOOL_KINDS,
+  'remediations.remediations': [...new Set(Object.values(DEFAULT_REMEDIATIONS).flat())],
+};
+
+/** A field's name as one segment of a key of the catalogues: `session.origin` → `sessionOrigin`. */
+export function textKeyOf(name: string): string {
+  return name.replace(/[^A-Za-z0-9]+([A-Za-z0-9])/g, (_match, letter: string) =>
+    letter.toUpperCase(),
+  );
 }
 
 /**
@@ -125,13 +149,23 @@ export class WorkflowActionCatalogue {
     };
   }
 
-  private field(field: FieldShape): CatalogField {
+  /** A field with its texts and its ceilings — and the same, all the way down what it holds. */
+  private field(field: FieldShape, parent: string | null = null): CatalogField {
+    const options =
+      field.options.length > 0
+        ? field.options
+        : (KIND_OPTIONS[`${String(parent)}.${field.name}`] ?? []);
     return {
       ...field,
+      type: options.length > 0 && field.type === 'text' ? 'enum' : field.type,
+      options,
       max: this.ceilingOf(field),
       capability: FIELD_CAPABILITIES[field.name] ?? null,
-      labelKey: `workflowField.${field.name}.label`,
-      helpKey: `workflowField.${field.name}.help`,
+      labelKey: `workflowField.${textKeyOf(field.name)}.label`,
+      helpKey: `workflowField.${textKeyOf(field.name)}.help`,
+      children: field.children.map((child) => this.field(child, field.name)),
+      item: field.item === null ? null : this.field(field.item, field.name),
+      entry: field.entry === null ? null : this.field(field.entry, field.name),
     };
   }
 }

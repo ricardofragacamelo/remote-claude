@@ -13,6 +13,8 @@ export interface WorkflowSchemaSource {
 export interface FactsRequest {
   readonly userId: string;
   readonly workspace: string;
+  /** The agent of the conversation — its models are the ones listed; `null`, the default's. */
+  readonly engine?: string | null;
   readonly locale: BuilderFacts['locale'];
 }
 
@@ -35,7 +37,7 @@ export class BuilderFactsReader {
       schema: this.schema.source(),
       actions: this.actions(),
       templates: templatesFor(request.workspace),
-      models: await this.models.list(request.userId, request.workspace),
+      models: await this.models.list(request.userId, request.workspace, request.engine ?? null),
       profiles: [...AUTONOMY_PROFILES],
     };
   }
@@ -65,6 +67,8 @@ export function templatesFor(
     budgetUsd: null,
     timeout: '12h',
     engine: null,
+    model: null,
+    effort: null,
     commit: 'never',
   } as const;
   return [...WORKFLOW_TEMPLATES.values()].map((template) => ({

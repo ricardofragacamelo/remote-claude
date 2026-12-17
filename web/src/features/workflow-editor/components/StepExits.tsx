@@ -1,8 +1,11 @@
+import { ArrowRight, Unlink } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button';
+import { cn } from '@/shared/lib/utils';
 import type { StepExit } from '../lib/step-reading';
+import { CONTROL, controlBorder } from './fields/controls';
 import { EdgeConditionEditor } from './EdgeConditionEditor';
 
 export interface StepExitsProps {
@@ -35,25 +38,27 @@ export function StepExits(props: StepExitsProps): React.JSX.Element {
       aria-label={t('workflowEditor.exits.title', { step: props.step })}
       className="flex flex-col gap-2"
     >
-      <h3 className="font-ui-strong">{t('workflowEditor.exits.title', { step: props.step })}</h3>
       {props.exits.length === 0 && (
-        <p className="text-muted-foreground">{t('workflowEditor.exits.following')}</p>
+        <p className="text-ui-sm text-muted-foreground">{t('workflowEditor.exits.following')}</p>
       )}
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-2">
         {props.exits.map((exit) => (
           <li key={`${exit.to}:${String(exit.branch)}`} className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <span>
+            <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-ui-sm">
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">
                 {t(exit.when === null ? 'workflowEditor.exits.to' : 'workflowEditor.exits.when', {
                   to: exit.to,
                 })}
               </span>
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => {
                   props.onUnlink(exit.to);
                 }}
               >
+                <Unlink className="size-4" aria-hidden />
                 {t('workflowEditor.exits.unlink', { to: exit.to })}
               </Button>
             </div>
@@ -69,15 +74,17 @@ export function StepExits(props: StepExitsProps): React.JSX.Element {
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={`${id}-to`}>{t('workflowEditor.exits.linkTo')}</label>
+      <div className="flex flex-wrap items-center gap-2 text-ui-sm">
+        <label htmlFor={`${id}-to`} className="font-ui-strong">
+          {t('workflowEditor.exits.linkTo')}
+        </label>
         <select
           id={`${id}-to`}
           value={target}
           onChange={(event) => {
             setTarget(event.target.value);
           }}
-          className="rounded border bg-background px-2 py-1"
+          className={cn(CONTROL, controlBorder(false), 'w-auto min-w-40 flex-1')}
         >
           {props.targets.map((name) => (
             <option key={name} value={name}>
@@ -87,6 +94,7 @@ export function StepExits(props: StepExitsProps): React.JSX.Element {
         </select>
         <Button
           variant="outline"
+          size="sm"
           disabled={target === ''}
           onClick={() => {
             props.onLink(target);
@@ -110,7 +118,7 @@ export function StepExits(props: StepExitsProps): React.JSX.Element {
             onChange={(event) => {
               setVisits(event.target.value);
             }}
-            className="w-20 rounded border bg-background px-2 py-1"
+            className={cn(CONTROL, controlBorder(false), 'w-24')}
           />
           <Button
             onClick={() => {

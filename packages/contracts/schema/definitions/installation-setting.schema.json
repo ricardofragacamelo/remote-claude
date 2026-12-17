@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/installation-setting.json",
+  "title": "InstallationSetting",
+  "description": "One variable of the environment on the settings screen (ADR-033): how it is asked for, when a change takes effect, and where the value in force comes from — the command line (`--set`), the database (what the screen stored), the environment or the code's default. A secret never carries its value: `secretSet` says whether it is set, and every value field is `null`. The texts are the client's: `envVars.name.<id>`, `envVars.help.<id>`, `envVars.impact.<id>`, or the engine's own namespace when `engine` is set.",
+  "type": "object",
+  "required": [
+    "key",
+    "id",
+    "group",
+    "engine",
+    "apply",
+    "fileReason",
+    "secret",
+    "kind",
+    "min",
+    "max",
+    "options",
+    "codeDefault",
+    "commandLineValue",
+    "environmentValue",
+    "storedValue",
+    "effectiveValue",
+    "secretSet",
+    "source",
+    "shadowedBy",
+    "pending",
+    "rejectedAtBoot",
+    "revision",
+    "updatedAt",
+    "updatedBy"
+  ],
+  "properties": {
+    "key": { "type": "string", "description": "The variable, as the environment names it." },
+    "id": {
+      "type": "string",
+      "description": "The same name in the vocabulary of the catalogues of text."
+    },
+    "group": {
+      "type": "string",
+      "description": "The group of `.env.example` — one accordion of the screen."
+    },
+    "engine": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The engine whose extension owns it, opaque; `null` for the core."
+    },
+    "apply": {
+      "type": "string",
+      "enum": ["runtime", "restart", "file"],
+      "description": "`runtime`: a change takes effect at once, for what starts after it. `restart`: at the next boot. `file`: only the environment or the command line set it."
+    },
+    "fileReason": {
+      "type": "string",
+      "enum": ["database", "stack", "authority", "unread"],
+      "x-nullable": true,
+      "description": "Why the screen does not change it; set only for `file`."
+    },
+    "secret": { "type": "boolean" },
+    "kind": { "type": "string", "enum": ["number", "option", "text"] },
+    "min": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The least a `number` takes, as text."
+    },
+    "max": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The most a `number` takes, as text."
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string" },
+      "description": "The values of an `option`; the words a `number` also takes (`off`)."
+    },
+    "codeDefault": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "What the code uses when nothing else says, as text."
+    },
+    "commandLineValue": { "type": "string", "x-nullable": true },
+    "environmentValue": { "type": "string", "x-nullable": true },
+    "storedValue": { "type": "string", "x-nullable": true },
+    "effectiveValue": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "The value the backend works with now; `null` when the code default applies, or for a secret."
+    },
+    "secretSet": {
+      "type": "boolean",
+      "x-nullable": true,
+      "description": "For a secret: whether the value in force is not empty. `null` for any other variable."
+    },
+    "source": {
+      "type": "string",
+      "enum": ["commandLine", "database", "environment", "default"],
+      "description": "Where the value the precedence picks comes from — shown on every row."
+    },
+    "shadowedBy": {
+      "type": "string",
+      "enum": ["commandLine", "envOnly"],
+      "x-nullable": true,
+      "description": "A stored value the command line or `--env-only` keeps out of force."
+    },
+    "pending": {
+      "type": "boolean",
+      "description": "A `restart` whose stored value waits for the next boot."
+    },
+    "rejectedAtBoot": {
+      "type": "string",
+      "enum": ["invalid", "fileOnly"],
+      "x-nullable": true,
+      "description": "Why this boot set the stored value aside."
+    },
+    "revision": {
+      "type": "string",
+      "description": "What an `If-Match` names: `0` with nothing stored."
+    },
+    "updatedAt": {
+      "type": "string",
+      "x-nullable": true,
+      "description": "ISO-8601 — when the screen stored it."
+    },
+    "updatedBy": { "type": "string", "x-nullable": true }
+  }
+}

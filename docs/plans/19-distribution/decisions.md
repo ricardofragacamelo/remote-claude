@@ -20,6 +20,7 @@ Decisão em aberto **não** impede planejar; impede **começar a fase** que depe
 | D-03 | O Postgres da instalação é container Docker ou serviço nativo | se exigir Docker na máquina do usuário é aceitável | B-01, B-03 | — | 🔲 |
 | D-08 | O binário do ripgrep (`@vscode/ripgrep`, 11 · D-01) é baixado na instalação ou empacotado no artefato | se a instalação do usuário tem rede; se o *postinstall* roda sob o `onlyBuiltDependencies` do artefato; o binário por sistema operacional da D-01 | B-01 | — | 🔲 |
 | D-09 | Ajuste às diretivas do plano 28: pré-requisito, credencial, portão de atualização e versão por motor | — (as normas estão no [plano 28](../28-agent-neutral-core/README.md) e na [discovery 10](../../discovery/10-nucleo-canonico-e-agentes-isolados.md#9-planos-afetados)) | B-02, B-05, B-12, B-15 | 2026-10-10 · ajuste às diretivas do [plano 28](../28-agent-neutral-core/README.md) (isolamento, regras pelo dialeto, contrato canônico), pedido do usuário: o `install.mjs` confere os pré-requisitos de cada motor habilitado (CLI e local da credencial, pela descrição do motor) em vez do Claude por nome (B-05); a herança de `~/.claude/.credentials.json` é o caso do Claude de uma credencial por motor (B-02, R-02); o portão de atualização do SDK é por motor, com o `smoke-live` daquele motor (B-12); a versão aparece por motor (B-15); o plano continua o último, com o 28 entre os pré-requisitos | ✅ |
+| D-10 | Ajuste ao trabalho feito **sem plano** em 2026-12-17: a configuração da instalação ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)) | — (as regras estão em [14-installation-settings](../../architecture/shared/14-installation-settings.md)) | B-04, B-05, B-07, B-08, B-11, B-13, B-14 | 2026-12-17, ajuste ao trabalho feito sem plano no mesmo dia: a instalação não tem `.env` — o serviço recebe o ambiente pela própria unidade, só com as variáveis `file` e os segredos, e o resto se ajusta depois na seção "Variáveis de ambiente" (B-04); o que o instalador calcula vai por `--set` no comando do serviço, e segredo nunca vai na linha de comando (B-05); a recuperação é subir uma vez com `--env-only`; as variáveis de exposição nascem `file`, pelas regras 13 e 14 do AGENTS, e uma linha guardada que deixasse a configuração insegura é descartada na subida (B-07, B-08, B-11); o backup leva `installation_settings`, e restaurar numa versão que recusa uma linha não trava a subida (B-13, B-14). Detalhe abaixo. Cenários novos: S-39…S-43 | ✅ |
 
 ### D-01 — três mecanismos diferentes
 
@@ -54,6 +55,40 @@ a entrega: nenhum script de distribuição conhece o Claude por nome; o que um m
 Claude — o `~/.claude/.credentials.json`, o `@anthropic-ai/claude-agent-sdk` — é o caso dele dessa
 regra. A D-01 continua igual: a instalação é por usuário **porque** cada motor herda a credencial
 do usuário dono.
+
+
+### D-10 — ajuste à configuração da instalação (ADR-033)
+
+O trabalho feito sem plano em 2026-12-17 ([ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou)) mudou de onde o backend tira a configuração: a
+precedência é linha de comando (`--set CHAVE=VALOR`) > banco de dados (a tabela `installation_settings`,
+que a seção "Variáveis de ambiente" grava) > ambiente > padrão do código, com `--env-only` ignorando a
+tabela. O que isso muda aqui:
+
+- **Sem `.env` na instalação** (o próprio ADR-033 descarta editar o `.env` pela tela porque uma
+  instalação de produção nem o tem). O assistente da B-04 pergunta só o que precisa existir antes do
+  banco e do login — as variáveis da classe `file` (banco, stack, autoridade) — e as escreve no
+  ambiente da unidade do serviço (um arquivo de ambiente do usuário, legível só por ele), junto com os
+  segredos. Todo o resto vale pelo padrão do código e se ajusta depois na tela, que também gera um
+  arquivo de ambiente com os valores da próxima subida.
+- **O que o instalador calcula** (a porta livre, o issuer, o caminho da allowlist) vai por `--set` no
+  comando do serviço, pelas mesmas funções de `scripts/lib/backend-settings.mjs` que o `pnpm dev` usa,
+  para um valor guardado na tela nunca vencer o que a instalação precisa. **Segredo nunca vai na linha
+  de comando** (`NEVER_ON_COMMAND_LINE`): qualquer usuário da máquina a lê no `ps`.
+- **Recuperação**: um valor guardado que tranca todo mundo para fora se desfaz subindo o serviço uma vez
+  com `--env-only`. O `install.mjs` (ou o comando que ele instala) diz como, sem editar o banco à mão.
+- **As variáveis novas de exposição** (o endereço de escuta, o certificado, as origens) seguem as regras
+  13 e 14 do AGENTS — comentário no `.env.example`, `pnpm env:docs`, catálogo, textos nos dois idiomas —
+  e nascem `file`, com um motivo novo em 14-installation-settings (`exposure`: decidem quem alcança o
+  backend, como o `authority` decide quem altera a tela). Expor o backend não pode ser um clique na tela;
+  a confirmação é da revisão da B-10. A recusa da B-11 continua no `loadConfig`, e uma linha guardada
+  que tornasse a configuração insegura é descartada na subida, com aviso (14 · regra 7) — o backend
+  continua em loopback, nunca exposto pela metade.
+- **"Valor inválido impede a subida"** (B-04) continua valendo para o ambiente e para a linha de
+  comando. A exceção declarada pelo ADR-033 é a linha da tabela que deixou de valer: ela é descartada
+  com aviso e aparece na tela como "recusada na subida".
+- **Backup e atualização**: o dump leva `installation_settings` como qualquer tabela; restaurar, ou
+  atualizar para uma versão em que uma variável mudou de regra ou virou `file`, descarta a linha que a
+  versão instalada recusa, sem travar a subida.
 
 ---
 

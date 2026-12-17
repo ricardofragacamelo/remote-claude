@@ -41,7 +41,8 @@ export class ListTerminalsUseCase {
     private readonly workspaces: ResolveWorkspaceUseCase,
     private readonly registry: TerminalRegistry,
     private readonly limits: TerminalLimits,
-    private readonly stepUpWindowMs: number,
+    /** The terminal's configuration in force — the step-up window changes on the settings screen. */
+    private readonly terminal: { readonly stepUpWindowMs: number },
   ) {}
 
   /**
@@ -66,7 +67,7 @@ export class ListTerminalsUseCase {
     return {
       terminals,
       enabled: this.allowlist.allowsTerminal(query.userId.value),
-      stepUp: { satisfiedUntil: satisfiedUntil(query.authTime, this.stepUpWindowMs) },
+      stepUp: { satisfiedUntil: satisfiedUntil(query.authTime, this.terminal.stepUpWindowMs) },
       limits: this.limits,
     };
   }

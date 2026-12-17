@@ -17,6 +17,7 @@ import {
   type PermissionRuleSortField,
   type PermissionRuleSortOrder,
 } from './ports/permission-rule.repository';
+import { retentionDaysOf } from './retention';
 
 /** One rule, with where it stands at the moment it was listed. */
 export interface ListedPermissionRule {
@@ -69,7 +70,7 @@ export class ListPermissionRulesUseCase {
     private readonly clock: Clock,
     private readonly trail: AuditTrailReader,
     private readonly folders: RuleFolderResolver,
-    private readonly retentionDays: number,
+    private readonly retention: number | (() => number),
     private readonly settings: PermissionSettings,
   ) {}
 
@@ -127,7 +128,7 @@ export class ListPermissionRulesUseCase {
     const usage = await this.trail.usageOf(
       query.userId,
       candidates.map((rule) => rule.id),
-      retentionCutoff(now, this.retentionDays),
+      retentionCutoff(now, retentionDaysOf(this.retention)),
     );
     const direction = query.order === 'asc' ? 1 : -1;
 
@@ -150,7 +151,7 @@ export class ListPermissionRulesUseCase {
     const usage = await this.trail.usageOf(
       userId,
       canonical.map((rule) => rule.id),
-      retentionCutoff(now, this.retentionDays),
+      retentionCutoff(now, retentionDaysOf(this.retention)),
     );
     const findings = await this.findingsOf(userId);
 

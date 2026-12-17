@@ -219,6 +219,24 @@
     font-family: var(--font-ui);
   }
 
+  /*
+   * The page never scrolls; a box of its own does (web/03 · A página nunca rola). A box that scrolls
+   * is the containing block of what is positioned inside it — an `sr-only` label, a badge in a
+   * corner —, so that element scrolls with it instead of reaching out to the page and giving it a
+   * second scrollbar. `:where` keeps it at no specificity: `absolute`, `fixed` or `sticky` on the box
+   * itself still win. Matched by part of the class, so a responsive `md:overflow-y-auto` counts too.
+   */
+  :where(
+    [class*='overflow-auto'],
+    [class*='overflow-scroll'],
+    [class*='overflow-y-auto'],
+    [class*='overflow-y-scroll'],
+    [class*='overflow-x-auto'],
+    [class*='overflow-x-scroll']
+  ) {
+    position: relative;
+  }
+
   /* An invisible focus ring in a dialog that authorises shell commands is a real hazard. */
   :focus-visible {
     outline: 2px solid var(--ring);

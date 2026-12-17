@@ -59,3 +59,6 @@ export type {
   ConversationOrigin,
   ConversationSummary,
 } from './types/history';
+export { useFollowTail } from './hooks/useFollowTail';
+export type { ScrollKeeper, TailControl } from './hooks/useFollowTail';
+export { LiveWorking } from './components/LiveWorking';

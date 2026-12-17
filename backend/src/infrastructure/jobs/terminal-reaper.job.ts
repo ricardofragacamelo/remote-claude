@@ -17,11 +17,13 @@ export class TerminalReaperJob extends PeriodicJob {
     @Inject(TerminalHub) private readonly hub: TerminalHub,
     @Inject(LOGGER) private readonly logger: Logger,
     @Inject(SCHEDULER) scheduler: Scheduler,
-    private readonly graceMs: number,
-    private readonly idleTtlMs: number,
+    /** The terminal's configuration in force — both deadlines change on the settings screen. */
+    private readonly terminal: { readonly detachGraceMs: number; readonly idleTtlMs: number },
   ) {
     super(scheduler);
   }
+
+  protected override readonly followsConfiguration = true;
 
   /** One pass, exposed so a test can run it at the instant it chooses. */
   sweep(): { viewerGone: number; idleTimeout: number; removed: number } {
@@ -60,7 +62,9 @@ export class TerminalReaperJob extends PeriodicJob {
   }
 
   protected cadence(): JobCadence | null {
-    const intervalMs = reaperIntervalFor(Math.min(this.graceMs, this.idleTtlMs));
+    const intervalMs = reaperIntervalFor(
+      Math.min(this.terminal.detachGraceMs, this.terminal.idleTtlMs),
+    );
     return { firstDelayMs: intervalMs, intervalMs };
   }
 
