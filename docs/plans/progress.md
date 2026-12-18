@@ -54,7 +54,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 34-workflow-chained-work          ████████████████████ 100%   ✅ concluído
 35-workflow-auto-answers          ████████████████████ 100%   ✅ concluído
 36-workflow-visual-editor         ████████████████████ 100%   ✅ concluído
-37-workflow-mail-webhook-schedule ███░░░░░░░░░░░░░░░░░  15%   🔄 em andamento
+37-workflow-mail-webhook-schedule ███████░░░░░░░░░░░░░  35%   🔄 em andamento
 38-workflow-builder-assistant     ████████████████████ 100%   ✅ concluído
 39-workflow-editor-redesign       ████████████████████ 100%   ✅ concluído
 40-workflow-canvas-editing        ████████████████████ 100%   ✅ concluído
@@ -109,7 +109,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [34 — Trabalho encadeado](34-workflow-chained-work/README.md) | 10/10 | 40/40 | 229/229 | 99/99 | ✅ |
 | [35 — Respostas automáticas](35-workflow-auto-answers/README.md) | 7/7 | 27/27 | 122/122 | 61/61 | ✅ |
 | [36 — Editor e fluxo visual](36-workflow-visual-editor/README.md) | 7/7 | 33/33 | 166/166 | 52/52 | ✅ |
-| [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 1/6 | 3/20 | 4/127 | 26/26 | 🔄 |
+| [37 — Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 2/6 | 7/20 | 44/127 | 33/33 | 🔄 |
 | [38 — Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | 5/5 | 18/18 | 88/88 | 30/30 | ✅ |
 | [39 — Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | 5/5 | 21/21 | 101/101 | 21/21 | ✅ |
 | [40 — Edição no desenho do workflow](40-workflow-canvas-editing/README.md) | 5/5 | 23/23 | 113/113 | 22/22 | ✅ |
@@ -117,7 +117,7 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [42 — Dados, teste e execução no editor de workflow](42-workflow-data-test-run/README.md) | 0/6 | 0/24 | 0/139 | 16/16 | 🔲 |
 | [43 — O desenho do workflow no app, em paridade com o editor](43-mobile-workflow-flow-parity/README.md) | 0/4 | 0/13 | 0/72 | 11/11 | 🔲 |
 | [44 — Criar e organizar workflows](44-workflow-create-organize/README.md) | 0/5 | 0/14 | 0/92 | 9/9 | 🔲 |
-| **Total** | **244/271** | **1269/1359** | **5373/6001** | **1249/1257** | ⛔ |
+| **Total** | **245/271** | **1273/1359** | **5413/6001** | **1256/1264** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

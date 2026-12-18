@@ -63,6 +63,8 @@ describe('migration 0043 — the controls of a run and the channel of a request'
         'workflow.builderClosed',
         'installationSetting.changed',
         'installationSetting.reset',
+        'mail.testSent',
+        'workflow.delivered',
       ].includes(kind),
   );
 

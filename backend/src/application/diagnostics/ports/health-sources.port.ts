@@ -70,6 +70,14 @@ export interface PushConfiguration {
   isConfigured(): Promise<boolean>;
 }
 
+/**
+ * Where the mail stands (plan 37, B-07): no server set (`off`), set with a password that reads — or
+ * no login — (`ready`), or set with a password file missing or unreadable. Read without connecting.
+ */
+export interface MailConfiguration {
+  readiness(): Promise<'off' | 'ready' | 'passwordUnreadable'>;
+}
+
 /** How much room is left on the disk of a directory. */
 export interface DiskSpace {
   of(directory: string): Promise<{ readonly freeBytes: number; readonly totalBytes: number }>;

@@ -18,6 +18,8 @@ export interface ManualRun {
   readonly by: string;
   readonly from: 'web' | 'mobile';
   readonly inputs: Readonly<Record<string, unknown>>;
+  /** The language of the request that started it (plan 37, D-28) — `null` when none was said. */
+  readonly locale?: string | null;
 }
 
 /** Why a run was not admitted — counted and logged, never silent (B-18). */
@@ -142,7 +144,8 @@ function newRun(
     parentRunId: fact.parentRunId ?? null,
     limits,
     costUnit: 'usd',
-    locale: null,
+    // The language of the click; with none, of the activation in force (plan 37, D-21, D-28).
+    locale: manual?.locale ?? entry.locale ?? null,
     createdAt: now,
   };
 }

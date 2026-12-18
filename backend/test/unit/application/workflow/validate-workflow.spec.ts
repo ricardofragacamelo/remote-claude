@@ -7,6 +7,7 @@ import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schem
 import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matcher';
 import { YamlWorkflowSourceReader } from '@adapter/outbound/workflow/yaml-workflow-source.reader';
 import { ALL_CAPABILITIES } from '../../../support/builders/session.builder';
+import { FakeWorkflowMail } from '../../../support/workflow/fake-workflow-mail';
 import { CEILINGS, HOME, workflowText } from '../../../support/workflow/workflows';
 
 function installation(
@@ -26,11 +27,13 @@ function validator(
   workspaces: WorkflowWorkspaces = { allowed: () => Promise.resolve(true) },
   available?: WorkflowAvailability,
 ): WorkflowValidator {
+  // The mail switched on: the `email.send` of S-237 is the plan-37 action an installation may lack.
   return new WorkflowValidator(
     new YamlWorkflowSourceReader(),
     new AjvWorkflowSchema(),
     installation(available),
     workspaces,
+    new FakeWorkflowMail(),
   );
 }
 

@@ -2,6 +2,7 @@ import {
   buildDefinition,
   loopOf,
   PLAN_32_REMEDIATIONS,
+  PLAN_37_REMEDIATIONS,
   stepOf,
   WorkflowInputsInvalidError,
   WorkflowItemNotFoundError,
@@ -23,7 +24,7 @@ import type {
   StoredRun,
 } from './ports/workflow-run.repository';
 import { itemAt, lastWorkspace, loopEntryOf, movedItem, skippedWithDependents } from './run-items';
-import { maxVisitsOf, nextSeq, positionOf, withHold, withVisit } from './run-scope';
+import { maxVisitsOf, nextAttemptOf, nextSeq, positionOf, withHold, withVisit } from './run-scope';
 
 /** What a remediation of the chained work names beyond the verb (plan 34, B-16). */
 export interface WorkRemediationRequest {
@@ -57,10 +58,14 @@ export const WORK_REMEDIATIONS: readonly string[] = [
   'editAndResume',
 ];
 
-/** Every remediation this installation applies: plan 32's, and the chained work's (plan 34). */
+/**
+ * Every remediation this installation applies: plan 32's, the chained work's (plan 34), and the
+ * `ignoreAndContinue` of a delivery (plan 37, D-17).
+ */
 export const WORKFLOW_REMEDIATIONS: readonly string[] = [
   ...PLAN_32_REMEDIATIONS,
   ...WORK_REMEDIATIONS,
+  ...PLAN_37_REMEDIATIONS,
 ];
 
 /** What the remediations of the chained work need from the installation. */
@@ -265,14 +270,7 @@ export class WorkRemediations {
       status: 'running',
       finishedAt: null,
       wait: null,
-      position: positionOf(
-        entry.step,
-        nextSeq(run),
-        entry.attempt + 1,
-        now,
-        null,
-        entry.item?.index ?? null,
-      ),
+      position: nextAttemptOf(run, entry, now),
     };
   }
 

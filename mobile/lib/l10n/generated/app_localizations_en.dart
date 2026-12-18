@@ -3172,6 +3172,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Whether the backend runs well: its version, Node’s, how long it has been up, its memory and how late its event loop answers. It matters because everything else waits on it. Warning: it is slow or nearly out of memory — close sessions you no longer need, and restart it if it stays that way.';
 
   @override
+  String get diagnosticsCheckHelpMail =>
+      'Whether the SMTP server workflows mail through is set, and its password file reads. This check never connects to the server; the test mail in Settings does.';
+
+  @override
   String get diagnosticsCheckHelpPush =>
       'Whether the credential that sends notifications to phones is configured. Without it, a phone is not told that a session waits for an approval; everything else works.';
 
@@ -3229,6 +3233,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The backend is under strain: its event loop answers late, or its memory is nearly full.';
 
   @override
+  String get diagnosticsCheckMailOff =>
+      'Mail is not set up: workflows cannot send mail. Everything else works.';
+
+  @override
+  String get diagnosticsCheckMail => 'Mail is configured, and its password file reads.';
+
+  @override
   String get diagnosticsCheckPush => 'Notifications to phones are configured.';
 
   @override
@@ -3280,6 +3291,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnosticsCheckTitleProcess => 'The backend process';
+
+  @override
+  String get diagnosticsCheckTitleMail => 'Mail';
 
   @override
   String get diagnosticsCheckTitlePush => 'Phone notifications';
@@ -3422,6 +3436,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diagnosticsFixMigrationsPending =>
       'Restart the backend: it applies what is missing as it starts.';
+
+  @override
+  String get diagnosticsFixMailPasswordUnreadable =>
+      'Put the password in the file RC_MAIL_SMTP_PASSWORD_FILE names, readable by the backend. Every mail fails until it reads.';
 
   @override
   String get diagnosticsFixPushUnconfigured =>
@@ -4000,6 +4018,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diagnosticsReasonMigrationsPending =>
       'The database is missing changes this backend needs.';
+
+  @override
+  String get diagnosticsReasonMailPasswordUnreadable =>
+      'The password file of the mail server is missing or cannot be read.';
 
   @override
   String get diagnosticsReasonPushUnconfigured => 'Notifications to phones are not configured.';

@@ -10,6 +10,7 @@ import {
   WorkflowValidator,
   Activations,
 } from '@application/workflow';
+import type { WorkflowMail } from '@application/workflow';
 import type { FolderChange, FolderWatcher, WorkflowInstallation } from '@application/workflow';
 import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
 import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matcher';
@@ -89,6 +90,8 @@ export function triggerHarness(
     heldMax?: number;
     heldTtlMs?: number;
     ceilings?: typeof CEILINGS;
+    /** The mail of the installation, for a workflow that sends one (plan 37). */
+    mail?: WorkflowMail;
   } = {},
 ) {
   const ceilings = options.ceilings ?? CEILINGS;
@@ -141,6 +144,7 @@ export function triggerHarness(
     {
       allowed: () => Promise.resolve(true),
     },
+    options.mail ?? null,
   );
   const definitions = new WorkflowDefinitions(
     workflows,

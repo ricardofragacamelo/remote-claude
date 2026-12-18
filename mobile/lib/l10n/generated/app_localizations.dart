@@ -5325,6 +5325,12 @@ abstract class AppLocalizations {
   /// **'Whether the backend runs well: its version, Node’s, how long it has been up, its memory and how late its event loop answers. It matters because everything else waits on it. Warning: it is slow or nearly out of memory — close sessions you no longer need, and restart it if it stays that way.'**
   String get diagnosticsCheckHelpProcess;
 
+  /// Plan 37, F1 — the mail check of the health report
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the SMTP server workflows mail through is set, and its password file reads. This check never connects to the server; the test mail in Settings does.'**
+  String get diagnosticsCheckHelpMail;
+
   /// Plan 18, F4 — logs and health in the app
   ///
   /// In en, this message translates to:
@@ -5402,6 +5408,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backend is under strain: its event loop answers late, or its memory is nearly full.'**
   String get diagnosticsCheckProcessStrained;
+
+  /// Plan 37, F1 — the mail check of the health report
+  ///
+  /// In en, this message translates to:
+  /// **'Mail is not set up: workflows cannot send mail. Everything else works.'**
+  String get diagnosticsCheckMailOff;
+
+  /// Plan 37, F1 — the mail check of the health report
+  ///
+  /// In en, this message translates to:
+  /// **'Mail is configured, and its password file reads.'**
+  String get diagnosticsCheckMail;
 
   /// Plan 18, F4 — logs and health in the app
   ///
@@ -5492,6 +5510,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backend process'**
   String get diagnosticsCheckTitleProcess;
+
+  /// Plan 37, F1 — the mail check of the health report
+  ///
+  /// In en, this message translates to:
+  /// **'Mail'**
+  String get diagnosticsCheckTitleMail;
 
   /// Plan 18, F4 — logs and health in the app
   ///
@@ -5726,6 +5750,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart the backend: it applies what is missing as it starts.'**
   String get diagnosticsFixMigrationsPending;
+
+  /// Plan 37, F1 — the mail check of the health report
+  ///
+  /// In en, this message translates to:
+  /// **'Put the password in the file RC_MAIL_SMTP_PASSWORD_FILE names, readable by the backend. Every mail fails until it reads.'**
+  String get diagnosticsFixMailPasswordUnreadable;
 
   /// Plan 18, F4 — logs and health in the app
   ///
@@ -6668,6 +6698,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The database is missing changes this backend needs.'**
   String get diagnosticsReasonMigrationsPending;
+
+  /// Plan 37, F1 — the mail check of the health report
+  ///
+  /// In en, this message translates to:
+  /// **'The password file of the mail server is missing or cannot be read.'**
+  String get diagnosticsReasonMailPasswordUnreadable;
 
   /// Plan 18, F4 — logs and health in the app
   ///

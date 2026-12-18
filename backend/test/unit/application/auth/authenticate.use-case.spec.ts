@@ -34,3 +34,34 @@ describe('AuthenticateUseCase', () => {
     );
   });
 });
+
+describe('the verified address on the way — plan 37, B-04', () => {
+  it('hands the address and the time of the token to the book, and nothing without an address', async () => {
+    const seen: [string, string, Date | null][] = [];
+    const addresses = {
+      seen: (userId: { value: string }, address: string, issuedAt: Date | null) =>
+        Promise.resolve(void seen.push([userId.value, address, issuedAt])),
+    };
+    const issuedAt = new Date('2026-12-18T10:00:00.000Z');
+    const with_ = (email?: string, at?: Date | null): AccessTokenVerifier => ({
+      verify: () =>
+        Promise.resolve({
+          subject: 'auth|42',
+          expiresAt,
+          clientId: null,
+          authTime: null,
+          ...(email === undefined ? {} : { email }),
+          ...(at === undefined ? {} : { issuedAt: at }),
+        }),
+    });
+
+    await new AuthenticateUseCase(with_('a@example.com', issuedAt), addresses).execute('t');
+    await new AuthenticateUseCase(with_('b@example.com'), addresses).execute('t');
+    await new AuthenticateUseCase(with_(), addresses).execute('t');
+
+    expect(seen).toEqual([
+      ['auth|42', 'a@example.com', issuedAt],
+      ['auth|42', 'b@example.com', null],
+    ]);
+  });
+});

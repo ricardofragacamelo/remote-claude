@@ -210,6 +210,11 @@
       "method": "DELETE",
       "path": "/workflow-builder/conversations/:id",
       "reason": "void-returning handler (WorkflowBuilderController#end) — 204, no body (plan 38, B-08)"
+    },
+    {
+      "method": "POST",
+      "path": "/mail/test",
+      "reason": "void-returning handler (MailController#test) — 202, no body: the screen reads GET /mail/status again (plan 37, B-07)"
     }
   ]
 }

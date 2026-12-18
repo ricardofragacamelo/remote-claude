@@ -55,6 +55,8 @@ describe('migration 0041 — the workflows', () => {
 
     expect(rows.map((row: { table_name: string }) => row.table_name)).toEqual([
       'workflow_activations',
+      // The deliveries of plan 37 (migration 0057).
+      'workflow_deliveries',
       'workflow_held_triggers',
       'workflow_remediations',
       'workflow_run_decisions',

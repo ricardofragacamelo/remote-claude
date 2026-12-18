@@ -26,7 +26,7 @@ import type {
 import type { WorkflowRunExecutor } from './run-executor';
 import type { RunEscalations } from './run-escalations';
 import type { WorkChange, WorkRemediations } from './run-work-remediations';
-import { maxVisitsOf, nextSeq, positionOf } from './run-scope';
+import { maxVisitsOf, nextAttemptOf, nextSeq, positionOf } from './run-scope';
 
 /** A remediation asked for (B-23): which error — the entry of the timeline —, which verb, by whom. */
 export interface RemediationRequest {
@@ -243,6 +243,11 @@ export class WorkflowRunRemediations {
     }
     if (request.action === 'raiseLimitAndContinue') {
       return this.raised(run, definition, entry, error, request.value);
+    }
+    if (request.action === 'ignoreAndContinue') {
+      // The step once more, settled `skipped` with the error as its reason (plan 37, D-17).
+      const position = { ...nextAttemptOf(run, entry, now), ignored: error.kind };
+      return { status: 'running', finishedAt: null, position, wait: null };
     }
     const resumeFrom = request.action === 'resumeConversation' ? entry.seq : null;
     return {

@@ -76,9 +76,15 @@ import {
   DecisionRequestAction,
   WaitAction,
   WorkflowRunAction,
+  DeliveryLedger,
+  EmailSendAction,
+  RunMarkdown,
+  WORKFLOW_DELIVERIES,
 } from '@application/workflow';
 import type {
   DecisionDesk,
+  WorkflowDeliveries,
+  WorkflowMail,
   GitPort,
   RunSnapshots,
   WorkflowSessions,
@@ -204,6 +210,14 @@ import { PermissionModule } from './permission.module';
 import { SessionModule } from './session.module';
 import { TranscriptModule } from './transcript.module';
 import { WorkspaceModule } from './workspace.module';
+import { MailModule } from './mail.module';
+import { MAIL_BODY_RENDERER, MAIL_SENDER, USER_ADDRESS_BOOK } from '@application/mail';
+import type { MailBodyRenderer, MailSender, UserAddressBook } from '@application/mail';
+import { MailModuleWorkflowMail } from '@adapter/outbound/workflow/mail-module.workflow-mail';
+import { DrizzleWorkflowDeliveries } from '@adapter/outbound/persistence/workflow/drizzle-workflow-deliveries';
+
+/** The mail of the workflows, over `mail` (plan 37, B-06). */
+const WORKFLOW_MAIL = Symbol('WorkflowMail');
 
 /** The installation a workflow is checked and indexed against. */
 const INSTALLATION = Symbol('WorkflowInstallation');
@@ -221,6 +235,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     AuthModule,
     DecisionModule,
     FilesModule,
+    MailModule,
     PermissionModule,
     SessionModule,
     TranscriptModule,
@@ -252,19 +267,87 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         ),
     },
     {
+      provide: WORKFLOW_MAIL,
+      inject: [MAIL_SENDER, MAIL_BODY_RENDERER, USER_ADDRESS_BOOK, ID_GENERATOR],
+      useFactory: (
+        sender: MailSender,
+        renderer: MailBodyRenderer,
+        book: UserAddressBook,
+        ids: IdGenerator,
+      ): WorkflowMail => new MailModuleWorkflowMail(sender, renderer, book, ids),
+    },
+    { provide: WORKFLOW_DELIVERIES, useClass: DrizzleWorkflowDeliveries },
+    {
+      // One per process: a delivery in flight is found by its key, and `instance` names this boot.
+      provide: DeliveryLedger,
+      inject: [WORKFLOW_DELIVERIES, ID_GENERATOR, CLOCK, SCHEDULER],
+      useFactory: (
+        store: WorkflowDeliveries,
+        ids: IdGenerator,
+        clock: Clock,
+        scheduler: Scheduler,
+      ) =>
+        new DeliveryLedger({
+          store,
+          ids,
+          now: () => clock.now(),
+          sleep: (ms) =>
+            new Promise<void>((resolve) => {
+              scheduler.after(ms, resolve);
+            }),
+          instance: ids.next(),
+        }),
+    },
+    {
       provide: WorkflowValidator,
-      inject: [INSTALLATION, ResolveWorkspaceUseCase, APP_CONFIG],
+      inject: [INSTALLATION, ResolveWorkspaceUseCase, APP_CONFIG, WORKFLOW_MAIL],
       useFactory: (
         installation: WorkflowInstallation,
         workspaces: ResolveWorkspaceUseCase,
         config: AppConfig,
+        mail: WorkflowMail,
       ) =>
         new WorkflowValidator(
           new YamlWorkflowSourceReader(() => config.workflow.imports.aliases),
           new AjvWorkflowSchema(),
           installation,
           new WorkspaceModuleWorkflowWorkspaces(workspaces),
+          mail,
         ),
+    },
+    {
+      // `email.send` (plan 37, B-06), registered beside the actions of plan 32.
+      provide: EmailSendAction,
+      inject: [
+        WorkflowActionRegistry,
+        WORKFLOW_MAIL,
+        DeliveryLedger,
+        WORKFLOW_REPOSITORY,
+        DECISION_DESK,
+        AuditWorkflowTrail,
+        CLOCK,
+      ],
+      useFactory: (
+        registry: WorkflowActionRegistry,
+        mail: WorkflowMail,
+        ledger: DeliveryLedger,
+        workflows: WorkflowRepository,
+        desk: DecisionDesk,
+        trail: WorkflowTrail,
+        clock: Clock,
+      ) => {
+        const text = new DocumentTranslator();
+        const action = new EmailSendAction({
+          mail,
+          ledger,
+          runs: new RunMarkdown(workflows, desk, new MarkdownRunReport(text)),
+          text,
+          trail,
+          clock,
+        });
+        registry.register(action);
+        return action;
+      },
     },
     LoggingAdmissionObserver,
     LoggingGraphObserver,

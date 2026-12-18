@@ -12,6 +12,13 @@ export interface ActionContext {
   /** Its entry in the timeline. */
   readonly seq: number;
   readonly attempt: number;
+  /**
+   * The visit of the step its entry counts (plan 37, B-06) — what tells a step reached again by the
+   * flow from the same step tried again: a delivery is keyed by it (`run, item, step, visit, channel`).
+   */
+  readonly visit: number;
+  /** The batch the step runs for, inside a `foreach` — `null` outside one (plan 34). */
+  readonly item: number | null;
   /** What templates and conditions read: `inputs`, `trigger`, `steps`, `run`, `workflow`, `now`. */
   readonly scope: Readonly<Record<string, unknown>>;
   /**
@@ -129,6 +136,12 @@ export type LoopEntry =
 export interface ActionHandler {
   readonly action: string;
   start(context: ActionContext): Promise<ActionOutcome>;
+  /**
+   * Whether a step of this action left `running` by a process that stopped is acted on again at the
+   * next boot, instead of interrupted (plan 37, D-16) — only for an action whose own record makes the
+   * second time safe: the delivery of an `email.send` finds itself by its key.
+   */
+  readonly redoAfterRestart?: boolean;
   /** Without one, the fact is the output: the step succeeds with its data. */
   readonly resume?:
     ((context: ActionContext, fact: WaitFact) => Promise<ActionOutcome>) | undefined;

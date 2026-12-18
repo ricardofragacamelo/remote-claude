@@ -2,6 +2,7 @@ import { HEALTH_CHECK_TIMEOUT_MS } from '@application/diagnostics';
 import type {
   GatewayCensus,
   HealthCheck,
+  MailConfiguration,
   PushConfiguration,
   SessionCensus,
 } from '@application/diagnostics';
@@ -90,5 +91,29 @@ export class PushHealthCheck implements HealthCheck {
     return (await this.push.isConfigured())
       ? { status: 'ok', messageKey: 'diagnostics.check.push' }
       : { status: 'warn', reason: 'HEALTH_PUSH_UNCONFIGURED' };
+  }
+}
+
+/**
+ * `mail` (plan 37, B-07, S-40): whether the SMTP server is set and its password file reads — without
+ * connecting to it on every reading. Not set is neutral (`skipped`): mail is optional, and nothing
+ * else depends on it; set with a password that does not read is `fail`, because every workflow that
+ * mails then fails at the step.
+ */
+export class MailHealthCheck implements HealthCheck {
+  readonly id = 'mail';
+  readonly category = 'server';
+  readonly timeoutMs = HEALTH_CHECK_TIMEOUT_MS;
+
+  constructor(private readonly mail: MailConfiguration) {}
+
+  async run(): Promise<HealthOutcome> {
+    const readiness = await this.mail.readiness();
+    if (readiness === 'off') {
+      return { status: 'skipped', messageKey: 'diagnostics.check.mailOff' };
+    }
+    return readiness === 'ready'
+      ? { status: 'ok', messageKey: 'diagnostics.check.mail' }
+      : { status: 'fail', reason: 'HEALTH_MAIL_PASSWORD_UNREADABLE' };
   }
 }

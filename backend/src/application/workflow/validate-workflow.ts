@@ -11,6 +11,7 @@ import type { WorkflowSourceReader } from './ports/workflow-source-reader.port';
 import type { WorkflowSchema } from './ports/workflow-schema.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 import type { WorkflowWorkspaces } from './ports/workflow-workspaces.port';
+import type { WorkflowMail } from './ports/workflow-mail.port';
 import { starterOf } from './action-starters';
 import { layoutWarnings } from './layout-block';
 import { fixOf, sketchOf } from './workflow-sketch';
@@ -102,6 +103,14 @@ function literalFolders(definition: WorkflowDefinition): string[] {
   return [...new Set(folders)];
 }
 
+/** Whether a step of [steps] — or of a loop inside them — is an [action]. */
+function hasAction(steps: ReadonlyMap<string, WorkflowStep>, action: string): boolean {
+  return [...steps.values()].some(
+    (step) =>
+      step.action === action || (step.children !== null && hasAction(step.children, action)),
+  );
+}
+
 /**
  * Checks the text of a workflow against the format and this installation (plan 32, B-05…B-10), in
  * the order that never reads a text "as it happens to parse": YAML first, then the `format`, then
@@ -114,6 +123,7 @@ export class WorkflowValidator {
     private readonly schema: WorkflowSchema,
     private readonly installation: WorkflowInstallation,
     private readonly workspaces: WorkflowWorkspaces,
+    private readonly mail: WorkflowMail | null = null,
   ) {}
 
   async check(text: string, userId: string): Promise<WorkflowCheckResult> {
@@ -157,12 +167,14 @@ export class WorkflowValidator {
         async (folder) => [folder, await this.workspaces.allowed(folder, userId)] as const,
       ),
     );
+    const mail = await this.mailOf(built.definition, userId);
     const semantic = validateSemantics(built.definition, {
       engines: this.installation.engines(),
       defaultEngine: this.installation.defaultEngine(),
       ceilings: this.installation.ceilings,
       workspaces: new Map(allowed),
       matcher: this.installation.matcher,
+      ...(mail === null ? {} : { mail }),
     });
 
     const errors = this.locate(reading, [
@@ -179,6 +191,20 @@ export class WorkflowValidator {
       definition: built.definition,
       span: reading.span,
     };
+  }
+
+  /**
+   * The mail of the installation and of [userId] (plan 37, B-06) — asked only of a workflow that
+   * mails, and read each time: the address may have changed since the last check (S-22, S-23).
+   */
+  private async mailOf(
+    definition: WorkflowDefinition,
+    userId: string,
+  ): Promise<{ configured: boolean; address: string | null } | null> {
+    if (this.mail === null || !hasAction(definition.steps, 'email.send')) {
+      return null;
+    }
+    return { configured: this.mail.configured(), address: await this.mail.address(userId) };
   }
 
   /**

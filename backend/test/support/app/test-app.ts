@@ -203,6 +203,14 @@ export function testEnvironment(
     'credentials.json',
   );
   process.env['RC_PUSH_SCOPE'] = 'https://push.invalid/auth';
+  // No mail server (plan 37, S-11): a suite that is not about the mail never reaches one, whatever
+  // the shell that runs it has; the suite that is about it sets the double of `test/support/mail`.
+  process.env['RC_MAIL_SMTP_HOST'] = '';
+  process.env['RC_MAIL_SMTP_PORT'] = '587';
+  process.env['RC_MAIL_SMTP_SECURITY'] = 'starttls';
+  process.env['RC_MAIL_SMTP_USER'] = '';
+  process.env['RC_MAIL_SMTP_PASSWORD_FILE'] = '';
+  process.env['RC_MAIL_FROM'] = '';
   process.env['RC_MCP_SECRET_KEY_FILE'] = path.join(
     mkdtempSync(path.join(tmpdir(), 'rc-mcp-key-')),
     'key',

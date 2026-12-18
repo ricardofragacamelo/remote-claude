@@ -11,6 +11,11 @@ export interface RunPosition {
   readonly resumeFrom: number | null;
   /** What a person said the step it starts should know (plan 34, B-16, B-17): `remediation.guidance`. */
   readonly guidance: string | null;
+  /**
+   * The error a person chose to go past with `ignoreAndContinue` (plan 37, D-17): the step at this
+   * position is `skipped` with it as its reason, and the run goes on by its `next`. `null` otherwise.
+   */
+  readonly ignored: string | null;
 }
 
 /** The position of [step] at entry [seq], as the run keeps it. */
@@ -32,6 +37,25 @@ export function positionOf(
     ...(resumeFrom === null ? {} : { resumeFrom }),
     ...(guidance === null ? {} : { guidance }),
   };
+}
+
+/**
+ * The position of [entry]'s step tried once more, at the next entry — in its batch, inside a loop:
+ * what a retry, a granted rule or an ignored delivery starts from.
+ */
+export function nextAttemptOf(
+  run: Pick<StoredRun, 'steps'>,
+  entry: Pick<RunStepRecord, 'step' | 'attempt' | 'item'>,
+  now: Date,
+): Readonly<Record<string, unknown>> {
+  return positionOf(
+    entry.step,
+    nextSeq(run),
+    entry.attempt + 1,
+    now,
+    null,
+    entry.item?.index ?? null,
+  );
 }
 
 /**
@@ -81,6 +105,7 @@ export function positionIn(run: Pick<StoredRun, 'position'>): RunPosition | null
     attempt: typeof raw['attempt'] === 'number' ? raw['attempt'] : 1,
     resumeFrom: typeof raw['resumeFrom'] === 'number' ? raw['resumeFrom'] : null,
     guidance: typeof raw['guidance'] === 'string' ? raw['guidance'] : null,
+    ignored: typeof raw['ignored'] === 'string' ? raw['ignored'] : null,
   };
 }
 

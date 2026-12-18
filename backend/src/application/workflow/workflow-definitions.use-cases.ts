@@ -207,6 +207,7 @@ export class WorkflowDefinitions {
     userId: string,
     number: number,
     contentHash: string,
+    locale: string | null = null,
   ): Promise<StoredWorkflow> {
     const workflow = await this.read(workflowId, userId);
     const version = await this.version(workflowId, userId, number);
@@ -229,6 +230,7 @@ export class WorkflowDefinitions {
       contentHash,
       activatedAt: this.clock.now(),
       activatedBy: userId,
+      locale,
     });
     await this.activations?.changed(workflowId);
     await this.record(workflow, 'workflow.activated', { version: number });

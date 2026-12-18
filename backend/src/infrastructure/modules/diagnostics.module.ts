@@ -37,6 +37,7 @@ import type {
   OperatorPolicy,
   SessionCensus,
   WorkflowCensus,
+  MailConfiguration,
 } from '@application/diagnostics';
 import { FolderWatches } from '@application/files';
 import { DATABASE_PROBE } from '@application/health';
@@ -67,6 +68,7 @@ import { WorkflowsHealthCheck } from '@adapter/outbound/health/workflows.check';
 import { LoggingAdmissionObserver } from '@adapter/outbound/workflow/workflow-observers';
 import {
   GatewayHealthCheck,
+  MailHealthCheck,
   PushHealthCheck,
   SessionsHealthCheck,
 } from '@adapter/outbound/health/runtime.checks';
@@ -88,6 +90,7 @@ import { AuthModule } from './auth.module';
 import { EngineProbeModule, engineHealthProviders } from './engines';
 import { FilesModule } from './files.module';
 import { HealthModule } from './health.module';
+import { MAIL_READINESS, MailModule } from './mail.module';
 import { SessionModule } from './session.module';
 import { TerminalModule } from './terminal.module';
 import { WebsocketModule } from './websocket.module';
@@ -136,6 +139,7 @@ async function parkedConversations(runs: WorkflowRunRepository) {
     EngineProbeModule,
     FilesModule,
     HealthModule,
+    MailModule,
     SessionModule,
     TerminalModule,
     WebsocketModule,
@@ -219,6 +223,7 @@ async function parkedConversations(runs: WorkflowRunRepository) {
         CLOCK,
         APP_CONFIG,
         WORKFLOW_CENSUS,
+        MAIL_READINESS,
       ],
       useFactory: async (
         database: DatabaseProbe,
@@ -240,6 +245,7 @@ async function parkedConversations(runs: WorkflowRunRepository) {
         clock: Clock,
         config: AppConfig,
         workflows: WorkflowCensus,
+        mail: MailConfiguration,
       ): Promise<readonly HealthCheck[]> => [
         new ProcessHealthCheck(nodeProcessReader()),
         new DatabaseHealthCheck(database),
@@ -249,6 +255,7 @@ async function parkedConversations(runs: WorkflowRunRepository) {
         new SessionsHealthCheck(sessions),
         new GatewayHealthCheck(gateway),
         new PushHealthCheck(push),
+        new MailHealthCheck(mail),
         new LogBufferHealthCheck(store, tee, clock),
         new LogLevelHealthCheck(levels, clock, config.diagnostics.levelElevatedWarnMinutes),
         new DiskHealthCheck(nodeDiskSpace, config.checkpoints.directory),

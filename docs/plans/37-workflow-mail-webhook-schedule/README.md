@@ -109,7 +109,7 @@ entre si; a F4 depende das três.
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
 | F0 | [Normas e contrato](F0-norms.md) | normas emendadas, ADR do email, schemas e tipos gerados, variáveis documentadas | B-01…B-03 | ✅ |
-| F1 | [Email](F1-mail.md) | endereço verificado, `MailSender` SMTP, `email.send`, entregas idempotentes, email de teste, saúde | B-04…B-07 | 🔲 |
+| F1 | [Email](F1-mail.md) | endereço verificado, `MailSender` SMTP, `email.send`, entregas idempotentes, email de teste, saúde | B-04…B-07 | ✅ |
 | F2 | [Webhook](F2-webhook.md) | allowlist com segredos, `WebhookCaller` endurecido, `webhook.call` | B-08…B-10 | 🔲 |
 | F3 | [Agendamento](F3-schedule.md) | cron e fuso, horários gravados, o job, horário perdido | B-11…B-14 | 🔲 |
 | F4 | [Clientes](F4-clients.md) | Configurações → Email e Webhooks, horário na tela do workflow, remediações, no web e no app | B-15…B-17 | 🔲 |
@@ -186,16 +186,16 @@ criar; onde ele fixar outro nome, vale o dele.
 | # | Assunto | Estado |
 |---|---|---|
 | R-01 | **SSRF pelo webhook**, inclusive por DNS que muda entre a validação e a chamada (*rebinding*). Mitigação: allowlist por origem e prefixo de caminho, resolução feita uma vez e conexão no IP resolvido, a checagem refeita a cada salto de redirecionamento, no máximo 3 ([D-10](decisions.md#f2--webhook), [D-11](decisions.md#f2--webhook)), com cenários (S-50…S-55, S-120…S-122). Aceito em 2026-12-18: endereço privado é alcançável quando a entrada o lista — o nome listado cujo DNS aponte para dentro é chamado | **aberto** |
-| R-02 | **Email como canal de vazamento** de conteúdo do projeto. Mitigação: destinatário só o próprio usuário ([D-07](decisions.md#f1--email)), conteúdo só com `includeContent` (S-24, S-25), auditoria de todo envio sem o corpo | **aberto** |
+| R-02 | **Email como canal de vazamento** de conteúdo do projeto. Mitigação: destinatário só o próprio usuário ([D-07](decisions.md#f1--email)), conteúdo só com `includeContent` (S-24, S-25), auditoria de todo envio sem o corpo. Mitigado em 2026-12-18 (F1): `to` só `me` ou o endereço do dono, validado ao salvar e de novo ao executar; o conteúdo só com `includeContent`; a trilha `workflow.delivered` sem corpo nem endereço (S-20…S-25, S-35) | **mitigado** |
 | R-03 | **Envio incerto**: o backend cai entre o SMTP aceitar e a entrega ser gravada, e o retry duplica o email. Mitigação: grava `sending` antes, com o `Message-ID`/`Idempotency-Key`; na volta reenvia **uma** vez com a mesma chave e, se ficar incerto de novo, para em `deliveryFailed` ([D-16](decisions.md#f1--email)). Aceito em 2026-12-18: o email pode chegar duas vezes | **aberto** |
 | R-04 | **Horário de verão e fuso** disparando duas vezes ou nenhuma. Mitigação: cálculo puro com fuso IANA, cenários das duas trocas (S-71, S-72) | **aberto** |
 | R-05 | **Backend desligado** e a rotina das 9h não roda sem ninguém saber. Mitigação: o perdido é registrado, aparece na tela e gera aviso na central (S-84, S-85) | **aberto** |
 | R-06 | **Dependência do plano 32** em três pontos que ele precisa oferecer: o registro de validadores por ação, o caminho de disparo com `eventId` idempotente e o gancho de ativação. Mitigação: a F0 confere o que o 32 entregou antes de começar; o que faltar vira decisão aqui, não remendo no 32. Conferido em 2026-12-18: o registro de ações, o disparo e a ativação existem; o registro de validadores por ação e o idioma gravado não — como cada fase encaixa, na [D-24](decisions.md#f0--normas-e-contrato) e na [D-28](decisions.md#f1--email) | **mitigado** |
 | R-07 | **Segredo de cabeçalho em log, em erro ou na exportação.** Mitigação: o segredo só existe no adapter; o log diz o nome do cabeçalho; a rota da allowlist não o devolve (S-45, S-46) | **aberto** |
-| R-08 | **Idioma do email gerado** numa execução sem cliente (agendada). Depende de o 32 gravar o idioma no disparo e na ativação ([D-21](decisions.md#f1--email)) | **aberto** |
+| R-08 | **Idioma do email gerado** numa execução sem cliente (agendada). Depende de o 32 gravar o idioma no disparo e na ativação ([D-21](decisions.md#f1--email)). Mitigado em 2026-12-18 (F1, [D-28](decisions.md#f1--email)): o disparo manual grava o idioma do pedido em `workflow_runs.locale`, a ativação grava o seu em `workflow_activations.locale`, e a admissão usa o da ativação numa execução sem clique (S-27) | **mitigado** |
 | R-09 | **Fixtures com forma de segredo** (senha SMTP do dublê, token de webhook) reprovando o gitleaks do portão 7. Mitigação: valores fake na allowlist do gitleaks, na mesma mudança (B-18) | **aberto** |
 | R-10 | **Corpo de resposta de webhook como injeção de prompt** ([D-12](decisions.md#f2--webhook)): um terceiro escreve o texto que o workflow pode levar a uma sessão. Mitigação: o corpo é campo de conteúdo (só com `includeContent: true` no passo que o usa) e entra no prompt cercado e rotulado como dado externo (S-123…S-125) | **aberto** |
-| R-11 | **HTML do email como superfície de injeção** ([D-08](decisions.md#f1--email)): texto de uma sessão vira HTML num cliente de email. Mitigação: Markdown sem HTML cru, sanitizador de lista permitida, sem imagem remota, parte `text/plain` junto (S-118, S-119) | **aberto** |
+| R-11 | **HTML do email como superfície de injeção** ([D-08](decisions.md#f1--email)): texto de uma sessão vira HTML num cliente de email. Mitigação: Markdown sem HTML cru, sanitizador de lista permitida, sem imagem remota, parte `text/plain` junto (S-118, S-119). Mitigado em 2026-12-18 (F1, [D-23](decisions.md#f1--email)): `remark-rehype` sem `allowDangerousHtml` e `rehype-sanitize` com o esquema estreitado; provado contra script, imagem, estilo, evento, iframe, formulário e link `javascript:` (S-118, S-119) | **mitigado** |
 
 ---
 

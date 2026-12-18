@@ -3178,6 +3178,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Se o backend roda bem: a versão dele, a do Node, há quanto tempo está no ar, a memória e o atraso do event loop. Importa porque todo o resto depende dele. Aviso: está lento ou quase sem memória — feche sessões que não usa mais, e reinicie-o se continuar assim.';
 
   @override
+  String get diagnosticsCheckHelpMail =>
+      'Se o servidor SMTP por onde os workflows mandam email está definido, e o arquivo da senha se lê. Esta verificação nunca conecta ao servidor; o email de teste em Configurações conecta.';
+
+  @override
   String get diagnosticsCheckHelpPush =>
       'Se a credencial que envia notificações aos celulares está configurada. Sem ela, o celular não é avisado de que uma sessão espera uma aprovação; o resto funciona.';
 
@@ -3235,6 +3239,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'O backend está sob esforço: o event loop responde com atraso, ou a memória está quase cheia.';
 
   @override
+  String get diagnosticsCheckMailOff =>
+      'O email não está configurado: os workflows não mandam email. Todo o resto funciona.';
+
+  @override
+  String get diagnosticsCheckMail => 'O email está configurado, e o arquivo da senha se lê.';
+
+  @override
   String get diagnosticsCheckPush => 'As notificações para celular estão configuradas.';
 
   @override
@@ -3286,6 +3297,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diagnosticsCheckTitleProcess => 'O processo do backend';
+
+  @override
+  String get diagnosticsCheckTitleMail => 'Email';
 
   @override
   String get diagnosticsCheckTitlePush => 'Notificações no celular';
@@ -3428,6 +3442,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diagnosticsFixMigrationsPending =>
       'Reinicie o backend: ele aplica o que falta ao subir.';
+
+  @override
+  String get diagnosticsFixMailPasswordUnreadable =>
+      'Ponha a senha no arquivo que RC_MAIL_SMTP_PASSWORD_FILE indica, legível pelo backend. Todo email falha até ele se ler.';
 
   @override
   String get diagnosticsFixPushUnconfigured =>
@@ -4004,6 +4022,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diagnosticsReasonMigrationsPending =>
       'Faltam no banco mudanças de que este backend precisa.';
+
+  @override
+  String get diagnosticsReasonMailPasswordUnreadable =>
+      'O arquivo da senha do servidor de email não existe ou não pode ser lido.';
 
   @override
   String get diagnosticsReasonPushUnconfigured =>

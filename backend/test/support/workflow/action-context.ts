@@ -62,6 +62,8 @@ export function context(
     step: own,
     seq: 1,
     attempt: 1,
+    visit: 1,
+    item: null,
     scope: { run: { id: 'run-1' } },
     resume: null,
     claimSession: () => Promise.resolve(),

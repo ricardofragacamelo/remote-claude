@@ -119,6 +119,16 @@
         "cancelled": "cancelada",
         "expired": "expirada"
       }
+    },
+    "mail": {
+      "footer": "Enviado pelo workflow «{{workflow}}», execução {{run}}, só para você.",
+      "defaultSubject": "{{workflow}} — execução {{run}}"
+    }
+  },
+  "mail": {
+    "test": {
+      "subject": "Email de teste do remote-claude",
+      "body": "# Seu email funciona\n\nEste é o email de teste que você pediu na tela de configurações. O email dos seus workflows chega neste endereço, do mesmo remetente.\n\nNada a fazer: pode apagá-lo."
     }
   }
 }

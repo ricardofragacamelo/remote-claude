@@ -26,7 +26,7 @@ junto com o `HEALTH_REASONS`.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-04 — O endereço verificado do usuário 🔲
+### B-04 — O endereço verificado do usuário ✅
 
 O backend já recusa token sem `email` ou com `email_verified` diferente de `true`
 (`requireVerifiedEmail`, em `backend/src/adapter/outbound/identity/oidc-token-verifier.adapter.ts`),
@@ -44,7 +44,7 @@ mas o endereço não passa daquela linha: o `Principal` não o carrega e nada o 
 
 Teste unit do "só quando muda" e da troca de endereço; integração com o banco.
 
-### B-05 — `MailSender` e o adapter SMTP 🔲
+### B-05 — `MailSender` e o adapter SMTP ✅
 
 - Porta `MailSender` em `application/mail/ports/`: `send(message)`, com `message` = de, para,
   `Message-ID` (gerado por quem chama, para o reenvio da [D-16](decisions.md#f1--email) repetir o
@@ -68,7 +68,7 @@ Teste unit do "só quando muda" e da troca de endereço; integração com o banc
 
 Unit com o transporte dublado; integração contra um servidor SMTP de teste em processo.
 
-### B-06 — A ação `email.send` 🔲
+### B-06 — A ação `email.send` ✅
 
 No módulo `workflow`, no ponto de extensão de ações e de validação que o
 [plano 32](../32-workflow-engine/README.md) oferece:
@@ -104,7 +104,7 @@ No módulo `workflow`, no ponto de extensão de ações e de validação que o
 Unit da validação (cada caso), da renderização e da chave; integração do caminho completo com o
 SMTP de teste.
 
-### B-07 — Email de teste, estado e saúde 🔲
+### B-07 — Email de teste, estado e saúde ✅
 
 - `GET /mail/status`: configurado ou não, e o endereço em uso do usuário (o dele, e de mais
   ninguém).

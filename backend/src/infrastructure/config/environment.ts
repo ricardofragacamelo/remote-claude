@@ -13,6 +13,8 @@ import type { FileLimits, HistoryLimits, TransferLimits, WatchSettings } from '@
 import type { AttachmentLimits, ComposerLimits } from '@application/session';
 import type { FollowSettings } from '@application/transcript';
 import type { EngineSettingsDeclaration } from './installation-settings/catalog';
+import { checkMail, mailConfigOf, mailVariables } from './mail-environment';
+import type { MailConfig } from './mail-environment';
 
 /**
  * Every variable the backend reads, with what it is for.
@@ -595,6 +597,9 @@ export const environmentSchema = z.object({
   RC_PUSH_CREDENTIALS_FILE: z.string().min(1),
   RC_PUSH_SCOPE: z.string().min(1),
   RC_MCP_SECRET_KEY_FILE: z.string().min(1),
+  // The SMTP server of the workflows' mail (plan 37, B-05): absent is mail switched off, never a boot
+  // that stops; `none` only for localhost, a sender once there is a server (S-12).
+  ...mailVariables,
   RC_CHECKPOINT_DIR: z.string().min(1),
   RC_CHECKPOINT_MAX_FILE_BYTES: z.coerce.number().int().positive(),
   RC_CHECKPOINT_MAX_STORE_BYTES: z.coerce.number().int().positive(),
@@ -741,7 +746,9 @@ const consistentEnvironment = environmentSchema
   .refine((env) => logFollowOf(env).maxPerConnection <= logFollowOf(env).max, {
     path: ['RC_LOG_FOLLOW_MAX_PER_CONNECTION'],
     message: 'must not be greater than RC_LOG_FOLLOW_MAX',
-  });
+  })
+  // The SMTP server's own relations (plan 37, S-12).
+  .superRefine(checkMail);
 
 /**
  * The shape the schema accepts, before validation: every variable of the core, and whatever the
@@ -932,6 +939,13 @@ export interface AppConfig {
   readonly mcp: {
     readonly secretKeyFile: string;
   };
+
+  /**
+   * The SMTP server the workflows' mail leaves through (plan 37, ADR-031) — `smtp: null` is mail
+   * switched off: the backend runs, and every workflow that mails is invalid. The password is a
+   * **file**, read when a mail goes out, like {@link push}'s credential.
+   */
+  readonly mail: MailConfig;
 
   /**
    * How long the trail is kept, and how often it is cut back to that.
@@ -1270,6 +1284,7 @@ export function loadConfig(
     mcp: {
       secretKeyFile: resolve(env.RC_MCP_SECRET_KEY_FILE),
     },
+    mail: mailConfigOf(env),
     audit: {
       retentionDays: env.RC_AUDIT_RETENTION_DAYS,
       purgeIntervalMs:

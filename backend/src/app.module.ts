@@ -16,6 +16,7 @@ import { DatabaseModule } from '@infra/modules/database.module';
 import { GatewayModule } from '@infra/modules/gateway.module';
 import { HealthModule } from '@infra/modules/health.module';
 import { LifecycleModule } from '@infra/modules/lifecycle.module';
+import { MailModule } from '@infra/modules/mail.module';
 import { DecisionModule } from '@infra/modules/decision.module';
 import { WorkflowModule } from '@infra/modules/workflow.module';
 import { NotificationModule } from '@infra/modules/notification.module';
@@ -57,6 +58,7 @@ import { WorkspaceModule } from '@infra/modules/workspace.module';
     PermissionModule,
     DecisionModule,
     NotificationModule,
+    MailModule,
     AgentSettingsModule,
     McpModule,
     // What only one engine has: each extension's module, registered by the composition.

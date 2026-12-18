@@ -23,6 +23,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
+import { preferredLanguage } from '@shared/i18n/document-translator';
 import {
   AnswerConflicts,
   WorkflowDefinitions,
@@ -200,8 +201,16 @@ export class WorkflowController {
     @Body(new ZodPipe(manualRunSchema)) body: ManualRunDto,
     @CallingDevice() installId: string | null,
     @CurrentUser() userId: UserId,
+    @Headers('accept-language') acceptLanguage: string | undefined,
   ): Promise<WorkflowRunStartedPayload> {
-    return this.runs.start(id, userId.value, body.inputs, callingFrom(installId));
+    // The language of the click is what the run's generated text is written in (plan 37, D-28).
+    return this.runs.start(
+      id,
+      userId.value,
+      body.inputs,
+      callingFrom(installId),
+      preferredLanguage(acceptLanguage),
+    );
   }
 
   /**
@@ -227,9 +236,17 @@ export class WorkflowController {
     @Param('id', new ZodPipe(workflowIdSchema)) id: string,
     @Body(new ZodPipe(activationSchema)) body: ActivationDto,
     @CurrentUser() userId: UserId,
+    @Headers('accept-language') acceptLanguage: string | undefined,
   ): Promise<WorkflowDetailPayload> {
+    // The language of whoever activates is what a run nobody starts by hand writes in (D-28).
     return toDetailPayload(
-      await this.definitions.activate(id, userId.value, body.version, body.contentHash),
+      await this.definitions.activate(
+        id,
+        userId.value,
+        body.version,
+        body.contentHash,
+        preferredLanguage(acceptLanguage),
+      ),
     );
   }
 

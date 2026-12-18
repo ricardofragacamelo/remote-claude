@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AllowlistHealthCheck, IdentityHealthCheck } from '@adapter/outbound/health/access.checks';
 import {
   GatewayHealthCheck,
+  MailHealthCheck,
   PushHealthCheck,
   SessionsHealthCheck,
 } from '@adapter/outbound/health/runtime.checks';
@@ -143,6 +144,27 @@ describe('the gateway and the push — plan 18, B-25', () => {
     expect(await new PushHealthCheck({ isConfigured: () => Promise.resolve(true) }).run()).toEqual({
       status: 'ok',
       messageKey: 'diagnostics.check.push',
+    });
+  });
+});
+
+describe('the mail check — plan 37, B-07', () => {
+  it('is neutral when mail is off, green when the password reads, red when it does not — S-40', async () => {
+    const check = (readiness: 'off' | 'ready' | 'passwordUnreadable') =>
+      new MailHealthCheck({ readiness: () => Promise.resolve(readiness) }).run();
+
+    expect(await check('off')).toEqual({
+      status: 'skipped',
+      messageKey: 'diagnostics.check.mailOff',
+    });
+    expect(await check('ready')).toEqual({ status: 'ok', messageKey: 'diagnostics.check.mail' });
+    expect(await check('passwordUnreadable')).toEqual({
+      status: 'fail',
+      reason: 'HEALTH_MAIL_PASSWORD_UNREADABLE',
+    });
+    expect(new MailHealthCheck({ readiness: () => Promise.resolve('off') })).toMatchObject({
+      id: 'mail',
+      category: 'server',
     });
   });
 });

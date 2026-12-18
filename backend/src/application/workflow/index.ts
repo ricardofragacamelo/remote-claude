@@ -449,3 +449,25 @@ export type {
   TemplateParams,
   WorkflowTemplate,
 } from './templates/templates';
+// Plan 37, F1 — the owner's own mail, and the deliveries it shares with the webhook of F2.
+export { EmailSendAction } from './actions/email-send-action';
+export type { EmailSendTools } from './actions/email-send-action';
+export { DeliveryLedger } from './delivery-ledger';
+export type {
+  DeliveryAttempt,
+  DeliveryAttemptResult,
+  DeliveryLedgerTools,
+  DeliveryOutcome,
+} from './delivery-ledger';
+export { RunMarkdown } from './run-markdown';
+export { WORKFLOW_DELIVERIES } from './ports/workflow-deliveries.port';
+export type {
+  DeliveryChannel,
+  DeliveryEnd,
+  DeliveryKey,
+  DeliveryStatus,
+  NewDelivery,
+  StoredDelivery,
+  WorkflowDeliveries,
+} from './ports/workflow-deliveries.port';
+export type { WorkflowMail, WorkflowMailMessage } from './ports/workflow-mail.port';

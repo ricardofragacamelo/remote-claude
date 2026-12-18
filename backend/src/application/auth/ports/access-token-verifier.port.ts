@@ -21,6 +21,17 @@ export interface VerifiedAccessToken {
    * is the first thing to read it, and fails closed when it is absent.
    */
   readonly authTime: Date | null;
+
+  /**
+   * The `email` claim — present on every token the real verifier accepts, which refuses one without
+   * a verified address ([05 · D-06](../../../../../docs/plans/05-hardening-operations/decisions.md)).
+   * Absent only from a verifier of a test that has none to say. Kept for one use: the user's own mail
+   * (plan 37, D-07) — never an identity.
+   */
+  readonly email?: string;
+
+  /** The `iat` claim, turned into a date — `null` when the token carries none (plan 37, S-08). */
+  readonly issuedAt?: Date | null;
 }
 
 /**

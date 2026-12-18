@@ -1,5 +1,6 @@
 import { UserId } from '@domain/auth';
 import type { AccessTokenVerifier } from './ports/access-token-verifier.port';
+import type { VerifiedAddresses } from './ports/verified-addresses.port';
 
 /** Who the caller is, and until when the credential holds. */
 export interface Authentication {
@@ -20,13 +21,25 @@ export interface Authentication {
  * what the provider issued and never issues anything itself.
  */
 export class AuthenticateUseCase {
-  constructor(private readonly verifier: AccessTokenVerifier) {}
+  constructor(
+    private readonly verifier: AccessTokenVerifier,
+    private readonly addresses: VerifiedAddresses | null = null,
+  ) {}
 
+  /**
+   * The address the token carries goes to {@link VerifiedAddresses} on the way (plan 37, B-04): the
+   * one of the most recent token is the user's mail destination, and nothing here decides more.
+   */
   async execute(token: string): Promise<Authentication> {
     const verified = await this.verifier.verify(token);
+    const userId = UserId.create(verified.subject);
+
+    if (this.addresses !== null && verified.email !== undefined) {
+      await this.addresses.seen(userId, verified.email, verified.issuedAt ?? null);
+    }
 
     return {
-      userId: UserId.create(verified.subject),
+      userId,
       expiresAt: verified.expiresAt,
       clientId: verified.clientId,
       authTime: verified.authTime,

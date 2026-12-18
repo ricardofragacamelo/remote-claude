@@ -1258,7 +1258,9 @@
       "workflowBuilderProposed": "O assistente de workflow propôs um texto para um workflow: {{subject}}.",
       "workflowBuilderClosed": "Uma conversa com o assistente de workflow terminou: {{subject}}.",
       "installationSettingChanged": "A variável {{subject}} da instalação foi alterada na tela de configuração.",
-      "installationSettingReset": "A variável {{subject}} da instalação voltou ao padrão."
+      "installationSettingReset": "A variável {{subject}} da instalação voltou ao padrão.",
+      "mailTestSent": "Você mandou a si mesmo um email de teste.",
+      "workflowDelivered": "O workflow «{{subject}}» mandou um email ou chamou um webhook."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -2473,7 +2475,8 @@
       "diskLow": "O disco onde o backend guarda os arquivos dele está quase cheio.",
       "logLevelElevated": "O backend está logando acima do nível configurado há muito tempo.",
       "agentNotInstalled": "{{agent}} não está instalado nesta máquina, ou não executa.",
-      "agentNotAuthenticated": "{{agent}} não está com login feito nesta máquina."
+      "agentNotAuthenticated": "{{agent}} não está com login feito nesta máquina.",
+      "mailPasswordUnreadable": "O arquivo da senha do servidor de email não existe ou não pode ser lido."
     },
     "fix": {
       "checkTimeout": "Verifique de novo. Se continuar estourando o tempo, quem opera a instalação encontra isso nos logs.",
@@ -2488,7 +2491,8 @@
       "identityUnreachable": "Confira se o provedor de login está rodando e é alcançável a partir desta máquina (OIDC_ISSUER).",
       "logBufferEvicting": "Aumente o RC_LOG_BUFFER_BYTES, ou volte o nível do backend ao configurado.",
       "diskLow": "Libere espaço nesse disco. Salvar um arquivo ou desfazer uma mudança pode falhar até lá.",
-      "logLevelElevated": "Se ninguém está investigando nada, volte o nível pela tela de Logs. Ele também volta quando o backend reinicia."
+      "logLevelElevated": "Se ninguém está investigando nada, volte o nível pela tela de Logs. Ele também volta quando o backend reinicia.",
+      "mailPasswordUnreadable": "Ponha a senha no arquivo que RC_MAIL_SMTP_PASSWORD_FILE indica, legível pelo backend. Todo email falha até ele se ler."
     },
     "ping": {
       "title": "Ida e volta",
@@ -2586,7 +2590,9 @@
       "watchers": "{{count}} pastas observadas para mudanças.",
       "terminals": "{{count}} de {{limit}} terminais abertos.",
       "terminalsAtLimit": "Todos os terminais que esta instalação permite estão abertos ({{limit}}).",
-      "workflows": "{{active}} execuções de workflow em curso, {{parked}} delas estacionadas esperando uma pessoa; {{discarded}} disparos recusados desde que o backend subiu."
+      "workflows": "{{active}} execuções de workflow em curso, {{parked}} delas estacionadas esperando uma pessoa; {{discarded}} disparos recusados desde que o backend subiu.",
+      "mail": "O email está configurado, e o arquivo da senha se lê.",
+      "mailOff": "O email não está configurado: os workflows não mandam email. Todo o resto funciona."
     },
     "checkTitle": {
       "process": "O processo do backend",
@@ -2605,7 +2611,8 @@
       "terminals": "Terminais",
       "engine": "{{agent}}",
       "unknown": "Verificação {{id}}",
-      "workflows": "Execuções de workflow"
+      "workflows": "Execuções de workflow",
+      "mail": "Email"
     },
     "checkHelp": {
       "process": "Se o backend roda bem: a versão dele, a do Node, há quanto tempo está no ar, a memória e o atraso do event loop. Importa porque todo o resto depende dele. Aviso: está lento ou quase sem memória — feche sessões que não usa mais, e reinicie-o se continuar assim.",
@@ -2623,7 +2630,8 @@
       "watchers": "Quantas pastas estão sendo observadas para mudanças no disco, para os exploradores abertos. Só informativo.",
       "terminals": "Quantos terminais estão abertos, contra o máximo que esta instalação permite. Ausente quando o terminal está desligado.",
       "engine": "Para cada agente que esta instalação usa: se está instalado e roda, a versão, e se tem login. Falhando: o item diz como instalá-lo ou fazer login nele, na máquina.",
-      "workflows": "Quantas execuções de workflow estão em curso — rodando, esperando, pausadas ou interrompidas — e quantos disparos foram recusados por um limite (a taxa, a profundidade, a concorrência) desde que o backend subiu. Só informativo: uma recusa é um limite fazendo o trabalho dele."
+      "workflows": "Quantas execuções de workflow estão em curso — rodando, esperando, pausadas ou interrompidas — e quantos disparos foram recusados por um limite (a taxa, a profundidade, a concorrência) desde que o backend subiu. Só informativo: uma recusa é um limite fazendo o trabalho dele.",
+      "mail": "Se o servidor SMTP por onde os workflows mandam email está definido, e o arquivo da senha se lê. Esta verificação nunca conecta ao servidor; o email de teste em Configurações conecta."
     },
     "browser": {
       "title": "Este navegador",
@@ -5449,7 +5457,10 @@
       "attachmentsTooLarge": "Os arquivos juntos passam de {{limit}} KiB: tire {{file}} ou outro.",
       "builderAlreadyBound": "Esta conversa já tem um workflow.",
       "builderFolderNeeded": "Esta execução não usou nenhuma pasta. Escolha uma para o assistente ler.",
-      "builderRunNotFailed": "Esta execução não falhou, então não há o que explicar."
+      "builderRunNotFailed": "Esta execução não falhou, então não há o que explicar.",
+      "recipientNotVerified": "O email vai só para você: {{to}} não é o endereço que o seu login verificou. Escreva me, ou o seu próprio endereço.",
+      "mailNotConfigured": "Este servidor ainda não envia email, então um passo que manda email não pode rodar. Quem administra o servidor define o servidor de email nas variáveis de ambiente.",
+      "contentWithoutOptIn": "{{path}} é o que uma sessão ou outro serviço escreveu ({{field}}). Para enviá-lo, ligue “incluir conteúdo” neste passo."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
@@ -8706,6 +8717,13 @@
     "remediationsResumeFrom": {
       "label": "Retomar de um passo",
       "help": "A execução volta ao passo e ao lote que você escolher."
+    }
+  },
+  "mail": {
+    "error": {
+      "notConfigured": "O email não está configurado neste servidor, então nada pode ser enviado. Quem administra o servidor define o servidor de email em Configurações → Variáveis de ambiente.",
+      "noAddress": "O servidor ainda não viu o seu endereço de email verificado. Saia e entre de novo, depois tente outra vez.",
+      "sendFailed": "O servidor de email não aceitou o email ({{outcome}}). Confira a configuração do servidor de email e tente de novo daqui a pouco."
     }
   }
 }

@@ -253,10 +253,15 @@ describe('the variables of plan 37, declared before their readers — S-04, D-27
     });
   });
 
-  it.each([...MAIL_AND_WEBHOOKS, 'RC_WORKFLOW_SCHEDULE_TICK_MS'])(
-    'shows %s as declared and read by nothing yet, and never as a secret',
-    (key) => {
-      expect(byKey.get(key)).toMatchObject({ apply: 'file', fileReason: 'unread', secret: false });
-    },
-  );
+  const MAIL = MAIL_AND_WEBHOOKS.filter((key) => key.startsWith('RC_MAIL_'));
+
+  it.each(MAIL)('reads %s from F1 on, at the next boot, and never as a secret — D-27', (key) => {
+    expect(byKey.get(key)).toMatchObject({ apply: 'restart', fileReason: null, secret: false });
+  });
+
+  it.each(
+    [...MAIL_AND_WEBHOOKS, 'RC_WORKFLOW_SCHEDULE_TICK_MS'].filter((key) => !MAIL.includes(key)),
+  )('shows %s as declared and read by nothing yet, and never as a secret', (key) => {
+    expect(byKey.get(key)).toMatchObject({ apply: 'file', fileReason: 'unread', secret: false });
+  });
 });

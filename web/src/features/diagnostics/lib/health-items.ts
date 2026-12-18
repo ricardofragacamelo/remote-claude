@@ -17,6 +17,7 @@ export const CORE_CHECKS: Readonly<Record<string, readonly [title: string, help:
   sessions: ['diagnostics.checkTitle.sessions', 'diagnostics.checkHelp.sessions'],
   gateway: ['diagnostics.checkTitle.gateway', 'diagnostics.checkHelp.gateway'],
   push: ['diagnostics.checkTitle.push', 'diagnostics.checkHelp.push'],
+  mail: ['diagnostics.checkTitle.mail', 'diagnostics.checkHelp.mail'],
   logBuffer: ['diagnostics.checkTitle.logBuffer', 'diagnostics.checkHelp.logBuffer'],
   logLevel: ['diagnostics.checkTitle.logLevel', 'diagnostics.checkHelp.logLevel'],
   disk: ['diagnostics.checkTitle.disk', 'diagnostics.checkHelp.disk'],

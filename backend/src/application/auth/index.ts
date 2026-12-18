@@ -50,6 +50,8 @@ export { DEVICE_EVENTS } from './ports/device-events.port';
 export { DEVICE_CONNECTIONS } from './ports/device-connections.port';
 export type { DeviceRepository } from './ports/device.repository';
 export type { PushReadiness } from './ports/push-readiness.port';
+export type { VerifiedAddresses } from './ports/verified-addresses.port';
+export { VERIFIED_ADDRESSES } from './ports/verified-addresses.port';
 export { PUSH_READINESS } from './ports/push-readiness.port';
 export { DEVICE_REPOSITORY } from './ports/device.repository';
 export type {

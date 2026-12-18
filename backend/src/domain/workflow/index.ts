@@ -133,6 +133,10 @@ export {
   WHERE_SHORTCUTS,
 } from './services/semantic-validation';
 export type { InstallationSnapshot } from './services/semantic-validation';
+export { CONTENT_FIELDS, contentRead, contentWithoutOptIn } from './services/delivery-content';
+export type { ContentRead } from './services/delivery-content';
+export { checkEmailStep, isOwner, recipientOf } from './services/mail-actions';
+export type { MailSnapshot } from './services/mail-actions';
 export { checkAvailability } from './services/availability';
 export type {
   AvailabilityFindings,
@@ -166,6 +170,7 @@ export {
   DEFAULT_REMEDIATIONS,
   offeredRemediations,
   PLAN_32_REMEDIATIONS,
+  PLAN_37_REMEDIATIONS,
   RUN_ERROR_KINDS,
   RUN_ERROR_MESSAGES,
   runError,

@@ -440,7 +440,11 @@ export class WorkflowRunExecutor {
     this.armStepDeadline(started, step, entry);
     const resume = position.resumeFrom === null ? null : entryAt(run, position.resumeFrom);
     const holder: Holder = { run: started };
-    const outcome = await this.act(holder, definition, step, entry, resume?.session ?? null);
+    // A step a person chose to go past (plan 37, D-17) is not acted on: it is skipped, with why.
+    const outcome: ActionOutcome =
+      position.ignored === null
+        ? await this.act(holder, definition, step, entry, resume?.session ?? null)
+        : { kind: 'succeeded', output: { ignored: position.ignored }, skipped: true };
     return this.settle(holder.run, definition, step, entry, outcome);
   }
 
@@ -543,6 +547,8 @@ export class WorkflowRunExecutor {
       step,
       seq: entry.seq,
       attempt: entry.attempt,
+      visit: entry.visit,
+      item: entry.item?.index ?? null,
       scope: scopeOf(holder.run, definition, this.clock.now(), [], step.name),
       resume,
       claimSession: () => this.claimSession(holder),
@@ -1075,6 +1081,44 @@ export class WorkflowRunExecutor {
     });
   }
 
+  /**
+   * Whether the step in course of [loaded] is `running` and its action asks to be acted on again after
+   * a restart (plan 37, D-16) — what the boot recovery asks before it interrupts it.
+   */
+  redoable(loaded: Loaded): boolean {
+    const at = stepAtPosition(loaded);
+    return (
+      at !== null &&
+      at.entry.status === 'running' &&
+      this.actions.handlerOf(at.step.action)?.redoAfterRestart === true
+    );
+  }
+
+  /**
+   * The step in course of [runId] acted on again, in the line of the run — and the run on from there
+   * (plan 37, D-16). Not awaited by whoever asks: the boot goes on while a mail is resent.
+   */
+  redoLater(runId: string): void {
+    this.unattended(
+      runId,
+      this.exclusive(runId, async () => {
+        const loaded = await this.loaded(runId);
+        if (loaded === null || !this.redoable(loaded)) {
+          return;
+        }
+        const { run, definition } = loaded;
+        const at = stepAtPosition(loaded) as NonNullable<ReturnType<typeof stepAtPosition>>;
+        this.armRunDeadline(run);
+        this.armStepDeadline(run, at.step, at.entry);
+        const holder: Holder = { run };
+        const outcome = await this.act(holder, definition, at.step, at.entry, null);
+        if (await this.settle(holder.run, definition, at.step, at.entry, outcome)) {
+          await this.drive(runId);
+        }
+      }),
+    );
+  }
+
   wake(runId: string, fact: WaitFact): Promise<boolean> {
     return this.exclusive(runId, async () => {
       const loaded = await this.loaded(runId);
@@ -1192,6 +1236,7 @@ export class WorkflowRunExecutor {
       attempt: 1,
       resumeFrom: null,
       guidance: null,
+      ignored: null,
     };
     const found = entryAt(run, position.seq);
     const step = stepNamed(definition, found?.step ?? position.step);

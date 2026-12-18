@@ -248,6 +248,8 @@ function contextOf(
     step,
     seq: -1,
     attempt: 1,
+    visit: 1,
+    item: null,
     scope: { run: { id: run.id } },
     resume: null,
     claimSession: () => Promise.resolve(),

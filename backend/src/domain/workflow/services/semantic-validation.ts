@@ -17,6 +17,9 @@ import { comparisonsOf, PATTERN_MAX_LENGTH } from './condition';
 import type { Condition, PatternMatcher } from './condition';
 import { FlowGraph, namedTargets } from './flow-graph';
 import { dependenciesOf } from './item-dependencies';
+import { CONTENT_FIELDS } from './delivery-content';
+import { checkEmailStep } from './mail-actions';
+import type { MailSnapshot } from './mail-actions';
 import { analyzeTemplate, TEMPLATE_ROOTS } from './template';
 import { fieldNames } from './value-path';
 
@@ -35,10 +38,12 @@ export interface InstallationSnapshot {
   /** Every literal folder of the workflow, and whether the allowlist lets the user open it. */
   readonly workspaces: ReadonlyMap<string, boolean>;
   readonly matcher: PatternMatcher;
+  /**
+   * The mail of this installation and of the owner (plan 37, B-06) — read only when the workflow has
+   * an `email.send`. Absent, the mail is off.
+   */
+  readonly mail?: MailSnapshot;
 }
-
-/** The fields of a session that are what the agent said — never in a notice (proposal D-03). */
-const CONTENT_FIELDS = new Set(['text', 'lastMessage', 'summary', 'details']);
 
 /** The kinds whose call has a canonical target the adapter extracts — a path, a command (D-23). */
 const FILE_KINDS = new Set(['file.read', 'file.edit', 'file.write', 'file.delete', 'file.move']);
@@ -327,6 +332,11 @@ class Validator {
   private action(step: WorkflowStep): void {
     if (step.action === 'session.start') {
       this.sessionStart(step);
+    }
+    if (step.action === 'email.send') {
+      for (const issue of checkEmailStep(step, this.snapshot.mail)) {
+        this.findings.error(issue.path, issue.messageKey, issue.params);
+      }
     }
     this.answer(step);
     this.chainedWork(step);

@@ -88,13 +88,15 @@ export class OidcTokenVerifier implements AccessTokenVerifier {
       throw new UnauthenticatedError('token carries no subject or no expiry');
     }
 
-    requireVerifiedEmail(payload);
+    const email = requireVerifiedEmail(payload);
 
     return {
       subject: payload.sub,
       expiresAt: new Date(payload.exp * 1_000),
       clientId: typeof payload['azp'] === 'string' && payload['azp'] !== '' ? payload['azp'] : null,
       authTime: authTimeOf(payload),
+      email,
+      issuedAt: payload.iat === undefined ? null : new Date(payload.iat * 1_000),
     };
   }
 
@@ -132,13 +134,18 @@ function authTimeOf(payload: JWTPayload): Date | null {
  * token — and nothing downstream of this line ever sees it. No role or group is read: authorization
  * is local.
  *
+ * The address goes on, in the result and never in the `Principal`: its one use is the user's own
+ * mail (plan 37, D-07).
+ *
+ * @returns the verified address
  * @throws {UnauthenticatedError} when either claim is missing, or the address is unverified
  */
-function requireVerifiedEmail(payload: JWTPayload): void {
+function requireVerifiedEmail(payload: JWTPayload): string {
   if (typeof payload['email'] !== 'string' || payload['email'] === '') {
     throw new UnauthenticatedError('token carries no email claim');
   }
   if (payload['email_verified'] !== true) {
     throw new UnauthenticatedError('token carries an email the provider has not verified');
   }
+  return payload['email'];
 }

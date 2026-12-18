@@ -51,6 +51,12 @@ export const PLAN_32_REMEDIATIONS = [
 export type Remediation = (typeof PLAN_32_REMEDIATIONS)[number];
 
 /**
+ * The remediation plan 37 brings (D-17): `ignoreAndContinue` — the step that could not deliver is
+ * `skipped`, with its reason, and the run goes on by its `next`, as a skipped batch does.
+ */
+export const PLAN_37_REMEDIATIONS = ['ignoreAndContinue'] as const;
+
+/**
  * What each kind offers by default, in the order of the proposal's catalogue. Only the ones a plan
  * applies are offered ({@link offeredRemediations}); `stop` is always among them, so an error is
  * never a dead end.
@@ -63,7 +69,7 @@ export const DEFAULT_REMEDIATIONS: Readonly<Record<RunErrorKind, readonly string
   timeout: ['retry', 'skipItem', 'stop'],
   interrupted: ['resumeConversation', 'retry', 'stop'],
   noCapacity: ['retry'],
-  deliveryFailed: ['retry'],
+  deliveryFailed: ['retry', 'ignoreAndContinue'],
   definitionChanged: ['resumeWithOldVersion', 'editAndResume', 'stop'],
   verificationFailed: [
     'retryWithGuidance',

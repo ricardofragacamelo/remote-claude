@@ -152,6 +152,11 @@ export const AUDIT_EVENT_KINDS = [
   // A secret is set by the environment alone, so it never reaches the trail.
   'installationSetting.changed',
   'installationSetting.reset',
+  // The mail and the webhook of plan 37 (B-06, B-07): a test mail a user sent themselves, and every
+  // delivery of a workflow — the channel, the run, the destination as a digest, the size and the
+  // outcome. Never a subject, a body or an address.
+  'mail.testSent',
+  'workflow.delivered',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

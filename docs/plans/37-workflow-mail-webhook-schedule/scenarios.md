@@ -32,61 +32,61 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-05 | a primeira requisição autenticada de um usuário grava o endereço do token com `verified_by: identity-provider` | eq | integration | — | B-04 | ⬜ |
-| S-06 | cem requisições com o mesmo endereço fazem uma escrita só no banco | idem | integration | — | B-04 | ⬜ |
-| S-07 | o token passa a trazer outro endereço: `current` devolve o novo, e o antigo deixa de ser destinatário válido | est | unit | — | B-04 | ⬜ |
-| S-08 | duas requisições simultâneas do mesmo usuário com endereços diferentes terminam com o do token de `iat` mais recente | conc | integration | — | B-04 | ⬜ |
-| S-09 | o log `debug` do registro traz o `userId` e um hash curto, e nunca o endereço | eq | unit | — | B-04 | ⬜ |
-| S-10 | usuário que nunca se autenticou desde a migration: `current` é nenhum, e `GET /mail/status` diz "sem endereço" | err | integration | — | B-04 | ⬜ |
+| S-05 | a primeira requisição autenticada de um usuário grava o endereço do token com `verified_by: identity-provider` | eq | integration | — | B-04 | ✅ |
+| S-06 | cem requisições com o mesmo endereço fazem uma escrita só no banco | idem | integration | — | B-04 | ✅ |
+| S-07 | o token passa a trazer outro endereço: `current` devolve o novo, e o antigo deixa de ser destinatário válido | est | unit | — | B-04 | ✅ |
+| S-08 | duas requisições simultâneas do mesmo usuário com endereços diferentes terminam com o do token de `iat` mais recente | conc | integration | — | B-04 | ✅ |
+| S-09 | o log `debug` do registro traz o `userId` e um hash curto, e nunca o endereço | eq | unit | — | B-04 | ✅ |
+| S-10 | usuário que nunca se autenticou desde a migration: `current` é nenhum, e `GET /mail/status` diz "sem endereço" | err | integration | — | B-04 | ✅ |
 
 ## `MailSender` e SMTP — B-05
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-11 | sem `RC_MAIL_SMTP_HOST`, o backend sobe, e enviar responde `SERVICE_UNAVAILABLE` | err | integration | `SERVICE_UNAVAILABLE` | B-05 | ⬜ |
-| S-12 | `RC_MAIL_SMTP_SECURITY=none` com host que não é `localhost` recusa o boot com o motivo | err | unit | — | B-05 | ⬜ |
-| S-13 | arquivo de senha ausente ou ilegível: o boot segue, a saúde mostra `mail` reprovado com o motivo, e enviar responde `SERVICE_UNAVAILABLE` | err | integration | `SERVICE_UNAVAILABLE` | B-05 | ⬜ |
-| S-14 | assunto com `\r\n Bcc: x@y` sai numa linha só, sem cabeçalho novo | err | unit | — | B-05 | ⬜ |
-| S-15 | assunto, corpo e anexo no teto passam; um byte acima é recusado antes de abrir conexão | fron | unit | — | B-05 | ⬜ |
-| S-16 | `5xx` do servidor vira `refused` e não repete; `4xx`, conexão recusada e tempo esgotado viram transitórios e repetem pela política | eq | unit | — | B-05 | ⬜ |
-| S-17 | a política extraída para `retry-policy.ts` dá os mesmos atrasos de antes ao push (os testes do push passam sem mudar expectativa) | eq | unit | — | B-05 | ⬜ |
-| S-18 | a entrega a um servidor SMTP de teste em processo chega com de, para, assunto, corpo e anexo; o log `debug` não traz assunto nem corpo | eq | integration | — | B-05 | ⬜ |
+| S-11 | sem `RC_MAIL_SMTP_HOST`, o backend sobe, e enviar responde `SERVICE_UNAVAILABLE` | err | integration | `SERVICE_UNAVAILABLE` | B-05 | ✅ |
+| S-12 | `RC_MAIL_SMTP_SECURITY=none` com host que não é `localhost` recusa o boot com o motivo | err | unit | — | B-05 | ✅ |
+| S-13 | arquivo de senha ausente ou ilegível: o boot segue, a saúde mostra `mail` reprovado com o motivo, e enviar responde `SERVICE_UNAVAILABLE` | err | integration | `SERVICE_UNAVAILABLE` | B-05 | ✅ |
+| S-14 | assunto com `\r\n Bcc: x@y` sai numa linha só, sem cabeçalho novo | err | unit | — | B-05 | ✅ |
+| S-15 | assunto, corpo e anexo no teto passam; um byte acima é recusado antes de abrir conexão | fron | unit | — | B-05 | ✅ |
+| S-16 | `5xx` do servidor vira `refused` e não repete; `4xx`, conexão recusada e tempo esgotado viram transitórios e repetem pela política | eq | unit | — | B-05 | ✅ |
+| S-17 | a política extraída para `retry-policy.ts` dá os mesmos atrasos de antes ao push (os testes do push passam sem mudar expectativa) | eq | unit | — | B-05 | ✅ |
+| S-18 | a entrega a um servidor SMTP de teste em processo chega com de, para, assunto, corpo e anexo; o log `debug` não traz assunto nem corpo | eq | integration | — | B-05 | ✅ |
 
 ## `email.send` — B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-19 | `to` omitido e `to: me` mandam ao endereço atual do dono do workflow | eq | integration | — | B-06 | ⬜ |
-| S-20 | `to` com o endereço atual escrito por extenso é aceito; com qualquer outro, o workflow é salvo inválido com `recipientNotVerified` | err | unit | `INVALID_INPUT` | B-06 | ⬜ |
-| S-21 | workflow importado de outra instalação com `to` de outra pessoa é salvo inválido e marcado no campo | err | integration | — | B-06 | ⬜ |
-| S-22 | o usuário troca de endereço no provedor entre a ativação e a execução: o passo manda ao novo | est | integration | — | B-06 | ⬜ |
-| S-23 | email desligado: workflow com `email.send` é inválido (`mailNotConfigured`); ligar o SMTP e revalidar o torna válido | est | integration | — | B-06 | ⬜ |
-| S-24 | `body` que interpola `steps.x.output.summary` sem `includeContent` é `contentWithoutOptIn`; com `includeContent: true` é válido | err | unit | `INVALID_INPUT` | B-06 | ⬜ |
-| S-25 | cada campo de conteúdo (`text`, `lastMessage`, `summary`, `details`, nota de passagem) é pego pela regra; `workflow.name`, `run.id` e o rótulo de lote do usuário não são | eq | unit | — | B-06 | ⬜ |
-| S-26 | com `includeContent: true`, a mensagem é `multipart/alternative` com o Markdown da execução no HTML e no texto, e também anexado como `.md` ([D-08](decisions.md#f1--email)) | eq | integration | — | B-06 | ⬜ |
-| S-27 | o rodapé gerado sai no idioma gravado no disparo; numa execução agendada, no da ativação; sem nenhum, em `en` | eq | unit | — | B-06 | ⬜ |
-| S-28 | o mesmo passo reexecutado depois de um reinício encontra a entrega `sent` pela chave `(run, item, step, visit, channel)` e não manda de novo | idem | integration | — | B-06 | ⬜ |
-| S-29 | o mesmo passo numa visita nova (`maxVisits` 2) manda de novo, com outra chave | eq | integration | — | B-06 | ⬜ |
-| S-30 | entrega achada em `sending` no boot é reenviada uma vez com o mesmo `Message-ID` e `resend_count` 1; o reenvio aceito conclui o passo ([D-16](decisions.md#f1--email)) | est | integration | — | B-06 | ⬜ |
-| S-31 | duas transições concorrentes do mesmo passo (reentrega do evento) gravam uma entrega só, pela chave única | conc | integration | — | B-06 | ⬜ |
-| S-32 | servidor fora do ar nas 3 tentativas → `deliveryFailed` (`channel: mail`, `outcome: unreachable`) com `retry` e `ignoreAndContinue` | err | integration | — | B-06 | ⬜ |
-| S-33 | `retry` depois de o servidor voltar entrega e a execução segue; `ignoreAndContinue` marca o passo `skipped` com o motivo e segue pelo `next` | est | integration | — | B-06 | ⬜ |
-| S-34 | `refused` (`550`) não repete e falha na primeira tentativa | eq | unit | — | B-06 | ⬜ |
-| S-35 | todo envio vira linha na trilha com workflow, execução, destino em hash, tamanho e resultado — sem o corpo | eq | integration | — | B-06 | ⬜ |
-| S-118 | `body` com `<script>`, `<img src=…>`, `style`, `onclick`, `<iframe>` e link `javascript:` sai sem nenhum deles no HTML; título, lista, tabela, código e link `https` sobrevivem ([D-08](decisions.md#f1--email), [D-23](decisions.md#f1--email)) | err | unit | — | B-06 | ⬜ |
-| S-119 | toda mensagem é `multipart/alternative` com a parte `text/plain` igual ao Markdown renderizado; o assunto com HTML sai como texto literal | eq | unit | — | B-06 | ⬜ |
-| S-126 | a entrega reenviada no boot fica incerta de novo (segunda queda), ou o reenvio falha: `deliveryFailed` com `outcome: unknown`, `retry` à vista, e nenhum terceiro envio ([D-16](decisions.md#f1--email)) | idem | integration | — | B-06 | ⬜ |
-| S-127 | duas instâncias do boot achando a mesma entrega em `sending` reenviam uma vez só, pela troca condicional de `resend_count` 0 → 1 | conc | integration | — | B-06 | ⬜ |
+| S-19 | `to` omitido e `to: me` mandam ao endereço atual do dono do workflow | eq | integration | — | B-06 | ✅ |
+| S-20 | `to` com o endereço atual escrito por extenso é aceito; com qualquer outro, o workflow é salvo inválido com `recipientNotVerified` | err | unit | `INVALID_INPUT` | B-06 | ✅ |
+| S-21 | workflow importado de outra instalação com `to` de outra pessoa é salvo inválido e marcado no campo | err | integration | — | B-06 | ✅ |
+| S-22 | o usuário troca de endereço no provedor entre a ativação e a execução: o passo manda ao novo | est | integration | — | B-06 | ✅ |
+| S-23 | email desligado: workflow com `email.send` é inválido (`mailNotConfigured`); ligar o SMTP e revalidar o torna válido | est | integration | — | B-06 | ✅ |
+| S-24 | `body` que interpola `steps.x.output.summary` sem `includeContent` é `contentWithoutOptIn`; com `includeContent: true` é válido | err | unit | `INVALID_INPUT` | B-06 | ✅ |
+| S-25 | cada campo de conteúdo (`text`, `lastMessage`, `summary`, `details`, nota de passagem) é pego pela regra; `workflow.name`, `run.id` e o rótulo de lote do usuário não são | eq | unit | — | B-06 | ✅ |
+| S-26 | com `includeContent: true`, a mensagem é `multipart/alternative` com o Markdown da execução no HTML e no texto, e também anexado como `.md` ([D-08](decisions.md#f1--email)) | eq | integration | — | B-06 | ✅ |
+| S-27 | o rodapé gerado sai no idioma gravado no disparo; numa execução agendada, no da ativação; sem nenhum, em `en` | eq | unit | — | B-06 | ✅ |
+| S-28 | o mesmo passo reexecutado depois de um reinício encontra a entrega `sent` pela chave `(run, item, step, visit, channel)` e não manda de novo | idem | integration | — | B-06 | ✅ |
+| S-29 | o mesmo passo numa visita nova (`maxVisits` 2) manda de novo, com outra chave | eq | integration | — | B-06 | ✅ |
+| S-30 | entrega achada em `sending` no boot é reenviada uma vez com o mesmo `Message-ID` e `resend_count` 1; o reenvio aceito conclui o passo ([D-16](decisions.md#f1--email)) | est | integration | — | B-06 | ✅ |
+| S-31 | duas transições concorrentes do mesmo passo (reentrega do evento) gravam uma entrega só, pela chave única | conc | integration | — | B-06 | ✅ |
+| S-32 | servidor fora do ar nas 3 tentativas → `deliveryFailed` (`channel: mail`, `outcome: unreachable`) com `retry` e `ignoreAndContinue` | err | integration | — | B-06 | ✅ |
+| S-33 | `retry` depois de o servidor voltar entrega e a execução segue; `ignoreAndContinue` marca o passo `skipped` com o motivo e segue pelo `next` | est | integration | — | B-06 | ✅ |
+| S-34 | `refused` (`550`) não repete e falha na primeira tentativa | eq | unit | — | B-06 | ✅ |
+| S-35 | todo envio vira linha na trilha com workflow, execução, destino em hash, tamanho e resultado — sem o corpo | eq | integration | — | B-06 | ✅ |
+| S-118 | `body` com `<script>`, `<img src=…>`, `style`, `onclick`, `<iframe>` e link `javascript:` sai sem nenhum deles no HTML; título, lista, tabela, código e link `https` sobrevivem ([D-08](decisions.md#f1--email), [D-23](decisions.md#f1--email)) | err | unit | — | B-06 | ✅ |
+| S-119 | toda mensagem é `multipart/alternative` com a parte `text/plain` igual ao Markdown renderizado; o assunto com HTML sai como texto literal | eq | unit | — | B-06 | ✅ |
+| S-126 | a entrega reenviada no boot fica incerta de novo (segunda queda), ou o reenvio falha: `deliveryFailed` com `outcome: unknown`, `retry` à vista, e nenhum terceiro envio ([D-16](decisions.md#f1--email)) | idem | integration | — | B-06 | ✅ |
+| S-127 | duas instâncias do boot achando a mesma entrega em `sending` reenviam uma vez só, pela troca condicional de `resend_count` 0 → 1 | conc | integration | — | B-06 | ✅ |
 
 ## Email de teste, estado e saúde — B-07
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-36 | `GET /mail/status` devolve configurado e o endereço do próprio usuário; o de outro usuário nunca aparece | eq | integration | — | B-07 | ⬜ |
-| S-37 | `POST /mail/test` manda ao próprio usuário, traduzido pelo `Accept-Language` | eq | integration | — | B-07 | ⬜ |
-| S-38 | o segundo teste em menos de 30 s responde `429` com `scope: 'testMail'` e `Retry-After`; aos 30 s passa | fron | integration | `RATE_LIMITED` | B-07 | ⬜ |
-| S-39 | teste sem configuração responde `503`; sem endereço registrado, `409` | err | integration | `SERVICE_UNAVAILABLE` · `MAIL_NO_ADDRESS` | B-07 | ⬜ |
-| S-40 | o check `mail` da saúde: desligado (neutro), configurado e legível (verde), senha ilegível (vermelho com o motivo) | eq | unit | — | B-07 | ⬜ |
+| S-36 | `GET /mail/status` devolve configurado e o endereço do próprio usuário; o de outro usuário nunca aparece | eq | integration | — | B-07 | ✅ |
+| S-37 | `POST /mail/test` manda ao próprio usuário, traduzido pelo `Accept-Language` | eq | integration | — | B-07 | ✅ |
+| S-38 | o segundo teste em menos de 30 s responde `429` com `scope: 'testMail'` e `Retry-After`; aos 30 s passa | fron | integration | `RATE_LIMITED` | B-07 | ✅ |
+| S-39 | teste sem configuração responde `503`; sem endereço registrado, `409` | err | integration | `SERVICE_UNAVAILABLE` · `MAIL_NO_ADDRESS` | B-07 | ✅ |
+| S-40 | o check `mail` da saúde: desligado (neutro), configurado e legível (verde), senha ilegível (vermelho com o motivo) | eq | unit | — | B-07 | ✅ |
 
 ## A allowlist de webhooks — B-08
 

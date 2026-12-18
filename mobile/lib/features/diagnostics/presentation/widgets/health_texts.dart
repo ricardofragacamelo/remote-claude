@@ -36,6 +36,10 @@ final Map<String, Said> checkSentences = <String, Said>{
       l10n.diagnosticsCheckGateway(_p(p, 'connections')),
   'diagnostics.check.push': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsCheckPush,
+  'diagnostics.check.mail': (AppLocalizations l10n, Map<String, String> p) =>
+      l10n.diagnosticsCheckMail,
+  'diagnostics.check.mailOff': (AppLocalizations l10n, Map<String, String> p) =>
+      l10n.diagnosticsCheckMailOff,
   'diagnostics.check.logBuffer': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsCheckLogBuffer(_p(p, 'minutes')),
   'diagnostics.check.logBufferFailures': (AppLocalizations l10n, Map<String, String> p) =>
@@ -88,6 +92,8 @@ final Map<String, Said> checkSentences = <String, Said>{
       l10n.diagnosticsReasonSessionsAtLimit,
   'diagnostics.reason.pushUnconfigured': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsReasonPushUnconfigured,
+  'diagnostics.reason.mailPasswordUnreadable': (AppLocalizations l10n, Map<String, String> p) =>
+      l10n.diagnosticsReasonMailPasswordUnreadable,
   'diagnostics.reason.identityUnreachable': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsReasonIdentityUnreachable,
   'diagnostics.reason.logBufferEvicting': (AppLocalizations l10n, Map<String, String> p) =>
@@ -122,6 +128,8 @@ final Map<String, Said> fixSentences = <String, Said>{
       l10n.diagnosticsFixSessionsAtLimit,
   'diagnostics.fix.pushUnconfigured': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsFixPushUnconfigured,
+  'diagnostics.fix.mailPasswordUnreadable': (AppLocalizations l10n, Map<String, String> p) =>
+      l10n.diagnosticsFixMailPasswordUnreadable,
   'diagnostics.fix.identityUnreachable': (AppLocalizations l10n, Map<String, String> p) =>
       l10n.diagnosticsFixIdentityUnreachable,
   'diagnostics.fix.logBufferEvicting': (AppLocalizations l10n, Map<String, String> p) =>
@@ -167,6 +175,10 @@ coreChecks =
       'push': (
         (AppLocalizations l10n) => l10n.diagnosticsCheckTitlePush,
         (AppLocalizations l10n) => l10n.diagnosticsCheckHelpPush,
+      ),
+      'mail': (
+        (AppLocalizations l10n) => l10n.diagnosticsCheckTitleMail,
+        (AppLocalizations l10n) => l10n.diagnosticsCheckHelpMail,
       ),
       'logBuffer': (
         (AppLocalizations l10n) => l10n.diagnosticsCheckTitleLogBuffer,

@@ -19,6 +19,7 @@ import {
 } from '../../../support/builders/workflow.builder';
 import { FixedClock } from '../../../support/fakes/fixed-clock';
 import { InMemoryWorkflowRepository } from '../../../support/fakes/in-memory-workflow.repository';
+import { FakeWorkflowMail } from '../../../support/workflow/fake-workflow-mail';
 import { CEILINGS, HOME } from '../../../support/workflow/workflows';
 
 class Counter {
@@ -46,6 +47,7 @@ function definitions(available: { current: WorkflowAvailability }) {
     {
       allowed: () => Promise.resolve(true),
     },
+    new FakeWorkflowMail(),
   );
   return {
     repository,

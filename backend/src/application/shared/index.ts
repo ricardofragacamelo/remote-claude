@@ -28,3 +28,6 @@ export type {
   SessionFactName,
   SessionFactSubject,
 } from './session-facts';
+export { DELIVERY_RETRY, retryDelayMs } from './retry-policy';
+export type { RetryPolicy } from './retry-policy';
+export { IntervalThrottle } from './interval-throttle';

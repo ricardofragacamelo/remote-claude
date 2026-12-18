@@ -12,6 +12,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
@@ -100,6 +101,8 @@ export const workflowActivations = pgTable(
     deactivatedAt: instant('deactivated_at'),
     deactivatedBy: text('deactivated_by'),
     reason: text('reason'),
+    /** The language of whoever activated it (plan 37, D-28) — `null` before migration `0057`. */
+    locale: text('locale'),
   },
   (table) => [
     index('workflow_activations_workflow_id_idx').on(table.workflowId, table.activatedAt.desc()),
@@ -365,5 +368,44 @@ export const workflowHeldTriggers = pgTable(
       table.eventId,
     ),
     index('workflow_held_triggers_user_id_idx').on(table.userId, table.receivedAt),
+  ],
+);
+
+/**
+ * One delivery of an `email.send` or a `webhook.call` (plan 37, B-06, migration `0057`), unique by the
+ * run, the batch, the step, the visit and the channel — written `sending` before the call, with the
+ * `Message-ID` or `Idempotency-Key` it carries; one resend of an uncertain one, at most (D-16).
+ */
+export const workflowDeliveries = pgTable(
+  'workflow_deliveries',
+  {
+    id: text('id').primaryKey(),
+    channel: text('channel').notNull(),
+    runId: text('run_id')
+      .notNull()
+      .references(() => workflowRuns.id, { onDelete: 'cascade' }),
+    item: integer('item'),
+    step: text('step').notNull(),
+    visit: integer('visit').notNull(),
+    reference: text('reference').notNull(),
+    status: text('status').notNull(),
+    outcome: text('outcome'),
+    attempts: integer('attempts').notNull().default(0),
+    resendCount: integer('resend_count').notNull().default(0),
+    claimedBy: text('claimed_by').notNull(),
+    createdAt: instant('created_at').notNull(),
+    updatedAt: instant('updated_at').notNull(),
+  },
+  (table) => [
+    unique('workflow_deliveries_key')
+      .on(table.runId, table.item, table.step, table.visit, table.channel)
+      .nullsNotDistinct(),
+    check('workflow_deliveries_channel_known', sql`${table.channel} IN ('mail', 'webhook')`),
+    check(
+      'workflow_deliveries_status_known',
+      sql`${table.status} IN ('sending', 'sent', 'failed')`,
+    ),
+    check('workflow_deliveries_resend_once', sql`${table.resendCount} BETWEEN 0 AND 1`),
+    check('workflow_deliveries_visit_positive', sql`${table.visit} >= 1`),
   ],
 );

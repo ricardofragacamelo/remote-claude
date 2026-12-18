@@ -24,6 +24,8 @@ export interface RecoveryReport {
  * - `queued` ones are taken from the start — nothing of them had run;
  * - those waiting for a decision, a time, a slot or a child run **go on waiting**, their deadlines
  *   armed again with what was left of them (S-107);
+ * - a step `running` whose action is safe to act on again — an `email.send`, whose delivery finds
+ *   itself by its key — is acted on again, and an uncertain delivery resent once (plan 37, D-16);
  * - those whose session died with the process — a step `running`, or waiting for a turn or a close —
  *   become `interrupted`, with the error `interrupted` open and its remediations (S-108). Nothing
  *   resumes by itself (D-21);
@@ -83,6 +85,12 @@ export class WorkflowBootRecovery {
         this.armWake(run, at.entry.seq);
       }
       return 'waiting';
+    }
+    // A step whose own record makes a second time safe — a mail's delivery — is acted on again,
+    // and its uncertain delivery resent once (plan 37, D-16).
+    if (this.executor.redoable(loaded)) {
+      this.executor.redoLater(run.id);
+      return 'resumed';
     }
     await this.interrupt(run, definition);
     return 'interrupted';

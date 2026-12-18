@@ -28,6 +28,7 @@ import {
   RevokeDevicesUseCase,
   RevokeInactiveDevicesUseCase,
   TouchDeviceUseCase,
+  VERIFIED_ADDRESSES,
 } from '@application/auth';
 import type {
   AccessTokenVerifier,
@@ -37,6 +38,7 @@ import type {
   DeviceRepository,
   IdentityProvider,
   PushReadiness,
+  VerifiedAddresses,
 } from '@application/auth';
 import { RecordAuditEventUseCase } from '@application/audit';
 import { IDENTITY_PROBE, OPERATOR_POLICY } from '@application/diagnostics';
@@ -58,6 +60,7 @@ import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
 import { DeviceExpiryJob } from '../jobs/device-expiry.job';
 import { AuditModule } from './audit.module';
+import { MailAddressModule } from './mail-address.module';
 import { WebsocketModule } from './websocket.module';
 
 /**
@@ -71,7 +74,7 @@ import { WebsocketModule } from './websocket.module';
  * transport knows nothing about devices — so there is no cycle.
  */
 @Module({
-  imports: [AuditModule, WebsocketModule],
+  imports: [AuditModule, MailAddressModule, WebsocketModule],
   controllers: [AuthController, DevicesController],
   providers: [
     {
@@ -104,9 +107,11 @@ import { WebsocketModule } from './websocket.module';
       ): DeviceContext => ({ devices, trail, clock }),
     },
     {
+      // The address each token carries goes on to the book of `mail` (plan 37, B-04).
       provide: AuthenticateUseCase,
-      inject: [ACCESS_TOKEN_VERIFIER],
-      useFactory: (verifier: AccessTokenVerifier) => new AuthenticateUseCase(verifier),
+      inject: [ACCESS_TOKEN_VERIFIER, VERIFIED_ADDRESSES],
+      useFactory: (verifier: AccessTokenVerifier, addresses: VerifiedAddresses) =>
+        new AuthenticateUseCase(verifier, addresses),
     },
     {
       provide: EstablishSessionUseCase,

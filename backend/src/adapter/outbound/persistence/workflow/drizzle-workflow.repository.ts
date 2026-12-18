@@ -495,7 +495,17 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
       this.context.logger,
       'workflow.active',
       this.context.db
-        .select({ workflow: workflows, version: workflowVersions })
+        .select({
+          workflow: workflows,
+          version: workflowVersions,
+          // The language of the activation in force (plan 37, D-28).
+          locale: sql<
+            string | null
+          >`(SELECT ${workflowActivations.locale} FROM ${workflowActivations}
+            WHERE ${workflowActivations.workflowId} = ${workflows.id}
+              AND ${workflowActivations.deactivatedAt} IS NULL
+            ORDER BY ${workflowActivations.activatedAt} DESC LIMIT 1)`,
+        })
         .from(workflows)
         .innerJoin(
           workflowVersions,
@@ -511,6 +521,7 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
       userId: row.workflow.userId,
       name: row.workflow.name,
       version: toVersion(row.version),
+      locale: row.locale,
     }));
   }
 

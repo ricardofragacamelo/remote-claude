@@ -32,6 +32,11 @@ export interface ActivationRecord {
   readonly contentHash: string;
   readonly activatedAt: Date;
   readonly activatedBy: string;
+  /**
+   * The language of whoever activated it (plan 37, D-28) — what a run nobody started by hand writes
+   * its generated text in. Absent or `null` before plan 37.
+   */
+  readonly locale?: string | null;
 }
 
 /** A workflow, with its latest version and the active one. */
@@ -74,6 +79,8 @@ export interface ActiveWorkflow {
   readonly userId: string;
   readonly name: string;
   readonly version: StoredVersion;
+  /** The language of the activation in force (plan 37, D-28) — absent or `null` when none was said. */
+  readonly locale?: string | null;
 }
 
 /** A trigger the global switch held (D-18): the fact, or the manual run, until it is lifted or expires. */

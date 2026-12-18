@@ -27,6 +27,7 @@ export {
 } from './usage.schema';
 export {
   workflowActivations,
+  workflowDeliveries,
   workflowHeldTriggers,
   workflowRemediations,
   workflowRunDecisions,
@@ -41,5 +42,6 @@ export {
   workflows,
 } from './workflows.schema';
 export { installationSettings } from './installation-settings.schema';
+export { userMailAddresses } from './mail.schema';
 export { workspaces } from './workspace.schema';
 export { workspaceFolders } from './workspace-folders.schema';

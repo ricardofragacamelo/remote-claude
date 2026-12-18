@@ -54,6 +54,10 @@ export const HEALTH_REASONS = {
     messageKey: 'diagnostics.reason.pushUnconfigured',
     fixKey: 'diagnostics.fix.pushUnconfigured',
   },
+  HEALTH_MAIL_PASSWORD_UNREADABLE: {
+    messageKey: 'diagnostics.reason.mailPasswordUnreadable',
+    fixKey: 'diagnostics.fix.mailPasswordUnreadable',
+  },
   HEALTH_IDENTITY_UNREACHABLE: {
     messageKey: 'diagnostics.reason.identityUnreachable',
     fixKey: 'diagnostics.fix.identityUnreachable',

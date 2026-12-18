@@ -119,6 +119,16 @@
         "cancelled": "cancelled",
         "expired": "expired"
       }
+    },
+    "mail": {
+      "footer": "Sent by the workflow «{{workflow}}», run {{run}}, to you alone.",
+      "defaultSubject": "{{workflow}} — run {{run}}"
+    }
+  },
+  "mail": {
+    "test": {
+      "subject": "Test mail from remote-claude",
+      "body": "# Your mail works\n\nThis is the test mail you asked for on the settings screen. The mail of your workflows comes to this address, from the same sender.\n\nNothing to do: you can delete it."
     }
   }
 }

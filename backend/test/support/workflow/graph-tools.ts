@@ -13,6 +13,7 @@ import type {
 } from '@application/workflow';
 import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
 import { YamlWorkflowSourceReader } from '@adapter/outbound/workflow/yaml-workflow-source.reader';
+import { FakeWorkflowMail } from './fake-workflow-mail';
 import { snapshot, workflowText } from './workflows';
 
 /** An installation with [actions], a manual trigger and [plans] — what a drawing needs to read a text. */
@@ -54,9 +55,14 @@ export function graphTools(wiring: GraphWiring = {}): {
 } {
   const shapes = wiring.shapes ?? graphInstallation();
   const schema = new AjvWorkflowSchema();
-  const validator = new WorkflowValidator(new YamlWorkflowSourceReader(), schema, shapes, {
-    allowed: () => Promise.resolve(true),
-  });
+  // The mail switched on, so an `email.send` reads as the person drew it (plan 37, B-06).
+  const validator = new WorkflowValidator(
+    new YamlWorkflowSourceReader(),
+    schema,
+    shapes,
+    { allowed: () => Promise.resolve(true) },
+    new FakeWorkflowMail(),
+  );
   const graphs = new WorkflowGraphs(
     new WorkflowActionCatalogue(schema, shapes),
     shapes,

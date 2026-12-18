@@ -11,6 +11,8 @@ export interface IndexedWorkflow {
   readonly versionId: string;
   readonly version: number;
   readonly definition: WorkflowDefinition;
+  /** The language of the activation in force (plan 37, D-28) — `null` when none was said. */
+  readonly locale?: string | null;
 }
 
 /**
@@ -72,6 +74,7 @@ export class TriggerIndex {
       userId: active.userId,
       name: active.name,
       versionId: active.version.id,
+      locale: active.locale ?? null,
       version: active.version.number,
       definition,
     });

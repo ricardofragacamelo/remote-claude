@@ -1,54 +1,20 @@
 import type { UserId } from '@domain/auth';
 import type { PushMessage } from '@domain/notification';
 import type { Clock } from '@domain/shared';
-import type { CancelScheduled, Scheduler } from '@application/shared';
+import { DELIVERY_RETRY, retryDelayMs } from '@application/shared';
+import type { CancelScheduled, RetryPolicy, Scheduler } from '@application/shared';
 import type { PushDelivery, PushOutcome, PushSender } from './ports/push.port';
 import type { PushOutcomes } from './ports/push-outcome.port';
 
 /**
- * How many times a message is tried, and how far apart.
- *
- * Three attempts — the first and two more — one second and then four apart, each jittered by a
- * fifth so the phones of one backend do not all come back to the provider on the same beat
- * ([D-09](../../../../docs/plans/05-hardening-operations/decisions.md)).
+ * How many times a message is tried, and how far apart — the policy every outgoing delivery shares,
+ * kept in `application/shared` since plan 37 (B-05). The names stay, for whoever read them here.
  */
-export interface PushRetryPolicy {
-  readonly attempts: number;
-  readonly baseDelayMs: number;
-  readonly factor: number;
-  readonly jitterRatio: number;
-}
+export type PushRetryPolicy = RetryPolicy;
 
-export const PUSH_RETRY: PushRetryPolicy = {
-  attempts: 3,
-  baseDelayMs: 1_000,
-  factor: 4,
-  jitterRatio: 0.2,
-};
+export const PUSH_RETRY: PushRetryPolicy = DELIVERY_RETRY;
 
-/**
- * The wait before retry number `retry` (1 for the first one).
- *
- * The provider's `Retry-After` rules when it comes: it knows better than a formula how long it
- * needs. Otherwise exponential, jittered around the nominal value.
- *
- * @param random in `[0, 1)`; injected so the jitter is tested with numbers
- */
-export function retryDelayMs(
-  policy: PushRetryPolicy,
-  retry: number,
-  retryAfterMs: number | null,
-  random: () => number,
-): number {
-  if (retryAfterMs !== null) {
-    return Math.max(0, retryAfterMs);
-  }
-
-  const nominal = policy.baseDelayMs * policy.factor ** (retry - 1);
-  const jitter = 1 + policy.jitterRatio * (2 * random() - 1);
-
-  return Math.round(nominal * jitter);
-}
+export { retryDelayMs };
 
 /** What the dispatcher says when it gives up on a message, for the one `warn` that follows. */
 export interface PushExhaustion {

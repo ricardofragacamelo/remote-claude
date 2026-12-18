@@ -133,6 +133,7 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
       contentHash: activation.contentHash,
       activatedAt: activation.activatedAt,
       activatedBy: activation.activatedBy,
+      ...(activation.locale === undefined ? {} : { locale: activation.locale }),
     };
     entry.last = entry.active;
     return Promise.resolve();
@@ -237,7 +238,13 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
     if (entry === undefined || entry.deleted || version === undefined) {
       return null;
     }
-    return { id: entry.id, userId: entry.userId, name: entry.name, version };
+    return {
+      id: entry.id,
+      userId: entry.userId,
+      name: entry.name,
+      version,
+      locale: entry.active?.locale ?? null,
+    };
   }
 
   private view(workflowId: string): StoredWorkflow {

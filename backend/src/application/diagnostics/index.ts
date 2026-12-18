@@ -67,6 +67,7 @@ export type {
   InspectedRoot,
   LogTeeFailures,
   MigrationLedger,
+  MailConfiguration,
   PushConfiguration,
   SessionCensus,
   WorkflowCensus,

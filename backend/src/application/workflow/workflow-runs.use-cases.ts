@@ -112,6 +112,7 @@ export class WorkflowManualRuns {
     userId: string,
     inputs: Readonly<Record<string, unknown>>,
     from: ManualRun['from'],
+    locale: string | null = null,
   ): Promise<ManualRunStarted> {
     if ((await this.workflows.find(workflowId, userId)) === null) {
       throw new WorkflowNotFoundError(workflowId);
@@ -130,7 +131,7 @@ export class WorkflowManualRuns {
         depth: 0,
         data: { inputs: checked, startedBy: userId, from, at: this.clock.now().toISOString() },
       },
-      { by: userId, from, inputs: checked },
+      { by: userId, from, inputs: checked, locale },
     );
     const started = answer(workflowId, outcome);
     await this.trail?.record({

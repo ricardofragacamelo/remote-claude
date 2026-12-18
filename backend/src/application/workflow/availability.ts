@@ -46,6 +46,8 @@ export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
     // Plan 35: a workflow answers a question or a plan of a session.
     'question.answer',
     'plan.decide',
+    // Plan 37, F1: the owner's own mail.
+    'email.send',
   ]),
   triggers: PLAN_32_AVAILABILITY.triggers,
   plans: PLAN_32_AVAILABILITY.plans,

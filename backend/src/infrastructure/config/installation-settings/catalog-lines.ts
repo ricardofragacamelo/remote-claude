@@ -39,15 +39,9 @@ const FILE_ONLY: Readonly<Record<string, FileReason>> = {
   RC_PID_FILE: 'stack',
   RC_PERMISSION_RULE_REMINDER_INTERVAL_MS: 'unread',
   // Plan 37 declares its variables before their readers (plan 37, D-27): each one leaves this list,
-  // with its schema and its class, in the phase that reads it — the mail's in F1, the webhook's in
-  // F2, the schedule's in F3.
+  // with its schema and its class, in the phase that reads it — the mail's left in F1 (`restart`: the
+  // sender is built at boot), the webhook's in F2, the schedule's in F3.
   RC_WORKFLOW_SCHEDULE_TICK_MS: 'unread',
-  RC_MAIL_SMTP_HOST: 'unread',
-  RC_MAIL_SMTP_PORT: 'unread',
-  RC_MAIL_SMTP_SECURITY: 'unread',
-  RC_MAIL_SMTP_USER: 'unread',
-  RC_MAIL_SMTP_PASSWORD_FILE: 'unread',
-  RC_MAIL_FROM: 'unread',
   RC_WEBHOOK_TIMEOUT_MS: 'unread',
   RC_WEBHOOK_MAX_RESPONSE_BYTES: 'unread',
   RC_OPERATOR_SUBS: 'authority',

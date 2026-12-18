@@ -38,6 +38,7 @@ describe('the position and the scope of a run', () => {
       attempt: 3,
       resumeFrom: 1,
       guidance: null,
+      ignored: null,
     });
     // The guidance a remediation or the next batch carries (plan 34, B-16, B-17).
     expect(
@@ -51,7 +52,12 @@ describe('the position and the scope of a run', () => {
       attempt: 1,
       resumeFrom: null,
       guidance: null,
+      ignored: null,
     });
+    // The error a person chose to go past (plan 37, D-17).
+    expect(
+      positionIn({ position: { step: 'a', seq: 1, ignored: 'deliveryFailed' } }),
+    ).toMatchObject({ ignored: 'deliveryFailed' });
     expect(positionIn({ position: null })).toBeNull();
     expect(positionIn({ position: { step: 1 } })).toBeNull();
   });

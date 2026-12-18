@@ -119,6 +119,12 @@ const complete: RawEnvironment = {
   RC_PUSH_CREDENTIALS_FILE: '/etc/remote-claude/push.json',
   RC_PUSH_SCOPE: 'https://push.example.test/auth/messaging',
   RC_MCP_SECRET_KEY_FILE: '/etc/remote-claude/mcp-secret.key',
+  RC_MAIL_SMTP_HOST: '',
+  RC_MAIL_SMTP_PORT: '587',
+  RC_MAIL_SMTP_SECURITY: 'starttls',
+  RC_MAIL_SMTP_USER: '',
+  RC_MAIL_SMTP_PASSWORD_FILE: '',
+  RC_MAIL_FROM: '',
   RC_CHECKPOINT_DIR: '/var/lib/remote-claude/checkpoints',
   RC_CHECKPOINT_MAX_FILE_BYTES: '5242880',
   RC_CHECKPOINT_MAX_STORE_BYTES: '524288000',
@@ -280,6 +286,7 @@ describe('loadConfig', () => {
       mcp: {
         secretKeyFile: '/etc/remote-claude/mcp-secret.key',
       },
+      mail: { smtp: null },
       audit: { retentionDays: 90, purgeIntervalMs: 86_400_000 },
       usage: { retentionDays: 90 },
       checkpoints: {
@@ -1713,5 +1720,77 @@ describe('how often the box looks at its deadlines and reminders — plan 31, D-
         ConfigurationError,
       );
     }
+  });
+});
+
+describe('the SMTP server of the workflows — plan 37, B-05, D-27', () => {
+  const SERVER = {
+    RC_MAIL_SMTP_HOST: 'smtp.example.com',
+    RC_MAIL_SMTP_PORT: '465',
+    RC_MAIL_SMTP_SECURITY: 'tls',
+    RC_MAIL_SMTP_USER: 'mailer',
+    RC_MAIL_SMTP_PASSWORD_FILE: '/etc/remote-claude/smtp-password',
+    RC_MAIL_FROM: 'Workflows <workflows@example.com>',
+  };
+
+  it('switches mail off with no host, the boot going on — S-11', () => {
+    expect(loadConfig(complete).mail).toEqual({ smtp: null });
+    expect(
+      loadConfig(
+        withChange({ RC_MAIL_SMTP_HOST: '   ', RC_MAIL_SMTP_PORT: '', RC_MAIL_SMTP_SECURITY: '' }),
+      ).mail,
+    ).toEqual({ smtp: null });
+  });
+
+  it('reads the server, its port, its protection, its user and the file of the password', () => {
+    expect(loadConfig(withChange(SERVER)).mail).toEqual({
+      smtp: {
+        host: 'smtp.example.com',
+        port: 465,
+        security: 'tls',
+        user: 'mailer',
+        passwordFile: '/etc/remote-claude/smtp-password',
+        from: 'Workflows <workflows@example.com>',
+      },
+    });
+    expect(
+      loadConfig(
+        withChange({
+          ...SERVER,
+          RC_MAIL_SMTP_PORT: undefined,
+          RC_MAIL_SMTP_SECURITY: undefined,
+          RC_MAIL_SMTP_USER: '',
+          RC_MAIL_SMTP_PASSWORD_FILE: '',
+        }),
+      ).mail.smtp,
+    ).toMatchObject({ port: 587, security: 'starttls', user: null, passwordFile: null });
+  });
+
+  it('accepts no protection only for this machine — S-12', () => {
+    for (const host of ['localhost', '127.0.0.1', '::1', '[::1]', 'LOCALHOST']) {
+      expect(
+        loadConfig(
+          withChange({ ...SERVER, RC_MAIL_SMTP_HOST: host, RC_MAIL_SMTP_SECURITY: 'none' }),
+        ).mail.smtp?.security,
+      ).toBe('none');
+    }
+    expect(() => loadConfig(withChange({ ...SERVER, RC_MAIL_SMTP_SECURITY: 'none' }))).toThrow(
+      /RC_MAIL_SMTP_SECURITY: none is accepted only for localhost/,
+    );
+  });
+
+  it('refuses a server with no sender, a user with no password file, and words it does not know', () => {
+    expect(() => loadConfig(withChange({ ...SERVER, RC_MAIL_FROM: '' }))).toThrow(
+      /RC_MAIL_FROM: is required once RC_MAIL_SMTP_HOST is set/i,
+    );
+    expect(() =>
+      loadConfig(withChange({ ...SERVER, RC_MAIL_SMTP_PASSWORD_FILE: undefined })),
+    ).toThrow(/RC_MAIL_SMTP_PASSWORD_FILE: is required once RC_MAIL_SMTP_USER is set/i);
+    expect(() => loadConfig(withChange({ ...SERVER, RC_MAIL_SMTP_SECURITY: 'ssl' }))).toThrow(
+      ConfigurationError,
+    );
+    expect(() => loadConfig(withChange({ ...SERVER, RC_MAIL_SMTP_PORT: '70000' }))).toThrow(
+      ConfigurationError,
+    );
   });
 });

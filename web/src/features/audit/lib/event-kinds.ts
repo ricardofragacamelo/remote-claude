@@ -10,10 +10,12 @@ import {
   History,
   Inbox,
   KeyRound,
+  Mail,
   ListRestart,
   Plug,
   Puzzle,
   ScrollText,
+  Send,
   Settings2,
   Smartphone,
   SquareTerminal,
@@ -118,6 +120,9 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     'workflow.builderClosed': kind(Workflow, 'audit.eventKind.workflowBuilderClosed'),
     'installationSetting.changed': kind(Settings2, 'audit.eventKind.installationSettingChanged'),
     'installationSetting.reset': kind(Settings2, 'audit.eventKind.installationSettingReset'),
+    // The mail and the webhook of plan 37 (B-06, B-07): a test mail, and a workflow's delivery.
+    'mail.testSent': kind(Mail, 'audit.eventKind.mailTestSent'),
+    'workflow.delivered': kind(Send, 'audit.eventKind.workflowDelivered'),
   }),
 );
 

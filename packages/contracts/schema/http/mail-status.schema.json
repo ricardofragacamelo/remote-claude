@@ -5,6 +5,7 @@
   "description": "`GET /mail/status` (plan 37, B-07): whether this installation sends mail, and the address the caller's mail goes to — theirs, and nobody else's (D-07).",
   "x-kind": "http",
   "x-type": "mail.status",
+  "x-route": [{ "method": "GET", "path": "/mail/status" }],
   "type": "object",
   "required": ["configured", "address", "lastTestAt"],
   "properties": {
