@@ -71,8 +71,8 @@ Quatro escolhas dão forma ao plano:
 | | |
 |---|---|
 | Normas (03-modules, 04-errors-and-http, 05-websocket-protocol, 08-authentication, 13-environment-variables), a ADR do canal de email, o contrato e as variáveis novas | F0 |
-| O endereço verificado guardado; a porta `MailSender` com o adapter SMTP genérico; a ação `email.send` com validação, renderização, idempotência, retry e `deliveryFailed`; email de teste, estado e saúde | F1 |
-| A seção `webhooks:` da allowlist, com segredos em arquivo; a porta `WebhookCaller` com HTTPS, recusa de endereço privado, sem redirecionamento, teto de tempo e de resposta; a ação `webhook.call` | F2 |
+| O endereço verificado guardado; a porta `MailSender` com o adapter SMTP genérico; a ação `email.send` com validação, renderização em HTML sanitizado com a parte em texto, idempotência, um reenvio da entrega incerta, retry e `deliveryFailed`; email de teste, estado e saúde | F1 |
+| A seção `webhooks:` da allowlist, com segredos em arquivo; a porta `WebhookCaller` com HTTPS, conexão no IP resolvido, redirecionamento só dentro da allowlist (3 saltos), teto de tempo e de resposta; a ação `webhook.call`, que devolve o corpo como conteúdo | F2 |
 | O gatilho `schedule`: cron e fuso validados, próximo horário gravado na ativação, o job que dispara, horário perdido registrado e avisado, a frequência presa ao `maxRunsPerHour` | F3 |
 | Web e app: o email em Configurações, a lista de webhooks permitidos, o próximo horário e os perdidos na tela do workflow, as remediações de `deliveryFailed` | F4 |
 | E2E com dublê de SMTP, receptor de webhook e horário semeado no banco, no web e no app | F5 |
@@ -81,13 +81,12 @@ Quatro escolhas dão forma ao plano:
 
 - **Destinatário que não é o próprio usuário**, lista de endereços extras verificados por código, ou
   email para um grupo ([D-07](decisions.md#f1--email)).
-- **Corpo em HTML** — o corpo é texto, e o Markdown da execução vai como anexo ([D-08](decisions.md#f1--email)).
 - **API de provedor de email** (fora o SMTP genérico) — proposta D-06.
 - **Webhook de entrada** e email recebido como gatilho — dependem do backend exposto, que é do
   [plano 20](../20-dev-public/README.md) (proposta §23).
 - **Assinatura HMAC do corpo do webhook** e cabeçalhos montados pelo workflow — só os cabeçalhos
   fixos da entrada da allowlist.
-- **O corpo da resposta do webhook como saída do passo** ([D-12](decisions.md#f2--webhook)).
+- **O corpo da resposta do webhook acima do teto** `RC_WEBHOOK_MAX_RESPONSE_BYTES` — falha, nunca é truncado ([D-12](decisions.md#f2--webhook)).
 - **Catch-up de horários perdidos** (proposta D-11) e agendamento com segundos ([D-13](decisions.md#f3--agendamento)).
 - **Editar a allowlist de webhooks pela UI** — a tela só lista; mudar é no arquivo ([D-09](decisions.md#f2--webhook)).
 - O **formulário visual** de `email.send`, `webhook.call` e `schedule` no canvas — nasce sozinho do
@@ -185,15 +184,17 @@ criar; onde ele fixar outro nome, vale o dele.
 
 | # | Assunto | Estado |
 |---|---|---|
-| R-01 | **SSRF pelo webhook**, inclusive por DNS que muda entre a validação e a chamada (*rebinding*). Mitigação: allowlist por origem e prefixo de caminho, resolução feita uma vez e conexão no IP resolvido, endereço privado recusado salvo declaração explícita, sem redirecionamento ([D-10](decisions.md#f2--webhook), [D-11](decisions.md#f2--webhook)), com cenários (S-50…S-55) | **aberto** |
+| R-01 | **SSRF pelo webhook**, inclusive por DNS que muda entre a validação e a chamada (*rebinding*). Mitigação: allowlist por origem e prefixo de caminho, resolução feita uma vez e conexão no IP resolvido, a checagem refeita a cada salto de redirecionamento, no máximo 3 ([D-10](decisions.md#f2--webhook), [D-11](decisions.md#f2--webhook)), com cenários (S-50…S-55, S-120…S-122). Aceito em 2026-12-18: endereço privado é alcançável quando a entrada o lista — o nome listado cujo DNS aponte para dentro é chamado | **aberto** |
 | R-02 | **Email como canal de vazamento** de conteúdo do projeto. Mitigação: destinatário só o próprio usuário ([D-07](decisions.md#f1--email)), conteúdo só com `includeContent` (S-24, S-25), auditoria de todo envio sem o corpo | **aberto** |
-| R-03 | **Envio incerto**: o backend cai entre o SMTP aceitar e a entrega ser gravada, e o retry duplica o email. Mitigação: grava `sending` antes, e na volta não reenvia sozinho ([D-16](decisions.md#f1--email)) | **aberto** |
+| R-03 | **Envio incerto**: o backend cai entre o SMTP aceitar e a entrega ser gravada, e o retry duplica o email. Mitigação: grava `sending` antes, com o `Message-ID`/`Idempotency-Key`; na volta reenvia **uma** vez com a mesma chave e, se ficar incerto de novo, para em `deliveryFailed` ([D-16](decisions.md#f1--email)). Aceito em 2026-12-18: o email pode chegar duas vezes | **aberto** |
 | R-04 | **Horário de verão e fuso** disparando duas vezes ou nenhuma. Mitigação: cálculo puro com fuso IANA, cenários das duas trocas (S-71, S-72) | **aberto** |
 | R-05 | **Backend desligado** e a rotina das 9h não roda sem ninguém saber. Mitigação: o perdido é registrado, aparece na tela e gera aviso na central (S-84, S-85) | **aberto** |
 | R-06 | **Dependência do plano 32** em três pontos que ele precisa oferecer: o registro de validadores por ação, o caminho de disparo com `eventId` idempotente e o gancho de ativação. Mitigação: a F0 confere o que o 32 entregou antes de começar; o que faltar vira decisão aqui, não remendo no 32 | **aberto** |
 | R-07 | **Segredo de cabeçalho em log, em erro ou na exportação.** Mitigação: o segredo só existe no adapter; o log diz o nome do cabeçalho; a rota da allowlist não o devolve (S-45, S-46) | **aberto** |
 | R-08 | **Idioma do email gerado** numa execução sem cliente (agendada). Depende de o 32 gravar o idioma no disparo e na ativação ([D-21](decisions.md#f1--email)) | **aberto** |
 | R-09 | **Fixtures com forma de segredo** (senha SMTP do dublê, token de webhook) reprovando o gitleaks do portão 7. Mitigação: valores fake na allowlist do gitleaks, na mesma mudança (B-18) | **aberto** |
+| R-10 | **Corpo de resposta de webhook como injeção de prompt** ([D-12](decisions.md#f2--webhook)): um terceiro escreve o texto que o workflow pode levar a uma sessão. Mitigação: o corpo é campo de conteúdo (só com `includeContent: true` no passo que o usa) e entra no prompt cercado e rotulado como dado externo (S-123…S-125) | **aberto** |
+| R-11 | **HTML do email como superfície de injeção** ([D-08](decisions.md#f1--email)): texto de uma sessão vira HTML num cliente de email. Mitigação: Markdown sem HTML cru, sanitizador de lista permitida, sem imagem remota, parte `text/plain` junto (S-118, S-119) | **aberto** |
 
 ---
 

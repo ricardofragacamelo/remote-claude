@@ -11,11 +11,10 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 ## Estado atual
 
 **Fase corrente:** nenhuma — plano não iniciado
-**Última atualização:** 2026-12-17
-**Bloqueios:** dependia do [plano 32](../32-workflow-engine/README.md) e do
-[plano 33](../33-workflow-run-exchange/README.md), os dois concluídos. Decisões abertas que
-bloqueiam fase: D-06, D-07, D-08, D-16 e D-21 (F1), D-09…D-12 (F2), D-13…D-15 (F3) e D-18 (F5) —
-ver [decisions.md](decisions.md).
+**Última atualização:** 2026-12-18
+**Bloqueios:** nenhum. Dependia do [plano 32](../32-workflow-engine/README.md) e do
+[plano 33](../33-workflow-run-exchange/README.md), os dois concluídos; as decisões em aberto foram
+respondidas pelo usuário em 2026-12-18 — ver [decisions.md](decisions.md).
 
 ```
 F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -48,7 +47,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 117 | 117 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 127 | 127 | 0 | 0 | 0 |
 
 ---
 
@@ -59,7 +58,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 20 | 13 | 0 | 7 | 0 |
+| [Decisões](decisions.md) | 21 | 0 | 0 | 21 | 0 |
 
 ---
 
@@ -81,6 +80,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
 | 2026-12-17 | [D-22](decisions.md#f0--normas-e-contrato): ajuste ao trabalho feito sem plano no mesmo dia — variáveis novas também na tela de configuração (ADR-033, regras 13 e 14), o SMTP editado em "Variáveis de ambiente", nenhuma interface nova de agenda (o editor já tem o construtor de cron e o fuso, ADR-035), os formulários das ações pelo catálogo, as seções novas no `page-never-scrolls` (regra 15); a [D-13](decisions.md#f3--agendamento) passa a recomendar o fuso opcional | pedido do usuário: conferir os planos não executados depois do trabalho sem plano de 2026-12-17, para a próxima execução não refazer nem contradizer | [README](README.md), B-02, B-03, B-11, B-12, B-15, B-16, B-18, B-19; S-04, S-69; S-115…S-117 novos |
+| 2026-12-18 | As 13 decisões em aberto respondidas pelo usuário, e a [D-23](decisions.md#f1--email) nova. Contra a recomendação: email em HTML sanitizado com parte em texto e a execução no corpo e anexada (D-08, D-23); um reenvio da entrega incerta com o mesmo `Message-ID`/`Idempotency-Key` (D-16); endereço privado vale se listado, com conexão no IP resolvido e sem o campo `private` (D-10); redirecionamento seguido dentro da allowlist, até 3 saltos (D-11); o corpo completo da resposta como saída, até o teto, como campo de conteúdo (D-12) | pedido do usuário: fechar os gaps do plano em perguntas interativas | [README](README.md) (escopo, R-01, R-03, R-10 e R-11 novos), B-02, B-03, B-05, B-06, B-08, B-09, B-10, B-15, B-18; S-26, S-30, S-41, S-50, S-51, S-53, S-55, S-58, S-63, S-64, S-95, S-105, S-108; S-118…S-127 novos |
 
 ---
 

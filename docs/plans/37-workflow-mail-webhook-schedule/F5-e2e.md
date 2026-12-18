@@ -22,8 +22,8 @@ Em `scripts/lib/stack.mjs`, ao lado do `pushProviderDouble`:
   falha;
 - `webhookReceiverDouble`: um servidor HTTP em `127.0.0.1` que guarda as chamadas (método, caminho,
   cabeçalhos, corpo) e responde o que o teste mandar (`200`, `500`, `302`, demora);
-- a allowlist do stack ganha uma entrada `webhooks:` para o receptor (`private: true`, `http` em
-  loopback) com um cabeçalho secreto lido de arquivo;
+- a allowlist do stack ganha uma entrada `webhooks:` para o receptor (`http` em loopback, sem
+  campo `private` — [D-10](decisions.md#f2--webhook)) com um cabeçalho secreto lido de arquivo;
 - o helper da [D-18](decisions.md#f5--e2e), que grava `next_fire_at` (e, para o perdido,
   `last_evaluated_at`) no passado, e o `RC_WORKFLOW_SCHEDULE_TICK_MS` curto do stack;
 - o que o runner calcula para o stack (o host e a porta do dublê de SMTP, o intervalo curto) chega ao

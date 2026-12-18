@@ -63,16 +63,20 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 | S-23 | email desligado: workflow com `email.send` é inválido (`mailNotConfigured`); ligar o SMTP e revalidar o torna válido | est | integration | — | B-06 | ⬜ |
 | S-24 | `body` que interpola `steps.x.output.summary` sem `includeContent` é `contentWithoutOptIn`; com `includeContent: true` é válido | err | unit | `INVALID_INPUT` | B-06 | ⬜ |
 | S-25 | cada campo de conteúdo (`text`, `lastMessage`, `summary`, `details`, nota de passagem) é pego pela regra; `workflow.name`, `run.id` e o rótulo de lote do usuário não são | eq | unit | — | B-06 | ⬜ |
-| S-26 | com `includeContent: true`, a mensagem leva o corpo de texto e o Markdown da execução anexado como `.md` | eq | integration | — | B-06 | ⬜ |
+| S-26 | com `includeContent: true`, a mensagem é `multipart/alternative` com o Markdown da execução no HTML e no texto, e também anexado como `.md` ([D-08](decisions.md#f1--email)) | eq | integration | — | B-06 | ⬜ |
 | S-27 | o rodapé gerado sai no idioma gravado no disparo; numa execução agendada, no da ativação; sem nenhum, em `en` | eq | unit | — | B-06 | ⬜ |
 | S-28 | o mesmo passo reexecutado depois de um reinício encontra a entrega `sent` pela chave `(run, item, step, visit, channel)` e não manda de novo | idem | integration | — | B-06 | ⬜ |
 | S-29 | o mesmo passo numa visita nova (`maxVisits` 2) manda de novo, com outra chave | eq | integration | — | B-06 | ⬜ |
-| S-30 | entrega achada em `sending` no boot vira `deliveryFailed` com `outcome: unknown`, sem reenvio automático | est | integration | — | B-06 | ⬜ |
+| S-30 | entrega achada em `sending` no boot é reenviada uma vez com o mesmo `Message-ID` e `resend_count` 1; o reenvio aceito conclui o passo ([D-16](decisions.md#f1--email)) | est | integration | — | B-06 | ⬜ |
 | S-31 | duas transições concorrentes do mesmo passo (reentrega do evento) gravam uma entrega só, pela chave única | conc | integration | — | B-06 | ⬜ |
 | S-32 | servidor fora do ar nas 3 tentativas → `deliveryFailed` (`channel: mail`, `outcome: unreachable`) com `retry` e `ignoreAndContinue` | err | integration | — | B-06 | ⬜ |
 | S-33 | `retry` depois de o servidor voltar entrega e a execução segue; `ignoreAndContinue` marca o passo `skipped` com o motivo e segue pelo `next` | est | integration | — | B-06 | ⬜ |
 | S-34 | `refused` (`550`) não repete e falha na primeira tentativa | eq | unit | — | B-06 | ⬜ |
 | S-35 | todo envio vira linha na trilha com workflow, execução, destino em hash, tamanho e resultado — sem o corpo | eq | integration | — | B-06 | ⬜ |
+| S-118 | `body` com `<script>`, `<img src=…>`, `style`, `onclick`, `<iframe>` e link `javascript:` sai sem nenhum deles no HTML; título, lista, tabela, código e link `https` sobrevivem ([D-08](decisions.md#f1--email), [D-23](decisions.md#f1--email)) | err | unit | — | B-06 | ⬜ |
+| S-119 | toda mensagem é `multipart/alternative` com a parte `text/plain` igual ao Markdown renderizado; o assunto com HTML sai como texto literal | eq | unit | — | B-06 | ⬜ |
+| S-126 | a entrega reenviada no boot fica incerta de novo (segunda queda), ou o reenvio falha: `deliveryFailed` com `outcome: unknown`, `retry` à vista, e nenhum terceiro envio ([D-16](decisions.md#f1--email)) | idem | integration | — | B-06 | ⬜ |
+| S-127 | duas instâncias do boot achando a mesma entrega em `sending` reenviam uma vez só, pela troca condicional de `resend_count` 0 → 1 | conc | integration | — | B-06 | ⬜ |
 
 ## Email de teste, estado e saúde — B-07
 
@@ -88,7 +92,7 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-41 | uma entrada completa (`label`, `origin`, `pathPrefix`, `users`, `private`, `headers` literal e de arquivo) é lida | eq | unit | — | B-08 | ⬜ |
+| S-41 | uma entrada completa (`label`, `origin`, `pathPrefix`, `users`, `headers` literal e de arquivo) é lida; uma entrada com `private` é recusada como campo desconhecido ([D-10](decisions.md#f2--webhook)) | eq | unit | — | B-08 | ⬜ |
 | S-42 | `origin` em `http` fora de loopback, `origin` com caminho, `users` ausente (ninguém) e cabeçalho `{ file }` sem caminho: o arquivo inteiro é recusado com o motivo | err | unit | — | B-08 | ⬜ |
 | S-43 | a seção ausente é "nenhum webhook", e o resto do arquivo continua valendo | fron | unit | — | B-08 | ⬜ |
 | S-44 | o recarregamento explícito troca a lista; editar o arquivo sem pedir recarga não muda nada | est | integration | — | B-08 | ⬜ |
@@ -102,15 +106,18 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 |---|---|---|---|---|---|---|
 | S-48 | URL que casa origem e prefixo é chamada com os cabeçalhos da entrada e o `Idempotency-Key` | eq | unit | — | B-09 | ⬜ |
 | S-49 | URL com `/hooks/../admin`, `%2e%2e` ou outra porta não casa com o prefixo `/hooks/` e é recusada sem abrir conexão | err | unit | — | B-09 | ⬜ |
-| S-50 | nome que resolve para `127.0.0.1`, `10.x`, `192.168.x`, `169.254.x`, `::1` ou `fc00::/7` é recusado (`refusedByPolicy`) numa entrada sem `private` | err | unit | — | B-09 | ⬜ |
-| S-51 | o mesmo destino numa entrada com `private: true` é chamado | eq | unit | — | B-09 | ⬜ |
+| S-50 | nome que resolve para `0.0.0.0`, `::`, multicast ou broadcast é recusado (`refusedByPolicy`) sem abrir conexão, mesmo listado | err | unit | — | B-09 | ⬜ |
+| S-51 | nome listado que resolve para `127.0.0.1`, `10.x`, `192.168.x`, `169.254.x`, `::1` ou `fc00::/7` é chamado, porque a entrada o lista ([D-10](decisions.md#f2--webhook)) | eq | unit | — | B-09 | ⬜ |
 | S-52 | *rebinding*: o resolvedor devolve um IP público na primeira consulta e um privado na segunda — a conexão vai ao primeiro, e não há segunda consulta | conc | unit | — | B-09 | ⬜ |
-| S-53 | `302` para um destino da própria allowlist não é seguido; o passo recebe `status: 302`, `ok: false` | err | unit | — | B-09 | ⬜ |
+| S-53 | `302` para um destino fora da allowlist não é seguido: o passo recebe `status: 302`, `ok: false` e o `Location`, sem conexão ao destino ([D-11](decisions.md#f2--webhook)) | err | unit | — | B-09 | ⬜ |
 | S-54 | resposta que passa de `RC_WEBHOOK_TIMEOUT_MS` vira `timeout`; uma que chega a 1 ms do teto passa | fron | unit | — | B-09 | ⬜ |
-| S-55 | resposta com corpo maior que `RC_WEBHOOK_MAX_RESPONSE_BYTES` é lida até o teto e descartada, sem estourar memória | fron | unit | — | B-09 | ⬜ |
+| S-55 | resposta com corpo exatamente no teto `RC_WEBHOOK_MAX_RESPONSE_BYTES` volta inteira; um byte acima para a leitura e dá `responseTooLarge`, sem estourar memória ([D-12](decisions.md#f2--webhook)) | fron | unit | — | B-09 | ⬜ |
 | S-56 | conexão recusada e DNS que não resolve viram `unreachable` | err | unit | — | B-09 | ⬜ |
 | S-57 | o log `debug` traz rótulo, status, duração e bytes, e nunca valor de cabeçalho nem corpo | eq | unit | — | B-09 | ⬜ |
-| S-58 | chamada real a um servidor HTTP local declarado `private: true` recebe método, caminho, cabeçalhos e corpo | eq | integration | — | B-09 | ⬜ |
+| S-58 | chamada real a um servidor HTTP local listado na allowlist recebe método, caminho, cabeçalhos e corpo | eq | integration | — | B-09 | ⬜ |
+| S-120 | `307` para um caminho da mesma origem listado é seguido com método, corpo, cabeçalhos da entrada e o mesmo `Idempotency-Key`; `303` vira `GET` sem corpo ([D-11](decisions.md#f2--webhook)) | eq | unit | — | B-09 | ⬜ |
+| S-121 | redirecionamento para outra origem listada é seguido sem os cabeçalhos da entrada de origem (só `Content-Type` e `Idempotency-Key`), e o novo nome é resolvido uma vez e conectado no IP resolvido | err | unit | — | B-09 | ⬜ |
+| S-122 | três saltos dentro da allowlist são seguidos; o quarto volta como resposta `ok: false` com o `Location`, sem conexão | fron | unit | — | B-09 | ⬜ |
 
 ## `webhook.call` — B-10
 
@@ -120,11 +127,14 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 | S-60 | `method` `GET` ou `DELETE`, e `body` que não gera JSON válido, são inválidos | err | unit | `INVALID_INPUT` | B-10 | ⬜ |
 | S-61 | `body` com campo de conteúdo sem `includeContent` é `contentWithoutOptIn` | err | unit | `INVALID_INPUT` | B-10 | ⬜ |
 | S-62 | a entrada sai da allowlist entre a ativação e a execução: o passo falha com `deliveryFailed` (`refusedByPolicy`) sem chamar nada | est | integration | — | B-10 | ⬜ |
-| S-63 | `200` → saída `{ status: 200, ok: true }`; `404` → `ok: false` sem retry; `500` três vezes → `deliveryFailed` (`outcome: status`) | eq | integration | — | B-10 | ⬜ |
-| S-64 | o passo reexecutado depois de um reinício não chama de novo (entrega `sent`); a entrega em `sending` vira `unknown` sem chamada | idem | integration | — | B-10 | ⬜ |
+| S-63 | `200` → saída `{ status: 200, ok: true, body }`; `404` → `ok: false` sem retry; `500` três vezes → `deliveryFailed` (`outcome: status`) | eq | integration | — | B-10 | ⬜ |
+| S-64 | o passo reexecutado depois de um reinício não chama de novo (entrega `sent`); a entrega em `sending` é chamada de novo uma vez, com o mesmo `Idempotency-Key` ([D-16](decisions.md#f1--email)) | idem | integration | — | B-10 | ⬜ |
 | S-65 | duas execuções diferentes do mesmo workflow chamando ao mesmo tempo mandam `Idempotency-Key` diferentes e gravam duas entregas | conc | integration | — | B-10 | ⬜ |
 | S-66 | `retry` depois de um `500` chama de novo com o **mesmo** `Idempotency-Key` | idem | integration | — | B-10 | ⬜ |
 | S-67 | toda chamada vira linha na trilha com o rótulo da entrada, status e resultado | eq | integration | — | B-10 | ⬜ |
+| S-123 | `steps.hook.output.body` interpolado em `email.send`, `session.start` ou `session.prompt` sem `includeContent: true` é `contentWithoutOptIn`; com a opção é válido ([D-12](decisions.md#f2--webhook)) | err | unit | `INVALID_INPUT` | B-10 | ⬜ |
+| S-124 | o `body` levado a um prompt de sessão chega cercado e rotulado como dado externo, e um `body` que tenta fechar a cerca não escapa dela | err | unit | — | B-10 | ⬜ |
+| S-125 | resposta acima do teto → `deliveryFailed` (`outcome: responseTooLarge`) sem retry automático; o `retry` manual chama de novo com o mesmo `Idempotency-Key` | est | integration | — | B-10 | ⬜ |
 
 ## O horário — B-11
 
@@ -178,7 +188,7 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 |---|---|---|---|---|---|---|
 | S-93 | Configurações → Email mostra o endereço em uso, ou "desligado" com o que falta, em `en` e `pt-BR` | eq | integration | — | B-15 | ⬜ |
 | S-94 | "Enviar email de teste" mostra sucesso; o `429` mostra "de novo em {seconds} s" com o botão desabilitado até lá | fron | integration | `RATE_LIMITED` | B-15 | ⬜ |
-| S-95 | Configurações → Webhooks lista rótulo, origem, prefixo e "privado", e nenhum valor de cabeçalho; a seção passa no axe | eq | integration | — | B-15 | ⬜ |
+| S-95 | Configurações → Webhooks lista rótulo, origem e prefixo, e nenhum valor de cabeçalho; a seção passa no axe | eq | integration | — | B-15 | ⬜ |
 | S-96 | a lista de workflows mostra "próxima execução" no fuso de quem olha, com o fuso do workflow ao lado quando difere | eq | integration | — | B-16 | ⬜ |
 | S-97 | os perdidos aparecem com o motivo traduzido e a contagem ("e mais 2") | eq | integration | — | B-16 | ⬜ |
 | S-98 | `deliveryFailed` no painel mostra o canal, o resultado e os botões `retry` e `ignoreAndContinue`; o clique chama a remediação | est | integration | — | B-16 | ⬜ |
@@ -199,10 +209,10 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
 | S-104 | web: o email de teste chega ao dublê de SMTP com o endereço do usuário do realm; o segundo clique em menos de 30 s mostra a espera | eq | e2e | — | B-19 | ⬜ |
-| S-105 | web: workflow `manual` com `email.send` e `includeContent` → o dublê recebe o texto e o anexo `.md` | eq | e2e | — | B-19 | ⬜ |
+| S-105 | web: workflow `manual` com `email.send` e `includeContent` → o dublê recebe o HTML sanitizado, a parte em texto e o anexo `.md` | eq | e2e | — | B-19 | ⬜ |
 | S-106 | web: importar um workflow com `summary` interpolado sem `includeContent` mostra o workflow inválido com o motivo | err | e2e | — | B-19 | ⬜ |
 | S-107 | web: dublê recusando → `deliveryFailed`; dublê de volta, `retry` entrega; noutra execução, `ignoreAndContinue` segue para o próximo passo | est | e2e | — | B-19 | ⬜ |
-| S-108 | web: `webhook.call` → o receptor recebe corpo, cabeçalho secreto e `Idempotency-Key`; o `302` do receptor não é seguido | eq | e2e | — | B-19 | ⬜ |
+| S-108 | web: `webhook.call` → o receptor recebe corpo, cabeçalho secreto e `Idempotency-Key`; o `302` do receptor para um caminho listado é seguido, e o para fora da lista volta como resposta | eq | e2e | — | B-19 | ⬜ |
 | S-109 | web: workflow com URL fora da lista importa como inválido; Configurações → Webhooks lista a entrada sem valor de cabeçalho | err | e2e | — | B-19 | ⬜ |
 | S-110 | web: horário semeado no passado → uma execução, só uma, com `trigger: schedule`, mesmo com o job passando duas vezes | idem | e2e | — | B-19 | ⬜ |
 | S-111 | web: `last_evaluated_at` antigo semeado → um perdido com o motivo na tela do workflow e uma entrada na central | est | e2e | — | B-19 | ⬜ |

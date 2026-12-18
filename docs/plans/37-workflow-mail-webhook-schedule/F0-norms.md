@@ -43,7 +43,7 @@ Emendas, cada uma apontando para a fase que a implementa:
   passa a ser **guardado**, para um uso só — ser o destinatário do próprio usuário — e o que acontece
   quando o provedor deixa de afirmá-lo ([D-07](decisions.md#f1--email)).
 - [00-decisions](../../architecture/shared/00-decisions.md): **ADR-031** (reservada em 2026-12-06 na reconciliação dos planos 31…37, pela ordem de execução: 32 → ADR-027, 33 → ADR-028, 36 → ADR-029, 35 → ADR-030, 37 → ADR-031) — "Email por SMTP genérico, só para o próprio usuário": a escolha (proposta
-  D-06), o destinatário restrito, o conteúdo por opção, e o que fica fora (API de provedor, HTML).
+  D-06), o destinatário restrito, o conteúdo por opção, o corpo em HTML sanitizado com a parte em texto ([D-08](decisions.md#f1--email)), e o que fica fora (API de provedor).
 - A proposta de workflow ganha, no §14, um apontamento para este plano.
 
 ### B-02 — Contrato 🔲
@@ -51,7 +51,7 @@ Emendas, cada uma apontando para a fase que a implementa:
 Em `packages/contracts/schema/`:
 
 - respostas novas: `mail-status` (`configured`, `address` — o endereço em uso ou nenhum —,
-  `lastTestAt`) e `webhook-allowlist` (rótulo, origem, prefixo de caminho, `private`, os **nomes** dos
+  `lastTestAt`) e `webhook-allowlist` (rótulo, origem, prefixo de caminho, os **nomes** dos
   cabeçalhos fixos, nunca os valores);
 - o schema das ações `email.send` e `webhook.call` e do gatilho `schedule` já nasce no 32
   ([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)), recusado como
@@ -59,8 +59,9 @@ Em `packages/contracts/schema/`:
   implementa e a emenda, de forma aditiva, onde mudar;
 - emendas nos schemas do plano 32: o bloco `schedule` no workflow (`cron`, `timezone`,
   `nextFireAt`, `lastFiredAt`, `missed[]` com o horário e o motivo); o `deliveryFailed` no catálogo
-  de `kind` de erro, com `details` (`channel`: `mail`·`webhook`; `outcome`: `refused`·`unreachable`·`unknown`·`timeout`·`status`);
-  a remediação `ignoreAndContinue`.
+  de `kind` de erro, com `details` (`channel`: `mail`·`webhook`; `outcome`: `refused`·`unreachable`·`unknown`·`timeout`·`status`·`refusedByPolicy`·`responseTooLarge`);
+  a remediação `ignoreAndContinue`; a saída do `webhook.call` (`status`, `ok`, `body`) e o
+  `includeContent` também em `session.start` e `session.prompt` ([D-12](decisions.md#f2--webhook)).
 
 `pnpm contracts:generate`, `pnpm contracts:check` limpo; se algum frame type mudar, o
 `test/unit/contracts-guards.spec.mjs` da raiz acompanha. O schema das ações é o que o
@@ -79,7 +80,8 @@ do AGENTS.md):
 - `RC_MAIL_SMTP_HOST`, `RC_MAIL_SMTP_PORT`, `RC_MAIL_SMTP_SECURITY` (`tls`·`starttls`·`none`, este só
   aceito para `localhost` — o dublê do e2e), `RC_MAIL_SMTP_USER`, `RC_MAIL_SMTP_PASSWORD_FILE`,
   `RC_MAIL_FROM`. Sem `RC_MAIL_SMTP_HOST`, o email está desligado e o boot segue.
-- `RC_WEBHOOK_TIMEOUT_MS` e `RC_WEBHOOK_MAX_RESPONSE_BYTES`, com padrão.
+- `RC_WEBHOOK_TIMEOUT_MS` e `RC_WEBHOOK_MAX_RESPONSE_BYTES` (padrão 1 MiB; acima dele o passo falha
+  com `responseTooLarge`, [D-12](decisions.md#f2--webhook)), com padrão.
 - `RC_WORKFLOW_SCHEDULE_TICK_MS`, o intervalo do job (padrão 30 s; o stack de e2e usa um curto).
 
 Cada uma também aparece na tela de configuração (regra 14 do AGENTS,

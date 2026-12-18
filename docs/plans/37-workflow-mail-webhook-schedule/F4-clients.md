@@ -24,7 +24,7 @@ Em `web/src/features/settings/`, pelo caminho Component → Hook → Service →
   provedor de identidade verificou, com a frase "é o único destino possível" —, e "Enviar email de
   teste", com o retorno do `429` ("de novo em {seconds} s") e do `503`.
 - **Webhooks**: a lista somente leitura das entradas que o usuário pode usar (rótulo, origem,
-  prefixo, privado), com a ajuda "a lista vem do arquivo de allowlist da instalação"
+  prefixo), com a ajuda "a lista vem do arquivo de allowlist da instalação"
   ([D-09](decisions.md#f2--webhook)); nenhum valor de cabeçalho, porque o backend não os manda.
 - Ajuda na tela (o `(?)` das outras seções), i18n `en` e `pt-BR`, sem string fixa.
 - O SMTP **não** ganha formulário aqui: as variáveis dele se editam na seção "Variáveis de ambiente"
