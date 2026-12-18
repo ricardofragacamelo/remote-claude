@@ -5460,7 +5460,9 @@
       "builderRunNotFailed": "Esta execução não falhou, então não há o que explicar.",
       "recipientNotVerified": "O email vai só para você: {{to}} não é o endereço que o seu login verificou. Escreva me, ou o seu próprio endereço.",
       "mailNotConfigured": "Este servidor ainda não envia email, então um passo que manda email não pode rodar. Quem administra o servidor define o servidor de email nas variáveis de ambiente.",
-      "contentWithoutOptIn": "{{path}} é o que uma sessão ou outro serviço escreveu ({{field}}). Para enviá-lo, ligue “incluir conteúdo” neste passo."
+      "contentWithoutOptIn": "{{path}} é o que uma sessão ou outro serviço escreveu ({{field}}). Para enviá-lo, ligue “incluir conteúdo” neste passo.",
+      "webhookNotAllowed": "{{url}} não está dentro de um webhook que a instalação liberou para você. Use um endereço dentro de uma das entradas da allowlist, ou peça a quem cuida desta máquina para incluí-lo.",
+      "webhookBodyNotJson": "O corpo não forma um JSON válido. Escreva-o como JSON: um valor entre aspas vira texto; fora das aspas, vira um valor JSON."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",

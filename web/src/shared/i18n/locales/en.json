@@ -5460,7 +5460,9 @@
       "builderRunNotFailed": "This run did not fail, so there is nothing to explain.",
       "recipientNotVerified": "Mail goes only to you: {{to}} is not the address your sign-in verified. Write me, or your own address.",
       "mailNotConfigured": "This server does not send mail yet, so a step that mails cannot run. Whoever runs the server sets the mail server in the environment variables.",
-      "contentWithoutOptIn": "{{path}} is what a session or another service wrote ({{field}}). To send it out, turn on “include content” in this step."
+      "contentWithoutOptIn": "{{path}} is what a session or another service wrote ({{field}}). To send it out, turn on “include content” in this step.",
+      "webhookNotAllowed": "{{url}} is not inside a webhook the installation lists for you. Use an address under one of the entries of the allowlist, or ask whoever runs this machine to add it.",
+      "webhookBodyNotJson": "The body does not make valid JSON. Write it as JSON: a value between quotes becomes text, one outside quotes becomes a JSON value."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",

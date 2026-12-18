@@ -287,3 +287,98 @@ roots:
     );
   });
 });
+
+describe('the `webhooks` section — plan 37, B-08', () => {
+  const ENTRY = [
+    'webhooks:',
+    '  - label: CI',
+    '    origin: https://ci.example.com',
+    '    pathPrefix: /hooks/',
+    '    users: [auth|owner]',
+    '    headers:',
+    '      X-Source: remote-claude',
+    '      Authorization: { file: ./.secrets/ci-token }',
+    '  - label: Local',
+    '    origin: http://127.0.0.1:8080',
+    '    pathPrefix: /',
+    '    users: []',
+  ].join('\n');
+
+  const load = (section: string) =>
+    loadWorkspaceAllowlist(FILE, fakeFs(`${VALID}\n${section}\n`), parseYaml);
+
+  it('reads a whole entry: label, origin, prefix, users, a literal and a file header — S-41', () => {
+    const [ci, local] = load(ENTRY).webhooks;
+
+    expect(ci).toMatchObject({
+      label: 'CI',
+      origin: 'https://ci.example.com',
+      pathPrefix: '/hooks/',
+    });
+    expect([...(ci?.users ?? [])]).toEqual(['auth|owner']);
+    expect([...(ci?.headers ?? [])]).toEqual([
+      ['X-Source', { kind: 'literal', value: 'remote-claude' }],
+      // Relative to the folder of the allowlist, never to where the backend started (D-41).
+      ['Authorization', { kind: 'file', file: '/etc/remote-claude/.secrets/ci-token' }],
+    ]);
+    // `users: []` is nobody, and a loopback `http` origin is accepted (D-10).
+    expect(local?.users.size).toBe(0);
+    expect(local?.headers.size).toBe(0);
+  });
+
+  it('refuses an entry with `private`, which D-10 took out, as an unknown key — S-41', () => {
+    const problems = problemsOf(() => load(`${ENTRY}\n    private: true`));
+
+    expect(problems).toEqual([expect.stringContaining('webhooks[1]')]);
+    expect(problems[0]).toContain('private');
+  });
+
+  it.each([
+    ['http off loopback', 'origin: http://ci.example.com', 'webhooks[0].origin'],
+    ['an origin with a path', 'origin: https://ci.example.com/hooks', 'webhooks[0].origin'],
+    ['an origin that is no address', 'origin: ci.example.com', 'webhooks[0].origin'],
+    ['another scheme', 'origin: ftp://ci.example.com', 'webhooks[0].origin'],
+    ['a relative prefix', 'pathPrefix: hooks/', 'webhooks[0].pathPrefix'],
+    ['a prefix with ..', 'pathPrefix: /hooks/../admin', 'webhooks[0].pathPrefix'],
+    ['a prefix with %', 'pathPrefix: /hooks/%2e', 'webhooks[0].pathPrefix'],
+    ['a file header with no path', 'headers: { Authorization: { file: "" } }', 'webhooks[0]'],
+    ['a header the backend sets', 'headers: { Idempotency-Key: x }', 'webhooks[0].headers'],
+    ['a header named twice', 'headers: { X-A: a, x-a: b }', 'webhooks[0].headers'],
+    ['a header value with a line', 'headers: { X-A: "a\\nb" }', 'webhooks[0].headers'],
+    ['a header name that is not one', 'headers: { "X A": a }', 'webhooks[0].headers'],
+  ])('refuses the whole file for %s, saying where — S-42', (_, line, where) => {
+    const key = line.slice(0, line.indexOf(':'));
+    const lines = [
+      '    origin: https://ci.example.com',
+      '    pathPrefix: /hooks/',
+      '    users: [auth|owner]',
+    ].filter((each) => !each.trimStart().startsWith(`${key}:`));
+    const section = ['webhooks:', '  - label: CI', ...lines, `    ${line}`].join('\n');
+
+    const problems = problemsOf(() => load(section));
+
+    expect(problems.length).toBeGreaterThan(0);
+    expect(problems[0]).toContain(where);
+  });
+
+  it('refuses an entry with no `users` — the typo it almost always is (D-37) — S-42', () => {
+    const section =
+      'webhooks:\n  - { label: CI, origin: "https://ci.example.com", pathPrefix: /hooks/ }';
+
+    expect(problemsOf(() => load(section))[0]).toContain('webhooks[0].users');
+  });
+
+  it('refuses more than twenty headers — S-42', () => {
+    const headers = Array.from({ length: 21 }, (_, index) => `X-H${String(index)}: v`).join(', ');
+    const section = `webhooks:\n  - { label: CI, origin: "https://ci.example.com", pathPrefix: /, users: [], headers: { ${headers} } }`;
+
+    expect(problemsOf(() => load(section))[0]).toContain('at most 20 headers');
+  });
+
+  it('reads no section as no webhook, and the rest of the file still holds — S-43', () => {
+    const loaded = loadWorkspaceAllowlist(FILE, fakeFs(VALID), parseYaml);
+
+    expect(loaded.webhooks).toEqual([]);
+    expect(loaded.workspaces).toHaveLength(1);
+  });
+});

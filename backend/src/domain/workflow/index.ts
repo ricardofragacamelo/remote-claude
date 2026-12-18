@@ -50,6 +50,7 @@ export {
   analyzeTemplate,
   escapeDelimiters,
   interpolate,
+  interpolateWith,
   parseExpression,
   pathsRead,
   TEMPLATE_FILTERS,
@@ -133,7 +134,23 @@ export {
   WHERE_SHORTCUTS,
 } from './services/semantic-validation';
 export type { InstallationSnapshot } from './services/semantic-validation';
-export { CONTENT_FIELDS, contentRead, contentWithoutOptIn } from './services/delivery-content';
+export {
+  CONTENT_FIELDS,
+  contentRead,
+  contentWithoutOptIn,
+  EXTERNAL_CONTENT_READERS,
+  fenceExternal,
+  readsWebhookBody,
+  webhookBodyWithoutOptIn,
+} from './services/delivery-content';
+export {
+  checkWebhookStep,
+  matchWebhook,
+  methodOf,
+  webhookStepsOf,
+} from './services/webhook-actions';
+export type { WebhookMatch, WebhookTarget } from './services/webhook-actions';
+export { bodyYieldsJson, renderJsonBody } from './services/webhook-body';
 export type { ContentRead } from './services/delivery-content';
 export { checkEmailStep, isOwner, recipientOf } from './services/mail-actions';
 export type { MailSnapshot } from './services/mail-actions';

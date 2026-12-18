@@ -1,6 +1,14 @@
-import { interpolate } from '@domain/workflow';
+import {
+  fenceExternal,
+  fieldNames,
+  interpolate,
+  interpolateWith,
+  readsWebhookBody,
+  webhookStepsOf,
+} from '@domain/workflow';
 import type { WorkflowStep } from '@domain/workflow';
 import type { ActionContext, ActionOutcome, StepSession } from '../ports/workflow-action.port';
+import type { WorkflowTrailEntry } from '../ports/run-engine.port';
 import type { StoredRun } from '../ports/workflow-run.repository';
 import { runLimit } from '../run-limits';
 
@@ -33,6 +41,21 @@ export function requiredText(context: ActionContext, name: string): string {
     throw new MissingFieldError(context.step.name, name);
   }
   return value;
+}
+
+/**
+ * The `prompt` of a step that drives a session, filled from the run — the answer of a webhook fenced
+ * and labelled as data a third party wrote, never instructions (plan 37, D-12, S-124).
+ *
+ * @throws {Error} as {@link requiredText}
+ */
+export function promptText(context: ActionContext): string {
+  const template = requiredRaw(context.step, 'prompt');
+  const webhooks = webhookStepsOf(context.definition);
+  return interpolateWith(template, context.scope, (expression, text) => {
+    const names = fieldNames(expression.path);
+    return readsWebhookBody(names, webhooks) ? fenceExternal(String(names[1]), text) : text;
+  });
 }
 
 /** A field the format requires of the step, as written. @throws {Error} as {@link requiredText} */
@@ -175,4 +198,23 @@ export function runEndOf(run: Pick<StoredRun, 'startedAt' | 'limits'>): Date | n
 /** A step that looks again by itself at [at] — the end of a `wait: { for }`, a place sought again. */
 export function waitingUntil(at: Date): ActionOutcome {
   return { kind: 'waiting', wait: { kind: 'time', reference: null, wakeAt: at } };
+}
+
+/**
+ * The line of the trail a delivery of [context] writes (plan 37, B-06, B-10): `workflow.delivered` on
+ * the run, with [details] — never the body, the address or a header.
+ */
+export function deliveredEntry(
+  context: ActionContext,
+  details: WorkflowTrailEntry['details'],
+  at: Date,
+): WorkflowTrailEntry {
+  return {
+    userId: context.run.userId,
+    kind: 'workflow.delivered',
+    subjectId: context.run.id,
+    subjectLabel: context.run.workflowName,
+    details: { step: context.step.name, visit: context.visit, ...details },
+    at,
+  };
 }

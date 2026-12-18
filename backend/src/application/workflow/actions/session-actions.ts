@@ -38,6 +38,7 @@ import {
   awaitingDecision,
   deciderOf,
   entrySession,
+  promptText,
   rawText,
   requiredText,
   runSession,
@@ -361,7 +362,7 @@ export class SessionStartAction implements ActionHandler {
     const said = answerPrompt(parked.interaction, fact);
     const engine = rawText(context.step, 'engine') ?? context.definition.engine;
     if (!this.sessions.canResume(engine)) {
-      const prompt = `${requiredText(context, 'prompt')}\n\nWhile you waited, a person answered:\n${said.text}`;
+      const prompt = `${promptText(context)}\n\nWhile you waited, a person answered:\n${said.text}`;
       return this.openAndPrompt(context, { resume: null, prompt });
     }
     try {
@@ -392,7 +393,7 @@ export class SessionStartAction implements ActionHandler {
   ): Promise<ActionOutcome> {
     const { run } = context;
     const workspace = workFolderIn(run, requiredText(context, 'workspace'));
-    const prompt = again?.prompt ?? requiredText(context, 'prompt');
+    const prompt = again?.prompt ?? promptText(context);
     let opened;
     try {
       opened = await this.sessions.open(stepOpening(context, workspace, again));
@@ -546,7 +547,7 @@ export class SessionPromptAction implements ActionHandler {
     if (isOutcome(session)) {
       return session;
     }
-    const prompt = requiredText(context, 'prompt');
+    const prompt = promptText(context);
     await this.sessions.prompt(session.id, context.run.userId, prompt);
     return afterPrompt(session, waitForOf(context), prompt);
   }

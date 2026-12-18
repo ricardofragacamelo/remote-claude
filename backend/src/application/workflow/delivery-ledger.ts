@@ -2,6 +2,7 @@ import type { IdGenerator } from '@domain/shared';
 import { DELIVERY_RETRY, retryDelayMs } from '@application/shared';
 import type { RetryPolicy } from '@application/shared';
 import type {
+  DeliveryAnswer,
   DeliveryKey,
   StoredDelivery,
   WorkflowDeliveries,
@@ -13,7 +14,11 @@ import type {
  * when, when it said one.
  */
 export type DeliveryAttemptResult =
-  | { readonly outcome: 'accepted' }
+  | {
+      readonly outcome: 'accepted';
+      /** What the destination answered, kept with the delivery — a webhook's (D-39). */
+      readonly answer?: DeliveryAnswer;
+    }
   | {
       readonly outcome: string;
       readonly retryable: boolean;
@@ -30,6 +35,8 @@ export type DeliveryOutcome =
       /** `sent` now; `already` — a delivery of this key was sent before (S-28); `resent` (D-16). */
       readonly how: 'sent' | 'already' | 'resent';
       readonly attempts: number;
+      /** What the destination answered — kept, so `already` says it too (D-39); `null` for a mail. */
+      readonly answer: DeliveryAnswer | null;
     }
   | {
       readonly kind: 'failed';
@@ -122,12 +129,7 @@ export class DeliveryLedger {
   ): Promise<DeliveryOutcome> {
     const { store, instance } = this.tools;
     if (delivery.status === 'sent') {
-      return {
-        kind: 'delivered',
-        reference: delivery.reference,
-        how: 'already',
-        attempts: delivery.attempts,
-      };
+      return already(delivery);
     }
     if (delivery.status === 'failed') {
       return (await store.reopen(delivery.id, instance, this.tools.now()))
@@ -151,7 +153,7 @@ export class DeliveryLedger {
     for (let number = 1; ; number += 1) {
       const result = await this.guarded(delivery, number, attempt);
       if (result.outcome === 'accepted') {
-        return this.sent(delivery, 'sent', number);
+        return this.sent(delivery, 'sent', number, answerOf(result));
       }
       if (!('retryable' in result) || !result.retryable || number >= policy.attempts) {
         return this.failed(
@@ -174,7 +176,7 @@ export class DeliveryLedger {
     const attempts = delivery.attempts + 1;
     const result = await this.guarded(delivery, attempts, attempt);
     return result.outcome === 'accepted'
-      ? this.sent(delivery, 'resent', attempts)
+      ? this.sent(delivery, 'resent', attempts, answerOf(result))
       : this.failed(delivery, 'unknown', attempts);
   }
 
@@ -201,14 +203,16 @@ export class DeliveryLedger {
     delivery: StoredDelivery,
     how: 'sent' | 'resent',
     attempts: number,
+    answer: DeliveryAnswer | null,
   ): Promise<DeliveryOutcome> {
     await this.tools.store.finish(delivery.id, {
       status: 'sent',
       outcome: 'accepted',
       attempts,
       at: this.tools.now(),
+      ...(answer === null ? {} : { answer }),
     });
-    return { kind: 'delivered', reference: delivery.reference, how, attempts };
+    return { kind: 'delivered', reference: delivery.reference, how, attempts, answer };
   }
 
   private async failed(
@@ -239,12 +243,7 @@ export class DeliveryLedger {
   private async asStored(id: string): Promise<DeliveryOutcome> {
     const stored = await this.tools.store.read(id);
     if (stored?.status === 'sent') {
-      return {
-        kind: 'delivered',
-        reference: stored.reference,
-        how: 'already',
-        attempts: stored.attempts,
-      };
+      return already(stored);
     }
     return {
       kind: 'failed',
@@ -253,6 +252,30 @@ export class DeliveryLedger {
       attempts: stored?.attempts ?? 0,
     };
   }
+}
+
+/** What an accepted attempt said the destination answered — `null` when it kept nothing. */
+function answerOf(result: DeliveryAttemptResult): DeliveryAnswer | null {
+  return 'answer' in result ? (result.answer ?? null) : null;
+}
+
+/** The word of a delivery in the trail: `accepted`, `already`, `resent`, or why it failed. */
+export function deliveryWord(outcome: DeliveryOutcome): string {
+  if (outcome.kind === 'failed') {
+    return outcome.outcome;
+  }
+  return outcome.how === 'sent' ? 'accepted' : outcome.how;
+}
+
+/** A delivery sent before, said again as it was — its answer too (S-28, D-39). */
+function already(delivery: StoredDelivery): DeliveryOutcome {
+  return {
+    kind: 'delivered',
+    reference: delivery.reference,
+    how: 'already',
+    attempts: delivery.attempts,
+    answer: delivery.answer ?? null,
+  };
 }
 
 /** The key as one text — what a delivery in flight in this process is found by. */

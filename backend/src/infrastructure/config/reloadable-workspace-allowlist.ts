@@ -6,6 +6,7 @@ import { ConfigurationError } from '@remote-claude/config';
 import type { AllowlistInspection, AllowlistInspector } from '@application/diagnostics';
 import type { MarketplaceAllowlistSource } from '@application/workspace';
 import type { WorkspaceAllowlistSource } from '@application/workspace';
+import type { WebhookAllowlistSource, WebhookEntry } from '@application/workflow';
 import { WorkspaceAllowlist } from '@domain/workspace';
 import type { Workspace } from '@domain/workspace';
 import type { Logger } from '@shared/logging/logger';
@@ -56,12 +57,17 @@ export interface AllowlistChange {
  * as a malformed root, and for the same reason.
  */
 export class ReloadableWorkspaceAllowlist
-  implements WorkspaceAllowlistSource, MarketplaceAllowlistSource, AllowlistInspector
+  implements
+    WorkspaceAllowlistSource,
+    MarketplaceAllowlistSource,
+    AllowlistInspector,
+    WebhookAllowlistSource
 {
   private workspaces: readonly Workspace[];
   private allowlist: WorkspaceAllowlist;
   private marketplaces: readonly DeclaredMarketplace[];
   private terminalUsers: ReadonlySet<string>;
+  private webhookEntries: readonly WebhookEntry[];
 
   /**
    * @param file absolute path of the allowlist file
@@ -76,6 +82,7 @@ export class ReloadableWorkspaceAllowlist
     this.workspaces = loaded.workspaces;
     this.marketplaces = loaded.marketplaces;
     this.terminalUsers = loaded.terminalUsers;
+    this.webhookEntries = loaded.webhooks;
     this.allowlist = new WorkspaceAllowlist(this.workspaces);
   }
 
@@ -127,6 +134,14 @@ export class ReloadableWorkspaceAllowlist
     return this.terminalUsers.has(userId);
   }
 
+  /**
+   * {@link WebhookAllowlistSource.webhooks} — the `webhooks:` section as the last load read it (plan
+   * 37, B-08): an edit of the file changes nothing until the reload (S-44).
+   */
+  webhooks(): readonly WebhookEntry[] {
+    return this.webhookEntries;
+  }
+
   /** Whether the terminal is open to anybody at all (plan 12, D-04). */
   anyTerminalUsers(): boolean {
     return this.terminalUsers.size > 0;
@@ -152,6 +167,7 @@ export class ReloadableWorkspaceAllowlist
     this.workspaces = next.workspaces;
     this.marketplaces = next.marketplaces;
     this.terminalUsers = next.terminalUsers;
+    this.webhookEntries = next.webhooks;
     this.allowlist = new WorkspaceAllowlist(next.workspaces);
 
     return {

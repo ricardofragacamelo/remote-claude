@@ -17,10 +17,14 @@ export {
   workspaceMarketplaceSchema,
   workspaceMarketplaceSourceSchema,
   workspaceTerminalSchema,
+  workspaceWebhookSchema,
+  webhookHeaderValueSchema,
+  isLoopbackHost,
 } from './workspace-allowlist';
 export type {
   RawWorkspaceAllowlist,
   RawWorkspaceRoot,
   RawWorkspaceMarketplace,
   RawWorkspaceTerminal,
+  RawWorkspaceWebhook,
 } from './workspace-allowlist';

@@ -34,6 +34,7 @@ function deliveryOf(row: Row): StoredDelivery {
     attempts: row.attempts,
     resendCount: row.resendCount,
     claimedBy: row.claimedBy,
+    answer: row.answer ?? null,
   };
 }
 
@@ -52,7 +53,8 @@ function keyCondition(key: DeliveryKey): SQL {
 /**
  * `workflow_deliveries`, in PostgreSQL (plan 37, B-06, migration `0057`): one row per run, batch,
  * step, visit and channel. Each change of state is one statement whose `WHERE` names the state it
- * leaves — two processes never both take a delivery (S-31, S-127). No subject, body or address.
+ * leaves — two processes never both take a delivery (S-31, S-127). No subject, body or address of a
+ * mail; the answer of a webhook, once sent (migration `0058`, D-39).
  */
 @Injectable()
 export class DrizzleWorkflowDeliveries implements WorkflowDeliveries {
@@ -118,6 +120,7 @@ export class DrizzleWorkflowDeliveries implements WorkflowDeliveries {
         outcome,
         attempts: sql`GREATEST(${workflowDeliveries.attempts}, ${attempts})`,
         updatedAt: at,
+        ...(end.answer === undefined ? {} : { answer: end.answer }),
       })
       .where(eq(workflowDeliveries.id, id));
     await runLogged(this.context.logger, 'workflowDeliveries.finish', query);

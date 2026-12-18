@@ -361,6 +361,7 @@ o que ela recusa ali vira `deliveryFailed`, sem chamar nada.
 | `workflow.error.mailNotConfigured` | — | um `email.send` numa instalação sem servidor de email | F1 |
 | `workflow.error.contentWithoutOptIn` | `path`, `field` | um campo de conteúdo (`text`, `lastMessage`, `summary`, `details`, a nota de passagem, o `body` de um `webhook.call`) interpolado num passo sem `includeContent: true` ([D-03](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f0--normas-e-contrato), [D-12](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f2--webhook)) | F1, F2 |
 | `workflow.error.webhookNotAllowed` | `url` | a `url` de um `webhook.call` não casa com uma entrada da allowlist que o dono pode usar ([D-09](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f2--webhook)) | F2 |
+| `workflow.error.webhookBodyNotJson` | — | o `body` de um `webhook.call` não gera JSON válido, com cada expressão entre aspas lida como texto e fora delas como um valor JSON ([D-40](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f2--webhook)) | F2 |
 | `workflow.error.scheduleInvalid` | `field` (`cron`·`timezone`), `reason` | o cron não tem 5 campos válidos, ou o fuso escrito não é IANA ([D-13](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f3--agendamento)) | F3 |
 | `workflow.error.scheduleTooFrequent` | `perHour`, `limit` | o cron dispara numa hora mais vezes que o `maxRunsPerHour` efetivo do workflow ([D-15](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f3--agendamento)) | F3 |
 

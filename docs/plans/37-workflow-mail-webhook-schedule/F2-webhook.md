@@ -22,7 +22,7 @@ esquema e a classe `runtime`, e o teste "keeps runtime to…" do catálogo ganha
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-08 — A allowlist de webhooks 🔲
+### B-08 — A allowlist de webhooks ✅
 
 Uma seção `webhooks:` no arquivo de allowlist ([D-09](decisions.md#f2--webhook)), lida em
 `backend/src/infrastructure/config/workspace-allowlist.ts` ao lado de `roots`, `terminal` e
@@ -30,7 +30,8 @@ Uma seção `webhooks:` no arquivo de allowlist ([D-09](decisions.md#f2--webhook
 nunca por watcher. Cada entrada:
 
 - `label`, `origin` (esquema + host + porta; `https` obrigatório, `http` só para loopback),
-  `pathPrefix`, `users` (subjects OIDC que podem usá-la — ausente é ninguém, como no `terminal`)
+  `pathPrefix`, `users` (subjects OIDC que podem usá-la — `users: []` é ninguém; ausente recusa o
+  arquivo, [D-37](decisions.md#f2--webhook))
   e `headers` — sem campo `private`: listar o destino basta ([D-10](decisions.md#f2--webhook)); cada valor de cabeçalho é literal **ou**
   `{ file: <caminho> }`, lido do disco na hora da chamada.
 - Entrada malformada recusa o arquivo inteiro com o motivo, como as outras seções.
@@ -41,10 +42,11 @@ nunca por watcher. Cada entrada:
 
 Unit do parser (cada campo, cada recusa); integração da rota e do recarregamento.
 
-### B-09 — `WebhookCaller` 🔲
+### B-09 — `WebhookCaller` ✅
 
 Porta `application/workflow/ports/webhook-caller.port.ts`; adapter
-`adapter/outbound/webhook/http-webhook.adapter.ts` com o `undici` que o repositório já usa. O
+`adapter/outbound/webhook/http-webhook.adapter.ts` com o `node:http`/`node:https` do próprio Node —
+o `undici` não é dependência do backend ([D-38](decisions.md#f2--webhook)). O
 adapter é o lugar do endurecimento, e cada ponto tem cenário:
 
 - casa a URL com uma entrada (origem exata, caminho dentro do prefixo, depois de normalizar `..` e
@@ -69,7 +71,7 @@ Log `debug`: entrada usada (rótulo), status, duração, bytes; nunca valor de c
 Unit com o resolvedor e o transporte dublados (cada classe de IP, *rebinding*, cada regra de
 redirecionamento, tempo, tamanho); integração contra um servidor HTTP local listado na allowlist.
 
-### B-10 — A ação `webhook.call` 🔲
+### B-10 — A ação `webhook.call` ✅
 
 - **Validação semântica**: a `url` casa com uma entrada que o dono do workflow pode usar
   (`webhookNotAllowed` se não); `method` é `POST` ou `PUT`; `body` é um template que gera JSON

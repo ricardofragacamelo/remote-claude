@@ -54,6 +54,7 @@ describe('a delivery, once per key — plan 37, B-06, D-16', () => {
       reference: '<m-1@example.com>',
       how: 'sent',
       attempts: 1,
+      answer: null,
     });
     expect([...store.rows.values()][0]).toMatchObject({
       status: 'sent',
@@ -72,6 +73,7 @@ describe('a delivery, once per key — plan 37, B-06, D-16', () => {
       reference: '<m-1@example.com>',
       how: 'already',
       attempts: 1,
+      answer: null,
     });
     expect(again.references).toEqual([]);
   });
@@ -165,6 +167,7 @@ describe('a delivery, once per key — plan 37, B-06, D-16', () => {
       reference: '<left@example.com>',
       how: 'resent',
       attempts: 2,
+      answer: null,
     });
     expect(resend.references).toEqual(['<left@example.com>']);
     expect([...store.rows.values()][0]).toMatchObject({
@@ -251,5 +254,23 @@ describe('a delivery, once per key — plan 37, B-06, D-16', () => {
     expect(waits).toHaveLength(1);
     expect(waits[0]).toBeGreaterThanOrEqual(800);
     expect(waits[0]).toBeLessThanOrEqual(1_200);
+  });
+
+  it('keeps the answer of a webhook with the delivery, and says it again for the same key — D-39', async () => {
+    const answer = { status: 200, ok: true, body: 'done' };
+    const first = await ledger().deliver(
+      { ...KEY, channel: 'webhook' },
+      () => 'run-1-0-hook-1',
+      () => Promise.resolve({ outcome: 'accepted', answer }),
+    );
+    const again = await ledger('after-a-restart').deliver(
+      { ...KEY, channel: 'webhook' },
+      () => 'never',
+      () => Promise.reject(new Error('not called')),
+    );
+
+    expect(first).toMatchObject({ how: 'sent', answer });
+    expect(again).toMatchObject({ how: 'already', answer, reference: 'run-1-0-hook-1' });
+    expect([...store.rows.values()][0]?.answer).toEqual(answer);
   });
 });

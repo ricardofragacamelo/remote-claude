@@ -1,7 +1,12 @@
-import { isAbsolute } from 'node:path';
+import { dirname, isAbsolute, resolve } from 'node:path';
 
 import { ConfigurationError, workspaceAllowlistSchema } from '@remote-claude/config';
-import type { RawWorkspaceMarketplace, RawWorkspaceRoot } from '@remote-claude/config';
+import type {
+  RawWorkspaceMarketplace,
+  RawWorkspaceRoot,
+  RawWorkspaceWebhook,
+} from '@remote-claude/config';
+import type { WebhookEntry, WebhookHeaderValue } from '@application/workflow';
 import { Workspace, WorkspacePath } from '@domain/workspace';
 
 /*
@@ -42,6 +47,8 @@ export interface LoadedAllowlist {
   readonly marketplaces: readonly DeclaredMarketplace[];
   /** OIDC subjects the terminal is open to (plan 12, D-08). Empty is "nobody". */
   readonly terminalUsers: ReadonlySet<string>;
+  /** The destinations of `webhook.call` (plan 37, B-08). Absent in the file is none. */
+  readonly webhooks: readonly WebhookEntry[];
 }
 
 /**
@@ -89,6 +96,31 @@ export function loadWorkspaceAllowlist(
     workspaces: roots.workspaces,
     marketplaces: parsed.data.marketplaces ?? [],
     terminalUsers: new Set(parsed.data.terminal?.users ?? []),
+    webhooks: (parsed.data.webhooks ?? []).map((entry) => webhookOf(file, entry)),
+  };
+}
+
+/**
+ * An entry of `webhooks:` as the backend holds it (plan 37, B-08): the users as a set, each header
+ * literal or a file — a relative file resolved against the folder of the allowlist, never against
+ * wherever the backend was started (D-41). The file is read when a call goes out, not here.
+ */
+function webhookOf(file: string, entry: RawWorkspaceWebhook): WebhookEntry {
+  const headers = new Map<string, WebhookHeaderValue>();
+  for (const [name, value] of Object.entries(entry.headers ?? {})) {
+    headers.set(
+      name,
+      typeof value === 'string'
+        ? { kind: 'literal', value }
+        : { kind: 'file', file: resolve(dirname(file), value.file) },
+    );
+  }
+  return {
+    label: entry.label,
+    origin: entry.origin,
+    pathPrefix: entry.pathPrefix,
+    users: new Set(entry.users),
+    headers,
   };
 }
 

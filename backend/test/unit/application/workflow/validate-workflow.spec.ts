@@ -8,6 +8,7 @@ import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matche
 import { YamlWorkflowSourceReader } from '@adapter/outbound/workflow/yaml-workflow-source.reader';
 import { ALL_CAPABILITIES } from '../../../support/builders/session.builder';
 import { FakeWorkflowMail } from '../../../support/workflow/fake-workflow-mail';
+import { FakeWebhookAllowlist, webhookEntry } from '../../../support/workflow/fake-webhooks';
 import { CEILINGS, HOME, workflowText } from '../../../support/workflow/workflows';
 
 function installation(
@@ -184,6 +185,36 @@ describe('checking the text of a workflow — plan 32, B-05…B-10', () => {
     });
     expect(before.definition).not.toBeNull();
     expect(after.valid).toBe(true);
+  });
+
+  it('reads the webhooks of the owner only for a workflow that calls one, each time — plan 37, S-59, S-62', async () => {
+    const webhooks = new FakeWebhookAllowlist([webhookEntry({ users: ['u'] })]);
+    const read = vi.spyOn(webhooks, 'webhooks');
+    const subject = new WorkflowValidator(
+      new YamlWorkflowSourceReader(),
+      new AjvWorkflowSchema(),
+      installation({
+        ...PLAN_32_AVAILABILITY,
+        actions: new Set([...PLAN_32_AVAILABILITY.actions, 'webhook.call']),
+      }),
+      { allowed: () => Promise.resolve(true) },
+      null,
+      webhooks,
+    );
+    const text = workflowText(
+      'steps:\n  hook: { action: webhook.call, url: "https://ci.example.com/hooks/x" }',
+    );
+
+    expect((await subject.check(text, 'u')).valid).toBe(true);
+    expect((await subject.check(text, 'someone-else')).errors[0]?.messageKey).toBe(
+      'workflow.error.webhookNotAllowed',
+    );
+    webhooks.entries = [];
+    expect((await subject.check(text, 'u')).valid).toBe(false);
+    expect(read).toHaveBeenCalledTimes(3);
+
+    await subject.check(workflowText('steps:\n  tell: { action: notify, message: m }'), 'u');
+    expect(read).toHaveBeenCalledTimes(3);
   });
 
   it('asks the allowlist about every literal folder, once — S-37', async () => {

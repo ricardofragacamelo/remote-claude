@@ -127,9 +127,10 @@ describe('the catalogue of the variables of the environment (ADR-033)', () => {
     expect(byKey.get(key)?.apply).toBe('runtime');
   });
 
-  it('keeps runtime to the limits of workflows, sessions, permissions, terminal and WebSocket, the retentions and LOG_LEVEL — S-06', () => {
+  it('keeps runtime to the limits of workflows, sessions, permissions, terminal, WebSocket and webhooks, the retentions and LOG_LEVEL — S-06', () => {
+    // The webhook's ceilings are read at each call (plan 37, D-27).
     const family =
-      /^(LOG_LEVEL|RC_(WORKFLOW|SESSION|PERMISSION|QUESTION|TERMINAL|WS)_.+|RC_(AUDIT|USAGE)_RETENTION_DAYS)$/;
+      /^(LOG_LEVEL|RC_(WORKFLOW|SESSION|PERMISSION|QUESTION|TERMINAL|WS|WEBHOOK)_.+|RC_(AUDIT|USAGE)_RETENTION_DAYS)$/;
 
     expect(CATALOG.filter((each) => each.apply === 'runtime' && !family.test(each.key))).toEqual(
       [],
@@ -259,9 +260,17 @@ describe('the variables of plan 37, declared before their readers — S-04, D-27
     expect(byKey.get(key)).toMatchObject({ apply: 'restart', fileReason: null, secret: false });
   });
 
-  it.each(
-    [...MAIL_AND_WEBHOOKS, 'RC_WORKFLOW_SCHEDULE_TICK_MS'].filter((key) => !MAIL.includes(key)),
-  )('shows %s as declared and read by nothing yet, and never as a secret', (key) => {
-    expect(byKey.get(key)).toMatchObject({ apply: 'file', fileReason: 'unread', secret: false });
+  const WEBHOOK = MAIL_AND_WEBHOOKS.filter((key) => key.startsWith('RC_WEBHOOK_'));
+
+  it.each(WEBHOOK)('reads %s from F2 on, at once, and never as a secret — D-27', (key) => {
+    expect(byKey.get(key)).toMatchObject({ apply: 'runtime', fileReason: null, secret: false });
+  });
+
+  it('shows the cadence of the schedule as declared and read by nothing yet, and never as a secret', () => {
+    expect(byKey.get('RC_WORKFLOW_SCHEDULE_TICK_MS')).toMatchObject({
+      apply: 'file',
+      fileReason: 'unread',
+      secret: false,
+    });
   });
 });

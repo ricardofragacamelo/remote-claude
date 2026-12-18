@@ -262,6 +262,7 @@ export {
   recordField,
   requiredRaw,
   requiredText,
+  promptText,
   runSession,
   textField,
 } from './actions/action-fields';
@@ -462,6 +463,7 @@ export type {
 export { RunMarkdown } from './run-markdown';
 export { WORKFLOW_DELIVERIES } from './ports/workflow-deliveries.port';
 export type {
+  DeliveryAnswer,
   DeliveryChannel,
   DeliveryEnd,
   DeliveryKey,
@@ -471,3 +473,22 @@ export type {
   WorkflowDeliveries,
 } from './ports/workflow-deliveries.port';
 export type { WorkflowMail, WorkflowMailMessage } from './ports/workflow-mail.port';
+
+// Plan 37, F2 — the webhooks of the allowlist, and the call of `webhook.call`.
+export { WebhookCallAction, attemptOf } from './actions/webhook-call-action';
+export type { WebhookCallTools } from './actions/webhook-call-action';
+export { ListWebhooksUseCase } from './list-webhooks.use-case';
+export type { WebhookView } from './list-webhooks.use-case';
+export { WEBHOOK_ALLOWLIST_SOURCE, webhooksOf } from './ports/webhook-allowlist.port';
+export type {
+  WebhookAllowlistSource,
+  WebhookEntry,
+  WebhookHeaderValue,
+} from './ports/webhook-allowlist.port';
+export { WEBHOOK_CALLER } from './ports/webhook-caller.port';
+export type {
+  WebhookCaller,
+  WebhookFailure,
+  WebhookRequest,
+  WebhookResult,
+} from './ports/webhook-caller.port';

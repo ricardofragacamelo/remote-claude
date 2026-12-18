@@ -31,7 +31,16 @@ export interface StoredDelivery {
   readonly resendCount: number;
   /** The process that holds it. */
   readonly claimedBy: string;
+  /**
+   * What the destination answered, for a `sent` one that has to say it again — the status and body of
+   * a webhook (D-39), so a step acted on again after a restart outputs it without calling again. A
+   * mail has none.
+   */
+  readonly answer?: DeliveryAnswer | null;
 }
+
+/** The answer of a delivery, kept with it (D-39). */
+export type DeliveryAnswer = Readonly<Record<string, unknown>>;
 
 /** A delivery about to be written `sending`, before its call. */
 export interface NewDelivery {
@@ -48,6 +57,8 @@ export interface DeliveryEnd {
   readonly outcome: string | null;
   readonly attempts: number;
   readonly at: Date;
+  /** What the destination answered, when it is kept (D-39). */
+  readonly answer?: DeliveryAnswer | null;
 }
 
 /**

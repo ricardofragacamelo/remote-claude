@@ -131,6 +131,7 @@ export class InMemoryWorkflowDeliveries implements WorkflowDeliveries {
       status: end.status,
       outcome: end.outcome,
       attempts: Math.max(row.attempts, end.attempts),
+      ...(end.answer === undefined ? {} : { answer: end.answer }),
     });
     return Promise.resolve();
   }

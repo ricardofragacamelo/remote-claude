@@ -395,6 +395,8 @@ export const workflowDeliveries = pgTable(
     claimedBy: text('claimed_by').notNull(),
     createdAt: instant('created_at').notNull(),
     updatedAt: instant('updated_at').notNull(),
+    // What a webhook answered (migration 0058, D-39): said again by a step acted on after a restart.
+    answer: jsonb('answer').$type<Record<string, unknown>>(),
   },
   (table) => [
     unique('workflow_deliveries_key')

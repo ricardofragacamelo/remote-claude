@@ -48,6 +48,8 @@ export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
     'plan.decide',
     // Plan 37, F1: the owner's own mail.
     'email.send',
+    // Plan 37, F2: an address of the allowlist.
+    'webhook.call',
   ]),
   triggers: PLAN_32_AVAILABILITY.triggers,
   plans: PLAN_32_AVAILABILITY.plans,

@@ -23,6 +23,7 @@ import {
 } from '@application/workspace';
 import { MARKETPLACE_ALLOWLIST_SOURCE } from '@application/workspace';
 import { TERMINAL_ALLOWLIST_SOURCE } from '@application/terminal';
+import { WEBHOOK_ALLOWLIST_SOURCE } from '@application/workflow';
 import type {
   WorkspaceAllowlistSource,
   WorkspaceDirectoryLister,
@@ -78,6 +79,9 @@ const RELOADABLE_ALLOWLIST = Symbol('ReloadableWorkspaceAllowlist');
     // And again for the health of the installation (plan 18, B-25): the file read now, the roots on
     // the disk — of the list the backend actually runs with.
     { provide: ALLOWLIST_INSPECTOR, useExisting: RELOADABLE_ALLOWLIST },
+    // And the `webhooks:` section (plan 37, B-08): what a `webhook.call` may reach, read live, so the
+    // reload reaches the next call and the next validation (S-44, S-62).
+    { provide: WEBHOOK_ALLOWLIST_SOURCE, useExisting: RELOADABLE_ALLOWLIST },
     {
       // The reload is announced on the internal bus, and `workspace` never learns who listens —
       // the watched folders of `files` do (plan 07, S-143).
@@ -185,6 +189,7 @@ const RELOADABLE_ALLOWLIST = Symbol('ReloadableWorkspaceAllowlist');
     MARKETPLACE_ALLOWLIST_SOURCE,
     TERMINAL_ALLOWLIST_SOURCE,
     ALLOWLIST_INSPECTOR,
+    WEBHOOK_ALLOWLIST_SOURCE,
   ],
 })
 export class WorkspaceModule {}

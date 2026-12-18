@@ -46,7 +46,8 @@ describe('migration 0057 — the mail of the workflows', () => {
       'last_seen_at:NO',
       'last_test_at:YES',
     ]);
-    expect(await columns('workflow_deliveries')).toEqual([
+    // The columns of 0057, before the answer of a webhook that 0058 adds at the end.
+    expect((await columns('workflow_deliveries')).slice(0, 14)).toEqual([
       'id:NO',
       'run_id:NO',
       'item:YES',
@@ -95,6 +96,6 @@ describe('migration 0057 — the mail of the workflows', () => {
       ),
     ).rejects.toThrow(/audit_events_kind_known/);
     await migrate(connection.pool);
-    expect(await columns('workflow_deliveries')).toHaveLength(14);
+    expect(await columns('workflow_deliveries')).toHaveLength(15);
   });
 });

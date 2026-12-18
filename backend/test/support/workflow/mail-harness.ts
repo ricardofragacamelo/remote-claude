@@ -1,6 +1,7 @@
 import {
   DeliveryLedger,
   EmailSendAction,
+  WebhookCallAction,
   WorkflowActionRegistry,
   WorkflowBootRecovery,
   WorkflowRunExecutor,
@@ -20,18 +21,21 @@ import {
   settle,
 } from './engine-harness';
 import { FakeWorkflowMail } from './fake-workflow-mail';
+import { FakeWebhookAllowlist, FakeWebhookCaller } from './fake-webhooks';
 import { triggerHarness } from './trigger-harness';
 import { CEILINGS } from './workflows';
 
 /**
- * The engine with the real `email.send` (plan 37, B-06): the mail of the workflows and the deliveries
- * over memory, a scripted `notify` for the steps around it, the remediations of the installation and
- * the boot recovery. `restart()` is a new process over the same memory: a new executor, a new ledger,
- * another instance — what a crash and a boot leave.
+ * The engine with the real `email.send` (plan 37, B-06) and `webhook.call` (F2): the mail, the
+ * webhooks and the deliveries over memory, a scripted `notify` for the steps around them, the
+ * remediations of the installation and the boot recovery. `restart()` is a new process over the same
+ * memory: a new executor, a new ledger, another instance — what a crash and a boot leave.
  */
 export function mailHarness() {
   const mail = new FakeWorkflowMail();
-  const base = triggerHarness({ mail });
+  const webhooks = new FakeWebhookAllowlist();
+  const caller = new FakeWebhookCaller();
+  const base = triggerHarness({ mail, webhooks });
   const scheduler = new ClockScheduler(base.clock);
   const deliveries = new InMemoryWorkflowDeliveries();
   const trail: WorkflowTrailEntry[] = [];
@@ -43,22 +47,30 @@ export function mailHarness() {
     process += 1;
     const notify = new ScriptedAction('notify');
     const events = new RecordedRunEvents();
+    const ledger = new DeliveryLedger({
+      store: deliveries,
+      ids: new SequentialIds(`01JDELIVERY${String(process)}`),
+      now: () => base.clock.now(),
+      sleep: (ms) => scheduler.advance(ms),
+      instance: `process-${String(process)}`,
+      random: () => 0.5,
+    });
     const email = new EmailSendAction({
       mail,
-      ledger: new DeliveryLedger({
-        store: deliveries,
-        ids: new SequentialIds(`01JDELIVERY${String(process)}`),
-        now: () => base.clock.now(),
-        sleep: (ms) => scheduler.advance(ms),
-        instance: `process-${String(process)}`,
-        random: () => 0.5,
-      }),
+      ledger,
       runs: reports,
       text: new DocumentTranslator(),
       trail: record,
       clock: base.clock,
     });
-    const registry = new WorkflowActionRegistry([notify, email]);
+    const webhook = new WebhookCallAction({
+      caller,
+      allowlist: webhooks,
+      ledger,
+      trail: record,
+      clock: base.clock,
+    });
+    const registry = new WorkflowActionRegistry([notify, email, webhook]);
     const executor = new WorkflowRunExecutor(
       base.runs,
       base.workflows,
@@ -79,7 +91,7 @@ export function mailHarness() {
       record,
     );
     const recovery = new WorkflowBootRecovery(base.runs, executor, base.clock);
-    return { notify, events, email, executor, remediations, recovery };
+    return { notify, events, email, webhook, executor, remediations, recovery };
   }
 
   let current = boot();
@@ -101,6 +113,8 @@ export function mailHarness() {
   return {
     ...base,
     mail,
+    webhooks,
+    caller,
     deliveries,
     trail,
     scheduler,

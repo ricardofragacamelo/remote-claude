@@ -600,6 +600,16 @@ export const environmentSchema = z.object({
   // The SMTP server of the workflows' mail (plan 37, B-05): absent is mail switched off, never a boot
   // that stops; `none` only for localhost, a sender once there is a server (S-12).
   ...mailVariables,
+  // The ceilings of a webhook call (plan 37, B-09): `runtime` — the caller reads them at each call.
+  // The time covers connection, redirects and answer; the bytes are the whole answer a step keeps
+  // (D-12): past them it fails with `responseTooLarge`, never cut short.
+  RC_WEBHOOK_TIMEOUT_MS: z.coerce.number().int().min(100).max(300_000).default(10_000),
+  RC_WEBHOOK_MAX_RESPONSE_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1_024)
+    .max(67_108_864)
+    .default(1_048_576),
   RC_CHECKPOINT_DIR: z.string().min(1),
   RC_CHECKPOINT_MAX_FILE_BYTES: z.coerce.number().int().positive(),
   RC_CHECKPOINT_MAX_STORE_BYTES: z.coerce.number().int().positive(),
@@ -948,6 +958,15 @@ export interface AppConfig {
   readonly mail: MailConfig;
 
   /**
+   * The ceilings of a webhook call (plan 37, B-09, D-12) — `runtime`: the caller holds this very
+   * object and reads it at each call, so a change on the settings screen reaches the next call.
+   */
+  readonly webhook: {
+    readonly timeoutMs: number;
+    readonly maxResponseBytes: number;
+  };
+
+  /**
    * How long the trail is kept, and how often it is cut back to that.
    *
    * `purgeIntervalMs` is `null` when the job is switched off — on purpose, and said out loud at
@@ -1285,6 +1304,10 @@ export function loadConfig(
       secretKeyFile: resolve(env.RC_MCP_SECRET_KEY_FILE),
     },
     mail: mailConfigOf(env),
+    webhook: {
+      timeoutMs: env.RC_WEBHOOK_TIMEOUT_MS,
+      maxResponseBytes: env.RC_WEBHOOK_MAX_RESPONSE_BYTES,
+    },
     audit: {
       retentionDays: env.RC_AUDIT_RETENTION_DAYS,
       purgeIntervalMs:

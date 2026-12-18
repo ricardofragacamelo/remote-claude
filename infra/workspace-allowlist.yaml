@@ -23,3 +23,22 @@ roots:
     users:
       - 00000000-0000-4000-8000-000000000001
       - 00000000-0000-4000-8000-000000000002
+
+# Where a workflow's `webhook.call` may go (plan 37, D-09) — absent is nowhere. Each entry is an
+# origin (`https`; `http` only for localhost, 127.x.x.x or [::1]), the path a `url` has to be under,
+# the OIDC subjects that may use it (`users: []` is nobody) and the headers every call carries.
+# A header's value is written here, or read from a file at each call — `{ file: … }`, relative to
+# this file's folder — so a token never sits in this file nor in a variable. Listing a destination
+# is the whole permission: a private, loopback or link-local address is reached when its name is
+# listed here (D-10). The UI only lists the entries, with the names of their headers and no value.
+# Changes count after an explicit reload (`SIGHUP`), like the roots.
+#
+# webhooks:
+#   - label: CI
+#     origin: https://ci.example.com
+#     pathPrefix: /hooks/
+#     users:
+#       - 00000000-0000-4000-8000-000000000001
+#     headers:
+#       Authorization: { file: ./.secrets/ci-token }
+#       X-Source: remote-claude

@@ -1611,7 +1611,13 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   vez e a conexão nesse IP, o redirecionamento só para outra entrada (3 saltos), teto de tempo e de
   resposta. Os dois gravam em `workflow_deliveries` (chave: execução, lote, passo, visita, canal),
   `sending` **antes** da chamada, com um reenvio só da entrega incerta
-  ([D-16](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email)). A regra do
+  ([D-16](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email)); a do webhook guarda
+  a resposta com o `sent` (`answer`, migration `0058`), para o passo agido de novo depois de um
+  reinício devolvê-la sem chamar ([D-39](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f2--webhook)).
+  O adapter usa o `node:http`/`node:https` do Node, com o `lookup` preso ao endereço checado
+  ([D-38](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f2--webhook)); a lista é a porta
+  `WebhookAllowlistSource`, dada pelo `workspace` com o mesmo `ReloadableWorkspaceAllowlist`, e a rota
+  `GET /webhooks/allowlist` é do `workflow`. A regra do
   `includeContent` é pura, em `domain/workflow/services/delivery-content.ts`, e vale também para o
   `body` de um `webhook.call` lido por um passo seguinte, inclusive de sessão. O gatilho `schedule`: o
   cálculo do próximo horário é puro (`domain/workflow/services/schedule.ts`, com a biblioteca atrás de

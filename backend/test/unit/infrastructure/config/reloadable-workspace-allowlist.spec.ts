@@ -319,4 +319,23 @@ describe('ReloadableWorkspaceAllowlist.inspect — plan 18, B-25', () => {
       problems: [expect.any(String)],
     });
   });
+
+  it('changes the webhooks only on the reload, and keeps them on a failed one — plan 37, S-44', () => {
+    const hooks =
+      'webhooks:\n  - { label: CI, origin: "https://ci.example.com", pathPrefix: /hooks/, users: [auth|owner] }\n';
+    const file = mutableFs(one);
+    const allowlist = new ReloadableWorkspaceAllowlist(FILE, file.fs, parseYaml);
+    expect(allowlist.webhooks()).toEqual([]);
+
+    file.set(`${one}${hooks}`);
+    expect(allowlist.webhooks()).toEqual([]);
+    allowlist.reload();
+    expect(allowlist.webhooks().map((entry) => entry.label)).toEqual(['CI']);
+
+    file.set(
+      `${one}webhooks:\n  - { label: CI, origin: "http://ci.example.com", pathPrefix: /, users: [] }\n`,
+    );
+    expect(() => allowlist.reload()).toThrow(ConfigurationError);
+    expect(allowlist.webhooks().map((entry) => entry.origin)).toEqual(['https://ci.example.com']);
+  });
 });

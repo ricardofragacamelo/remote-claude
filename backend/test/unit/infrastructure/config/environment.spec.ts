@@ -125,6 +125,8 @@ const complete: RawEnvironment = {
   RC_MAIL_SMTP_USER: '',
   RC_MAIL_SMTP_PASSWORD_FILE: '',
   RC_MAIL_FROM: '',
+  RC_WEBHOOK_TIMEOUT_MS: '10000',
+  RC_WEBHOOK_MAX_RESPONSE_BYTES: '1048576',
   RC_CHECKPOINT_DIR: '/var/lib/remote-claude/checkpoints',
   RC_CHECKPOINT_MAX_FILE_BYTES: '5242880',
   RC_CHECKPOINT_MAX_STORE_BYTES: '524288000',
@@ -287,6 +289,7 @@ describe('loadConfig', () => {
         secretKeyFile: '/etc/remote-claude/mcp-secret.key',
       },
       mail: { smtp: null },
+      webhook: { timeoutMs: 10_000, maxResponseBytes: 1_048_576 },
       audit: { retentionDays: 90, purgeIntervalMs: 86_400_000 },
       usage: { retentionDays: 90 },
       checkpoints: {

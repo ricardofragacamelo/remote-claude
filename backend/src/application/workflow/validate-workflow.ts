@@ -1,6 +1,7 @@
 import { buildDefinition, checkAvailability, formatOf, validateSemantics } from '@domain/workflow';
 import type {
   FormatVerdict,
+  InstallationSnapshot,
   IssuePath,
   WorkflowDefinition,
   WorkflowIssue,
@@ -12,6 +13,8 @@ import type { WorkflowSchema } from './ports/workflow-schema.port';
 import type { WorkflowInstallation } from './ports/workflow-installation.port';
 import type { WorkflowWorkspaces } from './ports/workflow-workspaces.port';
 import type { WorkflowMail } from './ports/workflow-mail.port';
+import { webhooksOf } from './ports/webhook-allowlist.port';
+import type { WebhookAllowlistSource } from './ports/webhook-allowlist.port';
 import { starterOf } from './action-starters';
 import { layoutWarnings } from './layout-block';
 import { fixOf, sketchOf } from './workflow-sketch';
@@ -124,6 +127,7 @@ export class WorkflowValidator {
     private readonly installation: WorkflowInstallation,
     private readonly workspaces: WorkflowWorkspaces,
     private readonly mail: WorkflowMail | null = null,
+    private readonly webhooks: WebhookAllowlistSource | null = null,
   ) {}
 
   async check(text: string, userId: string): Promise<WorkflowCheckResult> {
@@ -167,14 +171,13 @@ export class WorkflowValidator {
         async (folder) => [folder, await this.workspaces.allowed(folder, userId)] as const,
       ),
     );
-    const mail = await this.mailOf(built.definition, userId);
     const semantic = validateSemantics(built.definition, {
       engines: this.installation.engines(),
       defaultEngine: this.installation.defaultEngine(),
       ceilings: this.installation.ceilings,
       workspaces: new Map(allowed),
       matcher: this.installation.matcher,
-      ...(mail === null ? {} : { mail }),
+      ...(await this.deliveriesOf(built.definition, userId)),
     });
 
     const errors = this.locate(reading, [
@@ -191,6 +194,23 @@ export class WorkflowValidator {
       definition: built.definition,
       span: reading.span,
     };
+  }
+
+  /**
+   * What the steps that deliver need to know of [userId] (plan 37): the mail, and the entries of the
+   * `webhooks:` section they may use — each asked only of a workflow that has the action, and read
+   * each time: the allowlist may have been reloaded since the last check (S-62).
+   */
+  private async deliveriesOf(
+    definition: WorkflowDefinition,
+    userId: string,
+  ): Promise<Pick<InstallationSnapshot, 'mail' | 'webhooks'>> {
+    const mail = await this.mailOf(definition, userId);
+    const webhooks =
+      this.webhooks === null || !hasAction(definition.steps, 'webhook.call')
+        ? null
+        : webhooksOf(this.webhooks, userId);
+    return { ...(mail === null ? {} : { mail }), ...(webhooks === null ? {} : { webhooks }) };
   }
 
   /**

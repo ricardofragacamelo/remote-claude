@@ -5,6 +5,7 @@
   "description": "`GET /webhooks/allowlist` (plan 37, B-08): the entries of the `webhooks:` section of the allowlist file the caller may use — none for an entry whose `users` does not name them. Read-only: changing it is editing the file on the machine (D-09).",
   "x-kind": "http",
   "x-type": "webhooks.allowlist",
+  "x-route": [{ "method": "GET", "path": "/webhooks/allowlist" }],
   "type": "object",
   "required": ["entries"],
   "properties": {

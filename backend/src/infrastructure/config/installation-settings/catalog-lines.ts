@@ -40,10 +40,8 @@ const FILE_ONLY: Readonly<Record<string, FileReason>> = {
   RC_PERMISSION_RULE_REMINDER_INTERVAL_MS: 'unread',
   // Plan 37 declares its variables before their readers (plan 37, D-27): each one leaves this list,
   // with its schema and its class, in the phase that reads it — the mail's left in F1 (`restart`: the
-  // sender is built at boot), the webhook's in F2, the schedule's in F3.
+  // sender is built at boot), the webhook's in F2 (`runtime`: read at each call), the schedule's in F3.
   RC_WORKFLOW_SCHEDULE_TICK_MS: 'unread',
-  RC_WEBHOOK_TIMEOUT_MS: 'unread',
-  RC_WEBHOOK_MAX_RESPONSE_BYTES: 'unread',
   RC_OPERATOR_SUBS: 'authority',
 };
 
@@ -197,8 +195,8 @@ const GROUPS: readonly (readonly [string, readonly (string | Runtime)[]])[] = [
       'RC_MAIL_SMTP_USER',
       'RC_MAIL_SMTP_PASSWORD_FILE',
       'RC_MAIL_FROM',
-      'RC_WEBHOOK_TIMEOUT_MS',
-      'RC_WEBHOOK_MAX_RESPONSE_BYTES',
+      runtime('RC_WEBHOOK_TIMEOUT_MS'),
+      runtime('RC_WEBHOOK_MAX_RESPONSE_BYTES'),
     ],
   ],
   [

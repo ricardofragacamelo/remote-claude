@@ -234,7 +234,13 @@ function applyFilter(value: unknown, filter: TemplateFilter): unknown {
   );
 }
 
-function evaluate(expression: TemplateExpression, scope: unknown): string {
+/**
+ * What [expression] reads from [scope], its filters applied — `''` for an absent value a list or a
+ * `default` lets through.
+ *
+ * @throws {TemplateValueMissingError} a path with no value, and no `default`
+ */
+export function expressionValue(expression: TemplateExpression, scope: unknown): unknown {
   const [first] = valuesAt(scope, expression.path);
   const value = expression.filters.reduce<unknown>(applyFilter, first);
 
@@ -245,7 +251,38 @@ function evaluate(expression: TemplateExpression, scope: unknown): string {
   if (isAbsent(value) && !Array.isArray(first) && !defaulted) {
     throw new TemplateValueMissingError(expression.source);
   }
-  return escapeDelimiters(isAbsent(value) ? '' : render(value));
+  return isAbsent(value) ? '' : value;
+}
+
+/** A value as text in a template — a text as it is, anything else as JSON. */
+export function renderValue(value: unknown): string {
+  return render(value);
+}
+
+/** The expression of [source], or the error of the step that holds it. */
+function parsedOrMissing(source: string): TemplateExpression {
+  const parsed = parseExpression(source);
+  if ('messageKey' in parsed) {
+    throw new TemplateValueMissingError(source.trim());
+  }
+  return parsed;
+}
+
+/**
+ * [template] with every expression replaced by what [wrap] makes of its text — what a prompt does to
+ * the answer of a webhook (plan 37, D-12): fences it.
+ *
+ * @throws {TemplateValueMissingError} as {@link interpolate}
+ */
+export function interpolateWith(
+  template: string,
+  scope: Readonly<Record<string, unknown>>,
+  wrap: (expression: TemplateExpression, text: string) => string,
+): string {
+  return template.replace(EXPRESSION, (_, source: string) => {
+    const parsed = parsedOrMissing(source);
+    return wrap(parsed, escapeDelimiters(render(expressionValue(parsed, scope))));
+  });
 }
 
 /**
@@ -255,11 +292,25 @@ function evaluate(expression: TemplateExpression, scope: unknown): string {
  * @throws {TemplateValueMissingError} a path with no value, and no `default`
  */
 export function interpolate(template: string, scope: Readonly<Record<string, unknown>>): string {
-  return template.replace(EXPRESSION, (_, source: string) => {
-    const parsed = parseExpression(source);
-    if ('messageKey' in parsed) {
-      throw new TemplateValueMissingError(source.trim());
-    }
-    return evaluate(parsed, scope);
-  });
+  return interpolateWith(template, scope, (_, text) => text);
+}
+
+/**
+ * The pieces of [template] in order: the literal text, and each expression parsed — what a renderer
+ * that is not plain text walks (the JSON body of a webhook, plan 37).
+ *
+ * @throws {TemplateValueMissingError} an expression that does not parse
+ */
+export function templatePieces(
+  template: string,
+): readonly ({ readonly text: string } | { readonly expression: TemplateExpression })[] {
+  const pieces: ({ readonly text: string } | { readonly expression: TemplateExpression })[] = [];
+  let at = 0;
+  for (const match of template.matchAll(EXPRESSION)) {
+    pieces.push({ text: template.slice(at, match.index) });
+    pieces.push({ expression: parsedOrMissing(match[1] ?? '') });
+    at = match.index + match[0].length;
+  }
+  pieces.push({ text: template.slice(at) });
+  return pieces;
 }

@@ -180,6 +180,22 @@ describe('the mail in the database — plan 37, F1', () => {
       expect(await deliveries.read('none')).toBeNull();
     });
 
+    it('keeps the answer of a sent webhook, and none for a mail — plan 37, D-39, S-64', async () => {
+      const { delivery } = await begin(key({ step: 'hook', channel: 'webhook' }));
+      const answer = { status: 200, ok: true, body: '{"build":7}' };
+      await deliveries.finish(delivery.id, {
+        status: 'sent',
+        outcome: 'accepted',
+        attempts: 1,
+        at: later(1),
+        answer,
+      });
+      const mail = (await begin(key({ step: 'mail-answer' }))).delivery;
+
+      expect(await deliveries.read(delivery.id)).toMatchObject({ status: 'sent', answer });
+      expect((await deliveries.read(mail.id))?.answer).toBeNull();
+    });
+
     it('refuses a channel, a status or a resend count it does not know', async () => {
       const query = (sql: string) => connection.pool.query(sql);
       await expect(query(`UPDATE workflow_deliveries SET channel = 'fax'`)).rejects.toThrow(

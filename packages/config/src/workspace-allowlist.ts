@@ -64,6 +64,124 @@ export const workspaceTerminalSchema = z
   })
   .strict();
 
+/** A header name: an HTTP token (RFC 9110 §5.6.2), short. */
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,100}$/;
+
+/**
+ * The headers the backend writes itself on every webhook call, or that change how the request is
+ * framed: an entry never sets them — one that did would either be overwritten in silence or let the
+ * file reshape the request (plan 37, D-41).
+ */
+const RESERVED_HEADERS: ReadonlySet<string> = new Set([
+  'host',
+  'content-type',
+  'content-length',
+  'transfer-encoding',
+  'connection',
+  'keep-alive',
+  'upgrade',
+  'te',
+  'trailer',
+  'expect',
+  'proxy-connection',
+  'idempotency-key',
+]);
+
+/** The names that mean this machine — the only hosts `http` is accepted for (plan 37, D-10). */
+export function isLoopbackHost(hostname: string): boolean {
+  return (
+    hostname === 'localhost' ||
+    hostname === '[::1]' ||
+    /^127\.(?:\d{1,3})\.(?:\d{1,3})\.(?:\d{1,3})$/.test(hostname)
+  );
+}
+
+/** What is wrong with an `origin`, or `null`: `scheme://host[:port]` exactly, `https` off loopback. */
+function originProblem(text: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(text);
+  } catch {
+    return 'must be an address like https://host[:port]';
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    return 'must be https, or http on loopback';
+  }
+  if (url.protocol === 'http:' && !isLoopbackHost(url.hostname)) {
+    return 'http is accepted only for a loopback host (localhost, 127.x.x.x, [::1]); use https';
+  }
+  if (url.origin !== text) {
+    return `must be the origin alone, written ${url.origin} — no path, no query, no user`;
+  }
+  return null;
+}
+
+/** What is wrong with a `pathPrefix`, or `null`: an absolute path with no `..`, no `%`, no `\`. */
+function prefixProblem(text: string): string | null {
+  if (!text.startsWith('/')) {
+    return 'must start with /';
+  }
+  if (/[%\\?#]/.test(text) || text.split('/').some((part) => part === '..' || part === '.')) {
+    return 'must be a plain path: no ., .., %, \\, ? or #';
+  }
+  return null;
+}
+
+/** A refinement that adds the problem [problemOf] finds in a text, when it finds one. */
+function refusing(
+  problemOf: (text: string) => string | null,
+): (value: string, context: z.RefinementCtx) => void {
+  return (value, context) => {
+    const problem = problemOf(value);
+    if (problem !== null) {
+      context.addIssue({ code: 'custom', message: problem });
+    }
+  };
+}
+
+/** A header value: literal, or `{ file }` read when the call goes out — never at boot (D-09). */
+export const webhookHeaderValueSchema = z.union([
+  z
+    .string()
+    .max(8_192)
+    .refine((value) => !/[\r\n\0]/.test(value), 'must not carry a line break'),
+  z.object({ file: z.string().min(1) }).strict(),
+]);
+
+/**
+ * One destination a `webhook.call` may reach (plan 37, B-08, D-09, D-10). `.strict()`: `private`, which
+ * D-10 took out of the format, is refused as an unknown key — listing the destination is the whole
+ * permission. `users: []` is nobody; a missing `users` is refused, the typo it almost always is (D-37).
+ */
+export const workspaceWebhookSchema = z
+  .object({
+    label: z.string().min(1).max(120),
+    origin: z.string().max(300).superRefine(refusing(originProblem)),
+    pathPrefix: z.string().max(1_000).superRefine(refusing(prefixProblem)),
+    users: z.array(z.string().min(1)),
+    headers: z
+      .record(
+        z.string().regex(HEADER_NAME, 'must be an HTTP header name'),
+        webhookHeaderValueSchema,
+      )
+      .optional()
+      .superRefine((headers, context) => {
+        const names = Object.keys(headers ?? {}).map((name) => name.toLowerCase());
+        if (names.length > 20) {
+          context.addIssue({ code: 'custom', message: 'at most 20 headers' });
+        }
+        for (const name of names) {
+          if (RESERVED_HEADERS.has(name)) {
+            context.addIssue({ code: 'custom', message: `${name} is set by the backend itself` });
+          }
+        }
+        if (new Set(names).size !== names.length) {
+          context.addIssue({ code: 'custom', message: 'a header is named twice' });
+        }
+      }),
+  })
+  .strict();
+
 export const workspaceAllowlistSchema = z.object({
   roots: z.array(workspaceRootSchema).min(1),
   /**
@@ -74,6 +192,11 @@ export const workspaceAllowlistSchema = z.object({
    */
   marketplaces: z.array(workspaceMarketplaceSchema).optional(),
   terminal: workspaceTerminalSchema.optional(),
+  /**
+   * The destinations a workflow's `webhook.call` may reach (plan 37, B-08, D-09). Absent is none. A
+   * present-but-invalid entry fails the boot — or the reload — like a malformed root.
+   */
+  webhooks: z.array(workspaceWebhookSchema).max(200).optional(),
 });
 
 /** The file, as it is written. */
@@ -87,3 +210,6 @@ export type RawWorkspaceMarketplace = z.infer<typeof workspaceMarketplaceSchema>
 
 /** The `terminal` section, as it is written. */
 export type RawWorkspaceTerminal = z.infer<typeof workspaceTerminalSchema>;
+
+/** One entry of the `webhooks` section, as it is written. */
+export type RawWorkspaceWebhook = z.infer<typeof workspaceWebhookSchema>;

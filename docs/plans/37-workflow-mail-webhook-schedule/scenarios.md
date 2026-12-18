@@ -92,49 +92,49 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-41 | uma entrada completa (`label`, `origin`, `pathPrefix`, `users`, `headers` literal e de arquivo) é lida; uma entrada com `private` é recusada como campo desconhecido ([D-10](decisions.md#f2--webhook)) | eq | unit | — | B-08 | ⬜ |
-| S-42 | `origin` em `http` fora de loopback, `origin` com caminho, `users` ausente (ninguém) e cabeçalho `{ file }` sem caminho: o arquivo inteiro é recusado com o motivo | err | unit | — | B-08 | ⬜ |
-| S-43 | a seção ausente é "nenhum webhook", e o resto do arquivo continua valendo | fron | unit | — | B-08 | ⬜ |
-| S-44 | o recarregamento explícito troca a lista; editar o arquivo sem pedir recarga não muda nada | est | integration | — | B-08 | ⬜ |
-| S-45 | `GET /webhooks/allowlist` devolve só as entradas cujo `users` contém o usuário, com os nomes dos cabeçalhos e sem nenhum valor | eq | integration | — | B-08 | ⬜ |
-| S-46 | o valor de um cabeçalho de arquivo não aparece em log, em erro, na trilha nem na exportação do workflow | err | integration | — | B-08 | ⬜ |
-| S-47 | o arquivo do segredo trocado no disco vale na chamada seguinte, sem recarregar a allowlist | est | integration | — | B-08 | ⬜ |
+| S-41 | uma entrada completa (`label`, `origin`, `pathPrefix`, `users`, `headers` literal e de arquivo) é lida; uma entrada com `private` é recusada como campo desconhecido ([D-10](decisions.md#f2--webhook)) | eq | unit | — | B-08 | ✅ |
+| S-42 | `origin` em `http` fora de loopback, `origin` com caminho, `users` ausente (`users: []` é ninguém — [D-37](decisions.md#f2--webhook)) e cabeçalho `{ file }` sem caminho: o arquivo inteiro é recusado com o motivo | err | unit | — | B-08 | ✅ |
+| S-43 | a seção ausente é "nenhum webhook", e o resto do arquivo continua valendo | fron | unit | — | B-08 | ✅ |
+| S-44 | o recarregamento explícito troca a lista; editar o arquivo sem pedir recarga não muda nada | est | integration | — | B-08 | ✅ |
+| S-45 | `GET /webhooks/allowlist` devolve só as entradas cujo `users` contém o usuário, com os nomes dos cabeçalhos e sem nenhum valor | eq | integration | — | B-08 | ✅ |
+| S-46 | o valor de um cabeçalho de arquivo não aparece em log, em erro, na trilha nem na exportação do workflow | err | integration | — | B-08 | ✅ |
+| S-47 | o arquivo do segredo trocado no disco vale na chamada seguinte, sem recarregar a allowlist | est | integration | — | B-08 | ✅ |
 
 ## `WebhookCaller` — B-09
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-48 | URL que casa origem e prefixo é chamada com os cabeçalhos da entrada e o `Idempotency-Key` | eq | unit | — | B-09 | ⬜ |
-| S-49 | URL com `/hooks/../admin`, `%2e%2e` ou outra porta não casa com o prefixo `/hooks/` e é recusada sem abrir conexão | err | unit | — | B-09 | ⬜ |
-| S-50 | nome que resolve para `0.0.0.0`, `::`, multicast ou broadcast é recusado (`refusedByPolicy`) sem abrir conexão, mesmo listado | err | unit | — | B-09 | ⬜ |
-| S-51 | nome listado que resolve para `127.0.0.1`, `10.x`, `192.168.x`, `169.254.x`, `::1` ou `fc00::/7` é chamado, porque a entrada o lista ([D-10](decisions.md#f2--webhook)) | eq | unit | — | B-09 | ⬜ |
-| S-52 | *rebinding*: o resolvedor devolve um IP público na primeira consulta e um privado na segunda — a conexão vai ao primeiro, e não há segunda consulta | conc | unit | — | B-09 | ⬜ |
-| S-53 | `302` para um destino fora da allowlist não é seguido: o passo recebe `status: 302`, `ok: false` e o `Location`, sem conexão ao destino ([D-11](decisions.md#f2--webhook)) | err | unit | — | B-09 | ⬜ |
-| S-54 | resposta que passa de `RC_WEBHOOK_TIMEOUT_MS` vira `timeout`; uma que chega a 1 ms do teto passa | fron | unit | — | B-09 | ⬜ |
-| S-55 | resposta com corpo exatamente no teto `RC_WEBHOOK_MAX_RESPONSE_BYTES` volta inteira; um byte acima para a leitura e dá `responseTooLarge`, sem estourar memória ([D-12](decisions.md#f2--webhook)) | fron | unit | — | B-09 | ⬜ |
-| S-56 | conexão recusada e DNS que não resolve viram `unreachable` | err | unit | — | B-09 | ⬜ |
-| S-57 | o log `debug` traz rótulo, status, duração e bytes, e nunca valor de cabeçalho nem corpo | eq | unit | — | B-09 | ⬜ |
-| S-58 | chamada real a um servidor HTTP local listado na allowlist recebe método, caminho, cabeçalhos e corpo | eq | integration | — | B-09 | ⬜ |
-| S-120 | `307` para um caminho da mesma origem listado é seguido com método, corpo, cabeçalhos da entrada e o mesmo `Idempotency-Key`; `303` vira `GET` sem corpo ([D-11](decisions.md#f2--webhook)) | eq | unit | — | B-09 | ⬜ |
-| S-121 | redirecionamento para outra origem listada é seguido sem os cabeçalhos da entrada de origem (só `Content-Type` e `Idempotency-Key`), e o novo nome é resolvido uma vez e conectado no IP resolvido | err | unit | — | B-09 | ⬜ |
-| S-122 | três saltos dentro da allowlist são seguidos; o quarto volta como resposta `ok: false` com o `Location`, sem conexão | fron | unit | — | B-09 | ⬜ |
+| S-48 | URL que casa origem e prefixo é chamada com os cabeçalhos da entrada e o `Idempotency-Key` | eq | unit | — | B-09 | ✅ |
+| S-49 | URL com `/hooks/../admin`, `%2e%2e` ou outra porta não casa com o prefixo `/hooks/` e é recusada sem abrir conexão | err | unit | — | B-09 | ✅ |
+| S-50 | nome que resolve para `0.0.0.0`, `::`, multicast ou broadcast é recusado (`refusedByPolicy`) sem abrir conexão, mesmo listado | err | unit | — | B-09 | ✅ |
+| S-51 | nome listado que resolve para `127.0.0.1`, `10.x`, `192.168.x`, `169.254.x`, `::1` ou `fc00::/7` é chamado, porque a entrada o lista ([D-10](decisions.md#f2--webhook)) | eq | unit | — | B-09 | ✅ |
+| S-52 | *rebinding*: o resolvedor devolve um IP público na primeira consulta e um privado na segunda — a conexão vai ao primeiro, e não há segunda consulta | conc | unit | — | B-09 | ✅ |
+| S-53 | `302` para um destino fora da allowlist não é seguido: o passo recebe `status: 302`, `ok: false` e o `Location`, sem conexão ao destino ([D-11](decisions.md#f2--webhook)) | err | unit | — | B-09 | ✅ |
+| S-54 | resposta que passa de `RC_WEBHOOK_TIMEOUT_MS` vira `timeout`; uma que chega a 1 ms do teto passa | fron | unit | — | B-09 | ✅ |
+| S-55 | resposta com corpo exatamente no teto `RC_WEBHOOK_MAX_RESPONSE_BYTES` volta inteira; um byte acima para a leitura e dá `responseTooLarge`, sem estourar memória ([D-12](decisions.md#f2--webhook)) | fron | unit | — | B-09 | ✅ |
+| S-56 | conexão recusada e DNS que não resolve viram `unreachable` | err | unit | — | B-09 | ✅ |
+| S-57 | o log `debug` traz rótulo, status, duração e bytes, e nunca valor de cabeçalho nem corpo | eq | unit | — | B-09 | ✅ |
+| S-58 | chamada real a um servidor HTTP local listado na allowlist recebe método, caminho, cabeçalhos e corpo | eq | integration | — | B-09 | ✅ |
+| S-120 | `307` para um caminho da mesma origem listado é seguido com método, corpo, cabeçalhos da entrada e o mesmo `Idempotency-Key`; `303` vira `GET` sem corpo ([D-11](decisions.md#f2--webhook)) | eq | unit | — | B-09 | ✅ |
+| S-121 | redirecionamento para outra origem listada é seguido sem os cabeçalhos da entrada de origem (só `Content-Type` e `Idempotency-Key`), e o novo nome é resolvido uma vez e conectado no IP resolvido | err | unit | — | B-09 | ✅ |
+| S-122 | três saltos dentro da allowlist são seguidos; o quarto volta como resposta `ok: false` com o `Location`, sem conexão | fron | unit | — | B-09 | ✅ |
 
 ## `webhook.call` — B-10
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-59 | `url` fora da allowlist, ou numa entrada sem o usuário em `users`, deixa o workflow inválido (`webhookNotAllowed`) ao salvar e ao importar | err | integration | `INVALID_INPUT` | B-10 | ⬜ |
-| S-60 | `method` `GET` ou `DELETE`, e `body` que não gera JSON válido, são inválidos | err | unit | `INVALID_INPUT` | B-10 | ⬜ |
-| S-61 | `body` com campo de conteúdo sem `includeContent` é `contentWithoutOptIn` | err | unit | `INVALID_INPUT` | B-10 | ⬜ |
-| S-62 | a entrada sai da allowlist entre a ativação e a execução: o passo falha com `deliveryFailed` (`refusedByPolicy`) sem chamar nada | est | integration | — | B-10 | ⬜ |
-| S-63 | `200` → saída `{ status: 200, ok: true, body }`; `404` → `ok: false` sem retry; `500` três vezes → `deliveryFailed` (`outcome: status`) | eq | integration | — | B-10 | ⬜ |
-| S-64 | o passo reexecutado depois de um reinício não chama de novo (entrega `sent`); a entrega em `sending` é chamada de novo uma vez, com o mesmo `Idempotency-Key` ([D-16](decisions.md#f1--email)) | idem | integration | — | B-10 | ⬜ |
-| S-65 | duas execuções diferentes do mesmo workflow chamando ao mesmo tempo mandam `Idempotency-Key` diferentes e gravam duas entregas | conc | integration | — | B-10 | ⬜ |
-| S-66 | `retry` depois de um `500` chama de novo com o **mesmo** `Idempotency-Key` | idem | integration | — | B-10 | ⬜ |
-| S-67 | toda chamada vira linha na trilha com o rótulo da entrada, status e resultado | eq | integration | — | B-10 | ⬜ |
-| S-123 | `steps.hook.output.body` interpolado em `email.send`, `session.start` ou `session.prompt` sem `includeContent: true` é `contentWithoutOptIn`; com a opção é válido ([D-12](decisions.md#f2--webhook)) | err | unit | `INVALID_INPUT` | B-10 | ⬜ |
-| S-124 | o `body` levado a um prompt de sessão chega cercado e rotulado como dado externo, e um `body` que tenta fechar a cerca não escapa dela | err | unit | — | B-10 | ⬜ |
-| S-125 | resposta acima do teto → `deliveryFailed` (`outcome: responseTooLarge`) sem retry automático; o `retry` manual chama de novo com o mesmo `Idempotency-Key` | est | integration | — | B-10 | ⬜ |
+| S-59 | `url` fora da allowlist, ou numa entrada sem o usuário em `users`, deixa o workflow inválido (`webhookNotAllowed`) ao salvar e ao importar | err | integration | `INVALID_INPUT` | B-10 | ✅ |
+| S-60 | `method` `GET` ou `DELETE`, e `body` que não gera JSON válido, são inválidos | err | unit | `INVALID_INPUT` | B-10 | ✅ |
+| S-61 | `body` com campo de conteúdo sem `includeContent` é `contentWithoutOptIn` | err | unit | `INVALID_INPUT` | B-10 | ✅ |
+| S-62 | a entrada sai da allowlist entre a ativação e a execução: o passo falha com `deliveryFailed` (`refusedByPolicy`) sem chamar nada | est | integration | — | B-10 | ✅ |
+| S-63 | `200` → saída `{ status: 200, ok: true, body }`; `404` → `deliveryFailed` (`outcome: status`, `status: 404`) sem retry ([D-36](decisions.md#f2--webhook)); `500` três vezes → `deliveryFailed` (`outcome: status`) | eq | integration | — | B-10 | ✅ |
+| S-64 | o passo reexecutado depois de um reinício não chama de novo (entrega `sent`); a entrega em `sending` é chamada de novo uma vez, com o mesmo `Idempotency-Key` ([D-16](decisions.md#f1--email)) | idem | integration | — | B-10 | ✅ |
+| S-65 | duas execuções diferentes do mesmo workflow chamando ao mesmo tempo mandam `Idempotency-Key` diferentes e gravam duas entregas | conc | integration | — | B-10 | ✅ |
+| S-66 | `retry` depois de um `500` chama de novo com o **mesmo** `Idempotency-Key` | idem | integration | — | B-10 | ✅ |
+| S-67 | toda chamada vira linha na trilha com o rótulo da entrada, status e resultado | eq | integration | — | B-10 | ✅ |
+| S-123 | `steps.hook.output.body` interpolado em `email.send`, `session.start` ou `session.prompt` sem `includeContent: true` é `contentWithoutOptIn`; com a opção é válido ([D-12](decisions.md#f2--webhook)) | err | unit | `INVALID_INPUT` | B-10 | ✅ |
+| S-124 | o `body` levado a um prompt de sessão chega cercado e rotulado como dado externo, e um `body` que tenta fechar a cerca não escapa dela | err | unit | — | B-10 | ✅ |
+| S-125 | resposta acima do teto → `deliveryFailed` (`outcome: responseTooLarge`) sem retry automático; o `retry` manual chama de novo com o mesmo `Idempotency-Key` | est | integration | — | B-10 | ✅ |
 
 ## O horário — B-11
 

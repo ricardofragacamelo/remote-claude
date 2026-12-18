@@ -245,6 +245,16 @@ describe('the configuration of the process on the screen (ADR-033)', () => {
       ]);
     });
 
+    it('puts the ceilings of a webhook in force in the object the caller holds — plan 37, D-27', () => {
+      const { live, config } = boot();
+      const webhook = config.webhook;
+
+      live.applyRuntime({ RC_WEBHOOK_TIMEOUT_MS: '2500', RC_WEBHOOK_MAX_RESPONSE_BYTES: '4096' });
+
+      expect(config.webhook).toBe(webhook);
+      expect(webhook).toEqual({ timeoutMs: 2_500, maxResponseBytes: 4_096 });
+    });
+
     it('keeps the boot value of a restart variable — S-27', () => {
       const { live, config } = boot();
 

@@ -80,11 +80,17 @@ import {
   EmailSendAction,
   RunMarkdown,
   WORKFLOW_DELIVERIES,
+  ListWebhooksUseCase,
+  WebhookCallAction,
+  WEBHOOK_ALLOWLIST_SOURCE,
+  WEBHOOK_CALLER,
 } from '@application/workflow';
 import type {
   DecisionDesk,
   WorkflowDeliveries,
   WorkflowMail,
+  WebhookAllowlistSource,
+  WebhookCaller,
   GitPort,
   RunSnapshots,
   WorkflowSessions,
@@ -214,6 +220,9 @@ import { MailModule } from './mail.module';
 import { MAIL_BODY_RENDERER, MAIL_SENDER, USER_ADDRESS_BOOK } from '@application/mail';
 import type { MailBodyRenderer, MailSender, UserAddressBook } from '@application/mail';
 import { MailModuleWorkflowMail } from '@adapter/outbound/workflow/mail-module.workflow-mail';
+import { WebhookAllowlistController } from '@adapter/inbound/http/workflow/webhook-allowlist.controller';
+import { HttpWebhookCaller } from '@adapter/outbound/webhook/http-webhook.adapter';
+import { nodeResolver, nodeTransport } from '@adapter/outbound/webhook/webhook-network';
 import { DrizzleWorkflowDeliveries } from '@adapter/outbound/persistence/workflow/drizzle-workflow-deliveries';
 
 /** The mail of the workflows, over `mail` (plan 37, B-06). */
@@ -250,6 +259,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     WorkflowRunExchangeController,
     WorkflowTemplateController,
     WorkflowBuilderController,
+    WebhookAllowlistController,
   ],
   providers: [
     { provide: WORKFLOW_REPOSITORY, useClass: DrizzleWorkflowRepository },
@@ -300,12 +310,19 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     },
     {
       provide: WorkflowValidator,
-      inject: [INSTALLATION, ResolveWorkspaceUseCase, APP_CONFIG, WORKFLOW_MAIL],
+      inject: [
+        INSTALLATION,
+        ResolveWorkspaceUseCase,
+        APP_CONFIG,
+        WORKFLOW_MAIL,
+        WEBHOOK_ALLOWLIST_SOURCE,
+      ],
       useFactory: (
         installation: WorkflowInstallation,
         workspaces: ResolveWorkspaceUseCase,
         config: AppConfig,
         mail: WorkflowMail,
+        webhooks: WebhookAllowlistSource,
       ) =>
         new WorkflowValidator(
           new YamlWorkflowSourceReader(() => config.workflow.imports.aliases),
@@ -313,7 +330,51 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           installation,
           new WorkspaceModuleWorkflowWorkspaces(workspaces),
           mail,
+          webhooks,
         ),
+    },
+    {
+      // The calls of `webhook.call` (plan 37, B-09): the ceilings are the configuration's own object,
+      // read at each call — a change on the settings screen reaches the next one (`runtime`, D-27).
+      provide: WEBHOOK_CALLER,
+      inject: [WEBHOOK_ALLOWLIST_SOURCE, APP_CONFIG, LOGGER],
+      useFactory: (allowlist: WebhookAllowlistSource, config: AppConfig, logger: Logger) =>
+        new HttpWebhookCaller({
+          allowlist,
+          resolve: nodeResolver,
+          transport: nodeTransport,
+          limits: config.webhook,
+          logger,
+        }),
+    },
+    {
+      provide: ListWebhooksUseCase,
+      inject: [WEBHOOK_ALLOWLIST_SOURCE],
+      useFactory: (allowlist: WebhookAllowlistSource) => new ListWebhooksUseCase(allowlist),
+    },
+    {
+      // `webhook.call` (plan 37, B-10), registered beside `email.send`, over the same ledger.
+      provide: WebhookCallAction,
+      inject: [
+        WorkflowActionRegistry,
+        WEBHOOK_CALLER,
+        WEBHOOK_ALLOWLIST_SOURCE,
+        DeliveryLedger,
+        AuditWorkflowTrail,
+        CLOCK,
+      ],
+      useFactory: (
+        registry: WorkflowActionRegistry,
+        caller: WebhookCaller,
+        allowlist: WebhookAllowlistSource,
+        ledger: DeliveryLedger,
+        trail: WorkflowTrail,
+        clock: Clock,
+      ) => {
+        const action = new WebhookCallAction({ caller, allowlist, ledger, trail, clock });
+        registry.register(action);
+        return action;
+      },
     },
     {
       // `email.send` (plan 37, B-06), registered beside the actions of plan 32.

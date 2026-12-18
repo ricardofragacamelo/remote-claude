@@ -1,7 +1,8 @@
 import { addressDigest } from '@domain/mail';
 import { isOwner, recipientOf } from '@domain/workflow';
 import type { Clock } from '@domain/shared';
-import type { DeliveryLedger, DeliveryOutcome } from '../delivery-ledger';
+import { deliveryWord } from '../delivery-ledger';
+import type { DeliveryLedger } from '../delivery-ledger';
 import type { RunDocumentText } from '../ports/run-exchange.port';
 import type { WorkflowTrail } from '../ports/run-engine.port';
 import type { ActionContext, ActionHandler, ActionOutcome } from '../ports/workflow-action.port';
@@ -9,7 +10,7 @@ import type { DeliveryKey } from '../ports/workflow-deliveries.port';
 import type { WorkflowMail, WorkflowMailMessage } from '../ports/workflow-mail.port';
 import { escapeMarkdown } from '../run-report.renderer';
 import type { RunMarkdown } from '../run-markdown';
-import { textField } from './action-fields';
+import { deliveredEntry, textField } from './action-fields';
 
 /** What separates the parts of the body: the user's text, the run's, the footer. */
 const RULE = '\n\n---\n\n';
@@ -72,7 +73,7 @@ export class EmailSendAction implements ActionHandler {
       () => mail.messageId(),
       (messageId) => mail.send({ ...message, messageId }),
     );
-    await this.said(context, message, outcome.attempts, outcomeWord(outcome), address);
+    await this.said(context, message, outcome.attempts, deliveryWord(outcome), address);
     return outcome.kind === 'delivered'
       ? { kind: 'succeeded', output: { messageId: outcome.reference } }
       : failure(outcome.outcome);
@@ -123,31 +124,20 @@ export class EmailSendAction implements ActionHandler {
     outcome: string,
     to: string | null = null,
   ): Promise<void> {
-    await this.tools.trail.record({
-      userId: context.run.userId,
-      kind: 'workflow.delivered',
-      subjectId: context.run.id,
-      subjectLabel: context.run.workflowName,
-      details: {
-        channel: 'mail',
-        step: context.step.name,
-        visit: context.visit,
-        to: to === null ? null : addressDigest(to),
-        bytes: message === null ? 0 : sizeOf(message),
-        attempts,
-        outcome,
-      },
-      at: this.tools.clock.now(),
-    });
+    await this.tools.trail.record(
+      deliveredEntry(
+        context,
+        {
+          channel: 'mail',
+          to: to === null ? null : addressDigest(to),
+          bytes: message === null ? 0 : sizeOf(message),
+          attempts,
+          outcome,
+        },
+        this.tools.clock.now(),
+      ),
+    );
   }
-}
-
-/** The word of a delivery in the trail: `accepted`, `already`, `resent`, or why it failed. */
-function outcomeWord(outcome: DeliveryOutcome): string {
-  if (outcome.kind === 'failed') {
-    return outcome.outcome;
-  }
-  return outcome.how === 'sent' ? 'accepted' : outcome.how;
 }
 
 /** The size of a mail before it is rendered: the subject, the Markdown and the attachments. */

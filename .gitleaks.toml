@@ -33,6 +33,10 @@ regexes = [
   # backend/test/integration/adapter/inbound/http/diagnostics-api.spec.ts — the password planted in a
   # log line to prove the name-based redaction (`password`) holds on the way out (S-33). A marker.
   '''hunter2-planted''',
+  # backend/test/{unit,integration}/**/http-webhook.adapter.spec.ts and webhooks-api.spec.ts — plan
+  # 37, F2 (S-46, S-47): the value of a webhook header kept in a file, asserted to reach the call and
+  # never the log, an error, the trail or an export. A marker, not a credential of anything.
+  '''rc-test-webhook-secret-000[01]''',
   # e2e/scenarios/diagnostics.json — plan 18, B-32 (S-117): the two credentials a person types through
   # the screens — a bearer token in the command of the rules test, and a JWT pasted into a prompt —, to
   # prove neither reaches the logs screen, the chain of a trace nor the export. Hand-made: the token is

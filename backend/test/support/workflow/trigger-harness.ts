@@ -10,7 +10,7 @@ import {
   WorkflowValidator,
   Activations,
 } from '@application/workflow';
-import type { WorkflowMail } from '@application/workflow';
+import type { WebhookAllowlistSource, WorkflowMail } from '@application/workflow';
 import type { FolderChange, FolderWatcher, WorkflowInstallation } from '@application/workflow';
 import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
 import { Re2PatternMatcher } from '@adapter/outbound/workflow/re2-pattern-matcher';
@@ -92,6 +92,8 @@ export function triggerHarness(
     ceilings?: typeof CEILINGS;
     /** The mail of the installation, for a workflow that sends one (plan 37). */
     mail?: WorkflowMail;
+    /** The `webhooks:` section, for a workflow that calls one (plan 37, F2). */
+    webhooks?: WebhookAllowlistSource;
   } = {},
 ) {
   const ceilings = options.ceilings ?? CEILINGS;
@@ -145,6 +147,7 @@ export function triggerHarness(
       allowed: () => Promise.resolve(true),
     },
     options.mail ?? null,
+    options.webhooks ?? null,
   );
   const definitions = new WorkflowDefinitions(
     workflows,

@@ -17,9 +17,11 @@ import { comparisonsOf, PATTERN_MAX_LENGTH } from './condition';
 import type { Condition, PatternMatcher } from './condition';
 import { FlowGraph, namedTargets } from './flow-graph';
 import { dependenciesOf } from './item-dependencies';
-import { CONTENT_FIELDS } from './delivery-content';
+import { CONTENT_FIELDS, readsWebhookBody, webhookBodyWithoutOptIn } from './delivery-content';
 import { checkEmailStep } from './mail-actions';
 import type { MailSnapshot } from './mail-actions';
+import { checkWebhookStep, webhookStepsOf } from './webhook-actions';
+import type { WebhookTarget } from './webhook-actions';
 import { analyzeTemplate, TEMPLATE_ROOTS } from './template';
 import { fieldNames } from './value-path';
 
@@ -43,6 +45,11 @@ export interface InstallationSnapshot {
    * an `email.send`. Absent, the mail is off.
    */
   readonly mail?: MailSnapshot;
+  /**
+   * The entries of the `webhooks:` section the owner may use (plan 37, B-10) — read only when the
+   * workflow has a `webhook.call`. Absent, none.
+   */
+  readonly webhooks?: readonly WebhookTarget[];
 }
 
 /** The kinds whose call has a canonical target the adapter extracts — a path, a command (D-23). */
@@ -105,11 +112,15 @@ class Validator {
   /** The list of steps being checked — a condition reads what runs before its step in it. */
   private currentFlow: Flow | undefined;
   private readonly allNames = new Map<string, IssuePath[]>();
+  /** The `webhook.call` steps — whose `body` a later step reads only with `includeContent` (D-12). */
+  private readonly webhookSteps: ReadonlySet<string>;
 
   constructor(
     private readonly definition: WorkflowDefinition,
     private readonly snapshot: InstallationSnapshot,
-  ) {}
+  ) {
+    this.webhookSteps = webhookStepsOf(definition);
+  }
 
   run(): WorkflowFindings {
     this.collectNames(this.definition.steps);
@@ -277,7 +288,7 @@ class Validator {
     }
     for (const expression of analyzeTemplate(message).expressions) {
       const names = fieldNames(expression.path);
-      if (CONTENT_FIELDS.has(names.at(-1) ?? '')) {
+      if (CONTENT_FIELDS.has(names.at(-1) ?? '') || readsWebhookBody(names, this.webhookSteps)) {
         this.findings.error([...step.path, 'message'], 'workflow.error.notifyContent', {
           path: names.join('.'),
         });
@@ -333,11 +344,11 @@ class Validator {
     if (step.action === 'session.start') {
       this.sessionStart(step);
     }
-    if (step.action === 'email.send') {
-      for (const issue of checkEmailStep(step, this.snapshot.mail)) {
-        this.findings.error(issue.path, issue.messageKey, issue.params);
-      }
-    }
+    this.issues(step.action === 'email.send' ? checkEmailStep(step, this.snapshot.mail) : []);
+    this.issues(
+      step.action === 'webhook.call' ? checkWebhookStep(step, this.snapshot.webhooks) : [],
+    );
+    this.issues(webhookBodyWithoutOptIn(step, this.webhookSteps));
     this.answer(step);
     this.chainedWork(step);
     if (step.action === 'repeat' && isRecord(step.fields['until'])) {
@@ -348,6 +359,12 @@ class Validator {
         action: step.action,
         trigger: this.definition.trigger.on,
       });
+    }
+  }
+
+  private issues(issues: readonly WorkflowIssue[]): void {
+    for (const issue of issues) {
+      this.findings.error(issue.path, issue.messageKey, issue.params);
     }
   }
 

@@ -110,7 +110,7 @@ entre si; a F4 depende das três.
 |---|---|---|---|---|
 | F0 | [Normas e contrato](F0-norms.md) | normas emendadas, ADR do email, schemas e tipos gerados, variáveis documentadas | B-01…B-03 | ✅ |
 | F1 | [Email](F1-mail.md) | endereço verificado, `MailSender` SMTP, `email.send`, entregas idempotentes, email de teste, saúde | B-04…B-07 | ✅ |
-| F2 | [Webhook](F2-webhook.md) | allowlist com segredos, `WebhookCaller` endurecido, `webhook.call` | B-08…B-10 | 🔲 |
+| F2 | [Webhook](F2-webhook.md) | allowlist com segredos, `WebhookCaller` endurecido, `webhook.call` | B-08…B-10 | ✅ |
 | F3 | [Agendamento](F3-schedule.md) | cron e fuso, horários gravados, o job, horário perdido | B-11…B-14 | 🔲 |
 | F4 | [Clientes](F4-clients.md) | Configurações → Email e Webhooks, horário na tela do workflow, remediações, no web e no app | B-15…B-17 | 🔲 |
 | F5 | [E2E](F5-e2e.md) | dublês no stack, e tudo acima pela porta do usuário, no web e no app | B-18…B-20 | 🔲 |
@@ -185,7 +185,7 @@ criar; onde ele fixar outro nome, vale o dele.
 
 | # | Assunto | Estado |
 |---|---|---|
-| R-01 | **SSRF pelo webhook**, inclusive por DNS que muda entre a validação e a chamada (*rebinding*). Mitigação: allowlist por origem e prefixo de caminho, resolução feita uma vez e conexão no IP resolvido, a checagem refeita a cada salto de redirecionamento, no máximo 3 ([D-10](decisions.md#f2--webhook), [D-11](decisions.md#f2--webhook)), com cenários (S-50…S-55, S-120…S-122). Aceito em 2026-12-18: endereço privado é alcançável quando a entrada o lista — o nome listado cujo DNS aponte para dentro é chamado | **aberto** |
+| R-01 | **SSRF pelo webhook**, inclusive por DNS que muda entre a validação e a chamada (*rebinding*). Mitigação: allowlist por origem e prefixo de caminho, resolução feita uma vez e conexão no IP resolvido, a checagem refeita a cada salto de redirecionamento, no máximo 3 ([D-10](decisions.md#f2--webhook), [D-11](decisions.md#f2--webhook)), com cenários (S-50…S-55, S-120…S-122). Aceito em 2026-12-18: endereço privado é alcançável quando a entrada o lista — o nome listado cujo DNS aponte para dentro é chamado. Mitigado em 2026-12-18 (F2): o `lookup` preso ao endereço checado, a checagem a cada salto e os cabeçalhos só na origem da entrada (S-48…S-56, S-120…S-122) | **mitigado** |
 | R-02 | **Email como canal de vazamento** de conteúdo do projeto. Mitigação: destinatário só o próprio usuário ([D-07](decisions.md#f1--email)), conteúdo só com `includeContent` (S-24, S-25), auditoria de todo envio sem o corpo. Mitigado em 2026-12-18 (F1): `to` só `me` ou o endereço do dono, validado ao salvar e de novo ao executar; o conteúdo só com `includeContent`; a trilha `workflow.delivered` sem corpo nem endereço (S-20…S-25, S-35) | **mitigado** |
 | R-03 | **Envio incerto**: o backend cai entre o SMTP aceitar e a entrega ser gravada, e o retry duplica o email. Mitigação: grava `sending` antes, com o `Message-ID`/`Idempotency-Key`; na volta reenvia **uma** vez com a mesma chave e, se ficar incerto de novo, para em `deliveryFailed` ([D-16](decisions.md#f1--email)). Aceito em 2026-12-18: o email pode chegar duas vezes | **aberto** |
 | R-04 | **Horário de verão e fuso** disparando duas vezes ou nenhuma. Mitigação: cálculo puro com fuso IANA, cenários das duas trocas (S-71, S-72) | **aberto** |
