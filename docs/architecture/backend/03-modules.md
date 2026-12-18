@@ -21,6 +21,7 @@ Voltar para o [índice do backend](README.md).
 | `permission` | Requests de permissão, regras persistidas, resolução, timeout | Executar a tool · registrar a trilha (é `audit`) |
 | `transcript` | Histórico: listar sessões, carregar mensagens, retomar | Sessão viva |
 | `notification` | Push para device quando ninguém está online | Decidir se algo merece notificação (quem decide é `permission`, e o `decision`) |
+| `mail` | O email da instalação ([plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md), [ADR-031](../shared/00-decisions.md#adr-031--email-por-smtp-genérico-só-para-o-próprio-usuário)): o endereço verificado de cada usuário (`UserAddressBook`), a porta `MailSender` com o adapter SMTP genérico, o corpo em HTML sanitizado com a parte em texto (`MailBodyRenderer`), o estado e o email de teste | Decidir quando mandar, nem o quê (é quem chama — o `workflow`, pela ação `email.send`) · escolher o destinatário (é sempre o próprio usuário) · o push (é `notification`) |
 | `decision` | A caixa de decisões: tudo o que espera o usuário decidir — a decisão aberta por quem precisa da resposta (`OpenDecisionUseCase`), guardada em `decisions`, e os pedidos de permissão pendentes das sessões **projetados** na mesma forma, lidos do registro na hora; responder, lote, "vista", lembretes, prazo e retenção ([plano 31](../../plans/31-workflow-decisions/README.md)) | Responder um pedido de permissão (é `permission`, pelo `permission.resolve` — [31 · D-02](../../plans/31-workflow-decisions/decisions.md#f0--normas-e-contrato)) · saber quem a abriu ou o que fazer com a resposta (é de quem abriu, pela porta `DecisionEvents`) · o push (é `notification`, pelo barramento) |
 | `workflow` | Workflows de sessões e as execuções deles ([plano 32](../../plans/32-workflow-engine/README.md), [ADR-027](../shared/00-decisions.md#adr-027--workflows-e-execuções-no-banco-com-aprovação-só-pela-lista-allow-do-perfil-auto)): o texto YAML de cada versão, imutável, a validação, a ativação por versão, os gatilhos (fatos do barramento, pasta observada, manual), a admissão, o motor que percorre os passos gravando cada transição, os controles, as remediações, a troca (importar e exportar) e a assinatura `workflow.watch` | Abrir, conduzir ou fechar sessão (é `session`, por porta) · responder um pedido de permissão publicado (ninguém de fora responde; a lista `allow` do perfil `auto` é avaliada pelo `permission`, antes do pedido existir) · a caixa de decisões (é `decision`, pela `OpenDecisionUseCase`) · o push (é `notification`) |
 | `diag` | O ping de ponta a ponta (`diag.ping`), a fatia vertical do bootstrap, e as versões da instalação para a tela "Sobre" | Prova de vida para o script de partida (é `health`) · o log do backend e a saúde da instalação (é `diagnostics`) |
@@ -170,6 +171,14 @@ Regras:
 2. **Nunca importe o interior de outro módulo.** Só o barril: `@domain/x` ou `@application/x`.
 3. **Sem ciclo.** Se A precisa de B e B precisa de A, ou falta um módulo, ou são um só.
 4. `audit` é **write-only** para os outros: todo mundo escreve, ninguém lê de dentro do fluxo.
+
+`mail` ([plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md)) tem três arestas, nenhuma
+fechando ciclo: **`mail → auth`** — o endereço verificado de cada token chega do verificador por uma
+porta que o `auth` declara e o `mail` implementa, então o `auth` não importa o `mail`; **`workflow →
+mail`** — a ação `email.send` manda pela porta `WorkflowMail`, declarada em
+`application/workflow/ports/` e implementada sobre os casos de uso do `mail`, e o `mail` **nunca**
+importa o `workflow`; **`mail → audit`** (escrita) — o email de teste. O `diagnostics` lê o estado do
+email por uma porta sua, como lê o do push (o check `mail`).
 
 ### Comunicação assíncrona
 
@@ -1314,6 +1323,44 @@ módulo (duas buscas simultâneas por usuário).
   backend que não subisse porque ninguém configurou notificação trocaria o produto por uma das
   suas conveniências ([02 · D-20](../../plans/02-mobile-approval/decisions.md#d-20--onde-vive-o-segredo-e-o-que-ele-não-pode-derrubar)).
 
+### `mail`
+
+O email da instalação ([plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md),
+[ADR-031](../shared/00-decisions.md#adr-031--email-por-smtp-genérico-só-para-o-próprio-usuário)).
+Um canal de saída **só para o próprio usuário** — o `mail` não tem destinatário que se escolha.
+
+- **O endereço verificado** ([B-04](../../plans/37-workflow-mail-webhook-schedule/F1-mail.md),
+  [D-07](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email)): a porta
+  `UserAddressBook` (`application/mail/ports/`), com `record(userId, address, at)` e `current(userId)`,
+  sobre a tabela `user_mail_addresses` (`user_id` chave, `address`, `verified_by`, `first_seen_at`,
+  `last_seen_at`). Grava **só quando muda**, com uma leitura em memória por usuário; `current` é sempre
+  o do token mais recente. O log diz o `userId` e um hash curto do endereço, nunca o endereço.
+- **O envio** ([B-05](../../plans/37-workflow-mail-webhook-schedule/F1-mail.md)): a porta `MailSender`
+  manda uma mensagem — de, para, `Message-ID` gerado por quem chama, assunto, texto, HTML e anexos — e
+  devolve `accepted` ou um resultado tipado (`refused`, `unreachable`, `timeout`, `transient`). O
+  adapter (`adapter/outbound/mail/smtp-mail.adapter.ts`) é o único lugar que conhece o SMTP; a senha é
+  lida do arquivo na primeira vez que se precisa dela, como a credencial do push. Todo tamanho tem teto
+  (assunto, corpo, anexo), e o assunto perde `\r` e `\n`.
+- **Sem configuração, o boot segue**: o módulo registra um `MailSender` que responde
+  `SERVICE_UNAVAILABLE`, e o check `mail` da saúde diz por quê — configurado, e o arquivo da senha
+  existe e se lê, sem conectar ao servidor a cada leitura. O motivo do check entra na
+  [tabela de motivos](../shared/04-errors-and-http.md#motivos-de-check) com o código, na F1.
+- **O corpo** ([B-06](../../plans/37-workflow-mail-webhook-schedule/F1-mail.md),
+  [D-23](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email)): a porta
+  `MailBodyRenderer` devolve, de um Markdown, o HTML sanitizado pela lista permitida e o texto da parte
+  `text/plain`, com o adapter em `adapter/outbound/mail/`.
+- **A nova tentativa** é a do push, extraída para `application/shared/retry-policy.ts` e usada pelos
+  dois, sem mudar o comportamento do push.
+- **As rotas** ([B-07](../../plans/37-workflow-mail-webhook-schedule/F1-mail.md)):
+
+  | Rota | Resposta |
+  |---|---|
+  | `GET /mail/status` | `200` `MailStatus` — `configured`, `address` (o do chamador, ou `null`), `lastTestAt` |
+  | `POST /mail/test` | `202` ao mandar, ao próprio chamador, um email de texto traduzido; `409 MAIL_NO_ADDRESS` sem endereço; `429 RATE_LIMITED` (`scope: 'testMail'`, um a cada 30 s por usuário); `503 SERVICE_UNAVAILABLE` sem servidor. Auditado |
+
+- **O log da borda** diz o destino em hash, o tamanho, o código de resposta e a duração — nunca o
+  assunto nem o corpo ([03-logging](../shared/03-logging.md)).
+
 ### `decision`
 
 A caixa de decisões ([plano 31](../../plans/31-workflow-decisions/README.md)). Uma decisão tem de uma a
@@ -1555,6 +1602,26 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   derivado do JSON Schema do `workflow@1`, a fonte única do formulário, da paleta e da ajuda. O grafo
   só **acrescenta** às respostas do plano 32. Log `debug` com o tamanho do grafo e o tempo do layout,
   nunca o texto.
+
+- **Email, webhook e agendamento** ([plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md)):
+  `email.send` (`application/workflow/actions/`) manda pela porta `WorkflowMail`, sobre o `mail`;
+  `webhook.call` chama pela porta `WebhookCaller` (`application/workflow/ports/webhook-caller.port.ts`),
+  com o adapter `adapter/outbound/webhook/http-webhook.adapter.ts` — o lugar do endurecimento contra
+  SSRF: só uma entrada da seção `webhooks:` da allowlist que o dono pode usar, o nome resolvido uma
+  vez e a conexão nesse IP, o redirecionamento só para outra entrada (3 saltos), teto de tempo e de
+  resposta. Os dois gravam em `workflow_deliveries` (chave: execução, lote, passo, visita, canal),
+  `sending` **antes** da chamada, com um reenvio só da entrega incerta
+  ([D-16](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email)). A regra do
+  `includeContent` é pura, em `domain/workflow/services/delivery-content.ts`, e vale também para o
+  `body` de um `webhook.call` lido por um passo seguinte, inclusive de sessão. O gatilho `schedule`: o
+  cálculo do próximo horário é puro (`domain/workflow/services/schedule.ts`, com a biblioteca atrás de
+  uma função injetada); ativar grava `workflow_schedules` pelo gancho de ativação
+  (`WorkflowActivations`); o job `infrastructure/jobs/workflow-schedule.job.ts` (um `PeriodicJob`)
+  dispara pelo caminho dos gatilhos com `eventId = schedule:<workflowId>:<horário>`, e o horário perdido
+  é pulado, registrado e avisado na central — nunca executado depois
+  ([D-05](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f0--normas-e-contrato)). O texto
+  que o backend gera numa execução sem cliente sai no idioma gravado no disparo, no da ativação, ou em
+  `en` ([D-21](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email)).
 
 - **Avisos** (`notifyOn`): o `workflow` publica `workflow.runNotice` no barramento; o `notification`
   guarda na central e manda o push (`workflowRun`), salvo quando uma tela do dono assiste à execução.

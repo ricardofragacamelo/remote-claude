@@ -146,6 +146,14 @@ sub (claim do provedor)  ─────►  User.externalId   (chave estável, 
 - **`sub` é a chave**, nunca o e-mail. E-mail muda, e em alguns provedores pode ser reusado.
 - No primeiro login, o usuário é provisionado localmente (just-in-time) a partir das claims.
 - `email_verified: false` **não** entra. E-mail não verificado é vetor de tomada de conta.
+- **O e-mail verificado é guardado para um uso só** ([plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md),
+  [D-07](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email),
+  [ADR-031](00-decisions.md#adr-031--email-por-smtp-genérico-só-para-o-próprio-usuário)): ser o
+  destinatário do email do próprio usuário. O verificador passa o endereço adiante no resultado da
+  verificação — não no `Principal` —, e o `mail` grava o do token **mais recente**, só quando muda. O
+  endereço nunca identifica ninguém (a chave continua o `sub`) e nunca autoriza nada. Quando o provedor
+  deixa de afirmá-lo — outro endereço, ou nenhum verificado —, o antigo deixa de valer: o próximo
+  token com outro endereço o substitui, e o que já não entra não manda nada.
 - Autorização (quem pode abrir qual workspace, quem pode aprovar permissão) é **nossa**, na
   tabela local. Não dependa de role vinda do provedor — isso acopla o modelo de acesso ao
   fornecedor.

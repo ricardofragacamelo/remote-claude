@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-schedule.json",
+  "title": "WorkflowSchedule",
+  "description": "When the active version of a workflow with a `schedule` trigger fires (plan 37, B-12…B-14): the cron and the zone it was activated with, the next time, the last one, and the times it missed.",
+  "type": "object",
+  "required": ["cron", "timezone", "nextFireAt", "lastFiredAt", "missed"],
+  "properties": {
+    "cron": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The five fields of the active version, as written."
+    },
+    "timezone": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The IANA zone in force — the one written, or the server's at activation when none was (plan 37, D-13)."
+    },
+    "nextFireAt": {
+      "type": "string",
+      "description": "The next time, as an ISO instant in UTC; `null` while every workflow of the owner is paused.",
+      "x-nullable": true
+    },
+    "lastFiredAt": {
+      "type": "string",
+      "description": "The last time it fired, as an ISO instant; `null` before the first.",
+      "x-nullable": true
+    },
+    "missed": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "The most recent times that did not fire, the newest first — at most 20 (plan 37, B-14).",
+      "items": {
+        "$ref": "./workflow-schedule-miss.schema.json"
+      }
+    }
+  }
+}

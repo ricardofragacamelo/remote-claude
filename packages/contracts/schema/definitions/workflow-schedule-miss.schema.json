@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-schedule-miss.json",
+  "title": "WorkflowScheduleMiss",
+  "description": "A time of a `schedule` trigger that did not fire (plan 37, B-13, D-05): skipped and recorded, never caught up. One record stands for a stretch of missed times — the most recent one, with how many others it skipped.",
+  "type": "object",
+  "required": ["at", "reason", "skipped"],
+  "properties": {
+    "at": {
+      "type": "string",
+      "description": "The time that did not fire, as an ISO instant."
+    },
+    "reason": {
+      "type": "string",
+      "enum": ["backendDown", "concurrency", "paused"],
+      "description": "`backendDown` — the backend was off at that time; `concurrency` — a run was still going and the workflow's `concurrency` is `skip`; `paused` — every workflow of the owner was paused. Open at runtime, like every enum: a reason the client does not know is drawn generically."
+    },
+    "skipped": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many earlier times of the same stretch were skipped with it — `0` for one time alone."
+    }
+  }
+}

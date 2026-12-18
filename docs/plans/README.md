@@ -52,7 +52,7 @@ Voltar para o [índice geral](../architecture/README.md).
 | 34 | [Trabalho encadeado](34-workflow-chained-work/README.md) | ✅ concluído | `pnpm verify:full`, `pnpm test:e2e:mobile` **e** `pnpm test:e2e:live` saem com código 0 |
 | 35 | [Respostas automáticas](35-workflow-auto-answers/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 36 | [Editor e fluxo visual](36-workflow-visual-editor/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
-| 37 | [Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 🔲 não iniciado | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
+| 37 | [Email, webhook e agendamento](37-workflow-mail-webhook-schedule/README.md) | 🔄 em andamento | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 38 | [Assistente de construção de workflow](38-workflow-builder-assistant/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 39 | [Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |
 | 40 | [Edição no desenho do workflow](40-workflow-canvas-editing/README.md) | ✅ concluído | `pnpm verify:full` **e** `pnpm test:e2e:mobile` saem com código 0 |

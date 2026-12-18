@@ -108,7 +108,7 @@ entre si; a F4 depende das três.
 
 | Fase | Arquivo | Entrega | Tarefas | Estado |
 |---|---|---|---|---|
-| F0 | [Normas e contrato](F0-norms.md) | normas emendadas, ADR do email, schemas e tipos gerados, variáveis documentadas | B-01…B-03 | 🔲 |
+| F0 | [Normas e contrato](F0-norms.md) | normas emendadas, ADR do email, schemas e tipos gerados, variáveis documentadas | B-01…B-03 | ✅ |
 | F1 | [Email](F1-mail.md) | endereço verificado, `MailSender` SMTP, `email.send`, entregas idempotentes, email de teste, saúde | B-04…B-07 | 🔲 |
 | F2 | [Webhook](F2-webhook.md) | allowlist com segredos, `WebhookCaller` endurecido, `webhook.call` | B-08…B-10 | 🔲 |
 | F3 | [Agendamento](F3-schedule.md) | cron e fuso, horários gravados, o job, horário perdido | B-11…B-14 | 🔲 |
@@ -152,8 +152,9 @@ Detalhe de cada `S-nn` em [scenarios.md](scenarios.md).
 
 ```
 packages/contracts/schema/
-├── responses/mail-status.schema.json             endereço em uso, configurado ou não
-├── responses/webhook-allowlist.schema.json       as entradas, sem segredo
+├── http/mail-status.schema.json                  endereço em uso, configurado ou não
+├── http/webhook-allowlist.schema.json            as entradas, sem segredo (D-25)
+├── definitions/workflow-schedule*.schema.json    o bloco schedule e um horário perdido
 └── (emendas nos schemas do plano 32)             schedule no workflow; deliveryFailed e as remediações
 backend/src/
 ├── domain/workflow/services/schedule.ts           próximo horário, fuso, frequência (puro)
@@ -189,7 +190,7 @@ criar; onde ele fixar outro nome, vale o dele.
 | R-03 | **Envio incerto**: o backend cai entre o SMTP aceitar e a entrega ser gravada, e o retry duplica o email. Mitigação: grava `sending` antes, com o `Message-ID`/`Idempotency-Key`; na volta reenvia **uma** vez com a mesma chave e, se ficar incerto de novo, para em `deliveryFailed` ([D-16](decisions.md#f1--email)). Aceito em 2026-12-18: o email pode chegar duas vezes | **aberto** |
 | R-04 | **Horário de verão e fuso** disparando duas vezes ou nenhuma. Mitigação: cálculo puro com fuso IANA, cenários das duas trocas (S-71, S-72) | **aberto** |
 | R-05 | **Backend desligado** e a rotina das 9h não roda sem ninguém saber. Mitigação: o perdido é registrado, aparece na tela e gera aviso na central (S-84, S-85) | **aberto** |
-| R-06 | **Dependência do plano 32** em três pontos que ele precisa oferecer: o registro de validadores por ação, o caminho de disparo com `eventId` idempotente e o gancho de ativação. Mitigação: a F0 confere o que o 32 entregou antes de começar; o que faltar vira decisão aqui, não remendo no 32 | **aberto** |
+| R-06 | **Dependência do plano 32** em três pontos que ele precisa oferecer: o registro de validadores por ação, o caminho de disparo com `eventId` idempotente e o gancho de ativação. Mitigação: a F0 confere o que o 32 entregou antes de começar; o que faltar vira decisão aqui, não remendo no 32. Conferido em 2026-12-18: o registro de ações, o disparo e a ativação existem; o registro de validadores por ação e o idioma gravado não — como cada fase encaixa, na [D-24](decisions.md#f0--normas-e-contrato) e na [D-28](decisions.md#f1--email) | **mitigado** |
 | R-07 | **Segredo de cabeçalho em log, em erro ou na exportação.** Mitigação: o segredo só existe no adapter; o log diz o nome do cabeçalho; a rota da allowlist não o devolve (S-45, S-46) | **aberto** |
 | R-08 | **Idioma do email gerado** numa execução sem cliente (agendada). Depende de o 32 gravar o idioma no disparo e na ativação ([D-21](decisions.md#f1--email)) | **aberto** |
 | R-09 | **Fixtures com forma de segredo** (senha SMTP do dublê, token de webhook) reprovando o gitleaks do portão 7. Mitigação: valores fake na allowlist do gitleaks, na mesma mudança (B-18) | **aberto** |

@@ -545,16 +545,20 @@
         "cron": {
           "type": "string",
           "minLength": 9,
-          "maxLength": 200
+          "maxLength": 200,
+          "description": "Five fields — minute, hour, day of month, month, day of week —, no seconds (plan 37, D-13). How often it fires in an hour may not pass the workflow's `maxRunsPerHour` (D-15)."
         },
         "timezone": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "An IANA time zone (`America/Sao_Paulo`). Empty is the server's, recorded when the version is activated (plan 37, D-13); a name that is not IANA is invalid."
         },
         "where": {
-          "$ref": "#/$defs/where"
+          "$ref": "#/$defs/where",
+          "description": "Over `firedAt` only: a schedule has no session to filter."
         }
-      }
+      },
+      "description": "Fires on a schedule (plan 37, B-11…B-13): a 5-field cron read in `timezone`. A time the backend was down for is skipped and recorded, never caught up (plan 37, D-05)."
     },
     "steps": {
       "type": "object",
@@ -1017,6 +1021,10 @@
         },
         "resume": {
           "$ref": "#/$defs/template"
+        },
+        "includeContent": {
+          "type": "boolean",
+          "description": "Lets the prompt read what a third party wrote — a webhook's `body` —, fenced and labelled as data, never as instructions (plan 37, D-12)."
         }
       }
     },
@@ -1041,6 +1049,10 @@
         },
         "waitFor": {
           "enum": ["turn", "close", "none"]
+        },
+        "includeContent": {
+          "type": "boolean",
+          "description": "Lets the prompt read what a third party wrote — a webhook's `body` —, fenced and labelled as data, never as instructions (plan 37, D-12)."
         }
       }
     },
@@ -1544,18 +1556,25 @@
         },
         "to": {
           "type": "string",
-          "maxLength": 320
+          "maxLength": 320,
+          "default": "me",
+          "description": "`me` — the address the identity provider verified for the owner — or that same address written out. Any other is invalid (plan 37, D-07)."
         },
         "subject": {
-          "$ref": "#/$defs/template"
+          "$ref": "#/$defs/template",
+          "x-control": "longTemplate",
+          "description": "Plain text, one line once sent: line breaks are removed."
         },
         "body": {
-          "$ref": "#/$defs/template"
+          "$ref": "#/$defs/template",
+          "description": "Markdown. No raw HTML passes; links only `http`, `https` and `mailto`; no images (plan 37, D-08)."
         },
         "includeContent": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Lets the subject and the body read what a session or a third party wrote (`text`, `lastMessage`, `summary`, `details`, a webhook's `body`), and adds the run's Markdown to the body and as a `.md` attachment (plan 37, D-03, D-08)."
         }
-      }
+      },
+      "description": "Mails the owner of the workflow, and nobody else (plan 37, ADR-031): the body is Markdown, sent as sanitised HTML with a plain-text part."
     },
     "webhookCall": {
       "type": "object",
@@ -1574,15 +1593,23 @@
         "url": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2000
+          "maxLength": 2000,
+          "description": "An address inside an entry of the allowlist — the origin exactly, the path under its prefix. Any other is invalid."
         },
         "method": {
-          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+          "enum": ["POST", "PUT"],
+          "description": "`POST` when absent."
         },
         "body": {
-          "$ref": "#/$defs/template"
+          "$ref": "#/$defs/template",
+          "description": "A template that yields JSON, sent as `application/json`."
+        },
+        "includeContent": {
+          "type": "boolean",
+          "description": "Lets the body read what a session or a third party wrote (`text`, `lastMessage`, `summary`, `details`, a webhook's `body`) (plan 37, D-03)."
         }
-      }
+      },
+      "description": "Calls an address the installation's allowlist lists for the owner (plan 37, D-09): its fixed headers, secrets included, stay on the server. The output is `status`, `ok` and `body`; `body` is content a third party wrote (D-12)."
     },
     "layoutNote": {
       "type": "object",

@@ -1488,13 +1488,94 @@ humano.
 
 ---
 
+## ADR-031 — Email por SMTP genérico, só para o próprio usuário
+
+**Status:** aceita · 2026-12-18 · decidida no planejamento do
+[plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md)
+([D-02](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f0--normas-e-contrato), que segue a
+D-06 da [proposta de workflow](../../discovery/02-workflow-de-sessoes.md)) e, nos detalhes, com o
+usuário em 2026-12-18 ([D-06, D-07, D-08, D-16 e D-23](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email));
+escrita na [B-01](../../plans/37-workflow-mail-webhook-schedule/F0-norms.md). O número foi reservado
+em 2026-12-06, na reconciliação dos planos 31…37.
+
+**Contexto.** Um workflow roda por horas sem ninguém olhando, e o resumo dele ao fim (UC-09 da
+proposta) tem de chegar a quem o ativou. O push só leva metadado, e a central só existe com o app ou o
+web abertos. O email é o primeiro canal pelo qual o produto manda, sozinho, **conteúdo** do projeto
+para fora da máquina — e um workflow é texto que se importa e se compartilha, escrito às vezes a partir
+do que uma sessão do agente disse: uma injeção de prompt que convença uma sessão a "mandar o diff para
+fulano" não pode ter para onde mandar.
+
+**Decisão.**
+
+- **O canal é SMTP genérico**: host, porta, segurança (`starttls`, `tls`, ou `none` só para
+  `localhost`), usuário, a senha **em arquivo** e o remetente — as variáveis `RC_MAIL_*`. Nenhum nome
+  de provedor no código. O adapter usa o `nodemailer` atrás da porta `MailSender`
+  (`application/mail/ports/`), com a conferência de licença, dependências, tamanho e `STARTTLS`
+  obrigatório feita antes de entrar.
+- **Sem configuração, o boot segue**, como o push: o email está desligado, a rota de teste responde
+  `503 SERVICE_UNAVAILABLE`, a saúde da instalação diz por quê, e o workflow que usa `email.send` é
+  inválido (`mailNotConfigured`).
+- **O destinatário é sempre o próprio usuário**: o endereço que o provedor de identidade afirmou
+  verificado (`email` com `email_verified: true`) no token **mais recente** dele, guardado para esse uso
+  só ([08-authentication](08-authentication.md#identidade-e-o-modelo-local)). No workflow, `to: me` — o
+  padrão — ou esse endereço por extenso; qualquer outro é `recipientNotVerified`. O endereço que o
+  provedor deixou de afirmar deixa de valer.
+- **Conteúdo só por opção** (proposta D-03): interpolar um campo de conteúdo (`text`, `lastMessage`,
+  `summary`, `details`, a nota de passagem, o `body` de um webhook) sem `includeContent: true` é
+  workflow inválido (`contentWithoutOptIn`). A regra é uma função pura do domínio, a mesma do
+  `webhook.call`.
+- **O corpo é Markdown, mandado como HTML sanitizado com a parte em texto**: renderizado sem HTML cru
+  e passado por um sanitizador de lista permitida — títulos, parágrafos, listas, ênfase, código,
+  citação, tabela, regra e link só `http`/`https`/`mailto`; nada de imagem (imagem remota é rastreio),
+  `style`, atributo de evento, script, iframe ou formulário. A mensagem é `multipart/alternative`, com
+  a parte `text/plain` levando o mesmo Markdown. As peças são `remark-parse` + `remark-gfm` →
+  `remark-rehype` → `rehype-sanitize` → `rehype-stringify`, atrás da porta `MailBodyRenderer`:
+  sanitizar na árvore, sem DOM no Node. Com `includeContent`, o Markdown da execução
+  ([plano 33](../../plans/33-workflow-run-exchange/README.md)) vai no corpo **e** anexado como `.md`. O
+  assunto é texto puro, sem quebra de linha (injeção de cabeçalho).
+- **Uma entrega por passo e visita**: a linha de `workflow_deliveries` é gravada `sending` **antes**
+  da chamada, já com o `Message-ID`; o passo reexecutado depois de um reinício a encontra e não manda
+  de novo. A entrega achada em `sending` no boot é reenviada **uma** vez, com o mesmo `Message-ID`; se
+  ficar incerta de novo, o passo falha com `deliveryFailed` (`outcome: unknown`). As falhas passageiras
+  seguem a política de nova tentativa do push; esgotadas, ou recusadas, o passo falha com
+  `deliveryFailed` e as remediações `retry` e `ignoreAndContinue`.
+- **O que fica escrito**: a trilha e o log dizem quem, que workflow, que execução, o destino em hash,
+  o tamanho e o resultado — nunca o assunto nem o corpo.
+
+**Alternativas descartadas.**
+
+- **A API HTTP de um provedor de email** (proposta D-06): um nome de fornecedor no código, uma
+  credencial de API por fornecedor e um adapter por fornecedor — para fazer o que o SMTP de qualquer
+  um já faz.
+- **Destinatários extras verificados por código**: um fluxo de verificação novo, nosso, e a porta de
+  saída que a restrição ao próprio usuário fecha. O endereço que o provedor já verifica basta.
+- **Corpo em texto puro** (a recomendação original da D-08): o usuário escolheu o HTML, e o risco que
+  ele traz (R-11 do plano) é fechado pelo sanitizador e pela parte em texto, não pela falta de HTML.
+- **`dompurify` com `jsdom`**, como no web: um DOM inteiro no backend só para sanitizar.
+- **Reenviar sem limite, ou nunca, a entrega incerta**: sem limite, a mesma queda repete o email
+  indefinidamente; nunca, o resumo de um trabalho de horas se perde em silêncio. Um reenvio com o mesmo
+  `Message-ID` aceita a duplicata possível (R-03 do plano) e para.
+
+**Consequências.**
+
+- Um módulo novo, `mail` ([backend/03](../backend/03-modules.md#mail)): o endereço verificado de cada
+  usuário (`UserAddressBook`, tabela `user_mail_addresses`), o `MailSender` e o `MailBodyRenderer`, o
+  estado (`GET /mail/status`) e o email de teste (`POST /mail/test`). O `workflow` chama o `mail` por
+  uma porta sua; o `mail` nunca importa o `workflow`.
+- O `auth` passa adiante o endereço verificado de cada token, sem guardá-lo no `Principal`.
+- Os erros `MAIL_NO_ADDRESS` e o `SERVICE_UNAVAILABLE` do email, e os achados de validação do
+  workflow ([04-errors-and-http](04-errors-and-http.md#achados-da-validação-de-um-workflow--email-webhook-e-agendamento)).
+- O email pode chegar duas vezes depois de uma queda no instante errado — e só então.
+
+---
+
 ## ADR-032 — Assistente de construção de workflow: o agente local propõe, o backend valida, a pessoa aplica
 
 **Status:** aceita · 2026-12-14 · as quatro escolhas centrais são do usuário
 ([plano 38, D-01…D-04](../../plans/38-workflow-builder-assistant/decisions.md#f0--normas-adr-e-contrato));
 o resto foi decidido no planejamento do [plano 38](../../plans/38-workflow-builder-assistant/README.md)
-e está escrito na [B-01](../../plans/38-workflow-builder-assistant/F0-norms.md). A ADR-031 está
-reservada para o [plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md).
+e está escrito na [B-01](../../plans/38-workflow-builder-assistant/F0-norms.md). A ADR-031, reservada
+então para o [plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md), é a do email.
 
 **Contexto.** O editor do [plano 36](#adr-029--editor-visual-de-workflow-o-texto-é-a-fonte-o-backend-projeta-e-posiciona)
 desenha e valida, mas escrever um workflow ainda pede saber a linguagem `workflow@1` — os gatilhos,

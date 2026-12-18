@@ -59,6 +59,11 @@
       "$ref": "../definitions/workflow-outline.schema.json",
       "x-nullable": true,
       "description": "`null` while the latest version is invalid."
+    },
+    "schedule": {
+      "$ref": "../definitions/workflow-schedule.schema.json",
+      "x-nullable": true,
+      "description": "When the active version fires, for a `schedule` trigger (plan 37, B-14) — `null` for any other trigger or with none active. Absent from a backend before plan 37."
     }
   }
 }

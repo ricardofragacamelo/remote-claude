@@ -1133,6 +1133,19 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
 - **Uma execução importada** ([plano 33](../../plans/33-workflow-run-exchange/README.md)) chega como
   `workflow.runImported` `{ watchId, run }` — o resumo dela, com `origin: "imported"` — às assinaturas
   **sem `runId`** do dono; sem replay, como os outros. Ela nunca gera `runUpdated` depois: é inerte.
+- **O agendamento** ([plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md), B-14): um
+  workflow cuja versão ativa tem o gatilho `schedule` leva o bloco `schedule` — `cron`, `timezone` em
+  vigor, `nextFireAt`, `lastFiredAt` e `missed[]` (até 20, o mais novo primeiro: `at`, `reason`
+  `backendDown`·`concurrency`·`paused`, e `skipped`, quantos outros horários do mesmo trecho foram
+  pulados com ele) — no `GET /workflows`, no `GET /workflows/:id` e no `workflow.definitionChanged`.
+  Disparar ou perder um horário é a mudança `rescheduled`, com o bloco como ficou. O bloco é opcional
+  e anulável: `null` para outro gatilho ou sem versão ativa, ausente num backend de antes do plano 37.
+- **A falha de entrega** de um `email.send` ou de um `webhook.call` é o `kind` `deliveryFailed` do erro
+  da execução, com `params.channel` (`mail`·`webhook`) e `params.outcome`
+  ([04-errors-and-http](04-errors-and-http.md#achados-da-validação-de-um-workflow--email-webhook-e-agendamento)),
+  e a remediação nova `ignoreAndContinue` — o passo vira `skipped` com o motivo e a execução segue pelo
+  `next` dele ([37 · D-17](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f0--normas-e-contrato)).
+  O `kind` e a ação são abertos: um cliente antigo os desenha genericamente.
 - **O handler não loga conteúdo**: ids, estados e o `watchId`.
 - A sessão de um passo (`step.session`) leva `workspace`, a pasta em que roda — o painel abre a
   sessão nela; ausente ou `null` quando não se sabe ([32 · D-63](../../plans/32-workflow-engine/decisions.md#f7--web)).
@@ -1142,12 +1155,28 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
   ([32 · D-65](../../plans/32-workflow-engine/decisions.md#f7--web)).
 
 Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow-unwatch`,
-`acks/workflow-watching`, os cinco `events/workflow-*` (seis com o `workflow-run-imported` do plano 33, sete com o `workflow-item-updated` do plano 34), as definições `workflow-run-*`, o formato
+`acks/workflow-watching`, os cinco `events/workflow-*` (seis com o `workflow-run-imported` do plano 33, sete com o `workflow-item-updated` do plano 34), as definições `workflow-run-*` (e `workflow-schedule`, `workflow-schedule-miss` do plano 37), o formato
 `formats/run.schema.json`, os tipos TypeScript e Dart gerados, e a lista de frames do
 `contracts-guards.spec.mjs`.
 
 ---
 
+
+### Email e webhooks (REST, plano 37)
+
+Sem evento próprio: o estado do email e a lista de webhooks mudam pela configuração da instalação e
+pelo arquivo de allowlist, e a tela os relê ao abrir.
+
+```
+GET  /mail/status          → 200 MailStatus        { configured, address, lastTestAt }
+POST /mail/test            → 202                   (ao próprio chamador; 409 MAIL_NO_ADDRESS, 429 RATE_LIMITED, 503 SERVICE_UNAVAILABLE)
+GET  /webhooks/allowlist   → 200 WebhookAllowlist  { entries: [{ label, origin, pathPrefix, headers }] }
+```
+
+`address` é o do chamador, e de mais ninguém. `headers` são só os **nomes** dos cabeçalhos fixos de
+uma entrada: o valor — segredo ou não — nunca sai do backend
+([37 · D-09](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f2--webhook)). O `x-route` de
+cada schema entra com a rota, na fase que a registra (F1 e F2).
 
 ### O desenho do fluxo (REST, plano 36)
 

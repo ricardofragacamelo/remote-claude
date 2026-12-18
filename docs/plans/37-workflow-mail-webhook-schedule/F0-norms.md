@@ -19,11 +19,13 @@ plano 32 por um lado.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — Normas e ADR 🔲
+### B-01 — Normas e ADR ✅
 
 Antes de emendar, conferir o que o [plano 32](../32-workflow-engine/README.md) entregou e onde
 (R-06): o registro de validadores por ação, o caminho de disparo com `eventId`, o gancho de
 ativação, e onde o idioma do disparo é gravado (D-21). O que faltar vira decisão nova neste plano.
+**Conferido em 2026-12-18:** o que existe, onde, e como cada fase encaixa está na
+[D-24](decisions.md#f0--normas-e-contrato); o idioma, que o 32 não grava, na [D-28](decisions.md#f1--email).
 
 Emendas, cada uma apontando para a fase que a implementa:
 
@@ -46,13 +48,14 @@ Emendas, cada uma apontando para a fase que a implementa:
   D-06), o destinatário restrito, o conteúdo por opção, o corpo em HTML sanitizado com a parte em texto ([D-08](decisions.md#f1--email)), e o que fica fora (API de provedor).
 - A proposta de workflow ganha, no §14, um apontamento para este plano.
 
-### B-02 — Contrato 🔲
+### B-02 — Contrato ✅
 
 Em `packages/contracts/schema/`:
 
 - respostas novas: `mail-status` (`configured`, `address` — o endereço em uso ou nenhum —,
   `lastTestAt`) e `webhook-allowlist` (rótulo, origem, prefixo de caminho, os **nomes** dos
-  cabeçalhos fixos, nunca os valores);
+  cabeçalhos fixos, nunca os valores) — em `http/`, com o `x-route` entrando com a rota
+  ([D-25](decisions.md#f0--normas-e-contrato));
 - o schema das ações `email.send` e `webhook.call` e do gatilho `schedule` já nasce no 32
   ([32 · D-07](../32-workflow-engine/decisions.md#f1--o-formato-do-workflow)), recusado como
   `actionUnavailable`/`triggerUnavailable` até aqui: esta fase confere a forma contra o que o plano
@@ -72,7 +75,7 @@ que o backend deriva do schema ([ADR-035](../../architecture/shared/00-decisions
 com template, e a `url` do webhook recebe do catálogo, por campo, as entradas que o usuário pode usar.
 Um tipo de campo novo segue a regra 7 de [web/03](../../architecture/web/03-ui-system.md#formulários-do-editor-de-workflow).
 
-### B-03 — Variáveis de ambiente e textos 🔲
+### B-03 — Variáveis de ambiente e textos ✅
 
 No `.env.example`, cada uma com o comentário do que faz, e `pnpm env:docs` no mesmo commit (regra 13
 do AGENTS.md):
@@ -82,7 +85,11 @@ do AGENTS.md):
   `RC_MAIL_FROM`. Sem `RC_MAIL_SMTP_HOST`, o email está desligado e o boot segue.
 - `RC_WEBHOOK_TIMEOUT_MS` e `RC_WEBHOOK_MAX_RESPONSE_BYTES` (padrão 1 MiB; acima dele o passo falha
   com `responseTooLarge`, [D-12](decisions.md#f2--webhook)), com padrão.
-- `RC_WORKFLOW_SCHEDULE_TICK_MS`, o intervalo do job (padrão 30 s; o stack de e2e usa um curto).
+- `RC_WORKFLOW_SCHEDULE_TICK_MS`, o intervalo do job (padrão 30 s; o stack de e2e usa um curto), no
+  grupo Workflows.
+
+As nove entram já na tela, como `file` com o motivo `unread`, e cada fase que traz o consumidor põe o
+esquema e a classe definitiva ([D-27](decisions.md#f0--normas-e-contrato)).
 
 Cada uma também aparece na tela de configuração (regra 14 do AGENTS,
 [ADR-033](../../architecture/shared/00-decisions.md#adr-033--configuração-da-instalação-o-ambiente-é-o-padrão-a-tabela-guarda-o-que-a-tela-trocou),

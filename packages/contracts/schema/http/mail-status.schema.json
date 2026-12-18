@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/mail-status.json",
+  "title": "MailStatus",
+  "description": "`GET /mail/status` (plan 37, B-07): whether this installation sends mail, and the address the caller's mail goes to — theirs, and nobody else's (D-07).",
+  "x-kind": "http",
+  "x-type": "mail.status",
+  "type": "object",
+  "required": ["configured", "address", "lastTestAt"],
+  "properties": {
+    "configured": {
+      "type": "boolean",
+      "description": "Whether an SMTP server is set. Without one, the backend runs and every workflow that mails is invalid."
+    },
+    "address": {
+      "type": "string",
+      "maxLength": 320,
+      "description": "The address the identity provider verified in the caller's most recent token — `null` before the backend has seen one.",
+      "x-nullable": true
+    },
+    "lastTestAt": {
+      "type": "string",
+      "description": "When the caller last sent a test mail, as an ISO instant; `null` for never.",
+      "x-nullable": true
+    }
+  }
+}

@@ -5602,6 +5602,69 @@ bool usageTurnLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// An entry of the `webhooks:` section of the allowlist file a person may use (plan 37, B-08, D-09). Never a header's value: the fixed headers of an entry — secrets included — stay on the server, and only their names are listed.
+class WebhookAllowlistEntry {
+  const WebhookAllowlistEntry({
+    required this.label,
+    required this.origin,
+    required this.pathPrefix,
+    required this.headers,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WebhookAllowlistEntry.fromJson(Map<String, Object?> json) => WebhookAllowlistEntry(
+        label: json['label']! as String,
+        origin: json['origin']! as String,
+        pathPrefix: json['pathPrefix']! as String,
+        headers: (json['headers']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+      );
+
+  /// The name the installation gave the entry — its text, never translated.
+  final String label;
+
+  /// Scheme, host and port: `https://ci.example.com`. `http` only on loopback.
+  final String origin;
+
+  /// The path a `url` of the entry has to be under: `/hooks/`.
+  final String pathPrefix;
+
+  /// The names of the headers the call carries — never their values.
+  final List<String> headers;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'label': label,
+      'origin': origin,
+      'pathPrefix': pathPrefix,
+      'headers': headers,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WebhookAllowlistEntry].
+bool webhookAllowlistEntryLimitsHold(Map<String, Object?> json) {
+  if (json['label'] is String && (json['label']! as String).length > 120) {
+    return false;
+  }
+
+  if (json['origin'] is String && (json['origin']! as String).length > 300) {
+    return false;
+  }
+
+  if (json['pathPrefix'] is String && (json['pathPrefix']! as String).length > 1000) {
+    return false;
+  }
+
+  if (json['headers'] is List<Object?> && (json['headers']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  return true;
+}
+
 /// One field of an action of the catalogue (plan 36, B-07): what the form of a node draws for it.
 class WorkflowActionField {
   const WorkflowActionField({
@@ -8739,6 +8802,7 @@ class WorkflowRunError {
 
   final String messageKey;
 
+  /// What the message interpolates. For `deliveryFailed`: from a `notify`, `channels` — the channels that failed, comma-separated (plan 32); from an `email.send` or a `webhook.call` (plan 37, B-02), `channel` — `mail` · `webhook` — and `outcome` — `refused` · `unreachable` · `unknown` · `timeout` · `status` · `refusedByPolicy` · `responseTooLarge` —, with `status`, the HTTP status of the webhook's answer, when there was one.
   final Map<String, Object?> params;
 
   /// The excerpt that explains it — text, never markup.
@@ -9796,7 +9860,7 @@ class WorkflowRunRemediation {
   /// The step execution whose error it remedied; `null` for a control.
   final int? errorSeq;
 
-  /// `retry`, `stop`, `raiseLimitAndContinue`, `resumeConversation`, `resumeWithOldVersion` — or a control: `pause`, `resume`, `stop`, `abort`, `continue`, `guidance`, `limits`.
+  /// `retry`, `stop`, `raiseLimitAndContinue`, `resumeConversation`, `resumeWithOldVersion`, `ignoreAndContinue` (plan 37, D-17: the step is `skipped` with its reason and the run goes on by its `next`) — or a control: `pause`, `resume`, `stop`, `abort`, `continue`, `guidance`, `limits`.
   final String action;
 
   final String? text;
@@ -10258,6 +10322,116 @@ bool workflowRunSummaryLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// A time of a `schedule` trigger that did not fire (plan 37, B-13, D-05): skipped and recorded, never caught up. One record stands for a stretch of missed times — the most recent one, with how many others it skipped.
+class WorkflowScheduleMiss {
+  const WorkflowScheduleMiss({
+    required this.at,
+    required this.reason,
+    required this.skipped,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowScheduleMiss.fromJson(Map<String, Object?> json) => WorkflowScheduleMiss(
+        at: json['at']! as String,
+        reason: json['reason']! as String,
+        skipped: json['skipped']! as int,
+      );
+
+  /// The time that did not fire, as an ISO instant.
+  final String at;
+
+  /// `backendDown` — the backend was off at that time; `concurrency` — a run was still going and the workflow's `concurrency` is `skip`; `paused` — every workflow of the owner was paused. Open at runtime, like every enum: a reason the client does not know is drawn generically.
+  final String reason;
+
+  /// How many earlier times of the same stretch were skipped with it — `0` for one time alone.
+  final int skipped;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'at': at,
+      'reason': reason,
+      'skipped': skipped,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowScheduleMiss].
+bool workflowScheduleMissLimitsHold(Map<String, Object?> json) {
+  if (json['skipped'] is int && (json['skipped']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// When the active version of a workflow with a `schedule` trigger fires (plan 37, B-12…B-14): the cron and the zone it was activated with, the next time, the last one, and the times it missed.
+class WorkflowSchedule {
+  const WorkflowSchedule({
+    required this.cron,
+    required this.timezone,
+    required this.nextFireAt,
+    required this.lastFiredAt,
+    required this.missed,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowSchedule.fromJson(Map<String, Object?> json) => WorkflowSchedule(
+        cron: json['cron']! as String,
+        timezone: json['timezone']! as String,
+        nextFireAt: json['nextFireAt'] as String?,
+        lastFiredAt: json['lastFiredAt'] as String?,
+        missed: (json['missed']! as List<Object?>).map((item) => WorkflowScheduleMiss.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// The five fields of the active version, as written.
+  final String cron;
+
+  /// The IANA zone in force — the one written, or the server's at activation when none was (plan 37, D-13).
+  final String timezone;
+
+  /// The next time, as an ISO instant in UTC; `null` while every workflow of the owner is paused.
+  final String? nextFireAt;
+
+  /// The last time it fired, as an ISO instant; `null` before the first.
+  final String? lastFiredAt;
+
+  /// The most recent times that did not fire, the newest first — at most 20 (plan 37, B-14).
+  final List<WorkflowScheduleMiss> missed;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'cron': cron,
+      'timezone': timezone,
+      'nextFireAt': nextFireAt,
+      'lastFiredAt': lastFiredAt,
+      'missed': missed.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowSchedule].
+bool workflowScheduleLimitsHold(Map<String, Object?> json) {
+  if (json['cron'] is String && (json['cron']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['timezone'] is String && (json['timezone']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['missed'] is List<Object?> && (json['missed']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  return true;
+}
+
 class WorkflowSummaryLastRun {
   const WorkflowSummaryLastRun({
     required this.id,
@@ -10317,6 +10491,7 @@ class WorkflowSummary {
     required this.lastRun,
     required this.updatedAt,
     this.conflictsWith,
+    this.schedule,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -10331,6 +10506,7 @@ class WorkflowSummary {
         lastRun: json['lastRun'] == null ? null : WorkflowSummaryLastRun.fromJson(json['lastRun']! as Map<String, Object?>),
         updatedAt: json['updatedAt']! as String,
         conflictsWith: json['conflictsWith'] == null ? null : (json['conflictsWith']! as List<Object?>).map((item) => WorkflowAnswerer.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        schedule: json['schedule'] == null ? null : WorkflowSchedule.fromJson(json['schedule']! as Map<String, Object?>),
       );
 
   final String id;
@@ -10357,6 +10533,9 @@ class WorkflowSummary {
   /// The workflows this one wanted the same question or plan with, last time — none of them answered it, and the person did (plan 35, D-11). Absent when there was no conflict.
   final List<WorkflowAnswerer>? conflictsWith;
 
+  /// When the active version fires, for a `schedule` trigger (plan 37, B-14) — `null` for any other trigger or with none active. Absent from a backend before plan 37.
+  final WorkflowSchedule? schedule;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -10373,6 +10552,10 @@ class WorkflowSummary {
 
     if (conflictsWith != null) {
       json['conflictsWith'] = conflictsWith?.map((item) => item.toJson()).toList(growable: false);
+    }
+
+    if (schedule != null) {
+      json['schedule'] = schedule?.toJson();
     }
 
     return json;
@@ -16191,13 +16374,14 @@ bool workflowBuilderChangedPayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// A workflow of the caller changed — a version saved or imported, activated, deactivated, or the workflow deleted. Only for a watch of every run.
+/// A workflow of the caller changed — a version saved or imported, activated, deactivated, the workflow deleted, or its schedule moved on (fired or missed, plan 37). Only for a watch of every run.
 class WorkflowDefinitionChangedPayload {
   const WorkflowDefinitionChangedPayload({
     required this.watchId,
     required this.workflowId,
     required this.change,
     required this.version,
+    this.schedule,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -16206,6 +16390,7 @@ class WorkflowDefinitionChangedPayload {
         workflowId: json['workflowId'] as String?,
         change: json['change']! as String,
         version: json['version'] as int?,
+        schedule: json['schedule'] == null ? null : WorkflowSchedule.fromJson(json['schedule']! as Map<String, Object?>),
       );
 
   /// A watch of every run of the caller — only those hear of the workflows.
@@ -16214,9 +16399,13 @@ class WorkflowDefinitionChangedPayload {
   /// The workflow that changed — `null` for the global switch (`paused`, `resumed`), which is every workflow's.
   final String? workflowId;
 
+  /// `rescheduled` (plan 37, B-14): a `schedule` trigger fired or missed a time, and `schedule` carries the block as it is now.
   final String change;
 
   final int? version;
+
+  /// The schedule of the active version after the change, for a `schedule` trigger (plan 37, B-14) — `null` for any other trigger or with none active. Absent from a backend before plan 37.
+  final WorkflowSchedule? schedule;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
@@ -16226,6 +16415,10 @@ class WorkflowDefinitionChangedPayload {
       'change': change,
       'version': version,
     };
+
+    if (schedule != null) {
+      json['schedule'] = schedule?.toJson();
+    }
 
     return json;
   }
@@ -20625,6 +20818,51 @@ class KeptDeletePayload {
   }
 }
 
+/// `GET /mail/status` (plan 37, B-07): whether this installation sends mail, and the address the caller's mail goes to — theirs, and nobody else's (D-07).
+class MailStatusPayload {
+  const MailStatusPayload({
+    required this.configured,
+    required this.address,
+    required this.lastTestAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory MailStatusPayload.fromJson(Map<String, Object?> json) => MailStatusPayload(
+        configured: json['configured']! as bool,
+        address: json['address'] as String?,
+        lastTestAt: json['lastTestAt'] as String?,
+      );
+
+  /// Whether an SMTP server is set. Without one, the backend runs and every workflow that mails is invalid.
+  final bool configured;
+
+  /// The address the identity provider verified in the caller's most recent token — `null` before the backend has seen one.
+  final String? address;
+
+  /// When the caller last sent a test mail, as an ISO instant; `null` for never.
+  final String? lastTestAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'configured': configured,
+      'address': address,
+      'lastTestAt': lastTestAt,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [MailStatusPayload].
+bool mailStatusPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['address'] is String && (json['address']! as String).length > 320) {
+    return false;
+  }
+
+  return true;
+}
+
 /// `GET /engines/:engine/mcp-servers`: every server of the caller, in that engine (plan 13, B-19).
 class McpServerListPayload {
   const McpServerListPayload({
@@ -24426,6 +24664,38 @@ bool versionsPayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// `GET /webhooks/allowlist` (plan 37, B-08): the entries of the `webhooks:` section of the allowlist file the caller may use — none for an entry whose `users` does not name them. Read-only: changing it is editing the file on the machine (D-09).
+class WebhookAllowlistPayload {
+  const WebhookAllowlistPayload({
+    required this.entries,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WebhookAllowlistPayload.fromJson(Map<String, Object?> json) => WebhookAllowlistPayload(
+        entries: (json['entries']! as List<Object?>).map((item) => WebhookAllowlistEntry.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<WebhookAllowlistEntry> entries;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'entries': entries.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WebhookAllowlistPayload].
+bool webhookAllowlistPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['entries'] is List<Object?> && (json['entries']! as List<Object?>).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
 /// `POST /workflows/:id/export-to`: the file written into an allowed folder, and its tag for the next write (plan 32, B-32).
 class WorkflowExportedPayload {
   const WorkflowExportedPayload({
@@ -25214,6 +25484,7 @@ class WorkflowDetailPayload {
     required this.active,
     required this.lastActivation,
     required this.outline,
+    this.schedule,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -25224,6 +25495,7 @@ class WorkflowDetailPayload {
         active: json['active'] == null ? null : WorkflowActivation.fromJson(json['active']! as Map<String, Object?>),
         lastActivation: json['lastActivation'] == null ? null : WorkflowActivation.fromJson(json['lastActivation']! as Map<String, Object?>),
         outline: json['outline'] == null ? null : WorkflowOutline.fromJson(json['outline']! as Map<String, Object?>),
+        schedule: json['schedule'] == null ? null : WorkflowSchedule.fromJson(json['schedule']! as Map<String, Object?>),
       );
 
   final String id;
@@ -25241,6 +25513,9 @@ class WorkflowDetailPayload {
   /// `null` while the latest version is invalid.
   final WorkflowOutline? outline;
 
+  /// When the active version fires, for a `schedule` trigger (plan 37, B-14) — `null` for any other trigger or with none active. Absent from a backend before plan 37.
+  final WorkflowSchedule? schedule;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -25251,6 +25526,10 @@ class WorkflowDetailPayload {
       'lastActivation': lastActivation?.toJson(),
       'outline': outline?.toJson(),
     };
+
+    if (schedule != null) {
+      json['schedule'] = schedule?.toJson();
+    }
 
     return json;
   }

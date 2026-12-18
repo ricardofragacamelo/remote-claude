@@ -1509,6 +1509,12 @@ Claude, e não vai.
   a exportação em Markdown do registro (§17.3) — é o caso que justifica a opção.
 - Retry com o mesmo desenho do push.
 
+> **Contrato no [plano 37](../plans/37-workflow-mail-webhook-schedule/README.md)** e na
+> [ADR-031](../architecture/shared/00-decisions.md#adr-031--email-por-smtp-genérico-só-para-o-próprio-usuário):
+> o destinatário é o endereço que o provedor de identidade verificou no token mais recente; o corpo é
+> Markdown mandado como HTML sanitizado com a parte em texto; e o `webhook.call` devolve o corpo da
+> resposta inteiro, como campo de conteúdo — onde o plano diverge desta proposta, vale o plano.
+
 ---
 
 ## 15. Segurança

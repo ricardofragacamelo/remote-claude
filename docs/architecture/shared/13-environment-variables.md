@@ -151,6 +151,7 @@ Per connection, and announced in `connection.ready` so a client learns them by b
 | `RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES` | `2000` | Importing runs: how many entries the whole file may hold. |
 | `RC_WORKFLOW_RUN_IMPORT_MAX_RATIO` | `100` | Importing runs: how many times one entry may expand over its compressed size (a zip bomb past it). |
 | `RC_WORKFLOW_RUN_LOG_MAX_BYTES` | `2097152` | The largest log of a run this installation keeps, in bytes — past it, the start and the end are kept, with a mark where the middle was (an imported one too). |
+| `RC_WORKFLOW_SCHEDULE_TICK_MS` | `30000` | How often the backend looks for the scheduled times that came due, in milliseconds (plan 37). A time fires at most this late; the e2e stack sets a short one. |
 
 ## The Claude CLI's own configuration
 
@@ -203,6 +204,21 @@ How a permission request reaches somebody who is not at the browser. Three value
 | `RC_PUSH_CREDENTIALS_FILE` | `./.secrets/push-credentials.json` | The service account that signs the token exchange, as a FILE. Never a variable: a private key in an environment variable is a private key in every process listing and every crash dump. The file is never committed — `pnpm scan:secrets` is what enforces that. |
 | `RC_PUSH_SCOPE` | `https://push.invalid/auth/messaging` | What that exchange asks for. |
 | `RC_MCP_SECRET_KEY_FILE` | `./.secrets/mcp-secret.key` | The key an MCP server's env and header values are encrypted with (AES-256-GCM, plan 13, D-02), as a FILE — the same discipline as RC_PUSH_CREDENTIALS_FILE above, and never committed. Base64 of exactly 32 bytes; a missing or unusable file does not stop the boot, but a server WITH a secret is not stored until there is one. |
+
+## Email and webhooks (plan 37)
+
+The two ways a workflow speaks, on its own, to the world outside this machine (docs/plans/37-workflow-mail-webhook-schedule/README.md, ADR-031). Mail goes only to the owner of the workflow, at the address the identity provider verified; a webhook reaches only an entry of the `webhooks:` section of the allowlist file, whose secret headers live in files beside it. Like push, a mail server that is not set up does NOT stop the boot: every workflow that mails is then invalid, and the health report says why. No password and no header value is ever a variable — only the path to the file that holds it.
+
+| Variable | Default | Description |
+|---|---|---|
+| `RC_MAIL_SMTP_HOST` | *(empty)* | The SMTP server mail leaves through (a host name or an address). Empty switches mail off. |
+| `RC_MAIL_SMTP_PORT` | `587` | Its port: 587 for `starttls`, 465 for `tls`. |
+| `RC_MAIL_SMTP_SECURITY` | `starttls` | How the connection is protected: `starttls` (plain, then upgraded — refused if the server does not offer it), `tls` (encrypted from the first byte) or `none`, accepted only for `localhost`, where the test double of the e2e listens. |
+| `RC_MAIL_SMTP_USER` | *(empty)* | The user the server is logged in to with. Empty sends without logging in. |
+| `RC_MAIL_SMTP_PASSWORD_FILE` | *(empty)* | The FILE that holds that user's password, read when the first mail goes out. Never the password itself: a password in a variable is a password in every process listing. Never committed. |
+| `RC_MAIL_FROM` | *(empty)* | The sender of every mail (`Workflows <workflows@example.com>`). Required once a host is set. |
+| `RC_WEBHOOK_TIMEOUT_MS` | `10000` | How long a webhook call may take, in milliseconds, connection and answer together. Past it, the step fails with `timeout` and is tried again like a network failure. |
+| `RC_WEBHOOK_MAX_RESPONSE_BYTES` | `1048576` | The largest answer of a webhook the step reads, in bytes (1 MiB). The whole body up to it is the step's output; past it the step fails with `responseTooLarge` — never cut short in silence. |
 
 ## Devices (plan 17)
 

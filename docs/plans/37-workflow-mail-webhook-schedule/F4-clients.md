@@ -8,6 +8,10 @@ Plano: [37 — Email, webhook e agendamento](README.md) · Cenários: [scenarios
 onde vai o email (e um teste), quais webhooks a instalação permite, quando o workflow roda de novo,
 o que foi perdido e por quê, e como remediar uma entrega que falhou.
 
+**Desde a F0 (2026-12-18):** a `url` do webhook no editor é um tipo de campo novo, `webhook`, com as
+opções de `GET /webhooks/allowlist` — o catálogo de ações continua o mesmo para todos
+([D-26](decisions.md#f0--normas-e-contrato)).
+
 ---
 
 ## Tarefas

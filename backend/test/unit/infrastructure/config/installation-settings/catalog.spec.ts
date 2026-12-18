@@ -227,3 +227,36 @@ describe('the catalogue of the variables of the environment (ADR-033)', () => {
     expect(CORE_CATALOG[0]?.key).toBe('RC_POSTGRES_PORT');
   });
 });
+
+describe('the variables of plan 37, declared before their readers — S-04, D-27', () => {
+  const MAIL_AND_WEBHOOKS = [
+    'RC_MAIL_SMTP_HOST',
+    'RC_MAIL_SMTP_PORT',
+    'RC_MAIL_SMTP_SECURITY',
+    'RC_MAIL_SMTP_USER',
+    'RC_MAIL_SMTP_PASSWORD_FILE',
+    'RC_MAIL_FROM',
+    'RC_WEBHOOK_TIMEOUT_MS',
+    'RC_WEBHOOK_MAX_RESPONSE_BYTES',
+  ];
+
+  it('puts the mail and the webhook in a group of their own, in the order of .env.example', () => {
+    expect(
+      CATALOG.filter((each) => each.group === 'emailAndWebhooks').map((each) => each.key),
+    ).toEqual(MAIL_AND_WEBHOOKS);
+  });
+
+  it('puts the cadence of the schedule with the other variables of the workflows', () => {
+    expect(byKey.get('RC_WORKFLOW_SCHEDULE_TICK_MS')).toMatchObject({
+      group: 'workflows',
+      id: 'workflowScheduleTickMs',
+    });
+  });
+
+  it.each([...MAIL_AND_WEBHOOKS, 'RC_WORKFLOW_SCHEDULE_TICK_MS'])(
+    'shows %s as declared and read by nothing yet, and never as a secret',
+    (key) => {
+      expect(byKey.get(key)).toMatchObject({ apply: 'file', fileReason: 'unread', secret: false });
+    },
+  );
+});

@@ -124,7 +124,7 @@ const claudeSettings: EngineSettingsDeclaration = {
     },
     {
       key: CLI_CONFIG_DIR,
-      after: 'RC_WORKFLOW_RUN_LOG_MAX_BYTES',
+      after: 'RC_WORKFLOW_SCHEDULE_TICK_MS',
       group: CLI_GROUP,
       apply: 'file',
       fileReason: 'stack',

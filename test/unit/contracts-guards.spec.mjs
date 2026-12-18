@@ -44,6 +44,14 @@ import {
   isWorkflowDryRun,
   isWorkflowDryRunRequest,
   isWorkflowBuilderBind,
+  isMailStatusPayload,
+  isWebhookAllowlistEntry,
+  isWebhookAllowlistPayload,
+  isWorkflowDefinitionChangedPayload,
+  isWorkflowSchedule,
+  isWorkflowScheduleMiss,
+  WEBHOOK_ALLOWLIST_ENTRY_LIMITS,
+  WORKFLOW_SCHEDULE_LIMITS,
   isWorkflowBuilderChangedPayload,
   isWorkflowBuilderConversation,
   isWorkflowBuilderFinding,
@@ -2004,5 +2012,81 @@ describe('the assistant in each situation — plan 41, B-02', () => {
     ).toBe(true);
     expect(isWorkflowBuilderBind({ workflowId: 'w1' })).toBe(true);
     expect(isWorkflowBuilderBind({})).toBe(false);
+  });
+});
+
+/**
+ * Plan 37, B-02 — the mail, the webhook and the schedule, as the clients read them. Every field is
+ * new or optional, which is what keeps `v` at 1.
+ */
+describe('the mail, the webhooks and the schedule — plan 37', () => {
+  const entry = {
+    label: 'CI',
+    origin: 'https://ci.example.com',
+    pathPrefix: '/hooks/',
+    headers: ['Authorization'],
+  };
+  const miss = { at: '2026-12-18T09:00:00.000Z', reason: 'backendDown', skipped: 2 };
+  const schedule = {
+    cron: '0 9 * * 1-5',
+    timezone: 'America/Sao_Paulo',
+    nextFireAt: '2026-12-19T12:00:00.000Z',
+    lastFiredAt: null,
+    missed: [miss],
+  };
+
+  /** S-02 */
+  it('reads the status of the mail, configured or not, with an address or none', () => {
+    expect(
+      isMailStatusPayload({ configured: true, address: 'me@example.com', lastTestAt: null }),
+    ).toBe(true);
+    expect(isMailStatusPayload({ configured: false, address: null, lastTestAt: null })).toBe(true);
+    expect(isMailStatusPayload({ address: null, lastTestAt: null })).toBe(false);
+  });
+
+  /** S-02 */
+  it('reads the webhooks a person may use, and a schedule with its missed times', () => {
+    expect(isWebhookAllowlistPayload({ entries: [entry] })).toBe(true);
+    expect(isWebhookAllowlistPayload({ entries: [] })).toBe(true);
+    expect(isWebhookAllowlistEntry({ ...entry, headers: [] })).toBe(true);
+    expect(isWorkflowSchedule(schedule)).toBe(true);
+    expect(isWorkflowSchedule({ ...schedule, nextFireAt: null, missed: [] })).toBe(true);
+    expect(isWorkflowScheduleMiss(miss)).toBe(true);
+    expect(isWorkflowScheduleMiss({ ...miss, reason: 'solarFlare' })).toBe(true);
+  });
+
+  /** S-02 */
+  it('hears a schedule that moved on, and a change from before plan 37 with no schedule', () => {
+    const change = { watchId: 'w1', workflowId: 'wf1', change: 'rescheduled', version: 3 };
+
+    expect(isWorkflowDefinitionChangedPayload({ ...change, schedule })).toBe(true);
+    expect(isWorkflowDefinitionChangedPayload({ ...change, schedule: null })).toBe(true);
+    expect(isWorkflowDefinitionChangedPayload({ ...change, change: 'saved' })).toBe(true);
+  });
+
+  /** S-03 — the value of a header never fits where its name goes. */
+  it('refuses an entry that carries its headers with their values', () => {
+    expect(isWebhookAllowlistEntry({ ...entry, headers: { Authorization: 'Bearer x' } })).toBe(
+      false,
+    );
+    expect(isWebhookAllowlistEntry({ ...entry, headers: undefined })).toBe(false);
+    const names = (/** @type {number} */ count) =>
+      Array.from({ length: count }, (_, index) => `X-Header-${index}`);
+    const max = WEBHOOK_ALLOWLIST_ENTRY_LIMITS.headers.maxItems;
+    expect(isWebhookAllowlistEntry({ ...entry, headers: names(max) })).toBe(true);
+    expect(isWebhookAllowlistEntry({ ...entry, headers: names(max + 1) })).toBe(false);
+  });
+
+  /** S-03 */
+  it('bounds the missed times at twenty and the cron at its length', () => {
+    const misses = (/** @type {number} */ count) => Array.from({ length: count }, () => miss);
+    const most = WORKFLOW_SCHEDULE_LIMITS.missed.maxItems;
+    const longest = WORKFLOW_SCHEDULE_LIMITS.cron.maxLength;
+
+    expect(most).toBe(20);
+    expect(isWorkflowSchedule({ ...schedule, missed: misses(most) })).toBe(true);
+    expect(isWorkflowSchedule({ ...schedule, missed: misses(most + 1) })).toBe(false);
+    expect(isWorkflowSchedule({ ...schedule, cron: 'x'.repeat(longest) })).toBe(true);
+    expect(isWorkflowSchedule({ ...schedule, cron: 'x'.repeat(longest + 1) })).toBe(false);
   });
 });

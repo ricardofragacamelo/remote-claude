@@ -10,6 +10,15 @@ uma vez por passo e visita (com um reenvio só da entrega incerta), com retry na
 falhas passageiras e um `deliveryFailed` remediável nas outras. Sem SMTP configurado, nada quebra:
 o workflow que usa email é inválido, e a saúde diz por quê.
 
+**Desde a F0 (2026-12-18):** a validação encaixa por helper do domínio e campos novos do
+`InstallationSnapshot`, e a ação entra no `WORKFLOW_AVAILABILITY` junto com o executor; o `ActionContext`
+ganha a visita; `ignoreAndContinue` entra em `run-error.value-object.ts` ([D-24](decisions.md#f0--normas-e-contrato)).
+O idioma do disparo e o da ativação são gravados aqui ([D-28](decisions.md#f1--email)). As `RC_MAIL_*`
+saem do `unread` com o esquema e a classe `restart` ([D-27](decisions.md#f0--normas-e-contrato)); o
+`x-route` de `http/mail-status` entra com a rota ([D-25](decisions.md#f0--normas-e-contrato)); o motivo
+do check `mail` entra na tabela de motivos do [04](../../architecture/shared/04-errors-and-http.md#motivos-de-check)
+junto com o `HEALTH_REASONS`.
+
 ---
 
 ## Tarefas

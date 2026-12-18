@@ -18,7 +18,7 @@
     "action": {
       "type": "string",
       "maxLength": 64,
-      "description": "`retry`, `stop`, `raiseLimitAndContinue`, `resumeConversation`, `resumeWithOldVersion` — or a control: `pause`, `resume`, `stop`, `abort`, `continue`, `guidance`, `limits`."
+      "description": "`retry`, `stop`, `raiseLimitAndContinue`, `resumeConversation`, `resumeWithOldVersion`, `ignoreAndContinue` (plan 37, D-17: the step is `skipped` with its reason and the run goes on by its `next`) — or a control: `pause`, `resume`, `stop`, `abort`, `continue`, `guidance`, `limits`."
     },
     "text": {
       "type": "string",

@@ -23,10 +23,10 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | as normas emendadas (03-modules, 04-errors-and-http, 05-websocket-protocol, 08-authentication) e a ADR nova existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ⬜ |
-| S-02 | o bloco `schedule`, o `deliveryFailed`, a remediação `ignoreAndContinue`, `mail-status` e `webhook-allowlist` saem iguais em TypeScript e Dart (`pnpm contracts:check`) | eq | unit | — | B-02 | ⬜ |
-| S-03 | o guard gerado recusa `webhook-allowlist` com um campo de valor de cabeçalho, `missed[]` acima do teto de 20 e `cron` acima do `maxLength` | fron | unit | `INVALID_INPUT` | B-02 | ⬜ |
-| S-04 | cada variável nova (`RC_MAIL_*`, `RC_WEBHOOK_*`, `RC_WORKFLOW_SCHEDULE_TICK_MS`) tem comentário no `.env.example` e entrada no catálogo gerado (o teste de unidade da raiz), e aparece na seção "Variáveis de ambiente" no grupo "Email e webhooks", com a classe e os três textos em `en` e `pt-BR` (os testes do catálogo do backend e o i18n do web — regra 14, [D-22](decisions.md#f0--normas-e-contrato)) | eq | unit | — | B-03 | ⬜ |
+| S-01 | as normas emendadas (03-modules, 04-errors-and-http, 05-websocket-protocol, 08-authentication) e a ADR nova existem, e todo link novo resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ✅ |
+| S-02 | o bloco `schedule`, o `deliveryFailed`, a remediação `ignoreAndContinue`, `mail-status` e `webhook-allowlist` saem iguais em TypeScript e Dart (`pnpm contracts:check`) | eq | unit | — | B-02 | ✅ |
+| S-03 | o guard gerado recusa `webhook-allowlist` com os cabeçalhos levando valor (um mapa nome → valor, no lugar da lista de nomes — [D-25](decisions.md#f0--normas-e-contrato)), `missed[]` acima do teto de 20 e `cron` acima do `maxLength` | fron | unit | `INVALID_INPUT` | B-02 | ✅ |
+| S-04 | cada variável nova (`RC_MAIL_*`, `RC_WEBHOOK_*`, `RC_WORKFLOW_SCHEDULE_TICK_MS`) tem comentário no `.env.example` e entrada no catálogo gerado (o teste de unidade da raiz), e aparece na seção "Variáveis de ambiente" no grupo "Email e webhooks" (o intervalo do agendamento, no grupo Workflows — [D-27](decisions.md#f0--normas-e-contrato)), com a classe e os três textos em `en` e `pt-BR` (os testes do catálogo do backend e o i18n do web — regra 14, [D-22](decisions.md#f0--normas-e-contrato)) | eq | unit | — | B-03 | ✅ |
 
 ## O endereço verificado — B-04
 

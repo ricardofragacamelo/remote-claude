@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/webhook-allowlist-entry.json",
+  "title": "WebhookAllowlistEntry",
+  "description": "An entry of the `webhooks:` section of the allowlist file a person may use (plan 37, B-08, D-09). Never a header's value: the fixed headers of an entry — secrets included — stay on the server, and only their names are listed.",
+  "type": "object",
+  "required": ["label", "origin", "pathPrefix", "headers"],
+  "properties": {
+    "label": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "The name the installation gave the entry — its text, never translated."
+    },
+    "origin": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Scheme, host and port: `https://ci.example.com`. `http` only on loopback."
+    },
+    "pathPrefix": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "The path a `url` of the entry has to be under: `/hooks/`."
+    },
+    "headers": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "The names of the headers the call carries — never their values.",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

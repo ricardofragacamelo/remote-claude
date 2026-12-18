@@ -38,6 +38,18 @@ const FILE_ONLY: Readonly<Record<string, FileReason>> = {
   RC_WORKSPACE_ALLOWLIST_FILE: 'stack',
   RC_PID_FILE: 'stack',
   RC_PERMISSION_RULE_REMINDER_INTERVAL_MS: 'unread',
+  // Plan 37 declares its variables before their readers (plan 37, D-27): each one leaves this list,
+  // with its schema and its class, in the phase that reads it — the mail's in F1, the webhook's in
+  // F2, the schedule's in F3.
+  RC_WORKFLOW_SCHEDULE_TICK_MS: 'unread',
+  RC_MAIL_SMTP_HOST: 'unread',
+  RC_MAIL_SMTP_PORT: 'unread',
+  RC_MAIL_SMTP_SECURITY: 'unread',
+  RC_MAIL_SMTP_USER: 'unread',
+  RC_MAIL_SMTP_PASSWORD_FILE: 'unread',
+  RC_MAIL_FROM: 'unread',
+  RC_WEBHOOK_TIMEOUT_MS: 'unread',
+  RC_WEBHOOK_MAX_RESPONSE_BYTES: 'unread',
   RC_OPERATOR_SUBS: 'authority',
 };
 
@@ -157,6 +169,7 @@ const GROUPS: readonly (readonly [string, readonly (string | Runtime)[]])[] = [
       runtime('RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES'),
       runtime('RC_WORKFLOW_RUN_IMPORT_MAX_RATIO'),
       runtime('RC_WORKFLOW_RUN_LOG_MAX_BYTES'),
+      'RC_WORKFLOW_SCHEDULE_TICK_MS',
     ],
   ],
   [
@@ -180,6 +193,19 @@ const GROUPS: readonly (readonly [string, readonly (string | Runtime)[]])[] = [
   [
     'pushNotifications',
     ['RC_PUSH_ENDPOINT', 'RC_PUSH_CREDENTIALS_FILE', 'RC_PUSH_SCOPE', 'RC_MCP_SECRET_KEY_FILE'],
+  ],
+  [
+    'emailAndWebhooks',
+    [
+      'RC_MAIL_SMTP_HOST',
+      'RC_MAIL_SMTP_PORT',
+      'RC_MAIL_SMTP_SECURITY',
+      'RC_MAIL_SMTP_USER',
+      'RC_MAIL_SMTP_PASSWORD_FILE',
+      'RC_MAIL_FROM',
+      'RC_WEBHOOK_TIMEOUT_MS',
+      'RC_WEBHOOK_MAX_RESPONSE_BYTES',
+    ],
   ],
   [
     'devices',

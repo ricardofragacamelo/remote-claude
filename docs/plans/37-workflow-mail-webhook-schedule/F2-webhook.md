@@ -9,6 +9,12 @@ correr antes, ela as cria, e a F1 as usa.
 cabeçalhos secretos que só o servidor conhece, seguindo redirecionamento só dentro da lista e
 conectando no IP que checou, uma vez por passo e visita, e devolve o corpo da resposta como conteúdo.
 
+**Desde a F0 (2026-12-18):** o `method` já é `POST`·`PUT` no schema e o `webhook.call`, o
+`session.start` e o `session.prompt` já têm `includeContent` ([D-25](decisions.md#f0--normas-e-contrato));
+o `x-route` de `http/webhook-allowlist` entra com a rota; as `RC_WEBHOOK_*` saem do `unread` com o
+esquema e a classe `runtime`, e o teste "keeps runtime to…" do catálogo ganha a família `RC_WEBHOOK_`
+([D-27](decisions.md#f0--normas-e-contrato)). A validação encaixa como na F1 ([D-24](decisions.md#f0--normas-e-contrato)).
+
 ---
 
 ## Tarefas

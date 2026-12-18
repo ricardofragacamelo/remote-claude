@@ -1141,6 +1141,18 @@ export interface UsageTurn {
   readonly models: readonly UsageTurnModelsItem[];
 }
 
+/** An entry of the `webhooks:` section of the allowlist file a person may use (plan 37, B-08, D-09). Never a header's value: the fixed headers of an entry — secrets included — stay on the server, and only their names are listed. */
+export interface WebhookAllowlistEntry {
+  /** The name the installation gave the entry — its text, never translated. */
+  readonly label: string;
+  /** Scheme, host and port: `https://ci.example.com`. `http` only on loopback. */
+  readonly origin: string;
+  /** The path a `url` of the entry has to be under: `/hooks/`. */
+  readonly pathPrefix: string;
+  /** The names of the headers the call carries — never their values. */
+  readonly headers: readonly string[];
+}
+
 /** One field of an action of the catalogue (plan 36, B-07): what the form of a node draws for it. */
 export interface WorkflowActionField {
   readonly name: string;
@@ -1669,6 +1681,7 @@ export interface WorkflowRunError {
   /** `sessionFailed`, `invalidOutput`, `permissionDenied`, `limitExceeded`, `timeout`, `interrupted`, `noCapacity`, `deliveryFailed`, `definitionChanged` — and the ones plan 34 adds. Open: a kind the client does not know is drawn generically. */
   readonly kind: string;
   readonly messageKey: string;
+  /** What the message interpolates. For `deliveryFailed`: from a `notify`, `channels` — the channels that failed, comma-separated (plan 32); from an `email.send` or a `webhook.call` (plan 37, B-02), `channel` — `mail` · `webhook` — and `outcome` — `refused` · `unreachable` · `unknown` · `timeout` · `status` · `refusedByPolicy` · `responseTooLarge` —, with `status`, the HTTP status of the webhook's answer, when there was one. */
   readonly params: Readonly<Record<string, unknown>>;
   /** The excerpt that explains it — text, never markup. */
   readonly details: string | null;
@@ -1854,7 +1867,7 @@ export interface WorkflowRunRemediation {
   readonly at: string;
   /** The step execution whose error it remedied; `null` for a control. */
   readonly errorSeq: number | null;
-  /** `retry`, `stop`, `raiseLimitAndContinue`, `resumeConversation`, `resumeWithOldVersion` — or a control: `pause`, `resume`, `stop`, `abort`, `continue`, `guidance`, `limits`. */
+  /** `retry`, `stop`, `raiseLimitAndContinue`, `resumeConversation`, `resumeWithOldVersion`, `ignoreAndContinue` (plan 37, D-17: the step is `skipped` with its reason and the run goes on by its `next`) — or a control: `pause`, `resume`, `stop`, `abort`, `continue`, `guidance`, `limits`. */
   readonly action: string;
   readonly text: string | null;
   readonly by: string;
@@ -1933,6 +1946,30 @@ export interface WorkflowRunSummary {
   readonly durationMs: number | null;
 }
 
+/** A time of a `schedule` trigger that did not fire (plan 37, B-13, D-05): skipped and recorded, never caught up. One record stands for a stretch of missed times — the most recent one, with how many others it skipped. */
+export interface WorkflowScheduleMiss {
+  /** The time that did not fire, as an ISO instant. */
+  readonly at: string;
+  /** `backendDown` — the backend was off at that time; `concurrency` — a run was still going and the workflow's `concurrency` is `skip`; `paused` — every workflow of the owner was paused. Open at runtime, like every enum: a reason the client does not know is drawn generically. */
+  readonly reason: 'backendDown' | 'concurrency' | 'paused';
+  /** How many earlier times of the same stretch were skipped with it — `0` for one time alone. */
+  readonly skipped: number;
+}
+
+/** When the active version of a workflow with a `schedule` trigger fires (plan 37, B-12…B-14): the cron and the zone it was activated with, the next time, the last one, and the times it missed. */
+export interface WorkflowSchedule {
+  /** The five fields of the active version, as written. */
+  readonly cron: string;
+  /** The IANA zone in force — the one written, or the server's at activation when none was (plan 37, D-13). */
+  readonly timezone: string;
+  /** The next time, as an ISO instant in UTC; `null` while every workflow of the owner is paused. */
+  readonly nextFireAt: string | null;
+  /** The last time it fired, as an ISO instant; `null` before the first. */
+  readonly lastFiredAt: string | null;
+  /** The most recent times that did not fire, the newest first — at most 20 (plan 37, B-14). */
+  readonly missed: readonly WorkflowScheduleMiss[];
+}
+
 export interface WorkflowSummaryLastRun {
   readonly id: string;
   /** A state of `run@1`. */
@@ -1956,6 +1993,8 @@ export interface WorkflowSummary {
   readonly updatedAt: string;
   /** The workflows this one wanted the same question or plan with, last time — none of them answered it, and the person did (plan 35, D-11). Absent when there was no conflict. */
   readonly conflictsWith?: readonly WorkflowAnswerer[];
+  /** When the active version fires, for a `schedule` trigger (plan 37, B-14) — `null` for any other trigger or with none active. Absent from a backend before plan 37. */
+  readonly schedule?: WorkflowSchedule | null;
 }
 
 /** One input of a model's form (plan 34, B-28): its name, its kind, the key of its label, and its default. */
@@ -3184,14 +3223,17 @@ export interface WorkflowBuilderChangedPayload {
   readonly conversation: WorkflowBuilderConversation;
 }
 
-/** A workflow of the caller changed — a version saved or imported, activated, deactivated, or the workflow deleted. Only for a watch of every run. */
+/** A workflow of the caller changed — a version saved or imported, activated, deactivated, the workflow deleted, or its schedule moved on (fired or missed, plan 37). Only for a watch of every run. */
 export interface WorkflowDefinitionChangedPayload {
   /** A watch of every run of the caller — only those hear of the workflows. */
   readonly watchId: string;
   /** The workflow that changed — `null` for the global switch (`paused`, `resumed`), which is every workflow's. */
   readonly workflowId: string | null;
-  readonly change: 'saved' | 'activated' | 'deactivated' | 'deleted' | 'paused' | 'resumed';
+  /** `rescheduled` (plan 37, B-14): a `schedule` trigger fired or missed a time, and `schedule` carries the block as it is now. */
+  readonly change: 'saved' | 'activated' | 'deactivated' | 'deleted' | 'paused' | 'resumed' | 'rescheduled';
   readonly version: number | null;
+  /** The schedule of the active version after the change, for a `schedule` trigger (plan 37, B-14) — `null` for any other trigger or with none active. Absent from a backend before plan 37. */
+  readonly schedule?: WorkflowSchedule | null;
 }
 
 /** A step of a run failed with an error that waits for a remediation. */
@@ -4085,6 +4127,16 @@ export interface KeptDeletePayload {
   readonly kept: KeptDeletePayloadKept;
 }
 
+/** `GET /mail/status` (plan 37, B-07): whether this installation sends mail, and the address the caller's mail goes to — theirs, and nobody else's (D-07). */
+export interface MailStatusPayload {
+  /** Whether an SMTP server is set. Without one, the backend runs and every workflow that mails is invalid. */
+  readonly configured: boolean;
+  /** The address the identity provider verified in the caller's most recent token — `null` before the backend has seen one. */
+  readonly address: string | null;
+  /** When the caller last sent a test mail, as an ISO instant; `null` for never. */
+  readonly lastTestAt: string | null;
+}
+
 /** `GET /engines/:engine/mcp-servers`: every server of the caller, in that engine (plan 13, B-19). */
 export interface McpServerListPayload {
   readonly servers: readonly McpServer[];
@@ -4853,6 +4905,11 @@ export interface VersionsPayload {
   readonly engines: readonly VersionsPayloadEnginesItem[];
 }
 
+/** `GET /webhooks/allowlist` (plan 37, B-08): the entries of the `webhooks:` section of the allowlist file the caller may use — none for an entry whose `users` does not name them. Read-only: changing it is editing the file on the machine (D-09). */
+export interface WebhookAllowlistPayload {
+  readonly entries: readonly WebhookAllowlistEntry[];
+}
+
 /** `POST /workflows/:id/export-to`: the file written into an allowed folder, and its tag for the next write (plan 32, B-32). */
 export interface WorkflowExportedPayload {
   readonly path: string;
@@ -4995,6 +5052,8 @@ export interface WorkflowDetailPayload {
   readonly lastActivation: WorkflowActivation | null;
   /** `null` while the latest version is invalid. */
   readonly outline: WorkflowOutline | null;
+  /** When the active version fires, for a `schedule` trigger (plan 37, B-14) — `null` for any other trigger or with none active. Absent from a backend before plan 37. */
+  readonly schedule?: WorkflowSchedule | null;
 }
 
 /** `GET /workspaces`: the roots this caller may use. Only theirs: a root of somebody else is not listed at all (plan 06). */
@@ -5265,6 +5324,14 @@ export const USAGE_TOTALS_LIMITS = {
 export const USAGE_TURN_LIMITS = {
   durationMs: { minimum: 0 },
   models: { maxItems: 32 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WebhookAllowlistEntry}. */
+export const WEBHOOK_ALLOWLIST_ENTRY_LIMITS = {
+  label: { maxLength: 120 },
+  origin: { maxLength: 300 },
+  pathPrefix: { maxLength: 1000 },
+  headers: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowActionField}. */
@@ -5773,6 +5840,18 @@ export const WORKFLOW_RUN_SUMMARY_LIMITS = {
   trigger: { maxLength: 64 },
   sessions: { minimum: 0 },
   durationMs: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowScheduleMiss}. */
+export const WORKFLOW_SCHEDULE_MISS_LIMITS = {
+  skipped: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowSchedule}. */
+export const WORKFLOW_SCHEDULE_LIMITS = {
+  cron: { maxLength: 200 },
+  timezone: { maxLength: 64 },
+  missed: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowSummaryLastRun}. */
@@ -6315,6 +6394,11 @@ export const KEPT_DELETE_PAYLOAD_KEPT_LIMITS = {
   entries: { maxItems: 100000 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link MailStatusPayload}. */
+export const MAIL_STATUS_PAYLOAD_LIMITS = {
+  address: { maxLength: 320 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link McpServerListPayload}. */
 export const MCP_SERVER_LIST_PAYLOAD_LIMITS = {
   servers: { maxItems: 10000 },
@@ -6540,6 +6624,11 @@ export const USAGE_TIMESERIES_PAYLOAD_LIMITS = {
 /** The bounds the schema gives the fields of {@link VersionsPayload}. */
 export const VERSIONS_PAYLOAD_LIMITS = {
   engines: { maxItems: 32 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WebhookAllowlistPayload}. */
+export const WEBHOOK_ALLOWLIST_PAYLOAD_LIMITS = {
+  entries: { maxItems: 200 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowExportedPayload}. */
@@ -8198,6 +8287,28 @@ export function isUsageTurn(value: unknown): value is UsageTurn {
 }
 
 /**
+ * Whether `value` carries every required field of {@link WebhookAllowlistEntry}. Unknown fields are accepted.
+ */
+export function isWebhookAllowlistEntry(value: unknown): value is WebhookAllowlistEntry {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['label'] === 'string',
+    typeof record['origin'] === 'string',
+    typeof record['pathPrefix'] === 'string',
+    Array.isArray(record['headers']),
+    withinMaxLength(record['label'], 120),
+    withinMaxLength(record['origin'], 300),
+    withinMaxLength(record['pathPrefix'], 1000),
+    withinMaxItems(record['headers'], 20),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowActionField}. Unknown fields are accepted.
  */
 export function isWorkflowActionField(value: unknown): value is WorkflowActionField {
@@ -9696,6 +9807,46 @@ export function isWorkflowRunSummary(value: unknown): value is WorkflowRunSummar
     withinMaxLength(record['trigger'], 64),
     atLeast(record['sessions'], 0),
     atLeast(record['durationMs'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowScheduleMiss}. Unknown fields are accepted.
+ */
+export function isWorkflowScheduleMiss(value: unknown): value is WorkflowScheduleMiss {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['at'] === 'string',
+    typeof record['reason'] === 'string',
+    typeof record['skipped'] === 'number',
+    atLeast(record['skipped'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowSchedule}. Unknown fields are accepted.
+ */
+export function isWorkflowSchedule(value: unknown): value is WorkflowSchedule {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['cron'] === 'string',
+    typeof record['timezone'] === 'string',
+    nullOr(record['nextFireAt'], typeof record['nextFireAt'] === 'string'),
+    nullOr(record['lastFiredAt'], typeof record['lastFiredAt'] === 'string'),
+    Array.isArray(record['missed']),
+    withinMaxLength(record['cron'], 200),
+    withinMaxLength(record['timezone'], 64),
+    withinMaxItems(record['missed'], 20),
   ].every(Boolean);
 }
 
@@ -13769,6 +13920,24 @@ export function isKeptDeletePayload(value: unknown): value is KeptDeletePayload 
 }
 
 /**
+ * Whether `value` carries every required field of {@link MailStatusPayload}. Unknown fields are accepted.
+ */
+export function isMailStatusPayload(value: unknown): value is MailStatusPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['configured'] === 'boolean',
+    nullOr(record['address'], typeof record['address'] === 'string'),
+    nullOr(record['lastTestAt'], typeof record['lastTestAt'] === 'string'),
+    withinMaxLength(record['address'], 320),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link McpServerListPayload}. Unknown fields are accepted.
  */
 export function isMcpServerListPayload(value: unknown): value is McpServerListPayload {
@@ -15309,6 +15478,22 @@ export function isVersionsPayload(value: unknown): value is VersionsPayload {
     typeof record['defaultEngine'] === 'string',
     Array.isArray(record['engines']),
     withinMaxItems(record['engines'], 32),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WebhookAllowlistPayload}. Unknown fields are accepted.
+ */
+export function isWebhookAllowlistPayload(value: unknown): value is WebhookAllowlistPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['entries']),
+    withinMaxItems(record['entries'], 200),
   ].every(Boolean);
 }
 
@@ -17627,7 +17812,7 @@ export function isWorkflowBuilderChangedFrame(value: unknown): value is Workflow
   );
 }
 
-/** A workflow of the caller changed — a version saved or imported, activated, deactivated, or the workflow deleted. Only for a watch of every run. */
+/** A workflow of the caller changed — a version saved or imported, activated, deactivated, the workflow deleted, or its schedule moved on (fired or missed, plan 37). Only for a watch of every run. */
 export interface WorkflowDefinitionChangedFrame extends Omit<Envelope, 'kind' | 'type' | 'payload'> {
   readonly kind: 'event';
   readonly type: 'workflow.definitionChanged';

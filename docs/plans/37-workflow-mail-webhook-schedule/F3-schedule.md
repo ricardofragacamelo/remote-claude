@@ -8,6 +8,13 @@ D-15, além da [D-05](decisions.md#f0--normas-e-contrato) (✅).
 horário, uma vez por horário, respeitando `concurrency` e `maxRunsPerHour`; o horário perdido com o
 backend desligado é pulado, registrado e avisado.
 
+**Desde a F0 (2026-12-18):** o bloco `schedule` e a mudança `rescheduled` já estão no contrato
+([D-25](decisions.md#f0--normas-e-contrato)); o disparo é o `WorkflowTriggers.onFact` com `workflowId`,
+no molde do `FolderTriggers.emit()`, e o `triggerMatches` ganha o caso `schedule`; a `ScheduleTriggers`
+entra na lista do `Activations` ([D-24](decisions.md#f0--normas-e-contrato)); o idioma vem da F1
+([D-28](decisions.md#f1--email)); `RC_WORKFLOW_SCHEDULE_TICK_MS` sai do `unread` com o esquema e a
+classe `runtime` ([D-27](decisions.md#f0--normas-e-contrato)).
+
 ---
 
 ## Tarefas
