@@ -7,6 +7,8 @@ import { ChoiceSelect, FORM_CONTROL, formControlBorder } from '@/shared/componen
 import { cn } from '@/shared/lib/utils';
 import { catalogText } from '../../lib/catalog-text';
 import { optionHelp, optionLabel } from '../../lib/field-texts';
+import type { ScopeOption } from '../../lib/scope-options';
+import { insertedAt, useInsertion } from './value-insertion';
 
 /** What every control is handed. */
 export interface ControlProps {
@@ -69,6 +71,7 @@ export function DraftInput({
   read,
   commit,
   className,
+  insertable = false,
   ...attributes
 }: {
   readonly value: unknown;
@@ -76,11 +79,28 @@ export function DraftInput({
   read(draft: string): unknown;
   commit(value: unknown): void;
   readonly className?: string | undefined;
+  /** "Available data" may insert into it at its cursor (plan 42, D-10). */
+  readonly insertable?: boolean;
 } & Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   'value' | 'onChange' | 'onFocus' | 'onBlur' | 'className'
 >): React.JSX.Element {
   const { draft, setDraft, setWriting } = useDraft(value);
+  const insertion = useInsertion();
+  const focused = (event: React.FocusEvent<HTMLInputElement>): void => {
+    setWriting(true);
+    const element = event.currentTarget;
+    if (insertable) {
+      insertion?.focused({
+        element,
+        insert: (token) => {
+          const next = insertedAt(element.value, element, token);
+          setDraft(next);
+          commit(read(next));
+        },
+      });
+    }
+  };
   return (
     <input
       {...attributes}
@@ -88,9 +108,7 @@ export function DraftInput({
       spellCheck={false}
       aria-invalid={invalid}
       className={cn(FORM_CONTROL, formControlBorder(invalid), className)}
-      onFocus={() => {
-        setWriting(true);
-      }}
+      onFocus={focused}
       onChange={(event) => {
         setDraft(event.target.value);
       }}
@@ -135,9 +153,10 @@ export function TextControl({
   invalid,
   commit,
   completions = [],
-}: ControlProps & { readonly completions?: readonly string[] }): React.JSX.Element {
+}: ControlProps & { readonly completions?: readonly ScopeOption[] }): React.JSX.Element {
   const { t } = useTranslation();
-  const list = field.type === 'template' && completions.length > 0 ? `${id}-list` : undefined;
+  const template = field.type === 'template';
+  const list = template && completions.length > 0 ? `${id}-list` : undefined;
   const placeholders: Partial<Record<WorkflowActionField['type'], string>> = {
     duration: t('workflowEditor.field.durationExample'),
     template: t('workflowEditor.field.templateExample', { example: '{{ inputs.name }}' }),
@@ -148,10 +167,11 @@ export function TextControl({
         id={id}
         value={value}
         list={list}
+        insertable={template}
         inputMode={field.type === 'number' ? 'numeric' : undefined}
         placeholder={placeholders[field.type]}
         invalid={invalid}
-        className={field.type === 'template' ? 'font-mono' : undefined}
+        className={template ? 'font-mono' : undefined}
         read={(draft) =>
           field.type === 'number' ? numberOf(draft) : draft === '' ? undefined : draft
         }
@@ -160,12 +180,17 @@ export function TextControl({
       {list !== undefined && (
         <datalist id={list}>
           {completions.map((option) => (
-            <option key={option} value={option} />
+            <option key={option.value} value={option.value} label={optionHint(option)} />
           ))}
         </datalist>
       )}
     </>
   );
+}
+
+/** What an option says beside its template: its type, and what it is. */
+export function optionHint(option: ScopeOption): string {
+  return option.description === null ? option.type : `${option.type} · ${option.description}`;
 }
 
 /** Yes or no, said beside the box. */

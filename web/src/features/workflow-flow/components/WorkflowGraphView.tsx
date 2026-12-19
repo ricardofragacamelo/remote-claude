@@ -80,9 +80,18 @@ function dataOf(
     draggable: movable(props, node.id),
     direction: props.graph.direction === 'right' ? 'right' : 'down',
     ...markOf(props.marks, node.id),
+    ...simulatedOf(props.simulated, node.id),
     ...handlers,
     ...editingOf(props.editing, node.id),
   };
+}
+
+/** The failure a test made on purpose of a step — nothing outside a test (plan 42, S-72). */
+function simulatedOf(
+  simulated: WorkflowGraphViewProps['simulated'],
+  id: string,
+): Pick<FlowNodeData, 'simulated'> {
+  return simulated?.has(id) === true ? { simulated: true } : {};
 }
 
 /** The mark of a step in a comparison — nothing outside one (plan 41, B-08). */

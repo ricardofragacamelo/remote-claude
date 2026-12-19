@@ -4,6 +4,11 @@ import type {
   WorkflowDetailPayload,
   WorkflowDryRun,
   WorkflowDryRunRequest,
+  WorkflowScopePayload,
+  WorkflowTestCase,
+  WorkflowTestCaseDetailPayload,
+  WorkflowTestCaseListPayload,
+  WorkflowTestCaseRunPayload,
   WorkflowValidationPayload,
   WorkflowVersion,
   WorkflowVersionListPayload,
@@ -81,4 +86,49 @@ export function restoreWorkflowVersion(
 /** A run of the flow with no effect (plan 36, B-20): the text on the editor, the inputs, the choices. */
 export function dryRunWorkflow(id: string, ask: WorkflowDryRunRequest): Promise<WorkflowDryRun> {
   return api.post(`/workflows/${enc(id)}/dry-run`, ask);
+}
+
+/**
+ * What [step] of [yaml] may read (plan 42, B-09): the scope of data, nothing saved. The text never
+ * reaches a log.
+ */
+export function fetchDataScope(
+  yaml: string,
+  step: string | null,
+  signal: AbortSignal,
+): Promise<WorkflowScopePayload> {
+  return api.post('/workflows/scope', { yaml, step }, { signal });
+}
+
+/** A test case as it is written: everything but what the backend gives it (plan 42, B-12). */
+export type TestCaseBody = Omit<WorkflowTestCase, 'id' | 'createdAt' | 'updatedAt'>;
+
+/** The test cases of a workflow, by name (plan 42, B-12). */
+export function fetchTestCases(id: string): Promise<WorkflowTestCaseListPayload> {
+  return api.get(`/workflows/${enc(id)}/test-cases`);
+}
+
+export function createTestCase(
+  id: string,
+  body: TestCaseBody,
+): Promise<WorkflowTestCaseDetailPayload> {
+  return api.post(`/workflows/${enc(id)}/test-cases`, body);
+}
+
+/** The whole case again — a rename sends the rest as it was. */
+export function changeTestCase(
+  id: string,
+  caseId: string,
+  body: TestCaseBody,
+): Promise<WorkflowTestCaseDetailPayload> {
+  return api.patch(`/workflows/${enc(id)}/test-cases/${enc(caseId)}`, body);
+}
+
+export function removeTestCase(id: string, caseId: string): Promise<void> {
+  return api.delete(`/workflows/${enc(id)}/test-cases/${enc(caseId)}`);
+}
+
+/** Every case of the workflow over [yaml], the text on the editor (plan 42, S-35). */
+export function runTestCases(id: string, yaml: string): Promise<WorkflowTestCaseRunPayload> {
+  return api.post(`/workflows/${enc(id)}/test-cases/run`, { yaml });
 }

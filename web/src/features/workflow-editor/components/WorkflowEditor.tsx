@@ -8,12 +8,14 @@ import type {
   WorkflowGraph,
   WorkflowGraphNode,
   WorkflowIssue,
+  WorkflowOutlineInputsItem,
 } from '@remote-claude/contracts';
 
 import { useCodeEditorEngine } from '@/features/editor';
 import type { CodeEditorEngine, CodeView, TextMarker } from '@/features/editor';
 import { useWorkflowFeed } from '@/features/workflow';
 import { wholeGraph } from '@/features/workflow-flow';
+import type { NodeMenuItem } from '@/features/workflow-flow';
 import { Button } from '@/shared/components/ui/button';
 import { ErrorState } from '@/shared/components/ErrorState';
 import {
@@ -37,7 +39,7 @@ import { useEditorLayout } from '../hooks/useEditorLayout';
 import type { EditorLayout } from '../hooks/useEditorLayout';
 import { QUICK_ASKS } from '../lib/quick-asks';
 import type { QuickAsk } from '../lib/quick-asks';
-import { fixable, problemsRequest } from '../lib/problems';
+import { fixable, issueKey, problemsRequest } from '../lib/problems';
 import { applyOperation } from '../lib/workflow-document';
 import { useWorkflowDocument } from '../hooks/useWorkflowDocument';
 import type { WorkflowDocument } from '../hooks/useWorkflowDocument';
@@ -47,6 +49,12 @@ import { useWorkflowValidation } from '../hooks/useWorkflowValidation';
 import { useEditorAssistant } from '../hooks/useEditorAssistant';
 import type { AssistantEntry, EditorAssistant } from '../hooks/useEditorAssistant';
 import { useDryRun } from '../hooks/useDryRun';
+import { useTestCases } from '../hooks/useTestCases';
+import { useWorkflowDraft } from '../hooks/useWorkflowDraft';
+import { useTemplateCompletion } from '../hooks/useTemplateCompletion';
+import { useTestSetup } from '../hooks/useTestSetup';
+import { exampleInputs } from '../lib/test-inputs';
+import { stepIds } from '../lib/step-reading';
 import type { DryRunState } from '../hooks/useDryRun';
 import { useEditorTools } from '../hooks/useEditorTools';
 import { useSaveWorkflow } from '../hooks/useSaveWorkflow';
@@ -56,6 +64,8 @@ import { LeaveGuard } from './LeaveGuard';
 import { ResumeBanner } from './ResumeBanner';
 import type { ResumeBannerProps, ResumeEditing } from './ResumeBanner';
 import { SaveNotice } from './SaveNotice';
+import { DraftBanner } from './DraftBanner';
+import { RemoveStepFix } from './RemoveStepFix';
 import { holds, linesOf, nodeAtLine, nodeOfIssue } from '../lib/selection';
 import { ActionPalette } from './ActionPalette';
 import { ActivationReview } from './ActivationReview';
@@ -110,7 +120,12 @@ interface Editing {
 }
 
 /** The markers of the problems, with the quick fix of each that has a certain correction (S-77). */
-function markersOf(errors: readonly WorkflowIssue[], text: string, t: TFunction): TextMarker[] {
+function markersOf(
+  errors: readonly WorkflowIssue[],
+  text: string,
+  t: TFunction,
+  severity: TextMarker['severity'] = 'error',
+): TextMarker[] {
   return errors.flatMap((issue) => {
     if (issue.line === null) {
       return [];
@@ -124,7 +139,7 @@ function markersOf(errors: readonly WorkflowIssue[], text: string, t: TFunction)
         line: issue.line,
         column: issue.column ?? 1,
         message: t(issue.messageKey, issue.params),
-        severity: 'error' as const,
+        severity,
         ...(fixed?.kind === 'edited'
           ? { fix: { title: t('workflowEditor.problems.fix'), text: fixed.text } }
           : {}),
@@ -144,6 +159,7 @@ function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPay
   const check = useWorkflowValidation(document.text, {
     graph: workflow.latest.graph ?? null,
     errors: workflow.latest.check.errors,
+    warnings: workflow.latest.check.warnings,
     valid: workflow.latest.check.valid,
     outline: workflow.latest.check.outline,
   });
@@ -157,8 +173,13 @@ function useEditing(engine: CodeEditorEngine | null, workflow: WorkflowDetailPay
   const lineAsked = useRef<number | null>(null);
 
   useEffect(() => {
-    document.model?.setMarkers(markersOf(check.errors, document.model.getValue(), t));
-  }, [document.model, check.errors, t]);
+    const value = document.model?.getValue() ?? '';
+    // The warnings too, with the correction of each that has one (plan 42, B-14).
+    document.model?.setMarkers([
+      ...markersOf(check.errors, value, t),
+      ...markersOf(check.warnings, value, t, 'warning'),
+    ]);
+  }, [document.model, check.errors, check.warnings, t]);
 
   // The text shown again — "Show in the text" — opens on the chosen step's lines (plan 39, S-70).
   const chosenNow = useRef({ graph, selected });
@@ -268,6 +289,8 @@ function TextSlot({
 function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
   const save = useSaveWorkflow(workflow.id, workflow.latest.head.number);
   const test = useDryRun(workflow.id);
+  const setup = useTestSetup(stepIds(editing.graph));
+  const cases = useTestCases(workflow.id);
   const [tab, setTab] = useState<EditorTab>('step');
   const [activating, setActivating] = useState<number | 'latest' | null>(null);
   const [rearranging, setRearranging] = useState(false);
@@ -281,6 +304,8 @@ function useEditorActions(workflow: WorkflowDetailPayload, editing: Editing) {
   return {
     save,
     test,
+    setup,
+    cases,
     tab,
     setTab,
     activating,
@@ -324,6 +349,60 @@ function walkedBy(graph: WorkflowGraph, test: DryRunState): ReadonlySet<string> 
     ...result.path.map((step) => step.step),
     ...graph.edges.filter((edge) => pairs.has(`${edge.from}>${edge.to}`)).map((edge) => edge.id),
   ]);
+}
+
+/** The steps a test failed on purpose — their own mark on the drawing (plan 42, S-72). */
+function simulatedBy(test: DryRunState): ReadonlySet<string> {
+  return new Set(
+    (test.result?.path ?? []).filter((step) => step.simulated === true).map((step) => step.step),
+  );
+}
+
+/**
+ * "Test from here" and "Simulate a failure here" in the menu of a node (plan 42, B-11, S-70, S-71):
+ * the test runs at once — with the inputs it ran with last, or the examples — and the panel opens.
+ */
+function testItems(
+  id: string,
+  context: {
+    readonly t: TFunction;
+    readonly actions: ReturnType<typeof useEditorActions>;
+    readonly text: string;
+    readonly inputs: readonly WorkflowOutlineInputsItem[];
+    open(): void;
+  },
+): NodeMenuItem[] {
+  const { t, actions, text } = context;
+  const inputs = actions.test.asked?.inputs ?? exampleInputs(context.inputs);
+  const show = (): void => {
+    actions.setTab('test');
+    context.open();
+  };
+  const failing = actions.setup.failures.includes(id)
+    ? actions.setup.failures
+    : [...actions.setup.failures, id];
+  return [
+    {
+      key: 'testFrom',
+      label: t('workflowEditor.test.fromHere'),
+      onSelect: () => {
+        actions.setup.begin(id);
+        show();
+        actions.test.run(text, { inputs, from: id, failures: actions.setup.failures });
+      },
+    },
+    {
+      key: 'simulateFailure',
+      label: t('workflowEditor.test.failHere'),
+      onSelect: () => {
+        if (!actions.setup.failures.includes(id)) {
+          actions.setup.toggle(id);
+        }
+        show();
+        actions.test.run(text, { inputs, from: actions.setup.from, failures: failing });
+      },
+    },
+  ];
 }
 
 /** The last step of the top in the text — where a step added with none chosen goes (S-56). */
@@ -683,8 +762,17 @@ function EditorBody({
   const { layout } = editorLayout;
   const problems = useRef<HTMLElement>(null);
   const [canvasNotice, setCanvasNotice] = useState<string | null>(null);
+  const [ignored, setIgnored] = useState<ReadonlySet<string>>(new Set());
+  const [removing, setRemoving] = useState<WorkflowIssue | null>(null);
   const newer = workflow.latest.head.number > actions.save.base;
   const document = editing.document;
+  // The text not saved, kept by the browser (plan 42, B-13).
+  const draft = useWorkflowDraft(
+    workflow.id,
+    document.model === null ? null : document.text,
+    document.dirty,
+    actions.save.base,
+  );
   const assistant = useEditorAssistant({
     workflowId: workflow.id,
     version: workflow.latest.head.number,
@@ -696,6 +784,7 @@ function EditorBody({
     },
   });
   useOpeningStep(step, editing.graph, editing.choose);
+  useTemplateCompletion(engine, editing.graph);
   // The shortcuts of the canvas live while the focus is in it or in the palette (plan 40, D-03).
   const focusKeys = useFocusKeyContext('workflowEditor');
   const canvas = useCanvasEditing({
@@ -720,6 +809,15 @@ function EditorBody({
           assistant.pointAt(id);
         },
       },
+      ...testItems(id, {
+        t,
+        actions,
+        text: document.text,
+        inputs: editing.check.outline?.inputs ?? [],
+        open: () => {
+          editorLayout.setMode('design');
+        },
+      }),
     ],
     onNotice: setCanvasNotice,
   });
@@ -743,9 +841,12 @@ function EditorBody({
       editing.choose(added);
     }
   };
+  // The warnings of good practice, the ones ignored in this session left out (plan 42, S-92).
+  const warnings = editing.check.warnings.filter((issue) => !ignored.has(issueKey(issue)));
   const status: EditorStatus = {
     dirty: document.dirty,
     problems: editing.check.errors.length,
+    warnings: warnings.length,
     canUndo: document.canUndo,
     canRedo: document.canRedo,
     onUndo: document.undo,
@@ -757,7 +858,10 @@ function EditorBody({
   };
   /** The certain correction of one problem — from the problems or beside a field of the top. */
   const fixIssue = (issue: WorkflowIssue): void => {
-    if (issue.fix !== undefined) {
+    // Removing a step is asked first (plan 42, D-05).
+    if (issue.fix?.kind === 'removeStep') {
+      setRemoving(issue);
+    } else if (issue.fix !== undefined) {
       tools.fix(issue.fix);
     }
   };
@@ -827,6 +931,7 @@ function EditorBody({
             }
           },
           highlighted: walkedBy(editing.graph, actions.test),
+          simulated: simulatedBy(actions.test),
           editing: canvas.editing,
         }}
       />
@@ -864,6 +969,13 @@ function EditorBody({
         }}
       />
       {resume !== null && <ResumeBanner {...resume} workflow={workflow} dirty={document.dirty} />}
+      <DraftBanner
+        draft={draft}
+        text={document.text}
+        onRecover={(text) => {
+          document.replace(text);
+        }}
+      />
       <SaveNotice
         state={actions.save.state}
         newer={newer}
@@ -903,6 +1015,8 @@ function EditorBody({
             check={editing.check}
             tools={tools}
             test={actions.test}
+            setup={actions.setup}
+            cases={actions.cases}
             onActivate={actions.setActivating}
             onRestored={(version, text) => {
               document.reload(text);
@@ -960,6 +1074,24 @@ function EditorBody({
           onFixAll={fixAll}
           onAsk={askAssistant}
           ready={document.model !== null}
+          warnings={warnings}
+          onIgnore={(issue) => {
+            setIgnored((current) => new Set([...current, issueKey(issue)]));
+          }}
+        />
+      )}
+      {removing?.fix !== undefined && (
+        <RemoveStepFix
+          step={removing.fix.field}
+          onConfirm={() => {
+            if (removing.fix !== undefined) {
+              tools.fix(removing.fix);
+            }
+            setRemoving(null);
+          }}
+          onClose={() => {
+            setRemoving(null);
+          }}
         />
       )}
       <EditorDialogs

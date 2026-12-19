@@ -14,6 +14,8 @@ export interface TextCheck {
   /** The last graph that read — kept while the text does not read (S-63). */
   readonly graph: WorkflowGraph | null;
   readonly errors: readonly WorkflowIssue[];
+  /** The warnings of good practice and of the installation — never keeping it from activating (plan 42, B-14). */
+  readonly warnings: readonly WorkflowIssue[];
   readonly valid: boolean;
   /** The outline of the text while it is valid — the inputs the test asks for (B-21). */
   readonly outline: WorkflowOutline | null;
@@ -37,6 +39,7 @@ export function useWorkflowValidation(
   initial: {
     readonly graph: WorkflowGraph | null;
     readonly errors: readonly WorkflowIssue[];
+    readonly warnings: readonly WorkflowIssue[];
     readonly valid: boolean;
     readonly outline: WorkflowOutline | null;
   },
@@ -44,6 +47,7 @@ export function useWorkflowValidation(
   const [check, setCheck] = useState<TextCheck>({
     graph: initial.graph,
     errors: initial.errors,
+    warnings: initial.warnings,
     valid: initial.valid,
     outline: initial.outline,
     stale: null,
@@ -81,6 +85,7 @@ export function useWorkflowValidation(
           setCheck((current) => ({
             graph: graph ?? current.graph,
             errors: answer.errors,
+            warnings: answer.warnings,
             valid: answer.valid,
             outline: answer.outline,
             stale: graph !== null ? null : readable(text) ? 'format' : 'unreadable',

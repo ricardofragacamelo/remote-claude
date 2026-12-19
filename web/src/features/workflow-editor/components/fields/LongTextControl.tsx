@@ -2,8 +2,11 @@ import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib/utils';
-import { controlBorder, useDraft } from './controls';
+import { groupedOptions } from '../../lib/scope-options';
+import type { ScopeOption } from '../../lib/scope-options';
+import { controlBorder, optionHint, useDraft } from './controls';
 import type { ControlProps } from './controls';
+import { insertedAt, useInsertion } from './value-insertion';
 
 const MIN_ROWS = 4;
 const MAX_ROWS = 18;
@@ -28,7 +31,7 @@ export function rowsOf(text: string): number {
  * cursor is.
  */
 export function LongTextControl(
-  props: ControlProps & { readonly completions?: readonly string[] },
+  props: ControlProps & { readonly completions?: readonly ScopeOption[] },
 ): React.JSX.Element {
   const { t } = useTranslation();
   const { draft, setDraft, setWriting } = useDraft(props.value);
@@ -39,12 +42,18 @@ export function LongTextControl(
   }, [draft]);
   const insertable = field.type === 'longTemplate' && completions.length > 0;
   const lines = draft === '' ? 0 : draft.split('\n').length;
+  const insertion = useInsertion();
   const insert = (token: string): void => {
-    const start = box.current?.selectionStart ?? draft.length;
-    const end = box.current?.selectionEnd ?? draft.length;
-    const next = `${draft.slice(0, start)}${token}${draft.slice(end)}`;
+    const next = box.current === null ? `${draft}${token}` : insertedAt(draft, box.current, token);
     setDraft(next);
     commit(next);
+  };
+  const focused = (event: React.FocusEvent<HTMLTextAreaElement>): void => {
+    setWriting(true);
+    if (field.type === 'longTemplate') {
+      // "Available data" inserts where its cursor is (plan 42, D-10).
+      insertion?.focused({ element: event.currentTarget, insert });
+    }
   };
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
@@ -64,9 +73,7 @@ export function LongTextControl(
           'focus-visible:outline-2 focus-visible:outline-ring',
           controlBorder(invalid),
         )}
-        onFocus={() => {
-          setWriting(true);
-        }}
+        onFocus={focused}
         onChange={(event) => {
           setDraft(event.target.value);
         }}
@@ -86,10 +93,17 @@ export function LongTextControl(
             }}
           >
             <option value="">{t('workflowEditor.longText.insert')}</option>
-            {completions.map((completion) => (
-              <option key={completion} value={completion}>
-                {completion}
-              </option>
+            {groupedOptions(completions).map(({ group, options }) => (
+              <optgroup key={group} label={t(`workflowEditor.dataGroup.${group}`)}>
+                {options.map((option) => (
+                  <option key={option.value} value={option.value} title={optionHint(option)}>
+                    {t('workflowEditor.longText.option', {
+                      expression: option.expression,
+                      type: option.type,
+                    })}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         )}

@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/utils';
 import { fieldProblem } from '../../lib/field-values';
 import type { FieldProblem } from '../../lib/field-values';
 import { fieldTexts, optionHelp, optionLabel } from '../../lib/field-texts';
+import type { ScopeOption } from '../../lib/scope-options';
 import {
   BooleanControl,
   CONTROL,
@@ -32,8 +33,8 @@ import type { WorkflowAgent } from '../../lib/workflow-agent';
 
 /** What a field of a form needs of the screen around it. */
 export interface FieldContext {
-  /** What a template completes with: the steps before, the inputs declared. */
-  readonly completions: readonly string[];
+  /** What a template completes with: what the step may read (plan 42, B-09). */
+  readonly completions: readonly ScopeOption[];
   /** The steps a fallback may go to. */
   readonly steps: readonly string[];
   /** The engines of this installation. */

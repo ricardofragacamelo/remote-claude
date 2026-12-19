@@ -20,6 +20,10 @@ import { NodeForm } from './NodeForm';
 import type { NodeFormProps } from './NodeForm';
 import { NodePanel } from './NodePanel';
 import { StepExits } from './StepExits';
+import { useDataScope } from '../hooks/useDataScope';
+import { clientOptions, optionsOf } from '../lib/scope-options';
+import { DataPanel } from './DataPanel';
+import { InsertionProvider } from './fields/value-insertion';
 
 export interface StepPanelProps {
   readonly node: WorkflowGraphNode | null;
@@ -155,16 +159,21 @@ function StepEditing({
 }): React.JSX.Element {
   const { t } = useTranslation();
   const { tools } = panel;
+  const scope = useDataScope(panel.text, node.id, !panel.locked);
+  const options = scope.items === null ? null : optionsOf(scope.items, t);
+  const before = stepsBefore(panel.graph, node.id);
+  const inputs = inputNames(panel.text);
   return (
-    <>
+    <InsertionProvider>
       <StepForm
         step={node.id}
         action={action}
         values={reading.fields}
         source={{
           step: node.id,
-          before: stepsBefore(panel.graph, node.id),
-          inputs: inputNames(panel.text),
+          before,
+          inputs,
+          options,
           steps: panel.graph.nodes
             .filter((each) => !each.id.startsWith('$'))
             .map((each) => each.id),
@@ -190,6 +199,7 @@ function StepEditing({
           }
         }}
       />
+      <DataPanel scope={scope} options={options ?? clientOptions(before, inputs)} />
       <ExitsSection step={node.id}>
         <StepExits
           step={node.id}
@@ -223,7 +233,7 @@ function StepEditing({
         <Trash2 className="size-4" aria-hidden />
         {t('workflowEditor.remove.action', { step: node.id })}
       </Button>
-    </>
+    </InsertionProvider>
   );
 }
 

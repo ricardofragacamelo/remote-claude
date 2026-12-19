@@ -6,6 +6,8 @@ import { useEngines } from '@/features/session';
 import type { FieldContext } from '../components/fields/FieldEditor';
 import { fieldIssues } from '../lib/field-issues';
 import type { WorkflowAgent } from '../lib/workflow-agent';
+import { clientOptions } from '../lib/scope-options';
+import type { ScopeOption } from '../lib/scope-options';
 
 /** What the fields of one step — or of the top, for `step` null — need of the screen. */
 export interface FieldContextSource {
@@ -14,6 +16,11 @@ export interface FieldContextSource {
   readonly before: readonly string[];
   /** The inputs the workflow declares, for `{{ inputs.x }}`. */
   readonly inputs: readonly string[];
+  /**
+   * What the step may read, as the backend said (plan 42, B-09, D-16) — the steps before and the
+   * inputs stand in while it has not come, or did not.
+   */
+  readonly options?: readonly ScopeOption[] | null;
   /** Every step of the workflow, where a fallback may go. */
   readonly steps: readonly string[];
   readonly capabilities: readonly string[];
@@ -47,6 +54,11 @@ function inheritedAt(
   return inherits === 'nested' && !path.includes('.') ? null : workflow;
 }
 
+/** What a template offers: the scope of the backend, or — until it comes — the steps and the inputs. */
+function completionsOf(source: FieldContextSource): readonly ScopeOption[] {
+  return source.options ?? clientOptions(source.before, source.inputs);
+}
+
 /** The context of the fields of a form: completions, steps, engines, the validator, the assistant. */
 export function useFieldContext(source: FieldContextSource): FieldContext {
   const { t } = useTranslation();
@@ -59,10 +71,7 @@ export function useFieldContext(source: FieldContextSource): FieldContext {
     [source.errors, source.step, t],
   );
   return {
-    completions: [
-      ...source.before.map((step) => `{{ steps.${step}.output }}`),
-      ...source.inputs.map((input) => `{{ inputs.${input} }}`),
-    ],
+    completions: completionsOf(source),
     steps: source.steps,
     engines: enginesOf(engines.directory),
     capabilities: source.capabilities,

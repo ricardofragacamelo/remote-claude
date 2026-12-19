@@ -46,7 +46,11 @@ describe('what the fields of a form need of the screen — plan 42, useFieldCont
   it('completes with the steps before and the inputs, and lists the steps and the engines', async () => {
     backend();
     const { result } = renderHook(() => useFieldContext(SOURCE), { wrapper: providers() });
-    expect(result.current.completions).toEqual(['{{ steps.plan.output }}', '{{ inputs.topic }}']);
+    // Until the backend's scope comes, the steps before and the inputs (plan 42, D-16).
+    expect(result.current.completions.map((option) => option.value)).toEqual([
+      '{{ inputs.topic }}',
+      '{{ steps.plan.output }}',
+    ]);
     expect(result.current.steps).toEqual(['plan', 'review']);
     expect(result.current.capabilities).toEqual(['structuredOutput']);
     await waitFor(() => {

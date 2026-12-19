@@ -42,6 +42,7 @@ import 'monaco-editor/languages/definitions/yaml/register';
 
 import type { TextRange } from '@/shared/lib/files-drag';
 import type * as port from '../types/code-editor';
+import { templateStart } from './template-cursor';
 import { withEol } from './text';
 
 /**
@@ -78,6 +79,47 @@ async function describeYaml(
     return;
   }
   await yaml.update(options);
+}
+
+/** The completer of templates in force, and the models it is for (plan 42, B-10). */
+let templates: { readonly suffix: string; readonly completer: port.TemplateCompleter } | null =
+  null;
+
+/** The provider of templates, registered the first time a completer is given. */
+let templateProvider: monaco.IDisposable | null = null;
+
+/** The values a template may read, offered as it is typed — nothing outside one (S-66, S-67). */
+const TEMPLATE_PROVIDER: monaco.languages.CompletionItemProvider = {
+  triggerCharacters: ['{', '.', ' '],
+  async provideCompletionItems(model, position) {
+    const start = templateStart(model.getLineContent(position.lineNumber), position.column);
+    const active = templates;
+    if (start === null || active === null || !model.uri.path.endsWith(active.suffix)) {
+      return { suggestions: [] };
+    }
+    const range = new monaco.Range(
+      position.lineNumber,
+      start,
+      position.lineNumber,
+      position.column,
+    );
+    const found = await active.completer(model.getValue(), position.lineNumber);
+    return {
+      suggestions: found.map((suggestion) => ({
+        label: suggestion.label,
+        kind: monaco.languages.CompletionItemKind.Variable,
+        insertText: suggestion.label,
+        detail: suggestion.detail,
+        ...(suggestion.documentation === null ? {} : { documentation: suggestion.documentation }),
+        range,
+      })),
+    };
+  },
+};
+
+function completeTemplates(suffix: string, completer: port.TemplateCompleter | null): void {
+  templates = completer === null ? null : { suffix, completer };
+  templateProvider ??= monaco.languages.registerCompletionItemProvider('yaml', TEMPLATE_PROVIDER);
 }
 
 const SEVERITIES = {
@@ -587,6 +629,7 @@ export function createMonacoEngine(): port.CodeEditorEngine {
     createDiffView: (host, content, options) => new MonacoDiffView(host, content, options),
     colorize: (code, language) => monaco.editor.colorize(code, language, { tabSize: 2 }),
     describeYaml,
+    completeTemplates,
     setTheme: (theme) => {
       monaco.editor.setTheme(THEMES[theme]);
     },

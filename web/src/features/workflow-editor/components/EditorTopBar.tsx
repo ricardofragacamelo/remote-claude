@@ -11,6 +11,7 @@ import {
   Sparkles,
   Undo2,
 } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowDetailPayload } from '@remote-claude/contracts';
 
@@ -35,6 +36,8 @@ export interface EditorStatus {
   readonly dirty: boolean;
   /** How many problems the text has — 0 when it is valid. */
   readonly problems: number;
+  /** How many warnings it has, never ignored ones — "Valid · 2 warnings" (plan 42, S-90). */
+  readonly warnings?: number;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   onUndo(): void;
@@ -99,6 +102,13 @@ function SaveState({ dirty }: { readonly dirty: boolean }): React.JSX.Element {
   );
 }
 
+/** "Valid", and how many warnings when there are some (plan 42, S-90). */
+function validText(t: TFunction, warnings: number): string {
+  return warnings === 0
+    ? t('workflowEditor.top.valid')
+    : t('workflowEditor.top.validWarnings', { count: warnings });
+}
+
 /** "Valid", or how many problems — a button that opens them (S-44). */
 function Validity({ status }: { readonly status: EditorStatus }): React.JSX.Element {
   const { t } = useTranslation();
@@ -113,7 +123,7 @@ function Validity({ status }: { readonly status: EditorStatus }): React.JSX.Elem
     >
       <Icon aria-hidden className="size-4" />
       {valid
-        ? t('workflowEditor.top.valid')
+        ? validText(t, status.warnings ?? 0)
         : t('workflowEditor.top.problems', { count: status.problems })}
     </Button>
   );

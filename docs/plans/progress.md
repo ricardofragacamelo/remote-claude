@@ -59,7 +59,7 @@ lidos dos arquivos de fase e das matrizes de cenário de **todos** os planos. O 
 39-workflow-editor-redesign       ████████████████████ 100%   ✅ concluído
 40-workflow-canvas-editing        ████████████████████ 100%   ✅ concluído
 41-workflow-assistant-modes       ████████████████████ 100%   ✅ concluído
-42-workflow-data-test-run         ███████░░░░░░░░░░░░░  33%   🔄 em andamento
+42-workflow-data-test-run         ████████████░░░░░░░░  58%   🔄 em andamento
 43-mobile-workflow-flow-parity    ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 44-workflow-create-organize       ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciado
 ```
@@ -114,10 +114,10 @@ Fases concluídas · tarefas concluídas · cenários passando · decisões toma
 | [39 — Editor de workflow redesenhado e o assistente ao vivo](39-workflow-editor-redesign/README.md) | 5/5 | 21/21 | 101/101 | 21/21 | ✅ |
 | [40 — Edição no desenho do workflow](40-workflow-canvas-editing/README.md) | 5/5 | 23/23 | 113/113 | 22/22 | ✅ |
 | [41 — O assistente de workflow, além do ao vivo](41-workflow-assistant-modes/README.md) | 5/5 | 17/17 | 102/102 | 20/20 | ✅ |
-| [42 — Dados, teste e execução no editor de workflow](42-workflow-data-test-run/README.md) | 3/6 | 8/24 | 70/151 | 23/23 | 🔄 |
+| [42 — Dados, teste e execução no editor de workflow](42-workflow-data-test-run/README.md) | 4/6 | 14/24 | 103/151 | 24/24 | 🔄 |
 | [43 — O desenho do workflow no app, em paridade com o editor](43-mobile-workflow-flow-parity/README.md) | 0/4 | 0/13 | 0/72 | 11/11 | 🔲 |
 | [44 — Criar e organizar workflows](44-workflow-create-organize/README.md) | 0/5 | 0/14 | 0/92 | 9/9 | 🔲 |
-| **Total** | **252/271** | **1294/1359** | **5566/6013** | **1294/1302** | ⛔ |
+| **Total** | **253/271** | **1300/1359** | **5599/6013** | **1295/1303** | ⛔ |
 
 Legenda: 🔲 não iniciado · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
 

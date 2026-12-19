@@ -38,7 +38,7 @@ describe('a session left open — plan 42, D-05', () => {
         fix: {
           kind: 'insertStep',
           path: 'steps',
-          field: 'close_work',
+          field: 'close-work',
           value: 'action: session.close\nsession: "{{ steps.work.output.sessionId }}"\n',
         },
       },
@@ -71,9 +71,9 @@ describe('a session left open — plan 42, D-05', () => {
   });
 
   it('names the correction apart from a step that has the name already', () => {
-    const body = `steps:\n${session('work', '    closeAfter: false\n')}  close_work: { action: notify, message: m }`;
+    const body = `steps:\n${session('work', '    closeAfter: false\n')}  close-work: { action: notify, message: m }`;
 
-    expect(warnings(body)[0]?.fix?.field).toBe('close_work_2');
+    expect(warnings(body)[0]?.fix?.field).toBe('close-work-2');
   });
 });
 

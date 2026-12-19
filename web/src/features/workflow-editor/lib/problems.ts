@@ -63,7 +63,14 @@ export function helpOf(
 }
 
 /** The kinds of correction this build applies — another one gets no button (S-08). */
-const FIXES: ReadonlySet<string> = new Set(['addField', 'removeField', 'setFormat']);
+const FIXES: ReadonlySet<string> = new Set([
+  'addField',
+  'removeField',
+  'setFormat',
+  // Plan 42, B-14: a step added at the end of a list, a step nobody reaches removed.
+  'insertStep',
+  'removeStep',
+]);
 
 /** Whether [issue] carries a correction this build applies. */
 export function fixable(issue: WorkflowIssue): boolean {
@@ -80,4 +87,9 @@ export function problemsRequest(
     issue.line === null ? `- ${words(issue)}` : `- ${String(issue.line)}: ${words(issue)}`,
   );
   return [heading, ...lines].join('\n');
+}
+
+/** What names an issue for the screen: where, what and with what — one key per issue (S-92). */
+export function issueKey(issue: WorkflowIssue): string {
+  return `${issue.path}:${issue.messageKey}:${String(issue.line)}:${JSON.stringify(issue.params)}`;
 }

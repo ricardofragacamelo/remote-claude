@@ -237,6 +237,12 @@ const monaco = vi.hoisted(() => {
           range: { startLineNumber: number; endLineNumber: number },
         ): { actions: unknown[]; dispose(): void };
       }[],
+      completions: [] as {
+        provideCompletionItems(
+          model: unknown,
+          position: { lineNumber: number; column: number },
+        ): Promise<{ suggestions: unknown[] }>;
+      }[],
     },
     api: {
       MarkerSeverity: { Error: 8, Warning: 4 },
@@ -298,6 +304,22 @@ vi.mock('monaco-editor/editor/editor.api', () => ({
     setMonarchTokensProvider: (_: string, tokens: unknown) => monaco.languages.tokens.push(tokens),
     registerCodeActionProvider: (_: string, provider: (typeof monaco.languages.actions)[number]) =>
       monaco.languages.actions.push(provider),
+    registerCompletionItemProvider: (
+      _: string,
+      provider: (typeof monaco.languages.completions)[number],
+    ) => {
+      monaco.languages.completions.push(provider);
+      return { dispose: () => undefined };
+    },
+    CompletionItemKind: { Variable: 4 },
+  },
+  Range: class {
+    constructor(
+      readonly startLineNumber: number,
+      readonly startColumn: number,
+      readonly endLineNumber: number,
+      readonly endColumn: number,
+    ) {}
   },
   editor: {
     ...monaco.api.editor,
@@ -838,5 +860,62 @@ describe('the quick fixes of the workflow editor — plan 39, B-15', () => {
     expect(
       provider?.provideCodeActions(inner, { startLineNumber: 2, endLineNumber: 2 }).actions,
     ).toEqual([]);
+  });
+});
+
+describe('the completion of templates — plan 42, B-10', () => {
+  it('offers what the completer gives inside `{{ }}` of a workflow model, and nothing else — S-66…S-68', async () => {
+    const engine = createMonacoEngine();
+    const complete = engine.completeTemplates as NonNullable<typeof engine.completeTemplates>;
+    const completer = vi.fn(() =>
+      Promise.resolve([
+        { label: 'run.id', detail: 'text', documentation: 'The id' },
+        { label: 'now', detail: 'text', documentation: null },
+      ]),
+    );
+    complete('.workflow.yaml', completer);
+    complete('.workflow.yaml', completer);
+    expect(monaco.languages.completions).toHaveLength(1);
+    const provider = monaco.languages
+      .completions[0] as (typeof monaco.languages.completions)[number];
+    const modelAt = (path: string, line: string) => ({
+      uri: { path },
+      getLineContent: () => line,
+      getValue: () => `text\n${line}`,
+    });
+
+    const inside = await provider.provideCompletionItems(modelAt('a/b.workflow.yaml', 'p: {{ ru'), {
+      lineNumber: 2,
+      column: 9,
+    });
+    expect(inside.suggestions).toEqual([
+      expect.objectContaining({
+        label: 'run.id',
+        insertText: 'run.id',
+        detail: 'text',
+        documentation: 'The id',
+        kind: 4,
+        range: expect.objectContaining({ startColumn: 7, endColumn: 9 }),
+      }),
+      expect.not.objectContaining({ documentation: expect.anything() }),
+    ]);
+    expect(completer).toHaveBeenCalledWith('text\np: {{ ru', 2);
+
+    const outside = await provider.provideCompletionItems(modelAt('a/b.workflow.yaml', 'p: x'), {
+      lineNumber: 2,
+      column: 5,
+    });
+    expect(outside.suggestions).toEqual([]);
+    const other = await provider.provideCompletionItems(modelAt('a/b.yaml', 'p: {{ '), {
+      lineNumber: 1,
+      column: 7,
+    });
+    expect(other.suggestions).toEqual([]);
+    complete('.workflow.yaml', null);
+    const off = await provider.provideCompletionItems(modelAt('a/b.workflow.yaml', 'p: {{ '), {
+      lineNumber: 1,
+      column: 7,
+    });
+    expect(off.suggestions).toEqual([]);
   });
 });

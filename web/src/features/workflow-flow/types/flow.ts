@@ -20,6 +20,8 @@ export interface WorkflowGraphViewProps {
   readonly current?: string | null;
   /** The nodes and the edges to stand out — the path of a dry-run. */
   readonly highlighted?: ReadonlySet<string>;
+  /** The steps a test failed on purpose — their own mark, never a real failure's (plan 42, S-72). */
+  readonly simulated?: ReadonlySet<string>;
   /** The groups the person closed and opened — view state, never the workflow's (S-83). */
   readonly closedByPerson?: ReadonlySet<string>;
   readonly openedByPerson?: ReadonlySet<string>;

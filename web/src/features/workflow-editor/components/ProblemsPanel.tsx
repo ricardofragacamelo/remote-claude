@@ -1,12 +1,21 @@
 import { forwardRef } from 'react';
-import { ChevronDown, ChevronUp, CircleAlert, Sparkles, Wand2 } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  CircleAlert,
+  EyeOff,
+  Sparkles,
+  TriangleAlert,
+  Wand2,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowAction, WorkflowGraph, WorkflowIssue } from '@remote-claude/contracts';
 
 import { IconButton } from '@/shared/components/IconButton';
 import { Button } from '@/shared/components/ui/button';
+import { cn } from '@/shared/lib/utils';
 import { catalogText } from '../lib/catalog-text';
-import { fixable, helpOf, placeOf } from '../lib/problems';
+import { fixable, helpOf, issueKey, placeOf } from '../lib/problems';
 
 export interface ProblemsPanelProps {
   readonly errors: readonly WorkflowIssue[];
@@ -24,22 +33,34 @@ export interface ProblemsPanelProps {
   onAsk(): void;
   /** The text is ready to be corrected — not while its editor still loads (plan 39). */
   readonly ready?: boolean;
+  /** The warnings, below the errors — the ones ignored in this session left out (plan 42, B-14). */
+  readonly warnings?: readonly WorkflowIssue[];
+  /** "Ignore in this session": the warning leaves until the page reloads (S-92). */
+  onIgnore?(issue: WorkflowIssue): void;
 }
 
 /** One problem: where, what, the help of its field, and its correction when it has one (S-71). */
 function Problem({
   issue,
   props,
+  warning = false,
 }: {
   readonly issue: WorkflowIssue;
   readonly props: ProblemsPanelProps;
+  readonly warning?: boolean;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const place = placeOf(issue);
   const help = helpOf(place, props.graph, props.actions);
+  const Icon = warning ? TriangleAlert : CircleAlert;
   return (
     <li className="flex items-start gap-2 border-b px-2 py-1.5 last:border-b-0">
-      <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+      <Icon
+        aria-label={t(
+          warning ? 'workflowEditor.problems.warning' : 'workflowEditor.problems.error',
+        )}
+        className={cn('mt-0.5 size-4 shrink-0', warning ? 'text-warning' : 'text-destructive')}
+      />
       <button
         type="button"
         className="flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
@@ -72,6 +93,24 @@ function Problem({
           </span>
         )}
       </button>
+      <ProblemActions issue={issue} props={props} warning={warning} />
+    </li>
+  );
+}
+
+/** What can be done about a problem: its correction, and — a warning — ignoring it for now. */
+function ProblemActions({
+  issue,
+  props,
+  warning,
+}: {
+  readonly issue: WorkflowIssue;
+  readonly props: ProblemsPanelProps;
+  readonly warning: boolean;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <>
       {fixable(issue) && (
         <Button
           variant="outline"
@@ -86,7 +125,42 @@ function Problem({
           {t('workflowEditor.problems.fix')}
         </Button>
       )}
-    </li>
+      {warning && props.onIgnore !== undefined && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0 gap-1"
+          onClick={() => {
+            props.onIgnore?.(issue);
+          }}
+        >
+          <EyeOff aria-hidden className="size-3.5" />
+          {t('workflowEditor.problems.ignore')}
+        </Button>
+      )}
+    </>
+  );
+}
+
+/** The warnings, under their own heading below the errors (plan 42, B-14, S-90). */
+function Warnings({ props }: { readonly props: ProblemsPanelProps }): React.JSX.Element | null {
+  const { t } = useTranslation();
+  const warnings = props.warnings ?? [];
+  if (warnings.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      {/* With no error, the heading of the panel already counts them. */}
+      {props.errors.length > 0 && (
+        <li className="bg-warning/10 px-2 py-1 text-ui-xs font-ui-strong text-warning">
+          {t('workflowEditor.problems.warnings', { count: warnings.length })}
+        </li>
+      )}
+      {warnings.map((issue) => (
+        <Problem key={issueKey(issue)} issue={issue} props={props} warning />
+      ))}
+    </>
   );
 }
 
@@ -99,7 +173,8 @@ function Problem({
 export const ProblemsPanel = forwardRef<HTMLElement, ProblemsPanelProps>(
   function ProblemsPanel(props, ref): React.JSX.Element | null {
     const { t } = useTranslation();
-    if (props.errors.length === 0) {
+    const warnings = props.warnings ?? [];
+    if (props.errors.length === 0 && warnings.length === 0) {
       return null;
     }
     const fixes = props.errors.filter(fixable).length;
@@ -112,7 +187,9 @@ export const ProblemsPanel = forwardRef<HTMLElement, ProblemsPanelProps>(
       >
         <div className="flex flex-wrap items-center gap-2 border-b bg-sidebar px-2 py-1">
           <h3 className="text-ui-sm font-ui-strong">
-            {t('workflowEditor.problems.heading', { count: props.errors.length })}
+            {props.errors.length === 0
+              ? t('workflowEditor.problems.onlyWarnings', { count: warnings.length })
+              : t('workflowEditor.problems.heading', { count: props.errors.length })}
           </h3>
           <div className="ml-auto flex items-center gap-1">
             {fixes > 0 && (
@@ -144,12 +221,9 @@ export const ProblemsPanel = forwardRef<HTMLElement, ProblemsPanelProps>(
         {props.open && (
           <ul className="min-h-0 overflow-y-auto">
             {props.errors.map((issue) => (
-              <Problem
-                key={`${issue.path}:${issue.messageKey}:${String(issue.line)}:${JSON.stringify(issue.params)}`}
-                issue={issue}
-                props={props}
-              />
+              <Problem key={issueKey(issue)} issue={issue} props={props} />
             ))}
+            <Warnings props={props} />
           </ul>
         )}
       </section>

@@ -28,7 +28,7 @@ export interface FlowPanelProps {
   /** The gestures that edit the text (B-16, B-17) and the path of a test to stand out (B-21). */
   readonly gestures?: Pick<
     WorkflowGraphViewProps,
-    'onMoved' | 'onLinked' | 'onDropAction' | 'highlighted' | 'editing'
+    'onMoved' | 'onLinked' | 'onDropAction' | 'highlighted' | 'simulated' | 'editing'
   >;
   /** What makes the shortcuts of the canvas live while the focus is in it (plan 40, D-03). */
   readonly focusKeys?: FocusKeyContextProps;

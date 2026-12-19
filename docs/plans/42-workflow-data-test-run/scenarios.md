@@ -105,39 +105,39 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-61 | o painel de dados mostra os grupos do passo escolhido, com tipo e exemplo | eq | integração | — | B-09 | ⬜ |
-| S-62 | clicar num item com um campo em foco insere a expressão no cursor | eq | integração | — | B-09 | ⬜ |
-| S-63 | clicar sem campo em foco copia e avisa | eq | integração | — | B-09 | ⬜ |
-| S-64 | o painel mostra o erro do escopo sem quebrar o inspetor | err | integração | — | B-09 | ⬜ |
-| S-65 | editar rápido pede o escopo uma vez depois da pausa | conc | unit | — | B-09 | ⬜ |
-| S-66 | dentro de `{{` no texto, o completar oferece o escopo do passo do cursor | eq | integração | — | B-10 | ⬜ |
-| S-67 | fora de `{{`, o completar de sempre não muda | eq | integração | — | B-10 | ⬜ |
-| S-68 | fora de um passo, dentro de `{{`, só as entradas | fron | unit | — | B-10 | ⬜ |
-| S-69 | o completar nos campos do inspetor insere a expressão inteira, com as chaves | eq | integração | — | B-10 | ⬜ |
-| S-138 | o "Inserir um valor" do texto longo e as sugestões do `template` listam o escopo do backend (com tipo, descrição e o grupo "Talvez"), no lugar da lista montada no cliente, e não há um segundo inseridor no campo ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-09, B-10 | ⬜ |
-| S-70 | "Testar a partir daqui" pelo menu do nó roda com `from` | eq | integração | — | B-11 | ⬜ |
-| S-71 | "Simular falha aqui" põe o passo na lista e o resultado segue o caminho de erro | eq | integração | — | B-11 | ⬜ |
-| S-72 | a falha simulada tem a marca própria, diferente de uma falha real | eq | integração | — | B-11 | ⬜ |
-| S-73 | a pergunta de valor aceita o valor e segue | est | integração | — | B-11 | ⬜ |
-| S-74 | apagar um passo que estava em "Falhar estes passos" tira ele da lista | est | integração | — | B-11 | ⬜ |
-| S-75 | guardar um caso com o caminho obtido como esperado e rodar todos dá "passou" | eq | integração | — | B-12 | ⬜ |
-| S-76 | mudar o texto e rodar todos mostra o caso divergindo no passo certo | est | integração | — | B-12 | ⬜ |
-| S-77 | o nome repetido mostra a mensagem no campo | err | integração | — | B-12 | ⬜ |
-| S-78 | o 51º caso mostra a mensagem do teto | fron | integração | — | B-12 | ⬜ |
-| S-79 | renomear e apagar um caso atualizam a lista sem recarregar | est | integração | — | B-12 | ⬜ |
-| S-80 | "Rodar todos" clicado duas vezes roda uma vez | idem | integração | — | B-12 | ⬜ |
-| S-81 | a lista de casos vazia ensina a guardar o primeiro | fron | integração | — | B-12 | ⬜ |
-| S-82 | editar e esperar 2 s grava o rascunho; sem mudança, não grava | fron | unit | — | B-13 | ⬜ |
-| S-83 | reabrir o editor com rascunho mostra a faixa com Recuperar e Descartar | est | integração | — | B-13 | ⬜ |
-| S-84 | Recuperar põe o texto do rascunho e entra no histórico; Descartar apaga | est | integração | — | B-13 | ⬜ |
-| S-85 | rascunho de uma base que não é mais a última avisa e mostra o diff contra a última | conc | integração | — | B-13 | ⬜ |
-| S-86 | rascunho de 7 dias e 1 minuto é apagado ao abrir | fron | unit | — | B-13 | ⬜ |
-| S-87 | o 21º rascunho tira o mais velho | fron | unit | — | B-13 | ⬜ |
-| S-88 | o `localStorage` cheio ou bloqueado loga, avisa uma vez e o editor segue | err | unit | — | B-13 | ⬜ |
-| S-89 | o rascunho de um usuário não aparece para outro no mesmo navegador | eq | unit | — | B-13 | ⬜ |
-| S-90 | os avisos aparecem abaixo dos erros, e a barra diz "Válido · 2 avisos" | eq | integração | — | B-14 | ⬜ |
-| S-91 | Corrigir do laço sem teto põe `maxVisits: 10` e o aviso some | eq | integração | — | B-14 | ⬜ |
-| S-92 | "Ignorar nesta sessão" esconde o aviso até recarregar | est | integração | — | B-14 | ⬜ |
+| S-61 | o painel de dados mostra os grupos do passo escolhido, com tipo e exemplo | eq | integração | — | B-09 | ✅ |
+| S-62 | clicar num item com um campo em foco insere a expressão no cursor | eq | integração | — | B-09 | ✅ |
+| S-63 | clicar sem campo em foco copia e avisa | eq | integração | — | B-09 | ✅ |
+| S-64 | o painel mostra o erro do escopo sem quebrar o inspetor | err | integração | — | B-09 | ✅ |
+| S-65 | editar rápido pede o escopo uma vez depois da pausa | conc | unit | — | B-09 | ✅ |
+| S-66 | dentro de `{{` no texto, o completar oferece o escopo do passo do cursor | eq | integração | — | B-10 | ✅ |
+| S-67 | fora de `{{`, o completar de sempre não muda | eq | integração | — | B-10 | ✅ |
+| S-68 | fora de um passo, dentro de `{{`, só as entradas | fron | unit | — | B-10 | ✅ |
+| S-69 | o completar nos campos do inspetor insere a expressão inteira, com as chaves | eq | integração | — | B-10 | ✅ |
+| S-138 | o "Inserir um valor" do texto longo e as sugestões do `template` listam o escopo do backend (com tipo, descrição e o grupo "Talvez"), no lugar da lista montada no cliente, e não há um segundo inseridor no campo ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-09, B-10 | ✅ |
+| S-70 | "Testar a partir daqui" pelo menu do nó roda com `from` | eq | integração | — | B-11 | ✅ |
+| S-71 | "Simular falha aqui" põe o passo na lista e o resultado segue o caminho de erro | eq | integração | — | B-11 | ✅ |
+| S-72 | a falha simulada tem a marca própria, diferente de uma falha real | eq | integração | — | B-11 | ✅ |
+| S-73 | a pergunta de valor aceita o valor e segue | est | integração | — | B-11 | ✅ |
+| S-74 | apagar um passo que estava em "Falhar estes passos" tira ele da lista | est | integração | — | B-11 | ✅ |
+| S-75 | guardar um caso com o caminho obtido como esperado e rodar todos dá "passou" | eq | integração | — | B-12 | ✅ |
+| S-76 | mudar o texto e rodar todos mostra o caso divergindo no passo certo | est | integração | — | B-12 | ✅ |
+| S-77 | o nome repetido mostra a mensagem no campo | err | integração | — | B-12 | ✅ |
+| S-78 | o 51º caso mostra a mensagem do teto | fron | integração | — | B-12 | ✅ |
+| S-79 | renomear e apagar um caso atualizam a lista sem recarregar | est | integração | — | B-12 | ✅ |
+| S-80 | "Rodar todos" clicado duas vezes roda uma vez | idem | integração | — | B-12 | ✅ |
+| S-81 | a lista de casos vazia ensina a guardar o primeiro | fron | integração | — | B-12 | ✅ |
+| S-82 | editar e esperar 2 s grava o rascunho; sem mudança, não grava | fron | unit | — | B-13 | ✅ |
+| S-83 | reabrir o editor com rascunho mostra a faixa com Recuperar e Descartar | est | integração | — | B-13 | ✅ |
+| S-84 | Recuperar põe o texto do rascunho e entra no histórico; Descartar apaga | est | integração | — | B-13 | ✅ |
+| S-85 | rascunho de uma base que não é mais a última avisa e mostra o diff contra a última | conc | integração | — | B-13 | ✅ |
+| S-86 | rascunho de 7 dias e 1 minuto é apagado ao abrir | fron | unit | — | B-13 | ✅ |
+| S-87 | o 21º rascunho tira o mais velho | fron | unit | — | B-13 | ✅ |
+| S-88 | o `localStorage` cheio ou bloqueado loga, avisa uma vez e o editor segue | err | unit | — | B-13 | ✅ |
+| S-89 | o rascunho de um usuário não aparece para outro no mesmo navegador | eq | unit | — | B-13 | ✅ |
+| S-90 | os avisos aparecem abaixo dos erros, e a barra diz "Válido · 2 avisos" | eq | integração | — | B-14 | ✅ |
+| S-91 | Corrigir do laço sem teto põe `maxVisits: 10` e o aviso some | eq | integração | — | B-14 | ✅ |
+| S-92 | "Ignorar nesta sessão" esconde o aviso até recarregar | est | integração | — | B-14 | ✅ |
 
 ## Web — execução e versões — B-15…B-22
 

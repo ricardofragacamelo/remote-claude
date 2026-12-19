@@ -52,6 +52,8 @@ export { useEditorPreferences } from './store/preferences.store';
 export { viewOptionsOf } from './lib/view-options';
 export type {
   CodeEditorEngine,
+  TemplateCompleter,
+  TemplateSuggestion,
   CodeView,
   TextMarker,
   TextModel,

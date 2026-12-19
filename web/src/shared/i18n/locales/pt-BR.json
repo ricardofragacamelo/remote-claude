@@ -6235,6 +6235,41 @@
       "refusedByPolicy": "recusado antes de enviar — o endereço, a configuração de email ou a allowlist mudou",
       "responseTooLarge": "a resposta passou do tamanho que esta instalação aceita",
       "other": "outra falha ({{outcome}})"
+    },
+    "scope": {
+      "stepStatus": "Como o passo terminou: succeeded, failed ou skipped.",
+      "outputSessionId": "A sessão que o passo abriu.",
+      "outputText": "A última resposta da sessão.",
+      "outputStatus": "O status HTTP que o webhook respondeu.",
+      "outputOk": "Se o webhook respondeu 2xx.",
+      "outputBody": "O que o webhook respondeu — lido só com includeContent.",
+      "itemValue": "O item do lote, como está na lista.",
+      "itemIndex": "A posição do lote, a partir de 0.",
+      "itemNumber": "A posição do lote, a partir de 1.",
+      "itemLabel": "O lote como escrito.",
+      "itemAlias": "O item, pelo nome do \"as\" do laço.",
+      "iteration": "A volta do repeat, a partir de 1.",
+      "runId": "O id da execução.",
+      "runDepth": "A profundidade da execução: 0 quando nenhuma outra a disparou.",
+      "workflowName": "O nome do workflow.",
+      "workflowVersion": "A versão que roda.",
+      "now": "O momento em que o passo começa.",
+      "triggerOn": "O que disparou a execução.",
+      "triggerSessionId": "A sessão do fato.",
+      "triggerSessionTitle": "O título dessa sessão.",
+      "triggerSessionWorkspace": "A pasta dessa sessão.",
+      "triggerTurn": "O turno que terminou.",
+      "triggerLastMessage": "A última mensagem do turno.",
+      "triggerReason": "Por que a sessão fechou.",
+      "triggerRequestId": "A pergunta feita.",
+      "triggerQuestions": "As perguntas do pedido.",
+      "triggerPlan": "O texto do plano.",
+      "triggerKind": "O tipo da chamada.",
+      "triggerStatus": "Como a chamada terminou.",
+      "triggerWorkspace": "A pasta observada.",
+      "triggerChanges": "Os arquivos que mudaram.",
+      "triggerTruncated": "Se mudaram mais arquivos que os listados.",
+      "triggerFiredAt": "A hora em que o agendamento disparou."
     }
   },
   "workflowFlow": {
@@ -6293,7 +6328,8 @@
       "labelState": "{{name}} — {{kind}}, {{state}}",
       "visits": "×{{count}}",
       "menu": "Ações de {{name}}",
-      "rename": "Novo nome de {{name}}"
+      "rename": "Novo nome de {{name}}",
+      "simulated": "Falha simulada"
     },
     "canvas": {
       "keys": "As setas andam entre os passos, Enter abre o escolhido, Esc sai do desenho.",
@@ -6358,7 +6394,8 @@
       "modeConfig": "Configuração",
       "history": "Histórico das edições",
       "focus": "Focar no desenho",
-      "unfocus": "Sair do foco"
+      "unfocus": "Sair do foco",
+      "validWarnings": "Válido · avisos: {{count}}"
     },
     "screen": {
       "title": "Editor de workflow",
@@ -6479,7 +6516,20 @@
       "branch": "Para {{to}}, se {{condition}}",
       "first": "Seguir sempre o primeiro",
       "failed": "O fluxo falharia: {{reason}}",
-      "ended": "O fluxo chegaria ao fim."
+      "ended": "O fluxo chegaria ao fim.",
+      "from": "Começar em",
+      "fromFirst": "O primeiro passo",
+      "fromHere": "Testar a partir daqui",
+      "failHere": "Simular falha aqui",
+      "failures": "Falhar estes passos",
+      "addFailure": "Acrescentar um passo que falha…",
+      "failuresHelp": "Cada um falha no teste e segue o caminho de erro: onError, as remediações dele, ou o fim em falha.",
+      "unfail": "Tirar {{step}} das falhas",
+      "runFrom": "Testar a partir de {{step}}",
+      "simulated": "Falha simulada",
+      "remedy": "A entrega de {{step}} falhou no teste. O que deve acontecer?",
+      "useValue": "Seguir com este valor",
+      "valueExample": "true, 3, ou um texto"
     },
     "palette": {
       "title": "Adicionar passo",
@@ -6663,7 +6713,16 @@
       "fold": "Recolher os problemas",
       "unfold": "Abrir os problemas",
       "request": "Corrija estes problemas do workflow:",
-      "fixAll": "Corrigir todos ({{count}})"
+      "fixAll": "Corrigir todos ({{count}})",
+      "ignore": "Ignorar nesta sessão",
+      "warning": "Aviso",
+      "error": "Erro",
+      "removeTitle": "Apagar o passo {{step}}?",
+      "removeHelp": "Nenhum caminho chega a ele, então ele nunca roda. Apagar é uma edição só: desfazer traz de volta.",
+      "removeKeep": "Manter",
+      "removeConfirm": "Apagar o passo",
+      "warnings": "Avisos ({{count}})",
+      "onlyWarnings": "Avisos ({{count}})"
     },
     "picker": {
       "search": "Buscar uma ação"
@@ -6934,7 +6993,8 @@
     "longText": {
       "insert": "Inserir um valor",
       "insertHelp": "Põe um valor de um passo anterior ou de uma entrada onde está o cursor — preenchido quando a execução chega aqui.",
-      "lines": "{{count}} linhas"
+      "lines": "{{count}} linhas",
+      "option": "{{expression}} — {{type}}"
     },
     "webhook": {
       "placeholder": "https://… — um endereço dentro de um dos seus webhooks",
@@ -6952,6 +7012,81 @@
       "other": "{{to}} — não é o seu endereço verificado",
       "only": "Um workflow manda email para você e para mais ninguém.",
       "see": "Ver a configuração de email"
+    },
+    "cases": {
+      "title": "Casos de teste",
+      "count": "{{count}} de {{limit}}",
+      "runAll": "Rodar todos",
+      "running": "Rodando…",
+      "name": "Nome do caso",
+      "save": "Guardar como caso",
+      "full": "{{limit}} casos — o máximo de um workflow",
+      "expectPath": "Esperar o caminho que este teste fez",
+      "noPath": "Rode um teste até o fim para esperar o caminho dele",
+      "emptyTitle": "Nenhum caso de teste ainda",
+      "emptyHelp": "Rode um teste, dê um nome e guarde como caso: \"Rodar todos\" confere todos os casos de uma vez contra o texto.",
+      "list": "Os casos de teste",
+      "newName": "Novo nome",
+      "rename": "Renomear",
+      "remove": "Apagar o caso {{name}}",
+      "diverged": "Foi para {{step}} onde esperava {{expected}}",
+      "theEnd": "o fim"
+    },
+    "casesOutcome": {
+      "passed": "Passou",
+      "diverged": "Outro caminho",
+      "needsValue": "Precisa de valor",
+      "error": "Não pôde rodar"
+    },
+    "data": {
+      "title": "Dados disponíveis",
+      "about": "Sobre os dados disponíveis",
+      "whatHeading": "O que é",
+      "howHeading": "Como usar",
+      "help": "O que este passo pode ler num template: as entradas, as saídas dos passos anteriores, o lote, a execução e o que o gatilho traz.",
+      "how": "Clique num valor: ele entra no campo com o cursor, ou é copiado quando nenhum campo tem o cursor.",
+      "loading": "Lendo o que este passo pode ler…",
+      "maybe": "Estes passos só rodam em alguns caminhos: os valores deles podem faltar.",
+      "example": "ex.: {{example}}",
+      "inserted": "Inserido {{value}}",
+      "copied": "Copiado {{value}}",
+      "unavailable": "Não foi possível ler os dados deste passo ({{reason}}): os campos oferecem os passos anteriores e as entradas."
+    },
+    "dataGroup": {
+      "inputs": "Entradas",
+      "steps": "Passos anteriores",
+      "maybe": "Talvez",
+      "batch": "Lote",
+      "run": "Execução",
+      "trigger": "Disparo"
+    },
+    "dataType": {
+      "text": "texto",
+      "number": "número",
+      "boolean": "sim/não",
+      "enum": "escolha",
+      "list": "lista",
+      "object": "objeto",
+      "any": "qualquer",
+      "path": "pasta",
+      "string": "texto"
+    },
+    "draft": {
+      "found": "Um texto que você não salvou, de {{when}}",
+      "explain": "O editor fechou antes de salvar. Recupere para continuar dali, ou descarte.",
+      "stale": "Ele foi escrito sobre a versão {{version}}, que não é mais a última: compare antes de recuperar.",
+      "changes": "Ver as diferenças",
+      "hideChanges": "Esconder as diferenças",
+      "discard": "Descartar",
+      "recover": "Recuperar",
+      "current": "Texto atual",
+      "kept": "Texto não salvo",
+      "unavailable": "Este navegador não está guardando rascunhos (armazenamento cheio ou bloqueado): salve com frequência.",
+      "understood": "Entendi"
+    },
+    "testRemedy": {
+      "retry": "Tentar de novo — segue como sucesso",
+      "ignoreAndContinue": "Ignorar e continuar"
     }
   },
   "workflowAction": {

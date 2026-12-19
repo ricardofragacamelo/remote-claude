@@ -6,6 +6,9 @@ import type { ActivationDialogProps } from '@/features/workflow';
 import { Button } from '@/shared/components/ui/button';
 import { DialogFrame } from '@/shared/components/DialogFrame';
 import type { DryRunState } from '../hooks/useDryRun';
+import type { TestCases } from '../hooks/useTestCases';
+import type { TestSetup } from '../hooks/useTestSetup';
+import { stepIds } from '../lib/step-reading';
 import type { EditorTools } from '../hooks/useEditorTools';
 import type { SaveControl } from '../hooks/useSaveWorkflow';
 import type { TextCheck } from '../hooks/useWorkflowValidation';
@@ -33,6 +36,10 @@ export interface EditorSideProps {
   readonly check: TextCheck;
   readonly tools: EditorTools;
   readonly test: DryRunState;
+  /** Where the test begins and what fails in it (plan 42, B-11). */
+  readonly setup: TestSetup;
+  /** The test cases of the workflow (plan 42, B-12). */
+  readonly cases: TestCases;
   onActivate(version: number): void;
   /** "Show in the text": the text mode, the step's lines selected (plan 39, S-70). */
   onShowText(step: string): void;
@@ -71,9 +78,10 @@ function SideTab(props: EditorSideProps): React.JSX.Element {
         <DryRunPanel
           inputs={props.check.outline?.inputs ?? []}
           test={props.test}
-          onRun={(inputs) => {
-            props.test.run(props.document.text, inputs);
-          }}
+          steps={stepIds(props.graph)}
+          setup={props.setup}
+          cases={props.cases}
+          text={props.document.text}
         />
       );
     case 'history':

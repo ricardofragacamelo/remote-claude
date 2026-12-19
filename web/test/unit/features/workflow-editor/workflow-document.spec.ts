@@ -828,3 +828,74 @@ describe('the certain corrections — plan 39, B-15', () => {
     ).toEqual({ kind: 'refused', reason: 'unreadable' });
   });
 });
+
+describe('the corrections of plan 42 — B-14', () => {
+  const OPEN = `format: remote-claude/workflow@1
+name: Open
+trigger: { on: manual }
+steps:
+  work:
+    action: session.start
+    closeAfter: false
+  each:
+    action: foreach
+    items: [a]
+    steps:
+      inside: { action: notify, message: i }
+  lost: { action: notify, message: l }
+`;
+
+  it('adds the step a correction carries at the end of its list', () => {
+    const top = applyOperation(OPEN, {
+      kind: 'fix',
+      fix: {
+        kind: 'insertStep',
+        path: 'steps',
+        field: 'close-work',
+        value: 'action: session.close\nsession: "{{ steps.work.output.sessionId }}"\n',
+      },
+    });
+    expect(top.kind).toBe('edited');
+    const steps = (
+      parse(top.kind === 'edited' ? top.text : '') as { steps: Record<string, unknown> }
+    ).steps;
+    expect(Object.keys(steps).at(-1)).toBe('close-work');
+    expect(steps['close-work']).toEqual({
+      action: 'session.close',
+      session: '{{ steps.work.output.sessionId }}',
+    });
+
+    const inner = applyOperation(OPEN, {
+      kind: 'fix',
+      fix: { kind: 'insertStep', path: 'steps.each.steps', field: 'more', value: 'action: notify' },
+    });
+    expect(inner.kind).toBe('edited');
+    const each = (
+      parse(inner.kind === 'edited' ? inner.text : '') as {
+        steps: { each: { steps: Record<string, unknown> } };
+      }
+    ).steps.each.steps;
+    expect(Object.keys(each)).toEqual(['inside', 'more']);
+  });
+
+  it('refuses a step it cannot place, and removes a step nobody reaches', () => {
+    expect(
+      applyOperation(OPEN, {
+        kind: 'fix',
+        fix: { kind: 'insertStep', path: 'steps.nowhere', field: 'x', value: 'action: notify' },
+      }).kind,
+    ).toBe('refused');
+    expect(
+      applyOperation(OPEN, {
+        kind: 'fix',
+        fix: { kind: 'insertStep', path: 'steps', field: 'x', value: null },
+      }).kind,
+    ).toBe('refused');
+    const removed = applyOperation(OPEN, {
+      kind: 'fix',
+      fix: { kind: 'removeStep', path: 'steps', field: 'lost', value: null },
+    });
+    expect(removed.kind).toBe('edited');
+    expect(removed.kind === 'edited' ? removed.text : '').not.toContain('lost:');
+  });
+});

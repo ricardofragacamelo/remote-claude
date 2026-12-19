@@ -148,3 +148,31 @@ export function nodeOfText(
     unreachable: false,
   };
 }
+
+/** The steps of [graph], in its order — never the trigger, the end nor a failure (plan 42, B-11). */
+export function stepIds(graph: WorkflowGraph): readonly string[] {
+  return graph.nodes.filter((node) => !node.id.startsWith('$')).map((node) => node.id);
+}
+
+/** How many lines [node] takes — what "innermost" compares. */
+function heightOf(lines: { readonly start: number; readonly end: number }): number {
+  return lines.end - lines.start;
+}
+
+/**
+ * The innermost step whose lines hold [line] — the step a cursor there is in (plan 42, B-10) —, or
+ * `null` outside every step.
+ */
+export function stepAtLine(graph: WorkflowGraph, line: number): string | null {
+  let best: { readonly id: string; readonly height: number } | null = null;
+  for (const node of graph.nodes) {
+    const lines = node.lines;
+    if (node.id.startsWith('$') || lines === null || line < lines.start || line > lines.end) {
+      continue;
+    }
+    if (best === null || heightOf(lines) < best.height) {
+      best = { id: node.id, height: heightOf(lines) };
+    }
+  }
+  return best?.id ?? null;
+}

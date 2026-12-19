@@ -208,4 +208,26 @@ export interface CodeEditorEngine {
    * on an engine without completion — the simplified mode.
    */
   describeYaml?(fileMatch: string, schema: Readonly<Record<string, unknown>> | null): Promise<void>;
+
+  /**
+   * Completes what is typed inside `{{ … }}` in the models whose path ends with [suffix], by
+   * [completer] — `null` takes it out (plan 42, B-10). Outside a template the completion of always
+   * goes on. Absent on an engine without completion.
+   */
+  completeTemplates?(suffix: string, completer: TemplateCompleter | null): void;
 }
+
+/** A value a template may read, as the completion offers it (plan 42, B-10). */
+export interface TemplateSuggestion {
+  /** The expression, as written between the braces. */
+  readonly label: string;
+  /** Its type. */
+  readonly detail: string;
+  readonly documentation: string | null;
+}
+
+/** What completes a template: the whole text and the 1-based line of the cursor. */
+export type TemplateCompleter = (
+  text: string,
+  line: number,
+) => Promise<readonly TemplateSuggestion[]>;

@@ -523,8 +523,42 @@ function mapAt(document: Document, path: string): YAMLMap | null {
 /** The kinds of correction this build applies; another one is left alone (plan 39, S-08). */
 const FIX_KINDS: ReadonlySet<string> = new Set(['addField', 'removeField', 'setFormat']);
 
+/** The group a map of steps at [path] belongs to — `null` for the top's (`steps`, `steps.each.steps`). */
+function groupOfPath(path: string): string | null {
+  const parts = path.split('.');
+  return parts.length >= 3 ? (parts.at(-2) ?? null) : null;
+}
+
+/**
+ * A step a correction adds at the end of the list at [fix.path] (plan 42, B-14): its body the YAML the
+ * correction carries — a `session.close` of a session left open.
+ */
+function insertFixStep(text: string, document: Document, fix: WorkflowIssueFix): OperationResult {
+  const list = mapAt(document, fix.path);
+  const body: unknown = fix.value === null ? null : parse(fix.value);
+  if (list === null || typeof body !== 'object' || body === null) {
+    return refused('notFound');
+  }
+  const { action, ...fields } = body as Record<string, unknown>;
+  const last = list.items.at(-1)?.key;
+  return addStep(text, document, {
+    kind: 'addStep',
+    name: fix.field,
+    action: String(action),
+    after: last === undefined ? null : String((last as { value?: unknown }).value ?? last),
+    group: groupOfPath(fix.path),
+    fields,
+  });
+}
+
 /** [fix] applied to [text]: the field added with the value, taken out, or the format set. */
 function applyFix(text: string, document: Document, fix: WorkflowIssueFix): OperationResult {
+  if (fix.kind === 'removeStep') {
+    return removeStep(text, document, fix.field);
+  }
+  if (fix.kind === 'insertStep') {
+    return insertFixStep(text, document, fix);
+  }
   const map = mapAt(document, fix.path);
   if (map === null || !FIX_KINDS.has(fix.kind)) {
     return refused('notFound');

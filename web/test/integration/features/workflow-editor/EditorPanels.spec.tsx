@@ -14,6 +14,8 @@ import { setCanvasLoader } from '@/features/workflow-flow';
 import { useDryRun } from '@/features/workflow-editor/hooks/useDryRun';
 import { useSaveWorkflow } from '@/features/workflow-editor/hooks/useSaveWorkflow';
 import type { DryRunState } from '@/features/workflow-editor/hooks/useDryRun';
+import type { TestCases } from '@/features/workflow-editor/hooks/useTestCases';
+import type { TestSetup } from '@/features/workflow-editor/hooks/useTestSetup';
 import { AppError } from '@/shared/api/errors';
 import { providers, render, translator } from '../../../support/render';
 import { aDetail, aVersion } from '../../../support/workflow-definitions';
@@ -43,12 +45,40 @@ function aTest(more: Partial<DryRunState> = {}): DryRunState {
     result: null,
     error: null,
     busy: false,
+    asked: null,
     run: vi.fn(),
+    replay: vi.fn(),
     choose: vi.fn(),
     first: vi.fn(),
     ...more,
   };
 }
+
+/** The start and the failures of a test: the first step, nothing failing. */
+function aSetup(more: Partial<TestSetup> = {}): TestSetup {
+  return { from: null, failures: [], begin: vi.fn(), toggle: vi.fn(), load: vi.fn(), ...more };
+}
+
+/** The test cases of a workflow with none. */
+function noCases(more: Partial<TestCases> = {}): TestCases {
+  return {
+    cases: [],
+    limit: 50,
+    loading: false,
+    error: null,
+    results: new Map(),
+    running: false,
+    runError: null,
+    create: vi.fn(() => Promise.resolve(null)),
+    change: vi.fn(() => Promise.resolve(null)),
+    remove: vi.fn(() => Promise.resolve(null)),
+    runAll: vi.fn(),
+    ...more,
+  };
+}
+
+/** What every panel of a test takes besides its inputs and its test. */
+const PANEL = { steps: ['pick', 'fix'], setup: aSetup(), cases: noCases(), text: 'steps: {}' };
 
 const PENDING: WorkflowDryRun = {
   status: 'pending',
@@ -69,7 +99,7 @@ const PENDING: WorkflowDryRun = {
 
 describe('the form of a test — plan 36, B-21', () => {
   it('reads each input as its type: a list by lines, a number, a flag, a text — empty ones left out', async () => {
-    const onRun = vi.fn();
+    const test = aTest();
     render(
       <DryRunPanel
         inputs={[
@@ -79,8 +109,8 @@ describe('the form of a test — plan 36, B-21', () => {
           input('note', 'text'),
           input('size', 'number'),
         ]}
-        test={aTest()}
-        onRun={onRun}
+        test={test}
+        {...PANEL}
       />,
     );
     const user = userEvent.setup();
@@ -91,7 +121,11 @@ describe('the form of a test — plan 36, B-21', () => {
     fireEvent.change(screen.getByLabelText('files'), { target: { value: 'c.md' } });
     await user.click(screen.getByRole('button', { name: t('workflowEditor.test.run') }));
 
-    expect(onRun).toHaveBeenCalledWith({ files: ['c.md'], count: 3, dry: true, note: 'hello' });
+    expect(test.run).toHaveBeenCalledWith('steps: {}', {
+      inputs: { files: ['c.md'], count: 3, dry: true, note: 'hello' },
+      from: null,
+      failures: [],
+    });
   });
 
   it('says why the test was refused, where the flow would fail, and where it ends', () => {
@@ -99,7 +133,7 @@ describe('the form of a test — plan 36, B-21', () => {
       <DryRunPanel
         inputs={[]}
         test={aTest({ error: new AppError('INVALID_INPUT', 'common.error.invalidInput', 'trace') })}
-        onRun={vi.fn()}
+        {...PANEL}
       />,
     );
     expect(screen.getByText(t('common.error.invalidInput'))).toBeVisible();
@@ -109,7 +143,7 @@ describe('the form of a test — plan 36, B-21', () => {
         test={aTest({
           result: { ...PENDING, status: 'finished', pending: null, end: 'fail', reason: null },
         })}
-        onRun={vi.fn()}
+        {...PANEL}
       />,
     );
     // A failure with no reason given still says the flow would fail.
@@ -120,7 +154,7 @@ describe('the form of a test — plan 36, B-21', () => {
 
   it('offers each branch where it stopped and "always the first", all off while one flies', async () => {
     const test = aTest({ result: PENDING });
-    const { rerender } = render(<DryRunPanel inputs={[]} test={test} onRun={vi.fn()} />);
+    const { rerender } = render(<DryRunPanel inputs={[]} test={test} {...PANEL} />);
     const user = userEvent.setup();
     const stop = screen.getByRole('region', { name: t('workflowEditor.test.choose') });
 
@@ -133,7 +167,7 @@ describe('the form of a test — plan 36, B-21', () => {
     expect(test.choose).toHaveBeenCalledWith({ key: 'pick/-/1', branch: 1 });
     expect(test.first).toHaveBeenCalledTimes(1);
 
-    rerender(<DryRunPanel inputs={[]} test={{ ...test, busy: true }} onRun={vi.fn()} />);
+    rerender(<DryRunPanel inputs={[]} test={{ ...test, busy: true }} {...PANEL} />);
     for (const each of within(stop).getAllByRole('button')) {
       expect(each).toBeDisabled();
     }
@@ -152,7 +186,7 @@ describe('the test of a text, before it ran — plan 36, B-21', () => {
     result.current.first();
     expect(backend.calls.filter((call) => call.path === '/workflows/wf-1/dry-run')).toEqual([]);
 
-    result.current.run('steps: {}', {});
+    result.current.run('steps: {}', { inputs: {}, from: null, failures: [] });
     await waitFor(() => {
       expect(result.current.error?.messageKey).toBe('common.error.unexpected');
     });

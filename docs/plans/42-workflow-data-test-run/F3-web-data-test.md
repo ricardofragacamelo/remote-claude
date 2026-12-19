@@ -13,7 +13,7 @@ simuladas, os casos de teste, o rascunho automático e os avisos de boas prátic
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-09 — Os dados disponíveis 🔲
+### B-09 — Os dados disponíveis ✅
 
 - `useDataScope` (hook → service → api) pede o escopo do passo escolhido, com espera curta depois da
   edição.
@@ -25,7 +25,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   Lote e Execução, cada item com tipo, descrição e exemplo.
 - Clicar insere ou copia (D-10).
 
-### B-10 — O completar de templates 🔲
+### B-10 — O completar de templates ✅
 
 - O provedor de completar do editor de texto (`monaco-engine`) e os campos de texto do inspetor
   oferecem o escopo dentro de `{{ … }}` (D-10). Nos campos, é o completar que já existe (a lista do
@@ -34,7 +34,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - No texto, o passo é o que contém o cursor.
 - Fora de um passo, só as entradas.
 
-### B-11 — Testar a partir de um passo e simular falha 🔲
+### B-11 — Testar a partir de um passo e simular falha ✅
 
 - O `DryRunPanel` ganha **Começar em** (o passo escolhido, ou o primeiro) e a lista **Falhar estes
   passos**.
@@ -42,7 +42,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - O desenho do resultado marca a falha simulada com a marca própria.
 - A pergunta de valor de uma referência sem exemplo ganha o campo de valor (D-02).
 
-### B-12 — Os casos de teste 🔲
+### B-12 — Os casos de teste ✅
 
 - O `DryRunPanel` ganha **Guardar como caso**: nome, as entradas, as escolhas, as falhas, o início
   e, opcionalmente, o caminho obtido como o esperado.
@@ -50,7 +50,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
   X), e abrir, renomear e apagar.
 - `useTestCases` invalida o cache ao mudar.
 
-### B-13 — O rascunho automático 🔲
+### B-13 — O rascunho automático ✅
 
 - `lib/workflow-draft.ts` guarda, lê, expira e limita os rascunhos (D-09).
 - `useWorkflowDraft` grava na pausa e apaga ao salvar.
@@ -58,7 +58,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - Um erro do `localStorage` (cheio ou bloqueado) é logado, e o editor segue sem rascunho, com o
   aviso uma vez.
 
-### B-14 — As boas práticas no editor 🔲
+### B-14 — As boas práticas no editor ✅
 
 - O painel de problemas do plano 39 ganha a seção **Avisos**, abaixo dos erros, com a cor de aviso.
 - Cada aviso tem a explicação, o **Corrigir** quando há e **Ignorar nesta sessão**.

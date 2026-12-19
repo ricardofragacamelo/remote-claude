@@ -6235,6 +6235,41 @@
       "refusedByPolicy": "refused before sending — the address, the mail settings or the allowlist changed",
       "responseTooLarge": "the answer was larger than this installation accepts",
       "other": "another failure ({{outcome}})"
+    },
+    "scope": {
+      "stepStatus": "How the step ended: succeeded, failed or skipped.",
+      "outputSessionId": "The session the step opened.",
+      "outputText": "The last answer of the session.",
+      "outputStatus": "The HTTP status the webhook answered.",
+      "outputOk": "Whether the webhook answered 2xx.",
+      "outputBody": "What the webhook answered — read only with includeContent.",
+      "itemValue": "The item of the batch, as the list has it.",
+      "itemIndex": "The place of the batch, from 0.",
+      "itemNumber": "The place of the batch, from 1.",
+      "itemLabel": "The batch as written.",
+      "itemAlias": "The item, by the name of the loop's \"as\".",
+      "iteration": "The turn of the repeat, from 1.",
+      "runId": "The id of the run.",
+      "runDepth": "How deep the run is: 0 when nobody started it from another run.",
+      "workflowName": "The name of the workflow.",
+      "workflowVersion": "The version that runs.",
+      "now": "The moment the step starts.",
+      "triggerOn": "What fired the run.",
+      "triggerSessionId": "The session of the fact.",
+      "triggerSessionTitle": "The title of that session.",
+      "triggerSessionWorkspace": "The folder of that session.",
+      "triggerTurn": "The turn that ended.",
+      "triggerLastMessage": "The last message of the turn.",
+      "triggerReason": "Why the session closed.",
+      "triggerRequestId": "The question asked.",
+      "triggerQuestions": "The questions of the request.",
+      "triggerPlan": "The text of the plan.",
+      "triggerKind": "The kind of the call.",
+      "triggerStatus": "How the call ended.",
+      "triggerWorkspace": "The folder watched.",
+      "triggerChanges": "The files that changed.",
+      "triggerTruncated": "Whether more files changed than listed.",
+      "triggerFiredAt": "The time the schedule fired."
     }
   },
   "workflowFlow": {
@@ -6293,7 +6328,8 @@
       "labelState": "{{name}} — {{kind}}, {{state}}",
       "visits": "×{{count}}",
       "menu": "Actions of {{name}}",
-      "rename": "New name of {{name}}"
+      "rename": "New name of {{name}}",
+      "simulated": "Simulated failure"
     },
     "canvas": {
       "keys": "Arrow keys move between steps, Enter opens the chosen one, Escape leaves the drawing.",
@@ -6358,7 +6394,8 @@
       "modeConfig": "Configuration",
       "history": "History of the edits",
       "focus": "Focus on the drawing",
-      "unfocus": "Leave the focus"
+      "unfocus": "Leave the focus",
+      "validWarnings": "Valid · warnings: {{count}}"
     },
     "screen": {
       "title": "Workflow editor",
@@ -6479,7 +6516,20 @@
       "branch": "To {{to}}, if {{condition}}",
       "first": "Always follow the first",
       "failed": "The flow would fail: {{reason}}",
-      "ended": "The flow would reach its end."
+      "ended": "The flow would reach its end.",
+      "from": "Begin at",
+      "fromFirst": "The first step",
+      "fromHere": "Test from here",
+      "failHere": "Simulate a failure here",
+      "failures": "Fail these steps",
+      "addFailure": "Add a step that fails…",
+      "failuresHelp": "Each one fails in the test and goes its way of error: onError, its remediations, or the end in failure.",
+      "unfail": "Take {{step}} out of the failures",
+      "runFrom": "Test from {{step}}",
+      "simulated": "Simulated failure",
+      "remedy": "The delivery of {{step}} failed in the test. What should happen?",
+      "useValue": "Go on with this value",
+      "valueExample": "true, 3, or a text"
     },
     "palette": {
       "title": "Add a step",
@@ -6663,7 +6713,16 @@
       "fold": "Fold the problems",
       "unfold": "Unfold the problems",
       "request": "Fix these problems of the workflow:",
-      "fixAll": "Fix all ({{count}})"
+      "fixAll": "Fix all ({{count}})",
+      "ignore": "Ignore in this session",
+      "warning": "Warning",
+      "error": "Error",
+      "removeTitle": "Remove the step {{step}}?",
+      "removeHelp": "No way reaches it, so it never runs. Removing it is one edit: undo brings it back.",
+      "removeKeep": "Keep it",
+      "removeConfirm": "Remove the step",
+      "warnings": "Warnings ({{count}})",
+      "onlyWarnings": "Warnings ({{count}})"
     },
     "picker": {
       "search": "Find an action"
@@ -6934,7 +6993,8 @@
     "longText": {
       "insert": "Insert a value",
       "insertHelp": "Puts a value of an earlier step or of an input where the cursor is — filled in when the run gets here.",
-      "lines": "{{count}} lines"
+      "lines": "{{count}} lines",
+      "option": "{{expression}} — {{type}}"
     },
     "webhook": {
       "placeholder": "https://… — an address inside one of your webhooks",
@@ -6952,6 +7012,81 @@
       "other": "{{to}} — not your verified address",
       "only": "A workflow mails you and nobody else.",
       "see": "See the email settings"
+    },
+    "cases": {
+      "title": "Test cases",
+      "count": "{{count}} of {{limit}}",
+      "runAll": "Run all",
+      "running": "Running…",
+      "name": "Name of the case",
+      "save": "Save as a case",
+      "full": "{{limit}} cases — the most a workflow can have",
+      "expectPath": "Expect the way this test went",
+      "noPath": "Run a test to the end to expect its way",
+      "emptyTitle": "No test case yet",
+      "emptyHelp": "Run a test, give it a name and save it as a case: \"Run all\" then checks every case at once against the text.",
+      "list": "The test cases",
+      "newName": "New name",
+      "rename": "Rename",
+      "remove": "Delete the case {{name}}",
+      "diverged": "Took {{step}} where it expected {{expected}}",
+      "theEnd": "the end"
+    },
+    "casesOutcome": {
+      "passed": "Passed",
+      "diverged": "Another way",
+      "needsValue": "Needs a value",
+      "error": "Could not run"
+    },
+    "data": {
+      "title": "Available data",
+      "about": "About the available data",
+      "whatHeading": "What it is",
+      "howHeading": "How to use it",
+      "help": "What this step may read in a template: the inputs, the outputs of the steps before it, the batch, the run and what the trigger brings.",
+      "how": "Click a value: it goes into the field with the cursor, or is copied when no field has it.",
+      "loading": "Reading what this step may read…",
+      "maybe": "These steps run only on some ways: their values may be missing.",
+      "example": "e.g. {{example}}",
+      "inserted": "Inserted {{value}}",
+      "copied": "Copied {{value}}",
+      "unavailable": "The data of this step could not be read ({{reason}}): the fields offer the steps before and the inputs."
+    },
+    "dataGroup": {
+      "inputs": "Inputs",
+      "steps": "Steps before",
+      "maybe": "Maybe",
+      "batch": "Batch",
+      "run": "Run",
+      "trigger": "Trigger"
+    },
+    "dataType": {
+      "text": "text",
+      "number": "number",
+      "boolean": "yes/no",
+      "enum": "choice",
+      "list": "list",
+      "object": "object",
+      "any": "any",
+      "path": "folder",
+      "string": "text"
+    },
+    "draft": {
+      "found": "A text you did not save, from {{when}}",
+      "explain": "The editor closed before it was saved. Recover it to go on from there, or discard it.",
+      "stale": "It was written over version {{version}}, which is no longer the latest: compare before recovering.",
+      "changes": "Show the differences",
+      "hideChanges": "Hide the differences",
+      "discard": "Discard",
+      "recover": "Recover",
+      "current": "Text now",
+      "kept": "Text not saved",
+      "unavailable": "This browser does not keep drafts now (full or blocked storage): save often.",
+      "understood": "Understood"
+    },
+    "testRemedy": {
+      "retry": "Try again — goes on as a success",
+      "ignoreAndContinue": "Ignore and continue"
     }
   },
   "workflowAction": {

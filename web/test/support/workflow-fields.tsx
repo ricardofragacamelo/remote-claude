@@ -8,6 +8,7 @@ import type { FieldContext } from '@/features/workflow-editor/components/fields/
 import { api } from '@/shared/api/api';
 import { AppError } from '@/shared/api/errors';
 import { DEFAULTS, MODELS } from './claude-settings';
+import { clientOptions } from '@/features/workflow-editor/lib/scope-options';
 import { anEngineList } from './engines';
 
 /** A field of the catalogue, named after one the catalogues of words know (`workflowField.<name>`). */
@@ -93,7 +94,7 @@ export function anAgentBackend({ failModels = false, pending = false }: AgentBac
 /** What a form gives its fields: two steps, one engine, the steps before and the inputs. */
 export function aFieldContext(overrides: Partial<FieldContext> = {}): FieldContext {
   return {
-    completions: ['{{ steps.plan.output }}', '{{ inputs.topic }}'],
+    completions: clientOptions(['plan'], ['topic']),
     steps: ['plan', 'review'],
     engines: [{ id: 'claude', name: 'Claude' }],
     capabilities: [],

@@ -519,7 +519,7 @@ describe('the plain controls', () => {
       [...document.querySelectorAll('datalist option')].map(
         (option) => (option as HTMLOptionElement).value,
       ),
-    ).toEqual(['{{ steps.plan.output }}', '{{ inputs.topic }}']);
+    ).toEqual(['{{ inputs.topic }}', '{{ steps.plan.output }}']);
   });
 });
 

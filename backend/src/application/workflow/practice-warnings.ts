@@ -73,7 +73,7 @@ function openWays(steps: ReadonlyMap<string, WorkflowStep>, start: string): Work
 /** A name no step of [steps] has, from [base]. */
 function freeStep(steps: ReadonlyMap<string, WorkflowStep>, base: string): string {
   for (let number = 1; ; number += 1) {
-    const name = number === 1 ? base : `${base}_${String(number)}`;
+    const name = number === 1 ? base : `${base}-${String(number)}`;
     if (!steps.has(name)) {
       return name;
     }
@@ -95,7 +95,7 @@ function sessionsLeftOpen(steps: ReadonlyMap<string, WorkflowStep>): PracticeIss
       continue;
     }
     const closed = [...steps.values()].some((each) => closes(each, step.name));
-    const name = freeStep(steps, `close_${step.name}`);
+    const name = freeStep(steps, `close-${step.name}`);
     found.push({
       path: step.path,
       messageKey: 'workflow.warning.sessionNeverClosed',

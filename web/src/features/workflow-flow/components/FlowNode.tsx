@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Handle, Position, useViewport } from '@xyflow/react';
 import type { Node, NodeProps } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
+import { FlaskConical } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { WorkflowGraphNode } from '@remote-claude/contracts';
 
@@ -47,6 +48,8 @@ export interface FlowNodeData extends Record<string, unknown> {
   readonly direction?: 'down' | 'right';
   /** What the step is to the text before, in a comparison (plan 41, D-07). */
   readonly mark?: ChangeMark;
+  /** A test failed it on purpose (plan 42, S-72). */
+  readonly simulated?: boolean;
 }
 
 /**
@@ -156,7 +159,24 @@ function wordOf(data: FlowNodeData): string | null {
   if (data.state !== null) {
     return STATE_LOOKS[data.state].key;
   }
+  if (data.simulated === true) {
+    return 'workflowFlow.node.simulated';
+  }
   return data.mark === undefined ? null : MARK_LOOKS[data.mark].key;
+}
+
+/** A failure the test made on purpose: its own icon and word, never the look of a real one (S-72). */
+function SimulatedBadge(): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <span
+      className="ml-auto flex shrink-0 items-center gap-1 text-ui-xs text-warning"
+      data-simulated
+    >
+      <FlaskConical aria-hidden className="size-3.5" />
+      {t('workflowFlow.node.simulated')}
+    </span>
+  );
 }
 
 /** The mark of a step in a comparison: its icon and its word, in its colour (plan 41, S-43). */
@@ -355,6 +375,7 @@ export function FlowNode({ data }: NodeProps<FlowNodeType>): React.JSX.Element {
           <StateBadge state={data.state} visits={data.visits} className="ml-auto" />
         )}
         {data.mark !== undefined && <MarkBadge mark={data.mark} />}
+        {data.simulated === true && <SimulatedBadge />}
         {data.current && (
           <span className="rounded bg-primary px-1 text-primary-foreground">
             {t('workflowFlow.node.here')}
