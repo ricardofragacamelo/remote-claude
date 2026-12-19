@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-test-case-list.json",
+  "title": "WorkflowTestCaseList",
+  "description": "The test cases of a workflow, by name (plan 42, B-05).",
+  "x-kind": "http",
+  "x-type": "workflows.testCases",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflows/:id/test-cases"
+    }
+  ],
+  "type": "object",
+  "required": ["cases", "limit"],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "../definitions/workflow-test-case.schema.json"
+      }
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many a workflow may have."
+    }
+  }
+}

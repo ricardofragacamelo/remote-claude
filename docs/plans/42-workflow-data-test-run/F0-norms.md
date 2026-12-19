@@ -12,7 +12,7 @@ Plano: [42 — Dados, teste e execução no editor de workflow](README.md) · Ce
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-01 — As normas 🔲
+### B-01 — As normas ✅
 
 - [web/03 · Editor de workflow e fluxo](../../architecture/web/03-ui-system.md#editor-de-workflow-e-fluxo)
   ganha:
@@ -28,7 +28,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - O documento das rotas do workflow registra as rotas novas, com os códigos de erro em
   [04-errors-and-http](../../architecture/shared/04-errors-and-http.md).
 
-### B-02 — O contrato 🔲
+### B-02 — O contrato ✅
 
 - O dry-run aceita `from` e `failures`, e o passo do resultado traz `simulated` (D-01).
 - `workflow-scope`: a resposta do escopo (D-03).

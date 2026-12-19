@@ -101,6 +101,9 @@ describe('the direction and the notes of a drawing — plan 40, B-04', () => {
     const request: DryRunRequest = {
       inputs: {},
       choices: new Map(),
+      values: new Map(),
+      from: null,
+      failures: new Set(),
       firstBranch: false,
       stepLimit: 200,
       matcher: new Re2PatternMatcher(),

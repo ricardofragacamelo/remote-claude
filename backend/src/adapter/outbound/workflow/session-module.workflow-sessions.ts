@@ -107,6 +107,12 @@ export class SessionModuleWorkflowSessions extends SessionDriver implements Work
       return {
         sessionId: started.session.id.value,
         conversation: { engine: ref.engine.value, id: ref.id },
+        // The agent in force, the configured defaults resolved (plan 42, D-16).
+        agent: {
+          engine: ref.engine.value,
+          model: started.session.model,
+          effort: started.applied.effort,
+        },
       };
     } catch (error) {
       this.logger.debug({ ...fields, err: error }, 'a session of a run did not open');

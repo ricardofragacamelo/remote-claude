@@ -5474,13 +5474,26 @@
       "webhookBodyNotJson": "The body does not make valid JSON. Write it as JSON: a value between quotes becomes text, one outside quotes becomes a JSON value.",
       "scheduleInvalid": "This schedule cannot be read. The cron takes five fields — minute, hour, day of month, month, day of week —, each a number, a list, a range or a step inside its range, on a date that exists; a time zone, when written, is an IANA name such as America/Sao_Paulo.",
       "scheduleTooFrequent": "This schedule fires {{perHour}} times in an hour, more than the {{limit}} runs an hour this workflow may start. Space the times out, or raise maxRunsPerHour.",
-      "scheduleWhere": "{{path}} cannot filter a schedule: a schedule has no session and no folder. Filter on firedAt, or leave where out."
+      "scheduleWhere": "{{path}} cannot filter a schedule: a schedule has no session and no folder. Filter on firedAt, or leave where out.",
+      "dryRunUnknownStep": "The test names the step {{step}}, which the text does not have.",
+      "scopeUnknownStep": "The text has no step {{step}}.",
+      "yamlInvalid": "The text cannot be read as YAML.",
+      "testCaseNotFound": "This test case does not exist.",
+      "testCaseNameTaken": "Another test case of this workflow is already called {{name}}.",
+      "testCasesLimit": "This workflow already has {{limit}} test cases, the most it can have."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
       "diagnoseUnavailable": "{{engine}} cannot give back a structured output: this diagnosis will find nothing.",
       "responderNotPersistent": "{{engine}} cannot reopen a conversation: this responder starts a new one at each question.",
-      "noteRepeated": "Another note already has the id {{id}}: only the first is drawn."
+      "noteRepeated": "Another note already has the id {{id}}: only the first is drawn.",
+      "sessionNeverClosed": "The session opened by {{step}} stays open on some way to the end: nothing closes it.",
+      "failureUnhandled": "{{step}} can fail and nothing handles it: the run stops there. Add onError or remediations.",
+      "loopUnbounded": "The loop {{step}} has no maxVisits: it repeats up to the installation's ceiling.",
+      "deliveryUnhandled": "If the delivery of {{step}} fails, nothing handles it: the run waits for a person. Add onError or remediations.",
+      "contentLeaving": "{{step}} sends the content of the conversation or of the project outside.",
+      "scheduleFrequent": "The schedule fires {{perHour}} times an hour — more than once every 5 minutes, and each run costs.",
+      "scheduledSessionUnbounded": "This workflow runs on its own and {{step}} opens a session with no limit of cost or of time."
     },
     "runError": {
       "sessionFailed": "The session of this step ended with a failure or fell.",

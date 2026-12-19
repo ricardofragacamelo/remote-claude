@@ -78,7 +78,12 @@ describe('checking the text of a workflow — plan 32, B-05…B-10', () => {
   it('reads the example of §6.1 into a valid definition — S-07', async () => {
     const result = await validator().check(REVIEW, 'auth|owner');
 
-    expect(result).toMatchObject({ valid: true, errors: [], warnings: [], format: 'current' });
+    expect(result).toMatchObject({ valid: true, errors: [], format: 'current' });
+    // The sessions' failures are nobody's to handle: warnings of good practice (plan 42, D-05).
+    expect(result.warnings.map((warning) => [warning.path, warning.messageKey])).toEqual([
+      ['steps.review', 'workflow.warning.failureUnhandled'],
+      ['steps.send-back', 'workflow.warning.failureUnhandled'],
+    ]);
     expect([...(result.definition?.steps.keys() ?? [])]).toEqual([
       'review',
       'send-back',

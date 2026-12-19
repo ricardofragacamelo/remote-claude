@@ -2,18 +2,23 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/definitions/workflow-dry-run-choice.json",
   "title": "WorkflowDryRunChoice",
-  "description": "A branch already chosen in an earlier answer of the same dry-run (plan 36, D-12).",
+  "description": "An answer given in an earlier request of the same dry-run: a branch (plan 36, D-12), or a value nobody's `example` gave — read as a YAML scalar (plan 42, D-02) — by the `key` of the question it answers. A remediation of a delivery that failed in the simulation is a branch: 0 `retry`, 1 `ignoreAndContinue` (plan 42, D-17).",
   "type": "object",
-  "required": ["key", "branch"],
+  "required": ["key"],
   "properties": {
     "key": {
       "type": "string",
       "maxLength": 200,
-      "description": "The `key` of the pending answer it chose for."
+      "description": "The `key` of the pending answer it chose for, or the reference (`steps.check.output.passed`) the value is of."
     },
     "branch": {
       "type": "integer",
       "minimum": 0
+    },
+    "value": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "The value of a reference with no `example`, as the person wrote it; read as a YAML scalar (`3`, `true`, `text`)."
     }
   }
 }

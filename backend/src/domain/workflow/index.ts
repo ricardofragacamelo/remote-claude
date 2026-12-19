@@ -88,7 +88,9 @@ export type { RetainedRun, RetentionNotice } from './services/run-retention';
 export type { DefinitionContext } from './services/build-definition';
 export { FlowGraph, namedTargets, targetsOf } from './services/flow-graph';
 export { labelOf, listOf } from './services/batch-list';
-export { dryRun } from './services/dry-run';
+export { DELIVERY_REMEDIATIONS, dryRun, scalarOf } from './services/dry-run';
+export { dataScope, stepsBefore } from './services/data-scope';
+export type { ScopeGroup, ScopeItem } from './services/data-scope';
 export { overlayRun } from './services/run-overlay';
 export type {
   NodeOverlay,
@@ -101,6 +103,7 @@ export type {
 } from './services/run-overlay';
 export type {
   DecidedBy,
+  DeliveryRemediation,
   DryRunOption,
   DryRunRequest,
   DryRunResult,

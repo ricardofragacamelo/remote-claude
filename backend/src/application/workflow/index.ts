@@ -41,7 +41,9 @@ export type {
   WorkflowGraphView,
 } from './workflow-graphs';
 export { WorkflowDrawings } from './workflow-drawings';
-export { DRY_RUN_STEP_LIMIT, WorkflowDryRuns } from './workflow-dry-runs';
+export { DRY_RUN_STEP_LIMIT, dryRunRequestOf, WorkflowDryRuns } from './workflow-dry-runs';
+export { WorkflowScopes } from './workflow-scopes';
+export type { WorkflowScopeAnswer } from './workflow-scopes';
 export {
   ATTACHMENT_MAX_BYTES,
   ATTACHMENTS_MAX,
@@ -114,12 +116,13 @@ export type {
 } from './builder';
 export { WorkflowRunGraphs } from './workflow-run-graphs';
 export type { RunGraph, RunGraphObserver } from './workflow-run-graphs';
-export type { DryRunAsk } from './workflow-dry-runs';
+export type { DryRunAsk, DryRunChoice } from './workflow-dry-runs';
 export type { WorkflowInstallation } from './ports/workflow-installation.port';
 export type { WorkflowWorkspaces } from './ports/workflow-workspaces.port';
 export { outlineOf, WorkflowDefinitions } from './workflow-definitions.use-cases';
 export type { WorkflowList, WorkflowOutline } from './workflow-definitions.use-cases';
 export type {
+  ActivationPeriod,
   ActivationRecord,
   ActiveWorkflow,
   HeldTrigger,
@@ -515,3 +518,27 @@ export {
   stallLimitMs,
 } from './schedule-firing';
 export type { DueTimes, PassOutcome, PassReport, ScheduleFiringPorts } from './schedule-firing';
+export { divergenceOf, freeName, TEST_CASES_LIMIT, WorkflowTestCases } from './workflow-test-cases';
+export type { TestCaseDivergence, TestCaseResult } from './workflow-test-cases';
+export { WORKFLOW_TEST_CASES } from './ports/workflow-test-cases.port';
+export type {
+  StoredTestCase,
+  TestCaseFields,
+  TestCaseWrite,
+  WorkflowTestCaseStore,
+} from './ports/workflow-test-cases.port';
+export type { TakenTestCases, TestCaseBlock } from './ports/test-case-block.port';
+export { practiceWarnings } from './practice-warnings';
+export type { PracticeIssue } from './practice-warnings';
+export { previousOf, WorkflowActivationHistory } from './workflow-activations';
+export type { ActivationHistory } from './workflow-activations';
+export { WorkflowStepStats } from './workflow-step-stats';
+export type { AgentStat, StepStat, StepStats, StepStatsAsk } from './workflow-step-stats';
+export { WORKFLOW_STEP_STATS } from './ports/workflow-step-stats.port';
+export type {
+  StepNumbers,
+  StepStatsQuery,
+  StepStatsRow,
+  StepStatsRows,
+  WorkflowStepStatsSource,
+} from './ports/workflow-step-stats.port';

@@ -1185,6 +1185,59 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
 
   Os comandos do editor (salvar, testar, trocar de modo, corrigir tudo, o assistente, buscar, foco,
   direção, exportar e histórico) também ficam na paleta do app enquanto o editor está aberto.
+- **Dados, teste e execução no editor** ([plano 42](../../plans/42-workflow-data-test-run/README.md)) —
+  escrever, testar, executar e comparar sem sair do editor:
+  - **Dados disponíveis**: o que o passo escolhido pode ler vem do backend (`POST /workflows/scope`), em
+    grupos — Entradas, Passos anteriores, **Talvez** (um passo que só roda em alguns caminhos, com o
+    aviso), Lote (o item e o índice de um `foreach`), Execução e **Disparo** (`trigger.*`, pelo `on` do
+    gatilho) —, cada item com a expressão, o tipo, a descrição e o exemplo. É **a mesma fonte** das
+    sugestões do campo `template` e do **Inserir um valor** do `longTemplate`
+    ([ADR-035](../shared/00-decisions.md#adr-035--o-formulário-do-editor-de-workflow-é-desenhado-pelo-tipo-de-cada-campo-até-o-fim)):
+    nenhum segundo inseridor. No painel do inspetor, clicar num item insere a expressão no campo com o
+    foco, ou copia e avisa quando nenhum tem. No modo Texto, dentro de `{{ … }}`, o completar oferece o
+    escopo do passo onde está o cursor; fora de um passo, só as entradas; fora de `{{`, o completar de
+    sempre;
+  - **o teste a partir de um passo e as falhas simuladas**: o painel de teste tem **Começar em** e
+    **Falhar estes passos**; o menu do nó, "Testar a partir daqui" e "Simular falha aqui". A falha
+    simulada tem **marca própria** no desenho e no caminho (ícone e texto "falha simulada"), nunca a de
+    uma falha real. Uma referência sem `example` para o teste com a pergunta de sempre, agora com um
+    campo de valor; uma entrega (email, webhook) que falha na simulação pergunta a remediação —
+    **tentar de novo** ou **ignorar e continuar**;
+  - **os casos de teste**: **Guardar como caso** (nome, entradas, escolhas, falhas, início e,
+    opcional, o caminho obtido como o esperado) e a lista com **Rodar todos** — passou, divergiu no
+    passo X, ou precisa de valor —, abrir, renomear e apagar. A lista vazia ensina a guardar o primeiro;
+  - **o rascunho**: o texto não salvo volta se a aba fechar ou cair. A faixa no topo do editor oferece
+    **Recuperar** (com o diff contra o texto atual, uma edição no histórico) ou **Descartar**, e diz
+    quando a base do rascunho já não é a última versão;
+  - **os avisos de boas práticas** ficam no painel de problemas, numa seção **Avisos** abaixo dos
+    erros, na cor de aviso, cada um com a explicação, **Corrigir** quando a correção é certa e
+    **Ignorar nesta sessão**. A barra diz "Válido · 2 avisos". Aviso nunca impede ativar;
+  - **Executar** na barra, com o workflow ativo e sem mudança por salvar (do contrário, o botão diz
+    por quê): abre o formulário de entradas com a estimativa e, ao iniciar, põe o editor no **modo
+    Execução** — o mesmo desenho com os estados ao vivo, o inspetor com as execuções do passo e
+    **Voltar a editar**, que sai do modo sem parar a execução. É sempre uma execução manual, qualquer
+    que seja o gatilho;
+  - **Onde mais falha**: uma camada do canvas, ligada pela barra dele, que pinta cada nó pela taxa de
+    falha das últimas execuções em três faixas (até 10 %, até 30 %, acima), com a legenda, a taxa, a
+    duração média e o custo médio no nó, e no tooltip a última falha e a divisão por agente. Filtros de
+    versão (todas, a ativa) e de gatilho. Passo sem histórico fica neutro, "sem dados". Desliga no modo
+    Execução;
+  - **a estimativa de custo** é uma faixa ("entre X e Y, pelas últimas N execuções"), somada pelo
+    caminho do teste com as entradas do formulário, cada passo pelo histórico do agente que usaria
+    hoje; diz quantos passos ficaram sem dados e não aparece sem nenhuma execução terminada;
+  - **Permissões**, aba do inspetor ao lado de Passo, Teste e Versões: autonomia, regras, sessões e
+    pastas, o agente, o modelo e o esforço efetivos de cada sessão e responder (o padrão à vista quando
+    vazio), o email (destino e conteúdo), o webhook (rótulo, origem, conteúdo, resposta lida), o
+    agendamento (cron, fuso, próximas execuções) e os avisos — ao vivo, cada linha levando ao trecho do
+    texto. Sem nada sensível, o painel diz isso. A revisão da ativação mostra as mesmas linhas;
+  - **comparar versões**: Versões escolhe duas e **Comparar** abre as abas **Texto** (`TextDiff`) e
+    **Desenho** (a comparação do plano 41, com a legenda); a mesma versão dos dois lados diz "iguais".
+    A revisão da ativação abre no diff contra a versão ativa, com a aba Desenho; **Voltar à vN** abre a
+    revisão da versão anterior, e só a confirmação ativa. Versões marca quando cada versão esteve ativa;
+  - **a linha do tempo** da execução, aba do painel dela: um Gantt em CSS — uma linha por passo e por
+    lote, a barra do início ao fim na cor do estado, a espera em outra textura —, eixo relativo ao
+    início, zoom horizontal com limites e enquadrar, os lotes agrupados por passo acima de 200 linhas
+    (com expandir), crescendo ao vivo, e a tabela equivalente para leitores de tela.
 
 #### Formulários do editor de workflow
 

@@ -487,6 +487,7 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
 | `workflow_held_triggers` | a fila da pausa global ([32 · D-18](../../plans/32-workflow-engine/decisions.md#f3--gatilhos)): o fato guardado, até quando vale; único `(workflow_id, event_id)` |
 | `workflow_settings` | o interruptor global, por usuário |
 | `workflow_run_logs` | os logs de verificação e diagnóstico, compactados — quem escreve é o 34, e a importação do 33 |
+| `workflow_test_cases` | os casos de teste de um workflow ([plano 42](../../plans/42-workflow-data-test-run/README.md), migration `0060`): o nome (até 80, único por workflow), as entradas, as escolhas, as falhas simuladas, o passo de início e o caminho esperado (`jsonb`, opcional), do dono; até 50 por workflow. São do workflow, não de uma versão |
 
 - **Uma versão não se altera**: não há `UPDATE` de `workflow_versions`; salvar cria a próxima numa
   transação que lê a mais recente com trava de linha.
@@ -546,6 +547,16 @@ numa migration versionada da [B-11](../../plans/32-workflow-engine/F2-persistenc
   `jsonb` reordena as chaves de um objeto (as mais curtas primeiro). Uma versão gravada antes fica na
   ordem que o `jsonb` deu; gravá-la ou importá-la de novo a conserta
   ([32 · D-78](../../plans/32-workflow-engine/decisions.md#f9--e2e)).
+- A migration `0060` ([plano 42](../../plans/42-workflow-data-test-run/README.md)) cria
+  `workflow_test_cases` — o único `(workflow_id, name)` faz de duas abas que criam o mesmo nome ao
+  mesmo tempo uma que passa e outra que recebe `409` —, acrescenta `workflow_run_steps.agent`
+  (`jsonb`: o motor, o modelo e o esforço **efetivos** com que a sessão do passo abriu, gravados na
+  abertura; `NULL` num passo sem sessão e nos anteriores, que as estatísticas contam como agente
+  desconhecido — [ADR-034](../shared/00-decisions.md#adr-034--agente-modelo-e-esforço-andam-juntos-e-o-padrão-é-o-configurado-do-agente))
+  e o índice `workflow_runs_stats_idx` `(workflow_id, finished_at DESC)` das execuções terminadas e
+  nativas, que as estatísticas por passo leem. A `workflow_activations` já existia desde a `0041`, escrita
+  a cada ativação e desativação na mesma transação: o histórico de ativações a lê como está
+  ([42 · D-17](../../plans/42-workflow-data-test-run/decisions.md#f0--normas-e-contrato)).
 - Ler uma execução inteira (o cabeçalho, a linha do tempo, as remediações, as decisões e a espera) é
   uma transação `repeatable read` só de leitura: uma transição no meio é vista inteira ou nada (S-161).
 - Nunca o texto do workflow, prompt, saída nem conteúdo de arquivo no log: o I/O diz ids, estados,

@@ -12,6 +12,9 @@ import type {
 } from '../value-objects/workflow-definition.value-object';
 import { END_NODE, FAIL_NODE } from '../value-objects/workflow-graph.value-object';
 import { WorkflowDryRunStepLimitError } from '../errors/workflow-dry-run-step-limit.error';
+import { WorkflowDryRunUnknownStepError } from '../errors/workflow-dry-run-unknown-step.error';
+import { stepsBefore } from './data-scope';
+import { loopsAround } from './step-index';
 
 /** How a branch was chosen in a dry-run (plan 36, D-12). */
 export type DecidedBy = 'flow' | 'condition' | 'example' | 'choice' | 'first';
@@ -32,13 +35,26 @@ export interface DryRunStep {
     readonly messageKey: string;
     readonly params: Record<string, unknown>;
   }[];
+  /** It failed because the test said so (plan 42, D-01) — never a real failure. */
+  readonly simulated: boolean;
+  /** What a delivery that failed in the simulation was answered with (plan 42, D-17). */
+  readonly remediation: DeliveryRemediation | null;
 }
+
+/** The answers a delivery that failed in a dry-run is asked for, in the order of their branch. */
+export const DELIVERY_REMEDIATIONS = ['retry', 'ignoreAndContinue'] as const;
+
+export type DeliveryRemediation = (typeof DELIVERY_REMEDIATIONS)[number];
+
+/** The actions that deliver outside: their failure is a `deliveryFailed` a person remediates. */
+const DELIVERY_ACTIONS: ReadonlySet<string> = new Set(['email.send', 'webhook.call']);
 
 /** A branch the person may pick where the dry-run stopped. */
 export interface DryRunOption {
   readonly branch: number;
   readonly to: string;
   readonly condition: string | null;
+  readonly remediation: DeliveryRemediation | null;
 }
 
 /** What a dry-run came to (plan 36, B-20). */
@@ -46,9 +62,12 @@ export interface DryRunResult {
   readonly status: 'finished' | 'pending';
   readonly path: readonly DryRunStep[];
   readonly pending: {
+    readonly kind: 'branch' | 'remediation';
     readonly key: string;
     readonly step: string;
     readonly options: readonly DryRunOption[];
+    /** The references the condition reads that have no value — each answerable with one. */
+    readonly missing: readonly string[];
   } | null;
   readonly end: 'end' | 'fail' | null;
   readonly reason: string | null;
@@ -65,6 +84,12 @@ export interface DryRunRequest {
   /** The branches chosen before, by the key of the place they were asked at. */
   readonly choices: ReadonlyMap<string, number>;
   readonly firstBranch: boolean;
+  /** The values given for references no `example` fills, by the reference (plan 42, D-02). */
+  readonly values: ReadonlyMap<string, unknown>;
+  /** The step it begins at — `null` for the entry (plan 42, D-01). */
+  readonly from: string | null;
+  /** The steps that fail in the simulation (plan 42, D-01). */
+  readonly failures: ReadonlySet<string>;
   /** The most steps it goes through before giving up (S-103). */
   readonly stepLimit: number;
   readonly matcher: PatternMatcher;
@@ -117,6 +142,61 @@ function itemsOf(step: WorkflowStep, scope: Readonly<Record<string, unknown>>): 
   return 'values' in read ? read.values : [];
 }
 
+/** The batches of a container: the turn of a `repeat`, the list of a `foreach` — one when a test goes in. */
+function batchValues(
+  step: WorkflowStep,
+  scope: Readonly<Record<string, unknown>>,
+  inside: boolean,
+): readonly unknown[] {
+  const read = step.action === 'repeat' ? [null] : itemsOf(step, scope);
+  return inside && read.length === 0 ? [null] : read;
+}
+
+/** Where a batch of [step] runs: its place, its label, and what its templates read of it. */
+function batchFrame(
+  step: WorkflowStep,
+  frame: Frame,
+  index: number,
+  value: unknown,
+  label: string | null,
+): Frame {
+  const alias = step.fields['as'];
+  return {
+    loop: step.name,
+    item: index,
+    label,
+    scope: {
+      ...frame.scope,
+      item: { index, number: index + 1, label, value },
+      ...(typeof alias === 'string' ? { [alias]: value ?? label } : {}),
+      ...(step.action === 'repeat' ? { iteration: index + 1 } : {}),
+    },
+  };
+}
+
+/** Where [step] goes when nothing decides between its branches: its target, or its first branch. */
+function firstTarget(step: WorkflowStep): StepTarget {
+  return step.next.kind === 'target'
+    ? step.next.target
+    : (step.next.branches[0]?.target ?? { kind: 'end' });
+}
+
+/** The question of the remediation of a delivery that failed in the simulation (D-17). */
+function remediationAsked(step: WorkflowStep, key: string, to: string): DryRunResult['pending'] {
+  return {
+    kind: 'remediation',
+    key,
+    step: step.name,
+    options: DELIVERY_REMEDIATIONS.map((each, branch) => ({
+      branch,
+      to,
+      condition: null,
+      remediation: each,
+    })),
+    missing: [],
+  };
+}
+
 /**
  * A run of a workflow simulated (plan 36, B-20; proposal §16.2): the steps it would go through, batch
  * by batch, with the text each would send interpolated — and **no** effect: no session, no notice, no
@@ -129,8 +209,12 @@ class DryRun {
   private readonly path: DryRunStep[] = [];
   private readonly batches: { loop: string; labels: string[] }[] = [];
   private readonly outputs: Record<string, unknown> = {};
+  /** How each step that ran came out — `succeeded` unless the test failed or skipped it. */
+  private readonly statuses = new Map<string, 'succeeded' | 'failed' | 'skipped'>();
   private pending: DryRunResult['pending'] = null;
   private readonly lists = new Map<string, ReadonlyMap<string, WorkflowStep>>();
+  /** Where a test from a step goes in: the loops around it, outermost first, then the step itself. */
+  private readonly resume: string[] = [];
 
   constructor(
     private readonly definition: WorkflowDefinition,
@@ -145,10 +229,32 @@ class DryRun {
       }
     };
     place(definition.steps);
+    for (const name of [...(request.from === null ? [] : [request.from]), ...request.failures]) {
+      if (!this.lists.has(name)) {
+        throw new WorkflowDryRunUnknownStepError(name);
+      }
+    }
+    if (request.from !== null) {
+      this.beginAt(request.from);
+    }
+  }
+
+  /**
+   * A test from [from] (plan 42, D-02): the steps that may run before it count as run, their outputs
+   * from the `example` of their schema — a reference with none stops at the question of always —, and
+   * the walk goes in through each loop around it, at its first batch.
+   */
+  private beginAt(from: string): void {
+    for (const step of stepsBefore(this.definition, from)) {
+      this.outputs[step.name] = examplesOf(step) ?? {};
+    }
+    const loops = loopsAround(this.definition, from).map((loop) => loop.name);
+    this.resume.push(...loops.reverse(), from);
   }
 
   run(): DryRunResult {
-    const ending = this.list(this.definition.steps, this.definition.entry, TOP);
+    const entry = this.resume.shift() ?? this.definition.entry;
+    const ending = this.list(this.definition.steps, entry, TOP);
     return {
       status: ending.kind === 'pending' ? 'pending' : 'finished',
       path: this.path,
@@ -174,10 +280,13 @@ class DryRun {
 
   private scope(frame: Frame): Readonly<Record<string, unknown>> {
     const steps: Record<string, unknown> = {};
-    for (const [name, output] of Object.entries(this.outputs)) {
-      steps[name] = { status: 'succeeded', output };
+    for (const name of new Set([...Object.keys(this.outputs), ...this.statuses.keys()])) {
+      steps[name] = {
+        status: this.statuses.get(name) ?? 'succeeded',
+        output: this.outputs[name] ?? {},
+      };
     }
-    return {
+    return withValues(this.request.values, {
       inputs: this.request.inputs,
       trigger: { on: this.definition.trigger.on },
       steps,
@@ -186,7 +295,7 @@ class DryRun {
       workflow: { name: this.definition.name, version: 0 },
       now: '1970-01-01T00:00:00.000Z',
       ...frame.scope,
-    };
+    });
   }
 
   /** Goes through a list of steps from [entry] until it ends, fails or stops for a choice. */
@@ -263,8 +372,13 @@ class DryRun {
       next: null,
       decidedBy: null,
       errors,
+      simulated: false,
+      remediation: null,
     };
     this.path.push(record);
+    if (this.request.failures.has(step.name)) {
+      return this.failure(step, { ...record, simulated: true }, visit, frame);
+    }
     if (step.children !== null) {
       const inside = this.container(step, scope, frame);
       if (inside !== null) {
@@ -305,25 +419,17 @@ class DryRun {
     const children = step.children as ReadonlyMap<string, WorkflowStep>;
     // The format gives every container one step at least.
     const first = [...children.keys()][0] as string;
-    const values = step.action === 'repeat' ? [null] : itemsOf(step, scope);
+    // A test from a step inside goes in at the first batch, there even with no list to read (S-11).
+    const inside = this.resume[0] !== undefined && children.has(this.resume[0]);
+    const values = batchValues(step, scope, inside);
     const labels = values.map((value, index) =>
       value === null ? String(index + 1) : labelOf(value),
     );
     this.batches.push({ loop: step.name, labels });
     for (const [index, value] of values.entries()) {
-      const alias = step.fields['as'];
-      const inner: Frame = {
-        loop: step.name,
-        item: index,
-        label: labels[index] ?? null,
-        scope: {
-          ...frame.scope,
-          item: { index, number: index + 1, label: labels[index], value },
-          ...(typeof alias === 'string' ? { [alias]: value ?? labels[index] } : {}),
-          ...(step.action === 'repeat' ? { iteration: index + 1 } : {}),
-        },
-      };
-      const ending = this.list(children, first, inner);
+      const inner = batchFrame(step, frame, index, value, labels[index] ?? null);
+      const entry = index === 0 && inside ? (this.resume.shift() as string) : first;
+      const ending = this.list(children, entry, inner);
       if (ending.kind !== 'end') {
         return ending;
       }
@@ -348,8 +454,10 @@ class DryRun {
         return this.taken(record, branch.target, 'condition', steps);
       }
       const outcome = evaluateCondition(branch.when, scope, this.request.matcher);
-      const unknown = outcome.notes.some((note) => note.reason === 'missing');
-      if (!unknown) {
+      const missing = outcome.notes
+        .filter((note) => note.reason === 'missing')
+        .map((note) => note.path);
+      if (missing.length === 0) {
         if (outcome.value) {
           return this.taken(
             record,
@@ -360,7 +468,7 @@ class DryRun {
         }
         continue;
       }
-      return this.choose(step, record, visit, frame, index);
+      return this.choose(step, record, visit, frame, index, [...new Set(missing)].slice(0, 20));
     }
     return { kind: 'end' };
   }
@@ -372,6 +480,7 @@ class DryRun {
     visit: number,
     frame: Frame,
     from: number,
+    missing: readonly string[],
   ): Ending | string | null {
     const branches = step.next.kind === 'branches' ? step.next.branches : [];
     const key = `${step.name}/${frame.item === null ? '-' : String(frame.item)}/${String(visit)}`;
@@ -386,13 +495,16 @@ class DryRun {
       );
     }
     this.pending = {
+      kind: 'branch',
       key,
       step: step.name,
       options: branches.slice(from).map((each, offset) => ({
         branch: from + offset,
         to: this.nodeOf(each.target),
         condition: each.when === null ? null : this.request.summary(each.when),
+        remediation: null,
       })),
+      missing,
     };
     return { kind: 'pending' };
   }
@@ -415,10 +527,105 @@ class DryRun {
     return this.go(target, steps);
   }
 
+  /**
+   * A step the test fails (plan 42, D-01; the engine's `failStep`): its `onError` when it goes on; the
+   * remediation asked when it delivers (D-17); `retry` among its remediations tries it again — until
+   * its visits run out, then `onExhausted` —; otherwise the run fails there.
+   */
+  private failure(
+    step: WorkflowStep,
+    record: DryRunStep,
+    visit: number,
+    frame: Frame,
+  ): Ending | string | null {
+    this.path[record.index] = record;
+    this.statuses.set(step.name, 'failed');
+    const steps = this.listOf(step);
+    if (step.onError !== 'fail') {
+      return step.onError === 'continue'
+        ? this.next(step, record, visit, frame)
+        : this.taken(record, step.onError, 'flow', steps);
+    }
+    if (DELIVERY_ACTIONS.has(step.action)) {
+      return this.remediate(step, record, visit, frame);
+    }
+    const again = step.remediations?.includes('retry') ?? false;
+    const target: StepTarget = again
+      ? { kind: 'step', step: step.name }
+      : { kind: 'fail', reason: step.name };
+    return this.taken(record, target, 'flow', steps);
+  }
+
+  /** A delivery the test failed (D-17): the remediation chosen, "always the first", or the question. */
+  private remediate(
+    step: WorkflowStep,
+    record: DryRunStep,
+    visit: number,
+    frame: Frame,
+  ): Ending | string | null {
+    const key = `${step.name}/${frame.item === null ? '-' : String(frame.item)}/${String(visit)}/remediation`;
+    const chosen = this.request.choices.get(key) ?? (this.request.firstBranch ? 0 : undefined);
+    const remediation = chosen === undefined ? undefined : DELIVERY_REMEDIATIONS[chosen];
+    if (remediation === undefined) {
+      this.pending = remediationAsked(step, key, this.nodeOf(firstTarget(step)));
+      return { kind: 'pending' };
+    }
+    const answered = { ...record, remediation };
+    const retried = remediation === 'retry';
+    this.path[record.index] = answered;
+    this.statuses.set(step.name, retried ? 'succeeded' : 'skipped');
+    this.outputs[step.name] = retried ? (examplesOf(step) ?? {}) : {};
+    return this.next(step, answered, visit, frame);
+  }
+
   /** The list of steps [step] is in. */
   private listOf(step: WorkflowStep): ReadonlyMap<string, WorkflowStep> {
     return this.lists.get(step.name) as ReadonlyMap<string, WorkflowStep>;
   }
+}
+
+/** [scope] with each value a person gave put at its reference (plan 42, D-02). */
+function withValues(
+  values: ReadonlyMap<string, unknown>,
+  scope: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>> {
+  if (values.size === 0) {
+    return scope;
+  }
+  const root = structuredClone(scope) as Record<string, unknown>;
+  for (const [reference, value] of values) {
+    const names = reference.split('.');
+    let node = root;
+    for (const name of names.slice(0, -1)) {
+      const child = node[name];
+      node[name] = isRecord(child) ? { ...child } : {};
+      node = node[name] as Record<string, unknown>;
+    }
+    node[names.at(-1) as string] = value;
+  }
+  return root;
+}
+
+/**
+ * A value a person typed for a reference, read the way the YAML of a workflow would read it: a
+ * boolean, a number, `null`, or the text — with its quotes taken off when it is quoted.
+ */
+export function scalarOf(text: string): unknown {
+  const trimmed = text.trim();
+  const words: Readonly<Record<string, unknown>> = {
+    true: true,
+    false: false,
+    null: null,
+    '~': null,
+  };
+  if (Object.hasOwn(words, trimmed)) {
+    return words[trimmed];
+  }
+  if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+    return Number(trimmed);
+  }
+  const quoted = /^(["'])(.*)\1$/s.exec(trimmed);
+  return quoted === null ? text : quoted[2];
 }
 
 /** A dry-run of [definition] with [request] (plan 36, B-20). Pure: the same request, the same result (S-106). */

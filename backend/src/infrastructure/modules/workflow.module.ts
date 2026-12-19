@@ -42,6 +42,12 @@ import {
   WorkflowBuilder,
   WorkflowDrawings,
   WorkflowDryRuns,
+  WorkflowScopes,
+  WorkflowTestCases,
+  WORKFLOW_TEST_CASES,
+  WorkflowStepStats,
+  WORKFLOW_STEP_STATS,
+  WorkflowActivationHistory,
   WorkflowRunGraphs,
   WorkflowGraphs,
   WorkflowManualRuns,
@@ -131,7 +137,11 @@ import {
   QUESTION_RESPONDER,
   RevokePermissionRulesUseCase,
 } from '@application/permission';
-import type { CommandRules } from '@application/workflow';
+import type {
+  CommandRules,
+  WorkflowStepStatsSource,
+  WorkflowTestCaseStore,
+} from '@application/workflow';
 import {
   commandEnvironment,
   ShellCommandRunner,
@@ -204,6 +214,7 @@ import { WorkflowTriggerListeners } from '@adapter/outbound/workflow/workflow-tr
 import { WorkspaceModuleWorkflowWorkspaces } from '@adapter/outbound/workflow/workspace-module.workflow-workspaces';
 import { ProcessGit } from '@adapter/outbound/git/process-git.adapter';
 import { YamlWorkflowSourceReader } from '@adapter/outbound/workflow/yaml-workflow-source.reader';
+import { YamlTestCaseBlock } from '@adapter/outbound/workflow/yaml-test-case.block';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 import { APP_CONFIG } from '../config/environment';
 import type { AppConfig } from '../config/environment';
@@ -214,6 +225,10 @@ import {
 } from '../jobs/workflow-jobs';
 import { WorkflowScheduleJob } from '../jobs/workflow-schedule.job';
 import { DrizzleWorkflowSchedules } from '@adapter/outbound/persistence/workflow/drizzle-workflow-schedules';
+import { DrizzleWorkflowTestCases } from '@adapter/outbound/persistence/workflow/drizzle-workflow-test-cases';
+import { WorkflowTestCaseController } from '@adapter/inbound/http/workflow/workflow-test-case.controller';
+import { WorkflowHistoryController } from '@adapter/inbound/http/workflow/workflow-history.controller';
+import { DrizzleWorkflowStepStats } from '@adapter/outbound/persistence/workflow/drizzle-workflow-step-stats';
 import { SCHEDULE_CALENDAR } from '@adapter/outbound/workflow/croner-next-fire';
 import { AgentSettingsModule } from './agent-settings.module';
 import { AuditModule } from './audit.module';
@@ -268,6 +283,8 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     WorkflowTemplateController,
     WorkflowBuilderController,
     WebhookAllowlistController,
+    WorkflowTestCaseController,
+    WorkflowHistoryController,
   ],
   providers: [
     { provide: WORKFLOW_REPOSITORY, useClass: DrizzleWorkflowRepository },
@@ -452,6 +469,44 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         validator: WorkflowValidator,
         installation: WorkflowInstallation,
       ) => new WorkflowDryRuns(definitions, validator, installation),
+    },
+    { provide: WORKFLOW_TEST_CASES, useClass: DrizzleWorkflowTestCases },
+    { provide: WORKFLOW_STEP_STATS, useClass: DrizzleWorkflowStepStats },
+    {
+      provide: WorkflowStepStats,
+      inject: [WorkflowDefinitions, WORKFLOW_STEP_STATS],
+      useFactory: (definitions: WorkflowDefinitions, source: WorkflowStepStatsSource) =>
+        new WorkflowStepStats(definitions, source),
+    },
+    {
+      provide: WorkflowActivationHistory,
+      inject: [WorkflowDefinitions, WORKFLOW_REPOSITORY],
+      useFactory: (definitions: WorkflowDefinitions, workflows: WorkflowRepository) =>
+        new WorkflowActivationHistory(definitions, workflows),
+    },
+    {
+      provide: WorkflowTestCases,
+      inject: [
+        WorkflowDefinitions,
+        WORKFLOW_TEST_CASES,
+        WorkflowValidator,
+        INSTALLATION,
+        ID_GENERATOR,
+        CLOCK,
+      ],
+      useFactory: (
+        definitions: WorkflowDefinitions,
+        store: WorkflowTestCaseStore,
+        validator: WorkflowValidator,
+        installation: WorkflowInstallation,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new WorkflowTestCases(definitions, store, validator, installation, ids, clock),
+    },
+    {
+      provide: WorkflowScopes,
+      inject: [WorkflowValidator],
+      useFactory: (validator: WorkflowValidator) => new WorkflowScopes(validator),
     },
     {
       provide: WorkflowRunGraphs,
@@ -1233,6 +1288,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         CLOCK,
         AuditWorkflowTrail,
         LOGGER,
+        WorkflowTestCases,
       ],
       useFactory: (
         workflows: WorkflowRepository,
@@ -1245,6 +1301,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         clock: Clock,
         trail: WorkflowTrail,
         logger: Logger,
+        testCases: WorkflowTestCases,
       ) =>
         new WorkflowExchange(
           workflows,
@@ -1255,6 +1312,8 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           config.workflow.imports,
           clock,
           trail,
+          testCases,
+          new YamlTestCaseBlock(),
         ),
     },
     {

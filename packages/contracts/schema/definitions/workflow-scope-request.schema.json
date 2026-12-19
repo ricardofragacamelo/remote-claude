@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-scope-request.json",
+  "title": "WorkflowScopeRequest",
+  "description": "What the data scope of a step is asked with (plan 42, D-03): the text on the editor and the step — `null` for outside every step, only the inputs.",
+  "type": "object",
+  "required": ["yaml", "step"],
+  "properties": {
+    "yaml": {
+      "type": "string",
+      "maxLength": 262144
+    },
+    "step": {
+      "type": "string",
+      "maxLength": 80,
+      "x-nullable": true
+    }
+  }
+}

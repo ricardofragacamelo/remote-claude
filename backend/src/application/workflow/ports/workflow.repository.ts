@@ -39,6 +39,14 @@ export interface ActivationRecord {
   readonly locale?: string | null;
 }
 
+/** One time a version was on (plan 42, D-08): from when to when — `deactivatedAt` `null` while it is. */
+export interface ActivationPeriod {
+  readonly version: number;
+  readonly activatedAt: Date;
+  readonly deactivatedAt: Date | null;
+  readonly reason: string | null;
+}
+
 /** A workflow, with its latest version and the active one. */
 export interface StoredWorkflow {
   readonly id: string;
@@ -143,6 +151,8 @@ export interface WorkflowRepository {
     workflowId: string,
     activation: { readonly id: string } & ActivationRecord,
   ): Promise<void>;
+  /** Every time a version was on, newest first (plan 42, B-08). */
+  activations(workflowId: string): Promise<readonly ActivationPeriod[]>;
   /** Ends the active version; `false` when none was active — nothing is written (S-64). */
   deactivate(workflowId: string, at: Date, by: string, reason: string): Promise<boolean>;
   remove(workflowId: string, at: Date): Promise<RemovalOutcome>;

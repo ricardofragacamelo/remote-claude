@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-activation-period.json",
+  "title": "WorkflowActivationPeriod",
+  "description": "One time a version was on (plan 42, D-08): from when to when — `deactivatedAt` `null` while it is.",
+  "type": "object",
+  "required": ["version", "activatedAt", "deactivatedAt", "reason"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "activatedAt": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "deactivatedAt": {
+      "type": "string",
+      "maxLength": 40,
+      "x-nullable": true
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true
+    }
+  }
+}

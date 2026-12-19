@@ -1,4 +1,13 @@
-import type { ClaimingWorkflow, RunGraph } from '@application/workflow';
+import type {
+  ActivationHistory,
+  ClaimingWorkflow,
+  RunGraph,
+  StepNumbers,
+  StepStats,
+  StoredTestCase,
+  TestCaseResult,
+  WorkflowScopeAnswer,
+} from '@application/workflow';
 import type {
   WorkflowCheck,
   WorkflowDryRun,
@@ -11,6 +20,12 @@ import type {
   WorkflowVersion,
   WorkflowVersionHead,
   WorkflowVersionListPayload,
+  WorkflowTestCase,
+  WorkflowTestCaseResult,
+  WorkflowActivationListPayload,
+  WorkflowStepNumbers,
+  WorkflowStepStatsPayload,
+  WorkflowScopePayload,
 } from '@remote-claude/contracts';
 
 import { outlineOf } from '@application/workflow';
@@ -57,7 +72,11 @@ export function toDryRunPayload(result: DryRunResult): WorkflowDryRun {
     pending:
       result.pending === null
         ? null
-        : { ...result.pending, options: result.pending.options.map((option) => ({ ...option })) },
+        : {
+            ...result.pending,
+            options: result.pending.options.map((option) => ({ ...option })),
+            missing: [...result.pending.missing],
+          },
     end: result.end,
     reason: result.reason,
     edges: [...result.edges],
@@ -255,4 +274,91 @@ function conflictsWith(conflicts: readonly ClaimingWorkflow[]): {
   readonly conflictsWith?: readonly ClaimingWorkflow[];
 } {
   return conflicts.length === 0 ? {} : { conflictsWith: [...conflicts] };
+}
+
+/** What a step may read, as the contract says it (plan 42, B-04). */
+export function toScopePayload(answer: WorkflowScopeAnswer): WorkflowScopePayload {
+  return {
+    step: answer.step,
+    items: answer.items.map((item) => ({ ...item })),
+    sketch: answer.sketch,
+  };
+}
+
+/** A test case, as the contract says it (plan 42, B-05). */
+export function toTestCasePayload(testCase: StoredTestCase): WorkflowTestCase {
+  return {
+    id: testCase.id,
+    name: testCase.name,
+    inputs: { ...testCase.inputs },
+    choices: testCase.choices.map((choice) => ({
+      key: choice.key,
+      ...(choice.branch === undefined ? {} : { branch: choice.branch }),
+      ...(choice.value === undefined ? {} : { value: choice.value }),
+    })),
+    failures: [...testCase.failures],
+    from: testCase.from,
+    expectedPath: testCase.expectedPath === null ? null : [...testCase.expectedPath],
+    createdAt: testCase.createdAt.toISOString(),
+    updatedAt: testCase.updatedAt.toISOString(),
+  };
+}
+
+/** What running one case came to, as the contract says it (plan 42, B-05). */
+export function toTestCaseResultPayload(result: TestCaseResult): WorkflowTestCaseResult {
+  return {
+    ...result,
+    path: [...result.path],
+    divergence: result.divergence === null ? null : { ...result.divergence },
+    params: result.params === null ? null : { ...result.params },
+  };
+}
+
+/** The numbers of a step, as the contract nests them (plan 42, B-07). */
+function numbersOf(numbers: StepNumbers): WorkflowStepNumbers {
+  return {
+    runs: numbers.runs,
+    failures: numbers.failures,
+    avgDurationMs: numbers.avgDurationMs,
+    p90DurationMs: numbers.p90DurationMs,
+    avgCost: numbers.avgCost,
+    costStdDev: numbers.costStdDev,
+    p90Cost: numbers.p90Cost,
+  };
+}
+
+/** The statistics by step, as the contract says them (plan 42, B-07). */
+export function toStepStatsPayload(stats: StepStats): WorkflowStepStatsPayload {
+  return {
+    runs: stats.runs,
+    costUnit: stats.costUnit,
+    steps: stats.steps.map((step) => ({
+      step: step.step,
+      numbers: numbersOf(step),
+      lastFailure:
+        step.lastFailure === null
+          ? null
+          : { code: step.lastFailure.code, at: step.lastFailure.at.toISOString() },
+      agents: step.agents.map((agent) => ({
+        engine: agent.engine,
+        model: agent.model,
+        effort: agent.effort,
+        numbers: numbersOf(agent),
+      })),
+    })),
+  };
+}
+
+/** The history of activations, as the contract says it (plan 42, B-08). */
+export function toActivationsPayload(history: ActivationHistory): WorkflowActivationListPayload {
+  return {
+    activations: history.activations.map((period) => ({
+      version: period.version,
+      activatedAt: period.activatedAt.toISOString(),
+      deactivatedAt: period.deactivatedAt?.toISOString() ?? null,
+      reason: period.reason,
+    })),
+    active: history.active,
+    previous: history.previous,
+  };
 }

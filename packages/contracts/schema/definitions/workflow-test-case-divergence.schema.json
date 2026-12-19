@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-test-case-divergence.json",
+  "title": "WorkflowTestCaseDivergence",
+  "description": "Where a test case left the way it expected (plan 42, B-05): the place, the step expected and the step taken — `null` past the end of either.",
+  "type": "object",
+  "required": ["index", "expected", "actual"],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expected": {
+      "type": "string",
+      "maxLength": 80,
+      "x-nullable": true
+    },
+    "actual": {
+      "type": "string",
+      "maxLength": 80,
+      "x-nullable": true
+    }
+  }
+}

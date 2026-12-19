@@ -1198,6 +1198,11 @@ POST /workflows/validate                  → 200 WorkflowValidation    (+ graph
 GET  /workflow-actions                    → 200 WorkflowActionCatalog
 GET  /workflow-patterns                   → 200 WorkflowPatternCatalog
 POST /workflows/:id/dry-run               → 200 WorkflowDryRun
+POST /workflows/scope                     → 200 WorkflowScope            (plano 42)
+GET  /workflows/:id/test-cases            → 200 WorkflowTestCaseList     (plano 42; POST, PATCH, DELETE)
+POST /workflows/:id/test-cases/run        → 200 WorkflowTestCaseRun      (plano 42)
+GET  /workflows/:id/step-stats            → 200 WorkflowStepStats        (plano 42)
+GET  /workflows/:id/activations           → 200 WorkflowActivationList   (plano 42)
 GET  /workflow-runs/:id/graph[?item=n]    → 200 WorkflowRunGraph
 ```
 
@@ -1211,6 +1216,10 @@ GET  /workflow-runs/:id/graph[?item=n]    → 200 WorkflowRunGraph
 - **O editor ouve `workflow.definitionChanged`** do workflow aberto: uma versão salva noutra tela
   avisa na hora, antes de a pessoa tentar salvar.
 - O `graph` é **acréscimo** às respostas do plano 32: um cliente que não o lê continua válido.
+- **O plano 42 não cria evento novo**: o modo Execução do editor e a linha do tempo leem a execução
+  pela mesma assinatura `workflow.watch` e pelo mesmo `GET /workflow-runs/:id/graph`; o dry-run ganha
+  `from`, `failures` e as escolhas de valor, e o passo do resultado `simulated` e `remediation`, todos
+  opcionais — um cliente antigo segue válido.
 
 ### O assistente de construção (plano 38 e plano 39)
 

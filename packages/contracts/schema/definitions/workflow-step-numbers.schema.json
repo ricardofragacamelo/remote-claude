@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-step-numbers.json",
+  "title": "WorkflowStepNumbers",
+  "description": "What the history says of a step (plan 42, D-06): how many times it ran, how many it failed, how long it took and what it cost — money as decimal strings.",
+  "type": "object",
+  "required": [
+    "runs",
+    "failures",
+    "avgDurationMs",
+    "p90DurationMs",
+    "avgCost",
+    "costStdDev",
+    "p90Cost"
+  ],
+  "properties": {
+    "runs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Runs of the step counted — a step a run went through twice counts twice."
+    },
+    "failures": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "avgDurationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "p90DurationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "avgCost": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The mean cost of one run of the step — a decimal string, the money convention of this contract.",
+      "x-nullable": true
+    },
+    "costStdDev": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The standard deviation of that cost — a decimal string, the money convention of this contract.",
+      "x-nullable": true
+    },
+    "p90Cost": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "The 90th percentile of that cost — a decimal string, the money convention of this contract.",
+      "x-nullable": true
+    }
+  }
+}

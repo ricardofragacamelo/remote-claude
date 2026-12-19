@@ -48,6 +48,22 @@ export const manualRunSchema = z
 export type ManualRunDto = z.infer<typeof manualRunSchema>;
 
 /**
+ * An answer of an earlier request of a dry-run: a branch (plan 36, D-12) — the remediation of a
+ * delivery is one —, or a value typed for a reference no `example` fills (plan 42, D-02). One of the
+ * two, never both.
+ */
+export const dryRunChoiceSchema = z
+  .object({
+    key: z.string().min(1).max(200),
+    branch: z.number().int().min(0).max(50).optional(),
+    value: z.string().max(4_000).optional(),
+  })
+  .strict()
+  .refine((choice) => (choice.branch === undefined) !== (choice.value === undefined), {
+    message: 'a branch or a value',
+  });
+
+/**
  * What a dry-run is asked with (plan 36, B-20; D-13): the text on the editor — saved or not — or a
  * version, the inputs, the branches chosen before, and "always the first".
  */
@@ -56,15 +72,11 @@ export const dryRunSchema = z
     yaml: z.string().max(WORKFLOW_TEXT_MAX).nullable().default(null),
     version: z.number().int().min(1).max(1_000_000).nullable().default(null),
     inputs: z.record(z.string(), z.unknown()).default({}),
-    choices: z
-      .array(
-        z
-          .object({ key: z.string().min(1).max(200), branch: z.number().int().min(0).max(50) })
-          .strict(),
-      )
-      .max(500)
-      .default([]),
+    choices: z.array(dryRunChoiceSchema).max(500).default([]),
     firstBranch: z.boolean().default(false),
+    // Plan 42, D-01: the step it begins at, and the steps that fail in the simulation.
+    from: z.string().min(1).max(80).nullable().default(null),
+    failures: z.array(z.string().min(1).max(80)).max(20).default([]),
   })
   .strict();
 
@@ -257,3 +269,62 @@ export type TemplateCustomizeDto = z.infer<typeof templateCustomizeSchema>;
 
 /** The idempotency key of a request to run a model (S-173). */
 export const idempotencyKeySchema = z.string().min(1).max(128).optional();
+
+/** `POST /workflows/scope` (plan 42, B-04): the text on the editor and the step — `null` for none. */
+export const scopeSchema = z
+  .object({
+    yaml: z.string().max(WORKFLOW_TEXT_MAX),
+    step: z.string().min(1).max(80).nullable(),
+  })
+  .strict();
+
+export type ScopeDto = z.infer<typeof scopeSchema>;
+
+/** The id of a test case in a route (plan 42, B-05). */
+export const testCaseIdSchema = workflowIdSchema;
+
+/**
+ * A test case, whole (plan 42, D-04): a name of 1 to 80 characters, the inputs, the answers, at most
+ * 20 failures, the step it begins at and, optionally, the way it should go.
+ */
+export const testCaseSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    inputs: z.record(z.string(), z.unknown()).default({}),
+    choices: z.array(dryRunChoiceSchema).max(500).default([]),
+    failures: z.array(z.string().min(1).max(80)).max(20).default([]),
+    from: z.string().min(1).max(80).nullable().default(null),
+    expectedPath: z.array(z.string().min(1).max(80)).max(2_000).nullable().default(null),
+  })
+  .strict();
+
+export type TestCaseDto = z.infer<typeof testCaseSchema>;
+
+/** The triggers a run may have been fired by — the `on` of the format (plan 42, D-17). */
+export const RUN_TRIGGERS = [
+  'manual',
+  'session.started',
+  'session.turnCompleted',
+  'session.closed',
+  'session.questionAsked',
+  'session.planProposed',
+  'permission.requested',
+  'tool.completed',
+  'files.changed',
+  'workflow.runFinished',
+  'schedule',
+] as const;
+
+/**
+ * `GET /workflows/:id/step-stats` (plan 42, B-07, D-06, D-17): the last 1 to 50 finished runs
+ * (20 by default), of every version or the active one, of any trigger or of one.
+ */
+export const stepStatsQuerySchema = z
+  .object({
+    runs: z.coerce.number().int().min(1).max(50).default(20),
+    version: z.enum(['all', 'active']).default('all'),
+    trigger: z.enum(['all', ...RUN_TRIGGERS]).default('all'),
+  })
+  .strict();
+
+export type StepStatsQueryDto = z.infer<typeof stepStatsQuerySchema>;

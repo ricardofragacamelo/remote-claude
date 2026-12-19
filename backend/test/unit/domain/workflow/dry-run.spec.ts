@@ -9,6 +9,9 @@ function request(overrides: Partial<DryRunRequest> = {}): DryRunRequest {
   return {
     inputs: {},
     choices: new Map(),
+    values: new Map(),
+    from: null,
+    failures: new Set(),
     firstBranch: false,
     stepLimit: 200,
     matcher: new Re2PatternMatcher(),
@@ -103,6 +106,7 @@ describe('a dry-run — plan 36, B-20', () => {
     expect(stopped.status).toBe('pending');
     expect(stopped.end).toBeNull();
     expect(stopped.pending).toEqual({
+      kind: 'branch',
       key: 'review/-/1',
       step: 'review',
       options: [
@@ -110,9 +114,11 @@ describe('a dry-run — plan 36, B-20', () => {
           branch: 0,
           to: 'ok',
           condition: 'steps.review.output.verdict = approved',
+          remediation: null,
         },
-        { branch: 1, to: 'back', condition: null },
+        { branch: 1, to: 'back', condition: null, remediation: null },
       ],
+      missing: ['steps.review.output.verdict'],
     });
 
     const chosen = run(body, { choices: new Map([['review/-/1', 1]]) });

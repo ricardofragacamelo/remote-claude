@@ -76,6 +76,16 @@
       "items": {
         "$ref": "./workflow-dry-run-issue.schema.json"
       }
+    },
+    "simulated": {
+      "type": "boolean",
+      "description": "The step failed because the test said so (plan 42, D-01) — never a real failure. Absent from an older server."
+    },
+    "remediation": {
+      "type": "string",
+      "enum": ["retry", "ignoreAndContinue"],
+      "description": "What a delivery that failed in the simulation was answered with (plan 42, D-17): `retry` went on as a success, `ignoreAndContinue` skipped it.",
+      "x-nullable": true
     }
   }
 }

@@ -1204,6 +1204,14 @@ export interface WorkflowActionCatalog {
   readonly top?: readonly WorkflowActionField[];
 }
 
+/** One time a version was on (plan 42, D-08): from when to when — `deactivatedAt` `null` while it is. */
+export interface WorkflowActivationPeriod {
+  readonly version: number;
+  readonly activatedAt: string;
+  readonly deactivatedAt: string | null;
+  readonly reason: string | null;
+}
+
 /** One time a version of a workflow was turned on (plan 32, B-14): which version, its text by hash, when and by whom. */
 export interface WorkflowActivation {
   readonly version: number;
@@ -1228,13 +1236,14 @@ export interface WorkflowBuilderBind {
   readonly workflowId: string;
 }
 
-/** The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess. */
+/** The certain correction of a problem (plan 39, D-18; plan 42, D-05), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, set the format, add a step at the end of a list of steps, or remove a step nobody reaches. Absent when no correction is certain — never a guess. */
 export interface WorkflowIssueFix {
-  readonly kind: 'addField' | 'removeField' | 'setFormat';
-  /** The map that holds the field, as a dotted path (`steps.review`); empty for the top of the text. */
+  readonly kind: 'addField' | 'removeField' | 'setFormat' | 'insertStep' | 'removeStep';
+  /** The map that holds the field — or, for a step, the map of steps it is in — as a dotted path (`steps.review`, `steps`); empty for the top of the text. */
   readonly path: string;
+  /** The field, or the name of the step. */
   readonly field: string;
-  /** The value to write, in YAML; `null` for `removeField`. */
+  /** The value to write, in YAML — the body of the step for `insertStep`; `null` for `removeField` and `removeStep`. */
   readonly value: string | null;
 }
 
@@ -1513,11 +1522,13 @@ export interface WorkflowDryRunBatches {
   readonly labels: readonly string[];
 }
 
-/** A branch already chosen in an earlier answer of the same dry-run (plan 36, D-12). */
+/** An answer given in an earlier request of the same dry-run: a branch (plan 36, D-12), or a value nobody's `example` gave — read as a YAML scalar (plan 42, D-02) — by the `key` of the question it answers. A remediation of a delivery that failed in the simulation is a branch: 0 `retry`, 1 `ignoreAndContinue` (plan 42, D-17). */
 export interface WorkflowDryRunChoice {
-  /** The `key` of the pending answer it chose for. */
+  /** The `key` of the pending answer it chose for, or the reference (`steps.check.output.passed`) the value is of. */
   readonly key: string;
-  readonly branch: number;
+  readonly branch?: number;
+  /** The value of a reference with no `example`, as the person wrote it; read as a YAML scalar (`3`, `true`, `text`). */
+  readonly value?: string;
 }
 
 /** A problem a dry-run found in a step (plan 36, B-20): a template path that leads nowhere, as a key and its parameters. */
@@ -1531,17 +1542,23 @@ export interface WorkflowDryRunOption {
   readonly branch: number;
   readonly to: string;
   readonly condition: string | null;
+  /** The remediation the option is, when the question is one (plan 42, D-17). */
+  readonly remediation?: 'retry' | 'ignoreAndContinue' | null;
 }
 
-/** Where a dry-run stopped (plan 36, D-12): a condition on an output nobody produced and no `example` decides — the step, the place to answer by, and the branches to choose from. */
+/** Where a dry-run stopped (plan 36, D-12; plan 42, D-02, D-17): a condition on an output nobody produced and no `example` decides — the branches to choose from, or a value to give for each reference in `missing` —, or a delivery that failed in the simulation, whose remediation is asked. */
 export interface WorkflowDryRunPending {
   /** The place it stopped — the step, the batch and the visit —, which the next request echoes in its choice. */
   readonly key: string;
   readonly step: string;
   readonly options: readonly WorkflowDryRunOption[];
+  /** What is asked: a branch (or a value), or the remediation of a failed delivery. Absent from an older server: a branch. */
+  readonly kind?: 'branch' | 'remediation';
+  /** The references the condition reads that have no value — each answerable with a `value` choice keyed by it. */
+  readonly missing?: readonly string[];
 }
 
-/** What a dry-run is asked with (plan 36, B-20; D-13): the text — saved or not — or a version, the inputs, and the branches already chosen. */
+/** What a dry-run is asked with (plan 36, B-20; D-13; plan 42, D-01): the text — saved or not — or a version, the inputs, the answers already given, the step to begin at and the steps that fail in the simulation. */
 export interface WorkflowDryRunRequest {
   /** The text to test, saved or not. */
   readonly yaml?: string | null;
@@ -1551,6 +1568,10 @@ export interface WorkflowDryRunRequest {
   readonly choices: readonly WorkflowDryRunChoice[];
   /** Always follow the first branch instead of stopping. */
   readonly firstBranch: boolean;
+  /** The step the test begins at, the outputs before it from their `example` (plan 42, D-02); absent or `null` for the entry. */
+  readonly from?: string | null;
+  /** The steps that fail in the simulation, down their way of error (plan 42, D-01). */
+  readonly failures?: readonly string[];
 }
 
 /** One step a dry-run went through, in order (plan 36, B-20): the batch and the visit, the text it would send — interpolated — and where it went, and how that was decided. */
@@ -1572,6 +1593,10 @@ export interface WorkflowDryRunStep {
   /** How the branch was chosen: `flow` — no branch; `condition` — the condition read what it had; `example` — the `example` of an output; `choice` — the person chose; `first` — "always the first". */
   readonly decidedBy: 'flow' | 'condition' | 'example' | 'choice' | 'first' | null;
   readonly errors: readonly WorkflowDryRunIssue[];
+  /** The step failed because the test said so (plan 42, D-01) — never a real failure. Absent from an older server. */
+  readonly simulated?: boolean;
+  /** What a delivery that failed in the simulation was answered with (plan 42, D-17): `retry` went on as a success, `ignoreAndContinue` skipped it. */
+  readonly remediation?: 'retry' | 'ignoreAndContinue' | null;
 }
 
 /** What a dry-run of a workflow came to (plan 36, B-20): the path it would take, batch by batch, with the prompts interpolated — or where it stopped for a choice. Nothing ran, nothing was sent, nothing was recorded. */
@@ -1970,6 +1995,70 @@ export interface WorkflowSchedule {
   readonly missed: readonly WorkflowScheduleMiss[];
 }
 
+/** One value a step may read (plan 42, D-03): the expression to write between `{{ }}`, its group, its type, and what explains it — the author's words when the text has them, a key of the product's otherwise — with an example. */
+export interface WorkflowScopeItem {
+  /** The path, as written inside `{{ }}` (`steps.check.output.passed`). */
+  readonly expression: string;
+  /** `steps` — a step that always runs before; `maybe` — one that runs only on some ways; `batch` — the item of a `foreach`; `trigger` — what the trigger brings (plan 42, D-17). */
+  readonly group: 'inputs' | 'steps' | 'maybe' | 'batch' | 'run' | 'trigger';
+  /** The type, as the format names it (`string`, `number`, `boolean`, `list`, `object`, `any`). */
+  readonly type: string;
+  /** What the text says of it: the label of an input, the description of an output field. */
+  readonly description: string | null;
+  /** What the product says of it, when the text says nothing — a key the client translates. */
+  readonly messageKey: string | null;
+  /** An example of the value, as JSON text. */
+  readonly example: string | null;
+  /** The step it comes from, for `steps` and `maybe`. */
+  readonly step: string | null;
+}
+
+/** What the data scope of a step is asked with (plan 42, D-03): the text on the editor and the step — `null` for outside every step, only the inputs. */
+export interface WorkflowScopeRequest {
+  readonly yaml: string;
+  readonly step: string | null;
+}
+
+/** What the history says of a step (plan 42, D-06): how many times it ran, how many it failed, how long it took and what it cost — money as decimal strings. */
+export interface WorkflowStepNumbers {
+  /** Runs of the step counted — a step a run went through twice counts twice. */
+  readonly runs: number;
+  readonly failures: number;
+  readonly avgDurationMs: number | null;
+  readonly p90DurationMs: number | null;
+  /** The mean cost of one run of the step — a decimal string, the money convention of this contract. */
+  readonly avgCost: string | null;
+  /** The standard deviation of that cost — a decimal string, the money convention of this contract. */
+  readonly costStdDev: string | null;
+  /** The 90th percentile of that cost — a decimal string, the money convention of this contract. */
+  readonly p90Cost: string | null;
+}
+
+/** The numbers of a step with one effective agent (plan 42, D-16): the engine, the model and the effort its session opened with — all `null` for a run before that was recorded, or a step without a session. */
+export interface WorkflowStepAgentStat {
+  /** The engine the step's session opened on — `null`, unknown. */
+  readonly engine: string | null;
+  /** The model in force — `null`, unknown. */
+  readonly model: string | null;
+  /** The effort in force — `null`, none or unknown. */
+  readonly effort: string | null;
+  readonly numbers: WorkflowStepNumbers;
+}
+
+/** The last failure of a step (plan 42, D-06): the kind of the error and when. */
+export interface WorkflowStepFailure {
+  readonly code: string;
+  readonly at: string;
+}
+
+/** What the history says of one step, by name (plan 42, D-06): of every run counted, and split by agent. */
+export interface WorkflowStepStat {
+  readonly step: string;
+  readonly numbers: WorkflowStepNumbers;
+  readonly lastFailure: WorkflowStepFailure | null;
+  readonly agents: readonly WorkflowStepAgentStat[];
+}
+
 export interface WorkflowSummaryLastRun {
   readonly id: string;
   /** A state of `run@1`. */
@@ -2017,6 +2106,42 @@ export interface WorkflowTemplate {
   readonly available: boolean;
   /** The engine reports cost: the form offers a budget. Left empty, the run has no limit of cost. */
   readonly budgetRequired: boolean;
+}
+
+/** Where a test case left the way it expected (plan 42, B-05): the place, the step expected and the step taken — `null` past the end of either. */
+export interface WorkflowTestCaseDivergence {
+  readonly index: number;
+  readonly expected: string | null;
+  readonly actual: string | null;
+}
+
+/** What running one test case over the text came to (plan 42, B-05). */
+export interface WorkflowTestCaseResult {
+  readonly caseId: string;
+  readonly name: string;
+  /** `passed` — the way expected, or the end without a question when none is; `diverged` — another way; `needsValue` — it stopped at a question; `error` — the test could not run (`messageKey`). */
+  readonly outcome: 'passed' | 'diverged' | 'needsValue' | 'error';
+  /** The steps it went through, in order. */
+  readonly path: readonly string[];
+  readonly divergence: WorkflowTestCaseDivergence | null;
+  /** Why it could not run — the key of the error. */
+  readonly messageKey: string | null;
+  readonly params: Readonly<Record<string, unknown>> | null;
+}
+
+/** A test case of a workflow (plan 42, D-04): of the workflow, not of a version — up to 50. Creating and changing one sends it whole, without `id`, `createdAt` and `updatedAt`. */
+export interface WorkflowTestCase {
+  readonly id: string;
+  /** Unique in the workflow. */
+  readonly name: string;
+  readonly from: string | null;
+  readonly failures: readonly string[];
+  readonly choices: readonly WorkflowDryRunChoice[];
+  readonly inputs: Readonly<Record<string, unknown>>;
+  /** The steps, in order, the case should go through; `null` — it only has to end without a question. */
+  readonly expectedPath: readonly string[] | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
 }
 
 /** What says one version of a workflow apart, without its text: the number, the hash, whether it is valid, where it came from, when and by whom. */
@@ -4910,6 +5035,13 @@ export interface WebhookAllowlistPayload {
   readonly entries: readonly WebhookAllowlistEntry[];
 }
 
+/** `GET /workflows/:id/activations` (plan 42, B-08): the history, newest first, the version on and the one on before it — what "Back to vN" turns on, through the review of always. */
+export interface WorkflowActivationListPayload {
+  readonly activations: readonly WorkflowActivationPeriod[];
+  readonly active: number | null;
+  readonly previous: number | null;
+}
+
 /** `POST /workflows/:id/export-to`: the file written into an allowed folder, and its tag for the next write (plan 32, B-32). */
 export interface WorkflowExportedPayload {
   readonly path: string;
@@ -5030,9 +5162,37 @@ export interface WorkflowRunStartedPayload {
   readonly held: boolean;
 }
 
+/** `POST /workflows/scope` (plan 42, B-04): what a step may read, in groups — the inputs, the outputs of the steps that always run before it, those that only maybe do, the batch, the run and the trigger. */
+export interface WorkflowScopePayload {
+  readonly step: string | null;
+  readonly items: readonly WorkflowScopeItem[];
+  /** The text does not pass the schema: the scope comes from its sketch (plan 39). */
+  readonly sketch: boolean;
+}
+
+/** `GET /workflows/:id/step-stats` (plan 42, B-07): the last runs that finished — never one in course nor an imported one —, of the versions and the trigger asked, by step. */
+export interface WorkflowStepStatsPayload {
+  /** How many runs were counted. */
+  readonly runs: number;
+  readonly costUnit: string;
+  readonly steps: readonly WorkflowStepStat[];
+}
+
 /** `GET /workflow-templates` (plan 34, B-28): the models of the product — their keys (D-28), the form of their inputs, whether they run on this installation's engine, and whether the form asks for a budget (D-29). */
 export interface WorkflowTemplateListPayload {
   readonly templates: readonly WorkflowTemplate[];
+}
+
+/** The test cases of a workflow, by name (plan 42, B-05). */
+export interface WorkflowTestCaseListPayload {
+  readonly cases: readonly WorkflowTestCase[];
+  /** How many a workflow may have. */
+  readonly limit: number;
+}
+
+/** `POST /workflows/:id/test-cases/run` (plan 42, B-05): every case over the text sent, in the order of their names — the same text, the same results. */
+export interface WorkflowTestCaseRunPayload {
+  readonly results: readonly WorkflowTestCaseResult[];
 }
 
 /** `GET /workflows/:id/versions`: every version, newest first, without its text. */
@@ -5361,6 +5521,14 @@ export const WORKFLOW_ACTION_CATALOG_LIMITS = {
   top: { maxItems: 40 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowActivationPeriod}. */
+export const WORKFLOW_ACTIVATION_PERIOD_LIMITS = {
+  version: { minimum: 1 },
+  activatedAt: { maxLength: 40 },
+  deactivatedAt: { maxLength: 40 },
+  reason: { maxLength: 64 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowActivation}. */
 export const WORKFLOW_ACTIVATION_LIMITS = {
   version: { minimum: 1 },
@@ -5560,6 +5728,7 @@ export const WORKFLOW_DRY_RUN_BATCHES_LIMITS = {
 export const WORKFLOW_DRY_RUN_CHOICE_LIMITS = {
   key: { maxLength: 200 },
   branch: { minimum: 0 },
+  value: { maxLength: 4000 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowDryRunIssue}. */
@@ -5579,6 +5748,7 @@ export const WORKFLOW_DRY_RUN_PENDING_LIMITS = {
   key: { maxLength: 200 },
   step: { maxLength: 80 },
   options: { maxItems: 50 },
+  missing: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowDryRunRequest}. */
@@ -5586,6 +5756,8 @@ export const WORKFLOW_DRY_RUN_REQUEST_LIMITS = {
   yaml: { maxLength: 262144 },
   version: { minimum: 1 },
   choices: { maxItems: 500 },
+  from: { maxLength: 80 },
+  failures: { maxItems: 20 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowDryRunStep}. */
@@ -5854,6 +6026,52 @@ export const WORKFLOW_SCHEDULE_LIMITS = {
   missed: { maxItems: 20 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowScopeItem}. */
+export const WORKFLOW_SCOPE_ITEM_LIMITS = {
+  expression: { maxLength: 300 },
+  type: { maxLength: 32 },
+  description: { maxLength: 2000 },
+  messageKey: { maxLength: 200 },
+  example: { maxLength: 2000 },
+  step: { maxLength: 80 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowScopeRequest}. */
+export const WORKFLOW_SCOPE_REQUEST_LIMITS = {
+  yaml: { maxLength: 262144 },
+  step: { maxLength: 80 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowStepNumbers}. */
+export const WORKFLOW_STEP_NUMBERS_LIMITS = {
+  runs: { minimum: 0 },
+  failures: { minimum: 0 },
+  avgDurationMs: { minimum: 0 },
+  p90DurationMs: { minimum: 0 },
+  avgCost: { maxLength: 40 },
+  costStdDev: { maxLength: 40 },
+  p90Cost: { maxLength: 40 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowStepAgentStat}. */
+export const WORKFLOW_STEP_AGENT_STAT_LIMITS = {
+  engine: { maxLength: 64 },
+  model: { maxLength: 200 },
+  effort: { maxLength: 64 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowStepFailure}. */
+export const WORKFLOW_STEP_FAILURE_LIMITS = {
+  code: { maxLength: 64 },
+  at: { maxLength: 40 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowStepStat}. */
+export const WORKFLOW_STEP_STAT_LIMITS = {
+  step: { maxLength: 80 },
+  agents: { maxItems: 50 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowSummaryLastRun}. */
 export const WORKFLOW_SUMMARY_LAST_RUN_LIMITS = {
   id: { maxLength: 128 },
@@ -5883,6 +6101,33 @@ export const WORKFLOW_TEMPLATE_LIMITS = {
   titleKey: { maxLength: 200 },
   descriptionKey: { maxLength: 200 },
   inputs: { maxItems: 20 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTestCaseDivergence}. */
+export const WORKFLOW_TEST_CASE_DIVERGENCE_LIMITS = {
+  index: { minimum: 0 },
+  expected: { maxLength: 80 },
+  actual: { maxLength: 80 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTestCaseResult}. */
+export const WORKFLOW_TEST_CASE_RESULT_LIMITS = {
+  caseId: { maxLength: 64 },
+  name: { maxLength: 80 },
+  path: { maxItems: 2000 },
+  messageKey: { maxLength: 200 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTestCase}. */
+export const WORKFLOW_TEST_CASE_LIMITS = {
+  id: { maxLength: 64 },
+  name: { maxLength: 80 },
+  from: { maxLength: 80 },
+  failures: { maxItems: 20 },
+  choices: { maxItems: 500 },
+  expectedPath: { maxItems: 2000 },
+  createdAt: { maxLength: 40 },
+  updatedAt: { maxLength: 40 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowVersionHead}. */
@@ -6631,6 +6876,13 @@ export const WEBHOOK_ALLOWLIST_PAYLOAD_LIMITS = {
   entries: { maxItems: 200 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowActivationListPayload}. */
+export const WORKFLOW_ACTIVATION_LIST_PAYLOAD_LIMITS = {
+  activations: { maxItems: 1000 },
+  active: { minimum: 0 },
+  previous: { minimum: 0 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowExportedPayload}. */
 export const WORKFLOW_EXPORTED_PAYLOAD_LIMITS = {
   path: { maxLength: 4096 },
@@ -6720,9 +6972,33 @@ export const WORKFLOW_RUN_STARTED_PAYLOAD_LIMITS = {
   runId: { maxLength: 128 },
 } as const;
 
+/** The bounds the schema gives the fields of {@link WorkflowScopePayload}. */
+export const WORKFLOW_SCOPE_PAYLOAD_LIMITS = {
+  step: { maxLength: 80 },
+  items: { maxItems: 500 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowStepStatsPayload}. */
+export const WORKFLOW_STEP_STATS_PAYLOAD_LIMITS = {
+  runs: { minimum: 0 },
+  costUnit: { maxLength: 16 },
+  steps: { maxItems: 500 },
+} as const;
+
 /** The bounds the schema gives the fields of {@link WorkflowTemplateListPayload}. */
 export const WORKFLOW_TEMPLATE_LIST_PAYLOAD_LIMITS = {
   templates: { maxItems: 20 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTestCaseListPayload}. */
+export const WORKFLOW_TEST_CASE_LIST_PAYLOAD_LIMITS = {
+  cases: { maxItems: 50 },
+  limit: { minimum: 0 },
+} as const;
+
+/** The bounds the schema gives the fields of {@link WorkflowTestCaseRunPayload}. */
+export const WORKFLOW_TEST_CASE_RUN_PAYLOAD_LIMITS = {
+  results: { maxItems: 50 },
 } as const;
 
 /** The bounds the schema gives the fields of {@link WorkflowVersionListPayload}. */
@@ -8389,6 +8665,28 @@ export function isWorkflowActionCatalog(value: unknown): value is WorkflowAction
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowActivationPeriod}. Unknown fields are accepted.
+ */
+export function isWorkflowActivationPeriod(value: unknown): value is WorkflowActivationPeriod {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['version'] === 'number',
+    typeof record['activatedAt'] === 'string',
+    nullOr(record['deactivatedAt'], typeof record['deactivatedAt'] === 'string'),
+    nullOr(record['reason'], typeof record['reason'] === 'string'),
+    atLeast(record['version'], 1),
+    withinMaxLength(record['activatedAt'], 40),
+    withinMaxLength(record['deactivatedAt'], 40),
+    withinMaxLength(record['reason'], 64),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowActivation}. Unknown fields are accepted.
  */
 export function isWorkflowActivation(value: unknown): value is WorkflowActivation {
@@ -8972,9 +9270,9 @@ export function isWorkflowDryRunChoice(value: unknown): value is WorkflowDryRunC
 
   return [
     typeof record['key'] === 'string',
-    typeof record['branch'] === 'number',
     withinMaxLength(record['key'], 200),
     atLeast(record['branch'], 0),
+    withinMaxLength(record['value'], 4000),
   ].every(Boolean);
 }
 
@@ -9032,6 +9330,7 @@ export function isWorkflowDryRunPending(value: unknown): value is WorkflowDryRun
     withinMaxLength(record['key'], 200),
     withinMaxLength(record['step'], 80),
     withinMaxItems(record['options'], 50),
+    withinMaxItems(record['missing'], 20),
   ].every(Boolean);
 }
 
@@ -9052,6 +9351,8 @@ export function isWorkflowDryRunRequest(value: unknown): value is WorkflowDryRun
     withinMaxLength(record['yaml'], 262144),
     atLeast(record['version'], 1),
     withinMaxItems(record['choices'], 500),
+    withinMaxLength(record['from'], 80),
+    withinMaxItems(record['failures'], 20),
   ].every(Boolean);
 }
 
@@ -9851,6 +10152,138 @@ export function isWorkflowSchedule(value: unknown): value is WorkflowSchedule {
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowScopeItem}. Unknown fields are accepted.
+ */
+export function isWorkflowScopeItem(value: unknown): value is WorkflowScopeItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['expression'] === 'string',
+    typeof record['group'] === 'string',
+    typeof record['type'] === 'string',
+    nullOr(record['description'], typeof record['description'] === 'string'),
+    nullOr(record['messageKey'], typeof record['messageKey'] === 'string'),
+    nullOr(record['example'], typeof record['example'] === 'string'),
+    nullOr(record['step'], typeof record['step'] === 'string'),
+    withinMaxLength(record['expression'], 300),
+    withinMaxLength(record['type'], 32),
+    withinMaxLength(record['description'], 2000),
+    withinMaxLength(record['messageKey'], 200),
+    withinMaxLength(record['example'], 2000),
+    withinMaxLength(record['step'], 80),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowScopeRequest}. Unknown fields are accepted.
+ */
+export function isWorkflowScopeRequest(value: unknown): value is WorkflowScopeRequest {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['yaml'] === 'string',
+    nullOr(record['step'], typeof record['step'] === 'string'),
+    withinMaxLength(record['yaml'], 262144),
+    withinMaxLength(record['step'], 80),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowStepNumbers}. Unknown fields are accepted.
+ */
+export function isWorkflowStepNumbers(value: unknown): value is WorkflowStepNumbers {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['runs'] === 'number',
+    typeof record['failures'] === 'number',
+    nullOr(record['avgDurationMs'], typeof record['avgDurationMs'] === 'number'),
+    nullOr(record['p90DurationMs'], typeof record['p90DurationMs'] === 'number'),
+    nullOr(record['avgCost'], typeof record['avgCost'] === 'string'),
+    nullOr(record['costStdDev'], typeof record['costStdDev'] === 'string'),
+    nullOr(record['p90Cost'], typeof record['p90Cost'] === 'string'),
+    atLeast(record['runs'], 0),
+    atLeast(record['failures'], 0),
+    atLeast(record['avgDurationMs'], 0),
+    atLeast(record['p90DurationMs'], 0),
+    withinMaxLength(record['avgCost'], 40),
+    withinMaxLength(record['costStdDev'], 40),
+    withinMaxLength(record['p90Cost'], 40),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowStepAgentStat}. Unknown fields are accepted.
+ */
+export function isWorkflowStepAgentStat(value: unknown): value is WorkflowStepAgentStat {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['engine'], typeof record['engine'] === 'string'),
+    nullOr(record['model'], typeof record['model'] === 'string'),
+    nullOr(record['effort'], typeof record['effort'] === 'string'),
+    isWorkflowStepNumbers(record['numbers']),
+    withinMaxLength(record['engine'], 64),
+    withinMaxLength(record['model'], 200),
+    withinMaxLength(record['effort'], 64),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowStepFailure}. Unknown fields are accepted.
+ */
+export function isWorkflowStepFailure(value: unknown): value is WorkflowStepFailure {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['code'] === 'string',
+    typeof record['at'] === 'string',
+    withinMaxLength(record['code'], 64),
+    withinMaxLength(record['at'], 40),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowStepStat}. Unknown fields are accepted.
+ */
+export function isWorkflowStepStat(value: unknown): value is WorkflowStepStat {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['step'] === 'string',
+    isWorkflowStepNumbers(record['numbers']),
+    nullOr(record['lastFailure'], isWorkflowStepFailure(record['lastFailure'])),
+    Array.isArray(record['agents']),
+    withinMaxLength(record['step'], 80),
+    withinMaxItems(record['agents'], 50),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowSummaryLastRun}. Unknown fields are accepted.
  */
 export function isWorkflowSummaryLastRun(value: unknown): value is WorkflowSummaryLastRun {
@@ -9940,6 +10373,82 @@ export function isWorkflowTemplate(value: unknown): value is WorkflowTemplate {
     withinMaxLength(record['titleKey'], 200),
     withinMaxLength(record['descriptionKey'], 200),
     withinMaxItems(record['inputs'], 20),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTestCaseDivergence}. Unknown fields are accepted.
+ */
+export function isWorkflowTestCaseDivergence(value: unknown): value is WorkflowTestCaseDivergence {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['index'] === 'number',
+    nullOr(record['expected'], typeof record['expected'] === 'string'),
+    nullOr(record['actual'], typeof record['actual'] === 'string'),
+    atLeast(record['index'], 0),
+    withinMaxLength(record['expected'], 80),
+    withinMaxLength(record['actual'], 80),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTestCaseResult}. Unknown fields are accepted.
+ */
+export function isWorkflowTestCaseResult(value: unknown): value is WorkflowTestCaseResult {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['caseId'] === 'string',
+    typeof record['name'] === 'string',
+    typeof record['outcome'] === 'string',
+    Array.isArray(record['path']),
+    nullOr(record['divergence'], isWorkflowTestCaseDivergence(record['divergence'])),
+    nullOr(record['messageKey'], typeof record['messageKey'] === 'string'),
+    nullOr(record['params'], isNonNullObject(record['params'])),
+    withinMaxLength(record['caseId'], 64),
+    withinMaxLength(record['name'], 80),
+    withinMaxItems(record['path'], 2000),
+    withinMaxLength(record['messageKey'], 200),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTestCase}. Unknown fields are accepted.
+ */
+export function isWorkflowTestCase(value: unknown): value is WorkflowTestCase {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['id'] === 'string',
+    typeof record['name'] === 'string',
+    nullOr(record['from'], typeof record['from'] === 'string'),
+    Array.isArray(record['failures']),
+    Array.isArray(record['choices']),
+    isNonNullObject(record['inputs']),
+    nullOr(record['expectedPath'], Array.isArray(record['expectedPath'])),
+    typeof record['createdAt'] === 'string',
+    typeof record['updatedAt'] === 'string',
+    withinMaxLength(record['id'], 64),
+    withinMaxLength(record['name'], 80),
+    withinMaxLength(record['from'], 80),
+    withinMaxItems(record['failures'], 20),
+    withinMaxItems(record['choices'], 500),
+    withinMaxItems(record['expectedPath'], 2000),
+    withinMaxLength(record['createdAt'], 40),
+    withinMaxLength(record['updatedAt'], 40),
   ].every(Boolean);
 }
 
@@ -15498,6 +16007,26 @@ export function isWebhookAllowlistPayload(value: unknown): value is WebhookAllow
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowActivationListPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowActivationListPayload(value: unknown): value is WorkflowActivationListPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['activations']),
+    nullOr(record['active'], typeof record['active'] === 'number'),
+    nullOr(record['previous'], typeof record['previous'] === 'number'),
+    withinMaxItems(record['activations'], 1000),
+    atLeast(record['active'], 0),
+    atLeast(record['previous'], 0),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowExportedPayload}. Unknown fields are accepted.
  */
 export function isWorkflowExportedPayload(value: unknown): value is WorkflowExportedPayload {
@@ -15803,6 +16332,45 @@ export function isWorkflowRunStartedPayload(value: unknown): value is WorkflowRu
 }
 
 /**
+ * Whether `value` carries every required field of {@link WorkflowScopePayload}. Unknown fields are accepted.
+ */
+export function isWorkflowScopePayload(value: unknown): value is WorkflowScopePayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    nullOr(record['step'], typeof record['step'] === 'string'),
+    Array.isArray(record['items']),
+    typeof record['sketch'] === 'boolean',
+    withinMaxLength(record['step'], 80),
+    withinMaxItems(record['items'], 500),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowStepStatsPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowStepStatsPayload(value: unknown): value is WorkflowStepStatsPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    typeof record['runs'] === 'number',
+    typeof record['costUnit'] === 'string',
+    Array.isArray(record['steps']),
+    atLeast(record['runs'], 0),
+    withinMaxLength(record['costUnit'], 16),
+    withinMaxItems(record['steps'], 500),
+  ].every(Boolean);
+}
+
+/**
  * Whether `value` carries every required field of {@link WorkflowTemplateListPayload}. Unknown fields are accepted.
  */
 export function isWorkflowTemplateListPayload(value: unknown): value is WorkflowTemplateListPayload {
@@ -15815,6 +16383,40 @@ export function isWorkflowTemplateListPayload(value: unknown): value is Workflow
   return [
     Array.isArray(record['templates']),
     withinMaxItems(record['templates'], 20),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTestCaseListPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowTestCaseListPayload(value: unknown): value is WorkflowTestCaseListPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['cases']),
+    typeof record['limit'] === 'number',
+    withinMaxItems(record['cases'], 50),
+    atLeast(record['limit'], 0),
+  ].every(Boolean);
+}
+
+/**
+ * Whether `value` carries every required field of {@link WorkflowTestCaseRunPayload}. Unknown fields are accepted.
+ */
+export function isWorkflowTestCaseRunPayload(value: unknown): value is WorkflowTestCaseRunPayload {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Readonly<Record<string, unknown>>;
+
+  return [
+    Array.isArray(record['results']),
+    withinMaxItems(record['results'], 50),
   ].every(Boolean);
 }
 
@@ -16019,6 +16621,12 @@ export type WorkflowRunDetailPayload = WorkflowRun;
 
 /** Whether `value` is a {@link WorkflowRunDetailPayload}. */
 export const isWorkflowRunDetailPayload = isWorkflowRun;
+
+/** One test case, created or changed (plan 42, B-05). */
+export type WorkflowTestCaseDetailPayload = WorkflowTestCase;
+
+/** Whether `value` is a {@link WorkflowTestCaseDetailPayload}. */
+export const isWorkflowTestCaseDetailPayload = isWorkflowTestCase;
 
 /** `POST /workflows/validate`: what the validation finds in a text, against this installation, with nothing saved (plan 32, B-14). */
 export type WorkflowValidationPayload = WorkflowCheck;

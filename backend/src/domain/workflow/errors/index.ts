@@ -41,3 +41,9 @@ export type { BuilderAttachmentRefusal } from './workflow-builder-attachment.err
 export { WorkflowBuilderAlreadyBoundError } from './workflow-builder-already-bound.error';
 export { WorkflowBuilderRunNotFailedError } from './workflow-builder-run-not-failed.error';
 export { WorkflowBuilderFolderNeededError } from './workflow-builder-folder-needed.error';
+export { WorkflowDryRunUnknownStepError } from './workflow-dry-run-unknown-step.error';
+export { WorkflowScopeUnknownStepError } from './workflow-scope-unknown-step.error';
+export { WorkflowYamlInvalidError } from './workflow-yaml-invalid.error';
+export { WorkflowTestCaseNotFoundError } from './workflow-test-case-not-found.error';
+export { WorkflowTestCaseNameTakenError } from './workflow-test-case-name-taken.error';
+export { WorkflowTestCasesLimitError } from './workflow-test-cases-limit.error';

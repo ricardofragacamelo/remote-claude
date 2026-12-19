@@ -1,3 +1,4 @@
+import type { SessionAgent } from '@domain/workflow';
 /**
  * How much autonomy a session of a step gets (plan 32, D-08, D-24) — said by whoever writes the
  * workflow, never defaulted.
@@ -46,6 +47,8 @@ export interface WorkflowSessionOpening {
 export interface OpenedWorkflowSession {
   readonly sessionId: string;
   readonly conversation: { readonly engine: string; readonly id: string } | null;
+  /** The engine, the model and the effort it opened with — the defaults resolved (plan 42, D-16). */
+  readonly agent?: SessionAgent;
 }
 
 /** The installation has no free slot for a session: the step waits for one (S-132). */

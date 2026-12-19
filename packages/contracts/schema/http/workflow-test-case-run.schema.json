@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-test-case-run.json",
+  "title": "WorkflowTestCaseRun",
+  "description": "`POST /workflows/:id/test-cases/run` (plan 42, B-05): every case over the text sent, in the order of their names — the same text, the same results.",
+  "x-kind": "http",
+  "x-type": "workflows.testCasesRun",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows/:id/test-cases/run"
+    }
+  ],
+  "type": "object",
+  "required": ["results"],
+  "properties": {
+    "results": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "../definitions/workflow-test-case-result.schema.json"
+      }
+    }
+  }
+}

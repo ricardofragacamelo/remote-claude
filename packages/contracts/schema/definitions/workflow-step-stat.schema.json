@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-step-stat.json",
+  "title": "WorkflowStepStat",
+  "description": "What the history says of one step, by name (plan 42, D-06): of every run counted, and split by agent.",
+  "type": "object",
+  "required": ["step", "numbers", "lastFailure", "agents"],
+  "properties": {
+    "step": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "numbers": {
+      "$ref": "./workflow-step-numbers.schema.json"
+    },
+    "lastFailure": {
+      "$ref": "./workflow-step-failure.schema.json",
+      "x-nullable": true
+    },
+    "agents": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "./workflow-step-agent-stat.schema.json"
+      }
+    }
+  }
+}

@@ -215,6 +215,11 @@
       "method": "POST",
       "path": "/mail/test",
       "reason": "void-returning handler (MailController#test) — 202, no body: the screen reads GET /mail/status again (plan 37, B-07)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflows/:id/test-cases/:caseId",
+      "reason": "void-returning handler (WorkflowTestCaseController#remove) — 204, no body (plan 42, B-05)"
     }
   ]
 }

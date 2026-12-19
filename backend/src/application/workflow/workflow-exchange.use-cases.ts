@@ -17,6 +17,9 @@ import type {
   StoredWorkflow,
   WorkflowRepository,
 } from './ports/workflow.repository';
+import type { TestCaseBlock } from './ports/test-case-block.port';
+import type { TestCaseFields } from './ports/workflow-test-cases.port';
+import type { WorkflowTestCases } from './workflow-test-cases';
 import type { WorkflowCheckResult, WorkflowValidator } from './validate-workflow';
 import { safeFileBase } from './run-header';
 import { nameOrRefusal } from './workflow-definitions.use-cases';
@@ -31,6 +34,13 @@ export type ImportSource =
       readonly bytes: Uint8Array;
     }
   | { readonly kind: 'folder'; readonly workspace: string; readonly path: string };
+
+/** One file of an import, read and checked, with the test cases its block brought (D-18). */
+interface PreparedFile {
+  readonly text: string;
+  readonly cases: readonly TestCaseFields[];
+  readonly preview: ImportPreview;
+}
 
 /** One workflow of an import, read. */
 interface ImportFile {
@@ -126,6 +136,9 @@ export class WorkflowExchange {
     private readonly limits: WorkflowImportLimits,
     private readonly clock: Clock,
     private readonly trail: WorkflowTrail | null = null,
+    // Plan 42, B-05: the test cases that travel in the file of a workflow (D-18).
+    private readonly testCases: WorkflowTestCases | null = null,
+    private readonly block: TestCaseBlock | null = null,
   ) {}
 
   /**
@@ -198,14 +211,14 @@ export class WorkflowExchange {
   }
 
   /** The files of [source], read and checked against this installation — or the import refused. */
-  private async prepared(
-    source: ImportSource,
-    userId: string,
-  ): Promise<readonly { readonly text: string; readonly preview: ImportPreview }[]> {
+  private async prepared(source: ImportSource, userId: string): Promise<readonly PreparedFile[]> {
     const files = await this.refusedOr(source, userId, () => this.read(source, userId));
     const mine = await this.workflows.list(userId);
-    const prepared: { text: string; preview: ImportPreview }[] = [];
-    for (const file of files) {
+    const prepared: PreparedFile[] = [];
+    for (const read of files) {
+      // The cases leave the text before anything reads it: a version never carries them (D-18).
+      const taken = this.block?.take(read.text) ?? { text: read.text, cases: [] };
+      const file = { ...read, text: taken.text };
       const check = await this.validator.check(file.text, userId);
       const name = await this.refusedOr(source, userId, () =>
         Promise.resolve(nameOrRefusal(check, file.fileName)),
@@ -213,6 +226,7 @@ export class WorkflowExchange {
       const suggested = mine.find((workflow) => workflow.name === name) ?? null;
       prepared.push({
         text: file.text,
+        cases: taken.cases,
         preview: {
           fileName: file.fileName,
           name,
@@ -237,9 +251,11 @@ export class WorkflowExchange {
     targets: ImportTargets,
   ): Promise<readonly ImportOutcome[]> {
     const outcomes: ImportOutcome[] = [];
-    for (const { text, preview } of await this.prepared(source, userId)) {
+    for (const { text, cases, preview } of await this.prepared(source, userId)) {
       const target = targets[preview.fileName] ?? preview.suggested?.workflowId ?? 'new';
-      outcomes.push(await this.saved(userId, preview, text, target));
+      const outcome = await this.saved(userId, preview, text, target);
+      await this.testCases?.adopt(outcome.workflowId, userId, cases);
+      outcomes.push(outcome);
     }
     await this.record(
       userId,
@@ -290,7 +306,9 @@ export class WorkflowExchange {
   ): Promise<ExportedFile> {
     const workflow = await this.definitions.read(workflowId, userId);
     const version = await this.versionOf(workflow, userId, number);
-    return { fileName: fileNameOf(workflow.name), text: version.source };
+    const cases = (await this.testCases?.list(workflowId, userId)) ?? [];
+    const text = this.block === null ? version.source : this.block.append(version.source, cases);
+    return { fileName: fileNameOf(workflow.name), text };
   }
 
   private versionOf(

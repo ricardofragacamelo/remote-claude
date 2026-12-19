@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import {
   FRAME_TYPES,
+  isWorkflowActivationListPayload,
+  isWorkflowDryRunPending,
+  isWorkflowDryRunStep,
+  isWorkflowScopePayload,
+  isWorkflowScopeRequest,
+  isWorkflowStepStat,
+  isWorkflowStepStatsPayload,
+  isWorkflowTestCaseDetailPayload,
+  isWorkflowTestCaseListPayload,
+  isWorkflowTestCaseRunPayload,
   PROTOCOL_VERSION,
   isWorkspaceFilesChangedPayload,
   isWorkspaceFilesChangedPayloadChangesItem,
@@ -2088,5 +2098,155 @@ describe('the mail, the webhooks and the schedule — plan 37', () => {
     expect(isWorkflowSchedule({ ...schedule, missed: misses(most + 1) })).toBe(false);
     expect(isWorkflowSchedule({ ...schedule, cron: 'x'.repeat(longest) })).toBe(true);
     expect(isWorkflowSchedule({ ...schedule, cron: 'x'.repeat(longest + 1) })).toBe(false);
+  });
+});
+
+describe('data, test and run in the editor — plan 42, B-02', () => {
+  const step = {
+    index: 0,
+    step: 'check',
+    action: 'verify.run',
+    loop: null,
+    item: null,
+    label: null,
+    visit: 1,
+    prompt: null,
+    next: 'fix',
+    decidedBy: 'flow',
+    errors: [],
+  };
+
+  /** S-04 */
+  it('reads a step of a dry-run with and without `simulated`: an older server leaves it out', () => {
+    expect(isWorkflowDryRunStep(step)).toBe(true);
+    expect(isWorkflowDryRunStep({ ...step, simulated: true, remediation: null })).toBe(true);
+    expect(isWorkflowDryRunStep({ ...step, simulated: true, remediation: 'retry' })).toBe(true);
+    expect(isWorkflowDryRunStep(without(step, 'visit'))).toBe(false);
+  });
+
+  /** S-04, S-141 */
+  it('reads a question of a branch, of a value or of a remediation, and one from before', () => {
+    const pending = { key: 'check/-/1', step: 'check', options: [] };
+    expect(isWorkflowDryRunPending(pending)).toBe(true);
+    expect(
+      isWorkflowDryRunPending({ ...pending, kind: 'branch', missing: ['steps.check.output.ok'] }),
+    ).toBe(true);
+    expect(
+      isWorkflowDryRunPending({
+        ...pending,
+        kind: 'remediation',
+        options: [{ branch: 0, to: 'next', condition: null, remediation: 'retry' }],
+      }),
+    ).toBe(true);
+    const many = Array.from({ length: 21 }, (_, index) => `inputs.x${String(index)}`);
+    expect(isWorkflowDryRunPending({ ...pending, missing: many })).toBe(false);
+  });
+
+  /** S-05 */
+  it('takes up to 20 failures and a value answer, and a request without them', () => {
+    const request = { yaml: null, version: 1, inputs: {}, choices: [], firstBranch: false };
+    /** @param {number} count */
+    const names = (count) => Array.from({ length: count }, (_, index) => `s${String(index)}`);
+    expect(isWorkflowDryRunRequest(request)).toBe(true);
+    expect(isWorkflowDryRunRequest({ ...request, from: 'check', failures: names(20) })).toBe(true);
+    expect(isWorkflowDryRunRequest({ ...request, failures: names(21) })).toBe(false);
+    expect(
+      isWorkflowDryRunRequest({
+        ...request,
+        choices: [{ key: 'steps.check.output.ok', value: 'true' }],
+      }),
+    ).toBe(true);
+    expect(isWorkflowDryRunRequest(without(request, 'choices'))).toBe(false);
+  });
+
+  /** S-06 */
+  it('refuses a scope, a case, the stats and the activations without their required fields', () => {
+    const item = {
+      expression: 'inputs.repo',
+      group: 'inputs',
+      type: 'string',
+      description: 'Repository',
+      messageKey: null,
+      example: '"acme"',
+      step: null,
+    };
+    expect(isWorkflowScopePayload({ step: 'fix', items: [item], sketch: false })).toBe(true);
+    expect(isWorkflowScopePayload({ step: 'fix', items: [item] })).toBe(false);
+    expect(isWorkflowScopeRequest({ yaml: 'x', step: null })).toBe(true);
+    expect(isWorkflowScopeRequest({ step: null })).toBe(false);
+
+    const input = {
+      name: 'happy',
+      inputs: { repo: 'acme' },
+      choices: [{ key: 'check/-/1', branch: 0 }],
+      failures: ['check'],
+      from: null,
+      expectedPath: ['check', 'fix'],
+    };
+    const stored = {
+      ...input,
+      id: 'c1',
+      createdAt: '2026-12-19T10:00:00.000Z',
+      updatedAt: '2026-12-19T10:00:00.000Z',
+    };
+    expect(isWorkflowTestCaseDetailPayload({ ...stored, expectedPath: null })).toBe(true);
+    expect(isWorkflowTestCaseDetailPayload(without(stored, 'name'))).toBe(false);
+    expect(isWorkflowTestCaseDetailPayload(stored)).toBe(true);
+    expect(isWorkflowTestCaseListPayload({ cases: [stored], limit: 50 })).toBe(true);
+    expect(isWorkflowTestCaseListPayload({ cases: [stored] })).toBe(false);
+    const result = {
+      caseId: 'c1',
+      name: 'happy',
+      outcome: 'diverged',
+      path: ['check', 'done'],
+      divergence: { index: 1, expected: 'fix', actual: 'done' },
+      messageKey: null,
+      params: null,
+    };
+    expect(isWorkflowTestCaseRunPayload({ results: [result] })).toBe(true);
+    expect(isWorkflowTestCaseRunPayload({})).toBe(false);
+
+    const numbers = {
+      runs: 3,
+      failures: 1,
+      avgDurationMs: 1200,
+      p90DurationMs: 2000,
+      avgCost: '0.120000000',
+      costStdDev: '0.010000000',
+      p90Cost: '0.130000000',
+    };
+    const stat = {
+      step: 'check',
+      numbers,
+      lastFailure: { code: 'verificationFailed', at: '2026-12-19T10:00:00.000Z' },
+      agents: [{ engine: null, model: null, effort: null, numbers }],
+    };
+    expect(isWorkflowStepStatsPayload({ runs: 3, costUnit: 'usd', steps: [stat] })).toBe(true);
+    expect(isWorkflowStepStatsPayload({ runs: 0, costUnit: 'usd', steps: [] })).toBe(true);
+    expect(isWorkflowStepStatsPayload({ runs: 3, steps: [stat] })).toBe(false);
+    expect(isWorkflowStepStat(without(stat, 'numbers'))).toBe(false);
+
+    const period = {
+      version: 3,
+      activatedAt: '2026-12-19T10:00:00.000Z',
+      deactivatedAt: null,
+      reason: null,
+    };
+    expect(
+      isWorkflowActivationListPayload({ activations: [period], active: 3, previous: null }),
+    ).toBe(true);
+    expect(isWorkflowActivationListPayload({ activations: [period], active: 3 })).toBe(false);
+  });
+
+  /** D-05 */
+  it('reads the corrections that add a step and that remove one', () => {
+    const fix = {
+      kind: 'insertStep',
+      path: 'steps',
+      field: 'close',
+      value: 'action: session.close',
+    };
+    expect(isWorkflowIssueFix(fix)).toBe(true);
+    expect(isWorkflowIssueFix({ ...fix, kind: 'removeStep', value: null })).toBe(true);
   });
 });

@@ -408,6 +408,7 @@ export class SessionStartAction implements ActionHandler {
       conversation: opened.conversation,
       title: textField(context, 'title'),
       workspace,
+      agent: opened.agent ?? null,
     };
     if (again?.allow !== undefined) {
       this.sessions.allowAgain(
@@ -490,6 +491,7 @@ export async function promptedTurn(
     conversation: opened.conversation,
     title: null,
     workspace,
+    agent: opened.agent ?? null,
   };
   await sessions.prompt(session.id, userId, prompt);
   return { kind: 'waiting', wait: { kind: 'turn', reference: session.id }, session, prompt };

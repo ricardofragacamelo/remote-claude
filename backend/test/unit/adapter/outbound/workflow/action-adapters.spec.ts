@@ -80,8 +80,9 @@ function sessionsAdapter(start: (command: unknown) => Promise<unknown>) {
 }
 
 const STARTED = {
-  session: { id: { value: '01JDS0000000000000000000S1' } },
+  session: { id: { value: '01JDS0000000000000000000S1' }, model: 'opus' },
   conversation: { ref: { engine: { value: 'claude' }, id: 'conv-1' } },
+  applied: { effort: 'high' },
 };
 
 describe('the sessions of a run, through the session module — plan 32, B-26, B-27', () => {
@@ -89,9 +90,11 @@ describe('the sessions of a run, through the session module — plan 32, B-26, B
     const { adapter, calls } = sessionsAdapter(() => Promise.resolve(STARTED));
     const opened = await adapter.open(OPENING);
 
+    // The agent in force, the configured defaults resolved (plan 42, D-16).
     expect(opened).toEqual({
       sessionId: '01JDS0000000000000000000S1',
       conversation: { engine: 'claude', id: 'conv-1' },
+      agent: { engine: 'claude', model: 'opus', effort: 'high' },
     });
     expect(calls[0]).toEqual([
       'start',

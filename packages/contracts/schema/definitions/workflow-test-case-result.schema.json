@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-test-case-result.json",
+  "title": "WorkflowTestCaseResult",
+  "description": "What running one test case over the text came to (plan 42, B-05).",
+  "type": "object",
+  "required": ["caseId", "name", "outcome", "path", "divergence", "messageKey", "params"],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["passed", "diverged", "needsValue", "error"],
+      "description": "`passed` — the way expected, or the end without a question when none is; `diverged` — another way; `needsValue` — it stopped at a question; `error` — the test could not run (`messageKey`)."
+    },
+    "path": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "string"
+      },
+      "description": "The steps it went through, in order."
+    },
+    "divergence": {
+      "$ref": "./workflow-test-case-divergence.schema.json",
+      "x-nullable": true
+    },
+    "messageKey": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Why it could not run — the key of the error.",
+      "x-nullable": true
+    },
+    "params": {
+      "type": "object",
+      "x-nullable": true
+    }
+  }
+}

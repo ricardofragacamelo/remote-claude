@@ -12,11 +12,11 @@ Plano: [42 — Dados, teste e execução no editor de workflow](README.md) · Ce
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-07 — As estatísticas por passo 🔲
+### B-07 — As estatísticas por passo ✅
 
 - `GET /workflows/:id/step-stats` (D-06), só do dono, com `runs` de 1 a 50 (fora disso, 400).
 - A agregação é uma consulta só, sobre as últimas N execuções terminadas e não importadas.
-- O índice em `workflow_run_steps (workflow_id, step_name)` vai pela migration versionada.
+- O índice das estatísticas vai pela migration versionada — em `workflow_runs (workflow_id, finished_at DESC)`, porque `workflow_run_steps` não tem o workflow ([D-22](decisions.md#f2--backend--execução-e-versões)).
 - A rota aceita `version` (`all` · `active`) e `trigger` (o `on` do gatilho, ou manual), com `all` como padrão ([D-17](decisions.md#f0--normas-e-contrato)).
 - A mesma migration dá à linha do passo o **agente efetivo** com que a sessão abriu — motor, modelo e
   esforço resolvidos (o escrito, o herdado do topo pelo `sessionAgent`, ou o padrão configurado),
@@ -25,7 +25,7 @@ Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os con
 - Um workflow sem execução devolve a lista vazia, com 200.
 - O teste de integração mede a consulta com 50 execuções de 30 passos.
 
-### B-08 — O histórico de ativações 🔲
+### B-08 — O histórico de ativações ✅
 
 - A `workflow_activations` já existe (migration `0041`) e já é escrita a cada ativação e desativação ([D-17](decisions.md#f0--normas-e-contrato)): sem migration, só conferir que a escrita fica na mesma transação.
 - `GET /workflows/:id/activations` lista o histórico, do mais novo para o mais velho, e diz qual é a

@@ -1,4 +1,10 @@
-import { buildDefinition, checkAvailability, formatOf, validateSemantics } from '@domain/workflow';
+import {
+  buildDefinition,
+  checkAvailability,
+  formatOf,
+  validateSemantics,
+  WorkflowYamlInvalidError,
+} from '@domain/workflow';
 import type {
   FormatVerdict,
   InstallationSnapshot,
@@ -18,6 +24,7 @@ import type { WebhookAllowlistSource } from './ports/webhook-allowlist.port';
 import { starterOf } from './action-starters';
 import { layoutWarnings } from './layout-block';
 import { fixOf, sketchOf } from './workflow-sketch';
+import { practiceFixOf, practiceWarnings, unreachableFixOf } from './practice-warnings';
 import type { IssueFix } from './workflow-sketch';
 
 /** A problem of a text, where it is: the path as text, and the line and the column when there are. */
@@ -188,7 +195,12 @@ export class WorkflowValidator {
     return {
       valid: errors.length === 0,
       errors,
-      warnings: this.locate(reading, [...semantic.warnings, ...layoutWarnings(raw)]),
+      warnings: this.locate(reading, [
+        ...semantic.warnings,
+        ...layoutWarnings(raw),
+        // Plan 42, B-06: the warnings of good practice, after the semantic ones.
+        ...practiceWarnings(built.definition),
+      ]),
       format: verdict,
       raw,
       definition: built.definition,
@@ -233,6 +245,27 @@ export class WorkflowValidator {
    * text that does not pass the schema is read by its sketch (plan 39, D-08); `null` when it does
    * not read that far (D-20).
    */
+  /**
+   * [text] read as [read] does, or refused (plan 42, B-04): a text that is no YAML — with where it
+   * broke — or not a workflow of the current format, or whose sketch fails too.
+   *
+   * @throws {WorkflowYamlInvalidError}
+   */
+  readOrRefuse(text: string): ReadWorkflow {
+    const reading = this.reader.read(text);
+    if (reading.kind === 'unreadable') {
+      throw new WorkflowYamlInvalidError(
+        reading.position?.line ?? null,
+        reading.position?.column ?? null,
+      );
+    }
+    const read = this.read(text);
+    if (read === null) {
+      throw new WorkflowYamlInvalidError(null, null);
+    }
+    return read;
+  }
+
   read(text: string): ReadWorkflow | null {
     const reading = this.reader.read(text);
     if (reading.kind === 'unreadable' || formatOf(reading.value) !== 'current') {
@@ -344,7 +377,7 @@ export class WorkflowValidator {
       typeof reading.value === 'object' && reading.value !== null
         ? (reading.value as Record<string, unknown>)
         : null;
-    const fix = fixOf(issue, raw);
+    const fix = fixOf(issue, raw) ?? practiceFixOf(issue) ?? unreachableFixOf(issue);
     return {
       path: pathText(issue.path),
       line: position?.line ?? null,

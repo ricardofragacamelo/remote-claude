@@ -18,6 +18,12 @@
       "type": "string",
       "maxLength": 500,
       "x-nullable": true
+    },
+    "remediation": {
+      "type": "string",
+      "enum": ["retry", "ignoreAndContinue"],
+      "description": "The remediation the option is, when the question is one (plan 42, D-17).",
+      "x-nullable": true
     }
   }
 }

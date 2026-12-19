@@ -4,6 +4,7 @@ import type {
   WorkflowPausePayload,
   WorkflowRunStartedPayload,
   WorkflowDryRunResultPayload,
+  WorkflowScopePayload,
   WorkflowValidationPayload,
   WorkflowVersionDetailPayload,
   WorkflowVersionListPayload,
@@ -29,6 +30,7 @@ import {
   WorkflowDefinitions,
   WorkflowDrawings,
   WorkflowDryRuns,
+  WorkflowScopes,
   WorkflowScheduleReads,
   WorkflowManualRuns,
 } from '@application/workflow';
@@ -36,6 +38,7 @@ import type { UserId } from '@domain/auth';
 import { WorkflowVersionRequiredError } from '@domain/workflow';
 import { InputValidationError } from '@shared/errors/input-validation.error';
 import { OmitFromLog } from '@shared/logging/omit-from-log.decorator';
+import { LOGGER, type Logger } from '@shared/logging/logger';
 import { ZodPipe } from '@shared/validation/zod.pipe';
 import { BearerAuthGuard, CurrentUser } from '../auth/bearer.guard';
 import { CallingDevice, callingFrom } from '../devices/calling-device';
@@ -44,6 +47,7 @@ import {
   dryRunSchema,
   manualRunSchema,
   pauseSchema,
+  scopeSchema,
   versionNumberSchema,
   versionOfIfMatch,
   workflowIdSchema,
@@ -54,6 +58,7 @@ import type {
   DryRunDto,
   ManualRunDto,
   PauseDto,
+  ScopeDto,
   WorkflowTextDto,
 } from './workflow.dto';
 import {
@@ -61,6 +66,7 @@ import {
   toDryRunPayload,
   toDetailPayload,
   toListPayload,
+  toScopePayload,
   toVersionListPayload,
   toVersionPayload,
 } from './workflow.payload';
@@ -84,6 +90,9 @@ export class WorkflowController {
     @Inject(WorkflowDryRuns) private readonly dryRuns: WorkflowDryRuns,
     // Plan 37, B-14: when each scheduled workflow fires, and the times it missed.
     @Inject(WorkflowScheduleReads) private readonly schedules: WorkflowScheduleReads,
+    // Plan 42, B-04: what a step may read.
+    @Inject(WorkflowScopes) private readonly scopes: WorkflowScopes,
+    @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
   @Get()
@@ -116,6 +125,28 @@ export class WorkflowController {
   ): Promise<WorkflowValidationPayload> {
     const check = await this.definitions.validate(userId.value, body.yaml);
     return toCheckPayload(check, this.drawings.ofCheck(check));
+  }
+
+  /**
+   * What a step of the text on the editor may read (plan 42, B-04, D-03): nothing saved. The log says
+   * the step and how many values, never the text (S-30).
+   */
+  @Post('scope')
+  @HttpCode(200)
+  @OmitFromLog('yaml')
+  scope(@Body(new ZodPipe(scopeSchema)) body: ScopeDto): WorkflowScopePayload {
+    const answer = this.scopes.of(body.yaml, body.step);
+    this.logger.debug(
+      {
+        op: 'workflow.scope',
+        layer: 'adapter',
+        step: answer.step,
+        count: answer.items.length,
+        sketch: answer.sketch,
+      },
+      'workflow scope read',
+    );
+    return toScopePayload(answer);
   }
 
   /** The global switch (D-15). */

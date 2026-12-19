@@ -6,7 +6,7 @@ type Node = Record<string, unknown>;
 
 /** The certain correction of a problem (plan 39, D-18): an operation on the text. */
 export interface IssueFix {
-  readonly kind: 'addField' | 'removeField' | 'setFormat';
+  readonly kind: 'addField' | 'removeField' | 'setFormat' | 'insertStep' | 'removeStep';
   /** The map that holds the field, as a dotted path; empty for the top. */
   readonly path: string;
   readonly field: string;

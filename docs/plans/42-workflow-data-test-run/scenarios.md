@@ -20,86 +20,86 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | as normas emendadas existem e todo link resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ⬜ |
-| S-02 | nenhum texto novo nomeia um motor (`pnpm neutral:check`) | eq | unit | — | B-01 | ⬜ |
-| S-03 | o dry-run sem `from` e sem `failures` dá o mesmo resultado de antes (regressão) | eq | unit | — | B-02 | ⬜ |
-| S-04 | o guard do resultado aceita com e sem `simulated` (servidor antigo) | fron | unit | — | B-02 | ⬜ |
-| S-05 | `failures` com 20 nomes passa; com 21, o DTO recusa | fron | integração | `INVALID_INPUT` 400 | B-02 | ⬜ |
-| S-06 | os guards do escopo, do caso, das estatísticas e da ativação recusam sem os campos obrigatórios | err | unit | — | B-02 | ⬜ |
-| S-07 | as chaves dos quatro avisos existem nos dois idiomas | eq | unit | — | B-02 | ⬜ |
-| S-08 | os testes da raiz listam as definições novas, e o código do app compila | eq | unit | — | B-02 | ⬜ |
-| S-140 | `testCases` é opcional no formato de exportação: um arquivo sem ele é importado sem casos, e com ele os casos voltam (D-17) | eq | unit | — | B-02, B-05 | ⬜ |
+| S-01 | as normas emendadas existem e todo link resolve (`pnpm docs:check`) | eq | unit | — | B-01 | ✅ |
+| S-02 | nenhum texto novo nomeia um motor (`pnpm neutral:check`) | eq | unit | — | B-01 | ✅ |
+| S-03 | o dry-run sem `from` e sem `failures` dá o mesmo resultado de antes (regressão) | eq | unit | — | B-02 | ✅ |
+| S-04 | o guard do resultado aceita com e sem `simulated` (servidor antigo) | fron | unit | — | B-02 | ✅ |
+| S-05 | `failures` com 20 nomes passa; com 21, o DTO recusa | fron | integração | `INVALID_INPUT` 400 | B-02 | ✅ |
+| S-06 | os guards do escopo, do caso, das estatísticas e da ativação recusam sem os campos obrigatórios | err | unit | — | B-02 | ✅ |
+| S-07 | as chaves dos quatro avisos existem nos dois idiomas | eq | unit | — | B-02 | ✅ |
+| S-08 | os testes da raiz listam as definições novas, e o código do app compila | eq | unit | — | B-02 | ✅ |
+| S-140 | `testCases` é opcional no formato de exportação: um arquivo sem ele é importado sem casos, e com ele os casos voltam (D-17) | eq | unit | — | B-02, B-05 | ✅ |
 
 ## Backend — teste — B-03…B-06
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-09 | `from` no terceiro passo começa ali, e as saídas dos dois primeiros vêm dos exemplos | eq | unit | — | B-03 | ⬜ |
-| S-10 | `from` no primeiro passo é igual a não mandar `from` | fron | unit | — | B-03 | ⬜ |
-| S-11 | `from` dentro de um `foreach` começa no primeiro item, com o item do exemplo | fron | unit | — | B-03 | ⬜ |
-| S-12 | `from` num passo que lê uma saída sem exemplo para na pergunta de valor | est | unit | — | B-03 | ⬜ |
-| S-13 | o valor dado na pergunta entra em `choices` e o teste segue | est | unit | — | B-03 | ⬜ |
-| S-14 | `from` de um passo inexistente dá 422 com o nome | err | integração | `WORKFLOW_DRY_RUN_UNKNOWN_STEP` 422 | B-03 | ⬜ |
-| S-15 | `failures` num passo com `onError` segue o ramo de erro | eq | unit | — | B-03 | ⬜ |
-| S-16 | `failures` num passo com remediação tenta a remediação e, esgotada, segue `onExhausted` | eq | unit | — | B-03 | ⬜ |
-| S-17 | `failures` num passo sem tratamento termina o caminho em falha | eq | unit | — | B-03 | ⬜ |
-| S-18 | todo passo que falhou por simulação vem com `simulated: true`, e nenhum outro | eq | unit | — | B-03 | ⬜ |
-| S-19 | `failures` num passo dentro de um lote falha todos os itens | fron | unit | — | B-03 | ⬜ |
-| S-20 | `failures` com nome inexistente dá 422 | err | integração | `WORKFLOW_DRY_RUN_UNKNOWN_STEP` 422 | B-03 | ⬜ |
-| S-21 | uma falha simulada num `repeat` sem teto bate no limite de 2 000 passos e para com o motivo | fron | unit | — | B-03 | ⬜ |
-| S-22 | o dry-run com `from` e `failures` não cria execução nem sessão | eq | integração | — | B-03 | ⬜ |
-| S-23 | o escopo de um passo depois de uma sequência lista as saídas de todos os anteriores | eq | unit | — | B-04 | ⬜ |
-| S-24 | o escopo depois de uma decisão põe em "talvez" os passos de um ramo só | eq | unit | — | B-04 | ⬜ |
-| S-25 | o escopo dentro de um `foreach` tem o item e o índice; fora dele, não | eq | unit | — | B-04 | ⬜ |
-| S-26 | o escopo do primeiro passo tem só as entradas e os dados da execução | fron | unit | — | B-04 | ⬜ |
-| S-27 | o escopo de um texto com erro de esquema sai do esboço | err | unit | — | B-04 | ⬜ |
-| S-28 | o escopo de um passo inexistente dá 422 | err | integração | `WORKFLOW_SCOPE_UNKNOWN_STEP` 422 | B-04 | ⬜ |
-| S-29 | o escopo de um texto que nem é YAML dá 422 com o erro de leitura | err | integração | `WORKFLOW_YAML_INVALID` 422 | B-04 | ⬜ |
-| S-30 | o log do escopo traz o passo e a contagem, nunca o texto | eq | unit | — | B-04 | ⬜ |
-| S-31 | criar, ler, renomear e apagar um caso, só do dono | eq | integração | — | B-05 | ⬜ |
-| S-32 | o caso de outro usuário dá 404 sem dizer que existe | err | integração | `WORKFLOW_TEST_CASE_NOT_FOUND` 404 | B-05 | ⬜ |
-| S-33 | nome repetido no mesmo workflow dá 409; o mesmo nome em outro workflow passa | err | integração | `WORKFLOW_TEST_CASE_NAME_TAKEN` 409 | B-05 | ⬜ |
-| S-34 | o 50º caso passa e o 51º dá 409 | fron | integração | `WORKFLOW_TEST_CASES_LIMIT` 409 | B-05 | ⬜ |
-| S-35 | rodar todos devolve, por caso, passou ou o passo onde divergiu | eq | integração | — | B-05 | ⬜ |
-| S-36 | um caso sem caminho esperado conta como passou se terminar sem pendência | fron | unit | — | B-05 | ⬜ |
-| S-37 | um caso que pede valor (pendência) conta como "precisa de valor", não como falha | est | unit | — | B-05 | ⬜ |
-| S-38 | rodar todos duas vezes com o mesmo texto dá o mesmo resultado | idem | integração | — | B-05 | ⬜ |
-| S-39 | duas abas criando o mesmo nome ao mesmo tempo: uma passa e a outra recebe 409 | conc | integração | — | B-05 | ⬜ |
-| S-40 | exportar e importar o workflow leva os casos, e um nome que colide ganha sufixo | eq | integração | — | B-05 | ⬜ |
-| S-41 | sessão aberta e nunca fechada num caminho dá o aviso com a correção | eq | unit | — | B-06 | ⬜ |
-| S-42 | `repeat` sem `maxVisits` dá o aviso com a correção 10; com `maxVisits`, não | fron | unit | — | B-06 | ⬜ |
-| S-43 | um passo que ninguém alcança dá o aviso; um passo alcançado só por um ramo de erro, não | fron | unit | — | B-06 | ⬜ |
-| S-44 | os avisos não mudam `valid`, e ativar com avisos passa | eq | integração | — | B-06 | ⬜ |
-| S-141 | um `mail.send` ou `webhook.call` em `failures` para o teste com a pergunta da remediação; `retry` segue como sucesso e `ignoreAndContinue` marca `skipped` e segue pelo `next` (D-17) | est | unit | — | B-03 | ⬜ |
-| S-142 | o escopo de um workflow disparado por sessão lista o grupo Disparo (`trigger.session.id`, `trigger.lastMessage`…) com tipo, descrição e exemplo; um agendado não lista campos de sessão (D-17) | eq | unit | — | B-04 | ⬜ |
-| S-143 | entrega sem tratamento: avisa sem remediação de `deliveryFailed` nem `onError`, e não avisa com uma das duas (D-17) | eq | unit | — | B-06 | ⬜ |
-| S-144 | conteúdo saindo: `includeContent: true` num webhook avisa, `false` não (D-17) | eq | unit | — | B-06 | ⬜ |
-| S-145 | agenda frequente demais: um cron a cada 5 minutos não avisa, e a cada 4 avisa (D-17) | fron | unit | — | B-06 | ⬜ |
-| S-146 | agenda com sessão sem teto: avisa sem limite de custo e de tempo, e não avisa com um dos dois; sem agendamento, não avisa (D-17) | eq | unit | — | B-06 | ⬜ |
+| S-09 | `from` no terceiro passo começa ali, e as saídas dos dois primeiros vêm dos exemplos | eq | unit | — | B-03 | ✅ |
+| S-10 | `from` no primeiro passo é igual a não mandar `from` | fron | unit | — | B-03 | ✅ |
+| S-11 | `from` dentro de um `foreach` começa no primeiro item, com o item do exemplo | fron | unit | — | B-03 | ✅ |
+| S-12 | `from` num passo que lê uma saída sem exemplo para na pergunta de valor | est | unit | — | B-03 | ✅ |
+| S-13 | o valor dado na pergunta entra em `choices` e o teste segue | est | unit | — | B-03 | ✅ |
+| S-14 | `from` de um passo inexistente dá 422 com o nome | err | integração | `WORKFLOW_DRY_RUN_UNKNOWN_STEP` 422 | B-03 | ✅ |
+| S-15 | `failures` num passo com `onError` segue o ramo de erro | eq | unit | — | B-03 | ✅ |
+| S-16 | `failures` num passo com remediação tenta a remediação e, esgotada, segue `onExhausted` | eq | unit | — | B-03 | ✅ |
+| S-17 | `failures` num passo sem tratamento termina o caminho em falha | eq | unit | — | B-03 | ✅ |
+| S-18 | todo passo que falhou por simulação vem com `simulated: true`, e nenhum outro | eq | unit | — | B-03 | ✅ |
+| S-19 | `failures` num passo dentro de um lote falha todos os itens | fron | unit | — | B-03 | ✅ |
+| S-20 | `failures` com nome inexistente dá 422 | err | integração | `WORKFLOW_DRY_RUN_UNKNOWN_STEP` 422 | B-03 | ✅ |
+| S-21 | uma falha simulada num `repeat` sem teto bate no limite de 2 000 passos e para com o motivo | fron | unit | — | B-03 | ✅ |
+| S-22 | o dry-run com `from` e `failures` não cria execução nem sessão | eq | integração | — | B-03 | ✅ |
+| S-23 | o escopo de um passo depois de uma sequência lista as saídas de todos os anteriores | eq | unit | — | B-04 | ✅ |
+| S-24 | o escopo depois de uma decisão põe em "talvez" os passos de um ramo só | eq | unit | — | B-04 | ✅ |
+| S-25 | o escopo dentro de um `foreach` tem o item e o índice; fora dele, não | eq | unit | — | B-04 | ✅ |
+| S-26 | o escopo do primeiro passo tem só as entradas e os dados da execução | fron | unit | — | B-04 | ✅ |
+| S-27 | o escopo de um texto com erro de esquema sai do esboço | err | unit | — | B-04 | ✅ |
+| S-28 | o escopo de um passo inexistente dá 422 | err | integração | `WORKFLOW_SCOPE_UNKNOWN_STEP` 422 | B-04 | ✅ |
+| S-29 | o escopo de um texto que nem é YAML dá 422 com o erro de leitura | err | integração | `WORKFLOW_YAML_INVALID` 422 | B-04 | ✅ |
+| S-30 | o log do escopo traz o passo e a contagem, nunca o texto | eq | unit | — | B-04 | ✅ |
+| S-31 | criar, ler, renomear e apagar um caso, só do dono | eq | integração | — | B-05 | ✅ |
+| S-32 | o caso de outro usuário dá 404 sem dizer que existe | err | integração | `WORKFLOW_TEST_CASE_NOT_FOUND` 404 | B-05 | ✅ |
+| S-33 | nome repetido no mesmo workflow dá 409; o mesmo nome em outro workflow passa | err | integração | `WORKFLOW_TEST_CASE_NAME_TAKEN` 409 | B-05 | ✅ |
+| S-34 | o 50º caso passa e o 51º dá 409 | fron | integração | `WORKFLOW_TEST_CASES_LIMIT` 409 | B-05 | ✅ |
+| S-35 | rodar todos devolve, por caso, passou ou o passo onde divergiu | eq | integração | — | B-05 | ✅ |
+| S-36 | um caso sem caminho esperado conta como passou se terminar sem pendência | fron | unit | — | B-05 | ✅ |
+| S-37 | um caso que pede valor (pendência) conta como "precisa de valor", não como falha | est | unit | — | B-05 | ✅ |
+| S-38 | rodar todos duas vezes com o mesmo texto dá o mesmo resultado | idem | integração | — | B-05 | ✅ |
+| S-39 | duas abas criando o mesmo nome ao mesmo tempo: uma passa e a outra recebe 409 | conc | integração | — | B-05 | ✅ |
+| S-40 | exportar e importar o workflow leva os casos, e um nome que colide ganha sufixo | eq | integração | — | B-05 | ✅ |
+| S-41 | sessão aberta e nunca fechada num caminho dá o aviso com a correção | eq | unit | — | B-06 | ✅ |
+| S-42 | `repeat` sem `maxIterations` dá o aviso com a correção 10; com `maxIterations`, não ([D-21](decisions.md#f1--backend--teste)) | fron | unit | — | B-06 | ✅ |
+| S-43 | um passo que ninguém alcança — o erro de sempre — ganha a correção de apagar; outro erro, não ([D-20](decisions.md#f1--backend--teste)) | fron | unit | — | B-06 | ✅ |
+| S-44 | os avisos não mudam `valid`, e ativar com avisos passa | eq | integração | — | B-06 | ✅ |
+| S-141 | um `email.send` ou `webhook.call` em `failures` para o teste com a pergunta da remediação; `retry` segue como sucesso e `ignoreAndContinue` marca `skipped` e segue pelo `next` (D-17) | est | unit | — | B-03 | ✅ |
+| S-142 | o escopo de um workflow disparado por sessão lista o grupo Disparo (`trigger.session.id`, `trigger.lastMessage`…) com tipo, descrição e exemplo; um agendado não lista campos de sessão (D-17) | eq | unit | — | B-04 | ✅ |
+| S-143 | entrega sem tratamento: avisa sem remediação de `deliveryFailed` nem `onError`, e não avisa com uma das duas (D-17) | eq | unit | — | B-06 | ✅ |
+| S-144 | conteúdo saindo: `includeContent: true` num webhook avisa, `false` não (D-17) | eq | unit | — | B-06 | ✅ |
+| S-145 | agenda frequente demais: um cron a cada 5 minutos não avisa, e a cada 4 avisa (D-17) | fron | unit | — | B-06 | ✅ |
+| S-146 | agenda com sessão sem teto: avisa sem limite de custo e de tempo, e não avisa com um dos dois; sem agendamento, não avisa (D-17) | eq | unit | — | B-06 | ✅ |
 
 ## Backend — execução e versões — B-07, B-08
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-45 | as estatísticas de 3 execuções (uma falha no passo B) dão a taxa de B em 1/3 | eq | integração | — | B-07 | ⬜ |
-| S-46 | `runs=1` e `runs=50` passam; `runs=0` e `runs=51` dão 400 | fron | integração | `INVALID_INPUT` 400 | B-07 | ⬜ |
-| S-47 | execuções em curso e importadas não entram | eq | integração | — | B-07 | ⬜ |
-| S-48 | um workflow sem execução devolve a lista vazia com 200 | fron | integração | — | B-07 | ⬜ |
-| S-49 | as estatísticas de outro usuário dão 404 | err | integração | `WORKFLOW_NOT_FOUND` 404 | B-07 | ⬜ |
-| S-50 | 50 execuções de 30 passos respondem dentro do teto medido, com o índice usado | fron | integração | — | B-07 | ⬜ |
-| S-51 | um passo renomeado entre versões aparece com o nome de cada versão, sem somar | eq | integração | — | B-07 | ⬜ |
-| S-135 | o mesmo passo rodado com dois modelos dá os números de todas e duas linhas na divisão por agente; uma execução anterior à coluna entra como agente desconhecido; o agente gravado é o efetivo (escrito, herdado do topo no mesmo motor, ou o padrão configurado) ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-07 | ⬜ |
-| S-52 | ativar a v3 escreve a linha; desativar fecha a linha | est | integração | — | B-08 | ⬜ |
-| S-53 | ativar a v4 com a v3 ativa fecha a da v3 e abre a da v4, na mesma transação | est | integração | — | B-08 | ⬜ |
-| S-54 | o histórico diz que a anterior da v4 é a v3 | eq | integração | — | B-08 | ⬜ |
-| S-55 | com uma ativação só, `previous` é `null` | fron | integração | — | B-08 | ⬜ |
-| S-56 | voltar é a ativação de sempre: o `contentHash` errado dá o mesmo 409 de hoje | err | integração | o código da ativação | B-08 | ⬜ |
-| S-57 | a migration carrega a ativação atual de cada workflow que já estava ativo | eq | integração | — | B-08 | ⬜ |
-| S-58 | duas abas ativando versões diferentes ao mesmo tempo deixam uma linha aberta só | conc | integração | — | B-08 | ⬜ |
-| S-59 | ativar duas vezes a mesma versão não duplica a linha | idem | integração | — | B-08 | ⬜ |
-| S-60 | o log de ativação traz o workflow e as versões, nunca o texto | eq | unit | — | B-08 | ⬜ |
-| S-147 | as estatísticas com `version=active` contam só a versão ativa, e com `trigger=schedule` só as execuções agendadas; um valor desconhecido é 400 (D-17) | eq | integração | `400` validação | B-07 | ⬜ |
-| S-148 | `GET /activations` lê o histórico que a `0041` já grava, sem migration nova: ativar, desativar e reativar dão três linhas, na ordem certa (D-17) | est | integração | — | B-08 | ⬜ |
+| S-45 | as estatísticas de 3 execuções (uma falha no passo B) dão a taxa de B em 1/3 | eq | integração | — | B-07 | ✅ |
+| S-46 | `runs=1` e `runs=50` passam; `runs=0` e `runs=51` dão 400 | fron | integração | `INVALID_INPUT` 400 | B-07 | ✅ |
+| S-47 | execuções em curso e importadas não entram | eq | integração | — | B-07 | ✅ |
+| S-48 | um workflow sem execução devolve a lista vazia com 200 | fron | integração | — | B-07 | ✅ |
+| S-49 | as estatísticas de outro usuário dão 404 | err | integração | `WORKFLOW_NOT_FOUND` 404 | B-07 | ✅ |
+| S-50 | 50 execuções de 30 passos respondem dentro do teto medido, com o índice usado | fron | integração | — | B-07 | ✅ |
+| S-51 | um passo renomeado entre versões aparece com o nome de cada versão, sem somar | eq | integração | — | B-07 | ✅ |
+| S-135 | o mesmo passo rodado com dois modelos dá os números de todas e duas linhas na divisão por agente; uma execução anterior à coluna entra como agente desconhecido; o agente gravado é o efetivo (escrito, herdado do topo no mesmo motor, ou o padrão configurado) ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-07 | ✅ |
+| S-52 | ativar a v3 escreve a linha; desativar fecha a linha | est | integração | — | B-08 | ✅ |
+| S-53 | ativar a v4 com a v3 ativa fecha a da v3 e abre a da v4, na mesma transação | est | integração | — | B-08 | ✅ |
+| S-54 | o histórico diz que a anterior da v4 é a v3 | eq | integração | — | B-08 | ✅ |
+| S-55 | com uma ativação só, `previous` é `null` | fron | integração | — | B-08 | ✅ |
+| S-56 | voltar é a ativação de sempre: o `contentHash` errado dá o mesmo 409 de hoje | err | integração | o código da ativação | B-08 | ✅ |
+| S-57 | sem migration nova: o histórico de um workflow ativo antes do plano 42 é o que a `0041` já gravou (coberto pelo S-148, [D-23](decisions.md#f2--backend--execução-e-versões)) | eq | integração | — | B-08 | ✅ |
+| S-58 | duas abas ativando versões diferentes ao mesmo tempo deixam uma linha aberta só | conc | integração | — | B-08 | ✅ |
+| S-59 | ativar duas vezes a mesma versão não duplica a linha | idem | integração | — | B-08 | ✅ |
+| S-60 | o log de ativação traz o workflow e as versões, nunca o texto | eq | unit | — | B-08 | ✅ |
+| S-147 | as estatísticas com `version=active` contam só a versão ativa, e com `trigger=schedule` só as execuções agendadas; um valor desconhecido é 400 (D-17) | eq | integração | `400` validação | B-07 | ✅ |
+| S-148 | `GET /activations` lê o histórico que a `0041` já grava, sem migration nova: ativar, desativar e reativar dão três linhas, na ordem certa (D-17) | est | integração | — | B-08 | ✅ |
 
 ## Web — dados e teste — B-09…B-14
 

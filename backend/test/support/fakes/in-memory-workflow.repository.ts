@@ -1,4 +1,5 @@
 import type {
+  ActivationPeriod,
   ActivationRecord,
   ActiveWorkflow,
   HeldTrigger,
@@ -28,6 +29,11 @@ interface Entry {
 export class InMemoryWorkflowRepository implements WorkflowRepository {
   readonly entries = new Map<string, Entry>();
   readonly settings = new Map<string, boolean>();
+  /** Every time a version was on, oldest first (plan 42, B-08). */
+  readonly periods = new Map<
+    string,
+    { -readonly [K in keyof ActivationPeriod]: ActivationPeriod[K] }[]
+  >();
   held = 0;
 
   create(
@@ -136,14 +142,41 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
       ...(activation.locale === undefined ? {} : { locale: activation.locale }),
     };
     entry.last = entry.active;
+    const periods = this.periods.get(workflowId) ?? [];
+    this.close(periods, activation.activatedAt, 'replaced');
+    periods.push({
+      version: activation.version,
+      activatedAt: activation.activatedAt,
+      deactivatedAt: null,
+      reason: null,
+    });
+    this.periods.set(workflowId, periods);
     return Promise.resolve();
   }
 
-  deactivate(workflowId: string): Promise<boolean> {
+  deactivate(workflowId: string, at: Date, _by: string, reason: string): Promise<boolean> {
     const entry = this.entries.get(workflowId) as Entry;
     const was = entry.active !== null;
     entry.active = null;
+    this.close(this.periods.get(workflowId) ?? [], at, reason);
     return Promise.resolve(was);
+  }
+
+  activations(workflowId: string): Promise<readonly ActivationPeriod[]> {
+    return Promise.resolve([...(this.periods.get(workflowId) ?? [])].reverse());
+  }
+
+  private close(
+    periods: { deactivatedAt: Date | null; reason: string | null }[],
+    at: Date,
+    reason: string,
+  ): void {
+    for (const period of periods) {
+      if (period.deactivatedAt === null) {
+        period.deactivatedAt = at;
+        period.reason = reason;
+      }
+    }
   }
 
   remove(workflowId: string): Promise<RemovalOutcome> {

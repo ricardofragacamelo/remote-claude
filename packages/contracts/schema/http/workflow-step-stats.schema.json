@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-step-stats.json",
+  "title": "WorkflowStepStats",
+  "description": "`GET /workflows/:id/step-stats` (plan 42, B-07): the last runs that finished — never one in course nor an imported one —, of the versions and the trigger asked, by step.",
+  "x-kind": "http",
+  "x-type": "workflows.stepStats",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflows/:id/step-stats"
+    }
+  ],
+  "type": "object",
+  "required": ["runs", "costUnit", "steps"],
+  "properties": {
+    "runs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many runs were counted."
+    },
+    "costUnit": {
+      "type": "string",
+      "maxLength": 16
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "../definitions/workflow-step-stat.schema.json"
+      }
+    }
+  }
+}

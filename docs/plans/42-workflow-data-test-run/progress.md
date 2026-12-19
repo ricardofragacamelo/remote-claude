@@ -10,14 +10,14 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** nenhuma — plano não iniciado
+**Fase corrente:** F3 — o web: dados e teste (F0–F2 fechadas com `pnpm verify` verde em 2026-12-19)
 **Última atualização:** 2026-12-19
-**Bloqueios:** nenhum — os planos 40 e 41 estão concluídos e as 17 decisões tomadas; pode começar pela F0
+**Bloqueios:** nenhum
 
 ```
-F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F1 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
-F2 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F0 ████████████████████ 100%   ✅ concluída
+F1 ████████████████████ 100%   ✅ concluída
+F2 ████████████████████ 100%   ✅ concluída
 F3 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
@@ -31,13 +31,13 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | Fase | Tarefas | Concluídas | Estado |
 |---|---|---|---|
-| [F0](F0-norms.md) | B-01, B-02 | 0/2 | 🔲 |
-| [F1](F1-backend-test.md) | B-03…B-06 | 0/4 | 🔲 |
-| [F2](F2-backend-run.md) | B-07, B-08 | 0/2 | 🔲 |
+| [F0](F0-norms.md) | B-01, B-02 | 2/2 | ✅ |
+| [F1](F1-backend-test.md) | B-03…B-06 | 4/4 | ✅ |
+| [F2](F2-backend-run.md) | B-07, B-08 | 2/2 | ✅ |
 | [F3](F3-web-data-test.md) | B-09…B-14 | 0/6 | 🔲 |
 | [F4](F4-web-run-versions.md) | B-15…B-22 | 0/8 | 🔲 |
 | [F5](F5-e2e.md) | B-23, B-24 | 0/2 | 🔲 |
-| **Total** | **B-01…B-24** | **0/24** | 🔲 |
+| **Total** | **B-01…B-24** | **8/24** | 🔄 |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 151 | 151 | 0 | 0 | 0 |
+| [Matriz](scenarios.md) | 151 | 81 | 0 | 70 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 17 | 0 | 0 | 17 | 0 |
+| [Decisões](decisions.md) | 23 | 0 | 0 | 23 | 0 |
 
 ---
 
@@ -67,7 +67,9 @@ Um registro por **ciclo**, conforme o
 
 | # | Data | Fase | Portão que falhou | Causa | Correção | Resultado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | *(sem ciclos ainda)* |
+| 1 | 2026-12-19 | F0–F2 | 7 (cobertura) — o backend parou num teste | `workflows.migration.spec.ts` (S-44 do plano 32) lista as tabelas `workflow_*` e não conhecia a `workflow_test_cases` da `0060` | a tabela entra na lista do teste | vermelho → reinício do portão 1 |
+| 2 | 2026-12-19 | F0–F2 | 7 (cobertura) — funções de `workflows.schema.ts` em 87,9 % | a tabela `workflow_test_cases` acrescentou callbacks do Drizzle que nenhum teste lia, e o arquivo já passava raspando com as tabelas dos planos 34 e 37 | o spec do schema lê a tabela nova, o índice das estatísticas, a coluna do agente e as tabelas de lotes, entregas e agendamentos | vermelho → reinício do portão 1 |
+| 3 | 2026-12-19 | F0–F2 | — | — | — | `pnpm verify` verde (portões 1–7; cobertura 1 836 s): F0, F1 e F2 fechadas |
 
 ---
 

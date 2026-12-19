@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-test-case.json",
+  "title": "WorkflowTestCaseDetail",
+  "description": "One test case, created or changed (plan 42, B-05).",
+  "x-kind": "http",
+  "x-type": "workflows.testCase",
+  "x-route": [
+    {
+      "method": "POST",
+      "path": "/workflows/:id/test-cases"
+    },
+    {
+      "method": "PATCH",
+      "path": "/workflows/:id/test-cases/:caseId"
+    }
+  ],
+  "$ref": "../definitions/workflow-test-case.schema.json"
+}

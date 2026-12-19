@@ -27,6 +27,7 @@ export {
 } from './usage.schema';
 export {
   workflowActivations,
+  workflowTestCases,
   workflowDeliveries,
   workflowHeldTriggers,
   workflowRemediations,

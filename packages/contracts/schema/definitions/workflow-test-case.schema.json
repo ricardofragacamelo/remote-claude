@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-test-case.json",
+  "title": "WorkflowTestCase",
+  "description": "A test case of a workflow (plan 42, D-04): of the workflow, not of a version — up to 50. Creating and changing one sends it whole, without `id`, `createdAt` and `updatedAt`.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "from",
+    "failures",
+    "choices",
+    "inputs",
+    "expectedPath",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Unique in the workflow."
+    },
+    "from": {
+      "type": "string",
+      "maxLength": 80,
+      "x-nullable": true
+    },
+    "failures": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string"
+      }
+    },
+    "choices": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "./workflow-dry-run-choice.schema.json"
+      }
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "expectedPath": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "string"
+      },
+      "description": "The steps, in order, the case should go through; `null` — it only has to end without a question.",
+      "x-nullable": true
+    },
+    "createdAt": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "updatedAt": {
+      "type": "string",
+      "maxLength": 40
+    }
+  }
+}

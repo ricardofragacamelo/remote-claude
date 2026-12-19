@@ -1,3 +1,4 @@
+import type { SessionAgent } from '@domain/workflow';
 import { asc, eq } from 'drizzle-orm';
 
 import type {
@@ -104,6 +105,7 @@ export function toStep(row: StepRow): RunStepRecord {
             conversation: row.conversation as { engine: string; id: string } | null,
             title: row.sessionTitle,
             workspace: row.sessionWorkspace,
+            agent: agentOf(row.agent),
           },
     prompt: row.prompt,
     output: row.output,
@@ -247,17 +249,34 @@ export function isUniqueViolation(error: unknown): boolean {
   );
 }
 
-/** The session of a step, as its four columns. */
+/** The agent a step's session opened with, as the column keeps it — `null` before plan 42. */
+function agentOf(value: Readonly<Record<string, unknown>> | null): SessionAgent | null {
+  if (value === null) {
+    return null;
+  }
+  const text = (key: string): string | null =>
+    typeof value[key] === 'string' ? (value[key] as string) : null;
+  return { engine: text('engine'), model: text('model'), effort: text('effort') };
+}
+
+/** The session of a step, as its columns. */
 function sessionColumns(step: RunStepRecord) {
   const session = step.session;
   if (session === null) {
-    return { sessionId: null, conversation: null, sessionTitle: null, sessionWorkspace: null };
+    return {
+      sessionId: null,
+      conversation: null,
+      sessionTitle: null,
+      sessionWorkspace: null,
+      agent: null,
+    };
   }
   return {
     sessionId: session.id,
     conversation: session.conversation === null ? null : { ...session.conversation },
     sessionTitle: session.title,
     sessionWorkspace: session.workspace ?? null,
+    agent: session.agent === undefined || session.agent === null ? null : { ...session.agent },
   };
 }
 

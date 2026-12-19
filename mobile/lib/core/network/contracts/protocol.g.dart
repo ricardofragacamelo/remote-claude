@@ -5932,6 +5932,65 @@ bool workflowActionCatalogLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// One time a version was on (plan 42, D-08): from when to when — `deactivatedAt` `null` while it is.
+class WorkflowActivationPeriod {
+  const WorkflowActivationPeriod({
+    required this.version,
+    required this.activatedAt,
+    required this.deactivatedAt,
+    required this.reason,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowActivationPeriod.fromJson(Map<String, Object?> json) => WorkflowActivationPeriod(
+        version: json['version']! as int,
+        activatedAt: json['activatedAt']! as String,
+        deactivatedAt: json['deactivatedAt'] as String?,
+        reason: json['reason'] as String?,
+      );
+
+  final int version;
+
+  final String activatedAt;
+
+  final String? deactivatedAt;
+
+  final String? reason;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'version': version,
+      'activatedAt': activatedAt,
+      'deactivatedAt': deactivatedAt,
+      'reason': reason,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowActivationPeriod].
+bool workflowActivationPeriodLimitsHold(Map<String, Object?> json) {
+  if (json['version'] is int && (json['version']! as int) < 1) {
+    return false;
+  }
+
+  if (json['activatedAt'] is String && (json['activatedAt']! as String).length > 40) {
+    return false;
+  }
+
+  if (json['deactivatedAt'] is String && (json['deactivatedAt']! as String).length > 40) {
+    return false;
+  }
+
+  if (json['reason'] is String && (json['reason']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
 /// One time a version of a workflow was turned on (plan 32, B-14): which version, its text by hash, when and by whom.
 class WorkflowActivation {
   const WorkflowActivation({
@@ -6079,7 +6138,7 @@ bool workflowBuilderBindLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess.
+/// The certain correction of a problem (plan 39, D-18; plan 42, D-05), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, set the format, add a step at the end of a list of steps, or remove a step nobody reaches. Absent when no correction is certain — never a guess.
 class WorkflowIssueFix {
   const WorkflowIssueFix({
     required this.kind,
@@ -6098,12 +6157,13 @@ class WorkflowIssueFix {
 
   final String kind;
 
-  /// The map that holds the field, as a dotted path (`steps.review`); empty for the top of the text.
+  /// The map that holds the field — or, for a step, the map of steps it is in — as a dotted path (`steps.review`, `steps`); empty for the top of the text.
   final String path;
 
+  /// The field, or the name of the step.
   final String field;
 
-  /// The value to write, in YAML; `null` for `removeField`.
+  /// The value to write, in YAML — the body of the step for `insertStep`; `null` for `removeField` and `removeStep`.
   final String? value;
 
   /// A JSON map with the absent optional fields left out.
@@ -7744,30 +7804,42 @@ bool workflowDryRunBatchesLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// A branch already chosen in an earlier answer of the same dry-run (plan 36, D-12).
+/// An answer given in an earlier request of the same dry-run: a branch (plan 36, D-12), or a value nobody's `example` gave — read as a YAML scalar (plan 42, D-02) — by the `key` of the question it answers. A remediation of a delivery that failed in the simulation is a branch: 0 `retry`, 1 `ignoreAndContinue` (plan 42, D-17).
 class WorkflowDryRunChoice {
   const WorkflowDryRunChoice({
     required this.key,
-    required this.branch,
+    this.branch,
+    this.value,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
   factory WorkflowDryRunChoice.fromJson(Map<String, Object?> json) => WorkflowDryRunChoice(
         key: json['key']! as String,
-        branch: json['branch']! as int,
+        branch: json['branch'] as int?,
+        value: json['value'] as String?,
       );
 
-  /// The `key` of the pending answer it chose for.
+  /// The `key` of the pending answer it chose for, or the reference (`steps.check.output.passed`) the value is of.
   final String key;
 
-  final int branch;
+  final int? branch;
+
+  /// The value of a reference with no `example`, as the person wrote it; read as a YAML scalar (`3`, `true`, `text`).
+  final String? value;
 
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
       'key': key,
-      'branch': branch,
     };
+
+    if (branch != null) {
+      json['branch'] = branch;
+    }
+
+    if (value != null) {
+      json['value'] = value;
+    }
 
     return json;
   }
@@ -7780,6 +7852,10 @@ bool workflowDryRunChoiceLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['branch'] is int && (json['branch']! as int) < 0) {
+    return false;
+  }
+
+  if (json['value'] is String && (json['value']! as String).length > 4000) {
     return false;
   }
 
@@ -7829,6 +7905,7 @@ class WorkflowDryRunOption {
     required this.branch,
     required this.to,
     required this.condition,
+    this.remediation,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -7836,6 +7913,7 @@ class WorkflowDryRunOption {
         branch: json['branch']! as int,
         to: json['to']! as String,
         condition: json['condition'] as String?,
+        remediation: json['remediation'] as String?,
       );
 
   final int branch;
@@ -7844,6 +7922,9 @@ class WorkflowDryRunOption {
 
   final String? condition;
 
+  /// The remediation the option is, when the question is one (plan 42, D-17).
+  final String? remediation;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -7851,6 +7932,10 @@ class WorkflowDryRunOption {
       'to': to,
       'condition': condition,
     };
+
+    if (remediation != null) {
+      json['remediation'] = remediation;
+    }
 
     return json;
   }
@@ -7873,12 +7958,14 @@ bool workflowDryRunOptionLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
-/// Where a dry-run stopped (plan 36, D-12): a condition on an output nobody produced and no `example` decides — the step, the place to answer by, and the branches to choose from.
+/// Where a dry-run stopped (plan 36, D-12; plan 42, D-02, D-17): a condition on an output nobody produced and no `example` decides — the branches to choose from, or a value to give for each reference in `missing` —, or a delivery that failed in the simulation, whose remediation is asked.
 class WorkflowDryRunPending {
   const WorkflowDryRunPending({
     required this.key,
     required this.step,
     required this.options,
+    this.kind,
+    this.missing,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -7886,6 +7973,8 @@ class WorkflowDryRunPending {
         key: json['key']! as String,
         step: json['step']! as String,
         options: (json['options']! as List<Object?>).map((item) => WorkflowDryRunOption.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        kind: json['kind'] as String?,
+        missing: json['missing'] == null ? null : (json['missing']! as List<Object?>).map((item) => item! as String).toList(growable: false),
       );
 
   /// The place it stopped — the step, the batch and the visit —, which the next request echoes in its choice.
@@ -7895,6 +7984,12 @@ class WorkflowDryRunPending {
 
   final List<WorkflowDryRunOption> options;
 
+  /// What is asked: a branch (or a value), or the remediation of a failed delivery. Absent from an older server: a branch.
+  final String? kind;
+
+  /// The references the condition reads that have no value — each answerable with a `value` choice keyed by it.
+  final List<String>? missing;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -7902,6 +7997,14 @@ class WorkflowDryRunPending {
       'step': step,
       'options': options.map((item) => item.toJson()).toList(growable: false),
     };
+
+    if (kind != null) {
+      json['kind'] = kind;
+    }
+
+    if (missing != null) {
+      json['missing'] = missing;
+    }
 
     return json;
   }
@@ -7921,10 +8024,14 @@ bool workflowDryRunPendingLimitsHold(Map<String, Object?> json) {
     return false;
   }
 
+  if (json['missing'] is List<Object?> && (json['missing']! as List<Object?>).length > 20) {
+    return false;
+  }
+
   return true;
 }
 
-/// What a dry-run is asked with (plan 36, B-20; D-13): the text — saved or not — or a version, the inputs, and the branches already chosen.
+/// What a dry-run is asked with (plan 36, B-20; D-13; plan 42, D-01): the text — saved or not — or a version, the inputs, the answers already given, the step to begin at and the steps that fail in the simulation.
 class WorkflowDryRunRequest {
   const WorkflowDryRunRequest({
     this.yaml,
@@ -7932,6 +8039,8 @@ class WorkflowDryRunRequest {
     required this.inputs,
     required this.choices,
     required this.firstBranch,
+    this.from,
+    this.failures,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -7941,6 +8050,8 @@ class WorkflowDryRunRequest {
         inputs: json['inputs']! as Map<String, Object?>,
         choices: (json['choices']! as List<Object?>).map((item) => WorkflowDryRunChoice.fromJson(item! as Map<String, Object?>)).toList(growable: false),
         firstBranch: json['firstBranch']! as bool,
+        from: json['from'] as String?,
+        failures: json['failures'] == null ? null : (json['failures']! as List<Object?>).map((item) => item! as String).toList(growable: false),
       );
 
   /// The text to test, saved or not.
@@ -7956,6 +8067,12 @@ class WorkflowDryRunRequest {
   /// Always follow the first branch instead of stopping.
   final bool firstBranch;
 
+  /// The step the test begins at, the outputs before it from their `example` (plan 42, D-02); absent or `null` for the entry.
+  final String? from;
+
+  /// The steps that fail in the simulation, down their way of error (plan 42, D-01).
+  final List<String>? failures;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -7970,6 +8087,14 @@ class WorkflowDryRunRequest {
 
     if (version != null) {
       json['version'] = version;
+    }
+
+    if (from != null) {
+      json['from'] = from;
+    }
+
+    if (failures != null) {
+      json['failures'] = failures;
     }
 
     return json;
@@ -7990,6 +8115,14 @@ bool workflowDryRunRequestLimitsHold(Map<String, Object?> json) {
     return false;
   }
 
+  if (json['from'] is String && (json['from']! as String).length > 80) {
+    return false;
+  }
+
+  if (json['failures'] is List<Object?> && (json['failures']! as List<Object?>).length > 20) {
+    return false;
+  }
+
   return true;
 }
 
@@ -8007,6 +8140,8 @@ class WorkflowDryRunStep {
     required this.next,
     required this.decidedBy,
     required this.errors,
+    this.simulated,
+    this.remediation,
   });
 
   /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
@@ -8022,6 +8157,8 @@ class WorkflowDryRunStep {
         next: json['next'] as String?,
         decidedBy: json['decidedBy'] as String?,
         errors: (json['errors']! as List<Object?>).map((item) => WorkflowDryRunIssue.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        simulated: json['simulated'] as bool?,
+        remediation: json['remediation'] as String?,
       );
 
   final int index;
@@ -8052,6 +8189,12 @@ class WorkflowDryRunStep {
 
   final List<WorkflowDryRunIssue> errors;
 
+  /// The step failed because the test said so (plan 42, D-01) — never a real failure. Absent from an older server.
+  final bool? simulated;
+
+  /// What a delivery that failed in the simulation was answered with (plan 42, D-17): `retry` went on as a success, `ignoreAndContinue` skipped it.
+  final String? remediation;
+
   /// A JSON map with the absent optional fields left out.
   Map<String, Object?> toJson() {
     final Map<String, Object?> json = <String, Object?>{
@@ -8067,6 +8210,14 @@ class WorkflowDryRunStep {
       'decidedBy': decidedBy,
       'errors': errors.map((item) => item.toJson()).toList(growable: false),
     };
+
+    if (simulated != null) {
+      json['simulated'] = simulated;
+    }
+
+    if (remediation != null) {
+      json['remediation'] = remediation;
+    }
 
     return json;
   }
@@ -10432,6 +10583,376 @@ bool workflowScheduleLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// One value a step may read (plan 42, D-03): the expression to write between `{{ }}`, its group, its type, and what explains it — the author's words when the text has them, a key of the product's otherwise — with an example.
+class WorkflowScopeItem {
+  const WorkflowScopeItem({
+    required this.expression,
+    required this.group,
+    required this.type,
+    required this.description,
+    required this.messageKey,
+    required this.example,
+    required this.step,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowScopeItem.fromJson(Map<String, Object?> json) => WorkflowScopeItem(
+        expression: json['expression']! as String,
+        group: json['group']! as String,
+        type: json['type']! as String,
+        description: json['description'] as String?,
+        messageKey: json['messageKey'] as String?,
+        example: json['example'] as String?,
+        step: json['step'] as String?,
+      );
+
+  /// The path, as written inside `{{ }}` (`steps.check.output.passed`).
+  final String expression;
+
+  /// `steps` — a step that always runs before; `maybe` — one that runs only on some ways; `batch` — the item of a `foreach`; `trigger` — what the trigger brings (plan 42, D-17).
+  final String group;
+
+  /// The type, as the format names it (`string`, `number`, `boolean`, `list`, `object`, `any`).
+  final String type;
+
+  /// What the text says of it: the label of an input, the description of an output field.
+  final String? description;
+
+  /// What the product says of it, when the text says nothing — a key the client translates.
+  final String? messageKey;
+
+  /// An example of the value, as JSON text.
+  final String? example;
+
+  /// The step it comes from, for `steps` and `maybe`.
+  final String? step;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'expression': expression,
+      'group': group,
+      'type': type,
+      'description': description,
+      'messageKey': messageKey,
+      'example': example,
+      'step': step,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowScopeItem].
+bool workflowScopeItemLimitsHold(Map<String, Object?> json) {
+  if (json['expression'] is String && (json['expression']! as String).length > 300) {
+    return false;
+  }
+
+  if (json['type'] is String && (json['type']! as String).length > 32) {
+    return false;
+  }
+
+  if (json['description'] is String && (json['description']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['messageKey'] is String && (json['messageKey']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['example'] is String && (json['example']! as String).length > 2000) {
+    return false;
+  }
+
+  if (json['step'] is String && (json['step']! as String).length > 80) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What the data scope of a step is asked with (plan 42, D-03): the text on the editor and the step — `null` for outside every step, only the inputs.
+class WorkflowScopeRequest {
+  const WorkflowScopeRequest({
+    required this.yaml,
+    required this.step,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowScopeRequest.fromJson(Map<String, Object?> json) => WorkflowScopeRequest(
+        yaml: json['yaml']! as String,
+        step: json['step'] as String?,
+      );
+
+  final String yaml;
+
+  final String? step;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'yaml': yaml,
+      'step': step,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowScopeRequest].
+bool workflowScopeRequestLimitsHold(Map<String, Object?> json) {
+  if (json['yaml'] is String && (json['yaml']! as String).length > 262144) {
+    return false;
+  }
+
+  if (json['step'] is String && (json['step']! as String).length > 80) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What the history says of a step (plan 42, D-06): how many times it ran, how many it failed, how long it took and what it cost — money as decimal strings.
+class WorkflowStepNumbers {
+  const WorkflowStepNumbers({
+    required this.runs,
+    required this.failures,
+    required this.avgDurationMs,
+    required this.p90DurationMs,
+    required this.avgCost,
+    required this.costStdDev,
+    required this.p90Cost,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowStepNumbers.fromJson(Map<String, Object?> json) => WorkflowStepNumbers(
+        runs: json['runs']! as int,
+        failures: json['failures']! as int,
+        avgDurationMs: json['avgDurationMs'] as int?,
+        p90DurationMs: json['p90DurationMs'] as int?,
+        avgCost: json['avgCost'] as String?,
+        costStdDev: json['costStdDev'] as String?,
+        p90Cost: json['p90Cost'] as String?,
+      );
+
+  /// Runs of the step counted — a step a run went through twice counts twice.
+  final int runs;
+
+  final int failures;
+
+  final int? avgDurationMs;
+
+  final int? p90DurationMs;
+
+  /// The mean cost of one run of the step — a decimal string, the money convention of this contract.
+  final String? avgCost;
+
+  /// The standard deviation of that cost — a decimal string, the money convention of this contract.
+  final String? costStdDev;
+
+  /// The 90th percentile of that cost — a decimal string, the money convention of this contract.
+  final String? p90Cost;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'runs': runs,
+      'failures': failures,
+      'avgDurationMs': avgDurationMs,
+      'p90DurationMs': p90DurationMs,
+      'avgCost': avgCost,
+      'costStdDev': costStdDev,
+      'p90Cost': p90Cost,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowStepNumbers].
+bool workflowStepNumbersLimitsHold(Map<String, Object?> json) {
+  if (json['runs'] is int && (json['runs']! as int) < 0) {
+    return false;
+  }
+
+  if (json['failures'] is int && (json['failures']! as int) < 0) {
+    return false;
+  }
+
+  if (json['avgDurationMs'] is int && (json['avgDurationMs']! as int) < 0) {
+    return false;
+  }
+
+  if (json['p90DurationMs'] is int && (json['p90DurationMs']! as int) < 0) {
+    return false;
+  }
+
+  if (json['avgCost'] is String && (json['avgCost']! as String).length > 40) {
+    return false;
+  }
+
+  if (json['costStdDev'] is String && (json['costStdDev']! as String).length > 40) {
+    return false;
+  }
+
+  if (json['p90Cost'] is String && (json['p90Cost']! as String).length > 40) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The numbers of a step with one effective agent (plan 42, D-16): the engine, the model and the effort its session opened with — all `null` for a run before that was recorded, or a step without a session.
+class WorkflowStepAgentStat {
+  const WorkflowStepAgentStat({
+    required this.engine,
+    required this.model,
+    required this.effort,
+    required this.numbers,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowStepAgentStat.fromJson(Map<String, Object?> json) => WorkflowStepAgentStat(
+        engine: json['engine'] as String?,
+        model: json['model'] as String?,
+        effort: json['effort'] as String?,
+        numbers: WorkflowStepNumbers.fromJson(json['numbers']! as Map<String, Object?>),
+      );
+
+  /// The engine the step's session opened on — `null`, unknown.
+  final String? engine;
+
+  /// The model in force — `null`, unknown.
+  final String? model;
+
+  /// The effort in force — `null`, none or unknown.
+  final String? effort;
+
+  final WorkflowStepNumbers numbers;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'engine': engine,
+      'model': model,
+      'effort': effort,
+      'numbers': numbers.toJson(),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowStepAgentStat].
+bool workflowStepAgentStatLimitsHold(Map<String, Object?> json) {
+  if (json['engine'] is String && (json['engine']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['model'] is String && (json['model']! as String).length > 200) {
+    return false;
+  }
+
+  if (json['effort'] is String && (json['effort']! as String).length > 64) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The last failure of a step (plan 42, D-06): the kind of the error and when.
+class WorkflowStepFailure {
+  const WorkflowStepFailure({
+    required this.code,
+    required this.at,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowStepFailure.fromJson(Map<String, Object?> json) => WorkflowStepFailure(
+        code: json['code']! as String,
+        at: json['at']! as String,
+      );
+
+  final String code;
+
+  final String at;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'code': code,
+      'at': at,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowStepFailure].
+bool workflowStepFailureLimitsHold(Map<String, Object?> json) {
+  if (json['code'] is String && (json['code']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['at'] is String && (json['at']! as String).length > 40) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What the history says of one step, by name (plan 42, D-06): of every run counted, and split by agent.
+class WorkflowStepStat {
+  const WorkflowStepStat({
+    required this.step,
+    required this.numbers,
+    required this.lastFailure,
+    required this.agents,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowStepStat.fromJson(Map<String, Object?> json) => WorkflowStepStat(
+        step: json['step']! as String,
+        numbers: WorkflowStepNumbers.fromJson(json['numbers']! as Map<String, Object?>),
+        lastFailure: json['lastFailure'] == null ? null : WorkflowStepFailure.fromJson(json['lastFailure']! as Map<String, Object?>),
+        agents: (json['agents']! as List<Object?>).map((item) => WorkflowStepAgentStat.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final String step;
+
+  final WorkflowStepNumbers numbers;
+
+  final WorkflowStepFailure? lastFailure;
+
+  final List<WorkflowStepAgentStat> agents;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'step': step,
+      'numbers': numbers.toJson(),
+      'lastFailure': lastFailure?.toJson(),
+      'agents': agents.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowStepStat].
+bool workflowStepStatLimitsHold(Map<String, Object?> json) {
+  if (json['step'] is String && (json['step']! as String).length > 80) {
+    return false;
+  }
+
+  if (json['agents'] is List<Object?> && (json['agents']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  return true;
+}
+
 class WorkflowSummaryLastRun {
   const WorkflowSummaryLastRun({
     required this.id,
@@ -10720,6 +11241,235 @@ bool workflowTemplateLimitsHold(Map<String, Object?> json) {
   }
 
   if (json['inputs'] is List<Object?> && (json['inputs']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  return true;
+}
+
+/// Where a test case left the way it expected (plan 42, B-05): the place, the step expected and the step taken — `null` past the end of either.
+class WorkflowTestCaseDivergence {
+  const WorkflowTestCaseDivergence({
+    required this.index,
+    required this.expected,
+    required this.actual,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTestCaseDivergence.fromJson(Map<String, Object?> json) => WorkflowTestCaseDivergence(
+        index: json['index']! as int,
+        expected: json['expected'] as String?,
+        actual: json['actual'] as String?,
+      );
+
+  final int index;
+
+  final String? expected;
+
+  final String? actual;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'index': index,
+      'expected': expected,
+      'actual': actual,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTestCaseDivergence].
+bool workflowTestCaseDivergenceLimitsHold(Map<String, Object?> json) {
+  if (json['index'] is int && (json['index']! as int) < 0) {
+    return false;
+  }
+
+  if (json['expected'] is String && (json['expected']! as String).length > 80) {
+    return false;
+  }
+
+  if (json['actual'] is String && (json['actual']! as String).length > 80) {
+    return false;
+  }
+
+  return true;
+}
+
+/// What running one test case over the text came to (plan 42, B-05).
+class WorkflowTestCaseResult {
+  const WorkflowTestCaseResult({
+    required this.caseId,
+    required this.name,
+    required this.outcome,
+    required this.path,
+    required this.divergence,
+    required this.messageKey,
+    required this.params,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTestCaseResult.fromJson(Map<String, Object?> json) => WorkflowTestCaseResult(
+        caseId: json['caseId']! as String,
+        name: json['name']! as String,
+        outcome: json['outcome']! as String,
+        path: (json['path']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        divergence: json['divergence'] == null ? null : WorkflowTestCaseDivergence.fromJson(json['divergence']! as Map<String, Object?>),
+        messageKey: json['messageKey'] as String?,
+        params: json['params'] as Map<String, Object?>?,
+      );
+
+  final String caseId;
+
+  final String name;
+
+  /// `passed` — the way expected, or the end without a question when none is; `diverged` — another way; `needsValue` — it stopped at a question; `error` — the test could not run (`messageKey`).
+  final String outcome;
+
+  /// The steps it went through, in order.
+  final List<String> path;
+
+  final WorkflowTestCaseDivergence? divergence;
+
+  /// Why it could not run — the key of the error.
+  final String? messageKey;
+
+  final Map<String, Object?>? params;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'caseId': caseId,
+      'name': name,
+      'outcome': outcome,
+      'path': path,
+      'divergence': divergence?.toJson(),
+      'messageKey': messageKey,
+      'params': params,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTestCaseResult].
+bool workflowTestCaseResultLimitsHold(Map<String, Object?> json) {
+  if (json['caseId'] is String && (json['caseId']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['name'] is String && (json['name']! as String).length > 80) {
+    return false;
+  }
+
+  if (json['path'] is List<Object?> && (json['path']! as List<Object?>).length > 2000) {
+    return false;
+  }
+
+  if (json['messageKey'] is String && (json['messageKey']! as String).length > 200) {
+    return false;
+  }
+
+  return true;
+}
+
+/// A test case of a workflow (plan 42, D-04): of the workflow, not of a version — up to 50. Creating and changing one sends it whole, without `id`, `createdAt` and `updatedAt`.
+class WorkflowTestCase {
+  const WorkflowTestCase({
+    required this.id,
+    required this.name,
+    required this.from,
+    required this.failures,
+    required this.choices,
+    required this.inputs,
+    required this.expectedPath,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTestCase.fromJson(Map<String, Object?> json) => WorkflowTestCase(
+        id: json['id']! as String,
+        name: json['name']! as String,
+        from: json['from'] as String?,
+        failures: (json['failures']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        choices: (json['choices']! as List<Object?>).map((item) => WorkflowDryRunChoice.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        inputs: json['inputs']! as Map<String, Object?>,
+        expectedPath: json['expectedPath'] == null ? null : (json['expectedPath']! as List<Object?>).map((item) => item! as String).toList(growable: false),
+        createdAt: json['createdAt']! as String,
+        updatedAt: json['updatedAt']! as String,
+      );
+
+  final String id;
+
+  /// Unique in the workflow.
+  final String name;
+
+  final String? from;
+
+  final List<String> failures;
+
+  final List<WorkflowDryRunChoice> choices;
+
+  final Map<String, Object?> inputs;
+
+  /// The steps, in order, the case should go through; `null` — it only has to end without a question.
+  final List<String>? expectedPath;
+
+  final String createdAt;
+
+  final String updatedAt;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'id': id,
+      'name': name,
+      'from': from,
+      'failures': failures,
+      'choices': choices.map((item) => item.toJson()).toList(growable: false),
+      'inputs': inputs,
+      'expectedPath': expectedPath,
+      'createdAt': createdAt,
+      'updatedAt': updatedAt,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTestCase].
+bool workflowTestCaseLimitsHold(Map<String, Object?> json) {
+  if (json['id'] is String && (json['id']! as String).length > 64) {
+    return false;
+  }
+
+  if (json['name'] is String && (json['name']! as String).length > 80) {
+    return false;
+  }
+
+  if (json['from'] is String && (json['from']! as String).length > 80) {
+    return false;
+  }
+
+  if (json['failures'] is List<Object?> && (json['failures']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  if (json['choices'] is List<Object?> && (json['choices']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  if (json['expectedPath'] is List<Object?> && (json['expectedPath']! as List<Object?>).length > 2000) {
+    return false;
+  }
+
+  if (json['createdAt'] is String && (json['createdAt']! as String).length > 40) {
+    return false;
+  }
+
+  if (json['updatedAt'] is String && (json['updatedAt']! as String).length > 40) {
     return false;
   }
 
@@ -24696,6 +25446,56 @@ bool webhookAllowlistPayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// `GET /workflows/:id/activations` (plan 42, B-08): the history, newest first, the version on and the one on before it — what "Back to vN" turns on, through the review of always.
+class WorkflowActivationListPayload {
+  const WorkflowActivationListPayload({
+    required this.activations,
+    required this.active,
+    required this.previous,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowActivationListPayload.fromJson(Map<String, Object?> json) => WorkflowActivationListPayload(
+        activations: (json['activations']! as List<Object?>).map((item) => WorkflowActivationPeriod.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        active: json['active'] as int?,
+        previous: json['previous'] as int?,
+      );
+
+  final List<WorkflowActivationPeriod> activations;
+
+  final int? active;
+
+  final int? previous;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'activations': activations.map((item) => item.toJson()).toList(growable: false),
+      'active': active,
+      'previous': previous,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowActivationListPayload].
+bool workflowActivationListPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['activations'] is List<Object?> && (json['activations']! as List<Object?>).length > 1000) {
+    return false;
+  }
+
+  if (json['active'] is int && (json['active']! as int) < 0) {
+    return false;
+  }
+
+  if (json['previous'] is int && (json['previous']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
 /// `POST /workflows/:id/export-to`: the file written into an allowed folder, and its tag for the next write (plan 32, B-32).
 class WorkflowExportedPayload {
   const WorkflowExportedPayload({
@@ -25402,6 +26202,104 @@ bool workflowRunStartedPayloadLimitsHold(Map<String, Object?> json) {
   return true;
 }
 
+/// `POST /workflows/scope` (plan 42, B-04): what a step may read, in groups — the inputs, the outputs of the steps that always run before it, those that only maybe do, the batch, the run and the trigger.
+class WorkflowScopePayload {
+  const WorkflowScopePayload({
+    required this.step,
+    required this.items,
+    required this.sketch,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowScopePayload.fromJson(Map<String, Object?> json) => WorkflowScopePayload(
+        step: json['step'] as String?,
+        items: (json['items']! as List<Object?>).map((item) => WorkflowScopeItem.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        sketch: json['sketch']! as bool,
+      );
+
+  final String? step;
+
+  final List<WorkflowScopeItem> items;
+
+  /// The text does not pass the schema: the scope comes from its sketch (plan 39).
+  final bool sketch;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'step': step,
+      'items': items.map((item) => item.toJson()).toList(growable: false),
+      'sketch': sketch,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowScopePayload].
+bool workflowScopePayloadLimitsHold(Map<String, Object?> json) {
+  if (json['step'] is String && (json['step']! as String).length > 80) {
+    return false;
+  }
+
+  if (json['items'] is List<Object?> && (json['items']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `GET /workflows/:id/step-stats` (plan 42, B-07): the last runs that finished — never one in course nor an imported one —, of the versions and the trigger asked, by step.
+class WorkflowStepStatsPayload {
+  const WorkflowStepStatsPayload({
+    required this.runs,
+    required this.costUnit,
+    required this.steps,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowStepStatsPayload.fromJson(Map<String, Object?> json) => WorkflowStepStatsPayload(
+        runs: json['runs']! as int,
+        costUnit: json['costUnit']! as String,
+        steps: (json['steps']! as List<Object?>).map((item) => WorkflowStepStat.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  /// How many runs were counted.
+  final int runs;
+
+  final String costUnit;
+
+  final List<WorkflowStepStat> steps;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'runs': runs,
+      'costUnit': costUnit,
+      'steps': steps.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowStepStatsPayload].
+bool workflowStepStatsPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['runs'] is int && (json['runs']! as int) < 0) {
+    return false;
+  }
+
+  if (json['costUnit'] is String && (json['costUnit']! as String).length > 16) {
+    return false;
+  }
+
+  if (json['steps'] is List<Object?> && (json['steps']! as List<Object?>).length > 500) {
+    return false;
+  }
+
+  return true;
+}
+
 /// `GET /workflow-templates` (plan 34, B-28): the models of the product — their keys (D-28), the form of their inputs, whether they run on this installation's engine, and whether the form asks for a budget (D-29).
 class WorkflowTemplateListPayload {
   const WorkflowTemplateListPayload({
@@ -25428,6 +26326,80 @@ class WorkflowTemplateListPayload {
 /// Whether [json] keeps within the bounds the schema gives [WorkflowTemplateListPayload].
 bool workflowTemplateListPayloadLimitsHold(Map<String, Object?> json) {
   if (json['templates'] is List<Object?> && (json['templates']! as List<Object?>).length > 20) {
+    return false;
+  }
+
+  return true;
+}
+
+/// The test cases of a workflow, by name (plan 42, B-05).
+class WorkflowTestCaseListPayload {
+  const WorkflowTestCaseListPayload({
+    required this.cases,
+    required this.limit,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTestCaseListPayload.fromJson(Map<String, Object?> json) => WorkflowTestCaseListPayload(
+        cases: (json['cases']! as List<Object?>).map((item) => WorkflowTestCase.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+        limit: json['limit']! as int,
+      );
+
+  final List<WorkflowTestCase> cases;
+
+  /// How many a workflow may have.
+  final int limit;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'cases': cases.map((item) => item.toJson()).toList(growable: false),
+      'limit': limit,
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTestCaseListPayload].
+bool workflowTestCaseListPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['cases'] is List<Object?> && (json['cases']! as List<Object?>).length > 50) {
+    return false;
+  }
+
+  if (json['limit'] is int && (json['limit']! as int) < 0) {
+    return false;
+  }
+
+  return true;
+}
+
+/// `POST /workflows/:id/test-cases/run` (plan 42, B-05): every case over the text sent, in the order of their names — the same text, the same results.
+class WorkflowTestCaseRunPayload {
+  const WorkflowTestCaseRunPayload({
+    required this.results,
+  });
+
+  /// Reads a decoded JSON map. Unknown keys are ignored, never rejected.
+  factory WorkflowTestCaseRunPayload.fromJson(Map<String, Object?> json) => WorkflowTestCaseRunPayload(
+        results: (json['results']! as List<Object?>).map((item) => WorkflowTestCaseResult.fromJson(item! as Map<String, Object?>)).toList(growable: false),
+      );
+
+  final List<WorkflowTestCaseResult> results;
+
+  /// A JSON map with the absent optional fields left out.
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = <String, Object?>{
+      'results': results.map((item) => item.toJson()).toList(growable: false),
+    };
+
+    return json;
+  }
+}
+
+/// Whether [json] keeps within the bounds the schema gives [WorkflowTestCaseRunPayload].
+bool workflowTestCaseRunPayloadLimitsHold(Map<String, Object?> json) {
+  if (json['results'] is List<Object?> && (json['results']! as List<Object?>).length > 50) {
     return false;
   }
 
@@ -25729,6 +26701,9 @@ typedef WorkflowRunFlowPayload = WorkflowRunGraph;
 
 /// `GET /workflow-runs/:id`: the record of a run, in the shape of `remote-claude/run@1` (plan 32, D-02).
 typedef WorkflowRunDetailPayload = WorkflowRun;
+
+/// One test case, created or changed (plan 42, B-05).
+typedef WorkflowTestCaseDetailPayload = WorkflowTestCase;
 
 /// `POST /workflows/validate`: what the validation finds in a text, against this installation, with nothing saved (plan 32, B-14).
 typedef WorkflowValidationPayload = WorkflowCheck;

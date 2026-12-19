@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/http/workflow-activation-list.json",
+  "title": "WorkflowActivationList",
+  "description": "`GET /workflows/:id/activations` (plan 42, B-08): the history, newest first, the version on and the one on before it — what \"Back to vN\" turns on, through the review of always.",
+  "x-kind": "http",
+  "x-type": "workflows.activations",
+  "x-route": [
+    {
+      "method": "GET",
+      "path": "/workflows/:id/activations"
+    }
+  ],
+  "type": "object",
+  "required": ["activations", "active", "previous"],
+  "properties": {
+    "activations": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../definitions/workflow-activation-period.schema.json"
+      }
+    },
+    "active": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    },
+    "previous": {
+      "type": "integer",
+      "minimum": 0,
+      "x-nullable": true
+    }
+  }
+}

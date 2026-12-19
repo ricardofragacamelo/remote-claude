@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from '
 import type { SQL } from 'drizzle-orm';
 
 import type {
+  ActivationPeriod,
   ActivationRecord,
   ActiveWorkflow,
   HeldTrigger,
@@ -322,6 +323,24 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
     });
   }
 
+  async activations(workflowId: string): Promise<readonly ActivationPeriod[]> {
+    const rows = await runLogged(
+      this.context.logger,
+      'workflow.activations',
+      this.context.db
+        .select({
+          version: workflowActivations.version,
+          activatedAt: workflowActivations.activatedAt,
+          deactivatedAt: workflowActivations.deactivatedAt,
+          reason: workflowActivations.reason,
+        })
+        .from(workflowActivations)
+        .where(eq(workflowActivations.workflowId, workflowId))
+        .orderBy(desc(workflowActivations.activatedAt), desc(workflowActivations.id)),
+    );
+    return rows;
+  }
+
   async deactivate(workflowId: string, at: Date, by: string, reason: string): Promise<boolean> {
     return this.context.db.transaction(async (tx) => {
       const closed = await this.closeActivation(tx, workflowId, at, by, reason);
@@ -533,6 +552,17 @@ export class DrizzleWorkflowRepository implements WorkflowRepository {
     by: string,
     reason: string,
   ): Promise<boolean> {
+    // The workflow's row first: two activations at once take turns, and the second closes the line
+    // the first opened — one line stays open (plan 42, S-58).
+    await runLogged(
+      this.context.logger,
+      'workflow.activation.lock',
+      tx
+        .select({ id: workflows.id })
+        .from(workflows)
+        .where(eq(workflows.id, workflowId))
+        .for('update'),
+    );
     const closed = await runLogged(
       this.context.logger,
       'workflow.activation.close',

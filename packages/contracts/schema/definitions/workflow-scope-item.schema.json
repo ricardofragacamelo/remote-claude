@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-scope-item.json",
+  "title": "WorkflowScopeItem",
+  "description": "One value a step may read (plan 42, D-03): the expression to write between `{{ }}`, its group, its type, and what explains it — the author's words when the text has them, a key of the product's otherwise — with an example.",
+  "type": "object",
+  "required": ["expression", "group", "type", "description", "messageKey", "example", "step"],
+  "properties": {
+    "expression": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "The path, as written inside `{{ }}` (`steps.check.output.passed`)."
+    },
+    "group": {
+      "type": "string",
+      "enum": ["inputs", "steps", "maybe", "batch", "run", "trigger"],
+      "description": "`steps` — a step that always runs before; `maybe` — one that runs only on some ways; `batch` — the item of a `foreach`; `trigger` — what the trigger brings (plan 42, D-17)."
+    },
+    "type": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "The type, as the format names it (`string`, `number`, `boolean`, `list`, `object`, `any`)."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "What the text says of it: the label of an input, the description of an output field.",
+      "x-nullable": true
+    },
+    "messageKey": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "What the product says of it, when the text says nothing — a key the client translates.",
+      "x-nullable": true
+    },
+    "example": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "An example of the value, as JSON text.",
+      "x-nullable": true
+    },
+    "step": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The step it comes from, for `steps` and `maybe`.",
+      "x-nullable": true
+    }
+  }
+}

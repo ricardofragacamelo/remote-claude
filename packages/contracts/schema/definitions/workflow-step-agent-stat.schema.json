@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-step-agent-stat.json",
+  "title": "WorkflowStepAgentStat",
+  "description": "The numbers of a step with one effective agent (plan 42, D-16): the engine, the model and the effort its session opened with — all `null` for a run before that was recorded, or a step without a session.",
+  "type": "object",
+  "required": ["engine", "model", "effort", "numbers"],
+  "properties": {
+    "engine": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "The engine the step's session opened on — `null`, unknown."
+    },
+    "model": {
+      "type": "string",
+      "maxLength": 200,
+      "x-nullable": true,
+      "description": "The model in force — `null`, unknown."
+    },
+    "effort": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nullable": true,
+      "description": "The effort in force — `null`, none or unknown."
+    },
+    "numbers": {
+      "$ref": "./workflow-step-numbers.schema.json"
+    }
+  }
+}

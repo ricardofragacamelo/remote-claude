@@ -152,6 +152,10 @@ export const workflowRuns = pgTable(
   (table) => [
     index('workflow_runs_user_id_idx').on(table.userId, table.createdAt.desc(), table.id.desc()),
     index('workflow_runs_workflow_id_idx').on(table.workflowId, table.status),
+    // The last finished native runs of a workflow, which the statistics by step read (plan 42, B-07).
+    index('workflow_runs_stats_idx')
+      .on(table.workflowId, table.finishedAt.desc())
+      .where(sql`${table.origin} = 'native' AND ${table.finishedAt} IS NOT NULL`),
     index('workflow_runs_active_idx')
       .on(table.status)
       .where(sql`${table.status} IN ('queued', 'running', 'waiting', 'paused', 'interrupted')`),
@@ -201,6 +205,8 @@ export const workflowRunSteps = pgTable(
     error: jsonb('error').$type<Record<string, unknown>>(),
     guidance: text('guidance'),
     waitingFor: text('waiting_for'),
+    /** The agent the step's session opened with (plan 42, D-16, migration `0060`) — `NULL` before it. */
+    agent: jsonb('agent').$type<Record<string, unknown>>(),
   },
   (table) => [
     primaryKey({ columns: [table.runId, table.seq] }),
@@ -444,6 +450,40 @@ export const workflowSchedules = pgTable(
     check(
       'workflow_schedules_missed_bounded',
       sql`jsonb_typeof(${table.missed}) = 'array' AND jsonb_array_length(${table.missed}) <= 20`,
+    ),
+  ],
+);
+
+/**
+ * The test cases of a workflow (plan 42, B-05, migration `0060`): of the workflow, never of a version;
+ * the name unique in it, at most 50 — the use case counts them in the transaction that inserts.
+ */
+export const workflowTestCases = pgTable(
+  'workflow_test_cases',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    userId: text('user_id').notNull(),
+    workflowId: text('workflow_id')
+      .notNull()
+      .references(() => workflows.id, { onDelete: 'cascade' }),
+    inputs: jsonb('inputs').$type<Record<string, unknown>>().notNull().default({}),
+    choices: jsonb('choices').$type<unknown[]>().notNull().default([]),
+    failures: jsonb('failures').$type<string[]>().notNull().default([]),
+    fromStep: text('from_step'),
+    expectedPath: jsonb('expected_path').$type<string[]>(),
+    createdAt: instant('created_at').notNull(),
+    updatedAt: instant('updated_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('workflow_test_cases_workflow_name_key').on(table.workflowId, table.name),
+    check('workflow_test_cases_name_length', sql`char_length(${table.name}) BETWEEN 1 AND 80`),
+    check('workflow_test_cases_inputs_object', sql`jsonb_typeof(${table.inputs}) = 'object'`),
+    check('workflow_test_cases_choices_array', sql`jsonb_typeof(${table.choices}) = 'array'`),
+    check('workflow_test_cases_failures_array', sql`jsonb_typeof(${table.failures}) = 'array'`),
+    check(
+      'workflow_test_cases_expected_path_array',
+      sql`${table.expectedPath} IS NULL OR jsonb_typeof(${table.expectedPath}) = 'array'`,
     ),
   ],
 );

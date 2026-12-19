@@ -2,28 +2,29 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://remote-claude.local/schema/definitions/workflow-issue-fix.json",
   "title": "WorkflowIssueFix",
-  "description": "The certain correction of a problem (plan 39, D-18), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, or set the format. Absent when no correction is certain — never a guess.",
+  "description": "The certain correction of a problem (plan 39, D-18; plan 42, D-05), as an operation on the text: add the field that is missing with the value of the action's starter, remove the field the format does not know, set the format, add a step at the end of a list of steps, or remove a step nobody reaches. Absent when no correction is certain — never a guess.",
   "type": "object",
   "required": ["kind", "path", "field", "value"],
   "properties": {
     "kind": {
       "type": "string",
-      "enum": ["addField", "removeField", "setFormat"]
+      "enum": ["addField", "removeField", "setFormat", "insertStep", "removeStep"]
     },
     "path": {
       "type": "string",
       "maxLength": 1000,
-      "description": "The map that holds the field, as a dotted path (`steps.review`); empty for the top of the text."
+      "description": "The map that holds the field — or, for a step, the map of steps it is in — as a dotted path (`steps.review`, `steps`); empty for the top of the text."
     },
     "field": {
       "type": "string",
-      "maxLength": 200
+      "maxLength": 200,
+      "description": "The field, or the name of the step."
     },
     "value": {
       "type": "string",
       "maxLength": 4000,
       "x-nullable": true,
-      "description": "The value to write, in YAML; `null` for `removeField`."
+      "description": "The value to write, in YAML — the body of the step for `insertStep`; `null` for `removeField` and `removeStep`."
     }
   }
 }

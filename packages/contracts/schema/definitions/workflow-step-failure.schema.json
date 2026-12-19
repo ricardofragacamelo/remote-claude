@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remote-claude.local/schema/definitions/workflow-step-failure.json",
+  "title": "WorkflowStepFailure",
+  "description": "The last failure of a step (plan 42, D-06): the kind of the error and when.",
+  "type": "object",
+  "required": ["code", "at"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "at": {
+      "type": "string",
+      "maxLength": 40
+    }
+  }
+}

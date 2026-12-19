@@ -1,3 +1,4 @@
+import type { SessionAgent } from '@domain/workflow';
 import type {
   Handoff,
   ItemLabelOrigin,
@@ -26,6 +27,8 @@ export interface RunStepRecord {
     readonly title: string | null;
     /** The folder it runs in — what opens it in its panel (plan 32, B-38); absent when unknown. */
     readonly workspace?: string | null;
+    /** The agent it opened with, each value the one in force (plan 42, D-16); absent when unknown. */
+    readonly agent?: SessionAgent | null;
   } | null;
   readonly prompt: string | null;
   readonly output: Readonly<Record<string, unknown>> | null;
