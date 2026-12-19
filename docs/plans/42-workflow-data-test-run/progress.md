@@ -12,7 +12,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 **Fase corrente:** nenhuma — plano não iniciado
 **Última atualização:** 2026-12-19
-**Bloqueios:** depende do plano 41 concluído (a ordem dos planos é dependência)
+**Bloqueios:** nenhum — os planos 40 e 41 estão concluídos e as 17 decisões tomadas; pode começar pela F0
 
 ```
 F0 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
